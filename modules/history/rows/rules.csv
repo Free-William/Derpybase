@@ -1,0 +1,5 @@
+rule,count,op,n,bo,cy,label
+R1,visits,exactly,2,yes,no,Exactly two visits
+R2,visits,at least,2,yes,yes,At least two visits
+R3,days,exactly,2,no,no,Exactly two days
+R4,days,at least,2,no,yes,At least two days

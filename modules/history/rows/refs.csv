@@ -1,0 +1,89 @@
+date,item,idea,reference,borrow
+2026-10-24,EX-011,Find the seam by asking who would take over,Parnas (1972) • Information hiding,Which decisions are likely to change independently?
+2026-10-24,EX-011,Find the seam by asking who would take over,Evans • Bounded contexts,Find a word with two professional meanings and locate the handoff.
+2026-10-24,EX-011,Find the seam by asking who would take over,Carlile (2004) • Knowledge across boundaries,"Does the handoff require a shared format, translation or changed practice?"
+2026-10-24,EX-011,Find the seam by asking who would take over,Mirroring and communication networks,Compare the technical links with who actually needs to coordinate.
+2026-10-25,KI-019,A community can take many forms,Hutchins (1995) • Cognition in the Wild,"Trace one decision through people, records and instruments."
+2026-10-25,KI-019,A community can take many forms,Transactive memory,What changes if the team remembers who knows the answer?
+2026-10-25,KI-019,A community can take many forms,Woolley et al. • Collective intelligence,How should group performance be tested separately from individual strengths?
+2026-10-25,KI-019,A community can take many forms,National Academies on Ostrom and governance,Which decisions should a community be able to make locally?
+2026-10-26,KI-024,"Canonical semantics, plural execution",W3C • RDF concepts,How could a statement itself become the subject of another statement?
+2026-10-26,KI-024,"Canonical semantics, plural execution",SQLite • Recursive queries,Try a tree using the database already present.
+2026-10-26,KI-024,"Canonical semantics, plural execution",SQLite • FTS5,Measure the value of a basic text index before adding a second retrieval service.
+2026-10-26,KI-024,"Canonical semantics, plural execution",DuckDB • Parquet,Try a column-oriented read path on a large scan.
+2026-10-26,KI-024,"Canonical semantics, plural execution",PostgreSQL • Materialized views,What tells a reader the stored result is stale?
+2026-10-27,KI-026,Use the team’s own errors as a context laboratory,Liu et al. • Lost in the Middle,Move the same exception through the packet and count omissions.
+2026-10-27,KI-026,Use the team’s own errors as a context laboratory,Wu et al. • LongMemEval,Separate finding the evidence from reading it correctly.
+2026-10-27,KI-026,Use the team’s own errors as a context laboratory,Maharana et al. • LoCoMo,Can the next session recover the timing and reason for a correction?
+2026-10-29,KI-033,Majesty Protocol and Kindness Guild,Majesty • Reward flags,Compare voluntary quests with assigning a task directly.
+2026-10-29,KI-033,Majesty Protocol and Kindness Guild,Waldspurger & Weihl (1994) • Lottery scheduling,Compare intended opportunity with actual access to scarce turns.
+2026-11-01,EX-223,Look for neglected opportunities by asymmetric capability,Sarasvathy (2001) • Effectuation,Start with unusual capabilities and see which needs they can address.
+2026-11-01,EX-223,Look for neglected opportunities by asymmetric capability,Teece • Dynamic capabilities,Which change in capability made an old opportunity feasible?
+2026-11-01,EX-223,Look for neglected opportunities by asymmetric capability,McGrath & MacMillan (1995) • Discovery-driven planning,List the assumptions that must hold before a large commitment.
+2026-11-12,KI-053,Context Dojos and the Continuity Charter,Jiang et al. • LLMLingua,Check which qualifications disappear in compression.
+2026-11-12,KI-053,Context Dojos and the Continuity Charter,Li & Liang • Prefix-tuning,Which part of a task can be made portable across examples?
+2026-11-24,KI-071,Separate the architecture from one implementation,Nadkarni et al. • Scientific data and EAV,Which kinds of heterogeneity are handled in metadata?
+2026-11-24,KI-071,Separate the architecture from one implementation,Chen et al. • Clinical EAV performance,Separate retrieval of one entity from selection by many attributes.
+2026-11-24,KI-071,Separate the architecture from one implementation,The database modeling anti-pattern critique,Ask what a simpler model could enforce or query more cheaply.
+2026-11-24,KI-071,Separate the architecture from one implementation,W3C • RDF-star,Preserve the identity of a statement that another record cites.
+2026-11-24,KI-072,Make fast proposals cheap to challenge,Cemri et al. • Multi-agent failures,Classify repeat failures before adding another reviewer.
+2026-11-24,KI-072,Make fast proposals cheap to challenge,Han et al. • Blackboard systems,What can be coordinated by writing common state?
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,spider burning literature,What changes when the first vertex is fixed?
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,La Jolla tables,Start with small coverage designs.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,NIST covering arrays,Use combinations of configuration options to test an installer.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,PANDA,Translate join bounds between representations.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,MIPLIB core2586-950,Look for competing ways of covering the same constraints.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,siena1,Use a second benchmark instance as a point of comparison.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,Turnpike background,Which shapes can have the same distances?
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,SAT modulo symmetries,Avoid repeating cases with interchangeable identities.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,Conjure,Compare automatically generated constraint models.
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,Graph learning for exact optimization,Can a learner prioritize work while exact search checks the answer?
+2026-12-09,EX-124,Count unavoidable errors introduced by a representation,Database provenance,Keep a route back to the records used by a transformation.
+2026-12-09,EX-125,Offer problems by preferred activity,La Jolla covering designs,Look for coverage gaps.
+2026-12-09,EX-125,Offer problems by preferred activity,Open Problem Garden graphs,Try to disprove a proposed graph rule.
+2026-12-09,EX-125,Offer problems by preferred activity,The Open Problems Project,Draw a hard geometric case.
+2026-12-09,EX-125,Offer problems by preferred activity,American Institute of Mathematics lists,Find related questions from separate specialties.
+2026-12-09,EX-125,Offer problems by preferred activity,Erdős Problems,Relax one constraint at a time.
+2026-12-09,EX-125,Offer problems by preferred activity,Douglas West’s problem collection,Check the assumptions of a solved special case.
+2026-12-09,EX-125,Offer problems by preferred activity,Integer sequences,Search for the same sequence and compare its definitions.
+2026-12-10,EX-132,A Common Tongue with executable examples,Universal Networking Language,Can two surface languages share one underlying structure?
+2026-12-10,EX-132,A Common Tongue with executable examples,Grammatical Framework,Generate several readable forms from shared structure.
+2026-12-10,EX-132,A Common Tongue with executable examples,OMG Semantics of Business Vocabulary and Business Rules,Separate the vocabulary from the business rule.
+2026-12-10,EX-132,A Common Tongue with executable examples,HL7 CQL and its Expression Logical Model,Link clinician-readable logic to its executable form.
+2026-12-10,EX-132,A Common Tongue with executable examples,CUE,Make constraints part of the data.
+2026-12-10,EX-132,A Common Tongue with executable examples,W3C SHACL,Report a failing constraint with its evidence.
+2026-12-10,EX-132,A Common Tongue with executable examples,SKOS,Distinguish close and exact vocabulary matches.
+2026-12-10,EX-132,A Common Tongue with executable examples,PROV-O,Keep the derivation behind a definition.
+2026-12-10,EX-132,A Common Tongue with executable examples,Libkin on certain answers,Ask what holds under all four readings.
+2026-12-10,EX-132,A Common Tongue with executable examples,Microsoft Research on disambiguating programs by example,Choose an example whose answer cuts down the options.
+2026-12-10,EX-132,A Common Tongue with executable examples,Substrait,Specify how a new operation extends the language.
+2026-12-10,EX-132,A Common Tongue with executable examples,DreamCoder,Can a repeated useful operation become a reusable verb?
+2026-12-10,EX-134,Use plausible future conversations to discover requirements,MAP-Elites,Retain strong results from different kinds of behavior.
+2026-12-10,EX-134,Use plausible future conversations to discover requirements,POET,Can a new challenge make an old solution useful?
+2026-12-10,EX-134,Use plausible future conversations to discover requirements,UXAgent,Rehearse a usability study before testing it with people.
+2026-12-10,EX-134,Use plausible future conversations to discover requirements,Proactive Agent,Decide if the moment calls for offering help.
+2026-12-10,EX-134,Use plausible future conversations to discover requirements,"Si, Yang and Hashimoto",Compare and check generated ideas independently.
+2026-12-10,EX-134,Use plausible future conversations to discover requirements,ForeCache,Predict which data a user may need next.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,"MacLean et al., Questions, Options and Criteria, 1991","Keep the question, alternatives and criteria together."
+2026-12-10,EX-135,Credit a bad forecast for later useful work,Subjunctive interfaces,Compare live alternatives side by side.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,"Dow et al., parallel prototyping",Can building multiple candidates expose better options?
+2026-12-10,EX-135,Credit a bad forecast for later useful work,Hindsight Experience Replay,Keep credit for an unexpected use while preserving the missed forecast.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,Case-based reasoning,Retrieve older work by the new problem it may solve.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,Data Formulator 2,Let a new question build on the current chart.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,ExpeL,Preserve a lesson that helps on later tasks.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,Voyager,Can a working skill travel with its executable form?
+2026-12-10,EX-135,Credit a bad forecast for later useful work,negative transfer on difficult tasks,Do hints ever make difficult cases worse?
+2026-12-10,EX-135,Credit a bad forecast for later useful work,useful memories degrading during repeated revision,Do repeated edits remove the useful exception?
+2026-12-10,EX-135,Credit a bad forecast for later useful work,Preregistration,Record the expectation before trying the branch.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,forecast scoring over time,Preserve forecast timing and the original score.
+2026-12-10,EX-135,Credit a bad forecast for later useful work,W3C PROV,Keep a provenance link from prediction to reuse.
+2026-12-10,EX-139,"W01, Exchange proven bounds between views","Reduced products, Miné",Exchange safe bounds between views.
+2026-12-10,EX-140,"W02, Save a specialist that loses on average",Helmuth and colleagues,Preserve a specialist that wins on rare cases.
+2026-12-10,EX-141,"W03, Dream a small programming language","Ellis and colleagues, DreamCoder",Make a repeated program fragment reusable.
+2026-12-10,EX-142,"W04, Infer a dashboard’s behavior",LearnLib,Infer dashboard behavior from actions.
+2026-12-10,EX-143,"W05, Store conditional formula equivalents","Willsey and colleagues, egg",Store justified formula rewrites together.
+2026-12-10,EX-144,"W06, Revise packets from failed attempts",GEPA,Test a change suggested by a failure on untouched cases.
+2026-12-10,EX-145,"W07, Delay consensus experimentally","James March, 1991",Vary the timing of consensus.
+2026-12-10,EX-146,"W08, Estimate defects nobody reported",Correlated capture–recapture,Estimate unseen defects with seeded controls.
+2026-12-10,EX-147,"W09, Replay an older version of the team",Project Baseline,Replay an earlier state under present conditions.
+2026-12-10,EX-148,"W10, Follow one lesson across four fresh sessions","Kirby, Cornish and Smith",Follow a lesson through a chain of new sessions.

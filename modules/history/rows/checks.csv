@@ -1,0 +1,9 @@
+id,check,why
+H1,log.csv only grows: the first rows of the base branch's log are still its first rows,"History is append-only, corrections included"
+H2,no held item has any text in the public log,The screen is enforced in the rows themselves
+H3,"every speed figure in a view sits beside a rigor column (tests or deliberate breaks cited, or 'none cited')",Speed never reads as fast slop
+H4,every register item has a source type and the reader's caveats are present,Provenance travels with the row
+H5,approved and checked items name a checker whose family differs from the proposer's,Nobody grades their own homework
+H6,every connection and family record points at a known item,No dangling links
+H7,"a correction keeps the item's ID and adds rows; the earlier attribution stays readable","The register's own correction protocol"
+H8,"no public row says who an idea came from: contributor names, origin readings and source titles stay in the private copy",Describe each idea as what it is (our human 2026-12-12)

@@ -1,0 +1,8 @@
+id,net,undoes,count,evidence,receipt
+V1,Every change is a pull request,Any merged change sits on master as one merge that a single revert takes back,prs:merged,merged pull requests; none needed a revert pull request,rows/prs.csv
+V2,Unmerged work never touches master,An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again,prs:unmerged,pull requests closed or still open without merging,rows/prs.csv
+V3,Options not taken are saved as rows,A path not chosen can be picked up later from where it stopped,opts:saved,fork options saved rather than discarded,../forks/rows/log.csv
+V4,Logs are append-only and CI refuses edits,A wrong row is corrected by a new row; the old value stays readable,logs:../forks/rows/log.csv ../process-log/rows/changes.csv rows/log.csv,rows in append-only logs guarded by CI,../../.github/workflows/forks.yml
+V5,Store rows supersede instead of overwrite,A new value replaces the current row and the old one stays as history (kernel rule C6),,kernel tests 5 and 7 witness it,../../kernel/README.md
+V6,The store survives a killed writer,A crash mid-write leaves nothing half-written,,300 real kills with 0 invariant failures in the durability run,../../kernel/runs/d1-2026-12-03-cloud.json
+V7,Gates run before anything merges,A change that breaks a check does not land,ci:passed,CI checks re-run on the final commits,rows/prs.csv

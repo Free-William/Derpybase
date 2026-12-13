@@ -1,0 +1,6 @@
+state,meaning,reached_by,shows_as
+proposed,"Imported as the reader wrote it; nobody has checked it against its source",import,proposed
+checked,"A model family other than the proposer's opened the source and found it matches (or recorded what differs)",check --verdict ok,source-checked
+disputed,A source check found the row and its source disagree; the row stays visible beside the check,check --verdict differs,disputed
+approved,"A person approved it, or two families other than the proposer's checked it",approve,approved
+held,"A public-safety screen matched; the text stays in the team folder's private copy only",import,(not shown)

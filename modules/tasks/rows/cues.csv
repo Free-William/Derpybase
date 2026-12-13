@@ -16,4 +16,6 @@ open,open,,opened
 close,close,,closed
 view,tab,,view changed
 step,tick,,step ticked
+sweep,ping,5,batch swept
+shield,blip,4,routed to agent
 inboxzero,woo,,inbox zero

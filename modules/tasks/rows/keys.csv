@@ -9,6 +9,12 @@ c,new,New item
 5,view:timeline,Timeline
 j,next,Next item
 k,prev,Previous item
+y,pick1,Pick primary choice (Needs you)
+n,pick2,Pick second choice (Needs you)
+d,pick3,Pick third or defer choice (Needs you)
+w,sweep_p30,Sweep auto-collapsed P30 waits
+r,route_u2,Route U2-shielded busy-work to agents
+z,undo,Undo last triage or move
 enter,open,Open the item
 escape,close,Close
 x,select,Select the item

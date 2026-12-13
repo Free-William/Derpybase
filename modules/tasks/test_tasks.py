@@ -93,5 +93,34 @@ pr = {'number': 9, 'title': 'x', 'draft': True, 'created_at': '2026-12-01T00:00:
 ok(('S8', 'pr-9') in swept([], '2026-12-08T01:00:00Z', prs=[pr]), 'a draft PR untouched for a week is flagged')
 ok(('S8', 'pr-9') not in swept([], '2026-12-08T01:00:00Z', prs=[dict(pr, draft=False)]), 'a ready PR is not')
 ok(tasks.check(dict(T, sweeps=T['sweeps'] + [{'id': 'X', 'rule': 'P1', 'match': 'lane=open;bogus', 'since': 'touched', 'max_hours': '1', 'flag': 'f'}])) != [], 'a sweep row with an unknown match term is refused')
+
+# Challenge C13: 20-ask realistic daily triage benchmark (rows/bench_day_asks.csv)
+import csv
+with open(os.path.join(tasks.ROWS, 'bench_day_asks.csv'), newline='', encoding='utf-8') as _bf:
+    bench_asks = list(csv.DictReader(_bf))
+bench_rows = []
+for idx, b in enumerate(bench_asks):
+    ts = '2026-12-12T12:%02d:00Z' % idx
+    bench_rows += [
+        {'at': ts, 'by': b['by'], 'item': b['id'], 'attr': 'title', 'value': b['title']},
+        {'at': ts, 'by': b['by'], 'item': b['id'], 'attr': 'area', 'value': b['area']},
+        {'at': ts, 'by': b['by'], 'item': b['id'], 'attr': 'status', 'value': 'open'},
+        {'at': ts, 'by': b['by'], 'item': b['id'], 'attr': 'needs', 'value': 'will'},
+        {'at': ts, 'by': b['by'], 'item': b['id'], 'attr': 'ask', 'value': b['ask']},
+        {'at': ts, 'by': b['by'], 'item': b['id'], 'attr': 'options', 'value': b['options']},
+    ]
+    if b['extra_attr']:
+        bench_rows.append({'at': ts, 'by': b['by'], 'item': b['id'], 'attr': b['extra_attr'], 'value': b['extra_val']})
+Tb = dict(T, log=bench_rows)
+ok(not tasks.check(Tb), '20-ask daily benchmark rows pass tasks.check', tasks.check(Tb))
+plan = tasks.triage_plan(Tb, who='will')
+ok(plan['total_asks'] == 20, '20 daily asks loaded for Will', plan['total_asks'])
+ok(len(plan['collapsed']) == 5, '5 P30 answered/superseded/duplicate waits auto-collapsed', len(plan['collapsed']))
+ok(len(plan['shielded']) == 3, '3 U2 busy-work asks shielded for 1-click agent routing', len(plan['shielded']))
+ok(plan['challenger_actions'] == 7 and plan['incumbent_clicks'] == 20 and plan['incumbent_actions'] == 40,
+   '20 daily asks clear in 7 actions vs 20 clicks / 40 actions (-65% clicks, -82.5% keystrokes)', plan)
+ok(tasks.check(dict(T, triage=T['triage'] + [{'id': 'bad', 'kind': 'shield', 'rule': 'U2', 'label': 'x', 'match': 'kw=x', 'action': 'route', 'target': 'nobody', 'cue': 'shield', 'about': 'x'}])) != [],
+   'triage row targeting unknown person is refused')
+
 print('tasks gate: %d checks, %d failed' % (total, fails))
 sys.exit(1 if fails else 0)

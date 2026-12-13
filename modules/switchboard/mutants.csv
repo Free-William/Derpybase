@@ -75,3 +75,4 @@ page.html,"if(e.k!='batch'&&toasts<2){toast(e,s);toasts++}",,"the game layer (pa
 page.html,"function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(RM||!p)return;","function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(!p)return;","the game layer (page.html): every change answers back, and reduced motion keeps sound and captions: function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(RM||!p)retur"
 page.html,if(k=='m'||k=='M')setSound(!SND.on),if(k=='m'||k=='M')0,"the game layer (page.html): every change answers back, and reduced motion keeps sound and captions: if(k=='m'||k=='M')setSound(!SND.on)"
 pack/rules.csv,"status,claimed,done,result != ''","status,claimed,done,","the game layer (page.html): every change answers back, and reduced motion keeps sound and captions: status,claimed,done,result != ''"
+switchboard.py,"if parse_time(meta[""written_at""]) > horizon:",if False:,run 2.11: a future-dated file waits (it would pin the store clock)

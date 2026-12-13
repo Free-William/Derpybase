@@ -671,6 +671,7 @@ const NEXT_STEP = {
   'HOLD-UNKNOWN-CODE': 'Add the code to the key’s domain through the gate (a dictionary row), or reject it. Then retry_holds() releases only the holds that decision names.',
   'HOLD-BLANK': 'Declare what a blank means for this key (a blank_meaning row), or ask the source. A declared blank is admitted as null with its meaning in the dictionary.',
   'HOLD-CONFLICT': 'Decide which source row wins, as a recorded decision. Arrival order never decides.',
+  'HOLD-REVERSED-SPAN': 'The span ends (its last valid day) before it starts, so it covers no day. Ask the source for the right dates; F-F3 says it confers no coverage meanwhile.',
 };
 function renderGate(){
   if (!SEL.gate) SEL.gate = 'ELIG-A-EC';
@@ -981,7 +982,7 @@ function simulate(list){
     const rows = (IBY[b] || []).map(r => ({...r, v:intakeValue(r, adj)}));
     rows.sort((x, y) => { const kx = [x.e, x.a, x.vf || '', auto(x.o) ? 0 : 1, x.src, x.o, x.sr], ky = [y.e, y.a, y.vf || '', auto(y.o) ? 0 : 1, y.src, y.o, y.sr];
       for (let i = 0; i < 7; i++){ if (kx[i] < ky[i]) return -1; if (kx[i] > ky[i]) return 1; } return 0; });
-    const vals = new Map(); rows.forEach(r => { const k2 = r.e + '|' + r.a + '|' + (r.vf || ''); if (!vals.has(k2)) vals.set(k2, new Set()); vals.get(k2).add(r.v); });
+    const vals = new Map(); rows.forEach(r => { const k2 = r.e + '|' + r.a + '|' + (r.vf || ''); if (!vals.has(k2)) vals.set(k2, new Set()); vals.get(k2).add(JSON.stringify([r.v, r.vt || null])); });  // value and last valid day, as the kernel compares
     const overlay = new Map(), restated = new Set(), hl = [], out = {}, ba = {}, at = [];
     let adm = 0, held = 0, refusals = 0;
     const get = k2 => overlay.has(k2) ? overlay.get(k2) : store.get(k2);
@@ -995,7 +996,8 @@ function simulate(list){
         overlay.set(k2, {id:++seq, v, vt:r.vt, vf:r.vf, src:r.src, o:r.o, b, ap:auto(r.o) ? 'approved' : 'proposed', e:r.e, a:r.a}); adm++; mark(r, v, 'admitted');
       };
       const hold = (v, code) => { held++; hl.push({b, sr:r.sr, e:r.e, a:r.a, v, code, src:r.src}); mark(r, v, 'held ' + code); };
-      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ write(r.v); continue; }
+      if (r.vf && r.vt && r.vt < r.vf){ hold(r.v, 'HOLD-REVERSED-SPAN'); continue; }  // valid_to is the last valid day (spec 18.6); F-F3
+      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; } write(r.v); continue; }
       const t = T[r.a];
       if (!t){ refusals++; mark(r, r.v, 'refused'); continue; }
       if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; }
@@ -1375,7 +1377,7 @@ function setAdj(a, on){
 // against the kernel above), so the picture and the result can't disagree. A choice that blocks more data than it frees
 // is refused with what it would break, and "snap it in anyway" is the fix, so the cost is said before it lands. Snapping
 // and the cards are one state (CUR.on): flip a card and the piece moves; snap a piece and the card turns on.
-const CSNAP_SLOTS = [['HOLD-UNKNOWN-CODE', 'Unknown code'], ['HOLD-BLANK', 'Blank'], ['HOLD-CONFLICT', 'Conflict']];
+const CSNAP_SLOTS = [['HOLD-UNKNOWN-CODE', 'Unknown code'], ['HOLD-BLANK', 'Blank'], ['HOLD-CONFLICT', 'Conflict'], ['HOLD-REVERSED-SPAN', 'Reversed span']];
 function releasesOf(a, others){
   const b = simulate(others.filter(x => x !== a)), s = simulate(others.filter(x => x !== a).concat([a]));
   const newRef = s.refusedUnits.length - b.refusedUnits.length;
@@ -1449,7 +1451,7 @@ const RW = (() => {
 function rowOutcomes(list){ return simulate(list).oc; }
 
 const RWD = {   // the columns every row carries, as dimensions
-  outcome:{label:'What the gate did', order:['admitted', 'admitted, proposed', 'corroborated', 'unchanged', 'held HOLD-CONFLICT', 'held HOLD-BLANK', 'held HOLD-UNKNOWN-CODE', 'refused', 'refused with its unit', 'not staged'],
+  outcome:{label:'What the gate did', order:['admitted', 'admitted, proposed', 'corroborated', 'unchanged', 'held HOLD-CONFLICT', 'held HOLD-BLANK', 'held HOLD-UNKNOWN-CODE', 'held HOLD-REVERSED-SPAN', 'refused', 'refused with its unit', 'not staged'],
            col:o => ({admitted:'#1d7a4f', 'admitted, proposed':'#8a5a00', corroborated:'#6aa889', unchanged:'#b9b9c2', refused:'#6b1d14', 'refused with its unit':'#c98d86', 'not staged':'#e4e2dc'})[o] || '#b4372b',
            name:o => o.replace('held HOLD-', 'held · ')},
   payer:{label:'Who sent it', order:['BB', 'HW', 'EC', 'ALL'], col:p => SRC_COL[p], name:p => D.payers[p] || 'Reference (crosswalk)'},

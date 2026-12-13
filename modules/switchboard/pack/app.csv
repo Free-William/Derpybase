@@ -5,6 +5,7 @@ accent,#c2410c
 root_writer,will
 beat_minutes,15
 stale_minutes,45
+max_clock_skew_minutes,10
 quota_start_kb,10240
 quota_year_kb,102400
 play_goal,0.5

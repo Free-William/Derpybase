@@ -3,8 +3,8 @@
   "by": "semantic-layer/ux/pipeline_bridge.py",
   "kernel": "derpybase_mini v0.3",
   "policy": "pipeline-demo-v1 (approves supplied rows; inferred rows stay proposed)",
-  "store_rows": 21897,
-  "data_revision": 21897,
+  "store_rows": 21894,
+  "data_revision": 21894,
   "note": "Generated from a real kernel run on the frozen stage-A inputs. Never edit by hand. Not the flagship build."
  },
  "payers": {
@@ -36437,11 +36437,11 @@
    "src": "EC",
    "rows": 441,
    "reasons": [
-    "ECE-00001: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row",
+    "ECE-00001: valid interval '01/01/2024' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row",
     "ECE-00001: '05/14/1996' is not a valid date for 'dob'",
-    "ECE-00002: valid interval '12/31/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row",
+    "ECE-00002: valid interval '12/31/2024' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row",
     "ECE-00002: '12/31/2024' is not a valid date for 'dob'",
-    "ECE-00003: valid interval '01/01/2025' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row",
+    "ECE-00003: valid interval '01/01/2025' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row",
     "ECE-00003: '01/01/2025' is not a valid date for 'dob'"
    ],
    "n_reasons": 99
@@ -36450,8 +36450,8 @@
    "batch": "ELIG-A-EC.r2",
    "at": "2024-01-01T00:00:00Z",
    "ok": true,
-   "admitted": 412,
-   "held": 7,
+   "admitted": 409,
+   "held": 10,
    "note": "East Calder eligibility again, under D-PIPE-01 (a new batch: a retry may not change its input)",
    "kind": "eligibility",
    "src": "EC",
@@ -36856,7 +36856,7 @@
      "store, holds",
      "complete approved term; type; domain; conflicts held",
      "fail",
-     "ECE-00001: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: valid interval '12/31/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00002: '12/31/2024' is not a valid date for 'dob'; ECE-00003: valid interval '01/01/2025' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00003: '01/01/2025' is not a valid date for 'dob'; ECE-00004: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YY"
+     "ECE-00001: valid interval '01/01/2024' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row; ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: valid interval '12/31/2024' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row; ECE-00002: '12/31/2024' is not a valid date for 'dob'; ECE-00003: valid interval '01/01/2025' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row; ECE-00003: '01/01/2025' is not a valid date for 'dob'; ECE-00004: valid interval '01/01/2024' isn't a calendar date (YYYY-MM-DD) on '"
     ],
     [
      4,
@@ -36865,7 +36865,7 @@
      "",
      "nothing from the unit remains",
      "pass",
-     "rolled back: ECE-00001: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: valid interval "
+     "rolled back: ECE-00001: valid interval '01/01/2024' isn't a calendar date (YYYY-MM-DD) on 'coverage'; reported once per source row; ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: valid interval "
     ]
    ]
   },
@@ -36907,7 +36907,7 @@
      "store",
      "all or nothing",
      "pass",
-     "412 admitted, 7 held"
+     "409 admitted, 10 held"
     ]
    ]
   },
@@ -41117,13 +41117,13 @@
    "ELIG-A-EC.r2",
    "coverage",
    "admitted",
-   47
+   46
   ],
   [
    "ELIG-A-EC.r2",
    "coverage",
    "held",
-   2
+   3
   ],
   [
    "ELIG-A-EC.r2",
@@ -41153,19 +41153,25 @@
    "ELIG-A-EC.r2",
    "ec_aid_category",
    "admitted",
-   47
+   46
   ],
   [
    "ELIG-A-EC.r2",
    "ec_aid_category",
    "held",
-   2
+   3
   ],
   [
    "ELIG-A-EC.r2",
    "ec_elig_status",
    "admitted",
-   49
+   48
+  ],
+  [
+   "ELIG-A-EC.r2",
+   "ec_elig_status",
+   "held",
+   1
   ],
   [
    "ELIG-A-EC.r2",
@@ -41334,18 +41340,54 @@
   [
    5,
    "ELIG-A-EC.r2",
-   "ECE-00013",
-   "mbr:EC:EC00021693",
+   "ECE-00010",
+   "mbr:EC:EC00021616",
    "coverage",
-   "",
-   "HOLD-BLANK",
-   "blank with no declared meaning for 'coverage'",
+   "CHIP",
+   "HOLD-REVERSED-SPAN",
+   "valid interval [2024-09-30, 2024-09-01] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)",
    "2024-01-01T00:00:00Z",
    null
   ],
   [
    6,
    "ELIG-A-EC.r2",
+   "ECE-00010",
+   "mbr:EC:EC00021616",
+   "ec_aid_category",
+   "CHIP",
+   "HOLD-REVERSED-SPAN",
+   "valid interval [2024-09-30, 2024-09-01] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   7,
+   "ELIG-A-EC.r2",
+   "ECE-00010",
+   "mbr:EC:EC00021616",
+   "ec_elig_status",
+   "A",
+   "HOLD-REVERSED-SPAN",
+   "valid interval [2024-09-30, 2024-09-01] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   8,
+   "ELIG-A-EC.r2",
+   "ECE-00013",
+   "mbr:EC:EC00021693",
+   "coverage",
+   "",
+   "HOLD-BLANK",
+   "blank with no declared meaning for 'coverage'",
+   "2024-01-01T00:00:00Z",
+   null
+  ],
+  [
+   9,
+   "ELIG-A-EC.r2",
    "ECE-00013",
    "mbr:EC:EC00021693",
    "ec_aid_category",
@@ -41356,7 +41398,7 @@
    null
   ],
   [
-   7,
+   10,
    "ELIG-A-EC.r2",
    "ECE-00049",
    "mbr:EC:EC00024465",
@@ -41368,7 +41410,7 @@
    null
   ],
   [
-   8,
+   11,
    "ELIG-A-EC.r2",
    "ECE-00049",
    "mbr:EC:EC00024465",
@@ -41380,7 +41422,7 @@
    null
   ],
   [
-   9,
+   12,
    "CLM-EC-2024Q2",
    "ECL-000047-1",
    "line:EC:4024000001243@CLM-EC-2024Q2#47:1",
@@ -41392,7 +41434,7 @@
    null
   ],
   [
-   10,
+   13,
    "CLM-BB-2025Q1",
    "BBL-000194-1",
    "line:BB:BB002400885#v1:1",
@@ -45513,8 +45555,302 @@
     ],
     "ELIG-A-EC.r2": [
      1,
-     412,
-     7
+     409,
+     10
+    ],
+    "REF-A-MEMBER-CROSSWALK": [
+     1,
+     664,
+     0
+    ],
+    "CLM-BB-2024Q1": [
+     1,
+     651,
+     0
+    ],
+    "CLM-EC-2024Q1": [
+     1,
+     368,
+     0
+    ],
+    "CLM-HW-2024Q1": [
+     1,
+     546,
+     0
+    ],
+    "CLM-BB-2024Q2": [
+     1,
+     1233,
+     0
+    ],
+    "CLM-EC-2024Q2": [
+     1,
+     1100,
+     1
+    ],
+    "CLM-HW-2024Q2": [
+     1,
+     1149,
+     0
+    ],
+    "CLM-BB-2024Q3": [
+     1,
+     1172,
+     0
+    ],
+    "CLM-EC-2024Q3": [
+     1,
+     1053,
+     0
+    ],
+    "CLM-HW-2024Q3": [
+     1,
+     988,
+     0
+    ],
+    "CLM-BB-2024Q4": [
+     1,
+     1339,
+     0
+    ],
+    "CLM-EC-2024Q4": [
+     1,
+     690,
+     0
+    ],
+    "CLM-HW-2024Q4": [
+     1,
+     1112,
+     0
+    ],
+    "CLM-BB-2025Q1": [
+     1,
+     1277,
+     1
+    ],
+    "CLM-EC-2025Q1": [
+     1,
+     996,
+     0
+    ],
+    "CLM-HW-2025Q1": [
+     1,
+     1626,
+     0
+    ],
+    "CLM-BB-2025Q2": [
+     1,
+     1144,
+     0
+    ],
+    "CLM-EC-2025Q2": [
+     1,
+     731,
+     0
+    ],
+    "CLM-HW-2025Q2": [
+     1,
+     1229,
+     0
+    ],
+    "CLM-BB-2025Q3": [
+     1,
+     452,
+     0
+    ],
+    "CLM-EC-2025Q3": [
+     1,
+     355,
+     0
+    ],
+    "CLM-HW-2025Q3": [
+     1,
+     630,
+     0
+    ]
+   },
+   "holds": {
+    "HOLD-BLANK": 4,
+    "HOLD-CONFLICT": 3,
+    "HOLD-REVERSED-SPAN": 3,
+    "HOLD-UNKNOWN-CODE": 2
+   },
+   "approved": 21706,
+   "proposed": 4
+  },
+  "ec_status_alias": {
+   "batches": {
+    "DICT-PIPELINE": [
+     1,
+     185,
+     0
+    ],
+    "ELIG-A-BB": [
+     1,
+     489,
+     1
+    ],
+    "ELIG-A-HW": [
+     1,
+     306,
+     0
+    ],
+    "ELIG-A-EC": [
+     0,
+     0,
+     0
+    ],
+    "ELIG-A-EC.r2": [
+     1,
+     409,
+     10
+    ],
+    "REF-A-MEMBER-CROSSWALK": [
+     1,
+     664,
+     0
+    ],
+    "CLM-BB-2024Q1": [
+     1,
+     651,
+     0
+    ],
+    "CLM-EC-2024Q1": [
+     1,
+     368,
+     0
+    ],
+    "CLM-HW-2024Q1": [
+     1,
+     546,
+     0
+    ],
+    "CLM-BB-2024Q2": [
+     1,
+     1233,
+     0
+    ],
+    "CLM-EC-2024Q2": [
+     1,
+     1101,
+     0
+    ],
+    "CLM-HW-2024Q2": [
+     1,
+     1149,
+     0
+    ],
+    "CLM-BB-2024Q3": [
+     1,
+     1172,
+     0
+    ],
+    "CLM-EC-2024Q3": [
+     1,
+     1053,
+     0
+    ],
+    "CLM-HW-2024Q3": [
+     1,
+     988,
+     0
+    ],
+    "CLM-BB-2024Q4": [
+     1,
+     1339,
+     0
+    ],
+    "CLM-EC-2024Q4": [
+     1,
+     690,
+     0
+    ],
+    "CLM-HW-2024Q4": [
+     1,
+     1112,
+     0
+    ],
+    "CLM-BB-2025Q1": [
+     1,
+     1277,
+     1
+    ],
+    "CLM-EC-2025Q1": [
+     1,
+     996,
+     0
+    ],
+    "CLM-HW-2025Q1": [
+     1,
+     1626,
+     0
+    ],
+    "CLM-BB-2025Q2": [
+     1,
+     1144,
+     0
+    ],
+    "CLM-EC-2025Q2": [
+     1,
+     731,
+     0
+    ],
+    "CLM-HW-2025Q2": [
+     1,
+     1229,
+     0
+    ],
+    "CLM-BB-2025Q3": [
+     1,
+     452,
+     0
+    ],
+    "CLM-EC-2025Q3": [
+     1,
+     355,
+     0
+    ],
+    "CLM-HW-2025Q3": [
+     1,
+     630,
+     0
+    ]
+   },
+   "holds": {
+    "HOLD-BLANK": 4,
+    "HOLD-CONFLICT": 3,
+    "HOLD-REVERSED-SPAN": 3,
+    "HOLD-UNKNOWN-CODE": 2
+   },
+   "approved": 21706,
+   "proposed": 4
+  },
+  "aid_blank": {
+   "batches": {
+    "DICT-PIPELINE": [
+     1,
+     187,
+     0
+    ],
+    "ELIG-A-BB": [
+     1,
+     489,
+     1
+    ],
+    "ELIG-A-HW": [
+     1,
+     306,
+     0
+    ],
+    "ELIG-A-EC": [
+     0,
+     0,
+     0
+    ],
+    "ELIG-A-EC.r2": [
+     1,
+     413,
+     6
     ],
     "REF-A-MEMBER-CROSSWALK": [
      1,
@@ -45629,13 +45965,13 @@
    },
    "holds": {
     "HOLD-CONFLICT": 3,
-    "HOLD-BLANK": 4,
-    "HOLD-UNKNOWN-CODE": 2
+    "HOLD-REVERSED-SPAN": 3,
+    "HOLD-UNKNOWN-CODE": 3
    },
    "approved": 21709,
    "proposed": 4
   },
-  "ec_status_alias": {
+  "zip_pad": {
    "batches": {
     "DICT-PIPELINE": [
      1,
@@ -45659,7 +45995,7 @@
     ],
     "ELIG-A-EC.r2": [
      1,
-     412,
+     410,
      7
     ],
     "REF-A-MEMBER-CROSSWALK": [
@@ -45689,8 +46025,8 @@
     ],
     "CLM-EC-2024Q2": [
      1,
-     1101,
-     0
+     1100,
+     1
     ],
     "CLM-HW-2024Q2": [
      1,
@@ -45774,18 +46110,18 @@
     ]
    },
    "holds": {
-    "HOLD-UNKNOWN-CODE": 2,
-    "HOLD-CONFLICT": 3,
-    "HOLD-BLANK": 4
+    "HOLD-BLANK": 4,
+    "HOLD-REVERSED-SPAN": 3,
+    "HOLD-UNKNOWN-CODE": 3
    },
-   "approved": 21709,
+   "approved": 21706,
    "proposed": 4
   },
-  "aid_blank": {
+  "bb_susp": {
    "batches": {
     "DICT-PIPELINE": [
      1,
-     187,
+     185,
      0
     ],
     "ELIG-A-BB": [
@@ -45805,7 +46141,301 @@
     ],
     "ELIG-A-EC.r2": [
      1,
-     416,
+     409,
+     10
+    ],
+    "REF-A-MEMBER-CROSSWALK": [
+     1,
+     664,
+     0
+    ],
+    "CLM-BB-2024Q1": [
+     1,
+     651,
+     0
+    ],
+    "CLM-EC-2024Q1": [
+     1,
+     368,
+     0
+    ],
+    "CLM-HW-2024Q1": [
+     1,
+     546,
+     0
+    ],
+    "CLM-BB-2024Q2": [
+     1,
+     1233,
+     0
+    ],
+    "CLM-EC-2024Q2": [
+     1,
+     1100,
+     1
+    ],
+    "CLM-HW-2024Q2": [
+     1,
+     1149,
+     0
+    ],
+    "CLM-BB-2024Q3": [
+     1,
+     1172,
+     0
+    ],
+    "CLM-EC-2024Q3": [
+     1,
+     1053,
+     0
+    ],
+    "CLM-HW-2024Q3": [
+     1,
+     988,
+     0
+    ],
+    "CLM-BB-2024Q4": [
+     1,
+     1339,
+     0
+    ],
+    "CLM-EC-2024Q4": [
+     1,
+     690,
+     0
+    ],
+    "CLM-HW-2024Q4": [
+     1,
+     1112,
+     0
+    ],
+    "CLM-BB-2025Q1": [
+     1,
+     1278,
+     0
+    ],
+    "CLM-EC-2025Q1": [
+     1,
+     996,
+     0
+    ],
+    "CLM-HW-2025Q1": [
+     1,
+     1626,
+     0
+    ],
+    "CLM-BB-2025Q2": [
+     1,
+     1144,
+     0
+    ],
+    "CLM-EC-2025Q2": [
+     1,
+     731,
+     0
+    ],
+    "CLM-HW-2025Q2": [
+     1,
+     1229,
+     0
+    ],
+    "CLM-BB-2025Q3": [
+     1,
+     452,
+     0
+    ],
+    "CLM-EC-2025Q3": [
+     1,
+     355,
+     0
+    ],
+    "CLM-HW-2025Q3": [
+     1,
+     630,
+     0
+    ]
+   },
+   "holds": {
+    "HOLD-BLANK": 4,
+    "HOLD-CONFLICT": 3,
+    "HOLD-REVERSED-SPAN": 3,
+    "HOLD-UNKNOWN-CODE": 2
+   },
+   "approved": 21706,
+   "proposed": 4
+  },
+  "strict_policy": {
+   "batches": {
+    "DICT-PIPELINE": [
+     1,
+     185,
+     0
+    ],
+    "ELIG-A-BB": [
+     1,
+     489,
+     1
+    ],
+    "ELIG-A-HW": [
+     1,
+     306,
+     0
+    ],
+    "ELIG-A-EC": [
+     0,
+     0,
+     0
+    ],
+    "ELIG-A-EC.r2": [
+     1,
+     409,
+     10
+    ],
+    "REF-A-MEMBER-CROSSWALK": [
+     1,
+     664,
+     0
+    ],
+    "CLM-BB-2024Q1": [
+     1,
+     651,
+     0
+    ],
+    "CLM-EC-2024Q1": [
+     1,
+     368,
+     0
+    ],
+    "CLM-HW-2024Q1": [
+     1,
+     546,
+     0
+    ],
+    "CLM-BB-2024Q2": [
+     1,
+     1233,
+     0
+    ],
+    "CLM-EC-2024Q2": [
+     1,
+     1100,
+     1
+    ],
+    "CLM-HW-2024Q2": [
+     1,
+     1149,
+     0
+    ],
+    "CLM-BB-2024Q3": [
+     1,
+     1172,
+     0
+    ],
+    "CLM-EC-2024Q3": [
+     1,
+     1053,
+     0
+    ],
+    "CLM-HW-2024Q3": [
+     1,
+     988,
+     0
+    ],
+    "CLM-BB-2024Q4": [
+     1,
+     1339,
+     0
+    ],
+    "CLM-EC-2024Q4": [
+     1,
+     690,
+     0
+    ],
+    "CLM-HW-2024Q4": [
+     1,
+     1112,
+     0
+    ],
+    "CLM-BB-2025Q1": [
+     1,
+     1277,
+     1
+    ],
+    "CLM-EC-2025Q1": [
+     1,
+     996,
+     0
+    ],
+    "CLM-HW-2025Q1": [
+     1,
+     1626,
+     0
+    ],
+    "CLM-BB-2025Q2": [
+     1,
+     1144,
+     0
+    ],
+    "CLM-EC-2025Q2": [
+     1,
+     731,
+     0
+    ],
+    "CLM-HW-2025Q2": [
+     1,
+     1229,
+     0
+    ],
+    "CLM-BB-2025Q3": [
+     1,
+     452,
+     0
+    ],
+    "CLM-EC-2025Q3": [
+     1,
+     355,
+     0
+    ],
+    "CLM-HW-2025Q3": [
+     1,
+     630,
+     0
+    ]
+   },
+   "holds": {
+    "HOLD-BLANK": 4,
+    "HOLD-CONFLICT": 3,
+    "HOLD-REVERSED-SPAN": 3,
+    "HOLD-UNKNOWN-CODE": 3
+   },
+   "approved": 0,
+   "proposed": 21709
+  },
+  "all_fixes": {
+   "batches": {
+    "DICT-PIPELINE": [
+     1,
+     187,
+     0
+    ],
+    "ELIG-A-BB": [
+     1,
+     490,
+     0
+    ],
+    "ELIG-A-HW": [
+     1,
+     306,
+     0
+    ],
+    "ELIG-A-EC": [
+     0,
+     0,
+     0
+    ],
+    "ELIG-A-EC.r2": [
+     1,
+     414,
      3
     ],
     "REF-A-MEMBER-CROSSWALK": [
@@ -45835,588 +46465,6 @@
     ],
     "CLM-EC-2024Q2": [
      1,
-     1100,
-     1
-    ],
-    "CLM-HW-2024Q2": [
-     1,
-     1149,
-     0
-    ],
-    "CLM-BB-2024Q3": [
-     1,
-     1172,
-     0
-    ],
-    "CLM-EC-2024Q3": [
-     1,
-     1053,
-     0
-    ],
-    "CLM-HW-2024Q3": [
-     1,
-     988,
-     0
-    ],
-    "CLM-BB-2024Q4": [
-     1,
-     1339,
-     0
-    ],
-    "CLM-EC-2024Q4": [
-     1,
-     690,
-     0
-    ],
-    "CLM-HW-2024Q4": [
-     1,
-     1112,
-     0
-    ],
-    "CLM-BB-2025Q1": [
-     1,
-     1277,
-     1
-    ],
-    "CLM-EC-2025Q1": [
-     1,
-     996,
-     0
-    ],
-    "CLM-HW-2025Q1": [
-     1,
-     1626,
-     0
-    ],
-    "CLM-BB-2025Q2": [
-     1,
-     1144,
-     0
-    ],
-    "CLM-EC-2025Q2": [
-     1,
-     731,
-     0
-    ],
-    "CLM-HW-2025Q2": [
-     1,
-     1229,
-     0
-    ],
-    "CLM-BB-2025Q3": [
-     1,
-     452,
-     0
-    ],
-    "CLM-EC-2025Q3": [
-     1,
-     355,
-     0
-    ],
-    "CLM-HW-2025Q3": [
-     1,
-     630,
-     0
-    ]
-   },
-   "holds": {
-    "HOLD-UNKNOWN-CODE": 3,
-    "HOLD-CONFLICT": 3
-   },
-   "approved": 21712,
-   "proposed": 4
-  },
-  "zip_pad": {
-   "batches": {
-    "DICT-PIPELINE": [
-     1,
-     185,
-     0
-    ],
-    "ELIG-A-BB": [
-     1,
-     489,
-     1
-    ],
-    "ELIG-A-HW": [
-     1,
-     306,
-     0
-    ],
-    "ELIG-A-EC": [
-     0,
-     0,
-     0
-    ],
-    "ELIG-A-EC.r2": [
-     1,
-     413,
-     4
-    ],
-    "REF-A-MEMBER-CROSSWALK": [
-     1,
-     664,
-     0
-    ],
-    "CLM-BB-2024Q1": [
-     1,
-     651,
-     0
-    ],
-    "CLM-EC-2024Q1": [
-     1,
-     368,
-     0
-    ],
-    "CLM-HW-2024Q1": [
-     1,
-     546,
-     0
-    ],
-    "CLM-BB-2024Q2": [
-     1,
-     1233,
-     0
-    ],
-    "CLM-EC-2024Q2": [
-     1,
-     1100,
-     1
-    ],
-    "CLM-HW-2024Q2": [
-     1,
-     1149,
-     0
-    ],
-    "CLM-BB-2024Q3": [
-     1,
-     1172,
-     0
-    ],
-    "CLM-EC-2024Q3": [
-     1,
-     1053,
-     0
-    ],
-    "CLM-HW-2024Q3": [
-     1,
-     988,
-     0
-    ],
-    "CLM-BB-2024Q4": [
-     1,
-     1339,
-     0
-    ],
-    "CLM-EC-2024Q4": [
-     1,
-     690,
-     0
-    ],
-    "CLM-HW-2024Q4": [
-     1,
-     1112,
-     0
-    ],
-    "CLM-BB-2025Q1": [
-     1,
-     1277,
-     1
-    ],
-    "CLM-EC-2025Q1": [
-     1,
-     996,
-     0
-    ],
-    "CLM-HW-2025Q1": [
-     1,
-     1626,
-     0
-    ],
-    "CLM-BB-2025Q2": [
-     1,
-     1144,
-     0
-    ],
-    "CLM-EC-2025Q2": [
-     1,
-     731,
-     0
-    ],
-    "CLM-HW-2025Q2": [
-     1,
-     1229,
-     0
-    ],
-    "CLM-BB-2025Q3": [
-     1,
-     452,
-     0
-    ],
-    "CLM-EC-2025Q3": [
-     1,
-     355,
-     0
-    ],
-    "CLM-HW-2025Q3": [
-     1,
-     630,
-     0
-    ]
-   },
-   "holds": {
-    "HOLD-UNKNOWN-CODE": 3,
-    "HOLD-BLANK": 4
-   },
-   "approved": 21709,
-   "proposed": 4
-  },
-  "bb_susp": {
-   "batches": {
-    "DICT-PIPELINE": [
-     1,
-     185,
-     0
-    ],
-    "ELIG-A-BB": [
-     1,
-     489,
-     1
-    ],
-    "ELIG-A-HW": [
-     1,
-     306,
-     0
-    ],
-    "ELIG-A-EC": [
-     0,
-     0,
-     0
-    ],
-    "ELIG-A-EC.r2": [
-     1,
-     412,
-     7
-    ],
-    "REF-A-MEMBER-CROSSWALK": [
-     1,
-     664,
-     0
-    ],
-    "CLM-BB-2024Q1": [
-     1,
-     651,
-     0
-    ],
-    "CLM-EC-2024Q1": [
-     1,
-     368,
-     0
-    ],
-    "CLM-HW-2024Q1": [
-     1,
-     546,
-     0
-    ],
-    "CLM-BB-2024Q2": [
-     1,
-     1233,
-     0
-    ],
-    "CLM-EC-2024Q2": [
-     1,
-     1100,
-     1
-    ],
-    "CLM-HW-2024Q2": [
-     1,
-     1149,
-     0
-    ],
-    "CLM-BB-2024Q3": [
-     1,
-     1172,
-     0
-    ],
-    "CLM-EC-2024Q3": [
-     1,
-     1053,
-     0
-    ],
-    "CLM-HW-2024Q3": [
-     1,
-     988,
-     0
-    ],
-    "CLM-BB-2024Q4": [
-     1,
-     1339,
-     0
-    ],
-    "CLM-EC-2024Q4": [
-     1,
-     690,
-     0
-    ],
-    "CLM-HW-2024Q4": [
-     1,
-     1112,
-     0
-    ],
-    "CLM-BB-2025Q1": [
-     1,
-     1278,
-     0
-    ],
-    "CLM-EC-2025Q1": [
-     1,
-     996,
-     0
-    ],
-    "CLM-HW-2025Q1": [
-     1,
-     1626,
-     0
-    ],
-    "CLM-BB-2025Q2": [
-     1,
-     1144,
-     0
-    ],
-    "CLM-EC-2025Q2": [
-     1,
-     731,
-     0
-    ],
-    "CLM-HW-2025Q2": [
-     1,
-     1229,
-     0
-    ],
-    "CLM-BB-2025Q3": [
-     1,
-     452,
-     0
-    ],
-    "CLM-EC-2025Q3": [
-     1,
-     355,
-     0
-    ],
-    "CLM-HW-2025Q3": [
-     1,
-     630,
-     0
-    ]
-   },
-   "holds": {
-    "HOLD-UNKNOWN-CODE": 2,
-    "HOLD-CONFLICT": 3,
-    "HOLD-BLANK": 4
-   },
-   "approved": 21709,
-   "proposed": 4
-  },
-  "strict_policy": {
-   "batches": {
-    "DICT-PIPELINE": [
-     1,
-     185,
-     0
-    ],
-    "ELIG-A-BB": [
-     1,
-     489,
-     1
-    ],
-    "ELIG-A-HW": [
-     1,
-     306,
-     0
-    ],
-    "ELIG-A-EC": [
-     0,
-     0,
-     0
-    ],
-    "ELIG-A-EC.r2": [
-     1,
-     412,
-     7
-    ],
-    "REF-A-MEMBER-CROSSWALK": [
-     1,
-     664,
-     0
-    ],
-    "CLM-BB-2024Q1": [
-     1,
-     651,
-     0
-    ],
-    "CLM-EC-2024Q1": [
-     1,
-     368,
-     0
-    ],
-    "CLM-HW-2024Q1": [
-     1,
-     546,
-     0
-    ],
-    "CLM-BB-2024Q2": [
-     1,
-     1233,
-     0
-    ],
-    "CLM-EC-2024Q2": [
-     1,
-     1100,
-     1
-    ],
-    "CLM-HW-2024Q2": [
-     1,
-     1149,
-     0
-    ],
-    "CLM-BB-2024Q3": [
-     1,
-     1172,
-     0
-    ],
-    "CLM-EC-2024Q3": [
-     1,
-     1053,
-     0
-    ],
-    "CLM-HW-2024Q3": [
-     1,
-     988,
-     0
-    ],
-    "CLM-BB-2024Q4": [
-     1,
-     1339,
-     0
-    ],
-    "CLM-EC-2024Q4": [
-     1,
-     690,
-     0
-    ],
-    "CLM-HW-2024Q4": [
-     1,
-     1112,
-     0
-    ],
-    "CLM-BB-2025Q1": [
-     1,
-     1277,
-     1
-    ],
-    "CLM-EC-2025Q1": [
-     1,
-     996,
-     0
-    ],
-    "CLM-HW-2025Q1": [
-     1,
-     1626,
-     0
-    ],
-    "CLM-BB-2025Q2": [
-     1,
-     1144,
-     0
-    ],
-    "CLM-EC-2025Q2": [
-     1,
-     731,
-     0
-    ],
-    "CLM-HW-2025Q2": [
-     1,
-     1229,
-     0
-    ],
-    "CLM-BB-2025Q3": [
-     1,
-     452,
-     0
-    ],
-    "CLM-EC-2025Q3": [
-     1,
-     355,
-     0
-    ],
-    "CLM-HW-2025Q3": [
-     1,
-     630,
-     0
-    ]
-   },
-   "holds": {
-    "HOLD-UNKNOWN-CODE": 3,
-    "HOLD-CONFLICT": 3,
-    "HOLD-BLANK": 4
-   },
-   "approved": 0,
-   "proposed": 21712
-  },
-  "all_fixes": {
-   "batches": {
-    "DICT-PIPELINE": [
-     1,
-     187,
-     0
-    ],
-    "ELIG-A-BB": [
-     1,
-     490,
-     0
-    ],
-    "ELIG-A-HW": [
-     1,
-     306,
-     0
-    ],
-    "ELIG-A-EC": [
-     0,
-     0,
-     0
-    ],
-    "ELIG-A-EC.r2": [
-     1,
-     417,
-     0
-    ],
-    "REF-A-MEMBER-CROSSWALK": [
-     1,
-     664,
-     0
-    ],
-    "CLM-BB-2024Q1": [
-     1,
-     651,
-     0
-    ],
-    "CLM-EC-2024Q1": [
-     1,
-     368,
-     0
-    ],
-    "CLM-HW-2024Q1": [
-     1,
-     546,
-     0
-    ],
-    "CLM-BB-2024Q2": [
-     1,
-     1233,
-     0
-    ],
-    "CLM-EC-2024Q2": [
-     1,
      1101,
      0
     ],
@@ -46501,8 +46549,10 @@
      0
     ]
    },
-   "holds": {},
-   "approved": 21716,
+   "holds": {
+    "HOLD-REVERSED-SPAN": 3
+   },
+   "approved": 21713,
    "proposed": 4
   }
  },

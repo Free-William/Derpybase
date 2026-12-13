@@ -150,7 +150,26 @@ MUTATIONS = [
      '        for h in engine_holds:\n            held += _hold(', '        for h in ():\n            held += _hold('),
     ("run 2.12: the name type accepts anything",
      '        return bool(NAME_RE.fullmatch(value))', '        return True'),
+    ("hostile BEAST-DEC13-03: engine holds left out of the retry hash",
+     '    if engine_holds:   # hostile hunt BEAST-DEC13-03', '    if False:   # hostile hunt BEAST-DEC13-03'),
+    ("hostile GEMINI-HH-03: a conflict hold hides a wrong type",
+     '            if value is not None and value.strip() != "" and not _type_ok(term["type"], value):',
+     '            if False:'),
+    ("hostile BEAST-DEC13-02: approving a type skips stored values",
+     '                if misfits:   # hostile hunt BEAST-DEC13-02', '                if False:   # hostile hunt BEAST-DEC13-02'),
+    ("hostile GEMINI-HH-05: a retry may stage into a used batch",
+     '                    (new_batch_id, new_batch_id)).fetchone():', '                    (new_batch_id, new_batch_id)).fetchone() and False:'),
+    ("hostile GEMINI-HH-04: reads compare times in the caller's shape",
+     '    if latest and len(latest) != len(recorded_at):', '    if False:'),
+    ("hostile GEMINI-HH-04: impossible read times are read as text",
+     '    if not isinstance(recorded_at, str) or not TIME_RE.fullmatch(recorded_at) or not _real_time(recorded_at):',
+     '    if not isinstance(recorded_at, str):'),
+    ("hostile GEMINI-HH-04: impossible valid dates are read as text",
+     '    if valid_on is not None and not _type_ok("date", valid_on):', '    if False:'),
+    ("hostile GEMINI-HH-01: the approved view at a past time keeps proposals",
+     '    if require_approved:\n        have', '    if False:\n        have'),
 ]
+
 
 # Second replacements for mutations that need two edits.
 EXTRA = {"v0.3.2: the backdating check reads admissions only": [

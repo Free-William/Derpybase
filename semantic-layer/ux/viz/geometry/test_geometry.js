@@ -64,7 +64,7 @@ check('a mark with no mark layer', refusedWith(zz('zz,Z,G,xy,,measures:1,1,toolt
 check('a rows mark may not replace a code mark', refusedWith(zz('bar,Z,G,xy,,measures:1,1,tooltip,drawn,drawn,,,why', 'bar,1,circle,cell,mark,,"cx=x; cy=y; r=3",fill=color,w'), /already has a mark of that name written in code/));
 check('an unknown state treatment', refusedWith(withRow('states', 'weird,sparkle,why'), /unknown treatment "sparkle"/));
 check('an unknown need test', refusedWith(withRow('needs', 'x,vibes,"says",why'), /unknown test "vibes"/));
-check('a refused load installs nothing', (() => { const before = Object.keys(DV.MARKS).length; G.install(zz('zz,Z,G,spiral,,measures:1,1,tooltip,drawn,drawn,,,why', okLayer)); return Object.keys(DV.MARKS).length === before && !DV.MARKS.zz; })());
+check('a refused load installs nothing', (() => { try { const before = Object.keys(DV.MARKS).length; G.install(zz('zz,Z,G,spiral,,measures:1,1,tooltip,drawn,drawn,,,why', okLayer)); return Object.keys(DV.MARKS).length === before && !DV.MARKS.zz; } catch (e) { return false; } })());
 
 // ---------------------------------------------------------------- the frame: seasons x crops, every state
 const seasons = ['Spring', 'Summer', 'Fall'];

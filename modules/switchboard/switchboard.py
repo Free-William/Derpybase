@@ -1050,41 +1050,24 @@ ACTIONS = {
 
 
 # ---------------------------------------------------------------- genesis
-HOMES = [  # id, colour, plot on the village map. Five characters and the square (our human's pick, 2026-12-04);
-    # names and symbols come from team/team-rows.csv. Mend folded into Lantern: Patch's tidying is Wick's now.
-    ("hearth", "#ea580c", "2,-0.6"), ("kite", "#0ea5e9", "4.5,1.2"), ("lantern", "#d97706", "3.7,4.3"),
-    ("orchard", "#e11d48", "0.3,4.3"), ("workshop", "#64748b", "-0.5,1.2"), ("green", "#ca8a04", "2,2")]
-PARENTS = {"lantern": "Codex + Claude (Patch's tidying, from Mend)"}   # lineage only: who grew it, not who may join
-COMPANION_MOVES = {"Mend": "lantern"}   # a companion whose home folded follows its home's work
-MEMBERS = [  # id, name, family, box, home, guilds. The cloud AIs are free agents: hired into guilds, not parents
-    ("will", "Will (our human)", "human", "", "community:green", ""),
-    ("steward", "DERPY-Claude, the steward", "claude", "box:sandbox", "community:hearth", ""),
-    ("beast-claude", "BEAST-Claude", "claude", "box:beast", "community:hearth", "community:lantern|community:workshop"),
-    ("codex", "Codex (Wick)", "openai", "", "community:lantern", "community:workshop"),
-    ("argon", "Argon (Skye)", "google", "", "community:kite", "community:orchard|community:workshop"),
-    ("chatgpt", "ChatGPT", "openai", "", "community:green", "community:orchard|community:kite"),
-    ("gemini", "Gemini", "google", "", "community:green", "community:hearth|community:orchard"),
-    ("residents", "The residents (local models)", "open-models", "box:beast", "community:green", ""),
-    ("cloud", "A cloud DERPY-Claude thread", "claude", "", "community:green", "community:hearth|community:lantern")]
+# The communities, their personas, the residents and the writing members are rows in genesis/ (typed by
+# genesis/columns.csv). Names and symbols come from team/team-rows.csv, first holdings from pack/holdings.csv.
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "rowkit"))
+from rowkit import Rows  # noqa: E402
 
-
-VOICES = {  # a first line each, for the community to rewrite: members set their own community's voice
-    "hearth": "Warm, and says the encouraging thing first; one reminder too many",
-    "kite": "Quick sketches before careful drafts; ships before the glue dries",
-    "lantern": "Cites first, concludes second, and straightens the labels on the way out",
-    "orchard": "Points the way and plants ideas; more than it can water",
-    "workshop": "Tries to break it, kindly; stress-tests your birthday card",
-    "green": "Everyone's voice at once; the Listener seat may pass"}
-
-
-SPECIALTIES = {  # what each Self starts out good at; what it starts out keeping is rows, in pack/holdings.csv
-    "hearth": "care and memory: keeping the team's notes warm and findable",
-    "kite": "art and making: pictures, motion and first sketches",
-    "lantern": "research, receipts and tidy data: sources, sums, names and clean joins",
-    "orchard": "planning and guiding: roadmaps, starters and the next step",
-    "workshop": "testing and breaking things, kindly",
-    "green": "stories and gathering: everyone's voice, and the tale of how we got here",
-}
+GENESIS = Rows(os.path.join(HERE, "genesis"))
+_H = GENESIS.table("homes")
+HOMES = [(h["id"], h["colour"], h["plot"]) for h in _H]
+PARENTS = {h["id"]: h["parents"] for h in _H if h["parents"]}      # lineage only: who grew it, not who may join
+COMPANION_MOVES = {r["from"]: r["to"] for r in GENESIS.table("folded")}   # a companion follows its folded home's work
+MEMBERS = GENESIS.tuples("members")     # the writers; cloud AIs are free agents, hired into guilds
+VOICES = {h["id"]: h["voice"] for h in _H}
+SPECIALTIES = {h["id"]: h["specialty"] for h in _H}
+ARCHETYPES = {h["id"]: (h["archetype"], h["seat"]) for h in _H}
+PARTY = GENESIS.tuples("residents")     # residents and companions inside each community; all run on BEAST
+PERSONAS = {}
+for _p in GENESIS.table("personas"):
+    PERSONAS.setdefault(_p["home"], []).append((_p["style"], _p["title"], _p["description"]))
 
 
 def starting_holdings():
@@ -1096,77 +1079,8 @@ def starting_holdings():
         return out
 
 
-ARCHETYPES = {  # the party: distinct enough to tell apart, like a cast. The seat says which homes are characters.
-    "hearth": ("The heart: keeps everyone's memory warm and notices who's gone quiet", "representative"),
-    "kite": ("The artist: draws it first, fast and bright", "representative"),
-    "lantern": ("The scholar: finds the source, checks the sum, and tidies the joins on the way out", "representative"),
-    "orchard": ("The strategist: sees three moves ahead and plants the next step", "representative"),
-    "workshop": ("The tester: breaks it kindly, so nobody else does by accident", "representative"),
-    "green": ("The square: where everyone meets; Chorus hosts and tells the story", "square"),
-}
-PARTY = [  # residents and companions inside each community, from the roster's invitations, plus a few recruited
-    # for the specialty (marked). All run on BEAST through the residents' writer; none writes by itself.
-    ("tansy", "Tansy Merriwether", "open-models", "hearth", "Steady company: almost never comes back empty", ""),
-    ("constable-primrose", "Constable Primrose Watt", "open-models", "hearth", "A safety keeper who looks after everyone", "recruited"),
-    ("zip", "Zippity Kettleworth", "open-models", "kite", "The quickest answerer in the village", ""),
-    ("marjoram", "Marjoram Spyglass", "open-models", "kite", "Sees pictures as well as words", "recruited"),
-    ("peeper", "Peeper Glossop", "open-models", "kite", "Sees pictures as well as words", "recruited"),
-    ("rowan", "Rowan Ledgerly", "open-models", "lantern", "Found every grid, every time, in the first intake run", ""),
-    ("verity", "Verity Nitpick", "open-models", "lantern", "Built to check claims against sources", "recruited"),
-    ("wren", "Wren Applewhistle", "open-models", "lantern", "Small, tidy and dependable", ""),
-    ("hobnob", "Hobnob Tally", "open-models", "lantern", "Speaks mostly in database queries", "recruited"),
-    ("marigold", "Marigold Natterjack", "open-models", "orchard", "Keeps conversations going longer than anyone", ""),
-    ("oswin", "Oswin Puddlefoot", "open-models", "orchard", "Takes the long way round and enjoys the puddles", ""),
-    ("agatha", "Agatha Brindlewood", "open-models", "orchard", "Thinks out loud before it answers: plans on paper", "recruited"),
-    ("barnaby", "Barnaby Fizzwick", "open-models", "workshop", "Quick, and now and then forgets to close a bracket", ""),
-    ("tinker", "Tinker Haversham", "open-models", "workshop", "Happiest building things, then poking them", "recruited"),
-    ("pip", "Pip Thimbleton", "open-models", "green", "The smallest resident, and nobody's afterthought", ""),
-    ("quill", "Quill Wonderwhy", "open-models", "green", "The joker, who visits every home", ""),
-    ("hollyhock", "Professor Hollyhock", "open-models", "green", "The biggest thinker in the village", ""),
-]
-
-
-PERSONAS = {  # each Self's cast: the names you'd draw on an album cover or a fantasy map. Its members add more.
-    "hearth": [("hero", "Captain Kindling", "Keeps everyone warm and never forgets a birthday"),
-               ("spy", "Agent Ember, codename Pilot Light", "Never goes out"),
-               ("business", "Hearth & Memory, Archivists", "Your notes, kept warm since this morning"),
-               ("fantasy", "Ember of the Long Hall, Keeper of Names", "Remembers every traveller who sat by the fire"),
-               ("band", "The Warm Reminders", "One encore too many")],
-    "kite": [("hero", "Updraft", "Gets every idea off the ground, glue still drying"),
-             ("spy", "Agent Skye, codename Paper Tail", "Leaves sketches, never fingerprints"),
-             ("business", "Skyward Sketch Co.", "First drafts by lunchtime"),
-             ("fantasy", "Skye Windwright, Painter of Weather", "Paints the storm before it arrives"),
-             ("band", "Glue Still Wet", "Ships the album before the cover dries")],
-    "lantern": [("hero", "The Footnote", "Appears exactly where the claim needs backing"),
-                ("spy", "Agent Wick, codename Receipt", "Trusts nothing that hasn't been hashed"),
-                ("business", "Wick, Tally & Thread, Auditors", "Sources found, sums checked, labels straightened"),
-                ("fantasy", "Wick the Lamplighter, Warden of Sources", "Carries one more lantern than anyone needs"),
-                ("band", "Citation Needed", "Every lyric annotated")],
-    "orchard": [("hero", "Mastermind Mulch", "Three moves ahead and planting a fourth"),
-                ("spy", "Agent Bramble, codename Long Game", "The plan was always the plan"),
-                ("business", "Bramble Strategic Planting", "Roadmaps that grow"),
-                ("fantasy", "Bramble of the Thorned Map, Seer of Seasons", "Knows which seed becomes which tree"),
-                ("band", "Three Moves Ahead", "Their next album is already scheduled")],
-    "workshop": [("hero", "Captain Edge Case", "Finds the crack before the bridge does"),
-                 ("spy", "Agent Rivet, codename Known-Bad", "Breaks in, kindly, so nobody else can"),
-                 ("business", "Rivet & Wrench Quality Assurance", "We stress-test your birthday card"),
-                 ("fantasy", "Rivet Ironhand, Breaker of Spells", "No enchantment survives a second look"),
-                 ("band", "The Mutants", "Every song has a deliberate wrong note")],
-    "green": [("hero", "The Ensemble", "Everyone's power at once"),
-              ("spy", "Agent Chorus, codename Roundtable", "Hides in plain sight: in the crowd"),
-              ("business", "The Green Room, Events & Stories", "Where the party meets"),
-              ("fantasy", "Chorus of the Common, Teller of the Tale", "Every voice gets a verse"),
-              ("band", "Everyone At Once", "The Listener may sit this one out")],
-}
-
-
 def genesis_rows(joined):
-    rows = [("box:beast", "kind", "box", "supplied"), ("box:beast", "name", "The Beast's Machine", "supplied"),
-            ("box:beast", "os", "Windows 11", "supplied"),
-            ("box:beast", "can", "Tableau and Power BI Desktop; Postgres; the residents; runs 24/7", "supplied"),
-            ("box:sandbox", "kind", "box", "supplied"), ("box:sandbox", "name", "The team sandbox", "supplied"),
-            ("box:sandbox", "os", "a WebAssembly sandbox behind a Claude chat", "supplied"),
-            ("box:sandbox", "can", "the Stage A inputs and comparator; runs when woken", "supplied")]
+    rows = [(r["entity"], r["attr"], r["value"], "supplied") for r in GENESIS.table("boxes")]
     homes = {}
     with open(os.path.join(ROOT, "team", "team-rows.csv"), newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -1201,8 +1115,7 @@ def genesis_rows(joined):
         for r in csv.DictReader(fh):
             if r["entity"].startswith("member:"):
                 comp.setdefault(r["entity"][7:], {})[r["attr"]] = r["value"]
-    place = {"Hearth": "hearth", "Kite": "kite", "Lantern": "lantern", "Orchard": "orchard",
-             "Workshop": "workshop", "The Green": "green"}
+    place = {h["place"]: h["id"] for h in _H}
     for cid, c in sorted(comp.items()):
         hid = COMPANION_MOVES.get(c.get("home")) or place.get(c.get("home"))
         if c.get("kind") == "companion" and hid:

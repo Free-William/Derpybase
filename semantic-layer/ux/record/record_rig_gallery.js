@@ -86,10 +86,10 @@ const {open} = require('./capture');
   await step(4600, () => p.evaluate(style => {
     const R = window.FEEL_ROWS.work_styles, base = R.find(r => r.style === 'studio'), me = R.find(r => r.style === style) || base;
     const skip = new Set(['style', 'name', 'suits']), diff = Object.keys(base).filter(k => !skip.has(k) && me[k] !== base[k]);
-    const esc = FORMS.esc, c = document.createElement('div'); c.id = 'recrows';
+    const c = document.createElement('div'); c.id = 'recrows';
     c.style.cssText = 'position:fixed;left:50%;top:54%;transform:translate(-50%,-50%);z-index:99998;width:min(1080px,92vw);background:rgba(14,14,24,.96);color:#f4f4fa;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45),0 30px 80px rgba(0,0,0,.7);padding:22px 30px;font:600 25px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none;opacity:0;transition:opacity .35s';
-    c.innerHTML = `<div style="font:700 30px/1.2 system-ui,sans-serif;margin-bottom:12px">${diff.length ? `${diff.length} cells in one row` : 'The row every room starts from'}<span style="display:block;font:500 21px/1.3 system-ui,sans-serif;opacity:.75;margin-top:4px">feel/work_styles.csv · ${esc(style)} ${diff.length ? 'vs studio' : ''}</span></div>`
-      + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 36px">${(diff.length ? diff : ['menu', 'hover', 'lift', 'deck', 'shell', 'rig']).map(k => `<div><span style="color:#9fa0c0">${esc(k)}</span> ${diff.length ? `<s style="opacity:.55">${esc(base[k])}</s> → ` : ''}<b style="color:#ffd23f">${esc(me[k])}</b></div>`).join('')}</div>`
+    c.innerHTML = `<div style="font:700 30px/1.2 system-ui,sans-serif;margin-bottom:12px">${diff.length ? `${diff.length} cells in one row` : 'The row every room starts from'}<span style="display:block;font:500 21px/1.3 system-ui,sans-serif;opacity:.75;margin-top:4px">feel/work_styles.csv · ${FORMS.esc(style)} ${diff.length ? 'vs studio' : ''}</span></div>`
+      + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 36px">${(diff.length ? diff : ['menu', 'hover', 'lift', 'deck', 'shell', 'rig']).map(k => `<div><span style="color:#9fa0c0">${FORMS.esc(k)}</span> ${diff.length ? `<s style="opacity:.55">${FORMS.esc(base[k])}</s> → ` : ''}<b style="color:#ffd23f">${FORMS.esc(me[k])}</b></div>`).join('')}</div>`
       + `<div style="font:500 21px/1.3 system-ui,sans-serif;opacity:.8;margin-top:14px">Same data, same answer. No code changed.</div>`;
     document.body.appendChild(c); requestAnimationFrame(() => { c.style.opacity = '1'; });
   }, tag));

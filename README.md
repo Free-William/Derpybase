@@ -204,6 +204,7 @@ We don't need any more data centers making models until we know what to make. It
 | Use your own AI with it | [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a model on your own computer, or a cloud model with your own key, right in Studio's ask box | 5 min |
 | Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed, and where "process, not models" is truest | 5 min |
 | Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
+| See how it got here | [The history](modules/history/README.md): a dated timeline of ideas, rules and discoveries, and each ask traced to its pull requests, the checks that ran and what slowed it down | 15 min |
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
 | Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 

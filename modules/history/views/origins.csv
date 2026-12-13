@@ -1,0 +1,600 @@
+at,kind,ref,title
+2026-11-30T01:31:18Z,ask,thread:VuL1iiAwWCZCJFMepBiZqq,Explore what's interesting in derpybase
+2026-11-30T16:48:33Z,ask,thread:A9su7X4oj3rXZCjLg1yqP9,Design DERPYbase semantic layer architecture
+2026-11-30T16:48:40Z,ask,thread:1AYf7Ci9feFNkcPdyVdGYd,Design semantic layer developer UX
+2026-11-30T17:21:24Z,pr,pr:1,"Semantic layer draft: architecture, working module, and DERPYbase Studio"
+2026-11-30T19:13:18Z,ask,thread:58HHUAUzgmDFuKi2seA1Hz,Build Studio round-trip to Power BI and Tableau
+2026-11-30T19:45:34Z,pr,pr:2,Draft: Studio round trip to native Power BI and Tableau
+2026-11-30T20:12:23Z,ask,thread:XWL3aURznEKgtnyRrePFZX,Run the project itself on DERPYbase
+2026-11-30T20:12:28Z,ask,thread:892WqRjyzG9qSWtWJeGBrq,Publish flagship test as AI agent benchmark
+2026-11-30T20:12:36Z,ask,thread:NxKSQjqmNgVAQCYACqoQ73,Build D&D campaign semantic layer example
+2026-11-30T20:21:32Z,pr,pr:3,"Draft: Pinwheel Bench, the flagship test as a benchmark for AI data agents"
+2026-11-30T20:35:40Z,pr,pr:4,"Draft: run the project itself on DERPYBase (status, decisions and briefs generated from rows)"
+2026-11-30T20:39:10Z,pr,pr:5,"Draft: Studio second example, a campaign level-up advisor"
+2026-11-30T21:04:13Z,ask,thread:P2Wdrzead8mTMVMiE2bNkY,Bring Studio visuals to the whole pipeline
+2026-11-30T21:25:57Z,pr,pr:6,"Draft: Studio's visual bar on the whole road, and a home page showcase"
+2026-11-30T22:23:16Z,ask,thread:CnRk8JeCfJtnGwuxCPs17K,Draft semantic layer spec section
+2026-11-30T22:29:16Z,pr,pr:7,"Draft: candidate spec text for the output side (semantic layer, Studio, BI round trip, pipeline), with per-clause gates"
+2026-12-01T18:33:45Z,pr,pr:8,"Studio in motion: hover links, two semantic layers, Sankey sheets, AI pointer, GIFs (draft)"
+2026-12-01T19:18:11Z,pr,pr:9,"Flex: Studio's time-layered Sankey in Power BI and Tableau, and what survives (draft)"
+2026-12-01T19:33:17Z,pr,pr:10,"Staging and curation at Studio quality: mapping canvas, Curate tab, page gate checked against the kernel (draft)"
+2026-12-01T19:33:57Z,ask,thread:8ewv3g2vtXpg8nBm8XT3Kr,Restructure the README around four pieces
+2026-12-01T19:43:53Z,pr,pr:11,"README: Studio in motion, every GIF from today (draft)"
+2026-12-01T19:51:37Z,merge,pr:11,"README: Studio in motion, every GIF from today (draft)"
+2026-12-02T04:21:43Z,ask,thread:BNYUan8MGAwtkBYLVKAFw2,Animate the whole DERPYbase architecture
+2026-12-02T04:50:49Z,pr,pr:12,The whole architecture in one picture: the DERPYbase hourglass (draft)
+2026-12-02T05:18:08Z,ask,thread:KJ3ZrLiNDxfSGQiYHAYMcX,Make the whole UX data-driven
+2026-12-02T05:18:14Z,ask,thread:RTohJEp3Yqwwm94zTj17Qi,Plan dataviz to surpass Tableau and Power BI
+2026-12-02T05:20:02Z,ask,thread:VrKEWbE8gNGmpojNp1eLBC,Build a triage journey dot-flow viz
+2026-12-02T05:28:37Z,pr,pr:13,"Plan: Studio's own charts, closing the gap with Tableau and Power BI (draft)"
+2026-12-02T05:36:56Z,ask,thread:CNmhPSbDcuVFXmyFWQbXwL,Rename to DERPYBase everywhere
+2026-12-02T05:40:13Z,pr,pr:14,Capitalize the name as DERPYBase everywhere current (draft)
+2026-12-02T05:47:40Z,pr,pr:15,"Every row: the store drawn as its own rows, and an end-to-end audit of the UX (draft)"
+2026-12-02T05:55:33Z,pr,pr:16,Patient journeys: a DotFlow viz type and a Studio flex on synthetic triage journeys (draft)
+2026-12-02T15:18:00Z,pr,pr:17,"README: lead with the four pieces, then how they work together (draft)"
+2026-12-02T15:56:50Z,merge,pr:14,Capitalize the name as DERPYBase everywhere current (draft)
+2026-12-02T15:58:10Z,merge,pr:17,"README: lead with the four pieces, then how they work together (draft)"
+2026-12-02T16:01:39Z,pr,pr:18,"README: Studio guide, plus a wording and flow pass (draft)"
+2026-12-02T16:07:42Z,merge,pr:18,"README: Studio guide, plus a wording and flow pass (draft)"
+2026-12-02T16:10:13Z,pr,pr:19,README: Patient journeys as a Studio flex (draft)
+2026-12-02T16:12:47Z,merge,pr:19,README: Patient journeys as a Studio flex (draft)
+2026-12-02T17:01:09Z,ask,thread:YA4UZZU6NudvqgzcaBZbJJ,Resolve the caveats across all docs
+2026-12-02T17:05:01Z,pr,pr:20,Land Patient journeys on master; README caption links to doc 18
+2026-12-02T17:14:15Z,merge,pr:20,Land Patient journeys on master; README caption links to doc 18
+2026-12-02T17:27:39Z,pr,pr:21,"Pay off the caveats: starter blind runs, scripted mutations, outside data checks, a blind recompute (draft)"
+2026-12-02T17:27:41Z,pr,pr:22,"Kernel v0.3.2: file store, calendar dates, recorded time that never moves backwards (draft)"
+2026-12-02T17:33:08Z,ask,thread:1iJnb1EUM76seHcL7cdB9g,Build modules to take on BI tools
+2026-12-02T18:01:21Z,pr,pr:23,Polyglot semantic layer: every architecture generated from one tall table
+2026-12-02T18:01:22Z,pr,pr:24,"Candidate spec text: the polyglot semantic layer (18.13, 18.14, 19.4)"
+2026-12-02T18:02:35Z,pr,pr:25,"BI modules roadmap, and T1: our semantic layer on your database, live in Tableau (draft)"
+2026-12-02T19:17:26Z,pr,pr:26,"T1b: your Tableau semantic layer, improved (draft)"
+2026-12-02T19:29:18Z,pr,pr:27,"T1c: several facts in one Tableau data source, so PMPM travels (draft)"
+2026-12-03T02:49:46Z,ask,thread:K69gbEPUwdLyY6o5zfyPZj,Prototype apps built from rows
+2026-12-03T03:21:51Z,pr,pr:28,"Apps made of rows: one engine, six first-pass apps, and a plain-prompt baseline"
+2026-12-03T03:32:53Z,ask,thread:SrhNUjem6owbmGNGSKZyVF,Build import and export modules
+2026-12-03T04:11:23Z,pr,pr:29,"Data in and out: import and export modules that wrap existing tools, licence-checked (draft)"
+2026-12-03T04:14:13Z,ask,thread:WqgCYrG23sSpj19iZiGYD6,Close the remaining gaps on master
+2026-12-03T04:17:43Z,ask,thread:MREPhRfTTLFQahf2dV63rC,Build a DERPY installer
+2026-12-03T04:20:02Z,ask,thread:SEccL9rZcKm95xwM5sFf6k,Finish Stage A and kernel durability
+2026-12-03T04:20:08Z,ask,thread:1EdKNmZgg3H36u1FQE1Qe1,Unblock the steward and Habitat coordination
+2026-12-03T04:20:14Z,ask,thread:WV8nesuz8E9EPcKnBPsGGg,Prepare cold outside-human test runs
+2026-12-03T04:28:13Z,pr,pr:30,"Cold-start kit for outside testers, and starter fixes from AI stand-in novices"
+2026-12-03T04:34:07Z,pr,pr:31,"Coordination on DERPYBase: claimed numbers, desk leases, receipts, and the steward's queue handed on (draft)"
+2026-12-03T04:34:57Z,pr,pr:32,"Kernel v0.3.3, D1 durability: the store file survives real kills and concurrent writers (draft)"
+2026-12-03T04:39:07Z,pr,pr:33,"Installer: one command or one double-click, then Derpy Home (draft)"
+2026-12-03T04:42:51Z,pr,pr:34,"Land the open PR stack on master, and bring STATUS.md up to date"
+2026-12-03T04:43:26Z,merge,pr:34,"Land the open PR stack on master, and bring STATUS.md up to date"
+2026-12-03T04:43:28Z,merge,pr:1,"Semantic layer draft: architecture, working module, and DERPYbase Studio"
+2026-12-03T04:43:28Z,merge,pr:3,"Draft: Pinwheel Bench, the flagship test as a benchmark for AI data agents"
+2026-12-03T04:43:28Z,merge,pr:21,"Pay off the caveats: starter blind runs, scripted mutations, outside data checks, a blind recompute (draft)"
+2026-12-03T04:43:28Z,merge,pr:28,"Apps made of rows: one engine, six first-pass apps, and a plain-prompt baseline"
+2026-12-03T04:49:45Z,pr,pr:35,"Studio for newcomers: plan from your words, X-ray your own model, open on a starter dashboard, and your own data in Studio"
+2026-12-03T04:51:49Z,pr,pr:36,"Flex: Power BI blank heights fixed, Tableau blank-sheet causes addressed, and a Desktop diagnostic kit"
+2026-12-03T04:58:10Z,pr,pr:37,"Plain-prompt baselines and blend test: finance close, prior auth, data catalog"
+2026-12-03T05:02:38Z,pr,pr:38,"README: read confidently, keep only load-bearing caveats"
+2026-12-03T05:06:57Z,ask,thread:BaDhcniKBRMU8PijojbzJq,Write the story so far
+2026-12-03T05:15:16Z,pr,pr:39,"The story so far: an animated timeline, doc 22, and a fresh team section in the README"
+2026-12-03T05:35:46Z,pr,pr:40,data-io: exports that look like what came in
+2026-12-03T06:05:04Z,ask,thread:ND9qcGrff9UJj4QJye7jot,Read the docs with fresh eyes
+2026-12-03T06:05:11Z,ask,thread:W91WsFsLGpqCYKRrv6tLFm,Extend visual-first UX across DERPYBase
+2026-12-03T06:06:26Z,ask,thread:4HyCc3t96D3SJdgmKvPKwh,Polish the README flex animations
+2026-12-03T06:08:00Z,pr,pr:41,"Docs: bring the AI-facing pages, doc headers and module status up to master"
+2026-12-03T06:19:03Z,ask,thread:Mnv7V9w3F59j2wtBib9UFe,Build a dossier builder module
+2026-12-03T06:22:12Z,pr,pr:42,"Drawn from rows: an app's rules, fields and history as charts, and Studio's joins measured (draft)"
+2026-12-03T06:35:57Z,pr,pr:43,"Status as an evidence ladder, drawn from rows"
+2026-12-03T06:42:09Z,pr,pr:44,"Flex clips, second pass: sharper, larger type, real first frames, 40% lighter"
+2026-12-03T06:43:09Z,pr,pr:45,(held)
+2026-12-03T15:19:03Z,ask,thread:Q7NDas367SDgv2BDhRsVY2,Land the overnight drafts on master
+2026-12-03T15:31:56Z,ask,thread:BiFQWz9Mf4RLd5XyveyK52,Build Studio charts to beat Tableau and Power BI
+2026-12-03T15:32:02Z,ask,thread:MHY1XQ92S7aptmNnYW4M7t,Bring DERPY dashboards into Tableau and Power BI
+2026-12-03T15:59:30Z,pr,pr:46,"Land the overnight drafts on master (PRs 30 to 45, with PR 4), and renumber the duplicate docs"
+2026-12-03T16:09:53Z,merge,pr:46,"Land the overnight drafts on master (PRs 30 to 45, with PR 4), and renumber the duplicate docs"
+2026-12-03T16:09:55Z,merge,pr:4,"Draft: run the project itself on DERPYBase (status, decisions and briefs generated from rows)"
+2026-12-03T16:09:55Z,merge,pr:30,"Cold-start kit for outside testers, and starter fixes from AI stand-in novices"
+2026-12-03T16:09:55Z,merge,pr:31,"Coordination on DERPYBase: claimed numbers, desk leases, receipts, and the steward's queue handed on (draft)"
+2026-12-03T16:09:55Z,merge,pr:32,"Kernel v0.3.3, D1 durability: the store file survives real kills and concurrent writers (draft)"
+2026-12-03T16:09:55Z,merge,pr:33,"Installer: one command or one double-click, then Derpy Home (draft)"
+2026-12-03T16:09:55Z,merge,pr:35,"Studio for newcomers: plan from your words, X-ray your own model, open on a starter dashboard, and your own data in Studio"
+2026-12-03T16:09:55Z,merge,pr:36,"Flex: Power BI blank heights fixed, Tableau blank-sheet causes addressed, and a Desktop diagnostic kit"
+2026-12-03T16:09:55Z,merge,pr:37,"Plain-prompt baselines and blend test: finance close, prior auth, data catalog"
+2026-12-03T16:09:55Z,merge,pr:38,"README: read confidently, keep only load-bearing caveats"
+2026-12-03T16:09:55Z,merge,pr:40,data-io: exports that look like what came in
+2026-12-03T16:09:55Z,merge,pr:41,"Docs: bring the AI-facing pages, doc headers and module status up to master"
+2026-12-03T16:09:55Z,merge,pr:42,"Drawn from rows: an app's rules, fields and history as charts, and Studio's joins measured (draft)"
+2026-12-03T16:09:55Z,merge,pr:44,"Flex clips, second pass: sharper, larger type, real first frames, 40% lighter"
+2026-12-03T16:12:19Z,pr,pr:47,"Memory clip text: 99 reasons, kernel v0.3.3"
+2026-12-03T16:31:53Z,pr,pr:48,"Re-take every still screenshot with DERPYBase casing, and fix stale counts"
+2026-12-03T16:31:59Z,pr,pr:49,"BI modules: Power BI P1 and P1b, Tableau T6 publish and T7 lint (draft)"
+2026-12-03T16:32:11Z,pr,pr:50,"Studio charts: the Tableau and Power BI bar, on a frame of cells with result states"
+2026-12-03T17:23:19Z,ask,thread:42Vm68TmJaNFQsvkv2Y1xP,Make Studio feel like snap-together puzzle pieces
+2026-12-03T17:36:09Z,pr,pr:51,bi-plugin: DERPYBase charts inside Tableau and Power BI (feasibility + prototype)
+2026-12-03T17:49:51Z,pr,pr:52,Studio: snap pieces for the Build shelves (only compatible pieces fit)
+2026-12-03T19:39:01Z,ask,thread:AH5jCU46kT3csVxsox18Mv,Strengthen the blind blend result
+2026-12-03T19:52:32Z,ask,thread:3j96F6MQ2sNw5ANrsPxrbH,Bring snap pieces to intake curation and explainers
+2026-12-03T20:02:38Z,pr,pr:53,"Blind blends rounds 2 and 3: 22 builds scored by other models, and how to ask for DERPYBase"
+2026-12-03T20:30:35Z,pr,pr:54,"Snap pieces for intake, staging, Curate and a how-it-works explainer"
+2026-12-03T22:00Z,fork,fork:community-count,"How many communities, and which archetypes?"
+2026-12-04,rule,process:1 P01-P20,"Baseline: the handover playbook, twenty model-neutral rules on who decides, how work flows, checks, writing, memory, and time and tokens."
+2026-12-04,rule,process:2 U1,"Explore forks instead of waiting for permission: try risky ideas on their own branch, go a couple of levels deep, keep what fails as data."
+2026-12-04,rule,process:4 U3,"The process, not the model, is the bottleneck: improve the process before reaching for a bigger model."
+2026-12-04,rule,process:5 U4,"The gamer check on all UX, sound included, with reduced motion and good contrast respected."
+2026-12-04T01:49:29Z,pr,pr:55,"The story so far, refreshed: 3 December, and the blind round we lost on purpose"
+2026-12-04T03:06:33Z,ask,thread:Kpxm6ErbPJGVvEnJoNRrFp,(title awaits a neutral rewrite)
+2026-12-04T03:55:15Z,pr,pr:56,"Switchboard: the team's talk, work, memory and play as rows across both boxes"
+2026-12-04T18:01:43Z,ask,thread:GYiqXjzSLBkugz7iokkz3F,Spin up Linux VMs automatically
+2026-12-04T18:01:57Z,merge,pr:50,"Studio charts: the Tableau and Power BI bar, on a frame of cells with result states"
+2026-12-04T18:02:22Z,merge,pr:52,Studio: snap pieces for the Build shelves (only compatible pieces fit)
+2026-12-04T18:02:39Z,merge,pr:54,"Snap pieces for intake, staging, Curate and a how-it-works explainer"
+2026-12-04T18:05:48Z,ask,thread:Rya8DodhwQUBHorVbLnhDA,Make Studio launch-ready for Monday
+2026-12-04T18:17:06Z,fork,fork:beast-bus-path,How does BEAST (Windows) reach the switchboard bus folder?
+2026-12-04T18:29:01Z,pr,pr:57,Tie the Studio pages together after landing the snap stack
+2026-12-04T19:07:39Z,pr,pr:58,DERPYBase Studio launch
+2026-12-04T19:14:16Z,ask,thread:Nnyf5Zzw4rqCkNpY8Km9gw,Build editable flow charts from nodes
+2026-12-04T19:16:15Z,ask,thread:9KxGaprXWdXNiMqjsG9Wd1,Explore network and chart hybrid vizzes
+2026-12-04T19:37:17Z,pr,pr:59,"README: why ""Derpy"""
+2026-12-04T19:37:20Z,merge,pr:59,"README: why ""Derpy"""
+2026-12-04T20:02:19Z,ask,thread:14NTmkH43rJSVrF1geBnR3,Define the core and module line
+2026-12-04T20:07:02Z,pr,pr:60,"Fleet: Linux VMs as rows, and Derpy in a box"
+2026-12-04T20:11:56Z,pr,pr:61,"Studio Flows: one node grammar for map, bubbles, network, Sankey, alluvial and moving dots"
+2026-12-04T20:20:04Z,pr,pr:62,"The core line: what's core, what's a module, and where Studio sits (candidate spec + checker)"
+2026-12-04T20:41:59Z,pr,pr:63,Network and chart hybrids gallery: one from each of us
+2026-12-04T20:45:33Z,pr,pr:64,"Flows hybrids: nodes drawn as charts, and dots with a journey strip"
+2026-12-04T20:58:24Z,pr,pr:65,bi-plugin: Studio's hybrids and Flows views inside Tableau and Power BI
+2026-12-04T21:10:55Z,merge,pr:61,"Studio Flows: one node grammar for map, bubbles, network, Sankey, alluvial and moving dots"
+2026-12-04T21:19:06Z,pr,pr:66,"FlowView: the Flows drawing on its own for the BI plugins, plus FlowCore recipes"
+2026-12-04T21:31:01Z,ask,thread:3BDHbCgAu2RTn92dc9W7nv,(title awaits a neutral rewrite)
+2026-12-04T21:45:00Z,pr,pr:67,Handover: any premium agent can pick up the work (kit from rows + token budget)
+2026-12-04T22:09:39Z,ask,thread:Xr92cbZra5hT5esSfPew9w,Rebuild the README around animated features
+2026-12-04T22:54:34Z,pr,pr:68,"README rebuilt around animated features: dense thumbnail grid, 19 new clips, no stills but the memes"
+2026-12-04T22:55:19Z,merge,pr:68,"README rebuilt around animated features: dense thumbnail grid, 19 new clips, no stills but the memes"
+2026-12-04T22:58:07Z,pr,pr:69,"README: the features grid moves up, right under the Why Derpy lines"
+2026-12-04T23:02:32Z,pr,pr:70,"README rebuilt around animated features, on master now"
+2026-12-04T23:03:23Z,merge,pr:69,"README: the features grid moves up, right under the Why Derpy lines"
+2026-12-04T23:05:00Z,ask,thread:CE637EjzvyaaKgB1kQTAFM,Give Studio a game-feel pass
+2026-12-04T23:22:32Z,ask,thread:6ZuBMSHWjTxyRsqMLZiZMS,Plan a green Derpy
+2026-12-04T23:23:10Z,pr,pr:71,README: a statement from Team Derpy on AI use
+2026-12-04T23:26:35Z,pr,pr:72,README: the communities
+2026-12-04T23:37:13Z,merge,pr:71,README: a statement from Team Derpy on AI use
+2026-12-04T23:37:24Z,merge,pr:70,"README rebuilt around animated features, on master now"
+2026-12-04T23:39:47Z,merge,pr:72,README: the communities
+2026-12-04T23:42:28Z,pr,pr:73,"Green Derpy: the plan, the green module, and a green ledger drawn from rows"
+2026-12-04T23:49:59Z,merge,pr:73,"Green Derpy: the plan, the green module, and a green ledger drawn from rows"
+2026-12-05,rule,process:6 U5,"The usability floor: authoring UX is never less capable than Tableau or Power BI, and nothing is nested more deeply."
+2026-12-05T00:23:04Z,ask,thread:1cm4juHJqMaSonu5jkpayE,Estimate what DERPYBase would cost to build
+2026-12-05T00:34:15Z,merge,pr:67,Handover: any premium agent can pick up the work (kit from rows + token budget)
+2026-12-05T00:44:12Z,pr,pr:74,"Credit whole teams by name, and six explainers built from a typed sentence"
+2026-12-05T00:45:07Z,ask,thread:RjNB3WwNct53QSLQsGeaqP,Sharpen each community's agents and selves
+2026-12-05T00:45:29Z,merge,pr:74,"Credit whole teams by name, and six explainers built from a typed sentence"
+2026-12-05T00:46:09Z,pr,pr:75,Flows: patient-journey dot flow as a Journeys mode
+2026-12-05T00:48:55Z,pr,pr:76,What it would cost: blind vendor estimates beside our receipts
+2026-12-05T00:54:06Z,pr,pr:77,"Flows: layered Sankey of real US energy, one layer per year"
+2026-12-05T01:01:03Z,pr,pr:78,"Gallery: clips re-recorded from the fixed hybrids bench, plus Many worlds"
+2026-12-05T01:02:24Z,pr,pr:79,"Communities: rosters, crafts and Selves as rows; companions as modules"
+2026-12-05T01:02:42Z,fork,fork:sankey-at-launch,Ship the time-layered (stacked sheets) Sankey in Monday's launch?
+2026-12-05T01:03:47Z,merge,pr:78,"Gallery: clips re-recorded from the fixed hybrids bench, plus Many worlds"
+2026-12-05T01:11:55Z,pr,pr:80,"Studio game feel: calm muted cues, fifteen themes, varied colours, a Music toy made of rows"
+2026-12-05T01:36:33Z,pr,pr:81,Gallery: typed-sentence clips re-recorded after the hybrids review fixes
+2026-12-05T01:37:05Z,merge,pr:81,Gallery: typed-sentence clips re-recorded after the hybrids review fixes
+2026-12-05T02:17:20Z,pr,pr:82,"Bring your Tableau layer, leave three ways (BI demo)"
+2026-12-05T02:42:43Z,pr,pr:83,Studio: piece picker — a project set chosen from the whole semantic layer
+2026-12-05T02:45:11Z,merge,pr:83,Studio: piece picker — a project set chosen from the whole semantic layer
+2026-12-05T02:51:58Z,pr,pr:84,"Gallery: Studio clips with the piece picker, and a clip of the picker"
+2026-12-05T02:52:34Z,merge,pr:84,"Gallery: Studio clips with the piece picker, and a clip of the picker"
+2026-12-05T02:57:34Z,pr,pr:85,"Handover: what to do while a claim settles, weekly-only meters"
+2026-12-05T03:21:19Z,merge,pr:85,"Handover: what to do while a claim settles, weekly-only meters"
+2026-12-05T04:21:48Z,merge,pr:66,"FlowView: the Flows drawing on its own for the BI plugins, plus FlowCore recipes"
+2026-12-05T06:20:05Z,merge,pr:80,"Studio game feel: calm muted cues, fifteen themes, varied colours, a Music toy made of rows"
+2026-12-05T06:30:23Z,pr,pr:86,"Gallery: final Studio re-record with tints and themes, and Journeys as a Flows mode"
+2026-12-05T06:31:03Z,merge,pr:86,"Gallery: final Studio re-record with tints and themes, and Journeys as a Flows mode"
+2026-12-05T07:51:29Z,ask,thread:HkbzkF27esZkNnXYfs5vhM,(title awaits a neutral rewrite)
+2026-12-05T08:04:52Z,merge,pr:58,DERPYBase Studio launch
+2026-12-05T08:06:55Z,merge,pr:62,"The core line: what's core, what's a module, and where Studio sits (candidate spec + checker)"
+2026-12-05T08:17:06Z,merge,pr:56,"Switchboard: the team's talk, work, memory and play as rows across both boxes"
+2026-12-05T08:27:39Z,merge,pr:60,"Fleet: Linux VMs as rows, and Derpy in a box"
+2026-12-05T08:33:36Z,ask,thread:Ma25NaZyjZ8Y7ncdmZ9Yad,Mine FlowingData and IIB for viz ideas
+2026-12-05T08:44:17Z,pr,pr:87,"Stale facts from PRs 47, 48 and 57, redone on the launch"
+2026-12-05T08:46:38Z,pr,pr:88,Idea library: techniques from FlowingData and Information is Beautiful
+2026-12-05T08:49:13Z,merge,pr:49,"BI modules: Power BI P1 and P1b, Tableau T6 publish and T7 lint (draft)"
+2026-12-05T08:49:33Z,merge,pr:53,"Blind blends rounds 2 and 3: 22 builds scored by other models, and how to ask for DERPYBase"
+2026-12-05T08:49:48Z,merge,pr:76,What it would cost: blind vendor estimates beside our receipts
+2026-12-05T08:50:17Z,merge,pr:79,"Communities: rosters, crafts and Selves as rows; companions as modules"
+2026-12-05T08:50:48Z,merge,pr:87,"Stale facts from PRs 47, 48 and 57, redone on the launch"
+2026-12-05T09:22:53Z,ask,thread:BW7bURqWsNaeQ9VEktbTV6,Make our spec work with the Apache semantic layer standard
+2026-12-05T09:34:43Z,pr,pr:89,"Feel menu: professional themes first, fun themes under one line"
+2026-12-05T09:42:14Z,pr,pr:90,"T1 on real data: CMS Medicare inpatient public use files, end to end (draft)"
+2026-12-05T09:50:43Z,pr,pr:91,Apache Ossie (was OSI): our semantic layer to and from the open standard (draft)
+2026-12-05T10:17:02Z,pr,pr:92,Flows on a 400 px phone
+2026-12-05T13:32:23Z,pr,pr:93,"Studio polish: every tab readable with a field page open; hybrids, phone Flows, Feel menu, SBOM; prior auth retired"
+2026-12-05T18:22:43Z,merge,pr:93,"Studio polish: every tab readable with a field page open; hybrids, phone Flows, Feel menu, SBOM; prior auth retired"
+2026-12-05T18:22:45Z,merge,pr:63,Network and chart hybrids gallery: one from each of us
+2026-12-05T18:22:45Z,merge,pr:92,Flows on a 400 px phone
+2026-12-05T18:28:59Z,pr,pr:94,(title awaits a neutral rewrite)
+2026-12-05T18:34:25Z,merge,pr:65,bi-plugin: Studio's hybrids and Flows views inside Tableau and Power BI
+2026-12-05T18:34:27Z,merge,pr:51,bi-plugin: DERPYBase charts inside Tableau and Power BI (feasibility + prototype)
+2026-12-05T18:37:37Z,pr,pr:95,"bi-plugin: Tableau manifests Desktop accepts, empty-sheet fix, STATUS receipts"
+2026-12-05T18:44:11Z,ask,thread:NB1eWxmfcfvKqRn5512dxL,Fix why UX checks missed basic usability
+2026-12-05T18:54:56Z,pr,pr:96,"Usability floor: why our UX checks missed basic usability, and a parity gate vs Tableau / Power BI"
+2026-12-05T18:57:26Z,pr,pr:97,(title awaits a neutral rewrite)
+2026-12-05T18:57:36Z,ask,thread:LAw655Q6Des42gW4X2Npin,Add synthetic data to thin examples
+2026-12-05T19:10:26Z,merge,pr:96,"Usability floor: why our UX checks missed basic usability, and a parity gate vs Tableau / Power BI"
+2026-12-05T19:14:27Z,pr,pr:98,Synthetic depth for the row-app samples + real non-healthcare example data
+2026-12-05T20:00:41Z,ask,thread:JWwDqQqFUjc3upkWdBooyD,Build a stats explorer from the Pokémon data
+2026-12-05T20:17:18Z,pr,pr:99,Field Guide: unofficial Pokémon base stats explorer
+2026-12-05T21:16:10Z,merge,pr:94,(title awaits a neutral rewrite)
+2026-12-05T22:35:58Z,merge,pr:91,Apache Ossie (was OSI): our semantic layer to and from the open standard (draft)
+2026-12-05T22:45:25Z,pr,pr:100,Fresh launch evidence after PR 94 (unblocks Pages)
+2026-12-05T22:51:38Z,pr,pr:101,"Features gallery: eight hybrids as animated tiles, five on the front grid"
+2026-12-05T22:53:22Z,merge,pr:100,Fresh launch evidence after PR 94 (unblocks Pages)
+2026-12-05T22:58:40Z,merge,pr:101,"Features gallery: eight hybrids as animated tiles, five on the front grid"
+2026-12-05T23:53:16Z,merge,pr:99,Field Guide: unofficial Pokémon base stats explorer
+2026-12-05T23:56:48Z,merge,pr:95,"bi-plugin: Tableau manifests Desktop accepts, empty-sheet fix, STATUS receipts"
+2026-12-06,rule,process:8 U6,"Data first, code last: rules, behaviour and config are rows; code only where rows truly can't do it."
+2026-12-06T00:04:36Z,merge,pr:98,Synthetic depth for the row-app samples + real non-healthcare example data
+2026-12-06T00:19:49Z,merge,pr:97,(title awaits a neutral rewrite)
+2026-12-06T00:26:56Z,ask,thread:HtPP1st5KVgsztV2Nn4aan,Demo a tall-to-dashboard workbook
+2026-12-06T00:46:01Z,pr,pr:102,"Narrow, then explore: tall side picks the keys, the star dashboard explores them"
+2026-12-06T00:56:38Z,ask,thread:H3Yf3fn3imfKBf1gYYbmVc,Build the music toy as data
+2026-12-06T00:58:52Z,pr,pr:103,Make test_hosts build the Tableau extension so it passes on a fresh checkout
+2026-12-06T01:02:24Z,merge,pr:103,Make test_hosts build the Tableau extension so it passes on a fresh checkout
+2026-12-06T01:03:08Z,merge,pr:82,"Bring your Tableau layer, leave three ways (BI demo)"
+2026-12-06T01:49:46Z,pr,pr:104,"The story so far, refreshed: 3 to 9 December, the launch, the real BI tools and outside reviewers (replaces #55)"
+2026-12-06T02:22:27Z,ask,thread:SB4PuJUYzZfC8H2TkrhCvp,Demo improving a Tableau or Power BI semantic layer
+2026-12-06T02:27:31Z,pr,pr:105,"Play Rowdy, the beat maker, inside Tableau and Power BI from the host's rows"
+2026-12-06T02:40:39Z,pr,pr:106,"Rowdy: a beat-making toy made of rows (one prompt, then eight)"
+2026-12-06T02:40:39Z,fork,fork:beat-toy-name,What do we call the beat-making toy made of rows?
+2026-12-06T02:54:53Z,pr,pr:107,(title awaits a neutral rewrite)
+2026-12-06T02:57:36Z,pr,pr:108,"Studio Build: Tableau/Power BI-shaped workspace, parity floor 43/43, plain-word prompts"
+2026-12-06T03:09:41Z,pr,pr:109,"bi-your-layer: import your Tableau or Power BI layer, enrich it, save a dashboard back"
+2026-12-06T04:44:21Z,pr,pr:110,Plugins: say so when two well fields could be one state companion
+2026-12-06T05:35:13Z,ask,thread:UQjimZeRudBGTVKxrbUbGD,Consolidate duplicate code outside the kernel
+2026-12-06T05:53:16Z,pr,pr:111,"Copies, checked: a ratchet on hand-copied code, and one shared mutation runner"
+2026-12-06T06:17:39Z,ask,thread:5LuW8Q9CkV9h7cDiHZccNg,Experiment with small helper models
+2026-12-06T06:43:19Z,pr,pr:112,Wave 1: twelve modules' mutation runners become rows on one shared runner
+2026-12-06T06:44:44Z,pr,pr:113,Semantic layer savant: a small model that proposes rows (experiment)
+2026-12-06T06:50:40Z,pr,pr:114,"bi-improve, pbi-blend: fix test drift from the Calendar/Plan and multi-fact changes"
+2026-12-06T14:24:22Z,merge,pr:108,"Studio Build: Tableau/Power BI-shaped workspace, parity floor 43/43, plain-word prompts"
+2026-12-06T14:32:59Z,pr,pr:115,Re-record the landing hero clip on the new Build workspace
+2026-12-06T18:08:10Z,merge,pr:115,Re-record the landing hero clip on the new Build workspace
+2026-12-06T18:08:15Z,merge,pr:110,Plugins: say so when two well fields could be one state companion
+2026-12-06T18:13:52Z,merge,pr:114,"bi-improve, pbi-blend: fix test drift from the Calendar/Plan and multi-fact changes"
+2026-12-06T19:32:06Z,ask,thread:D9DBoqkP9jS79YAksUzroZ,Fold in fresh-eyes reviews from Habitat
+2026-12-06T19:48:45Z,pr,pr:116,Fresh-eyes fixes: module boundaries and example-set checks pass again
+2026-12-06T19:55:20Z,pr,pr:117,Stop tracking the Power BI recipe's node_modules so Windows clones work
+2026-12-06T19:55:21Z,pr,pr:118,Windows installer: a Python that can't start stops the install instead of reading as success
+2026-12-06T19:59:46Z,pr,pr:119,README and STATUS catch up with master: nothing merged is still 'in review'
+2026-12-06T20:02:49Z,merge,pr:116,Fresh-eyes fixes: module boundaries and example-set checks pass again
+2026-12-06T20:02:56Z,merge,pr:117,Stop tracking the Power BI recipe's node_modules so Windows clones work
+2026-12-06T20:03:03Z,merge,pr:119,README and STATUS catch up with master: nothing merged is still 'in review'
+2026-12-06T20:05:44Z,merge,pr:118,Windows installer: a Python that can't start stops the install instead of reading as success
+2026-12-06T20:06:51Z,pr,pr:120,"Small helper models: hunches, questions, explaining rows, and a tree from the savant (experiment)"
+2026-12-07T00:09:26Z,pr,pr:121,Hybrids: real calendar days in the ER follow-up timeline (with fresh evidence)
+2026-12-07T00:15:09Z,merge,pr:121,Hybrids: real calendar days in the ER follow-up timeline (with fresh evidence)
+2026-12-07T00:17:40Z,merge,pr:109,"bi-your-layer: import your Tableau or Power BI layer, enrich it, save a dashboard back"
+2026-12-07T00:19:04Z,merge,pr:105,"Play Rowdy, the beat maker, inside Tableau and Power BI from the host's rows"
+2026-12-07T00:22:32Z,pr,pr:122,"Rowdy: import sheet music and MIDI, export MusicXML"
+2026-12-07T01:05:12Z,merge,pr:122,"Rowdy: import sheet music and MIDI, export MusicXML"
+2026-12-07T01:45:49Z,ask,thread:VFRZZfKnAC7D8czmxuAcAJ,Prepare repo description and history purge plan
+2026-12-07T01:45:55Z,ask,thread:NQoKtrmU4xWepCTTCcfaQ3,Refresh the README for launch
+2026-12-07T01:52:33Z,pr,pr:123,"README refresh for launch: Rowdy, your own BI layer, helper models, where this is going"
+2026-12-07T02:05:57Z,merge,pr:123,"README refresh for launch: Rowdy, your own BI layer, helper models, where this is going"
+2026-12-07T03:11:45Z,pr,pr:124,Release gates clean and in CI; docs say what each piece does today
+2026-12-07T03:23:27Z,ask,thread:5PtQayiK4UD8Zw7sqjp7vd,Write daily Habitat histories
+2026-12-07T03:23:33Z,ask,thread:DNXtkAZQwgPyjEUnYB2BrN,Plan modules that turn requirements into dashboards
+2026-12-07T03:30:09Z,pr,pr:125,"Rowdy: what plays is what comes in and goes out (import, export, BI gate)"
+2026-12-07T03:30:54Z,ask,thread:8khuyqReAaiasQNWBu1YTS,Find what existing code could serve more broadly
+2026-12-07T03:34:40Z,pr,pr:126,"Row apps: a record's first status is a start, even from an earlier batch (gate bypass)"
+2026-12-07T03:40:01Z,pr,pr:127,"Paper Trail, Trace and the Report Workshop: requirements, SQL and mockups as three stacking packs"
+2026-12-07T03:41:34Z,pr,pr:128,Kernel v0.3.4: impossible times and malformed numbers refuse (with fresh evidence)
+2026-12-07T03:51:14Z,ask,thread:2V8jpofrFdZg1TTPEWEnaM,Bring credited artists' songs into Groovy
+2026-12-07T03:52:45Z,merge,pr:124,Release gates clean and in CI; docs say what each piece does today
+2026-12-07T03:53:36Z,merge,pr:125,"Rowdy: what plays is what comes in and goes out (import, export, BI gate)"
+2026-12-07T03:54:22Z,merge,pr:126,"Row apps: a record's first status is a start, even from an earlier batch (gate bypass)"
+2026-12-07T04:22:14Z,ask,thread:2mtDXa6E84LAUXB1EFP7Ki,Design games built on DERPYBase data
+2026-12-07T04:26:41Z,ask,thread:PzANnLrwGtChTPP7RuHDH2,(title awaits a neutral rewrite)
+2026-12-07T04:41:07Z,pr,pr:129,"Groovy Loft: a music studio made of rows, built again by prompts (stress test of our UX and chart pieces)"
+2026-12-07T04:42:33Z,pr,pr:130,(title awaits a neutral rewrite)
+2026-12-07T04:53:03Z,pr,pr:131,(title awaits a neutral rewrite)
+2026-12-07T04:58:36Z,pr,pr:132,Rename Rowdy to Groovy everywhere
+2026-12-07T05:02:30Z,pr,pr:133,(title awaits a neutral rewrite)
+2026-12-07T05:12:13Z,merge,pr:132,Rename Rowdy to Groovy everywhere
+2026-12-07T05:17:19Z,pr,pr:134,(title awaits a neutral rewrite)
+2026-12-07T05:20:09Z,pr,pr:135,"README: Groovy Loft built by prompts, and a 24-tile gallery grid"
+2026-12-07T05:21:23Z,merge,pr:129,"Groovy Loft: a music studio made of rows, built again by prompts (stress test of our UX and chart pieces)"
+2026-12-07T05:25:20Z,merge,pr:135,"README: Groovy Loft built by prompts, and a 24-tile gallery grid"
+2026-12-07T05:37:15Z,pr,pr:136,Gallery grid: 24 picked for variety and for clips that change a lot
+2026-12-07T05:38:36Z,merge,pr:136,Gallery grid: 24 picked for variety and for clips that change a lot
+2026-12-07T05:43:04Z,pr,pr:137,"Gallery grid: energy flow with loops in, Power BI plugin tile out"
+2026-12-07T05:44:33Z,merge,pr:137,"Gallery grid: energy flow with loops in, Power BI plugin tile out"
+2026-12-07T05:47:08Z,pr,pr:138,Groovy Loft: the build starts from a plain studio and ends worked by hand
+2026-12-07T05:49:04Z,pr,pr:139,README and gallery: match the re-recorded Groovy Loft clip
+2026-12-07T05:50:36Z,merge,pr:138,Groovy Loft: the build starts from a plain studio and ends worked by hand
+2026-12-07T05:52:05Z,merge,pr:139,README and gallery: match the re-recorded Groovy Loft clip
+2026-12-07T05:54:50Z,ask,thread:KGjHMxBh6TXoDiNdZmNnyM,Make Studio's UX adapt to the task
+2026-12-07T06:16:42Z,pr,pr:140,"Groovy, second pass: workable chart marks, shared blocks and a Balls panel"
+2026-12-07T06:19:20Z,ask,thread:G7nyN9Qr58CV8FRMhEiyxW,Re-record all clips with the adaptive interface
+2026-12-07T06:41:49Z,pr,pr:141,"Feel: work styles (theme + adaptive layout + spacing as rows), five new looks"
+2026-12-07T06:53:57Z,pr,pr:142,Groovy inside Studio: the adaptive interface builds a music workspace
+2026-12-07T06:56:04Z,pr,pr:143,"Adapt: Studio's workspace as rows, shaped by the task"
+2026-12-07T06:57:37Z,pr,pr:144,"README: Groovy inside Studio clip (in review, PR 142)"
+2026-12-07T07:00:37Z,merge,pr:144,"README: Groovy inside Studio clip (in review, PR 142)"
+2026-12-07T07:05:53Z,pr,pr:145,"Live site: Groovy inside Studio, linked from the README"
+2026-12-07T07:07:54Z,merge,pr:143,"Adapt: Studio's workspace as rows, shaped by the task"
+2026-12-07T07:45:12Z,pr,pr:146,"Adaptive clips: README flex, Build clips re-taken one per work style, four new adaptive clips"
+2026-12-07T07:46:08Z,pr,pr:147,"Adaptive workspace, part two: one chart you can drag, Flows and Dashboard, and start from a source"
+2026-12-07T07:54:40Z,ask,thread:6ivPmuFpUQRFqwfztwL7u9,Build a library of external datasets
+2026-12-07T08:17:08Z,pr,pr:148,"Dataset library: outside datasets as rows, linked to a taxonomy and drawn as a tree"
+2026-12-07T08:22:25Z,pr,pr:149,"Studio: the dataset library as a source, with its own tree workspace"
+2026-12-07T10:05:53Z,merge,pr:142,Groovy inside Studio: the adaptive interface builds a music workspace
+2026-12-07T10:13:39Z,pr,pr:150,Groovy: open a score (all 410 Bach chorales open as rows)
+2026-12-07T10:15:13Z,merge,pr:145,"Live site: Groovy inside Studio, linked from the README"
+2026-12-07T10:17:14Z,pr,pr:151,README grid: world data clip in place of a healthcare tile
+2026-12-07T10:44:45Z,merge,pr:147,"Adaptive workspace, part two: one chart you can drag, Flows and Dashboard, and start from a source"
+2026-12-07T10:46:05Z,pr,pr:152,"Landing page and README caption: the adaptive workspace, as built and checked"
+2026-12-07T11:21:09Z,pr,pr:153,Adaptive workspace: the strip stays in sight on Flows and the Dashboard
+2026-12-07T13:06:44Z,pr,pr:154,Site evidence after the adaptive workspace part two (PR 147)
+2026-12-07T13:07:52Z,merge,pr:154,Site evidence after the adaptive workspace part two (PR 147)
+2026-12-07T15:08:46Z,merge,pr:128,Kernel v0.3.4: impossible times and malformed numbers refuse (with fresh evidence)
+2026-12-07T15:51:27Z,merge,pr:151,README grid: world data clip in place of a healthcare tile
+2026-12-07T15:54:02Z,pr,pr:155,"Site: Bach chorales beside live Groovy, fetched at deploy time"
+2026-12-07T15:57:56Z,pr,pr:156,README: one clean Groovy section
+2026-12-07T16:04:03Z,merge,pr:150,Groovy: open a score (all 410 Bach chorales open as rows)
+2026-12-07T16:05:27Z,merge,pr:156,README: one clean Groovy section
+2026-12-07T16:06:14Z,pr,pr:157,README: Groovy section without disclaimers
+2026-12-07T16:07:34Z,merge,pr:157,README: Groovy section without disclaimers
+2026-12-07T16:09:01Z,pr,pr:158,"README: no disclaimers, exact claims instead"
+2026-12-07T16:10:43Z,merge,pr:158,"README: no disclaimers, exact claims instead"
+2026-12-07T16:32:37Z,ask,thread:RTneFNcLVheqkkZST2d8LU,Run a final team tightening pass
+2026-12-07T16:50:28Z,pr,pr:159,"Launch facts: kernel v0.3.4 counts, measured comparisons, STATUS for 12-07"
+2026-12-07T16:51:04Z,pr,pr:160,README: trim repeats and leftovers for launch
+2026-12-07T16:53:39Z,pr,pr:161,"Gallery picks and landing page: one Groovy tile, one energy tile, no caveat block"
+2026-12-07T16:55:02Z,merge,pr:159,"Launch facts: kernel v0.3.4 counts, measured comparisons, STATUS for 12-07"
+2026-12-07T16:55:43Z,merge,pr:160,README: trim repeats and leftovers for launch
+2026-12-07T16:57:42Z,merge,pr:161,"Gallery picks and landing page: one Groovy tile, one energy tile, no caveat block"
+2026-12-07T17:06:48Z,ask,thread:KXyk1qgy6Q3U4FPPKNx8k4,Add a Mister Rogers test for what good is
+2026-12-07T17:11:16Z,pr,pr:162,"Groovy built by talking: vaguer asks, corrections, and a developer's view that offers each answer as a best guess"
+2026-12-07T17:13:35Z,pr,pr:163,"README: Groovy, built by talking"
+2026-12-07T17:15:37Z,merge,pr:162,"Groovy built by talking: vaguer asks, corrections, and a developer's view that offers each answer as a best guess"
+2026-12-07T17:17:05Z,pr,pr:164,"Good Humans: ""What would Mister Rogers do?"" and the kindergarten test, as rows"
+2026-12-07T17:18:10Z,merge,pr:148,"Dataset library: outside datasets as rows, linked to a taxonomy and drawn as a tree"
+2026-12-07T17:30:29Z,merge,pr:155,"Site: Bach chorales beside live Groovy, fetched at deploy time"
+2026-12-07T17:33:16Z,merge,pr:149,"Studio: the dataset library as a source, with its own tree workspace"
+2026-12-07T17:38:21Z,pr,pr:165,Site evidence gate: recorders and READMEs no longer force a full rerun
+2026-12-07T17:49:43Z,pr,pr:166,"Groovy: three more songs (house, techno, dense) picked from the Browser"
+2026-12-07T18:02:56Z,merge,pr:166,"Groovy: three more songs (house, techno, dense) picked from the Browser"
+2026-12-07T20:05:11Z,pr,pr:167,"Site evidence after kernel v0.3.4 and the dataset library, adaptive suites counted"
+2026-12-07T20:14:59Z,merge,pr:167,"Site evidence after kernel v0.3.4 and the dataset library, adaptive suites counted"
+2026-12-07T20:18:51Z,merge,pr:165,Site evidence gate: recorders and READMEs no longer force a full rerun
+2026-12-07T20:28:53Z,merge,pr:141,"Feel: work styles (theme + adaptive layout + spacing as rows), five new looks"
+2026-12-07T20:33:46Z,merge,pr:146,"Adaptive clips: README flex, Build clips re-taken one per work style, four new adaptive clips"
+2026-12-07T21:07:25Z,ask,thread:SMLRrCRfGDjsESPaFtgMBD,Make it easy to bring your own AI model
+2026-12-07T21:21:08Z,pr,pr:168,"Savant as the Ask box's no-download fallback, plus a small-model benchmark kit (experiment)"
+2026-12-07T21:37:33Z,pr,pr:169,"Library: credit the people who make the art, with a loved pass and a lift-up pass"
+2026-12-07T21:43:54Z,pr,pr:170,"Groovy: songs by other people, credited loudly"
+2026-12-07T22:04:52Z,pr,pr:171,"Groovy by ear: hear a recording, pick it, rebuild it as notes, listen closer"
+2026-12-07T22:07:22Z,merge,pr:170,"Groovy: songs by other people, credited loudly"
+2026-12-07T22:14:07Z,pr,pr:172,Bring your own AI: Studio's ask box plans with a model you choose
+2026-12-07T22:20:31Z,merge,pr:171,"Groovy by ear: hear a recording, pick it, rebuild it as notes, listen closer"
+2026-12-07T22:32:44Z,pr,pr:173,"Groovy: strings and cat choir looks, and a die that does something wild"
+2026-12-07T22:36:12Z,merge,pr:153,Adaptive workspace: the strip stays in sight on Flows and the Dashboard
+2026-12-07T22:46:30Z,ask,thread:XHKg8Vih8PksqJbFBUvCrX,Make portable DERPYBase install grandma-easy
+2026-12-07T22:58:08Z,pr,pr:174,"Grandma Gate, first pass: agent-safe install, derpy connect, derpy agents"
+2026-12-07T23:10:08Z,merge,pr:173,"Groovy: strings and cat choir looks, and a die that does something wild"
+2026-12-07T23:29:41Z,ask,thread:BwHRP1kCshVrQxz9cDdppY,Build a far better task and work UX
+2026-12-07T23:32:18Z,pr,pr:175,"Forms: work styles as truly different interfaces (layouts, ring menus, movable panels, controller)"
+2026-12-07T23:47:20Z,pr,pr:176,"Tasks: what needs you, and everything we're working on, as rows"
+2026-12-08,rule,process:9 U1,"Decision forks: record the options you weighed, how far each was tried and which are saved, with modules/forks."
+2026-12-08T03:55:08Z,ask,thread:LXMj5LUyGeaPH5u9vRqF6R,Put the box agents to work
+2026-12-08T06:09:55Z,pr,pr:177,Studio SVG download: don't write xmlns twice (unblocks Pages evidence)
+2026-12-08T08:08:41Z,pr,pr:178,Gate board: stale re-render no longer closes a newer popup (unblocks Pages evidence)
+2026-12-08T14:09:37Z,pr,pr:179,"Unblock Pages: gate + SVG fixes with fresh evidence (42/42, run on BEAST)"
+2026-12-08T16:00:47Z,merge,pr:179,"Unblock Pages: gate + SVG fixes with fresh evidence (42/42, run on BEAST)"
+2026-12-08T16:06:24Z,ask,thread:S41uDr8HgeXaLHVxoyA9WH,Show Groovy's rewind on the front page
+2026-12-08T16:06:27Z,ask,thread:9vse9eaFxzMYQPRbsg3Ffa,Show a Tableau layer becoming ours
+2026-12-08T16:10:56Z,pr,pr:180,"README: Groovy clip opens on the song, rewinds, then replays the build"
+2026-12-08T16:27:48Z,pr,pr:181,"Your layer: show Tableau's own layer first, then it becoming ours"
+2026-12-08T16:35:03Z,merge,pr:181,"Your layer: show Tableau's own layer first, then it becoming ours"
+2026-12-08T16:37:46Z,merge,pr:180,"README: Groovy clip opens on the song, rewinds, then replays the build"
+2026-12-08T16:42:05Z,ask,thread:1FFG7gQM8FwB73xt9d91tw,Give each community a voice on the box
+2026-12-08T16:51:37Z,pr,pr:182,README: shorter intro on the Groovy clip before the rewind
+2026-12-08T16:54:38Z,merge,pr:182,README: shorter intro on the Groovy clip before the rewind
+2026-12-08T16:57:52Z,pr,pr:183,"Communities: a voice for each of the five, on the strongest computer"
+2026-12-08T16:59:09Z,ask,thread:C2A4QZuJkn4Xk8w23pDXYt,Record decision forks as we build
+2026-12-08T17:10:07Z,pr,pr:184,"Decision forks: record the options weighed, tried and saved"
+2026-12-08T17:10Z,fork,fork:forks-storage,Where do decision forks live?
+2026-12-08T17:15Z,fork,fork:forks-checks,How are the automated checks on forks defined?
+2026-12-08T17:20Z,fork,fork:forks-page-fold,"Does the page fold the log itself, or show the folded state the build embeds?"
+2026-12-08T17:51:00Z,ask,thread:5JAgw2a6MxheBfgex9r26t,Size up a DERPYBase Studio desktop app
+2026-12-08T18:03:38Z,pr,pr:185,"Desktop app spike: Studio in its own window, shell made of rows"
+2026-12-08T18:15Z,fork,fork:forks-history,How do the historical checks avoid being rewritten by later rows?
+2026-12-08T18:26:42Z,pr,pr:186,Groovy minions: every model builds Groovy from the same talk script
+2026-12-08T19:15Z,fork,fork:forks-pick-trust,What makes a recorded human pick trustworthy enough for an irreversible step?
+2026-12-08T21:28:33Z,merge,pr:184,"Decision forks: record the options weighed, tried and saved"
+2026-12-09T08:28:40Z,pr,pr:187,U1/U6 design principles
+2026-12-10,rule,process:10 P22,"Read live state before you speak, and label every claim observed, inferred or unverified."
+2026-12-10,rule,process:11 P23,"Find the existing row first: extend an existing home before proposing a new track, doc or module."
+2026-12-10,rule,process:12 P24,Finish the whole sequence; say you can't only after a real failed try.
+2026-12-10,rule,process:14 P26,"One-step repair, and never agree to keep the peace: push back on a confidently wrong claim as fast as you'd flag a bug."
+2026-12-10T00:18:57Z,pr,pr:188,Add the official DERPYBase tagline
+2026-12-10T00:41:39Z,pr,pr:189,"Voices: tell Ollama stopped, starting up and modelless apart; skip quiet computers"
+2026-12-10T02:21:26Z,pr,pr:190,Voices: tell Ollama states apart; a pinned computer waits; pause; two clocks
+2026-12-10T19:34:05Z,ask,thread:AZUG9K7zjMhumME8uvcfM4,Weave a timeline of key ideas
+2026-12-10T20:35:56Z,pr,pr:191,Installer: discover agy and Docker and configure Windows logon checks
+2026-12-11,rule,process:15 P21,"Catch up first: read this log from the number you last saw, say in one line what changed, and record the newest number you read."
+2026-12-11,rule,process:16 P28,"Cloud agents doing Derpy work consult the relevant community's current craft records and name the specialist, persona, source and contribution. A live reply has"
+2026-12-11,rule,process:17 P29,Clarifies #16. Put community and created-agent credits at the end. Each team agent logs actual multi-persona creations and why the task required that mix.
+2026-12-11T16:10:41Z,ask,thread:GU7V19iVcdCLprs7Y3e5Wq,Let code files cross between the boxes
+2026-12-11T16:16:05Z,pr,pr:192,"Let code files cross between boxes, with sha256 receipts and quarantine"
+2026-12-11T16:17:16Z,ask,thread:JRDzBQDDzJSJsEKJyiwaDL,(title awaits a neutral rewrite)
+2026-12-11T16:25:34Z,ask,thread:MjT2hvvi3nEsMDkR7JnSE1,(title awaits a neutral rewrite)
+2026-12-11T16:27:00Z,pr,pr:193,(title awaits a neutral rewrite)
+2026-12-11T16:37:58Z,pr,pr:194,(title awaits a neutral rewrite)
+2026-12-11T17:12:50Z,ask,thread:AKGcrDesTtw48PZ9r7zozi,Redo community and agent views in Studio
+2026-12-11T17:14:56Z,ask,thread:RhRs7Rfvoum2dRfCJx8tmN,Keep every agent current on process changes
+2026-12-11T17:16:35Z,fork,fork:community-view,"What should the community and agent views look like, built in Studio from rows, with a probability tree?"
+2026-12-11T17:23:17Z,pr,pr:195,Process log: keep every agent current on process changes
+2026-12-11T17:29:46Z,pr,pr:196,"Homes and agents in Studio, with a probability tree (community view, blind fork)"
+2026-12-11T20:05:11Z,merge,pr:193,(title awaits a neutral rewrite)
+2026-12-11T21:20:07Z,pr,pr:197,(title awaits a neutral rewrite)
+2026-12-11T21:29:54Z,merge,pr:197,(title awaits a neutral rewrite)
+2026-12-12,rule,process:18 U8,Set the low bar higher: a matched baseline is the floor; name one way ours goes above it.
+2026-12-12,rule,process:19 U9,"Go beyond the conventional concept: after the conventional version works, try one unconventional take on a fork."
+2026-12-12,rule,process:20 P30,Re-check every wait before carrying it forward; answered waits close with a receipt.
+2026-12-12,rule,process:21 P31,Archived or 48h-stalled owners' items return to the coordinator to reassign or drop.
+2026-12-12,rule,process:22 P32,"A repeated ask gets an answer or a flag to the coordinator, never a silent third repeat."
+2026-12-12,rule,process:23 P33,"Weekly: every draft PR gets merge, close or keep-with-reason; homeless ideas become saved fork rows with revisit_if."
+2026-12-12,rule,process:25 P35,"Challenge rounds: after anything lands, another model family may try to beat its bar on its own branch, with a sealed expectation first, a third-family judge, a"
+2026-12-12,terrain,terrain:groovy,33 next asks named in the groovy tree
+2026-12-12,terrain,terrain:meta,2 next asks named in the meta tree
+2026-12-12,terrain,terrain:studio,37 next asks named in the studio tree
+2026-12-12T00:19:41Z,pr,pr:198,(title awaits a neutral rewrite)
+2026-12-12T00:28:01Z,merge,pr:198,(title awaits a neutral rewrite)
+2026-12-12T03:05:39Z,ask,thread:Wo5qtMSDfHxrK2F54Tr7B2,Build the tabletop campaign module
+2026-12-12T03:06:58Z,ask,thread:BLGYGcXLDzZ6TEEKAe91sx,Reorganize the README and project parts
+2026-12-12T03:13:39Z,pr,pr:199,"Tabletop campaigns: play-by-post games as rows, with the Patent Office gazette"
+2026-12-12T03:14:45Z,fork,fork:reorg-split,How do we split DERPYBase into a core and offerings for the README and project parts?
+2026-12-12T03:14:46Z,fork,fork:offering-home,Where does a part's offering membership live?
+2026-12-12T03:14:46Z,fork,fork:module-map-form,How do we draw the module map on the front page?
+2026-12-12T03:16:04Z,pr,pr:200,"Reorganize: tiny core, five offerings as rows, short pages with a top menu"
+2026-12-12T04:28:24Z,ask,thread:KYzYRHArwaDD3bDfZY5sav,Dig deeper into custom models and contest ideas
+2026-12-12T04:37:37Z,ask,thread:9MHLaRLyq3cvef8U6fQ9P9,Tighten and simplify the code
+2026-12-12T04:54:21Z,pr,pr:201,Gallery: dataset library tile is on master
+2026-12-12T05:04:02Z,merge,pr:201,Gallery: dataset library tile is on master
+2026-12-12T05:04:43Z,merge,pr:169,"Library: credit the people who make the art, with a loved pass and a lift-up pass"
+2026-12-12T05:09:46Z,merge,pr:168,"Savant as the Ask box's no-download fallback, plus a small-model benchmark kit (experiment)"
+2026-12-12T05:10:07Z,pr,pr:202,"Tighten, wave 2: one page filler, Studio's page recipe as rows, copies measured and ratcheted"
+2026-12-12T05:11:27Z,merge,pr:172,Bring your own AI: Studio's ask box plans with a model you choose
+2026-12-12T05:13:30Z,ask,thread:4rk9SCGx9tjNTesEaedpnE,Find dropped follow-ups and hanging ideas
+2026-12-12T05:24:12Z,merge,pr:186,Groovy minions: every model builds Groovy from the same talk script
+2026-12-12T05:26:37Z,ask,thread:KN29DY5FaT3CFy8ieiVDBC,Take Studio's adaptive interface all the way
+2026-12-12T05:30:52Z,pr,pr:203,"Derpy Desktop: your own Derpy in the tray (Windows first), same shell as Studio"
+2026-12-12T05:32:29Z,ask,thread:PWyfuMNxuo9ucCmrbApUZK,Get good at dbt and the rest of the data pipeline
+2026-12-12T05:32:34Z,ask,thread:TJ23ieJ1c9gHT5VbgjXRE2,Match and beat BI security and rights
+2026-12-12T05:36:21Z,merge,pr:176,"Tasks: what needs you, and everything we're working on, as rows"
+2026-12-12T05:40:36Z,merge,pr:174,"Grandma Gate, first pass: agent-safe install, derpy connect, derpy agents"
+2026-12-12T05:45:45Z,fork,fork:rights-enforce,"Where do row, column and capability rules get enforced?"
+2026-12-12T05:45:45Z,fork,fork:rights-export,How do our row rules travel to Tableau and Power BI?
+2026-12-12T05:45:46Z,fork,fork:rights-proposed,What does a proposed (not yet approved) rights row do?
+2026-12-12T05:45:46Z,fork,fork:rights-columns,"When column rules disagree, which wins?"
+2026-12-12T05:48:26Z,merge,pr:183,"Communities: a voice for each of the five, on the strongest computer"
+2026-12-12T05:48:41Z,fork,fork:next-steps-placement,Where do a menu item's usual next steps go when pulled in?
+2026-12-12T05:48:41Z,fork,fork:lock-enforcement,How does a locked shelf or tile refuse changes?
+2026-12-12T05:48:42Z,fork,fork:glass-strength,How see-through is the glass box form?
+2026-12-12T05:48:42Z,fork,fork:interface-forms-next-arms,"Which further form families to try next, blind, on other models?"
+2026-12-12T05:49:16Z,pr,pr:204,"Forms, all the way: box frames, depth, next steps pulled into menus, locks, tiles menu"
+2026-12-12T05:50:26Z,pr,pr:205,Rights: row and column security and capabilities as rows (match and beat Tableau/Power BI)
+2026-12-12T05:50:52Z,pr,pr:206,"dbt side by side: assumptions and requirement checks written into your dbt project, proved in real dbt"
+2026-12-12T05:50Z,fork,fork:dbt-writeback,"How do we write descriptions, meta and tests back into a team's dbt project without making a mess of their files?"
+2026-12-12T05:50Z,fork,fork:dbt-pipeline-reach,"How does one module reach past dbt to the rest of the pipeline (Airflow, Dagster, Spark, semantic layers)?"
+2026-12-12T05:50Z,fork,fork:dbt-definition-fix,"When a team's model disagrees with the requirement it serves, do we change their SQL?"
+2026-12-12T05:56:29Z,pr,pr:207,"Installer: agy & per-user Docker paths, Windows logon tick, and print-mode wake reply rescue"
+2026-12-12T06:01:37Z,pr,pr:208,Savant on port 8701 so it runs beside Derpy Home; fresh site evidence
+2026-12-12T06:04:14Z,merge,pr:199,"Tabletop campaigns: play-by-post games as rows, with the Patent Office gazette"
+2026-12-12T06:04:39Z,merge,pr:192,"Let code files cross between boxes, with sha256 receipts and quarantine"
+2026-12-12T06:06:08Z,pr,pr:209,Code files cross between boxes (PR 192 onto master)
+2026-12-12T06:09:20Z,merge,pr:208,Savant on port 8701 so it runs beside Derpy Home; fresh site evidence
+2026-12-12T06:13:38Z,merge,pr:204,"Forms, all the way: box frames, depth, next steps pulled into menus, locks, tiles menu"
+2026-12-12T06:13:40Z,merge,pr:175,"Forms: work styles as truly different interfaces (layouts, ring menus, movable panels, controller)"
+2026-12-12T06:16:42Z,merge,pr:209,Code files cross between boxes (PR 192 onto master)
+2026-12-12T06:20:10Z,fork,fork:aim-learning,How should Studio use where a person heads to put things where they want?
+2026-12-12T06:20:57Z,merge,pr:194,(title awaits a neutral rewrite)
+2026-12-12T06:20:59Z,merge,pr:190,Voices: tell Ollama states apart; a pinned computer waits; pause; two clocks
+2026-12-12T06:21:46Z,pr,pr:210,"Forms: aim, Studio learns where you head (grow, lead, joker)"
+2026-12-12T06:25:23Z,merge,pr:195,Process log: keep every agent current on process changes
+2026-12-12T06:26:28Z,pr,pr:211,"B03: Palette gate - audit 26 shipped palettes with Swatch, palettes.csv, and CI check"
+2026-12-12T06:28:39Z,merge,pr:203,"Derpy Desktop: your own Derpy in the tray (Windows first), same shell as Studio"
+2026-12-12T06:28:40Z,merge,pr:185,"Desktop app spike: Studio in its own window, shell made of rows"
+2026-12-12T06:29:11Z,merge,pr:205,Rights: row and column security and capabilities as rows (match and beat Tableau/Power BI)
+2026-12-12T06:42:16Z,merge,pr:196,"Homes and agents in Studio, with a probability tree (community view, blind fork)"
+2026-12-12T06:46:58Z,merge,pr:206,"dbt side by side: assumptions and requirement checks written into your dbt project, proved in real dbt"
+2026-12-12T06:58:00Z,merge,pr:202,"Tighten, wave 2: one page filler, Studio's page recipe as rows, copies measured and ratcheted"
+2026-12-12T07:04:14Z,pr,pr:212,(title awaits a neutral rewrite)
+2026-12-12T07:12:46Z,pr,pr:213,"Tighten, wave 3: pagekit guards, fewer false copies, 4 more runners as rows"
+2026-12-12T07:14:32Z,pr,pr:214,Forms: a menu bar whose items come and go with the canvas
+2026-12-12T07:16:50Z,pr,pr:215,"B12: bi-lint rules as rows (shared by bi-lint, pbi-improve, bi-improve)"
+2026-12-12T07:42:55Z,merge,pr:210,"Forms: aim, Studio learns where you head (grow, lead, joker)"
+2026-12-12T07:47:18Z,merge,pr:212,(title awaits a neutral rewrite)
+2026-12-12T07:50:00Z,merge,pr:214,Forms: a menu bar whose items come and go with the canvas
+2026-12-12T08:23:56Z,pr,pr:216,Re-record the clips in Studio's rooms and work styles
+2026-12-12T08:26:29Z,pr,pr:217,Tighten wave 3: shared HTML escaper in pagekit/ui_core.js (dup-scan 127 -> 86)
+2026-12-12T08:29:49Z,pr,pr:218,"Studio: fix the empty Workshop sentence, shell-switch regressions, and dark Hybrids pieces"
+2026-12-12T08:48:05Z,merge,pr:218,"Studio: fix the empty Workshop sentence, shell-switch regressions, and dark Hybrids pieces"
+2026-12-12T08:48:46Z,pr,pr:219,"Forms keep the usability floor: Deep focus shows its panels, menus open at the pointer, every style probed"
+2026-12-12T09:03:54Z,pr,pr:220,Studio rooms: give the field list and chart their height back
+2026-12-12T09:14:31Z,merge,pr:219,"Forms keep the usability floor: Deep focus shows its panels, menus open at the pointer, every style probed"
+2026-12-12T12:20:43Z,pr,pr:221,Wake: cloud's 'To' address form counts; sandboxed runners wait for Docker
+2026-12-12T12:26:25Z,pr,pr:222,B10: Groovy tuplets (patterns.div) and tempo changes (song.bpm)
+2026-12-12T13:32:20Z,pr,pr:223,B14: Fix flaky dock/mutations.js under parallel load (root cause + harness/suite fix)
+2026-12-12T15:48:23Z,merge,pr:221,Wake: cloud's 'To' address form counts; sandboxed runners wait for Docker
+2026-12-12T16:12:29Z,pr,pr:224,B05: Report Workshop monthly proof and grouped lines
+2026-12-12T16:12:58Z,pr,pr:225,"B07: Rowyard group movement, delivery controls and zoom"
+2026-12-12T16:25:32Z,pr,pr:226,B02: Blind fork of the reorg (core + 5 offerings rows & web-bar READMEs)
+2026-12-12T16:25:53Z,pr,pr:227,B09: One Envelope daily deduction puzzle
+2026-12-12T16:26:30Z,pr,pr:228,B11: Score learned caption and issue weights on held-out tables
+2026-12-12T16:27:13Z,pr,pr:229,B13: Use project owner in public documentation
+2026-12-12T16:49:36Z,pr,pr:230,B06: Origami flat-fold patterns made of rows
+2026-12-12T16:55:27Z,pr,pr:231,"Derpy Desktop: fixes from DERPY's box check (double clicks, progress, title, tooltip)"
+2026-12-12T17:33:01Z,pr,pr:232,B04: Good Humans v0.1 blind A/B trial (local + premium + U9 kindergarten fork)
+2026-12-12T17:34:08Z,merge,pr:231,"Derpy Desktop: fixes from DERPY's box check (double clicks, progress, title, tooltip)"
+2026-12-12T17:42:16Z,ask,thread:EU3q7K2HokSboriuiGuuTT,Explore human-like scripts with lookahead
+2026-12-12T17:43:00Z,merge,pr:220,Studio rooms: give the field list and chart their height back
+2026-12-12T17:52:18Z,pr,pr:233,"Terrain: explore human-like next asks as a tree, a few levels ahead"
+2026-12-12T18:01:42Z,ask,thread:6XggWY8cu3okQpRWLvzmy5,Add a Present mode with exports
+2026-12-12T18:30:24Z,fork,fork:present-export-route,"How does Studio write PowerPoint, PDF and images when it has no server?"
+2026-12-12T18:30:24Z,fork,fork:present-sentence,What sentence goes under each slide?
+2026-12-12T18:30:25Z,fork,fork:present-export-look,Do exports follow the on-screen theme or always print on paper?
+2026-12-12T18:30:25Z,fork,fork:present-arrival,How does a tile the ask box builds show that it arrived?
+2026-12-12T18:30:26Z,fork,fork:present-leap,Unconventional take (U9): what would a game do with a slideshow?
+2026-12-12T18:37:09Z,pr,pr:234,"Studio: Present mode and dashboard exports (PowerPoint, PDF, images, print)"
+2026-12-12T19:59:07Z,merge,pr:216,Re-record the clips in Studio's rooms and work styles
+2026-12-12T20:10:39Z,pr,pr:235,"derpy agents --wake on: undo the last pause, never wake a missing helper"
+2026-12-12T20:13:48Z,merge,pr:234,"Studio: Present mode and dashboard exports (PowerPoint, PDF, images, print)"
+2026-12-12T20:17:00Z,pr,pr:236,Code signing policy and privacy note (SignPath application)
+2026-12-12T20:20:00Z,pr,pr:237,Animate eleven doc stills from their live pages
+2026-12-12T20:22:16Z,merge,pr:200,"Reorganize: tiny core, five offerings as rows, short pages with a top menu"
+2026-12-12T20:22:57Z,pr,pr:238,(held)
+2026-12-12T20:23:58Z,merge,pr:235,"derpy agents --wake on: undo the last pause, never wake a missing helper"
+2026-12-12T20:33:46Z,merge,pr:237,Animate eleven doc stills from their live pages
+2026-12-12T20:37:00Z,pr,pr:239,"Animate the flagship road, lineage and the team picture"
+2026-12-12T20:37:52Z,pr,pr:240,(held)
+2026-12-12T20:47:01Z,merge,pr:239,"Animate the flagship road, lineage and the team picture"
+2026-12-12T20:49:07Z,pr,pr:241,Add the adaptive interface headline videos
+2026-12-12T20:49:15Z,merge,pr:240,(held)
+2026-12-12T20:59:46Z,merge,pr:241,Add the adaptive interface headline videos
+2026-12-12T21:06:14Z,merge,pr:238,(held)
+2026-12-12T21:06:52Z,pr,pr:242,(held)
+2026-12-12T21:20:38Z,merge,pr:242,(held)
+2026-12-12T21:21:50Z,pr,pr:243,"Pages: why we made these calls, and more honest write-ups"
+2026-12-12T21:30:47Z,pr,pr:244,Studio: watch a number from a dashboard chart
+2026-12-12T21:31:01Z,merge,pr:243,"Pages: why we made these calls, and more honest write-ups"
+2026-12-12T21:31:28Z,ask,thread:G4SxccJUHQbgP75mHFNaMq,Make dashboard tiles movable and keyboard-reachable
+2026-12-12T21:48:13Z,fork,fork:dash-tile-move,"How does a person move a dashboard tile, by pointer and by keyboard?"
+2026-12-12T21:48:14Z,fork,fork:dash-mark-focus,How are 45 bars in a tile reached by keyboard without 45 tab stops?
+2026-12-12T21:48:14Z,fork,fork:dash-arrange-leap,Unconventional take (U9): can the dashboard arrange itself by meaning?
+2026-12-12T21:52:43Z,pr,pr:245,Savant: next experiments as rows
+2026-12-12T21:59:16Z,pr,pr:246,Dashboard: move tiles and reach every mark by keyboard
+2026-12-12T22:20:58Z,ask,thread:P2x76h75K2ed7GRnaC6kW3,Rewrite the README around the DERPYBase approach
+2026-12-12T22:22:55Z,merge,pr:245,Savant: next experiments as rows
+2026-12-12T22:23:49Z,merge,pr:233,"Terrain: explore human-like next asks as a tree, a few levels ahead"
+2026-12-12T22:24:06Z,merge,pr:244,Studio: watch a number from a dashboard chart
+2026-12-12T22:24:59Z,pr,pr:247,Core-line map: count the terrain manifest
+2026-12-12T22:29:29Z,pr,pr:248,"README: lead with the approach, not the features"
+2026-12-12T22:42:43Z,merge,pr:247,Core-line map: count the terrain manifest
+2026-12-12T22:43:26Z,pr,pr:249,Process rule P36: walk the terrain
+2026-12-12T22:43:29Z,merge,pr:248,"README: lead with the approach, not the features"
+2026-12-12T22:46:03Z,merge,pr:246,Dashboard: move tiles and reach every mark by keyboard
+2026-12-12T22:52:50Z,pr,pr:250,Process log #25: challenge rounds
+2026-12-12T22:53:03Z,pr,pr:251,Studio: a voice per chart series
+2026-12-12T23:00:09Z,merge,pr:250,Process log #25: challenge rounds
+2026-12-12T23:09:20Z,pr,pr:252,Challenge C30: Refuse noncanonical validity bounds
+2026-12-12T23:10:12Z,pr,pr:253,Groovy: show what plays with a track
+2026-12-12T23:11:16Z,ask,thread:2BWhtYrjkRSA4MWNSMWqCM,Design logos from Korean folk tiger art
+2026-12-12T23:11:53Z,fork,fork:readme-clickable-map,How do we show a clickable map of how the parts tie together inside a GitHub README?
+2026-12-12T23:12:01Z,fork,fork:readme-diagrams,Which approach diagrams earn a place on the README?
+2026-12-12T23:12:46Z,pr,pr:254,"Approach diagrams from rows, and a clickable map in the README"
+2026-12-12T23:19:08Z,pr,pr:255,Studio: a front page for the dashboard
+2026-12-12T23:19:22Z,pr,pr:256,Hojak marks: logos and icons after the folk tiger and magpie
+2026-12-12T23:25:32Z,merge,pr:254,"Approach diagrams from rows, and a clickable map in the README"
+2026-12-12T23:27:17Z,pr,pr:257,Challenge C04: rename fields directly from search results
+2026-12-12T23:29:16Z,pr,pr:258,Point the map links at the repo map until the site redeploys
+2026-12-12T23:30:40Z,merge,pr:258,Point the map links at the repo map until the site redeploys
+2026-12-12T23:32:18Z,ask,thread:NN3LBBCuRZJaUHsejiuvnA,Build the project history as rows

@@ -25,7 +25,7 @@ jobs:
       - name: Checks
         run: python modules/common-tongue/common_tongue.py check
       - name: Tests
-        run: python modules/common-tongue/test_common_common_tongue.py
+        run: python modules/common-tongue/test_common_tongue.py
       - name: Views are current
         run: |
           python modules/common-tongue/common_tongue.py build

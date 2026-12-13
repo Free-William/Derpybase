@@ -57,7 +57,7 @@ The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the
 
 ## What it was tested on
 
-`python modules/common-tongue/test_common_common_tongue.py` runs 28 checks on real modules:
+`python modules/common-tongue/test_common_tongue.py` runs 28 checks on real modules:
 
 | Test | Against | Result |
 |---|---|---|
@@ -76,7 +76,7 @@ python modules/common-tongue/common_tongue.py explain "stay money by month" --sc
 python modules/common-tongue/common_tongue.py distinguish "stay money by month" "stay money to first month" --scope "healthcare/bluebonnet/claim lines" --space lines
 python modules/common-tongue/common_tongue.py nests
 python modules/common-tongue/common_tongue.py check
-python modules/common-tongue/test_common_common_tongue.py
+python modules/common-tongue/test_common_tongue.py
 ```
 
 ## Decision forks

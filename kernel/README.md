@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 23 tests, 169 checks, about 3 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 23 tests, 170 checks, about 3 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -42,7 +42,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 23 tests, 169 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 23 tests, 170 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 43 deliberate breaks; each must make the tests fail (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
@@ -88,13 +88,13 @@ The test output prints each test's numbered heading (the numbers the tables belo
 
 Two independent tabula rasa reviews of master b9e1754c (run 1: a technical due-diligence read; run 2: a scholarly
 and AI-systems read) found these in the kernel. Each change has a witness in tests 22 and 23 and a mutation in
-`mutations.py` that the suite kills (57 of 57).
+`mutations.py` that the suite kills (58 of 58).
 
 | Finding | v0.3.5 change | Witness |
 |---|---|---|
 | Run 2.1: in-batch conflicts compared values only, so an approved row and an AI row with the same value but a different `valid_to` weren't a conflict; the AI row then archived the approved one | Conflicts compare value *and* `valid_to`; both rows are held | test 22 |
 | Run 2.2: an AI proposal in a later batch archived the approved value it disagreed with, so approved-only readers lost the fact; `rejected` was in the schema but nothing wrote it | A proposal waits *beside* the approved value (both current) until `approve()` replaces it or the new `reject()` archives it with a rejected copy bound to a decision. `values(require_approved=True)` reads the approved one | test 22 |
-| Run 2.3: `believed()` read `valid_to` as the last valid day, the semantic layer and BI emitters as the first day *not* valid | One contract everywhere: half-open, `valid_from <= D < valid_to`. A span that holds on no day is held as `HOLD-REVERSED-SPAN` (F-F3), which also closes v0.3.4's open reversed-interval item | test 22 |
+| Run 2.3: `believed()` read `valid_to` as the last valid day, the semantic layer as the first day *not* valid | One contract everywhere, the spec's (18.6, 19.1): `valid_to` is the last valid day, so `valid_from <= D <= valid_to`, read against calendar rows (the semantic layer's `covers_day` and `covers_month`). Sources with exclusive ends (Heronwood) are converted once at import. A span ending before it starts is held as `HOLD-REVERSED-SPAN` (F-F3), which also closes v0.3.4's open reversed-interval item; a one-day span is `valid_from = valid_to` | test 22; semantic t22 |
 | Run 2.4: `term:` and `edge:` rows skipped the calendar check on their intervals | Every row passes it; links also get conflict holds | test 22 |
 | Run 2.5: a term's type could change under stored values that don't fit it; the dictionary views picked `MAX()` across several current rows | A type change must fit every stored value; the views read one authoritative row per key (approved first, then the latest `valid_from`) | tests 22, 23 |
 | Run 2.8: engines held rows with the private `_hold()` outside the admission unit, so a refused batch left holds and a held-only batch wrote no receipt | `admit(..., engine_holds=[...])` writes them inside the unit; a batch may be holds alone | test 22 |
@@ -184,7 +184,7 @@ Three limits the kernel used to list under "Known limits" are now fixed, each wi
 Run it yourself:
 
 ```
-python3 mutations.py    # 57 deliberate breaks, one at a time; exits non-zero if any break survives
+python3 mutations.py    # 58 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
 [`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 43 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 6 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):

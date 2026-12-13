@@ -287,10 +287,11 @@ def _interval_problem(vf, vt):
 
 
 def _empty_span(vf, vt):
-    """Intervals are half-open, [valid_from, valid_to): valid_to is the first day the fact no longer holds, as the
-    semantic layer and the BI emitters read them (run 2, finding 3). A span whose valid_to isn't after its valid_from
-    holds on no day at all; flagship decision F-F3 says such a span is held, not refused with its whole batch."""
-    return vf is not None and vt is not None and vt <= vf
+    """Intervals are closed calendar spans, [valid_from, valid_to]: valid_to is the LAST day the fact holds (spec 18.6,
+    19.1: the final valid day is inclusive; Will, 2026-12-13). The kernel, the semantic layer and the BI surfaces all
+    read them that way (run 2, finding 3). A span ending before it starts holds on no day; flagship decision F-F3
+    says such a span is held, not refused with its whole batch. A one-day span has valid_from = valid_to."""
+    return vf is not None and vt is not None and vt < vf
 
 
 def _latest_time(conn):
@@ -400,7 +401,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
         data_rows = [r for r in ordered if not r[2].startswith("term:")]
         # 1. Dictionary rows first, so data in the same unit can use them (C3 still applies to them).
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in term_rows:
-            problem = _interval_problem(vf, vt) or ("valid interval [%s, %s) is empty or reversed" % (vf, vt)
+            problem = _interval_problem(vf, vt) or ("valid interval [%s, %s] is reversed" % (vf, vt)
                                                     if _empty_span(vf, vt) else None)
             if problem:   # dictionary rows pass the same interval check as data (run 2, finding 4)
                 refusals.append("%s: %s on '%s'" % (srow, problem, attr))
@@ -445,7 +446,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 continue
             if _empty_span(vf, vt):
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-REVERSED-SPAN",
-                              "valid interval [%s, %s) holds on no day: valid_to must come after valid_from (F-F3)"
+                              "valid interval [%s, %s] holds on no day: valid_to (the last valid day) is before valid_from (F-F3)"
                               % (vf, vt), learned_at)
                 continue
             if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
@@ -737,12 +738,12 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
 def believed(conn, recorded_at, valid_on=None):
     """Two clocks: rows the store believed at recorded time `recorded_at` (learned by then, not yet superseded by
     then), optionally restricted to facts valid on date `valid_on` (rows without an interval count as always valid).
-    Intervals are half-open, valid_from <= D < valid_to, as everywhere else (see _interval_problem)."""
+    Intervals are closed calendar spans, valid_from <= D <= valid_to, as everywhere else (see _empty_span)."""
     q = ("SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?"
          " AND (superseded_at IS NULL OR superseded_at > ?)")
     args = [recorded_at, recorded_at]
     if valid_on:
-        q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to > ?)"
+        q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
         args += [valid_on, valid_on]
     return conn.execute(q + " ORDER BY entity, attr, valid_from", args).fetchall()
 

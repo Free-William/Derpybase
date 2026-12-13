@@ -30,6 +30,18 @@ SURFACES_AT = "2025-10-06T01:00:00Z"
 LATER_AT = "2025-11-01T00:00:00Z"
 
 
+def exclusive_end_to_last_day(end):
+    """Heronwood ships span ends as the first day NOT covered (span_end_exclusive). The store keeps the last covered
+    day (spec 18.6: the final valid day is inclusive), so the end moves back one calendar day here, once, at import.
+    The rule is this function; the raw value stays in hw_eligibility.csv. A blank end stays open (PV-5)."""
+    import datetime
+    if not end:
+        return None
+    if end == "9999-12-31":   # the open sentinel stays open (PV-5)
+        return end
+    return (datetime.date.fromisoformat(end) - datetime.timedelta(days=1)).isoformat()
+
+
 def _csv(name):
     with open(os.path.join(INPUTS, name), newline="") as f:
         return list(csv.DictReader(f))
@@ -167,7 +179,7 @@ def build(conn=None):
     elig = []
     for r in _csv("hw_eligibility.csv"):
         m = "member:" + xw[r["hw_member_id"]]
-        span = (r["span_start"], r["span_end_exclusive"])
+        span = (r["span_start"], exclusive_end_to_last_day(r["span_end_exclusive"]))
         elig += [(m, "plan_code", r["plan_code"]) + span, (m, "sex", r["sex"]) + span, (m, "zip", r["zip"]) + span,
                  (m, "birth_date", r["dob"]) + span]
     sl.admit_rows(conn, "ELIG-A-HW", elig, T0, origin="observed", source="hw_eligibility.csv")

@@ -207,21 +207,20 @@ def call(f, a, e, c):
 # ---------------------------------------------------------------- state
 def state(conn, at=None, approved=False):
     """Entities as dicts of current values (or as believed at recorded time `at`), plus incoming link index.
-    approved=True keeps only approved values: a proposed value is left out, and the approved value it displaced
-    (if any) still stands."""
+    approved=True keeps only approved values, now or at `at`: per key, the latest approved row learned by then. A
+    proposal is left out, and the approved value it waited beside still stands, whether the proposal is pending or
+    was rejected (hostile hunt BEAST-DEC13-01), and at a past time as well as now (GEMINI-HH-08). Only a newer
+    approved row replaces an approved one, so the latest approved row is the approved answer."""
     q = "SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM "
-    if at:
+    if approved:
+        when = k._read_time(conn, at) if at else None
+        latest = {}
+        for r in conn.execute(q + "store WHERE approval = 'approved'" + (" AND learned_at <= ?" if when else "")
+                              + " ORDER BY stmt_id", (when,) if when else ()):
+            latest[(r[0], r[1], r[5])] = r
+        rows = list(latest.values())
+    elif at:
         rows = k.believed(conn, at)
-    elif approved:   # per key, the newest approved row that only proposals have replaced since (any number of them)
-        rows, chain = [], {}
-        for r in conn.execute(q + "store ORDER BY stmt_id"):
-            chain.setdefault((r[0], r[1], r[5]), []).append(r)
-        for versions in chain.values():
-            for r in reversed(versions):
-                if r[3] == "approved":
-                    rows.append(r)
-                if r[3] != "proposed":
-                    break
     else:   # oldest first, so a proposal waiting beside an approved value (the kernel keeps both) shows as the latest
         rows = conn.execute(q + "current ORDER BY stmt_id").fetchall()
     ents, edges = {}, {}

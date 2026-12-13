@@ -1,0 +1,11 @@
+/* Lift (forms/lift.js): the top layer set apart from the page. Values are rows (tokens.csv, family lift):
+   shadow  the shadow under a menu, card or popout;   border  its edge;   scrim  the page dimmed behind an open menu;
+   chip    the lighter shadow for one piece of a wheel or a fan;   glow  the outline a wheel's disc or hub gets. */
+body:not([data-fm-lift="soft"]) .ctxmenu:not(.fm-radial):not([hidden]){border:var(--lift-border)!important;box-shadow:var(--lift-shadow),0 0 0 100vmax var(--lift-scrim)!important}
+body:not([data-fm-lift="soft"]) .ctxmenu.fm-radial .fm-catch{background:radial-gradient(circle at var(--fm-cx,50%) var(--fm-cy,50%),transparent 0,var(--lift-scrim) 170px,color-mix(in srgb,var(--lift-scrim) 100%,#000 25%) 460px)}
+body:not([data-fm-lift="soft"]) .ctxmenu.fm-radial:not(.fm-pie) button[data-fm-slot],
+body:not([data-fm-lift="soft"]) .ctxmenu.fm-radial:not(.fm-pie) .fm-hub,
+body:not([data-fm-lift="soft"]) .ctxmenu.fm-radial.fm-moreopen button.fm-over{border:var(--lift-border);box-shadow:var(--lift-chip)}
+body:not([data-fm-lift="soft"]) .ctxmenu.fm-pie .fm-disc .fm-rim{stroke-width:3;stroke:var(--lift-glow)}
+body:not([data-fm-lift="soft"]) .ctxmenu.fm-pie .fm-hub{border:var(--lift-border);box-shadow:var(--lift-chip)}
+body:not([data-fm-lift="soft"]) :is(#tip.tip, .fmpanel, .rg-codex, .mbdrop, .cmdk .box, .fm-hv-card){border:var(--lift-border)!important;box-shadow:var(--lift-shadow)!important}

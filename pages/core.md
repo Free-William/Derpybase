@@ -20,7 +20,7 @@ Every part as a row, the core and the five offerings as columns. A blue line joi
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 145 witness checks, 47 deliberate breaks all caught | [Portable](portable.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught | [Portable](portable.md) |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs |  |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Studio](studio.md) |
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |
@@ -29,4 +29,4 @@ Every part as a row, the core and the five offerings as columns. A blue line joi
 | [Rights](../modules/rights/README.md) | Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI | [Studio](studio.md) |
 <!-- parts:end -->
 
-**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 20 tests and 145 checks in about two seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.
+**Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 21 tests and 146 checks in about two seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

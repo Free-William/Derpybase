@@ -15,7 +15,7 @@
 | Part | What it does | Also in |
 |---|---|---|
 | [Installer and Derpy Home](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio |  |
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 145 witness checks, 47 deliberate breaks all caught | [Core](core.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught | [Core](core.md) |
 | [CSV, JSON lines and SQLite loaders](../modules/data-io/io_core.py) | The standard-library loaders the core needs and nothing more | [Core](core.md), [Connect](connect.md) |
 | [Fleet](../modules/fleet/README.md) | Linux VMs the boxes make, run and take down, as rows |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [AI improvement](ai.md) |

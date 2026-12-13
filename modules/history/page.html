@@ -87,9 +87,9 @@ a{color:var(--accent)}
 
 <section id="act">
  <h2>Idea to action</h2>
- <p class="sub">Each row is one ask: the hollow dot is when it arrived, the line runs to the first pull request, and each filled dot is a merge. Speed is never shown without the rigor its pull requests cite on the right.</p>
+ <p class="sub">Each row is one ask: the hollow dot is when it arrived, the line runs to the first pull request, and each filled dot is a merge. Speed is never shown without rigor on the right: CI checks GitHub re-ran on each pull request's final commit, then the tests the pull requests cite. Sort by longest wait to see what slowed down.</p>
  <div class="bar">
-  <label>Sort <select id="asort"><option value="asked">when asked</option><option value="fast">fastest to first merge</option><option value="deep">most pull requests</option><option value="rigor">most checks cited</option></select></label>
+  <label>Sort <select id="asort"><option value="asked">when asked</option><option value="fast">fastest to first merge</option><option value="deep">most pull requests</option><option value="rigor">most checks cited</option><option value="slow">longest pull request wait</option></select></label>
   <label><input type="checkbox" id="aonly" checked> only asks with a pull request</label>
   <span class="legend"><span style="--c:transparent;">&#9675; asked</span><span style="--c:var(--text-secondary)">line to first pull request</span><span style="--c:var(--ok)">merged (faint green: to the last merge)</span></span>
  </div>
@@ -163,18 +163,18 @@ const S=D.summary;
 $('#lede').textContent=`${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
 const fmtH=h=>h==null||h===''?'–':h<1?Math.round(h*60)+' min':h<48?(+h).toFixed(1)+' h':(h/24).toFixed(1)+' days';
 $('#tiles').innerHTML=[
- [fmtH(S.median_h_first_pr),'median from ask to first pull request',`${S.with_pr} of ${S.asks} asks reached one`],
- [fmtH(S.median_h_first_merge),'median from ask to first merge',`${S.with_merge} asks merged; ${S.merged} of ${S.prs} pull requests`],
- [S.with_rigor+' of '+S.asks,'asks whose pull requests cite tests or checks',`median ${S.median_tests} cited; ${S.with_breaks} also cite deliberate breaks caught`],
- [S.decisions,'decision forks tied to those pull requests','options weighed, tried and saved, from modules/forks']
+ [S.slow_asks+' of '+S.with_merge,'merged asks where a pull request waited over a day',`median longest wait ${fmtH(S.median_h_longest_wait)}; ${S.unmerged} of ${S.prs} pull requests closed or still open unmerged; ${S.saved_options} of ${S.options} fork options saved, not taken`],
+ [fmtH(S.median_h_first_pr),'median from ask to first pull request',`${S.with_pr} of ${S.asks} asks reached one; first merge after a median ${fmtH(S.median_h_first_merge)}`],
+ [S.ci_passed,'CI checks re-run on the final commits',`${S.with_ci} asks had CI run on their pull requests${S.ci_failed?`; ${S.ci_failed} still red`:', all green'}; read live from GitHub, not from the PR text`],
+ [S.with_rigor+' of '+S.asks,'asks with tests or checks behind them',`median ${S.median_tests} cited in the PRs; ${S.with_breaks} cite deliberate breaks caught; ${S.decisions} decision forks recorded`]
 ].map(([b,s,i])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span><i>${esc(i)}</i></div>`).join('');
 
 // ---------- idea to action ----------
 function lanes(){
  const svg=$('#lanes');svg.innerHTML='';
  let A=D.actions.slice();if($('#aonly').checked)A=A.filter(a=>a.prs>0);
- const k=$('#asort').value,num=v=>v===''?1e9:+v;
- A.sort(k==='fast'?(a,b)=>num(a.hours_to_first_merge)-num(b.hours_to_first_merge):k==='deep'?(a,b)=>b.prs-a.prs:k==='rigor'?(a,b)=>b.tests_cited-a.tests_cited:(a,b)=>T(a.asked_at)-T(b.asked_at));
+ const k=$('#asort').value,num=(v,e=1e9)=>v===''||v==null?e:+v;
+ A.sort(k==='fast'?(a,b)=>num(a.hours_to_first_merge)-num(b.hours_to_first_merge):k==='deep'?(a,b)=>b.prs-a.prs:k==='rigor'?(a,b)=>b.tests_cited-a.tests_cited:k==='slow'?(a,b)=>num(b.longest_pr_wait,-1)-num(a.longest_pr_wait,-1):(a,b)=>T(a.asked_at)-T(b.asked_at));
  const W=Math.max(820,svg.parentNode.clientWidth),L=260,R=230,rh=17,top=24,H=top+A.length*rh+10;
  svg.setAttribute('width',W);svg.setAttribute('height',H);
  const all=A.flatMap(a=>[a.asked_at,a.last_merge||a.first_pr].filter(Boolean)).map(T);
@@ -183,7 +183,7 @@ function lanes(){
  for(let d=new Date(new Date(t0).toISOString().slice(0,10)+'T00:00:00Z').getTime();d<=t1;d+=864e5){
   const xx=L+(d-t0)/(t1-t0)*(W-L-R);if(xx<L)continue;el('line',{x1:xx,x2:xx,y1:top-6,y2:H,class:'gridl'},ax);
   const tx=el('text',{x:xx+2,y:12},ax);tx.textContent=new Date(d).toISOString().slice(5,10)}
- const rt=el('text',{x:W-R+30,y:12,class:'lab','font-weight':600},svg);rt.textContent='rigor cited';
+ const rt=el('text',{x:W-R+30,y:12,class:'lab','font-weight':600},svg);rt.textContent='rigor: CI re-run · cited';
  A.forEach((a,i)=>{
   const y=top+i*rh+rh/2,g=el('g',{class:'row',tabindex:0,role:'listitem','aria-label':`${a.title}: ${fmtH(a.hours_to_first_pr)} to first PR, ${fmtH(a.hours_to_first_merge)} to first merge, ${a.rigor}`},svg);
   el('rect',{x:0,y:y-rh/2,width:W,height:rh,class:'rowbg'},g);
@@ -194,9 +194,9 @@ function lanes(){
   (a.pr_list?a.pr_list.split(' '):[]).forEach(()=>{});
   const merges=D.origins.filter(o=>o.kind==='merge'&&a.pr_list.split(' ').includes(o.ref.slice(3)));
   merges.forEach(m=>el('circle',{cx:x(m.at),cy:y,r:4,fill:'var(--ok)',stroke:'var(--surface-1)','stroke-width':2},g));
-  const rr=el('text',{x:W-R+30,y:y+4,class:'lab'},g);rr.textContent=a.rigor.length>34?a.rigor.slice(0,33)+'…':a.rigor;
+  const rr=el('text',{x:W-R+30,y:y+4,class:'lab'},g);const short=[a.ci_passed?`CI ${a.ci_passed} ✓`:'',a.tests_cited?`${a.tests_cited} cited`:'',a.breaks_planted?`${a.breaks_caught}/${a.breaks_planted} breaks`:''].filter(Boolean).join(' · ');rr.textContent=short||'none cited';
   if(a.rigor==='none cited')rr.setAttribute('font-style','italic');
-  const h=`<b>${esc(a.title)}</b>asked ${esc(a.asked_at.slice(0,16).replace('T',' '))} UTC<br>first pull request after <b style="display:inline">${fmtH(a.hours_to_first_pr)}</b>, first merge after <b style="display:inline">${fmtH(a.hours_to_first_merge)}</b><br>${a.prs} pull requests, ${a.merged} merged${a.fork_decisions?`, ${a.fork_decisions} decision forks (${a.fork_options} options)`:''}<br><small>Rigor: ${esc(a.rigor)} (as the PRs cite it)${a.pr_list?'<br>PRs '+esc(a.pr_list):''}</small>`;
+  const h=`<b>${esc(a.title)}</b>asked ${esc(a.asked_at.slice(0,16).replace('T',' '))} UTC<br>first pull request after <b style="display:inline">${fmtH(a.hours_to_first_pr)}</b>, first merge after <b style="display:inline">${fmtH(a.hours_to_first_merge)}</b><br>${a.prs} pull requests, ${a.merged} merged${a.unmerged?`, ${a.unmerged} not merged`:''}${a.longest_pr_wait!==''?`; longest wait ${fmtH(a.longest_pr_wait)}`:''}${a.fork_decisions?`, ${a.fork_decisions} decision forks (${a.fork_options} options, ${a.saved_options} saved)`:''}<br><small>Rigor: ${esc(a.rigor)}${a.pr_list?'<br>PRs '+esc(a.pr_list):''}</small>`;
   g.addEventListener('mousemove',e=>showTip(e,h));g.addEventListener('mouseleave',hideTip);
   g.addEventListener('focus',()=>{const b=g.getBoundingClientRect();showTip({clientX:b.left+L,clientY:b.bottom},h)});g.addEventListener('blur',hideTip);
   g.addEventListener('click',()=>{if(a.pr_list)window.open('https://github.com/Free-William/Derpybase/pull/'+a.pr_list.split(' ')[0],'_blank','noopener')});

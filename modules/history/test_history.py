@@ -16,7 +16,7 @@ def rows_copy():
 
 class Screen(unittest.TestCase):
     def test_holds_what_must_not_go_public(self):
-        self.assertIn('S1', h.screen(['Scoring the human as a hiring candidate']))
+        self.assertIn('S1', h.screen(['employment history notes']))
         self.assertIn('S2', h.screen(['What the cold audit found']))
         self.assertIn('S5', h.screen([bytes.fromhex('6e656d70').decode() + ' revisited']))
         self.assertEqual(h.screen(['Agent contribution']), [])

@@ -1,0 +1,8 @@
+id,kind,title,what,hold_code,keys,add_code,blank_meaning
+no_ec_format,intake,Undo D-PIPE-01: no declared East Calder date format,East Calder's MM/DD/YYYY dates and $ amounts reach the gate as sent.,,,,
+sex_u,dictionary,Add U to the sex domain,term:sex allowed = M|F|U. The row adds the code; a meaning for U would be a separate row.,HOLD-UNKNOWN-CODE,sex,U,
+ec_status_alias,intake,Read East Calder 'Approved' as 'Approve',"An intake recode, raw value kept. The domain stays Approve|Deny.",HOLD-UNKNOWN-CODE,ec_status,,
+aid_blank,dictionary,Declare what a blank aid category means,"blank_meaning 'not supplied by the feed' on ec_aid_category and coverage, quoting status_domains.csv.",HOLD-BLANK,coverage|ec_aid_category,,not supplied by the feed (status_domains.csv)
+zip_pad,intake,Pad four-digit ZIP codes with a leading zero,"An intake transform for ZIPs that lost their leading zero, raw value kept.",HOLD-CONFLICT,zip,,
+bb_susp,dictionary,Add SUSP-RVW to Bluebonnet's line statuses,term:bb_line_status allowed gains SUSP-RVW. What it means waits on Bluebonnet; the row adds the code only.,HOLD-UNKNOWN-CODE,bb_line_status,SUSP-RVW,
+strict_policy,policy,Strict data policy: approve nothing automatically,Admitted data rows stay proposed until a person approves them. The dictionary keeps its policy.,,,,

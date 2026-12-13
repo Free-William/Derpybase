@@ -10,9 +10,8 @@ Runs the reference kernel once on the stage-A inputs (pipeline_bridge.run) and r
             that would need two values in one cell is refused before it is drawn, and the fix is one click.
   shape     star or one big table: claim versions as the fact, member, payer and claim lines as the pieces joined in.
             Lines are one-to-many, so joining them raw would repeat a claim's paid total on every line; the board says so.
-  gate      staged values as pieces that must pass the gate's four checks (parses, in its domain, blank has a meaning,
-            sources agree) to snap into the store. The ten real holds are the pieces that don't, with the decision that
-            would release each one (the same adjustments the Curate tab re-runs).
+  gate      real holds and their failed checks. A recorded adjustment can release a matching code and
+            field. A reversed coverage span stays held until the source dates are corrected.
   clocks    the two clocks: claim versions known per service month at each cutoff, from the kernel's believed().
 
 Nothing on the page is typed in by hand. This is the reference kernel, not the flagship build. It never opens
@@ -26,15 +25,19 @@ import os
 import re
 
 import pipeline_bridge as pb
+from pipeline_rows import ROWS, rows
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = ("member", "claim", "version")     # the reshape board's tooth slots, coarse to fine
 SHOW = ("payer", "sex", "dob", "zip", "svc_from", "bill_kind", "billing_name", "billed_total", "paid_total", "paid_date")
-# Which recorded adjustment (pipeline_bridge.ADJUSTMENTS, re-run on the Curate tab) releases a hold on which key.
-RELEASE = {("HOLD-UNKNOWN-CODE", "sex"): "sex_u", ("HOLD-UNKNOWN-CODE", "ec_status"): "ec_status_alias",
-           ("HOLD-UNKNOWN-CODE", "bb_line_status"): "bb_susp", ("HOLD-CONFLICT", "zip"): "zip_pad",
-           ("HOLD-BLANK", "coverage"): "aid_blank", ("HOLD-BLANK", "ec_aid_category"): "aid_blank"}
-CHECK_OF = {"HOLD-UNPARSED-DATE": "parses", "HOLD-UNKNOWN-CODE": "domain", "HOLD-BLANK": "blank", "HOLD-CONFLICT": "agree"}
+
+def gate_rules(path=ROWS / "checks.csv"):
+    checks = {}
+    for r in rows(path, "code check label", "code"):
+        if not r["check"] or not r["label"] or r["check"] in checks:
+            raise ValueError(f"{path}: empty or duplicate check {r}")
+        checks[r["check"]] = (r["code"], r["label"])
+    return {code: key for key, (code, _) in checks.items()}, [[key, label] for key, (_, label) in checks.items()]
 
 
 def claim_of(entity):
@@ -114,13 +117,18 @@ def build(conn=None, it=None, log=None):
             lines.append({"entity": ent, "version": hdr, "attr": a, "value": v})
 
     # ---------------------------------------------------------------- gate: real holds and admitted neighbours
-    holds = [{"batch": r[0], "source_row": r[1], "entity": r[2], "attr": r[3], "value": r[4], "code": r[5],
-              "reason": r[6], "check": CHECK_OF[r[5]], "release": RELEASE.get((r[5], r[3])),
-              "release_title": p["adjustments"].get(RELEASE.get((r[5], r[3])) or "", {}).get("title")}
-             for r in q("SELECT batch_id, source_row, entity, attr, value, code, reason FROM holds ORDER BY hold_id")]
-    pre = [{"batch": h["batch"], "source_row": h["source_row"], "entity": h["entity"], "attr": h["attr"],
-            "value": h["value"], "code": h["code"], "reason": h["reason"], "check": "parses", "release": None,
-            "release_title": None} for h in p["pre_holds"]]
+    check_of, checks = gate_rules()
+
+    def held(batch, source_row, entity, attr, value, code, reason):
+        if code not in check_of:
+            raise ValueError(f"checks.csv: no check for {code} on {attr} in {batch}")
+        release = pb.RELEASE.get((code, attr))
+        return dict(batch=batch, source_row=source_row, entity=entity, attr=attr, value=value, code=code,
+                    reason=reason, check=check_of[code], release=release,
+                    release_title=pb.ADJUSTMENTS[release]["title"] if release else None)
+
+    holds = [held(*r) for r in q("SELECT batch_id, source_row, entity, attr, value, code, reason FROM holds ORDER BY hold_id")]
+    pre = [held(**h) for h in it.pre_holds]
     # one admitted value per held key, from the same batch, so each refused piece has a neighbour that fits
     admitted = []
     for h in holds:
@@ -143,8 +151,8 @@ def build(conn=None, it=None, log=None):
                   "replaces": [list(r) for r in q("SELECT e1.value, e2.value FROM store e1 JOIN store e2 ON e1.entity=e2.entity "
                                                   "WHERE e1.attr='from' AND e2.attr='to' AND e1.entity LIKE 'edge:ver-BB:%' AND e1.value IN ("
                                                   + ",".join("?" * len(s_versions)) + ") ORDER BY e1.value", s_versions)]},
-        "gate": {"holds": holds, "pre": pre, "admitted": admitted, "terms": gate_terms,
-                 "patches": p["term_patches"], "adjustments": {k: v["title"] for k, v in p["adjustments"].items()}},
+        "gate": {"checks": checks, "holds": holds, "pre": pre, "admitted": admitted, "terms": gate_terms,
+                 "patches": pb.PATCHES, "adjustments": {k: v["title"] for k, v in pb.ADJUSTMENTS.items()}},
         "clocks": {"cutoffs": p["cutoffs"], "known": p["known"]},
     }
 

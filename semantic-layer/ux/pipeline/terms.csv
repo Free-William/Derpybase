@@ -1,0 +1,41 @@
+key,meaning,type,unit,allowed,domain_source,domain_field,blank_meaning,grain
+payer,The payer that sent the row,code,,BB|HW|EC,,,,row
+member_id,"The payer's own member identifier, as sent",text,,,,,,row
+claim_form,Claim form: professional or institutional,code,,,ALL,claim_form,,claim version
+bill_kind,"Kind of bill (office, ED, inpatient, ...)",code,,,ALL,bill_kind,,claim version
+frequency_kind,Institutional frequency kind,code,,,ALL,frequency_kind,,claim version
+billing_npi,Billing provider number (invented; starts with 9),text,,,,,,claim version
+billing_name,"Billing provider name, as sent",text,,,,,,claim version
+admit_date,Admission date of an inpatient stay,date,,,,,not an inpatient stay,claim version
+discharge_date,Discharge date of an inpatient stay,date,,,,,"not discharged, or not an inpatient stay",claim version
+svc_from,First billed day on the claim header,date,,,,,,claim version
+svc_to,Last billed day on the claim header (F-C4),date,,,,,,claim version
+received_date,Day the payer received the claim,date,,,,,,claim version
+processed_date,Day the payer adjudicated the claim,date,,,,,,claim version
+paid_date,Day the payer paid (or zero-paid) this version,date,,,,,,claim version
+billed_total,"Billed amount of this version, as a full total",decimal,USD,,,,,claim version
+paid_total,"Paid amount of this version, as a full total (not settled; F-A5)",decimal,USD,,,,,claim version
+billed_delta,Change in billed amount this adjustment makes,decimal,USD,,,,,claim adjustment
+paid_delta,Change in paid amount this adjustment makes (not settled; F-A5),decimal,USD,,,,,claim adjustment
+bb_freq,Bluebonnet frequency code on a version,code,,,BB,freq,,claim version
+bb_other_coverage,Bluebonnet other-coverage flag,code,,,BB,other_coverage,,claim version
+hw_adj_type,Heronwood adjustment type,code,,,HW,adj_type,,claim adjustment
+hw_encounter_flag,Heronwood fee-for-service or encounter,code,,,HW,encounter_flag,,claim adjustment
+ec_icn_type,"East Calder claim kind: original, void or rebill",code,,,EC,icn_type,,claim version
+ec_crossover,East Calder Medicare crossover flag,code,,,EC,crossover,,claim version
+line_code,"Procedure or charge code on a line, as sent (R-CODE-CLEAN not applied)",text,,,,,,claim line
+line_svc_from,First billed day on a line (F-C4),date,,,,,,claim line
+dx1,First diagnosis code on a line,text,,,,,no diagnosis on this line,claim line
+line_paid_total,"Paid amount on a line, full total",decimal,USD,,,,,claim line
+line_paid_delta,Change in paid amount on a line,decimal,USD,,,,,claim line
+bb_line_status,Bluebonnet line status,code,,,BB,line_status,,claim line
+hw_line_status,Heronwood line status,code,,,HW,line_status,,claim line
+ec_status,East Calder line status,code,,,EC,status,,claim line
+dob,"Date of birth, as the payer has it",date,,,,,,member
+dod,"Date of death, as the payer has it",date,,,,,no death reported,member
+sex,"Sex, as the payer has it",code,,M|F,,,,member
+zip,"Five-digit ZIP code, as sent",text,,,,,,member
+coverage,Plan or aid category of a coverage span (valid time = the span),text,,,,,,coverage span
+ec_aid_category,"East Calder aid category (status_domains lists only its five kinds of blank, so no closed domain)",code,,,,,,coverage span
+ec_elig_status,East Calder eligibility status,code,,,EC,eligibility.status,,coverage span
+relationship,Bluebonnet relationship to subscriber,text,,,,,,member

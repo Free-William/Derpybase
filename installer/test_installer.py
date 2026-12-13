@@ -597,6 +597,31 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def test_the_team_root_keeps_the_current_process_log_and_old_bus_files_go_to_history(self):
+        a = self.join("a", "beast")
+        work = self.d / "wt"
+        root = self.c.team_path(a)
+        (root).mkdir(parents=True, exist_ok=True)
+        (root / "PROCESS.md").write_text("# stale copy, stops at #25")   # Antigravity's find, 2026-12-13
+        self.c.BUS_HOME = str(self.d / "a")
+        try:
+            for i in range(8):
+                self.c.say(a, self.d / "a", "note %d" % i, sender="codex", work=work)
+            link = Path(a["link_path"])
+            old = time.time() - 10 * 86400
+            for p in link.iterdir():
+                os.utime(p, (old, old))
+            self.c.sb().fold_bus(self.c.link_bus(a), now=time.time() + 7200)   # a checkpoint past every file
+            before = self.c.status(a)["digest"]
+            r = self.c.team_sync(a, work)
+        finally:
+            self.c.BUS_HOME = None
+        self.assertEqual((root / "PROCESS.md").read_bytes(),
+                         (REPO / "modules" / "process-log" / "PROCESS.md").read_bytes())
+        self.assertGreater(r["archived"], 0)
+        self.assertTrue(list((root / "history" / "bus").glob("*.csv")))
+        self.assertEqual(self.c.status(a)["digest"], before)   # the fold reads history when it needs to
+
     def _old(self, p, age=120):
         os.utime(p, (time.time() - age, time.time() - age))
 

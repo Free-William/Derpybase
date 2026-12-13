@@ -1,0 +1,3 @@
+docket,campaign,turn,filed_by,character,question,suggested_call,status,owner_ruling
+D-01,po01,1,gemini,ida,"If {ida} unseals the 1894 Gutter Easement, does displaced rain count as an existing drain?",Treat pre-rain copper gutters as zero-stress drainage if {calloway} signs off.,docketed,
+D-02,po01,1,chatgpt,tobias,"May {tobias}'s 214 Thursday log entries grant +1d assist on Survey rolls at Desk 7?",Allow +1d when citing a dated Thursday entry; standard R1 position and effect still govern.,ruled,R1

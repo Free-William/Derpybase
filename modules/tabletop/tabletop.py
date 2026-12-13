@@ -11,6 +11,7 @@ rows can't: evaluate the check rows, and draw a paper from its section rows.
 import csv
 import hashlib
 import html
+import math
 import os
 import re
 import sys
@@ -126,8 +127,66 @@ def _fitd_build(t, c):
     return out
 
 
+def _owner_final_call(t, c):
+    c_tab, c_col = c["target"].split(".")
+    w_tab, w_col = c["value"].split(".")
+    camp_world = {r["campaign"]: r[c_col] for r in t[c_tab]}
+    world_owner = {r["world"]: r[w_col] for r in t[w_tab]}
+    out = []
+    for r in t[c["table"]]:
+        w = camp_world.get(r["campaign"], "")
+        want = world_owner.get(w, "")
+        got = (r.get(c["column"]) or "").strip()
+        if got != want:
+            out.append(f"{r.get('ruling')}: ruled by {got!r}, but world {w!r} is owned by {want!r}")
+    return out
+
+
+def _clock_bounds(t, c):
+    f_col, s_col = c["column"].split("|")
+    allowed = {int(v) for v in c["value"].split("|")}
+    out = []
+    for r in t.get(c["table"], []):
+        try:
+            filled, segs = int(r[f_col]), int(r[s_col])
+        except ValueError:
+            out.append(f"{r.get('clock')}: non-integer clock bounds")
+            continue
+        if segs not in allowed or not (0 <= filled <= segs):
+            out.append(f"{r.get('clock')}: {filled}/{segs} out of bounds (segments in {sorted(allowed)})")
+    return out
+
+
+def _docket_and_hooks(t, c):
+    r_tab, r_col = c["target"].split(".")
+    valid_rulings = {r[r_col] for r in t[r_tab]}
+    allowed = set(c["value"].split("|"))
+    out = []
+    for r in t.get(c["table"], []):
+        st = r.get(c["column"], "")
+        ref = (r.get("owner_ruling") or "").strip()
+        if st not in allowed:
+            out.append(f"{r.get('docket')}: status {st!r} must be one of {sorted(allowed)}")
+        elif st == "docketed" and ref:
+            out.append(f"{r.get('docket')}: docketed motion cannot pre-fill owner_ruling {ref!r}")
+        elif st == "ruled" and ref not in valid_rulings:
+            out.append(f"{r.get('docket')}: ruled motion cites unknown owner ruling {ref!r}")
+    claims = {r["claim"] for r in t.get("claims", [])}
+    clocks = {r["clock"] for r in t.get("clocks", [])}
+    chars = {r["character"] for r in t.get("characters", [])}
+    for h in t.get("hooks", []):
+        if h.get("cite_claim") not in claims:
+            out.append(f"{h.get('hook')}: cites unknown claim {h.get('cite_claim')!r}")
+        if h.get("cite_clock") not in clocks:
+            out.append(f"{h.get('hook')}: cites unknown clock {h.get('cite_clock')!r}")
+        if h.get("lead_character") not in chars:
+            out.append(f"{h.get('hook')}: cites unknown character {h.get('lead_character')!r}")
+    return out
+
+
 KINDS = {"unique": _unique, "ref": _ref, "required": _required, "order": _order, "house_if_no_ref": _house_if_no_ref,
-         "min_count": _min_count, "equals": _equals, "same": _same, "fitd_build": _fitd_build}
+         "min_count": _min_count, "equals": _equals, "same": _same, "fitd_build": _fitd_build,
+         "owner_final_call": _owner_final_call, "clock_bounds": _clock_bounds, "docket_and_hooks": _docket_and_hooks}
 
 
 def check(t):
@@ -219,6 +278,23 @@ def _table(rows):
     return f'<details><summary>The numbers</summary><table><tbody>{body}</tbody></table><p class="prov">{html.escape(rows[0]["provenance"])}</p></details>'
 
 
+def _clock_svg(filled, segs, title):
+    cx = cy = 36
+    r = 30
+    wedges = []
+    for i in range(segs):
+        a0 = -math.pi / 2 + 2 * math.pi * i / segs
+        a1 = -math.pi / 2 + 2 * math.pi * (i + 1) / segs
+        x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
+        x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+        cls = "seg on" if i < filled else "seg"
+        wedges.append(f'<path class="{cls}" d="M{cx},{cy} L{x0:.1f},{y0:.1f} A{r},{r} 0 0,1 {x1:.1f},{y1:.1f} Z"/>')
+    label = f"{title}: {filled} of {segs} segments filled"
+    return (f'<svg viewBox="0 0 72 72" role="img" aria-label="{html.escape(label)}" class="clock-svg">'
+            f'{"".join(wedges)}<circle cx="{cx}" cy="{cy}" r="9" class="clock-hub"/>'
+            f'<text x="{cx}" y="{cy + 4}" class="clock-n">{filled}/{segs}</text></svg>')
+
+
 def section_html(t, paper, s, base):
     kind = s["kind"]
     camp = paper["campaign"]
@@ -270,10 +346,77 @@ def section_html(t, paper, s, base):
                        f'(played by {html.escape(p["player"])})</p></article>')
         return "".join(out) or '<p class="note">No journals yet. Late ones run next issue.</p>'
     if kind == "rulings":
+        world_id = {c["campaign"]: c["world"] for c in t["campaigns"]}.get(camp, "")
+        owner = {w["world"]: w["owner"] for w in t["worlds"]}.get(world_id, "")
         rows = sorted((r for r in t["rulings"] if r["campaign"] == camp), key=lambda r: r["ruling"])
         lis = "".join(f'<li><b>{html.escape(r["question"])}</b> {html.escape(r["ruling_text"])} '
-                      f'<span class="tag">{"house rule" if r["house"] == "yes" else html.escape(r["rule_ref"])}</span></li>' for r in rows)
+                      f'<span class="tag">{"house rule" if r["house"] == "yes" else html.escape(r["rule_ref"])}</span> '
+                      f'<span class="tag">final call: {html.escape(r["by"] or owner)} (world owner)</span></li>' for r in rows)
         return f'<ul class="rules">{lis}</ul>'
+    if kind == "clocks":
+        cards = []
+        for ck in sorted((r for r in t.get("clocks", []) if r["campaign"] == camp), key=lambda r: r["clock"]):
+            f_n, s_n = int(ck["filled"]), int(ck["segments"])
+            cards.append(f'<article class="card clock-card">{_clock_svg(f_n, s_n, ck["title"])}'
+                         f'<div><p class="no">{html.escape(ck["clock"])} · cites {html.escape(ck["cited_in"])}</p>'
+                         f'<h3>{html.escape(ck["title"])}</h3><p class="note">{_text(ck["stakes"], base)}</p></div></article>')
+        return f'<div class="pair">{"".join(cards)}</div>'
+    if kind == "docket":
+        cards = []
+        for dk in sorted((r for r in t.get("dockets", []) if r["campaign"] == camp), key=lambda r: r["docket"]):
+            st = dk["status"].upper()
+            ref = f' · see ruling {html.escape(dk["owner_ruling"])}' if dk["owner_ruling"] else " · awaits world owner"
+            cards.append(f'<article class="card ruling"><div class="stamp" aria-hidden="true">{html.escape(st)}</div>'
+                         f'<p class="no">{html.escape(dk["docket"])} · Turn {html.escape(dk["turn"])} · filed by {html.escape(dk["filed_by"])}{ref}</p>'
+                         f'<h3>{_text(dk["question"], base)}</h3>'
+                         f'<p class="note"><b>Proposed call:</b> {_text(dk["suggested_call"], base)}</p></article>')
+        return f'<div class="pair">{"".join(cards)}</div>'
+    if kind == "hooks":
+        cards = []
+        for hk in sorted((r for r in t.get("hooks", []) if r["paper"] == paper["paper"]), key=lambda r: r["hook"]):
+            plain_prompt = re.sub(r"\{([a-z0-9-]+)\}", lambda m: base.get(m.group(1), m.group(1)), hk["prompt"])
+            raw_prompt = html.escape(plain_prompt, quote=True)
+            cards.append(f'<article class="card"><p class="no">{html.escape(hk["hook"])} · {html.escape(hk["cite_claim"])} · {html.escape(hk["cite_clock"])}</p>'
+                         f'<h3>{html.escape(hk["title"])}</h3><p>{_text(hk["prompt"], base)}</p>'
+                         f'<button type="button" class="pull-hook" data-hook="{html.escape(hk["hook"])}" '
+                         f'data-char="{html.escape(hk["lead_character"])}" data-prompt="{raw_prompt}">Pull into Filing Desk</button></article>')
+        return f'<div class="pair">{"".join(cards)}</div>'
+    if kind == "filing_desk":
+        turn = sorted((r for r in t["turns"] if r["campaign"] == camp), key=lambda r: int(r["turn"]))[-1]
+        chars = sorted((r for r in t["characters"] if r["campaign"] == camp), key=lambda r: r["character"])
+        opts = "".join(f'<option value="{html.escape(c["character"])}" data-ch-opt="{html.escape(c["character"])}">'
+                       f'{html.escape(c["name"])}</option>' for c in chars)
+        return (
+            f'<article class="card desk" data-camp="{html.escape(camp)}" data-turn="{html.escape(turn["turn"])}">'
+            f'<div class="stamp" id="desk-stamp" aria-hidden="true">READY TO FILE</div>'
+            f'<p class="no">Turn {html.escape(turn["turn"])} · plans due {html.escape(turn["plans_due"])} · '
+            f'results by {html.escape(turn["results_by"])}</p>'
+            f'<h3>{html.escape(turn["question"])}</h3>'
+            f'<div class="desk-row">'
+            f'<label>Character <select id="desk-char">{opts}</select></label>'
+            f'<label>Player handle <input id="desk-player" value="resident" maxlength="32"></label>'
+            f'<div class="desk-modes" role="group" aria-label="Filing kind">'
+            f'<button type="button" data-k="plan" aria-pressed="true">Plan</button>'
+            f'<button type="button" data-k="journal" aria-pressed="false">Journal</button>'
+            f'<button type="button" data-k="pass" aria-pressed="false">Quiet Pass (0 cost)</button>'
+            f'<button type="button" data-k="claim" aria-pressed="false">Rival Claim</button>'
+            f'</div></div>'
+            f'<div id="desk-plan-box">'
+            f'<label class="desk-full">Intentions, contingencies or journal note '
+            f'<textarea id="desk-text" rows="3">Inspects the sub-basement seam beneath Desk 7 with Ida Mossgrove before the Clerk\'s bell.</textarea></label>'
+            f'</div>'
+            f'<div id="desk-claim-box" hidden>'
+            f'<label class="desk-full">Claim title <input id="desk-ctitle" value="Prior drain easement on the third-floor copper downspout"></label>'
+            f'<label class="desk-full">Case point 1 (C7: min 2) <input id="desk-c1" value="The 1894 building plans dedicate the downspout to Desk 7 runoff."></label>'
+            f'<label class="desk-full">Case point 2 (C7: min 2) <input id="desk-c2" value="Mr. Calloway has maintained the brass drain trap every Friday for twelve years."></label>'
+            f'<label class="desk-full">Admitted weakness (C8: min 1) <input id="desk-w1" value="The easement covers rainwater, not redirected mirror glare."></label>'
+            f'</div>'
+            f'<p class="note" id="desk-gate" aria-live="polite"></p>'
+            f'<pre class="desk-csv" id="desk-csv"></pre>'
+            f'<div class="desk-row"><button type="button" id="desk-copy">Copy CSV row(s)</button>'
+            f'<span class="note" id="desk-copied" aria-live="polite"></span></div>'
+            f'</article>'
+        )
     raise ValueError(kind)
 
 
@@ -305,6 +448,14 @@ section>h2{font-size:15px;text-transform:uppercase;letter-spacing:2px;border-bot
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
 .doodle{width:min(320px,100%);background:#fffef8;border-radius:6px}.art{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .credit{display:block;color:var(--muted);font-size:13px}.tag{font:12px system-ui,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.clock-card{display:flex;gap:14px;align-items:center}.clock-svg{width:72px;height:72px;flex:none}
+.clock-svg .seg{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}.clock-svg .seg.on{fill:var(--rain)}
+.clock-svg .clock-hub{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.clock-svg .clock-n{font:700 10px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+.desk-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font-family:system-ui,sans-serif;font-size:14px}
+.desk-full{display:block;margin:8px 0;font-family:system-ui,sans-serif;font-size:14px}
+.desk input,.desk textarea,.desk select{font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:100%}
+.desk-row input,.desk-row select{width:auto}
+.desk-csv{background:var(--paper);border:1px dashed var(--line);border-radius:6px;padding:8px 10px;font:12px/1.45 ui-monospace,monospace;overflow-x:auto;white-space:pre-wrap}
 .rules li{margin:6px 0}table{border-collapse:collapse;font-size:13px}td{padding:2px 10px;border-bottom:1px solid var(--line)}
 footer{max-width:1100px;margin:0 auto;padding:16px;color:var(--muted);font-size:12px;font-family:system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -320,10 +471,56 @@ o.type='triangle';o.frequency.setValueAtTime(180,a.currentTime);o.frequency.expo
 g.gain.setValueAtTime(.18,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.16);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.17)}
 function use(id){const th=T[id];document.querySelectorAll('.ch').forEach(e=>{const n=th.names[e.dataset.ch];if(n&&e.textContent!==n){e.textContent=n;
  e.title=th.about[e.dataset.ch]||'';if(!still){e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),400)}}});
+ document.querySelectorAll('[data-ch-opt]').forEach(o=>{const n=th.names[o.dataset.chOpt];if(n)o.textContent=n});
  bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===id));about.textContent=th.flavor;thunk()}
 Object.keys(T).forEach(id=>{const b=document.createElement('button');b.dataset.t=id;b.textContent=T[id].title;b.onclick=()=>use(id);bar.appendChild(b)});
 snd.onclick=()=>{on=!on;localStorage.setItem(KEY,on?'on':'off');paint();thunk()};paint();
 bar.querySelector('[data-t=default]').setAttribute('aria-pressed','true');about.textContent=T['default'].flavor;
+const desk=document.querySelector('.desk');
+if(desk){
+ let kind='plan';const camp=desk.dataset.camp,turn=desk.dataset.turn,today='2026-12-13';
+ const q=s=>document.getElementById(s),csvCell=v=>{const s=String(v||'').replace(/\\r?\\n/g,' ').trim();return /[",\\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ function refreshDesk(){
+  const ch=q('desk-char').value,pl=q('desk-player').value.trim()||'resident',st=q('desk-stamp'),gt=q('desk-gate'),out=q('desk-csv');
+  q('desk-plan-box').hidden=kind==='claim';q('desk-claim-box').hidden=kind!=='claim';
+  let ok=true,msg='',lines=[];
+  if(kind==='claim'){
+   const ti=q('desk-ctitle').value.trim(),c1=q('desk-c1').value.trim(),c2=q('desk-c2').value.trim(),w1=q('desk-w1').value.trim();
+   const nc=[c1,c2].filter(Boolean).length,nw=[w1].filter(Boolean).length;
+   ok=Boolean(ti&&nc>=2&&nw>=1);
+   msg=ok?'Gates C7 (2+ case points), C8 (1+ weakness) & C17 clean — awaits world-owner Clerk ruling.':'Hold: rival claim needs a title, 2 case points (C7), and 1 admitted weakness (C8).';
+   const cid='X-0002';
+   lines.push('# rows/claims.csv: '+['sunshine',cid,camp,ch,ti,'interference',today].map(csvCell).join(','));
+   if(c1)lines.push('# rows/claim_points.csv: '+[cid,'1','case',c1].map(csvCell).join(','));
+   if(c2)lines.push('# rows/claim_points.csv: '+[cid,'2','case',c2].map(csvCell).join(','));
+   if(w1)lines.push('# rows/claim_points.csv: '+[cid,'3','weakness',w1].map(csvCell).join(','));
+  }else{
+   const tx=kind==='pass'&&(q('desk-text').value.trim()==='')?'Quiet Porch Light pass: holds position at zero penalty.':q('desk-text').value.trim();
+   ok=Boolean(pl&&tx);
+   msg=ok?(kind==='pass'?'Gates C5 & C9 clean — Quiet Porch Light pass costs zero penalty.':'Gate C5 clean — ready for Turn '+turn+' packet.'):'Hold: enter your plan or journal line.';
+   lines.push([camp,turn,pl,ch,kind,today,tx].map(csvCell).join(','));
+  }
+  st.textContent=ok?'READY TO FILE':'NEEDS DETAIL';gt.textContent=msg;out.textContent=lines.join('\\n');
+  q('desk-copy').disabled=!ok;
+ }
+ desk.querySelectorAll('.desk-modes button').forEach(b=>b.onclick=()=>{
+  kind=b.dataset.k;desk.querySelectorAll('.desk-modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(kind==='pass'&&!q('desk-text').value.trim())q('desk-text').value='Quiet Porch Light pass: holds position at zero penalty.';
+  refreshDesk();thunk();
+ });
+ ['desk-char','desk-player','desk-text','desk-ctitle','desk-c1','desk-c2','desk-w1'].forEach(id=>q(id).addEventListener('input',refreshDesk));
+ document.querySelectorAll('.pull-hook').forEach(b=>b.onclick=()=>{
+  kind='plan';desk.querySelectorAll('.desk-modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='plan'));
+  q('desk-char').value=b.dataset.char;q('desk-text').value='Follows '+b.dataset.hook+': '+b.dataset.prompt;
+  refreshDesk();thunk();desk.scrollIntoView({behavior:still?'auto':'smooth',block:'nearest'});
+ });
+ q('desk-copy').onclick=async()=>{
+  const txt=q('desk-csv').textContent;
+  try{await navigator.clipboard.writeText(txt)}catch(_){}
+  q('desk-copied').textContent='Copied ('+txt.split('\\n').length+' row'+(txt.includes('\\n')?'s':'')+')';thunk();
+ };
+ refreshDesk();
+}
 """
 
 

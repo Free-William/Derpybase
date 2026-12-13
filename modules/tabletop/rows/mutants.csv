@@ -13,3 +13,6 @@ X11,claim_points,claim=X-0001&side=case,side,weakness,C7
 X12,rulings,ruling=R1,rogers,,C10
 X13,turns,turn=1,opens,2026-12-19,C4
 X14,character_stats,stat=action:study&source=background,source,free,C11
+X15,rulings,ruling=R3,by,gemini,C19
+X16,clocks,clock=clk-flood,filled,9,C20
+X17,dockets,docket=D-01,status,auto-approved,C21

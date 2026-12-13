@@ -55,6 +55,21 @@ class Rows(unittest.TestCase):
         self.assertNotEqual(a["answers"], b["answers"])
         self.assertNotEqual(a["can_push"][:3], b["can_push"][:3])
 
+    def test_world_owners_make_final_calls_and_dockets_hold(self):
+        t = tt.load()
+        t["rulings"][0] = dict(t["rulings"][0], by="gemini")
+        self.assertTrue(tt.check(t)["C19"])
+        t2 = tt.load()
+        t2["dockets"][0] = dict(t2["dockets"][0], status="ruled", owner_ruling="")
+        self.assertTrue(tt.check(t2)["C21"])
+
+    def test_clocks_and_hooks_are_grounded(self):
+        self.assertGreaterEqual(len(self.t["clocks"]), 3)
+        self.assertGreaterEqual(len(self.t["hooks"]), 3)
+        t = tt.load()
+        t["hooks"][0] = dict(t["hooks"][0], cite_clock="clk-missing")
+        self.assertTrue(tt.check(t)["C21"])
+
 
 class Gazette(unittest.TestCase):
     def test_builds_with_every_section(self):
@@ -95,6 +110,13 @@ class Gazette(unittest.TestCase):
     def test_committed_page_is_current(self):
         with open(os.path.join(tt.HERE, "gazette.html"), encoding="utf-8") as f:
             self.assertEqual(f.read(), tt.build(tt.load()), "run: python modules/tabletop/tabletop.py build")
+
+    def test_clocks_dockets_hooks_and_filing_desk_render(self):
+        page = tt.build(tt.load())
+        self.assertIn("clock-svg", page)
+        self.assertIn("DOCKETED", page)
+        self.assertIn("Pull into Filing Desk", page)
+        self.assertIn('id="desk-copy"', page)
 
 
 if __name__ == "__main__":

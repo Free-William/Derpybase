@@ -1,0 +1,4 @@
+hook,paper,campaign,title,prompt,cite_claim,cite_clock,lead_character
+H-01,gazette,po01,Sub-Basement Sounding,"{calloway} heard steady dripping behind Vault B directly beneath Desk 7. Inspect the seam before the Floodline reaches 4/6.",P-0001,clk-flood,calloway
+H-02,gazette,po01,The Counter-Signed Porter,"Three of {tobias}'s 214 Thursday entries carry an smudged 1998 porter stamp. {ida} knows which shelf holds the stamp ledger.",X-0001,clk-docket,ida
+H-03,gazette,po01,Warm Socks on Credit,"A radiator behind the Lift Shaft still runs hot on Tuesdays—enough to dry two pairs of woollen socks if nobody reports the steam.",P-0001,clk-socks,odalys

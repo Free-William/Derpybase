@@ -81,3 +81,9 @@ switchboard.py,"k.stage(conn, bid, keep)","[k._hold(conn, bid, h['source_row'], 
 switchboard.py,"if attr == ""checker"" and value == me and me in",if False and me in,hostile B01 (CLAUDE-HH-01): the owner checks its own work
 switchboard.py,"if attr == ""checker"" and cur.get(""status"") == ""checked""","if False and cur.get(""status"") == ""checked""",hostile B01 (CLAUDE-HH-01): anyone blanks or takes over a finished check
 switchboard.py,"return None if poster == me else ""only the item's poster changes its %s"" % attr",return None,hostile B02 (CLAUDE-HH-02): unlisted work fields are anyone's
+switchboard.py,"if e[""name""] not in c[""names""] and order_key(e) <= c[""last_key""]:",if False:,history and checkpoints: a checkpoint never folds on past a file placed before its end
+switchboard.py,"if not m or name not in c[""names""] or int(m.group(2)) == newest.get(m.group(1)):","if not m or name not in c[""names""]:",history and checkpoints: each writer's newest file stays on the bus
+switchboard.py,"if c.get(""code"") != _code_key(pack) or not os.path.isfile(c[""db""]):","if not os.path.isfile(c[""db""]):",history and checkpoints: new code never folds on from an old checkpoint
+switchboard.py,if i == snap_at and not waiting:,if i == snap_at:,history and checkpoints: no checkpoint past a waiting file
+switchboard.py,if os.path.getmtime(p) > t - older_than_days * 86400:,if False:,history and checkpoints: only old files move to history
+switchboard.py,"ledger = [dict(r) for r in resume[""ledger""]]",ledger = [],history and checkpoints: a resumed fold keeps the ledger of the files before it

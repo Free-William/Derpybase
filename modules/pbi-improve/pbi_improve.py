@@ -44,6 +44,7 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bi-blend"))
 import blend  # noqa: E402
+import bi_review  # noqa: E402
 import dbconnect as dbc  # noqa: E402
 
 b = blend.b
@@ -545,11 +546,7 @@ def check_value(attr, v):
     if isinstance(v, str):
         v = v.strip()
     if attr == "hidden":
-        if v in (True, False):
-            return v, None
-        if str(v).lower() in ("true", "false"):
-            return str(v).lower() == "true", None
-        return None, "hidden takes true or false, not %r" % v
+        return bi_review.hidden(v)
     if attr == "summarize":
         return (v, None) if v in SUMMARIZE else (None, "summarize takes one of %s, not %r" % (", ".join(SUMMARIZE), v))
     if attr == "levels":
@@ -568,32 +565,11 @@ def check_value(attr, v):
 
 
 def accept(fill_path, rows_path, who="fill"):
-    new, skipped = [], []
-    with open(fill_path, newline="", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            v = (r.get("value") or "").strip()
-            if not v:
-                continue
-            if r["attr"] not in WRITABLE:
-                skipped.append("%s %s: not a writable attribute" % (r["subject"], r["attr"]))
-                continue
-            v, why = check_value(r["attr"], v)
-            if why:
-                skipped.append("%s %s: %s" % (r["subject"], r["attr"], why))
-                continue
-            new.append(blend.row(r["subject"], r["attr"], v, who, "proposed", "written in fill.csv"))
-    blend.write_rows(new, rows_path, append=True)
-    return new, skipped
+    return bi_review.accept(fill_path, rows_path, who, WRITABLE, check_value)
 
 
 def approve_all(rows_path, origin=None, who="person", kinds=("descriptions", "pane", "formats")):
-    """Approve every proposal of the given kinds in one step; hides only when asked for by name."""
-    cur = blend.current(blend.read_rows(rows_path))
-    new = [dict(r, status="approved", origin=who, note="approved by %s" % who, learned_at=blend.now())
-           for _s, attrs in cur.items() for a, r in attrs.items()
-           if r["status"] == "proposed" and (origin is None or r["origin"] == origin) and KINDS.get(a) in kinds]
-    blend.write_rows(new, rows_path, append=True)
-    return new
+    return bi_review.approve_all(rows_path, origin, who, kinds, KINDS)
 
 
 # ------------------------------------------------------------------------------------------------ 5. write back

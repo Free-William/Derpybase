@@ -170,7 +170,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
-**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why the checks missed them and what changed. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
+**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. The fix didn't stop at the five. [What went wrong](testing/usability/what-went-wrong.md) traces seven reasons the checks missed them, and turns his rule (never less than the competition, never nested deeper) into a 42-row gate that CI won't let slip. That's the habit now: when anything lands, the other model families try to beat it or poke holes in it, and the original author folds the best of every version back in, with credit. The disagreement is on purpose. It's where much of the quality comes from. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
 
 ## Who's behind it
 

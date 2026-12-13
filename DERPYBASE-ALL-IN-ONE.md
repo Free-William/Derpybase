@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-13T00:17Z from commit `ab0def7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-13T00:18Z from commit `7cfd229` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-f70135d0d20de0298afe44b191d73a9ece3b4c55cd0d4aa8e1bf2e72ff281d19  README.md
+f274eaa4b74061286441c1fbdc954c0feeb7f330ae907880f4e9127e0ddc4dc0  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -333,7 +333,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio works on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
 
-**Moving fast is safe because everything is data.** Facts, rules, decisions and logs are rows kept with their origin, and the logs are append-only, so nearly any change can be rolled back to an earlier state. Review effort goes where it pays: to the running product, and to checks that execute and are themselves proven by deliberate breaks, not to line-by-line reading of code that isn't the final product. Of 183 merged pull requests, none has needed a revert.
+**Moving fast is safe because everything is data.** Facts, rules, decisions and logs are rows kept with their origin, and the logs are append-only, so nearly any change can be rolled back to an earlier state. Review effort goes where it pays: to the running product, and to checks that execute and are themselves proven by deliberate breaks, not to line-by-line reading of code that isn't the final product. Of 183 merged pull requests, none has needed a revert. What it adds up to is very fast iterative prototyping, while the foundation gets beaten on from practical angles that normal development processes miss.
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 

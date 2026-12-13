@@ -1,10 +1,15 @@
 # History: where ideas came from, and how fast they became work
 
-**Why the speed is safe, first.** Everything here is data, so nearly any change can be rolled back: each pull request
-is one revertable merge, unmerged work never reaches master, options not taken are saved as rows, logs are
-append-only, and store rows supersede instead of overwrite. Checks that execute gate every merge, and review effort
-goes to the running product rather than to line-by-line reading of code that is not the final product. That is what
-lets the team move fast without it reading as fast slop ([below](#why-speed-is-safe)).
+**Our process is our hardening.** Very fast iterative prototyping, while hammering the foundation from practical
+angles that normal development processes miss. Everything here is data, so nearly any change can be rolled back: each
+pull request is one revertable merge, unmerged work never reaches master, options not taken are saved as rows, logs are
+append-only, and store rows supersede instead of overwrite. Checks that execute gate every merge, and most review effort
+goes to the running product. Line-by-line review still happens where it pays: the kernel was source-reviewed by
+another model family in four rounds, blind readers' findings are fixed the same day (PR 240), and challenge rounds read
+code line by line (PR 252). Other model families feed in through reviews, fixes and challenges rather than as a gate
+(rule P34), so what they find lands without stalling the build. The page works one
+usability miss through from the miss to an app-wide gate in 26 minutes and to challenge rounds a week later, and counts
+the disagreement behind the scenes ([below](#our-process-is-our-hardening)).
 
 This module keeps the project's history as rows: an idea register of 356 dated records (each with a trigger, a
 result, an evidence stage and sources, and 41 links between ideas, written by a reader outside the build work from
@@ -27,19 +32,22 @@ date, not by who it came from. One page draws it all (`views/history.html`).
 | `asks.csv` | one row per project thread: when the ask that opened it arrived, and its title |
 | `prs.csv` | every pull request (a GitHub snapshot from `history.py fetch`): opened, merged, branch, the thread it answers, and the tests and deliberate breaks its body cites |
 | `visits.csv`, `rules.csv` | "Who came twice in May?": five guests' visits and the four honest rules that give 2, 4, 2 and 3 |
+| `example.csv` | one miss worked through: each step's time, phase and pull requests |
 | `recover.csv` | each safety net that makes a change reversible, and which rows count it |
 | `checks.csv` | H1 to H8, below |
 
 `history.py` only reads the spreadsheet, screens, checks and draws. The views (`ideas.csv`, `action.csv`,
 `origins.csv`, `HISTORY.md`, `history.html`) are generated: change the rows, not them.
 
-## Why speed is safe
+## Our process is our hardening
 
-Everything is data, so nearly any change can be rolled back, and review effort goes to the running product and to
-checks that execute rather than to line-by-line code reading. `rows/recover.csv` lists each safety net (one revertable
-merge per pull request, unmerged work kept off master, saved fork options, append-only logs guarded by CI, store rows
-that supersede instead of overwrite, the kernel's kill-tested durability, CI gates) and the build counts each from the
-rows it names. On 2026-12-12: 181 merged pull requests and no revert pull requests.
+`rows/example.csv` walks one miss through, step by step with its pull requests. `rows/recover.csv` lists each safety net
+that makes a change reversible (one revertable merge per pull request, unmerged work kept off master, saved fork
+options, append-only logs guarded by CI, store rows that supersede instead of overwrite, the kernel's kill-tested
+durability, CI gates) and the build counts each from the rows it names. The friction counts (fork verdicts, written
+reviews and how many pull requests changed after one, challenge pull requests, pull requests closed unmerged) come
+from `prs.csv` and the forks log. On 2026-12-12: 181 merged pull requests and no revert pull requests; 78 reviews on 30
+pull requests, 24 of which changed after review.
 
 ## Idea to action, with rigor beside the speed
 

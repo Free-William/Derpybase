@@ -245,10 +245,12 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
 
 
 def tick(cfg, derpy_home, work=None, now=None):
+    global BUS_HOME
     S = sb()
+    BUS_HOME = str(derpy_home)
     if work:
         flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
-    bus = S.FolderBus(cfg["link_path"])
+    bus = link_bus(cfg)
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
     if work:
         out["replied"] = post_replies(cfg, derpy_home, work)
@@ -492,7 +494,7 @@ def update_wish(cfg, writers=None):
     repository on GitHub, and the box still checks GitHub for itself."""
     S = sb()
     writers = writers or cfg.get("update_from") or ["will", "cloud"]
-    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    ents = S.current(S.fold_bus(link_bus(cfg)))
     best = None
     for w in writers:
         e = ents.get("mem:%s/update" % w)
@@ -520,6 +522,47 @@ def team_rows(cfg=None):
     for r in rows:
         r["keep"] = over.get(r["part"], r["keep"])
     return rows
+
+
+BUS_HOME = None   # this install's home (set by the check); the bus keeps its local cache and checkpoint there
+
+
+def _bus_home():
+    if BUS_HOME:
+        return Path(BUS_HOME)
+    if os.environ.get("DERPY_HOME"):
+        return Path(os.environ["DERPY_HOME"])
+    if REPO.name == "app" and (REPO.parent / ".derpybase-home").exists():
+        return REPO.parent
+    return None
+
+
+def history_rows():
+    """Which older files move to the team folder's history/ and when (history.csv)."""
+    with open(HERE / "history.csv", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def link_bus(cfg):
+    """The link folder as a bus, with its history folder (history/bus in the team folder), and with a local copy
+    of every file and a checkpoint of the fold in this install's home, so a check reads the shared drive once per
+    file and folds only what's new."""
+    S = sb()
+    row = next((r for r in history_rows() if r["part"] == "bus"), None)
+    team = team_path(cfg)
+    hist = str(team / row["to"]) if (row and team) else None
+    home = _bus_home()
+    return S.FolderBus(cfg["link_path"], history=hist, cache=str(home / "bus-cache") if home else None,
+                       checkpoint=str(home / "bus-checkpoint") if home else None)
+
+
+def archive_history(cfg, now=None):
+    """Move older bus files into the team folder's history/ (history.csv). Only the computer that writes the
+    team page does it, so two never move one file. Returns how many moved."""
+    row = next((r for r in history_rows() if r["part"] == "bus"), None)
+    if not row:
+        return 0
+    return len(sb().archive(link_bus(cfg), float(row["older_than_days"]), now=now))
 
 
 def team_path(cfg, work=None):
@@ -570,6 +613,8 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
                                        src_name="majordomo-banner.md")
         if not linked or writes_team_talk(cfg):
             res["made"] = _team_made(cfg, rows, root, local, work)
+            if linked:
+                res["archived"] = archive_history(cfg)
             if linked and derpy_home:
                 res["announced"] = announce_drops(cfg, rows, root, derpy_home, work)
         if linked:
@@ -751,7 +796,7 @@ def _team_made(cfg, rows, root, local, work):
     """The parts the check builds from the bus and the folder."""
     made = []
     S = sb()
-    f = S.fold(S.FolderBus(cfg["link_path"]).entries()) if cfg.get("link_path") else None
+    f = S.fold_bus(link_bus(cfg)) if cfg.get("link_path") else None
 
     def put(r, name, data):
         place = _keeps_here(r, cfg)
@@ -770,6 +815,9 @@ def _team_made(cfg, rows, root, local, work):
     by = {r["part"]: r for r in rows}
     shared_root = root
     put(by["summary"], "TEAM-TALK.md", team_talk(cfg, shared_root, f))
+    log = REPO / "modules" / "process-log" / "PROCESS.md"   # the installed copy, current after every update
+    if "process" in by and log.exists():
+        put(by["process"], "PROCESS.md", log.read_bytes())
     if f is not None:
         ents = S.current(f)
         put(by["jobs"], "JOBS.md", team_jobs(ents))
@@ -997,7 +1045,7 @@ def wake_wish(cfg, writers=None):
     "claude on, codex on". Returns ({app: True/False}, at) or None."""
     S = sb()
     writers = writers or cfg.get("update_from") or ["will", "cloud"]
-    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    ents = S.current(S.fold_bus(link_bus(cfg)))
     best = None
     for w in writers:
         e = ents.get("mem:%s/wake" % w)
@@ -1041,7 +1089,7 @@ def apply_wake_wish(cfg, wish):
 def status(cfg, now=None):
     """Every linked computer, when it last checked in, and this computer's digest of the whole link."""
     S = sb()
-    f = S.fold(S.FolderBus(cfg["link_path"]).entries())
+    f = S.fold_bus(link_bus(cfg))
     ents = S.current(f)
     t = now if now is not None else time.time()
     fresh = float(f.app.get("beat_minutes", 15)) * 60 * 2
@@ -1115,7 +1163,7 @@ def _send(cfg, derpy_home, item, now=None):
     kw = {"to": to} if to.startswith("member:") else ({"community": to} if to else {})
     if item.get("speaks_for"):          # a community's voice, signed for it where our human lets this writer
         kw["speaks_for"] = item["speaks_for"]
-    return S.say(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "%s: %s" % (who, item["text"]),
+    return S.say(link_bus(cfg), cfg["link_writer"], "%s: %s" % (who, item["text"]),
                  state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now), **kw)
 
 
@@ -1143,7 +1191,7 @@ def flush(cfg, derpy_home, work, now=None):
 def inbox(cfg, last=10):
     """The newest messages on the link, oldest first: [(when, id, body)]."""
     S = sb()
-    f = S.fold(S.FolderBus(cfg["link_path"]).entries())
+    f = S.fold_bus(link_bus(cfg))
     place = {}                                   # the bus's own order, which every computer folds the same way
     for i, r in enumerate(f.ledger):
         m = S.NAME_RE.fullmatch(r["name"])
@@ -1814,7 +1862,7 @@ def voices_reports(cfg):
     never makes an old Ollama observation look current (review of PR 189)."""
     S, V = sb(), voices_mod()
     out = {}
-    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    ents = S.current(S.fold_bus(link_bus(cfg)))
     for eid, e in ents.items():
         m = re.fullmatch(r"mem:box-([\w-]+)/voices", eid)
         if m and e.get("body"):
@@ -1849,7 +1897,7 @@ def voices_report(cfg, derpy_home, now=None, ram=None, installed=False, state=No
     if installed is None and not st.get("reported"):
         return V.parse_report(body)            # no Ollama and never said otherwise: nothing to tell the link
     if st.get("reported") != body or t - st.get("reported_at", 0) > 86400:
-        S.remember(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "voices", body, mem_type="reference",
+        S.remember(link_bus(cfg), cfg["link_writer"], "voices", body, mem_type="reference",
                    description="this computer's memory and Ollama, for placing the community voices",
                    state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now))
         st.update(reported=body, reported_at=t)
@@ -1936,7 +1984,7 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
     jobs = V.due(d, inbox(cfg, last=200), st, t)
     st["pid"] = os.getpid()
     p.write_text(json.dumps(st), "utf-8")      # seen is saved first, so a crash never repeats a reply forever
-    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    ents = S.current(S.fold_bus(link_bus(cfg)))
     mine = ents.get("member:" + cfg["link_writer"], {})
 
     def speak(text, who, community):

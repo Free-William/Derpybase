@@ -445,6 +445,10 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             return "you claim only for yourself"
         if attr == "checker" and value not in (me, ""):
             return "you check only as yourself"
+        if attr == "checker" and value == me and me in (cur.get("owner", ""), new.get("owner", cur.get("owner", ""))):
+            return "the item's owner can't check its own work"   # hostile hunt B01 (CLAUDE-HH-01)
+        if attr == "checker" and cur.get("status") == "checked" and cur.get("checker") not in (me, None, ""):
+            return "%s already checked this item; nobody else blanks or takes over that check" % cur["checker"]
         if attr == "verdict" and new.get("checker", cur.get("checker")) != me:
             return "only the item's checker gives a verdict"
         if attr in ("result", "receipt", "blocked_on", "outcome") and new.get("owner", cur.get("owner")) != me:
@@ -469,7 +473,10 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             if owner_now and owner_next == "" and (attr == "release_note" or value == "open"):
                 return None   # a release: the owner row's own check decides whether the claim is stale
             return "only the item's owner, poster or checker moves it"
-        return None
+        if attr in ("owner", "checker", "verdict", "result", "receipt", "blocked_on", "outcome"):
+            return None
+        # any other field (kind, about, ...) is the poster's: hostile hunt B02 (CLAUDE-HH-02) let anyone rewrite it
+        return None if poster == me else "only the item's poster changes its %s" % attr
     return "%s isn't a kind of entity the switchboard knows" % kind
 
 

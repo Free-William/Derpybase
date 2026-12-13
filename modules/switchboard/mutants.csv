@@ -78,3 +78,6 @@ pack/rules.csv,"status,claimed,done,result != ''","status,claimed,done,","the ga
 switchboard.py,"if parse_time(meta[""written_at""]) > horizon:",if False:,run 2.11: a future-dated file waits (it would pin the store clock)
 switchboard.py,    stamps = [s for s in stamps if _real_stamp(s)],    pass,hostile GEMINI-HH-06: an impossible raw stamp reaches parse_time
 switchboard.py,"k.stage(conn, bid, keep)","[k._hold(conn, bid, h['source_row'], h['entity'], h['attr'], h['value'], (h['source'], h['origin'], None, None), h['code'], h['reason'], stamp) for h in engine]; engine = []; k.stage(conn, bid, keep)",hostile GEMINI-HH-07: the fold's holds are written before the file's unit
+switchboard.py,"if attr == ""checker"" and value == me and me in",if False and me in,hostile B01 (CLAUDE-HH-01): the owner checks its own work
+switchboard.py,"if attr == ""checker"" and cur.get(""status"") == ""checked""","if False and cur.get(""status"") == ""checked""",hostile B01 (CLAUDE-HH-01): anyone blanks or takes over a finished check
+switchboard.py,"return None if poster == me else ""only the item's poster changes its %s"" % attr",return None,hostile B02 (CLAUDE-HH-02): unlisted work fields are anyone's

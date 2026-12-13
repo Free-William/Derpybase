@@ -5,8 +5,8 @@ gazette,clocks,3,clocks,Clocks on the Wall,clocks,"Forged-in-the-Dark progress c
 gazette,box,4,box_score,The Rain Ledger,series,"Numbers only. Opinions go in the column."
 gazette,gag,5,art,From the Dry Corner,art,"Derpy Doodles, fridge crayon."
 gazette,column,6,column,Column,items,"Signed opinion. Never a score."
-gazette,journals,7,journal,Letters and journals,plans,"Player plans, journals and passes, printed as written. Passing never costs a thing."
-gazette,docket,8,docket,Motions on the World-Owner's Desk,dockets,"World owners make final calls. Anyone may docket a question; only the world owner stamps a ruling."
+gazette,journals,7,journal,Letters and journals,plans,"Live resident plans, journals and passes print here once signed. Playable examples are stamped EXAMPLE and credit their maker; real seats stay open. Passing never costs a thing."
+gazette,docket,8,docket,Motions on the World-Owner's Desk,dockets,"World owners make final calls. Anyone may docket a question; only the world owner stamps a ruling answering that specific docket. Sample motions are stamped EXAMPLE."
 gazette,rules,9,rulings,Office rules in force,rulings,
 gazette,hooks,10,hooks,Classifieds & Leads for Turn 1,hooks,"Grounded leads tied to active claims and clocks. Pull one straight into the Filing Desk below."
 gazette,desk,11,filing_desk,Turn & Interference Filing Desk,plans,"Two clicks to draft a validated plan, journal, quiet pass, or rival claim and copy the exact CSV row."

@@ -159,18 +159,34 @@ def _clock_bounds(t, c):
 
 def _docket_and_hooks(t, c):
     r_tab, r_col = c["target"].split(".")
-    valid_rulings = {r[r_col] for r in t[r_tab]}
+    rulings_by_key = {(r["campaign"], r[r_col]): r for r in t[r_tab]}
     allowed = set(c["value"].split("|"))
     out = []
     for r in t.get(c["table"], []):
+        dk_id = r.get("docket", "")
+        ek = (r.get("entry_kind") or "").strip()
+        mk = (r.get("maker") or "").strip()
+        fb = (r.get("filed_by") or "").strip()
+        if ek not in {"example", "live"}:
+            out.append(f"{dk_id}: entry_kind {ek!r} must be 'example' or 'live'")
+        if not mk:
+            out.append(f"{dk_id}: maker is required")
+        if ek == "example" and fb:
+            out.append(f"{dk_id}: example motion must leave filed_by blank so real seats stay open (got {fb!r})")
+        elif ek == "live" and not fb:
+            out.append(f"{dk_id}: live motion must name filed_by")
         st = r.get(c["column"], "")
         ref = (r.get("owner_ruling") or "").strip()
         if st not in allowed:
-            out.append(f"{r.get('docket')}: status {st!r} must be one of {sorted(allowed)}")
+            out.append(f"{dk_id}: status {st!r} must be one of {sorted(allowed)}")
         elif st == "docketed" and ref:
-            out.append(f"{r.get('docket')}: docketed motion cannot pre-fill owner_ruling {ref!r}")
-        elif st == "ruled" and ref not in valid_rulings:
-            out.append(f"{r.get('docket')}: ruled motion cites unknown owner ruling {ref!r}")
+            out.append(f"{dk_id}: docketed motion cannot pre-fill owner_ruling {ref!r}")
+        elif st == "ruled":
+            linked = rulings_by_key.get((r.get("campaign", ""), ref))
+            if not linked:
+                out.append(f"{dk_id}: ruled motion cites unknown owner ruling {ref!r}")
+            elif (linked.get("answers_docket") or "").strip() != dk_id:
+                out.append(f"{dk_id}: ruled motion cites {ref!r}, which does not answer docket {dk_id!r} (answers_docket={linked.get('answers_docket', '')!r})")
     claims = {r["claim"] for r in t.get("claims", [])}
     clocks = {r["clock"] for r in t.get("clocks", [])}
     chars = {r["character"] for r in t.get("characters", [])}
@@ -184,9 +200,30 @@ def _docket_and_hooks(t, c):
     return out
 
 
+def _example_seat_boundary(t, c):
+    allowed = set(c["value"].split("|"))
+    p_col = c["target"]
+    out = []
+    for r in t.get(c["table"], []):
+        tag = f"{r.get('campaign')}:T{r.get('turn')}:{r.get('character')}:{r.get('kind')}"
+        st = (r.get(c["column"]) or "").strip()
+        mk = (r.get("maker") or "").strip()
+        pl = (r.get(p_col) or "").strip()
+        if st not in allowed:
+            out.append(f"{tag}: status {st!r} must be one of {sorted(allowed)}")
+        if not mk:
+            out.append(f"{tag}: maker is required")
+        if st == "example" and pl:
+            out.append(f"{tag}: example entry must leave {p_col} blank so real seats stay open (got {pl!r})")
+        elif st == "live" and not pl:
+            out.append(f"{tag}: live entry must name its signed {p_col}")
+    return out
+
+
 KINDS = {"unique": _unique, "ref": _ref, "required": _required, "order": _order, "house_if_no_ref": _house_if_no_ref,
          "min_count": _min_count, "equals": _equals, "same": _same, "fitd_build": _fitd_build,
-         "owner_final_call": _owner_final_call, "clock_bounds": _clock_bounds, "docket_and_hooks": _docket_and_hooks}
+         "owner_final_call": _owner_final_call, "clock_bounds": _clock_bounds, "docket_and_hooks": _docket_and_hooks,
+         "example_seat_boundary": _example_seat_boundary}
 
 
 def check(t):
@@ -339,12 +376,24 @@ def section_html(t, paper, s, base):
                        f'<p class="by">— {html.escape(i["author"])}, world owner</p></article>')
         return "".join(out)
     if kind == "journal":
+        camp_plans = sorted((p for p in t["plans"] if p["campaign"] == camp),
+                            key=lambda p: (p["turn"], p.get("status", ""), p["character"], p["kind"]))
+        live_n = sum(1 for p in camp_plans if p.get("status") == "live")
+        ex_n = sum(1 for p in camp_plans if p.get("status") == "example")
+        if live_n == 0:
+            banner = (f'<p class="note"><b>Live resident entries: 0</b> — all real seats stay open until a signed choice or pass arrives '
+                      f'(Daggerheart is the active rehearsal; the {ex_n} playable examples below count as 0 resident turns and stay outside Self).</p>')
+        else:
+            banner = f'<p class="note"><b>Live resident entries: {live_n}</b> · Playable examples: {ex_n} (0 resident turns).</p>'
         out = []
-        for p in sorted((p for p in t["plans"] if p["campaign"] == camp), key=lambda p: (p["turn"], p["character"], p["kind"])):
-            out.append(f'<article class="card"><p class="no">Turn {html.escape(p["turn"])} · {html.escape(p["kind"])}</p>'
-                       f'<p>{_text(p["text"], base)}</p><p class="by">— {_ch(p["character"], base)} '
-                       f'(played by {html.escape(p["player"])})</p></article>')
-        return "".join(out) or '<p class="note">No journals yet. Late ones run next issue.</p>'
+        for p in camp_plans:
+            is_ex = p.get("status") == "example"
+            badge = ' <span class="tag tag-ex">EXAMPLE · 0 resident turns</span>' if is_ex else ' <span class="tag">LIVE</span>'
+            credit = (f'playable example by {html.escape(p.get("maker", ""))} · real seat open'
+                      if is_ex else f'played by {html.escape(p["player"])}')
+            out.append(f'<article class="card{" example-card" if is_ex else ""}"><p class="no">Turn {html.escape(p["turn"])} · {html.escape(p["kind"])}{badge}</p>'
+                       f'<p>{_text(p["text"], base)}</p><p class="by">— {_ch(p["character"], base)} ({credit})</p></article>')
+        return banner + ("".join(out) or '<p class="note">No journals yet. Late ones run next issue.</p>')
     if kind == "rulings":
         world_id = {c["campaign"]: c["world"] for c in t["campaigns"]}.get(camp, "")
         owner = {w["world"]: w["owner"] for w in t["worlds"]}.get(world_id, "")
@@ -362,15 +411,27 @@ def section_html(t, paper, s, base):
                          f'<h3>{html.escape(ck["title"])}</h3><p class="note">{_text(ck["stakes"], base)}</p></div></article>')
         return f'<div class="pair">{"".join(cards)}</div>'
     if kind == "docket":
+        camp_dk = sorted((r for r in t.get("dockets", []) if r["campaign"] == camp), key=lambda r: r["docket"])
+        live_n = sum(1 for dk in camp_dk if dk.get("entry_kind") == "live")
+        ex_n = sum(1 for dk in camp_dk if dk.get("entry_kind") == "example")
+        if live_n == 0:
+            banner = (f'<p class="note"><b>Live motions: 0</b> — {ex_n} playable example motions below; '
+                      f'each credits its maker, leaves real seats open, and awaits the world owner.</p>')
+        else:
+            banner = f'<p class="note"><b>Live motions: {live_n}</b> · Playable example motions: {ex_n}.</p>'
         cards = []
-        for dk in sorted((r for r in t.get("dockets", []) if r["campaign"] == camp), key=lambda r: r["docket"]):
+        for dk in camp_dk:
+            is_ex = dk.get("entry_kind") == "example"
             st = dk["status"].upper()
+            stamp = f'EXAMPLE · {st}' if is_ex else st
             ref = f' · see ruling {html.escape(dk["owner_ruling"])}' if dk["owner_ruling"] else " · awaits world owner"
-            cards.append(f'<article class="card ruling"><div class="stamp" aria-hidden="true">{html.escape(st)}</div>'
-                         f'<p class="no">{html.escape(dk["docket"])} · Turn {html.escape(dk["turn"])} · filed by {html.escape(dk["filed_by"])}{ref}</p>'
+            who = (f'example by {html.escape(dk.get("maker", ""))} (seat open)'
+                   if is_ex else f'filed by {html.escape(dk["filed_by"])}')
+            cards.append(f'<article class="card ruling{" example-card" if is_ex else ""}"><div class="stamp" aria-hidden="true">{html.escape(stamp)}</div>'
+                         f'<p class="no">{html.escape(dk["docket"])} · Turn {html.escape(dk["turn"])} · {who}{ref}</p>'
                          f'<h3>{_text(dk["question"], base)}</h3>'
                          f'<p class="note"><b>Proposed call:</b> {_text(dk["suggested_call"], base)}</p></article>')
-        return f'<div class="pair">{"".join(cards)}</div>'
+        return f'{banner}<div class="pair">{"".join(cards)}</div>'
     if kind == "hooks":
         cards = []
         for hk in sorted((r for r in t.get("hooks", []) if r["paper"] == paper["paper"]), key=lambda r: r["hook"]):
@@ -448,6 +509,7 @@ section>h2{font-size:15px;text-transform:uppercase;letter-spacing:2px;border-bot
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
 .doodle{width:min(320px,100%);background:#fffef8;border-radius:6px}.art{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .credit{display:block;color:var(--muted);font-size:13px}.tag{font:12px system-ui,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.tag-ex{border-color:var(--accent);color:var(--accent);font-weight:600}.example-card{border-style:dashed}
 .clock-card{display:flex;gap:14px;align-items:center}.clock-svg{width:72px;height:72px;flex:none}
 .clock-svg .seg{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}.clock-svg .seg.on{fill:var(--rain)}
 .clock-svg .clock-hub{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.clock-svg .clock-n{font:700 10px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
@@ -497,8 +559,8 @@ if(desk){
   }else{
    const tx=kind==='pass'&&(q('desk-text').value.trim()==='')?'Quiet Porch Light pass: holds position at zero penalty.':q('desk-text').value.trim();
    ok=Boolean(pl&&tx);
-   msg=ok?(kind==='pass'?'Gates C5 & C9 clean — Quiet Porch Light pass costs zero penalty.':'Gate C5 clean — ready for Turn '+turn+' packet.'):'Hold: enter your plan or journal line.';
-   lines.push([camp,turn,pl,ch,kind,today,tx].map(csvCell).join(','));
+   msg=ok?(kind==='pass'?'Gates C5, C9 & C22 clean — Quiet Porch Light pass costs zero penalty.':'Gates C5 & C22 clean — ready for Turn '+turn+' packet once signed by '+pl+'.'):'Hold: enter your plan or journal line.';
+   lines.push([camp,turn,'live',pl,pl,ch,kind,today,tx].map(csvCell).join(','));
   }
   st.textContent=ok?'READY TO FILE':'NEEDS DETAIL';gt.textContent=msg;out.textContent=lines.join('\\n');
   q('desk-copy').disabled=!ok;

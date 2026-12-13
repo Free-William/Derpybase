@@ -16,3 +16,6 @@ X14,character_stats,stat=action:study&source=background,source,free,C11
 X15,rulings,ruling=R3,by,gemini,C19
 X16,clocks,clock=clk-flood,filled,9,C20
 X17,dockets,docket=D-01,status,auto-approved,C21
+X18,plans,character=calloway,player,chatgpt,C22
+X19,dockets,docket=D-02,filed_by,chatgpt,C21
+X20,dockets,docket=D-02,owner_ruling,R1,C21

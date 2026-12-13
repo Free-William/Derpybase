@@ -63,6 +63,42 @@ class Rows(unittest.TestCase):
         t2["dockets"][0] = dict(t2["dockets"][0], status="ruled", owner_ruling="")
         self.assertTrue(tt.check(t2)["C21"])
 
+    def test_docket_catches_real_ruling_linked_to_wrong_question(self):
+        # Linking a real standing ruling (R1, action rolls) to D-02 (Fenn's log +1d) must be caught.
+        t = tt.load()
+        d2 = next(i for i, r in enumerate(t["dockets"]) if r["docket"] == "D-02")
+        self.assertEqual(t["dockets"][d2]["status"], "docketed")
+        self.assertEqual(t["dockets"][d2]["owner_ruling"], "")
+        t["dockets"][d2] = dict(t["dockets"][d2], status="ruled", owner_ruling="R1")
+        errs = tt.check(t)["C21"]
+        self.assertTrue(errs)
+        self.assertTrue(any("does not answer docket 'D-02'" in e for e in errs))
+        # Adding a dedicated owner ruling that explicitly answers D-02 passes C19 and C21.
+        t["rulings"].append({
+            "campaign": "po01", "ruling": "R5", "question": "Does Fenn's log grant +1d?",
+            "ruling_text": "Owner answer on D-02.", "rule_ref": "", "house": "yes",
+            "by": "claude", "rogers": "ok", "answers_docket": "D-02",
+        })
+        t["dockets"][d2] = dict(t["dockets"][d2], status="ruled", owner_ruling="R5")
+        self.assertEqual(tt.check(t)["C19"], [])
+        self.assertEqual(tt.check(t)["C21"], [])
+
+    def test_examples_count_zero_resident_turns_and_keep_seats_open(self):
+        live_plans = [p for p in self.t["plans"] if p["status"] == "live"]
+        live_dockets = [d for d in self.t["dockets"] if d["entry_kind"] == "live"]
+        self.assertEqual(len(live_plans), 0)
+        self.assertEqual(len(live_dockets), 0)
+        for p in self.t["plans"]:
+            self.assertEqual(p["status"], "example")
+            self.assertEqual(p["player"], "")
+            self.assertTrue(p["maker"])
+        for d in self.t["dockets"]:
+            self.assertEqual(d["entry_kind"], "example")
+            self.assertEqual(d["filed_by"], "")
+            self.assertEqual(d["status"], "docketed")
+            self.assertEqual(d["owner_ruling"], "")
+            self.assertTrue(d["maker"])
+
     def test_clocks_and_hooks_are_grounded(self):
         self.assertGreaterEqual(len(self.t["clocks"]), 3)
         self.assertGreaterEqual(len(self.t["hooks"]), 3)
@@ -114,7 +150,14 @@ class Gazette(unittest.TestCase):
     def test_clocks_dockets_hooks_and_filing_desk_render(self):
         page = tt.build(tt.load())
         self.assertIn("clock-svg", page)
-        self.assertIn("DOCKETED", page)
+        self.assertIn("EXAMPLE · DOCKETED", page)
+        self.assertIn("EXAMPLE · 0 resident turns", page)
+        self.assertIn("Live resident entries: 0", page)
+        self.assertIn("Live motions: 0", page)
+        self.assertNotIn("played by chatgpt", page)
+        self.assertNotIn("played by gemini", page)
+        self.assertNotIn("filed by chatgpt", page)
+        self.assertNotIn("filed by gemini", page)
         self.assertIn("Pull into Filing Desk", page)
         self.assertIn('id="desk-copy"', page)
 

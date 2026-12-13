@@ -3,7 +3,7 @@
 """Tests for Common Tongue, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
 files (against the Studio store builder), and money for stays that run over more than one month (R-ALLOC-DAY).
 
-  python modules/common-tongue/test_common_common_tongue.py
+  python modules/common-tongue/test_common_tongue.py
 """
 import collections
 import copy

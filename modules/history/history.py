@@ -528,6 +528,35 @@ def run_checks(rows=ROWS, base_log=None):
     return bad
 
 
+def recover_rows(rows=ROWS, acts=None):
+    """Why speed is safe: each safety net with a live count from the rows it names (rows/recover.csv)."""
+    prs = rd('prs', rows)
+    acts = acts if acts is not None else action_rows(rows)
+    out = []
+    for r in rd('recover', rows):
+        c, n = r['count'], ''
+        if c == 'prs:merged':
+            n = sum(1 for p in prs if p['merged'])
+            reverts = sum(1 for p in prs if re.match(r'\s*revert\b', p['title'], re.I))
+            r = dict(r, evidence=f"merged pull requests; {reverts} revert pull requests")
+        elif c == 'prs:unmerged':
+            n = sum(1 for p in prs if not p['merged'])
+        elif c == 'opts:saved':
+            n = sum(a['saved_options'] for a in acts)
+        elif c == 'ci:passed':
+            n = sum(int(p.get('ci_passed') or 0) for p in prs)
+        elif c.startswith('logs:'):
+            n = 0
+            for rel in c[5:].split():
+                p = os.path.normpath(os.path.join(HERE, rel))
+                if os.path.exists(p):
+                    with open(p, newline='', encoding='utf-8') as f:
+                        n += sum(1 for _ in csv.DictReader(f))
+        out.append({'id': r['id'], 'net': r['net'], 'undoes': r['undoes'], 'n': n, 'evidence': r['evidence'],
+                    'receipt': r['receipt']})
+    return out
+
+
 def summary(acts):
     sp = [a['hours_to_first_pr'] for a in acts if a['hours_to_first_pr'] != '']
     sm = [a['hours_to_first_merge'] for a in acts if a['hours_to_first_merge'] != '']
@@ -569,7 +598,7 @@ def build(rows=ROWS, views=VIEWS):
     links = [l for l in rd('links', rows) if l['from'] not in held_ids and l['to'] not in held_ids]
     data = {'ideas': ideas, 'actions': acts, 'links': links, 'families': rd('families', rows),
             'guide': rd('guide', rows), 'visits': rd('visits', rows), 'rules': rd('rules', rows),
-            'origins': origins, 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
+            'origins': origins, 'recover': recover_rows(rows, acts), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
     feel = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
@@ -582,6 +611,11 @@ def build(rows=ROWS, views=VIEWS):
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
           'the process log, decision forks and terrain.', '',
+          '## Why speed is safe: nearly everything can be rolled back', '',
+          'Everything is data, so a fast change is a reversible one. Each safety net below is counted from the rows it names.', '',
+          '| Safety net | What it undoes | Count |', '|---|---|---|']
+    md += [f"| {v['net']} | {v['undoes']} | {v['n']} {v['evidence']} |" for v in recover_rows(rows, acts)]
+    md += ['',
           '## What slowed things down', '',
           f"{s['slow_asks']} of {s['with_merge']} merged asks had a pull request wait more than a day between opening and "
           f"merge (median longest wait {s['median_h_longest_wait']} h). {s['unmerged']} of {s['prs']} pull requests were "

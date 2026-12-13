@@ -1,8 +1,28 @@
 # SPDX-License-Identifier: Apache-2.0
 """Shared fill and approval steps for the Tableau and Power BI metadata adapters."""
 import csv
+from pathlib import Path
 
 import blend
+
+
+def groups(attributes, path=Path(__file__).with_name("review_groups.csv")):
+    """Group only the adapter's supported attributes. Hiding always needs an explicit request."""
+    kinds = {}
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        for line, row in enumerate(csv.DictReader(f), 2):
+            attr, kind = row.get("attr"), row.get("kind")
+            if not attr or attr in kinds or None in row or kind not in ("captions", "descriptions", "pane", "formats", "hides"):
+                raise ValueError(f"{path}:{line}: missing or duplicate attribute, or unknown group: {row}")
+            if (attr == "hidden") != (kind == "hides"):
+                raise ValueError(f"{path}:{line}: hidden must be alone in hides")
+            kinds[attr] = kind
+    missing = set(attributes) - kinds.keys()
+    if missing:
+        raise ValueError(f"{path}: no review group for {sorted(missing)}")
+    selected = {a: k for a, k in kinds.items() if a in attributes}
+    defaults = tuple(dict.fromkeys(k for k in selected.values() if k != "hides"))
+    return selected, defaults
 
 
 def hidden(v):
@@ -14,8 +34,7 @@ def hidden(v):
 
 
 def accept(fill_path, rows_path, who, writable, check_value):
-    """Append what a person or an LLM wrote in fill.csv, as proposed rows. Blank lines, attributes outside the
-    writable set and values of the wrong type are skipped and named."""
+    """Ignore blanks and report unsupported attributes and invalid values. Fills are always proposals."""
     new, skipped = [], []
     with open(fill_path, newline="", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
@@ -38,7 +57,7 @@ def approve_all(rows_path, origin, who, kinds, groups):
     """Append a decision for each current proposal of a requested kind and origin."""
     cur = blend.current(blend.read_rows(rows_path))
     new = []
-    for s, attrs in cur.items():
+    for attrs in cur.values():
         for a, r in attrs.items():
             if r["status"] == "proposed" and (origin is None or r["origin"] == origin) and groups.get(a) in kinds:
                 new.append(dict(r, status="approved", origin=who, note="approved by %s" % who, learned_at=blend.now()))

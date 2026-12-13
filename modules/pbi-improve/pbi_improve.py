@@ -50,8 +50,7 @@ import dbconnect as dbc  # noqa: E402
 b = blend.b
 VERSION = "pbi-improve v0.1 (draft)"
 WRITABLE = ("description", "folder", "hidden", "format", "summarize", "sort_by", "levels")
-KINDS = {"description": "descriptions", "folder": "pane", "levels": "pane", "sort_by": "pane", "format": "formats",
-         "summarize": "formats", "hidden": "hides"}
+KINDS, DEFAULT_KINDS = bi_review.groups(WRITABLE)
 PROP = {"folder": "displayFolder", "format": "formatString", "summarize": "summarizeBy", "sort_by": "sortByColumn",
         "hidden": "isHidden"}
 SUMMARIZE = ("none", "sum", "count", "distinctCount", "min", "max", "average")
@@ -568,7 +567,7 @@ def accept(fill_path, rows_path, who="fill"):
     return bi_review.accept(fill_path, rows_path, who, WRITABLE, check_value)
 
 
-def approve_all(rows_path, origin=None, who="person", kinds=("descriptions", "pane", "formats")):
+def approve_all(rows_path, origin=None, who="person", kinds=DEFAULT_KINDS):
     return bi_review.approve_all(rows_path, origin, who, kinds, KINDS)
 
 
@@ -926,7 +925,7 @@ def main(argv=None):
     aa = sp.add_parser("approve-all")
     aa.add_argument("rows")
     aa.add_argument("--origin")
-    aa.add_argument("--kind", nargs="+", default=["descriptions", "pane", "formats"], choices=sorted(set(KINDS.values())))
+    aa.add_argument("--kind", nargs="+", default=DEFAULT_KINDS, choices=sorted(set(KINDS.values())))
     w = sp.add_parser("write")
     w.add_argument("project")
     w.add_argument("rows")

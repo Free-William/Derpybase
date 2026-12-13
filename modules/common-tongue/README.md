@@ -1,6 +1,6 @@
-# Tongue: code that reads as plain English and runs exactly
+# Common Tongue: code that reads as plain English and runs exactly
 
-Usually you have to choose between something a person can read and something a machine can run. Tongue keeps one set of rows that is both. Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift away from the code: it *is* the code.
+Usually you have to choose between something a person can read and something a machine can run. Common Tongue keeps one set of rows that is both. Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift away from the code: it *is* the code.
 
 What a piece of code means also depends on where it's used, so meaning comes from higher up. A program is written once and runs *in* a scope, such as `healthcare/heronwood/eligibility`. Every word, setting and term is looked up from that scope upward, most specific first. So the same "member months" program reads Heronwood's "first day not covered" end date and Bluebonnet's "last day covered" end date correctly, and its explanation says which rule did what, and where that rule came from.
 
@@ -10,7 +10,7 @@ It's an experiment (a pack): nothing in the kernel changes. It grew out of the t
 
 ## A program, in its own words
 
-This is `member months` run for Heronwood, exactly as `python modules/tongue/tongue.py explain "member months" --scope "healthcare/heronwood/eligibility"` prints it (shortened):
+This is `member months` run for Heronwood, exactly as `python modules/common-tongue/common_tongue.py explain "member months" --scope "healthcare/heronwood/eligibility"` prints it (shortened):
 
 > 1. *cover rows* is those of *rows* for which *counts as cover*.
 > 2. *day lists* is *covered days of* for each of *cover rows*.
@@ -45,7 +45,7 @@ Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappear
 | [`rows/scopes.csv`](rows/scopes.csv) | What each scope is, and which other scopes it draws on (`healthcare` uses `calendar`). |
 | [`rows/checks.csv`](rows/checks.csv) | Checks T1 to T7, each a row. |
 
-The code ([`tongue.py`](tongue.py)) does only what rows can't: the 31 core operations, the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
+The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the 31 core operations, the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
 
 ## What it can do
 
@@ -57,7 +57,7 @@ The code ([`tongue.py`](tongue.py)) does only what rows can't: the 31 core opera
 
 ## What it was tested on
 
-`python modules/tongue/test_tongue.py` runs 28 checks on real modules:
+`python modules/common-tongue/test_common_common_tongue.py` runs 28 checks on real modules:
 
 | Test | Against | Result |
 |---|---|---|
@@ -67,25 +67,25 @@ The code ([`tongue.py`](tongue.py)) does only what rows can't: the 31 core opera
 | End-date conventions | Bluebonnet (inclusive) vs Heronwood (exclusive) on 2,484 spans | same answers. With Heronwood's override removed, the first case shows the difference |
 | Money for multi-month stays (R-ALLOC-DAY v2) | the rule written again in the test | all 1,036 real claim lines. 5 run over more than one month, and 1 runs backwards and is held. Bluebonnet's 2025 rename of `paid_amt` to `paid_amount` is one context row at `claim lines/from 2025` |
 
-Limits, stated plainly: the two member-month implementations and the two allocation implementations were written by the same model family, so their agreement is bounded consistency, not independent proof. The member crosswalk is still done by the test harness, not by a program. Sentences are fixed patterns: Tongue writes and reads its own English, not free English. And the lexicon was grown from what these programs needed, so it is small and untested by human readers.
+Limits, stated plainly: the two member-month implementations and the two allocation implementations were written by the same model family, so their agreement is bounded consistency, not independent proof. The member crosswalk is still done by the test harness, not by a program. Sentences are fixed patterns: Common Tongue writes and reads its own English, not free English. And the lexicon was grown from what these programs needed, so it is small and untested by human readers.
 
 ## Try it
 
 ```
-python modules/tongue/tongue.py explain "stay money by month" --scope "healthcare/east calder/claim lines"
-python modules/tongue/tongue.py distinguish "stay money by month" "stay money to first month" --scope "healthcare/bluebonnet/claim lines" --space lines
-python modules/tongue/tongue.py nests
-python modules/tongue/tongue.py check
-python modules/tongue/test_tongue.py
+python modules/common-tongue/common_tongue.py explain "stay money by month" --scope "healthcare/east calder/claim lines"
+python modules/common-tongue/common_tongue.py distinguish "stay money by month" "stay money to first month" --scope "healthcare/bluebonnet/claim lines" --space lines
+python modules/common-tongue/common_tongue.py nests
+python modules/common-tongue/common_tongue.py check
+python modules/common-tongue/test_common_common_tongue.py
 ```
 
 ## Decision forks
 
-Five decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (Tongue is a working name; Common Tongue, Plainspeak and Rowspeak are saved for our human's pick) and `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently).
+Five decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Common Tongue on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) and `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently).
 
 ## Next
 
 - A Studio panel: any measure's definition in words, with its scope and three questions: what could this mean, when would the answers differ (distinguish), and what can I safely do with it. This is the first deliverable the common tongue research proposed.
-- Carry the kernel's measures over: the semantic layer's `transform` and `hierarchy_parent` rows could point at Tongue programs, so a measure's explanation is generated from the same rows that compute it.
+- Carry the kernel's measures over: the semantic layer's `transform` and `hierarchy_parent` rows could point at Common Tongue programs, so a measure's explanation is generated from the same rows that compute it.
 - Let a word's examples run as its tests (T6 checks that each word has one; the examples aren't executed yet).
 - Learn new words from repeated step patterns (the DreamCoder idea in the common tongue research). Each new word must earn its place on held-out programs.

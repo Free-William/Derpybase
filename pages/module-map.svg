@@ -194,8 +194,8 @@
 <text class="ink" x="16" y="982" font-size="12">History</text>
 <circle class="col dot" cx="480.0" cy="978" r="5" style="animation-delay:1.00s"><title>History: AI improvement</title></circle>
 <line class="grid" x1="16" y1="1011" x2="810" y2="1011"/>
-<text class="ink" x="16" y="1004" font-size="12">Tongue</text>
-<circle class="col dot" cx="480.0" cy="1000" r="5" style="animation-delay:1.02s"><title>Tongue: AI improvement</title></circle>
+<text class="ink" x="16" y="1004" font-size="12">Common Tongue</text>
+<circle class="col dot" cx="480.0" cy="1000" r="5" style="animation-delay:1.02s"><title>Common Tongue: AI improvement</title></circle>
 <line class="grid" x1="16" y1="1033" x2="810" y2="1033"/>
 <text class="ink" x="16" y="1026" font-size="12">Installer and Derpy Home</text>
 <circle class="col dot" cx="572.0" cy="1022" r="5" style="animation-delay:1.23s"><title>Installer and Derpy Home: Portable</title></circle>

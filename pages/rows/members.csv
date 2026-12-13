@@ -29,7 +29,7 @@ ai,handover
 ai,forks
 ai,terrain
 ai,history
-ai,tongue
+ai,common-tongue
 ai,switchboard
 ai,coordination
 ai,project-rows

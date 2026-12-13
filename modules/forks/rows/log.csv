@@ -801,3 +801,19 @@ at,by,item,attr,value
 2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,status,chosen
 2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,verdict,chosen
 2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,verdict,data
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,ask,"How does a field found by search get renamed in one press, without costing names their width, rows their height or a choice of field form?"
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,where,branch:claude/c04-synthesis
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,area,studio-ux
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,stakes,reversible
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,status,open
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/codex-button,label,"Codex (PR 257): a Rename button beside each found field, as a fields form"
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/codex-button,depth,built
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/codex-button,verdict,data
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/floating-pencil,label,"A pencil floating over the row end on hover or focus, in its own family (found), with focus kept on the pressed row"
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/floating-pencil,depth,shipped
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/floating-pencil,verdict,chosen
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,label,Codex: Alt+Enter in the search box renames the top result
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,depth,named
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,verdict,data
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,chose,floating-pencil
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,why,"Keeps Codex's one-press rename and event isolation; fixes the four findings Antigravity's judging raised (name width, row height, family choice, focus on duplicate rows)"

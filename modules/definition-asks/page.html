@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The definition asks — DERPYBase</title>
+<meta name="claude:search" content="Neutral review of conflicting rows for ambiguous business questions like Who came twice in May? No preferred answer is pre-selected; answers save as append-only decision rows and rerun automatically when a new interpretation arrives, surfacing only the minimal new distinguishing case and flagging equal-total contact swaps.">
+<style>
+:root{
+  --paper:#f6f5f1;
+  --panel:#ffffff;
+  --panel-alt:#f0eee7;
+  --ink:#1b2230;
+  --mute:#525b6e;
+  --line:#d5d8e0;
+  --brand:#1d5fbf;
+  --brand-soft:#e8f0fc;
+  --good:#136f45;
+  --good-soft:#e6f6ee;
+  --bad:#a62828;
+  --bad-soft:#fdecec;
+  --warn:#9a4e08;
+  --warn-soft:#fef4e4;
+  --unsure:#5b4b8a;
+  --unsure-soft:#f1eefb;
+  --swap:#8e2a57;
+  --swap-soft:#fcebf3;
+  --focus:#6d28d9;
+  --shadow:0 3px 12px rgb(20 28 45 / .06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#12161f;
+    --panel:#1a202c;
+    --panel-alt:#222a38;
+    --ink:#edf0f6;
+    --mute:#a6b0c4;
+    --line:#313b4e;
+    --brand:#78aeff;
+    --brand-soft:#1d2e4a;
+    --good:#5bd49a;
+    --good-soft:#153628;
+    --bad:#f58a8a;
+    --bad-soft:#3d1d21;
+    --warn:#f5b864;
+    --warn-soft:#3b2c15;
+    --unsure:#c4b5fd;
+    --unsure-soft:#2c2447;
+    --swap:#f59ac3;
+    --swap-soft:#3e1c2e;
+    --focus:#c4b5fd;
+    --shadow:0 4px 16px rgb(0 0 0 / .28);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+kbd{background:var(--panel-alt);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header.top{max-width:1180px;margin:0 auto;padding:22px 20px 10px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.title-wrap{max-width:740px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700;margin:0 0 4px}
+h1{margin:0 0 6px;font-size:27px;line-height:1.18;letter-spacing:-.015em}
+.lede{margin:0;color:var(--mute)}
+.ctl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease,border-color .15s ease,background .15s ease,color .15s ease}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.btn.subtle{background:var(--panel-alt)}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 56px}
+.ask-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;align-items:center}
+.tab-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+.tab-btn:hover{border-color:var(--brand)}
+.tab-btn[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.rev-pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--panel-alt);color:var(--ink)}
+.badge.neutral{background:var(--panel-alt);color:var(--mute)}
+.badge.good{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.badge.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.badge.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.badge.unsure{background:var(--unsure-soft);border-color:var(--unsure);color:var(--unsure)}
+.badge.swap{background:var(--swap-soft);border-color:var(--swap);color:var(--swap)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:0 0 16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.stat .v{font-size:21px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.swap-banner{background:var(--swap-soft);border:1.5px solid var(--swap);color:var(--ink);border-radius:12px;padding:11px 14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.swap-banner strong{color:var(--swap)}
+.bench{display:grid;grid-template-columns:minmax(290px,1.05fr) 86px minmax(300px,1.1fr);gap:12px;align-items:start;margin:0 0 18px}
+@media (max-width:960px){
+  .bench{grid-template-columns:1fr}
+  .flow-col{display:none}
+}
+.col-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.col-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.col-head h2{margin:0;font-size:17px}
+.col-sub{margin:0 0 12px;font-size:13.5px;color:var(--mute)}
+.case-card{border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;margin:0 0 10px;background:var(--paper);transition:border-color .16s ease,box-shadow .16s ease,transform .14s ease}
+.case-card.answered-include{border-color:var(--good);background:var(--good-soft)}
+.case-card.answered-exclude{border-color:var(--bad);background:var(--bad-soft)}
+.case-card.answered-unsure{border-color:var(--unsure);background:var(--unsure-soft)}
+.case-card.pivot-highlight{border-color:var(--warn);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 25%,transparent)}
+.case-card.witness-highlight{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.case-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.case-name{font-weight:800;font-size:15.5px}
+.case-desc{margin:0 0 8px;font-size:13.5px;color:var(--ink)}
+.cal-strip{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.cal-dot{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cal-dot.out-window{border-style:dashed;color:var(--mute)}
+.verdict-row{display:flex;flex-wrap:wrap;gap:6px}
+.vbtn{flex:1 1 82px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .1s ease,background .15s ease,border-color .15s ease,color .15s ease}
+.vbtn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.vbtn:active{transform:translateY(1px)}
+.vbtn[data-choice="include"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.vbtn[data-choice="exclude"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.vbtn[data-choice="unsure"][aria-pressed="true"]{background:var(--unsure);border-color:var(--unsure);color:#fff}
+.certain-box{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;font-size:13px;color:var(--mute);display:grid;gap:6px}
+.certain-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow-col{position:sticky;top:16px;padding-top:44px}
+svg.flows{width:100%;height:320px;display:block;overflow:visible}
+.flow-path{fill:none;stroke-width:2.5;stroke-linecap:round;transition:opacity .18s ease,stroke-width .18s ease}
+.flow-path.dim{opacity:.14}
+.flow-path.preview{stroke-width:4;opacity:1}
+.rule-card{border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;margin:0 0 10px;background:var(--paper);transition:opacity .2s ease,border-color .2s ease,background .2s ease}
+.rule-card.compatible{border-color:var(--line);background:var(--panel)}
+.rule-card.settled{border-color:var(--good);background:var(--good-soft)}
+.rule-card.eliminated{opacity:.52;border-style:dashed}
+.rule-card.preview-keep{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.rule-card.preview-drop{opacity:.35;border-style:dashed}
+.rule-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.rule-title{font-weight:800;font-size:15px}
+.rule-plain{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.rule-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.rule-reason{margin:6px 0 0;font-size:12.5px;color:var(--bad);font-weight:600}
+.callout{border-radius:11px;padding:12px 14px;margin:12px 0 0;border:1.5px solid var(--line);background:var(--panel-alt)}
+.callout.pivot{border-color:var(--warn);background:var(--warn-soft)}
+.callout.holdout{border-color:var(--good);background:var(--good-soft)}
+.callout.rerun{border-color:var(--brand);background:var(--brand-soft)}
+.callout.nonefit{border-color:var(--bad);background:var(--bad-soft)}
+.callout h3{margin:0 0 4px;font-size:14.5px}
+.callout p{margin:0 0 8px;font-size:13.5px}
+.save-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.save-bar input[type="text"]{flex:1 1 180px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px}
+.custom-rule-box{margin-top:14px;border:1px dashed var(--line);border-radius:11px;padding:12px;background:var(--panel-alt)}
+.custom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:8px 0}
+.custom-grid label{display:grid;gap:3px;font-size:12px;color:var(--mute);font-weight:700}
+.custom-grid input,.custom-grid select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px}
+.section-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
+.section-card h2{margin:0 0 6px;font-size:17.5px}
+.table-wrap{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:var(--panel-alt)}
+.diff-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.diff-pane{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.diff-pane h4{margin:0 0 4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#toast{position:fixed;bottom:14px;right:14px;background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s ease;max-width:340px;z-index:20}
+#toast.on{opacity:1}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;color:var(--mute);font-size:13px}
+body.feel-calm *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="title-wrap">
+    <p class="eyebrow">B20 · Top 15 #3 · Data-first clarifying questions</p>
+    <h1 id="page-title">The definition asks</h1>
+    <p class="lede">Review the conflicting rows with <strong>no preferred answer</strong>. Save your pick as an append-only row, then rerun the question when a new interpretation arrives.</p>
+  </div>
+  <div class="ctl-bar" role="toolbar" aria-label="Page controls">
+    <button type="button" class="btn" id="btn-sound" aria-pressed="false" title="Toggle Web Audio cues (M)">♪ Sound off</button>
+    <button type="button" class="btn" id="btn-motion" aria-pressed="false" title="Toggle reduced motion">Motion</button>
+    <button type="button" class="btn subtle" id="btn-reset">Start fresh</button>
+  </div>
+</header>
+
+<main>
+  <div class="ask-tabs" role="tablist" aria-label="Choose an ask">
+    <div id="ask-tab-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <div class="rev-pill">
+      <span class="badge neutral" id="rev-badge">Rev 1 · Base rules</span>
+      <button type="button" class="btn primary" id="btn-arrive-rev2">Arrive Rev 2 interpretation →</button>
+    </div>
+  </div>
+
+  <section class="strip" id="stat-strip" aria-label="Current review status"></section>
+  <div id="swap-alert" aria-live="polite"></div>
+  <div id="rerun-banner" aria-live="polite"></div>
+
+  <section class="bench" aria-label="Neutral conflicting rows and candidate rules">
+    <div class="col-card" id="cases-col">
+      <div class="col-head">
+        <h2>1. Conflicting rows</h2>
+        <span class="badge neutral" id="neutral-badge">No preferred answer</span>
+      </div>
+      <p class="col-sub" id="cases-sub">Every conflicting case starts unanswered. Pick Include, Exclude, or Unsure — no SQL required.</p>
+      <div id="case-list"></div>
+      <div id="pivot-slot"></div>
+      <div id="holdout-slot"></div>
+      <div class="certain-box" id="certain-box"></div>
+    </div>
+
+    <div class="flow-col" aria-hidden="true">
+      <svg class="flows" id="flow-svg" viewBox="0 0 86 320"></svg>
+    </div>
+
+    <div class="col-card" id="rules-col">
+      <div class="col-head">
+        <h2>2. Candidate interpretations</h2>
+        <span class="badge neutral" id="compat-badge">4 compatible</span>
+      </div>
+      <p class="col-sub">Listed in neutral alphabetical order. Hover a button on the left to preview which rules survive.</p>
+      <div id="rule-list"></div>
+      <div id="nonefit-slot"></div>
+      <div class="save-bar" id="save-bar">
+        <input type="text" id="reviewer-name" value="reviewer" aria-label="Reviewer name" placeholder="Reviewer name">
+        <input type="text" id="decision-note" aria-label="Decision note" placeholder="Optional note for this decision row">
+        <button type="button" class="btn primary" id="btn-save-decision">Save decision row</button>
+        <button type="button" class="btn subtle" id="btn-none-fit">None of these fit</button>
+      </div>
+      <details class="custom-rule-box" id="custom-rule-details">
+        <summary style="cursor:pointer;font-weight:700;font-size:13.5px">+ Add a new interpretation row &amp; rerun live</summary>
+        <p style="margin:6px 0 4px;font-size:12.5px;color:var(--mute)">Declarative row parameters only (zero code eval). Adding a rule immediately reruns your current or saved answers.</p>
+        <div class="custom-grid">
+          <label>Label<input type="text" id="cr-label" value="Weekday two distinct days"></label>
+          <label>Grain<select id="cr-grain"><option value="days">days</option><option value="visits">visits</option></select></label>
+          <label>Comparison<select id="cr-comp"><option value="exactly">exactly</option><option value="at_least">at_least</option></select></label>
+          <label>Threshold<input type="number" id="cr-thr" min="1" max="10" value="2"></label>
+          <label>Consecutive days?<select id="cr-consec"><option value="0">No</option><option value="1">Yes (days only)</option></select></label>
+          <label>Weekdays only?<select id="cr-wknd"><option value="1">Yes (skip Sat/Sun)</option><option value="0">No</option></select></label>
+        </div>
+        <button type="button" class="btn primary" id="btn-add-custom">Add interpretation &amp; rerun</button>
+      </details>
+    </div>
+  </section>
+
+  <section class="section-card" id="decisions-section">
+    <div class="col-head">
+      <h2>3. Saved decision rows &amp; reruns</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn subtle" id="btn-copy-csv">Copy decisions CSV</button>
+      </div>
+    </div>
+    <p class="col-sub">Append-only rows matching <code>rows/decisions.csv</code>. Click <strong>Rerun at Rev 2</strong> on any Round 1 decision to watch prior answers replay against the newly arrived interpretation.</p>
+    <div id="rerun-diff-slot"></div>
+    <div class="table-wrap">
+      <table id="decisions-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Ask · Rev</th>
+            <th>Reviewer &amp; Answers</th>
+            <th>Status &amp; Rule</th>
+            <th>Contacts</th>
+            <th>Supersedes / Witness</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="decisions-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card" id="holds-section">
+    <div class="col-head">
+      <h2>4. Hold controls &amp; cross-check receipts</h2>
+      <span class="badge good" id="holds-badge">6/6 holds verified</span>
+    </div>
+    <p class="col-sub" id="crosscheck-line"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Hold ID</th><th>Ask</th><th>Control</th><th>Expected hold code</th><th>Observed</th><th>Why it holds</th></tr>
+        </thead>
+        <tbody id="holds-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card" id="fork-section">
+    <div class="col-head">
+      <h2>5. Fork evidence: Static panel vs Adaptive pivot-on-unsure</h2>
+      <button type="button" class="btn warn" id="btn-try-pivot">Try F02 live (Bo=Unsure, Cy=Exclude → Dee)</button>
+    </div>
+    <p class="col-sub">When a reviewer answers <strong>Unsure</strong> on a primary panel case, a static 2-case panel stalls in 4/4 Rev 1 scenarios. Pivoting automatically to hold-out case <strong>Dee</strong> resolves 2/4 Rev 1 stalls (and 2/5 open Rev 2 stalls) without forcing a guess.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Trial</th><th>Scenario</th><th>Static panel</th><th>Adaptive pivot</th><th>Pivot case</th></tr>
+        </thead>
+        <tbody id="fork-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with <code>python modules/definition-asks/asks.py build</code> via <code>semantic-layer/ux/pagekit</code> and <code>semantic-layer/ux/feel/feel.js</code>. Sound is off by default (press <kbd>M</kbd> to toggle). Synthetic data adapted from EX-132 (<em>Who counts</em>) and EX-133.
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*FEEL_JS*/
+</script>
+<script>
+(function(){
+  'use strict';
+  const DATA = /*DATA*/;
+
+  // Safe DOM builder (textContent only — zero innerHTML injection, zero esc-helper copies).
+  function h(tag, attrs, ...kids){
+    const el = document.createElement(tag);
+    if (attrs){
+      for (const [k, v] of Object.entries(attrs)){
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'dataset'){ for (const [dk, dv] of Object.entries(v)) el.dataset[dk] = dv; }
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    for (const kid of kids){
+      if (kid == null || kid === false) continue;
+      el.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    }
+    return el;
+  }
+  const byId = id => document.getElementById(id);
+  const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); };
+
+  // Sound & motion bridged to shared FEEL engine.
+  function playCue(name){
+    try { if (window.FEEL && window.FEEL.sound && window.FEEL.play) window.FEEL.play(name); } catch (_) {}
+  }
+  let toastTimer = null;
+  function toast(msg){
+    const t = byId('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  // In-memory state (always starts strictly neutral: no preferred rule, no pre-filled answers).
+  const state = {
+    askId: 'came-twice-may',
+    rev: 1,
+    answers: {},
+    noneFit: false,
+    holdoutVerdict: '',
+    replayingFrom: null, // prior decision object when replaying
+    preview: null,       // {entityId, choice} while hovering/focusing a verdict button
+    customRules: {},     // askId -> array of custom declarative rule objects
+    decisions: (DATA.decisions || []).map(d => Object.assign({}, d)),
+    activeRerunDiff: null,
+  };
+
+  // Pure JS evaluator mirroring asks.py evaluate_python (for live custom rule additions).
+  function parseDayNum(iso){
+    const [y, m, d] = iso.split('-').map(Number);
+    return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  }
+  function isWeekend(iso){
+    const [y, m, d] = iso.split('-').map(Number);
+    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return wd === 0 || wd === 6;
+  }
+  function maxConsecRun(dayNums){
+    if (!dayNums.length) return 0;
+    const s = dayNums.slice().sort((a, b) => a - b);
+    let best = 1, cur = 1;
+    for (let i = 1; i < s.length; i++){
+      if (s[i] - s[i - 1] === 1){ cur++; if (cur > best) best = cur; }
+      else cur = 1;
+    }
+    return best;
+  }
+  function evalRuleJS(ask, entities, events, rule){
+    const buckets = {};
+    entities.forEach(e => { buckets[e.entity_id] = new Set(); });
+    for (const ev of events){
+      if (ev.event_date < ask.window_start || ev.event_date >= ask.window_stop_exclusive) continue;
+      if (rule.layer_filter && ev.layer !== rule.layer_filter) continue;
+      if (rule.exclude_weekends && isWeekend(ev.event_date)) continue;
+      if (buckets[ev.entity_id]) buckets[ev.entity_id].add(rule.grain === 'visits' ? ev.event_id : ev.event_date);
+    }
+    const out = [];
+    for (const e of entities){
+      const vals = Array.from(buckets[e.entity_id]);
+      let ok = false;
+      if (rule.consecutive_only){
+        const nums = vals.map(parseDayNum);
+        const run = maxConsecRun(nums);
+        ok = rule.comparison === 'exactly' ? (nums.length === rule.threshold && run === rule.threshold) : (run >= rule.threshold);
+      } else {
+        ok = rule.comparison === 'exactly' ? (vals.length === rule.threshold) : (vals.length >= rule.threshold);
+      }
+      if (ok) out.push(e.entity_id);
+    }
+    return out.sort();
+  }
+
+  function currentAnalysis(){
+    const base = DATA.asks[state.askId].revisions[String(state.rev)];
+    const extras = state.customRules[state.askId] || [];
+    if (!extras.length) return base;
+    const rules = base.rules.concat(extras).slice().sort((a, b) => a.rule_id.localeCompare(b.rule_id));
+    const members = Object.assign({}, base.members);
+    for (const r of extras) members[r.rule_id] = evalRuleJS(base.ask, base.entities, base.events, r);
+    const allIds = base.entities.map(e => e.entity_id);
+    const sets = rules.map(r => new Set(members[r.rule_id]));
+    const alwaysIn = allIds.filter(id => sets.every(s => s.has(id))).sort();
+    const possible = new Set();
+    sets.forEach(s => s.forEach(id => possible.add(id)));
+    const neverIn = allIds.filter(id => !possible.has(id)).sort();
+    const depends = allIds.filter(id => possible.has(id) && !alwaysIn.includes(id));
+    // Recompute equal-total swaps
+    const swaps = [];
+    const rids = rules.map(r => r.rule_id);
+    for (let i = 0; i < rids.length; i++){
+      for (let j = i + 1; j < rids.length; j++){
+        const a = members[rids[i]], b = members[rids[j]];
+        if (a.length === b.length && a.join('|') !== b.join('|')){
+          const sa = new Set(a), sb = new Set(b);
+          swaps.push({
+            rule_a: rids[i], rule_b: rids[j], count: a.length,
+            only_a: a.filter(x => !sb.has(x)), only_b: b.filter(x => !sa.has(x)),
+            shared: a.filter(x => sb.has(x)),
+          });
+        }
+      }
+    }
+    return Object.assign({}, base, {
+      rules, members,
+      partition: {always_in: alwaysIn, never_in: neverIn, depends},
+      equal_total_swaps: swaps,
+    });
+  }
+
+  function splitScore(eid, members, compat){
+    const n = compat.length;
+    if (n <= 1) return 0;
+    const k = compat.filter(r => members[r].includes(eid)).length;
+    if (k === 0 || k === n) return 0;
+    const p = k / n;
+    return -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
+  }
+
+  function resolveJS(analysis, answers, noneFit){
+    const allRids = analysis.rules.map(r => r.rule_id);
+    const compatible = [];
+    const eliminated = {};
+    if (!noneFit){
+      for (const rid of allRids){
+        const reasons = [];
+        for (const eid of Object.keys(answers).sort()){
+          const v = answers[eid];
+          if (v === 'unsure') continue;
+          const isIn = analysis.members[rid].includes(eid);
+          if (v === 'include' && !isIn) reasons.push('excludes ' + eid);
+          else if (v === 'exclude' && isIn) reasons.push('includes ' + eid);
+        }
+        if (reasons.length) eliminated[rid] = reasons;
+        else compatible.push(rid);
+      }
+    } else {
+      for (const rid of allRids) eliminated[rid] = ['reviewer indicated none of the listed rules fit'];
+    }
+    const allIds = analysis.entities.map(e => e.entity_id);
+    let certainIn = [], certainOut = [], stillDepends = [];
+    if (compatible.length){
+      const sets = compatible.map(r => new Set(analysis.members[r]));
+      certainIn = allIds.filter(id => sets.every(s => s.has(id))).sort();
+      const poss = new Set();
+      sets.forEach(s => s.forEach(id => poss.add(id)));
+      certainOut = allIds.filter(id => !poss.has(id)).sort();
+      stillDepends = allIds.filter(id => poss.has(id) && !certainIn.includes(id));
+    }
+    let status = 'open', chosen = '';
+    if (noneFit || !compatible.length) status = 'none_fit';
+    else if (compatible.length === 1){ status = 'settled'; chosen = compatible[0]; }
+
+    const unsureIds = Object.keys(answers).filter(k => answers[k] === 'unsure');
+    const splitters = stillDepends
+      .filter(eid => !(eid in answers))
+      .map(eid => ({eid, score: splitScore(eid, analysis.members, compatible)}))
+      .filter(x => x.score > 0)
+      .sort((a, b) => (b.score - a.score) || a.eid.localeCompare(b.eid))
+      .map(x => x.eid);
+
+    const primarySet = new Set(analysis.primary_panel);
+    const panelUnsure = unsureIds.filter(id => primarySet.has(id)).sort();
+    const pivotCases = panelUnsure.length ? splitters.filter(id => !primarySet.has(id)) : [];
+    const blockedOnUnsure = status === 'open' && !splitters.length && unsureIds.length > 0;
+    const holdoutPredictions = {};
+    if (status === 'settled'){
+      for (const eid of analysis.holdout_cases){
+        if (!(eid in answers)) holdoutPredictions[eid] = analysis.members[chosen].includes(eid) ? 'include' : 'exclude';
+      }
+    }
+    return {
+      status, chosen_rule_id: chosen, compatible_rules: compatible, eliminated,
+      certain_in: certainIn, certain_out: certainOut, still_depends: stillDepends,
+      next_separating_cases: splitters, panel_unsure: panelUnsure, pivot_cases: pivotCases,
+      blocked_on_unsure: blockedOnUnsure, holdout_predictions: holdoutPredictions,
+      contact_list: chosen ? analysis.members[chosen] : [],
+      contact_count: chosen ? analysis.members[chosen].length : null,
+    };
+  }
+
+  function eventsFor(analysis, eid){
+    return analysis.events.filter(ev => ev.entity_id === eid);
+  }
+
+  function renderFlowSvg(analysis, displayedCases, res){
+    const svg = byId('flow-svg');
+    clear(svg);
+    const NS = 'http://www.w3.org/2000/svg';
+    const rules = analysis.rules;
+    const nL = Math.max(1, displayedCases.length);
+    const nR = Math.max(1, rules.length);
+    const H = Math.max(260, Math.max(nL, nR) * 76);
+    svg.setAttribute('viewBox', '0 0 86 ' + H);
+    svg.style.height = H + 'px';
+    const yL = i => ((i + 0.5) / nL) * H;
+    const yR = j => ((j + 0.5) / nR) * H;
+
+    displayedCases.forEach((eid, i) => {
+      rules.forEach((rule, j) => {
+        const inc = analysis.members[rule.rule_id].includes(eid);
+        const compat = res.compatible_rules.includes(rule.rule_id);
+        let cls = 'flow-path';
+        let stroke = inc ? 'var(--good)' : 'var(--bad)';
+        let dash = inc ? '' : '4 4';
+        if (state.preview && state.preview.entityId === eid){
+          const matchesPreview = state.preview.choice === 'unsure'
+            || (state.preview.choice === 'include' && inc)
+            || (state.preview.choice === 'exclude' && !inc);
+          cls += matchesPreview && compat ? ' preview' : ' dim';
+          if (state.preview.choice === 'unsure') stroke = 'var(--unsure)';
+        } else if (!compat){
+          cls += ' dim';
+        }
+        const p = document.createElementNS(NS, 'path');
+        const y1 = yL(i), y2 = yR(j);
+        p.setAttribute('d', `M 2 ${y1} C 38 ${y1}, 48 ${y2}, 84 ${y2}`);
+        p.setAttribute('class', cls);
+        p.setAttribute('stroke', stroke);
+        if (dash) p.setAttribute('stroke-dasharray', dash);
+        svg.appendChild(p);
+      });
+    });
+  }
+
+  function makeCaseCard(analysis, entity, res, opts){
+    const eid = entity.entity_id;
+    const ans = state.answers[eid] || '';
+    const isCarried = !!(state.replayingFrom && (eid in state.replayingFrom.priorAnswers));
+    const card = h('article', {
+      class: 'case-card'
+        + (ans ? ' answered-' + ans : '')
+        + (opts.pivot ? ' pivot-highlight' : '')
+        + (opts.witness ? ' witness-highlight' : ''),
+      dataset: {entityId: eid},
+    });
+    const badgeText = opts.witness ? 'New witness (Rev 2)'
+      : opts.pivot ? 'Adaptive pivot'
+      : isCarried ? 'Carried from ' + state.replayingFrom.decision_id
+      : ans ? ans.toUpperCase()
+      : 'Unanswered';
+    const badgeCls = opts.witness ? 'badge good'
+      : opts.pivot ? 'badge warn'
+      : ans === 'include' ? 'badge good'
+      : ans === 'exclude' ? 'badge bad'
+      : ans === 'unsure' ? 'badge unsure'
+      : 'badge neutral';
+    card.appendChild(h('div', {class: 'case-top'},
+      h('span', {class: 'case-name', text: entity.label}),
+      h('span', {class: badgeCls, text: badgeText}),
+    ));
+    card.appendChild(h('p', {class: 'case-desc', text: entity.summary}));
+
+    const evs = eventsFor(analysis, eid);
+    const strip = h('div', {class: 'cal-strip', 'aria-label': 'Recorded events for ' + entity.label});
+    if (!evs.length){
+      strip.appendChild(h('span', {class: 'cal-dot out-window', text: '0 events in window'}));
+    } else {
+      evs.forEach(ev => {
+        const out = ev.event_date < analysis.ask.window_start || ev.event_date >= analysis.ask.window_stop_exclusive;
+        const txt = ev.layer && ev.layer !== 'register' ? `${ev.layer}: ${ev.event_date}` : ev.event_date + (out ? ' (outside)' : '');
+        strip.appendChild(h('span', {class: 'cal-dot' + (out ? ' out-window' : ''), text: txt}));
+      });
+    }
+    card.appendChild(strip);
+
+    const row = h('div', {class: 'verdict-row', role: 'group', 'aria-label': 'Include ' + entity.label + '?'});
+    [['include', 'Include'], ['exclude', 'Exclude'], ['unsure', 'Unsure']].forEach(([choice, label]) => {
+      const btn = h('button', {
+        type: 'button',
+        class: 'vbtn',
+        dataset: {entity: eid, choice},
+        'aria-pressed': ans === choice ? 'true' : 'false',
+        text: label,
+        onmouseenter: () => { state.preview = {entityId: eid, choice}; renderPreviewOnly(); },
+        onmouseleave: () => { state.preview = null; renderPreviewOnly(); },
+        onfocus: () => { state.preview = {entityId: eid, choice}; renderPreviewOnly(); },
+        onblur: () => { state.preview = null; renderPreviewOnly(); },
+        onclick: () => {
+          state.noneFit = false;
+          state.holdoutVerdict = '';
+          if (state.answers[eid] === choice){
+            delete state.answers[eid];
+            playCue('unsnap');
+          } else {
+            state.answers[eid] = choice;
+            playCue(choice === 'unsure' ? 'tap' : 'snap');
+          }
+          render();
+        },
+      });
+      row.appendChild(btn);
+    });
+    card.appendChild(row);
+    return card;
+  }
+
+  function renderPreviewOnly(){
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const displayed = getDisplayedCases(analysis, res);
+    renderFlowSvg(analysis, displayed, res);
+    document.querySelectorAll('.rule-card').forEach(el => {
+      el.classList.remove('preview-keep', 'preview-drop');
+      if (!state.preview) return;
+      const rid = el.dataset.ruleId;
+      if (!res.compatible_rules.includes(rid)) return;
+      const inc = analysis.members[rid].includes(state.preview.entityId);
+      const keep = state.preview.choice === 'unsure'
+        || (state.preview.choice === 'include' && inc)
+        || (state.preview.choice === 'exclude' && !inc);
+      el.classList.add(keep ? 'preview-keep' : 'preview-drop');
+    });
+  }
+
+  function getDisplayedCases(analysis, res){
+    const list = analysis.primary_panel.slice();
+    // Always show any case already answered, any adaptive pivot case, and any new witness splitter.
+    Object.keys(state.answers).forEach(id => { if (!list.includes(id)) list.push(id); });
+    res.pivot_cases.forEach(id => { if (!list.includes(id)) list.push(id); });
+    res.next_separating_cases.forEach(id => { if (!list.includes(id)) list.push(id); });
+    return list;
+  }
+
+  function render(){
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const askMeta = DATA.asks[state.askId].meta;
+
+    // Ask tabs
+    const tabList = byId('ask-tab-list');
+    clear(tabList);
+    Object.keys(DATA.asks).forEach(aid => {
+      const m = DATA.asks[aid].meta;
+      tabList.appendChild(h('button', {
+        type: 'button',
+        role: 'tab',
+        class: 'tab-btn',
+        'aria-selected': aid === state.askId ? 'true' : 'false',
+        text: m.title + ' (' + m.source_ref + ')',
+        onclick: () => {
+          state.askId = aid;
+          state.rev = Number(m.base_rev);
+          state.answers = {};
+          state.noneFit = false;
+          state.holdoutVerdict = '';
+          state.replayingFrom = null;
+          state.activeRerunDiff = null;
+          playCue('tab');
+          render();
+        },
+      }));
+    });
+
+    byId('page-title').textContent = askMeta.question;
+    byId('rev-badge').textContent = state.rev === 1
+      ? `Rev 1 · ${analysis.rules.length} candidate rules`
+      : `Rev ${state.rev} · ${analysis.rules.length} rules (new interpretation arrived)`;
+
+    const arriveBtn = byId('btn-arrive-rev2');
+    if (state.rev < Number(askMeta.latest_rev)){
+      arriveBtn.textContent = 'Arrive Rev 2 interpretation →';
+      arriveBtn.disabled = false;
+    } else {
+      arriveBtn.textContent = '← Return to Rev 1 base';
+      arriveBtn.disabled = false;
+    }
+
+    // Stat strip
+    const strip = byId('stat-strip');
+    clear(strip);
+    const statusLabel = res.status === 'settled' ? 'Settled (1 rule)'
+      : res.status === 'none_fit' ? 'Open — new rule needed'
+      : Object.keys(state.answers).length === 0 ? 'Neutral (unanswered)'
+      : `Open (${res.compatible_rules.length} rules left)`;
+    const chosenObj = analysis.rules.find(r => r.rule_id === res.chosen_rule_id);
+    const stats = [
+      ['Review state', statusLabel, Object.keys(state.answers).length ? 'Answers saved only when you click Save' : 'No rule is pre-selected'],
+      ['Compatible rules', `${res.compatible_rules.length} / ${analysis.rules.length}`, chosenObj ? chosenObj.label : 'Answer conflicting cases to narrow'],
+      ['Always in (certain)', res.certain_in.length ? res.certain_in.join(', ') : 'None', `Never in: ${res.certain_out.join(', ') || 'None'}`],
+      ['Contact list', chosenObj ? `${res.contact_list.join(', ')} (${res.contact_count})` : 'Pending decision', `Spec ${analysis.spec_sha256.slice(0, 10)}…`],
+    ];
+    stats.forEach(([k, v, s]) => {
+      strip.appendChild(h('div', {class: 'stat'},
+        h('div', {class: 'k', text: k}),
+        h('div', {class: 'v', text: v}),
+        h('div', {class: 's', text: s}),
+      ));
+    });
+
+    // Equal-total swap banner
+    const swapSlot = byId('swap-alert');
+    clear(swapSlot);
+    if (analysis.equal_total_swaps.length){
+      const sw = analysis.equal_total_swaps[0];
+      const rA = analysis.rules.find(r => r.rule_id === sw.rule_a);
+      const rB = analysis.rules.find(r => r.rule_id === sw.rule_b);
+      swapSlot.appendChild(h('div', {class: 'swap-banner'},
+        h('span', {},
+          h('strong', {text: 'Equal-total swap alert: '}),
+          `"${rA.label}" and "${rB.label}" both return count `,
+          h('strong', {text: String(sw.count)}),
+          `, yet swap `,
+          h('strong', {text: `${sw.only_a.join(', ')} ↔ ${sw.only_b.join(', ')}`}),
+          '. Totals alone hide who gets contacted.',
+        ),
+        h('span', {class: 'badge swap', text: `Count ${sw.count} == ${sw.count} · different members`}),
+      ));
+    }
+
+    // Rerun banner when replaying a saved decision
+    const rrBanner = byId('rerun-banner');
+    clear(rrBanner);
+    if (state.replayingFrom){
+      const p = state.replayingFrom;
+      const box = h('div', {class: 'callout rerun', style: 'margin:0 0 16px'});
+      box.appendChild(h('h3', {text: `Rerunning saved decision ${p.decision_id} (${p.chosen_rule_id || p.status} from Rev ${p.revision}) at Rev ${state.rev}`}));
+      if (res.status === 'open'){
+        box.appendChild(h('p', {text: `Prior answers (${Object.entries(p.priorAnswers).map(([k, v]) => `${k}=${v}`).join(', ')}) were preserved. The newly arrived interpretation collided with ${p.chosen_rule_id}, reopening ${res.compatible_rules.length} rules. Answer only the new witness (${res.next_separating_cases.join(', ')}) below and click Save decision row.`}));
+      } else if (res.status === 'settled'){
+        box.appendChild(h('p', {text: `Rerun settled on "${chosenObj.label}" (${res.contact_list.join(', ')}, count ${res.contact_count}). Click Save decision row to record the superseding Rev ${state.rev} row.`}));
+      }
+      rrBanner.appendChild(box);
+    }
+
+    // Column 1: Conflicting cases
+    const entMap = {};
+    analysis.entities.forEach(e => { entMap[e.entity_id] = e; });
+    const displayed = getDisplayedCases(analysis, res);
+    const caseList = byId('case-list');
+    clear(caseList);
+    displayed.forEach(eid => {
+      const entity = entMap[eid];
+      if (!entity) return;
+      const isPivot = res.pivot_cases.includes(eid);
+      const isWitness = !!(state.replayingFrom && !(eid in state.replayingFrom.priorAnswers) && res.next_separating_cases.includes(eid));
+      caseList.appendChild(makeCaseCard(analysis, entity, res, {pivot: isPivot, witness: isWitness}));
+    });
+
+    // Adaptive pivot explanation or blocked-on-unsure honesty note
+    const pivotSlot = byId('pivot-slot');
+    clear(pivotSlot);
+    if (res.pivot_cases.length){
+      pivotSlot.appendChild(h('div', {class: 'callout pivot'},
+        h('h3', {text: `Adaptive pivot active: ${res.pivot_cases.join(', ')} can still settle this`}),
+        h('p', {text: `You marked ${res.panel_unsure.join(', ')} Unsure. Instead of stalling or forcing a guess, ${res.pivot_cases[0]} cleanly separates the remaining ${res.compatible_rules.length} rules.`}),
+      ));
+    } else if (res.blocked_on_unsure){
+      pivotSlot.appendChild(h('div', {class: 'callout'},
+        h('h3', {text: 'Keeping the question open (honest stall)'}),
+        h('p', {text: `No other row separates ${res.compatible_rules.join(' vs ')}. Keeping the question open rather than guessing.`}),
+      ));
+    }
+
+    // Hold-out check card (e.g. Dee after Bo + Cy settle a rule)
+    const holdoutSlot = byId('holdout-slot');
+    clear(holdoutSlot);
+    const hKeys = Object.keys(res.holdout_predictions);
+    if (res.status === 'settled' && hKeys.length){
+      const hEid = hKeys[0];
+      const pred = res.holdout_predictions[hEid];
+      const ent = entMap[hEid];
+      const box = h('div', {class: 'callout holdout'});
+      box.appendChild(h('h3', {text: `Hold-out sanity check: ${ent.label}`}));
+      box.appendChild(h('p', {text: `${ent.summary} Your selected rule predicts: ${pred.toUpperCase()} ${ent.label}. Does that match your intent?`}));
+      const btns = h('div', {class: 'verdict-row'});
+      btns.appendChild(h('button', {
+        type: 'button', class: 'btn',
+        'aria-pressed': state.holdoutVerdict === 'match' ? 'true' : 'false',
+        text: `Yes, ${pred} ${ent.label}`,
+        onclick: () => { state.holdoutVerdict = 'match'; playCue('done'); toast(`Hold-out ${ent.label} confirmed.`); render(); },
+      }));
+      btns.appendChild(h('button', {
+        type: 'button', class: 'btn warn',
+        'aria-pressed': state.holdoutVerdict === 'mismatch' ? 'true' : 'false',
+        text: 'No — we missed a rule',
+        onclick: () => {
+          state.holdoutVerdict = 'mismatch';
+          state.noneFit = true;
+          byId('custom-rule-details').open = true;
+          playCue('refuse');
+          toast('Hold-out mismatch: add a new interpretation below.');
+          render();
+        },
+      }));
+      box.appendChild(btns);
+      holdoutSlot.appendChild(box);
+    }
+
+    // Certain-answer partition footer
+    const cBox = byId('certain-box');
+    clear(cBox);
+    cBox.appendChild(h('div', {class: 'certain-row'},
+      h('strong', {text: 'Always in (no decision needed):'}),
+      h('span', {text: res.certain_in.length ? res.certain_in.join(', ') : 'none'}),
+    ));
+    cBox.appendChild(h('div', {class: 'certain-row'},
+      h('strong', {text: 'Always out:'}),
+      h('span', {text: res.certain_out.length ? res.certain_out.join(', ') : 'none'}),
+    ));
+
+    // Column 2: Candidate rules
+    const ruleList = byId('rule-list');
+    clear(ruleList);
+    byId('compat-badge').textContent = `${res.compatible_rules.length} of ${analysis.rules.length} compatible`;
+    byId('neutral-badge').textContent = Object.keys(state.answers).length === 0 ? 'No preferred answer' : `${Object.keys(state.answers).length} answered`;
+
+    analysis.rules.forEach(rule => {
+      const compat = res.compatible_rules.includes(rule.rule_id);
+      const settled = res.chosen_rule_id === rule.rule_id;
+      const members = analysis.members[rule.rule_id];
+      const card = h('article', {
+        class: 'rule-card ' + (settled ? 'settled' : compat ? 'compatible' : 'eliminated'),
+        dataset: {ruleId: rule.rule_id},
+      });
+      const tag = settled ? ['badge good', 'Selected by your answers']
+        : compat ? ['badge neutral', 'Compatible']
+        : ['badge bad', 'Ruled out'];
+      card.appendChild(h('div', {class: 'rule-head'},
+        h('span', {class: 'rule-title', text: rule.label}),
+        h('span', {class: tag[0], text: tag[1]}),
+      ));
+      card.appendChild(h('p', {class: 'rule-plain', text: rule.plain_english}));
+      const meta = h('div', {class: 'rule-meta'},
+        h('span', {class: 'badge neutral', text: `Contacts (${members.length}): ${members.join(', ') || 'none'}`}),
+        h('span', {class: 'badge neutral', text: `Rev ${rule.arrived_rev}`}),
+      );
+      if (analysis.holdout_cases.length){
+        const he = analysis.holdout_cases[0];
+        meta.appendChild(h('span', {class: 'badge neutral', text: `${he}: ${members.includes(he) ? 'Yes' : 'No'}`}));
+      }
+      card.appendChild(meta);
+      if (!compat && res.eliminated[rule.rule_id]){
+        card.appendChild(h('p', {class: 'rule-reason', text: 'Ruled out because this rule ' + res.eliminated[rule.rule_id].join(' and ') + '.'}));
+      }
+      ruleList.appendChild(card);
+    });
+
+    // None-fit callout
+    const nfSlot = byId('nonefit-slot');
+    clear(nfSlot);
+    if (res.status === 'none_fit'){
+      nfSlot.appendChild(h('div', {class: 'callout nonefit'},
+        h('h3', {text: 'None of the listed interpretations fit'}),
+        h('p', {text: 'You can save this as a "none_fit" decision row or open "+ Add a new interpretation row" below to test a new rule right away.'}),
+      ));
+    }
+
+    renderFlowSvg(analysis, displayed, res);
+    renderDecisionsTable();
+    renderHoldsAndForks();
+  }
+
+  function saveCurrentDecision(){
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const by = (byId('reviewer-name').value || 'reviewer').trim() || 'reviewer';
+    const note = (byId('decision-note').value || '').trim();
+    const nextNum = state.decisions.length + 1;
+    const decId = 'dec-' + String(nextNum).padStart(3, '0');
+    const prior = state.replayingFrom;
+    const row = {
+      decision_id: decId,
+      at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+      by,
+      ask_id: state.askId,
+      revision: String(state.rev),
+      supersedes: prior ? prior.decision_id : '',
+      answers_json: JSON.stringify(state.answers),
+      status: res.status,
+      chosen_rule_id: res.chosen_rule_id,
+      compatible_rules: res.compatible_rules.join('|'),
+      contact_list: res.contact_list.join('|'),
+      contact_count: res.contact_count == null ? '' : String(res.contact_count),
+      holdout_case: Object.keys(res.holdout_predictions)[0] || '',
+      holdout_ok: state.holdoutVerdict || '',
+      reopen_witness: prior && prior.witness ? prior.witness : '',
+      note: note || (prior ? `Rerun of ${prior.decision_id} at Rev ${state.rev}` : 'Interactive review pick'),
+      spec_sha256: analysis.spec_sha256,
+    };
+    state.decisions.push(row);
+    if (prior){
+      const beforeSet = new Set(prior.contacts);
+      const afterSet = new Set(res.contact_list);
+      state.activeRerunDiff = {
+        priorId: prior.decision_id,
+        newId: decId,
+        priorRule: prior.chosen_rule_id,
+        newRule: res.chosen_rule_id || res.status,
+        priorContacts: prior.contacts,
+        newContacts: res.contact_list,
+        added: res.contact_list.filter(x => !beforeSet.has(x)),
+        removed: prior.contacts.filter(x => !afterSet.has(x)),
+        equalTotalSwap: prior.contacts.length === res.contact_list.length && prior.contacts.join('|') !== res.contact_list.join('|'),
+      };
+      state.replayingFrom = null;
+    }
+    byId('decision-note').value = '';
+    playCue('done');
+    toast(`Saved ${decId} (${row.status}${row.chosen_rule_id ? ': ' + row.chosen_rule_id : ''})`);
+    render();
+  }
+
+  function startRerunFromDecision(dec){
+    const askMeta = DATA.asks[dec.ask_id].meta;
+    state.askId = dec.ask_id;
+    state.rev = Number(askMeta.latest_rev);
+    const priorAnswers = JSON.parse(dec.answers_json || '{}');
+    state.answers = Object.assign({}, priorAnswers);
+    state.noneFit = false;
+    state.holdoutVerdict = '';
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, false);
+    state.replayingFrom = {
+      decision_id: dec.decision_id,
+      revision: dec.revision,
+      chosen_rule_id: dec.chosen_rule_id,
+      status: dec.status,
+      priorAnswers,
+      contacts: (dec.contact_list || '').split('|').filter(Boolean),
+      witness: res.next_separating_cases[0] || '',
+    };
+    playCue('morph');
+    toast(res.status === 'open'
+      ? `Reopened ${dec.decision_id}: answer ${res.next_separating_cases.join(', ')}`
+      : `${dec.decision_id} stayed settled at Rev ${state.rev}`);
+    render();
+    window.scrollTo({top: 0, behavior: window.FEEL && window.FEEL.calm && window.FEEL.calm() ? 'auto' : 'smooth'});
+  }
+
+  function renderDecisionsTable(){
+    const diffSlot = byId('rerun-diff-slot');
+    clear(diffSlot);
+    if (state.activeRerunDiff){
+      const d = state.activeRerunDiff;
+      const box = h('div', {class: 'callout rerun'});
+      box.appendChild(h('h3', {text: `Rerun receipt: ${d.priorId} → ${d.newId}`}));
+      const grid = h('div', {class: 'diff-box'},
+        h('div', {class: 'diff-pane'},
+          h('h4', {text: `Before (${d.priorId})`}),
+          h('div', {text: `Rule: ${d.priorRule || 'open'}`}),
+          h('div', {text: `Contacts (${d.priorContacts.length}): ${d.priorContacts.join(', ') || 'none'}`}),
+        ),
+        h('div', {class: 'diff-pane'},
+          h('h4', {text: `After (${d.newId})`}),
+          h('div', {text: `Rule: ${d.newRule}`}),
+          h('div', {text: `Contacts (${d.newContacts.length}): ${d.newContacts.join(', ') || 'none'}`}),
+          h('div', {text: `Added: ${d.added.join(', ') || 'none'} · Removed: ${d.removed.join(', ') || 'none'}`}),
+        ),
+      );
+      box.appendChild(grid);
+      diffSlot.appendChild(box);
+    }
+
+    const tbody = byId('decisions-tbody');
+    clear(tbody);
+    state.decisions.forEach(d => {
+      const ansObj = JSON.parse(d.answers_json || '{}');
+      const ansText = Object.entries(ansObj).map(([k, v]) => `${k}=${v}`).join(', ') || '—';
+      const askMeta = DATA.asks[d.ask_id].meta;
+      const canRerun = Number(d.revision) < Number(askMeta.latest_rev);
+      const tr = h('tr', {},
+        h('td', {}, h('code', {text: d.decision_id})),
+        h('td', {text: `${d.ask_id} · Rev ${d.revision}`}),
+        h('td', {}, h('strong', {text: d.by}), h('div', {style: 'font-size:12.5px;color:var(--mute)', text: ansText})),
+        h('td', {}, h('span', {class: d.status === 'settled' ? 'badge good' : 'badge warn', text: d.chosen_rule_id || d.status})),
+        h('td', {text: d.contact_list ? `${d.contact_list.split('|').join(', ')} (${d.contact_count})` : '—'}),
+        h('td', {text: [d.supersedes ? 'supersedes ' + d.supersedes : '', d.reopen_witness ? 'witness ' + d.reopen_witness : ''].filter(Boolean).join(' · ') || '—'}),
+        h('td', {}, canRerun
+          ? h('button', {type: 'button', class: 'btn subtle', text: `Rerun at Rev ${askMeta.latest_rev}`, onclick: () => startRerunFromDecision(d)})
+          : h('span', {style: 'font-size:12.5px;color:var(--mute)', text: 'Latest rev'}),
+        ),
+      );
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderHoldsAndForks(){
+    const cc = DATA.cross_check_126;
+    const passed = DATA.holds.filter(x => x.passed).length;
+    byId('holds-badge').textContent = `${passed}/${DATA.holds.length} holds verified`;
+    byId('crosscheck-line').textContent = `Python and SQLite agreed on ${cc.histories} synthetic single-guest histories × 4 readings (${cc.rule_pairs_separated}/6 rule pairs separated). Every negative control below holds rather than guessing.`;
+
+    const hBody = byId('holds-tbody');
+    clear(hBody);
+    DATA.holds.forEach(x => {
+      hBody.appendChild(h('tr', {},
+        h('td', {}, h('code', {text: x.hold_id})),
+        h('td', {text: x.ask_id}),
+        h('td', {text: x.kind}),
+        h('td', {}, h('code', {text: x.expected})),
+        h('td', {}, h('span', {class: x.passed ? 'badge good' : 'badge bad', text: x.passed ? 'HOLD ' + x.got : 'FAIL ' + x.got})),
+        h('td', {text: x.message}),
+      ));
+    });
+
+    const fBody = byId('fork-tbody');
+    clear(fBody);
+    DATA.fork_trials.forEach(f => {
+      const resolved = String(f.resolved_by_pivot) === '1';
+      fBody.appendChild(h('tr', {},
+        h('td', {}, h('code', {text: f.trial_id})),
+        h('td', {text: f.scenario}),
+        h('td', {text: `${f.static_panel_status} (${f.static_remaining} left)`}),
+        h('td', {}, h('span', {class: resolved ? 'badge good' : 'badge neutral', text: `${f.adaptive_status} (${f.adaptive_remaining} left)`})),
+        h('td', {text: f.adaptive_pivot_case || '—'}),
+      ));
+    });
+  }
+
+  function exportDecisionsCsv(){
+    const cols = ['decision_id','at','by','ask_id','revision','supersedes','answers_json','status','chosen_rule_id','compatible_rules','contact_list','contact_count','holdout_case','holdout_ok','reopen_witness','note','spec_sha256'];
+    const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(',')].concat(state.decisions.map(r => cols.map(c => q(r[c])).join(','))).join('\n') + '\n';
+  }
+
+  // Wire controls
+  byId('btn-arrive-rev2').addEventListener('click', () => {
+    const askMeta = DATA.asks[state.askId].meta;
+    if (state.rev < Number(askMeta.latest_rev)){
+      // Preserve any existing answers as a live rerun!
+      const priorAns = Object.assign({}, state.answers);
+      const analysisBefore = currentAnalysis();
+      const resBefore = resolveJS(analysisBefore, priorAns, state.noneFit);
+      state.rev = Number(askMeta.latest_rev);
+      if (Object.keys(priorAns).length){
+        state.replayingFrom = {
+          decision_id: 'in-progress',
+          revision: String(askMeta.base_rev),
+          chosen_rule_id: resBefore.chosen_rule_id,
+          status: resBefore.status,
+          priorAnswers: priorAns,
+          contacts: resBefore.contact_list,
+          witness: '',
+        };
+      }
+      playCue('morph');
+      toast('Rev 2 interpretation arrived — replaying answers.');
+    } else {
+      state.rev = Number(askMeta.base_rev);
+      state.answers = {};
+      state.replayingFrom = null;
+      playCue('close');
+      toast('Returned to Rev 1 neutral bench.');
+    }
+    render();
+  });
+
+  byId('btn-reset').addEventListener('click', () => {
+    state.answers = {};
+    state.noneFit = false;
+    state.holdoutVerdict = '';
+    state.replayingFrom = null;
+    state.activeRerunDiff = null;
+    playCue('clear');
+    toast('Reset to neutral — no preferred answer.');
+    render();
+  });
+
+  byId('btn-save-decision').addEventListener('click', saveCurrentDecision);
+  byId('btn-none-fit').addEventListener('click', () => {
+    state.noneFit = !state.noneFit;
+    if (state.noneFit) byId('custom-rule-details').open = true;
+    playCue('refuse');
+    render();
+  });
+
+  byId('btn-add-custom').addEventListener('click', () => {
+    const label = (byId('cr-label').value || '').trim();
+    const grain = byId('cr-grain').value;
+    const comparison = byId('cr-comp').value;
+    const threshold = Math.max(1, parseInt(byId('cr-thr').value || '2', 10));
+    const consec = grain === 'days' && byId('cr-consec').value === '1' ? 1 : 0;
+    const wknd = byId('cr-wknd').value === '1' ? 1 : 0;
+    if (!label){ toast('Enter a label for the new interpretation.'); return; }
+    const slug = 'custom_' + label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + (Date.now() % 1000);
+    const newRule = {
+      ask_id: state.askId,
+      rule_id: slug,
+      label,
+      grain,
+      comparison,
+      threshold,
+      consecutive_only: consec,
+      layer_filter: state.askId === 'came-twice-may' ? 'register' : '',
+      exclude_weekends: wknd,
+      arrived_rev: state.rev + 1,
+      origin: 'Live reviewer rule',
+      plain_english: `Count distinct ${grain}${wknd ? ' (weekdays only)' : ''}; include with ${comparison.replace('_', ' ')} ${threshold}${consec ? ' consecutive' : ''}.`,
+    };
+    (state.customRules[state.askId] = state.customRules[state.askId] || []).push(newRule);
+    state.noneFit = false;
+    playCue('morph');
+    toast(`Added "${label}" and reran active answers.`);
+    render();
+  });
+
+  byId('btn-copy-csv').addEventListener('click', () => {
+    const csvText = exportDecisionsCsv();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(csvText).then(() => toast('Copied decisions CSV to clipboard.'), () => toast('CSV ready in window.DEF_ASKS.csv()'));
+    } else {
+      toast('CSV ready in window.DEF_ASKS.csv()');
+    }
+    playCue('tap');
+  });
+
+  byId('btn-try-pivot').addEventListener('click', () => {
+    state.askId = 'came-twice-may';
+    state.rev = 1;
+    state.answers = {Bo: 'unsure', Cy: 'exclude'};
+    state.noneFit = false;
+    state.replayingFrom = null;
+    playCue('morph');
+    toast('Loaded F02 (Bo=Unsure, Cy=Exclude) — watch Dee pivot open!');
+    render();
+    window.scrollTo({top: 0, behavior: window.FEEL && window.FEEL.calm && window.FEEL.calm() ? 'auto' : 'smooth'});
+  });
+
+  // Wire sound & motion buttons to shared FEEL state
+  function syncFeelButtons(){
+    const sBtn = byId('btn-sound');
+    const mBtn = byId('btn-motion');
+    const on = !!(window.FEEL && window.FEEL.sound);
+    const calm = !!(window.FEEL && window.FEEL.less);
+    sBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    sBtn.textContent = on ? '♪ Sound on' : '♪ Sound off';
+    mBtn.setAttribute('aria-pressed', calm ? 'true' : 'false');
+    mBtn.textContent = calm ? 'Less motion: on' : 'Motion';
+    document.body.classList.toggle('feel-calm', calm);
+  }
+  byId('btn-sound').addEventListener('click', () => {
+    if (!window.FEEL) return;
+    window.FEEL.sound = !window.FEEL.sound;
+    try { localStorage.setItem('derpy-sound', window.FEEL.sound ? 'on' : 'off'); } catch (_) {}
+    syncFeelButtons();
+    if (window.FEEL.sound) playCue('toggle');
+    toast(window.FEEL.sound ? 'Sound on (remembered).' : 'Sound muted (remembered).');
+  });
+  byId('btn-motion').addEventListener('click', () => {
+    if (!window.FEEL) return;
+    window.FEEL.less = !window.FEEL.less;
+    try { localStorage.setItem('derpy-motion', window.FEEL.less ? 'less' : 'full'); } catch (_) {}
+    syncFeelButtons();
+    toast(window.FEEL.less ? 'Less motion enabled.' : 'Standard motion enabled.');
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+    if (ev.key === 'm' || ev.key === 'M') byId('btn-sound').click();
+  });
+
+  window.DEF_ASKS = {
+    state,
+    currentAnalysis,
+    resolve: () => resolveJS(currentAnalysis(), state.answers, state.noneFit),
+    csv: exportDecisionsCsv,
+  };
+
+  syncFeelButtons();
+  render();
+})();
+</script>
+</body>
+</html>

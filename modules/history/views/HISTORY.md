@@ -23,6 +23,12 @@ Very fast iterative prototyping, while hammering the foundation from practical a
 - **2** challenge pull requests: finished work reopened to poke holes in it (started 12 December)
 - **39** pull requests closed without merging: superseded, folded into another, or set aside
 
+### Nope, with receipts
+
+- **PR 82, 2026-12-05.** The builder: Studio's Power BI export "draws as itself", keeping filters, tooltips and refresh. A fresh-context reviewer from another model family: False for line, area, heat and point charts: the export dropped colour and the second measure. The files carry a row snapshot, so nothing refreshes. The test compared two CSVs, not the charts. Receipts: Ten findings, three high, each tied to the file and function that showed it. Outcome: Fixed at the cause in one commit. The test now opens the Power BI project and checks visual type and roles; the receipts say "snapshot; point it at your warehouse to refresh".
+- **PR 128, 2026-12-07.** The kernel's own tests: Every recorded time is checked before it is stored, and the number checks hold. Two independent outside reviewers: The time check only matched the pattern, so 2026-99-99T99:99Z was stored, and every later real write was then refused as backdated. "---42" passed as a number, and so did superscript digits. A parity test had pinned the bug as expected behaviour. Receipts: The impossible time and the malformed numbers, each reproduced against master. Outcome: Kernel v0.3.4: the day and minute must exist, numbers are ASCII digits with one optional minus, 4 new mutations all killed (47 in total), and a fresh evidence run before merge.
+- **PR 184, 2026-12-08.** The builder: All 51 unit tests pass and the mutation harness catches 35 of 35 mutants. A reviewer from another model family: Request changes: the gate accepts impossible UTC dates that then crash check, report and build; later exploration can clear historical checks; a late edit can create or erase an earlier disagreement. Receipts: Each finding with file and line, reproduced in a sandbox. Outcome: Three rounds of request-changes, each answered with a fix, then a confirm pass the same evening. Merged at 21:28 UTC, 4 h 18 min after the first review.
+
 ### Every change can be rolled back
 
 | Safety net | What it undoes | Count |

@@ -22,6 +22,12 @@ h2{font-size:19px;margin:0 0 4px}
 .steps li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--surface-1);border:2px solid var(--accent,#2a7)}
 .steps .ph{display:inline-block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);margin-right:8px}
 h3{font-size:15px;margin:18px 0 10px}
+.nopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:0 0 18px}
+.nope{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.nope .who{font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.nope .said{margin:4px 0 10px;font-style:italic}
+.nope .no{margin:4px 0 10px;border-left:3px solid var(--warn);padding-left:8px}
+.nope .out{margin:4px 0 0;border-left:3px solid var(--ok);padding-left:8px}
 .lead{font-size:17px;font-weight:600;margin:0 0 10px;max-width:960px}
 .sub{color:var(--text-secondary);margin:0 0 18px;max-width:900px}
 section{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px}
@@ -98,6 +104,9 @@ a{color:var(--accent)}
  <ol class="steps" id="example"></ol>
  <h3>Friction behind the scenes</h3>
  <div class="tiles" id="friction"></div>
+ <h3>Nope, with receipts</h3>
+ <p class="sub">Three real exchanges where something was said with confidence and another reviewer answered no, with the evidence, summarized from the pull request reviews. Labeled by role, not by name.</p>
+ <div class="nopes" id="nope"></div>
  <h3>Every change can be rolled back</h3>
  <table><thead><tr><th>Safety net</th><th>What it undoes</th><th style="text-align:right">Count</th><th>Evidence</th></tr></thead><tbody id="safe-rows"></tbody></table>
 </section>
@@ -184,6 +193,7 @@ $('#lede').textContent=`${D.ideas.length} recorded ideas from 18 October to 12 D
 const fmtH=h=>h==null||h===''?'–':h<1?Math.round(h*60)+' min':h<48?(+h).toFixed(1)+' h':(h/24).toFixed(1)+' days';
 {const R=Object.fromEntries((D.recover||[]).map(v=>[v.id,v])),F=D.friction||[],rv=F.find(x=>/reviews/.test(x.what));
  $('#hard-lead').textContent=[R.V1&&`${R.V1.n} merged pull requests, ${(R.V1.evidence.match(/(\d+) revert/)||[0,'?'])[1]} reverted`,'300 forced store crashes, 0 damaged',R.V7&&`${R.V7.n} CI checks on final commits`,rv&&`${(rv.more.match(/(\d+) of those/)||[0,'?'])[1]} of ${(rv.more.match(/on (\d+)/)||[0,'?'])[1]} reviewed pull requests changed after review`].filter(Boolean).join(' · ')+'.';}
+$('#nope').innerHTML=(D.nope||[]).map(x=>`<div class="nope"><div class="who">PR ${esc(x.pr)} · ${esc(x.at.slice(0,10))} · ${esc(x.claimed_by)} said, in short</div><p class="said">${esc(x.claim)}</p><div class="who">Nope: ${esc(x.answered_by)}</div><p class="no">${esc(x.nope)}<br><small>${esc(x.receipts)}</small></p><div class="who">Outcome</div><p class="out">${esc(x.outcome)}</p></div>`).join('');
 $('#example').innerHTML=(D.example||[]).map(e=>`<li><span class="ph">${esc(e.phase)}</span><small>${esc(e.at.slice(0,16).replace('T',' '))} UTC · PR ${esc(e.receipt.split(' ').join(', '))}</small><br>${esc(e.what)}</li>`).join('');
 $('#friction').innerHTML=(D.friction||[]).map(x=>`<div class="tile"><b>${esc(x.n)}</b><span>${esc(x.what)}</span><i>${esc(x.more)}</i></div>`).join('');
 $('#safe-rows').innerHTML=(D.recover||[]).map(v=>`<tr><td><b>${esc(v.net)}</b></td><td>${esc(v.undoes)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${v.n===''?'':esc(v.n)}</td><td>${esc(v.evidence)}</td></tr>`).join('');

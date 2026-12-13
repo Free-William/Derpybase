@@ -45,8 +45,7 @@ PAYER = {"BB": "Bluebonnet Mutual", "HW": "Heronwood Advantage", "EC": "East Cal
 
 
 # The same term and mapping rows feed intake, dictionary admission and the browser export.
-TERMS, MAPPINGS, ADJUSTMENTS, PATCHES, RELEASE = load(INPUTS)
-FIXES = tuple(dict.fromkeys(RELEASE.values()))
+TERMS, MAPPINGS, ADJUSTMENTS, PATCHES, FIXES = load(INPUTS)
 HDR, LINE, ELIG = MAPPINGS["header"], MAPPINGS["lines"], MAPPINGS["eligibility"]
 DATE_KEYS = {key for key, term in TERMS.items() if term.type == "date"}
 MONEY_KEYS = {key for key, term in TERMS.items() if term.unit == "USD"}
@@ -320,7 +319,7 @@ def run(adj=frozenset(), fast=True):
                              "origin": origin})
         admit(m["batch_id"], rows, m["learned_at_utc"], "%s claims, %s header and %s line rows" % (PAYER[m["source"]], m["header_rows"], m["line_rows"]),
               "claims", m["source"])
-    run.staged = staged
+    it.staged = staged
     return conn, it, log, manifest
 
 
@@ -421,7 +420,7 @@ def export(conn, it, log, manifest):
     batches = [x["batch"] for x in log]
     intake = [[batches.index(b), s(r["source_row"]), s(r["entity"]), s(r["attr"]), s(r.get("value")), s(r.get("valid_from")),
                s(r.get("origin")), s(r["raw"]) if "raw" in r and r["raw"] != r.get("value") else -1, s(r.get("valid_to")), s(r.get("source"))]
-              for b, r in run.staged if not r["entity"].startswith("term:")]
+              for b, r in it.staged if not r["entity"].startswith("term:")]
     base = term_spec()
     data = dict(
         generated={"by": "semantic-layer/ux/pipeline_bridge.py", "kernel": "derpybase_mini v0.3", "policy": POLICY["name"],

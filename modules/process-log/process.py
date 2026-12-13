@@ -60,7 +60,7 @@ def rules():
     """Every rule id -> {rule, how}: the playbook plus the essentials, read where they live."""
     out = {}
     for p in read_csv(os.path.join(HANDOVER_ROWS, "playbook.csv")):
-        out[p["id"]] = {"rule": p["rule"], "how": p["how"]}
+        out[p["id"]] = {"rule": p["rule"], "how": p["how"], "why": p.get("why", "")}
     for e in read_csv(os.path.join(HANDOVER_ROWS, "essentials.csv")):
         out.setdefault(e["id"], {"rule": "", "how": e["line"]})
     return out
@@ -188,7 +188,8 @@ def render(rows=None, rule_text=None):
                 continue
             done.add(rid)
             t = rule_text[rid]
-            out.append("- **%s %s** %s" % (rid, t["rule"], t["how"]))
+            out.append("- **%s %s** %s%s" % (rid, t["rule"], t["how"],
+                                            (" _Why:_ " + t["why"]) if t.get("why") else ""))
     return "\n".join(out) + "\n"
 
 
@@ -210,6 +211,9 @@ def run_checks(rows=None, check_rows=None):
         elif c["kind"] == "rules_exist":
             missing = [rid for r in rows for rid in rule_ids(r["rule"]) if rid not in rt]
             ok, detail = not missing, ("unknown rules: " + ", ".join(missing)) if missing else ""
+        elif c["kind"] == "has_why":
+            thin = [r["id"] for r in read_csv(path) if len(r.get("why", "").split()) < int(c["expect"] or 6)]
+            ok, detail = not thin, ("rules with no real reason: " + ", ".join(thin)) if thin else ""
         elif c["kind"] == "fresh":
             try:
                 with open(path, encoding="utf-8") as fh:

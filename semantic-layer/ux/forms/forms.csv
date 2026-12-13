@@ -69,3 +69,5 @@ deck,mirror,Mirrored,"The field list on the right edge and the field pages on th
 deck,low,Sentence below,"The Show, by and only rows docked under the chart, like a caption, and the build bar at the top",
 deck,side,Tools beside,"The build bar and the chart types in a column beside the chart, so the chart is taller",
 deck,flip,Flipped,"Fields on the right and the sentence docked at the bottom: the page turned round",
+found,rename,Rename in place,"A small pencil at the end of each found field, on hover or focus, renames it in one press",1
+found,plain,Plain,Found fields look like any other; rename with F2 or the menu,

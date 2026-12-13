@@ -426,14 +426,16 @@ function full(on){
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('dfull') && menu.el.hidden && !$('#cmdk.on')){ e.preventDefault(); full(false); } });
 // rename a field where it sits (F2 or the menu); the new name is saved in this browser; an empty name restores it
-function rename(id){
-  const o = document.querySelector(`#tree .obj[data-id="${CSS.escape(id)}"]`), f = FB[id]; if (!f) return;
+function rename(id, row){
+  // the row that was pressed is renamed, and focus comes back to that same row (a field can be listed twice: by its family and in a folder)
+  const sel = `#tree .obj[data-id="${CSS.escape(id)}"]`, rows = () => [...document.querySelectorAll(sel)];
+  const o = (row && row.isConnected && row.matches(sel)) ? row : rows()[0], f = FB[id]; if (!f) return; const at = Math.max(0, rows().indexOf(o));
   if (!o){ const n = prompt('Rename ' + (f.caption || f.name), f.caption || f.name); if (n != null) setName(id, n); return; }
   const nm = o.querySelector('.nm'); if (!nm) return;
   const inp = document.createElement('input'); inp.className = 'dren'; inp.value = f.caption || f.name; inp.setAttribute('aria-label', 'New name for ' + f.name);
   nm.replaceWith(inp); o.draggable = false; inp.focus(); inp.select();
   let done = false;
-  const end = ok => { if (done) return; done = true; if (ok) setName(id, inp.value); else renderTree(); const o2 = document.querySelector(`#tree .obj[data-id="${CSS.escape(id)}"]`); o2 && o2.focus(); };
+  const end = ok => { if (done) return; done = true; if (ok) setName(id, inp.value); else renderTree(); const r2 = rows(), o2 = r2[at] || r2[0]; o2 && o2.focus(); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); end(true); } if (e.key === 'Escape'){ e.preventDefault(); end(false); } });
   inp.addEventListener('blur', () => end(true));
   inp.addEventListener('pointerdown', e => e.stopPropagation()); inp.addEventListener('click', e => e.stopPropagation());
@@ -461,7 +463,7 @@ function newCalc(id){
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'F2') return; const o = e.target.closest && e.target.closest('#tree .obj[data-id]'); if (!o) return;
-  e.preventDefault(); rename(o.dataset.id);
+  e.preventDefault(); rename(o.dataset.id, o);
 });
 // value filters show on the only shelf as pills you can right-click or take off, like Tableau's filter pills
 function paintVfil(){

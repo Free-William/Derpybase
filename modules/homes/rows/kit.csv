@@ -8,3 +8,5 @@ tool,hv-profile,Computer,,,,🖥,select,,,,,"Which kind of computer to show rout
 tool,hv-lens,Lens,,,,◎,select,,,,,"What the halos and labels show (lenses.csv)"
 tool,hv-agents,Agents,,,,●,select,,,,,"Residents only, with free agents, or with companions too"
 rule,R-HOMES,,,,,,,home>=1,hv-profile|hv-lens|hv-agents,strip,3,"You started from the homes, so the computer, lens and agent controls apply"
+panel,matrix,Who speaks where,dock,5,1,,,,,,,"Seven homes by four kinds of computer, every cell a route with its receipt (Antigravity's voice and box matrix)"
+panel,crafts,Roster and workflows,dock,6,1,,,,,,,"Each home's members and its numbered workflow, with the check and the known-bad input for every step (from Antigravity's Atlas)"

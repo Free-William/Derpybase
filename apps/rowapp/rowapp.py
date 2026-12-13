@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "kernel"))
 import derpybase_mini as k  # noqa: E402
 
 POLICY = {"name": "rowapp-pack-v1", "auto_approve": ("observed", "supplied")}
+DOC_BLOCKS = ("h1", "h2", "h3", "p", "li", "small")   # the only tags a docs.csv row can become
 
 
 def read_csv(path, required=True):
@@ -221,8 +222,8 @@ def state(conn, at=None, approved=False):
                     rows.append(r)
                 if r[3] != "proposed":
                     break
-    else:
-        rows = conn.execute(q + "current").fetchall()
+    else:   # oldest first, so a proposal waiting beside an approved value (the kernel keeps both) shows as the latest
+        rows = conn.execute(q + "current ORDER BY stmt_id").fetchall()
     ents, edges = {}, {}
     for ent, attr, value, _ap, _or, _vf, _vt, learned in rows:
         if ent.startswith("term:"):
@@ -279,7 +280,10 @@ def write_docs(conn, docs, computed, today):
                                                   if out[j]["block"] in lvl and lvl[out[j]["block"]] <= lvl[x["block"]]),
                                                  [out[i + 1:]])[0]) or x["block"] == "h1"]
 
-    def lines(rows, under, c):
+    def lines(rows, under, c, path=()):
+        if under in path:   # docs.csv rows nest by (id, under); a cycle would recurse forever (blind review run 2, finding 6)
+            raise SystemExit("docs.csv: row %r sits under itself (%s)" % (under, " > ".join(path + (under,))))
+        path = path + ((under,) if under else ())
         out = []
         for r in [r for r in rows if r["under"] == under]:
             if r["kind"]:
@@ -294,7 +298,7 @@ def write_docs(conn, docs, computed, today):
                 if text is None:
                     continue
                 out.append({"block": r["block"], "text": text, "src": e["id"]})
-                out += lines(rows, r["id"], dict(c, parent=e["id"])) if r["id"] else []
+                out += lines(rows, r["id"], dict(c, parent=e["id"]), path) if r["id"] else []
         return out
 
     out = {}
@@ -311,7 +315,7 @@ def kernel_would_hold(staged, terms):
     disagreeing about one key in the batch), so the transition gate never relies on a value that won't be stored."""
     vals = {}
     for r in staged:
-        vals.setdefault((r["entity"], r["attr"], r["valid_from"]), set()).add(r["value"])
+        vals.setdefault((r["entity"], r["attr"], r["valid_from"]), set()).add((r["value"], r.get("valid_to")))
     out = set()
     for r in staged:
         t = terms.get(r["attr"], {})
@@ -353,8 +357,9 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
     for r in staged:
         if r["source_row"] in kheld:
             continue
-        if r["entity"].startswith("edge:"):   # links in this batch count in the after state
-            new_edges.setdefault(r["entity"], {})[r["attr"]] = r["value"]
+        if r["entity"].startswith("edge:"):   # links in this batch count in the after state, if they'll be approved:
+            if (r.get("origin") or "origin not recorded") in POLICY["auto_approve"]:   # state() drops proposed links,
+                new_edges.setdefault(r["entity"], {})[r["attr"]] = r["value"]     # so a rule can't lean on one (run 2, finding 7)
             continue
         e = after.setdefault(r["entity"], dict(ents.get(r["entity"], {"id": r["entity"], "_since": {}})))
         e[r["attr"]] = r["value"]
@@ -434,6 +439,9 @@ def build(pack, rows_dir=None):
     computed = read_csv(os.path.join(pack, "computed.csv"), required=False)
     views = read_csv(os.path.join(pack, "views.csv"))
     docs = read_csv(os.path.join(pack, "docs.csv"), required=False)
+    for i, d in enumerate(docs):   # the block becomes an HTML tag in the page, so only these (run 2, finding 13)
+        if d.get("block") not in DOC_BLOCKS:
+            raise SystemExit("docs.csv:%d: block %r isn't one of %s" % (i + 2, d.get("block"), "|".join(DOC_BLOCKS)))
     if rows_dir == pack:   # the sample's depth layer: its own fields and views, never mixed into someone's own rows
         dpath = lambda n: os.path.join(pack, n + ".depth.csv")
         app.update({r["key"]: r["value"] for r in read_csv(dpath("app"), required=False)})
@@ -487,15 +495,18 @@ def build(pack, rows_dir=None):
             raise SystemExit("batch %s has more than one learned_at; one batch is one recorded moment" % b)
         # a rule that asks about today() means the day of the batch, so a replay next month decides the same way
         keep, held = transition_gate(conn, staged, rules, learned[:10], terms_by_attr, computed, app)
-        for r, why in held:
-            k._hold(conn, b, r["source_row"], r["entity"], r["attr"], r["value"],
-                    (r["source"], r["origin"], r["valid_from"], None), "HOLD-TRANSITION", why, learned)
-            engine_holds.append(r["source_row"])
-        if keep:
-            k.stage(conn, b, keep)
-            res = k.admit(conn, b, learned, POLICY)
-            results.append({"batch": b, "learned_at": learned, "admitted": res["admitted"],
-                            "held": res["held"] + len(held)})
+        # the engine's holds go through admit() with the batch, so they share its unit: a refused batch leaves none,
+        # and a batch that is all holds still gets a receipt (blind review run 2, finding 8)
+        eh = [dict(source_row=r["source_row"], entity=r["entity"], attr=r["attr"], value=r["value"], source=r["source"],
+                   origin=r["origin"], valid_from=r["valid_from"], valid_to=None, code="HOLD-TRANSITION", reason=why)
+              for r, why in held]
+        engine_holds += [r["source_row"] for r, _why in held]
+        if keep or eh:
+            if keep:
+                k.stage(conn, b, keep)
+            res = k.admit(conn, b, learned, POLICY, engine_holds=eh)
+            if keep:
+                results.append({"batch": b, "learned_at": learned, "admitted": res["admitted"], "held": res["held"]})
 
     store = [dict(zip(("id", "entity", "attr", "value", "source", "origin", "approval", "learned_at", "superseded_at",
                        "valid_from"), r)) for r in conn.execute(

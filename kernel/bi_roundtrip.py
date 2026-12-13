@@ -3294,9 +3294,17 @@ def ir_from_semantic(export, audience="internal"):
                                      "datatype": {"date": "date", "decimal": "decimal", "integer": "int64"}.get(f.get("datatype"), "string"),
                                      "description": f.get("meaning"), "folder": paths.get(f["field"]),
                                      "value_labels": vals.get(f["field"]), "derpy": derpy})
+        cols = {c["name"] for c in t["columns"]}
+        ups = {f["field"]: [p for p in (f.get("hierarchy_parent") or "").split("|") if p in cols] for f in fs if f["field"] in cols}
+
+        def chains(leaf, seen=()):   # every root-to-leaf path through the hierarchy_parent rows (a day has a week and a month path)
+            ps = [p for p in ups.get(leaf, []) if p not in seen]
+            return [c + [leaf] for p in ps for c in chains(p, seen + (leaf,))] or [[leaf]]
+        has_child = {p for v in ups.values() for p in v}
         for f in fs:
-            if f.get("hierarchy_parent") and any(c["name"] == f["hierarchy_parent"] for c in t["columns"]) and any(c["name"] == f["field"] for c in t["columns"]):
-                t["hierarchies"].append({"name": "%s > %s" % (f["hierarchy_parent"], f["field"]), "levels": [f["hierarchy_parent"], f["field"]]})
+            if ups.get(f["field"]) and f["field"] not in has_child:
+                for levels in chains(f["field"]):
+                    t["hierarchies"].append({"name": " > ".join(levels), "levels": levels})
         ir["tables"].append(t)
     for r in export.get("relationships", []):
         if r.get("role") or r["from_kind"] not in kinds or r["to_kind"] not in kinds:

@@ -40,13 +40,19 @@ SEM_TERMS = {
     "label": ("label shown to people for a field, folder or value", "text", None),
     "entity_kind": ("entity kind (key prefix) whose rows a field reads", "name", None),
     "source_attr": ("store attribute a field reads", "name", None),
-    "transform": ("typed transform applied to source_attr for a dimension", "code", "none|month|year|left3"),
+    "transform": ("typed transform applied to source_attr for a dimension: a calendar level (day, week starting Monday, month,"
+                  " quarter, year), the first three characters, or parent (the value's parent code, read from dimval: rows)",
+                  "code", "none|day|week|month|quarter|year|left3|parent"),
+    "group_of": ("for a transform=parent field: the field whose dimension values name this field's value in their parent_value"
+                 " row (code -> subgroup -> group chains one group_of per level)", "name", None),
+    "parent_value": ("on a dimval: row, the parent field's value this code rolls up to (one parent per code)", "text", None),
     "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio"),
     "ratio_of": ("for a ratio measure: numerator field|denominator field, each answered on its own surface, then stitched", "text", None),
     "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "name", None),
     "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "name", None),
     "additivity": ("how a measure adds up across dimensions", "code", "additive|semi_additive|non_additive"),
-    "hierarchy_parent": ("field this field rolls up to when shown as a tree (each child value has one parent value)", "text", None),
+    "hierarchy_parent": ("field this field rolls up to when shown as a tree (each child value has one parent value); pipe-separated"
+                         " when it rolls up more than one way (a day rolls up to its week and to its month)", "text", None),
     "role_play": ("role-playing group: fields that play one role (e.g. month) from different dates", "text", None),
     "sensitivity": ("audience level needed to read a field", "code", "public|internal|restricted"),
     "source_family": ("which source system a field's values come from", "text", None),
@@ -160,8 +166,10 @@ CREATE VIEW sem_edges AS
 CREATE VIEW sem_fields AS
   SELECT substr(f.entity, 7) AS field, f.entity AS field_entity, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
     f.additivity, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
+    f.group_of,
     CASE WHEN f.hierarchy_parent IS NOT NULL OR EXISTS (SELECT 1 FROM current c WHERE c.entity GLOB 'field:*'
-      AND c.attr = '%shierarchy_parent' AND c.value = substr(f.entity, 7)) THEN 1 ELSE 0 END AS hierarchy_capable,
+      AND c.attr = '%shierarchy_parent' AND instr('|' || c.value || '|', '|' || substr(f.entity, 7) || '|') > 0)
+      THEN 1 ELSE 0 END AS hierarchy_capable,
     d.meaning, d.type AS datatype, d.unit, d.grain, d.period_anchor, d.owner,
     (SELECT origin FROM current WHERE entity = 'term:' || substr(f.entity, 7) AND attr = 'meaning') AS origin,
     CASE WHEN f.approval = 'approved' AND d.approval = 'approved' THEN 'approved' ELSE 'proposed' END AS approval,
@@ -188,9 +196,9 @@ CREATE VIEW sem_relationships AS
     field, entity_kind, 'role-playing dimension: ' || field || ' plays ' || role_play, approval
   FROM sem_fields WHERE role_play IS NOT NULL;
 """ % (_pivot("field:", ("label", "role", "entity_kind", "source_attr", "transform", "aggregation", "additivity",
-                         "role_play", "sensitivity", "source_family", "hierarchy_parent")),
+                         "role_play", "sensitivity", "source_family", "hierarchy_parent", "group_of")),
        _pivot("note:", ("subject", "note_kind", "note_text", "note_link")),
-       _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning")),
+       _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning", "parent_value")),
        _pivot("surface:", ("tier", "form", "sql_object", "covers", "covers_kinds", "built_at", "clocks",
                            "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor", "witness_of")),
        _pivot("proposal:", ("subject", "proposed_attr", "proposed_value", "proposed_by")),
@@ -255,7 +263,65 @@ def field(conn, name):
     if not r:
         return None
     r[0].pop("field_entity", None)
-    return r[0]
+    f = r[0]
+    if f["transform"] == "parent":
+        # code -> subgroup -> group: walk group_of down to the field that reads the stored code, so the value can be looked
+        # up one dimval: level at a time. Anything that doesn't close (no group_of, a loop, a link reading another
+        # attribute or kind) is a problem the planner refuses on, never a guess.
+        chain, seen, cur = [], {name}, f
+        while cur and cur["transform"] == "parent" and not f.get("_chain_problem"):
+            nxt = cur["group_of"]
+            if not nxt:
+                f["_chain_problem"] = "%s is a parent level with no group_of row" % cur["field"]
+            elif nxt in seen:
+                f["_chain_problem"] = "group_of loops back to %s" % nxt
+            else:
+                seen.add(nxt)
+                chain.append(nxt)
+                cur = _rows(conn, "SELECT * FROM sem_fields WHERE field_entity = ?", ("field:" + nxt,))
+                cur = cur[0] if cur else None
+                if cur is None:
+                    f["_chain_problem"] = "group_of names %s, which isn't a field" % nxt
+                elif (cur["entity_kind"], cur["source_attr"]) != (f["entity_kind"], f["source_attr"]):
+                    f["_chain_problem"] = "%s reads %s:%s, not %s:%s" % (nxt, cur["entity_kind"], cur["source_attr"],
+                                                                          f["entity_kind"], f["source_attr"])
+                elif cur["approval"] != "approved":
+                    f["_chain_problem"] = "%s in the group_of chain is %s" % (nxt, cur["approval"])
+        f["_chain"] = chain
+        f["_leaf_transform"] = cur["transform"] if cur and not f.get("_chain_problem") else "none"
+    return f
+
+
+# Calendar and code levels. Each is the formula for one level of the date dimension (day, week starting Monday, month,
+# quarter, year) or a code level; which fields use which level, and how levels nest, are rows (transform,
+# hierarchy_parent, group_of). A week nests in its year-of-Monday, never in a month: a week can straddle two months.
+TRANSFORMS = {
+    "none": "%s",
+    "day": "substr(%s,1,10)",
+    "week": "date(substr(%s,1,10),'-6 days','weekday 1')",
+    "month": "substr(%s,1,7)",
+    "quarter": "(substr(%s,1,4) || '-Q' || ((CAST(substr(%s,6,2) AS INTEGER) + 2) / 3))",
+    "year": "substr(%s,1,4)",
+    "left3": "substr(%s,1,3)",
+}
+# (child level, parent level) pairs that really nest on the same date: a hierarchy_parent row claiming another pair
+# (week inside month) is refused rather than drawn as a tree whose widths don't add up.
+CALENDAR_NESTS = {("day", "week"), ("day", "month"), ("day", "quarter"), ("day", "year"), ("month", "quarter"),
+                  ("month", "year"), ("quarter", "year"), ("none", "day"), ("none", "week"), ("none", "month"),
+                  ("none", "quarter"), ("none", "year")}
+
+
+def transform_sql(f, raw):
+    """SQL for a dimension's value from its raw column: the calendar or code level, or, for a parent level, the chain of
+    dimval: lookups (code -> subgroup -> group). A code with no parent row shows as '(ungrouped)', never as missing."""
+    t = f.get("transform") or "none"
+    if t != "parent":
+        return TRANSFORMS[t].replace("%s", raw)
+    e = TRANSFORMS.get(f.get("_leaf_transform") or "none").replace("%s", raw)
+    for link in reversed(f.get("_chain") or []):
+        e = ("(CASE WHEN %s IS NULL THEN NULL ELSE COALESCE((SELECT dv.parent_value FROM sem_dimvals dv WHERE dv.dim_field = '%s'"
+             " AND dv.dim_value = %s AND dv.approval = 'approved'), '(ungrouped)') END)" % (e, link, e))
+    return e
 
 
 # ---------------------------------------------------------------- surfaces
@@ -577,6 +643,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] == "measure" and not (f["grain"] and f["period_anchor"] and f["additivity"]):
             step("Q2 admit", "refused", "measure %s needs grain, period anchor and additivity" % n, "dictionary", "spec 5")
             return stop("refused: incomplete measure")
+        if f.get("_chain_problem"):
+            step("Q2 admit", "refused", f["_chain_problem"], "sem_fields", "group_of chain")
+            return stop("refused: broken group_of chain")
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
@@ -598,9 +667,13 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             return stop("refused: too few dimensions for %s" % shape)
         if shape == "tree":
             for parent, child in zip(req["dimensions"], req["dimensions"][1:]):
-                if fields[child]["hierarchy_parent"] != parent:
+                if parent not in (fields[child]["hierarchy_parent"] or "").split("|"):
                     step("Q2 admit", "refused", "%s doesn't roll up to %s (no hierarchy_parent row)" % (child, parent), "sem_fields", "hierarchy")
                     return stop("refused: not a hierarchy")
+                problem = nest_problem(fields[child], fields[parent])
+                if problem:
+                    step("Q2 admit", "refused", problem, "sem_fields", "hierarchy")
+                    return stop("refused: levels don't nest")
     step("Q2 admit", "pass" if not _allow_proposed else "preview", "definitions complete and %s" %
          ("approved" if not _allow_proposed else "possibly proposed (synthetic preview only)"), "sem_fields, dictionary", "C3, spec 4.3")
     # Q3 bind time
@@ -828,10 +901,25 @@ def _unsafe_names(s, req, fields, joins):
     admitted before the type existed (defence in depth: the store's dictionary is data, and data can be old)."""
     names = [s.get("sql_object")] + list(req["dimensions"]) + list(req["measures"]) + list(req.get("filters") or {})
     for f in fields.values():
-        names += [f.get("entity_kind"), f.get("source_attr"), f.get("period_anchor")]
+        names += [f.get("entity_kind"), f.get("source_attr"), f.get("period_anchor")] + list(f.get("_chain") or [])
     names += list(joins.values()) + [h.get(x) for pth in (req.get("_paths") or {}).values() for h in pth
                                      for x in ("from", "to", "join_from")]
     return [x for x in names if x is not None and not k.NAME_RE.fullmatch(str(x))]
+
+
+def nest_problem(child, parent):
+    """Why a declared child -> parent roll-up can't be drawn as a tree, or None. Same stored date: the calendar levels
+    must really nest (a week can straddle two months). A code level: the parent must be the field whose group_of names
+    the child, so each child value has one parent value by construction."""
+    same = (child["entity_kind"], child["source_attr"]) == (parent["entity_kind"], parent["source_attr"])
+    ct, pt = child["transform"] or "none", parent["transform"] or "none"
+    if pt == "parent":
+        if parent.get("group_of") != child["field"]:
+            return "%s isn't the group_of of %s" % (child["field"], parent["field"])
+        return None
+    if same and pt in TRANSFORMS and pt not in ("none", "left3") and (ct, pt) not in CALENDAR_NESTS:
+        return "a %s doesn't nest inside a %s (%s -> %s)" % (ct, pt, child["field"], parent["field"])
+    return None
 
 
 def _dim_expr(f, raw, entity_expr, elsewhere=None):
@@ -839,7 +927,7 @@ def _dim_expr(f, raw, entity_expr, elsewhere=None):
     date, '(held)' when the value is held, '(none on anchor date)' when the entity has the attribute only at other
     times, and '(not recorded)' otherwise. Nothing is guessed."""
     t = f["transform"] or "none"
-    e = {"none": raw, "month": "substr(%s,1,7)" % raw, "year": "substr(%s,1,4)" % raw, "left3": "substr(%s,1,3)" % raw}[t]
+    e = transform_sql(f, raw)
     if raw.startswith("(CASE WHEN"):
         e = raw if t == "none" else e
     other = " WHEN EXISTS (%s) THEN '(none on anchor date)'" % elsewhere if elsewhere else ""
@@ -1853,10 +1941,11 @@ def profile(conn, audience="internal", top=12):
     out = {"fields": {}, "pairs": {}, "audience": audience, "data_revision": data_revision(conn)}
     fields = [f for f in _rows(conn, "SELECT * FROM sem_fields WHERE approval = 'approved'")
               if f["sensitivity"] and AUDIENCE[f["sensitivity"]] <= AUDIENCE[audience]]
-    tf = {"none": "value", "month": "substr(value,1,7)", "year": "substr(value,1,4)", "left3": "substr(value,1,3)"}
+    full = {f["field"]: (field(conn, f["field"]) if f["transform"] == "parent" else f) for f in fields}
+    tf = lambda f, col="value": transform_sql(full.get(f["field"], f), col)
     for f in fields:
         base = "FROM current WHERE entity LIKE '%s:%%' AND attr = '%s' AND approval = 'approved'" % (f["entity_kind"], f["source_attr"])
-        n, nd = conn.execute("SELECT COUNT(*), COUNT(DISTINCT %s) %s" % (tf[f["transform"] or "none"], base)).fetchone()
+        n, nd = conn.execute("SELECT COUNT(*), COUNT(DISTINCT %s) %s" % (tf(f), base)).fetchone()
         held = conn.execute("SELECT COUNT(*) FROM holds WHERE attr = ? AND released_at IS NULL", (f["source_attr"],)).fetchone()[0]
         p = {"role": f["role"], "entity_kind": f["entity_kind"], "rows": n, "distinct": nd, "held": held}
         if f["role"] == "measure" and f["aggregation"] == "sum":
@@ -1867,7 +1956,7 @@ def profile(conn, audience="internal", top=12):
                           "mean": round(sum(vals) / len(vals), 2), "negative_share": round(sum(v < 0 for v in vals) / len(vals), 3)})
         else:
             freq = conn.execute("SELECT %s AS v, COUNT(*) AS c %s GROUP BY v ORDER BY c DESC, v LIMIT %d"
-                                % (tf[f["transform"] or "none"], base, top)).fetchall()
+                                % (tf(f), base, top)).fetchall()
             p["values"] = [{"value": v, "count": c, "share": round(c / n, 3) if n else 0} for v, c in freq]
         out["fields"][f["field"]] = p
     dims = [f for f in fields if f["role"] == "dimension" and f["entity_kind"] == fields[0]["entity_kind"]]
@@ -1878,7 +1967,7 @@ def profile(conn, audience="internal", top=12):
             rows = conn.execute(
                 "SELECT %s, %s, COUNT(*) FROM current x JOIN current y ON y.entity = x.entity AND y.attr = '%s' AND y.approval='approved'"
                 " WHERE x.entity LIKE '%s:%%' AND x.attr = '%s' AND x.approval='approved' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT %d"
-                % (tf[a["transform"] or "none"].replace("value", "x.value"), tf[b["transform"] or "none"].replace("value", "y.value"),
+                % (tf(a, "x.value"), tf(b, "y.value"),
                    b["source_attr"], a["entity_kind"], a["source_attr"], top * 3)).fetchall()
             out["pairs"]["%s|%s" % (a["field"], b["field"])] = [{"a": r[0], "b": r[1], "count": r[2]} for r in rows]
     return out
@@ -2056,7 +2145,7 @@ def export_model(conn, known_at, sample_requests=()):
         "profile": profile(conn, "internal"),
         "model_graph": model_graph(conn),
         "operators": {"aggregations": ["sum", "count_distinct"], "combinators": ["ratio"], "refused": ["avg", "mean"],
-                      "transforms": ["none", "month", "year", "left3"], "filters": ["equals"]},
+                      "transforms": sorted(TRANSFORMS) + ["parent"], "filters": ["equals"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
         "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",
     }

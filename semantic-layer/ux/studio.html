@@ -29298,7 +29298,7 @@ F.hold = {locked: id => isLocked('panel:' + id), isLocked, toggle, keys: () => [
 'use strict';
 const F = window.FORMS; if (!F) return;
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('feel-calm'); } catch (e) { return false; } };
-const esc = F.esc, form = () => F.get('hover');
+const form = () => F.get('hover');
 const AIM = '#tree .obj, .shelf .chip, .chip[data-id], .vpiece, rect.dv-bar, [data-snapadd], .rg-slot, .rg-oi, button, [role="tab"], .mbt';
 let over = null, timer = 0, ring = null, hud = null, ink = null, trailAt = 0, last = {x: 0, y: 0};
 const mk = (id, cls) => { let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.className = cls; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); } return e; };
@@ -29326,18 +29326,18 @@ function show(el){
   const r = frame(el); if (!r) return; const n = nameOf(el);
   ring.className = 'fm-hv-ring on fm-hv-' + f + (calm() ? ' calm' : '');
   if (f === 'hud'){
-    ring.innerHTML = `<i></i><i></i><i></i><i></i><b>${esc(n.kind === 'control' ? 'CTRL' : (n.kind || 'obj').toUpperCase())}</b>`;
-    hud = mk('fm-hv-hud', 'fm-hv-hud'); hud.innerHTML = `<span class="k">${esc((n.kind || '').toUpperCase())}</span><b>${esc(n.name)}</b><span class="a">${esc(n.about)}</span><span class="xy">${Math.round(r.left)},${Math.round(r.top)}</span>`; hud.classList.add('on');
+    ring.innerHTML = `<i></i><i></i><i></i><i></i><b>${F.esc(n.kind === 'control' ? 'CTRL' : (n.kind || 'obj').toUpperCase())}</b>`;
+    hud = mk('fm-hv-hud', 'fm-hv-hud'); hud.innerHTML = `<span class="k">${F.esc((n.kind || '').toUpperCase())}</span><b>${F.esc(n.name)}</b><span class="a">${F.esc(n.about)}</span><span class="xy">${Math.round(r.left)},${Math.round(r.top)}</span>`; hud.classList.add('on');
   } else if (f === 'bench'){
     ring.innerHTML = `<b>${Math.round(r.width)} × ${Math.round(r.height)}</b>`;
     document.body.classList.toggle('fm-hv-benchleft', r.left + r.width / 2 > innerWidth / 2);   // the inspector stands on the far side
-    hud = mk('fm-hv-bench', 'fm-hv-bench fm-hv-card'); hud.innerHTML = `<h6>Inspector</h6><b>${esc(n.name)}</b><dl><dt>Kind</dt><dd>${esc(n.kind || '')}</dd><dt>Size</dt><dd>${Math.round(r.width)} × ${Math.round(r.height)} px</dd><dt>At</dt><dd>${Math.round(r.left)}, ${Math.round(r.top)}</dd></dl><p>${esc(n.about)}</p>`; hud.classList.toggle('on', !fieldOf(el));
+    hud = mk('fm-hv-bench', 'fm-hv-bench fm-hv-card'); hud.innerHTML = `<h6>Inspector</h6><b>${F.esc(n.name)}</b><dl><dt>Kind</dt><dd>${F.esc(n.kind || '')}</dd><dt>Size</dt><dd>${Math.round(r.width)} × ${Math.round(r.height)} px</dd><dt>At</dt><dd>${Math.round(r.left)}, ${Math.round(r.top)}</dd></dl><p>${F.esc(n.about)}</p>`; hud.classList.toggle('on', !fieldOf(el));
   } else if (f === 'note'){
     ring.innerHTML = '<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 6 C 12 2, 22 9, 34 5 S 58 2, 70 6 S 90 8, 99 4"/></svg>';
   } else if (f === 'spot'){
     document.body.classList.add('fm-hv-spoton');
   } else if (f === 'bounce'){
-    hud = mk('fm-hv-bubble', 'fm-hv-bubble fm-hv-card'); hud.innerHTML = `<b>${esc(n.name)}</b>${n.about ? `<span>${esc(n.about.slice(0, 90))}</span>` : ''}`; hud.classList.toggle('on', !fieldOf(el)); place(hud, last.x + 18, last.y + 22);
+    hud = mk('fm-hv-bubble', 'fm-hv-bubble fm-hv-card'); hud.innerHTML = `<b>${F.esc(n.name)}</b>${n.about ? `<span>${F.esc(n.about.slice(0, 90))}</span>` : ''}`; hud.classList.toggle('on', !fieldOf(el)); place(hud, last.x + 18, last.y + 22);
   }
 }
 const place = (e, x, y) => { const w = e.offsetWidth || 240, h = e.offsetHeight || 60; e.style.left = Math.max(6, Math.min(x, innerWidth - w - 8)) + 'px'; e.style.top = Math.max(6, Math.min(y, innerHeight - h - 8)) + 'px'; };

@@ -1,0 +1,62 @@
+/* Hover forms (forms/hover.js). The ring is one box laid over what the pointer rests on; each form dresses it. */
+.fm-hv-ring{position:fixed;z-index:270;pointer-events:none;display:none;box-sizing:border-box}
+.fm-hv-ring.on{display:block}
+/* hud: four corner brackets that close in, a tag over the top-left corner */
+.fm-hv-ring.fm-hv-hud i{position:absolute;width:12px;height:12px;border:2.5px solid var(--accent,#4b3fd1);filter:drop-shadow(0 0 4px var(--accent,#4b3fd1))}
+.fm-hv-ring.fm-hv-hud i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.fm-hv-ring.fm-hv-hud i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.fm-hv-ring.fm-hv-hud i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.fm-hv-ring.fm-hv-hud i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.fm-hv-ring.fm-hv-hud b{position:absolute;left:-2px;top:-19px;font:700 10px/1 ui-monospace,monospace;letter-spacing:.08em;padding:3px 5px;background:var(--accent,#4b3fd1);color:var(--f-on-accent,#000);border-radius:2px;box-shadow:0 0 0 1px #000}
+.fm-hv-ring.fm-hv-hud:not(.calm){animation:fm-hv-lock .16s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes fm-hv-lock{from{transform:scale(1.35);opacity:0}to{transform:none;opacity:1}}
+.fm-hv-hud{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:271;display:none;align-items:baseline;gap:12px;max-width:min(980px,94vw);padding:7px 14px;border-radius:4px;font:12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink,#e8ffe8);background:color-mix(in srgb,var(--panel,#0b0f0b) 92%,#000);border:1.5px solid var(--accent,#4b3fd1);box-shadow:0 0 0 1px #000,0 0 18px color-mix(in srgb,var(--accent,#4b3fd1) 55%,transparent),0 16px 40px rgba(0,0,0,.7);pointer-events:none;white-space:nowrap}
+.fm-hv-hud.on{display:flex}
+.fm-hv-hud .k{color:var(--accent,#4b3fd1);font-weight:700;letter-spacing:.1em}
+.fm-hv-hud b{font-weight:700}
+.fm-hv-hud .a{color:var(--muted,#9ab09a);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fm-hv-hud .xy{margin-left:auto;color:var(--muted,#9ab09a);font-size:10.5px}
+#tip.fm-hv-hud.on{display:block!important;left:50%!important;top:auto!important;bottom:86px;transform:translateX(-50%);width:min(560px,92vw);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:4px;max-height:min(330px,60vh);overflow:hidden}
+#tip.fm-hv-hud.on::before{content:"TARGET LOCK";display:block;font-size:10px;letter-spacing:.16em;color:var(--accent,#4b3fd1);font-weight:700;margin-bottom:4px}
+/* note: a scribble under what you rest on, the card pinned in the margin, an inked line between */
+.fm-hv-ring.fm-hv-note{top:auto}
+.fm-hv-ring.fm-hv-note svg{position:absolute;left:0;right:0;bottom:-7px;width:100%;height:9px;overflow:visible}
+.fm-hv-ring.fm-hv-note path{fill:none;stroke:var(--accent,#9a3b1f);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:140;stroke-dashoffset:0}
+.fm-hv-ring.fm-hv-note:not(.calm) path{animation:fm-hv-draw .3s ease-out both}
+@keyframes fm-hv-draw{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+#tip.fm-hv-note.on{left:auto!important;right:18px;top:118px!important;rotate:1.2deg;background:#fffdf3;color:#1d150b;border-radius:2px;background-image:repeating-linear-gradient(transparent 0 21px,rgba(60,90,160,.16) 21px 22px)}
+#tip.fm-hv-note.on::before{content:"";position:absolute;left:50%;top:-11px;width:84px;height:22px;translate:-50% 0;rotate:-3deg;background:rgba(240,220,150,.85);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.fm-hv-ink{position:fixed;inset:0;z-index:279;pointer-events:none}
+.fm-hv-ink svg{position:absolute;inset:0;overflow:visible}
+.fm-hv-ink path{fill:none;stroke:#1d150b;stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}
+.fm-hv-ink circle{fill:#1d150b}
+/* spot: the page dims round what you rest on; the card comes up under it */
+.fm-hv-ring.fm-hv-spot{border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 100vmax rgba(28,12,4,.52);transition:box-shadow .25s ease-out}
+.fm-hv-ring.fm-hv-spot:not(.calm){animation:fm-hv-dim .28s ease-out both}
+@keyframes fm-hv-dim{from{box-shadow:0 0 0 3px #fff,0 0 0 100vmax rgba(28,12,4,0)}}
+#tip.fm-hv-spot.on{z-index:281;border-radius:14px}
+/* bench: a measured outline and an inspector at the right edge */
+.fm-hv-ring.fm-hv-bench{outline:2px dashed #ffb000;outline-offset:0;background:repeating-linear-gradient(45deg,rgba(255,176,0,.08) 0 6px,transparent 6px 12px)}
+.fm-hv-ring.fm-hv-bench b{position:absolute;right:-2px;bottom:-20px;font:700 10.5px/1 ui-monospace,monospace;color:#000;background:#ffb000;padding:3px 5px;border-radius:2px;box-shadow:0 0 0 1px #000}
+.fm-hv-bench{position:fixed;right:14px;top:120px;z-index:271;width:250px;display:none;padding:10px 12px;border-radius:4px;background:color-mix(in srgb,var(--panel,#1a1408) 94%,#000);color:var(--ink,#ffe9b8);font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none}
+.fm-hv-bench.on{display:block}
+.fm-hv-bench h6{margin:0 0 6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffb000}
+.fm-hv-bench dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0}
+.fm-hv-bench dt{color:var(--muted,#b8a27a)}
+.fm-hv-bench dd{margin:0}
+.fm-hv-bench p{margin:4px 0 0;color:var(--muted,#b8a27a);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#tip.fm-hv-bench.on{left:auto!important;right:14px;top:120px!important;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#tip.fm-hv-bench.on::before{content:"INSPECTOR";display:block;font-size:10px;letter-spacing:.14em;color:#c07a00;margin-bottom:4px;font-weight:700}
+/* bounce: a tilted bubble that follows the pointer, sparkles behind */
+.fm-hv-ring.fm-hv-bounce{border-radius:999px;border:3px dotted #ff3d7f}
+.fm-hv-ring.fm-hv-bounce:not(.calm){animation:fm-hv-wob .5s ease-in-out infinite alternate}
+@keyframes fm-hv-wob{from{transform:rotate(-2deg) scale(1.02)}to{transform:rotate(2deg) scale(1.06)}}
+.fm-hv-bubble{position:fixed;z-index:282;display:none;max-width:250px;padding:8px 12px;border-radius:18px;background:#fff;color:#111;font:600 12.5px/1.3 system-ui,sans-serif;rotate:-3deg;pointer-events:none}
+.fm-hv-bubble.on{display:flex;flex-direction:column;gap:2px}
+.fm-hv-bubble span{font-weight:400;font-size:11.5px;color:#333}
+.fm-hv-bubble::after{content:"";position:absolute;left:14px;top:-10px;border:9px solid transparent;border-bottom-color:#111;border-top:0}
+#tip.fm-hv-bounce.on{rotate:-2deg;border-radius:22px}
+.fm-hv-spark{position:fixed;z-index:283;width:9px;height:9px;margin:-4px 0 0 -4px;pointer-events:none;background:hsl(var(--h) 95% 60%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:fm-hv-spark .7s ease-out forwards}
+@keyframes fm-hv-spark{to{transform:translateY(18px) scale(.2) rotate(120deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fm-hv-ring,.fm-hv-ring *,#tip[class*="fm-hv-"],.fm-hv-hud,.fm-hv-bubble{animation:none!important;transition:none!important}.fm-hv-spark{display:none}}
+body.fm-hv-benchleft .fm-hv-bench,body.fm-hv-benchleft #tip.fm-hv-bench.on{right:auto!important;left:14px!important}

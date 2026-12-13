@@ -633,7 +633,7 @@ def build(rows=ROWS, views=VIEWS):
     links = [l for l in rd('links', rows) if l['from'] not in held_ids and l['to'] not in held_ids]
     data = {'ideas': ideas, 'actions': acts, 'links': links, 'families': rd('families', rows),
             'guide': rd('guide', rows), 'visits': rd('visits', rows), 'rules': rd('rules', rows),
-            'origins': origins, 'recover': recover_rows(rows, acts), 'example': rd('example', rows), 'friction': friction_rows(rows), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
+            'origins': origins, 'recover': recover_rows(rows, acts), 'example': rd('example', rows), 'nope': rd('nope', rows), 'friction': friction_rows(rows), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
     feel = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
@@ -654,6 +654,10 @@ def build(rows=ROWS, views=VIEWS):
     md += [f"{e['step']}. **{e['at'][:16].replace('T', ' ')} UTC, {e['phase']}.** {e['what']} (PR {', '.join(e['receipt'].split())})" for e in rd('example', rows)]
     md += ['', '### Friction behind the scenes', '']
     md += [f"- **{x['n']}** {x['what']}: {x['more']}" for x in friction_rows(rows)]
+    md += ['', '### Nope, with receipts', '']
+    md += [f"- **PR {x['pr']}, {x['at'][:10]}.** {x['claimed_by'][0].upper() + x['claimed_by'][1:]}: {x['claim']} "
+           f"{x['answered_by'][0].upper() + x['answered_by'][1:]}: {x['nope']} Receipts: {x['receipts']} Outcome: {x['outcome']}"
+           for x in rd('nope', rows)]
     md += ['', '### Every change can be rolled back', '',
           '| Safety net | What it undoes | Count |', '|---|---|---|']
     md += [f"| {v['net']} | {v['undoes']} | {v['n']} {v['evidence']} |" for v in recover_rows(rows, acts)]

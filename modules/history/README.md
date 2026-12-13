@@ -33,6 +33,7 @@ date, not by who it came from. One page draws it all (`views/history.html`).
 | `prs.csv` | every pull request (a GitHub snapshot from `history.py fetch`): opened, merged, branch, the thread it answers, and the tests and deliberate breaks its body cites |
 | `visits.csv`, `rules.csv` | "Who came twice in May?": five guests' visits and the four honest rules that give 2, 4, 2 and 3 |
 | `example.csv` | one miss worked through: each step's time, phase and pull requests |
+| `nope.csv` | real exchanges where a confident claim met a reviewer's no, with receipts and outcome, labeled by role |
 | `recover.csv` | each safety net that makes a change reversible, and which rows count it |
 | `checks.csv` | H1 to H8, below |
 

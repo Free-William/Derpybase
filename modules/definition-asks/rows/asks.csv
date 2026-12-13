@@ -1,0 +1,3 @@
+ask_id,title,question,domain,window_start,window_stop_exclusive,coverage_rule,complete_register,origin,source_ref,base_rev,latest_rev
+came-twice-may,Who came twice in May?,Who came twice in May?,visits,2026-05-01,2026-06-01,complete_register,1,Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts,EX-132,1,2
+plan-gold-renewals,Which Plan Gold policies are renewing?,"Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?",cohorts,2026-05-01,2026-06-01,complete_register,1,Synthetic cohort swap transfer test adapted from EX-133 W03/E03,EX-133,1,2

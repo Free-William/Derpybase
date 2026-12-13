@@ -98,19 +98,11 @@ def run(argv):
             db.approve(conn, a.entity, a.by, a.decision, a.at, a.attr)
             print("approved %s%s under %s" % (a.entity, "." + a.attr if a.attr else "", a.decision))
         elif a.cmd == "show":
-            if a.valid_on and not a.at:
-                raise db.Refusal(["--valid-on requires --at"])
-            if a.at:
-                rows = db.believed(conn, a.at, a.valid_on)
-                if a.approved:
-                    rows = [r for r in rows if not r[0].startswith(("term:", "edge:"))]
-                    have = {(r[0], r[1], r[5]) for r in rows if r[3] == "approved"}
-                    rows = [r for r in rows if r[3] == "approved" or (r[0], r[1], r[5]) not in have]
-                    pending = [r for r in rows if r[3] != "approved"]
-                    if pending:
-                        raise db.Refusal(["%s.%s is %s, and this spin-off needs approved values" % (r[0], r[1], r[3])
-                                          for r in pending])
-                _table(rows, ("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"))
+            if a.valid_on and not a.at:   # hostile hunt OPENAI-HH-01: a lone --valid-on was ignored and showed expired rows
+                raise db.Refusal(["--valid-on requires --at (the recorded time to read at)"])
+            if a.at:   # --approved holds at a recorded time too (hostile hunt GEMINI-HH-01; kernel believed())
+                _table(db.believed(conn, a.at, a.valid_on, require_approved=a.approved),
+                       ("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"))
             else:
                 _table(db.values(conn, require_approved=a.approved), ("entity", "attr", "value", "approval", "origin"))
         elif a.cmd == "holds":

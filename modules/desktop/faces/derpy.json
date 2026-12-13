@@ -45,12 +45,35 @@
     ],
     "wait_seconds": 1800
   },
+  "stages": [
+    {
+      "id": "1",
+      "label": "Private Python",
+      "match": "1.",
+      "note": "Getting a private Python 3.12 (leaves your computer's Python alone)"
+    },
+    {
+      "id": "2",
+      "label": "DERPYBase core",
+      "match": "3. DERPYBase",
+      "note": "Downloading DERPYBase core files and creating your workspace"
+    },
+    {
+      "id": "3",
+      "label": "Opening Derpy Home",
+      "match": "",
+      "note": "Starting Derpy Home locally on this computer"
+    }
+  ],
   "links": {
     "home": "window",
     "other": "browser"
   },
   "save_folder": "Downloads",
   "places": {
+    "home": [
+      "{derpy_home}"
+    ],
     "work": [
       "{cfg:work}",
       "~/DERPYBase"
@@ -100,6 +123,20 @@
     "doctor": [
       "doctor"
     ]
+  },
+  "caches": {
+    "inbox": {
+      "label": "team/Process/BUS.md",
+      "path": "work/team/Process/BUS.md"
+    },
+    "connected": {
+      "label": "link.log",
+      "path": "home/link.log"
+    },
+    "voices": {
+      "label": "voices.json",
+      "path": "home/voices.json"
+    }
   },
   "menus": [
     {
@@ -319,7 +356,7 @@
       "action": "os:quit"
     }
   ],
-  "tooltip": "Derpy on {cfg:link_name|this computer} · Home {home} · helpers {awake}",
+  "tooltip": "Derpy on {cfg:link_name|this computer} · Home {home} · helpers {awake} · voices {voices}",
   "tooltip_seconds": 30,
   "file_exts": []
 }

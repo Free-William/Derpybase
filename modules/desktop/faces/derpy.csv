@@ -1,5 +1,6 @@
 kind,key,label,value,note
 app,name,Derpy Desktop,,"your own Derpy: Home, your helpers, your team folder and your linked computers"
+app,description,,"Your own Derpy: Home, AI helpers, team folder and linked computers",
 app,identifier,,org.derpybase.derpy,
 app,binary,,derpy-desktop,
 window,main,Derpy Desktop,1240x840,
@@ -14,6 +15,9 @@ allow,majordomo,Majordomo: who covers what,majordomo status,read only
 allow,connected,Linked computers,connected,read only
 allow,inbox,What was said lately,inbox,read only
 allow,doctor,Check my install,doctor,read only
+cache,inbox,team/Process/BUS.md,work/team/Process/BUS.md,instant local bus mirror while Drive scans
+cache,connected,link.log,home/link.log,latest local link-tick summary while Drive scans
+cache,voices,voices.json,home/voices.json,latest local voices readiness report while Drive scans
 menu,Derpy/Home,Derpy Home,go:/,
 menu,Derpy/Studio,See your data in Studio,go:/studio/,
 menu,Derpy/sep1,,sep:,
@@ -46,5 +50,5 @@ tray,WakeOn,Let helpers wake,derpy:wake-on,
 tray,WakeOff,Pause all helpers,derpy:wake-off,
 tray,sep2,,sep:,
 tray,Quit,Quit Derpy,os:quit,
-tooltip,text,,Derpy on {cfg:link_name|this computer} · Home {home} · helpers {awake},"refreshed every tooltip_seconds; {awake} counts wake_apps not in wake_off"
+tooltip,text,,Derpy on {cfg:link_name|this computer} · Home {home} · helpers {awake} · voices {voices},"refreshed on Home ready, after derpy commands, and every tooltip_seconds"
 tooltip,seconds,,30,

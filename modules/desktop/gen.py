@@ -45,7 +45,7 @@ def size(v):
 def build(rows, face=DEFAULT_FACE):
     one = {}
     for r in rows:
-        if r["kind"] not in ("menu", "tray") and (r["kind"], r["key"]) in one:
+        if r["kind"] not in ("menu", "tray", "stage", "cache") and (r["kind"], r["key"]) in one:
             raise ValueError("duplicate %s,%s row" % (r["kind"], r["key"]))
         one[(r["kind"], r["key"])] = r
 
@@ -61,6 +61,28 @@ def build(rows, face=DEFAULT_FACE):
         if not argv or argv[0] in NEVER or any(not SAFE_ARG.match(a) for a in argv):
             raise ValueError("allow,%s: derpy %s is not a command a menu may run" % (k, " ".join(argv)))
     places = {r["key"]: r["value"].split("|") for r in rows if r["kind"] == "place"}
+    stages, seen_stages = [], set()
+    for r in rows:
+        if r["kind"] != "stage":
+            continue
+        if r["key"] in seen_stages:
+            raise ValueError("duplicate stage row %r" % r["key"])
+        seen_stages.add(r["key"])
+        if not r["label"].strip():
+            raise ValueError("stage,%s needs a plain-English label" % r["key"])
+        stages.append({"id": r["key"], "label": r["label"], "match": r["value"], "note": r["note"]})
+    caches = {}
+    for r in rows:
+        if r["kind"] != "cache":
+            continue
+        if r["key"] in caches:
+            raise ValueError("duplicate cache row %r" % r["key"])
+        if r["key"] not in allow:
+            raise ValueError("cache,%s: no matching allow row" % r["key"])
+        spec = r["value"]
+        if spec.split("/")[0] not in places or ".." in spec or "/" not in spec:
+            raise ValueError("cache,%s: place path %r is not allowed" % (r["key"], spec))
+        caches[r["key"]] = {"label": r["label"] or spec, "path": spec}
 
     def check_action(a, where):
         kind, _, arg = a.partition(":")
@@ -133,7 +155,7 @@ def build(rows, face=DEFAULT_FACE):
         "app": {"windows": [], "withGlobalTauri": False, "security": {"csp": None, "capabilities": []}},
         "bundle": {"active": True, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico"],
                    "fileAssociations": files,
-                   "shortDescription": "Universal Data Curation System",
+                   "shortDescription": get("app", "description", default="Universal Data Curation System"),
                    "licenseFile": "licence.txt",   # plain text: the installer shows it as is
                    # The normal installers ride along, unchanged, so one download is enough: no Python or
                    # other third-party binary is redistributed; first run fetches them as the installer does.
@@ -146,8 +168,9 @@ def build(rows, face=DEFAULT_FACE):
              "find": {"unix": get("home", "find_unix"), "windows": get("home", "find_windows")},
              "setup": {"unix": get("setup", "unix").split(), "windows": get("setup", "windows").split(),
                        "wait_seconds": int(get("setup", "wait_seconds"))},
+             "stages": stages,
              "links": {"home": get("link", "home"), "other": get("link", "other")},
-             "save_folder": get("save", "folder"), "places": places, "allow": allow,
+             "save_folder": get("save", "folder"), "places": places, "allow": allow, "caches": caches,
              "menus": menus, "tray": tray, "tooltip": get("tooltip", "text", default=""),
              "tooltip_seconds": int(get("tooltip", "seconds", default="30")),
              "file_exts": [f["ext"][0] for f in files]}
@@ -165,7 +188,10 @@ def outputs():
     for face, conf in confs.items():
         if face != DEFAULT_FACE:   # a merge patch over the default: only what differs
             diff = {k: conf[k] for k in ("productName", "mainBinaryName", "identifier") if conf[k] != base[k]}
-            diff["bundle"] = {"fileAssociations": conf["bundle"]["fileAssociations"]}
+            bundle_diff = {"fileAssociations": conf["bundle"]["fileAssociations"]}
+            if conf["bundle"]["shortDescription"] != base["bundle"]["shortDescription"]:
+                bundle_diff["shortDescription"] = conf["bundle"]["shortDescription"]
+            diff["bundle"] = bundle_diff
             out[HERE / "src-tauri" / "faces" / (face + ".conf.json")] = diff
     out[HERE / "src-tauri" / "licence.txt"] = plain(LICENCE.read_text("utf-8"))
     return out
@@ -181,9 +207,12 @@ def plain(md):
         h = re.match(r"#+\s+(.*)", line)
         if h:
             line = h.group(1).upper()
+        line = re.sub(r"^>\s*", "", line)
+        line = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: m.group(1) or m.group(2), line)
         line = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: m.group(1) if m.group(2).startswith("docs/") or m.group(2) == m.group(1)
                       else "%s (%s)" % (m.group(1), m.group(2)), line)
-        line = re.sub(r"\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`", lambda m: next(g for g in m.groups() if g), line)
+        line = re.sub(r"\*\*([^*]+)\*\*|\*([^*]+)\*|__([^_]+)__|`([^`]+)`",
+                      lambda m: next(g for g in m.groups() if g is not None), line)
         lines.append(re.sub(r"^- ", "  * ", line))
     # ASCII only: the Windows installer's licence page reads the file in the system code page.
     text = "\n".join(lines).rstrip().replace("\u00a9", "(c)") + "\n"

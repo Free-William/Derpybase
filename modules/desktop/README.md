@@ -7,13 +7,15 @@ the same Rust file; what differs is rows: [`shell.csv`](shell.csv) (shared) plus
 row with the same kind and key. Build a face with `DERPY_FACE=derpy npx @tauri-apps/cli@2 build --config faces/derpy.conf.json`
 (Studio is the default).
 
-## Derpy Desktop (Windows first)
+## Derpy Desktop (Windows and Linux)
 
 | Where | What it does | How (rows) |
 |---|---|---|
-| Tray icon | stays when the window closes; left-click opens Derpy; hover shows `Derpy on <computer> · Home up · helpers claude, codex` | `window,close,,hide`; `tray,*`; `tooltip,*` |
+| Tray icon | stays when the window closes; left-click opens Derpy; hover shows `Derpy on <computer> · Home up · helpers claude, codex · voices on` | `window,close,,hide`; `tray,*`; `tooltip,*` |
 | Team menu | Team talk (TEAM-TALK.md in a receipt window), open the team folder, Discussions, drop a request | `place,team` = config team_path, else beside the link, else `work/team` |
 | Helpers menu | which helpers wake, let them wake / pause all, voices on/off and where they speak, Majordomo status | `allow,*` rows: the only derpy commands a menu may run; `gen.py` refuses install, update, publish, say, connect... |
+| Instant receipts | slow shared-drive commands (`inbox`, `connected`, `voices`) open in `<100 ms` with a live timer and local cached snapshot (`BUS.md`, `link.log`, `voices.json`), then swap to live output; re-clicking focuses the running window | `cache,*` rows + `place,home` |
+| First-run guide | 3 plain-English stages (`1. Private Python`, `2. DERPYBase core`, `3. Opening Derpy Home`) streamed from `desktop-setup.log`, plus 1-click `Copy setup log` on failure | `stage,*` rows in `shell.csv` |
 | Computers menu | `derpy connected` | `allow,connected` |
 | One copy | a second launch brings the first window back | single-instance plugin |
 

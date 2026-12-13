@@ -227,7 +227,15 @@ def cited(body):
     return t, b[0], b[1]
 
 
-def pr_row(p, rules, names=None):
+def ci_of(sha, repo='Free-William/Derpybase'):
+    """Check runs on a PR's head: CI re-ran the tests there, so this is rigor that was run, not just cited."""
+    out = subprocess.run(['gh', 'api', f'repos/{repo}/commits/{sha}/check-runs?per_page=100', '--jq',
+                          '[.check_runs[]|.conclusion]'], capture_output=True, text=True).stdout
+    c = json.loads(out or '[]')
+    return sum(x == 'success' for x in c), sum(x in ('failure', 'timed_out') for x in c)
+
+
+def pr_row(p, rules, names=None, ci=(0, 0)):
     m = THREAD_RE.search(p.get('body') or '')
     t, bc, bp = cited(p.get('body'))
     title = p['title'] if not screen([p['title']], rules) else '(held)'
@@ -235,11 +243,11 @@ def pr_row(p, rules, names=None):
         title = WITHHELD
     return {'pr': p['number'], 'title': title, 'opened': p['created_at'], 'merged': p.get('merged_at') or '',
             'closed': p.get('closed_at') or '', 'branch': p['head']['ref'], 'thread': m.group(1) if m else '',
-            'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp}
+            'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp, 'ci_passed': ci[0], 'ci_failed': ci[1]}
 
 
 PR_HEAD = ['pr', 'title', 'opened', 'merged', 'closed', 'branch', 'thread', 'tests_cited',
-           'breaks_caught', 'breaks_planted']
+           'breaks_caught', 'breaks_planted', 'ci_passed', 'ci_failed']
 
 
 def fetch(rows=ROWS, repo='Free-William/Derpybase'):
@@ -252,7 +260,7 @@ def fetch(rows=ROWS, repo='Free-William/Derpybase'):
         if len(batch) < 100:
             break
         page += 1
-    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, sorted((pr_row(p, rules, rd('names', rows)) for p in got), key=lambda r: r['pr']))
+    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, sorted((pr_row(p, rules, rd('names', rows), ci_of(p['head']['sha'])) for p in got), key=lambda r: r['pr']))
     print(f'{len(got)} pull requests -> rows/prs.csv')
 
 
@@ -331,14 +339,16 @@ def forks_by_pr():
         return {}, {}
     with open(p, newline='', encoding='utf-8') as f:
         log = list(csv.DictReader(f))
-    where, opts = {}, {}
+    where, opts, saved = {}, {}, set()
     for r in log:
         it = r['item']
+        if r['attr'] == 'verdict' and r['value'] == 'saved':
+            saved.add(it)
         if r['attr'] == 'where' and it.startswith('fork:') and r['value'].startswith(('pr:', 'branch:')):
             where.setdefault(r['value'], set()).add(it)
         if it.startswith('option:') or (it.count('/') == 1 and r['attr'] == 'depth'):
             opts.setdefault(it.split('/')[0].replace('option:', 'fork:'), set()).add(it)
-    return {ref: ds for ref, ds in where.items()}, opts
+    return {ref: ds for ref, ds in where.items()}, {d: {o for o in os_ if o in saved} | ({'n:%d' % len(os_)}) for d, os_ in opts.items()}
 
 
 def action_rows(rows=ROWS):
@@ -362,22 +372,37 @@ def action_rows(rows=ROWS):
         ds = set()
         for p in ps:
             ds |= where.get('pr:' + str(p['pr']), set()) | where.get('branch:' + p['branch'], set())
-        decisions, options = len(ds), sum(len(opts.get(d, ())) for d in ds)
-        rigor = (f'{tests} tests/checks cited' if tests else '') + \
-                (('; ' if tests else '') + f'{caught}/{planted} deliberate breaks caught' if planted else '')
+        decisions = len(ds)
+        options = sum(int(next((o[2:] for o in opts.get(d, ()) if o.startswith('n:')), 0)) for d in ds)
+        saved = sum(len([o for o in opts.get(d, ()) if not o.startswith('n:')]) for d in ds)
+        passed = sum(int(p.get('ci_passed') or 0) for p in ps)
+        failed = sum(int(p.get('ci_failed') or 0) for p in ps)
+        unmerged = len([p for p in ps if not p['merged']])
+        wait = [hours(p['opened'], p['merged']) for p in ps if p['merged']]
+        parts = []
+        if passed or failed:
+            parts.append(f'CI re-ran {passed} checks on the final commit' + (f', {failed} red' if failed else ', all green'))
+        if tests:
+            parts.append(f'{tests} tests/checks cited')
+        if planted:
+            parts.append(f'{caught}/{planted} deliberate breaks caught')
         out.append({'thread': a['thread'], 'title': a['title'], 'asked_at': a['asked_at'], 'first_pr': first_pr,
                     'first_merge': merged[0] if merged else '', 'last_merge': merged[-1] if merged else '',
                     'hours_to_first_pr': hours(a['asked_at'], first_pr) if first_pr else '',
                     'hours_to_first_merge': hours(a['asked_at'], merged[0]) if merged else '',
-                    'prs': len(ps), 'merged': len(merged), 'fork_decisions': decisions, 'fork_options': options,
+                    'longest_pr_wait': max(wait) if wait else '',
+                    'prs': len(ps), 'merged': len(merged), 'unmerged': unmerged,
+                    'fork_decisions': decisions, 'fork_options': options, 'saved_options': saved,
+                    'ci_passed': passed, 'ci_failed': failed,
                     'tests_cited': tests, 'breaks_caught': caught, 'breaks_planted': planted,
-                    'rigor': rigor or 'none cited', 'pr_list': ' '.join(str(p['pr']) for p in ps)})
+                    'rigor': '; '.join(parts) or 'none cited', 'pr_list': ' '.join(str(p['pr']) for p in ps)})
     return out
 
 
 ACTION_HEAD = ['thread', 'title', 'asked_at', 'first_pr', 'first_merge', 'last_merge', 'hours_to_first_pr',
-               'hours_to_first_merge', 'prs', 'merged', 'fork_decisions', 'fork_options', 'tests_cited',
-               'breaks_caught', 'breaks_planted', 'rigor', 'pr_list']
+               'hours_to_first_merge', 'longest_pr_wait', 'prs', 'merged', 'unmerged', 'fork_decisions',
+               'fork_options', 'saved_options', 'ci_passed', 'ci_failed', 'tests_cited', 'breaks_caught',
+               'breaks_planted', 'rigor', 'pr_list']
 
 
 def origin_rows(rows=ROWS):
@@ -513,7 +538,14 @@ def summary(acts):
             'median_tests': statistics.median([a['tests_cited'] for a in with_rigor if a['tests_cited']] or [0]),
             'with_breaks': sum(1 for a in acts if a['breaks_planted']),
             'decisions': sum(a['fork_decisions'] for a in acts),
-            'prs': sum(a['prs'] for a in acts), 'merged': sum(a['merged'] for a in acts)}
+            'prs': sum(a['prs'] for a in acts), 'merged': sum(a['merged'] for a in acts),
+            'unmerged': sum(a['unmerged'] for a in acts), 'options': sum(a['fork_options'] for a in acts),
+            'saved_options': sum(a['saved_options'] for a in acts),
+            'with_ci': sum(1 for a in acts if a['ci_passed'] or a['ci_failed']),
+            'ci_passed': sum(a['ci_passed'] for a in acts), 'ci_failed': sum(a['ci_failed'] for a in acts),
+            'red_then_green': sum(1 for a in acts if a['ci_failed']),
+            'median_h_longest_wait': round(statistics.median(w), 1) if (w := [a['longest_pr_wait'] for a in acts if a['longest_pr_wait'] != '']) else None,
+            'slow_asks': sum(1 for a in acts if a['longest_pr_wait'] != '' and a['longest_pr_wait'] > 24)}
 
 
 def build(rows=ROWS, views=VIEWS):
@@ -550,16 +582,24 @@ def build(rows=ROWS, views=VIEWS):
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
           'the process log, decision forks and terrain.', '',
+          '## What slowed things down', '',
+          f"{s['slow_asks']} of {s['with_merge']} merged asks had a pull request wait more than a day between opening and "
+          f"merge (median longest wait {s['median_h_longest_wait']} h). {s['unmerged']} of {s['prs']} pull requests were "
+          f"closed or are still open without merging. {s['saved_options']} of {s['options']} decision-fork options were "
+          "saved rather than taken.", '',
           '## Idea to action (speed beside rigor)', '',
           f"{s['asks']} asks; {s['with_pr']} reached a pull request, median **{s['median_h_first_pr']} h** from ask to "
           f"first PR; {s['with_merge']} merged, median **{s['median_h_first_merge']} h** to first merge. Beside that: "
-          f"{s['with_rigor']} of {s['asks']} asks cite rigor evidence in their PRs (median {s['median_tests']} tests or checks "
-          f"where cited; {s['with_breaks']} name deliberate breaks caught), as cited in PR bodies, not re-run here. "
+          f"GitHub CI re-ran {s['ci_passed']} checks on the final commits of {s['with_ci']} asks' pull requests "
+          f"({s['ci_failed']} red), and {s['with_rigor']} of {s['asks']} asks cite rigor evidence in their PRs (median "
+          f"{s['median_tests']} tests or checks where cited; {s['with_breaks']} name deliberate breaks caught). "
           f"{s['decisions']} decision forks are tied to these PRs.",
-          '', '| Ask | Asked (UTC) | h to first PR | h to merge | PRs (merged) | Forks | Rigor cited |', '|---|---|---|---|---|---|---|']
+          '', '| Ask | Asked (UTC) | h to first PR | h to merge | Longest wait h | PRs (merged) | Forks | Rigor |',
+          '|---|---|---|---|---|---|---|---|']
     for a in sorted(acts, key=lambda a: a['asked_at']):
         md.append(f"| {a['title']} | {a['asked_at'][:16].replace('T', ' ')} | {a['hours_to_first_pr']} | "
-                  f"{a['hours_to_first_merge']} | {a['prs']} ({a['merged']}) | {a['fork_decisions']} | {a['rigor']} |")
+                  f"{a['hours_to_first_merge']} | {a['longest_pr_wait']} | {a['prs']} ({a['merged']}) | "
+                  f"{a['fork_decisions']} | {a['rigor']} |")
     md += ['', '## How to read the register', '']
     md += [f"- **{g['key']}.** {g['text']}" for g in rd('guide', rows)]
     with open(os.path.join(views, 'HISTORY.md'), 'w', encoding='utf-8') as f:

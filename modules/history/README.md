@@ -34,7 +34,10 @@ Each ask is traced from the moment it arrived to its first pull request and ever
 (pull requests, decision forks from `modules/forks`) and the rigor its pull requests cite. A speed figure never
 appears without that rigor column (check H3), so it never reads as fast slop. On 2026-12-12: 91 of 101 asks reached
 a pull request, median 24 minutes after the ask; 71 merged, median 10.1 hours; 70 asks' pull requests cite tests or
-checks. The counts are read from pull request bodies as cited, not re-run here.
+checks. Rigor that was actually run comes first: GitHub CI check runs on each pull request's final commit (922
+checks across 64 asks, read live from GitHub). What slowed things down sits beside the speed too: 14 merged asks had a
+pull request wait more than a day, 43 of 189 pull requests never merged, and 18 of 67 fork options were saved rather
+than taken.
 
 ## History that writes itself
 

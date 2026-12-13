@@ -16,7 +16,7 @@ def rows_copy():
 
 class Screen(unittest.TestCase):
     def test_holds_what_must_not_go_public(self):
-        self.assertIn('S1', h.screen(['employment history notes']))
+        self.assertIn('S1', h.screen(['salary bands by region']))
         self.assertIn('S2', h.screen(['What the cold audit found']))
         self.assertIn('S5', h.screen([bytes.fromhex('6e656d70').decode() + ' revisited']))
         self.assertEqual(h.screen(['Agent contribution']), [])
@@ -109,7 +109,7 @@ class Rules(unittest.TestCase):
         self.assertIn('H1', [c for c, _ in h.run_checks(self.d, base_log=base)])
 
     def test_screened_text_slipped_into_the_log_is_caught(self):
-        h.append([{'at': h.now(), 'by': 'x', 'item': 'reg:KI-004', 'attr': 'result', 'value': 'see the hiring notes'}],
+        h.append([{'at': h.now(), 'by': 'x', 'item': 'reg:KI-004', 'attr': 'result', 'value': 'see the salary table'}],
                  self.d)
         self.assertIn('H2', [c for c, _ in h.run_checks(self.d)])
 

@@ -2,15 +2,34 @@
 
 343 register records shown (343 proposed), 13 held by the public-safety screen. 599 origin rows derived from asks, pull requests, the process log, decision forks and terrain.
 
-## Why speed is safe: nearly everything can be rolled back
+## Our process is our hardening
 
-Everything is data, so a fast change is a reversible one. Each safety net below is counted from the rows it names.
+Very fast iterative prototyping, while hammering the foundation from practical angles that normal development processes miss. Everything is data, so nearly any change can be rolled back, and review effort goes to the running product and to checks that execute.
+
+### One miss, worked through
+
+1. **2026-12-05 18:44 UTC, the miss.** A hands-on look at Studio's Build tab found basic usability misses the checks had passed: at 1280x800 only 10% of the view was on screen at rest, no right-click menus at all, and two forced scrolls to drag the last field. Feel checks, BI reviews and 1,502 automated checks had all missed it. (PR 96)
+2. **2026-12-05 18:54 UTC, minutes.** Eleven minutes later, an app-wide analysis: seven root causes (the layout requirement never became a check, reviews judged screenshots instead of use, nobody owned the whole screen, everything was tested at toy scale) and a real-browser probe at three window sizes, proven first on a known-good workspace with 320 fields. (PR 96)
+3. **2026-12-05 19:10 UTC, minutes.** Twenty-six minutes after the miss, the fix was a gate: 42 authoring features measured against Tableau and Power BI, and a CI ratchet on every interface change so the known gaps can only shrink. (PR 96)
+4. **2026-12-06 14:24 UTC, hours.** The Build tab was rebuilt in the familiar Tableau and Power BI shape and passed the floor 43 of 43. (PR 108)
+5. **2026-12-07 07:07 UTC, days.** Every new interface after that was held to the same floor: the workspace that adapts to the task, then five families of work styles with ring menus and movable panels. (PR 143, 175)
+6. **2026-12-12 09:14 UTC, a week on.** A fresh-eyes review of the work styles found that Deep focus hid the data panel at rest and that the probe could not open its menus at 1280x800. The fix condenses instead of hiding, and the probe now runs in every style. (PR 219)
+7. **2026-12-12 23:09 UTC, challenge rounds.** Challenge rounds became standing process: other agents reopen finished work to poke holes in it, and the author closes with a synthesis. One of the first found that padded dates slipped past the store's validity checks on master (12 of 18 boundary cases held; 18 of 18 with the challenge). (PR 250, 252, 257)
+
+### Friction behind the scenes
+
+- **90** fork options weighed: 40 chosen, 23 saved, 9 dropped, 18 kept as data
+- **78** written reviews on pull requests: on 30 pull requests; 24 of those changed after a review
+- **2** challenge pull requests: finished work reopened to poke holes in it (started 12 December)
+- **39** pull requests closed without merging: superseded, folded into another, or set aside
+
+### Every change can be rolled back
 
 | Safety net | What it undoes | Count |
 |---|---|---|
 | Every change is a pull request | Any merged change sits on master as one merge that a single revert takes back | 181 merged pull requests; 0 revert pull requests |
 | Unmerged work never touches master | An idea that did not pan out never reached master; its pull request and commits stay on GitHub to pick up again | 77 pull requests closed or still open without merging |
-| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 18 fork options saved rather than discarded |
+| Options not taken are saved as rows | A path not chosen can be picked up later from where it stopped | 23 fork options saved rather than discarded |
 | Logs are append-only and CI refuses edits | A wrong row is corrected by a new row; the old value stays readable | 4326 rows in append-only logs guarded by CI |
 | Store rows supersede instead of overwrite | A new value replaces the current row and the old one stays as history (kernel rule C6) |  kernel tests 5 and 7 witness it |
 | The store survives a killed writer | A crash mid-write leaves nothing half-written |  300 real kills with 0 invariant failures in the durability run |

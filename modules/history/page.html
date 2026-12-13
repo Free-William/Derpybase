@@ -17,6 +17,12 @@ body{margin:0}
 .viz-root{background:var(--surface-0);color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:28px clamp(12px,3vw,40px) 60px}
 h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
 h2{font-size:19px;margin:0 0 4px}
+.steps{list-style:none;margin:0 0 18px;padding:0;border-left:2px solid var(--line)}
+.steps li{position:relative;padding:4px 0 12px 22px;max-width:960px}
+.steps li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--surface-1);border:2px solid var(--accent,#2a7)}
+.steps .ph{display:inline-block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);margin-right:8px}
+h3{font-size:15px;margin:18px 0 10px}
+.lead{font-size:17px;font-weight:600;margin:0 0 10px;max-width:960px}
 .sub{color:var(--text-secondary);margin:0 0 18px;max-width:900px}
 section{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
@@ -84,8 +90,15 @@ a{color:var(--accent)}
  <div class="bar"><button id="theme" title="Light or dark">Theme</button></div>
 </header>
 <section id="safe">
- <h2>Why speed is safe</h2>
- <p class="sub">Everything is data, so nearly any change can be rolled back. That is what lets work move fast without a person reading every line: review effort goes to the running product and to checks that execute, not to line-by-line code reading of something that is not the final product. Each safety net is counted from the rows it names.</p>
+ <h2>Our process is our hardening</h2>
+ <p class="lead" id="hard-lead"></p>
+ <p class="sub">Very fast iterative prototyping, while hammering the foundation from practical angles that normal development processes miss. Everything is data, so nearly any change can be rolled back, and most review effort goes to the running product and to checks that execute.</p>
+ <p class="sub">Line-by-line review still happens where it pays. The kernel, the core every module stands on, was source-reviewed by another model family in four rounds. Blind readers who had never seen the project found a flaky kernel witness and other defects that were fixed the same day (PR 240). A challenge round read the store's date validator line by line and found padded dates slipping through (PR 252). Other model families feed in this way, through reviews, fixes, bounties and challenges, rather than as a gate that holds work (rule P34): what they find lands as a change, and the build does not stall waiting for it.</p>
+ <h3>One miss, worked through</h3>
+ <ol class="steps" id="example"></ol>
+ <h3>Friction behind the scenes</h3>
+ <div class="tiles" id="friction"></div>
+ <h3>Every change can be rolled back</h3>
  <table><thead><tr><th>Safety net</th><th>What it undoes</th><th style="text-align:right">Count</th><th>Evidence</th></tr></thead><tbody id="safe-rows"></tbody></table>
 </section>
 
@@ -169,6 +182,10 @@ $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='d
 const S=D.summary;
 $('#lede').textContent=`${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
 const fmtH=h=>h==null||h===''?'–':h<1?Math.round(h*60)+' min':h<48?(+h).toFixed(1)+' h':(h/24).toFixed(1)+' days';
+{const R=Object.fromEntries((D.recover||[]).map(v=>[v.id,v])),F=D.friction||[],rv=F.find(x=>/reviews/.test(x.what));
+ $('#hard-lead').textContent=[R.V1&&`${R.V1.n} merged pull requests, ${(R.V1.evidence.match(/(\d+) revert/)||[0,'?'])[1]} reverted`,'300 forced store crashes, 0 damaged',R.V7&&`${R.V7.n} CI checks on final commits`,rv&&`${(rv.more.match(/(\d+) of those/)||[0,'?'])[1]} of ${(rv.more.match(/on (\d+)/)||[0,'?'])[1]} reviewed pull requests changed after review`].filter(Boolean).join(' · ')+'.';}
+$('#example').innerHTML=(D.example||[]).map(e=>`<li><span class="ph">${esc(e.phase)}</span><small>${esc(e.at.slice(0,16).replace('T',' '))} UTC · PR ${esc(e.receipt.split(' ').join(', '))}</small><br>${esc(e.what)}</li>`).join('');
+$('#friction').innerHTML=(D.friction||[]).map(x=>`<div class="tile"><b>${esc(x.n)}</b><span>${esc(x.what)}</span><i>${esc(x.more)}</i></div>`).join('');
 $('#safe-rows').innerHTML=(D.recover||[]).map(v=>`<tr><td><b>${esc(v.net)}</b></td><td>${esc(v.undoes)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${v.n===''?'':esc(v.n)}</td><td>${esc(v.evidence)}</td></tr>`).join('');
 $('#tiles').innerHTML=[
  [S.slow_asks+' of '+S.with_merge,'merged asks where a pull request waited over a day',`median longest wait ${fmtH(S.median_h_longest_wait)}; ${S.unmerged} of ${S.prs} pull requests closed or still open unmerged; ${S.saved_options} of ${S.options} fork options saved, not taken`],

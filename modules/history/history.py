@@ -235,7 +235,17 @@ def ci_of(sha, repo='Free-William/Derpybase'):
     return sum(x == 'success' for x in c), sum(x in ('failure', 'timed_out') for x in c)
 
 
-def pr_row(p, rules, names=None, ci=(0, 0)):
+def reviews_of(n, repo='Free-William/Derpybase'):
+    """Reviews on a PR, and how many commits landed after the first one: a review that changed the work."""
+    g = lambda u: json.loads(subprocess.run(['gh', 'api', u], capture_output=True, text=True).stdout or '[]')
+    rs = [r for r in g(f'repos/{repo}/pulls/{n}/reviews?per_page=100') if r.get('submitted_at')]
+    if not rs:
+        return 0, 0
+    first = min(r['submitted_at'] for r in rs)
+    return len(rs), sum(1 for c in g(f'repos/{repo}/pulls/{n}/commits?per_page=100') if c['commit']['committer']['date'] > first)
+
+
+def pr_row(p, rules, names=None, ci=(0, 0), rev=(0, 0)):
     m = THREAD_RE.search(p.get('body') or '')
     t, bc, bp = cited(p.get('body'))
     title = p['title'] if not screen([p['title']], rules) else '(held)'
@@ -243,11 +253,12 @@ def pr_row(p, rules, names=None, ci=(0, 0)):
         title = WITHHELD
     return {'pr': p['number'], 'title': title, 'opened': p['created_at'], 'merged': p.get('merged_at') or '',
             'closed': p.get('closed_at') or '', 'branch': p['head']['ref'], 'thread': m.group(1) if m else '',
-            'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp, 'ci_passed': ci[0], 'ci_failed': ci[1]}
+            'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp, 'ci_passed': ci[0], 'ci_failed': ci[1],
+            'reviews': rev[0], 'commits_after_review': rev[1]}
 
 
 PR_HEAD = ['pr', 'title', 'opened', 'merged', 'closed', 'branch', 'thread', 'tests_cited',
-           'breaks_caught', 'breaks_planted', 'ci_passed', 'ci_failed']
+           'breaks_caught', 'breaks_planted', 'ci_passed', 'ci_failed', 'reviews', 'commits_after_review']
 
 
 def fetch(rows=ROWS, repo='Free-William/Derpybase'):
@@ -260,7 +271,7 @@ def fetch(rows=ROWS, repo='Free-William/Derpybase'):
         if len(batch) < 100:
             break
         page += 1
-    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, sorted((pr_row(p, rules, rd('names', rows), ci_of(p['head']['sha'])) for p in got), key=lambda r: r['pr']))
+    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, sorted((pr_row(p, rules, rd('names', rows), ci_of(p['head']['sha']), reviews_of(p['number'])) for p in got), key=lambda r: r['pr']))
     print(f'{len(got)} pull requests -> rows/prs.csv')
 
 
@@ -542,7 +553,8 @@ def recover_rows(rows=ROWS, acts=None):
         elif c == 'prs:unmerged':
             n = sum(1 for p in prs if not p['merged'])
         elif c == 'opts:saved':
-            n = sum(a['saved_options'] for a in acts)
+            n = next((x['more'] for x in friction_rows(rows) if x['what'] == 'fork options weighed'), '')
+            n = int(re.search(r'(\d+) saved', n).group(1)) if n else 0
         elif c == 'ci:passed':
             n = sum(int(p.get('ci_passed') or 0) for p in prs)
         elif c.startswith('logs:'):
@@ -555,6 +567,29 @@ def recover_rows(rows=ROWS, acts=None):
         out.append({'id': r['id'], 'net': r['net'], 'undoes': r['undoes'], 'n': n, 'evidence': r['evidence'],
                     'receipt': r['receipt']})
     return out
+
+
+def friction_rows(rows=ROWS):
+    """Disagreement behind the scenes, counted: fork verdicts, reviews that changed a PR, challenge rounds,
+    disputed register records."""
+    prs = rd('prs', rows)
+    p = os.path.join(REPO, 'modules', 'forks', 'rows', 'log.csv')
+    verdicts = {}
+    if os.path.exists(p):
+        with open(p, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r['attr'] == 'verdict':
+                    verdicts[r['value']] = verdicts.get(r['value'], 0) + 1
+    reviewed = [x for x in prs if int(x.get('reviews') or 0)]
+    return [
+        {'n': sum(verdicts.values()), 'what': 'fork options weighed',
+         'more': f"{verdicts.get('chosen', 0)} chosen, {verdicts.get('saved', 0)} saved, {verdicts.get('dropped', 0)} dropped, {verdicts.get('data', 0)} kept as data"},
+        {'n': sum(int(x['reviews']) for x in reviewed), 'what': 'written reviews on pull requests',
+         'more': f"on {len(reviewed)} pull requests; {sum(1 for x in reviewed if int(x['commits_after_review'] or 0))} of those changed after a review"},
+        {'n': sum(1 for x in prs if re.match(r'Challenge C\d+', x['title'])), 'what': 'challenge pull requests',
+         'more': 'finished work reopened to poke holes in it (started 12 December)'},
+        {'n': sum(1 for x in prs if x['closed'] and not x['merged']), 'what': 'pull requests closed without merging',
+         'more': 'superseded, folded into another, or set aside'}]
 
 
 def summary(acts):
@@ -598,7 +633,7 @@ def build(rows=ROWS, views=VIEWS):
     links = [l for l in rd('links', rows) if l['from'] not in held_ids and l['to'] not in held_ids]
     data = {'ideas': ideas, 'actions': acts, 'links': links, 'families': rd('families', rows),
             'guide': rd('guide', rows), 'visits': rd('visits', rows), 'rules': rd('rules', rows),
-            'origins': origins, 'recover': recover_rows(rows, acts), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
+            'origins': origins, 'recover': recover_rows(rows, acts), 'example': rd('example', rows), 'friction': friction_rows(rows), 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
     feel = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
@@ -611,8 +646,15 @@ def build(rows=ROWS, views=VIEWS):
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
           'the process log, decision forks and terrain.', '',
-          '## Why speed is safe: nearly everything can be rolled back', '',
-          'Everything is data, so a fast change is a reversible one. Each safety net below is counted from the rows it names.', '',
+          '## Our process is our hardening', '',
+          'Very fast iterative prototyping, while hammering the foundation from practical angles that normal development '
+          'processes miss. Everything is data, so nearly any change can be rolled back, and review effort goes to the '
+          'running product and to checks that execute.', '',
+          '### One miss, worked through', '']
+    md += [f"{e['step']}. **{e['at'][:16].replace('T', ' ')} UTC, {e['phase']}.** {e['what']} (PR {', '.join(e['receipt'].split())})" for e in rd('example', rows)]
+    md += ['', '### Friction behind the scenes', '']
+    md += [f"- **{x['n']}** {x['what']}: {x['more']}" for x in friction_rows(rows)]
+    md += ['', '### Every change can be rolled back', '',
           '| Safety net | What it undoes | Count |', '|---|---|---|']
     md += [f"| {v['net']} | {v['undoes']} | {v['n']} {v['evidence']} |" for v in recover_rows(rows, acts)]
     md += ['',

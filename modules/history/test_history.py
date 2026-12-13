@@ -165,5 +165,15 @@ class Views(unittest.TestCase):
             shutil.rmtree(out)
 
 
+
+class RecoverTest(unittest.TestCase):
+    def test_every_net_counts_from_its_rows(self):
+        vs = h.recover_rows()
+        self.assertEqual(len(vs), 7)
+        counted = [v for v in vs if v['n'] != '']
+        self.assertTrue(all(isinstance(v['n'], int) and v['n'] > 0 for v in counted))
+        self.assertTrue(any('revert pull requests' in v['evidence'] for v in vs))
+        self.assertFalse(h.screen([' '.join(v['net'] + v['undoes'] + v['evidence'] for v in vs)], h.rd('screen')))
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

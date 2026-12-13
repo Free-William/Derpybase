@@ -39,6 +39,14 @@ checks across 64 asks, read live from GitHub). What slowed things down sits besi
 pull request wait more than a day, 43 of 189 pull requests never merged, and 18 of 67 fork options were saved rather
 than taken.
 
+## Why speed is safe
+
+Everything is data, so nearly any change can be rolled back, and review effort goes to the running product and to
+checks that execute rather than to line-by-line code reading. `rows/recover.csv` lists each safety net (one revertable
+merge per pull request, unmerged work kept off master, saved fork options, append-only logs guarded by CI, store rows
+that supersede instead of overwrite, the kernel's kill-tested durability, CI gates) and the build counts each from the
+rows it names. On 2026-12-12: 181 merged pull requests and no revert pull requests.
+
 ## History that writes itself
 
 `views/origins.csv` is rebuilt from rows the team keeps anyway: asks, pull requests and merges, process-log changes,

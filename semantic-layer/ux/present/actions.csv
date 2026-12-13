@@ -1,9 +1,13 @@
 k,t,d,w,run,per
-Present,Present the dashboard,"One tile at a time, full screen, with its sentence (P)",slides slideshow fullscreen full screen show meeting board,present,
+Present,Present the dashboard,"One tile at a time, full screen, with its sentence and teacher controls (P)",slides slideshow fullscreen full screen show meeting board teacher,present,
+Present,Predict before reveal (classroom mode),"Ask the class to predict the top value before revealing the measured answer",predict quiz ask class classroom teach reveal question active learning,predict,
 Present,Play the dashboard as a story,"Moves on by itself every 8 seconds, for a class or a lobby screen",story auto advance autoplay kiosk class teach slideshow,story,
 Present,Make it big: {title},"This chart as big as the screen allows, for a projector (Esc comes back)",big large projector enlarge zoom focus fullscreen full screen,spotlight,tile
-Export,Export slides (PowerPoint),One slide per tile; title and sentence stay editable,pptx powerpoint slides deck ppt keynote google slides download save,export:pptx,
-Export,Export PDF,"One landscape page per tile, same slides",pdf download save document,export:pdf,
+Export,Export slides (PowerPoint),"Native vector charts, editable tables, text boxes and speaker notes (.pptx)",pptx powerpoint slides deck ppt keynote google slides download save vector table notes,export:pptx,
+Export,Export slides: Predict → Reveal (PowerPoint),"Two editable PowerPoint slides per tile: prediction prompt then answer reveal",pptx predict quiz classroom teacher reveal powerpoint slides,export:pptx_predict,
+Export,Export PDF,"Selectable-text vector PDF, one landscape page per tile (.pdf)",pdf download save document selectable vector text,export:pdf,
+Export,Export PDF: Predict → Reveal,"Two vector PDF pages per tile: classroom prediction prompt then answer reveal",pdf predict quiz classroom teacher reveal worksheet,export:pdf_predict,
+Export,Export PDF handout with speaker notes,"Vector PDF with each slide and its speaker notes & discussion prompt below",pdf handout speaker notes teacher worksheet print,export:pdf_notes,
 Export,Export images (PNG),"Every tile as a 1920 by 1080 picture, in one zip",png image images picture pictures jpg screenshot download save,export:png,
 Export,Print the dashboard,"One tile per landscape page (Ctrl P works too)",print paper printer save as pdf,export:print,
 Do,Replay how this was built: {title},"Watch the AI build the tile, step by step",replay rewatch steps how built,replay,tile

@@ -1,6 +1,8 @@
 region,x,y,w,h,size,min,weight,tone,align,lines,what,zoom
 title,96,64,1728,84,60,40,700,ink,left,1,The tile's title,
 sentence,96,160,1728,104,36,28,400,ink,left,2,"The takeaway, computed from the tile's own rows (never written by a model)",
-chart,96,290,1728,680,,,,,,,The chart as the engine draws it at this size,1.5
+chart,96,290,1728,680,,,,,,,The chart or table drawn at slide size as vectors and editable labels,1.5
+predict,140,320,1640,240,32,24,600,ink,left,2,The Predict-Before-Reveal classroom prompt card and candidate choices,
+notes,96,796,1728,184,21,16,400,ink,left,5,Speaker notes and classroom discussion band on handout pages,
 footer,96,1000,1440,36,22,18,400,muted,left,1,"Cutoff, filters, held chains and the source line",
 count,1560,1000,264,36,22,18,600,muted,right,1,Tile n of N,

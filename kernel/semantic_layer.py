@@ -38,13 +38,13 @@ SEM_TERMS = {
     # attr: (meaning, type, allowed)
     "role": ("semantic role of a field", "code", "dimension|attribute|measure|filter"),
     "label": ("label shown to people for a field, folder or value", "text", None),
-    "entity_kind": ("entity kind (key prefix) whose rows a field reads", "text", None),
-    "source_attr": ("store attribute a field reads", "text", None),
+    "entity_kind": ("entity kind (key prefix) whose rows a field reads", "name", None),
+    "source_attr": ("store attribute a field reads", "name", None),
     "transform": ("typed transform applied to source_attr for a dimension", "code", "none|month|year|left3"),
     "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio"),
     "ratio_of": ("for a ratio measure: numerator field|denominator field, each answered on its own surface, then stitched", "text", None),
-    "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "text", None),
-    "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "text", None),
+    "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "name", None),
+    "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "name", None),
     "additivity": ("how a measure adds up across dimensions", "code", "additive|semi_additive|non_additive"),
     "hierarchy_parent": ("field this field rolls up to when shown as a tree (each child value has one parent value)", "text", None),
     "role_play": ("role-playing group: fields that play one role (e.g. month) from different dates", "text", None),
@@ -57,11 +57,11 @@ SEM_TERMS = {
     "dim_field": ("field a dimension value belongs to", "text", None),
     "dim_value": ("the code value itself", "text", None),
     "value_meaning": ("what a dimension value means", "text", None),
-    "join_from": ("attribute on the from-kind holding the key of the to-kind", "text", None),
+    "join_from": ("attribute on the from-kind holding the key of the to-kind", "name", None),
     "cardinality": ("cardinality of a join edge, from side to to side", "code", "many_to_one|one_to_one|one_to_many|many_to_many"),
     "tier": ("surface tier (A: auxiliary, serves key sets and drill rather than aggregates)", "code", "S0|S1|S2|S3|S4|X|A"),
     "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|snowflake|obt|timeseries|rollup|graph|document|inverted_index|intake"),
-    "sql_object": ("SQLite table or view behind a surface", "text", None),
+    "sql_object": ("SQLite table or view behind a surface", "name", None),
     "covers": ("pipe-separated attributes (or fields, for a rollup) a surface can answer", "text", None),
     "covers_kinds": ("pipe-separated entity kinds a surface holds", "text", None),
     "built_at": ("data revision a surface was built from, or 'live'", "text", None),
@@ -72,7 +72,7 @@ SEM_TERMS = {
     "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.undated (no validity spans)", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
     "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
-    "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "text", None),
+    "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "name", None),
     "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
     "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
     "deprecated_by": ("field that replaces a retired field", "text", None),
@@ -143,7 +143,7 @@ def install(conn, learned_at):
 def _pivot(prefix, attrs, extra=""):
     cols = ",\n    ".join("MAX(CASE WHEN attr='%s%s' THEN value END) AS %s" % (P, a, a) for a in attrs)
     return ("SELECT entity,\n    %s,\n    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved' ELSE 'proposed' END AS approval%s\n"
-            "  FROM current WHERE entity LIKE '%s%%' GROUP BY entity" % (cols, extra, prefix))
+            "  FROM current WHERE entity GLOB '%s*' GROUP BY entity" % (cols, extra, prefix))
 
 
 VIEWS = """
@@ -158,9 +158,9 @@ CREATE VIEW sem_edges AS
     MAX(CASE WHEN c.attr='%scardinality' THEN c.value END) AS cardinality
   FROM relationships r LEFT JOIN current c ON c.entity = r.edge GROUP BY r.edge;
 CREATE VIEW sem_fields AS
-  SELECT substr(f.entity, 7) AS field, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
+  SELECT substr(f.entity, 7) AS field, f.entity AS field_entity, f.label, f.role, f.entity_kind, f.source_attr, f.transform, f.aggregation,
     f.additivity, f.role_play, f.sensitivity, f.source_family, f.hierarchy_parent,
-    CASE WHEN f.hierarchy_parent IS NOT NULL OR EXISTS (SELECT 1 FROM current c WHERE c.entity LIKE 'field:%%'
+    CASE WHEN f.hierarchy_parent IS NOT NULL OR EXISTS (SELECT 1 FROM current c WHERE c.entity GLOB 'field:*'
       AND c.attr = '%shierarchy_parent' AND c.value = substr(f.entity, 7)) THEN 1 ELSE 0 END AS hierarchy_capable,
     d.meaning, d.type AS datatype, d.unit, d.grain, d.period_anchor, d.owner,
     (SELECT origin FROM current WHERE entity = 'term:' || substr(f.entity, 7) AND attr = 'meaning') AS origin,
@@ -233,8 +233,12 @@ def hold_counts(conn, known_at, valid_on=None, kinds=None):
 
 
 def field(conn, name):
-    r = _rows(conn, "SELECT * FROM sem_fields WHERE field = ?", (name,))
-    return r[0] if r else None
+    # by field_entity, which the planner can push into the field rows' GROUP BY (a filter on the substr() can't be)
+    r = _rows(conn, "SELECT * FROM sem_fields WHERE field_entity = ?", ("field:" + name,))
+    if not r:
+        return None
+    r[0].pop("field_entity", None)
+    return r[0]
 
 
 # ---------------------------------------------------------------- surfaces
@@ -438,6 +442,9 @@ def _series(conn, kind):
     if "series_on" not in r:
         return None
     first, last = r["series_window"].split("|")
+    if not (re.fullmatch(r"\d{4}-\d{2}", first, re.ASCII) and re.fullmatch(r"\d{4}-\d{2}", last, re.ASCII)
+            and k.NAME_RE.fullmatch(r["series_on"])):   # spliced into SQL text by _compile (run 2, finding 12)
+        raise k.Refusal(["kind:%s has a series window or attribute that isn't YYYY-MM|YYYY-MM and a plain name" % kind])
     return {"on": r["series_on"], "first": first, "last": last}
 
 
@@ -663,6 +670,11 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     out["alternatives"] = [a for a in alts if a["surface"] != s["entity"]]
     step("Q7 choose surface", "pass", "%s (%s)" % (s["entity"], s["form"]), "sem_surfaces", "coverage contract, computed")
     # Q8 compile and run
+    unsafe = _unsafe_names(s, req, fields, joins)
+    if unsafe:   # every stored name spliced into SQL must be a plain identifier (blind review run 2, finding 12)
+        step("Q8 compile and run", "refused", "not a plain identifier, so it can't be spliced into SQL: %s" % ", ".join(
+            repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
+        return stop("refused: unsafe name in the semantic rows")
     sql, args = _compile(conn, s, req, fields, joins, known_at)
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
@@ -791,6 +803,18 @@ def _finish(conn, out, record):
     if record:
         conn.executemany("INSERT INTO sem_usage VALUES (?,?)", [(out["receipt"], f) for f in out.get("fields", [])])
     return out
+
+
+def _unsafe_names(s, req, fields, joins):
+    """Every stored or requested name that _compile splices into SQL text, which fails the kernel's 'name' type.
+    The 'name' type already gates these rows at admission; this is the same check at the point of use, for stores
+    admitted before the type existed (defence in depth: the store's dictionary is data, and data can be old)."""
+    names = [s.get("sql_object")] + list(req["dimensions"]) + list(req["measures"]) + list(req.get("filters") or {})
+    for f in fields.values():
+        names += [f.get("entity_kind"), f.get("source_attr"), f.get("period_anchor")]
+    names += list(joins.values()) + [h.get(x) for pth in (req.get("_paths") or {}).values() for h in pth
+                                     for x in ("from", "to", "join_from")]
+    return [x for x in names if x is not None and not k.NAME_RE.fullmatch(str(x))]
 
 
 def _dim_expr(f, raw, entity_expr, elsewhere=None):

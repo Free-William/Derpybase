@@ -646,6 +646,7 @@ def fold(entries, pack=PACK, upto=None):
     k.admit(conn, "dictionary", first, POLICY)
 
     ledger, chains, waiting, clock = [], {}, [], [0.0]
+    horizon = (upto if upto is not None else time.time()) + float(app.get("max_clock_skew_minutes", 10)) * 60
     by_name = {}
 
     def note(e, state, why="", meta=None, admitted_at=None, held=0, admitted=0):
@@ -666,6 +667,13 @@ def fold(entries, pack=PACK, upto=None):
         w = meta["writer"]
         if w != root and _ents(conn).get("member:" + w, {}).get("writer") != "yes":
             return "waiting: %s isn't a member writer yet" % w
+        # A file dated later than now (plus max_clock_skew_minutes) waits until its time comes. Admitted early, its
+        # written_at would become the store's clock, and the clock never runs back, so one fast clock would pin
+        # learned_at for every writer after it (blind review run 2, finding 11). "Now" is the fold's cutoff when it
+        # has one, so a replay decides the same way; every box waits on the same file until its time is real.
+        if parse_time(meta["written_at"]) > horizon:
+            return "waiting: written at %s, later than this fold's now plus %s minutes of clock skew" % (
+                meta["written_at"], app.get("max_clock_skew_minutes", 10))
         last = chains.get(w, (0, "genesis"))
         if int(meta["seq"]) != last[0] + 1:
             return "waiting: %s's file %d hasn't arrived" % (w, last[0] + 1)

@@ -277,6 +277,53 @@ def depth():
         check("depth may only add fields" in str(e), "depth: a depth file can't change a field's meaning (unit USD -> EUR)")
 
 
+def blind_review():
+    """Blind review run 2 (2026-12-12): findings 6, 7, 8 and 13 in the row-app engine."""
+    import tempfile, shutil
+    pack = os.path.join(HERE, "packs", "work-tracking")
+    conn, data = rowapp.build(pack)
+    ents = rowapp.state(conn)[0]
+    issue = sorted(e for e in ents if ents[e].get("kind") == "issue")[0]
+    terms = {d["attr"]: d for d in data["dictionary"]}
+    target = next(a.strip() for a in terms["status"]["allowed"].split("|") if a.strip() != ents[issue]["status"])
+    rules = [{"attr": "status", "from": "(new)", "to": "*", "requires": "", "mode": "", "message": ""},
+             {"attr": "status", "from": "*", "to": target, "requires": "count_out('evidence') > 0", "mode": "", "message": ""}]
+    def staged(origin):
+        at = "2099-01-01T00:00Z"
+        return [dict(source_row="s1", entity="edge:t1", attr="from", value=issue, source="ai", origin=origin, valid_from=None, learned_at=at),
+                dict(source_row="s2", entity="edge:t1", attr="kind", value="evidence", source="ai", origin=origin, valid_from=None, learned_at=at),
+                dict(source_row="s3", entity="edge:t1", attr="to", value="doc:x", source="ai", origin=origin, valid_from=None, learned_at=at),
+                dict(source_row="s4", entity=issue, attr="status", value=target, source="crm", origin="observed", valid_from=None, learned_at=at)]
+    _keep, held = rowapp.transition_gate(conn, staged("inferred"), rules, "2099-01-01", terms)
+    check(any(r["source_row"] == "s4" for r, _w in held), "run 2.7: a proposed (inferred) link can't satisfy a rule in its own batch")
+    _keep, held = rowapp.transition_gate(conn, staged("observed"), rules, "2099-01-01", terms)
+    check(not any(r["source_row"] == "s4" for r, _w in held), "run 2.7, positive control: an approved link in the batch does")
+    tmp = tempfile.mkdtemp()
+    shutil.copytree(pack, os.path.join(tmp, "p"))
+    with open(os.path.join(tmp, "p", "docs.csv"), "w", encoding="utf-8") as fh:
+        fh.write("doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text\n"
+                 "d,D,issue,top,,h1,,,,,{title}\nd,D,issue,top,top,p,,,,,again\n")
+    try:
+        rowapp.build(os.path.join(tmp, "p"))
+        check(False, "run 2.6: a cycle in docs.csv is refused")
+    except SystemExit as e:
+        check("under itself" in str(e) or "under" in str(e), "run 2.6: a cycle in docs.csv is refused, not recursed forever")
+    with open(os.path.join(tmp, "p", "docs.csv"), "w", encoding="utf-8") as fh:
+        fh.write("doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text\n"
+                 "d,D,issue,top,,img src=x onerror=alert(1),,,,,{title}\n")
+    try:
+        rowapp.build(os.path.join(tmp, "p"))
+        check(False, "run 2.13: a docs.csv block that isn't a known tag is refused")
+    except SystemExit as e:
+        check("block" in str(e), "run 2.13: a docs.csv block that isn't a known tag is refused")
+    shell = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
+    check("rows:PENDING" in shell and "},'*')" not in shell.split("rowapp-save", 1)[1][:400],
+          "run 2.13: the page posts saved rows to its host's origin, not to '*'")
+
+
+blind_review()
+
+
 depth()
 
 extensions()

@@ -432,6 +432,25 @@ def t20_graph_keeps_no_result_apart_from_zero():
     check("a second parent seen only on a no-result row is still a tree conflict", len(t["conflicts"]) == 1)
 
 
+def t21_stored_names_never_become_sql():
+    """Blind review run 2, finding 12: names stored as rows are spliced into SQL, so they must be plain identifiers."""
+    conn, _ = fresh()
+    bad = "claim_form') OR 1=1 --"
+    why = None
+    try:
+        sl.admit_rows(conn, "inject-1", [("field:claim_form", "source_attr", bad)], "2099-01-01T00:00:00Z")
+    except k.Refusal as e:
+        why = str(e)
+    check("a source_attr with quotes and comment marks is refused at the gate", why and "not a valid name" in why)
+    check("positive control: the question still answers", sl.plan(conn, Q)["status"] == "answered")
+    # a store admitted before the 'name' type existed: the bad row is already there
+    conn.execute("UPDATE store SET value = ? WHERE entity = 'field:claim_form' AND attr = ? AND superseded_at IS NULL",
+                 (bad, sl.P + "source_attr"))
+    r = sl.plan(conn, Q)
+    check("an old unsafe row is refused at compile time, before any SQL runs",
+          r["status"] == "refused: unsafe name in the semantic rows")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

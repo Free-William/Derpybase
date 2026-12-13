@@ -408,6 +408,16 @@ def process_digest():
         return "# Process log\n\nNot in this copy: modules/process-log is missing.\n"
 
 
+def short_why(why):
+    """A rule's reason without its trailing source note, for the one page that must stay short."""
+    why = why.strip().rstrip(".")
+    note = ""
+    if why.endswith(")") and " (" in why:
+        note = why[why.rfind(" (") + 2:-1]
+        why = why[: why.rfind(" (")]
+    return why.rstrip(".;") + "." + (" (Reconstructed.)" if "reconstructed" in note.lower() else "")
+
+
 def essentials(playbook=None, rows=None):
     """DERPY.md: the short, model-neutral file any LLM reads at startup (Claude, Codex, ChatGPT, Gemini, a local
     model in Derpy in a box). Pure function of rows: essentials.csv, the universal rules in playbook.csv, and the
@@ -424,7 +434,8 @@ def essentials(playbook=None, rows=None):
     for sec in sections[:2]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
     out += ["## Our human's universal rules", ""]
-    out += ["- **%s** %s" % (p["rule"], p["how"].split(". On the switchboard")[0].rstrip(".") + ".")
+    out += ["- **%s** %s _Why:_ %s" % (p["rule"], p["how"].split(". On the switchboard")[0].rstrip(".") + ".",
+                                        short_why(p.get("why", "")))
             for p in playbook if p["id"].startswith("U")] + [""]
     for sec in sections[2:]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
@@ -456,8 +467,8 @@ def adapter(a):
         "kit: START-HERE.md, PLAYBOOK.md, STATE.md and memory/index.md. "
         "It lives in the private Drive folder \"Handover Kit\" (synced on the boxes) and is rebuilt from rows, so "
         "trust its manifest date over older copies.", "",
-        "The rules that matter most: our human decides goals and you decide steps; never make them a barrier "
-        "(route to another agent instead); ask once with a recommendation; draft PR plus Habitat post for team work; "
+        "The rules that matter most: our human decides goals and you decide steps; use their brain only for what needs it "
+        "(route the rest to another agent); ask once with a recommendation; draft PR plus Habitat post for team work; "
         "nobody checks their own work; fix the cause instead of writing a caveat; the repository is public, so keep "
         "private notes out of it.", ""]
     if shell:

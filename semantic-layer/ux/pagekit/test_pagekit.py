@@ -30,6 +30,19 @@ class Escape(unittest.TestCase):
 
 
 class Fill(unittest.TestCase):
+    def test_data_page_checks_the_slot_before_overwriting_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            template, out = (os.path.join(folder, f) for f in ("t.html", "out.html"))
+            P.write(template, "<script>/*DATA*/null</script>")
+            P.write_data(template, out, {"x": "é</a>"}, ensure_ascii=False)
+            expected = '<script>{"x":"é<\\/a>"}</script>'
+            self.assertEqual(P.read(out), expected)
+            for bad in ("", "/*DATA*/null" * 2):
+                P.write(template, bad)
+                with self.assertRaisesRegex(SystemExit, "t.html"):
+                    P.write_data(template, out, {})
+                self.assertEqual(P.read(out), expected)
+
     def test_fills_in_order(self):
         self.assertEqual(P.fill("<a>/*A*/</a><b>/*B*/</b>", {"/*A*/": "1", "/*B*/": "2"}), "<a>1</a><b>2</b>")
 

@@ -20,12 +20,11 @@ data/stage-a/planted/.
 Run from this folder:   python explain_bridge.py      (writes explain.html)
 Python 3.9+, standard library only.
 """
-import json
-from contextlib import closing
 import os
-import re
+from contextlib import closing
 
 import pipeline_bridge as pb
+import pagekit
 from pipeline_rows import ROWS, rows
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -176,20 +175,8 @@ def build(conn=None, it=None, log=None):
 
 
 def build_page(data):
-    """explain.html = Studio's stylesheet (read from app.html, not copied) + snap.css + the snap kit + the page."""
-    app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
-    css = app[app.index("<style>") + 7: app.index("</style>")]
-    css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
-    rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
-    page = rd("explain_app.html")
-    for marker in ("/*STUDIO_CSS*/", "/*SNAPCSS*/", "/*KITCSS*/", "<script>/*KITJS*/</script>", "/*DATA*/null"):
-        assert page.count(marker) == 1, marker
-    page = (page.replace("/*STUDIO_CSS*/", css).replace("/*SNAPCSS*/", rd("snap", "snap.css"))
-            .replace("/*KITCSS*/", rd("snap", "kit.css"))
-            .replace("<script>/*KITJS*/</script>", "<script>" + rd("snap", "kit.js").replace("</script", "<\\/script") + "</script>")
-            .replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
-    with open(os.path.join(HERE, "explain.html"), "w", encoding="utf-8") as f:
-        f.write(page)
+    app = pagekit.read(os.path.join(HERE, "app.html"))
+    pb.board_page("explain", app, {"/*DATA*/null": pagekit.js(data, ensure_ascii=False, separators=(",", ":"))})
 
 
 def main():

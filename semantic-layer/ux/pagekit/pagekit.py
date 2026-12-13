@@ -87,6 +87,12 @@ def write(path, page):
         f.write(page)
 
 
+def write_data(template, out, data, **options):
+    """Build a single-data-slot page. Validate the template before opening the destination."""
+    payload = js(data, separators=(",", ":"), **options)
+    write(out, fill(read(template), {"/*DATA*/null": payload}, os.path.basename(template)))
+
+
 def build(template, slots_csv, fns=None, name=None, base=None):
     """The template with every slot row of slots_csv filled, in row order. Paths are from base (default: the CSV's folder)."""
     base = base or os.path.dirname(os.path.abspath(slots_csv))

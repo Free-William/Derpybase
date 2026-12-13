@@ -42,6 +42,9 @@ class Fill(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "t.html"):
                     P.write_data(template, out, {})
                 self.assertEqual(P.read(out), expected)
+            P.write(template, "const D = __DATA__;")
+            P.write_data(template, out, {"ok": True}, marker="__DATA__", separators=None)
+            self.assertEqual(P.read(out), 'const D = {"ok": true};')
 
     def test_fills_in_order(self):
         self.assertEqual(P.fill("<a>/*A*/</a><b>/*B*/</b>", {"/*A*/": "1", "/*B*/": "2"}), "<a>1</a><b>2</b>")

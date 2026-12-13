@@ -87,10 +87,12 @@ def write(path, page):
         f.write(page)
 
 
-def write_data(template, out, data, **options):
+def write_data(template, out, data, marker="/*DATA*/null", separators=(",", ":"), **options):
     """Build a single-data-slot page. Validate the template before opening the destination."""
-    payload = js(data, separators=(",", ":"), **options)
-    write(out, fill(read(template), {"/*DATA*/null": payload}, os.path.basename(template)))
+    payload = js(data, separators=separators, **options)
+    page = fill(read(template), {marker: payload}, os.path.basename(template))
+    write(out, page)
+    return page
 
 
 def build(template, slots_csv, fns=None, name=None, base=None):

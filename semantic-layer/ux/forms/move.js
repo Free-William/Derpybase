@@ -221,7 +221,7 @@ function place(id, zone, pos, opt){
     list.splice(i, 0, m); at[id] = {zone, pos: i, x: null, y: null}; list.forEach((x, k) => { at[x.id].pos = k; });
   }
   if (was !== zone && DOCKS.includes(was)) renumber(was);
-  persist(); relayout(); remember(before, opt.tag); if (S.arrange) paintFrames();
+  persist(); relayout(); if (!opt.room) remember(before, opt.tag); if (S.arrange) paintFrames();   // a room's own placement (forms/deck.js) is not a move of yours to undo
   if (!opt.quiet){ land(id, from); say(`${m.title}: ${Z[zone].title}.${DOCKS.includes(zone) && inZone(zone).length > 1 ? ` ${at[id].pos + 1} of ${inZone(zone).length}.` : ''}`); play(zone === 'float' ? 'drop' : 'snap'); paintUndo(); }
   return {ok: true, zone, pos: zone === 'float' ? {x: at[id].x, y: at[id].y} : at[id].pos};
 }
@@ -646,7 +646,7 @@ if (ROWS.pad_regions && ROWS.move_pad) for (const r of ROWS.move_pad){
   if (r.modal === 'arrows') L.unshift(r); else if (r.modal) L.splice(L.reduce((k, x, i) => x.modal ? i + 1 : k, 0), 0, r); else L.push(r);
 }
 
-window.FORMS.move = {place: (id, zone, pos) => place(id, zone, pos), where, reset: () => reset(), undo, arrange: on => arrange(on), list, targets, snapFloat,
+window.FORMS.move = {place: (id, zone, pos, opt) => place(id, zone, pos, opt), where, home: id => M[id] ? M[id].home : null, reset: () => reset(), undo, arrange: on => arrange(on), list, targets, snapFloat,
   get arranging(){ return S.arrange; }, get said(){ return S.said; }, get carrying(){ return S.kb ? S.kb.id : S.drag && S.drag.on ? S.drag.id : null; }, get undoable(){ return UNDO.length; }, get refused(){ return S.refused || 0; },
   ROWS: {movables: MOV, zones: ZONES, tunings: T}, KEY, OFF};
 if (OFF) return;   // ?move=off: every panel home, no button, no key, nothing saved

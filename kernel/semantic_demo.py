@@ -94,7 +94,32 @@ DATA_TERMS = [
     ("service_month", "calendar month of the claim version's first service date", "text", None, None, {"grain": "claim version"}),
     ("paid_month", "calendar month Heronwood paid the claim version", "text", None, None, {"grain": "claim version"}),
     ("birth_year", "member's year of birth", "text", None, None, {"grain": "member"}),
+    # the date dimension's other levels on the service date, and the specialty code's two group levels
+    ("service_day", "calendar day of the claim version's first service date", "text", None, None, {"grain": "claim version"}),
+    ("service_week", "week (starting Monday) of the claim version's first service date", "text", None, None, {"grain": "claim version"}),
+    ("service_quarter", "calendar quarter of the claim version's first service date", "text", None, None, {"grain": "claim version"}),
+    ("service_year", "calendar year of the claim version's first service date", "text", None, None, {"grain": "claim version"}),
+    ("specialty_subgroup", "specialty subgroup (primary care, medical, surgical, hospital, ancillary...) a specialty rolls up to",
+     "text", None, None, {"grain": "provider"}),
+    ("specialty_group", "specialty group (clinician, facility, ancillary) a specialty subgroup rolls up to", "text", None, None,
+     {"grain": "provider"}),
 ]
+
+# Multi-level dimensions are rows: which level each field is (transform), how levels nest (hierarchy_parent, pipe-separated
+# when a level rolls up two ways) and, for codes, each code's parent value (dimval: parent_value rows).
+HIERARCHY = {"service_day": "service_week|service_month", "service_month": "service_quarter", "service_quarter": "service_year",
+             "bill_kind": "claim_form", "specialty": "specialty_subgroup", "specialty_subgroup": "specialty_group"}
+GROUP_OF = {"specialty_subgroup": "specialty", "specialty_group": "specialty_subgroup"}
+SPECIALTY_SUBGROUP = {"Family medicine": "Primary care", "Emergency medicine": "Hospital-based medicine",
+                      "Hospitalist": "Hospital-based medicine", "Neonatology": "Hospital-based medicine",
+                      "Cardiology": "Medical specialties", "Nephrology": "Medical specialties", "Oncology": "Medical specialties",
+                      "Psychiatry": "Behavioral health", "Obstetrics": "Surgical specialties", "Orthopedics": "Surgical specialties",
+                      "Acute care hospital": "Inpatient facilities", "Skilled nursing facility": "Inpatient facilities",
+                      "Outpatient dialysis": "Outpatient facilities", "Clinical laboratory": "Ancillary services",
+                      "Physical therapy": "Ancillary services"}
+SUBGROUP_GROUP = {"Primary care": "Clinicians", "Hospital-based medicine": "Clinicians", "Medical specialties": "Clinicians",
+                  "Behavioral health": "Clinicians", "Surgical specialties": "Clinicians", "Inpatient facilities": "Facilities",
+                  "Outpatient facilities": "Facilities", "Ancillary services": "Ancillary"}
 
 FIELDS = [
     # field, label, role, kind, source_attr, transform, aggregation, additivity, role_play, sensitivity, folders
@@ -113,6 +138,12 @@ FIELDS = [
     ("plan_code", "Plan", "dimension", "member", "plan_code", "none", None, None, None, "internal", ["Members/Coverage"]),
     ("sex", "Sex (as recorded by the payer)", "dimension", "member", "sex", "none", None, None, None, "internal", ["Members/Demographics"]),
     ("zip3", "ZIP3 region", "dimension", "member", "zip3", "none", None, None, None, "internal", ["Members/Geography"]),
+    ("service_day", "Service day", "dimension", "hwclm", "service_from", "day", None, None, None, "internal", ["Claims/Dates"]),
+    ("service_week", "Service week", "dimension", "hwclm", "service_from", "week", None, None, None, "internal", ["Claims/Dates"]),
+    ("service_quarter", "Service quarter", "dimension", "hwclm", "service_from", "quarter", None, None, None, "internal", ["Claims/Dates"]),
+    ("service_year", "Service year", "dimension", "hwclm", "service_from", "year", None, None, None, "internal", ["Claims/Dates"]),
+    ("specialty_subgroup", "Specialty subgroup", "dimension", "provider", "specialty", "parent", None, None, None, "internal", ["Providers"]),
+    ("specialty_group", "Specialty group", "dimension", "provider", "specialty", "parent", None, None, None, "internal", ["Providers"]),
     ("birth_year", "Birth year", "dimension", "member", "birth_date", "year", None, None, None, "restricted",
      ["Members/Demographics/Restricted"]),
     ("provider_key", "Billing provider (key)", "attribute", "hwclm", "provider_key", "none", None, None, None, "internal",
@@ -220,8 +251,10 @@ def build(conn=None):
         sem += [(e, kk, v) for kk, v in (("aggregation", agg), ("additivity", add), ("role_play", rp)) if v]
         if f in RATIOS:
             sem.append((e, "ratio_of", RATIOS[f]))
-        if f == "bill_kind":
-            sem.append((e, "hierarchy_parent", "claim_form"))   # every bill kind belongs to one claim form
+        if f in HIERARCHY:
+            sem.append((e, "hierarchy_parent", HIERARCHY[f]))   # e.g. every bill kind belongs to one claim form
+        if f in GROUP_OF:
+            sem.append((e, "group_of", GROUP_OF[f]))
         for i, path in enumerate(folders):
             edge = "edge:folder-%s-%d" % (f, i)
             sem += [(edge, "from", e), (edge, "kind", sl.P + "in_folder"), (edge, "to", "folder:" + path), (edge, "rule", "display path")]
@@ -244,6 +277,11 @@ def build(conn=None):
         for r in _domain("HW", fld):
             d = "dimval:%s/%s" % (fld, r["value"])
             sem += [(d, "dim_field", fld), (d, "dim_value", r["value"]), (d, "label", r["meaning"]), (d, "value_meaning", r["meaning"])]
+    for fld, parents in (("specialty", SPECIALTY_SUBGROUP), ("specialty_subgroup", SUBGROUP_GROUP)):
+        for v, parent in sorted(parents.items()):
+            d = "dimval:%s/%s" % (fld, re.sub(r"[^a-z0-9]+", "-", v.lower()).strip("-"))
+            sem += [(d, "dim_field", fld), (d, "dim_value", v), (d, "label", v), (d, "parent_value", parent),
+                    (d, "value_meaning", "%s; rolls up to %s" % (v, parent))]
     sem.append(("note:dimval-cap", "subject", "dimval:encounter_flag/CAP"))
     sem += [("note:dimval-cap", "note_kind", "caveat"), ("note:dimval-cap", "note_text", "$0 paid by design; not a denial."),
             ("note:dimval-cap", "note_link", "")]

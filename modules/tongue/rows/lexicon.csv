@@ -1,0 +1,409 @@
+word,kind
+a,joining
+an,joining
+the,joining
+and,joining
+or,joining
+but,joining
+not,joining
+if,joining
+then,joining
+so,joining
+than,joining
+that,joining
+this,joining
+these,joining
+those,joining
+there,joining
+here,joining
+which,joining
+who,joining
+whose,joining
+what,joining
+when,joining
+where,joining
+whether,joining
+while,joining
+unless,joining
+otherwise,joining
+either,joining
+neither,joining
+nor,joining
+as,joining
+at,joining
+by,joining
+for,joining
+from,joining
+in,joining
+into,joining
+inside,joining
+out,joining
+of,joining
+off,joining
+on,joining
+onto,joining
+over,joining
+under,joining
+up,joining
+down,joining
+to,joining
+with,joining
+without,joining
+about,joining
+across,joining
+after,joining
+before,joining
+between,joining
+both,joining
+each,joining
+every,joining
+all,joining
+any,joining
+some,joining
+none,joining
+no,joining
+yes,joining
+only,joining
+also,joining
+again,joining
+still,joining
+just,joining
+even,joining
+same,joining
+other,joining
+another,joining
+own,joining
+such,joining
+too,joining
+very,joining
+more,joining
+most,joining
+less,joining
+least,joining
+many,joining
+much,joining
+few,joining
+it,pointing
+its,pointing
+itself,pointing
+they,pointing
+them,pointing
+their,pointing
+he,pointing
+she,pointing
+his,pointing
+her,pointing
+we,pointing
+our,pointing
+us,pointing
+you,pointing
+your,pointing
+one,pointing
+ones,pointing
+thing,pointing
+things,pointing
+something,pointing
+nothing,pointing
+everyone,pointing
+everything,pointing
+is,being and doing
+are,being and doing
+was,being and doing
+were,being and doing
+be,being and doing
+been,being and doing
+being,being and doing
+has,being and doing
+have,being and doing
+had,being and doing
+do,being and doing
+does,being and doing
+did,being and doing
+done,being and doing
+can,being and doing
+could,being and doing
+may,being and doing
+might,being and doing
+must,being and doing
+will,being and doing
+would,being and doing
+shall,being and doing
+should,being and doing
+make,being and doing
+makes,being and doing
+made,being and doing
+give,being and doing
+gives,being and doing
+given,being and doing
+gave,being and doing
+get,being and doing
+gets,being and doing
+got,being and doing
+go,being and doing
+goes,being and doing
+gone,being and doing
+went,being and doing
+take,being and doing
+takes,being and doing
+taken,being and doing
+come,being and doing
+comes,being and doing
+keep,being and doing
+keeps,being and doing
+kept,being and doing
+put,being and doing
+puts,being and doing
+say,being and doing
+says,being and doing
+said,being and doing
+see,being and doing
+seen,being and doing
+show,being and doing
+shows,being and doing
+tell,being and doing
+tells,being and doing
+read,being and doing
+reads,being and doing
+write,being and doing
+writes,being and doing
+written,being and doing
+count,being and doing
+counts,being and doing
+counted,being and doing
+counting,being and doing
+find,being and doing
+finds,being and doing
+found,being and doing
+ask,being and doing
+asks,being and doing
+need,being and doing
+needs,being and doing
+use,being and doing
+uses,being and doing
+used,being and doing
+call,being and doing
+calls,being and doing
+called,being and doing
+run,being and doing
+runs,being and doing
+start,being and doing
+starts,being and doing
+end,being and doing
+ends,being and doing
+stop,being and doing
+stops,being and doing
+add,being and doing
+adds,being and doing
+turn,being and doing
+turns,being and doing
+change,being and doing
+changes,being and doing
+share,being and doing
+shares,being and doing
+shared,being and doing
+fall,being and doing
+falls,being and doing
+fell,being and doing
+sit,being and doing
+sits,being and doing
+hold,being and doing
+holds,being and doing
+let,being and doing
+lets,being and doing
+mean,being and doing
+means,being and doing
+meant,being and doing
+work,being and doing
+works,being and doing
+know,being and doing
+knows,being and doing
+think,being and doing
+choose,being and doing
+chooses,being and doing
+chosen,being and doing
+leave,being and doing
+leaves,being and doing
+left,being and doing
+look,being and doing
+looks,being and doing
+set,being and doing
+sets,being and doing
+first,how things are
+last,how things are
+next,how things are
+earliest,how things are
+latest,how things are
+early,how things are
+late,how things are
+earlier,how things are
+later,how things are
+new,how things are
+old,how things are
+whole,how things are
+part,how things are
+parts,how things are
+half,how things are
+open,how things are
+closed,how things are
+empty,how things are
+full,how things are
+true,how things are
+false,how things are
+right,how things are
+wrong,how things are
+different,how things are
+exact,how things are
+plain,how things are
+small,how things are
+big,how things are
+long,how things are
+short,how things are
+good,how things are
+bad,how things are
+negative,how things are
+opposite,how things are
+sure,how things are
+zero,numbers
+two,numbers
+three,numbers
+four,numbers
+five,numbers
+six,numbers
+seven,numbers
+eight,numbers
+nine,numbers
+ten,numbers
+hundred,numbers
+thousand,numbers
+number,numbers
+numbers,numbers
+how,numbers
+size,numbers
+sizes,numbers
+amount,numbers
+amounts,numbers
+time,time
+day,time
+days,time
+week,time
+weeks,time
+month,time
+months,time
+quarter,time
+quarters,time
+year,time
+years,time
+date,time
+dates,time
+calendar,time
+today,time
+yesterday,time
+tomorrow,time
+morning,time
+night,time
+nights,time
+monday,time
+tuesday,time
+wednesday,time
+thursday,time
+friday,time
+saturday,time
+sunday,time
+january,time
+february,time
+march,time
+april,time
+june,time
+july,time
+august,time
+september,time
+october,time
+november,time
+december,time
+list,things
+lists,things
+text,things
+word,things
+words,things
+name,things
+names,things
+mark,things
+marks,things
+group,things
+groups,things
+level,things
+levels,things
+kind,things
+kinds,things
+way,things
+ways,things
+step,things
+steps,things
+rule,things
+rules,things
+answer,things
+answers,things
+test,things
+tests,things
+example,things
+examples,things
+money,things
+cent,things
+cents,things
+person,things
+people,things
+place,things
+file,things
+files,things
+book,things
+page,things
+line,things
+lines,things
+table,things
+tables,things
+key,things
+keys,things
+value,things
+values,things
+form,things
+forms,things
+note,things
+notes,things
+sort,verbs of data
+round,verbs of data
+rounding,verbs of data
+cover,verbs of data
+covered,verbs of data
+covers,verbs of data
+touched,verbs of data
+together,verbs of data
+spread,verbs of data
+order,verbs of data
+care,care (plain words)
+ill,care (plain words)
+hurt,care (plain words)
+body,care (plain words)
+home,care (plain words)
+hospital,care (plain words)
+pay,care (plain words)
+pays,care (plain words)
+paid,care (plain words)
+bill,care (plain words)
+bills,care (plain words)
+once,added for tongue v0
+whatever,added for tongue v0
+middle,added for tongue v0
+per,added for tongue v0
+now,added for tongue v0
+state,added for tongue v0
+toward,added for tongue v0
+report,added for tongue v0
+spend,added for tongue v0
+world,added for tongue v0
+stand,added for tongue v0
+yet,added for tongue v0
+suspended,added for tongue v0
+high,how things are
+low,how things are
+held,being and doing
+backwards,how things are

@@ -347,7 +347,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
     for col, typ, desc in (("stmt_id", "Integer", "the fact's statement id in the store: what receipts cite"),
                            ("entity", "String", "the entity a fact is about (kind:id)"), ("kind", "String", "entity kind"),
                            ("attr", "String", "the attribute"), ("value", "String", "the value as written"),
-                           ("valid_from", "Date", "valid time start (blank: always)"), ("valid_to", "Date", "valid time end, exclusive"),
+                           ("valid_from", "Date", "valid time start (blank: always)"), ("valid_to", "Date", "valid time end: the last valid day, inclusive"),
                            ("origin", "String", "observed, inferred, inherited or supplied"),
                            ("source_name", "String", "source file or rule"),
                            ("learned_at", "String", "when the store learned it")):
@@ -413,7 +413,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
                                  "description": "the entity (kind:id)", "nonportable_extensions": _ext(helper=True)})
             for col in ("valid_from", "valid_to"):
                 ds["fields"].append({"name": col, "expression": {"sql": col}, "datatype": "Date", "description":
-                                     "this row's validity span %s (exclusive end)" % ("start" if col == "valid_from" else "end"),
+                                     "this row's validity span %s (both ends inclusive)" % ("start" if col == "valid_from" else "end"),
                                      "nonportable_extensions": _ext(helper=True)})
 
     def has_field(ds, n):

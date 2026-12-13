@@ -655,7 +655,7 @@ def build(rows=ROWS, views=VIEWS):
     md += ['', '### Friction behind the scenes', '']
     md += [f"- **{x['n']}** {x['what']}: {x['more']}" for x in friction_rows(rows)]
     md += ['', '### Nope, with receipts', '']
-    md += [f"- **PR {x['pr']}, {x['at'][:10]}.** {x['claimed_by'][0].upper() + x['claimed_by'][1:]}: {x['claim']} "
+    md += [f"- **PR {', '.join(x['pr'].split())}, {x['at'][:10]}.** {x['claimed_by'][0].upper() + x['claimed_by'][1:]}: {x['claim']} "
            f"{x['answered_by'][0].upper() + x['answered_by'][1:]}: {x['nope']} Receipts: {x['receipts']} Outcome: {x['outcome']}"
            for x in rd('nope', rows)]
     md += ['', '### Every change can be rolled back', '',

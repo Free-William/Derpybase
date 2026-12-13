@@ -49,3 +49,23 @@ rig,pasta,Pasta,"Angel hair wiring that wiggles from each field to where it is u
 rig,bonkers,Bonkers,"Rainbow rivers for wiring, googly eyes on every chip, a hand of next steps and a sauce bar. Every piece still works",
 bar,off,Off,"No menu bar: menus open where you right-click",1
 bar,menus,Menus,"A File, Data and View menu bar. An item shows only when it can do something now, and a menu says why new items came in",
+menu,pie,Pie wheel,"A weapon wheel: the disc around the pointer is cut into wedges, the whole of a direction is its wedge, and the hub names what you point at. Flick and let go to choose",
+menu,arc,Fan of cards,"The choices dealt as a hand of cards fanned over the pointer: point and the card rises, press it to play it",
+lift,soft,Soft,"A light shadow, as Studio used to ship",
+lift,deep,Deep,"A deep layered shadow, a dark edge and the page dimmed a little behind an open menu: desktop tools at their best",1
+lift,ink,Ink,"A heavy ink border and a hard offset shadow, as if cut from paper and laid on the page",
+lift,neon,Neon,"A glowing edge in the accent colour on a near-black shadow, with the page dimmed hard behind: a heads-up display",
+lift,plate,Plate,"A thick rim and a solid shadow under it, like a plate set down on the table",
+lift,blueprint,Blueprint,"A black keyline, a bright edge and a hard block shadow, like a part clamped to a bench",
+lift,rainbow,Rainbow,"A rainbow of rings round the edge and a deep shadow. Way too much, on purpose, and impossible to miss",
+hover,tip,Card,"A card beside what you rest on, with its numbers drawn small",1
+hover,note,Margin note,"A note pinned in the margin with an inked line back to what you rest on, and a scribble under it",
+hover,hud,Heads-up,"Corner brackets lock on to what you rest on and a readout along the bottom of the window says what it is",
+hover,spot,Spotlight,"The page dims around what you rest on and its card comes up under it like the dish of the day",
+hover,bench,Inspector,"An inspector at the right edge of the window, with a measured outline round what you rest on",
+hover,bounce,Bubble,"A tilted speech bubble that follows the pointer and a trail of sparkles",
+deck,home,At home,"Every piece where Studio ships it",1
+deck,mirror,Mirrored,"The field list on the right edge and the field pages on the left: for people who read the chart first",
+deck,low,Sentence below,"The Show, by and only rows docked under the chart, like a caption, and the build bar at the top",
+deck,side,Tools beside,"The build bar and the chart types in a column beside the chart, so the chart is taller",
+deck,flip,Flipped,"Fields on the right and the sentence docked at the bottom: the page turned round",

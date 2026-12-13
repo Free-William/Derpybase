@@ -33,34 +33,88 @@ document.addEventListener('contextmenu', e => {
 const items = m => [...m.querySelectorAll('button[role^="menuitem"]')].filter(b => !b.classList.contains('fm-more'));
 const clampTo = (m, x, y, w, h) => { m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px'; };
 
-function plain(m){ m.style.removeProperty('width'); m.style.removeProperty('height'); m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-tiles', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
+const WHEELS = ['radial', 'pie', 'arc'];
+function plain(m){ m.style.removeProperty('width'); m.style.removeProperty('height'); m.classList.remove('fm-radial', 'fm-pie', 'fm-arc', 'fm-arcdown', 'fm-palette', 'fm-strip', 'fm-tiles', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq, .fm-disc').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); b.style.removeProperty('--fm-rot'); }); }
 
-// ------------------------------------------------------------ radial
-function radial(m){
-  const all = items(m), ring = Math.max(4, num('ring', 8)), R = num('radius', 104);
+// ------------------------------------------------------------ radial: three kinds of wheel, one set of rules
+// ring  pills on a ring around the pointer (the first radial);
+// pie   a weapon wheel: the disc is cut into wedges, each wedge is the whole of its direction, the hub names the pick;
+// arc   a fan of cards held over the pointer like a hand: the cards spread on an arc, the one you point at rises.
+// All three choose by direction from where you pressed, take a flick (press, move, let go), keep arrows and Tab, and
+// list under themselves what a wheel cannot hold. The numbers for each are rows (forms/tokens.csv, form pie / arc).
+const SVGNS = 'http://www.w3.org/2000/svg';
+function radial(m, kind){
+  kind = kind || 'radial';
+  const tk = num;   // the tokens of the form in use
+  const all = items(m), ring = Math.max(4, tk('ring', 8)), R = tk('radius', 104);
   // what the ring cannot hold is listed under it straight away: one press reaches every choice, as in the list menu
   const onRing = all.slice(0, ring), over = all.slice(ring);
-  m.classList.add('fm-radial'); m.classList.toggle('fm-moreopen', over.length > 0);
+  m.classList.add('fm-radial'); if (kind !== 'radial') m.classList.add('fm-' + kind); m.classList.toggle('fm-moreopen', over.length > 0);
   const slots = onRing.slice();
   const n = slots.length; m.style.setProperty('--fm-n', n);
-  slots.forEach((b, i) => {
-    const deg = i * 360 / n, a = (deg - 90) * Math.PI / 180;
-    // a wider ring left and right than up and down, because labels are wider than they are tall
-    const cx = Math.cos(a), side = cx > .3 ? 'right' : cx < -.3 ? 'left' : 'mid';
-    b.style.setProperty('--fm-x', Math.round(cx * R) + 'px'); b.style.setProperty('--fm-y', Math.round(Math.sin(a) * R) + 'px'); b.style.setProperty('--fm-i', i);
-    b.dataset.fmSlot = i; b.dataset.fmAngle = Math.round(deg); b.dataset.fmSide = side;
-  });
   over.forEach(b => b.classList.add('fm-over'));
   const hub = document.createElement('div'); hub.className = 'fm-hub'; hub.setAttribute('aria-hidden', 'true');
   const ch = m.querySelector('.ch'); hub.innerHTML = `<span class="fm-hubt">${ch ? ch.innerHTML : ''}</span><span class="fm-hubs"></span>`; m.prepend(hub);
   const c = document.createElement('div'); c.className = 'fm-catch'; c.setAttribute('aria-hidden', 'true'); m.prepend(c);
-  // the anchor is the pointer. Only the ring itself must fit: a label on the edge side is cut to the room there is.
-  // The menu's own box is the ring's (so "where is the menu" has an honest answer for a script or a screen reader)
-  const edge = R + num('edge', 102), hw = R + 96, hh = R + 34, extra = over.length ? over.length * 32 + 14 : 0;
-  const cx = Math.max(edge, Math.min(at.x, innerWidth - edge)), cy = Math.max(hh, Math.min(at.y, innerHeight - hh - extra));
-  m.style.left = (cx - hw) + 'px'; m.style.top = (cy - hh) + 'px'; m.style.width = 2 * hw + 'px'; m.style.height = 2 * hh + 'px';
-  c.style.setProperty('--fm-cx', cx + 'px'); c.style.setProperty('--fm-cy', cy + 'px');
-  slots.forEach(b => { const x = parseFloat(b.style.getPropertyValue('--fm-x')), room = b.dataset.fmSide === 'left' ? cx + x - 6 : b.dataset.fmSide === 'right' ? innerWidth - (cx + x) - 6 : 2 * Math.min(cx + x, innerWidth - cx - x) - 12; b.style.maxWidth = Math.max(72, Math.min(184, room)) + 'px'; });
+  const extra = over.length ? over.length * 32 + 14 : 0;
+  if (kind === 'pie'){
+    // the wedges: the outer radius is the disc, the inner one the hub; a label sits in the middle of its wedge
+    const Ro = tk('outer', 158), Ri = tk('inner', 46), Rm = (Ro + Ri) / 2, gap = tk('gap', 2.5), half = Ro + 10;
+    const cx = Math.max(half + 6, Math.min(at.x, innerWidth - half - 6)), cy = Math.max(half + 6, Math.min(at.y, innerHeight - half - 6 - extra));
+    m.style.left = (cx - half) + 'px'; m.style.top = (cy - half) + 'px'; m.style.width = 2 * half + 'px'; m.style.height = 2 * half + 'px';
+    const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'fm-disc'); svg.setAttribute('viewBox', `${-half} ${-half} ${2 * half} ${2 * half}`); svg.setAttribute('aria-hidden', 'true');
+    const P = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [(r * Math.cos(a)).toFixed(1), (r * Math.sin(a)).toFixed(1)]; };
+    let paths = `<circle class="fm-rim" r="${Ro + 6}"/>`;
+    slots.forEach((b, i) => {
+      const w = 360 / n, a0 = i * w - w / 2 + gap / 2, a1 = i * w + w / 2 - gap / 2, big = a1 - a0 > 180 ? 1 : 0;
+      const [x0, y0] = P(Ro, a0), [x1, y1] = P(Ro, a1), [x2, y2] = P(Ri, a1), [x3, y3] = P(Ri, a0);
+      paths += `<path class="fm-wedge" data-w="${i}" d="M${x0} ${y0}A${Ro} ${Ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${Ri} ${Ri} 0 ${big} 0 ${x3} ${y3}Z"/>`;
+      const [tx, ty] = P(Ro + 1, i * w); paths += `<circle class="fm-tick" data-w="${i}" cx="${tx}" cy="${ty}" r="2.4"/>`;
+    });
+    svg.innerHTML = paths; m.prepend(svg);
+    slots.forEach((b, i) => {
+      const deg = i * 360 / n, a = (deg - 90) * Math.PI / 180;
+      b.style.setProperty('--fm-x', Math.round(Math.cos(a) * Rm) + 'px'); b.style.setProperty('--fm-y', Math.round(Math.sin(a) * Rm) + 'px'); b.style.setProperty('--fm-i', i);
+      b.dataset.fmSlot = i; b.dataset.fmAngle = Math.round(deg); b.dataset.fmSide = 'mid'; b.style.maxWidth = Math.round(Math.min(104, 2 * Math.PI * Rm / n - 6)) + 'px';
+    });
+    c.style.setProperty('--fm-cx', cx + 'px'); c.style.setProperty('--fm-cy', cy + 'px');
+  } else if (kind === 'arc'){
+    // a hand of cards: they hang from a point below the pointer, so the fan arcs over the place you pressed. Near the
+    // top of the window the hand turns over and fans out below instead
+    const spread = tk('spread', 150), Rh = tk('radius', 230), lift = tk('lift', 64), cw = tk('card-w', 92), chh = tk('card-h', 104);
+    // the top card stands `lift` above the press, so the pointer is never under a card and the fan arcs over it
+    const up = at.y > lift + chh;
+    const half = Rh * Math.sin(Math.min(spread, 179) / 2 * Math.PI / 180) + cw;
+    const cx = Math.max(half + 4, Math.min(at.x, innerWidth - half - 4)), cy = up ? Math.min(at.y, innerHeight - 70 - extra) : Math.max(at.y, 10);
+    const px = cx, py = up ? cy - lift + Rh : cy + lift - Rh;   // the pivot the cards hang from
+    const H = Rh + chh;
+    m.style.left = (cx - half) + 'px'; m.style.top = (cy - H) + 'px'; m.style.width = 2 * half + 'px'; m.style.height = 2 * H + 'px';
+    m.classList.toggle('fm-arcdown', !up);
+    slots.forEach((b, i) => {
+      const t = n === 1 ? 0 : -spread / 2 + i * spread / (n - 1), a = (t - 90) * Math.PI / 180, s = up ? 1 : -1;
+      const x = px + Rh * Math.cos(a), y = py + s * Rh * Math.sin(a);
+      b.style.setProperty('--fm-x', Math.round(x - cx) + 'px'); b.style.setProperty('--fm-y', Math.round(y - cy) + 'px'); b.style.setProperty('--fm-i', i);
+      b.style.setProperty('--fm-rot', ((up ? t : -t) * .7).toFixed(1) + 'deg');
+      const deg = (Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90 + 360) % 360;
+      b.dataset.fmSlot = i; b.dataset.fmAngle = Math.round(deg); b.dataset.fmSide = 'mid'; b.style.maxWidth = cw + 'px';
+    });
+    c.style.setProperty('--fm-cx', cx + 'px'); c.style.setProperty('--fm-cy', cy + 'px');
+  } else {
+    slots.forEach((b, i) => {
+      const deg = i * 360 / n, a = (deg - 90) * Math.PI / 180;
+      // a wider ring left and right than up and down, because labels are wider than they are tall
+      const cx = Math.cos(a), side = cx > .3 ? 'right' : cx < -.3 ? 'left' : 'mid';
+      b.style.setProperty('--fm-x', Math.round(cx * R) + 'px'); b.style.setProperty('--fm-y', Math.round(Math.sin(a) * R) + 'px'); b.style.setProperty('--fm-i', i);
+      b.dataset.fmSlot = i; b.dataset.fmAngle = Math.round(deg); b.dataset.fmSide = side;
+    });
+    // the anchor is the pointer. Only the ring itself must fit: a label on the edge side is cut to the room there is.
+    // The menu's own box is the ring's (so "where is the menu" has an honest answer for a script or a screen reader)
+    const edge = R + num('edge', 102), hw = R + 96, hh = R + 34;
+    const cx = Math.max(edge, Math.min(at.x, innerWidth - edge)), cy = Math.max(hh, Math.min(at.y, innerHeight - hh - extra));
+    m.style.left = (cx - hw) + 'px'; m.style.top = (cy - hh) + 'px'; m.style.width = 2 * hw + 'px'; m.style.height = 2 * hh + 'px';
+    c.style.setProperty('--fm-cx', cx + 'px'); c.style.setProperty('--fm-cy', cy + 'px');
+    slots.forEach(b => { const x = parseFloat(b.style.getPropertyValue('--fm-x')), room = b.dataset.fmSide === 'left' ? cx + x - 6 : b.dataset.fmSide === 'right' ? innerWidth - (cx + x) - 6 : 2 * Math.min(cx + x, innerWidth - cx - x) - 12; b.style.maxWidth = Math.max(72, Math.min(184, room)) + 'px'; });
+  }
   // the pointer may already sit inside a wedge: nothing is pointed at until it has moved a little
   start = {x: at.x, y: at.y, t: Date.now(), armed: false};
   const first = slots.find(b => b.getAttribute('aria-disabled') !== 'true') || slots[0]; first && first.focus({preventScroll: true});
@@ -71,6 +125,7 @@ const say = m => {
   const on = a && m.contains(a) && a.matches('button'), off = on && a.getAttribute('aria-disabled') === 'true';
   h.textContent = !on ? '' : off ? (a.title || a.getAttribute('aria-description') || 'Not available here') : (a.querySelector('.tx') || a).textContent.trim();
   h.classList.toggle('fm-no', !!off);
+  const w = on ? a.dataset.fmSlot : null; m.querySelectorAll('.fm-disc [data-w]').forEach(p => p.classList.toggle('on', p.dataset.w === w));
 };
 // pointing: the wedge under the pointer takes focus; inside the dead zone nothing is chosen
 function point(m, x, y){
@@ -122,10 +177,10 @@ function dress(){
   try {
     plain(m);
     if (m.hidden){ m.style.removeProperty('max-width'); return; }
-    const asked = F.get('menu'), long = asked === 'radial' && items(m).length > Math.max(4, num('ring', 8)) + num('under', 8);
+    const asked = F.get('menu'), wheel = WHEELS.includes(asked), long = wheel && items(m).length > Math.max(4, num('ring', 8)) + num('under', 8);
     const form = m.querySelector('.dmin') || long ? 'list' : asked;
     m.dataset.fmForm = form;
-    if (form === 'radial') radial(m); else if (form === 'palette') palette(m); else if (form === 'strip') strip(m); else if (form === 'tiles') tiles(m);
+    if (WHEELS.includes(form)) radial(m, form); else if (form === 'palette') palette(m); else if (form === 'strip') strip(m); else if (form === 'tiles') tiles(m);
     if (form !== 'list') cue('open');
     if (form !== 'list' && !calm()){ m.classList.remove('fm-in'); void m.offsetWidth; m.classList.add('fm-in'); }
   } finally { Promise.resolve().then(() => { mine = false; }); }
@@ -133,6 +188,8 @@ function dress(){
 function watch(){
   const m = el(); if (!m || m.dataset.fmWatch) return; m.dataset.fmWatch = '1';
   new MutationObserver(recs => { if (mine) return; if (recs.every(r => r.type === 'childList' && [...r.addedNodes, ...r.removedNodes].every(n => n.nodeType === 1 && n.classList.contains('fm-lean')))) return; dress(); }).observe(m, {childList: true, attributes: true, attributeFilter: ['hidden']});
+  // a menu that grows after it opened (a next-step note, a longer list) is kept whole on the page
+  try { new ResizeObserver(() => { if (m.hidden || m.classList.contains('fm-radial') || m.dataset.fmForm === 'list') return; const r = m.getBoundingClientRect(); if (r.bottom > innerHeight - 6) m.style.top = Math.max(6, innerHeight - r.height - 6) + 'px'; }).observe(m); } catch (e) {}
   m.addEventListener('focusin', () => { say(m); mark(m); });
   m.addEventListener('pointermove', e => {
     if (!m.classList.contains('fm-radial') || (e.target.closest && e.target.closest('.fm-over'))) return;
@@ -164,12 +221,12 @@ function watch(){
     if ((form === 'strip' || form === 'tiles') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.key === 'ArrowLeft' && m.querySelector('[data-mi] .ic[data-ic="←"]'))){
       const L = items(m), i = L.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); L[(i + (e.key === 'ArrowRight' ? 1 : -1) + L.length) % L.length].focus({preventScroll: true});
     }
-    if (form === 'radial' && document.activeElement && document.activeElement.hasAttribute('data-fm-slot') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || (e.key === 'Tab' && !m.querySelector('.fm-over')))){
+    if (WHEELS.includes(form) && document.activeElement && document.activeElement.hasAttribute('data-fm-slot') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || (e.key === 'Tab' && !m.querySelector('.fm-over')))){
       const L = [...m.querySelectorAll('[data-fm-slot]')], i = L.indexOf(document.activeElement), d = e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
       e.preventDefault(); e.stopPropagation(); L[((i < 0 ? 0 : i + d) + L.length) % L.length].focus({preventScroll: true}); cue('tick'); return;
     }
     if (e.key === 'Tab' && form !== 'list' && form !== 'palette'){ e.preventDefault(); e.stopPropagation(); const L = items(m).filter(b => b.offsetParent), i = L.indexOf(document.activeElement); L.length && L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus({preventScroll: true}); return; }
-    if (form === 'radial' && document.activeElement && document.activeElement.classList.contains('fm-more') && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')){ e.preventDefault(); e.stopPropagation(); document.activeElement.click(); }
+    if (WHEELS.includes(form) && document.activeElement && document.activeElement.classList.contains('fm-more') && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')){ e.preventDefault(); e.stopPropagation(); document.activeElement.click(); }
   }, true);
 }
 watch(); document.addEventListener('DOMContentLoaded', watch); window.addEventListener('load', watch);

@@ -767,3 +767,37 @@ at,by,item,attr,value
 2026-12-12T23:12:08Z,claude/approach-diagrams,fork:readme-diagrams,why,"README keeps one-store, data-and-meaning and the tile map; the loop and same-label live on the Approach page"
 2026-12-12T23:12:08Z,claude/approach-diagrams,fork:readme-diagrams,status,chosen
 2026-12-12T23:12:08Z,claude/approach-diagrams,fork:readme-diagrams/one-store,verdict,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,ask,How should a fan-of-cards right-click menu lay its cards so they still read?
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,where,branch:claude/rooms-one-up
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,area,studio-ux
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,stakes,reversible
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,status,open
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,label,"A wide hand: 150 degrees, cards turned the full angle"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,depth,built
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,evidence,"file:semantic-layer/ux/forms/menu.js (first take, screenshots in thread)"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,label,"A narrower hand: 96 degrees on a 320px arc, cards turned 70% of their angle, top card above the press"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,depth,shipped
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,evidence,file:semantic-layer/ux/forms/test_rooms.js
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,label,"Pills along a rainbow arc, unrotated"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,depth,sketched
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,chose,narrow-96
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,why,At 150 degrees the end cards read sideways; at 96 every label reads and the hand still reads as a hand
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,status,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,verdict,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,verdict,data
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,verdict,saved
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,revisit_if,a room wants a fan with more than eight items
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,ask,Where does a field's rich card go in the heads-up hover form?
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,where,branch:claude/rooms-one-up
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,area,studio-ux
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,stakes,reversible
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,status,open
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,label,A wide three-column panel along the bottom
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,depth,built
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,label,"A 560px card above the bottom readout, labelled TARGET LOCK"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,depth,shipped
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,chose,low-card
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,why,The three columns balanced into mostly empty space and covered the chart
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,status,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,verdict,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,verdict,data

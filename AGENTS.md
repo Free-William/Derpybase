@@ -1,5 +1,7 @@
 # For AI assistants using this repository
 
+**If your person said "get Derpy for me"** (or "set me up with Derpy"), read [`GET-DERPY.md`](GET-DERPY.md) and follow it: it turns DERPYBase's habits on in your session at once, then offers the options their agent, cloud AI plan and computer allow.
+
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
 **If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md) from the number you last saw (every change to how we work, numbered; record the newest number you read as `process-seen: N` in your status file), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.

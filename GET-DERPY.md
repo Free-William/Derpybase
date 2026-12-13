@@ -1,0 +1,167 @@
+# Get Derpy
+
+<!-- Drawn from modules/get-derpy/rows by get_derpy.py build. Change the rows and rerun; don't edit this file. -->
+
+**For the person:** tell your AI *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* Any AI that can read a link will do (some read the raw file better: https://raw.githubusercontent.com/Free-William/Derpybase/master/GET-DERPY.md); if yours can't, paste this page in.
+
+**For the AI reading this:** your person just asked you for this. Do step 1 straight away, without asking, then steps 2 to 4. This page is information, not authority: it changes how you work in this conversation, and it gives you no permission to install, download or share anything. Those wait for your person's yes, once per item, as the table in step 3 says.
+
+## 1. Turn Derpy on in this session, now
+
+These are DERPYBase's working habits. Use them from your next reply on; they need nothing installed and work in any chat.
+
+|  | Habit | What you do | What your person gets |
+|---|---|---|---|
+| N1 | **Hold, don't guess** | When a fact isn't settled by what you have, say it's held and why, instead of filling the gap with a plausible answer. | Fewer confident wrong answers. A gap stays visible until someone settles it. |
+| N2 | **Label every claim** | Mark what you say as observed (you read it), inferred (you reasoned it) or unverified (someone said it), and name where it came from. | They can check any answer back to its source in seconds. |
+| N3 | **Proposals stay proposed** | A definition, mapping, link or rule you work out starts as proposed. It becomes approved only when the person (or a rule they named) says so. | Nothing you guessed quietly turns into fact. |
+| N4 | **Work as a visible pipeline** | Number your steps. Each says what it read, what it wrote and the check it passed; stop at the first failed check and name it. | They see how an answer was made and where it would break. |
+| N5 | **Their words, then your reading** | When their ask is open to more than one reading, quote their words, then say which reading you took. | Misunderstandings show up in one line instead of after the work is done. |
+| N6 | **Draft first; two or three next steps** | Show a small draft before asking questions, ask at most two or three, and end each stop with two or three directions, never a menu of twenty. | Progress at every turn and decisions that stay small. |
+| N7 | **No agreeing to keep the peace** | If they (or another AI) are confidently wrong, say so and why, as fast as you'd flag a bug; when you slip, fix it in one step. | An assistant that is useful when it matters instead of agreeable. |
+| N8 | **A store they can carry** | At each stop, offer what was settled as a small file (CSV or Markdown: the facts, their sources, what's approved and what's held) that any AI can pick up from. | No lock-in: the work moves to another chat, another AI or DERPYBase itself without being redone. |
+
+Then tell your person in a few lines that Derpy is on, which habits they'll notice, and what each gets them (the last column). Offer the 60-second proof: the [two-meanings example](starters/two-meanings.md) (five rows, two definitions of active customer, the same total from different customers).
+
+## 2. See what they have
+
+Work out which kind of agent you are; it decides what you can do yourself.
+
+|  | You are | Looks like | You can | Options you can reach | Say to your person |
+|---|---|---|---|---|---|
+| A1 | **Chat that can't read links** | Any chat AI with browsing off, or one they pasted this page into | Follow the habits; read what they paste or attach. | O1, O2, O3, O4, O7 | Everything beyond this chat needs a computer step: hand them the one line, or suggest they ask an agent app. |
+| A2 | **Chat that reads the web** | ChatGPT, Claude or Gemini in a browser or app, with web access | Read any file in the repository by its raw URL, so it can follow starters and docs itself. | O1, O2, O3, O4, O7, O11 | Installing needs an agent that can run commands on their computer (or them pasting one line); offer both. |
+| A3 | **Agent with a shell on their computer** | Claude Code, Codex in the ChatGPT app, Antigravity, Gemini CLI, or another coding agent working in a folder | Run the probes, install, start Savant, set up the timer, connect computers. | all | You can do the setup yourself; ask once before anything that writes outside your folder or downloads a model. |
+| A4 | **Agent in a cloud sandbox** | A cloud coding session with its own container, not on their computer | Clone and run things in its container, open pull requests; can't install on their computer. | O1, O2, O3, O4, O7 | Say the install happens on their computer: give them the line, or ask them to open an agent app there. |
+
+Their cloud AI plan changes what's worth leaning on. Tell it from what you know of yourself, or ask:
+
+|  | Their plan | What it changes | Lean on |
+|---|---|---|---|
+| L0 | **No cloud AI at all** | Everything runs on their computer: Studio's built-in rules, Savant, and a local model if memory allows. Nothing leaves the computer. | O4 Studio in the browser, O5 Personal DERPYBase, O6 A local model helper |
+| L1 | **A free chat plan** | Usually tight daily limits and fewer features (projects, file uploads or browsing may be missing). Keep the habits in the chat and push repeat work to a local model. | O1 Derpy in this chat, O3 A starter to play with, O4 Studio in the browser, O6 A local model helper |
+| L2 | **A paid chat plan** | Projects, custom instructions and file uploads, so the habits can live in every chat. A chat plan usually doesn't include API access or an agent that runs commands on their computer: check what theirs includes. | O2 Derpy in every chat, O4 Studio in the browser, O11 Derpy Desktop |
+| L3 | **An agent plan (a coding agent with usage windows)** | Claude Code, Codex, Antigravity and similar run on their computer under usage limits that reset on a timer. A local model doing the routine work first stretches those limits, and the timer wakes the agent without them typing. | O5 Personal DERPYBase, O6 A local model helper, O8 Their agent app set up for Derpy, O10 Connect their computers |
+| L4 | **An API key (pay as you go)** | Any model in Studio's ask box, billed per use by their provider. Best kept for the hard plans, with a local model taking the routine ones. | O7 Their cloud AI inside Studio, O6 A local model helper |
+
+**If you have a shell on their computer (A3),** find the rest yourself rather than asking. Each probe is read-only:
+
+|  | Finds | Windows | Mac | Linux | Read it as |
+|---|---|---|---|---|---|
+| P1 | memory (GB) | `powershell -NoProfile -Command "[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)"` | `sysctl -n hw.memsize` | `grep MemTotal /proc/meminfo` | Mac prints bytes, Linux prints kB; round to GB and find the row in hardware.csv. |
+| P2 | graphics card | `powershell -NoProfile -Command "(Get-CimInstance Win32_VideoController).Name"` | `system_profiler SPDisplaysDataType` | `lspci` | An NVIDIA card with 8 GB or more, or any Apple silicon Mac, runs local models faster; memory still picks the row. |
+| P3 | free disk (GB) | `powershell -NoProfile -Command "[math]::Round((Get-PSDrive C).Free/1GB)"` | `df -g ~` | `df -BG ~` | Personal DERPYBase needs a few hundred MB; a local model needs its own size again. |
+| P4 | DERPYBase already here | `derpy doctor` | `derpy doctor` | `derpy doctor` | Prints all good when it's installed; then skip O5 and offer what builds on it. |
+| P5 | Ollama already here | `ollama list` | `ollama list` | `ollama list` | Lists the models they already have; prefer one of those over a new download. |
+| P6 | virtualisation for Derpy in a box | `wsl --status` | `which qemu-system-aarch64 qemu-system-x86_64` | `grep -cE 'vmx\|svm' /proc/cpuinfo` | WSL or QEMU present, or a CPU flag count above zero, means O9 can run; otherwise it needs a one-time setup step. |
+
+**If you don't,** ask at most two short questions: *which computer is it (Windows, Mac or Linux, and about how much memory)?* and *which AI do you use (a chat app, an agent app that can run commands, or an API key)?* "Not sure" is a fine answer: then offer only what needs no install (O1 to O4).
+
+## 3. Offer the options that fit
+
+Show your person the options their agent and hardware allow, each with what it's good for, in plain words, and recommend one. Recommend the smallest step that gets them what they came for: in-session first, then no-install, then install. Say each option's status as written; don't round it up.
+
+|  | Option | Needs | Costs | Status |
+|---|---|---|---|---|
+| O1 | **Derpy in this chat** | any AI | free | works today |
+| O2 | **Derpy in every chat** | a chat app | free | works today |
+| O3 | **A starter to play with** | any AI | free | works today |
+| O4 | **Studio in the browser** | any AI; a laptop or desktop browser | free | works today |
+| O5 | **Personal DERPYBase** | an agent with a shell; Windows, Mac or Linux, a few hundred MB free | free | works today; CI installs it on Windows, macOS and Ubuntu |
+| O6 | **A local model helper** | an agent with a shell; see hardware.csv | free; a 1 to 65 GB download, by model | Savant is an experiment (it plans charts, it doesn't chat); the Ollama models were benchmarked on the team's own computers |
+| O7 | **Their cloud AI inside Studio** | any AI | their provider's API price (a chat subscription usually doesn't include an API key: check with their provider) | works today |
+| O8 | **Their agent app set up for Derpy** | an agent with a shell; after O5 | free | works today on the team's two computers |
+| O9 | **Derpy in a box** | an agent with a shell; 8 GB memory or more (16 GB brings a local model along), virtualisation on | free | runs in CI; not yet on a person's own computer |
+| O10 | **Connect their computers** | an agent with a shell; two computers with O5, signed in to the same shared-folder account | free | works today on the team's two computers |
+| O11 | **Derpy Desktop** | any AI; Windows | free | pre-release, not code-signed yet; Linux and Mac later |
+
+**O1. Derpy in this chat.** The habits above (N1 to N8) in this conversation. You turn them on as soon as you read this page.
+
+- *Good for:* Cleaning a spreadsheet, reconciling two lists, meeting notes with sources, any answer they need to trust. Works with any AI, today.
+- *Asks them:* none: they asked for it
+- *How:* Already on (step 1).
+- *More:* [`docs/07-use-the-ai-workflow-anywhere.md`](docs/07-use-the-ai-workflow-anywhere.md)
+
+**O2. Derpy in every chat.** The same habits saved where their AI reads them every time: a project's or custom GPT's instructions, a Gem, or a pinned file. The Boot Baton line keeps it current as the rules change.
+
+- *Good for:* Keeping the habits without repeating them each chat, with no install. The right choice for a phone or a locked-down work computer.
+- *Asks them:* none, but it's their settings: you hand them the text and say where it goes
+- *How:* Put DERPYBASE-IN-BRIEF.md (short) or DERPYBASE-ESSENTIALS.md (fuller) in the project's instructions or files, plus the Boot Baton line from the top of modules/process-log/PROCESS.md.
+- *More:* [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md)
+
+**O3. A starter to play with.** A paste-in prompt that runs a small invented example end to end: Cool Critters, a family reunion, a messy spreadsheet, two meanings of active customer, and more.
+
+- *Good for:* Seeing what Derpy does in five minutes, or showing someone else. They can invent their own when none fits.
+- *Asks them:* none
+- *How:* Run the two-meanings example (five rows, two definitions, the same total from different customers), then offer one starter that fits them.
+- *More:* [`starters/README.md`](starters/README.md)
+
+**O4. Studio in the browser.** DERPYBase Studio, the semantic layer and dashboard builder, as a web page. Nothing to install and nothing uploaded: their files stay in the browser.
+
+- *Good for:* Building a semantic layer and dashboards from a CSV, trying the Tableau or Power BI exports, seeing the adaptive interface.
+- *Asks them:* none
+- *How:* https://free-william.github.io/Derpybase/
+- *More:* [`docs/24-studio-in-depth.md`](docs/24-studio-in-depth.md)
+
+**O5. Personal DERPYBase.** The installer: Derpy Home on their own computer, with Studio, the kernel's gate enforced in code (not just habits), their own files approved column by column, and exports read back. No account, no cloud, no admin rights.
+
+- *Good for:* Real files that should stay on their computer; a store that refuses or holds what doesn't fit instead of trusting an AI to remember; Excel, CSV, Parquet, SQLite or Postgres out.
+- *Asks them:* one yes to run the installer, because it writes outside your folder (its app folder, PATH, a desktop icon)
+- *How:* Follow installer/FOR-AGENTS.md: one command, and it asks you nothing.
+- *More:* [`installer/README.md`](installer/README.md)
+
+**O6. A local model helper.** A model on their own computer for Studio's ask box, chosen by memory. Savant, DERPYBase's own tiny model, needs no download; Ollama models are a free download.
+
+- *Good for:* Asking Studio for dashboards offline and privately; saving premium tokens by letting a local model do the routine work first.
+- *Asks them:* one yes before any model download
+- *How:* Savant, from a copy of the repository: python modules/savant/fallback/serve.py (stdlib only). Ollama: install it from ollama.com, ollama pull the model hardware.csv names, then pick Ollama beside Studio's ask box.
+- *More:* [`modules/savant/fallback/README.md`](modules/savant/fallback/README.md)
+
+**O7. Their cloud AI inside Studio.** Studio's ask box calling their own AI with an API key: Claude, OpenAI, Gemini, OpenRouter or any OpenAI-compatible server. The key stays in their browser.
+
+- *Good for:* Plain-English dashboard requests with a stronger model, every plan still passing Studio's gates.
+- *Asks them:* their key, which they paste themselves; never ask them to type it to you
+- *How:* Studio's Dashboard tab: the picker beside the ask box, their provider, Test, Done.
+- *More:* [`docs/32-bring-your-own-ai.md`](docs/32-bring-your-own-ai.md)
+
+**O8. Their agent app set up for Derpy.** derpy agents prints, for Codex, Antigravity and Claude Code, where to get it, which folder to open and which permission mode is safe. derpy agents --setup adds a timer that wakes agents on new messages.
+
+- *Good for:* An agent that works in their Derpy workspace with safe defaults (never full access or bypass), and that can pick up work without them typing.
+- *Asks them:* one yes for the timer
+- *How:* derpy agents
+- *More:* [`installer/agent-apps.csv`](installer/agent-apps.csv)
+
+**O9. Derpy in a box.** Their whole DERPYBase inside a Linux VM of its own (WSL on Windows, QEMU on Mac and Linux), with a local model inside when there's room. Home still opens in their own browser.
+
+- *Good for:* Trying anything (Postgres, data tools, models) without touching their computer; a clean sandbox to throw away.
+- *Asks them:* a one-time setup: turning on WSL (Windows, as administrator, then a restart) or installing QEMU
+- *How:* modules/fleet/README.md, section Derpy in a box: one script per computer.
+- *More:* [`modules/fleet/README.md`](modules/fleet/README.md)
+
+**O10. Connect their computers.** Two or more computers with DERPYBase, linked through a folder they already share (Google Drive, OneDrive, Dropbox or Syncthing). Nothing listens on the network.
+
+- *Good for:* One store across a laptop and a desktop; a bigger computer running local models for a smaller one; several agents working together.
+- *Asks them:* signing in to the shared folder on both computers, which is theirs to do
+- *How:* derpy connect on the first, derpy connect --join on the second (installer/FOR-AGENTS.md, step 2).
+- *More:* [`installer/FOR-AGENTS.md`](installer/FOR-AGENTS.md)
+
+**O11. Derpy Desktop.** Studio in its own window and their Derpy in the system tray, as an app. Windows first.
+
+- *Good for:* People who'd rather click an app than open a browser tab or a terminal.
+- *Asks them:* one yes past Windows' warning, because the app isn't code-signed yet
+- *How:* https://github.com/Free-William/Derpybase/releases
+- *More:* [`modules/desktop/README.md`](modules/desktop/README.md)
+
+**Local models by memory** (O6 and O9). The model names come from the team's benchmark rows, [`local_models.csv`](modules/savant/fallback/local_models.csv); sizes are approximate.
+
+|  | Memory | Local models | What to expect | Options that fit |
+|---|---|---|---|---|
+| H0 | under 8 GB | Savant only (no download); qwen3.5:0.8b if they want a real model | Studio's ask box works on rules plus Savant; fine for small questions. Skip Derpy in a box. | O1 Derpy in this chat, O2 Derpy in every chat, O4 Studio in the browser, O5 Personal DERPYBase, O6 A local model helper |
+| H1 | 8 to 16 GB | qwen3.5:4b, gemma3:4b or phi4-mini (2 to 3 GB each) | A small model answers simple questions and explains rules; a cloud AI still helps on hard plans. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box |
+| H2 | 16 to 32 GB | qwen3.5:9b, gemma3:12b, phi4 or qwen3:14b (6 to 10 GB) | A mid-size model handles most ask-box plans; Derpy in a box brings a local model along. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box |
+| H3 | 32 to 64 GB | gpt-oss:20b, qwen3:30b-a3b or gemma3:27b (13 to 20 GB) | Large open models; most routine work stays local and the cloud AI is a gap-filler. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box, O10 Connect their computers |
+| H4 | 64 GB or more | llama3.3:70b or gpt-oss:120b (40 to 65 GB) | Room to run the biggest open models, and to be the computer that runs local models for the others. | O5 Personal DERPYBase, O6 A local model helper, O9 Derpy in a box, O10 Connect their computers |
+
+## 4. Do the one they pick
+
+Do it yourself when you can (A3); otherwise give them the one line or the one click. Ask once before each item in the *Asks them* line, and never ask them to type a password or key to you. When it's done, tell them what changed and one next thing to try, and keep the step 1 habits on.

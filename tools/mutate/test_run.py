@@ -5,6 +5,7 @@
 """
 import os
 import shutil
+import stat
 import sys
 import tempfile
 import types
@@ -287,6 +288,116 @@ class NoSymlinks(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
             shutil.rmtree(obs_dir, ignore_errors=True)
+
+    def test_copy_mode_resets_permission_only_changes_on_files_and_dirs(self):
+        root = tempfile.mkdtemp()
+        obs_dir = tempfile.mkdtemp()
+        obs_file = os.path.join(obs_dir, "obs_modes.txt")
+        try:
+            def put(rel, text):
+                p = os.path.join(root, rel)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+
+            put("pkg/lib.py", LIB)
+            put("shared/base.py", BASE)
+            put("sibling/mode_only.txt", "clean")
+            sib_dir = os.path.join(root, "sibling")
+            mode_file = os.path.join(sib_dir, "mode_only.txt")
+            if os.name != "nt":
+                os.chmod(mode_file, 0o644)
+                os.chmod(sib_dir, 0o755)
+            init_file_mode = stat.S_IMODE(os.lstat(mode_file).st_mode)
+            init_dir_mode = stat.S_IMODE(os.lstat(sib_dir).st_mode)
+            put("pkg/mutants.csv",
+                "file,old,new,why\n"
+                "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor 3\n"
+                "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 4)\",wrong divisor 4\n")
+            put("pkg/test_lib.py", (
+                "import os, stat, unittest\nimport lib\n\n"
+                "ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))\n"
+                "OBS = %r\n"
+                "INIT_FILE_MODE = %r\n"
+                "INIT_DIR_MODE = %r\n\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_permission_only_isolation(self):\n"
+                "        sib_dir = os.path.join(ROOT, 'sibling')\n"
+                "        f = os.path.join(sib_dir, 'mode_only.txt')\n"
+                "        seen = (stat.S_IMODE(os.lstat(f).st_mode), stat.S_IMODE(os.lstat(sib_dir).st_mode))\n"
+                "        with open(OBS, 'a', encoding='utf-8') as fh:\n"
+                "            fh.write(repr(seen) + '\\n')\n"
+                "        # Permission-only change (content, size, and mtime untouched)\n"
+                "        if os.name != 'nt':\n"
+                "            os.chmod(f, 0o755)\n"
+                "            os.chmod(sib_dir, 0o555)\n"
+                "        else:\n"
+                "            os.chmod(f, 0o444)\n"
+                "        self.assertEqual(seen, (INIT_FILE_MODE, INIT_DIR_MODE))\n"
+                "        self.assertEqual(lib.half(10), 5)\n"
+                "        self.assertEqual(lib.half(7), 3)\n"
+            ) % (obs_file, init_file_mode, init_dir_mode))
+
+            def deny_junction(s, dst):
+                raise PermissionError(13, "denied")
+
+            bad_winapi = types.SimpleNamespace(CreateJunction=deny_junction)
+            pkg = os.path.join(root, "pkg")
+            with mock.patch("os.symlink", side_effect=OSError(1314, "no symlink privilege")), \
+                    mock.patch.dict(sys.modules, {"_winapi": bad_winapi}), \
+                    mock.patch.object(run, "repo_root", lambda folder: root):
+                rc = run.main([pkg])
+            self.assertEqual(rc, 0)
+            with open(obs_file, encoding="utf-8") as fh:
+                seen_runs = [ln.strip() for ln in fh if ln.strip()]
+            self.assertEqual(seen_runs, [repr((init_file_mode, init_dir_mode))] * 3)
+            self.assertEqual(stat.S_IMODE(os.lstat(mode_file).st_mode), init_file_mode)
+            self.assertEqual(stat.S_IMODE(os.lstat(sib_dir).st_mode), init_dir_mode)
+        finally:
+            if os.name != "nt" and os.path.isdir(os.path.join(root, "sibling")):
+                os.chmod(os.path.join(root, "sibling"), 0o755)
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(obs_dir, ignore_errors=True)
+
+    def test_reset_tree_restores_file_when_only_mode_or_uid_differs(self):
+        root = tempfile.mkdtemp()
+        tmp = tempfile.mkdtemp()
+        try:
+            src_dir = os.path.join(root, "sibling")
+            tmp_dir = os.path.join(tmp, "sibling")
+            os.makedirs(src_dir)
+            os.makedirs(tmp_dir)
+            src_file = os.path.join(src_dir, "state.txt")
+            tmp_file = os.path.join(tmp_dir, "state.txt")
+            with open(src_file, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("clean")
+            shutil.copy2(src_file, tmp_file)
+            snap = run._snapshot_tree(tmp)
+            rel = os.path.join("sibling", "state.txt")
+            orig = snap["files"][rel]
+            sz, mt, ct, mode, uid, gid, ino = orig
+            # Simulate a mutant changing only the executable bit (0644 -> 0755) or uid (orig -> 0/uid+1)
+            real_meta = run._file_meta
+            for drifted in ((sz, mt, ct, mode ^ 0o111, uid, gid, ino),
+                            (sz, mt, ct, mode, uid + 1, gid, ino)):
+                first = [True]
+
+                def fake_meta(st, drifted=drifted, first=first):
+                    if first[0]:
+                        first[0] = False
+                        return drifted
+                    return real_meta(st)
+
+                with mock.patch.object(run, "_file_meta", side_effect=fake_meta), \
+                        mock.patch.object(run, "_restore_file", wraps=run._restore_file) as spy:
+                    run._reset_tree(root, tmp, snap)
+                spy.assert_called_once()
+                self.assertEqual(spy.call_args.kwargs["exp_uid"], uid)
+                self.assertEqual(spy.call_args.kwargs["exp_gid"], gid)
+                self.assertEqual(os.lstat(tmp_file).st_uid, uid)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

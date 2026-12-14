@@ -50,6 +50,11 @@ class OSGates(unittest.TestCase):
         self.assertFalse(ok2)
         self.assertIn("CRLF", detail2)
 
+        row_no_lf = dict(row_ok, id="demo-no-lf", check_path="")
+        ok3, detail3, _ = cg.run_gate(row_no_lf, repo=d, lf_only=True)
+        self.assertFalse(ok3)
+        self.assertIn("no LF check_path", detail3)
+
     def test_unknown_gate_id_and_empty_selection_fail_nonzero(self):
         err = io.StringIO()
         with redirect_stderr(err):
@@ -69,6 +74,20 @@ class OSGates(unittest.TestCase):
             rc_empty = cg.main(["--self-contained", "--only", "mod-savant"])
         self.assertEqual(rc_empty, 2)
         self.assertIn("0 gates", err_empty.getvalue())
+
+        # Valid ID without a check_path in --check-lf-only mode must fail non-zero instead of passing vacuously
+        err_lf = io.StringIO()
+        with redirect_stderr(err_lf):
+            rc_lf = cg.main(["--check-lf-only", "--only", "mutate-runner"])
+        self.assertEqual(rc_lf, 2)
+        self.assertIn("0 gates", err_lf.getvalue())
+
+        out_lf_list = io.StringIO()
+        with redirect_stdout(out_lf_list):
+            rc_lf_list = cg.main(["--check-lf-only", "--list"])
+        self.assertEqual(rc_lf_list, 0)
+        self.assertIn("studio-embed-lf", out_lf_list.getvalue())
+        self.assertNotIn("mutate-runner", out_lf_list.getvalue())
 
         out_list = io.StringIO()
         with redirect_stdout(out_list):

@@ -22,6 +22,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 import zipfile
 from pathlib import Path
 
@@ -749,6 +750,98 @@ class Link(unittest.TestCase):
         self.assertIn("never approval", readme)
         self.assertIn("Process/requests/", readme)
         self.assertTrue((work / "team" / "Process" / "requests" / "2026-12-08-new-chart-will.md").exists())
+
+    def test_cloud_shortcuts_and_unreadable_files_never_block_team_mirror(self):
+        a = self.join("a", "beast")
+        work = self.d / "wg"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        existing = root / "Discussions" / "existing.md"
+        existing.write_text("good copy\n")
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual((work / "team" / "Discussions" / "existing.md").read_text(), "good copy\n")
+        gdoc = root / "Process" / "requests" / "2026-12-14-challenge.gdoc"
+        readable = root / "Process" / "requests" / "2026-12-14-readable.md"
+        locked = root / "Process" / "requests" / "2026-12-14-locked.md"
+        good_h = root / "Process" / "handoffs" / "good.md"
+        bad_py = root / "Process" / "handoffs" / "unreadable.py"
+        later = root / "Discussions" / "2026-12-14-later-post.md"
+        gdoc.write_text('{"url": "https://docs.google.com/document/d/example"}')
+        readable.write_text("# Readable request\nbody\n")
+        locked.write_text("# Locked on DriveFS\n")
+        good_h.write_text("# Good handoff\n")
+        bad_py.write_text("x = 1\n")
+        later.write_text("# Later discussion\n")
+        existing.write_text("updated copy\n")
+        now = time.time()
+        os.utime(gdoc, (now + 30, now + 30))              # newest in Process/requests/, hit first
+        os.utime(locked, (now + 20, now + 20))
+        os.utime(readable, (now + 10, now + 10))
+        os.utime(existing, (now + 15, now + 15))
+        self._old(bad_py)
+        real_copy2 = self.c.shutil.copy2
+        real_code_in = self.c._code_in
+
+        def flaky_copy2(src, dst, *args, **kwargs):
+            name = Path(src).name
+            if name == "2026-12-14-challenge.gdoc":
+                raise AssertionError("cloud shortcut must be skipped before copy2")
+            if name == "2026-12-14-locked.md":
+                raise OSError(22, "Invalid argument")
+            if name == "existing.md":
+                Path(dst).write_text("partial corrupt")
+                raise OSError(22, "Invalid argument")
+            return real_copy2(src, dst, *args, **kwargs)
+
+        def flaky_code_in(cfg, rows, rt, mir, p, seen, kind):
+            if p.name == "unreadable.py":
+                raise OSError(5, "Input/output error")
+            return real_code_in(cfg, rows, rt, mir, p, seen, kind)
+
+        with unittest.mock.patch.object(self.c.shutil, "copy2", side_effect=flaky_copy2), \
+                unittest.mock.patch.object(self.c, "_code_in", side_effect=flaky_code_in):
+            r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertFalse((work / "team" / "Process" / "requests" / "2026-12-14-challenge.gdoc").exists())
+        self.assertFalse((work / "team" / "Process" / "requests" / "2026-12-14-locked.md").exists())
+        self.assertTrue((work / "team" / "Process" / "requests" / "2026-12-14-readable.md").exists())
+        self.assertTrue((work / "team" / "Process" / "handoffs" / "good.md").exists())
+        self.assertTrue((work / "team" / "Process" / "BUS.md").exists())
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-14-later-post.md").exists())
+        self.assertEqual((work / "team" / "Discussions" / "existing.md").read_text(), "good copy\n")
+        self.assertFalse((work / "team" / "Discussions" / "existing.md.tmp").exists())
+        for rel in ("Process/requests/2026-12-14-challenge.gdoc", "Process/requests/2026-12-14-locked.md",
+                    "Process/handoffs/unreadable.py", "Discussions/existing.md"):
+            self.assertIn(rel, r["skipped"])
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertTrue(any("2026-12-14-challenge.gdoc" in b and "gdoc shortcut" in b and "not mirrored" in b
+                            for b in bodies))
+        self.assertNotIn("gdoc", self.c.allowed_exts({"agent_files": "text|table|picture|patch|code"}))
+
+    def test_transient_read_error_in_announce_drops_retries_next_check(self):
+        a = self.join("a", "beast")
+        work = self.d / "wa"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        flaky = root / "Discussions" / "2026-12-14-flaky.md"
+        ok = root / "Discussions" / "2026-12-14-ok.md"
+        flaky.write_text("# Flaky recovered\n")
+        ok.write_text("# Ok first time\n")
+        real_first = self.c._first_line
+        fail_flaky = [True]
+
+        def flaky_first(p):
+            if p.name == "2026-12-14-flaky.md" and fail_flaky[0]:
+                raise OSError(13, "locked during sync")
+            return real_first(p)
+
+        with unittest.mock.patch.object(self.c, "_first_line", side_effect=flaky_first):
+            r1 = self.c.team_sync(a, work, derpy_home=self.d / "a")
+            fail_flaky[0] = False
+            r2 = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual(r1["announced"], ["Discussions/2026-12-14-ok.md"])
+        self.assertEqual(r2["announced"], ["Discussions/2026-12-14-flaky.md"])
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertTrue(any("2026-12-14-flaky.md" in b and "Flaky recovered" in b for b in bodies))
 
     def test_where_each_part_lives_is_a_row(self):
         a = self.join("a", "beast")

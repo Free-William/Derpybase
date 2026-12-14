@@ -16,3 +16,546 @@ odalys,stress_max,9,rules,no
 odalys,trauma_max,4,rules,no
 odalys,removes,"Wet paperwork on Desk 7",premise,no
 odalys,introduces,"Everyone wants their desk moved into the patch, and the Archive below gets the rain",premise,no
+clem-tuck,heritage,Lobby family: three generations behind the Inquiries window,heritage,yes
+clem-tuck,background,Trade: ran the post room before the window,background,no
+clem-tuck,action:sway,2,playbook,no
+clem-tuck,action:consort,1,playbook,no
+clem-tuck,action:consort,1,background,no
+clem-tuck,action:study,1,heritage,no
+clem-tuck,action:command,1,free,no
+clem-tuck,action:finesse,1,free,no
+clem-tuck,special_ability,Trust in Me (reskin: people she has already helped),playbook,no
+clem-tuck,friend,ida,playbook,no
+clem-tuck,rival,tobias,playbook,yes
+clem-tuck,vice,"Obligation: brings a cake to every retirement, including the ones nobody else remembered",vice,no
+clem-tuck,look,"Ink on one cuff, reading glasses on a ribbon, an apron with too many pockets",look,no
+honora-vellum,heritage,Cellar family: archivists who have never thrown a page away,heritage,yes
+honora-vellum,background,Academic: trained in paper conservation,background,no
+honora-vellum,action:attune,2,playbook,no
+honora-vellum,action:study,1,playbook,no
+honora-vellum,action:study,1,background,no
+honora-vellum,action:tinker,1,heritage,no
+honora-vellum,action:survey,1,free,no
+honora-vellum,action:consort,1,free,no
+honora-vellum,special_ability,"Ghost Mind (reskin: the faint ink of erased words, not ghosts)",playbook,no
+honora-vellum,friend,ida,playbook,no
+honora-vellum,rival,clerk,playbook,yes
+honora-vellum,vice,Weird: presses flowers between rejected patents and catalogues them,vice,no
+honora-vellum,look,"Cotton gloves, a loupe on a chain, tweezers behind one ear",look,no
+dunstan-gage,heritage,Boiler-room family: the people who get called when the pipes sing,heritage,yes
+dunstan-gage,background,Labor: plumber's apprentice,background,no
+dunstan-gage,action:tinker,2,playbook,no
+dunstan-gage,action:wreck,1,playbook,no
+dunstan-gage,action:wreck,1,background,no
+dunstan-gage,action:survey,1,heritage,no
+dunstan-gage,action:study,1,free,no
+dunstan-gage,action:skirmish,1,free,no
+dunstan-gage,special_ability,"Saboteur (reskin: breaks things on purpose, quietly, to see how they fail)",playbook,no
+dunstan-gage,friend,calloway,playbook,no
+dunstan-gage,rival,odalys,playbook,yes
+dunstan-gage,vice,"Luxury: a new set of calipers every payday, whether or not the old ones were wrong",vice,no
+dunstan-gage,look,"Rubber apron, rolled sleeves, a pencil stub and a pressure gauge on a lanyard",look,no
+linnet-mallow,heritage,Roof-garden family: kept the rain barrels when the roof was the only place it rained,heritage,yes
+linnet-mallow,background,Law: former claims examiner,background,no
+linnet-mallow,action:hunt,2,playbook,no
+linnet-mallow,action:survey,1,playbook,no
+linnet-mallow,action:survey,1,heritage,no
+linnet-mallow,action:study,1,background,no
+linnet-mallow,action:prowl,1,free,no
+linnet-mallow,action:attune,1,free,no
+linnet-mallow,special_ability,"Scout (reskin: tracks clouds, drips and draughts to their source)",playbook,no
+linnet-mallow,friend,calloway,playbook,no
+linnet-mallow,rival,tobias,playbook,yes
+linnet-mallow,vice,"Gambling: bets on which explanation wins, and pays up cheerfully when she's wrong",vice,no
+linnet-mallow,look,"Muddy boots on the fifth floor, binoculars, a hat with seeds tucked in the band",look,no
+coralie-vane,heritage,Skylight family: raised under the one skylight in the building,heritage,yes
+coralie-vane,background,Trade: sign painter,background,no
+coralie-vane,action:prowl,2,playbook,no
+coralie-vane,action:finesse,1,playbook,no
+coralie-vane,action:finesse,1,background,no
+coralie-vane,action:survey,1,heritage,no
+coralie-vane,action:sway,1,free,no
+coralie-vane,action:study,1,free,no
+coralie-vane,special_ability,Expertise in Finesse (reskin: the steady hand),playbook,no
+coralie-vane,friend,ida,playbook,no
+coralie-vane,rival,clerk,playbook,yes
+coralie-vane,vice,"Luxury: real ultramarine, bought one thimble at a time",vice,no
+coralie-vane,look,"Paint under the nails, a folding easel, three pencils of different hardness in her hair",look,no
+edwin-thrale,heritage,Gauge-room family: keepers of the standard inch in the basement vault,heritage,yes
+edwin-thrale,background,Academic: clerk of weights and measures,background,no
+edwin-thrale,action:consort,2,playbook,no
+edwin-thrale,action:study,1,playbook,no
+edwin-thrale,action:study,1,background,no
+edwin-thrale,action:survey,1,heritage,no
+edwin-thrale,action:tinker,1,free,no
+edwin-thrale,action:sway,1,free,no
+edwin-thrale,special_ability,"Foresight (reskin: he already measured it last week, and it's in the ledger)",playbook,no
+edwin-thrale,friend,ida,playbook,no
+edwin-thrale,rival,tobias,playbook,yes
+edwin-thrale,vice,"Faith: in the standard inch, kept under glass in the vault",vice,no
+edwin-thrale,look,"Sleeve garters, a ledger bound in oilcloth, a folding rule always half open",look,no
+phoebe-ashdown,heritage,Stairwell choir: the families who sing rounds on the landings,heritage,yes
+phoebe-ashdown,background,Law: union steward,background,no
+phoebe-ashdown,action:skirmish,2,playbook,no
+phoebe-ashdown,action:command,1,playbook,no
+phoebe-ashdown,action:command,1,background,no
+phoebe-ashdown,action:consort,1,heritage,no
+phoebe-ashdown,action:attune,1,free,no
+phoebe-ashdown,action:survey,1,free,no
+phoebe-ashdown,special_ability,Leader (reskin: the whole floor moves when she calls the roll),playbook,no
+phoebe-ashdown,friend,calloway,playbook,no
+phoebe-ashdown,rival,clerk,playbook,yes
+phoebe-ashdown,vice,"Pleasure: singing in the stairwell, rounds only",vice,no
+phoebe-ashdown,look,"A union armband, a minute book under one arm, a tuning fork in her pocket",look,no
+winnie-abara,aspect:high_concept,Telepathic Switchboard Operator for the Department,aspects,no
+winnie-abara,aspect:trouble,Can't Unhear a Plea for Help,aspects,no
+winnie-abara,aspect,Every Desk in the Building Owes Me a Favour,aspects,no
+winnie-abara,aspect,The Night the Whole Street Called at Once,aspects,no
+winnie-abara,aspect,Call-Backs Are Promises,aspects,no
+winnie-abara,skill:rapport,4,pyramid,no
+winnie-abara,skill:empathy,3,pyramid,no
+winnie-abara,skill:contacts,3,pyramid,no
+winnie-abara,skill:notice,2,pyramid,no
+winnie-abara,skill:will,2,pyramid,no
+winnie-abara,skill:resources,2,pyramid,no
+winnie-abara,skill:athletics,1,pyramid,no
+winnie-abara,skill:investigate,1,pyramid,no
+winnie-abara,skill:drive,1,pyramid,no
+winnie-abara,skill:lore,1,pyramid,no
+winnie-abara,stunt,"Warm Handoff: when she introduces an ally to a contact, the ally gets +2 on their first Rapport roll with them.",free,no
+winnie-abara,stunt,"I Know Who to Ask: once per session, she has a contact in the right department, no roll needed.",free,no
+winnie-abara,power,Telepathy: Message Relay,power,no
+winnie-abara,power_part:basic,Send and receive short thoughts with anyone she has spoken to in person,power_stunt,no
+winnie-abara,power_part:enhancement,Switchboard: hold up to five open lines at once,power_stunt,no
+winnie-abara,power_part:synergy,"Sense Distress: hears strong fear within a city block, whether she wants to or not",power_stunt,no
+winnie-abara,drawback,Everyone She's Linked To Can Feel When She's Tired,power,no
+winnie-abara,collateral,Crossed Lines: everyone nearby hears the last message out loud,power,no
+winnie-abara,refresh,3,fate-core,no
+mateo-restrepo,aspect:high_concept,Undoer of Heroic Damage,aspects,no
+mateo-restrepo,aspect:trouble,Can't Fix What Nobody Remembers,aspects,no
+mateo-restrepo,aspect,Shoeboxes Full of Before Photos,aspects,no
+mateo-restrepo,aspect,A Fresco Restorer's Patience,aspects,no
+mateo-restrepo,aspect,The Bus Shelter Is Also History,aspects,no
+mateo-restrepo,skill:lore,4,pyramid,no
+mateo-restrepo,skill:investigate,3,pyramid,no
+mateo-restrepo,skill:crafts,3,pyramid,no
+mateo-restrepo,skill:notice,2,pyramid,no
+mateo-restrepo,skill:will,2,pyramid,no
+mateo-restrepo,skill:empathy,2,pyramid,no
+mateo-restrepo,skill:rapport,1,pyramid,no
+mateo-restrepo,skill:resources,1,pyramid,no
+mateo-restrepo,skill:contacts,1,pyramid,no
+mateo-restrepo,skill:athletics,1,pyramid,no
+mateo-restrepo,stunt,Provenance: +2 to Investigate when tracing where an object came from or who changed it.,free,no
+mateo-restrepo,stunt,"Matched Pair: when he repairs something with its original parts, the result gets a free invoke.",free,no
+mateo-restrepo,power,Restoration,power,no
+mateo-restrepo,power_part:basic,Return a broken object to how it was within the last day,power_stunt,no
+mateo-restrepo,power_part:enhancement,Longer Memory: reach back a full week,power_stunt,no
+mateo-restrepo,power_part:synergy,Object Reading: sense the last few hands that held a thing,power_stunt,no
+mateo-restrepo,drawback,Needs the Pieces,power,no
+mateo-restrepo,collateral,"Last Year's Paint: nearby things slip back too, to their colour or layout from a year ago",power,no
+mateo-restrepo,refresh,3,fate-core,no
+gus-halvorsen,aspect:high_concept,Unbreakable Stress-Tester Who Sees the Cracks,aspects,no
+gus-halvorsen,aspect:trouble,Can't Leave a Weak Joint Alone,aspects,no
+gus-halvorsen,aspect,Crash-Test Veteran,aspects,no
+gus-halvorsen,aspect,"My Bay, My Rules",aspects,no
+gus-halvorsen,aspect,Held for Eleven,aspects,no
+gus-halvorsen,skill:crafts,4,pyramid,no
+gus-halvorsen,skill:physique,3,pyramid,no
+gus-halvorsen,skill:notice,3,pyramid,no
+gus-halvorsen,skill:fight,2,pyramid,no
+gus-halvorsen,skill:will,2,pyramid,no
+gus-halvorsen,skill:athletics,2,pyramid,no
+gus-halvorsen,skill:investigate,1,pyramid,no
+gus-halvorsen,skill:drive,1,pyramid,no
+gus-halvorsen,skill:resources,1,pyramid,no
+gus-halvorsen,skill:provoke,1,pyramid,no
+gus-halvorsen,stunt,"Known Breakers: once per scene, name a way something will fail; if he's right, take +2 on the roll that proves it.",free,no
+gus-halvorsen,stunt,"Second Look: after a defend roll fails, he may reroll Notice to spot why.",free,no
+gus-halvorsen,power,Fault Sight + Durability,power,no
+gus-halvorsen,power_part:basic,Durability: shrug off falls and blows that would floor anyone else,power_stunt,no
+gus-halvorsen,power_part:synergy,Fault Sight: see stress lines and weak joints in anything built,power_stunt,no
+gus-halvorsen,power_part:enhancement,Proof Load: test a structure to its true limit without bringing it down,power_stunt,no
+gus-halvorsen,drawback,Hairline Everything,power,no
+gus-halvorsen,collateral,Sympathetic Cracks: hairline cracks run through everything nearby when he hits hard,power,no
+gus-halvorsen,refresh,3,fate-core,no
+priya-basu,aspect:high_concept,Precognitive Claims Adjuster,aspects,no
+priya-basu,aspect:trouble,Every Path Looks Worth Trying,aspects,no
+priya-basu,aspect,"Three Pens, Three Futures",aspects,no
+priya-basu,aspect,Read Every Ending First,aspects,no
+priya-basu,aspect,"Not Yet, Not No",aspects,no
+priya-basu,skill:notice,4,pyramid,no
+priya-basu,skill:investigate,3,pyramid,no
+priya-basu,skill:lore,3,pyramid,no
+priya-basu,skill:empathy,2,pyramid,no
+priya-basu,skill:athletics,2,pyramid,no
+priya-basu,skill:stealth,2,pyramid,no
+priya-basu,skill:contacts,1,pyramid,no
+priya-basu,skill:will,1,pyramid,no
+priya-basu,skill:rapport,1,pyramid,no
+priya-basu,skill:drive,1,pyramid,no
+priya-basu,stunt,"Competing Hypotheses: when she names two explanations aloud, she gets +2 to Investigate the one that turns out right.",free,no
+priya-basu,stunt,"Scout Ahead: once per scene, ask the GM what is waiting one step further down the path.",free,no
+priya-basu,power,Precognition,power,no
+priya-basu,power_part:basic,See the three most likely next minutes,power_stunt,no
+priya-basu,power_part:enhancement,Branch Map: follow one branch a full hour ahead,power_stunt,no
+priya-basu,power_part:synergy,Danger Sense: act first when something is about to go wrong,power_stunt,no
+priya-basu,drawback,Sees Too Many Endings,power,no
+priya-basu,collateral,"Coincidence Cluster: small coincidences pile up nearby (every traffic light goes green, every phone rings)",power,no
+priya-basu,refresh,3,fate-core,no
+juno-sato,aspect:high_concept,Hard-Light Muralist,aspects,no
+juno-sato,aspect:trouble,Can't Stand an Ugly Chart,aspects,no
+juno-sato,aspect,The Bridge at Dawn,aspects,no
+juno-sato,aspect,"If It Doesn't Read Small, It Isn't Done",aspects,no
+juno-sato,aspect,"Original Work, Signed",aspects,no
+juno-sato,skill:deceive,4,pyramid,no
+juno-sato,skill:crafts,3,pyramid,no
+juno-sato,skill:rapport,3,pyramid,no
+juno-sato,skill:notice,2,pyramid,no
+juno-sato,skill:athletics,2,pyramid,no
+juno-sato,skill:empathy,2,pyramid,no
+juno-sato,skill:stealth,1,pyramid,no
+juno-sato,skill:will,1,pyramid,no
+juno-sato,skill:provoke,1,pyramid,no
+juno-sato,skill:contacts,1,pyramid,no
+juno-sato,stunt,"Incident Diagram: when she draws what happened, allies who see it get +2 to their next Investigate about it.",free,no
+juno-sato,stunt,Wayfinding: a crowd follows her painted arrows without a Provoke roll.,free,no
+juno-sato,power,Hard Light,power,no
+juno-sato,power_part:basic,"Paint solid light shapes: a wall, a ramp, a bridge",power_stunt,no
+juno-sato,power_part:synergy,Illusion: paint light that looks real but holds no weight,power_stunt,no
+juno-sato,power_part:enhancement,Mural Scale: cover a whole street front,power_stunt,no
+juno-sato,drawback,Light Fades at Dusk,power,no
+juno-sato,collateral,Colour Bleed: every billboard and wall nearby repaints itself in her palette for a day,power,no
+juno-sato,refresh,3,fate-core,no
+hal-ostrander,aspect:high_concept,Living Measure of All Things,aspects,no
+hal-ostrander,aspect:trouble,Has to Say When the Number's Wrong,aspects,no
+hal-ostrander,aspect,Off by a Factor of Nine,aspects,no
+hal-ostrander,aspect,Show Me the Working,aspects,no
+hal-ostrander,aspect,"Steel Rule, Pocket Scale, Stopwatch",aspects,no
+hal-ostrander,skill:investigate,4,pyramid,no
+hal-ostrander,skill:lore,3,pyramid,no
+hal-ostrander,skill:will,3,pyramid,no
+hal-ostrander,skill:notice,2,pyramid,no
+hal-ostrander,skill:resources,2,pyramid,no
+hal-ostrander,skill:crafts,2,pyramid,no
+hal-ostrander,skill:empathy,1,pyramid,no
+hal-ostrander,skill:contacts,1,pyramid,no
+hal-ostrander,skill:rapport,1,pyramid,no
+hal-ostrander,skill:stealth,1,pyramid,no
+hal-ostrander,stunt,"Counterexample: when someone states a rule, he may roll Investigate to name the case it fails; success gives a free invoke against the claim.",free,no
+hal-ostrander,stunt,Reconcile: +2 to Investigate when two records disagree about the same thing.,free,no
+hal-ostrander,power,Perfect Measure,power,no
+hal-ostrander,power_part:basic,"Know the exact size, weight or age of anything he examines",power_stunt,no
+hal-ostrander,power_part:synergy,Truth Sense: notice when a stated figure is false,power_stunt,no
+hal-ostrander,power_part:enhancement,Audit Trail: trace a number back through everyone who changed it,power_stunt,no
+hal-ostrander,drawback,Can't Round,power,no
+hal-ostrander,collateral,"Recalibration: every scale, clock and meter nearby displays its own error for an hour",power,no
+hal-ostrander,refresh,3,fate-core,no
+dot-mendoza,aspect:high_concept,Duplicating Community Liaison,aspects,no
+dot-mendoza,aspect:trouble,The Copies Vote,aspects,no
+dot-mendoza,aspect,Twenty Years of Neighbourhood Meetings,aspects,no
+dot-mendoza,aspect,Minority Report Kept,aspects,no
+dot-mendoza,aspect,The Quiet One Speaks First,aspects,no
+dot-mendoza,skill:empathy,4,pyramid,no
+dot-mendoza,skill:will,3,pyramid,no
+dot-mendoza,skill:rapport,3,pyramid,no
+dot-mendoza,skill:contacts,2,pyramid,no
+dot-mendoza,skill:notice,2,pyramid,no
+dot-mendoza,skill:provoke,2,pyramid,no
+dot-mendoza,skill:resources,1,pyramid,no
+dot-mendoza,skill:lore,1,pyramid,no
+dot-mendoza,skill:investigate,1,pyramid,no
+dot-mendoza,skill:athletics,1,pyramid,no
+dot-mendoza,stunt,"Every Voice: when she has heard from everyone present, take +2 to create an advantage for a joint plan.",free,no
+dot-mendoza,stunt,"Pass: once per session, decline a roll entirely and gain a fate point, because 'not now' was the right answer.",free,no
+dot-mendoza,power,Duplication,power,no
+dot-mendoza,power_part:basic,"Split into up to three copies, each holding one viewpoint",power_stunt,no
+dot-mendoza,power_part:enhancement,Full Council: up to seven copies for one scene,power_stunt,no
+dot-mendoza,power_part:synergy,"Shared Memory: what one copy hears, all remember",power_stunt,no
+dot-mendoza,drawback,One Copy Always Disagrees,power,no
+dot-mendoza,collateral,Unison: everyone nearby briefly speaks the same sentence at the same time,power,no
+dot-mendoza,refresh,3,fate-core,no
+back-at-six,domain,The note left on the kitchen table,concept,no
+back-at-six,aspect:high_concept,Small God of the Note on the Kitchen Table,aspects,no
+back-at-six,aspect:trouble,Promises Made on Someone Else's Behalf,aspects,no
+back-at-six,aspect,Tucked Under the Salt Cellar,aspects,no
+back-at-six,aspect,Read by Whoever Comes Home First,aspects,no
+back-at-six,aspect,Soup's on the Stove,aspects,no
+back-at-six,approach:swift,3,approaches,no
+back-at-six,approach:wise,1,approaches,no
+back-at-six,approach:subtle,2,approaches,no
+back-at-six,approach:bold,1,approaches,no
+back-at-six,approach:clever,2,approaches,no
+back-at-six,approach:mighty,0,approaches,no
+back-at-six,mantle:swift,Small God of the Note on the Kitchen Table,mantle,no
+back-at-six,mantle:subtle,Tucked Under the Salt Cellar,mantle,no
+back-at-six,mantle:clever,Read by Whoever Comes Home First,mantle,no
+back-at-six,stunt,"Word Before You Go: once per tale, a message she carries arrives before the sender has finished writing it.",free,no
+back-at-six,stunt,"The Right Reader: when she chooses who reads a note first, that person gets +2 to act on it.",free,no
+back-at-six,stunt,"Soup's On: when she welcomes someone home, clear one mild consequence of worry.",free,no
+back-at-six,station:subregion,"The kitchen table at number 9, under the salt cellar",stations,no
+back-at-six,station:community,Households on the night shift,stations,no
+back-at-six,boon,Boon of Arrival: +1 tier to Swift when she carries word ahead of trouble,boon,no
+back-at-six,geas,Must sign: cannot act on anyone's behalf unless an aspect names whose word it is,geas,no
+back-at-six,refresh,3,gods-monsters,no
+back-at-six,tier,1,gods-monsters,no
+darned-heel,domain,The darn in the sock,concept,no
+darned-heel,aspect:high_concept,Small God of the Darn in the Sock,aspects,no
+darned-heel,aspect:trouble,Can't Let Anything Be Thrown Away,aspects,no
+darned-heel,aspect,One Stitch in a Different Colour,aspects,no
+darned-heel,aspect,Honoured Only by Grandmothers,aspects,no
+darned-heel,aspect,Keeps the Shape and the Memory,aspects,no
+darned-heel,approach:subtle,3,approaches,no
+darned-heel,approach:bold,1,approaches,no
+darned-heel,approach:clever,2,approaches,no
+darned-heel,approach:mighty,1,approaches,no
+darned-heel,approach:wise,2,approaches,no
+darned-heel,approach:swift,0,approaches,no
+darned-heel,mantle:subtle,Small God of the Darn in the Sock,mantle,no
+darned-heel,mantle:clever,One Stitch in a Different Colour,mantle,no
+darned-heel,mantle:wise,Keeps the Shape and the Memory,mantle,no
+darned-heel,stunt,"Back to Whole: once per tale, restore a broken object to its last whole form, and keep a token of the break.",free,no
+darned-heel,stunt,Provenance Thread: +2 to Wise when tracing where a thing came from or who changed it.,free,no
+darned-heel,stunt,"Make Do: when allies have the wrong tool, she can turn an aspect into the right one for one scene.",free,no
+darned-heel,station:subregion,The mending basket in the farmhouse at the end of Ash Lane,stations,no
+darned-heel,station:community,Grandmothers' sewing circle at the chapel hall,stations,no
+darned-heel,boon,Boon of the Lasting Mend: spend power to make a repair permanent through the next tale,boon,no
+darned-heel,geas,Penalty equal to tier on any Swift action that would break something to save time,geas,no
+darned-heel,refresh,3,gods-monsters,no
+darned-heel,tier,1,gods-monsters,no
+old-shim,domain,The folded cardboard under the wobbly table leg,concept,no
+old-shim,aspect:high_concept,Small God of the Folded Cardboard Under the Table Leg,aspects,no
+old-shim,aspect:trouble,Distrusts Anything That Hasn't Wobbled Yet,aspects,no
+old-shim,aspect,Wedged Since 1931,aspects,no
+old-shim,aspect,Leans On Everything,aspects,no
+old-shim,aspect,Three Folds Will Do It,aspects,no
+old-shim,approach:mighty,3,approaches,no
+old-shim,approach:clever,1,approaches,no
+old-shim,approach:wise,2,approaches,no
+old-shim,approach:swift,1,approaches,no
+old-shim,approach:bold,2,approaches,no
+old-shim,approach:subtle,0,approaches,no
+old-shim,mantle:mighty,Small God of the Folded Cardboard Under the Table Leg,mantle,no
+old-shim,mantle:wise,Leans On Everything,mantle,no
+old-shim,mantle:bold,Distrusts Anything That Hasn't Wobbled Yet,mantle,no
+old-shim,stunt,"Lean Test: once per scene, ask the GM what will fail first in a structure, and get a true answer.",free,no
+old-shim,stunt,"Hold Steady: when an ally defends from inside something Old Shim has checked, they get +2.",free,no
+old-shim,stunt,"Known Wobble: name a flaw before the tale starts; if it shows up, he gains a power point.",free,no
+old-shim,station:subregion,"Table four at the Corner Café, under the short leg",stations,no
+old-shim,station:community,The café regulars and the night bakers,stations,no
+old-shim,boon,Boon of the Steady Floor: spend power so that nothing in a room falls over this scene,boon,no
+old-shim,geas,Barred from declaring anything safe unless an aspect shows it was tested,geas,no
+old-shim,refresh,3,gods-monsters,no
+old-shim,tier,1,gods-monsters,no
+the-shortcut,domain,The desire path worn across the lawn,concept,no
+the-shortcut,aspect:high_concept,Small God of the Desire Path,aspects,no
+the-shortcut,aspect:trouble,Every Path Looks Worth Trying,aspects,no
+the-shortcut,aspect,Walked Into Being by Late Schoolchildren,aspects,no
+the-shortcut,aspect,Never the Same Way Twice,aspects,no
+the-shortcut,aspect,Round by the Allotments,aspects,no
+the-shortcut,approach:clever,3,approaches,no
+the-shortcut,approach:mighty,1,approaches,no
+the-shortcut,approach:swift,2,approaches,no
+the-shortcut,approach:wise,0,approaches,no
+the-shortcut,approach:bold,2,approaches,no
+the-shortcut,approach:subtle,1,approaches,no
+the-shortcut,mantle:clever,Small God of the Desire Path,mantle,no
+the-shortcut,mantle:swift,Never the Same Way Twice,mantle,no
+the-shortcut,mantle:bold,Walked Into Being by Late Schoolchildren,mantle,no
+the-shortcut,stunt,"Another Way: once per scene, reveal a route nobody else considered; the first ally to take it gets +2.",free,no
+the-shortcut,stunt,"Forks Kept: when a plan fails, gain a free invoke on the next alternative she named earlier.",free,no
+the-shortcut,stunt,Wander Well: +2 to Clever when exploring somewhere with no map.,free,no
+the-shortcut,station:subregion,The diagonal across the park by the school gate,stations,no
+the-shortcut,station:community,"Children late for the bell, and dog walkers",stations,no
+the-shortcut,boon,Boon of the Worn Way: spend power and a new path appears where people need one,boon,no
+the-shortcut,geas,Penalty equal to tier on Wise actions that would stop the group exploring,geas,no
+the-shortcut,refresh,3,gods-monsters,no
+the-shortcut,tier,1,gods-monsters,no
+sill,domain,The light through the bottle on the windowsill,concept,no
+sill,aspect:high_concept,Small God of the Light Through the Bottle,aspects,no
+sill,aspect:trouble,Can't Leave a Room Alone,aspects,no
+sill,aspect,The Green Four O'Clock,aspects,no
+sill,aspect,A Finger's Width to the Left,aspects,no
+sill,aspect,The Blue Medicine Bottle,aspects,no
+sill,approach:bold,3,approaches,no
+sill,approach:subtle,1,approaches,no
+sill,approach:mighty,2,approaches,no
+sill,approach:clever,1,approaches,no
+sill,approach:swift,2,approaches,no
+sill,approach:wise,0,approaches,no
+sill,mantle:bold,Small God of the Light Through the Bottle,mantle,no
+sill,mantle:mighty,The Blue Medicine Bottle,mantle,no
+sill,mantle:swift,The Green Four O'Clock,mantle,no
+sill,stunt,"Seen at a Glance: when she arranges a space, everyone in it notices the one thing that matters, no roll needed.",free,no
+sill,stunt,Colour Cast: +2 to Bold when changing how a crowd feels by changing the light.,free,no
+sill,stunt,"Right Size: once per tale, make something readable from across the room.",free,no
+sill,station:subregion,The west-facing windowsills of Weaver Street,stations,no
+sill,station:community,The boarding house tenants and the window-box gardeners,stations,no
+sill,boon,Boon of the Lit Patch: spend power and one spot in the scene becomes impossible to overlook,boon,no
+sill,geas,Barred from hiding a truth behind something pretty unless an aspect allows it,geas,no
+sill,refresh,3,gods-monsters,no
+sill,tier,1,gods-monsters,no
+notch,domain,The pencil marks on the doorframe,concept,no
+notch,aspect:high_concept,Small God of the Pencil Marks on the Doorframe,aspects,no
+notch,aspect:trouble,The Year Somebody Stood on Tiptoe,aspects,no
+notch,aspect,Every Mark Has a Date,aspects,no
+notch,aspect,"Measured, or Remembered?",aspects,no
+notch,aspect,Never Rubbed Out,aspects,no
+notch,approach:wise,3,approaches,no
+notch,approach:swift,0,approaches,no
+notch,approach:clever,2,approaches,no
+notch,approach:mighty,1,approaches,no
+notch,approach:bold,2,approaches,no
+notch,approach:subtle,1,approaches,no
+notch,mantle:wise,Small God of the Pencil Marks on the Doorframe,mantle,no
+notch,mantle:clever,"Measured, or Remembered?",mantle,no
+notch,mantle:bold,Every Mark Has a Date,mantle,no
+notch,stunt,Against the Doorframe: +2 to Wise when checking a claim against a record.,free,no
+notch,stunt,"Tiptoe Spotted: once per scene, the GM must say whether a figure in front of her has been exaggerated.",free,no
+notch,stunt,Dated and Signed: an aspect she writes down can't be removed this tale without her say.,free,no
+notch,station:subregion,The kitchen doorframe of the house on Mill Row,stations,no
+notch,station:community,Families who measure their children on birthdays,stations,no
+notch,boon,Boon of the True Mark: spend power to make a record that cannot be altered this tale,boon,no
+notch,geas,Penalty equal to tier on Subtle actions that would leave something unrecorded,geas,no
+notch,refresh,3,gods-monsters,no
+notch,tier,1,gods-monsters,no
+party-wall,domain,The shared wall neighbours knock on,concept,no
+party-wall,aspect:high_concept,Small God of the Shared Wall,aspects,no
+party-wall,aspect:trouble,Belongs to Both Houses and Neither,aspects,no
+party-wall,aspect,"One Knock to Listen, Two to Pass",aspects,no
+party-wall,aspect,"Thirty Years, Then One Winter",aspects,no
+party-wall,aspect,Both Sides Heard,aspects,no
+party-wall,approach:subtle,3,approaches,no
+party-wall,approach:bold,2,approaches,no
+party-wall,approach:mighty,2,approaches,no
+party-wall,approach:clever,1,approaches,no
+party-wall,approach:wise,1,approaches,no
+party-wall,approach:swift,0,approaches,no
+party-wall,mantle:subtle,Small God of the Shared Wall,mantle,no
+party-wall,mantle:mighty,"Thirty Years, Then One Winter",mantle,no
+party-wall,mantle:wise,Both Sides Heard,mantle,no
+party-wall,stunt,"Through the Wall: once per scene, learn what the unheard side of an argument wants, no roll.",free,no
+party-wall,stunt,Strength in Numbers: +2 to Mighty when acting together with at least two allies who agreed on the plan.,free,no
+party-wall,stunt,Two Knocks: decline a conflict entirely; the scene moves on and she gains a fate point.,free,no
+party-wall,station:subregion,The terrace wall between numbers 14 and 16 Cable Street,stations,no
+party-wall,station:community,Every street committee and tenants' meeting,stations,no
+party-wall,boon,Boon of the Common Wall: spend power so everyone present hears what each other actually said,boon,no
+party-wall,geas,Penalty equal to tier on Bold actions that speak for a side before it has spoken,geas,no
+party-wall,refresh,3,gods-monsters,no
+party-wall,tier,1,gods-monsters,no
+adelaide-fairbank,post,Recording Secretary,concept,no
+adelaide-fairbank,aspect:high_concept,Recording Secretary Who Copies Everyone In,aspects,no
+adelaide-fairbank,aspect:trouble,Has Anyone Told the Lab Assistants?,aspects,no
+adelaide-fairbank,aspect,The Card Index of the Forgotten,aspects,no
+adelaide-fairbank,aspect,A Letter Late Is a Letter Too Late,aspects,no
+adelaide-fairbank,aspect,Friends in Every Department,aspects,no
+adelaide-fairbank,mode:banter,3,modes,no
+adelaide-fairbank,mode:secretariat,2,modes,no
+adelaide-fairbank,mode:intrigue,1,modes,no
+adelaide-fairbank,improve:rapport,specialize-from-trained,improvements,no
+adelaide-fairbank,improve:will,focus,improvements,no
+adelaide-fairbank,improve:resources,focus,improvements,no
+adelaide-fairbank,improve:notice,specialize,improvements,no
+adelaide-fairbank,stunt,"Copied In: once per session, someone she's written to shows up when needed.",free,no
+adelaide-fairbank,stunt,Kind Correction: +2 to Rapport when delivering bad news honestly.,free,no
+adelaide-fairbank,refresh,3,fate-core,no
+constance-weir,post,Keeper of Instruments,concept,no
+constance-weir,aspect:high_concept,Conservator of Retracted Apparatus,aspects,no
+constance-weir,aspect:trouble,Can't Throw Anything Away,aspects,no
+constance-weir,aspect,Rescued from the Skip,aspects,no
+constance-weir,aspect,"Assembled Backwards, Not Broken",aspects,no
+constance-weir,aspect,Every Part Has a Label,aspects,no
+constance-weir,mode:science,3,modes,no
+constance-weir,mode:curator,2,modes,no
+constance-weir,mode:banter,1,modes,no
+constance-weir,science:conservation,,modes,no
+constance-weir,science:history-of-science,,modes,no
+constance-weir,improve:conservation,specialize-from-trained,improvements,no
+constance-weir,improve:history-of-science,focus,improvements,no
+constance-weir,improve:investigate,specialize-from-trained,improvements,no
+constance-weir,stunt,Original Parts: +2 on Science to restore a device using its original components.,free,no
+constance-weir,stunt,"Chain of Custody: once per session, learn who last handled an object.",free,no
+constance-weir,refresh,3,fate-core,no
+bertram-kettle,post,Test Range Sergeant,concept,no
+bertram-kettle,aspect:high_concept,Range Sergeant Who Breaks Things for a Living,aspects,no
+bertram-kettle,aspect:trouble,Medals Make Him Suspicious,aspects,no
+bertram-kettle,aspect,The Tally Wall,aspects,no
+bertram-kettle,aspect,Twenty Years of Ordnance,aspects,no
+bertram-kettle,aspect,Worked Fine in the Brochure,aspects,no
+bertram-kettle,mode:action,3,modes,no
+bertram-kettle,mode:science,2,modes,no
+bertram-kettle,mode:tester,1,modes,no
+bertram-kettle,science:engineering,,modes,no
+bertram-kettle,improve:engineering,specialize-from-trained,improvements,no
+bertram-kettle,improve:physique,specialize,improvements,no
+bertram-kettle,improve:combat,focus,improvements,no
+bertram-kettle,improve:vehicles,focus,improvements,no
+bertram-kettle,stunt,"Run It Again: once per scene, reroll a Science roll by testing the thing physically.",free,no
+bertram-kettle,stunt,Tally Wall: +2 to Notice when looking for how something will fail.,free,no
+bertram-kettle,refresh,3,fate-core,no
+yusuf-hadley,post,Fellow of Alternative Hypotheses,concept,no
+yusuf-hadley,aspect:high_concept,Fellow of Alternative Hypotheses,aspects,no
+yusuf-hadley,aspect:trouble,Every Path Looks Worth Trying,aspects,no
+yusuf-hadley,aspect,The Chalkboard on Wheels,aspects,no
+yusuf-hadley,aspect,Lost on Purpose for a Living,aspects,no
+yusuf-hadley,aspect,"Or, Alternatively...",aspects,no
+yusuf-hadley,mode:science,3,modes,no
+yusuf-hadley,mode:explorer,2,modes,no
+yusuf-hadley,mode:banter,1,modes,no
+yusuf-hadley,science:botany,,modes,no
+yusuf-hadley,science:statistics,,modes,no
+yusuf-hadley,improve:botany,specialize-from-trained,improvements,no
+yusuf-hadley,improve:statistics,specialize-from-trained,improvements,no
+yusuf-hadley,improve:athletics,focus,improvements,no
+yusuf-hadley,stunt,"Competing Hypotheses: when he names two explanations, +2 to Science on whichever is right.",free,no
+yusuf-hadley,stunt,"Scout the Field: once per session, declare a useful sample or site is nearby.",free,no
+yusuf-hadley,refresh,3,fate-core,no
+celeste-marchand,post,Scientific Illustrator,concept,no
+celeste-marchand,aspect:high_concept,Scientific Illustrator With a Merciless Eye,aspects,no
+celeste-marchand,aspect:trouble,Can't Stand an Ugly Chart,aspects,no
+celeste-marchand,aspect,The Circus Taught Me the Eye,aspects,no
+celeste-marchand,aspect,Two Medals Lost to a Clear Diagram,aspects,no
+celeste-marchand,aspect,"If It Needs a Legend, Redraw It",aspects,no
+celeste-marchand,mode:banter,2,modes,no
+celeste-marchand,mode:illustrator,3,modes,no
+celeste-marchand,mode:science,1,modes,no
+celeste-marchand,science:optics,,modes,no
+celeste-marchand,improve:illustration,specialize-from-trained,improvements,no
+celeste-marchand,improve:optics,specialize-from-trained,improvements,no
+celeste-marchand,improve:deceive,focus,improvements,no
+celeste-marchand,stunt,At a Glance: allies who see her diagram get +2 on their next roll to understand the thing drawn.,free,no
+celeste-marchand,stunt,"Squint Test: once per scene, learn the one detail everyone else is missing.",free,no
+celeste-marchand,refresh,3,fate-core,no
+euphemia-strand,post,Replication Officer,concept,no
+euphemia-strand,aspect:high_concept,Replication Officer of the Institute,aspects,no
+euphemia-strand,aspect:trouble,Has to Say When the Number's Wrong,aspects,no
+euphemia-strand,aspect,Six Years and One Notebook,aspects,no
+euphemia-strand,aspect,"Three Times, Write Down All Three",aspects,no
+euphemia-strand,aspect,The Letter Inside the Proceedings,aspects,no
+euphemia-strand,mode:science,3,modes,no
+euphemia-strand,mode:auditor,2,modes,no
+euphemia-strand,mode:intrigue,1,modes,no
+euphemia-strand,science:metrology,,modes,no
+euphemia-strand,science:chemistry,,modes,no
+euphemia-strand,improve:metrology,specialize-from-trained,improvements,no
+euphemia-strand,improve:chemistry,focus,improvements,no
+euphemia-strand,improve:investigate,specialize-from-trained,improvements,no
+euphemia-strand,stunt,Counterexample: +2 to Science when showing a claimed law fails in a named case.,free,no
+euphemia-strand,stunt,"Bench Notebook: once per session, she has already measured the thing, and it's written down.",free,no
+euphemia-strand,refresh,3,fate-core,no
+florence-abiodun,post,Chair of the Minority Report,concept,no
+florence-abiodun,aspect:high_concept,Chair of the Committee on Minority Reports,aspects,no
+florence-abiodun,aspect:trouble,Won't Pick a Side in Public,aspects,no
+florence-abiodun,aspect,"Eleven Siblings, One Dinner Table",aspects,no
+florence-abiodun,aspect,The Committee Notes...,aspects,no
+florence-abiodun,aspect,Pass Is an Answer,aspects,no
+florence-abiodun,mode:banter,3,modes,no
+florence-abiodun,mode:committee,2,modes,no
+florence-abiodun,mode:action,1,modes,no
+florence-abiodun,improve:empathy,specialize,improvements,no
+florence-abiodun,improve:will,specialize,improvements,no
+florence-abiodun,improve:physique,focus,improvements,no
+florence-abiodun,improve:notice,specialize,improvements,no
+florence-abiodun,stunt,Every Voice: +2 to create an advantage when she has heard from everyone present.,free,no
+florence-abiodun,stunt,"Pass: once per session, decline a roll and gain a fate point.",free,no
+florence-abiodun,refresh,3,fate-core,no

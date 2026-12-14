@@ -34,6 +34,7 @@
 | [Pinboard](../modules/pinboard/) | A companion: signs finished art into the portfolio with its makers and licence |  |
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety | [Studio](studio.md) |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper |  |
+| [Selves](../modules/selves/README.md) | A Self database for each of the seven personas in three nesting sizes, plus the card an agent loads to play one | [AI improvement](ai.md) |
 <!-- parts:end -->
 
 **Try it:** [open Groovy](https://free-william.github.io/Derpybase/groovy.html?groovy), or pick a [starter](../starters/README.md).

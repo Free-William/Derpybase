@@ -53,6 +53,7 @@ savant,The semantic layer savant,modules/savant/README.md,"A small model stored 
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"
+selves,Selves,modules/selves/README.md,"A Self database for each of the seven personas in three nesting sizes, plus the card an agent loads to play one"
 process-log,Process log,modules/process-log/README.md,"Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw"
 dbt-side,Beside your dbt project,modules/dbt-side/README.md,"Reads a dbt project as rows, writes back documented assumptions and checks, and proves every check in real dbt"
 desktop,Derpy Desktop,modules/desktop/README.md,"Studio in its own window and your own Derpy in the tray, each face made of rows"

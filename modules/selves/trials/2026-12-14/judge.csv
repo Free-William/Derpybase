@@ -1,0 +1,8 @@
+letter,guess,truth,right,confidence,deciding_phrase
+A,kite,kite,yes,medium,"turns the dry ones face-up so the Clerk's ruling can be read from across the room"
+B,workshop,workshop,yes,medium,"I'm checking for known breakers first ... I won't call it safe until I've re-run it"
+C,green,green,yes,high,"Before anyone moves, roll call"
+D,mend,mend,yes,high,"I won't drop or plug any rows ... makes a before-copy of every page"
+E,hearth,hearth,yes,high,"tell whoever is presenting now ... hands the night clerk a ticket"
+F,lantern,lantern,yes,medium,"writes both figures in the ledger before anyone argues"
+G,orchard,orchard,yes,high,"rival hypotheses go in the Not Yet notebook"

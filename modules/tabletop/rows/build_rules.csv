@@ -4,3 +4,25 @@ fitd,added_dots,4,https://bladesinthedark.com/character-creation
 fitd,max_rating_at_creation,2,https://bladesinthedark.com/character-creation
 fitd,needs_heritage_dot,1,https://bladesinthedark.com/character-creation
 fitd,needs_background_dot,1,https://bladesinthedark.com/character-creation
+venture-city,skills_at_4,1,https://fate-srd.com/fate-core/skills (Fate Core skill pyramid)
+venture-city,skills_at_3,2,https://fate-srd.com/fate-core/skills
+venture-city,skills_at_2,3,https://fate-srd.com/fate-core/skills
+venture-city,skills_at_1,4,https://fate-srd.com/fate-core/skills
+venture-city,aspects,5,Fate Core: high concept + trouble + three
+venture-city,refresh,3,Fate Core
+venture-city,free_stunts_max,3,Fate Core
+venture-city,power_stunts_max,3,https://fate-srd.com/venture-city/making-your-character-and-powers (three bonus stunts for powers)
+venture-city,powers_max,2,https://fate-srd.com/venture-city/making-your-character-and-powers (most one; some two)
+gods-monsters,approach_ratings,3|2|2|1|1|0,https://fate-srd.com/gods-and-monsters/characters
+gods-monsters,approach_pairs,bold~subtle|clever~mighty|wise~swift,https://fate-srd.com/gods-and-monsters/characters
+gods-monsters,aspects,5,https://fate-srd.com/gods-and-monsters/characters
+gods-monsters,free_stunts,3,https://fate-srd.com/gods-and-monsters/characters
+gods-monsters,refresh,3,https://fate-srd.com/gods-and-monsters/characters
+gods-monsters,stations,subregion|community,https://fate-srd.com/gods-and-monsters/characters
+atomic-robo,mode_ratings,3|2|1,https://fate-srd.com/atomic-robo/modes
+atomic-robo,improvement_points,7,https://fate-srd.com/fate-system-toolkit/skill-modes
+atomic-robo,cost:focus,1,https://fate-srd.com/fate-system-toolkit/skill-modes
+atomic-robo,cost:specialize,2,https://fate-srd.com/fate-system-toolkit/skill-modes (focused to specialized)
+atomic-robo,cost:specialize-from-trained,3,https://fate-srd.com/fate-system-toolkit/skill-modes
+atomic-robo,max_steps_above_mode,2,https://fate-srd.com/atomic-robo/modes (specialized is the cap)
+atomic-robo,aspects,5,Fate Core default (Atomic Robo's own aspect count not checked against the book)

@@ -1,0 +1,12 @@
+system,mode,skills,kind,owner,source
+atomic-robo,action,athletics|combat|notice|physique|provoke|vehicles,standard,,https://fate-srd.com/atomic-robo/modes
+atomic-robo,banter,contacts|deceive|empathy|provoke|rapport|will,standard,,https://fate-srd.com/atomic-robo/modes
+atomic-robo,intrigue,athletics|burglary|contacts|deceive|notice|stealth,standard,,https://fate-srd.com/atomic-robo/modes
+atomic-robo,science,notice|will|+science,standard,,https://fate-srd.com/atomic-robo/modes (each science field is its own skill)
+atomic-robo,secretariat,contacts|empathy|notice|resources,custom,adelaide-fairbank,house
+atomic-robo,curator,investigate|notice|will|contacts,custom,constance-weir,house
+atomic-robo,tester,notice|physique|will|provoke,custom,bertram-kettle,house
+atomic-robo,explorer,athletics|notice|physique|stealth|contacts,custom,yusuf-hadley,house
+atomic-robo,illustrator,illustration|notice|rapport|empathy,custom,celeste-marchand,house
+atomic-robo,auditor,investigate|notice|will|contacts,custom,euphemia-strand,house
+atomic-robo,committee,contacts|empathy|rapport|will|notice,custom,florence-abiodun,house

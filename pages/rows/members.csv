@@ -93,6 +93,9 @@ portable,majordomo
 team,majordomo
 playground,tabletop
 team,tabletop
+team,selves
+playground,selves
+ai,selves
 ai,process-log
 portable,process-log
 team,process-log

@@ -126,8 +126,207 @@ def _fitd_build(t, c):
     return out
 
 
+# --- persona builds in Fate-family systems; the creation rules are build_rules rows ---
+
+def _rules(t, system):
+    return {r["rule"]: r["value"] for r in t["build_rules"] if r["system"] == system}
+
+
+def _by_system(t, c):
+    """Stats of every character whose world plays the check's target system."""
+    sysof = {w["world"]: w["system"] for w in t["worlds"]}
+    world = {r["character"]: r["world"] for r in t["characters"]}
+    by = defaultdict(list)
+    for r in t[c["table"]]:
+        if sysof.get(world.get(r["character"])) == c["target"]:
+            by[r["character"]].append(r)
+    return by
+
+
+def _aspects(rows):
+    return [r for r in rows if r["stat"] == "aspect" or r["stat"].startswith("aspect:")]
+
+
+def _fate_build(t, c):
+    rules, out = _rules(t, c["target"]), []
+    for ch, rows in sorted(_by_system(t, c).items()):
+        got = Counter(int(r["value"]) for r in rows if r["stat"].startswith("skill:"))
+        for n in (4, 3, 2, 1):
+            if got[n] != int(rules[f"skills_at_{n}"]):
+                out.append(f"{ch}: {got[n]} skills at +{n}, needs {rules[f'skills_at_{n}']}")
+        if len(_aspects(rows)) != int(rules["aspects"]):
+            out.append(f"{ch}: {len(_aspects(rows))} aspects, needs {rules['aspects']}")
+        for need in ("aspect:high_concept", "aspect:trouble", "drawback", "collateral"):
+            if not any(r["stat"] == need for r in rows):
+                out.append(f"{ch}: no {need}")
+        if sum(r["stat"] == "stunt" for r in rows) > int(rules["free_stunts_max"]):
+            out.append(f"{ch}: more free stunts than {rules['free_stunts_max']}")
+        if sum(r["stat"].startswith("power_part:") for r in rows) > int(rules["power_stunts_max"]):
+            out.append(f"{ch}: power costs more than {rules['power_stunts_max']} bonus stunts")
+        if sum(r["stat"] == "power" for r in rows) > int(rules["powers_max"]):
+            out.append(f"{ch}: more than {rules['powers_max']} powers")
+        if [r["value"] for r in rows if r["stat"] == "refresh"] != [rules["refresh"]]:
+            out.append(f"{ch}: refresh is not {rules['refresh']}")
+    return out
+
+
+def _gm_build(t, c):
+    rules, out = _rules(t, c["target"]), []
+    want = sorted(int(v) for v in rules["approach_ratings"].split("|"))
+    pairs = [p.split("~") for p in rules["approach_pairs"].split("|")]
+    for ch, rows in sorted(_by_system(t, c).items()):
+        appr = {r["stat"].split(":", 1)[1]: int(r["value"]) for r in rows if r["stat"].startswith("approach:")}
+        if sorted(appr.values()) != want:
+            out.append(f"{ch}: approaches {sorted(appr.values())}, needs {want}")
+        mantle = {r["stat"].split(":", 1)[1]: r["value"] for r in rows if r["stat"].startswith("mantle:")}
+        aspects = {r["value"] for r in _aspects(rows)}
+        for a, b in pairs:
+            asc = a if appr.get(a, 0) >= appr.get(b, 0) else b
+            if asc not in mantle:
+                out.append(f"{ch}: ascendant {asc} has no mantle aspect")
+        for k, v in mantle.items():
+            if v not in aspects:
+                out.append(f"{ch}: mantle {k} names an aspect the god doesn't have")
+        if len(set(mantle.values())) != len(mantle):
+            out.append(f"{ch}: one aspect carries two mantles")
+        if len(aspects) != int(rules["aspects"]):
+            out.append(f"{ch}: {len(aspects)} aspects, needs {rules['aspects']}")
+        for st in rules["stations"].split("|"):
+            if not any(r["stat"] == f"station:{st}" for r in rows):
+                out.append(f"{ch}: no {st} station")
+        for need in ("boon", "geas"):
+            if sum(r["stat"] == need for r in rows) != 1:
+                out.append(f"{ch}: needs exactly one {need}")
+        if sum(r["stat"] == "stunt" for r in rows) != int(rules["free_stunts"]):
+            out.append(f"{ch}: needs {rules['free_stunts']} stunts")
+    return out
+
+
+def robo_skills(t, ch, rows):
+    """Final skill ratings for an Atomic Robo build: mode ratings, reinforcement, then improvements."""
+    modes = {(m["mode"]): m for m in t["modes"] if m["system"] == "atomic-robo" and m["owner"] in ("", ch)}
+    sciences = [r["stat"].split(":", 1)[1] for r in rows if r["stat"].startswith("science:")]
+    rating, home, seen = {}, {}, Counter()
+    for r in sorted((r for r in rows if r["stat"].startswith("mode:")), key=lambda r: -int(r["value"])):
+        m = r["stat"].split(":", 1)[1]
+        for s in modes[m]["skills"].split("|"):
+            for sk in (sciences if s == "+science" else [s]):
+                seen[sk] += 1
+                if sk not in home:
+                    home[sk], rating[sk] = int(r["value"]), int(r["value"])
+    steps = {sk: min(seen[sk] - 1, 2) for sk in rating}
+    return home, steps
+
+
+def robo_final(t, ch, rows):
+    home, steps = robo_skills(t, ch, rows)
+    for x in rows:
+        sk = x["stat"][8:]
+        if x["stat"].startswith("improve:") and sk in steps:
+            steps[sk] += 2 if x["value"] == "specialize-from-trained" else 1
+    return {sk: home[sk] + min(steps[sk], 2) for sk in home}
+
+
+def _modes_build(t, c):
+    rules, out = _rules(t, c["target"]), []
+    for ch, rows in sorted(_by_system(t, c).items()):
+        ratings = sorted(int(r["value"]) for r in rows if r["stat"].startswith("mode:"))
+        want = sorted(int(v) for v in rules["mode_ratings"].split("|"))
+        if ratings != want:
+            out.append(f"{ch}: modes {ratings}, needs {want}")
+            continue
+        try:
+            home, steps = robo_skills(t, ch, rows)
+        except KeyError as e:
+            out.append(f"{ch}: mode {e} has no modes row")
+            continue
+        spent = 0
+        for r in (r for r in rows if r["stat"].startswith("improve:")):
+            sk = r["stat"].split(":", 1)[1]
+            if sk not in home:
+                out.append(f"{ch}: improves {sk}, which none of its modes has")
+                continue
+            start = {"focus": 0, "specialize": 1, "specialize-from-trained": 0}[r["value"]]
+            if steps[sk] != start:
+                out.append(f"{ch}: {r['value']} on {sk}, which is {('trained', 'focused', 'specialized')[min(steps[sk], 2)]}")
+            spent += int(rules[f"cost:{r['value']}"])
+            steps[sk] += 2 if r["value"] == "specialize-from-trained" else 1
+        if spent != int(rules["improvement_points"]):
+            out.append(f"{ch}: spends {spent} improvement points, needs {rules['improvement_points']}")
+        for sk, n in sorted(steps.items()):
+            if n > int(rules["max_steps_above_mode"]):
+                out.append(f"{ch}: {sk} is {n} steps above its mode")
+    return out
+
+
+def signature(t, ch, rows, system):
+    """What makes a build itself: its top skill, top actions or ascendant set."""
+    if system == "fitd":
+        r = Counter()
+        for x in rows:
+            if x["stat"].startswith("action:"):
+                r[x["stat"][7:]] += int(x["value"])
+        return "|".join(sorted(a for a, v in r.items() if v == max(r.values())))
+    if system == "gods-monsters":
+        return "|".join(sorted(x["stat"][7:] for x in rows if x["stat"].startswith("mantle:")))
+    if system == "atomic-robo":
+        final = robo_final(t, ch, rows)
+        top = max(final.values())
+        return "|".join(sorted(sk for sk, v in final.items() if v == top))
+    skills = {x["stat"][6:]: int(x["value"]) for x in rows if x["stat"].startswith("skill:")}
+    return max(skills, key=skills.get) if skills else ""
+
+
+def _distinct(t, c):
+    sysof = {w["world"]: w["system"] for w in t["worlds"]}
+    stats = defaultdict(list)
+    for r in t["character_stats"]:
+        stats[r["character"]].append(r)
+    groups = defaultdict(lambda: defaultdict(list))
+    for ch in t["characters"]:
+        if ch["role"] == "persona-pc":
+            sig = signature(t, ch["character"], stats[ch["character"]], sysof[ch["world"]])
+            groups[ch[c["column"]]][sig].append(ch["character"])
+    return [f"{camp}: {' and '.join(chs)} share the signature {sig!r}"
+            for camp, sigs in sorted(groups.items()) for sig, chs in sorted(sigs.items()) if len(chs) > 1]
+
+
+TITLES = {"dr", "dr.", "prof", "prof.", "sgt", "sgt.", "mr", "mr.", "mrs", "mrs.", "ms", "ms.", "the", "of", "our", "lady", "old", "judge", "constable", "sergeant", "professor", "mlle", "mlle."}
+
+
+def _name_parts(name):
+    words = [w.strip("'\"(),").lower() for w in name.split()]
+    words = [w for w in words if w and w not in TITLES]
+    return (words[0], words[-1]) if len(words) > 1 else (words[0], "") if words else ("", "")
+
+
+def _name_clash(t, c):
+    names = [(r["character"], r["name"]) for r in t["characters"]]
+    for src in t.get("name_sources", []):
+        path = os.path.join(HERE, "rows", src["path"])
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8") as f:
+                names += [("agent:" + r[src["column"]], r[src["column"]]) for r in csv.DictReader(f)]
+    mine = [(k, n) for k, n in names if not k.startswith("agent:") and
+            any(ch["character"] == k and ch["role"] == "persona-pc" for ch in t["characters"])]
+    out = []
+    for k, n in mine:
+        f1, l1 = _name_parts(n)
+        for k2, n2 in names:
+            if k2 == k:
+                continue
+            f2, l2 = _name_parts(n2)
+            if f1 and f1 == f2:
+                out.append(f"{k}: first name {f1!r} also on {n2!r}")
+            elif l1 and l2 and l1[:4] == l2[:4]:
+                out.append(f"{k}: surname {l1!r} sounds like {n2!r}")
+    return sorted(set(out))
+
+
 KINDS = {"unique": _unique, "ref": _ref, "required": _required, "order": _order, "house_if_no_ref": _house_if_no_ref,
-         "min_count": _min_count, "equals": _equals, "same": _same, "fitd_build": _fitd_build}
+         "min_count": _min_count, "equals": _equals, "same": _same, "fitd_build": _fitd_build,
+         "fate_build": _fate_build, "gm_build": _gm_build, "modes_build": _modes_build, "distinct": _distinct,
+         "name_clash": _name_clash}
 
 
 def check(t):

@@ -45,9 +45,8 @@ aside{display:flex;flex-direction:column;gap:12px}
 #tip{position:fixed;pointer-events:none;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 6px 24px #0003;font-size:12px;display:none;z-index:5}
 .legend{display:flex;gap:14px;align-items:center;color:var(--mute);font-size:12px;flex-wrap:wrap}
 .checks li{margin:2px 0;color:var(--mute);font-size:12px}
-button.mute{all:unset;cursor:pointer;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
-button.mute:focus-visible{outline:2px solid var(--focus)}
 @media (prefers-reduced-motion:reduce){.c{animation:none}.meter i{transition:none}}
+/*FEEL_CSS*/
 </style>
 </head>
 <body>
@@ -63,12 +62,13 @@ button.mute:focus-visible{outline:2px solid var(--focus)}
 <aside>
 <div class="panel"><h2 id="htitle">Pick a situation</h2><div class="hand" id="hand" aria-live="polite"></div></div>
 <div class="panel"><h2>Checks</h2><ul class="checks" id="checks"></ul></div>
-<div class="panel legend"><button class="mute" id="mute" aria-pressed="false">Sound: off</button><span>Rows: modules/deck/rows</span></div>
+<div class="panel legend"><span>Rows: modules/deck/rows</span></div>
 </aside>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>
 const D=/*DECK*/null;
+/*FEEL_JS*/
 const $=s=>document.querySelector(s);
 const cardName=Object.fromEntries(D.cards.map(c=>[c.card,c]));
 const sitName=Object.fromEntries(D.situations.map(s=>[s.situation,s]));
@@ -77,10 +77,8 @@ const ramp=['#e8eef6','#c3d4ea','#8fb2d9','#5a8cc4','#2f66a8','#173f78'];
 const col=m=>ramp[Math.max(0,Math.min(5,Math.floor((m-0.3)/0.6*6)))];
 const rad=e=>e<=0?3:Math.min(11,4+Math.sqrt(e)*3.2);
 const order=[];D.families.forEach(f=>D.cards.filter(c=>c.family===f.family).forEach((c,i)=>order.push({...c,first:i===0})));
-let snd=localStorage.getItem('deck-sound')==='on',ac;
-function tick(f){if(!snd)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}
-function setMute(){$('#mute').textContent='Sound: '+(snd?'on':'off');$('#mute').setAttribute('aria-pressed',snd)}
-$('#mute').onclick=()=>{snd=!snd;localStorage.setItem('deck-sound',snd?'on':'off');setMute();tick(660)};setMute();
+// sound: the shared feel layer (feel.js, folded in by deck.py): off by default, one remembered switch for every page
+const tick=cue=>{if(window.FEEL)FEEL.play(cue)};
 // legend
 $('#legend').innerHTML='<span>score</span>'+ramp.map(c=>`<svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${c}"/></svg>`).join('')+'<span>low to high</span><span>dot size: evidence here or up and down the situation tree</span><span>ring: claimed fit, no trial yet</span>';
 // grid
@@ -109,7 +107,7 @@ function dealt(sit){document.querySelectorAll('th.sit button').forEach(b=>b.setA
  const cards=H.hand.map(x=>({...x,j:false})).concat(H.jokers.map(x=>({...x,j:true})));
  $('#hand').innerHTML=cards.map((x,i)=>{const c=cardName[x.card];return `<div class="c${x.j?' j':''}" style="animation-delay:${i*90}ms"><small>${x.j?'JOKER'+(x.rookie?' · rookie':''):c.family}</small><b>${c.name}</b><small>${c.does}</small><div class="meter"><i style="width:${Math.round(x.mean*100)}%"></i></div><small>score ${x.mean.toFixed(2)} · ${x.trials_here} trial(s) here</small></div>`}).join('')
   +(H.together.length?`<small>Played together before: ${H.together.map(t=>t.cards.map(k=>cardName[k].name).join(' + ')+' → '+t.outcome).join('; ')}</small>`:'');
- cards.forEach((x,i)=>setTimeout(()=>tick(x.j?880:520+i*60),i*90))}
+ cards.forEach((x,i)=>setTimeout(()=>tick(x.j?'pin':'tap'),i*90))}
 document.querySelectorAll('th.sit button').forEach(b=>b.onclick=()=>dealt(b.dataset.s));
 // checks
 $('#checks').innerHTML=D.checks.length?D.checks.map(r=>`<li><b>${r.check}</b> ${r.severity}: ${r.item}: ${r.says}</li>`).join(''):'<li>All clear.</li>';

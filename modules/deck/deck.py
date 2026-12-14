@@ -14,6 +14,8 @@ only reads them, combines them and writes views. Change behaviour in the rows.
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402  the one way to fill a page
 ROWS = os.path.join(HERE, "rows")
 VIEWS = os.path.join(HERE, "views")
 TABLES = ["families", "situations", "cards", "fits", "trials", "outcomes",
@@ -292,8 +294,13 @@ def build(d, out=VIEWS):
                "hands": hands, "trials": d["trials"], "checks": checks}
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
         page = f.read()
+    # Sound comes from the shared feel layer, so one remembered switch covers every DERPYBase page.
+    feel = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "feel")
+    read = lambda n: open(os.path.join(feel, n), encoding="utf-8").read()
+    page = pagekit.fill(page, {"/*FEEL_CSS*/": read("feel.css"), "/*FEEL_JS*/": pagekit.script(read("feel.js")),
+                               "/*DECK*/null": pagekit.js(payload, ensure_ascii=False)}, "deck.html")
     with open(os.path.join(out, "deck.html"), "w", encoding="utf-8") as f:
-        f.write(page.replace("/*DECK*/null", json.dumps(payload, ensure_ascii=False)))
+        f.write(page)
     return checks
 
 

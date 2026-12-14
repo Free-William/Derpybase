@@ -19,6 +19,7 @@
 | [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Portable](portable.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |
 | [Terrain](../modules/terrain/README.md) | What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them |  |
+| [The Deck](../modules/deck/README.md) | Every way we manage AI work as a card, the situations each fits and the trials that test it; each situation deals its best cards plus a joker so new ideas keep getting tried |  |
 | [History](../modules/history/README.md) | A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed |  |
 | [Common Tongue](../modules/common-tongue/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Portable](portable.md) |

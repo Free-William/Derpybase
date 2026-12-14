@@ -1,0 +1,7 @@
+id,check,why
+AA1,"Every id is unique in its file, and every file has the columns the builder reads.",A duplicate id would let two rows claim the same name.
+AA2,"Every kind's levers, and every ask's kinds and outcome, name rows that exist.",A dangling reference shows as a blank in the ledger and hides the gap.
+AA3,"Every ask's date is a real day, and refs are blank or 'PR n' items.","The ledger is a timeline, and refs are how a reader checks it."
+AA4,"An ask marked kept has at least one ref.",A kept outcome with nothing to point at is a claim without a receipt.
+AA5,"No public row names who raised an idea, and none trips the history module's public-safety screen.","The idea, not the person (L3): a long shot that missed must cost its asker nothing."
+AA6,"ASK-ANYWAY.md and README.md match what the builder draws from the rows.","Change the rows, not the views."

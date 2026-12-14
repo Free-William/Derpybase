@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-14T16:53Z from commit `1162153` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-14T20:03Z from commit `2e9b665` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 31b51b76452b0bc0a74a2efbf29065d374d5c578d9f72302ead768cddb0076d4  AGENTS.md
-7f16b555fdaf35b68e37b3b42b048dd0f4adc1f7735084e0c5489514cf219ef2  README.md
+f32d823db38d34fcdff71c550b8dad2e7b5897c4943c3c36a419c8120fac4afb  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -48,7 +48,7 @@ b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/cl
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
 64045854ea4ec54e0d681c433da78f05de7459a1cb9820c8b9a79529327a4da9  kernel/README.md
-b211a95fb9567887e8a9b9eb74dc2ddf6b9e716e46e91e61b93fa8f8366fb891  kernel/derpybase_mini.py
+7a77ae319947b90c9359b1bb3aed5cf5431e7eed0fb3bba95840d9fdd1f60655  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -469,6 +469,8 @@ We don't need any more data centers making models until we know what to make. It
 
 [The plan](docs/30-green-derpy.md) is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
 
+**The ideas nobody asks get tried.** Some of the bigger improvements here began as asks that would have felt silly to raise in a meeting, or that nobody would know how to ask a team for: a music studio made of rows, an interface room that is deliberately bonkers, "there are at least three bugs in here". An agent gives a long shot a bounded try in minutes, says what it became, and the record never names who asked, so it costs nobody anything to be wrong. [Ask it anyway](modules/ask-anyway/ASK-ANYWAY.md) names eight kinds of idea people keep to themselves, the levers that make each cheap, and a dated ledger of what such asks became (15 of 20 kept so far).
+
 ## Where to go next
 
 | You want to... | Go to | Time |
@@ -487,6 +489,7 @@ We don't need any more data centers making models until we know what to make. It
 | Use your own AI with it | [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a model on your own computer, or a cloud model with your own key, right in Studio's ask box | 5 min |
 | Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed, and where "process, not models" is truest | 5 min |
 | Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
+| Try the idea you wouldn't ask | [Ask it anyway](modules/ask-anyway/ASK-ANYWAY.md): why ideas go unasked, how a Derpied process invites them, and what they became here | 5 min |
 | See how it got here | [The history](modules/history/README.md): a dated timeline of ideas, rules and discoveries, and each ask traced to its pull requests, the checks that ran and what slowed it down | 15 min |
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
 | Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
@@ -2461,7 +2464,9 @@ def _type_ok(typ, value):
 
 def _interval_problem(vf, vt):
     """Why a valid interval can't be stored, or None: both ends are calendar dates when given (run 2, finding 4)."""
-    bad = [d for d in (vf, vt) if d is not None and not _type_ok("date", d)]
+    # Bounds are stored as supplied and compared lexically, so they must already be canonical: no padding (challenge C30).
+    bad = [d for d in (vf, vt) if d is not None and
+           (not DATE_RE.fullmatch(d) or not _type_ok("date", d))]
     if bad:
         return "valid interval %r isn't a calendar date (YYYY-MM-DD)" % (bad[0],)
     return None

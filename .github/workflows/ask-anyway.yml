@@ -1,0 +1,27 @@
+# Ask it anyway (modules/ask-anyway): tests, and the page must match its rows.
+name: ask-anyway
+
+on:
+  pull_request:
+    paths: ["modules/ask-anyway/**", "modules/history/rows/names.csv", "modules/history/rows/screen.csv", "modules/history/history.py", ".github/workflows/ask-anyway.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/ask-anyway/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask-anyway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a planted bad row for every check)
+        run: python -m unittest modules/ask-anyway/test_ask_anyway.py
+      - name: Rows hold, nobody is named, the page is fresh
+        run: python modules/ask-anyway/ask_anyway.py check

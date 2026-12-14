@@ -1,0 +1,21 @@
+id,date,kinds,ask,became,refs,outcome
+A01,2026-11-30,K1,"A semantic layer example for a tabletop role-playing campaign, beside the healthcare one.","A campaign level-up advisor draft that was not merged, then a play-by-post tabletop module whose turns write an in-world newspaper.","PR 5, PR 199",kept
+A02,2026-12-03,K4,Could whole apps be made almost entirely of data?,"One engine running six first-pass apps beside a plain-prompt baseline; the idea later carried a full music studio.","PR 28, PR 129",kept
+A03,2026-12-04,K1,"Check every page against good game interfaces, sound included.","A rule for all interface work (feedback on every action, optional sound with a caption each, reduced motion respected) and a game-feel pass with fifteen themes.",PR 80,kept
+A04,2026-12-04,K7,"What would this have cost to build, estimated blind?",Blind vendor estimates shown beside the project's own receipts.,PR 76,kept
+A05,2026-12-05,K6,Why did our interface checks miss something this basic?,"An app-wide usability floor and a parity gate against Tableau and Power BI, later held by every work style.","PR 96, PR 219",kept
+A06,2026-12-06,K1,A beat-making toy made of rows.,"A full music studio made of rows; building it surfaced 24 gaps in Studio's own interface and chart pieces, which were fixed in the shared kit.","PR 106, PR 129, PR 142",kept
+A07,2026-12-07,K1 K6,"""What would Mister Rogers do?"" as a test for what good is.",A library of good examples and a kindergarten test as rows; a blind A/B trial of it.,"PR 164, PR 232",open
+A08,2026-12-07,K1,A die that makes the music studio do something wild.,"A six-faced die, plus strings and cat-choir looks.",PR 173,kept
+A09,2026-12-08,K5,"Record the options we didn't pick, not only the winner.","Decision forks as rows: options weighed, how far each was tried, which won and why, which are saved for a later pick.",PR 184,kept
+A10,2026-12-08,K2,"A mind map that dims every link but the one in focus, for reviewing process and memory.","Saved for when there is enough process data to need it.",,held
+A11,2026-12-11,K1 K3,"Give each home its voice through tabletop character creation, and use it as a language test.","Characters built under a published tabletop system, a play-by-post module, and a test of whether readers can tell the voices apart.",PR 199,kept
+A12,2026-12-12,K1,"Six interface rooms, the last one bonkers: spaghetti, meat, flowing rainbows.","Work styles that rearrange the whole page (one of them pasta), re-recorded with distinct menus and hover forms.","PR 212, PR 272",kept
+A13,2026-12-12,K6,"When one agent is on a roll, the others get less say: let them challenge it.","Challenge rounds as a rule: another model family tries to build well above the bar, then the author does a synthesis with credit.","PR 250, PR 252",kept
+A14,2026-12-12,K3,Logos after Korean folk tiger-and-magpie paintings.,Logo and icon directions drawn from rows with provenance.,PR 256,open
+A15,2026-12-12,K6,"Give a reader the repository and say there are at least three bugs in here.","Hostile readers as a rule, every claimed bug reproduced by a second model family; the confirmed ones were fixed.","PR 270, PR 287, PR 288, PR 294",kept
+A16,2026-12-12,K2,"Write human-like scripts, and look a few asks ahead.","A tree of likely next asks with sealed forecasts, walked a few levels ahead; small local models name the branches.",PR 233,kept
+A17,2026-12-13,K4,"A plain-English, metadata-driven language for programs.","Programs as rows that read as plain English and run exactly, with meaning from higher-up scopes.",PR 298,kept
+A18,2026-12-13,K8,Move the building blocks from code into data.,"Building blocks moved into typed rows, one type crosswalk, and SQL by dialect files; chart marks and curves as rows.","PR 300, PR 297",kept
+A19,2026-12-14,K2 K5,Is there a semantic layer for how we work?,"Every way of working as a card, dealt per situation with a joker, with trials as facts; held unmerged so other families can play it first.",PR 310,open
+A20,2026-12-14,K5,"The ideas you'd feel silly asking in a meeting are the point: design for them.","This module: why ideas go unasked, the levers that make them cheap, a brief that translates a hunch for a team, and this ledger.",,open

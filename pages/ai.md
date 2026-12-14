@@ -32,6 +32,7 @@
 | [Tasks](../modules/tasks/README.md) | What needs you and everything the team is doing, as one log of rows through a gate |  |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Portable](portable.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Portable](portable.md) |
+| [Ask it anyway](../modules/ask-anyway/ASK-ANYWAY.md) | The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became |  |
 <!-- parts:end -->
 
 **Try it:** paste [the portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, or read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from.

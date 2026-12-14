@@ -14,4 +14,4 @@ command,python modules/get-derpy/get_derpy.py build
 tests,python -m unittest modules/get-derpy/test_get_derpy.py
 status_design,proposed
 status_source,first pass
-status_run,"14 tests in a cloud container; the page itself not yet tried cold by an outside agent"
+status_run,"17 tests in a cloud container; the page itself not yet tried cold by an outside agent"

@@ -6,6 +6,8 @@ Everything that matters is a row (rows/):
   now.csv       the habits an agent turns on in the session, with no install
   agents.csv    the kinds of agent, and which options each can reach
   plans.csv     the kinds of cloud AI plan, and which options each makes worth leaning on
+  promises.csv  what AI was first promised to be, kept sincerely: what each means for the person, how you keep it
+  explore.csv   things to try and help make better (Groovy, Studio's rooms, row apps...), each with a link
   probes.csv    read-only commands that find memory, graphics, disk and what's installed, per OS
   options.csv   every way to get more Derpy: what it's good for, what it needs, what it asks, its status
   hardware.csv  memory bands -> local models and the options that fit
@@ -59,8 +61,8 @@ def link(target):
 
 def render(folder=None):
     get = lambda n: rows(n, folder)
-    now, agents, plans, probes, options, hardware, steps = (
-        get(n) for n in ("now", "agents", "plans", "probes", "options", "hardware", "steps"))
+    now, agents, plans, probes, options, hardware, steps, promises, explore = (
+        get(n) for n in ("now", "agents", "plans", "probes", "options", "hardware", "steps", "promises", "explore"))
     names = {o["id"]: o["option"] for o in options}
     parts = {
         "now": table(["", "Habit", "What you do", "What your person gets"],
@@ -68,6 +70,12 @@ def render(folder=None):
         "agents": table(["", "You are", "Looks like", "You can", "Options you can reach", "Say to your person"],
                         [[r["id"], "**%s**" % r["kind"], r["looks_like"], r["can"], r["can_reach"],
                           r["say_to_the_person"]] for r in agents]),
+        "promises": table(["", "The promise", "What it means for them", "How you keep it"],
+                          [[r["id"], "**%s**" % r["promise"], r["what_it_means_for_them"], r["how_you_keep_it"]]
+                           for r in promises]),
+        "explore": table(["", "Try", "What it is", "Try this", "Help make it better"],
+                         [[r["id"], "**[%s](%s)**" % (r["thing"], r["link"]), r["what_it_is"], r["try_this"],
+                           r["help_make_it_better"]] for r in explore]),
         "plans": table(["", "Their plan", "What it changes", "Lean on"],
                        [[r["id"], "**%s**" % r["plan"], r["what_it_changes"],
                          ", ".join("%s %s" % (i, names.get(i, "?")) for i in split(r["lean_on"]))] for r in plans]),
@@ -133,13 +141,14 @@ def problems(folder=None, page=PAGE):
     if hw and (hw[0]["memory_gb_from"] != "0" or hw[-1]["memory_gb_to"]):
         errs.append("hardware.csv: the bands must start at 0 and the last must be open-ended")
     paths = [(o["id"], o["more"]) for o in options] + [(n["id"], n["source"]) for n in get("now")]
+    paths += [(e["id"], e["link"]) for e in get("explore")]
     paths += [(o["id"], o["how"]) for o in options if re.match(r"^[\w./-]+\.(md|csv|py)$", o["how"])]
     for rid, p in paths:
         if p and not p.startswith("http") and not os.path.exists(os.path.join(REPO, p.split("#")[0])):
             errs.append("%s: %s isn't in the repository" % (rid, p))
     for s in get("steps"):
         try:
-            s["body"].format(now="", agents="", plans="", probes="", options_table="", options="", hardware="")
+            s["body"].format(now="", agents="", plans="", promises="", explore="", probes="", options_table="", options="", hardware="")
         except (KeyError, IndexError) as e:
             errs.append("steps.csv %s: unknown placeholder %s" % (s["n"], e))
     if page and folder is None:

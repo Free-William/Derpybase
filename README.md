@@ -216,7 +216,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 |---|---|
 | **[Core](pages/core.md)** | The rows, the gate, the store, the semantic layer engine and the viz kit. Small on purpose. |
 | **[Studio](pages/studio.md)** | The interface people build in, every chart, and all the Tableau and Power BI compatibility. |
-| **[AI improvement](pages/ai.md)** | Process and memory for one AI or a whole team, each piece its own module. |
+| **[AI improvement](pages/ai.md)** | *The AI you were promised.* Process and memory for one AI or a whole team, each piece its own module. |
 | **[Portable](pages/portable.md)** | Install it, run it on your own box or a VM, and take the habits into any chat. |
 | **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
 | **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |

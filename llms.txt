@@ -7,6 +7,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 ## Core
 - [Everything in one file](DERPYBASE-ALL-IN-ONE.md): generated from the repository files, with a digest for each source
 - [The essentials in one file](DERPYBASE-ESSENTIALS.md): the core, without the healthcare detail and the full spec
+- [Get Derpy](GET-DERPY.md): if your person said "get Derpy for me", follow this page: habits on in the session now, then the options their AI plan and computer allow
 - [AGENTS](AGENTS.md): guidance for AI assistants
 - [Process log](modules/process-log/PROCESS.md): every change to how agents work, numbered; read it from the last number you saw
 - [Project history](modules/history/README.md): the dated timeline of ideas, rules and discoveries, and how fast each ask reached a pull request, beside what slowed it and the CI that re-ran

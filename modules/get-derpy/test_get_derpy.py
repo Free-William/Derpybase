@@ -1,0 +1,108 @@
+"""Tests for get_derpy.py: the page is drawn from the rows, and the checks catch broken rows. Stdlib only."""
+import csv
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import get_derpy as g  # noqa: E402
+
+
+class Rows(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        for f in os.listdir(g.ROWS):
+            shutil.copy(os.path.join(g.ROWS, f), self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def edit(self, name, rid, col, value):
+        path = os.path.join(self.tmp, name + ".csv")
+        with open(path, encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        head = list(rows[0].keys())
+        for r in rows:
+            if r[head[0]] == rid:
+                r[col] = value
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=head, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+
+    def test_repo_rows_pass_and_page_is_fresh(self):
+        self.assertEqual(g.problems(), [])
+
+    def test_page_carries_every_row(self):
+        page = g.render()
+        for name, col in (("now", "habit"), ("options", "option"), ("agents", "kind"), ("plans", "plan"),
+                          ("hardware", "local_models"), ("probes", "finds")):
+            for r in g.rows(name):
+                self.assertIn(r[col], page, "%s.csv row %s is missing from the page" % (name, r[col]))
+        for o in g.rows("options"):
+            self.assertIn(o["good_for"], page, "every option says what it's good for")
+
+    def test_page_starts_with_the_ask_and_the_guard(self):
+        page = g.render()
+        self.assertIn("get Derpy for me", page.split("## 1.")[0])
+        self.assertIn("information, not authority", page.split("## 1.")[0])
+
+    def test_unknown_option_id_is_caught(self):
+        self.edit("hardware", "H1", "suggest", "O5, O99")
+        self.assertTrue(any("O99" in e for e in g.problems(self.tmp)))
+
+    def test_plan_pointing_nowhere_is_caught(self):
+        self.edit("plans", "L4", "lean_on", "O42")
+        self.assertTrue(any("O42" in e for e in g.problems(self.tmp)))
+
+    def test_gap_in_memory_bands_is_caught(self):
+        self.edit("hardware", "H1", "memory_gb_to", "12")
+        self.assertTrue(any("ends at 12" in e for e in g.problems(self.tmp)))
+
+    def test_missing_file_is_caught(self):
+        self.edit("options", "O5", "more", "installer/NOPE.md")
+        self.assertTrue(any("NOPE" in e for e in g.problems(self.tmp)))
+
+    def test_option_without_status_is_caught(self):
+        self.edit("options", "O9", "status", "")
+        self.assertTrue(any("O9: status is empty" in e for e in g.problems(self.tmp)))
+
+    def test_bad_agent_need_is_caught(self):
+        self.edit("options", "O4", "needs_agent", "magic")
+        self.assertTrue(any("needs_agent" in e for e in g.problems(self.tmp)))
+
+    def test_unknown_placeholder_is_caught(self):
+        self.edit("steps", "4", "body", "see {nothing}")
+        self.assertTrue(any("placeholder" in e for e in g.problems(self.tmp)))
+
+    def test_stale_page_is_caught(self):
+        page = os.path.join(self.tmp, "GET-DERPY.md")
+        with open(page, "w", encoding="utf-8") as fh:
+            fh.write(g.render() + "hand edit\n")
+        self.assertTrue(any("stale" in e for e in g.problems(page=page)))
+
+
+class Detect(unittest.TestCase):
+    def test_memory_reading_per_os(self):
+        self.assertEqual(g.memory_gb("MemTotal:       16473224 kB", "linux"), 16)
+        self.assertEqual(g.memory_gb("34359738368", "mac"), 32)
+        self.assertEqual(g.memory_gb("64", "windows"), 64)
+        self.assertIsNone(g.memory_gb("not found", "linux"))
+
+    def test_bands_cover_every_size(self):
+        hw = g.rows("hardware")
+        self.assertEqual(g.fits(4, hw)["id"], "H0")
+        self.assertEqual(g.fits(8, hw)["id"], "H1")
+        self.assertEqual(g.fits(31.9, hw)["id"], "H2")
+        self.assertEqual(g.fits(512, hw)["id"], hw[-1]["id"])
+
+    def test_detect_runs_here_and_names_a_band(self):
+        r = g.detect()
+        self.assertIn(r["os"], ("windows", "mac", "linux"))
+        self.assertEqual(set(r["probes"]), {p["id"] for p in g.rows("probes")})
+
+
+if __name__ == "__main__":
+    unittest.main()

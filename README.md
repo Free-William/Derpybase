@@ -34,6 +34,7 @@ A claims analyst wants a table. A data steward wants to know who approved the de
 |---|---|---|
 | Checking the architecture yourself | Run `python3 kernel/demo_two_meanings.py` (the rows above) and `python3 project/demo_propagation.py` (one new evidence row, exactly the three predicted outputs change) | 2 min |
 | Looking after Tableau or Power BI | [Open Studio in your browser](https://free-william.github.io/Derpybase/) (nothing to install, nothing uploaded), or bring your own layer through [your layer in, a better one out](modules/bi-your-layer/README.md) | 2 min |
+| Getting Derpy from your own AI | Tell it *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* It switches the habits on in that chat, then offers what your AI plan and computer allow ([the page](GET-DERPY.md)) | 1 min |
 | Putting AI assistants to work | Try [the AI workflow](docs/07-use-the-ai-workflow-anywhere.md) in any chat, or hand your AI [`AGENTS.md`](AGENTS.md) | 5 min |
 | Trying it on your own files | Install [Derpy Home](installer/README.md) (no account, no cloud, nothing loads until you approve) or run one of the [small starters](starters/README.md) | 5 min |
 | Weighing scale, rigor and limits | [What isn't proven yet](#what-isnt-proven-yet) and [Proof](pages/proof.md) | 3 min |

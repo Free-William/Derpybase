@@ -1,0 +1,27 @@
+# Get Derpy (modules/get-derpy): tests, and GET-DERPY.md must match its rows.
+name: get-derpy
+
+on:
+  pull_request:
+    paths: ["modules/get-derpy/**", "GET-DERPY.md", "installer/**", "modules/savant/fallback/local_models.csv", ".github/workflows/get-derpy.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/get-derpy/**", "GET-DERPY.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  get-derpy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest modules/get-derpy/test_get_derpy.py
+      - name: Rows match, files exist, the page is fresh
+        run: python modules/get-derpy/get_derpy.py check

@@ -24,6 +24,7 @@ studio,bi-your-layer
 studio,library
 studio,swatch
 studio,usability
+ai,get-derpy
 ai,workflow
 ai,handover
 ai,forks
@@ -37,6 +38,7 @@ ai,field-notes
 ai,decision-trail
 ai,green
 ai,almanac
+portable,get-derpy
 portable,installer
 portable,kernel
 portable,io-basics

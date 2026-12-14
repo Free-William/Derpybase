@@ -5,6 +5,7 @@
 A rows folder holds one CSV per table and a columns.csv (table, column, type, meaning) that says how to read every
 column. The types are rows too (types.csv beside this file). A column missing from columns.csv, a column that the
 CSV lacks, or a value its type refuses stops the load with the file, line and column named.
+Use strict=True to also reject rows with missing or extra cells.
 
     from rowkit import Rows
     R = Rows("semantic-layer/campaign/rows")
@@ -64,8 +65,9 @@ def cast(value, typ):
 
 
 class Rows:
-    def __init__(self, folder):
+    def __init__(self, folder, *, strict=False):
         self.folder = folder
+        self.strict = strict
         self.columns = {}
         with open(os.path.join(folder, "columns.csv"), encoding="utf-8", newline="") as f:
             for n, r in enumerate(csv.DictReader(f), 2):
@@ -88,6 +90,8 @@ class Rows:
                 raise ValueError("%s: header %s does not match columns.csv %s" % (path, head, list(decl)))
             out = []
             for n, r in enumerate(rd, 2):
+                if self.strict and (None in r or None in r.values()):
+                    raise ValueError(f"{path} line {n}: wrong number of cells")
                 row = {}
                 for c in head:
                     try:

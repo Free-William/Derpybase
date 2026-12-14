@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer"
 from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 sys.path.insert(0, os.path.join(HERE, "..", "bi-blend"))
 import blend  # noqa: E402
+import bi_review  # noqa: E402
 
 b = blend.b
 VERSION = "bi-improve v0.1 (draft)"
@@ -56,8 +57,7 @@ UNITS = re.compile(r"(?:days?|d|weeks?|wks?|wk|w|months?|mos?|m|quarters?|qtrs?|
 USER_FILTER = re.compile(r"\b(USERNAME|ISMEMBEROF|USERDOMAIN|FULLNAME|ISFULLNAME|ISUSERNAME|USERATTRIBUTE|USERATTRIBUTEINCLUDES)\s*\(", re.I)
 AGGS = r"SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|PERCENTILE|STDEV|STDEVP|VAR|VARP|TOTAL|WINDOW_\w+|RUNNING_\w+|CORR|COVAR|COVARP"
 # what approve-all approves together; hides are never in the default set (they can break sheets that use the field)
-KINDS = {"caption": "captions", "description": "descriptions", "value_labels": "descriptions", "folder": "pane",
-         "position": "pane", "levels": "pane", "hidden": "hides"}
+KINDS, DEFAULT_KINDS = bi_review.groups(WRITABLE + ("levels",))
 ZZ = re.compile(r"^\s*z{2,}[\s._-]*", re.I)                                         # "zz Other": sort-to-the-end hack
 NUMERIC = {"integer", "real"}
 _FROM_LOCAL = {"integer": "int64", "real": "double", "string": "string", "date": "date", "datetime": "datetime", "boolean": "boolean"}
@@ -473,11 +473,7 @@ def check_value(attr, v):
     if isinstance(v, str):
         v = v.strip()
     if attr == "hidden":
-        if v in (True, False):
-            return v, None
-        if str(v).lower() in ("true", "false"):
-            return str(v).lower() == "true", None
-        return None, "hidden takes true or false, not %r" % v
+        return bi_review.hidden(v)
     if attr == "position":
         try:
             n = float(v)
@@ -501,37 +497,11 @@ def check_value(attr, v):
 
 
 def accept(fill_path, rows_path, who="fill"):
-    """Append what a person or an LLM wrote in fill.csv, as proposed rows. Blank lines, attributes outside the
-    writable set and values of the wrong type are skipped and named."""
-    new, skipped = [], []
-    with open(fill_path, newline="", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            v = (r.get("value") or "").strip()
-            if not v:
-                continue
-            if r["attr"] not in WRITABLE:
-                skipped.append("%s %s: not a writable attribute" % (r["subject"], r["attr"]))
-                continue
-            v, why = check_value(r["attr"], v)
-            if why:
-                skipped.append("%s %s: %s" % (r["subject"], r["attr"], why))
-                continue
-            new.append(blend.row(r["subject"], r["attr"], v, who, "proposed", "written in fill.csv"))
-    blend.write_rows(new, rows_path, append=True)
-    return new, skipped
+    return bi_review.accept(fill_path, rows_path, who, WRITABLE, check_value)
 
 
-def approve_all(rows_path, origin=None, who="person", kinds=("captions", "descriptions", "pane")):
-    """Approve every proposal of the given kinds (captions, descriptions, pane, hides), optionally from one origin, in
-    one step; each approval is a new row. Hides are left out unless asked for by name: they can break sheets."""
-    cur = blend.current(blend.read_rows(rows_path))
-    new = []
-    for s, attrs in cur.items():
-        for a, r in attrs.items():
-            if r["status"] == "proposed" and (origin is None or r["origin"] == origin) and KINDS.get(a) in kinds:
-                new.append(dict(r, status="approved", origin=who, note="approved by %s" % who, learned_at=blend.now()))
-    blend.write_rows(new, rows_path, append=True)
-    return new
+def approve_all(rows_path, origin=None, who="person", kinds=DEFAULT_KINDS):
+    return bi_review.approve_all(rows_path, origin, who, kinds, KINDS)
 
 
 # ------------------------------------------------------------------------------------------------ 5. write back
@@ -979,7 +949,7 @@ def main(argv=None):
     aa = sp.add_parser("approve-all")
     aa.add_argument("rows")
     aa.add_argument("--origin")
-    aa.add_argument("--kind", nargs="+", choices=sorted(set(KINDS.values())), default=["captions", "descriptions", "pane"],
+    aa.add_argument("--kind", nargs="+", choices=sorted(set(KINDS.values())), default=DEFAULT_KINDS,
                     help="what to approve together; hides only when named, because a hidden field breaks the sheets that use it")
     w = sp.add_parser("write", help="step 5: the same file back, improved")
     w.add_argument("file")

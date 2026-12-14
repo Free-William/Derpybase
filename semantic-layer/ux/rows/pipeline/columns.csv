@@ -13,3 +13,13 @@ adjustments,kind,text,intake | dictionary | policy
 adjustments,title,text,what a person would decide
 adjustments,what,text,the row it would add
 adjustments,in_all_fixes,bool,part of the all-fixes run
+adjustments,keys,list,dictionary keys edited by this choice
+adjustments,add_code,text,code to add to the domain
+adjustments,blank_meaning,text,meaning to declare for a blank
+mappings,table,text,intake table
+mappings,source,text,payer sending the row
+mappings,column,text,incoming source column
+mappings,key,text,dictionary key or dash to keep in intake
+checks,code,text,kernel hold code
+checks,check,text,explainer check identifier
+checks,label,text,explainer check label

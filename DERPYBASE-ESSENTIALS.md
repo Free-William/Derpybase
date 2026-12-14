@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-14T01:11Z from commit `21ba880` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-14T03:38Z from commit `7b77995` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 31b51b76452b0bc0a74a2efbf29065d374d5c578d9f72302ead768cddb0076d4  AGENTS.md
-1553603a3cc1e1fc58c8463c43a7afa1a2027af01cacbe1ca22bec4e6071ce27  README.md
+7f16b555fdaf35b68e37b3b42b048dd0f4adc1f7735084e0c5489514cf219ef2  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -162,11 +162,22 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
+Somewhere in your numbers, something is wrong right now. A code nobody recognises. A definition two teams use differently. A blank that a dashboard quietly turned into a zero. A figure an AI assistant added up because nothing told it not to.
+
+Most tools find out later, if at all. **DERPYBase finds out at the door.** Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.
+
 **DERPYBase goes back to what data actually is: facts, what they mean, and how they relate, each carrying where it came from and who approved it.** With today's tools that can finally be kept whole in one place, so the abstractions we built to cope with losing it (a schema per use, a semantic layer per tool, rules buried in app code, a different story for every AI prompt) don't have to be maintained by hand any more. They're generated from it.
 
-A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. They're all asking about the same information, and most teams explain it three times, in three places that slowly drift apart. DERPYBase keeps one curated record and draws all three answers from it. When something changes, its links say what to rebuild.
+That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
 
-**What that looks like in rows.** Five rows from [`kernel/demo_two_meanings.py`](kernel/demo_two_meanings.py), on an invented customer sample: facts, a declared blank, two competing definitions and a refusal, all in the same store.
+## Watch it say no
+
+```bash
+git clone https://github.com/Free-William/Derpybase && cd Derpybase
+python3 kernel/demo_two_meanings.py
+```
+
+Plain Python and its standard library, nothing to install. Two teams define "active customer" differently. Both get 3, from different customers. Both definitions stay visible, and a later attempt to quietly change one of them is **refused, with the store untouched**. These are the rows it works with, on an invented customer sample:
 
 | Kind | About | Term | Value or rule | Origin and gate outcome |
 |---|---|---|---|---|
@@ -178,20 +189,81 @@ A claims analyst wants a table. A data steward wants to know who approved the de
 
 *Same total, different customers. Cobalt's blank keeps its declared meaning instead of becoming a fake zero, both definitions stay visible side by side, and a new meaning has to take a new name.*
 
+Then try to break it on purpose:
+
+```bash
+cd kernel
+python3 test_derpybase_mini.py   # 24 tests, 188 checks, about two seconds
+python3 mutations.py             # breaks the kernel 66 ways on purpose; every break is caught
+python3 durability.py            # kills writers mid-write; the store comes back whole every time
+```
+
+A check that can't fail is decoration, so every check here has a broken version of the code it's proven to catch.
+
+![Same total, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: two tiles both say 3 active customers, Sales counting Aster, Cobalt and Elm and Support counting Aster, Birch and Elm. A table of five customers shows why, with Birch and Cobalt marked as the two that differ. Cobalt's blank contract end is traced to row R9 and rule R2, which says a blank means no recorded contract, and a decision card asks the two owners to adopt one definition or rename one measure.](docs/images/studio-same-total.gif)
+
+*Same total, different people: Sales and Support both count 3 active customers, and the two that differ trace back to one blank contract date and the rule that reads it.*
+
+## Three outcomes, never a fourth
+
+| What comes in | What DERPYBase does | What you keep |
+|---|---|---|
+| A value that fits what's been agreed | **Admits** it, stamped with where it came from and who approved it | the value, its origin, its approval, when it was true and when it was learned |
+| A value it can't place (an unknown code, a missing definition, an odd date) | **Holds** it with the evidence and lets the rest of the batch through | an open hold that a person or an approved rule resolves, and nothing downstream pretends it was settled |
+| A change that would rewrite meaning or history | **Refuses** the whole unit and leaves the store exactly as it was | a receipt that says why |
+
+There is no "close enough".
+
+## Follow one import
+
+*This walkthrough is the ChatGPT/Codex team's idea, from their own take on this page.*
+
+One customer file, through the [command line](kernel/derpybase_cli.py) on a store that keeps everything between runs. First the dictionary that says what a `status` may be, then the customers:
+
+```bash
+cd kernel
+python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
+python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
+python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
+python3 derpybase_cli.py --store my.sqlite admit b1 2026-01-02T00:00Z
+```
+```text
+run:b1: 3 admitted, 1 held
+```
+
+Birch's status came in as `PAUSED`, which the dictionary doesn't know. It's held, not guessed:
+
+```bash
+python3 derpybase_cli.py --store my.sqlite holds
+```
+```text
+hold_id  batch  entity      attr    value   code               reason
+1        b1     cust:birch  status  PAUSED  HOLD-UNKNOWN-CODE  'PAUSED' is outside the declared domain of 'status'
+```
+
+Birch's name was drafted by an AI (`origin` is `inferred`), so a view that promises approved values refuses to show it until a person signs off:
+
+```bash
+python3 derpybase_cli.py --store my.sqlite show --approved      # exits 2: cust:birch.customer_name is proposed
+python3 derpybase_cli.py --store my.sqlite approve cust:birch --by you --decision D-1 --at 2026-01-03T00:00Z
+python3 derpybase_cli.py --store my.sqlite show --approved
+```
+```text
+entity      attr           value       approval  origin
+cust:aster  customer_name  Aster Ltd   approved  observed
+cust:aster  status         OPEN        approved  observed
+cust:birch  customer_name  Birch & Co  approved  inferred
+```
+
+The name now shows, still marked as inferred, under decision D-1. `PAUSED` stays held until someone decides what it means.
+
+## One record, many readers
+
+A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. They're all asking about the same information, and most teams explain it three times, in three places that slowly drift apart. DERPYBase keeps one curated record and draws all three answers from it. When something changes, its links say what to rebuild.
+
 <p align="center"><img src="pages/diagrams/one-store-many-views.svg" width="760" alt="One curated store of facts, meaning, relationships and approvals. From it, each reader gets its own shape: a wide table or star for the analyst, a native Tableau or Power BI model for the BI tool, the approval trail for the steward, and a brief of the definitions a task needs for the AI assistant. Each view names the revision it was built from."></p>
 
-**Find your own way in.**
-
-| If you are... | Start here | Time |
-|---|---|---|
-| Checking the architecture yourself | Run `python3 kernel/demo_two_meanings.py` (the rows above) and `python3 project/demo_propagation.py` (one new evidence row, exactly the three predicted outputs change) | 2 min |
-| Looking after Tableau or Power BI | [Open Studio in your browser](https://free-william.github.io/Derpybase/) (nothing to install, nothing uploaded), or bring your own layer through [your layer in, a better one out](modules/bi-your-layer/README.md) | 2 min |
-| Getting Derpy from your own AI | Tell it *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* It switches the habits on in that chat, then offers what your AI plan and computer allow ([the page](GET-DERPY.md)) | 1 min |
-| Putting AI assistants to work | Try [the AI workflow](docs/07-use-the-ai-workflow-anywhere.md) in any chat, or hand your AI [`AGENTS.md`](AGENTS.md) | 5 min |
-| Trying it on your own files | Install [Derpy Home](installer/README.md) (no account, no cloud, nothing loads until you approve) or run one of the [small starters](starters/README.md) | 5 min |
-| Weighing scale, rigor and limits | [What isn't proven yet](#what-isnt-proven-yet) and [Proof](pages/proof.md) | 3 min |
-
-## What's different about it
+**What's different about it.**
 
 1. **Store it once, the way it really is.** Every fact, definition, relationship, rule and decision is a row in one tall table. Each row says where it came from, when it was true, when it was learned, and which person or policy approved it. Data and metadata are the same kind of row, so a field's owner, its lineage and the hierarchy it belongs to can be linked, versioned and approved like any fact. Nothing is edited in place: a correction is a new row beside the old one.
 2. **Generate the shape each reader needs.** The shape you store and the shape people read no longer have to match. A wide table or a star for an analyst, a native Power BI model or Tableau data source for a BI tool, the approval trail for a steward, a brief of the five definitions a task needs for an AI: each is drawn from the same rows, says which revision it was built from, and can be rebuilt.
@@ -205,6 +277,17 @@ A claims analyst wants a table. A data steward wants to know who approved the de
 <p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
 
 *One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen healthcare-claims sample: 22,388 intake rows, 21,897 admitted, 441 refused, 40 repeats and 10 held for a person, landing in one table that five reports each read their own slice of. The [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces every count ([how it's built](docs/17-the-whole-architecture.md)).*
+
+**Find your own way in.**
+
+| If you are... | Start here | Time |
+|---|---|---|
+| Checking the architecture yourself | Run `python3 kernel/demo_two_meanings.py` (the rows above) and `python3 project/demo_propagation.py` (one new evidence row, exactly the three predicted outputs change) | 2 min |
+| Looking after Tableau or Power BI | [Open Studio in your browser](https://free-william.github.io/Derpybase/) (nothing to install, nothing uploaded), or bring your own layer through [your layer in, a better one out](modules/bi-your-layer/README.md) | 2 min |
+| Getting Derpy from your own AI | Tell it *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* It switches the habits on in that chat, then offers what your AI plan and computer allow ([the page](GET-DERPY.md)) | 1 min |
+| Putting AI assistants to work | Try [the AI workflow](docs/07-use-the-ai-workflow-anywhere.md) in any chat, or hand your AI [`AGENTS.md`](AGENTS.md) | 5 min |
+| Trying it on your own files | Install [Derpy Home](installer/README.md) (no account, no cloud, nothing loads until you approve) or run one of the [small starters](starters/README.md) | 5 min |
+| Weighing scale, rigor and limits | [What isn't proven yet](#what-isnt-proven-yet) and [Proof](pages/proof.md) | 3 min |
 
 ## From Will
 
@@ -235,6 +318,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **And the loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition could spread just as fast, which is why every proposal stops at the gate. [The loop, drawn](pages/approach.md#why-now).
 
+**Old ideas, kept whole at last.** None of this is new on its own. It brings together Codd's rule 4 (the catalog lives in the same store as the data), immutable facts from Anchor Modeling and Datomic, Snodgrass's two clocks (when it was true, when it was learned), c-tables and provenance for carrying uncertainty through a query, Horvitz's mixed initiative (the machine drafts, a person decides), and the in-process, reproducible ergonomics of DuckDB and Dolt. *This lineage is the Antigravity (Gemini) team's, from their take on this page.*
+
 ## The spec runs everything else
 
 **Once the meaning lives in the data, an application is mostly data too.** That's the discipline every other part of this repository leans on: rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left.
@@ -259,18 +344,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 *[The approach](pages/approach.md) goes deeper: the kinds of relationship, a test where a correct total hides a wrong identity, and the costs we measure separately.*
 
-## Check it yourself in two minutes
-
-**Every claim here can be re-run.** Start with these three:
-
-- `python3 kernel/demo_two_meanings.py` shows two definitions of "active customer". Both count 3, but for different customers, and the second is refused because it reuses the first one's name for a different meaning.
-- `(cd kernel && python3 test_derpybase_mini.py && python3 mutations.py)` runs the reference kernel's 24 tests and 188 checks in about two seconds, then breaks it 66 ways on purpose and shows every break caught.
-- `python3 project/demo_propagation.py` adds one new evidence row. Exactly three outputs change, the dependency index predicted all three, and the blind reviewer's brief stays byte-identical.
-
-![Same total, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: two tiles both say 3 active customers, Sales counting Aster, Cobalt and Elm and Support counting Aster, Birch and Elm. A table of five customers shows why, with Birch and Cobalt marked as the two that differ. Cobalt's blank contract end is traced to row R9 and rule R2, which says a blank means no recorded contract, and a decision card asks the two owners to adopt one definition or rename one measure.](docs/images/studio-same-total.gif)
-
-*Same total, different people: Sales and Support both count 3 active customers, and the two that differ trace back to one blank contract date and the rule that reads it.*
-
 ## The same idea, pointed at AI work
 
 **Models were never the bottleneck. Process is.** An assistant's sources, rules, lessons and decisions are rows too, saved beside the evidence they came from. It numbers its steps, stops at a named step when a check fails, and says what it checked, guessed or left open. A fresh assistant reads the saved rows and picks up where the last one stopped. Everything here was built this way, by models anyone can use today, and in small blind builds telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps ([process, not models](docs/22-the-story-so-far.md#process-not-models)). [The portable workflow](docs/07-use-the-ai-workflow-anywhere.md) brings the same habits to any chat with no software at all.
@@ -289,7 +362,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <td width="50%"><a href="docs/videos/adaptive-people.mp4"><img src="docs/images/adaptive-people.gif" width="100%" alt="Six people, six rooms: the same Studio session as each person likes to work, from the shipped layout to a storybook, a pilot's cockpit and a workshop bench, each building the same answer."></a><br><b>Six people, six rooms.</b> One session, worked the way each person likes (<a href="docs/videos/adaptive-people.mp4">video, 2:26</a>).</td>
 <td width="50%"><a href="docs/videos/adaptive-task.mp4"><img src="docs/images/adaptive-task.gif" width="100%" alt="One task changes shape and Studio's tools follow it: the panels that fit the question come forward and the rest step back."></a><br><b>The interface follows the task.</b> As the question changes shape, the tools that fit it come forward (<a href="docs/videos/adaptive-task.mp4">video, 1:32</a>).</td>
 </tr></table>
-
 
 
 | | |
@@ -335,17 +407,28 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <p align="center"><b>The best 24 of 89. <a href="docs/gallery/README.md">Browse the whole gallery: all 89 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
-## How far it has got
+## What it won't pretend
 
-**Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio works on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
+*The split between what's verified and what isn't, and the "nope, with receipts" list, come from the Antigravity (Gemini) team's take on this page.*
 
 **Our process is our hardening.** On top, it's very fast iterative prototyping. Underneath, the foundation gets beaten on from practical angles that normal development processes miss: every model family tries to break or beat what the others built, checks prove themselves by catching deliberate breaks, and real use finds what tests don't. That's safe because everything is data. Facts, rules, decisions and logs are rows kept with their origin, the logs are append-only, and nearly any change can be rolled back. So review goes to the running product and to checks that execute, not to line-by-line reading of code that isn't the final product. Every month of rough play leaves the foundation stronger.
 
-**Does the speed break things? No, and here are the receipts.** 183 merged pull requests, none reverted. 300 times the store was killed mid-write, and 0 times it came back damaged ([the kill test](kernel/README.md#what-changed-in-v033-d1-durability)). [Every safety net, counted from its rows](modules/history/README.md#our-process-is-our-hardening), and one miss worked through from the first report to an app-wide gate.
+### Verified, and how to re-run it
+
+- **The kernel:** 24 tests and 188 checks, 66 deliberate breaks all caught, and 300 kills mid-write with the store never damaged (`kernel/`, the three commands above).
+- **Propagation:** one new evidence row changes exactly the three outputs the dependency index predicted, and the blind reviewer's brief stays byte-identical (`python3 project/demo_propagation.py`).
+- **Intake at sample scale:** the frozen healthcare-claims sample, 22,388 rows: 21,897 admitted, 441 refused, 40 repeats and 10 held for a person ([the pipeline script](semantic-layer/ux/pipeline_bridge.py)).
+
+**Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio works on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
+
+### Nope, with receipts
+
+Every big rule here traces back to something that went wrong and the check that now stops it.
+
+- **Does the speed break things? No, and here are the receipts.** 183 merged pull requests, none reverted. 300 times the store was killed mid-write, and 0 times it came back damaged ([the kill test](kernel/README.md#what-changed-in-v033-d1-durability)). [Every safety net, counted from its rows](modules/history/README.md#our-process-is-our-hardening), and one miss worked through from the first report to an app-wide gate.
+- **What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. The fix didn't stop at the five. [What went wrong](testing/usability/what-went-wrong.md) traces seven reasons the checks missed them, and turns his rule (never less than the competition, never nested deeper) into a 42-row gate that CI won't let slip. That's the habit now: when anything lands, the other model families try to beat it or poke holes in it, and the original author folds the best of every version back in, with credit. The disagreement is on purpose. It's where much of the quality comes from. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
-
-**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. The fix didn't stop at the five. [What went wrong](testing/usability/what-went-wrong.md) traces seven reasons the checks missed them, and turns his rule (never less than the competition, never nested deeper) into a 42-row gate that CI won't let slip. That's the habit now: when anything lands, the other model families try to beat it or poke holes in it, and the original author folds the best of every version back in, with credit. The disagreement is on purpose. It's where much of the quality comes from. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
 
 ### What isn't proven yet
 

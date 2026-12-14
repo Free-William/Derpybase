@@ -1,0 +1,16 @@
+key,value
+id,selves
+version,0.1.0
+kind,pack
+title,Selves
+for,"A Self database for each of the seven personas in three nesting tiers (100 KB, 1 MB, 10 MB), so any agent can play a persona without its own habits taking over"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+command,python modules/selves/selves.py build all --tier S3 --out out
+tests,python -m unittest modules/selves/test_selves.py
+status_design,proposed
+status_source,first pass
+status_run,"8 tests in a cloud container; first blind tell-apart trial 7 of 7 (Sonnet players, Haiku judge)"

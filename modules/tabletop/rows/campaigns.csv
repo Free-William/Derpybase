@@ -1,3 +1,7 @@
 campaign,world,title,cadence,gm,started,status
 dh01,orchard,DH01 rehearsal,weekly,chatgpt,2026-12-10,active
 po01,patent-office,The Sunshine Claims,weekly,claude,2026-12-12,active
+cast-claude-patent-office,patent-office,"The seven personas, as Claude builds them (Forged in the Dark)",cast,claude,2026-12-14,cast
+cast-claude-side-effects,side-effects,"The seven personas, as Claude builds them (Venture City)",cast,claude,2026-12-14,cast
+cast-claude-small-gods,small-gods,"The seven personas, as Claude builds them (Gods and Monsters)",cast,claude,2026-12-14,cast
+cast-claude-institute,institute,"The seven personas, as Claude builds them (Atomic Robo)",cast,claude,2026-12-14,cast

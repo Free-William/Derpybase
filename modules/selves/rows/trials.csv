@@ -1,0 +1,2 @@
+trial,date,tier,player_model,judge_model,prompts,right,of,bar,result,note
+T1,2026-12-14,S1,claude-sonnet (7 separate agents; each read only its own SELF.md),claude-haiku (blind sheet only),tell-apart total + Patent Office leak,7,7,5 of 7 (tell-apart.csv bar-voice/bar-craft),pass,"Hardest pair Rivet/Wick: both reconcile raw rows (bar-echo watch). Wick's play line echoed its example line closely. One judge, one model family: a cross-family judge is owed."

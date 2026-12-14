@@ -1,0 +1,4 @@
+tier,name,budget_bytes,purpose
+S1,pocket self,102400,"Enough to play the persona in one chat: who it is, how it talks, what it's good at, what it won't do, its characters, where it hands off."
+S2,working self,1048576,"Enough to work as the persona on a task: the rules it follows, the checks and modules it owns, its residents, worked examples and the history it cares about."
+S3,full self,10485760,"Enough to be the persona for a long campaign or a project: the rows of every module in its domain, its docs, the commits that shaped them and the tests that guard them."

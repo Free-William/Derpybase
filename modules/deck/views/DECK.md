@@ -2,7 +2,7 @@
 
 <!-- Drawn from modules/deck/rows by deck.py build. Change the rows and rerun; don't edit this file. -->
 
-28 cards in 7 families, 12 situations, 21 trials. Each situation deals its best cards on evidence plus a joker from outside the favourites, leaning to rookies, so new ideas keep getting played and tested.
+28 cards in 7 families, 12 situations, 22 trials. Each situation deals its best cards on evidence plus a joker from outside the favourites, leaning to rookies, so new ideas keep getting played and tested.
 
 ## Hands
 
@@ -13,7 +13,7 @@
 | **Moving behaviour from code into rows** | Data first; code last (0.80, 1); Common Tongue (0.80, 1); Typed rows + round-trip check (0.80, 1) | One voice per community (rookie) | Typed rows + round-trip check + Get Derpy at session start |
 | **A risky or uncertain idea** | Try it on its own branch (0.75, 0); Decision forks (0.69, 0) | Cross contexts on purpose (rookie) | Try it on its own branch + Asynchronous task workflow |
 | **A choice that is costly or hard to undo** | Decision forks (0.80, 1); Every family's take side by side (0.76, 0); Use our human's brain for what needs it (0.75, 0) | Sandbox first (rookie) | Decision forks + One voice per community |
-| **Finding what comes next** | Walk the terrain (0.81, 1); Little models name and a stronger one trims (0.80, 1); Cross contexts on purpose (0.62, 1) | Asynchronous task workflow (rookie) | Walk the terrain + Numbered process log |
+| **Finding what comes next** | Little models name and a stronger one trims (0.80, 1); Walk the terrain (0.78, 2); Cross contexts on purpose (0.62, 1) | Asynchronous task workflow (rookie) | Walk the terrain + Numbered process log |
 | **Checking a claim or code is right** | Deliberate breaks (0.80, 1); Hostile readers with a second family (0.80, 1); Typed rows + round-trip check (0.69, 0) | One voice per community (rookie) | Typed rows + round-trip check + Character sheets as a voice test |
 | **Writing for a cold reader** | Blind cold readers (0.83, 2); Every family's take side by side (0.75, 1); Challenge rounds (0.66, 0) | Get Derpy at session start (rookie) | Every family's take side by side + Asynchronous task workflow |
 | **Words that mean two things** | Did you mean? (0.80, 1); Common Tongue (0.69, 0) | Try it on its own branch (rookie) | Common Tongue + Hearth interprets |
@@ -27,7 +27,7 @@
 
 - **Decision forks** (`decision-forks`, 1 trials): Weigh two or more options before running with one; record how far each went and save the rest for a later pick. Home: modules/forks.
 - **Try it on its own branch** (`explore-forks`, 0 trials): Give a risky idea a quick pass on a branch, go a couple of levels deep, fold in what works, keep the rest as data. Home: playbook U1.
-- **Walk the terrain** (`terrain-walk`, 2 trials): Tree of human-like next asks a few levels ahead with sealed forecasts; fresh blind answerers walk the branches. Home: modules/terrain.
+- **Walk the terrain** (`terrain-walk`, 3 trials): Tree of human-like next asks a few levels ahead with sealed forecasts; fresh blind answerers walk the branches. Home: modules/terrain.
 - **Human-like scripts** (`human-scripts`, 1 trials): Build by 'now add this' steps and corrections instead of one big prompt. Home: modules/terrain/rows/moves.csv.
 - **Cross contexts on purpose** (`context-crossing`, 1 trials): Leap move: put two unrelated contexts together (dashboard x music) and judge which silly ideas work. Home: modules/terrain/rows/contexts.csv.
 
@@ -74,4 +74,4 @@
 
 ## Checks
 
-- D6 note: 28 rookies: jokers lean their way: decision-forks, explore-forks, terrain-walk, human-scripts, context-crossing, challenge-rounds, side-by-side, hostile-readers, blind-readers, mutation-breaks, usability-floor, gamer-check, community-voices, hearth-interprets, ttrpg-voices, common-tongue, did-you-mean, feed-dont-block, little-trimmed, little-alone, human-brain, sandbox-first, fresh-threads, process-log, get-derpy, rows-over-code, rowkit-typecheck, async-tasks
+- D6 note: 27 rookies: jokers lean their way: decision-forks, explore-forks, human-scripts, context-crossing, challenge-rounds, side-by-side, hostile-readers, blind-readers, mutation-breaks, usability-floor, gamer-check, community-voices, hearth-interprets, ttrpg-voices, common-tongue, did-you-mean, feed-dont-block, little-trimmed, little-alone, human-brain, sandbox-first, fresh-threads, process-log, get-derpy, rows-over-code, rowkit-typecheck, async-tasks

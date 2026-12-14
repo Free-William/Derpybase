@@ -121,12 +121,16 @@ def box_rows(name, writer, joined, known=False):
 # ------------------------------------------------------------------------------------------- keeping in step
 
 def _task_command(derpy_home):
-    """What the scheduler runs: the private Python's windowless twin on Windows, so no console flashes."""
+    """What the scheduler runs: the private Python's windowless twin on Windows, so no console flashes, and the
+    installed copy (DERPY_HOME/app) when there is one, never the copy that happens to run setup. DERPY, 12-13: an
+    agent ran setup from a scratch worktree, the task kept running that stale copy, and a whole day of the box's
+    bus files were refused."""
     py = Path(sys.executable)
     if system() == "windows":
         w = py.with_name("pythonw.exe")
         py = w if w.exists() else py
-    return [str(py), str(HERE / "derpy.py"), "link-tick"]
+    app = Path(derpy_home) / "app" / "installer" / "derpy.py"
+    return [str(py), str(app if app.exists() else HERE / "derpy.py"), "link-tick"]
 
 
 def schedule(derpy_home, minutes=5, dry=False):

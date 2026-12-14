@@ -32,10 +32,13 @@ import sys
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "pagekit"))
+import pagekit  # noqa: E402
 ROOT = os.path.join(HERE, "..", "..")
 INPUTS = os.path.join(ROOT, "data", "stage-a", "inputs")
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
 import derpybase_mini as k  # noqa: E402
+from pipeline_rows import load  # noqa: E402
 
 POLICY = {"name": "pipeline-demo-v1 (approves supplied rows; inferred rows stay proposed)", "auto_approve": ("supplied",)}
 SCRIPT = "pipeline_bridge.py (a scripted rule, not a person)"
@@ -43,50 +46,20 @@ DICT_AT = "2023-12-31T00:00:00Z"
 PAYER = {"BB": "Bluebonnet Mutual", "HW": "Heronwood Advantage", "EC": "East Calder Medicaid"}
 
 
-def domains():
-    d = defaultdict(list)
-    for r in csv.DictReader(open(os.path.join(INPUTS, "status_domains.csv"))):
-        d[(r["source"], r["field"])].append(r["value"])
-    return d
-
-
-DOM = domains()
-
-
-def allowed(src, field):
-    return "|".join(v for v in DOM[(src, field)] if v != "")
-
-
-# ------------------------------------------------------------------------------------------------ the dictionary
-# The dictionary is data too (C3): rows/pipeline/terms.csv, one row per key. A closed domain is either written in
-# `allowed` or named in `allowed_from` (SOURCE:field of status_domains.csv), so it never drifts from the inputs.
-sys.path.insert(0, os.path.join(HERE, "..", "rowkit"))
-from rowkit import Rows  # noqa: E402
-
-PIPE_ROWS = Rows(os.path.join(HERE, "rows", "pipeline"))
-# key: (meaning, type, unit, allowed, blank_meaning, grain)
-TERMS = {t["key"]: (t["meaning"], t["type"], t["unit"],
-                    allowed(*t["allowed_from"].split(":", 1)) if t["allowed_from"] else t["allowed"],
-                    t["blank_meaning"], t["grain"]) for t in PIPE_ROWS.table("terms")}
-
-
-# ------------------------------------------------------------------------------------------------ adjustments
-# Curation choices a person could make in the middle of the road (rows/pipeline/adjustments.csv). Each one is a
-# would-be decision row; the page lets people try them in any combination (its own gate, checked against these
-# kernel runs), and nothing here records one.
-ADJUSTMENTS = {a["id"]: dict(kind=a["kind"], title=a["title"], what=a["what"]) for a in PIPE_ROWS.table("adjustments")}
-FIXES = tuple(a["id"] for a in PIPE_ROWS.table("adjustments") if a["in_all_fixes"])
+# The same term and mapping rows feed intake, dictionary admission and the browser export.
+TERMS, MAPPINGS, ADJUSTMENTS, PATCHES, FIXES = load(INPUTS)
+HDR, LINE, ELIG = MAPPINGS["header"], MAPPINGS["lines"], MAPPINGS["eligibility"]
+DATE_KEYS = {key for key, term in TERMS.items() if term.type == "date"}
+MONEY_KEYS = {key for key, term in TERMS.items() if term.unit == "USD"}
+SPAN_KEYS = {key for key, term in TERMS.items() if term.grain == "coverage span"}
 
 
 def term_spec(adj=frozenset()):
     t = dict(TERMS)
-    if "sex_u" in adj:
-        t["sex"] = t["sex"][:3] + ("M|F|U",) + t["sex"][4:]
-    if "bb_susp" in adj:
-        t["bb_line_status"] = t["bb_line_status"][:3] + (t["bb_line_status"][3] + "|SUSP-RVW",) + t["bb_line_status"][4:]
-    if "aid_blank" in adj:
-        for key in ("ec_aid_category", "coverage"):
-            t[key] = t[key][:4] + ("not supplied by the feed (status_domains.csv)",) + t[key][5:]
+    for name, changes in PATCHES.items():
+        if name in adj:
+            for key, patch in changes.items():
+                t[key] = t[key]._replace(**patch)
     return t
 
 
@@ -130,44 +103,15 @@ def fmt_money(src, v, declared=True):
 
 
 # ------------------------------------------------------------------------------------------------ intake adapters
-HDR = {  # payer -> {source column: key}; None = not loaded in this draft (shown on the intake page)
-    "BB": {"claim_id": None, "version_no": None, "freq": "bb_freq", "payer_member_id": "member_id", "claim_form": "claim_form",
-           "bill_kind": "bill_kind", "frequency_kind": "frequency_kind", "billing_npi": "billing_npi", "billing_tin": None,
-           "billing_name": "billing_name", "rendering_npi": None, "admit_date": "admit_date", "discharge_date": "discharge_date",
-           "statement_from": "svc_from", "statement_to": "svc_to", "received_date": "received_date", "processed_date": "processed_date",
-           "paid_date": "paid_date", "total_billed": "billed_total", "total_paid": "paid_total", "other_coverage": "bb_other_coverage"},
-    "HW": {"hw_claim_id": None, "adj_seq": None, "adj_type": "hw_adj_type", "prior_adj_seq": None, "hw_member_id": "member_id",
-           "claim_form": "claim_form", "bill_kind": "bill_kind", "frequency_kind": "frequency_kind", "billing_npi": "billing_npi",
-           "billing_tin": None, "billing_name": "billing_name", "rendering_npi": None, "admit_dt": "admit_date",
-           "discharge_dt": "discharge_date", "from_dt": "svc_from", "thru_dt": "svc_to", "recv_dt": "received_date",
-           "proc_dt": "processed_date", "paid_dt": "paid_date", "billed_delta": "billed_delta", "paid_delta": "paid_delta",
-           "encounter_flag": "hw_encounter_flag"},
-    "EC": {"icn": None, "icn_type": "ec_icn_type", "related_icn": None, "recipient_id": "member_id", "claim_form": "claim_form",
-           "bill_kind": "bill_kind", "frequency_kind": "frequency_kind", "billing_npi": "billing_npi", "billing_tin": None,
-           "billing_name": "billing_name", "rendering_npi": None, "admit": "admit_date", "discharge": "discharge_date",
-           "svc_from": "svc_from", "svc_to": "svc_to", "received": "received_date", "adjudicated": "processed_date",
-           "paid": "paid_date", "billed": "billed_total", "paid_amt": "paid_total", "crossover": "ec_crossover"},
-}
-LINE = {
-    "BB": {"code": "line_code", "service_from": "line_svc_from", "dx1": "dx1", "paid_amt": "line_paid_total",
-           "paid_amount": "line_paid_total", "line_status": "bb_line_status"},   # renamed from 2025Q1 (schema drift)
-    "HW": {"code": "line_code", "from_dt": "line_svc_from", "dx1": "dx1", "paid_delta": "line_paid_delta", "line_status": "hw_line_status"},
-    "EC": {"code": "line_code", "svc_from": "line_svc_from", "dx1": "dx1", "paid": "line_paid_total", "status": "ec_status"},
-}
-ELIG = {
-    "BB": {"payer_member_id": "member_id", "relationship": "relationship", "dob": "dob", "sex": "sex", "zip": "zip", "plan_code": "coverage"},
-    "HW": {"hw_member_id": "member_id", "dob": "dob", "sex": "sex", "zip": "zip", "plan_code": "coverage"},
-    "EC": {"recipient_id": "member_id", "aid_category": "ec_aid_category", "status": "ec_elig_status", "dob": "dob", "dod": "dod",
-           "sex": "sex", "zip": "zip"},
-}
-DATE_KEYS = {"admit_date", "discharge_date", "svc_from", "svc_to", "received_date", "processed_date", "paid_date", "line_svc_from", "dob", "dod"}
-MONEY_KEYS = {"billed_total", "paid_total", "billed_delta", "paid_delta", "line_paid_total", "line_paid_delta"}
-# Span-valued keys: their valid time is the coverage span, not the service date.
-SPAN_KEYS = {"coverage", "ec_aid_category", "ec_elig_status"}
+def source_column(mapping, key):
+    """An anchor such as the service date needs exactly one source column."""
+    column, = (name for name, target in mapping.items() if target == key)
+    return column
 
 
 def read(name):
-    return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
+    with open(os.path.join(INPUTS, name), newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
 
 def claim_entity(src, r):
@@ -215,10 +159,11 @@ class Intake:
     def eligibility(self, src, batch, declared=None):
         declared = self.declared if declared is None else declared
         out = []
+        member_col = source_column(ELIG[src], "member_id")
         for r in read("%s_eligibility.csv" % src.lower()):
             srow = r["source_row_id"]
             self.raw[srow] = r
-            pmid = r[[c for c in ELIG[src] if ELIG[src][c] == "member_id"][0]]
+            pmid = r[member_col]
             ent = "mbr:%s:%s" % (src, pmid)
             start, sp = fmt_date(src, r["span_start"], declared)
             end_raw = r.get("span_end", r.get("span_end_exclusive", ""))
@@ -230,9 +175,7 @@ class Intake:
                 end = (date.fromisoformat(end) - timedelta(days=1)).isoformat()
             self.stage_value(out, batch, srow, src, ent, "payer", src, declared)
             for col, key in ELIG[src].items():
-                if key == "member_id":
-                    self.stage_value(out, batch, srow, src, ent, key, r[col], declared)
-                elif key in SPAN_KEYS:
+                if key in SPAN_KEYS:
                     if span_problem:
                         self.hold(batch, srow, ent, key, r[col], "HOLD-UNPARSED-DATE", "%s; held at intake (no stage-A hold code covers this; proposed)" % span_problem)
                     else:
@@ -248,6 +191,8 @@ class Intake:
 
     def claims(self, src, batch, hfile, lfile):
         out = []
+        service_col = source_column(HDR[src], "svc_from")
+        line_service_col = source_column(LINE[src], "line_svc_from")
         hdr = read(hfile)
         nlines = Counter()
         lines = read(lfile)
@@ -260,7 +205,7 @@ class Intake:
             self.raw[srow] = r
             self.raw_by_ent[ent] = r
             self.entity_of[key_of(r)] = ent
-            svc, _ = fmt_date(src, r[{"BB": "statement_from", "HW": "from_dt", "EC": "svc_from"}[src]], self.declared)
+            svc, _ = fmt_date(src, r[service_col], self.declared)
             self.stage_value(out, batch, srow, src, ent, "payer", src, self.declared, vf=svc)
             for col, key in HDR[src].items():
                 if key:
@@ -301,7 +246,7 @@ class Intake:
             if not ent_c:
                 continue
             ent = "line:%s:%s" % (ent_c[4:], ln["line_no"])
-            svc, _ = fmt_date(src, ln[{"BB": "service_from", "HW": "from_dt", "EC": "svc_from"}[src]], self.declared)
+            svc, _ = fmt_date(src, ln[line_service_col], self.declared)
             for col, key in LINE[src].items():
                 if col not in ln:
                     continue
@@ -379,7 +324,7 @@ def run(adj=frozenset(), fast=True):
                              "origin": origin})
         admit(m["batch_id"], rows, m["learned_at_utc"], "%s claims, %s header and %s line rows" % (PAYER[m["source"]], m["header_rows"], m["line_rows"]),
               "claims", m["source"])
-    run.staged = staged
+    it.staged = staged
     return conn, it, log, manifest
 
 
@@ -480,14 +425,8 @@ def export(conn, it, log, manifest):
     batches = [x["batch"] for x in log]
     intake = [[batches.index(b), s(r["source_row"]), s(r["entity"]), s(r["attr"]), s(r.get("value")), s(r.get("valid_from")),
                s(r.get("origin")), s(r["raw"]) if "raw" in r and r["raw"] != r.get("value") else -1, s(r.get("valid_to")), s(r.get("source"))]
-              for b, r in run.staged if not r["entity"].startswith("term:")]
+              for b, r in it.staged if not r["entity"].startswith("term:")]
     base = term_spec()
-    patches = {}
-    for name in ADJUSTMENTS:
-        t = term_spec(frozenset([name]))
-        diff = {key: {"allowed": t[key][3], "blank": t[key][4]} for key in t if t[key] != base[key]}
-        if diff:
-            patches[name] = diff
     data = dict(
         generated={"by": "semantic-layer/ux/pipeline_bridge.py", "kernel": "derpybase_mini v0.3", "policy": POLICY["name"],
                    "store_rows": len(store), "data_revision": conn.execute("SELECT MAX(stmt_id) FROM store").fetchone()[0],
@@ -495,8 +434,8 @@ def export(conn, it, log, manifest):
         payers=PAYER, files=profile_files(manifest), log=log, runs=runs, outcomes=outcomes, holds=holds, pre_holds=it.pre_holds,
         decisions=decisions, terms=terms, strings=list(S), store=store, cutoffs=cutoffs, known=known,
         src_rows={e: sorted(v) for e, v in src_rows.items()}, raw=it.raw, wiki=wiki,
-        mappings={"header": HDR, "lines": LINE, "eligibility": ELIG}, intake=intake, intake_batches=batches,
-        gate_terms={key: {"type": v[1], "allowed": v[3], "blank": v[4]} for key, v in base.items()}, term_patches=patches,
+        mappings=MAPPINGS, intake=intake, intake_batches=batches,
+        gate_terms={key: {"type": v.type, "allowed": v.allowed, "blank": v.blank} for key, v in base.items()}, term_patches=PATCHES,
         adjustments=ADJUSTMENTS, fixes=list(FIXES), truth=getattr(export, "truth", {}), date_keys=sorted(DATE_KEYS), money_keys=sorted(MONEY_KEYS),
     )
     return data
@@ -533,11 +472,17 @@ def studio_const(js, name):
     raise SystemExit("could not find the end of Studio constant %s" % name)
 
 
-def build_page(data):
-    """pipeline.html = Studio's own stylesheet and helpers (read from app.html, not copied) + the pipeline app."""
-    app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
+def board_page(name, app, values):
+    """Build both snap boards from Studio's style sheet and one shared set of slots."""
     css = app[app.index("<style>") + 7: app.index("</style>")]
     css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
+    template = os.path.join(HERE, name + "_app.html")
+    page = pagekit.build(template, os.path.join(HERE, "board_slots.csv"), {"studio_css": lambda _: css})
+    pagekit.write(os.path.join(HERE, name + ".html"), pagekit.fill(page, values, name))
+
+
+def build_page(data):
+    app = pagekit.read(os.path.join(HERE, "app.html"))
     js = app[app.index("<script>", app.index('id="bi-export"')) + 8: app.rindex("</script>")]
     kit = []
     # Studio's own chart and helper functions, reused as written (not copied into this repo twice): the Sankey, the
@@ -549,21 +494,16 @@ def build_page(data):
     # Studio's two semantic layers (colours, names) and the engage-to-scroll state, as written in app.html
     kit.append(studio_const(js, "LAYERS"))
     kit.append(studio_const(js, "S3ARM"))
-    page = open(os.path.join(HERE, "pipeline_app.html"), encoding="utf-8").read()
-    page = page.replace("/*STUDIO_CSS*/", css).replace("/*STUDIO_KIT*/", "\n".join(kit))
-    # Snap pieces: Studio's own snap.css and the shared kit (snap/kit.js), so Curate's choices snap like Build's fields.
-    rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
-    page = (page.replace("/*SNAPCSS*/", rd("snap", "snap.css")).replace("/*KITCSS*/", rd("snap", "kit.css"))
-            .replace("<script>/*KITJS*/</script>", "<script>" + rd("snap", "kit.js").replace("</script", "<\\/script") + "</script>"))
-    page = page.replace("/*PIPELINE*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
-    open(os.path.join(HERE, "pipeline.html"), "w", encoding="utf-8").write(page)
+    board_page("pipeline", app, {"/*STUDIO_KIT*/": "\n".join(kit),
+                                 "/*PIPELINE*/": pagekit.js(data, separators=(",", ":"))})
 
 
 def main():
     export.truth = truth_runs()
     conn, it, log, manifest = run()
     data = export(conn, it, log, manifest)
-    json.dump({k2: v for k2, v in data.items() if k2 not in ("store", "strings", "raw", "intake")}, open(os.path.join(HERE, "pipeline.json"), "w"), indent=1)
+    overview = {k: v for k, v in data.items() if k not in ("store", "strings", "raw", "intake")}
+    pagekit.write(os.path.join(HERE, "pipeline.json"), json.dumps(overview, indent=1))
     build_page(data)
     ok = sum(1 for x in log if x["ok"])
     print("%d admission attempts (%d admitted, %d refused); %d store rows; %d gate holds; %d intake holds; wrote pipeline.html"

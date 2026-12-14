@@ -281,7 +281,9 @@ def _type_ok(typ, value):
 
 def _interval_problem(vf, vt):
     """Why a valid interval can't be stored, or None: both ends are calendar dates when given (run 2, finding 4)."""
-    bad = [d for d in (vf, vt) if d is not None and not _type_ok("date", d)]
+    # Bounds are stored as supplied and compared lexically, so they must already be canonical: no padding (challenge C30).
+    bad = [d for d in (vf, vt) if d is not None and
+           (not DATE_RE.fullmatch(d) or not _type_ok("date", d))]
     if bad:
         return "valid interval %r isn't a calendar date (YYYY-MM-DD)" % (bad[0],)
     return None

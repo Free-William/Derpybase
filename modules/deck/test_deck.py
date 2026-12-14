@@ -33,7 +33,7 @@ class Scores(unittest.TestCase):
 
     def trial(self, card, sit, outcome, origin="observed"):
         self.d["trials"].append({"at": "2026-12-14T00:00:00Z", "card": card, "situation": sit, "with": "",
-                                 "outcome": outcome, "measure": "t", "evidence": "pr:1", "by": "test", "origin": origin})
+                                 "outcome": outcome, "measure": "t", "evidence": "pr:1", "setup": "t", "by": "test", "origin": origin})
 
     def test_help_raises_and_hurt_lowers(self):
         before = deck.score(self.d, "sandbox-first", "choice-costly")["mean"]
@@ -94,6 +94,40 @@ class Deal(unittest.TestCase):
     def test_played_together_is_reported(self):
         h = deck.deal(self.d, "build-ux")
         self.assertTrue(any(set(t["cards"]) == {"human-scripts", "terrain-walk"} for t in h["together"]))
+
+
+class GatherData(unittest.TestCase):
+    """Nothing is rejected for good, pairs get tried, and evidence knows its setup."""
+
+    def setUp(self):
+        self.d = deck.load()
+
+    def card(self, name):
+        return next(c for c in self.d["cards"] if c["card"] == name)
+
+    def test_combo_is_a_pair_never_played_together(self):
+        for s in self.d["situations"]:
+            for c in deck.deal(self.d, s["situation"])["combos"]:
+                self.assertFalse(deck.played_together(self.d, *c["cards"]))
+
+    def test_logging_a_combo_retires_it_from_combos(self):
+        h = deck.deal(self.d, "next-steps")
+        a, b = h["combos"][0]["cards"]
+        self.d["trials"].append({"at": "2026-12-14T00:00:00Z", "card": a, "situation": "next-steps", "with": b,
+                                 "outcome": "mixed", "measure": "m", "evidence": "pr:1", "setup": "t", "by": "t", "origin": "observed"})
+        self.assertNotIn([a, b], [c["cards"] for c in deck.deal(self.d, "next-steps")["combos"]])
+
+    def test_shelved_card_stays_in_the_joker_pool_not_the_hand(self):
+        c = self.card("little-alone"); c["status"] = "shelved"; c["revisit_if"] = "a 3B model stops hedging"
+        h = deck.deal(self.d, "next-steps")
+        self.assertNotIn("little-alone", [x["card"] for x in h["hand"]])
+        self.d["set"]["joker_slots"] = 40
+        self.assertIn("little-alone", [j["card"] for j in deck.deal(self.d, "next-steps")["jokers"]])
+
+    def test_setup_weights_matching_trials_more(self):
+        same = deck.score(self.d, "little-trimmed", "next-steps", setup="qwen")["evidence"]
+        other = deck.score(self.d, "little-trimmed", "next-steps", setup="some-future-model")["evidence"]
+        self.assertGreater(same, other)
 
 
 class PlantedBreaks(unittest.TestCase):
@@ -163,6 +197,15 @@ class PlantedBreaks(unittest.TestCase):
     def test_D10_stray_parent(self):
         self.d["situations"][1]["parent"] = "nowhere"; self.caught("D10")
 
+    def test_D11_shelved_without_revisit(self):
+        self.d["cards"][0]["status"] = "shelved"; self.caught("D11")
+
+    def test_D11_retired_is_not_a_status(self):
+        self.d["cards"][0]["status"] = "retired"; self.caught("D11")
+
+    def test_D12_trial_without_setup(self):
+        self.d["trials"][0]["setup"] = ""; self.caught("D12")
+
     def test_unknown_check_kind_is_reported(self):
         self.d["checks"].append({"id": "D99", "kind": "telepathy", "severity": "error", "says": "", "why": ""})
         self.caught("D99")
@@ -190,14 +233,14 @@ class Commands(unittest.TestCase):
     def test_try_appends(self):
         n = self.count("trials")
         self.run_cmd("try", "--card", "sandbox-first", "--situation", "choice-costly", "--outcome", "helped",
-                     "--measure", "a VM answered it", "--evidence", "pr:1")
+                     "--measure", "a VM answered it", "--evidence", "pr:1", "--setup", "claude")
         self.assertEqual(self.count("trials"), n + 1)
 
     def test_try_refuses_bad_evidence(self):
         n = self.count("trials")
         with self.assertRaises(SystemExit):
             self.run_cmd("try", "--card", "sandbox-first", "--situation", "choice-costly", "--outcome", "helped",
-                         "--measure", "m", "--evidence", "vibes")
+                         "--measure", "m", "--evidence", "vibes", "--setup", "claude")
         self.assertEqual(self.count("trials"), n)
 
     def test_add_card_then_deal(self):

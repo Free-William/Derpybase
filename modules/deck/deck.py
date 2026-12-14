@@ -64,7 +64,7 @@ def distance(d, a, b):
 
 # ---------- scores ----------
 
-def score(d, card, sit):
+def score(d, card, sit, setup=None):
     """Beta-style tally: the fit claim is the prior, trials add to it. Evidence from the
     same situation counts fully, from its line of descent by pool_up per step, from
     elsewhere by pool_across. Claimed (unreproduced) trials count by their origin weight."""
@@ -82,6 +82,8 @@ def score(d, card, sit):
         k = distance(d, sit, t["situation"])
         w = (s["pool_up"] ** k) if k is not None else s["pool_across"]
         w *= origins.get(t["origin"], 0)
+        if setup and setup.lower() not in t.get("setup", "").lower():
+            w *= s["pool_setup"]
         a += w * float(outcomes[t["outcome"]]["helped"])
         b += w * float(outcomes[t["outcome"]]["missed"])
         n_eff += w
@@ -108,35 +110,60 @@ def tie(seed, card):
     return hashlib.sha256((seed + "|" + card).encode()).hexdigest()
 
 
-def deal(d, sit, seed=None):
+def played_together(d, a, b):
+    return any({a, b} <= {t["card"], *[w for w in t["with"].split("+") if w]} for t in d["trials"])
+
+
+def deal(d, sit, seed=None, setup=None):
     s = d["set"]
     seed = seed if seed is not None else sit
-    active = [c["card"] for c in d["cards"] if c["status"] == "active"]
-    scored = {c: score(d, c, sit) for c in active}
+    cards = {c["card"]: c for c in d["cards"]}
+    active = [c for c in cards if cards[c]["status"] == "active"]
+    shelved = [c for c in cards if cards[c]["status"] == "shelved"]
+    scored = {c: score(d, c, sit, setup) for c in active + shelved}
     pool = [c for c in active if related(d, c, sit)]
     pool.sort(key=lambda c: (-scored[c]["mean"], -scored[c]["evidence"], tie(seed, c)))
     hand = pool[: int(s["hand_size"])]
     total = len(d["trials"])
     jokers = []
-    rest = [c for c in active if c not in hand]
+    rest = [c for c in active + shelved if c not in hand]
     for c in rest:
         n = trials_of(d, c)
         rookie = n < s["rookie_trials"]
         curious = s["explore"] * math.sqrt(math.log(total + 1) / (1 + n))
         named = scored[c]["claim"] == "joker"
-        jokers.append({**scored[c], "rookie": rookie, "named": named,
+        jokers.append({**scored[c], "rookie": rookie, "named": named, "shelved": c in shelved,
+                       "revisit_if": cards[c].get("revisit_if", ""),
                        "joker_score": round(scored[c]["mean"] + curious + (s["rookie_bonus"] if rookie else 0)
                                             + (s["joker_bonus"] if named else 0), 4)})
     jokers.sort(key=lambda j: (-j["joker_score"], tie(seed, j["card"])))
     jokers = jokers[: int(s["joker_slots"])]
+    # Combos: a hand card plus one it has never been played with ("why not both?"), so the pairs get data too.
+    taken = set(hand) | {j["card"] for j in jokers}
+    pairs = []
+    for h in hand:
+        for c in active:
+            if c in taken or played_together(d, h, c):
+                continue
+            n = trials_of(d, c)
+            curious = s["explore"] * math.sqrt(math.log(total + 1) / (1 + n))
+            cross = s["cross_family"] if cards[c]["family"] != cards[h]["family"] else 0
+            pairs.append({"cards": [h, c], "combo_score": round(scored[c]["mean"] + curious + cross, 4)})
+    pairs.sort(key=lambda p: (-p["combo_score"], tie(seed, "+".join(p["cards"]))))
+    combos, used = [], set()
+    for p in pairs:
+        if len(combos) >= int(s["combo_slots"]):
+            break
+        if p["cards"][1] not in used:
+            combos.append(p); used.add(p["cards"][1])
     together = []
     for t in d["trials"]:
         played = {t["card"], *[w for w in t["with"].split("+") if w]}
         both = sorted(played & set(hand + [j["card"] for j in jokers]))
         if len(both) >= 2:
             together.append({"cards": both, "outcome": t["outcome"], "evidence": t["evidence"]})
-    return {"situation": sit, "seed": seed,
-            "hand": [scored[c] for c in hand], "jokers": jokers, "together": together}
+    return {"situation": sit, "seed": seed, "setup": setup or "",
+            "hand": [scored[c] for c in hand], "jokers": jokers, "combos": combos, "together": together}
 
 
 # ---------- checks (each kind is named by a row in checks.csv) ----------
@@ -228,7 +255,19 @@ def run_checks(d, base_trials=None, today=None):
             if line[-1] != "any" or (parent.get(line[-1]) or ""):
                 flag(c, sit, "does not end at any (loop or stray root)")
 
-    impl = dict(card_complete=card_complete, card_fits=card_fits, situation_options=situation_options,
+    def shelved_revisit(c):
+        for r in d["cards"]:
+            if r["status"] not in ("active", "shelved"):
+                flag(c, r["card"], f"status '{r['status']}' is not active or shelved (nothing is retired for good)")
+            elif r["status"] == "shelved" and not r.get("revisit_if", "").strip():
+                flag(c, r["card"], "shelved with no revisit_if")
+
+    def setup_named(c):
+        for i, r in enumerate(d["trials"], 2):
+            if not r.get("setup", "").strip():
+                flag(c, f"trials line {i}", "no setup named")
+
+    impl = dict(shelved_revisit=shelved_revisit, setup_named=setup_named, card_complete=card_complete, card_fits=card_fits, situation_options=situation_options,
                 refs_known=refs_known, evidence_kind=evidence_kind, rookies=rookies,
                 untested_claim=untested_claim, contradicted=contradicted, append_only=append_only,
                 parents=parents)
@@ -253,7 +292,7 @@ def bar(x):
 def build(d, out=VIEWS):
     os.makedirs(out, exist_ok=True)
     sits = [r for r in d["situations"] if r["situation"] != "any"]
-    active = [c for c in d["cards"] if c["status"] == "active"]
+    active = [c for c in d["cards"] if c["status"] in ("active", "shelved")]
     grid = [score(d, c["card"], s["situation"]) for s in sits for c in active]
     with open(os.path.join(out, "scores.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["card", "situation", "claim", "mean", "evidence", "evidence_line", "trials_here"], lineterminator="\n")
@@ -270,12 +309,13 @@ def build(d, out=VIEWS):
     md.write(f"{len(active)} cards in {len(d['families'])} families, {len(sits)} situations, {len(d['trials'])} trials. "
              "Each situation deals its best cards on evidence plus a joker from outside the favourites, "
              "leaning to rookies, so new ideas keep getting played and tested.\n\n")
-    md.write("## Hands\n\n| Situation | Hand (score, trials here) | Joker |\n|---|---|---|\n")
+    md.write("## Hands\n\n| Situation | Hand (score, trials here) | Joker | Combo never tried |\n|---|---|---|---|\n")
     for s in sits:
         h = hands[s["situation"]]
         hand = "; ".join(f"{names[x['card']]} ({x['mean']:.2f}, {x['trials_here']})" for x in h["hand"])
         jok = "; ".join(names[j["card"]] + (" (rookie)" if j["rookie"] else "") for j in h["jokers"])
-        md.write(f"| **{s['name']}** | {hand} | {jok} |\n")
+        combo = "; ".join(" + ".join(names[k] for k in c["cards"]) for c in h["combos"])
+        md.write(f"| **{s['name']}** | {hand} | {jok} | {combo} |\n")
     md.write("\n## Cards\n\n")
     for fam in d["families"]:
         md.write(f"**{fam['family']}**: {fam['says']}\n\n")
@@ -309,12 +349,12 @@ def build(d, out=VIEWS):
 def main(argv=None, rows=ROWS):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    dl = sub.add_parser("deal"); dl.add_argument("situation"); dl.add_argument("--seed"); dl.add_argument("--json", action="store_true")
+    dl = sub.add_parser("deal"); dl.add_argument("situation"); dl.add_argument("--seed"); dl.add_argument("--setup"); dl.add_argument("--json", action="store_true")
     tr = sub.add_parser("try")
     for a in ["card", "situation", "outcome", "measure", "evidence"]:
         tr.add_argument("--" + a, required=True)
     tr.add_argument("--with", dest="with_", default=""); tr.add_argument("--by", default="claude")
-    tr.add_argument("--origin", default="observed")
+    tr.add_argument("--origin", default="observed"); tr.add_argument("--setup", required=True, help="models and tools it ran under")
     ac = sub.add_parser("add-card")
     for a in ["card", "family", "name", "does", "home", "source", "fits"]:
         ac.add_argument("--" + a, required=True)
@@ -327,7 +367,7 @@ def main(argv=None, rows=ROWS):
     if a.cmd == "deal":
         if a.situation not in {r["situation"] for r in d["situations"]}:
             sys.exit(f"unknown situation {a.situation}; known: " + ", ".join(r["situation"] for r in d["situations"]))
-        h = deal(d, a.situation, a.seed)
+        h = deal(d, a.situation, a.seed, a.setup)
         if a.json:
             print(json.dumps(h, indent=1)); return 0
         names = {c["card"]: c["name"] for c in d["cards"]}
@@ -335,7 +375,10 @@ def main(argv=None, rows=ROWS):
         for x in h["hand"]:
             print(f"  {bar(x['mean'])} {x['mean']:.2f}  {names[x['card']]}  ({x['claim']}, {x['trials_here']} trials here)")
         for j in h["jokers"]:
-            print(f"  JOKER {names[j['card']]}{' (rookie)' if j['rookie'] else ''}: play it alongside and log what happened")
+            tag = " (shelved: revisit if " + j["revisit_if"] + ")" if j["shelved"] else " (rookie)" if j["rookie"] else ""
+            print(f"  JOKER {names[j['card']]}{tag}: play it alongside and log what happened")
+        for c in h["combos"]:
+            print(f"  COMBO {names[c['cards'][0]]} + {names[c['cards'][1]]}: never played together; try both, log with --with")
         for t in h["together"]:
             print(f"  played together before: {' + '.join(t['cards'])} -> {t['outcome']} ({t['evidence']})")
         return 0
@@ -343,7 +386,7 @@ def main(argv=None, rows=ROWS):
     if a.cmd == "try":
         row = {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "card": a.card,
                "situation": a.situation, "with": a.with_, "outcome": a.outcome, "measure": a.measure,
-               "evidence": a.evidence, "by": a.by, "origin": a.origin}
+               "evidence": a.evidence, "setup": a.setup, "by": a.by, "origin": a.origin}
         d["trials"].append(row)
         bad = [r for r in run_checks(d) if r["severity"] == "error"]
         if bad:
@@ -354,7 +397,7 @@ def main(argv=None, rows=ROWS):
 
     if a.cmd == "add-card":
         card = {"card": a.card, "family": a.family, "name": a.name, "does": a.does, "cost": a.cost,
-                "home": a.home, "joined": dt.date.today().isoformat(), "status": "active", "source": a.source}
+                "home": a.home, "joined": dt.date.today().isoformat(), "status": "active", "source": a.source, "revisit_if": ""}
         fits = []
         for part in a.fits.split(","):
             sit, _, claim = part.partition(":")

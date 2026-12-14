@@ -31,6 +31,7 @@
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [Studio](studio.md), [Connect](connect.md) |
 | [Tasks](../modules/tasks/README.md) | What needs you and everything the team is doing, as one log of rows through a gate |  |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Portable](portable.md) |
+| [Selves](../modules/selves/README.md) | A Self database for each of the seven personas in three nesting sizes, plus the card an agent loads to play one | [Playground](playground.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Portable](portable.md) |
 <!-- parts:end -->
 

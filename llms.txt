@@ -7,7 +7,10 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 ## Core
 - [Everything in one file](DERPYBASE-ALL-IN-ONE.md): generated from the repository files, with a digest for each source
 - [The essentials in one file](DERPYBASE-ESSENTIALS.md): the core, without the healthcare detail and the full spec
+- [Get Derpy](GET-DERPY.md): if your person said "get Derpy for me", follow this page: habits on in the session now, then the options their AI plan and computer allow
 - [AGENTS](AGENTS.md): guidance for AI assistants
+- [Process log](modules/process-log/PROCESS.md): every change to how agents work, numbered; read it from the last number you saw
+- [Project history](modules/history/README.md): the dated timeline of ideas, rules and discoveries, and how fast each ask reached a pull request, beside what slowed it and the CI that re-ran
 - [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, the pilot rule, habits to avoid
 - [README](README.md): overview and where to start
 - [STATUS](STATUS.md): what exists and what has actually run
@@ -15,6 +18,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 ## Try it
 - [Starters](starters/README.md): doorways with paste-in prompts
 - [Invent your own](starters/invent-your-own.md)
+- [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a local model (Ollama, LM Studio) or a cloud key in Studio's ask box, with the gates every plan passes
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
 - [Reference kernel](kernel/README.md): the core rules in about 650 lines of Python and SQLite, with 145 witness checks and 47 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)

@@ -18,6 +18,8 @@ Fetched files go to .cache/ next to this file (git-ignored): the library points,
 import csv, hashlib, io, json, os, re, sys, urllib.request, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'pagekit'))
+import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
 ROWS = os.path.join(HERE, 'rows')
 CACHE = os.path.join(HERE, '.cache')
 OUT = os.path.join(HERE, 'out')
@@ -134,6 +136,8 @@ def check(lib):
     for name in ('columns', 'recipes'):
         for c in lib.t[name]:
             if c['dataset'] not in known: bad.append(f'{name}.csv names unknown dataset {c["dataset"]!r}')
+    import creators as CR                      # artistic sources: the creator rows and their counts pass their own gates
+    bad += [f'creators: {k}: {w}' for k, w in CR.check(CR.Book(lib.base, lib))]
     orders = [int(x['order']) for x in lib.t['link_rules']]
     if orders != sorted(orders) or len(set(orders)) != len(orders): bad.append('link_rules.csv order must rise')
     return bad
@@ -348,12 +352,12 @@ def build(lib):
     data = {'ranks': ranks, 'dicts': dicts, 'species': species, 'yours': yours, 'links': links, 'notes': notes, 'ranges': rng,
             'library': [{k: r[k] for k in DATASET_FIELDS} for r in lib.t['datasets']],
             'columns': lib.t['columns'], 'views': lib.t['views'], 'rules': lib.t['link_rules'], 'proposals': lib.t['proposals'],
+            'creators': __import__('creators').card_json(__import__('creators').Book(lib.base, lib)),
             'kinds': lib.t['key_kinds'], 'licences': lib.t['licences'], 'settings': {r['key']: r['value'] for r in lib.t['settings']}, 'detected': detect(lib, sp), 'receipts': [s['receipt'] for s in st.values()]}
     tpl = open(os.path.join(HERE, 'page.src.html'), encoding='utf-8').read()
     js = open(os.path.join(HERE, 'tree.js'), encoding='utf-8').read()
-    page = tpl.replace('/*DATA*/', 'window.LIB=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';') \
-              .replace('/*TREEJS*/', js.replace('</script', '<\\/script')) \
-              .replace('/*TREECSS*/', open(os.path.join(HERE, 'tree.css'), encoding='utf-8').read())
+    page = pagekit.fill(tpl, {'/*DATA*/': 'window.LIB=' + pagekit.js(data, ensure_ascii=False, separators=(',', ':')) + ';',
+                              '/*TREEJS*/': pagekit.script(js), '/*TREECSS*/': pagekit.read(os.path.join(HERE, 'tree.css'))}, 'page.src.html')
     # the same rows for Studio's library workspace (semantic-layer/ux/embed.py reads it)
     open(os.path.join(HERE, 'lib.json'), 'w', encoding='utf-8').write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     open(os.path.join(HERE, 'page.html'), 'w', encoding='utf-8').write(page)
@@ -373,6 +377,10 @@ def main(argv):
         return 0
     if cmd == 'propose':
         spec = json.load(open(argv[2], encoding='utf-8'))
+        if 'creator' in spec:                  # a creator behind artistic work: gated by creators.py, ledger line either way
+            import creators as CR
+            book = CR.Book(lib.base, lib); rec = CR.propose(book, spec['creator'], spec.get('observations', []))
+            print(rec); CR.save(book); return 0 if rec['status'] == 'proposed' else 1
         rec = propose(lib, spec['dataset'], spec.get('columns', []), spec.get('recipe', []))
         print(rec)
         lib.save('proposals', ['proposal', 'dataset', 'by', 'at', 'status', 'gate', 'why'])

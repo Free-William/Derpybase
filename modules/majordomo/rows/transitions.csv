@@ -1,0 +1,22 @@
+event,roles,from,to,gen,ticket,blocked_by,check,notice,outcome,why
+appoint,owner,*,active,bump,no,,lead_named,appointed,processing,"The person names the designated lead. A new appointment during recovery wins: it retires every offer and cover (new generation), and keeps the checkpoint (WD-20261210-majordomo I)."
+checkpoint,worker,active|loaded|covering|returning,=,keep,yes,paused|risk,holder+cp_not_back,,processing,"Save progress before long work and after each committed step (A1). Only the current holder at the current generation; a delayed write from an older holder is rejected (A4). Not while paused or held, and never backwards (Antigravity's PR 193 challenge)."
+begin,worker,active|loaded|covering|returning,=,keep,yes,paused|risk,holder,processing,processing,An external action is starting. It is processing until it is verified; nothing says RESUMED yet (the relief2/relief3 finding).
+progress,worker,active|loaded|covering|returning,=,keep,yes,paused|risk,holder+cp_next,verified,verified_progress,"Verified progress: the holder finished a new step past the checkpoint. Only this outcome may carry the RESUMED label (A2: offered, accepted, loaded and verified are told apart)."
+lost,monitor,active|accepted|loaded|covering|returning,waiting,bump,no,,,lost,processing,"The holder stopped: a confirmed exhaustion, or a disconnect past its grace and retries (A2). Recovery sits outside the worker, in the box's five-minute check (A1)."
+offer,monitor,waiting,offered,bump,no,paused,candidate,offered,processing,Offer the duty to the best eligible candidate with its evidence (A3). Paused duties are never offered.
+expired,monitor,offered,waiting,keep,yes,,,expired,processing,The candidate didn't accept in time. It is blocked for this duty so the route never cycles back to a failed candidate (A2). After acceptance a late timeout is refused (state is no longer offered).
+accept,worker,offered,accepted,keep,yes,paused,holder,accepted,processing,The candidate took the offer at the current generation.
+load,worker,accepted,loaded,keep,yes,,holder,loaded,processing,The candidate loaded the saved checkpoint (the permitted working brief only).
+uncertain,monitor,*,=,keep,no,,,uncertain,hold,The monitor can't confirm an earlier external effect. Hold commits until someone verifies it (A4: verify before retrying).
+uncertain,worker,active|loaded|covering|returning,=,keep,yes,,holder,uncertain,hold,The current holder says its own earlier action can't be confirmed. Only the holder at the current generation: a stale former holder can't put the cover on hold (Antigravity's PR 193 challenge 1).
+reconcile,owner,*,=,keep,no,,evidence,reconciled,verified_progress,The person (or a check they ran) supplies evidence of whether the earlier action happened. Clears the risk; Pause stays in force.
+pause,owner,*,=,keep,no,,,paused,processing,An explicit pause from the person takes precedence over recovery (A I).
+resume,owner,*,=,keep,no,,,resumed_by_owner,processing,The person lifts their pause.
+none_eligible,monitor,waiting,stalled,keep,no,,,none_eligible,hold,"No eligible route is left: say plainly that the work can't continue, and what would let it (A5)."
+retry,monitor,stalled,waiting,keep,no,,,retrying,processing,"A meaningful change (a reset time passed, a route came back): try again (A3)."
+available,monitor,covering,returning,keep,no,paused|risk,lead_back+cooled,handback_offered,processing,"The designated lead is back and the cooldown has passed: the cover finishes its safe unit, then hands back at a checkpoint (A6). Monitor only: the lead's word alone doesn't prove its allowance is back (Antigravity's PR 193 challenge 2)."
+handback,worker,returning,active,bump,yes,paused|risk,is_lead,restored,verified_progress,"The lead accepted the brief at a checkpoint. Reported once, only when verified (A6). Needs the current generation's ticket, which the handback message carries, so a stale lead can't reclaim the duty."
+keep_cover,owner,returning,covering,keep,no,,,kept_cover,processing,"The person keeps the current cover (A6: Keep current cover). It also forgets the lead's passed reset and restarts the cooldown, so the next check doesn't offer the handback again at once."
+reassign,owner,*,active,bump,no,,lead_named,appointed,processing,The person reassigns the duty (A6: Reassign). Same as a new appointment.
+close,owner,*,closed,bump,no,,,closed,processing,"The person closes a duty that is finished or was disposable (a witness run). Every offer and cover is retired; the banner drops it."

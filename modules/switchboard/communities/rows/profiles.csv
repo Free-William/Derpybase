@@ -1,0 +1,5 @@
+profile,label,ram_gb,gpu_gb,example,source
+small-cpu,A modest computer with no graphics card,16,0,a school or nonprofit laptop,WD-20261211-speakers (modest CPU-only machine)
+gpu-desktop,An ordinary desktop with a graphics card,32,8,BEAST,WD-20261211-speakers; BEAST reported 30 GB on 12-08
+big,A large-memory computer,120,,DERPY,DERPY reported 120 GB on 12-08; its GPU memory isn't recorded
+one-cloud,Exactly one cloud agent and no local model,0,0,"one ChatGPT, Claude or Gemini account",Will 12-11: many people will have exactly one cloud agent

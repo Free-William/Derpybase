@@ -1,0 +1,73 @@
+family,form,title,suits,default
+shell,desk,Desk,"Fields on the left, the sentence on top, the chart below: the shape Tableau and Power BI users know",1
+shell,stage,Stage,"The chart leads: the Data panel narrows to a rail of names and the sentence to two lines, and each opens fully from its edge",
+shell,ledger,Ledger,"The table of numbers leads and the chart sits beside it, for people who think in rows",
+shell,guide,Guide,"The sentence becomes numbered steps down the side, each saying what it is for",
+shell,cockpit,Cockpit,"Everything in view at once: fields, chart, and every tool listed beside it",
+menu,list,List,"A plain list under the pointer, as desktop tools do it",1
+menu,radial,Radial,"Choices in a ring around the pointer: a direction is quicker to hit than a row, and works with a stick",
+menu,palette,Palette,"A sheet at the pointer that you type into to narrow down",
+menu,strip,Action strip,"The choices as labelled buttons beside the thing itself",
+menu,tiles,Tiles,"Big squares with the icon on top, four to a row, as a console home screen: easy to hit with a stick or a thumb",
+drill,glance,Glance,"A name and one line, and nothing opens by itself",
+drill,card,Card,"A card that locks, with chips for the next level",1
+drill,deep,Deep,"A card that opens straight down to its rule and its rows",
+fields,name,Names,"Only the names, for scanning hundreds of fields",
+fields,rich,Marks,"A name with its small marks: where it comes from, its shape, how much it is used",1
+fields,card,Cards,"Each field as a card with its meaning in words",
+shape,studio,Studio,"As Studio ships",1
+shape,pill,Pill,"Round, soft and roomy, with bigger targets",
+shape,block,Block,"Square corners, heavy outlines, capitals: reads from across a room",
+shape,line,Line,"No boxes, only a rule under each control: the quietest page",
+box,studio,Studio,"As Studio ships",1
+box,curved,Curved,"Soft, deep curves on every panel and card, like a phone's sheets",
+box,notch,Cut corners,"Corners cut on the diagonal with a lit edge, as a game's heads-up display frames things",
+box,bevel,Raised,"Panels and buttons stand up from the page with a lit top edge, and sink when pressed",
+box,glass,Glass,"Frosted panes over a soft colour field: the page behind shows through, the words stay solid",
+box,sketch,Drawn,"Every frame drawn by hand, a little wobbly, as on a whiteboard",
+box,frame,Framed,"A double rule round each panel, as a map or a game's inventory frames it",
+depth,flat,Flat,"As Studio ships",1
+depth,lift,Lift,"Soft shadows under every panel; a control rises under the pointer and sinks when pressed",
+depth,tilt,Tilt,"Cards and tiles lean toward the pointer with a light that follows it, as a card game does",
+depth,stack,Stack,"Each panel is the top sheet of a small stack, so the page reads as layers",
+depth,block,Blocks,"Each panel is a solid block with a lit side, as in a building game",
+lean,off,Off,"Menus offer one step at a time",1
+lean,peek,Peek,"Rest on an item and the steps people usually take next are named under it",
+lean,pull,Pull in,"Rest on an item and its usual next steps slide in as choices: one press does both",
+hold,free,Free,"Everything can be moved, dropped and taken off, as Studio ships",1
+hold,lock,Locks,"Each panel, shelf and tile gets a lock; a locked one refuses moves, drops and removals and says why",
+aim,off,Off,"Nothing is learned and nothing grows",1
+aim,grow,Grow,"What you usually press when you start moving that way grows a bigger hot area before you get there",
+aim,lead,Lead,"Grow, and a tool you keep reaching a long way for gets a copy on the strip near the chart; its home stays",
+aim,joker,Joker,"Lead, and now and then one tool you have never tried is offered on the strip with a joker mark",
+rig,none,None,"No extra pieces: the page as the other families lay it out",1
+rig,storybook,Storybook,"The view as a story: chapters down the right, the next steps dealt as cards, the fields as character sheets, and the story so far in a drawer",
+rig,pilot,Pilot,"A flight deck: an action bar of numbered slots, instruments for what is in play on the right, and a flight log along the bottom",
+rig,fieldguide,Field guide,"A naturalist's kit: the field list opens into a field guide of cards, field notes on the right, and a journal along the bottom",
+rig,workshop,Workshop,"A workbench: the drop zones become crafting slots, the tools hang on a belt at the left, and pinned views fill a recipe book",
+rig,pasta,Pasta,"Angel hair wiring that wiggles from each field to where it is used, bars as sheets of flat pasta in shop shades, a menu of what is in play and the order so far",
+rig,bonkers,Bonkers,"Rainbow rivers for wiring, googly eyes on every chip, a hand of next steps and a sauce bar. Every piece still works",
+bar,off,Off,"No menu bar: menus open where you right-click",1
+bar,menus,Menus,"A File, Data and View menu bar. An item shows only when it can do something now, and a menu says why new items came in",
+menu,pie,Pie wheel,"A weapon wheel: the disc around the pointer is cut into wedges, the whole of a direction is its wedge, and the hub names what you point at. Flick and let go to choose",
+menu,arc,Fan of cards,"The choices dealt as a hand of cards fanned over the pointer: point and the card rises, press it to play it",
+lift,soft,Soft,"A light shadow, as Studio used to ship",
+lift,deep,Deep,"A deep layered shadow, a dark edge and the page dimmed a little behind an open menu: desktop tools at their best",1
+lift,ink,Ink,"A heavy ink border and a hard offset shadow, as if cut from paper and laid on the page",
+lift,neon,Neon,"A glowing edge in the accent colour on a near-black shadow, with the page dimmed hard behind: a heads-up display",
+lift,plate,Plate,"A thick rim and a solid shadow under it, like a plate set down on the table",
+lift,blueprint,Blueprint,"A black keyline, a bright edge and a hard block shadow, like a part clamped to a bench",
+lift,rainbow,Rainbow,"A rainbow of rings round the edge and a deep shadow. Way too much, on purpose, and impossible to miss",
+hover,tip,Card,"A card beside what you rest on, with its numbers drawn small",1
+hover,note,Margin note,"A note pinned in the margin with an inked line back to what you rest on, and a scribble under it",
+hover,hud,Heads-up,"Corner brackets lock on to what you rest on and a readout along the bottom of the window says what it is",
+hover,spot,Spotlight,"The page dims around what you rest on and its card comes up under it like the dish of the day",
+hover,bench,Inspector,"An inspector at the right edge of the window, with a measured outline round what you rest on",
+hover,bounce,Bubble,"A tilted speech bubble that follows the pointer and a trail of sparkles",
+deck,home,At home,"Every piece where Studio ships it",1
+deck,mirror,Mirrored,"The field list on the right edge and the field pages on the left: for people who read the chart first",
+deck,low,Sentence below,"The Show, by and only rows docked under the chart, like a caption, and the build bar at the top",
+deck,side,Tools beside,"The build bar and the chart types in a column beside the chart, so the chart is taller",
+deck,flip,Flipped,"Fields on the right and the sentence docked at the bottom: the page turned round",
+found,rename,Rename in place,"A small pencil at the end of each found field, on hover or focus, renames it in one press",1
+found,plain,Plain,Found fields look like any other; rename with F2 or the menu,

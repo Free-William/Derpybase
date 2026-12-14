@@ -1,0 +1,5 @@
+who,meaning
+all,"Every agent: Team DERPY agents and anyone's own AI working with DERPYBase."
+team,"Team DERPY agents carrying on the team's work (the team folder, the switchboard, Habitat)."
+shell,"Agents with a shell of their own (Claude Code, Codex, Antigravity, a local model in Derpy in a box)."
+chat,"Chat-only agents with no shell (ChatGPT on the web, a phone app). They catch up by the Boot Baton."

@@ -1,0 +1,27 @@
+scope,term,means,source
+,row,"One line of a table: one thing, with a value for each field.",spec (tall rows)
+,field,"A named part of a row, such as the day cover starts.",spec
+,program,"A named list of steps, kept as rows, that gives an answer. Its words are the same as its steps.",modules/common-tongue
+,it,The one thing a program is working on just now.,modules/common-tongue
+healthcare,healthcare,"Care for people who are ill or hurt, and the money paid for it.",scenario/freeze-decisions-stage-a.md
+healthcare,health plan,A group that pays for the care of the people it covers.,scenario
+healthcare,state program,A health plan run by the state.,scenario
+healthcare,payer,The health plan or state program that pays.,scenario
+healthcare,member,A person a payer covers.,scenario
+healthcare,eligibility,"A payer's list of who it covers, from what day to what day.",data/stage-a/inputs/*_eligibility.csv
+healthcare,claim,A bill a payer gets for care.,scenario
+healthcare,claim lines,"The parts of a claim: each is one kind of care, from one day to another, with the money paid.",R-LINE-DATES
+healthcare,stay,"Time a person spends in a hospital or care home, over one or more days.",R-STAY-NIGHTS
+healthcare,window,"The days a report looks at, from its first day to its last. No month after it is counted.",report_cutoffs.csv; R-OPEN-END
+healthcare,member months,For one member and one payer: the months that member counts toward.,R-MM-ANY; R-MM-MID
+healthcare,rows,Here: all the rows of one payer's eligibility for one member.,F-E1
+healthcare,line,Here: one of the claim lines.,R-LINE-DATES
+healthcare,open ends,The ways a payer writes 'no last day yet'. Cover with an open end runs to the end of the window.,R-OPEN-END
+healthcare/bluebonnet,bluebonnet,A made-up health plan in our test world.,scenario
+healthcare/heronwood,heronwood,A made-up health plan in our test world.,scenario
+healthcare/east calder,east calder,A made-up state program in our test world.,scenario
+healthcare/east calder/eligibility,status,A mark on a row that says how things stand.,status_domains.csv
+healthcare/east calder/eligibility,on hold mark,"The mark ""S"", for suspended: cover is on hold. It is not the end of cover, but it gives no cover while it lasts.",status_domains.csv EC S
+healthcare/heronwood/eligibility,end field,Heronwood's end field is the first day NOT covered.,R-ENDDATE-HW
+healthcare/bluebonnet/eligibility,end field,"Bluebonnet's end field is the last covered day, counted in.",R-ENDDATE-BB
+healthcare/east calder/eligibility,end field,"East Calder's end field is the last covered day, counted in.",R-ENDDATE-EC

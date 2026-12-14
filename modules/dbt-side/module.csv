@@ -1,0 +1,17 @@
+key,value
+id,dbt-side
+version,0.1.0
+kind,adapter
+title,dbt side by side
+for,"Work beside a team's dbt project: read it as rows, write back documented assumptions and requirement checks (their comments kept, their SQL untouched), prove every check in real dbt, and read OpenLineage and dbt's own OSI document for the rest of the pipeline"
+needs,dbt-core dbt-duckdb ruamel.yaml
+python,dbt
+depends,kernel ossie
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/dbt-side/dbt_side.py --help"
+tests,"python modules/dbt-side/test_dbt_side.py"
+status_design,proposed
+status_source,not reviewed yet
+status_run,"28 checks in a cloud container with dbt Core 1.12.8 + dbt-duckdb 1.11.1, 5 of 5 mutations caught at the right step"

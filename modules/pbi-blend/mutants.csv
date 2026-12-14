@@ -1,0 +1,27 @@
+file,old,new,why
+pbi_blend.py,"r""\\g<1>%s"" % tm","r""\\g<1>import""","r""\g<1>%s"" % tm"
+pbi_blend.py,"return ""import"", ""Generic ODBC sources import only","return mode, ""Generic ODBC sources import only","return ""import"", ""Generic ODBC sources import only"
+pbi_blend.py,"if r.get(""active"", True):\n            continue",if False:\n            continue,"if r.get(""active"", True): continue"
+pbi_blend.py,"if tabs != {ft[""name""]}:",if False:,"if tabs != {ft[""name""]}:"
+pbi_blend.py,"x[""active""] = x[""from_column""] == r[""from_column""]",pass,"x[""active""] = x[""from_column""] == r[""from_column""]"
+pbi_blend.py,"v[""label""] = labels[k]",pass,"v[""label""] = labels[k]"
+pbi_blend.py,"files[""expressions.tmdl""] = parameters_tmdl(dbfacts, server)",pass,"files[""expressions.tmdl""] = parameters_tmdl(dbfacts, server)"
+pbi_blend.py,"host = server or ""%s:%s""","host = ""%s:%s""","host = server or ""%s:%s"""
+pbi_blend.py,            shutil.rmtree(old)\n,"            os.rename(old, old + "".prev"")\n",shutil.rmtree(old)
+pbi_blend.py,"c.setdefault(""derpy"", {})[""position""] = pos[(t[""name""], ""c"", c[""name""])]",pass,"c.setdefault(""derpy"", {})[""position""] = pos[(t[""name""], ""c"","
+pbi_blend.py,"new = blend.drift(blend.read_rows(metadata), cat)     # step 4",new = []     # step 4,"new = blend.drift(blend.read_rows(metadata), cat) # step 4"
+pbi_blend.py,"ir, rep = blend.build_ir(rows, cat, include_proposed=include_proposed)","ir, rep = blend.build_ir(rows, cat, include_proposed=True)","ir, rep = blend.build_ir(rows, cat, include_proposed=include"
+pbi_blend.py,"""status"": ""fallback"",\n                  ""why"": ""Power BI's field list","""status"": ""native"",\n                  ""why"": ""Power BI's field list","""status"": ""fallback"", ""why"": ""Power BI's field list"
+pbi_blend.py,"Data = Source{[Schema=%s, Item=%s]}[Data]","Data = Source{[Item=%s, Schema=%s]}[Data]","Data = Source{[Schema=%s, Item=%s]}[Data]"
+pbi_blend.py,if mode not in MODES:,if False:,if mode not in MODES:
+pbi_blend.py,"report = check_report(ir, witness_requests) if witness_requests else None",report = None,"report = check_report(ir, witness_requests) if witness_reque"
+pbi_blend.py,"for h in rep[""held""]:\n        items.append",for h in []:\n        items.append,"for h in rep[""held""]: items.append"
+pbi_blend.py,"tm = ""dual"" if t and t[""name""] in dual else pmode",tm = pmode,"tm = ""dual"" if t and t[""name""] in dual else pmode"
+pbi_blend.py,"                    block += ""\\n\\trelyOnReferentialIntegrity""",                    pass,"block += ""\n\trelyOnReferentialIntegrity"""
+pbi_blend.py,"if len(f[""columns""]) == 1 and f[""columns""][0] in notnull:","if len(f[""columns""]) == 1:","if len(f[""columns""]) == 1 and f[""columns""][0] in notnull:"
+pbi_blend.py,"out.append(""\\t"" * (d + 1) + ""lineageTag: "" + lineage(ir, t[""name""], *key))","out.append(""\\t"" * (d + 1) + ""lineageTag: "" + str(uuid.uuid4()))","out.append(""\t"" * (d + 1) + ""lineageTag: "" + lineage(ir, t["""
+pbi_blend.py,    if theirs:\n        raise ValueError,    if False:\n        raise ValueError,if theirs: raise ValueError
+pbi_blend.py,"if not os.path.exists(os.path.join(rdir, ""definition.pbir"")):",if True:,"if not os.path.exists(os.path.join(rdir, ""definition.pbir""))"
+pbi_blend.py,"raise ValueError(""witness column %s isn't in the published model"" % by)",pass,"raise ValueError(""witness column %s isn't in the published m"
+pbi_blend.py,"c[""folder""] = UNREVIEWED",pass,"c[""folder""] = UNREVIEWED"
+pbi_blend.py,            if len(reads) < 2:\n                continue,            if True:\n                continue,if len(reads) < 2: continue

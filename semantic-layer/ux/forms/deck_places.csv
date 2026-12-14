@@ -1,0 +1,10 @@
+deck,panel,zone,pos
+mirror,data,right,
+mirror,wiki,left,
+low,sentence,bottom,0
+low,bar,top,0
+side,bar,beside-right,0
+side,charttype,beside-right,1
+flip,data,right,
+flip,wiki,left,
+flip,sentence,bottom,0

@@ -1,0 +1,134 @@
+{
+  "face": "studio",
+  "title": "DERPYBase Studio",
+  "size": [
+    1400,
+    900
+  ],
+  "min": [
+    960,
+    640
+  ],
+  "close": "quit",
+  "home_command": [
+    "derpy",
+    "home",
+    "--no-open"
+  ],
+  "bring_in": [
+    "derpy",
+    "bring-in"
+  ],
+  "wait_seconds": 20,
+  "find": {
+    "unix": "~/.local/bin/derpy",
+    "windows": "%LOCALAPPDATA%/DERPYBase/bin/derpy.cmd"
+  },
+  "setup": {
+    "unix": [
+      "sh",
+      "{res}/setup/install.sh",
+      "--yes",
+      "--core",
+      "--no-open"
+    ],
+    "windows": [
+      "powershell",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{res}/setup/install.ps1",
+      "-Yes",
+      "-Core",
+      "-NoOpen"
+    ],
+    "wait_seconds": 1800
+  },
+  "links": {
+    "home": "window",
+    "other": "browser"
+  },
+  "save_folder": "Downloads",
+  "places": {
+    "work": [
+      "{cfg:work}",
+      "~/DERPYBase"
+    ],
+    "team": [
+      "{cfg:team_path}",
+      "{cfg:link_path}/../DERPYBase Team",
+      "{place:work}/team"
+    ]
+  },
+  "allow": {},
+  "menus": [
+    {
+      "title": "File",
+      "items": [
+        {
+          "id": "File/See your data in Studio",
+          "label": "See your data in Studio",
+          "action": "go:/studio/",
+          "accel": ""
+        },
+        {
+          "id": "File/Open my workspace",
+          "label": "Open my workspace folder",
+          "action": "api:/api/reveal",
+          "accel": ""
+        },
+        {
+          "id": "File/Quit",
+          "label": "Quit",
+          "action": "os:quit",
+          "accel": "CmdOrCtrl+Q"
+        }
+      ]
+    },
+    {
+      "title": "View",
+      "items": [
+        {
+          "id": "View/Derpy Home",
+          "label": "Derpy Home",
+          "action": "go:/",
+          "accel": "CmdOrCtrl+H"
+        },
+        {
+          "id": "View/Reload",
+          "label": "Reload",
+          "action": "os:reload",
+          "accel": "CmdOrCtrl+R"
+        },
+        {
+          "id": "View/Full screen",
+          "label": "Full screen",
+          "action": "os:fullscreen",
+          "accel": "F11"
+        }
+      ]
+    },
+    {
+      "title": "Help",
+      "items": [
+        {
+          "id": "Help/About",
+          "label": "About DERPYBase",
+          "action": "url:https://github.com/Free-William/Derpybase",
+          "accel": ""
+        }
+      ]
+    }
+  ],
+  "tray": [],
+  "tooltip": "",
+  "tooltip_seconds": 30,
+  "file_exts": [
+    "csv",
+    "xlsx",
+    "parquet",
+    "tds",
+    "twb"
+  ]
+}

@@ -1,0 +1,38 @@
+/* Pad: the focus ring and the button-hint legend. Nothing here shows until a pad is connected or a pad key is pressed. */
+#fmring{position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;box-sizing:border-box;opacity:0;
+  border:3px solid var(--fm-ring,#ffd23f);border-radius:8px;
+  /* a dark rim then a white rim around the gold: one of the three always stands out, on a light or a dark theme */
+  box-shadow:0 0 0 2px #0b0b14,0 0 0 4px rgba(255,255,255,.85),0 0 16px 5px rgba(255,210,63,.4);
+  transition-property:left,top,width,height,border-radius,opacity,transform;transition-duration:120ms;transition-timing-function:cubic-bezier(.2,.85,.25,1);
+  animation:fmbreath 1.8s ease-in-out infinite}
+#fmring.on{opacity:1}
+#fmring.press{transform:scale(.94);border-color:#fff;box-shadow:0 0 0 2px #0b0b14,0 0 0 4px #ffd23f,0 0 22px 9px rgba(255,210,63,.7)}
+#fmring[data-still="1"]{animation:none;transition:none}
+@keyframes fmbreath{0%,100%{box-shadow:0 0 0 2px #0b0b14,0 0 0 4px rgba(255,255,255,.85),0 0 10px 3px rgba(255,210,63,.3)}50%{box-shadow:0 0 0 2px #0b0b14,0 0 0 4px rgba(255,255,255,.85),0 0 20px 7px rgba(255,210,63,.5)}}
+/* the ring is the one focus mark while it is showing, so the browser's own outline does not draw a second one */
+body.fm-ring-on :focus,body.fm-ring-on :focus-visible{outline:none!important}
+.fm-pressed{filter:brightness(.9)}
+/* focus() scrolls a thing into view; keep it clear of the legend at the bottom edge */
+body.fm-hints-on *{scroll-padding-bottom:56px}
+
+#fmhints{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482900;pointer-events:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;
+  max-width:calc(100vw - 24px);padding:7px 16px;border-radius:999px;background:rgba(12,12,22,.74);backdrop-filter:blur(6px);color:#fff;font-size:12.5px;line-height:1;
+  box-shadow:0 4px 18px rgba(0,0,0,.3);animation:fmhup .16s ease-out}
+#fmhints[hidden]{display:none}
+#fmhints[data-pos="top"]{bottom:auto;top:58px}
+#fmhints[data-still="1"]{animation:none}
+@keyframes fmhup{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+#fmhints .fmh{display:inline-flex;align-items:center;gap:6px;transition:transform .1s ease,opacity .1s ease}
+#fmhints .fmh.on{transform:scale(.88);opacity:.75}
+#fmhints[data-still="1"] .fmh{transition:none}
+#fmhints .fmh b{font-weight:600;white-space:nowrap}
+#fmhints kbd{font:inherit;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.55);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:rgba(255,255,255,.12)}
+/* glyphs are drawn here, in CSS, as lettered circles and pills: no vendor shapes or logos */
+.fmg{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;box-sizing:border-box;font-style:normal;font-weight:800;font-size:11.5px;color:#fff;background:#4a4a5e;border:2px solid rgba(255,255,255,.7)}
+.fmg-circle,.fmg-stick,.fmg-dpad{border-radius:50%;width:22px}
+.fmg-pill{border-radius:7px;padding:0 6px;font-size:10.5px}
+.fmg-small{border-radius:6px;padding:0 5px;font-size:12px}
+.fmg-dpad{font-size:14px;border-radius:7px;background:#34344a}
+.fmg-stick{background:#2a2a3c;border-style:dashed}
+.fmg-a{background:#2fa35a}.fmg-b{background:#d6454a}.fmg-x{background:#3b78e0}.fmg-y{background:#e8b52f;color:#1b1b24}
+@media (max-width:760px){#fmhints{font-size:11.5px;gap:4px 10px;padding:6px 12px}}

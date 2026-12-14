@@ -1,0 +1,17 @@
+family,title,about
+shell,Layout,"Where the chart, the fields and the tools sit on the page"
+menu,Menus,The form a menu takes when you right-click or press the menu key
+drill,Drill-down,How far a hover or a press opens a thing before you ask for more
+fields,Field rows,How much each field says about itself in the list
+shape,Shape and weight,"The outline, the weight and the size of every control"
+box,Boxes,"The frame every panel, shelf, card and menu sits in: straight, curved, cut, raised, glass, drawn by hand, or framed"
+depth,Depth,"How far the page leaves the flat: shadows that lift, cards that tilt to the pointer, stacks, blocks"
+lean,Next steps,"Whether a menu item, when you rest on it, pulls in what people usually do next so two steps become one"
+hold,Holding,"Whether a panel, a shelf or a tile can be locked so nothing in it is moved, dropped or taken off by accident"
+aim,Aim,"Whether Studio learns where you usually head from each part of the page, and makes that target bigger, or waits for you with a copy of it"
+rig,Room,"Which extra pieces the page grows around the chart: a codex for the fields, an outline of what is in play, a drawer of what happened, a hand of next steps, an action bar, a workbench, noodles"
+bar,Menu bar,"Whether Build has a File, Data and View menu bar whose items come and go with what is on the canvas"
+lift,Lift,"How whatever opens on top of the page (a menu, a hover card, a codex, a dropdown) is set apart from what is under it: a soft shadow, or a dark one with a heavy edge and the page dimmed behind"
+hover,Hover,"What resting the pointer on something does: a card beside it, a note pinned in the margin, a heads-up readout with a reticle, a spotlight, a bench inspector at the edge, or a bouncing bubble"
+deck,Placement,"Where the big pieces stand: at home, mirrored so the fields are on the right, the sentence docked under the chart, or the tools in a column beside it"
+found,Search results,"What a field found by the Data panel's search offers right where it is listed: a pencil to rename it in one press, or nothing extra"

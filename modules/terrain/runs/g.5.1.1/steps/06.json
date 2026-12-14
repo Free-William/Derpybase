@@ -1,0 +1,96 @@
+{
+ "n": 6,
+ "title": "Hear the busy intro",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "clips": 6,
+  "params": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "clips",
+    "row": {
+     "clip": "b01",
+     "track": "kick",
+     "pattern": "intro_busy",
+     "bar": "27",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "b02",
+     "track": "hat",
+     "pattern": "intro_busy",
+     "bar": "27",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "b03",
+     "track": "shaker",
+     "pattern": "intro_busy",
+     "bar": "27",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "b04",
+     "track": "bass",
+     "pattern": "intro_busy",
+     "bar": "27",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "b05",
+     "track": "chords",
+     "pattern": "intro_busy",
+     "bar": "27",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "b06",
+     "track": "lead",
+     "pattern": "intro_busy",
+     "bar": "27",
+     "bars": "4",
+     "mute": "0"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "bars"
+    },
+    "to": {
+     "value": "30"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

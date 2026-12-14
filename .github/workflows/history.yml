@@ -1,0 +1,37 @@
+# History (modules/history): tests, and the append-only rule. A pull request may only add rows to
+# modules/history/rows/log.csv, never move, change or drop them (check H1).
+name: history
+
+on:
+  pull_request:
+    paths: ["modules/history/**", ".github/workflows/history.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/history/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest modules/history/test_history.py
+      - name: Views are current
+        run: |
+          python modules/history/history.py build
+          git diff --exit-code -- modules/history/views/ideas.csv modules/history/views/action.csv modules/history/views/origins.csv
+      - name: Append-only against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "origin/${{ github.base_ref }}:modules/history/rows/log.csv" > /tmp/base-log.csv 2>/dev/null || printf 'at,by,item,attr,value\n' > /tmp/base-log.csv
+          python modules/history/history.py append-only /tmp/base-log.csv

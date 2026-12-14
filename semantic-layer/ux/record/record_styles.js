@@ -5,7 +5,7 @@
 // Run: node record_styles.js && ./encode.sh studio-styles 960 10 160
 const path = require('path');
 const {open} = require('./capture');
-const PICKS = ['learner', 'cockpit', 'presenter', 'nightowl', 'deepfocus'];
+const PICKS = ['storyteller', 'cockpit', 'pasta', 'ledger', 'bonkers', 'studio'];
 (async () => {
   const url = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '?adaptrest=600#build';
   const cap = await open(url, {name: 'studio-styles', W: 1280, H: 760, settle: 1500});

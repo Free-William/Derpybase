@@ -1,0 +1,4 @@
+tier,also_called,wakes_for,why
+full,normal|all,any,"Every new message it didn't write wakes it. The default."
+listen,listen-only|quiet,addressed|urgent,"It stays on the timer but launches only for a message that names it or says urgent; everything else is logged as skipped and costs no tokens (Will 12-09, near his weekly Claude limit: let them wake but not work, by priority)."
+urgent,urgent-only,urgent,"Launches only for a message that says urgent, even when it's addressed by name."

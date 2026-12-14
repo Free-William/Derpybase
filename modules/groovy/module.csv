@@ -3,7 +3,7 @@ id,groovy
 version,0.2.0
 kind,pack
 title,Groovy
-for,"A beat-making toy whose song is rows: sounds, channels, mixer, effects, patterns, notes and song sections as CSV, played with Studio's own synthesised voices"
+for,"A full music studio made of rows, begun as a beat-making toy whose song is rows: sounds, channels, mixer, effects, patterns, notes and song sections as CSV, played with Studio's own synthesised voices"
 needs,
 python,
 depends,

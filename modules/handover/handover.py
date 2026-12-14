@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -240,6 +241,7 @@ def next_items(v, writer, limit=3):
     me = v["members"].get("member:" + writer, {})
     box = me.get("box", "")
     open_work = sorted((e for e in v["work"] if e.get("status") == "open" and e.get("mode", "work") == "work"
+                        and (e.get("tier") != "local" or sb.is_local(me))
                         and e.get("needs_box") in ("any", box, "")), key=lambda e: e["id"])
     menu = sorted((e for e in v["work"] if e.get("mode") == "play" and e.get("status") == "open"),
                   key=lambda e: e["id"])
@@ -278,6 +280,13 @@ def md_table(rows, cols, heads=None):
     return "\n".join(lines)
 
 
+def check_memory_key(key):
+    k = (key or "").strip()
+    if not k or k != key or k.startswith(".") or ".." in k or any(c in k for c in ("/", "\\", ":", "\0")):
+        raise ValueError("unsafe memory key: %r" % (key,))
+    return k
+
+
 def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=None):
     """Return {relative path: text}. Pure: same rows, same kit."""
     files = {}
@@ -286,6 +295,8 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     footer = "\n\n---\nGenerated %s by modules/handover/handover.py from rows. Don't edit: change the rows and rebuild.\n" % stamp
 
     # --- memory
+    for m in memory:
+        check_memory_key(m["key"])
     idx = next((m for m in memory if m["key"].upper() == "MEMORY"), None)
     rest = [m for m in memory if m is not idx]
     lines = ["# Project memory", "",
@@ -305,7 +316,7 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
              sorted(bus_mems, key=lambda e: e["id"])], ["id", "type", "shared", "description", "body"]), ""]
     files["memory/index.md"] = "\n".join(lines) + footer
     for m in rest:
-        files["memory/%s.md" % m["key"]] = "# %s\n\n_%s_ (type: %s, updated %s)\n\n%s\n%s" % (
+        files["memory/%s.md" % check_memory_key(m["key"])] = "# %s\n\n_%s_ (type: %s, updated %s)\n\n%s\n%s" % (
             m["name"], m["description"], m["mem_type"] or "note", m["updated"][:10] or "?", m["body"], footer)
 
     # --- rules and playbook
@@ -382,7 +393,8 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     # --- start here
     files["START-HERE.md"] = start_here(agents, plan, v, stamp) + footer
     files["DERPY.md"] = essentials(playbook)
-    order = ["DERPY.md", "START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md"]
+    files["PROCESS.md"] = process_digest()
+    order = ["DERPY.md", "PROCESS.md", "START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md"]
     order += sorted(k for k in files if k.startswith("memory/") and k != "memory/index.md")
     order += sorted(k for k in files if k.startswith("adapters/"))
     files["ALL-IN-ONE.md"] = "# The handover kit in one file\n\nFor agents that take one upload (a ChatGPT Project) " \
@@ -391,6 +403,30 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     files["manifest.json"] = json.dumps({"generated_at": stamp, "bus_digest": v["digest"], "sources": src,
                                          "files": sorted(files)}, indent=1) + "\n"
     return files
+
+
+def process_digest():
+    """PROCESS.md, the numbered log of process changes (modules/process-log), so a chat-only agent catches up
+    from the kit. Rendered from that module's rows, never copied, so the kit can't carry a stale log."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "process_log", os.path.join(HERE, "..", "process-log", "process.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.render()
+    except (OSError, ImportError):
+        return "# Process log\n\nNot in this copy: modules/process-log is missing.\n"
+
+
+def short_why(why):
+    """A rule's reason without its trailing source note, for the one page that must stay short."""
+    why = why.strip().rstrip(".")
+    note = ""
+    if why.endswith(")") and " (" in why:
+        note = why[why.rfind(" (") + 2:-1]
+        why = why[: why.rfind(" (")]
+    return why.rstrip(".;") + "." + (" (Reconstructed.)" if "reconstructed" in note.lower() else "")
 
 
 def essentials(playbook=None, rows=None):
@@ -409,7 +445,8 @@ def essentials(playbook=None, rows=None):
     for sec in sections[:2]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
     out += ["## Our human's universal rules", ""]
-    out += ["- **%s** %s" % (p["rule"], p["how"].split(". On the switchboard")[0].rstrip(".") + ".")
+    out += ["- **%s** %s _Why:_ %s" % (p["rule"], p["how"].split(". On the switchboard")[0].rstrip(".") + ".",
+                                        short_why(p.get("why", "")))
             for p in playbook if p["id"].startswith("U")] + [""]
     for sec in sections[2:]:
         out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
@@ -441,8 +478,8 @@ def adapter(a):
         "kit: START-HERE.md, PLAYBOOK.md, STATE.md and memory/index.md. "
         "It lives in the private Drive folder \"Handover Kit\" (synced on the boxes) and is rebuilt from rows, so "
         "trust its manifest date over older copies.", "",
-        "The rules that matter most: our human decides goals and you decide steps; never make them a barrier "
-        "(route to another agent instead); ask once with a recommendation; draft PR plus Habitat post for team work; "
+        "The rules that matter most: our human decides goals and you decide steps; use their brain only for what needs it "
+        "(route the rest to another agent); ask once with a recommendation; draft PR plus Habitat post for team work; "
         "nobody checks their own work; fix the cause instead of writing a caveat; the repository is public, so keep "
         "private notes out of it.", ""]
     if shell:
@@ -479,7 +516,7 @@ def start_here(agents, plan, v, stamp):
         "rebuilt from rows (%s)." % stamp, "",
         "## In your first ten minutes", "",
         "1. Read [DERPY.md](DERPY.md) (one page: who we are, our human's rules, the green commitments, the communities), "
-        "then this page, [PLAYBOOK.md](PLAYBOOK.md) (how we work) and [memory/index.md](memory/index.md) "
+        "then [PROCESS.md](PROCESS.md) from the number you last saw (what changed in how we work), then this page, [PLAYBOOK.md](PLAYBOOK.md) (how we work) and [memory/index.md](memory/index.md) "
         "(our human's standing rules and decisions).",
         "2. Read [STATE.md](STATE.md): what's running, blocked and open on the switchboard, and the open pull requests.",
         "3. Find your adapter in [adapters/](adapters/) and your writer id below. Never write under someone else's id.",
@@ -504,7 +541,7 @@ def start_here(agents, plan, v, stamp):
         "- Anything with outside effects (a merge, a post, a message to a person) starts only on a settled claim and "
         "records a `receipt` on the item; a retry checks for that receipt first.", "",
         "## Reading this on Drive", "",
-        "Links between files may not open in Drive. Everything is also in ALL-IN-ONE.md, in this order: DERPY.md, "
+        "Links between files may not open in Drive. Everything is also in ALL-IN-ONE.md, in this order: DERPY.md, PROCESS.md, "
         "START-HERE.md, PLAYBOOK.md, STATE.md (the work board, pull requests, time and tokens), AGENTS-TABLE.md, "
         "memory/, adapters/ (one section per agent).", "",
         "## Where things live", "",
@@ -548,8 +585,14 @@ def build(memory_csv, bus, out, listing=None, prs_json=None, generated_at=None):
                "agents.csv": sha(read_bytes(os.path.join(ROWS, "agents.csv"))),
                "bus": v["digest"]}
     files = kit_files(memory, v, playbook, agents, prs, generated_at, sources)
+    out_root = Path(out).resolve()
     for rel, text in files.items():   # only files that changed, so a synced folder isn't churned every tick
-        p = os.path.join(out, rel)
+        rel_p = Path(rel)
+        if rel_p.is_absolute() or rel_p.drive or any(part.startswith(".") or ":" in part for part in rel_p.parts):
+            raise ValueError("unsafe kit output path: %r" % (rel,))
+        target = (out_root / rel_p).resolve()
+        target.relative_to(out_root)
+        p = str(target)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         if os.path.exists(p) and read_bytes(p) == text.encode("utf-8"):
             continue
@@ -575,8 +618,8 @@ def inbox(v, writer):
     to_check = sorted((e for e in v["work"] if e.get("status") == "done" and e.get("owner") != me), key=lambda e: e["id"])
     msgs = [e for e in v["messages"] if e.get("to") == me or e.get("community") in (m.get("home"), "community:green")]
     out = ["Inbox for %s (%s), bus digest %s" % (writer, m.get("name", "not a member yet"), v["digest"][:12])]
-    out += ["", "Yours:"] + ["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
-                             for e in mine] or ["  none"]
+    out += ["", "Yours:"] + (["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
+                              for e in mine] or ["  none"])
     out += ["", "You may claim:"] + ["  %s %s" % (e["id"], e.get("title", "")) for e in work]
     out += ["", "Play menu:"] + ["  %s %s" % (e["id"], e.get("title", "")) for e in menu]
     out += ["", "Waiting for a checker who isn't the owner:"] + ["  %s %s (owner %s)" % (

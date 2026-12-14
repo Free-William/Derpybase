@@ -1,0 +1,6 @@
+id,plan,what_it_changes,lean_on
+L0,No cloud AI at all,"Everything runs on their computer: Studio's built-in rules, Savant, and a local model if memory allows. Nothing leaves the computer.","O4, O5, O6"
+L1,A free chat plan,"Usually tight daily limits and fewer features (projects, file uploads or browsing may be missing). Keep the habits in the chat and push repeat work to a local model.","O1, O3, O4, O6"
+L2,A paid chat plan,"Projects, custom instructions and file uploads, so the habits can live in every chat. A chat plan usually doesn't include API access or an agent that runs commands on their computer: check what theirs includes.","O2, O4, O11"
+L3,An agent plan (a coding agent with usage windows),"Claude Code, Codex, Antigravity and similar run on their computer under usage limits that reset on a timer. A local model doing the routine work first stretches those limits, and the timer wakes the agent without them typing.","O5, O6, O8, O10"
+L4,An API key (pay as you go),"Any model in Studio's ask box, billed per use by their provider. Best kept for the hard plans, with a local model taking the routine ones.","O7, O6"

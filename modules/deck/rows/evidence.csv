@@ -1,0 +1,8 @@
+kind,says
+pr,"A pull request number in Free-William/Derpybase"
+file,"A path in the repository"
+process,"A process log number"
+fork,"A decision fork id"
+drive,"A team Drive file id"
+habitat,"A Habitat post number"
+memo,"A dated note from a person in the project"

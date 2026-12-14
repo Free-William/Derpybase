@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Deck: how we work, as rows</title>
+<style>
+:root{--bg:#f7f5f0;--ink:#1f2328;--mute:#5b6270;--line:#d8d4ca;--card:#fff;--joker:#a16207;--hi:#0b5cad;--focus:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#15171b;--ink:#e8e6e1;--mute:#a3a9b5;--line:#30343c;--card:#1e2127;--joker:#eab308;--hi:#5aa9f0}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px 6px}
+h1{font-size:22px;margin:0 0 4px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:12px 24px 24px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse}
+th,td{padding:0}
+th.sit{text-align:left;font-weight:500;padding:4px 10px;white-space:nowrap;position:sticky;left:0;background:var(--card);z-index:1}
+th.sit button{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px;transition:background .15s}
+th.sit button:hover{background:color-mix(in srgb,var(--hi) 14%,transparent)}
+th.sit button:focus-visible{outline:2px solid var(--focus)}
+th.sit button[aria-pressed=true]{background:var(--hi);color:#fff}
+th.col{height:150px;vertical-align:bottom;font-weight:400;color:var(--mute)}
+th.col span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 0;white-space:nowrap;font-size:12px}
+th.fam{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);border-left:1px solid var(--line);text-align:left;padding:6px 4px}
+td.cell{width:26px;height:26px;text-align:center;border-left:1px dotted transparent}
+td.cell.first{border-left:1px solid var(--line)}
+td.cell svg{display:block;margin:auto}
+td.cell:hover{background:color-mix(in srgb,var(--hi) 10%,transparent)}
+tr.on td.cell{background:color-mix(in srgb,var(--hi) 6%,transparent)}
+aside{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.panel h2{font-size:15px;margin:0 0 8px}
+.hand{display:flex;flex-direction:column;gap:8px;perspective:800px}
+.c{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg);transform-origin:left center;animation:deal .38s cubic-bezier(.2,.8,.2,1.2) both}
+.c.j{border:2px dashed var(--joker)}
+.c b{display:block}
+.c small{color:var(--mute)}
+.meter{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--hi);transition:width .5s ease-out}
+.c.j .meter i{background:var(--joker)}
+@keyframes deal{from{opacity:0;transform:rotateY(-70deg) translateX(-20px)}to{opacity:1;transform:none}}
+#tip{position:fixed;pointer-events:none;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:0 6px 24px #0003;font-size:12px;display:none;z-index:5}
+.legend{display:flex;gap:14px;align-items:center;color:var(--mute);font-size:12px;flex-wrap:wrap}
+.checks li{margin:2px 0;color:var(--mute);font-size:12px}
+button.mute{all:unset;cursor:pointer;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+button.mute:focus-visible{outline:2px solid var(--focus)}
+@media (prefers-reduced-motion:reduce){.c{animation:none}.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>The Deck</h1>
+<p>Every way we manage AI work is a card. Dots show how well each card has done in each situation: colour is the score, size is how much evidence backs it. Pick a situation to deal a hand: the best cards on evidence, plus a joker from outside the favourites so new ideas keep getting tried.</p>
+</header>
+<main>
+<div>
+<div class="legend" id="legend"></div>
+<div class="wrap"><table id="grid" aria-label="Cards by situation"></table></div>
+</div>
+<aside>
+<div class="panel"><h2 id="htitle">Pick a situation</h2><div class="hand" id="hand" aria-live="polite"></div></div>
+<div class="panel"><h2>Checks</h2><ul class="checks" id="checks"></ul></div>
+<div class="panel legend"><button class="mute" id="mute" aria-pressed="false">Sound: off</button><span>Rows: modules/deck/rows</span></div>
+</aside>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const D=/*DECK*/null;
+const $=s=>document.querySelector(s);
+const cardName=Object.fromEntries(D.cards.map(c=>[c.card,c]));
+const sitName=Object.fromEntries(D.situations.map(s=>[s.situation,s]));
+const cell={};D.grid.forEach(g=>cell[g.card+'|'+g.situation]=g);
+const ramp=['#e8eef6','#c3d4ea','#8fb2d9','#5a8cc4','#2f66a8','#173f78'];
+const col=m=>ramp[Math.max(0,Math.min(5,Math.floor((m-0.3)/0.6*6)))];
+const rad=e=>e<=0?3:Math.min(11,4+Math.sqrt(e)*3.2);
+const order=[];D.families.forEach(f=>D.cards.filter(c=>c.family===f.family).forEach((c,i)=>order.push({...c,first:i===0})));
+let snd=localStorage.getItem('deck-sound')==='on',ac;
+function tick(f){if(!snd)return;ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}
+function setMute(){$('#mute').textContent='Sound: '+(snd?'on':'off');$('#mute').setAttribute('aria-pressed',snd)}
+$('#mute').onclick=()=>{snd=!snd;localStorage.setItem('deck-sound',snd?'on':'off');setMute();tick(660)};setMute();
+// legend
+$('#legend').innerHTML='<span>score</span>'+ramp.map(c=>`<svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${c}"/></svg>`).join('')+'<span>low to high</span><span>dot size: evidence here or up and down the situation tree</span><span>ring: claimed fit, no trial yet</span>';
+// grid
+let h='<thead><tr><th></th>';
+D.families.forEach(f=>{const n=D.cards.filter(c=>c.family===f.family).length;if(n)h+=`<th class="fam" colspan="${n}" title="${f.says}">${f.family}</th>`});
+h+='</tr><tr><th></th>'+order.map(c=>`<th class="col" scope="col"><span>${c.name}</span></th>`).join('')+'</tr></thead><tbody>';
+D.situations.forEach(s=>{
+ h+=`<tr data-s="${s.situation}"><th class="sit" scope="row"><button aria-pressed="false" data-s="${s.situation}">${s.name}</button></th>`;
+ order.forEach(c=>{const g=cell[c.card+'|'+s.situation];const claimed=g.claim!=='none';
+  const dot=g.evidence_line>0?`<circle cx="12" cy="12" r="${rad(g.evidence_line)}" fill="${col(g.mean)}"/>`:claimed?`<circle cx="12" cy="12" r="5" fill="none" stroke="${col(g.mean)}" stroke-width="2"/>`:'';
+  h+=`<td class="cell${c.first?' first':''}" data-c="${c.card}" data-s="${s.situation}"><svg width="24" height="24" aria-hidden="true">${dot}</svg></td>`});
+ h+='</tr>'});
+$('#grid').innerHTML=h+'</tbody>';
+// tooltip
+const tip=$('#tip');
+$('#grid').addEventListener('mousemove',e=>{const td=e.target.closest('td.cell');if(!td){tip.style.display='none';return}
+ const g=cell[td.dataset.c+'|'+td.dataset.s],c=cardName[td.dataset.c];
+ const ts=D.trials.filter(t=>t.card===c.card&&t.situation===td.dataset.s);
+ tip.innerHTML=`<b>${c.name}</b> in <b>${sitName[td.dataset.s].name}</b><br>score ${g.mean.toFixed(2)} · claim ${g.claim} · evidence ${g.evidence}<br><i>${c.does}</i>`+(ts.length?'<hr>'+ts.map(t=>`${t.outcome}: ${t.measure} <small>(${t.evidence}, ${t.origin})</small>`).join('<br>'):'');
+ tip.style.display='block';tip.style.left=Math.min(innerWidth-330,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px'});
+$('#grid').addEventListener('mouseleave',()=>tip.style.display='none');
+// deal
+function dealt(sit){document.querySelectorAll('th.sit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sit));
+ document.querySelectorAll('tr[data-s]').forEach(r=>r.classList.toggle('on',r.dataset.s===sit));
+ const H=D.hands[sit];$('#htitle').textContent='Hand: '+sitName[sit].name;
+ const cards=H.hand.map(x=>({...x,j:false})).concat(H.jokers.map(x=>({...x,j:true})));
+ $('#hand').innerHTML=cards.map((x,i)=>{const c=cardName[x.card];return `<div class="c${x.j?' j':''}" style="animation-delay:${i*90}ms"><small>${x.j?'JOKER'+(x.rookie?' · rookie':''):c.family}</small><b>${c.name}</b><small>${c.does}</small><div class="meter"><i style="width:${Math.round(x.mean*100)}%"></i></div><small>score ${x.mean.toFixed(2)} · ${x.trials_here} trial(s) here</small></div>`}).join('')
+  +(H.together.length?`<small>Played together before: ${H.together.map(t=>t.cards.map(k=>cardName[k].name).join(' + ')+' → '+t.outcome).join('; ')}</small>`:'');
+ cards.forEach((x,i)=>setTimeout(()=>tick(x.j?880:520+i*60),i*90))}
+document.querySelectorAll('th.sit button').forEach(b=>b.onclick=()=>dealt(b.dataset.s));
+// checks
+$('#checks').innerHTML=D.checks.length?D.checks.map(r=>`<li><b>${r.check}</b> ${r.severity}: ${r.item}: ${r.says}</li>`).join(''):'<li>All clear.</li>';
+dealt(D.situations[0].situation);
+</script>
+</body>
+</html>

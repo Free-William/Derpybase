@@ -1186,3 +1186,26 @@ at,by,item,attr,value
 2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,chosen
 2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,verdict,chosen
 2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,verdict,data
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape,ask,How do we hold every way of managing AI work so it grows and reality-tests itself per situation?
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape,where,thread:Build a semantic layer for how we work
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape,stakes,reversible
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape,status,open
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/deck,label,Cards + situation tree + append-only trials; deal best-on-evidence plus a joker
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/deck,depth,built
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/deck,evidence,branch:claude/deck
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/in-forks,label,Store approaches as options inside the forks log
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/in-forks,depth,sketched
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/in-forks,result,Forks are per decision; evidence across many decisions would need a second index anyway
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/tongue-terms,label,Approaches as Common Tongue terms per scope
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/tongue-terms,depth,sketched
+2026-12-14T05:49:02Z,claude/deck,fork:deck-shape/tongue-terms,result,"Scopes fit situations well, but Tongue has no place for outcomes or scores"
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape/bandit-only,label,Pure explore/exploit (UCB) with no claimed fits
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape/bandit-only,depth,tried
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape/bandit-only,result,Without claims every card starts equal and the hands read as noise until dozens of trials exist; kept as the joker's curiosity term
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape,chose,deck
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape,why,"Keeps claims (what we believe) and trials (what happened) apart like the rest of DERPYBase, and the joker keeps new cards in play"
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape,status,chosen
+2026-12-14T05:49:03Z,claude/deck,fork:deck-shape/deck,verdict,chosen
+2026-12-14T05:49:08Z,claude/deck,fork:deck-shape/tongue-terms,verdict,saved
+2026-12-14T05:49:08Z,claude/deck,fork:deck-shape/tongue-terms,revisit_if,"Tongue grows a place for outcomes, or situations need plain-English definitions"
+2026-12-14T05:49:21Z,claude/deck,fork:deck-shape/bandit-only,evidence,file:modules/deck/deck.py (joker curiosity term)

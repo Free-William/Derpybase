@@ -1,0 +1,14 @@
+situation,parent,name,signals,stakes
+any,,Any work,"Fallback: evidence pools up to here when a narrower situation has none",reversible
+build,any,Building something,"A thing to make: a page, a module, a tool",reversible
+build-ux,build,Building a UX people touch,"Clicks, panels, feel, a person will use it",reversible
+build-code-to-data,build,Moving behaviour from code into rows,"Constants, rules, vocabularies or SQL living in code",reversible
+uncertain-idea,any,A risky or uncertain idea,"Nobody knows if it works; grey area; several readings of the ask",reversible
+choice-costly,any,A choice that is costly or hard to undo,"Naming, formats, public text, merges, anything others will build on",costly
+next-steps,any,Finding what comes next,"Work is done and the next asks are not obvious; gaps a person would hit later",reversible
+correctness,any,Checking a claim or code is right,"A number, a rule, a fix or a kernel change has to be trusted",costly
+docs-cold,any,Writing for a cold reader,"README, GET-DERPY, a page an outsider or another AI reads first",costly
+naming-vocab,any,Words that mean two things,"One word, two definitions; planners or people disagreeing on a term",reversible
+voice-persona,any,Giving an agent or home a voice,"A community, Self or character must speak and be told apart",reversible
+long-run,any,Keeping long work on course,"Many threads, many days, many agents; drift and stale memory",reversible
+budget-tight,any,Scarce frontier tokens,"Weekly Claude balance low; routine work piling up",reversible

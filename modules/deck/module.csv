@@ -1,0 +1,17 @@
+key,value
+id,deck
+version,0.1.0
+kind,pack
+title,The Deck
+for,"Every way we manage AI work as a card (forks, terrain, challenge rounds, voices, Common Tongue...), the situations each fits, and the trials that reality-test them; deals a hand per situation with a joker so new ideas keep getting played"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,views/deck.html|The Deck|preview
+command,python modules/deck/deck.py build
+tests,python -m unittest modules/deck/test_deck.py
+status_design,proposed
+status_source,first pass
+status_run,"27 cards, 13 situations, 21 trials reconstructed from PRs and rows; checks and tests in a cloud container"

@@ -1,0 +1,28 @@
+card,family,name,does,cost,home,joined,status,source
+decision-forks,explore,Decision forks,"Weigh two or more options before running with one; record how far each went and save the rest for a later pick",low,modules/forks,2026-12-08,active,Will 2026-12-08 (playbook U1)
+explore-forks,explore,Try it on its own branch,"Give a risky idea a quick pass on a branch, go a couple of levels deep, fold in what works, keep the rest as data",med,playbook U1,2026-12-04,active,Will 2026-12-04
+terrain-walk,explore,Walk the terrain,"Tree of human-like next asks a few levels ahead with sealed forecasts; fresh blind answerers walk the branches",med,modules/terrain,2026-12-12,active,Will 2026-12-12 (PR 233)
+human-scripts,explore,Human-like scripts,"Build by 'now add this' steps and corrections instead of one big prompt",low,modules/terrain/rows/moves.csv,2026-12-07,active,Will 2026-12-07 (PR 162)
+context-crossing,explore,Cross contexts on purpose,"Leap move: put two unrelated contexts together (dashboard x music) and judge which silly ideas work",low,modules/terrain/rows/contexts.csv,2026-12-12,active,Will 2026-12-12 18:00Z
+challenge-rounds,check,Challenge rounds,"Other families try to build significantly above the bar; the author's last turn is a synthesis with credit",med,playbook P35,2026-12-12,active,Will 2026-12-12 (process log #25)
+side-by-side,check,Every family's take side by side,"Several families answer the same ask; our human sees each credited take before anyone synthesises",med,playbook P39,2026-12-13,active,Will 2026-12-13 19:45Z (PR 307)
+hostile-readers,check,Hostile readers with a second family,"A fresh reader is told there are bugs; every claim is reproduced by a different family before any fix",med,playbook P37,2026-12-13,active,Will 2026-12-13 (process log #29)
+blind-readers,check,Blind cold readers,"A reader with no context reads the page or repo and says what they took from it",low,cold-audits,2026-12-11,active,Will 2026-12-11 (cold audit arms)
+mutation-breaks,check,Deliberate breaks,"Every check gets a known-bad input; mutations prove the tests catch what they claim",low,spec 15.1,2026-11-30,active,spec 15.1 pilot rule
+usability-floor,check,Usability floor probe,"Real tasks at realistic scale, count actions and scrolls against Tableau and Power BI",med,testing/usability,2026-12-05,active,Will 2026-12-05 (playbook U5)
+gamer-check,check,Gamer check,"Compare feel against best-of game interfaces: feedback, sound, easing, flow, accessibility",low,playbook U4,2026-12-04,active,Will 2026-12-04
+community-voices,voice,One voice per community,"Each home speaks through its own speaker, leaning into its Self rows",med,modules/homes,2026-12-11,active,Will 2026-12-11 (PR 183)
+hearth-interprets,voice,Hearth interprets,"The communication home speaks for a home with no speaker, from that home's Self rows",low,modules/homes,2026-12-11,active,Will 2026-12-11 (PR 194)
+ttrpg-voices,voice,Character sheets as a voice test,"Build voices with a tabletop character system and test if readers can tell them apart",low,modules/tabletop,2026-12-11,active,Will via ChatGPT 2026-12-11
+common-tongue,language,Common Tongue,"Programs as rows that read as plain English; meaning comes from the most specific scope",med,modules/common-tongue,2026-12-13,active,Will 2026-12-13 (PR 298)
+did-you-mean,language,Did you mean?,"When a word collides, ask; answers become dialect rows, shared or personal",low,modules/common-tongue/did_you_mean.py,2026-12-13,active,Will 2026-12-13 22:16Z
+feed-dont-block,route,"Feed, don't block","Non-Claude families fork, review and take bounties; they never gate a merge",low,playbook P34,2026-12-12,active,Will 2026-12-12 (process log #24)
+little-trimmed,route,Little models name and a stronger one trims,"Local small models propose many branches; a stronger pass trims; the frontier model walks",low,modules/terrain/rows/branch_reviews.csv,2026-12-12,active,Will 2026-12-12 16:51Z
+little-alone,route,Little models alone,"A local small model does the task with no stronger pass",low,modules/terrain/rows/branch_reviews.csv,2026-12-12,active,terrain B16/B17 folds
+human-brain,route,Use our human's brain for what needs it,"Route what an agent can do; bring our human judgment, sign-offs, taste",low,playbook U2,2026-12-04,active,Will 2026-12-04 (reworded 12-12)
+sandbox-first,route,Sandbox first,"Before escalating, ask whether a disposable VM or container can do it",low,playbook P27,2026-12-05,active,Will 2026-12-05
+fresh-threads,memory,Fresh focused threads + recycled coordinator,"One goal per thread, state in rows and memory, the coordinator restarts clean",low,project setup,2026-12-08,active,Will 2026-12-08 12:36 PM ET
+process-log,memory,Numbered process log,"Every process change as a numbered row; agents read from the last number they saw",low,modules/process-log,2026-12-11,active,Will 2026-12-11 (PR 195)
+get-derpy,memory,Get Derpy at session start,"Read GET-DERPY.md and switch the habits on in every new session",low,GET-DERPY.md,2026-12-13,active,Will 2026-12-13 (process log #30)
+rows-over-code,data,Data first; code last,"Rules, behaviour and config as rows; code only where rows truly can't",med,playbook U6,2026-12-06,active,Will 2026-12-06
+rowkit-typecheck,data,Typed rows + round-trip check,"Typed row folders and one type crosswalk; a new lossy round trip fails CI",low,semantic-layer/rowkit,2026-12-13,active,Will 2026-12-13 (PR 300)

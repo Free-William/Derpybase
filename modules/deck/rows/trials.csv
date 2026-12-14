@@ -1,0 +1,22 @@
+at,card,situation,with,outcome,measure,evidence,by,origin
+2026-12-07T21:00:00Z,human-scripts,build-ux,,helped,"Step-by-step asks gave sturdier Groovy results than one prompt",pr:162,claude,reconstructed
+2026-12-12T20:00:00Z,terrain-walk,next-steps,human-scripts,helped,"Groovy tree: 11 walked 3 deep, 28 finds, 17 late",pr:233,claude,reconstructed
+2026-12-12T21:00:00Z,terrain-walk,build-ux,,helped,"Studio tree's biggest find: no way off the screen, became Present mode",pr:234,claude,reconstructed
+2026-12-12T22:00:00Z,little-trimmed,next-steps,terrain-walk,helped,"Codex-trimmed qwen2.5:3b and granite branches reviewed fresh",file:modules/terrain/rows/branch_reviews.csv,claude,reconstructed
+2026-12-12T22:00:00Z,little-alone,next-steps,,no_diff,"granite3.3:8b and phi4:14b alone: duplicates, hedged forecasts",file:modules/terrain/rows/branch_reviews.csv,claude,reconstructed
+2026-12-12T22:30:00Z,context-crossing,next-steps,terrain-walk,mixed,"13 crossing ideas judged, 4 gems kept",file:modules/terrain/rows/gems.csv,claude,reconstructed
+2026-12-05T20:00:00Z,gamer-check,build-ux,,no_diff,"Build tab passed the gamer check and three reviews yet missed basic usability",pr:96,claude,reconstructed
+2026-12-05T20:00:00Z,usability-floor,build-ux,,helped,"Probe found the usability misses the reviews passed",pr:96,claude,reconstructed
+2026-12-12T23:42:00Z,blind-readers,docs-cold,,helped,"A blind reader read the old U2 wording as an autonomy posture; reworded",process:26,claude,reconstructed
+2026-12-13T00:33:00Z,blind-readers,docs-cold,,helped,"A blind reader read 'never a gate' as weakening the check; made explicit",process:28,claude,reconstructed
+2026-12-13T06:00:00Z,hostile-readers,correctness,feed-dont-block,helped,"12 claims from OpenAI and Gemini hunters verified by another family; fixed in PR 288",file:cold-audits/2026-12-13-hostile-verification-ledger.csv,claude,reconstructed
+2026-12-13T22:00:00Z,did-you-mean,naming-vocab,,helped,"13 collisions found in the shared studio vocabulary",pr:298,claude,reconstructed
+2026-12-13T22:00:00Z,common-tongue,build-code-to-data,,helped,"Member months 2,646 rows equal the store builder; calendar levels equal kernel transforms",pr:298,claude,reconstructed
+2026-12-14T01:00:00Z,rowkit-typecheck,build-code-to-data,rows-over-code,helped,"4 lossy round trips found and held in CI",pr:300,claude,reconstructed
+2026-12-14T01:00:00Z,rows-over-code,build-code-to-data,,helped,"Campaign store, switchboard genesis, pipeline terms and blend SQL moved to rows",pr:300,claude,reconstructed
+2026-12-08T17:36:00Z,fresh-threads,long-run,process-log,helped,"Our human's usual one-week conversation drift stopped",memo:will-2026-12-08,will,observed
+2026-12-13T19:45:00Z,side-by-side,docs-cold,challenge-rounds,helped,"README door merged as a Claude take with Codex and Antigravity pieces",pr:309,claude,reconstructed
+2026-12-08T21:13:00Z,decision-forks,choice-costly,,helped,"Ten decisions recorded with saved options; our human: 'love the little viz'",pr:184,claude,reconstructed
+2026-12-13T05:00:00Z,mutation-breaks,correctness,,helped,"Kernel v0.3.6: 66 mutations, all caught; a stale ossie mutant found",pr:300,claude,reconstructed
+2026-12-13T12:00:00Z,feed-dont-block,budget-tight,challenge-rounds,helped,"Codex and Antigravity opened 30+ challenge and bounty PRs with no Claude gate",pr:293,claude,reconstructed
+2026-12-13T12:00:00Z,challenge-rounds,build,feed-dont-block,mixed,"C09 dbt-side reports 10/10 vs 3/10 on jaffle_shop; not yet verified by another family",pr:290,antigravity,claimed

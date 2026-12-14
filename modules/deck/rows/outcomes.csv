@@ -1,0 +1,5 @@
+outcome,helped,missed,says
+helped,1,0,"It made the work better in a way someone can point to"
+mixed,0.5,0.5,"Some gain, some cost or noise"
+no_diff,0,1,"Played, made no difference worth its cost"
+hurt,0,1.5,"Played, made things worse"

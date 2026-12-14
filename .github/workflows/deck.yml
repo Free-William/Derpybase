@@ -1,0 +1,34 @@
+# The Deck (modules/deck): tests with a planted break per check, views fresh against rows, and trials.csv append-only.
+name: deck
+
+on:
+  pull_request:
+    paths: ["modules/deck/**", ".github/workflows/deck.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/deck/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest modules/deck/test_deck.py
+      - name: Checks (errors fail)
+        run: python modules/deck/deck.py check
+      - name: Trials append-only against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "origin/${{ github.base_ref }}:modules/deck/rows/trials.csv" > /tmp/base-trials.csv 2>/dev/null || head -1 modules/deck/rows/trials.csv > /tmp/base-trials.csv
+          python modules/deck/deck.py check --base /tmp/base-trials.csv

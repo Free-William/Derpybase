@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.5: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.6: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
@@ -8,7 +8,8 @@ audience filtering, and no performance work. Status: owner-run in the team's san
 (v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; v0.3.2 closes three stated limits
 (a file store, a calendar date check, no backdated admissions); v0.3.3 makes the file store durable under real
 kills and concurrent writers (D1: one write lock per operation, synchronous=FULL, all-or-nothing staging; see
-durability.py). v0.3.5 answers the 2026-12-12 blind reviews (kernel/README.md). v0.3.1 to v0.3.5 await review.
+durability.py). v0.3.5 answers the 2026-12-12 blind reviews and v0.3.6 the 2026-12-13 hostile hunt
+(kernel/README.md). v0.3.1 to v0.3.6 await review.
 
 What it implements (spec references in brackets), and the limits of each claim:
   C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
@@ -336,9 +337,14 @@ def _receipts(conn, run_id, steps):
     return attempt
 
 
-def _input_hash(rows, policy):
-    return hashlib.sha256(json.dumps([list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])],
-                                     default=str).encode()).hexdigest()
+def _input_hash(rows, policy, engine_holds=()):
+    """What a retry must match: the staged rows, the policy and, when there are any, the engine's holds (an identical
+    retry restates them; a changed or missing hold is different input). With no engine holds the hash is the one
+    earlier admissions recorded, so their receipts still match."""
+    body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
+    if engine_holds:   # hostile hunt BEAST-DEC13-03: a changed or omitted engine hold was called an identical retry
+        body.append(sorted(json.dumps(h, sort_keys=True, default=str) for h in engine_holds))
+    return hashlib.sha256(json.dumps(body, default=str).encode()).hexdigest()
 
 
 def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, engine_holds=()):
@@ -367,7 +373,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     run_id = run_id or "run:" + batch_id
     rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
                         " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
-    ihash = _input_hash(rows, policy)
+    ihash = _input_hash(rows, policy, engine_holds)
     steps = []
 
     def step(name, read, wrote, check, result, detail=""):
@@ -466,6 +472,11 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
             if term["type"] not in TYPES:
                 refusals.append("%s: attribute '%s' declares an unsupported type '%s'" % (srow, attr, term["type"]))
                 continue
+            if value is not None and value.strip() != "" and not _type_ok(term["type"], value):
+                # a wrong type refuses the unit even on a key whose sources disagree: the conflict hold never hides it
+                # (hostile hunt GEMINI-HH-03: the hold ran first, so the batch committed around a value of the wrong type)
+                refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
+                continue
             if (ent, attr, vf) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
                               "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
@@ -477,9 +488,6 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-BLANK",
                                   "blank with no declared meaning for '%s'" % attr, learned_at)
                     continue
-            elif not _type_ok(term["type"], value):
-                refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
-                continue
             if value is not None and term["type"] == "code" and term["allowed"]:
                 if value not in [a.strip() for a in term["allowed"].split("|")]:
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
@@ -610,6 +618,13 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None):
             raise Refusal(["nothing proposed for %s%s" % (entity, "." + attr if attr else "")])
         if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
             raise Refusal(["decision %s already exists" % decision_id])
+        for (_sid, a, value, _s, _o, _vf, _vt) in rows:
+            if entity.startswith("term:") and a == "type":   # values admitted while the type waited must fit it now
+                misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
+                                                     " AND entity NOT GLOB 'term:*'", (entity[5:],)) if not _type_ok(value, v)]
+                if misfits:   # hostile hunt BEAST-DEC13-02: approval left a stored 12.50 under an integer type
+                    raise Refusal(["'%s' can't become %s: %d stored value(s) don't fit, such as %r; the old type and the"
+                                   " proposal both stay" % (entity[5:], value, len(misfits), misfits[0])])
         decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s" % decided_by, decided_by, at)
         for (sid, a, value, source, origin, vf, vt) in rows:
             cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
@@ -703,6 +718,9 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     problem = _time_problem(conn, learned_at)
     if problem:
         raise Refusal([problem])   # before staging anything
+    if conn.execute("SELECT 1 FROM intake WHERE batch_id=? UNION SELECT 1 FROM admitted_batches WHERE batch_id=?",
+                    (new_batch_id, new_batch_id)).fetchone():   # hostile hunt GEMINI-HH-05: staging into a used batch
+        raise Refusal(["batch %s is already used; a retry needs a new batch ID" % new_batch_id])   # broke its replay
     scope = _decision_scope(dec[0])
     if scope is None:
         raise Refusal(["decision %s has subject %r, which names no hold scope ('term:<attr>' or 'holds:<id>,...')"
@@ -735,17 +753,45 @@ def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes
     return result
 
 
-def believed(conn, recorded_at, valid_on=None):
+def _read_time(conn, recorded_at):
+    """A recorded time to read at, in the store's own shape. Times compare as text, so a seconds time read against a
+    minutes store (or the other way) must be brought to the store's shape first: 00:00:30Z on a minutes store reads
+    as 00:00Z, the minute it falls in (hostile hunt GEMINI-HH-04: it used to read as before 00:00Z and found nothing).
+    A time that isn't a real UTC time is refused rather than read as text."""
+    if not isinstance(recorded_at, str) or not TIME_RE.fullmatch(recorded_at) or not _real_time(recorded_at):
+        raise Refusal(["recorded time %r isn't a real UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)"
+                       % (recorded_at,)])
+    latest = _latest_time(conn)
+    if latest and len(latest) != len(recorded_at):
+        return recorded_at[:16] + "Z" if len(latest) == 17 else recorded_at[:16] + ":00Z"
+    return recorded_at
+
+
+def believed(conn, recorded_at, valid_on=None, require_approved=False):
     """Two clocks: rows the store believed at recorded time `recorded_at` (learned by then, not yet superseded by
     then), optionally restricted to facts valid on date `valid_on` (rows without an interval count as always valid).
-    Intervals are closed calendar spans, valid_from <= D <= valid_to, as everywhere else (see _empty_span)."""
+    Intervals are closed calendar spans, valid_from <= D <= valid_to, as everywhere else (see _empty_span).
+    require_approved: the approved view at that time, as values() gives it now: a proposal waiting beside an approved
+    value is left out, and a proposal with no approved value beside it refuses (hostile hunt GEMINI-HH-01)."""
+    recorded_at = _read_time(conn, recorded_at)
+    if valid_on is not None and not _type_ok("date", valid_on):
+        raise Refusal(["valid date %r isn't a calendar date (YYYY-MM-DD)" % (valid_on,)])
     q = ("SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?"
          " AND (superseded_at IS NULL OR superseded_at > ?)")
     args = [recorded_at, recorded_at]
     if valid_on:
         q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
         args += [valid_on, valid_on]
-    return conn.execute(q + " ORDER BY entity, attr, valid_from", args).fetchall()
+    rows = conn.execute(q + " ORDER BY entity, attr, valid_from, stmt_id", args).fetchall()
+    if require_approved:
+        have = {(r[0], r[1], r[5]) for r in rows if r[3] == "approved"}
+        rows = [r for r in rows if r[3] == "approved" or (r[0], r[1], r[5]) not in have]
+        pending = [r for r in rows if r[3] != "approved" and not r[0].startswith(("term:", "edge:"))]
+        if pending:
+            raise Refusal(["%s.%s is %s (as of %s), and this view needs approved values" % (r[0], r[1], r[3], recorded_at)
+                           for r in pending])
+        rows = [r for r in rows if r[3] == "approved"]
+    return rows
 
 
 def as_of(conn, recorded_at):

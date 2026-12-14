@@ -1,0 +1,25 @@
+table,column,type,meaning
+terms,key,text,dictionary key
+terms,meaning,text,what the key means
+terms,type,text,code | text | date | decimal
+terms,unit,text,"unit, if any"
+terms,allowed,text,"closed domain, | between (empty = open or allowed_from)"
+terms,allowed_from,text,SOURCE:field in data/stage-a/inputs/status_domains.csv whose values are the domain
+terms,blank_meaning,text,what a blank means
+terms,grain,text,what one value describes
+terms,note,text,why the key is shaped this way
+adjustments,id,text,adjustment id
+adjustments,kind,text,intake | dictionary | policy
+adjustments,title,text,what a person would decide
+adjustments,what,text,the row it would add
+adjustments,in_all_fixes,bool,part of the all-fixes run
+adjustments,keys,list,dictionary keys edited by this choice
+adjustments,add_code,text,code to add to the domain
+adjustments,blank_meaning,text,meaning to declare for a blank
+mappings,table,text,intake table
+mappings,source,text,payer sending the row
+mappings,column,text,incoming source column
+mappings,key,text,dictionary key or dash to keep in intake
+checks,code,text,kernel hold code
+checks,check,text,explainer check identifier
+checks,label,text,explainer check label

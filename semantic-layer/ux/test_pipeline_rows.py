@@ -49,27 +49,29 @@ class PipelineRows(unittest.TestCase):
 
     def test_bad_configuration_names_the_file(self):
         for file, old, new in [
-            ("terms.csv", ",ALL,bill_kind,", ",ALL,missing,"),
+            ("terms.csv", ",ALL:bill_kind,", ",ALL:missing,"),
             ("terms.csv", ",code,,M|F,", ",text,,M|F,"),
             ("terms.csv", ",BB|HW|EC,", ",BB|HW|EC|XX,"),
-            ("columns.csv", "header,BB,statement_from,svc_from", "header,BB,statement_from,svc_to"),
-            ("columns.csv", "lines,BB,paid_amount,", "lines,BB,paid_amt,"),
-            ("columns.csv", "eligibility,HW,sex,sex", "eligibility,HW,sex,typo"),
+            ("mappings.csv", "header,BB,statement_from,svc_from", "header,BB,statement_from,svc_to"),
+            ("mappings.csv", "lines,BB,paid_amount,", "lines,BB,paid_amt,"),
+            ("mappings.csv", "eligibility,HW,sex,sex", "eligibility,HW,sex,typo"),
             ("adjustments.csv", ",sex,U,", ",sex,M,"),
             ("adjustments.csv", ",sex,U,", ",sex,U,meaning"),
             ("adjustments.csv", ",bb_line_status,SUSP-RVW,", ",sex,Q,"),
             ("adjustments.csv", "zip_pad,intake,", "zip_pad,typo,"),
+            ("adjustments.csv", "yes,sex,U,\n", "yes,sex,U\n"),
+            ("adjustments.csv", "yes,sex,U,\n", "yes,sex,U,,extra\n"),
         ]:
             with self.subTest(old=old):
                 self.edit(file, old, new)
-                with self.assertRaisesRegex(ValueError, "columns.csv" if "XX" in new else file):
+                with self.assertRaisesRegex(ValueError, "mappings.csv" if "XX" in new else file):
                     rules.load(pb.INPUTS, self.folder)
                 shutil.copy(rules.ROWS / file, self.folder / file)
 
     def test_duplicate_check_is_refused(self):
         self.edit("checks.csv", ",interval,", ",blank,")
         with self.assertRaisesRegex(ValueError, "checks.csv"):
-            eb.gate_rules(self.folder / "checks.csv")
+            eb.gate_rules(self.folder)
 
     def test_unknown_hold_names_the_missing_check_and_batch(self):
         with patch.object(pb, "FIXES", ()), patch.object(eb, "gate_rules", return_value=({}, [])):

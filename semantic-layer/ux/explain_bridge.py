@@ -25,18 +25,18 @@ from contextlib import closing
 
 import pipeline_bridge as pb
 import pagekit
-from pipeline_rows import ROWS, rows
+from pipeline_rows import ROWS, Rows, unique_rows
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = ("member", "claim", "version")     # the reshape board's tooth slots, coarse to fine
 SHOW = ("payer", "sex", "dob", "zip", "svc_from", "bill_kind", "billing_name", "billed_total", "paid_total", "paid_date")
 
 
-def gate_rules(path=ROWS / "checks.csv"):
+def gate_rules(folder=ROWS):
     checks = {}
-    for r in rows(path, "code check label", "code"):
+    for r in unique_rows(Rows(folder, strict=True), "checks", "code"):
         if not r["check"] or not r["label"] or r["check"] in checks:
-            raise ValueError(f"{path}: empty or duplicate check {r}")
+            raise ValueError(f"{folder}/checks.csv: empty or duplicate check {r}")
         checks[r["check"]] = (r["code"], r["label"])
     return {code: key for key, (code, _) in checks.items()}, [[key, label] for key, (_, label) in checks.items()]
 

@@ -1,0 +1,21 @@
+id,enc,tag,detail,scope,status,teller,hp
+p1,e2,pursuit_lost,The spy ran the rooftops and was gone in two rounds.,party,canon,GM recap s2,0
+p2,e2,fall_damage,Tamsin fell 20 feet from a roof edge (7 damage).,party,canon,GM recap s2,7
+p3,e3,clustered_foes,Three rat swarms filled the cellar; Thunderwave cleared two.,party,canon,GM recap s3,6
+p4,e4,surprised,Darkmantles dropped first; nobody acted in round one.,party,canon,GM recap s4,6
+p5,e4,magical_darkness,The darkmantles' aura put out Tamsin's Light.,party,canon,GM recap s4,8
+p6,e5,surprised,Bandits fired from the cliff before initiative.,party,canon,GM recap s5,5
+p7,e5,clustered_foes,Five bandits bunched on the jetty.,party,canon,GM recap s5,0
+p8,e5,caster_downed,Tamsin dropped to 0 HP in round three.,party,canon,GM recap s5,15
+p9,e5,needed_healing,Ada was out of slots with Brannoc at 3 HP.,party,canon,GM recap s5,0
+p10,e6,unreadable_text,The smugglers' ledger is written in Primordial.,party,canon,GM recap s6,0
+p11,e7,foe_escaped,The spy rowed out of Fire Bolt range.,party,canon,GM recap s7,0
+p12,e7,ally_dragged,A merrow dragged Brannoc into the surf.,party,canon,GM recap s7,0
+p13,e8,resistant_foe,"The specter resisted fire, cold and thunder.",party,canon,GM recap s8,0
+p14,e8,concentration_broken,Tamsin lost Fog Cloud to the specter's Life Drain.,party,canon,GM recap s8,7
+p15,e8,caster_downed,Life Drain cut Tamsin's HP maximum; she ended at 5 HP.,party,canon,GM recap s8,9
+p16,e8,charmed,The specter whispered something only Mira heard.,mira,canon,GM note to Mira s8,0
+p17,e9,invisible_foe,The wisps turned invisible between attacks.,party,canon,GM recap s9,11
+p18,e9,fire_weakness,A fisherman swears the wisps are drowned sailors who hate fire.,party,rumour,"fisherman, s9",0
+g1,,invisible_foe,Next arc: an invisible stalker guards the Drowned Bell.,gm,canon,GM prep notes,0
+g2,,resistant_foe,Next arc: the bell-ringer is a ghost.,gm,canon,GM prep notes,0

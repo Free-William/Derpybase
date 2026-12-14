@@ -4,8 +4,9 @@ Edit the CSV files here and rebuild from `semantic-layer/ux`. These rows describ
 
 | File | One row per | What it controls |
 | --- | --- | --- |
-| terms.csv | Dictionary key | Meaning, type, unit, allowed values, blank meaning and grain. Use either a pipe-separated domain or a source and field from `data/stage-a/inputs/status_domains.csv`. |
-| columns.csv | Table, payer and incoming column | Dictionary key. A dash explicitly leaves a header field in intake. Column names can vary between batches of line items. |
+| columns.csv | Table and column | Column names and types used by rowkit. |
+| terms.csv | Dictionary key | Meaning, type, unit, allowed values, blank meaning and grain. Use either a pipe-separated domain or a `SOURCE:field` reference from `data/stage-a/inputs/status_domains.csv`. |
+| mappings.csv | Table, payer and incoming column | Dictionary key. A dash explicitly leaves a header field in intake. Column names can vary between batches of line items. |
 | adjustments.csv | Choice | Label and explanation, membership in the combined trial, and optional dictionary edit. One dictionary edit adds a code or declares a blank meaning across the named keys. |
 | checks.csv | Hold code | Check identifier, display label and order on the explanation board. |
 

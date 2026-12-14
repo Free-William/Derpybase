@@ -38,7 +38,8 @@ class Rows(unittest.TestCase):
     def test_page_carries_every_row(self):
         page = g.render()
         for name, col in (("now", "habit"), ("options", "option"), ("agents", "kind"), ("plans", "plan"),
-                          ("hardware", "local_models"), ("probes", "finds")):
+                          ("hardware", "local_models"), ("probes", "finds"),
+                          ("promises", "promise"), ("explore", "thing")):
             for r in g.rows(name):
                 self.assertIn(r[col], page, "%s.csv row %s is missing from the page" % (name, r[col]))
         for o in g.rows("options"):
@@ -76,6 +77,14 @@ class Rows(unittest.TestCase):
     def test_unknown_placeholder_is_caught(self):
         self.edit("steps", "4", "body", "see {nothing}")
         self.assertTrue(any("placeholder" in e for e in g.problems(self.tmp)))
+
+    def test_explore_link_pointing_nowhere_is_caught(self):
+        self.edit("explore", "E3", "link", "apps/nope/README.md")
+        self.assertTrue(any("apps/nope" in e for e in g.problems(self.tmp)))
+
+    def test_promises_come_before_the_options(self):
+        page = g.render()
+        self.assertLess(page.index(g.rows("promises")[0]["promise"]), page.index("## 4."))
 
     def test_stale_page_is_caught(self):
         page = os.path.join(self.tmp, "GET-DERPY.md")

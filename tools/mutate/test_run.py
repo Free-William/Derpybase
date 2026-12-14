@@ -399,6 +399,122 @@ class NoSymlinks(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_copy_mode_resets_directory_mtimes_after_child_cleanup(self):
+        root = tempfile.mkdtemp()
+        obs_dir = tempfile.mkdtemp()
+        obs_file = os.path.join(obs_dir, "obs_mtimes.txt")
+        try:
+            def put(rel, text):
+                p = os.path.join(root, rel)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+
+            put("pkg/lib.py", LIB)
+            put("shared/base.py", BASE)
+            put("sibling/state.txt", "clean")
+            put("pkg/mutants.csv",
+                "file,old,new,why\n"
+                "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor 3\n"
+                "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 4)\",wrong divisor 4\n")
+            pkg_dir = os.path.join(root, "pkg")
+            sib_dir = os.path.join(root, "sibling")
+            known_pkg_ns = 1_600_000_000_000_000_000
+            known_sib_ns = 1_600_000_100_000_000_000
+            put("pkg/test_lib.py", (
+                "import os, unittest\nimport lib\n\n"
+                "PKG = os.path.dirname(os.path.abspath(__file__))\n"
+                "ROOT = os.path.abspath(os.path.join(PKG, '..'))\n"
+                "SIB = os.path.join(ROOT, 'sibling')\n"
+                "OBS = %r\n"
+                "EXP_PKG = %r\n"
+                "EXP_SIB = %r\n\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_dir_mtime_isolation(self):\n"
+                "        seen = (os.lstat(PKG).st_mtime_ns, os.lstat(SIB).st_mtime_ns, os.lstat(ROOT).st_mtime_ns)\n"
+                "        with open(OBS, 'a', encoding='utf-8') as fh:\n"
+                "            fh.write(repr(seen) + '\\n')\n"
+                "        # Baseline and each mutant create scratch files in pkg and scratch root, plus shift sibling mtime\n"
+                "        with open(os.path.join(PKG, 'scratch.tmp'), 'w', encoding='utf-8') as fh:\n"
+                "            fh.write('scratch')\n"
+                "        with open(os.path.join(ROOT, 'root_scratch.tmp'), 'w', encoding='utf-8') as fh:\n"
+                "            fh.write('scratch')\n"
+                "        st_sib = os.lstat(SIB)\n"
+                "        os.utime(SIB, ns=(st_sib.st_atime_ns, st_sib.st_mtime_ns + 10_000_000_000))\n"
+                "        self.assertEqual(seen[0], EXP_PKG)\n"
+                "        self.assertEqual(seen[1], EXP_SIB)\n"
+                "        self.assertEqual(lib.half(10), 5)\n"
+                "        self.assertEqual(lib.half(7), 3)\n"
+            ) % (obs_file, known_pkg_ns, known_sib_ns))
+            os.utime(pkg_dir, ns=(known_pkg_ns, known_pkg_ns))
+            os.utime(sib_dir, ns=(known_sib_ns, known_sib_ns))
+            orig_pkg_ns = os.lstat(pkg_dir).st_mtime_ns
+            orig_sib_ns = os.lstat(sib_dir).st_mtime_ns
+
+            def deny_junction(s, dst):
+                raise PermissionError(13, "denied")
+
+            bad_winapi = types.SimpleNamespace(CreateJunction=deny_junction)
+            with mock.patch("os.symlink", side_effect=OSError(1314, "no symlink privilege")), \
+                    mock.patch.dict(sys.modules, {"_winapi": bad_winapi}), \
+                    mock.patch.object(run, "repo_root", lambda folder: root):
+                rc = run.main([pkg_dir])
+            self.assertEqual(rc, 0)
+            with open(obs_file, encoding="utf-8") as fh:
+                seen_runs = [ln.strip() for ln in fh if ln.strip()]
+            # Baseline + 2 mutants = 3 runs; every run must observe identical pkg, sibling, and scratch-root mtimes
+            self.assertEqual(len(seen_runs), 3)
+            self.assertEqual(seen_runs[0], seen_runs[1])
+            self.assertEqual(seen_runs[0], seen_runs[2])
+            self.assertTrue(seen_runs[0].startswith("(%d, %d, " % (orig_pkg_ns, orig_sib_ns)))
+            self.assertFalse(os.path.exists(os.path.join(pkg_dir, "scratch.tmp")))
+            self.assertFalse(os.path.exists(os.path.join(root, "root_scratch.tmp")))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(obs_dir, ignore_errors=True)
+
+    def test_reset_tree_restores_dir_mtimes_including_root(self):
+        root = tempfile.mkdtemp()
+        tmp = tempfile.mkdtemp()
+        try:
+            for base in (root, tmp):
+                os.makedirs(os.path.join(base, "pkg"))
+                os.makedirs(os.path.join(base, "sibling"))
+                with open(os.path.join(base, "pkg", "lib.py"), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write("x = 1\n")
+            pkg_tmp = os.path.join(tmp, "pkg")
+            sib_tmp = os.path.join(tmp, "sibling")
+            t_pkg = 1_600_000_000_000_000_000
+            t_sib = 1_600_000_100_000_000_000
+            t_root = 1_600_000_200_000_000_000
+            os.utime(pkg_tmp, ns=(t_pkg, t_pkg))
+            os.utime(sib_tmp, ns=(t_sib, t_sib))
+            os.utime(tmp, ns=(t_root, t_root))
+            exp_pkg = os.lstat(pkg_tmp).st_mtime_ns
+            exp_sib = os.lstat(sib_tmp).st_mtime_ns
+            exp_root = os.lstat(tmp).st_mtime_ns
+            snap = run._snapshot_tree(tmp)
+
+            # Mutate via scratch files in pkg and scratch root, plus timestamp-only shift on sibling
+            with open(os.path.join(pkg_tmp, "scratch.tmp"), "w", encoding="utf-8") as fh:
+                fh.write("tmp")
+            with open(os.path.join(tmp, "root_scratch.tmp"), "w", encoding="utf-8") as fh:
+                fh.write("tmp")
+            os.utime(sib_tmp, ns=(exp_sib, exp_sib + 10_000_000_000))
+            self.assertNotEqual(os.lstat(pkg_tmp).st_mtime_ns, exp_pkg)
+            self.assertNotEqual(os.lstat(sib_tmp).st_mtime_ns, exp_sib)
+            self.assertNotEqual(os.lstat(tmp).st_mtime_ns, exp_root)
+
+            run._reset_tree(root, tmp, snap, force=(os.path.join("pkg", "lib.py"),))
+            self.assertFalse(os.path.exists(os.path.join(pkg_tmp, "scratch.tmp")))
+            self.assertFalse(os.path.exists(os.path.join(tmp, "root_scratch.tmp")))
+            self.assertEqual(os.lstat(pkg_tmp).st_mtime_ns, exp_pkg)
+            self.assertEqual(os.lstat(sib_tmp).st_mtime_ns, exp_sib)
+            self.assertEqual(os.lstat(tmp).st_mtime_ns, exp_root)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,14 @@ if ($env:DERPY_YES)     { $Yes = $true }
 if ($env:DERPY_CORE)    { $Core = $true }
 if ($env:DERPY_NO_OPEN) { $NoOpen = $true }
 if ($env:DERPY_WITH)    { $With += $env:DERPY_WITH }
+# An AI agent's shell, or anything without a person typing: ask nothing, and start Derpy Home in the background
+# at the end instead of holding this shell open (Habitat 1000, the Grandma Gate).
+$Agent = [bool]$env:DERPY_AGENT
+foreach ($v in "CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT", "CURSOR_AGENT") {
+  if ([Environment]::GetEnvironmentVariable($v)) { $Agent = $true }
+}
+try { if ([Console]::IsInputRedirected) { $Agent = $true } } catch { }
+if ($Agent) { $Yes = $true }
 $With = @($With | ForEach-Object { $_ -split '[ ,]+' } | Where-Object { $_ })
 $DHome = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
 $Work  = if ($env:DERPY_WORK) { $env:DERPY_WORK } else { Join-Path $env:USERPROFILE "DERPYBase" }
@@ -87,6 +95,13 @@ else {
   Note "downloading uv from astral.sh (MIT or Apache-2.0)"
   $env:UV_INSTALL_DIR = $Bin; $env:UV_NO_MODIFY_PATH = "1"; $env:INSTALLER_NO_MODIFY_PATH = "1"
   try { $script = Invoke-RestMethod https://astral.sh/uv/install.ps1 -ErrorAction Stop } catch { Die "couldn't download uv (are you online?)" }
+  # uv's installer refuses to run under Windows' default Restricted policy. Allow scripts for this PowerShell window
+  # only (Scope Process): nothing on the computer changes, and it ends when the window closes.
+  $policy = Get-ExecutionPolicy
+  if (@("Unrestricted", "RemoteSigned", "Bypass") -notcontains "$policy") {
+    try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop; Note "allowed scripts for this window only (was $policy)" }
+    catch { Die "Windows won't allow scripts here, even for this window (policy $policy, set by your organization?)" }
+  }
   try { & ([scriptblock]::Create($script)) | Out-Null } catch { Die "uv's installer failed: $_" }
   $Uv = Join-Path $Bin "uv.exe"
   if (-not (Test-Path $Uv)) { Die "uv didn't land in $Bin" }
@@ -218,6 +233,9 @@ if (($userPath -split ';') -notcontains $Bin) {
 }
 $envKey.Close()
 
+Step "6." "your AI helpers: house rules, their command lines, the five-minute check (check: derpy agents --wake)"
+Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup   # nothing to answer; only sign-ins are left, on Derpy Home
+
 # Start menu and desktop shortcuts: double-click to open Derpy Home
 try {
   $shell = New-Object -ComObject WScript.Shell
@@ -241,7 +259,13 @@ Write-Host "  derpy doctor     check everything"
 Write-Host "  derpy help       every command"
 Write-Host "  Or double-click DERPYBase on your desktop." -ForegroundColor DarkGray
 
-if (-not $NoOpen -and -not $env:CI) {
+if ($Agent -and -not $env:CI) {
+  Write-Host ""
+  Arm; & (Join-Path $Bin "derpy.cmd") start
+  if (-not (Ran)) { Note "Derpy Home didn't start by itself: derpy start tries again" }
+  Note "Left for a person: sign in once to each AI helper on Derpy Home (a button each). derpy connect links your computers."
+  Ok "DERPYBase is installed on $env:COMPUTERNAME (derpy doctor: all good)"
+} elseif (-not $NoOpen -and -not $env:CI) {
   if (Ask "Open Derpy Home now?" $true) {
     Write-Host ""; Write-Host "  This window will keep Derpy Home running. Leave it open while you use it; close it when you're done." -ForegroundColor White
     & (Join-Path $Bin "derpy.cmd") home

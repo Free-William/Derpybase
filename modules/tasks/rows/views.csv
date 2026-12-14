@@ -1,0 +1,6 @@
+view,label,key,form,group,sort,filter,about
+inbox,Needs you,1,inbox,,asked,needs=you,Only what is waiting on you with the choices right there
+board,Board,2,board,status,touched,,Columns by status; drag a card to move it through the gate
+list,List,3,list,area,touched,,Dense rows grouped by goal; j and k move and x selects
+tree,Tree,4,tree,after,depth,,What waits on what as a skill tree with live flow lines
+timeline,Timeline,5,timeline,area,started,,Every item as a span from posted to closed with a replay scrubber

@@ -52,7 +52,7 @@ project/batches/NN-<message>/*.csv  --gate-->  store  --visibility-->  project/v
 python project/demo_propagation.py
 ```
 
-The fact is Habitat 416 (one evidence row). Built at 19:40 and 19:50 from the same store, it changes exactly two outputs: the generated status page and Codex's brief (the kernel re-review was still one of its open actions at 19:50). The dependency index recorded at 19:40 predicted both. The blind reviewer's brief, Argon's brief, the decision views and the decision-trail table are byte-identical.
+The fact is Habitat 416 (one evidence row). Built at 19:40 and 19:50 from the same store, it changes exactly three outputs: the generated status page, the ladder picture drawn from the same rows, and Codex's brief (the kernel re-review was still one of its open actions at 19:50). The dependency index recorded at 19:40 predicted all three. The blind reviewer's brief, Argon's brief, the decision views and the decision-trail table are byte-identical.
 
 ## The ladder, drawn
 

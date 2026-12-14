@@ -1,0 +1,5 @@
+host,needed_for
+codeload.github.com,"derpy update and the self-update download DERPYBase from here"
+api.github.com,"the self-update asks here which commit is newest"
+github.com,"agents clone and fetch the code from here"
+registry.npmjs.org,"Codex in the sandbox installs from here the first time"

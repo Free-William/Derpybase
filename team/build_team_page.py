@@ -74,12 +74,12 @@ def wrap(text, width=21, lines=2):
     return out
 
 
-def card(x, y, w, h, p):
-    """One card. Every card is the same size, whoever it is for."""
+def card(x, y, w, h, p, i=0):
+    """One card. Every card is the same size, whoever it is for. i is its turn in the arrival wave (the little ones first)."""
     kind = p.get("kind", "local model")
     name = p.get("short") or p.get("name", "?")
     initial = html.escape(name[:1].upper())
-    out = ['<g>',
+    out = ['<g class="card" style="animation-delay:%.2fs">' % (i * 0.09),
            '<rect x="%d" y="%d" width="%d" height="%d" rx="12" fill="%s" stroke="%s"/>' % (x, y, w, h, COLOURS[kind], STROKES[kind]),
            '<circle cx="%d" cy="%d" r="22" fill="#ffffff" stroke="%s"/>' % (x + w // 2, y + 32, STROKES[kind]),
            '<text x="%d" y="%d" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">%s</text>' % (x + w // 2, y + 39, initial),
@@ -107,16 +107,20 @@ def svg(people):
                "each card the same size: companions first, then local models from smallest to largest, then the cloud models, "
                "then the human who started it. Members: " + "; ".join(
                    "%s (%s)" % (p.get("name", ""), p.get("small_print", "")) for _, p in members)),
+           # everyone arrives in turn, the seven friends then the little ones first, holds, and the wave starts again; still for reduced motion
+           '<style>.card{animation:arrive %ds ease-out infinite both;transform-box:fill-box;transform-origin:center}'
+           '@keyframes arrive{0%%{opacity:0;transform:translateY(10px) scale(.94)}4%%{opacity:1;transform:none}93%%{opacity:1;transform:none}100%%{opacity:0}}'
+           '@media (prefers-reduced-motion: reduce){.card{animation:none}}</style>' % (int((len(homes) + len(members)) * 0.09) + 10),
            '<rect width="%d" height="%d" fill="#fbfaf7"/>' % (width, height),
            '<text x="%d" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Team DERPY: same size for everyone, the little ones first</text>' % (width // 2),
            '<text x="%d" y="60" text-anchor="middle" font-size="13" fill="#5a6472">Generated from rows in a DERPYBase store, never drawn by hand. Names are the members\' own, or seeds until they choose.</text>' % (width // 2)]
     out.append('<text x="%d" y="96" font-size="14" font-weight="600" fill="#1f2a37">The seven friends: one home each, same size as everyone</text>' % left)
     for i, p in enumerate(homes):   # the seven Selves get cards exactly like everyone else's
-        out.append(card(left + i * (w + gap), 106, w, h, p))
+        out.append(card(left + i * (w + gap), 106, w, h, p, i))
     out.append('<text x="%d" y="%d" font-size="14" font-weight="600" fill="#1f2a37">Everyone else, the little ones first</text>' % (left, top - 14))
     for i, (_, p) in enumerate(members):
         r, c = divmod(i, cols)
-        out.append(card(left + c * (w + gap), top + r * (h + gap), w, h, p))
+        out.append(card(left + c * (w + gap), top + r * (h + gap), w, h, p, len(homes) + i))
     ly = top + rows * (h + gap) + 24
     for i, (k, label) in enumerate((("companion", "companion (a tool with a name)"), ("local model", "local model (a resident)"),
                                      ("cloud model", "cloud model"), ("human", "human"))):

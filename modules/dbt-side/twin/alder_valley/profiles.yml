@@ -1,0 +1,7 @@
+alder_valley:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('ALDER_DB', 'alder_valley.duckdb') }}"
+      threads: 2

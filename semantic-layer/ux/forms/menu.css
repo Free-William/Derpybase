@@ -1,0 +1,102 @@
+/* Menu forms. The buttons are dock.js's own; only their arrangement changes. */
+/* ---- radial: #ctxmenu becomes a point at the pointer and its items sit on a ring around it */
+.ctxmenu.fm-radial{min-width:0;max-width:none;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+.ctxmenu.fm-radial .ch,.ctxmenu.fm-radial .sep,.ctxmenu.fm-radial .why{display:none}
+.ctxmenu.fm-radial .fm-catch{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at var(--fm-cx,50%) var(--fm-cy,50%),rgba(10,10,24,.22) 0,rgba(10,10,24,.22) 150px,rgba(10,10,24,.5) 420px);cursor:crosshair}
+.ctxmenu.fm-radial .fm-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;width:112px;min-height:50px;border-radius:999px;background:var(--panel,#fff);border:1px solid var(--line,#d8d8e2);box-shadow:0 6px 20px rgba(20,20,40,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 10px;text-align:center;pointer-events:none;color:var(--ink,#16161c)}
+.ctxmenu.fm-radial .fm-hubt{font-size:10.5px;color:var(--muted,#6b6b7b);max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctxmenu.fm-radial .fm-hubs{font-size:12px;font-weight:600;line-height:1.2;max-width:108px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:1.2em}
+.ctxmenu.fm-radial button[data-fm-slot]{position:absolute;left:calc(50% + var(--fm-x));top:calc(50% + var(--fm-y));translate:var(--fm-tx,-50%) -50%;z-index:2;width:auto;max-width:184px;white-space:nowrap;background:var(--panel,#fff);color:var(--ink,#16161c);border:1.5px solid color-mix(in srgb,var(--ink,#16161c) 42%,var(--panel,#fff));border-radius:999px;padding:7px 12px 7px 9px;min-height:34px;box-shadow:0 4px 14px rgba(20,20,40,.22);transition:scale .12s cubic-bezier(.2,.9,.3,1.3),background .1s,box-shadow .12s}
+.ctxmenu.fm-radial button[data-fm-slot] .tx,.ctxmenu.fm-radial button[data-fm-slot] > span:not(.ic):not(.kb){overflow:hidden;text-overflow:ellipsis}
+.ctxmenu.fm-radial button[data-fm-slot] .kb{display:none}
+.ctxmenu.fm-radial button[data-fm-slot]:focus{background:var(--accent,#4b3fd1);color:var(--f-on-accent,#fff);border-color:var(--accent,#4b3fd1);scale:1.07;transform:none!important;box-shadow:0 8px 22px rgba(20,20,40,.32);outline:2px solid var(--panel,#fff);outline-offset:1px;z-index:3}
+.ctxmenu.fm-radial button[data-fm-slot]:focus .ic{color:var(--f-on-accent,#fff)}
+.ctxmenu.fm-radial button[data-fm-slot]:active{filter:brightness(.92);transform:none!important}
+.ctxmenu.fm-radial button[data-fm-slot][aria-disabled="true"]:focus{background:color-mix(in srgb,var(--muted,#6b6b7b) 22%,var(--panel,#fff));color:var(--ink,#16161c);border-color:var(--muted,#6b6b7b);scale:1}
+.ctxmenu.fm-radial button[data-fm-slot][aria-disabled="true"]:focus .ic{color:inherit}
+.ctxmenu .fm-nope{animation:fm-nope .28s ease-out}
+@keyframes fm-nope{0%{box-shadow:0 0 0 0 #c0392b}60%{box-shadow:0 0 0 4px #c0392b}100%{box-shadow:0 0 0 4px transparent}}
+.ctxmenu.fm-radial .fm-hubs.fm-no{font-weight:500;font-size:11px;color:var(--muted,#6b6b7b);-webkit-line-clamp:3}
+.ctxmenu.fm-palette button.fm-next{background:var(--accent-soft,#ecebfb);box-shadow:inset 3px 0 0 var(--accent,#4b3fd1)}
+.ctxmenu.fm-palette button.fm-next::after{content:"Enter";margin-left:auto;font-size:10.5px;color:var(--muted,#6b6b7b);border:1px solid var(--line,#d0d0dc);border-radius:4px;padding:0 5px}
+.ctxmenu.fm-radial button[data-fm-slot][aria-disabled="true"]{opacity:.7;background:var(--panel,#fff);color:var(--muted,#6b6b7b);border-style:dashed}
+.ctxmenu.fm-radial button.fm-over{display:none}
+.ctxmenu.fm-radial.fm-moreopen button.fm-over{display:flex;position:relative;z-index:2;width:230px;left:calc(50% - 115px);top:calc(100% + 6px);background:var(--panel,#fff);border-radius:0;box-shadow:0 8px 20px rgba(20,20,40,.2);border-left:1px solid var(--line,#d0d0dc);border-right:1px solid var(--line,#d0d0dc)}
+.ctxmenu.fm-radial.fm-moreopen button.fm-over:hover,.ctxmenu.fm-radial.fm-moreopen button.fm-over:focus{background:var(--accent-soft,#ecebfb)}
+.ctxmenu.fm-radial.fm-in button[data-fm-slot]{animation:fm-bloom .12s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--fm-i) * 8ms)}
+.ctxmenu.fm-radial.fm-in .fm-hub{animation:fm-pop .14s ease-out both}
+.ctxmenu.fm-radial.fm-in .fm-catch{animation:fm-fade .16s ease-out both}
+@keyframes fm-bloom{from{left:50%;top:50%;opacity:0;translate:-50% -50%;scale:.6}to{opacity:1}}
+.ctxmenu.fm-radial button[data-fm-side="left"]{--fm-tx:-100%;transform-origin:right center}
+.ctxmenu.fm-radial button[data-fm-side="right"]{--fm-tx:0%;transform-origin:left center}
+@keyframes fm-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1}}
+@keyframes fm-fade{from{opacity:0}to{opacity:1}}
+/* ---- palette: a sheet in the middle with a box to type in */
+.ctxmenu.fm-palette{width:min(400px,calc(100vw - 24px));max-width:none;max-height:min(520px,calc(100vh - 24px));overflow:auto;padding:8px;border-radius:14px;box-shadow:0 24px 70px rgba(10,10,30,.38),0 0 0 100vmax rgba(20,20,40,.14)}
+.ctxmenu.fm-palette .ch{border:0;margin:0;padding:2px 8px 6px;font-size:12px}
+.ctxmenu.fm-palette .fmq{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line,#d0d0dc);border-radius:9px;padding:9px 12px;font:inherit;font-size:15px;margin:0 0 6px;background:var(--panel,#fff);color:inherit}
+.ctxmenu.fm-palette .fmq:focus{outline:2px solid var(--accent,#4b3fd1);outline-offset:1px}
+.ctxmenu.fm-palette button{padding:8px 10px;border-radius:8px}
+.ctxmenu.fm-palette button[hidden],.ctxmenu.fm-palette .sep[hidden]{display:none}
+.ctxmenu.fm-palette.fm-none::after{content:"Nothing here matches. Backspace to widen.";display:block;padding:10px;color:var(--muted,#6b6b7b);font-size:12.5px}
+.ctxmenu.fm-palette.fm-in{animation:fm-drop .14s ease-out both}
+@keyframes fm-drop{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1}}
+/* ---- strip: labelled buttons in a row beside the thing */
+.ctxmenu.fm-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;padding:5px 6px;border-radius:12px}
+.ctxmenu.fm-strip[hidden]{display:none}
+.ctxmenu.fm-strip .ch{border:0;margin:0;padding:2px 8px 2px 4px;border-right:1px solid var(--line,#d8d8e2);max-width:180px}
+.ctxmenu.fm-strip .sep{width:1px;height:20px;margin:0 2px}
+.ctxmenu.fm-strip .why{display:none}
+.ctxmenu.fm-strip button{width:auto;border:1px solid var(--line,#d8d8e2);border-radius:8px;padding:5px 9px;min-height:30px;white-space:nowrap}
+.ctxmenu.fm-strip button .kb{display:none}
+.ctxmenu.fm-strip button:hover,.ctxmenu.fm-strip button:focus{border-color:var(--accent,#4b3fd1)}
+.ctxmenu.fm-strip button:active{transform:translateY(1px)}
+.ctxmenu.fm-strip.fm-in{animation:fm-slide .13s ease-out both}
+@keyframes fm-slide{from{opacity:0;transform:translateY(-5px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ctxmenu.fm-in,.ctxmenu.fm-in *{animation:none!important}.ctxmenu.fm-radial button[data-fm-slot]{transition:none}.ctxmenu .fm-nope{animation:none}}
+/* ---- tiles: big squares with the icon on top, four to a row */
+.ctxmenu.fm-tiles{display:grid;grid-template-columns:repeat(4,92px);gap:6px;padding:8px;border-radius:14px;max-width:none;width:auto}
+.ctxmenu.fm-tiles[hidden]{display:none}
+.ctxmenu.fm-tiles .ch{grid-column:1/-1;border:0;margin:0;padding:2px 4px 4px}
+.ctxmenu.fm-tiles .sep,.ctxmenu.fm-tiles .why{display:none}
+.ctxmenu.fm-tiles .fm-lean{grid-column:1/-1}
+.ctxmenu.fm-tiles button[role^="menuitem"]{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:92px;min-height:84px;padding:10px 6px 8px;border:1px solid var(--line,#d8d8e2);border-radius:10px;white-space:normal;text-align:center;font-size:11.5px;line-height:1.2;transition:transform .1s cubic-bezier(.2,.9,.3,1.3),border-color .1s}
+.ctxmenu.fm-tiles button[role^="menuitem"] .ic{font-size:22px;width:auto;height:26px;margin:0}
+.ctxmenu.fm-tiles button[role^="menuitem"] .kb{display:none}
+.ctxmenu.fm-tiles button[role^="menuitem"]:is(:hover,:focus){border-color:var(--accent,#4b3fd1);transform:scale(1.05);box-shadow:0 6px 16px rgba(20,20,40,.2);outline:2px solid var(--accent,#4b3fd1);outline-offset:1px}
+.ctxmenu.fm-tiles.fm-in{animation:fm-drop .14s ease-out both}
+@media (prefers-reduced-motion:reduce){.ctxmenu.fm-tiles button{transition:none}}
+/* ---- pie: a weapon wheel. The disc is drawn (svg wedges); the buttons are the labels sitting in their wedges */
+.ctxmenu.fm-pie .fm-disc{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.ctxmenu.fm-pie .fm-disc .fm-rim{fill:color-mix(in srgb,var(--panel,#fff) 88%,#000);stroke:color-mix(in srgb,var(--accent,#4b3fd1) 70%,var(--ink,#16161c));stroke-width:2.5}
+.ctxmenu.fm-pie .fm-disc .fm-wedge{fill:var(--panel,#fff);stroke:color-mix(in srgb,var(--ink,#16161c) 30%,transparent);stroke-width:1;transition:fill .09s,transform .12s cubic-bezier(.2,.9,.3,1.3)}
+.ctxmenu.fm-pie .fm-disc .fm-wedge.on{fill:var(--accent,#4b3fd1);stroke:var(--panel,#fff);stroke-width:2;transform:scale(1.045)}
+.ctxmenu.fm-pie .fm-disc .fm-tick{fill:color-mix(in srgb,var(--ink,#16161c) 45%,transparent)}
+.ctxmenu.fm-pie .fm-disc .fm-tick.on{fill:var(--accent,#4b3fd1);r:4.5}
+.ctxmenu.fm-pie .fm-hub{width:84px;height:84px;min-height:0;border-radius:50%;padding:6px;z-index:3;border:2px solid var(--accent,#4b3fd1);background:var(--panel,#fff);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--accent,#4b3fd1) 18%,transparent),0 4px 14px rgba(0,0,0,.45)}
+.ctxmenu.fm-pie .fm-hubs{font-size:11.5px;max-width:74px;-webkit-line-clamp:3}
+.ctxmenu.fm-pie .fm-hubt{max-width:72px;font-size:9.5px}
+.ctxmenu.fm-pie button[data-fm-slot]{flex-direction:column;justify-content:center;gap:2px;white-space:normal;text-align:center;line-height:1.12;font-size:10.5px;max-height:64px;overflow:hidden;font-weight:600;background:transparent;border:0;box-shadow:none;border-radius:8px;padding:2px 3px;min-height:0;translate:-50% -50%;z-index:2}
+.ctxmenu.fm-pie button[data-fm-slot] .ic{font-size:17px;width:auto}
+.ctxmenu.fm-pie button[data-fm-slot] > span:not(.ic):not(.kb){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ctxmenu.fm-pie button[data-fm-slot]:focus{background:transparent;color:var(--f-on-accent,#fff);border:0;box-shadow:none;outline:0;scale:1.08}
+.ctxmenu.fm-pie button[data-fm-slot]:focus-visible{outline:2px dashed var(--f-on-accent,#fff);outline-offset:2px}
+.ctxmenu.fm-pie button[data-fm-slot][aria-disabled="true"]{background:transparent;border:0;opacity:.55}
+.ctxmenu.fm-pie button[data-fm-slot][aria-disabled="true"]:focus{background:transparent;color:var(--ink,#16161c)}
+.ctxmenu.fm-pie.fm-in .fm-disc{animation:fm-spin .2s cubic-bezier(.2,.9,.3,1.15) both}
+.ctxmenu.fm-pie.fm-in button[data-fm-slot]{animation:fm-fade .16s ease-out both;animation-delay:calc(60ms + var(--fm-i) * 10ms)}
+@keyframes fm-spin{from{opacity:0;transform:rotate(-40deg) scale(.55)}to{opacity:1;transform:none}}
+/* ---- arc: a fan of cards over the pointer; the card you point at rises out of the hand */
+.ctxmenu.fm-arc .fm-hub{top:calc(50% + 34px);width:auto;min-width:96px;max-width:240px;min-height:0;padding:5px 12px;border-radius:8px;z-index:4}
+.ctxmenu.fm-arc.fm-arcdown .fm-hub{top:calc(50% - 34px)}
+.ctxmenu.fm-arc .fm-hubs{max-width:220px;-webkit-line-clamp:2}
+.ctxmenu.fm-arc .fm-hubt{max-width:220px}
+.ctxmenu.fm-arc button[data-fm-slot]{width:var(--fm-menu-card-w,92px);height:var(--fm-menu-card-h,104px);flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;white-space:normal;text-align:left;font-size:11.5px;line-height:1.2;font-weight:600;border-radius:10px;padding:9px 8px;rotate:var(--fm-rot,0deg);transform-origin:50% 120%;translate:-50% -50%;background:var(--panel,#fff);border:2px solid color-mix(in srgb,var(--ink,#16161c) 70%,var(--panel,#fff));box-shadow:0 10px 22px rgba(0,0,0,.42),0 1px 0 rgba(0,0,0,.4);transition:translate .14s cubic-bezier(.2,.9,.3,1.3),rotate .14s,scale .14s,background .1s}
+.ctxmenu.fm-arc button[data-fm-slot]::after{content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--ink,#16161c) 18%,transparent);border-radius:7px;pointer-events:none}
+.ctxmenu.fm-arc button[data-fm-slot] .ic{font-size:20px;width:auto}
+.ctxmenu.fm-arc button[data-fm-slot] .tx,.ctxmenu.fm-arc button[data-fm-slot] > span:not(.ic):not(.kb){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ctxmenu.fm-arc button[data-fm-slot]:focus{translate:-50% calc(-50% - 22px);rotate:calc(var(--fm-rot,0deg) * .4);scale:1.1;z-index:5}
+.ctxmenu.fm-arc.fm-arcdown button[data-fm-slot]:focus{translate:-50% calc(-50% + 22px)}
+.ctxmenu.fm-arc.fm-in button[data-fm-slot]{animation:fm-deal .22s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--fm-i) * 22ms)}
+@keyframes fm-deal{from{left:50%;top:calc(50% + 120px);opacity:0;rotate:0deg;scale:.7}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ctxmenu.fm-pie .fm-disc .fm-wedge,.ctxmenu.fm-arc button[data-fm-slot]{transition:none}.ctxmenu.fm-pie .fm-disc .fm-wedge.on{transform:none}.ctxmenu.fm-arc button[data-fm-slot]:focus{translate:-50% -50%;rotate:var(--fm-rot,0deg);scale:1;outline:3px solid var(--accent,#4b3fd1);outline-offset:2px}}

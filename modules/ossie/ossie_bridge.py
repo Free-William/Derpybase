@@ -61,7 +61,11 @@ OSSIE_TO_TYPE = {"String": "text", "Integer": "integer", "Decimal": "decimal", "
                  "Boolean": "code"}
 CARD_OUT = {"many_to_one": "ManyToOne", "one_to_one": "OneToOne", "one_to_many": "OneToMany"}
 CARD_IN = {v: kk for kk, v in CARD_OUT.items()}
-TRANSFORM = {"month": 7, "year": 4, "left3": 3}
+TRANSFORM = {"day": 10, "month": 7, "year": 4, "left3": 3}
+# Levels with no portable SQL form: they stay as rows in the field's extension and are reported, never exported as the
+# raw column (which would silently drop the level).
+NO_PORTABLE_FORM = {"week": "a Monday-start week has no portable SQL form",
+                    "parent": "a code's parent level reads dimval: rows, which have no Ossie lookup form here"}
 AUDIENCE = sl.AUDIENCE
 SEM_PREFIXES = ("field:", "note:", "dimval:", "edge:", "kind:", "folder:", "proposal:", "model:")
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -225,6 +229,8 @@ def _q(s):
 
 
 def _field_expr(col, transform):
+    if transform == "quarter":
+        return "CONCAT(SUBSTRING(%s, 1, 4), '-Q', CAST((CAST(SUBSTRING(%s, 6, 2) AS INTEGER) + 2) / 3 AS VARCHAR))" % (col, col)
     n = TRANSFORM.get(transform or "none")
     return "SUBSTRING(%s, 1, %d)" % (col, n) if n else col
 
@@ -347,7 +353,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
     for col, typ, desc in (("stmt_id", "Integer", "the fact's statement id in the store: what receipts cite"),
                            ("entity", "String", "the entity a fact is about (kind:id)"), ("kind", "String", "entity kind"),
                            ("attr", "String", "the attribute"), ("value", "String", "the value as written"),
-                           ("valid_from", "Date", "valid time start (blank: always)"), ("valid_to", "Date", "valid time end, exclusive"),
+                           ("valid_from", "Date", "valid time start (blank: always)"), ("valid_to", "Date", "valid time end: the last valid day, inclusive"),
                            ("origin", "String", "observed, inferred, inherited or supplied"),
                            ("source_name", "String", "source file or rule"),
                            ("learned_at", "String", "when the store learned it")):
@@ -413,7 +419,7 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
                                  "description": "the entity (kind:id)", "nonportable_extensions": _ext(helper=True)})
             for col in ("valid_from", "valid_to"):
                 ds["fields"].append({"name": col, "expression": {"sql": col}, "datatype": "Date", "description":
-                                     "this row's validity span %s (exclusive end)" % ("start" if col == "valid_from" else "end"),
+                                     "this row's validity span %s (both ends inclusive)" % ("start" if col == "valid_from" else "end"),
                                      "nonportable_extensions": _ext(helper=True)})
 
     def has_field(ds, n):
@@ -494,11 +500,16 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
                 obj["datatype"] = TYPE_TO_OSSIE.get(ttype, "Decimal") if agg == "sum" else "Integer"
                 coll = d["metrics"]
             else:
+                if a.get("transform") in NO_PORTABLE_FORM:
+                    for r in field_rows(f):
+                        owned[r[0]] = "model"
+                    rc.add(f, "field", "blocked", NO_PORTABLE_FORM[a["transform"]])
+                    continue
                 obj["expression"] = {"sql": _field_expr(src, a.get("transform"))}
                 if ttype in TYPE_TO_OSSIE:
                     obj["datatype"] = TYPE_TO_OSSIE[ttype]
                 if a.get("role") in ("dimension", "filter"):
-                    obj["dimension"] = {"is_time": bool(a.get("role_play") == "month" or a.get("transform") in ("month", "year"))}
+                    obj["dimension"] = {"is_time": bool(a.get("role_play") == "month" or a.get("transform") in ("day", "week", "month", "quarter", "year"))}
                 if a.get("role") == "filter":
                     obj["label"] = "filter"
                 coll = d["fields"]

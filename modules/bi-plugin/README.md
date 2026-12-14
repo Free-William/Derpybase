@@ -10,7 +10,7 @@ result. Those 12 show as rings below the axis, never as zeros on it.
 
 | Tableau viz extension | Power BI custom visual |
 |---|---|
-| ![Tableau](../../docs/images/bi-plugin-tableau.png) | ![Power BI](../../docs/images/bi-plugin-powerbi.png) |
+| ![Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.](../../docs/images/plugin-in-tableau.gif) | ![Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.](../../docs/images/plugin-in-power-bi.gif) |
 
 ## Where it fits
 

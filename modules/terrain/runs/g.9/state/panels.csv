@@ -1,0 +1,7 @@
+panel,title,area,order,key,tables,about
+rows,Rows,dock,5,w,,Every table as it stands now and every edit you have made
+prompts,Prompts,dock,7,p,,The song built again from an empty studio by asks that only write rows. Each answer lands as one edit
+arrange,Arrange,main,1,a,tracks|clips|patterns,"Lay your loops out in time, one lane per sound"
+mixer,Mixer,main,2,m,strips|routes,"Set each strip's level, pan, mute, solo and tone, and see where its sound goes"
+balls,Weather map,main,3,b,notes|clips|strips,"The song as weather: each part is a cloud, as big as it is loud, and the busy bits are the storms"
+insight,Pressure charts,main,4,i,notes|clips|patterns,"Song charts of where the song is busy, like a pressure map for the storms"

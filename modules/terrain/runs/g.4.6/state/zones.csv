@@ -1,0 +1,3 @@
+instrument,zone,sample,low,high,start,end,gain
+thunder,z1,rumble,C1,B2,0,1,1
+thunder,z2,crack,C3,C3,0,1,1

@@ -419,6 +419,55 @@ function verdict(id, pass, detail) {
     // Setup (not counted): a view Studio can sort. It keeps time in time order, as both tools do by default.
     await p.evaluate(() => { const x = document.querySelector('#sh-rows .chip[data-id="month"] .x'); if (x) x.click(); }); await p.waitForTimeout(400);
     let o = null; const ch = await vizChanged(p, async () => { o = await pickOption(p, /largest first/); }); return {pass: !!o && ch, picked: o, view_changed: ch}; });
+  // ---- P44 on: the dashboard off the screen (present/present.js). Present, make one chart big, export, print.
+  const toDash = async p => { await p.evaluate(() => { if (typeof switchTab === 'function') switchTab('dash'); }); await p.waitForTimeout(600); };
+  await task('P44-present-dashboard', 1, async p => {
+    await toDash(p); const ok = await clickSel(p, '#v-dash .pr-go'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const o = document.getElementById('present'), t = o && o.querySelector('.pr-title'); return {shown: !!o && !o.hidden && o.getBoundingClientRect().width >= innerWidth - 2, title: t ? t.textContent : '', first: (state.dash[0] || {}).title, sentence: !!(o && o.querySelector('.pr-sent').textContent.length > 10)}; });
+    return {pass: ok && r.shown && r.title === r.first && r.sentence, control: ok, ...r};
+  });
+  await task('P45-make-one-chart-big', 1, async p => {
+    await toDash(p); const ok = await clickSel(p, '#tiles .tile [data-prbig]'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const c = document.querySelector('#present:not([hidden]) .pr-chart'); const w = c ? c.getBoundingClientRect().width : 0; return {chart_w: Math.round(w), frac: +(w / innerWidth).toFixed(2), mode: window.PRESENT && PRESENT.state.mode}; });
+    return {pass: ok && r.frac >= .7 && r.mode === 'spotlight', control: ok, ...r};
+  });
+  const exportProbe = (id, re) => async p => {
+    await toDash(p); const dl = p.waitForEvent('download', {timeout: 60000}).catch(() => null);
+    const open = await clickSel(p, '#v-dash .pr-head [data-prdo="menu"]'); await p.waitForTimeout(200);
+    const ok = open && await clickSel(p, `#v-dash .pr-head [data-prexp="${id}"]`); const d = await dl;
+    const name = d ? d.suggestedFilename() : null;
+    return {pass: !!ok && !!name && re.test(name), control: open, item: ok, file: name};
+  };
+  await task('P46-export-slides', 2, exportProbe('pptx', /\.pptx$/));
+  await task('P47-export-pdf', 2, exportProbe('pdf', /\.pdf$/));
+  await task('P48-export-images', 2, exportProbe('png', /\.zip$/));
+  await task('P49-print-dashboard', 1, async p => {
+    await toDash(p); await p.evaluate(() => { window.__pages = -1; window.print = () => { dispatchEvent(new Event('beforeprint')); window.__pages = document.querySelectorAll('#prprint .prp').length; dispatchEvent(new Event('afterprint')); }; });
+    await p.keyboard.press('Control+p'); await p.waitForTimeout(400);
+    const r = await p.evaluate(() => ({pages: window.__pages, tiles: state.dash.length}));
+    return {pass: r.pages > 0 && r.pages === r.tiles, ...r};
+  });
+  // ---- P50 on: the dashboard arranged and read by keyboard (dash/arrange.js)
+  await task('P50-move-tile', 1, async p => {
+    await toDash(p); const t0 = await p.evaluate(() => state.dash.map(t => t.title)); if (t0.length < 2) return {pass: false, tiles: t0.length};
+    const a = await p.evaluate(() => { const r = document.querySelector('#tiles .tile[data-ti="0"] > h5').getBoundingClientRect(); return {x: r.left + 30, y: r.top + r.height / 2}; });
+    const z = await p.evaluate(() => { const r = document.querySelector('#tiles .tile[data-ti="1"]').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; });
+    await p.mouse.move(a.x, a.y); await p.mouse.down(); for (let k = 1; k <= 8; k++) await p.mouse.move(a.x + (z.x - a.x) * k / 8, a.y + (z.y - a.y) * k / 8);
+    await p.mouse.up(); await p.waitForTimeout(400);
+    const t1 = await p.evaluate(() => state.dash.map(t => t.title)), dom = await p.evaluate(() => [...document.querySelectorAll('#tiles .tile[data-ti] > h5')].map(h => h.textContent));
+    return {pass: t1[1] === t0[0] && JSON.stringify(dom) === JSON.stringify(t1), before: t0.slice(0, 2).join(' | '), after: t1.slice(0, 2).join(' | ')};
+  });
+  await task('P51-chart-marks-by-keyboard', 1, async p => {
+    // Tab reaches a chart's marks as ONE stop, arrows move real focus between marks, Enter cross-filters like a click
+    await toDash(p); const bi = await p.evaluate(() => state.dash.findIndex(t => t.viz === 'bars')); if (bi < 0) return {pass: false, bars_tile: false};
+    await p.focus(`#tiles .tile[data-ti="${bi}"] .rchip`).catch(() => {});
+    let tabs = 0, on = false; while (tabs < 12 && !on){ await p.keyboard.press('Tab'); tabs++; on = await p.evaluate(i => { const a = document.activeElement; return !!a && !!a.closest(`#tiles .tile[data-ti="${i}"]`) && a.matches('[data-cfd]'); }, bi); }
+    const a = await p.evaluate(() => document.activeElement.getAttribute('aria-label'));
+    await p.keyboard.press('ArrowRight'); const b2 = await p.evaluate(() => ({lab: document.activeElement.getAttribute('aria-label'), mark: document.activeElement.matches('[data-cfd]')}));
+    await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => ({filtered: !!state.dashFocus, stops: [...document.querySelectorAll('#tiles [data-cfd][tabindex="0"], #tiles svg.dv-svg[tabindex="0"]')].length, tiles: state.dash.length}));
+    return {pass: on && b2.mark && b2.lab !== a && r.filtered && r.stops <= r.tiles, tabs_from_receipt: tabs, ...r};
+  });
   await task('P43-sort-one-click', 1, async p => {
     // Tableau sorts with one press of the sort icon on the axis or toolbar; Studio needs the same: [data-dsort].
     await p.evaluate(() => { const x = document.querySelector('#sh-rows .chip[data-id="month"] .x'); if (x) x.click(); }); await p.waitForTimeout(400);

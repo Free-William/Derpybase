@@ -1,0 +1,16 @@
+tag,label
+fall_damage,Took falling damage
+pursuit_lost,A quarry got away on foot
+clustered_foes,Many weak foes bunched together
+surprised,Ambushed; acted late
+magical_darkness,Magical darkness
+caster_downed,Tamsin dropped or nearly dropped
+needed_healing,The party ran out of healing
+unreadable_text,A text nobody could read
+foe_escaped,A foe escaped out of range
+ally_dragged,An ally was grabbed and dragged off
+resistant_foe,A foe resisted most damage types
+concentration_broken,Lost concentration to a hit
+charmed,Someone was charmed or whispered to
+invisible_foe,Fighting something invisible
+fire_weakness,Foes said to fear fire

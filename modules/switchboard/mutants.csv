@@ -52,7 +52,7 @@ switchboard.py,"    if not re.fullmatch(r""[1-9]\\d{0,15}"", meta[""seen""]):", 
 switchboard.py,        if active and latest[w][0] <= place:,        if False:,"order from the files, and settling: if active and latest[w][0] <= place:"
 switchboard.py,        active = any(t >= claimed - stale for t in written),        active = False,"order from the files, and settling: active = any(t >= claimed - stale for t in written)"
 switchboard.py,"    if not beat or t - parse_time(beat) >= float(f.app.get(""beat_minutes"", 15)) * 60 or waiting_on_me:","    if not beat or t - parse_time(beat) >= float(f.app.get(""beat_minutes"", 15)) * 60:","order from the files, and settling: if not beat or t - parse_time(beat) >= float(f.app.get(""beat"
-switchboard.py,            if self.SKIP.match(name) or not os.path.isfile(p):,            if not os.path.isfile(p):,"order from the files, and settling: if self.SKIP.match(name) or not os.path.isfile(p):"
+switchboard.py,                if self.SKIP.match(name) or name in names or not os.path.isfile(p):,                if name in names or not os.path.isfile(p):,"order from the files, and settling: if self.SKIP.match(name) or not os.path.isfile(p):"
 switchboard.py,"        w, at = meta[""writer""], max(parse_time(meta[""written_at""]), clock[0])","        w, at = meta[""writer""], parse_time(meta[""written_at""])","order from the files, and settling: w, at = meta[""writer""], max(parse_time(meta[""written_at""]), "
 switchboard.py,"        if w in (claimant, root):",        if w == claimant:,"order from the files, and settling: if w in (claimant, root):"
 pack/dictionary.csv,user|feedback|project|reference|itch,user|feedback|project|reference,"order from the files, and settling: user|feedback|project|reference|itch"
@@ -75,3 +75,22 @@ page.html,"if(e.k!='batch'&&toasts<2){toast(e,s);toasts++}",,"the game layer (pa
 page.html,"function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(RM||!p)return;","function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(!p)return;","the game layer (page.html): every change answers back, and reduced motion keeps sound and captions: function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(RM||!p)retur"
 page.html,if(k=='m'||k=='M')setSound(!SND.on),if(k=='m'||k=='M')0,"the game layer (page.html): every change answers back, and reduced motion keeps sound and captions: if(k=='m'||k=='M')setSound(!SND.on)"
 pack/rules.csv,"status,claimed,done,result != ''","status,claimed,done,","the game layer (page.html): every change answers back, and reduced motion keeps sound and captions: status,claimed,done,result != ''"
+switchboard.py,"if parse_time(meta[""written_at""]) > horizon:",if False:,run 2.11: a future-dated file waits (it would pin the store clock)
+switchboard.py,    stamps = [s for s in stamps if _real_stamp(s)],    pass,hostile GEMINI-HH-06: an impossible raw stamp reaches parse_time
+switchboard.py,"k.stage(conn, bid, keep)","[k._hold(conn, bid, h['source_row'], h['entity'], h['attr'], h['value'], (h['source'], h['origin'], None, None), h['code'], h['reason'], stamp) for h in engine]; engine = []; k.stage(conn, bid, keep)",hostile GEMINI-HH-07: the fold's holds are written before the file's unit
+switchboard.py,"if attr == ""checker"" and value == me and me in",if False and me in,hostile B01 (CLAUDE-HH-01): the owner checks its own work
+switchboard.py,"if attr == ""checker"" and cur.get(""status"") == ""checked""","if False and cur.get(""status"") == ""checked""",hostile B01 (CLAUDE-HH-01): anyone blanks or takes over a finished check
+switchboard.py,"return None if poster == me else ""only the item's poster changes its %s"" % attr",return None,hostile B02 (CLAUDE-HH-02): unlisted work fields are anyone's
+pack/actions.csv,"check,status,""iff(verdict == 'agrees', 'checked', 'running')"",,","check,status,'checked',,","actions as rows: a disagreeing check sends work back to running"
+pack/actions.csv,"claim,owner,me,,","claim,owner,'',,","actions as rows: claiming makes the one acting the owner"
+switchboard.py,"if e[""name""] not in c[""names""] and order_key(e) <= c[""last_key""]:",if False:,history and checkpoints: a checkpoint never folds on past a file placed before its end
+switchboard.py,"if not m or name not in c[""names""] or int(m.group(2)) == newest.get(m.group(1)):","if not m or name not in c[""names""]:",history and checkpoints: each writer's newest file stays on the bus
+switchboard.py,"if c.get(""code"") != _code_key(pack) or not os.path.isfile(c[""db""]):","if not os.path.isfile(c[""db""]):",history and checkpoints: new code never folds on from an old checkpoint
+switchboard.py,if i == snap_at and not waiting:,if i == snap_at:,history and checkpoints: no checkpoint past a waiting file
+switchboard.py,if os.path.getmtime(p) > t - older_than_days * 86400:,if False:,history and checkpoints: only old files move to history
+switchboard.py,"ledger = [dict(r) for r in resume[""ledger""]]",ledger = [],history and checkpoints: a resumed fold keeps the ledger of the files before it
+switchboard.py,"        if meta[""prev""] in dead:",        if False:,"fork healing: a file after a refused one is refused at once, not left waiting"
+switchboard.py,"    if cur and len(cur) > 3 and cur[3] == ""rejoined"" and cur[0] >= head[0]:",    if False:,fork healing: a writer rejoins once
+switchboard.py,"        if s and (s[0] > best[0] or (len(s) > 3 and s[3] == ""rejoined"")):",        if s and s[0] > best[0]:,fork healing: after a rejoin the cursor leads
+switchboard.py,"                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)","                fd = os.open(self.path, os.O_CREAT | os.O_WRONLY)",fork healing: one writer at a time
+switchboard.py,                    if time.time() - os.path.getmtime(self.path) > self.stale:,                    if False:,fork healing: a dead holder's lock is taken over

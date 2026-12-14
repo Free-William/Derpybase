@@ -6,24 +6,136 @@
 
 # DERPYBase
 
-## For People and AIs that make mistakes
+## For People and AI that make mistakes
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
+Somewhere in your numbers, something is wrong right now. A code nobody recognises. A definition two teams use differently. A blank that a dashboard quietly turned into a zero. A figure an AI assistant added up because nothing told it not to.
+
+Most tools find out later, if at all. **DERPYBase finds out at the door.** Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.
+
 **DERPYBase goes back to what data actually is: facts, what they mean, and how they relate, each carrying where it came from and who approved it.** With today's tools that can finally be kept whole in one place, so the abstractions we built to cope with losing it (a schema per use, a semantic layer per tool, rules buried in app code, a different story for every AI prompt) don't have to be maintained by hand any more. They're generated from it.
+
+That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
+
+## Watch it say no
+
+```bash
+git clone https://github.com/Free-William/Derpybase && cd Derpybase
+python3 kernel/demo_two_meanings.py
+```
+
+Plain Python and its standard library, nothing to install. Two teams define "active customer" differently. Both get 3, from different customers. Both definitions stay visible, and a later attempt to quietly change one of them is **refused, with the store untouched**. These are the rows it works with, on an invented customer sample:
+
+| Kind | About | Term | Value or rule | Origin and gate outcome |
+|---|---|---|---|---|
+| Fact | Cobalt Studio | `last_order` | 2026-05-20 | from the CRM, observed: **admitted** |
+| Fact | Cobalt Studio | `contract_end` | *(blank)* | from the CRM, observed: **admitted**, meaning "no recorded contract" |
+| Definition | `active_customer_sales` | meaning | placed an order from 1 April to the report date | owner Sales: **admitted**, counts **3** (Aster, **Cobalt**, Elm) |
+| Definition | `active_customer_support` | meaning | has a contract that hasn't ended by the report date | owner Support: **admitted**, counts **3** (Aster, **Birch**, Elm) |
+| Change of meaning | `active_customer_sales` | meaning | has a contract that hasn't ended by the report date | from a dashboard, same key with a new meaning: **refused whole, store untouched** |
+
+*Same total, different customers. Cobalt's blank keeps its declared meaning instead of becoming a fake zero, both definitions stay visible side by side, and a new meaning has to take a new name.*
+
+Then try to break it on purpose:
+
+```bash
+cd kernel
+python3 test_derpybase_mini.py   # 24 tests, 188 checks, about two seconds
+python3 mutations.py             # breaks the kernel 66 ways on purpose; every break is caught
+python3 durability.py            # kills writers mid-write; the store comes back whole every time
+```
+
+A check that can't fail is decoration, so every check here has a broken version of the code it's proven to catch.
+
+![Same total, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: two tiles both say 3 active customers, Sales counting Aster, Cobalt and Elm and Support counting Aster, Birch and Elm. A table of five customers shows why, with Birch and Cobalt marked as the two that differ. Cobalt's blank contract end is traced to row R9 and rule R2, which says a blank means no recorded contract, and a decision card asks the two owners to adopt one definition or rename one measure.](docs/images/studio-same-total.gif)
+
+*Same total, different people: Sales and Support both count 3 active customers, and the two that differ trace back to one blank contract date and the rule that reads it.*
+
+## Three outcomes, never a fourth
+
+| What comes in | What DERPYBase does | What you keep |
+|---|---|---|
+| A value that fits what's been agreed | **Admits** it, stamped with where it came from and who approved it | the value, its origin, its approval, when it was true and when it was learned |
+| A value it can't place (an unknown code, a missing definition, an odd date) | **Holds** it with the evidence and lets the rest of the batch through | an open hold that a person or an approved rule resolves, and nothing downstream pretends it was settled |
+| A change that would rewrite meaning or history | **Refuses** the whole unit and leaves the store exactly as it was | a receipt that says why |
+
+There is no "close enough".
+
+## Follow one import
+
+*This walkthrough is the ChatGPT/Codex team's idea, from their own take on this page.*
+
+One customer file, through the [command line](kernel/derpybase_cli.py) on a store that keeps everything between runs. First the dictionary that says what a `status` may be, then the customers:
+
+```bash
+cd kernel
+python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
+python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
+python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
+python3 derpybase_cli.py --store my.sqlite admit b1 2026-01-02T00:00Z
+```
+```text
+run:b1: 3 admitted, 1 held
+```
+
+Birch's status came in as `PAUSED`, which the dictionary doesn't know. It's held, not guessed:
+
+```bash
+python3 derpybase_cli.py --store my.sqlite holds
+```
+```text
+hold_id  batch  entity      attr    value   code               reason
+1        b1     cust:birch  status  PAUSED  HOLD-UNKNOWN-CODE  'PAUSED' is outside the declared domain of 'status'
+```
+
+Birch's name was drafted by an AI (`origin` is `inferred`), so a view that promises approved values refuses to show it until a person signs off:
+
+```bash
+python3 derpybase_cli.py --store my.sqlite show --approved      # exits 2: cust:birch.customer_name is proposed
+python3 derpybase_cli.py --store my.sqlite approve cust:birch --by you --decision D-1 --at 2026-01-03T00:00Z
+python3 derpybase_cli.py --store my.sqlite show --approved
+```
+```text
+entity      attr           value       approval  origin
+cust:aster  customer_name  Aster Ltd   approved  observed
+cust:aster  status         OPEN        approved  observed
+cust:birch  customer_name  Birch & Co  approved  inferred
+```
+
+The name now shows, still marked as inferred, under decision D-1. `PAUSED` stays held until someone decides what it means.
+
+## One record, many readers
 
 A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. They're all asking about the same information, and most teams explain it three times, in three places that slowly drift apart. DERPYBase keeps one curated record and draws all three answers from it. When something changes, its links say what to rebuild.
 
-## What's different about it
+<p align="center"><img src="pages/diagrams/one-store-many-views.svg" width="760" alt="One curated store of facts, meaning, relationships and approvals. From it, each reader gets its own shape: a wide table or star for the analyst, a native Tableau or Power BI model for the BI tool, the approval trail for the steward, and a brief of the definitions a task needs for the AI assistant. Each view names the revision it was built from."></p>
+
+**What's different about it.**
 
 1. **Store it once, the way it really is.** Every fact, definition, relationship, rule and decision is a row in one tall table. Each row says where it came from, when it was true, when it was learned, and which person or policy approved it. Data and metadata are the same kind of row, so a field's owner, its lineage and the hierarchy it belongs to can be linked, versioned and approved like any fact. Nothing is edited in place: a correction is a new row beside the old one.
 2. **Generate the shape each reader needs.** The shape you store and the shape people read no longer have to match. A wide table or a star for an analyst, a native Power BI model or Tableau data source for a BI tool, the approval trail for a steward, a brief of the five definitions a task needs for an AI: each is drawn from the same rows, says which revision it was built from, and can be rebuilt.
 3. **Hold, don't guess.** A gate admits a batch, refuses it whole with its reasons, or holds what it can't place until a person or an approved rule decides. When two teams mean different things by "active customer", both meanings stay visible, and a blank counts only where a rule says how to read it.
 4. **Follow a change through.** A new row's links say which outputs depended on the old value, so those are rebuilt and the rest stay byte-identical. `python3 project/demo_propagation.py` shows it on the project's own pages.
 
+**Data and meaning live in the same store.** A claim line holds two values. Following the data, you reach them through the member, the claim and the line. Following the meaning, you reach the same two values through the definitions that say which is paid and which is allowed. Both paths are rows, held to the same gate, so a question can start from either side.
+
+<p align="center"><img src="pages/diagrams/data-and-meaning.svg" width="600" alt="The same two values reached two ways. Data relationships: member M1 has claim C9, which has line L7, and the line contains $120 and $175. Metadata relationships: Financial measures holds Paid amount and Allowed amount, which define $120 as paid and $175 as allowed. Both kinds are rows in one store, so either path can be followed."></p>
+
 <p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
 
-*One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs: 22,388 intake rows, 21,897 admitted, 441 refused, 40 repeats and 10 held for a person, landing in one table that five reports each read their own slice of. The [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces every count ([how it's built](docs/17-the-whole-architecture.md)).*
+*One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen healthcare-claims sample: 22,388 intake rows, 21,897 admitted, 441 refused, 40 repeats and 10 held for a person, landing in one table that five reports each read their own slice of. The [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces every count ([how it's built](docs/17-the-whole-architecture.md)).*
+
+**Find your own way in.**
+
+| If you are... | Start here | Time |
+|---|---|---|
+| Checking the architecture yourself | Run `python3 kernel/demo_two_meanings.py` (the rows above) and `python3 project/demo_propagation.py` (one new evidence row, exactly the three predicted outputs change) | 2 min |
+| Looking after Tableau or Power BI | [Open Studio in your browser](https://free-william.github.io/Derpybase/) (nothing to install, nothing uploaded), or bring your own layer through [your layer in, a better one out](modules/bi-your-layer/README.md) | 2 min |
+| Getting Derpy from your own AI | Tell it *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* It switches the habits on in that chat, then offers what your AI plan and computer allow ([the page](GET-DERPY.md)) | 1 min |
+| Putting AI assistants to work | Try [the AI workflow](docs/07-use-the-ai-workflow-anywhere.md) in any chat, or hand your AI [`AGENTS.md`](AGENTS.md) | 5 min |
+| Trying it on your own files | Install [Derpy Home](installer/README.md) (no account, no cloud, nothing loads until you approve) or run one of the [small starters](starters/README.md) | 5 min |
+| Weighing scale, rigor and limits | [What isn't proven yet](#what-isnt-proven-yet) and [Proof](pages/proof.md) | 3 min |
 
 ## From Will
 
@@ -51,7 +163,10 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 - **Curation got cheaper.** AI can draft definitions, propose mappings and joins, find duplicates and lay out the exceptions. A person still approves; they no longer type it all.
 - **Computing the views got cheaper.** Modern engines turn tall rows into the wide tables and stars people already use, fast. The kernel's store loaded 992,506 rows in about nine seconds.
-- **The loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition could spread just as fast, which is why every proposal waits at the gate.
+
+**And the loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition could spread just as fast, which is why every proposal stops at the gate. [The loop, drawn](pages/approach.md#why-now).
+
+**Old ideas, kept whole at last.** None of this is new on its own. It brings together Codd's rule 4 (the catalog lives in the same store as the data), immutable facts from Anchor Modeling and Datomic, Snodgrass's two clocks (when it was true, when it was learned), c-tables and provenance for carrying uncertainty through a query, Horvitz's mixed initiative (the machine drafts, a person decides), and the in-process, reproducible ergonomics of DuckDB and Dolt. *This lineage is the Antigravity (Gemini) team's, from their take on this page.*
 
 ## The spec runs everything else
 
@@ -59,26 +174,23 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 - **[Apps made of rows](apps/rowapp/README.md):** a service desk, a work tracker, a finance close, a CRM, a data catalog and an equipment loan desk, each about 50 lines of CSV on one shared engine. Their rules, history, audit and the replay of any past moment come with the store.
 - **[Studio](pages/studio.md):** the semantic layer, and even the workspace's own layout, are rows; a rule or a model can only propose more of them.
-- **[Groovy](modules/groovy/README.md):** a song is rows, so undo, redo and replaying the whole session from empty come from the data.
+- **[Groovy](modules/groovy/loft/README.md):** a full music studio (arrangement, mixer with buses and routing, sampler instruments, effects) where the song, the wiring, every dial and every panel are rows, so undo, redo and replaying the whole session from empty come from the data.
 - **The team itself:** its process, decisions, forks and status are rows, and this page's menu and map are drawn from rows too.
 
-![The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.](docs/images/row-app-rules.gif)
+**How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [See the whole map animated](pages/diagrams/map.svg) or see [every part and where it sits](pages/core.md#the-module-map).
 
-*One of the row apps drawing its own rules and history from its rows. [The approach](pages/approach.md) goes deeper: the kinds of relationship, a test where a correct total hides a wrong identity, and the costs we measure separately.*
+<!-- map:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+<p align="center">
+<a href="docs/24-studio-in-depth.md"><img src="pages/diagrams/tiles/map-studio.svg" width="132" height="66" alt="Studio: build and dashboards" title="Studio: build and dashboards"></a><a href="docs/14-studio-bi-roundtrip.md"><img src="pages/diagrams/tiles/map-roundtrip.svg" width="132" height="66" alt="Tableau + Power BI: round trip, plugins" title="Tableau + Power BI: round trip, plugins"></a><a href="semantic-layer/ux/adapt/README.md"><img src="pages/diagrams/tiles/map-adapt.svg" width="132" height="66" alt="Adaptive workspace: the layout is rows" title="Adaptive workspace: the layout is rows"></a><img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><a href="docs/20-data-in-and-out.md"><img src="pages/diagrams/tiles/map-dataio.svg" width="132" height="66" alt="Data in and out: files, databases" title="Data in and out: files, databases"></a><a href="modules/dbt-side/README.md"><img src="pages/diagrams/tiles/map-dbt.svg" width="132" height="66" alt="Beside dbt: reads it as rows" title="Beside dbt: reads it as rows"></a><br>
+<img src="pages/diagrams/tiles/map-strip-0.svg" width="792" height="54" alt=""><br>
+<img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><a href="docs/12-the-semantic-layer.md"><img src="pages/diagrams/tiles/map-engine.svg" width="132" height="66" alt="Semantic engine: planner, relationships" title="Semantic engine: planner, relationships"></a><a href="spec/DERPYbase-spec-draft-0.1-merge-5.md"><img src="pages/diagrams/tiles/map-spec.svg" width="132" height="66" alt="The spec: what a row must carry" title="The spec: what a row must carry"></a><a href="kernel/README.md"><img src="pages/diagrams/tiles/map-kernel.svg" width="132" height="66" alt="Kernel: the gate and the store" title="Kernel: the gate and the store"></a><a href="apps/rowapp/README.md"><img src="pages/diagrams/tiles/map-rowapp.svg" width="132" height="66" alt="Row-app engine: apps from CSV" title="Row-app engine: apps from CSV"></a><img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><br>
+<img src="pages/diagrams/tiles/map-strip-1.svg" width="792" height="54" alt=""><br>
+<a href="modules/switchboard/README.md"><img src="pages/diagrams/tiles/map-switch.svg" width="132" height="66" alt="Switchboard: team work as rows" title="Switchboard: team work as rows"></a><a href="modules/forks/README.md"><img src="pages/diagrams/tiles/map-forks.svg" width="132" height="66" alt="Decision forks: options kept" title="Decision forks: options kept"></a><a href="modules/savant/README.md"><img src="pages/diagrams/tiles/map-savant.svg" width="132" height="66" alt="Savant: a small model as rows" title="Savant: a small model as rows"></a><a href="installer/README.md"><img src="pages/diagrams/tiles/map-install.svg" width="132" height="66" alt="Derpy Home: your own box" title="Derpy Home: your own box"></a><a href="apps/rowapp/packs/"><img src="pages/diagrams/tiles/map-apps.svg" width="132" height="66" alt="Six row apps: CRM to finance close" title="Six row apps: CRM to finance close"></a><a href="modules/groovy/loft/README.md"><img src="pages/diagrams/tiles/map-groovy.svg" width="132" height="66" alt="Groovy: a music studio of rows" title="Groovy: a music studio of rows"></a>
+</p>
+<!-- map:end -->
 
-## Check it yourself in two minutes
-
-**Every claim here can be re-run.** Start with these three:
-
-- `python3 kernel/demo_two_meanings.py` shows two definitions of "active customer". Both count 3, but for different customers, and the second is refused because it reuses the first one's name for a different meaning.
-- `cd kernel && python3 test_derpybase_mini.py` runs the reference kernel's 20 tests and 145 checks in about two seconds. `python3 mutations.py` then breaks it 47 ways on purpose and shows every break caught.
-- `python3 project/demo_propagation.py` adds one new evidence row. Exactly three outputs change, the dependency index predicted all three, and the blind reviewer's brief stays byte-identical.
-
-**What isn't done yet is said plainly.** The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Anyone can type a person's name, so [a pick counts only with a receipt that can be checked](modules/forks/README.md), and irreversible choices stay flagged until one can. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
-
-![Same total, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: two tiles both say 3 active customers, Sales counting Aster, Cobalt and Elm and Support counting Aster, Birch and Elm. A table of five customers shows why, with Birch and Cobalt marked as the two that differ. Cobalt's blank contract end is traced to row R9 and rule R2, which says a blank means no recorded contract, and a decision card asks the two owners to adopt one definition or rename one measure.](docs/images/studio-same-total.gif)
-
-*Same total, different people: Sales and Support both count 3 active customers, and the two that differ trace back to one blank contract date and the rule that reads it.*
+*[The approach](pages/approach.md) goes deeper: the kinds of relationship, a test where a correct total hides a wrong identity, and the costs we measure separately.*
 
 ## The same idea, pointed at AI work
 
@@ -99,9 +211,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <td width="50%"><a href="docs/videos/adaptive-task.mp4"><img src="docs/images/adaptive-task.gif" width="100%" alt="One task changes shape and Studio's tools follow it: the panels that fit the question come forward and the rest step back."></a><br><b>The interface follows the task.</b> As the question changes shape, the tools that fit it come forward (<a href="docs/videos/adaptive-task.mp4">video, 1:32</a>).</td>
 </tr></table>
 
-**A tiny core, and five offerings built on it.** Each part lives in one place, and an offering is a list of parts kept as rows, so one part can sit in several. The map below is drawn from those rows.
-
-<p align="center"><img src="pages/module-map.svg" width="760" alt="The core and five offerings as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one offering."></p>
 
 | | |
 |---|---|
@@ -146,13 +255,36 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <p align="center"><b>The best 24 of 89. <a href="docs/gallery/README.md">Browse the whole gallery: all 89 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
-## How far it has got
+## What it won't pretend
+
+*The split between what's verified and what isn't, and the "nope, with receipts" list, come from the Antigravity (Gemini) team's take on this page.*
+
+**Our process is our hardening.** On top, it's very fast iterative prototyping. Underneath, the foundation gets beaten on from practical angles that normal development processes miss: every model family tries to break or beat what the others built, checks prove themselves by catching deliberate breaks, and real use finds what tests don't. That's safe because everything is data. Facts, rules, decisions and logs are rows kept with their origin, the logs are append-only, and nearly any change can be rolled back. So review goes to the running product and to checks that execute, not to line-by-line reading of code that isn't the final product. Every month of rough play leaves the foundation stronger.
+
+### Verified, and how to re-run it
+
+- **The kernel:** 24 tests and 188 checks, 66 deliberate breaks all caught, and 300 kills mid-write with the store never damaged (`kernel/`, the three commands above).
+- **Propagation:** one new evidence row changes exactly the three outputs the dependency index predicted, and the blind reviewer's brief stays byte-identical (`python3 project/demo_propagation.py`).
+- **Intake at sample scale:** the frozen healthcare-claims sample, 22,388 rows: 21,897 admitted, 441 refused, 40 repeats and 10 held for a person ([the pipeline script](semantic-layer/ux/pipeline_bridge.py)).
 
 **Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio works on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
 
+### Nope, with receipts
+
+Every big rule here traces back to something that went wrong and the check that now stops it.
+
+- **Does the speed break things? No, and here are the receipts.** 183 merged pull requests, none reverted. 300 times the store was killed mid-write, and 0 times it came back damaged ([the kill test](kernel/README.md#what-changed-in-v033-d1-durability)). [Every safety net, counted from its rows](modules/history/README.md#our-process-is-our-hardening), and one miss worked through from the first report to an app-wide gate.
+- **What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. The fix didn't stop at the five. [What went wrong](testing/usability/what-went-wrong.md) traces seven reasons the checks missed them, and turns his rule (never less than the competition, never nested deeper) into a 42-row gate that CI won't let slip. That's the habit now: when anything lands, the other model families try to beat it or poke holes in it, and the original author folds the best of every version back in, with credit. The disagreement is on purpose. It's where much of the quality comes from. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
+
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
-**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why the checks missed them and what changed. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
+### What isn't proven yet
+
+The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Anyone can type a person's name, so [a pick counts only with a receipt that can be checked](modules/forks/README.md), and irreversible choices stay flagged until one can. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
+
+**Scale is proven locally, not in a warehouse.** The kernel's store loading 992,506 rows in about nine seconds shows the mechanics on one machine, not billion-row query latency, many teams editing at once, or production warehouse throughput.
+
+**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in the healthcare-claims run above, 10 of 22,388 rows (about 0.04%) were held for a person. And small models such as [Savant](modules/savant/README.md) draft metadata rows, so stewards confirm or edit instead of writing from scratch.
 
 ## Who's behind it
 
@@ -173,17 +305,18 @@ We don't need any more data centers making models until we know what to make. It
 | Get the idea | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules, ways to start | 10 min |
 | See every feature move | [The features gallery](docs/gallery/README.md) | 10 min |
 | See Studio up close | [DERPYBase Studio in depth](docs/24-studio-in-depth.md), [Campaign Studio](docs/25-studio-campaign.md), or [open it in your browser](https://free-william.github.io/Derpybase/) | 15 min |
-| Run something | [The reference kernel](kernel/README.md): about 650 lines of Python and SQLite, with 145 witness checks | 10 min |
+| Run something | [The reference kernel](kernel/README.md): about 650 lines of Python and SQLite, with 188 witness checks | 10 min |
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
-| Make a beat out of rows | [Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy), or the [beat maker](modules/groovy/README.md) and the [full Groovy studio](modules/groovy/loft/README.md) on their own, opened from disk | 5 min |
+| Make music out of rows | [Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy), or the [beat maker](modules/groovy/README.md) and the [full Groovy studio](modules/groovy/loft/README.md) on their own, opened from disk | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |
 | Use your own AI with it | [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a model on your own computer, or a cloud model with your own key, right in Studio's ask box | 5 min |
 | Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed, and where "process, not models" is truest | 5 min |
 | Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
+| See how it got here | [The history](modules/history/README.md): a dated timeline of ideas, rules and discoveries, and each ask traced to its pull requests, the checks that ran and what slowed it down | 15 min |
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
 | Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 

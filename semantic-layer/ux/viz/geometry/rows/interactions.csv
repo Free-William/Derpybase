@@ -1,0 +1,7 @@
+interaction,attaches,why
+tooltip,wire,"DV.wire: one tooltip with the value, its state and reasons, for every mark."
+keyboard,wire,"DV.wire: the chart is one tab stop; arrows walk the marks; a live region reads each one."
+drill,wire,"DV.wire: click or Enter on a mark opens the rows behind it."
+legend,wire,"Legend chips highlight one series and fade the rest; nothing is removed."
+lift,css,"Hover and focus lift the mark (scale and glow), off under prefers-reduced-motion."
+drag_value,rowdrag,"Drag a mark's value with the pointer or Shift+arrows; the layers that use v are re-evaluated live, and the caller owns the rows (same contract as DV.editable)."

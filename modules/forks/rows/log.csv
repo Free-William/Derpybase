@@ -1101,3 +1101,88 @@ at,by,item,attr,value
 2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,depth,named
 2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,result,Each planner drifts on its own (the 3 conflicts above)
 2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,verdict,data
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,ask,How should a mark made of rows say where its shapes go?
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,where,branch:claude/geometry-rows
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,stakes,reversible
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,status,open
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,label,"Channel formulas in rows (x1=x; r=min(9, bw/5)), compiled by a small safe evaluator that refuses unknown names at load"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,depth,built
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,label,"A fixed encoding vocabulary (x: band(dim), y: linear(measure)), Vega-Lite style, no formulas"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,depth,sketched
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,label,"JavaScript snippets in rows, run with eval/new Function"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,depth,named
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,label,SVG path templates with {placeholders}
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,depth,sketched
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,chose,formulas
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,why,"Formulas reach shapes an encoding list can't (a ribbon inset by a node radius, a label on the rim) while staying rows: every name is checked when the rows load and nothing outside the layer's names is reachable; 10 escape attempts are witnesses in test_geometry.js"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,status,chosen
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,verdict,chosen
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,verdict,saved
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,revisit_if,people other than agents write marks often and formulas prove hard to read; an encoding list could compile to formulas
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,verdict,dropped
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,verdict,data
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,ask,"Where do curves (sigmoid, bezier, splines) come from?"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,where,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,stakes,reversible
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,status,open
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,label,"Parametric families in code (linear, step, smoothstep, sigmoid, bezier, power) plus an expr family that takes any formula in t"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,depth,built
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,label,Every curve a formula row; no families
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,depth,tried
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,label,"Splines from control-point lists in rows (Catmull-Rom, monotone)"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,depth,named
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,chose,families-plus-expr
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,why,"Families validate their parameters at load and are exact (bezier is solved, sigmoid rescaled to hit 0 and 1); the raw logistic as a formula row misses its ends (0.007, 0.993), kept as logistic_expr to show it; expr keeps the variety open-ended"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,status,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,verdict,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/expr-only,verdict,data
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/control-points,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/control-points,revisit_if,someone wants a hand-drawn curve or a monotone line through data points
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,ask,"Should the code marks (bar, line, treemap...) move into rows now?"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,where,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,stakes,reversible
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,status,open
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,label,Rows marks sit beside the code marks; a rows mark may not take a code mark's name
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,depth,built
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,label,Port each code mark's check() to needs rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,depth,tried
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,label,Replace heatRed/heatBlue/seqP with ramp rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,depth,tried
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,label,Port every mark's drawing to layers
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,depth,sketched
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,chose,beside
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,why,"Fold in by evidence, not by faith: treemap's check as needs rows agrees with the code on 7 cases and the three ramp rows are byte-identical to the code, so those are the next moves; full drawing ports wait for ghost, reference lines, facets and crosshair to have row forms"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,status,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,verdict,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,revisit_if,"after this lands: port all check()s, keep the code check as a parity test for one round"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,revisit_if,viz.js can load the rows bundle in Studio (embed.py)
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-existing/port-all,verdict,saved
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-existing/port-all,revisit_if,"ghost, reference lines, facets and crosshair have row forms"
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,ask,How does a rows mark get direct manipulation?
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,where,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,stakes,reversible
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,open
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,label,drag_value interaction row: re-run the cell's layer formulas with the new value and copy the attributes onto the live nodes
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,depth,built
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,label,Extend DV.editable with a placer per primitive
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,depth,sketched
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,chose,reevaluate
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,why,"Any mark that reads v gets dragging for free (the lollipop's stick follows its head with no drag code of its own); nodes stay, so keyboard focus survives"
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,chosen
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,verdict,chosen
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,verdict,data

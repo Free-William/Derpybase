@@ -1,0 +1,8 @@
+mark,n,primitive,each,role,curve,bind,style,why
+lollipop,1,line,cell,deco,,"x1=x; y1=y0; x2=x; y2=y; width=2.4",stroke=color,"The stick, from the baseline to the value."
+lollipop,2,circle,cell,mark,,"cx=x; cy=y; r=min(9, max(4, bw/5))",fill=color,"The head: the mark that carries the tooltip, the focus ring and the drag."
+bump,1,ribbon,pair,deco,sigmoid,"x0=xa+rr; y0=ya; x1=xb-rr; y1=yb; w0=7; w1=7",fill=color; opacity=0.82,"An S-shaped band between one period's rank and the next."
+bump,2,circle,cell,mark,,"cx=x; cy=y; r=rr",fill=color,"The node at each rank; carries the tooltip."
+bump,3,text,cell,deco,,"x=x; y=y+3.6; s=rank; size=10.5; anchor='middle'",fill=#fff,"The rank inside the node."
+rose,1,arc,cell,mark,,"cx=cx; cy=cy; r0=4; r1=r; a0=a0+0.012; a1=a1-0.012",fill=xcolor; opacity=0.9,"One wedge per category; the radius is on a square-root scale so area carries the value."
+rose,2,text,cell,deco,,"x=cx+sin(am)*(rmax+14); y=cy-cos(am)*(rmax+14)+4; s=label; size=10.5; anchor='middle'",fill=#45454d,"The category name outside the rim."

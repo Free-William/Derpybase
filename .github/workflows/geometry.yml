@@ -1,0 +1,20 @@
+name: geometry (marks made of rows)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/viz/**", ".github/workflows/geometry.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/viz/**", ".github/workflows/geometry.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Engine checks (viz.js)
+        run: node semantic-layer/ux/viz/test_viz.js
+      - name: Rows marks checks
+        run: node semantic-layer/ux/viz/geometry/test_geometry.js
+      - name: Rows marks mutations
+        run: node semantic-layer/ux/viz/geometry/mutations.js

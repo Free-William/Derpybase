@@ -40,6 +40,7 @@ import os
 import re
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -167,14 +168,10 @@ def mirror(root, folder_rel, targets):
         build_tree(root, folder_rel, targets, tmp)
         yield tmp
     finally:
-        for here, dirs, files in os.walk(tmp, topdown=True, followlinks=False):
-            for name in list(dirs) + files:
-                p = os.path.join(here, name)
-                if is_link(p):
-                    unlink(p)
-                    if name in dirs:
-                        dirs.remove(name)
-        shutil.rmtree(tmp, ignore_errors=True)
+        try:
+            _force_remove(tmp)
+        except OSError:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 def build_tree(root, folder_rel, targets, tmp):
@@ -245,11 +242,42 @@ def _file_digest(path):
     return h.digest()
 
 
+def _file_meta(st):
+    return (st.st_size, st.st_mtime_ns, st.st_ctime_ns, stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid, st.st_ino)
+
+
+def _dir_meta(st):
+    return (stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
+
+
+def _ensure_dir_accessible(path):
+    try:
+        st = os.lstat(path)
+        mode = stat.S_IMODE(st.st_mode)
+        if os.name != "nt" and (mode & 0o700) != 0o700:
+            os.chmod(path, mode | 0o700)
+    except OSError:
+        pass
+
+
+def _restore_dir_meta(path, meta):
+    exp_mode, exp_uid, exp_gid = meta
+    st = os.lstat(path)
+    if (st.st_uid, st.st_gid) != (exp_uid, exp_gid) and hasattr(os, "chown"):
+        try:
+            os.chown(path, exp_uid, exp_gid)
+        except OSError:
+            pass
+    if stat.S_IMODE(st.st_mode) != exp_mode:
+        os.chmod(path, exp_mode)
+
+
 def _snapshot_tree(tmp):
-    """Record every dir and file in a copied temp tree so copy-fallback runs reset all writable paths."""
-    dirs = set()
+    """Record every dir and file (including permissions and ownership) so copy-fallback runs reset all writable paths."""
+    dirs = {}
     files = {}
     recent = time.time_ns() - 5_000_000_000
+    root_meta = _dir_meta(os.lstat(tmp))
     stack = [("", tmp)]
     while stack:
         rel_dir, cur = stack.pop()
@@ -258,17 +286,17 @@ def _snapshot_tree(tmp):
                 rel = os.path.join(rel_dir, e.name) if rel_dir else e.name
                 if is_link(e.path):
                     continue
+                st = e.stat(follow_symlinks=False)
                 if e.is_dir(follow_symlinks=False):
-                    dirs.add(rel)
+                    dirs[rel] = _dir_meta(st)
                     stack.append((rel, e.path))
                 else:
-                    st = e.stat(follow_symlinks=False)
-                    files[rel] = (st.st_size, st.st_mtime_ns)
+                    files[rel] = _file_meta(st)
     # Content-hash small trees completely, plus any file touched near snapshot time (guards coarse mtime ticks)
     hash_all = len(files) <= 200
     digests = {rel: _file_digest(os.path.join(tmp, rel))
-               for rel, (_sz, mt) in files.items() if hash_all or mt >= recent}
-    return {"dirs": dirs, "files": files, "digests": digests}
+               for rel, meta in files.items() if hash_all or meta[1] >= recent}
+    return {"root_meta": root_meta, "dirs": dirs, "files": files, "digests": digests}
 
 
 def _force_remove(path):
@@ -277,8 +305,29 @@ def _force_remove(path):
         unlink(path)
         return
     if os.path.isdir(path):
+        _ensure_dir_accessible(path)
+        for here, dirs, files in os.walk(path, topdown=True, followlinks=False):
+            _ensure_dir_accessible(here)
+            for name in list(dirs) + files:
+                p = os.path.join(here, name)
+                if is_link(p):
+                    unlink(p)
+                    if name in dirs:
+                        dirs.remove(name)
+                elif name in dirs:
+                    _ensure_dir_accessible(p)
+
         def _fix(fn, p, _exc):
-            os.chmod(p, 0o700)
+            parent = os.path.dirname(p)
+            if parent and os.path.isdir(parent):
+                try:
+                    os.chmod(parent, 0o700)
+                except OSError:
+                    pass
+            try:
+                os.chmod(p, 0o700)
+            except OSError:
+                pass
             fn(p)
         kw = {"onexc": _fix} if sys.version_info >= (3, 12) else {"onerror": _fix}
         shutil.rmtree(path, **kw)
@@ -286,11 +335,17 @@ def _force_remove(path):
         try:
             os.unlink(path)
         except PermissionError:
+            parent = os.path.dirname(path)
+            if parent and os.path.isdir(parent):
+                try:
+                    os.chmod(parent, 0o700)
+                except OSError:
+                    pass
             os.chmod(path, 0o600)
             os.unlink(path)
 
 
-def _restore_file(src, dst):
+def _restore_file(src, dst, exp_uid=None, exp_gid=None):
     parent = os.path.dirname(dst)
     os.makedirs(parent, exist_ok=True)
     if os.path.lexists(dst):
@@ -300,6 +355,13 @@ def _restore_file(src, dst):
     except PermissionError:
         os.chmod(parent, 0o700)
         shutil.copy2(src, dst)
+    if exp_uid is not None and exp_gid is not None and hasattr(os, "chown"):
+        st = os.lstat(dst)
+        if (st.st_uid, st.st_gid) != (exp_uid, exp_gid):
+            try:
+                os.chown(dst, exp_uid, exp_gid)
+            except OSError:
+                pass
 
 
 def _reset_tree(root, tmp, snap, force=()):
@@ -311,9 +373,11 @@ def _reset_tree(root, tmp, snap, force=()):
     seen_dirs = set()
     seen_files = set()
 
+    _ensure_dir_accessible(tmp)
     stack = [("", tmp)]
     while stack:
         rel_dir, cur = stack.pop()
+        _ensure_dir_accessible(cur)
         with os.scandir(cur) as it:
             entries = list(it)
         for e in entries:
@@ -326,6 +390,7 @@ def _reset_tree(root, tmp, snap, force=()):
                     _force_remove(e.path)
                 else:
                     seen_dirs.add(rel)
+                    _ensure_dir_accessible(e.path)
                     stack.append((rel, e.path))
             else:
                 if rel not in expected_files:
@@ -333,21 +398,26 @@ def _reset_tree(root, tmp, snap, force=()):
                     continue
                 seen_files.add(rel)
                 st = e.stat(follow_symlinks=False)
-                changed = rel in force_set or (st.st_size, st.st_mtime_ns) != expected_files[rel]
+                exp = expected_files[rel]
+                changed = rel in force_set or _file_meta(st) != exp
                 if not changed and rel in digests:
                     changed = _file_digest(e.path) != digests[rel]
                 if changed:
-                    _restore_file(os.path.join(root, rel), e.path)
-                    st2 = os.lstat(e.path)
-                    expected_files[rel] = (st2.st_size, st2.st_mtime_ns)
+                    _restore_file(os.path.join(root, rel), e.path, exp_uid=exp[4], exp_gid=exp[5])
+                    expected_files[rel] = _file_meta(os.lstat(e.path))
 
-    for rel in sorted(expected_dirs - seen_dirs, key=lambda p: p.count(os.sep)):
+    for rel in sorted(expected_dirs.keys() - seen_dirs, key=lambda p: p.count(os.sep)):
         os.makedirs(os.path.join(tmp, rel), exist_ok=True)
     for rel in sorted(expected_files.keys() - seen_files):
         dst = os.path.join(tmp, rel)
-        _restore_file(os.path.join(root, rel), dst)
-        st2 = os.lstat(dst)
-        expected_files[rel] = (st2.st_size, st2.st_mtime_ns)
+        exp = expected_files[rel]
+        _restore_file(os.path.join(root, rel), dst, exp_uid=exp[4], exp_gid=exp[5])
+        expected_files[rel] = _file_meta(os.lstat(dst))
+    # Restore directory permissions and ownership bottom-up so read-only dirs do not block child restores
+    for rel in sorted(expected_dirs, key=lambda p: p.count(os.sep), reverse=True):
+        _restore_dir_meta(os.path.join(tmp, rel), expected_dirs[rel])
+    if "root_meta" in snap:
+        _restore_dir_meta(tmp, snap["root_meta"])
 
 
 def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None, snapshot=None):

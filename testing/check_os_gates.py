@@ -50,9 +50,16 @@ def check_lf(path):
     return crlf == 0, crlf
 
 
+def has_lf_check(row):
+    """True when a gate row declares line_endings=lf with a non-empty check_path."""
+    return row["line_endings"] == "lf" and bool((row.get("check_path") or "").strip())
+
+
 def run_gate(row, repo=REPO, timeout=600, lf_only=False):
     """Run one os-gates.csv row and verify any LF line-ending check_path."""
     t0 = time.monotonic()
+    if lf_only and not has_lf_check(row):
+        return False, "gate has no LF check_path", time.monotonic() - t0
     if not lf_only:
         cmd = [sys.executable if w == "python" else w for w in shlex.split(row["command"])]
         cwd = Path(repo) / row["cwd"]
@@ -66,7 +73,7 @@ def run_gate(row, repo=REPO, timeout=600, lf_only=False):
             msg = tail[-1][:140] if tail else ("exit %d" % r.returncode)
             return False, "exit %d: %s" % (r.returncode, msg), time.monotonic() - t0
     check_path = (row.get("check_path") or "").strip()
-    if check_path and row["line_endings"] == "lf":
+    if has_lf_check(row):
         p = Path(repo) / check_path
         if not p.exists():
             return False, "missing check_path %s" % check_path, time.monotonic() - t0
@@ -100,6 +107,8 @@ def main(argv=None):
     if a.only:
         want = set(a.only)
         rows = [r for r in rows if r["id"] in want]
+    if a.check_lf_only:
+        rows = [r for r in rows if has_lf_check(r)]
     if a.list:
         for r in rows:
             need = ("  needs=" + r["needs"]) if (r.get("needs") or "").strip() else ""

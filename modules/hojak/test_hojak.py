@@ -32,8 +32,8 @@ class Marks(unittest.TestCase):
 
     def test_small_sizes_drop_fine_parts(self):
         mark = next(m for m in REAL("marks") if m["mark"] == "seal-favicon")
-        self.assertNotIn("M25 63 L5 60", hojak.render(mark, "light", px=16))      # whiskers gone at 16 px
-        self.assertIn("M25 63 L5 60", hojak.render(mark, "light", px=512))        # and back at 512
+        self.assertNotIn("M27 63 L5 59", hojak.render(mark, "light", px=16))      # whiskers gone at 16 px
+        self.assertIn("M27 63 L5 59", hojak.render(mark, "light", px=512))        # and back at 512
 
     def test_reduced_motion_respected(self):
         mark = next(m for m in REAL("marks") if m.get("animate") == "yes")

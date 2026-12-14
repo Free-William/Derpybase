@@ -245,6 +245,18 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
 
 
 def tick(cfg, derpy_home, work=None, now=None):
+    """One check. Only one runs at a time on a computer: a check that finds another still running leaves it be
+    (overlapping checks wrote one file number twice and forked box-derpy's chain, 2026-12-12)."""
+    S = sb()
+    Path(derpy_home).mkdir(parents=True, exist_ok=True)
+    try:
+        with S._Lock(str(Path(derpy_home) / "link-tick.lock"), wait=0, stale=3600):
+            return _tick(cfg, derpy_home, work, now)
+    except TimeoutError:
+        return {"did": [], "skipped": "another check is still running"}
+
+
+def _tick(cfg, derpy_home, work=None, now=None):
     global BUS_HOME
     S = sb()
     BUS_HOME = str(derpy_home)

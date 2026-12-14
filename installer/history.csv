@@ -1,0 +1,2 @@
+part,from,to,older_than_days,why
+bus,the link folder,history/bus,3,"Every check folds the whole bus; at about 2,000 files a five-minute check took an hour (Antigravity on DERPY, 2026-12-13). Files a box's checkpoint already holds move here once they are this old; each writer's newest file stays. A box with no checkpoint still reads them here."

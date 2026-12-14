@@ -29,6 +29,7 @@ ai,workflow
 ai,handover
 ai,forks
 ai,terrain
+ai,deck
 ai,history
 ai,common-tongue
 ai,switchboard

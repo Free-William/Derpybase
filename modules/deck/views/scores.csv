@@ -26,6 +26,7 @@ process-log,build,none,0.500,0.0,0.0,0
 get-derpy,build,none,0.500,0.0,0.0,0
 rows-over-code,build,strong,0.778,0.5,0.5,0
 rowkit-typecheck,build,none,0.600,0.5,0.5,0
+async-tasks,build,none,0.500,0.0,0.0,0
 decision-forks,build-ux,none,0.545,0.2,0.0,0
 explore-forks,build-ux,none,0.500,0.0,0.0,0
 terrain-walk,build-ux,some,0.762,1.2,1.0,1
@@ -53,6 +54,7 @@ process-log,build-ux,none,0.500,0.0,0.0,0
 get-derpy,build-ux,none,0.500,0.0,0.0,0
 rows-over-code,build-ux,none,0.545,0.2,0.0,0
 rowkit-typecheck,build-ux,none,0.545,0.2,0.0,0
+async-tasks,build-ux,none,0.500,0.0,0.0,0
 decision-forks,build-code-to-data,none,0.545,0.2,0.0,0
 explore-forks,build-code-to-data,none,0.500,0.0,0.0,0
 terrain-walk,build-code-to-data,none,0.583,0.4,0.0,0
@@ -80,6 +82,7 @@ process-log,build-code-to-data,none,0.500,0.0,0.0,0
 get-derpy,build-code-to-data,none,0.500,0.0,0.0,0
 rows-over-code,build-code-to-data,strong,0.800,1.0,1.0,1
 rowkit-typecheck,build-code-to-data,strong,0.800,1.0,1.0,1
+async-tasks,build-code-to-data,none,0.500,0.0,0.0,0
 decision-forks,uncertain-idea,some,0.688,0.2,0.0,0
 explore-forks,uncertain-idea,strong,0.750,0.0,0.0,0
 terrain-walk,uncertain-idea,none,0.583,0.4,0.0,0
@@ -107,6 +110,7 @@ process-log,uncertain-idea,none,0.500,0.0,0.0,0
 get-derpy,uncertain-idea,none,0.500,0.0,0.0,0
 rows-over-code,uncertain-idea,none,0.545,0.2,0.0,0
 rowkit-typecheck,uncertain-idea,none,0.545,0.2,0.0,0
+async-tasks,uncertain-idea,none,0.500,0.0,0.0,0
 decision-forks,choice-costly,strong,0.800,1.0,1.0,1
 explore-forks,choice-costly,none,0.500,0.0,0.0,0
 terrain-walk,choice-costly,none,0.583,0.4,0.0,0
@@ -134,6 +138,7 @@ process-log,choice-costly,none,0.500,0.0,0.0,0
 get-derpy,choice-costly,none,0.500,0.0,0.0,0
 rows-over-code,choice-costly,none,0.545,0.2,0.0,0
 rowkit-typecheck,choice-costly,none,0.545,0.2,0.0,0
+async-tasks,choice-costly,none,0.500,0.0,0.0,0
 decision-forks,next-steps,none,0.545,0.2,0.0,0
 explore-forks,next-steps,none,0.500,0.0,0.0,0
 terrain-walk,next-steps,strong,0.808,1.2,1.0,1
@@ -161,6 +166,7 @@ process-log,next-steps,none,0.500,0.0,0.0,0
 get-derpy,next-steps,none,0.500,0.0,0.0,0
 rows-over-code,next-steps,none,0.545,0.2,0.0,0
 rowkit-typecheck,next-steps,none,0.545,0.2,0.0,0
+async-tasks,next-steps,joker,0.500,0.0,0.0,0
 decision-forks,correctness,none,0.545,0.2,0.0,0
 explore-forks,correctness,none,0.500,0.0,0.0,0
 terrain-walk,correctness,none,0.583,0.4,0.0,0
@@ -188,6 +194,7 @@ process-log,correctness,none,0.500,0.0,0.0,0
 get-derpy,correctness,none,0.500,0.0,0.0,0
 rows-over-code,correctness,none,0.545,0.2,0.0,0
 rowkit-typecheck,correctness,some,0.688,0.2,0.0,0
+async-tasks,correctness,none,0.500,0.0,0.0,0
 decision-forks,docs-cold,none,0.545,0.2,0.0,0
 explore-forks,docs-cold,none,0.500,0.0,0.0,0
 terrain-walk,docs-cold,none,0.583,0.4,0.0,0
@@ -215,6 +222,7 @@ process-log,docs-cold,none,0.500,0.0,0.0,0
 get-derpy,docs-cold,none,0.500,0.0,0.0,0
 rows-over-code,docs-cold,none,0.545,0.2,0.0,0
 rowkit-typecheck,docs-cold,none,0.545,0.2,0.0,0
+async-tasks,docs-cold,none,0.500,0.0,0.0,0
 decision-forks,naming-vocab,none,0.545,0.2,0.0,0
 explore-forks,naming-vocab,none,0.500,0.0,0.0,0
 terrain-walk,naming-vocab,none,0.583,0.4,0.0,0
@@ -242,6 +250,7 @@ process-log,naming-vocab,none,0.500,0.0,0.0,0
 get-derpy,naming-vocab,none,0.500,0.0,0.0,0
 rows-over-code,naming-vocab,none,0.545,0.2,0.0,0
 rowkit-typecheck,naming-vocab,none,0.545,0.2,0.0,0
+async-tasks,naming-vocab,none,0.500,0.0,0.0,0
 decision-forks,voice-persona,none,0.545,0.2,0.0,0
 explore-forks,voice-persona,none,0.500,0.0,0.0,0
 terrain-walk,voice-persona,none,0.583,0.4,0.0,0
@@ -269,6 +278,7 @@ process-log,voice-persona,none,0.500,0.0,0.0,0
 get-derpy,voice-persona,none,0.500,0.0,0.0,0
 rows-over-code,voice-persona,none,0.545,0.2,0.0,0
 rowkit-typecheck,voice-persona,none,0.545,0.2,0.0,0
+async-tasks,voice-persona,none,0.500,0.0,0.0,0
 decision-forks,long-run,none,0.545,0.2,0.0,0
 explore-forks,long-run,none,0.500,0.0,0.0,0
 terrain-walk,long-run,none,0.583,0.4,0.0,0
@@ -296,6 +306,7 @@ process-log,long-run,strong,0.750,0.0,0.0,0
 get-derpy,long-run,some,0.667,0.0,0.0,0
 rows-over-code,long-run,none,0.545,0.2,0.0,0
 rowkit-typecheck,long-run,none,0.545,0.2,0.0,0
+async-tasks,long-run,strong,0.750,0.0,0.0,0
 decision-forks,budget-tight,none,0.545,0.2,0.0,0
 explore-forks,budget-tight,none,0.500,0.0,0.0,0
 terrain-walk,budget-tight,none,0.583,0.4,0.0,0
@@ -323,3 +334,4 @@ process-log,budget-tight,none,0.500,0.0,0.0,0
 get-derpy,budget-tight,none,0.500,0.0,0.0,0
 rows-over-code,budget-tight,none,0.545,0.2,0.0,0
 rowkit-typecheck,budget-tight,none,0.545,0.2,0.0,0
+async-tasks,budget-tight,some,0.667,0.0,0.0,0

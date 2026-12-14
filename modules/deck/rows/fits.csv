@@ -37,3 +37,6 @@ rows-over-code,build-code-to-data,strong,observed,"329 findings surveyed; campai
 rows-over-code,build,strong,proposed,"Rows are visible from the database; code can hide problems",playbook U6
 rowkit-typecheck,build-code-to-data,strong,observed,"Found 4 lossy round trips",PR 300
 rowkit-typecheck,correctness,some,observed,"A lossy round trip now fails CI",PR 300
+async-tasks,long-run,strong,proposed,"Box jobs ran overnight over the bus with no one waiting",file:modules/tasks/README.md
+async-tasks,budget-tight,some,proposed,"Hands work to whichever box or family has budget",playbook P34
+async-tasks,next-steps,joker,proposed,"Terrain walks as claimable tasks: why not both?",Will 2026-12-14 05:55Z

@@ -2,24 +2,24 @@
 
 <!-- Drawn from modules/deck/rows by deck.py build. Change the rows and rerun; don't edit this file. -->
 
-27 cards in 7 families, 12 situations, 21 trials. Each situation deals its best cards on evidence plus a joker from outside the favourites, leaning to rookies, so new ideas keep getting played and tested.
+28 cards in 7 families, 12 situations, 21 trials. Each situation deals its best cards on evidence plus a joker from outside the favourites, leaning to rookies, so new ideas keep getting played and tested.
 
 ## Hands
 
-| Situation | Hand (score, trials here) | Joker |
-|---|---|---|
-| **Building something** | Data first; code last (0.78, 0); Challenge rounds (0.72, 1); Feed, don't block (0.69, 0) | Sandbox first (rookie) |
-| **Building a UX people touch** | Usability floor probe (0.80, 1); Human-like scripts (0.80, 1); Walk the terrain (0.76, 1) | Numbered process log (rookie) |
-| **Moving behaviour from code into rows** | Data first; code last (0.80, 1); Common Tongue (0.80, 1); Typed rows + round-trip check (0.80, 1) | One voice per community (rookie) |
-| **A risky or uncertain idea** | Try it on its own branch (0.75, 0); Decision forks (0.69, 0) | Cross contexts on purpose (rookie) |
-| **A choice that is costly or hard to undo** | Decision forks (0.80, 1); Every family's take side by side (0.76, 0); Use our human's brain for what needs it (0.75, 0) | Sandbox first (rookie) |
-| **Finding what comes next** | Walk the terrain (0.81, 1); Little models name and a stronger one trims (0.80, 1); Cross contexts on purpose (0.62, 1) | Sandbox first (rookie) |
-| **Checking a claim or code is right** | Deliberate breaks (0.80, 1); Hostile readers with a second family (0.80, 1); Typed rows + round-trip check (0.69, 0) | One voice per community (rookie) |
-| **Writing for a cold reader** | Blind cold readers (0.83, 2); Every family's take side by side (0.75, 1); Challenge rounds (0.66, 0) | Get Derpy at session start (rookie) |
-| **Words that mean two things** | Did you mean? (0.80, 1); Common Tongue (0.69, 0) | Try it on its own branch (rookie) |
-| **Giving an agent or home a voice** | One voice per community (0.75, 0); Hearth interprets (0.67, 0); Character sheets as a voice test (0.67, 0) | Numbered process log (rookie) |
-| **Keeping long work on course** | Fresh focused threads + recycled coordinator (0.80, 1); Numbered process log (0.75, 0); Get Derpy at session start (0.67, 0) | Use our human's brain for what needs it (rookie) |
-| **Scarce frontier tokens** | Feed, don't block (0.80, 1); Little models name and a stronger one trims (0.76, 0) | Hearth interprets (rookie) |
+| Situation | Hand (score, trials here) | Joker | Combo never tried |
+|---|---|---|---|
+| **Building something** | Data first; code last (0.78, 0); Challenge rounds (0.72, 1); Feed, don't block (0.69, 0) | Sandbox first (rookie) | Data first; code last + Hearth interprets |
+| **Building a UX people touch** | Usability floor probe (0.80, 1); Human-like scripts (0.80, 1); Walk the terrain (0.76, 1) | Numbered process log (rookie) | Usability floor probe + Sandbox first |
+| **Moving behaviour from code into rows** | Data first; code last (0.80, 1); Common Tongue (0.80, 1); Typed rows + round-trip check (0.80, 1) | One voice per community (rookie) | Typed rows + round-trip check + Get Derpy at session start |
+| **A risky or uncertain idea** | Try it on its own branch (0.75, 0); Decision forks (0.69, 0) | Cross contexts on purpose (rookie) | Try it on its own branch + Asynchronous task workflow |
+| **A choice that is costly or hard to undo** | Decision forks (0.80, 1); Every family's take side by side (0.76, 0); Use our human's brain for what needs it (0.75, 0) | Sandbox first (rookie) | Decision forks + One voice per community |
+| **Finding what comes next** | Walk the terrain (0.81, 1); Little models name and a stronger one trims (0.80, 1); Cross contexts on purpose (0.62, 1) | Asynchronous task workflow (rookie) | Walk the terrain + Numbered process log |
+| **Checking a claim or code is right** | Deliberate breaks (0.80, 1); Hostile readers with a second family (0.80, 1); Typed rows + round-trip check (0.69, 0) | One voice per community (rookie) | Typed rows + round-trip check + Character sheets as a voice test |
+| **Writing for a cold reader** | Blind cold readers (0.83, 2); Every family's take side by side (0.75, 1); Challenge rounds (0.66, 0) | Get Derpy at session start (rookie) | Every family's take side by side + Asynchronous task workflow |
+| **Words that mean two things** | Did you mean? (0.80, 1); Common Tongue (0.69, 0) | Try it on its own branch (rookie) | Common Tongue + Hearth interprets |
+| **Giving an agent or home a voice** | One voice per community (0.75, 0); Hearth interprets (0.67, 0); Character sheets as a voice test (0.67, 0) | Numbered process log (rookie) | One voice per community + Get Derpy at session start |
+| **Keeping long work on course** | Fresh focused threads + recycled coordinator (0.80, 1); Numbered process log (0.75, 0); Asynchronous task workflow (0.75, 0) | Get Derpy at session start (rookie) | Asynchronous task workflow + Hearth interprets |
+| **Scarce frontier tokens** | Feed, don't block (0.80, 1); Little models name and a stronger one trims (0.76, 0); Asynchronous task workflow (0.67, 0) | Hearth interprets (rookie) | Asynchronous task workflow + Character sheets as a voice test |
 
 ## Cards
 
@@ -59,6 +59,7 @@
 - **Little models alone** (`little-alone`, 1 trials): A local small model does the task with no stronger pass. Home: modules/terrain/rows/branch_reviews.csv.
 - **Use our human's brain for what needs it** (`human-brain`, 0 trials): Route what an agent can do; bring our human judgment, sign-offs, taste. Home: playbook U2.
 - **Sandbox first** (`sandbox-first`, 0 trials): Before escalating, ask whether a disposable VM or container can do it. Home: playbook P27.
+- **Asynchronous task workflow** (`async-tasks`, 0 trials): Work, asks and hand-offs as rows on the switchboard bus and the Tasks log; agents claim, hand off and pick up across boxes without waiting on each other. Home: modules/tasks + modules/switchboard.
 
 **memory**: What carries between sessions: logs, rows, fresh threads, boot pages
 
@@ -73,4 +74,4 @@
 
 ## Checks
 
-- D6 note: 27 rookies: jokers lean their way: decision-forks, explore-forks, terrain-walk, human-scripts, context-crossing, challenge-rounds, side-by-side, hostile-readers, blind-readers, mutation-breaks, usability-floor, gamer-check, community-voices, hearth-interprets, ttrpg-voices, common-tongue, did-you-mean, feed-dont-block, little-trimmed, little-alone, human-brain, sandbox-first, fresh-threads, process-log, get-derpy, rows-over-code, rowkit-typecheck
+- D6 note: 28 rookies: jokers lean their way: decision-forks, explore-forks, terrain-walk, human-scripts, context-crossing, challenge-rounds, side-by-side, hostile-readers, blind-readers, mutation-breaks, usability-floor, gamer-check, community-voices, hearth-interprets, ttrpg-voices, common-tongue, did-you-mean, feed-dont-block, little-trimmed, little-alone, human-brain, sandbox-first, fresh-threads, process-log, get-derpy, rows-over-code, rowkit-typecheck, async-tasks

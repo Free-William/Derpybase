@@ -105,7 +105,8 @@ function dealt(sit){document.querySelectorAll('th.sit button').forEach(b=>b.setA
  document.querySelectorAll('tr[data-s]').forEach(r=>r.classList.toggle('on',r.dataset.s===sit));
  const H=D.hands[sit];$('#htitle').textContent='Hand: '+sitName[sit].name;
  const cards=H.hand.map(x=>({...x,j:false})).concat(H.jokers.map(x=>({...x,j:true})));
- $('#hand').innerHTML=cards.map((x,i)=>{const c=cardName[x.card];return `<div class="c${x.j?' j':''}" style="animation-delay:${i*90}ms"><small>${x.j?'JOKER'+(x.rookie?' · rookie':''):c.family}</small><b>${c.name}</b><small>${c.does}</small><div class="meter"><i style="width:${Math.round(x.mean*100)}%"></i></div><small>score ${x.mean.toFixed(2)} · ${x.trials_here} trial(s) here</small></div>`}).join('')
+ $('#hand').innerHTML=cards.map((x,i)=>{const c=cardName[x.card];return `<div class="c${x.j?' j':''}" style="animation-delay:${i*90}ms"><small>${x.j?'JOKER'+(x.shelved?' · shelved, revisit if '+x.revisit_if:x.rookie?' · rookie':''):c.family}</small><b>${c.name}</b><small>${c.does}</small><div class="meter"><i style="width:${Math.round(x.mean*100)}%"></i></div><small>score ${x.mean.toFixed(2)} · ${x.trials_here} trial(s) here</small></div>`}).join('')
+  +H.combos.map(c=>`<div class="c j" style="animation-delay:${cards.length*90}ms"><small>COMBO · never played together</small><b>${c.cards.map(k=>cardName[k].name).join(' + ')}</b><small>Try both on this and log it with --with</small></div>`).join('')
   +(H.together.length?`<small>Played together before: ${H.together.map(t=>t.cards.map(k=>cardName[k].name).join(' + ')+' → '+t.outcome).join('; ')}</small>`:'');
  cards.forEach((x,i)=>setTimeout(()=>tick(x.j?'pin':'tap'),i*90))}
 document.querySelectorAll('th.sit button').forEach(b=>b.onclick=()=>dealt(b.dataset.s));

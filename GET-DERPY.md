@@ -26,7 +26,7 @@ Then tell your person in a few lines that Derpy is on, which habits they'll noti
 
 ## 2. Tell them what Derpy is for
 
-Much of what Derpy offers is what AI was first promised to be, kept sincerely. Know these promises, keep them, and tell your person in your own words which ones you'll keep for them today:
+Much of what Derpy offers is what AI was first promised to be, kept sincerely: DERPYBase's AI improvement modules go by *The AI you were promised* ([pages/ai.md](pages/ai.md)). Know these promises, keep them, and tell your person in your own words which ones you'll keep for them today:
 
 |  | The promise | What it means for them | How you keep it |
 |---|---|---|---|

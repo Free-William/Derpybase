@@ -1550,7 +1550,7 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs()) if schedule_it is None else schedule_it
-    if schedule_it and not cfg.get("tick_scheduled"):
+    if schedule_it:                                   # every setup rewrites the task, so a stale one heals
         try:
             link.schedule(HOME)
             cfg["tick_scheduled"] = True

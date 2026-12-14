@@ -1041,6 +1041,14 @@ class Link(unittest.TestCase):
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
 
+    def test_the_task_runs_the_installed_copy(self):
+        # an agent's worktree must not take over the task: the installed app wins when it's there
+        home = self.d / "inst"
+        self.assertEqual(self.c._task_command(home)[1], str(HERE / "derpy.py"))
+        (home / "app" / "installer").mkdir(parents=True)
+        (home / "app" / "installer" / "derpy.py").write_text("", "utf-8")
+        self.assertEqual(self.c._task_command(home)[1], str(home / "app" / "installer" / "derpy.py"))
+
 class LocalAI(unittest.TestCase):
     """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
 

@@ -1,0 +1,13 @@
+concept,says,source
+payer,"the payer: the health plan or state program that pays, such as Bluebonnet",terms.csv healthcare/payer
+plan,"the plan: one kind of cover a payer sells, such as PPO or HMO",bb_eligibility.csv plan_code
+practice,"the practice: the place, with all the doctors who work there",providers.csv practice
+provider,"the provider: one doctor or other person who gives care",providers.csv name
+claims,"claims: each bill counted once (the hybrids planner)",modules hybrids plan.js CONCEPTS
+claim_events,"claim events: each visit or stay counted once, with a voided bill not counted (the ask box)",semantic-layer/ux/app.html claim_events
+member,"members: each person counted once",modules hybrids plan.js CONCEPTS
+mm_any,"member months: each person counted once for every month they had cover, so one person can count many times",R-MM-ANY; semantic-layer/ux/app.html mm_any
+held,"held: the claims put on hold",modules hybrids plan.js CONCEPTS
+held_chains,"held chains: each chain of bills on hold counted once, however many bills it has",semantic-layer/ux/app.html held_chains
+er,"the emergency room: only care given there",modules hybrids plan.js CONCEPTS
+nodes.by=triage,"grouped by how urgent the emergency was (triage), as a picture of nodes",flow/core.js WORDS

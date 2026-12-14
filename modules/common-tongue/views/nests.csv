@@ -1,0 +1,21 @@
+child,parent,nests,witness
+day level,week level,yes,
+day level,month level,yes,
+day level,quarter level,yes,
+day level,year level,yes,
+week level,day level,no,2020-01-01 and 2020-01-02
+week level,month level,no,2020-01-27 and 2020-02-01
+week level,quarter level,no,2020-03-30 and 2020-04-01
+week level,year level,no,2020-12-28 and 2021-01-01
+month level,day level,no,2020-01-01 and 2020-01-02
+month level,week level,no,2020-01-01 and 2020-01-06
+month level,quarter level,yes,
+month level,year level,yes,
+quarter level,day level,no,2020-01-01 and 2020-01-02
+quarter level,week level,no,2020-01-01 and 2020-01-06
+quarter level,month level,no,2020-01-01 and 2020-02-01
+quarter level,year level,yes,
+year level,day level,no,2020-01-01 and 2020-01-02
+year level,week level,no,2020-01-01 and 2020-01-06
+year level,month level,no,2020-01-01 and 2020-02-01
+year level,quarter level,no,2020-01-01 and 2020-04-01

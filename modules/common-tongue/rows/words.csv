@@ -1,0 +1,32 @@
+word,op,takes,gives,says,example,why
+field,field,thing|name,text,the {2} of {1},"field(row{a=x},a) -> x","Reach into a row by its column; the column's plain name comes from the scope's terms, so the words say what the column means here."
+read date,read_date,text|form,day,{1} read as a day written {2},"read date(03/04/2024, us) -> 2024-03-04","Every source writes days its own way; the way is a context row, so one program reads all of them."
+day before,day_before,day,day,the day before {1},day before(2024-03-01) -> 2024-02-29,Half-open ends (the first day not covered) become the last covered day.
+later of,later_of,day|day,day,the later of {1} and {2},"later of(2024-01-05, 2024-01-01) -> 2024-01-05",Clip a start to a window.
+earlier of,earlier_of,day|day,day,the earlier of {1} and {2},"earlier of(2024-01-05, 2024-01-01) -> 2024-01-01",Clip an end to a window.
+days from,days_from,day|day,list of day,"every day from {1} to {2}, both of them counted","days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]","Spans are read day by day (spec 18.6): both ends are in, and a start after its end gives no days at all."
+month of,month_of,day,month,the month that {1} is in,month of(2024-02-29) -> 2024-02,"Calendar month, written year-month."
+week of,week_of,day,day,the Monday on or before {1},week of(2024-02-04) -> 2024-01-29,A week starts on Monday and is named by that Monday.
+quarter of,quarter_of,day,text,the quarter of the year that {1} is in,quarter of(2024-05-15) -> 2024-Q2,"Three months to a quarter, starting in January."
+year of,year_of,day,text,the year that {1} is in,year of(2024-05-15) -> 2024,Calendar year.
+day of month,day_of_month,month|number,day,day {2} of {1},"day of month(2024-02, 15) -> 2024-02-15","Name one day inside a month, such as the 15th."
+each,each,list|program,list,{2} for each of {1},"each([1,2], double) -> [2,4]","Do the same thing to every item; the thing done is a named program, so it has its own words."
+keep,keep,list|program,list,those of {1} for which {2},"keep([1,2,3], is odd) -> [1,3]",Keep only the items a test says yes to.
+put together,put_together,list,list,"all of {1} put together, each one only once","put together([[a,b],[b,c]]) -> [a,b,c]","When two spans cover the same day, the day counts once (F-E1)."
+once,once,list,list,"{1}, each one only once, earliest first","once([b,a,b]) -> [a,b]",Drop repeats and put things in order.
+count,count,list,number,how many there are in {1},"count([a,b]) -> 2",Count.
+group,group,list|program,groups,"{1} put into groups by {2}, earliest group first","group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}","Group things by a key, such as days by month."
+count each,count_each,groups,groups,how many there are in each group of {1},"count each({a:[x,y]}) -> {a:2}","Size of every group, such as covered days in each month."
+keys of,keys_of,groups,list,"the names of the groups in {1}, earliest first","keys of({a:[x],b:[y]}) -> [a,b]","The months that have at least one day, say."
+is one of,is_one_of,thing|list,yes or no,whether {1} is one of {2},"is one of(2024-02-15, [2024-02-15]) -> yes",Ask if a thing is in a list.
+is empty,is_empty,text,yes or no,whether {1} is empty,is empty('') -> yes,A blank field.
+is,is_same,thing|thing,yes or no,whether {1} is {2},"is(S, S) -> yes",Two things are the same.
+not,not_,yes or no,yes or no,the opposite of {1},not(yes) -> no,Turn a yes into a no.
+either,either,yes or no|thing|thing,thing,"{2} when {1}, and if not, {3}","either(yes, a, b) -> a",Choose between two things by a test.
+share out,share_out,number|groups,groups,"{1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again","share out(100, {a:1,b:2}) -> {a:34,b:66}",R-ALLOC-DAY version 2: money for a stay that runs over many months goes to each month by its days.
+first group,first_group,groups|number,groups,all {2} cents given to the earliest group of {1},"first group({a:1,b:2}, 100) -> {a:100}",R-ALLOC-ADMIT: all of it to the first month.
+last group,last_group,groups|number,groups,all {2} cents given to the latest group of {1},"last group({a:1,b:2}, 100) -> {b:100}",R-ALLOC-DISCH: all of it to the last month.
+always,always,thing,yes or no,"yes, whatever {1} is",always(x) -> yes,A test that lets everything through; a scope lower down can say otherwise.
+read cents,read_cents,text,number,{1} read as money in cents,read cents(28.05) -> 2805,"Money is kept in whole cents, so sharing it out adds up exactly."
+is before,is_before,day|day,yes or no,whether {1} is before {2},"is before(2024-03-05, 2024-03-06) -> yes",Compare two days.
+held when,held_when,yes or no|thing|text,thing,"{2}, but held with the note {3} when {1}","held when(yes, x, ""last day before first day"") -> held: last day before first day","Something that can't be worked out is held and named, never dropped or guessed (spec: holds)."

@@ -1,0 +1,6 @@
+concept,same_as,why
+encode.color=payer,payer,"The Flows planner's 'color by payer' names the payer; the colour is how it is drawn, not what it means."
+encode.color=status,claim_status,The Flows planner's 'color by status' names the claim status.
+nodes.by=specialty,specialty,The Flows planner's 'nodes by specialty' names the specialty.
+nodes.by=kind,kind,The Flows planner's 'nodes by kind' names the bill kind.
+bill_kind,kind,The ask box's bill_kind and the hybrids planner's kind are the same field (bill kind).

@@ -832,3 +832,143 @@ at,by,item,attr,value
 2026-12-13T18:08:15Z,claude/community-views,fork:community-view,why,Will 12-13 17:58Z: combine away. Neither version alone had both the sealed process trees and the matrix/workflow lenses; Antigravity credited on every piece taken
 2026-12-13T18:08:15Z,claude/community-views,fork:community-view,status,chosen
 2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,verdict,chosen
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,ask,How is a program in the plain-English language written down?
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,where,branch:claude/tongue
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,area,tongue
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,stakes,costly
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,status,open
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,label,One step per row: name = word(args); English rendered from each word's sentence pattern
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,depth,built
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,evidence,branch:claude/tongue
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,result,28/28 tests; every sentence reads back as its rows
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,label,Controlled English text is the source; rows parsed from it
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,depth,tried
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,evidence,branch:claude/tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,result,the round-trip parser already turns rendered sentences back into rows; hand-written sentences outside the patterns don't parse
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/expression-tree,label,Nested expression rows (a tree) instead of named steps
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/expression-tree,depth,sketched
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/commented-code,label,"Keep Python, add plain-English comments"
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/commented-code,depth,named
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/commented-code,result,comments drift from code; nothing checks them
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form,chose,step-rows
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form,why,Rows are the program and the English at once; named steps give every middle value a plain name a reader can follow
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form,status,chosen
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/step-rows,verdict,chosen
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,ask,How does data from higher up change what a program means and does?
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,where,branch:claude/tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,area,tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,stakes,costly
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,status,open
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,label,"Scope paths (healthcare/heronwood/eligibility) plus uses; programs, values and terms looked up most specific first"
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,depth,built
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,evidence,branch:claude/tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,result,member months written once matches the store builder for 3 payers; Heronwood's day-before end comes from one lower row
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/words-only,label,Context changes the wording (glossary) but never the behaviour
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/words-only,depth,sketched
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/words-only,result,can't express Heronwood's exclusive end or Bluebonnet's 2025 field rename
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/explicit-params,label,Pass every setting as an argument at every call
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/explicit-params,depth,named
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/explicit-params,result,"the meaning lives in the caller, not with the data it describes"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context,chose,scope-chain
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context,why,"Same program, different scope, different but traceable meaning; each value names its rule"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context,status,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context/scope-chain,verdict,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,ask,What is the limited plain-English core?
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,where,branch:claude/tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,area,tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,stakes,reversible
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,status,open
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,label,"A small house lexicon (~400 words) grown from need, plus terms defined in it per scope"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,depth,built
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,evidence,branch:claude/tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/basic-english,label,Ogden's Basic English 850 words as the base
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/basic-english,depth,named
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/no-lexicon,label,"Only fixed sentence patterns, no word list"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/no-lexicon,depth,named
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/no-lexicon,result,names and terms could use any jargon
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,chose,house-lexicon
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,why,Checkable today; a new word must be added on purpose or defined as a term
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,status,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,verdict,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,ask,What is the language called?
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,where,branch:claude/tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,area,tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,stakes,reversible
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,status,open
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/tongue,label,"Tongue (working name, after the common tongue conversation)"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/tongue,depth,built
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/common-tongue,label,Common Tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/common-tongue,depth,named
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/plainspeak,label,Plainspeak
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/plainspeak,depth,named
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/rowspeak,label,Rowspeak
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/rowspeak,depth,named
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name,chose,tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name,why,Working name only; a taste call for our human
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name,status,chosen
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/tongue,verdict,chosen
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,ask,What happens to money on a claim line whose last day is before its first?
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,where,branch:claude/tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,area,tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,stakes,costly
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,status,open
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/share-nothing,label,Share it over no days (the first version did this)
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/share-nothing,depth,tried
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/share-nothing,result,money silently vanished on BBL-000032-1; caught by the adds-up check
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,label,Hold it with a note (held when)
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,depth,built
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,evidence,branch:claude/tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,chose,hold
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,why,"Spec: unresolved things are held, not guessed or dropped"
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,status,chosen
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,verdict,chosen
+2026-12-13T21:26:34Z,claude/tongue,fork:tongue-form/english-source,verdict,saved
+2026-12-13T21:26:34Z,claude/tongue,fork:tongue-form/english-source,revisit_if,people want to write programs as sentences first: the parser is the start of that
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-form/expression-tree,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-form/expression-tree,revisit_if,programs get long and the named middle steps become noise
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-context/words-only,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-context/words-only,revisit_if,a domain wants explanations tailored with no risk to behaviour
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-core/basic-english,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-core/basic-english,revisit_if,"we want a core people may already know, or outside readers ask for one"
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/common-tongue,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/common-tongue,revisit_if,our human prefers it
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/plainspeak,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/plainspeak,revisit_if,our human prefers it
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/rowspeak,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/rowspeak,revisit_if,our human prefers it
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/tongue,evidence,branch:claude/tongue
+2026-12-13T21:26:36Z,claude/tongue,fork:tongue-backwards-line/share-nothing,evidence,branch:claude/tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,depth,built
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,evidence,branch:claude/tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,picked_by,will
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLR62eHBLAccxvyQXJasAM1q
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,human_pick,common-tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,human_why,People might have a bit too much fun with plain 'Tongue'
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,chose,common-tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,why,Our human's pick (2026-12-13 22:13Z)
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,status,chosen
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,verdict,chosen
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,verdict,saved
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,revisit_if,never mind the jokes
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,ask,"When a word means different things in different places (plans: payer or plan), what do we do?"
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,where,pr:298
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,area,tongue
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,stakes,costly
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,status,open
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,label,"Each planner keeps its own words as a scope; where scopes meet, ask 'did you mean?' with a real case, and keep the answer as the person's dialect"
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,depth,built
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,evidence,branch:claude/tongue
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,result,13 colliding phrases found in a shared vocabulary; 0 inside any one planner
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,label,"Merge the three planners into one vocabulary (code-into-data thread, fork:dic-vocab/one-vocabulary)"
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,depth,tried
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,evidence,branch:claude/data-in-code
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,result,merging turns 3 known collisions into 13 once names for the same meaning are joined
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,label,Pick one meaning per word and use it silently
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,depth,named
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,result,changes who or what gets counted with no one told
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,chose,scope-then-ask
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,why,People keep their own words; the data settles what can be settled and the rest is asked once
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,status,chosen
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,verdict,chosen
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,verdict,saved
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,revisit_if,the refine proposals show everyone reads a word the same way: then it joins one shared vocabulary

@@ -9,16 +9,18 @@ history command exports the event rows as CSV. The transition table lives in
 Run these commands from `modules/switchboard` using a fresh database:
 
 ```sh
-python3 ask_ids.py asks.sqlite wait demo/1 codex-derpy
+python3 ask_ids.py asks.sqlite wait demo/1 codex-derpy 0
 python3 ask_ids.py asks.sqlite history
-python3 ask_ids.py asks.sqlite ready demo/1 codex-derpy
+python3 ask_ids.py asks.sqlite ready demo/1 codex-derpy 1
 python3 ask_ids.py asks.sqlite run demo/1 codex-derpy 1 result.txt python3 -c "from pathlib import Path; Path('result.txt').write_text('ready')"
 python3 ask_ids.py asks.sqlite run demo/1 codex-derpy 1 result.txt python3 -c "raise SystemExit('duplicate launched')"
 python3 ask_ids.py asks.sqlite history
 ```
 
-Record `wait` when a prerequisite is unavailable, and `ready` once it is available. The
-second run returns status 2 and leaves the first receipt in place. Only pass a worker
+Record `wait` when a prerequisite is unavailable, and `ready` once it is available.
+Use attempt 0 before any event exists for the ask and recipient. The first recorded
+event opens attempt 1. Relay the attempt observed when the prerequisite was checked
+so a delayed event cannot change the state of a later attempt. The second run returns status 2 and leaves the first receipt in place. Only pass a worker
 command selected by the local caller. A zero exit is the worker's assertion that its
 receipt is ready. The runner records the supplied receipt reference.
 

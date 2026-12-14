@@ -1493,9 +1493,10 @@ def write_agent_files(quiet=False):
     WORK.mkdir(parents=True, exist_ok=True)
     for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
         (WORK / name).write_text(text, "utf-8")
-    # derpy publish for a container with no derpy in it (Codex in Docker sees it as /work/.derpy/publish.sh)
+    # derpy publish & mirror bridge for sandboxes with no derpy CLI (seen as /work/.derpy/ in Docker)
     (WORK / ".derpy").mkdir(exist_ok=True)
     (WORK / ".derpy" / "publish.sh").write_text((HERE / "publish.sh").read_text("utf-8"), "utf-8", newline="\n")
+    link.stage_mirror_bridge(WORK)
     if not quiet:
         ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
 
@@ -1745,6 +1746,62 @@ def publish_cli(argv):
     ok("queued %s (%s): the five-minute check pushes it and opens a draft pull request, then says so on the link"
        % (name, d))
     return 0
+
+
+def mirror_cli(argv):
+    """derpy mirror [list|clone DEST [--branch master]|fetch REF [--clone DIR] [--remote mirror]|sync]: read-only workspace git mirror."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    sub = argv.pop(0) if argv else "list"
+    if sub == "list":
+        refs = link.mirror_list(WORK)
+        if not refs:
+            note("no mirrored refs yet at %s (host tick keeps it fresh from installer/mirror-refs.csv)" % link.mirror_path(WORK))
+            return 0
+        for branch, sha, ctime in refs:
+            stamp = time.strftime("%Y-%m-%d", time.gmtime(ctime))
+            say("  {o}%-42s{x} {d}%s  %s{x}" % (branch, sha[:10], stamp))
+        return 0
+    if sub == "clone":
+        opts, dest = {"--branch": None, "--remote": "origin"}, ""
+        while argv:
+            w = argv.pop(0)
+            if w in opts and argv:
+                opts[w] = argv.pop(0)
+            else:
+                dest = w
+        if not dest:
+            raise SystemExit("derpy mirror clone DEST [--branch master] [--remote origin]")
+        try:
+            res = link.mirror_clone(WORK, Path(dest), branch=opts["--branch"], remote=opts["--remote"])
+        except (ValueError, RuntimeError) as e:
+            raise SystemExit(str(e))
+        ok("cloned %s (%s) into %s via %s" % (res["branch"], res["sha"][:10], res["dst"], res["via"]))
+        return 0
+    if sub == "fetch":
+        opts, ref = {"--clone": str(Path.cwd()), "--remote": "mirror"}, ""
+        while argv:
+            w = argv.pop(0)
+            if w in opts and argv:
+                opts[w] = argv.pop(0)
+            else:
+                ref = w
+        if not ref:
+            raise SystemExit("derpy mirror fetch REF [--clone DIR] [--remote mirror]")
+        try:
+            res = link.mirror_fetch(WORK, Path(opts["--clone"]), ref, remote=opts["--remote"])
+        except (ValueError, RuntimeError) as e:
+            raise SystemExit(str(e))
+        ok("fetched %s (%s) -> %s via %s" % (res["ref"], res["sha"][:10], res["remote_ref"], res["via"]))
+        return 0
+    if sub == "sync":
+        res = link.mirror_refs(load_config(), HOME, WORK)
+        if not res.get("ok"):
+            raise SystemExit("mirror sync failed: %s" % res.get("error", res.get("skipped", "unknown")))
+        ok("mirror synced (%s): %d mirrored, %d fetched, %d pruned, %d expired" % (
+            res["path"], res["mirrored"], res["fetched"], res["pruned"], res["expired"]))
+        return 0
+    raise SystemExit("derpy mirror [list|clone DEST [--branch master]|fetch REF [--clone DIR] [--remote mirror]|sync]")
 
 
 def agents_cli(argv):
@@ -2116,6 +2173,8 @@ def main(argv=None):
         return push_cli(argv)
     if cmd == "publish":
         return publish_cli(argv)
+    if cmd == "mirror":
+        return mirror_cli(argv)
     if cmd == "stop":
         return stop_background()
     if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):

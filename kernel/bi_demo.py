@@ -109,7 +109,7 @@ def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, f
             r["pbi_data"] = ("rows read from CSVs in " + ir["pbi_data_folder"]) if ir.get("pbi_data_folder") else "rows embedded in the model (Enter data encoding)"
         recs[target] = r
         b._wjson(os.path.join(out, "receipt-%s.json" % target), r)
-        with open(os.path.join(out, "receipt-%s.md" % target), "w", encoding="utf-8") as f:
+        with open(os.path.join(out, "receipt-%s.md" % target), "w", encoding="utf-8", newline="\n") as f:
             f.write(receipt_md(r))
     if witness_requests:
         b._wjson(os.path.join(out, "witness.json"), b.witness(ir, witness_requests))
@@ -209,7 +209,7 @@ def embed(studio_html):
         text2 = re.sub(r'(<script id="bi-export" type="application/json">)(.*?)(</script>)', lambda m: m.group(1) + payload + m.group(3), text, count=1, flags=re.S)
         if text2 == text and "/*BIEXPORT*/" not in text:
             raise SystemExit("studio.html has no bi-export block; rebuild it from app.html")
-        with open(studio_html, "w", encoding="utf-8") as f:
+        with open(studio_html, "w", encoding="utf-8", newline="\n") as f:
             f.write(text2)
         print("embedded the Power BI / Tableau tab payload (%d KB)" % (len(payload) // 1024))
     finally:
@@ -238,7 +238,7 @@ def main(argv):
         else:
             ir = b.import_tableau(src)
         os.makedirs(out, exist_ok=True)
-        with open(os.path.join(out, "inventory.md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(out, "inventory.md"), "w", encoding="utf-8", newline="\n") as f:
             f.write(b.inventory_markdown(ir))
         b._wjson(os.path.join(out, "ir.json"), ir)
         b.gather_pack(ir, os.path.join(out, "gather"))

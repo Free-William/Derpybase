@@ -237,7 +237,8 @@ def main():
         print("  ", p)
     if problems:
         sys.exit(1)
-    json.dump(model, open("dictionary.json", "w"), indent=1)   # build_store.py now reads the store-generated model
+    with open("dictionary.json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(model, f, indent=1)   # build_store.py now reads the store-generated model
     subprocess.run([sys.executable, "build_store.py", os.path.join(HERE, "..", "..", "data", "stage-a", "inputs"), "store.json"],
                    check=True)
     subprocess.run([sys.executable, "embed.py"], check=True)

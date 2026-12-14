@@ -1,0 +1,6 @@
+ref_pattern,max_age_days,why
+master,0,"default integration branch; every fork, review, and publish base starts here (never expires)"
+claude/*,30,"Claude cloud and box branches, including experiment and review arms such as claude/adaptive-all-the-way"
+box/*,30,"box-agent work branches published through publish.sh (box/codex-*, box/antigravity-*, box/claude-*)"
+codex/*,30,"Codex cloud and work branches"
+fork/*,14,"short-lived exploration forks (U1/U9) kept for cross-box review and comparison"

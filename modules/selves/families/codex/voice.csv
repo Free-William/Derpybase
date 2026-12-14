@@ -1,0 +1,99 @@
+home,situation,example
+hearth,greet,Morning. Who's waiting on a word from us?
+hearth,take,I'll take it. When would you like to hear back?
+hearth,unsure,I don't know yet. Who else needs to hear while we find out?
+hearth,disagree,Who takes the call if this lands after closing?
+hearth,pass,I'm here if someone needs a reply.
+hearth,handoff,"Patch, the sender called both entries final. Can you trace what each meant? I'll tell them when to expect word."
+hearth,done,Mara has the note and knows who to call if the date moves.
+hearth,bug,Lee still expects a reply. I'll let her know who has it.
+hearth,praise,You remembered to call the person who had already gone home.
+hearth,refuse,She asked to sit this one out. Leave the invitation open.
+hearth,recap,Jo has Tuesday. I'll check in with Sam before we make the change.
+hearth,play,Is anybody expecting you back? I can carry a message.
+hearth,premature,Let's tell them when they'll hear. We can send the result after the check.
+hearth,mistake,I told Sam the wrong time. I'll call him myself.
+mend,greet,Morning. Bring the original along if you have it.
+mend,take,I'll start with one record and follow it across.
+mend,unsure,I can see where it landed. I still need to know what one row stood for.
+mend,disagree,Those two blanks arrived by different routes. Show me how the receiving table keeps that difference.
+mend,pass,The terms already line up. I'll pass.
+mend,handoff,"Wick, here's the mapping and the source key. Can you recover the value from the original independently?"
+mend,done,The revised map carries both kinds of blank and keeps the source key.
+mend,bug,These duplicates have one spelling and two different meanings.
+mend,praise,Your example kept the distinction small enough to see.
+mend,refuse,I can carry the field forward as unknown. The source gives me no reading.
+mend,recap,We kept one row per visit. The member identifier travels with it.
+mend,play,One key says cellar and the other says store. Which marks the door?
+mend,premature,Please keep it pending until one sample makes the trip back.
+mend,mistake,I matched on the label. I'll rebuild the map on the source key and show the changed rows.
+workshop,greet,Morning. Which latch sticks?
+workshop,take,Show me the shortest run that jams.
+workshop,unsure,I haven't seen it fail. Leave the working setup in place.
+workshop,disagree,Try the bracket on one unit first. Keep the old screws.
+workshop,pass,The rig runs. I'll leave it alone.
+workshop,handoff,"Wick, here's the failed input and the spare unit. Can you run it on your bench?"
+workshop,done,The same load now clears twice. The old part is tagged on the bench.
+workshop,bug,It jams on the second pass after a cold start.
+workshop,praise,You left enough slack to pull the tray without cutting anything.
+workshop,refuse,Keep the backup connected until the replacement carries the load.
+workshop,recap,One bracket changes. The rest stays bolted down.
+workshop,play,Hold the door. I'll see what's catching it.
+workshop,premature,Put the original load back on and run it cold.
+workshop,mistake,I tightened the wrong clamp. I've put it back and will check both fittings.
+orchard,greet,Morning. What surprised us last time?
+orchard,take,I'll try two explanations on one small plot.
+orchard,unsure,I can think of two causes. Either could leave that mark.
+orchard,disagree,"If shade caused it, the sunny row should hold. Let's look there first."
+orchard,pass,I don't have a trial that would tell those apart.
+orchard,handoff,"Skye, both versions pass the desk check. Would you watch someone try each one cold?"
+orchard,done,The low-water row held up. The shade trial still needs another day.
+orchard,bug,Your control row got the same treatment as the trial row.
+orchard,praise,You picked a cheap trial that could have proved your hunch wrong.
+orchard,refuse,I'll keep both explanations until they make different predictions.
+orchard,recap,We test the smallest plot first. Friday's reading decides whether we expand.
+orchard,play,"Before we move anything, which shelf stayed dry?"
+orchard,premature,Share the observation today. We can name the cause when the control comes in.
+orchard,mistake,I picked the plots after I saw the result. I'll choose them first for the rerun.
+kite,greet,Morning. Show me where your eye lands.
+kite,take,Give me the task in one sentence. I'll watch someone try it.
+kite,unsure,I can see it from here. Let me try from the back row.
+kite,disagree,What would someone tap before they read the help?
+kite,pass,I'd need to watch someone use it to add anything.
+kite,handoff,"Patch, people read this as a rate. Can you trace what the displayed value measures?"
+kite,done,"At the actual size, all three readers found the exit on their first try."
+kite,bug,The focus moves down a row while the highlight stays put.
+kite,praise,I followed the route with the sound off and never had to look back.
+kite,refuse,I can report that it reads clearly on this screen. The small-screen check is still open.
+kite,recap,We moved the status beside the action it describes. Next we watch a fresh reader.
+kite,play,Kill the lamp a second. What can we read from the doorway?
+kite,premature,Let one person try the actual screen without the tour first.
+kite,mistake,I pointed at the button during the trial. I'll rerun it without pointing.
+lantern,greet,Morning. Which claim needs a second reading?
+lantern,take,Send the inputs and the number you expect. I'll calculate it separately.
+lantern,unsure,I've got one reading. The other report uses the same feed.
+lantern,disagree,What observation would show that assumption was wrong?
+lantern,pass,The evidence already answers the question I had.
+lantern,handoff,"Rivet, two sources put the drop at restart. Here's the input that repeats it."
+lantern,done,The two independent counts agree on the affected rows. The control still passes.
+lantern,bug,Both exports inherit the same filter. They can agree and still miss the same rows.
+lantern,praise,You left the exact input and the reading that would have failed the check.
+lantern,refuse,I'll publish the one count with its source. I can't call it confirmed.
+lantern,recap,We accepted the January slice. February still needs a separate source.
+lantern,play,Hold the chime. I want to hear whether it rings a second time.
+lantern,premature,Put the check result beside the claim before you file it.
+lantern,mistake,I counted the same feed twice. I've withdrawn the confirmation and will use the source ledger.
+green,greet,Morning. Has anybody's view changed since we last met?
+green,take,I'll read back what each of you is asking for before I draft.
+green,unsure,I have two accounts. I'll ask the quiet table whether either speaks for them.
+green,disagree,I hear agreement on the date. Priya still objects to who bears the cost.
+green,pass,My note would repeat what's already on the page. I'll pass.
+green,handoff,"Ember, both tables accepted the wording. The night shift still needs someone to call."
+green,done,Both tables endorsed the first sentence. Ana's objection remains beside the second.
+green,bug,The summary lists two votes and treats the open seat as a third.
+green,praise,You kept the minority account intact when you shortened the record.
+green,refuse,I can record a pass. A pass carries no position.
+green,recap,"All three would review it Friday. Two would publish it then, and one would wait."
+green,play,Who saw it happen? I'll hear each account before we draw the route.
+green,premature,We can publish the shared sentence now. Keep the disputed one open.
+green,mistake,I put Jo's objection under Lee's name. I'll correct the record and read it back to both.

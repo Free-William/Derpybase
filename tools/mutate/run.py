@@ -260,6 +260,18 @@ def _ensure_dir_accessible(path):
         pass
 
 
+def _set_dir_times(path, atime_ns, mtime_ns, exp_mode=None):
+    try:
+        os.utime(path, ns=(atime_ns, mtime_ns))
+    except PermissionError:
+        os.chmod(path, 0o700)
+        try:
+            os.utime(path, ns=(atime_ns, mtime_ns))
+        finally:
+            if exp_mode is not None:
+                os.chmod(path, exp_mode)
+
+
 def _restore_dir_meta(path, meta):
     exp_mode, exp_uid, exp_gid, exp_atime_ns, exp_mtime_ns = meta
     st = os.lstat(path)
@@ -270,12 +282,8 @@ def _restore_dir_meta(path, meta):
         except OSError:
             pass
     if (st.st_atime_ns, st.st_mtime_ns) != (exp_atime_ns, exp_mtime_ns):
-        try:
-            os.utime(path, ns=(exp_atime_ns, exp_mtime_ns))
-        except PermissionError:
-            os.chmod(path, 0o700)
-            os.utime(path, ns=(exp_atime_ns, exp_mtime_ns))
-            st = os.lstat(path)
+        _set_dir_times(path, exp_atime_ns, exp_mtime_ns, exp_mode=exp_mode)
+        st = os.lstat(path)
     if stat.S_IMODE(st.st_mode) != exp_mode:
         os.chmod(path, exp_mode)
 
@@ -304,6 +312,15 @@ def _snapshot_tree(tmp):
     hash_all = len(files) <= 200
     digests = {rel: _file_digest(os.path.join(tmp, rel))
                for rel, meta in files.items() if hash_all or meta[1] >= recent}
+    # Apply directory timestamps bottom-up and re-stat so scan-induced atime advances are reset before baseline
+    # and filesystems where os.utime rounds timestamps (e.g. 9p) store a representable value before baseline.
+    for rel in sorted(dirs, key=lambda p: p.count(os.sep), reverse=True):
+        p = os.path.join(tmp, rel)
+        mode, _, _, atime_ns, mtime_ns = dirs[rel]
+        _set_dir_times(p, atime_ns, mtime_ns, exp_mode=mode)
+        dirs[rel] = _dir_meta(os.lstat(p))
+    _set_dir_times(tmp, root_meta[3], root_meta[4], exp_mode=root_meta[0])
+    root_meta = _dir_meta(os.lstat(tmp))
     return {"root_meta": root_meta, "dirs": dirs, "files": files, "digests": digests}
 
 

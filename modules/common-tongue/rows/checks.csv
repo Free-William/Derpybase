@@ -1,0 +1,8 @@
+id,kind,says,why
+T1,lexicon,"Every word in every sentence pattern, program, step name, context key and scope is in the plain-English core (rows/lexicon.csv) or part of a term set at that scope or above.","Explanations stay inside one small, shared core, so the same idea is always said the same way and a reader who learned the core can read any program."
+T2,terms,"Every term is explained in core words or in other terms set at that scope or above.","A domain word (member, payer, Heronwood) may be used only once it is explained, so nothing hides behind jargon."
+T3,round_trip,"Every program's sentences, at its own scope and every scope below it, read back as exactly its own step rows, one reading each.","The English is the program, not a comment about it: if the words can't be turned back into the same rows, they are not exact enough."
+T4,resolves,"Every step's word is a core word or a program at its scope, with as many arguments as it takes, and every name a program gives is made by a step.","A program that can't be run in some scope is caught before anyone reads its explanation."
+T5,sourced,"Every context value and program names where it comes from (a rule, a decision or a file).","Context from higher up changes what a program does, so each value must be traceable to the rule that set it."
+T6,examples,"Every core word carries a worked example.","Examples are part of the vocabulary (common tongue research, 2026-12-10): a reader can learn a word by trying it."
+T7,unique_sentences,"No two core words share one sentence pattern.","Two words that read the same would make the English ambiguous."

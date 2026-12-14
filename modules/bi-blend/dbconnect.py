@@ -220,11 +220,37 @@ class Postgres:
                 "sslmode": self.sslmode}
 
 
+class DuckDB:
+    """A DuckDB file, read-only. Its catalog comes from sql/duckdb/*.sql like every other dialect's."""
+    dialect = "duckdb"
+
+    def __init__(self, path):
+        import duckdb   # optional: registry row duckdb-files
+        self.path = os.path.abspath(path)
+        if not os.path.exists(self.path):
+            raise FileNotFoundError(self.path)
+        self.schema = "main"
+        self.con = duckdb.connect(self.path, read_only=True)
+
+    def query(self, sql):
+        cur = self.con.execute(guard(sql))
+        cols = [d[0] for d in cur.description]
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+    def rel(self, table):
+        return qi(table)
+
+    def facts(self):
+        return {"kind": "duckdb", "file": os.path.basename(self.path)}
+
+
 def connect(url):
     if url.startswith("sqlite:///"):
         return SQLite(url[len("sqlite:///"):])
     if url.startswith(("postgres://", "postgresql://")):
         return Postgres(url)
+    if url.startswith("duckdb:///"):
+        return DuckDB(url[len("duckdb:///"):])
     raise ValueError("no adapter for %r (sqlite:/// and postgresql:// are built in)" % safe_url(url))
 
 
@@ -268,72 +294,55 @@ def _norm_type(t):
     return "string"
 
 
+SQL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sql")
+
+
+def catalog_sql(dialect, purpose, schema=None):
+    """The catalog query for one dialect and purpose, from sql/queries.csv and its .sql file. :schema becomes the
+    schema name as a literal. A new dialect is three .sql files and three rows that return the same columns."""
+    with open(os.path.join(SQL_DIR, "queries.csv"), encoding="utf-8", newline="") as f:
+        row = next((r for r in csv.DictReader(f) if r["dialect"] == dialect and r["purpose"] == purpose), None)
+    if row is None:
+        raise RuntimeError("no %s query for %s in sql/queries.csv" % (purpose, dialect))
+    with open(os.path.join(SQL_DIR, row["file"]), encoding="utf-8") as f:
+        sql = f.read().strip()
+    return sql.replace(":schema", lit(schema)) if schema is not None else sql
+
+
 def catalog(db):
     """{"database": facts, "tables": [{"name", "comment", "columns": [{"name", "native", "datatype", "nullable",
-    "comment"}], "primary_key": [...], "foreign_keys": [{"columns", "ref_table", "ref_columns", "name"}]}]}"""
+    "comment"}], "primary_key": [...], "foreign_keys": [{"columns", "ref_table", "ref_columns", "name"}]}]}
+    Every dialect answers the same three queries (sql/queries.csv): relations, columns and constraints."""
+    schema = None if db.dialect == "sqlite" else db.schema
+    rels, cols, cons = (db.query(catalog_sql(db.dialect, p, schema)) for p in ("relations", "columns", "constraints"))
     tables = []
-    if db.dialect == "sqlite":
-        names = [r["name"] for r in db.query("SELECT name FROM sqlite_master WHERE type IN ('table','view') "
-                                              "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
-        for n in names:
-            cols = db.query("SELECT name, type, \"notnull\" AS nn, pk FROM pragma_table_info(%s) ORDER BY cid" % lit(n))
-            fks = db.query("SELECT id, \"from\" AS c, \"table\" AS rt, \"to\" AS rc FROM pragma_foreign_key_list(%s) "
-                           "ORDER BY id, seq" % lit(n))
-            byid = {}
-            for f in fks:
-                g = byid.setdefault(f["id"], {"columns": [], "ref_table": f["rt"], "ref_columns": [], "name": "fk_%s_%s" % (n, f["id"])})
-                g["columns"].append(f["c"])
-                g["ref_columns"].append(f["rc"])
-            tables.append({"name": n, "comment": None,
-                           "columns": [{"name": c["name"], "native": c["type"], "datatype": _norm_type(c["type"]),
-                                        "nullable": not c["nn"], "comment": None} for c in cols],
-                           "primary_key": [c["name"] for c in sorted(cols, key=lambda c: c["pk"]) if c["pk"]],
-                           "foreign_keys": list(byid.values())})
-        # SQLite has no COMMENT ON; a table named _derpy_comments (tbl, col, comment) stands in for it, if present
-        if "_derpy_comments" in names:
-            tables = [t for t in tables if t["name"] != "_derpy_comments"]
-            for r in db.query('SELECT tbl, col, "comment" FROM _derpy_comments'):
-                for t in tables:
-                    if t["name"] == r["tbl"]:
-                        if not r["col"]:
-                            t["comment"] = r["comment"]
-                        for c in t["columns"]:
-                            if c["name"] == r["col"]:
-                                c["comment"] = r["comment"]
-    else:
-        s = lit(db.schema)
-        rels = db.query("SELECT c.relname AS name, obj_description(c.oid, 'pg_class') AS \"comment\" FROM pg_class c "
-                        "JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = %s AND c.relkind IN ('r','v','m','p') "
-                        "ORDER BY c.relname" % s)
-        cols = db.query("SELECT c.relname AS tbl, a.attname AS col, format_type(a.atttypid, a.atttypmod) AS native, "
-                        "a.attnotnull AS nn, col_description(c.oid, a.attnum) AS \"comment\", a.attnum AS pos FROM pg_attribute a "
-                        "JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace "
-                        "WHERE n.nspname = %s AND a.attnum > 0 AND NOT a.attisdropped AND c.relkind IN ('r','v','m','p') "
-                        "ORDER BY c.relname, a.attnum" % s)
-        cons = db.query("SELECT con.conname AS name, con.contype AS kind, c.relname AS tbl, rc.relname AS ref_table, "
-                        "(SELECT string_agg(a.attname, ',' ORDER BY k.ord) FROM unnest(con.conkey) WITH ORDINALITY k(num, ord) "
-                        " JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.num) AS cols, "
-                        "(SELECT string_agg(a.attname, ',' ORDER BY k.ord) FROM unnest(con.confkey) WITH ORDINALITY k(num, ord) "
-                        " JOIN pg_attribute a ON a.attrelid = con.confrelid AND a.attnum = k.num) AS ref_cols "
-                        "FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace "
-                        "LEFT JOIN pg_class rc ON rc.oid = con.confrelid WHERE n.nspname = %s AND con.contype IN ('p','f') "
-                        "ORDER BY con.conname" % s)
-        for r in rels:
-            t = {"name": r["name"], "comment": r["comment"] or None, "columns": [], "primary_key": [], "foreign_keys": []}
-            for c in cols:
-                if c["tbl"] == r["name"]:
-                    nn = c["nn"] in (True, "t", "true")
-                    t["columns"].append({"name": c["col"], "native": c["native"], "datatype": _norm_type(c["native"]),
-                                         "nullable": not nn, "comment": c["comment"] or None})
-            for k in cons:
-                if k["tbl"] != r["name"]:
-                    continue
-                if k["kind"] == "p":
-                    t["primary_key"] = k["cols"].split(",")
-                else:
-                    t["foreign_keys"].append({"columns": k["cols"].split(","), "ref_table": k["ref_table"],
-                                              "ref_columns": k["ref_cols"].split(","), "name": k["name"]})
-            tables.append(t)
+    for r in rels:
+        t = {"name": r["name"], "comment": r["comment"] or None, "columns": [], "primary_key": [], "foreign_keys": []}
+        for c in cols:
+            if c["tbl"] == r["name"]:
+                nn = c["nn"] in (True, 1, "1", "t", "true")
+                t["columns"].append({"name": c["col"], "native": c["native"], "datatype": _norm_type(c["native"]),
+                                     "nullable": not nn, "comment": c["comment"] or None})
+        for k in cons:
+            if k["tbl"] != r["name"]:
+                continue
+            if k["kind"] == "p":
+                t["primary_key"] = k["cols"].split(",")
+            else:
+                t["foreign_keys"].append({"columns": k["cols"].split(","), "ref_table": k["ref_table"],
+                                          "ref_columns": k["ref_cols"].split(","), "name": k["name"]})
+        tables.append(t)
+    # SQLite has no COMMENT ON; a table named _derpy_comments (tbl, col, comment) stands in for it, if present
+    if any(t["name"] == "_derpy_comments" for t in tables):
+        tables = [t for t in tables if t["name"] != "_derpy_comments"]
+        for r in db.query('SELECT tbl, col, "comment" FROM _derpy_comments'):
+            for t in tables:
+                if t["name"] == r["tbl"]:
+                    if not r["col"]:
+                        t["comment"] = r["comment"]
+                    for c in t["columns"]:
+                        if c["name"] == r["col"]:
+                            c["comment"] = r["comment"]
     return {"database": db.facts(), "tables": tables}
 
 

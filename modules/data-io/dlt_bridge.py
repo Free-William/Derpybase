@@ -36,7 +36,7 @@ DLT_TO_JSON = {"bigint": {"type": ["integer", "null"]}, "double": {"type": ["num
                "timestamp": {"type": ["string", "null"], "format": "date-time"}, "text": {"type": ["string", "null"]}}
 RESERVED = {"public", "main", "information_schema", "pg_catalog", "sys", "dbo"}
 COMMENTS = ("postgres", "duckdb", "snowflake", "redshift")   # all take COMMENT ON COLUMN; others keep dlt's hints only
-ITYPE_TO_DLT = {"int64": "bigint", "decimal": "decimal", "date": "date", "string": "text"}
+ITYPE_TO_DLT = ioc.type_map("interchange.to.dlt")
 
 
 def _last_schema(path):

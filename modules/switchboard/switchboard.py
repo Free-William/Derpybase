@@ -720,6 +720,7 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
         clock[0] = resume["clock"]
     horizon = (upto if upto is not None else time.time()) + float(app.get("max_clock_skew_minutes", 10)) * 60
     by_name = {r["name"]: r for r in ledger}
+    dead = set(resume.get("dead") or ()) if resume else set()   # files refused without moving their writer's chain
     done_names = list(resume["names"]) if resume else []
     snap_at = None
     if snapshot:   # the last place in line whose file, and every file before it, arrived before settled_before
@@ -753,6 +754,8 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
         if parse_time(meta["written_at"]) > horizon:
             return "waiting: written at %s, later than this fold's now plus %s minutes of clock skew" % (
                 meta["written_at"], app.get("max_clock_skew_minutes", 10))
+        if meta["prev"] in dead:   # its file before was refused, so it never can go in: say so now, not wait forever
+            return "it follows a file the fold refused (a fork or a broken chain); its writer rejoins from its last file in"
         last = chains.get(w, (0, "genesis"))
         if int(meta["seq"]) != last[0] + 1:
             return "waiting: %s's file %d hasn't arrived" % (w, last[0] + 1)
@@ -839,6 +842,7 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
                     progress = True
                 elif not why.startswith("waiting"):
                     waiting.remove(item)
+                    dead.add(sha(e["data"]))
                     note(e, "refused", why, meta)
 
     def fold_one(e):
@@ -865,19 +869,21 @@ def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
             waiting.append((e, meta, body))
             note(e, "waiting", why, meta)
         else:
+            dead.add(sha(e["data"]))
             note(e, "refused", why, meta)
 
     for i, e in enumerate(entries):
         fold_one(e)
         if i == snap_at and not waiting:   # a settled point with nothing waiting: the next fold can start here
             save_checkpoint(snapshot[0], conn, ledger, chains, clock[0], first,
-                            done_names + [x["name"] for x in entries[:i + 1]], order_key(entries[i]))
+                            done_names + [x["name"] for x in entries[:i + 1]], order_key(entries[i]), dead=dead)
     drain()
     for e, meta, _b in waiting:
         note(e, "waiting", ready(e, meta), meta)
 
     f = Fold()
     f.conn, f.ledger, f.app, f.pack = conn, ledger, app, p
+    f.chains = dict(chains)
     f.now = clock[0] or parse_time(first)
     f.data = export(conn, p, ledger, f.now)
     f.digest = digest(f.data)
@@ -905,7 +911,7 @@ def _code_key(pack):
     return h.hexdigest()
 
 
-def save_checkpoint(folder, conn, ledger, chains, clock, first, names, last_key, pack=PACK):
+def save_checkpoint(folder, conn, ledger, chains, clock, first, names, last_key, pack=PACK, dead=()):
     """The folded store up to one settled file, plus what the fold needs to go on from there. Written beside the
     old one and switched in by one rename of the index, so a reader never sees half of a checkpoint."""
     os.makedirs(folder, exist_ok=True)
@@ -915,7 +921,7 @@ def save_checkpoint(folder, conn, ledger, chains, clock, first, names, last_key,
         conn.backup(dst)
     dst.close()
     index = {"code": _code_key(pack), "db": os.path.basename(db), "ledger": ledger, "chains": chains,
-             "clock": clock, "first": first, "names": names, "last_key": list(last_key)}
+             "clock": clock, "first": first, "names": names, "last_key": list(last_key), "dead": sorted(dead)}
     tmp = os.path.join(folder, ".index-%s.json" % tag)
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(index, fh)
@@ -1104,9 +1110,69 @@ def last_of(entries, writer, state_path=None):
     if state_path and os.path.exists(state_path):
         with open(state_path, encoding="utf-8") as fh:
             s = json.load(fh).get(writer)
-        if s and s[0] > best[0]:
+        if s and (s[0] > best[0] or (len(s) > 3 and s[3] == "rejoined")):   # after a rejoin the cursor leads
             best = (s[0], s[1])
     return best
+
+
+class _Lock:
+    """One writer at a time on this computer: a lock file made with O_EXCL. Two processes that wrote the same
+    file number at once forked box-derpy's chain on 2026-12-12 (Antigravity found it). A lock older than
+    stale seconds is taken over (its holder died)."""
+
+    def __init__(self, path, wait=60.0, stale=300.0):
+        self.path, self.wait, self.stale = path, wait, stale
+
+    def __enter__(self):
+        end = time.time() + self.wait
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                os.close(fd)
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > self.stale:
+                        os.remove(self.path)
+                        continue
+                except OSError:
+                    continue
+                if time.time() > end:
+                    raise TimeoutError("another writer holds %s" % self.path)
+                time.sleep(0.2)
+
+    def __exit__(self, *exc):
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+
+def rejoin(f, writer, entries, state_path):
+    """A writer whose chain broke (a fork, or a file that doesn't follow the one before) can never get its later
+    files in. Point its cursor back at its last file the fold took, so its next file follows that one.
+    Returns the file number it rejoins after, or None if its chain is whole."""
+    head = f.chains.get(writer)
+    if not head or not state_path:
+        return None
+    broken = any(r["writer"] == writer and r["seq"] > head[0] and r["state"] == "refused"
+                 and ("a fork" in r["why"] or "prev doesn't match" in r["why"] or "follows a file the fold refused" in r["why"])
+                 for r in f.ledger)
+    if not broken:
+        return None
+    s = {}
+    if os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as fh:
+            s = json.load(fh)
+    cur = s.get(writer)
+    if cur and len(cur) > 3 and cur[3] == "rejoined" and cur[0] >= head[0]:
+        return None   # already rejoined; its new files are on their way
+    seen = max([seen_of(e["data"]) for e in entries] + [own_seen(state_path, writer)])
+    s[writer] = [head[0], head[1], seen, "rejoined"]
+    with open(state_path, "w", encoding="utf-8") as fh:
+        json.dump(s, fh)
+    return head[0]
 
 
 def own_seen(state_path, writer):
@@ -1120,7 +1186,15 @@ def own_seen(state_path, writer):
 
 
 def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note=None):
-    """Append one batch. Every batch carries the writer's pulse, so a busy writer never needs a separate beat."""
+    """Append one batch. Every batch carries the writer's pulse, so a busy writer never needs a separate beat.
+    With a cursor file, one process at a time writes (a lock beside it), so two never take the same number."""
+    if state_path:
+        with _Lock(state_path + ".lock"):
+            return _publish(bus, writer, rows, beat, written_at, state_path, note)
+    return _publish(bus, writer, rows, beat, written_at, state_path, note)
+
+
+def _publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note=None):
     seq, prev = last_of(bus.entries(), writer, state_path)
     stamp = written_at or utc()
     rows = list(rows)
@@ -1137,7 +1211,8 @@ def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note
         if os.path.exists(state_path):
             with open(state_path, encoding="utf-8") as fh:
                 s = json.load(fh)
-        s[writer] = [seq + 1, sha(data), seen]
+        old = s.get(writer)
+        s[writer] = [seq + 1, sha(data), seen] + (["rejoined"] if old and len(old) > 3 else [])
         with open(state_path, "w", encoding="utf-8") as fh:
             json.dump(s, fh)
     return name, seq + 1
@@ -1554,6 +1629,9 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
     ents = current(f)
     t = now if now is not None else time.time()
     did = []
+    back = rejoin(f, writer, bus.entries(), state_path)
+    if back is not None:
+        did.append("rejoined after file %d" % back)
     beat = ents.get("beat:" + writer, {}).get("_since", {}).get("pulse")
     waiting_on_me = [e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("status") == "claimed"
                      and e.get("owner") != me and claim_state(f, e) == "settling"]

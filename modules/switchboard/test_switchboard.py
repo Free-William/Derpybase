@@ -940,6 +940,56 @@ class History(unittest.TestCase):
         self.assertEqual(f.digest, self.full(bus).digest)
         self.assertEqual(state(f, "beat:gemini").get("pulse"), "b")
 
+    def test_a_forked_writer_rejoins_and_the_checkpoint_saves_again(self):
+        """box-derpy wrote file 645 twice at once (2026-12-12); every later file followed the refused twin and
+        waited forever, so no checkpoint could be cut (Antigravity on DERPY, 2026-12-13)."""
+        bus, c = self.busy_bus(6)
+        st = os.path.join(tempfile.mkdtemp(), "state.json")
+        sb.publish(bus, "codex", [], written_at=c.at(20), state_path=st)
+        seq, prev = sb.last_of(bus.entries(), "codex", st)
+        seen = 1 + max(sb.seen_of(e["data"]) for e in bus.entries())
+        a = sb.encode("codex", seq + 1, prev, c.at(21), [("beat:codex", "pulse", "a", "supplied")], seen)
+        b = sb.encode("codex", seq + 1, prev, c.at(22), [("beat:codex", "pulse", "b", "supplied")], seen)
+        bus.write(*a)
+        bus.write(*b)
+        later = b
+        for i in range(3):   # the box carries on from the twin the fold refuses
+            later = sb.encode("codex", seq + 2 + i, sb.sha(later[1]), c.at(23 + i),
+                              [("beat:codex", "pulse", "late %d" % i, "supplied")], seen + 1 + i)
+            bus.write(*later)
+        with open(st, "w", encoding="utf-8") as fh:
+            json.dump({"codex": [seq + 4, sb.sha(later[1]), seen + 3]}, fh)
+        sb._FOLDS.clear()
+        shutil.rmtree(bus.checkpoint, ignore_errors=True)
+        f = sb.fold_bus(bus)
+        stuck = [r for r in f.ledger if r["writer"] == "codex" and r["seq"] > seq + 1]
+        self.assertTrue(stuck and all(r["state"] == "refused" for r in stuck))   # refused at once, never waiting
+        self.assertEqual(f.chains["codex"][0], seq + 1)
+        self.assertEqual(sb.rejoin(f, "codex", bus.entries(), st), seq + 1)
+        self.assertIsNone(sb.rejoin(f, "codex", bus.entries(), st))   # once
+        sb.say(bus, "codex", "back in line", written_at=c.at(40), state_path=st)
+        sb.say(bus, "codex", "and again", written_at=c.at(41), state_path=st)
+        sb._FOLDS.clear()
+        f = sb.fold_bus(bus, now=T0 + 10 * 86400)
+        mine = [r for r in f.ledger if r["writer"] == "codex"][-2:]
+        self.assertEqual([r["state"] for r in mine], ["admitted", "admitted"])
+        self.assertEqual(f.digest, self.full(bus).digest)
+        self.assertGreaterEqual(len(sb.load_checkpoint(bus.checkpoint)["names"]), len(bus.entries()) - 2)   # cut past the fork
+
+    def test_one_writer_at_a_time(self):
+        d = tempfile.mkdtemp()
+        lock = os.path.join(d, "x.lock")
+        with sb._Lock(lock):
+            with self.assertRaises(TimeoutError):
+                with sb._Lock(lock, wait=0):
+                    pass
+        with sb._Lock(lock, wait=0):
+            pass
+        open(lock, "w").close()
+        os.utime(lock, (1, 1))   # a holder that died long ago
+        with sb._Lock(lock, wait=0, stale=60):
+            pass
+
     def test_new_code_never_uses_an_old_checkpoint(self):
         bus, c = self.busy_bus()
         sb.fold_bus(bus)

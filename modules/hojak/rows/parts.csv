@@ -1,32 +1,44 @@
 group,part,kind,geom,fill,stroke,sw,mirror,min_px,note
-tiger,ear,circle,24 21 11,coat,ink,2.4,yes,0,small round ears set wide like the folk tiger
-tiger,ear_in,circle,24 21 5.5,cinnabar,,,yes,24,cinnabar inner ear
-tiger,head,path,M50 13 C73 13 90 26 91 47 C92 69 77 88 50 88 C23 88 8 69 9 47 C10 26 27 13 50 13 Z,coat,ink,2.6,,0,broad flat folk-tiger head
-tiger,muzzle,ellipse,50 69 21 14 0,cream,,,,20,pale muzzle
-tiger,brow,path,M18 35 Q30 21 47 30 Q32 26.5 21 38.5 Z,stripe,,,yes,20,"brushed brow stripe, thick end out like a folk brush stroke"
-tiger,crown,path,M47 14 L53 14 L50 28 Z,stripe,,,,32,centre stripe on the crown
-tiger,ring1,circle,41 21 2.6,coat_shade,stripe,1.6,yes,48,ringed spot (the leopard-ring forehead of early hojakdo)
-tiger,ring2,circle,44.5 27.5 2.2,coat_shade,stripe,1.5,yes,64,second ringed spot
-tiger,cheek1,path,M8.5 50 Q19 49 26 58 Q17 55 9 57 Z,stripe,,,yes,20,tapered cheek stripe
-tiger,cheek2,path,M10.5 61 Q20 59.5 27 68.5 Q18 65.5 11.5 67.5 Z,stripe,,,yes,32,lower cheek stripe
-tiger,temple,path,M28 15.5 Q35 20 34.5 28.5 Q31.5 22 25 18.5 Z,stripe,,,yes,48,side crown stripe
-tiger,jaw,path,M17 74 Q24 76 30 82 Q22 80 18.5 79 Z,stripe,,,yes,48,jaw stripe
-tiger,eye_rim_l,circle,32 46 15.5,cinnabar,,,,0,cinnabar ring round the left eye
-tiger,eye_rim_r,circle,68 46 15.5,cinnabar,,,,0,cinnabar ring round the right eye
-tiger,eye_l,circle,32 46 12.5,eye,line,2.2,,0,wide yellow left eye
-tiger,eye_r,circle,68 46 12.5,eye,line,2.2,,0,wide yellow right eye
-tiger,pupil_l,circle,36 42 5,pupil,,,,0,"pupils both glance up and right, toward the magpie"
-tiger,pupil_r,circle,72 42 5,pupil,,,,0,
-tiger,gleam_l,circle,37.6 40.4 1.6,gleam,,,,40,eye glint
-tiger,gleam_r,circle,73.6 40.4 1.6,gleam,,,,40,
-tiger,nose,path,M43 58 Q50 54 57 58 Q54 64.5 50 64.5 Q46 64.5 43 58 Z,stripe,,,,16,
-tiger,lip,path,M50 64.5 L50 70.5,,line,1.6,,40,
-tiger,mouth,path,M34 69 Q50 74.5 66 69 Q59 84 50 84 Q41 84 34 69 Z,cinnabar,line,1.8,,16,the open grin
-tiger,fang,path,M39.5 70.8 L42.5 77.5 L45.5 72.2 Z,gleam,line,0.8,yes,24,two little fangs
-tiger,dot1,circle,38 64.5 1.1,stripe,,,yes,96,whisker dots
-tiger,dot2,circle,41.5 67 1.1,stripe,,,yes,96,
-tiger,whisk1,path,M25 63 L5 60,,line,1,yes,96,whiskers
-tiger,whisk2,path,M25 67 L6 70,,line,1,yes,96,
+tiger,ear_l,circle,22 22 12,coat,ink,2.4,,0,near ear: bigger and lower (folk tigers are never mirror images)
+tiger,ear_in_l,circle,22 22 6,cinnabar,,,,24,
+tiger,ear_r,circle,79 16 9.5,coat,ink,2.4,,0,"far ear: smaller and higher, the head is turned toward the magpie"
+tiger,ear_in_r,circle,79 16 4.5,cinnabar,,,,24,
+tiger,head,path,M52 12 C76 11 92 27 92 46 C92 66 80 86 54 88 C26 90 7 72 8 50 C9 28 26 13 52 12 Z,coat,ink,2.6,,0,"lopsided head: fuller near cheek, the face turned a little right"
+tiger,muzzle,ellipse,53 69 21 14 -6,cream,,,,20,"pale muzzle, tipped"
+tiger,brow_l,path,M15 35 Q28 19 46 29 Q30 25.5 18 39 Z,stripe,,,,20,big arched brow over the big eye
+tiger,brow_r,path,M58 27 Q72 22 86 30 Q73 27.5 60 31 Z,stripe,,,,20,flatter brow on the far side
+tiger,crown,path,M49 13 L55 13 L51 26 Z,stripe,,,,32,"crown stripe, off centre"
+tiger,ring1,circle,40 20 2.8,coat_shade,stripe,1.6,,48,"ringed spots, scattered unevenly"
+tiger,ring2,circle,47 26 2.2,coat_shade,stripe,1.5,,64,
+tiger,ring3,circle,61 19 2.4,coat_shade,stripe,1.5,,48,
+tiger,ring4,circle,65 25 1.8,coat_shade,stripe,1.3,,96,
+tiger,cheek_l1,path,M7 52 Q18 50 25 59 Q16 56 7.5 58.5 Z,stripe,,,,20,three stripes on the near cheek
+tiger,cheek_l2,path,M8.5 63 Q19 61 26 70 Q17 67 9.5 69 Z,stripe,,,,32,
+tiger,cheek_l3,path,M14 74 Q22 75 28 82 Q20 80 15.5 79 Z,stripe,,,,48,
+tiger,cheek_r1,path,M92 49 Q84 49 80 55 Q85 53 91.5 54.5 Z,stripe,,,,20,two shorter stripes on the far cheek
+tiger,cheek_r2,path,M90 60 Q81 61 77 68 Q83 65 89 66 Z,stripe,,,,32,
+tiger,temple_l,path,M27 15.5 Q34 20 33.5 28.5 Q30.5 22 24 18.5 Z,stripe,,,,48,
+tiger,temple_r,path,M70 13.5 Q66 18 67 25 Q69 19.5 74 16 Z,stripe,,,,48,
+tiger,eye_rim_l,circle,31 47 17,cinnabar,,,,0,big near eye
+tiger,eye_rim_r,circle,70 43 13.5,cinnabar,,,,0,"smaller far eye, set higher"
+tiger,eye_l,circle,31 47 14,eye,line,2.2,,0,
+tiger,eye_r,circle,70 43 11,eye,line,2.2,,0,
+tiger,pupil_l,circle,35.5 42.5 5.6,pupil,,,,0,"pupils both glance up and right, toward the magpie"
+tiger,pupil_r,circle,73.5 39.5 4.4,pupil,,,,0,
+tiger,gleam_l,circle,37.3 40.6 1.8,gleam,,,,40,eye glint
+tiger,gleam_r,circle,74.9 38.1 1.4,gleam,,,,40,
+tiger,nose,path,M47 58 Q54 54 61 57.5 Q58 64 54 64.5 Q50 64.5 47 58 Z,stripe,,,,16,
+tiger,lip,path,M54 64.5 L54.5 70.5,,line,1.6,,40,
+tiger,mouth,path,M36 70 Q53 75 71 66 Q64 84 53 84.5 Q42 84 36 70 Z,cinnabar,line,1.8,,16,"lopsided grin, wider on the far side"
+tiger,fang_l,path,M41 71.3 L43.2 76.5 L45.6 72.4 Z,gleam,line,0.8,,24,one small fang
+tiger,fang_r,path,M60.5 71.8 L63.5 80.5 L66 70.3 Z,gleam,line,0.8,,24,and one big one
+tiger,dot_l1,circle,41 64.5 1.1,stripe,,,,96,"whisker dots, uneven"
+tiger,dot_l2,circle,44 67.5 1.1,stripe,,,,96,
+tiger,dot_r1,circle,64 63 1.1,stripe,,,,96,
+tiger,dot_r2,circle,67.5 65 1.1,stripe,,,,96,
+tiger,dot_r3,circle,65.5 68.5 1.1,stripe,,,,96,
+tiger,whisk_l,path,M27 63 L5 59 M27 67 L6 71,,line,1,,96,whiskers: two on the near side
+tiger,whisk_r,path,M76 62 L95 57 M76 66 L96 68 M75 70 L93 76,,line,1,,96,three on the far side
 magpie,tail,path,M60 54 L95 80 Q98 87 91 86 L56 62 Z,magpie,ink,1.4,,0,long magpie tail
 magpie,tail_sheen,path,M65 59 L91 80,,magpie_sheen,3,,48,blue-green tail sheen
 magpie,leg1,path,M47 61 L45 74 M41 74 L49 74,,magpie,2,,48,legs gripping the branch

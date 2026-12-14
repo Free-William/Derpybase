@@ -46,6 +46,7 @@ Will found the link from the film's tiger back to *jakhodo* in [this article in 
 ## What the first pass found
 
 - The magpie-only Hearth icon turns to mush below 32 px. A tighter crop (head, white shoulder, tail) is the next fork if Hearth needs a favicon.
+- Will (12-14): folk tigers are all asymmetrical. The tiger now has a near eye bigger and lower than the far one, ears of two sizes, three stripes on one cheek and two on the other, a lopsided grin with one big fang, and scattered spots. Each side is its own row; nothing is mirrored.
 - The seal and the striped D both hold at 16 px. The seal keeps more character, and the D is cleaner in a crowded tab bar.
 - On the dark ground a light outline around the coat reads like a sticker edge. It passes contrast; whether it's the look we want is a taste call.
 - The folk paintings' brush texture and paper grain aren't here yet. The stripes are tapered wedges as a first step toward a brushed look.

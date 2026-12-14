@@ -25,9 +25,14 @@ case "$name$from$base" in *[!A-Za-z0-9._/-]*) echo "NAME, AGENT and --base: lett
 case "$name" in */*|.*) echo "NAME: one word, no / and no leading dot" >&2; exit 2 ;; esac
 [ -n "$title" ] || title="$name"
 outbox="$(cd "$(dirname "$0")/.." && pwd)/publish-outbox"
+mirror="$(cd "$(dirname "$0")" && pwd)/repo-mirror.git"
 tmp="$outbox/.$name.tmp"
 rm -rf "$tmp"; mkdir -p "$tmp"
-git fetch -q origin "$base" 2>/dev/null || true
+if [ -d "$mirror" ]; then
+  git fetch -q --no-tags "$mirror" "+refs/heads/$base:refs/remotes/origin/$base" 2>/dev/null || git fetch -q origin "$base" 2>/dev/null || true
+else
+  git fetch -q origin "$base" 2>/dev/null || true
+fi
 if git rev-parse -q --verify "origin/$base" >/dev/null; then range="origin/$base..HEAD"; else range="HEAD"; fi
 git bundle create -q "$tmp/changes.bundle" "$range" HEAD 2>/dev/null || git bundle create "$tmp/changes.bundle" "$range"
 if [ "$range" = "HEAD" ]; then git format-patch -q --stdout --root HEAD > "$tmp/changes.patch"

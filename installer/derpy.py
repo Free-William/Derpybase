@@ -1746,6 +1746,46 @@ def publish_cli(argv):
     return 0
 
 
+def mirror_cli(argv):
+    """derpy mirror [list|fetch REF [--clone DIR] [--remote mirror]|sync]: read-only workspace git mirror."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    sub = argv.pop(0) if argv else "list"
+    if sub == "list":
+        refs = link.mirror_list(WORK)
+        if not refs:
+            note("no mirrored refs yet at %s (host tick keeps it fresh from installer/mirror-refs.csv)" % link.mirror_path(WORK))
+            return 0
+        for branch, sha, ctime in refs:
+            stamp = time.strftime("%Y-%m-%d", time.gmtime(ctime))
+            say("  {o}%-42s{x} {d}%s  %s{x}" % (branch, sha[:10], stamp))
+        return 0
+    if sub == "fetch":
+        opts, ref = {"--clone": str(Path.cwd()), "--remote": "mirror"}, ""
+        while argv:
+            w = argv.pop(0)
+            if w in opts and argv:
+                opts[w] = argv.pop(0)
+            else:
+                ref = w
+        if not ref:
+            raise SystemExit("derpy mirror fetch REF [--clone DIR] [--remote mirror]")
+        try:
+            res = link.mirror_fetch(WORK, Path(opts["--clone"]), ref, remote=opts["--remote"])
+        except (ValueError, RuntimeError) as e:
+            raise SystemExit(str(e))
+        ok("fetched %s (%s) -> %s via %s" % (res["ref"], res["sha"][:10], res["remote_ref"], res["via"]))
+        return 0
+    if sub == "sync":
+        res = link.mirror_refs(load_config(), HOME, WORK)
+        if not res.get("ok"):
+            raise SystemExit("mirror sync failed: %s" % res.get("error", res.get("skipped", "unknown")))
+        ok("mirror synced (%s): %d mirrored, %d fetched, %d pruned, %d expired" % (
+            res["path"], res["mirrored"], res["fetched"], res["pruned"], res["expired"]))
+        return 0
+    raise SystemExit("derpy mirror [list|fetch REF [--clone DIR] [--remote mirror]|sync]")
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
@@ -2115,6 +2155,8 @@ def main(argv=None):
         return push_cli(argv)
     if cmd == "publish":
         return publish_cli(argv)
+    if cmd == "mirror":
+        return mirror_cli(argv)
     if cmd == "stop":
         return stop_background()
     if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):

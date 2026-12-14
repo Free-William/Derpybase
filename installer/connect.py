@@ -16,6 +16,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
 import csv
+import fnmatch
 import hashlib
 import io
 import json
@@ -267,6 +268,7 @@ def _tick(cfg, derpy_home, work=None, now=None):
     if work:
         out["replied"] = post_replies(cfg, derpy_home, work)
         out["published"] = publish_queue(cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
+        out["mirror"] = mirror_refs(cfg, derpy_home, work, now=now)   # read-only git mirror for sandboxed agents
         out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
     switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
     if switched:
@@ -1238,7 +1240,8 @@ def agent_files(cfg, work, repo, home, playbook=None):
         "- **This folder** (`%s`) is the person's workspace: drop files, intake plans, their store, exports. "
         "Work here." % work,
         "- **DERPYBase itself** is in `%s`. Don't edit it: `derpy update` replaces it. To change DERPYBase's own "
-        "code, work in a clone of github.com/Free-William/Derpybase instead." % repo,
+        "code, work in a clone fetched from `%s` (the host-synced read-only repo mirror, kept fresh from "
+        "`installer/mirror-refs.csv`) instead of hitting GitHub from a sandbox." % (repo, mirror_path(work)),
         "- **The `derpy` command** does everything Derpy Home does. `derpy help` lists it all.",
         "",
         "## Commands you'll use",
@@ -1251,6 +1254,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
         "| see the data in Studio | `derpy studio` |",
         "| export | `derpy send-out xlsx` (or csv, parquet, sqlite, postgres) |",
         "| push your work branch (only where push-rules.csv allows) | `derpy push --from YOUR-NAME branch-name` (from inside your clone) |",
+        "| fetch a branch from the read-only mirror (works headless / offline) | `derpy mirror list`, `derpy mirror fetch BRANCH` |",
         "| run something in a container | `derpy sandbox py-node python3 job.py` (images by name: python, node, py-node; only this folder, no network unless `--net`) |",
     ]
     if linked:
@@ -1727,9 +1731,12 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "1. `derpy` isn't available in here, so don't look for it, and don't give up because of it. The "
                   "lines above are your assignment: whatever is addressed to you (%s, %s on %s, or box:%s) counts as "
                   "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
-                  "2. Work in /work (this computer's workspace; nothing else of the computer is here). The network "
-                  "is on: clone what you need with git into /work/.sandbox/repos/ (for example "
-                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely. To publish code, "
+                  "2. Work in /work (this computer's workspace; nothing else of the computer is here). Fetch and clone "
+                  "DERPYBase only from the host-synced read-only mirror at `/work/.derpy/repo-mirror.git` (kept fresh "
+                  "by the five-minute check from `installer/mirror-refs.csv`, for example "
+                  "`git clone /work/.derpy/repo-mirror.git /work/.sandbox/repos/my-work` or "
+                  "`git fetch /work/.derpy/repo-mirror.git <branch>`). Never push to the mirror. Read, test and review "
+                  "freely. To publish code, "
                   "commit on a branch in your clone, then run `sh /work/.derpy/publish.sh --from %s NAME --title "
                   "\"what it does\"` there: the five-minute check pushes it to your own branch and opens a draft "
                   "pull request, then says so on the link. Never push any other way. "
@@ -2083,7 +2090,14 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         # this one command only (run from any folder of the clone), never as a global setting
         return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
                               capture_output=True, text=True)
-    g("fetch", "-q", "origin", base)
+    m = mirror_path(work)
+    if m.is_dir():
+        try:
+            mirror_fetch(work, clone, base, remote="origin")
+        except RuntimeError:
+            g("fetch", "-q", "origin", base)
+    else:
+        g("fetch", "-q", "origin", base)
     rng = "origin/%s..HEAD" % base if g("rev-parse", "-q", "--verify", "origin/" + base).returncode == 0 else "HEAD"
     out = Path(work) / "publish-outbox"
     tmp = out / ("." + name + ".tmp")
@@ -2230,3 +2244,309 @@ def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
             done.append((name, "handed off"))
         shutil.rmtree(d, ignore_errors=True)
     return done
+
+
+# ------------------------------------------------------------------------------- host-synced read-only repo mirror
+
+MIRROR_PATTERN_OK = re.compile(r"[A-Za-z0-9._/*-]+")
+MIRROR_REF_OK = re.compile(r"[A-Za-z0-9._/-]+")
+DEFAULT_MIRROR_REPO = "Free-William/Derpybase"
+
+
+def _git_safe(*a, cwd=None, stdin_text=None):
+    """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
+    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*"] + list(a),
+                       cwd=cwd, input=stdin_text, capture_output=True, text=True)
+    return r.returncode, r.stdout, r.stderr
+
+
+def mirror_path(work):
+    """The workspace's host-synced read-only bare git mirror: WORK/.derpy/repo-mirror.git."""
+    return Path(work) / ".derpy" / "repo-mirror.git"
+
+
+def mirror_state_path(work):
+    """Receipt CSV recording mirrored and expired refs so old upstream refs aren't re-fetched every tick."""
+    return Path(work) / ".derpy" / "repo-mirror-state.csv"
+
+
+def mirror_rows(path=None):
+    """Validate and return installer/mirror-refs.csv rows: ref_pattern, max_age_days (int, 0=never expire), why."""
+    p = Path(path) if path else (HERE / "mirror-refs.csv")
+    with open(p, newline="", encoding="utf-8") as fh:
+        raw = list(csv.DictReader(fh))
+    out = []
+    for i, r in enumerate(raw, 2):
+        pat = (r.get("ref_pattern") or "").strip()
+        why = (r.get("why") or "").strip()
+        age_s = (r.get("max_age_days") or "").strip()
+        if not pat or not MIRROR_PATTERN_OK.fullmatch(pat) or pat.startswith(("/", ".")) or ".." in pat or "//" in pat:
+            raise ValueError("%s line %d: invalid ref_pattern %r" % (p, i, pat))
+        if not why:
+            raise ValueError("%s line %d: why is required" % (p, i))
+        try:
+            age = int(age_s) if age_s else 0
+        except ValueError:
+            raise ValueError("%s line %d: max_age_days must be an integer, got %r" % (p, i, age_s))
+        if age < 0:
+            raise ValueError("%s line %d: max_age_days must be >= 0, got %d" % (p, i, age))
+        out.append({"ref_pattern": pat, "max_age_days": age, "why": why})
+    return out
+
+
+def _match_mirror_ref(branch, rows):
+    """Return max_age_days for a matching branch (0 = never expire, else max across matches), or None if unmatched."""
+    ages = [r["max_age_days"] for r in rows if fnmatch.fnmatchcase(branch, r["ref_pattern"])]
+    if not ages:
+        return None
+    return 0 if 0 in ages else max(ages)
+
+
+def _write_ro_mirror_guard(mirror):
+    """Guard the bare mirror against accidental pushes from sandboxed agents (publish.sh is the only write door)."""
+    (mirror / "description").write_text("DERPYBase host-synced read-only mirror (do not push; use publish.sh)\n", "utf-8")
+    _git_safe("config", "receive.denyDeletes", "true", cwd=mirror)
+    _git_safe("config", "receive.denyNonFastForwards", "true", cwd=mirror)
+    hooks = mirror / "hooks"
+    hooks.mkdir(exist_ok=True)
+    hook = hooks / "pre-receive"
+    hook.write_text("#!/bin/sh\necho 'repo-mirror.git is read-only; publish via publish.sh' >&2\nexit 1\n",
+                    encoding="utf-8", newline="\n")
+    try:
+        hook.chmod(0o755)
+    except OSError:
+        pass
+
+
+def _read_mirror_state(path):
+    if not Path(path).exists():
+        return {}
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            return {r["ref"]: r for r in csv.DictReader(fh) if r.get("ref")}
+    except (OSError, KeyError):
+        return {}
+
+
+def _write_mirror_state(path, rows):
+    path = Path(path)
+    tmp = path.with_suffix(".csv.tmp")
+    cols = ["ref", "sha", "committer_unix", "status", "checked_at"]
+    with open(tmp, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+        w.writeheader()
+        for r in sorted(rows, key=lambda x: x["ref"]):
+            w.writerow({k: r.get(k, "") for k in cols})
+    os.replace(tmp, path)
+
+
+def _mirror_heads(repo_dir):
+    rc, out, _err = _git_safe("for-each-ref", "--format=%(refname:short)\t%(objectname)\t%(committerdate:unix)",
+                              "refs/heads", cwd=repo_dir)
+    if rc != 0:
+        return {}
+    heads = {}
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3:
+            try:
+                heads[parts[0]] = (parts[1], int(parts[2]))
+            except ValueError:
+                pass
+    return heads
+
+
+def _ls_remote_heads(url):
+    """List upstream refs/heads/* -> {branch: sha}. Falls back to for-each-ref for local dirs if sh.exe fails."""
+    rc, out, err = _git_safe("ls-remote", "--heads", url)
+    if rc != 0 and os.path.isdir(url):
+        rc, out, err = _git_safe("for-each-ref", "--format=%(objectname)\t%(refname)", "refs/heads", cwd=url)
+    if rc != 0:
+        return None, (err or out).strip()
+    heads = {}
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 2 and parts[1].startswith("refs/heads/"):
+            heads[parts[1][len("refs/heads/"):]] = parts[0]
+    return heads, ""
+
+
+def _fetch_refspecs(src_url, dst_repo, branches):
+    """Fetch branches from src_url into dst_repo's refs/heads/*. Falls back to bundle bridge for local dirs."""
+    chunk_size = 50
+    for i in range(0, len(branches), chunk_size):
+        chunk = branches[i:i + chunk_size]
+        specs = ["+refs/heads/%s:refs/heads/%s" % (b, b) for b in chunk]
+        rc, out, err = _git_safe("fetch", "-q", "--no-tags", src_url, *specs, cwd=dst_repo)
+        if rc == 0:
+            continue
+        if not os.path.isdir(src_url):
+            return False, (err or out).strip()
+        # Local-directory fallback when Windows AppContainer blocks MSYS2 sh.exe in git-upload-pack
+        tmp_bundle = Path(dst_repo) / (".mirror-sync-%d.bundle" % os.getpid())
+        try:
+            ref_args = ["refs/heads/" + b for b in chunk]
+            rc_b, out_b, err_b = _git_safe("bundle", "create", "-q", str(tmp_bundle), *ref_args, cwd=src_url)
+            if rc_b != 0:
+                return False, (err_b or out_b).strip()
+            rc_f, out_f, err_f = _git_safe("fetch", "-q", "--no-tags", str(tmp_bundle), *specs, cwd=dst_repo)
+            if rc_f != 0:
+                return False, (err_f or out_f).strip()
+        finally:
+            try:
+                tmp_bundle.unlink(missing_ok=True)
+            except OSError:
+                pass
+    return True, ""
+
+
+def mirror_refs(cfg, derpy_home, work, now=None, url_for=None, repo=None, rows=None):
+    """Keep WORK/.derpy/repo-mirror.git fresh from installer/mirror-refs.csv (ref_pattern, max_age_days, why).
+    Runs on the host tick outside any sandbox; sandboxed agents fetch only from this local bare mirror.
+    On offline or transient network failure, preserves the existing mirror intact."""
+    if cfg.get("mirror_enabled") is False:
+        return {"skipped": "disabled"}
+    if not shutil.which("git"):
+        return {"ok": False, "error": "git not found"}
+    rows = mirror_rows() if rows is None else rows
+    t = int(now if now is not None else time.time())
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    repo_slug = repo or cfg.get("mirror_repo") or DEFAULT_MIRROR_REPO
+    url = cfg.get("mirror_url") or (url_for or (lambda r: "https://github.com/%s.git" % r))(repo_slug)
+    mirror = mirror_path(work)
+    state_p = mirror_state_path(work)
+    mirror.parent.mkdir(parents=True, exist_ok=True)
+    if not (mirror / "HEAD").exists():
+        rc, out, err = _git_safe("init", "-q", "--bare", str(mirror))
+        if rc != 0:
+            return {"ok": False, "error": (err or out).strip()[:200]}
+    _write_ro_mirror_guard(mirror)
+
+    remote_heads, err = _ls_remote_heads(url)
+    if remote_heads is None:
+        return {"ok": False, "error": err.splitlines()[-1][:200] if err else "ls-remote failed",
+                "mirrored": len(_mirror_heads(mirror))}
+
+    prev = _read_mirror_state(state_p)
+    local = _mirror_heads(mirror)
+    wanted = {}
+    to_fetch = []
+    expired_cached = []
+    for branch, sha in sorted(remote_heads.items()):
+        max_days = _match_mirror_ref(branch, rows)
+        if max_days is None:
+            continue
+        wanted[branch] = (sha, max_days)
+        if max_days > 0:
+            p = prev.get(branch)
+            if p and p.get("sha") == sha and p.get("status") == "expired":
+                try:
+                    if (t - int(p.get("committer_unix") or "0")) > max_days * 86400:
+                        expired_cached.append(p)
+                        continue
+                except ValueError:
+                    pass
+        if branch not in local or local[branch][0] != sha:
+            to_fetch.append(branch)
+
+    if to_fetch:
+        ok_f, err_f = _fetch_refspecs(url, mirror, to_fetch)
+        if not ok_f:
+            return {"ok": False, "error": err_f.splitlines()[-1][:200] if err_f else "fetch failed",
+                    "mirrored": len(_mirror_heads(mirror))}
+
+    after = _mirror_heads(mirror)
+    pruned, expired = 0, 0
+    state_rows = list(expired_cached)
+    for branch, (sha, ctime) in sorted(after.items()):
+        if branch not in wanted:
+            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror)
+            pruned += 1
+            continue
+        max_days = wanted[branch][1]
+        if max_days > 0 and (t - ctime) > max_days * 86400:
+            _git_safe("update-ref", "-d", "refs/heads/" + branch, cwd=mirror)
+            expired += 1
+            state_rows.append({"ref": branch, "sha": sha, "committer_unix": str(ctime),
+                               "status": "expired", "checked_at": stamp})
+        else:
+            state_rows.append({"ref": branch, "sha": sha, "committer_unix": str(ctime),
+                               "status": "mirrored", "checked_at": stamp})
+
+    if "master" in _mirror_heads(mirror):
+        _git_safe("symbolic-ref", "HEAD", "refs/heads/master", cwd=mirror)
+    _write_mirror_state(state_p, state_rows)
+    mirrored = sum(1 for r in state_rows if r["status"] == "mirrored")
+    return {"ok": True, "path": str(mirror), "mirrored": mirrored, "fetched": len(to_fetch),
+            "pruned": pruned, "expired": expired + len(expired_cached)}
+
+
+def mirror_list(work):
+    """List refs currently mirrored in WORK/.derpy/repo-mirror.git without network access."""
+    mirror = mirror_path(work)
+    if not (mirror / "HEAD").exists():
+        return []
+    return [(b, sha, ctime) for b, (sha, ctime) in sorted(_mirror_heads(mirror).items())]
+
+
+def mirror_fetch(work, clone, ref, remote="mirror"):
+    """Fetch one branch from WORK/.derpy/repo-mirror.git into clone as refs/remotes/<remote>/<ref>.
+    Works offline in every sandbox, including Windows AppContainer where MSYS2 sh.exe fails on local git transport."""
+    if not (MIRROR_REF_OK.fullmatch(ref) and not ref.startswith(("/", ".")) and ".." not in ref and "//" not in ref):
+        raise ValueError("invalid ref name: %r" % ref)
+    if not NAME_OK.fullmatch(remote):
+        raise ValueError("invalid remote name: %r" % remote)
+    mirror = mirror_path(work)
+    if not (mirror / "HEAD").exists():
+        raise RuntimeError("no repo mirror at %s (wait for the host check or run derpy mirror sync)" % mirror)
+    rc, out, _err = _git_safe("rev-parse", "-q", "--verify", "refs/heads/" + ref, cwd=mirror)
+    if rc != 0 or not out.strip():
+        raise RuntimeError("ref %r is not in %s (check installer/mirror-refs.csv)" % (ref, mirror))
+    target_sha = out.strip()
+    dst_ref = "refs/remotes/%s/%s" % (remote, ref)
+
+    # Already have the commit locally: just advance the remote-tracking ref with zero I/O
+    if _git_safe("rev-parse", "-q", "--verify", target_sha + "^{commit}", cwd=clone)[0] == 0:
+        rc_u, out_u, err_u = _git_safe("update-ref", dst_ref, target_sha, cwd=clone)
+        if rc_u != 0:
+            raise RuntimeError("update-ref failed: " + (err_u or out_u).strip())
+        return {"ref": ref, "sha": target_sha, "remote_ref": dst_ref, "via": "local-object"}
+
+    # Direct bare-repo fetch (fast path on Linux, macOS, Docker, and standard Windows shells)
+    rc_d, _out_d, _err_d = _git_safe("fetch", "-q", "--no-tags", str(mirror),
+                                     "+refs/heads/%s:%s" % (ref, dst_ref), cwd=clone)
+    if rc_d == 0:
+        return {"ref": ref, "sha": target_sha, "remote_ref": dst_ref, "via": "direct"}
+
+    # Windows AppContainer fallback: create an incremental read-only bundle from the mirror (zero sh.exe)
+    rc_g, gd_out, gd_err = _git_safe("rev-parse", "--git-dir", cwd=clone)
+    if rc_g != 0:
+        raise RuntimeError("not a git repository: %s (%s)" % (clone, gd_err.strip()))
+    git_dir = Path(clone) / gd_out.strip()
+    tmp_bundle = git_dir / ("derpy-mirror-%d.bundle" % os.getpid())
+    rc_t, tips_out, _ = _git_safe("for-each-ref", "--format=%(objectname)", "--sort=-committerdate", cwd=clone)
+    tips = list(dict.fromkeys(ln.strip() for ln in tips_out.splitlines() if ln.strip()))[:64] if rc_t == 0 else []
+    negatives = []
+    if tips:
+        rc_c, chk_out, _ = _git_safe("cat-file", "--batch-check=%(objectname) %(objecttype)",
+                                     cwd=mirror, stdin_text="\n".join(tips) + "\n")
+        if rc_c == 0:
+            negatives = ["^" + ln.split()[0] for ln in chk_out.splitlines()
+                         if ln.endswith(" commit") and not ln.startswith(target_sha + " ")]
+    try:
+        rc_b, out_b, err_b = _git_safe("bundle", "create", "-q", str(tmp_bundle), "refs/heads/" + ref, *negatives,
+                                       cwd=mirror)
+        if rc_b != 0 and negatives:
+            rc_b, out_b, err_b = _git_safe("bundle", "create", "-q", str(tmp_bundle), "refs/heads/" + ref, cwd=mirror)
+        if rc_b != 0:
+            raise RuntimeError("mirror bundle create failed: " + (err_b or out_b).strip())
+        rc_f, out_f, err_f = _git_safe("fetch", "-q", "--no-tags", str(tmp_bundle),
+                                       "+refs/heads/%s:%s" % (ref, dst_ref), cwd=clone)
+        if rc_f != 0:
+            raise RuntimeError("mirror bundle fetch failed: " + (err_f or out_f).strip())
+    finally:
+        try:
+            tmp_bundle.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return {"ref": ref, "sha": target_sha, "remote_ref": dst_ref, "via": "bundle-bridge"}

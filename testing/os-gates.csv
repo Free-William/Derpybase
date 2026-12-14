@@ -1,0 +1,26 @@
+id,suite,cwd,command,must_pass_windows,line_endings,check_path,needs,why
+mutate-runner,tools/mutate/test_run.py,.,python -m unittest discover -s tools/mutate -p test_run.py,true,lf,,,Shared mutation runner must pass all tests on unprivileged Windows with junction and copy fallbacks
+pagekit,semantic-layer/ux/pagekit,.,python tools/mutate/run.py semantic-layer/ux/pagekit,true,lf,,,Pagekit mutation suite via shared runner on unprivileged Windows
+rowkit,semantic-layer/rowkit,.,python tools/mutate/run.py semantic-layer/rowkit,true,lf,,,Rowkit mutation suite via shared runner on unprivileged Windows
+dup-scan,tools/dup-scan,.,python tools/mutate/run.py tools/dup-scan,true,lf,,,Duplicate-scan mutation suite via shared runner on unprivileged Windows
+mod-bi-improve,modules/bi-improve,.,python modules/bi-improve/mutate.py,true,lf,,,BI improve module mutate shim on unprivileged Windows
+mod-bi-lint,modules/bi-lint,.,python modules/bi-lint/mutate.py,true,lf,,,BI lint module mutate shim on unprivileged Windows
+mod-forks,modules/forks,.,python modules/forks/mutate.py,true,lf,,,Decision forks module mutate shim on unprivileged Windows
+mod-green,modules/green,.,python modules/green/mutate.py,true,lf,,,Green module mutate shim on unprivileged Windows
+mod-handover,modules/handover,.,python modules/handover/mutate.py,true,lf,,,Handover module mutate shim on unprivileged Windows
+mod-library,modules/library,.,python modules/library/mutate.py,true,lf,,,Dataset library module mutate shim on unprivileged Windows
+mod-pbi-improve,modules/pbi-improve,.,python modules/pbi-improve/mutate.py,true,lf,,,PBI improve module mutate shim on unprivileged Windows
+mod-tasks,modules/tasks,.,python modules/tasks/mutate.py,true,lf,,,Tasks module mutate shim on unprivileged Windows
+mod-process-log,modules/process-log,.,python modules/process-log/mutate.py,true,lf,,,Process-log standalone mutate check on unprivileged Windows
+mod-rights,modules/rights,.,python modules/rights/mutate.py,true,lf,,,Rights standalone mutate check on unprivileged Windows
+mod-bi-blend,modules/bi-blend,modules/bi-blend,python mutate.py,true,lf,,,BI blend standalone mutate check on unprivileged Windows
+mod-bi-publish,modules/bi-publish,.,python modules/bi-publish/mutate.py,true,lf,,loopback,BI publish module mutate shim on unprivileged Windows (needs local loopback HTTP outside proxy sandbox)
+mod-switchboard,modules/switchboard,.,python modules/switchboard/mutate.py,true,lf,,playwright,Switchboard module mutate shim on unprivileged Windows (needs Playwright in NODE_PATH)
+mod-communities,modules/switchboard/communities,.,python modules/switchboard/communities/mutate.py,true,lf,,playwright+loopback,Communities module mutate shim on unprivileged Windows (needs Playwright and local loopback HTTP)
+mod-fleet,modules/fleet,.,python modules/fleet/mutate.py,true,lf,,playwright+loopback,Fleet module mutate shim on unprivileged Windows (needs Playwright and local loopback HTTP)
+mod-savant,modules/savant,.,python modules/savant/mutate.py,true,lf,,numpy,Savant module mutate shim on unprivileged Windows (needs NumPy)
+mod-ossie,modules/ossie,.,python modules/ossie/mutate.py,true,lf,,DERPY_PG_URL,Ossie module mutate shim on unprivileged Windows (needs optional Postgres/Ossie deps)
+mod-data-io,modules/data-io,.,python modules/data-io/mutate.py,true,lf,,DERPY_PG_URL,Data-IO module mutate shim on unprivileged Windows (needs DERPY_PG_URL for full Postgres coverage)
+mod-pbi-blend,modules/pbi-blend,.,python modules/pbi-blend/mutate.py,true,lf,,DERPY_PG_URL+TOM,PBI blend module mutate shim on unprivileged Windows (needs DERPY_PG_URL and TOMCHECK)
+studio-embed-lf,semantic-layer/ux/embed.py,semantic-layer/ux,python studio_bridge.py,true,lf,semantic-layer/ux/studio.html,,Studio page builder (studio_bridge.py + embed.py + bi_demo.py) must emit pure LF line endings on Windows so JS mutation anchors never break
+repo-mirror,installer/mirror-refs.csv,.,python -m unittest discover -s installer -p test_installer.py -k RepoMirror,true,lf,,,Host-synced read-only repo mirror and headless fetch bridge on unprivileged Windows

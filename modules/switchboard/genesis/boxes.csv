@@ -1,0 +1,9 @@
+entity,attr,value
+box:beast,kind,box
+box:beast,name,The Beast's Machine
+box:beast,os,Windows 11
+box:beast,can,Tableau and Power BI Desktop; Postgres; the residents; runs 24/7
+box:sandbox,kind,box
+box:sandbox,name,The team sandbox
+box:sandbox,os,a WebAssembly sandbox behind a Claude chat
+box:sandbox,can,the Stage A inputs and comparator; runs when woken

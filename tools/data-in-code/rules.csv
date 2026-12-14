@@ -1,0 +1,6 @@
+key,value,why
+min_lines,6,"A literal shorter than this is a constant, not a table someone maintains"
+min_entries,4,"Fewer entries than this rarely grow into a list someone edits"
+min_leaf_share,0.85,"Share of leaves that must be plain values (strings, numbers, booleans) for a literal to count as data"
+sql_min_lines,3,"An embedded SQL string this long or longer is reported as SQL in code"
+max_file_bytes,600000,"Bigger files are built bundles or vendored libraries, not hand-written code"

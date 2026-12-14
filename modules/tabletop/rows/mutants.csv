@@ -13,3 +13,10 @@ X11,claim_points,claim=X-0001&side=case,side,weakness,C7
 X12,rulings,ruling=R1,rogers,,C10
 X13,turns,turn=1,opens,2026-12-19,C4
 X14,character_stats,stat=action:study&source=background,source,free,C11
+X15,character_stats,character=winnie-abara&stat=skill:lore,value,4,C19
+X16,character_stats,character=old-shim&stat=approach:subtle,value,1,C20
+X17,character_stats,character=old-shim&stat=mantle:wise,value,An aspect Old Shim does not have,C20
+X18,character_stats,character=euphemia-strand&stat=improve:chemistry,value,specialize,C21
+X19,character_stats,character=sill&stat=mantle:mighty,stat,mantle:clever,C22
+X20,persona_traits,character=notch,tell,,C23
+X21,characters,character=notch,name,Clementine Notch,C24

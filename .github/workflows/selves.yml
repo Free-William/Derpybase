@@ -1,0 +1,26 @@
+# Self databases for the seven personas (modules/selves): every persona complete, every pocket fits, tiers nest.
+name: selves
+
+on:
+  pull_request:
+    paths: ["modules/selves/**", "modules/tabletop/rows/**", "modules/switchboard/communities/rows/**", "modules/handover/rows/**", ".github/workflows/selves.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/selves/**", "modules/tabletop/rows/**", "modules/switchboard/communities/rows/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python modules/selves/selves.py check
+      - run: python -m unittest modules/selves/test_selves.py
+      - run: python modules/selves/selves.py build all --tier S3 --out /tmp/selves

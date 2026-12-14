@@ -247,7 +247,7 @@ def _file_meta(st):
 
 
 def _dir_meta(st):
-    return (stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid)
+    return (stat.S_IMODE(st.st_mode), st.st_uid, st.st_gid, st.st_atime_ns, st.st_mtime_ns)
 
 
 def _ensure_dir_accessible(path):
@@ -261,13 +261,21 @@ def _ensure_dir_accessible(path):
 
 
 def _restore_dir_meta(path, meta):
-    exp_mode, exp_uid, exp_gid = meta
+    exp_mode, exp_uid, exp_gid, exp_atime_ns, exp_mtime_ns = meta
     st = os.lstat(path)
     if (st.st_uid, st.st_gid) != (exp_uid, exp_gid) and hasattr(os, "chown"):
         try:
             os.chown(path, exp_uid, exp_gid)
+            st = os.lstat(path)
         except OSError:
             pass
+    if (st.st_atime_ns, st.st_mtime_ns) != (exp_atime_ns, exp_mtime_ns):
+        try:
+            os.utime(path, ns=(exp_atime_ns, exp_mtime_ns))
+        except PermissionError:
+            os.chmod(path, 0o700)
+            os.utime(path, ns=(exp_atime_ns, exp_mtime_ns))
+            st = os.lstat(path)
     if stat.S_IMODE(st.st_mode) != exp_mode:
         os.chmod(path, exp_mode)
 
@@ -413,7 +421,7 @@ def _reset_tree(root, tmp, snap, force=()):
         exp = expected_files[rel]
         _restore_file(os.path.join(root, rel), dst, exp_uid=exp[4], exp_gid=exp[5])
         expected_files[rel] = _file_meta(os.lstat(dst))
-    # Restore directory permissions and ownership bottom-up so read-only dirs do not block child restores
+    # Restore directory timestamps, permissions, and ownership bottom-up after all child cleanup and restores
     for rel in sorted(expected_dirs, key=lambda p: p.count(os.sep), reverse=True):
         _restore_dir_meta(os.path.join(tmp, rel), expected_dirs[rel])
     if "root_meta" in snap:

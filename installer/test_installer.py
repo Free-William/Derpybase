@@ -1652,9 +1652,10 @@ class RepoMirror(unittest.TestCase):
         from unittest import mock
         import mirror as mirror_mod
         real_git = mirror_mod.git_safe
+        mirror_resolved = str(self.c.mirror_path(work).resolve())
 
         def fail_direct_clone(*a, **kw):
-            if a and a[0] in ("clone", "fetch") and str(self.c.mirror_path(work)) in a:
+            if a and a[0] in ("clone", "fetch") and mirror_resolved in a:
                 return 128, "", "simulated AppContainer sh.exe transport failure"
             return real_git(*a, **kw)
 

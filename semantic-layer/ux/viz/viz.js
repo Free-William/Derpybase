@@ -1275,6 +1275,10 @@
     } else if (S.mark === 'map') {
       if (!mini) H = ctx.height || 420;
       const res = mapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (!mini) { legend = res.legend; extra = res.note; }
+    } else if (mark.rows && DV.rowPanel) {
+      // a mark defined by rows (viz/geometry): its geometry, layout, state cues and interactions are all rows
+      if (!mini && !ctx.height && mark.rows.height) H = mark.rows.height;
+      const res = DV.rowPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx, mark); ctx.rowItems = res.items; body = res.svg; series = res.series; colorD = res.colorD; if (res.note && !mini) extra = res.note;
     }
     // end labels, nudged apart
     if (ctx.endLabels.length) { const ls = ctx.endLabels.sort((a, b) => a.y - b.y); for (let i = 1; i < ls.length; i++) if (ls[i].y - ls[i - 1].y < 13) ls[i].y = ls[i - 1].y + 13; }
@@ -1291,11 +1295,14 @@
       const note = [F.topNote, extra, F.calcApplied ? calcNote(F, R) : ''].filter(Boolean).join(' ');
       return Object.assign({
         html: o.html ? o.html : `${o.svg}${mini ? '' : `<div class="dv-legend">${legend}${states}</div>`}${note && !mini ? `<div class="dv-note">${note}</div>` : ''}`,
-        marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
+        marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, rowItems: ctx.rowItems, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
       }, o.more || {});
     }
   };
+  // the engine's own helpers, for marks defined by rows (viz/geometry/rowmarks.js); not a public API
+  DV._h = {fld, nameOf, fmtOf, axOf, isTime, mature, additive, multiIn, negIn, stateLine, markAttrs, T, clip, badge, defs, lin, niceTicks, r1, heatRed, heatBlue, seqP};
   const CATS = ['#4b3fd1', '#56B4E9', '#E69F00', '#009E73', '#CC79A7', '#0072B2', '#D55E00', '#8f8f9c'];
+  DV.CATS = CATS;
   function calcNote(F, R) { return R.y.map(m => fld(F, m).derived ? `${nameOf(F, m)} is computed in your browser from the governed cells (K5 moves it into the kernel).` : '').filter(Boolean)[0] || ''; }
   function cueLegend(F, R, S, ctx) {
     // only the cues this chart actually uses

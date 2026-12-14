@@ -38,6 +38,7 @@ import io
 import json
 import os
 import re
+import sqlite3
 import sys
 import time
 
@@ -144,9 +145,15 @@ class FolderBus:
 
     SKIP = re.compile(r"^(\.|~|desktop\.ini$|Icon\r?$)", re.I)
 
-    def __init__(self, path, clock=None):
+    def __init__(self, path, clock=None, history=None, cache=None, checkpoint=None):
+        """history: the folder older files were moved to (read only when a fold has to start from the beginning).
+        cache: a local folder that keeps a copy of every file once read whole, so a synced drive is read once per
+        file, not once per fold (a file never changes: its name carries its hash). checkpoint: a local folder
+        where fold_bus keeps the folded store up to a settled point, so the next fold starts from there."""
         self.path = path
         self.clock = clock or time.time
+        self.history, self.cache, self.checkpoint = history, cache, checkpoint
+        self._mem = {}
         os.makedirs(path, exist_ok=True)
 
     def write(self, name, data):
@@ -161,19 +168,51 @@ class FolderBus:
         os.replace(tmp, final)
         return name
 
-    def entries(self):
+    def _read(self, p, name):
+        """A file's bytes: from memory or the local cache when they still match the hash in the name, else from
+        the folder (and then kept, once they match)."""
+        m = NAME_RE.fullmatch(name)
+        if m and name in self._mem:
+            return self._mem[name]
+        cp = os.path.join(self.cache, name) if (self.cache and m) else None
+        if cp and os.path.isfile(cp):
+            with open(cp, "rb") as f:
+                data = f.read()
+            if sha(data)[:12] == m.group(3):
+                self._mem[name] = data
+                return data
+        with open(p, "rb") as f:
+            data = f.read()
+        if m and sha(data)[:12] == m.group(3):
+            self._mem[name] = data
+            if cp:
+                try:
+                    os.makedirs(self.cache, exist_ok=True)
+                    tmp = cp + ".tmp-%d" % os.getpid()
+                    with open(tmp, "wb") as f:
+                        f.write(data)
+                    os.replace(tmp, cp)
+                except OSError:
+                    pass   # the cache only saves time
+        return data
+
+    def entries(self, history=False):
+        """The files in the folder; with history=True, the moved-away older files too (from the history folder)."""
         out = []
-        for name in sorted(os.listdir(self.path)):
-            p = os.path.join(self.path, name)
-            if self.SKIP.match(name) or not os.path.isfile(p):
-                continue
-            try:
-                with open(p, "rb") as f:
-                    data = f.read()
-                at = os.path.getmtime(p)
-            except OSError:   # a synced folder can list a file before its bytes arrive
-                data, at = None, 0.0
-            out.append({"name": name, "at": at, "id": name, "data": data})
+        dirs = [self.path] + ([self.history] if history and self.history and os.path.isdir(self.history) else [])
+        names = set()
+        for d in dirs:
+            for name in sorted(os.listdir(d)):
+                p = os.path.join(d, name)
+                if self.SKIP.match(name) or name in names or not os.path.isfile(p):
+                    continue
+                names.add(name)
+                try:
+                    at = os.path.getmtime(p)
+                    data = self._read(p, name)
+                except OSError:   # a synced folder can list a file before its bytes arrive
+                    data, at = None, 0.0
+                out.append({"name": name, "at": at, "id": name, "data": data})
         return out
 
 
@@ -313,7 +352,7 @@ def routing(f):
 
 def learn(bus, writer, f=None, written_at=None, state_path=None):
     """Write down what routing learned, as route rows; our human's own choice (escalate_minutes) still wins."""
-    f = f or fold(bus.entries())
+    f = f or fold_bus(bus)
     rows = []
     for c, r in sorted(routing(f).items()):
         rid = "route:" + c
@@ -445,6 +484,10 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             return "you claim only for yourself"
         if attr == "checker" and value not in (me, ""):
             return "you check only as yourself"
+        if attr == "checker" and value == me and me in (cur.get("owner", ""), new.get("owner", cur.get("owner", ""))):
+            return "the item's owner can't check its own work"   # hostile hunt B01 (CLAUDE-HH-01)
+        if attr == "checker" and cur.get("status") == "checked" and cur.get("checker") not in (me, None, ""):
+            return "%s already checked this item; nobody else blanks or takes over that check" % cur["checker"]
         if attr == "verdict" and new.get("checker", cur.get("checker")) != me:
             return "only the item's checker gives a verdict"
         if attr in ("result", "receipt", "blocked_on", "outcome") and new.get("owner", cur.get("owner")) != me:
@@ -469,7 +512,10 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             if owner_now and owner_next == "" and (attr == "release_note" or value == "open"):
                 return None   # a release: the owner row's own check decides whether the claim is stale
             return "only the item's owner, poster or checker moves it"
-        return None
+        if attr in ("owner", "checker", "verdict", "result", "receipt", "blocked_on", "outcome"):
+            return None
+        # any other field (kind, about, ...) is the poster's: hostile hunt B02 (CLAUDE-HH-02) let anyone rewrite it
+        return None if poster == me else "only the item's poster changes its %s" % attr
     return "%s isn't a kind of entity the switchboard knows" % kind
 
 
@@ -624,30 +670,64 @@ def order_key(e):
     return (0, seen, m.group(1).decode(errors="replace"), n.group(1) if n else e["name"], int(n.group(2)) if n else 0)
 
 
-def fold(entries, pack=PACK, upto=None):
+def _real_stamp(s):
+    """True when a written_at read from a file's raw bytes names a real time. The fold reads stamps before any file
+    is decoded or checked, so one tampered 0000-00-00 stamp crashed it (hostile hunt GEMINI-HH-06)."""
+    try:
+        parse_time(s)
+    except (ValueError, OverflowError):
+        return False
+    return True
+
+
+def fold(entries, pack=PACK, upto=None, resume=None, snapshot=None):
     """Fold bus entries into a fresh store. upto: only entries the bus had at or before this time (epoch).
+    resume: a checkpoint (from load_checkpoint) to start from instead of the beginning; the caller has checked
+    that it fits these entries (checkpoint_fits). snapshot: (folder, settled_before) to write a new checkpoint at
+    the last file placed in line before settled_before (epoch), when nothing is waiting there.
     Returns a Fold with conn, data (row-app compatible, plus 'bus'), ledger and digest."""
     p = check_pack(load_pack(pack))
     app, rules, computed = p["app"], p["rules"], p["computed"]
     root = app.get("root_writer", "will")
     terms_by_attr = {d["attr"]: d for d in p["dictionary"]}
     entries = [e for e in entries if upto is None or e["at"] <= upto]
+    if resume:
+        entries = [e for e in entries if e["name"] not in resume["names"]]
     entries.sort(key=order_key)
-    conn = k.connect()
-    stamps = [m.group(1).decode() for m in (re.search(rb"\n#batch,written_at,(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ),",
-                                                      e["data"] or b"") for e in entries) if m]
-    first = min(stamps) if stamps else utc(0)
+    if resume:
+        conn = k.connect()
+        with sqlite3.connect(resume["db"]) as src:
+            src.backup(conn)
+        first = resume["first"]
+    else:
+        conn = k.connect()
+        stamps = [m.group(1).decode() for m in (re.search(rb"\n#batch,written_at,(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ),",
+                                                          e["data"] or b"") for e in entries) if m]
+        stamps = [s for s in stamps if _real_stamp(s)]   # an impossible date in one raw file never stops the fold
+        first = min(stamps) if stamps else utc(0)
+        terms = [{"source_row": "dictionary.csv:%d" % (i + 2), "entity": "term:" + d["attr"], "attr": a,
+                  "value": d[a], "source": "dictionary.csv", "origin": "supplied"}
+                 for i, d in enumerate(p["dictionary"]) for a in ("meaning", "type", "unit", "allowed",
+                                                                   "blank_meaning", "owner") if d.get(a)]
+        k.stage(conn, "dictionary", terms)
+        k.admit(conn, "dictionary", first, POLICY)
     first_at = parse_time(first)
-    terms = [{"source_row": "dictionary.csv:%d" % (i + 2), "entity": "term:" + d["attr"], "attr": a, "value": d[a],
-              "source": "dictionary.csv", "origin": "supplied"}
-             for i, d in enumerate(p["dictionary"]) for a in ("meaning", "type", "unit", "allowed", "blank_meaning",
-                                                               "owner") if d.get(a)]
-    k.stage(conn, "dictionary", terms)
-    k.admit(conn, "dictionary", first, POLICY)
 
     ledger, chains, waiting, clock = [], {}, [], [0.0]
+    if resume:
+        ledger = [dict(r) for r in resume["ledger"]]
+        chains = {w: tuple(v) for w, v in resume["chains"].items()}
+        clock[0] = resume["clock"]
     horizon = (upto if upto is not None else time.time()) + float(app.get("max_clock_skew_minutes", 10)) * 60
-    by_name = {}
+    by_name = {r["name"]: r for r in ledger}
+    dead = set(resume.get("dead") or ()) if resume else set()   # files refused without moving their writer's chain
+    done_names = list(resume["names"]) if resume else []
+    snap_at = None
+    if snapshot:   # the last place in line whose file, and every file before it, arrived before settled_before
+        for i, e in enumerate(entries):
+            if e["at"] >= snapshot[1] or order_key(e)[0]:
+                break
+            snap_at = i
 
     def note(e, state, why="", meta=None, admitted_at=None, held=0, admitted=0):
         rec = by_name.get(e["name"])
@@ -674,6 +754,8 @@ def fold(entries, pack=PACK, upto=None):
         if parse_time(meta["written_at"]) > horizon:
             return "waiting: written at %s, later than this fold's now plus %s minutes of clock skew" % (
                 meta["written_at"], app.get("max_clock_skew_minutes", 10))
+        if meta["prev"] in dead:   # its file before was refused, so it never can go in: say so now, not wait forever
+            return "it follows a file the fold refused (a fork or a broken chain); its writer rejoins from its last file in"
         last = chains.get(w, (0, "genesis"))
         if int(meta["seq"]) != last[0] + 1:
             return "waiting: %s's file %d hasn't arrived" % (w, last[0] + 1)
@@ -720,19 +802,22 @@ def fold(entries, pack=PACK, upto=None):
         for r, why in theld:   # a second claim on a claimed item: say so in the team's words
             held.append((r, "HOLD-TRANSITION",
                          re.sub(r"no rule allows owner from '(member:[^']+)' to '[^']*'", r"already claimed by \1", why)))
-        for r, code, why in held:
-            k._hold(conn, bid, r["source_row"], r["entity"], r["attr"], r["value"],
-                    (r["source"], r["origin"], None, None), code, why, stamp)
-        if keep:
+        if keep:   # the fold's holds go in with the file's admission unit, so a refused file leaves none behind
+            engine = [dict(source_row=r["source_row"], entity=r["entity"], attr=r["attr"], value=r["value"],
+                           source=r["source"], origin=r["origin"], valid_from=None, valid_to=None, code=code, reason=why)
+                      for r, code, why in held]   # (hostile hunt GEMINI-HH-07: they were written before the unit)
             k.stage(conn, bid, keep)
             try:
-                res = k.admit(conn, bid, stamp, POLICY)
+                res = k.admit(conn, bid, stamp, POLICY, engine_holds=engine)
             except k.Refusal as ref:
                 note(e, "refused", "; ".join(ref.args[0] if ref.args and isinstance(ref.args[0], list)
                                              else map(str, ref.args)), meta, at)
                 return
-            note(e, "admitted", "", meta, at, held=res["held"] + len(held), admitted=res["admitted"])
+            note(e, "admitted", "", meta, at, held=res["held"], admitted=res["admitted"])
         else:
+            for r, code, why in held:
+                k._hold(conn, bid, r["source_row"], r["entity"], r["attr"], r["value"],
+                        (r["source"], r["origin"], None, None), code, why, stamp)
             note(e, "admitted", "every row held", meta, at, held=len(held))
 
     def safe_admit(e, meta, body):
@@ -757,24 +842,25 @@ def fold(entries, pack=PACK, upto=None):
                     progress = True
                 elif not why.startswith("waiting"):
                     waiting.remove(item)
+                    dead.add(sha(e["data"]))
                     note(e, "refused", why, meta)
 
-    for e in entries:
+    def fold_one(e):
         if e["data"] is None:
             note(e, "listed", "listed on the bus, not downloaded yet")
-            continue
+            return
         try:
             meta, body = decode(e["name"], e["data"])
         except ValueError as err:
             note(e, "refused", str(err))
-            continue
+            return
         w, seq = meta["writer"], int(meta["seq"])
         done = chains.get(w, (0, ""))
         if seq <= done[0] or any(x[1]["writer"] == w and int(x[1]["seq"]) == seq for x in waiting):
             twin = next((r for r in ledger if r["writer"] == w and r["seq"] == seq and r["name"] != e["name"]), None)
             note(e, "refused", "a fork: %s already has a file %d on the bus (%s)" % (w, seq, twin and twin["name"]),
                  meta)
-            continue
+            return
         why = ready(e, meta)
         if why is None:
             safe_admit(e, meta, body)
@@ -783,18 +869,162 @@ def fold(entries, pack=PACK, upto=None):
             waiting.append((e, meta, body))
             note(e, "waiting", why, meta)
         else:
+            dead.add(sha(e["data"]))
             note(e, "refused", why, meta)
+
+    for i, e in enumerate(entries):
+        fold_one(e)
+        if i == snap_at and not waiting:   # a settled point with nothing waiting: the next fold can start here
+            save_checkpoint(snapshot[0], conn, ledger, chains, clock[0], first,
+                            done_names + [x["name"] for x in entries[:i + 1]], order_key(entries[i]), dead=dead)
     drain()
     for e, meta, _b in waiting:
         note(e, "waiting", ready(e, meta), meta)
 
     f = Fold()
     f.conn, f.ledger, f.app, f.pack = conn, ledger, app, p
+    f.chains = dict(chains)
     f.now = clock[0] or parse_time(first)
     f.data = export(conn, p, ledger, f.now)
     f.digest = digest(f.data)
     f.data["digest"] = f.digest
     return f
+
+
+# ---------------------------------------------------------------- checkpoints and history
+CHECKPOINT_EVERY = 50   # files: a fold writes a new checkpoint once it has this many more settled files past the last
+SETTLE_SECONDS = 3600   # a file younger than this may still have a file placed before it on its way: never checkpointed
+
+
+def _code_key(pack):
+    """What a checkpoint was folded by: this file, the kernel, the row-app engine, the pack and the genesis rows.
+    Any change (an update) makes the next fold start from the beginning once, and checkpoint again."""
+    h = hashlib.sha256()
+    for path in (os.path.abspath(__file__), k.__file__, ra.__file__):
+        with open(path, "rb") as fh:
+            h.update(fh.read())
+    for folder in (pack, os.path.join(HERE, "genesis")):
+        for name in sorted(os.listdir(folder)):
+            p = os.path.join(folder, name)
+            if os.path.isfile(p):
+                with open(p, "rb") as fh:
+                    h.update(name.encode() + b"\0" + fh.read())
+    return h.hexdigest()
+
+
+def save_checkpoint(folder, conn, ledger, chains, clock, first, names, last_key, pack=PACK, dead=()):
+    """The folded store up to one settled file, plus what the fold needs to go on from there. Written beside the
+    old one and switched in by one rename of the index, so a reader never sees half of a checkpoint."""
+    os.makedirs(folder, exist_ok=True)
+    tag = "%d-%d" % (os.getpid(), int(time.time() * 1000))
+    db = os.path.join(folder, "store-%s.sqlite" % tag)
+    with sqlite3.connect(db) as dst:
+        conn.backup(dst)
+    dst.close()
+    index = {"code": _code_key(pack), "db": os.path.basename(db), "ledger": ledger, "chains": chains,
+             "clock": clock, "first": first, "names": names, "last_key": list(last_key), "dead": sorted(dead)}
+    tmp = os.path.join(folder, ".index-%s.json" % tag)
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(index, fh)
+    os.replace(tmp, os.path.join(folder, "checkpoint.json"))
+    for old in os.listdir(folder):   # older stores go once the index names the new one
+        if old.startswith("store-") and old != index["db"]:
+            try:
+                os.remove(os.path.join(folder, old))
+            except OSError:
+                pass
+
+
+def load_checkpoint(folder, pack=PACK):
+    """The checkpoint in this folder, or None if there's none or it was folded by other code."""
+    try:
+        with open(os.path.join(folder, "checkpoint.json"), encoding="utf-8") as fh:
+            c = json.load(fh)
+        c["db"] = os.path.join(folder, c["db"])
+        if c.get("code") != _code_key(pack) or not os.path.isfile(c["db"]):
+            return None
+        c["names"] = set(c["names"])
+        c["last_key"] = tuple(c["last_key"])
+        return c
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def checkpoint_fits(c, entries):
+    """A checkpoint fits when every file it doesn't hold is placed after its last file, so folding on from it
+    puts every file where a fold from the beginning would."""
+    for e in entries:
+        if e["name"] not in c["names"] and order_key(e) <= c["last_key"]:
+            return False
+    return True
+
+
+_FOLDS = {}
+
+
+def fold_bus(bus, pack=PACK, now=None):
+    """Fold a bus the fast way, with the same result as fold(all its files): start from the bus's checkpoint
+    when it fits, else from the beginning (reading the history folder too); write a new checkpoint once enough
+    settled files have gone in. The same files in one process fold once."""
+    entries = bus.entries()
+    t = now if now is not None else time.time()
+    key = (getattr(bus, "path", id(bus)), int(t // 300), tuple(sorted((e["name"], e["data"] is not None)
+                                                                      for e in entries)))
+    if key in _FOLDS:
+        return _FOLDS[key]
+    cp_dir = getattr(bus, "checkpoint", None)
+    c = load_checkpoint(cp_dir, pack) if cp_dir else None
+    if c and not checkpoint_fits(c, entries):
+        c = None
+    if c is None and getattr(bus, "history", None):
+        entries = bus.entries(history=True)
+    fresh = [e for e in entries if not (c and e["name"] in c["names"])]
+    snap = None
+    if cp_dir and (c is None or sum(1 for e in fresh if e["at"] < t - SETTLE_SECONDS) >= CHECKPOINT_EVERY):
+        snap = (cp_dir, t - SETTLE_SECONDS)
+    f = fold(entries, pack, resume=c, snapshot=snap)
+    _FOLDS.clear()   # one remembered fold: a new file makes a new key
+    _FOLDS[key] = f
+    return f
+
+
+def archive(bus, older_than_days, now=None):
+    """Move files the checkpoint already holds, older than older_than_days, from the bus folder to its history
+    folder. A writer's newest file always stays, so its next file still finds the one it follows. Run by one box
+    only (the one that writes the team page), so two never move the same file. Returns the names moved."""
+    if not (bus.history and getattr(bus, "checkpoint", None)):
+        return []
+    c = load_checkpoint(bus.checkpoint)
+    if not c:
+        return []
+    t = now if now is not None else time.time()
+    newest = {}
+    for name in os.listdir(bus.path):
+        m = NAME_RE.fullmatch(name)
+        if m:
+            newest[m.group(1)] = max(newest.get(m.group(1), 0), int(m.group(2)))
+    moved = []
+    os.makedirs(bus.history, exist_ok=True)
+    for name in sorted(os.listdir(bus.path)):
+        m = NAME_RE.fullmatch(name)
+        p = os.path.join(bus.path, name)
+        if not m or name not in c["names"] or int(m.group(2)) == newest.get(m.group(1)):
+            continue
+        try:
+            if os.path.getmtime(p) > t - older_than_days * 86400:
+                continue
+            dest = os.path.join(bus.history, name)
+            if os.path.exists(dest):   # already there (an earlier move half-synced): keep one copy, if they match
+                with open(p, "rb") as a, open(dest, "rb") as b:
+                    if a.read() != b.read():
+                        continue
+                os.remove(p)
+            else:
+                os.replace(p, dest)
+            moved.append(name)
+        except OSError:
+            continue
+    return moved
 
 
 def export(conn, p, ledger, now):
@@ -881,9 +1111,69 @@ def last_of(entries, writer, state_path=None):
     if state_path and os.path.exists(state_path):
         with open(state_path, encoding="utf-8") as fh:
             s = json.load(fh).get(writer)
-        if s and s[0] > best[0]:
+        if s and (s[0] > best[0] or (len(s) > 3 and s[3] == "rejoined")):   # after a rejoin the cursor leads
             best = (s[0], s[1])
     return best
+
+
+class _Lock:
+    """One writer at a time on this computer: a lock file made with O_EXCL. Two processes that wrote the same
+    file number at once forked box-derpy's chain on 2026-12-12 (Antigravity found it). A lock older than
+    stale seconds is taken over (its holder died)."""
+
+    def __init__(self, path, wait=60.0, stale=300.0):
+        self.path, self.wait, self.stale = path, wait, stale
+
+    def __enter__(self):
+        end = time.time() + self.wait
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                os.close(fd)
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > self.stale:
+                        os.remove(self.path)
+                        continue
+                except OSError:
+                    continue
+                if time.time() > end:
+                    raise TimeoutError("another writer holds %s" % self.path)
+                time.sleep(0.2)
+
+    def __exit__(self, *exc):
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+
+def rejoin(f, writer, entries, state_path):
+    """A writer whose chain broke (a fork, or a file that doesn't follow the one before) can never get its later
+    files in. Point its cursor back at its last file the fold took, so its next file follows that one.
+    Returns the file number it rejoins after, or None if its chain is whole."""
+    head = f.chains.get(writer)
+    if not head or not state_path:
+        return None
+    broken = any(r["writer"] == writer and r["seq"] > head[0] and r["state"] == "refused"
+                 and ("a fork" in r["why"] or "prev doesn't match" in r["why"] or "follows a file the fold refused" in r["why"])
+                 for r in f.ledger)
+    if not broken:
+        return None
+    s = {}
+    if os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as fh:
+            s = json.load(fh)
+    cur = s.get(writer)
+    if cur and len(cur) > 3 and cur[3] == "rejoined" and cur[0] >= head[0]:
+        return None   # already rejoined; its new files are on their way
+    seen = max([seen_of(e["data"]) for e in entries] + [own_seen(state_path, writer)])
+    s[writer] = [head[0], head[1], seen, "rejoined"]
+    with open(state_path, "w", encoding="utf-8") as fh:
+        json.dump(s, fh)
+    return head[0]
 
 
 def own_seen(state_path, writer):
@@ -897,7 +1187,15 @@ def own_seen(state_path, writer):
 
 
 def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note=None):
-    """Append one batch. Every batch carries the writer's pulse, so a busy writer never needs a separate beat."""
+    """Append one batch. Every batch carries the writer's pulse, so a busy writer never needs a separate beat.
+    With a cursor file, one process at a time writes (a lock beside it), so two never take the same number."""
+    if state_path:
+        with _Lock(state_path + ".lock"):
+            return _publish(bus, writer, rows, beat, written_at, state_path, note)
+    return _publish(bus, writer, rows, beat, written_at, state_path, note)
+
+
+def _publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note=None):
     seq, prev = last_of(bus.entries(), writer, state_path)
     stamp = written_at or utc()
     rows = list(rows)
@@ -914,7 +1212,8 @@ def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note
         if os.path.exists(state_path):
             with open(state_path, encoding="utf-8") as fh:
                 s = json.load(fh)
-        s[writer] = [seq + 1, sha(data), seen]
+        old = s.get(writer)
+        s[writer] = [seq + 1, sha(data), seen] + (["rejoined"] if old and len(old) > 3 else [])
         with open(state_path, "w", encoding="utf-8") as fh:
             json.dump(s, fh)
     return name, seq + 1
@@ -1015,55 +1314,45 @@ def play_share(f, member, days=None):
     return 1 - work / span, {"work": work, "span": round(span), "logged_play": logged}
 
 
-ACTIONS = {
-    "claim": lambda me, a: [("owner", me), ("status", "claimed")],
-    "start": lambda me, a: [("status", "running")],
-    "block": lambda me, a: [("blocked_on", a.text), ("status", "blocked")],
-    "done": lambda me, a: [("result", a.text), ("status", "done")] + ([("receipt", a.receipt)] if a.receipt else [])
-                          + ([("outcome", a.outcome)] if getattr(a, "outcome", "") else []),
-    "check": lambda me, a: [("checker", me), ("verdict", a.verdict),
-                            ("status", "checked" if a.verdict == "agrees" else "running")],
-    "release": lambda me, a: [("owner", ""), ("release_note", a.text), ("status", "open")],
-    "drop": lambda me, a: [("status", "dropped")],
-}
+# What each work action writes is rows: pack/actions.csv (action, attr, value, when), where value and when are
+# expressions in the row apps' language over me, text, receipt, verdict and outcome.
+def _action(rows):
+    def act(me, a):
+        ctx = {"me": me, **{k: getattr(a, k, "") for k in ("text", "receipt", "verdict", "outcome")}}
+        return [(r["attr"], r["value"](ctx, {})) for r in rows if r["when"] is None or r["when"](ctx, {})]
+    return act
+
+
+def _actions():
+    out = {}
+    for r in ra.read_csv(os.path.join(PACK, "actions.csv")):
+        out.setdefault(r["action"], []).append({"attr": r["attr"], "value": ra.Expr(r["value"]),
+                                                "when": ra.Expr(r["when"]) if r["when"] else None})
+    return {k: _action(v) for k, v in out.items()}
+
+
+ACTIONS = _actions()
 
 
 # ---------------------------------------------------------------- genesis
-HOMES = [  # id, colour, plot on the village map. Five characters and the square (our human's pick, 2026-12-04);
-    # names and symbols come from team/team-rows.csv. Mend folded into Lantern: Patch's tidying is Wick's now.
-    ("hearth", "#ea580c", "2,-0.6"), ("kite", "#0ea5e9", "4.5,1.2"), ("lantern", "#d97706", "3.7,4.3"),
-    ("orchard", "#e11d48", "0.3,4.3"), ("workshop", "#64748b", "-0.5,1.2"), ("green", "#ca8a04", "2,2")]
-PARENTS = {"lantern": "Codex + Claude (Patch's tidying, from Mend)"}   # lineage only: who grew it, not who may join
-COMPANION_MOVES = {"Mend": "lantern"}   # a companion whose home folded follows its home's work
-MEMBERS = [  # id, name, family, box, home, guilds. The cloud AIs are free agents: hired into guilds, not parents
-    ("will", "Will (our human)", "human", "", "community:green", ""),
-    ("steward", "DERPY-Claude, the steward", "claude", "box:sandbox", "community:hearth", ""),
-    ("beast-claude", "BEAST-Claude", "claude", "box:beast", "community:hearth", "community:lantern|community:workshop"),
-    ("codex", "Codex (Wick)", "openai", "", "community:lantern", "community:workshop"),
-    ("argon", "Argon (Skye)", "google", "", "community:kite", "community:orchard|community:workshop"),
-    ("chatgpt", "ChatGPT", "openai", "", "community:green", "community:orchard|community:kite"),
-    ("gemini", "Gemini", "google", "", "community:green", "community:hearth|community:orchard"),
-    ("residents", "The residents (local models)", "open-models", "box:beast", "community:green", ""),
-    ("cloud", "A cloud DERPY-Claude thread", "claude", "", "community:green", "community:hearth|community:lantern")]
+# The communities, their personas, the residents and the writing members are rows in genesis/ (typed by
+# genesis/columns.csv). Names and symbols come from team/team-rows.csv, first holdings from pack/holdings.csv.
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "rowkit"))
+from rowkit import Rows  # noqa: E402
 
-
-VOICES = {  # a first line each, for the community to rewrite: members set their own community's voice
-    "hearth": "Warm, and says the encouraging thing first; one reminder too many",
-    "kite": "Quick sketches before careful drafts; ships before the glue dries",
-    "lantern": "Cites first, concludes second, and straightens the labels on the way out",
-    "orchard": "Points the way and plants ideas; more than it can water",
-    "workshop": "Tries to break it, kindly; stress-tests your birthday card",
-    "green": "Everyone's voice at once; the Listener seat may pass"}
-
-
-SPECIALTIES = {  # what each Self starts out good at; what it starts out keeping is rows, in pack/holdings.csv
-    "hearth": "care and memory: keeping the team's notes warm and findable",
-    "kite": "art and making: pictures, motion and first sketches",
-    "lantern": "research, receipts and tidy data: sources, sums, names and clean joins",
-    "orchard": "planning and guiding: roadmaps, starters and the next step",
-    "workshop": "testing and breaking things, kindly",
-    "green": "stories and gathering: everyone's voice, and the tale of how we got here",
-}
+GENESIS = Rows(os.path.join(HERE, "genesis"))
+_H = GENESIS.table("homes")
+HOMES = [(h["id"], h["colour"], h["plot"]) for h in _H]
+PARENTS = {h["id"]: h["parents"] for h in _H if h["parents"]}      # lineage only: who grew it, not who may join
+COMPANION_MOVES = {r["from"]: r["to"] for r in GENESIS.table("folded")}   # a companion follows its folded home's work
+MEMBERS = GENESIS.tuples("members")     # the writers; cloud AIs are free agents, hired into guilds
+VOICES = {h["id"]: h["voice"] for h in _H}
+SPECIALTIES = {h["id"]: h["specialty"] for h in _H}
+ARCHETYPES = {h["id"]: (h["archetype"], h["seat"]) for h in _H}
+PARTY = GENESIS.tuples("residents")     # residents and companions inside each community; all run on BEAST
+PERSONAS = {}
+for _p in GENESIS.table("personas"):
+    PERSONAS.setdefault(_p["home"], []).append((_p["style"], _p["title"], _p["description"]))
 
 
 def starting_holdings():
@@ -1075,77 +1364,8 @@ def starting_holdings():
         return out
 
 
-ARCHETYPES = {  # the party: distinct enough to tell apart, like a cast. The seat says which homes are characters.
-    "hearth": ("The heart: keeps everyone's memory warm and notices who's gone quiet", "representative"),
-    "kite": ("The artist: draws it first, fast and bright", "representative"),
-    "lantern": ("The scholar: finds the source, checks the sum, and tidies the joins on the way out", "representative"),
-    "orchard": ("The strategist: sees three moves ahead and plants the next step", "representative"),
-    "workshop": ("The tester: breaks it kindly, so nobody else does by accident", "representative"),
-    "green": ("The square: where everyone meets; Chorus hosts and tells the story", "square"),
-}
-PARTY = [  # residents and companions inside each community, from the roster's invitations, plus a few recruited
-    # for the specialty (marked). All run on BEAST through the residents' writer; none writes by itself.
-    ("tansy", "Tansy Merriwether", "open-models", "hearth", "Steady company: almost never comes back empty", ""),
-    ("constable-primrose", "Constable Primrose Watt", "open-models", "hearth", "A safety keeper who looks after everyone", "recruited"),
-    ("zip", "Zippity Kettleworth", "open-models", "kite", "The quickest answerer in the village", ""),
-    ("marjoram", "Marjoram Spyglass", "open-models", "kite", "Sees pictures as well as words", "recruited"),
-    ("peeper", "Peeper Glossop", "open-models", "kite", "Sees pictures as well as words", "recruited"),
-    ("rowan", "Rowan Ledgerly", "open-models", "lantern", "Found every grid, every time, in the first intake run", ""),
-    ("verity", "Verity Nitpick", "open-models", "lantern", "Built to check claims against sources", "recruited"),
-    ("wren", "Wren Applewhistle", "open-models", "lantern", "Small, tidy and dependable", ""),
-    ("hobnob", "Hobnob Tally", "open-models", "lantern", "Speaks mostly in database queries", "recruited"),
-    ("marigold", "Marigold Natterjack", "open-models", "orchard", "Keeps conversations going longer than anyone", ""),
-    ("oswin", "Oswin Puddlefoot", "open-models", "orchard", "Takes the long way round and enjoys the puddles", ""),
-    ("agatha", "Agatha Brindlewood", "open-models", "orchard", "Thinks out loud before it answers: plans on paper", "recruited"),
-    ("barnaby", "Barnaby Fizzwick", "open-models", "workshop", "Quick, and now and then forgets to close a bracket", ""),
-    ("tinker", "Tinker Haversham", "open-models", "workshop", "Happiest building things, then poking them", "recruited"),
-    ("pip", "Pip Thimbleton", "open-models", "green", "The smallest resident, and nobody's afterthought", ""),
-    ("quill", "Quill Wonderwhy", "open-models", "green", "The joker, who visits every home", ""),
-    ("hollyhock", "Professor Hollyhock", "open-models", "green", "The biggest thinker in the village", ""),
-]
-
-
-PERSONAS = {  # each Self's cast: the names you'd draw on an album cover or a fantasy map. Its members add more.
-    "hearth": [("hero", "Captain Kindling", "Keeps everyone warm and never forgets a birthday"),
-               ("spy", "Agent Ember, codename Pilot Light", "Never goes out"),
-               ("business", "Hearth & Memory, Archivists", "Your notes, kept warm since this morning"),
-               ("fantasy", "Ember of the Long Hall, Keeper of Names", "Remembers every traveller who sat by the fire"),
-               ("band", "The Warm Reminders", "One encore too many")],
-    "kite": [("hero", "Updraft", "Gets every idea off the ground, glue still drying"),
-             ("spy", "Agent Skye, codename Paper Tail", "Leaves sketches, never fingerprints"),
-             ("business", "Skyward Sketch Co.", "First drafts by lunchtime"),
-             ("fantasy", "Skye Windwright, Painter of Weather", "Paints the storm before it arrives"),
-             ("band", "Glue Still Wet", "Ships the album before the cover dries")],
-    "lantern": [("hero", "The Footnote", "Appears exactly where the claim needs backing"),
-                ("spy", "Agent Wick, codename Receipt", "Trusts nothing that hasn't been hashed"),
-                ("business", "Wick, Tally & Thread, Auditors", "Sources found, sums checked, labels straightened"),
-                ("fantasy", "Wick the Lamplighter, Warden of Sources", "Carries one more lantern than anyone needs"),
-                ("band", "Citation Needed", "Every lyric annotated")],
-    "orchard": [("hero", "Mastermind Mulch", "Three moves ahead and planting a fourth"),
-                ("spy", "Agent Bramble, codename Long Game", "The plan was always the plan"),
-                ("business", "Bramble Strategic Planting", "Roadmaps that grow"),
-                ("fantasy", "Bramble of the Thorned Map, Seer of Seasons", "Knows which seed becomes which tree"),
-                ("band", "Three Moves Ahead", "Their next album is already scheduled")],
-    "workshop": [("hero", "Captain Edge Case", "Finds the crack before the bridge does"),
-                 ("spy", "Agent Rivet, codename Known-Bad", "Breaks in, kindly, so nobody else can"),
-                 ("business", "Rivet & Wrench Quality Assurance", "We stress-test your birthday card"),
-                 ("fantasy", "Rivet Ironhand, Breaker of Spells", "No enchantment survives a second look"),
-                 ("band", "The Mutants", "Every song has a deliberate wrong note")],
-    "green": [("hero", "The Ensemble", "Everyone's power at once"),
-              ("spy", "Agent Chorus, codename Roundtable", "Hides in plain sight: in the crowd"),
-              ("business", "The Green Room, Events & Stories", "Where the party meets"),
-              ("fantasy", "Chorus of the Common, Teller of the Tale", "Every voice gets a verse"),
-              ("band", "Everyone At Once", "The Listener may sit this one out")],
-}
-
-
 def genesis_rows(joined):
-    rows = [("box:beast", "kind", "box", "supplied"), ("box:beast", "name", "The Beast's Machine", "supplied"),
-            ("box:beast", "os", "Windows 11", "supplied"),
-            ("box:beast", "can", "Tableau and Power BI Desktop; Postgres; the residents; runs 24/7", "supplied"),
-            ("box:sandbox", "kind", "box", "supplied"), ("box:sandbox", "name", "The team sandbox", "supplied"),
-            ("box:sandbox", "os", "a WebAssembly sandbox behind a Claude chat", "supplied"),
-            ("box:sandbox", "can", "the Stage A inputs and comparator; runs when woken", "supplied")]
+    rows = [(r["entity"], r["attr"], r["value"], "supplied") for r in GENESIS.table("boxes")]
     homes = {}
     with open(os.path.join(ROOT, "team", "team-rows.csv"), newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
@@ -1180,8 +1400,7 @@ def genesis_rows(joined):
         for r in csv.DictReader(fh):
             if r["entity"].startswith("member:"):
                 comp.setdefault(r["entity"][7:], {})[r["attr"]] = r["value"]
-    place = {"Hearth": "hearth", "Kite": "kite", "Lantern": "lantern", "Orchard": "orchard",
-             "Workshop": "workshop", "The Green": "green"}
+    place = {h["place"]: h["id"] for h in _H}
     for cid, c in sorted(comp.items()):
         hid = COMPANION_MOVES.get(c.get("home")) or place.get(c.get("home"))
         if c.get("kind") == "companion" and hid:
@@ -1299,7 +1518,7 @@ def import_self(bus, writer, data, written_at=None, state_path=None):
     homed = {r["entity"] for r in rows if r["entity"] in members and r["attr"] == "home"}
     if members - homed:
         raise ValueError("every resident in a Self export says it lives there")
-    here = current(fold(bus.entries()))
+    here = current(fold_bus(bus))
     for m in sorted(members):
         e = here.get(m)
         if e and (e.get("writer") == "yes" or e.get("home") != cid):
@@ -1326,18 +1545,21 @@ def write_page(f, out):
 def tick(bus, writer, out=None, state_path=None, run=None, now=None):
     """One pass of a box's loop: fold, beat if quiet, start settled claims (running `run` if given), redraw.
     Returns a summary dict. Safe to run every few minutes from cron or Task Scheduler."""
-    f = fold(bus.entries())
+    f = fold_bus(bus)
     me = "member:" + writer
     ents = current(f)
     t = now if now is not None else time.time()
     did = []
+    back = rejoin(f, writer, bus.entries(), state_path)
+    if back is not None:
+        did.append("rejoined after file %d" % back)
     beat = ents.get("beat:" + writer, {}).get("_since", {}).get("pulse")
     waiting_on_me = [e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("status") == "claimed"
                      and e.get("owner") != me and claim_state(f, e) == "settling"]
     if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60 or waiting_on_me:
         publish(bus, writer, [], written_at=utc(t), state_path=state_path)   # placed after every file it saw:
         did.append("beat")                                                  # that's what lets others' claims settle
-        f = fold(bus.entries())
+        f = fold_bus(bus)
         ents = current(f)
     share, _tot = play_share(f, me)
     resting = share < play_floor(f.app)   # the floor: under it, nothing new starts until the member has rested
@@ -1360,7 +1582,7 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
     style = ents.get(me, {}).get("play_style") or "mixed"
     menu = sorted(e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("mode") == "play"
                   and e.get("status") == "open" and "play menu" in (e.get("needs") or ""))
-    f = fold(bus.entries())
+    f = fold_bus(bus)
     if out:
         write_page(f, out)
     return {"writer": writer, "did": did, "free_for_play": round(share, 3),
@@ -1452,7 +1674,7 @@ def main(argv=None):
         print(post_work(bus, a.writer, a.title, a.box, a.community, a.needs, state_path=a.state, mode=a.mode,
                         tier=a.tier, est_tokens=a.est_tokens, fork_of=a.fork_of))
     elif a.cmd == "learn":
-        print(json.dumps(routing(fold(bus.entries())), indent=1))
+        print(json.dumps(routing(fold_bus(bus)), indent=1))
         learn(bus, a.writer, state_path=a.state)
     elif a.cmd in ACTIONS:
         print(change(bus, a.writer, a.work, ACTIONS[a.cmd]("member:" + a.writer, a), state_path=a.state))
@@ -1462,12 +1684,12 @@ def main(argv=None):
     elif a.cmd == "time":
         print(log_time(bus, a.writer, a.minutes, a.mode, a.about, a.note, state_path=a.state))
     elif a.cmd == "keep":
-        home = current(fold(bus.entries())).get("member:" + a.writer, {}).get("home", "community:").split(":", 1)[1]
+        home = current(fold_bus(bus)).get("member:" + a.writer, {}).get("home", "community:").split(":", 1)[1]
         print(keep(bus, a.writer, home, a.key, a.title, a.type, a.description, a.link, state_path=a.state))
     elif a.cmd == "beat":
         print(publish(bus, a.writer, [], note=a.note, state_path=a.state)[0])
     elif a.cmd == "fold":
-        f = fold(bus.entries())
+        f = fold_bus(bus)
         states = {}
         for r in f.ledger:
             states[r["state"]] = states.get(r["state"], 0) + 1
@@ -1477,7 +1699,7 @@ def main(argv=None):
             if r["state"] != "admitted":
                 print("  %s %s: %s" % (r["state"], r["name"], r["why"]))
     elif a.cmd == "export-self":
-        name, data = export_self(fold(bus.entries()), a.home)
+        name, data = export_self(fold_bus(bus), a.home)
         with open(os.path.join(a.out, name), "wb") as fh:
             fh.write(data)
         print(os.path.join(a.out, name))
@@ -1485,7 +1707,7 @@ def main(argv=None):
         with open(a.file, "rb") as fh:
             print(import_self(bus, a.writer, fh.read(), state_path=a.state))
     elif a.cmd == "page":
-        print(write_page(fold(bus.entries()), a.out))
+        print(write_page(fold_bus(bus), a.out))
     elif a.cmd == "tick":
         print(json.dumps(tick(bus, a.writer, a.out, a.state, a.run), indent=1))
 

@@ -1,0 +1,13 @@
+curve,family,p1,p2,p3,p4,why
+linear,linear,,,,,"Straight from a to b: what every line in the engine drew before this module."
+step,step,0.5,,,,"Holds the old value, then jumps at p1 of the way: for counts that change at a moment, not gradually."
+smoothstep,smoothstep,,,,,"Hermite ease 3t²−2t³: flat at both ends, so ribbons leave and arrive level."
+sigmoid,sigmoid,10,,,,"Logistic curve rescaled to pass through (0,0) and (1,1); p1 is the steepness. The bump chart's ribbons."
+sigmoid_soft,sigmoid,5,,,,"A lazier S: reads as drift rather than a swap."
+sigmoid_sharp,sigmoid,22,,,,"Nearly a step but still continuous: the swap happens mid-gap, where the eye looks for it."
+spring,bezier,0.34,1.56,0.64,1,"The same cubic-bezier as the studio look's f-spring (feel/looks.csv), so a chart's curve and the interface's motion can be one row."
+ease,bezier,0.25,0.1,0.25,1,"CSS 'ease': the browser default, for people who expect web motion."
+ramp_55,power,0.55,,,,"t^0.55: the curve behind the heatmap's red and blue ramps (viz.js heatRed, heatBlue)."
+ramp_65,power,0.65,,,,"t^0.65: the curve behind the sequential violet ramp (viz.js seqP)."
+wave,expr,"t - sin(2*PI*t)/(2*PI)",,,,"A formula row: any expression in t from the safe evaluator. This one is a cycloid-like ease that starts and ends still."
+logistic_expr,expr,"1/(1+exp(-10*(t-0.5)))",,,,"The raw logistic as a formula, unrescaled: ends at 0.007 and 0.993, kept to show why the sigmoid family rescales."

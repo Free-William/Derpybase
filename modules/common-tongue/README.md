@@ -1,0 +1,128 @@
+# Common Tongue: code that reads as plain English and runs exactly
+
+Usually you have to choose between something a person can read and something a machine can run. Common Tongue keeps one set of rows that is both. Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift away from the code: it *is* the code.
+
+What a piece of code means also depends on where it's used, so meaning comes from higher up. A program is written once and runs *in* a scope, such as `healthcare/heronwood/eligibility`. Every word, setting and term is looked up from that scope upward, most specific first. So the same "member months" program reads Heronwood's "first day not covered" end date and Bluebonnet's "last day covered" end date correctly, and its explanation says which rule did what, and where that rule came from.
+
+It's an experiment (a pack): nothing in the kernel changes. It grew out of the team's "common tongue" research (ChatGPT, 2026-12-10), which proposed a shared language that carries the data's own specification and treats examples as vocabulary.
+
+**See it:** [`views/EXPLAIN.md`](views/EXPLAIN.md) has every program in words, at every scope it runs in. [`views/nests.csv`](views/nests.csv) shows which calendar levels nest, found by search. Both are generated, so change the rows, not them.
+
+## A program, in its own words
+
+This is `member months` run for Heronwood, exactly as `python modules/common-tongue/common_tongue.py explain "member months" --scope "healthcare/heronwood/eligibility"` prints it (shortened):
+
+> 1. *cover rows* is those of *rows* for which *counts as cover*.
+> 2. *day lists* is *covered days of* for each of *cover rows*.
+> 3. *covered days* is all of *day lists* put together, each one only once.
+> 4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
+> 5. *months touched* is the names of the groups in *days by month*, earliest first.
+> 6. *middle months* is those of *months touched* for which *middle is covered*.
+> 7. *days per month* is how many there are in each group of *days by month*.
+>
+> *last covered day* (set at healthcare/heronwood/eligibility): Heronwood writes the first day NOT covered, so the last covered day is the day before it.
+>
+>     1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+>     2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+>     3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+>     4. *end day* is the day before *first day not covered*.
+>     5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+>
+> **Set higher up:** *date form* is iso, set at healthcare/heronwood (R-DATEFMT-HW). *end field* is span_end_exclusive, set at healthcare/heronwood/eligibility (R-ENDDATE-HW). ...
+
+Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappears: Bluebonnet's end field is already the last covered day. That one change comes from one lower row, not from a branch in the code.
+
+## The rows
+
+| File | What it holds |
+|---|---|
+| [`rows/words.csv`](rows/words.csv) | The core verbs (31): each has one exact operation, one sentence pattern, a worked example and why it exists. |
+| [`rows/lexicon.csv`](rows/lexicon.csv) | The limited plain-English core (about 400 words). Every sentence pattern, name and description must stay inside it. |
+| [`rows/terms.csv`](rows/terms.csv) | Domain words (member, payer, Heronwood, window), each set at a scope and explained in core words. A term can be used only at and below its scope. |
+| [`rows/programs.csv`](rows/programs.csv) | Named programs, each set at a scope, with what it takes, what it gives, its own sentence pattern (so it can be used as a word) and its source rule. |
+| [`rows/steps.csv`](rows/steps.csv) | Each program's steps: `name = word(args)`. An argument is a name, `"text"`, a number, or `@key` for a value set higher up. |
+| [`rows/context.csv`](rows/context.csv) | Values set at a scope: field names, date forms, the report window, the middle day of the month. Each names its rule. |
+| [`rows/scopes.csv`](rows/scopes.csv) | What each scope is, and which other scopes it draws on (`healthcare` uses `calendar`). |
+| [`rows/checks.csv`](rows/checks.csv) | Checks T1 to T7, each a row. |
+
+The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the 31 core operations, the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
+
+## What it can do
+
+- **Explain any program at any scope**, with the words it uses as they are *there*, the values set higher up (and the rule behind each), and what its names mean there.
+- **Read its own English back** (check T3). Every sentence it writes parses into exactly one row, the one it came from. Swap a word in a program and the English changes and still reads back as the changed rows (25 of 25 behaviour-changing swaps in the tests).
+- **Stay inside the plain-English core** (T1, T2). A new word has to be added to the lexicon on purpose, or explained as a term at a scope.
+- **Distinguish.** `distinguish A B` searches small cases, smallest first, and says in words where two programs (or one program at two scopes) part ways: *"On cover from 2024-01-01 to 2024-01-01, both counted, months touched gives 2024-01, but middle months gives nothing."* No difference after a bounded search is reported as just that, never as proof that they agree.
+- **Hold, not drop.** A claim line whose last day comes before its first is held with a note (`held when`) instead of being shared out over no days.
+
+## What it was tested on
+
+`python modules/common-tongue/test_common_tongue.py` runs 38 checks on real modules (the last 10 cover "did you mean?", below):
+
+| Test | Against | Result |
+|---|---|---|
+| Calendar levels (day, week, month, quarter, year) | the kernel's `TRANSFORMS` SQL from PR 274, every day 2020 to 2030 | all 4,018 days match at every level |
+| Which levels nest | the kernel's hand-kept `CALENDAR_NESTS` | found by search, equal (7 pairs). Week-in-month is refused with two days that show why (2020-01-27 and 2020-02-01) |
+| Member months (R-MM-ANY, R-MM-MID, R-MD with F-E1) | the Studio store builder (`semantic-layer/ux/build_store.py`), written separately | all 2,646 member-month rows match across Bluebonnet, Heronwood and East Calder |
+| End-date conventions | Bluebonnet (inclusive) vs Heronwood (exclusive) on 2,484 spans | same answers. With Heronwood's override removed, the first case shows the difference |
+| Money for multi-month stays (R-ALLOC-DAY v2) | the rule written again in the test | all 1,036 real claim lines. 5 run over more than one month, and 1 runs backwards and is held. Bluebonnet's 2025 rename of `paid_amt` to `paid_amount` is one context row at `claim lines/from 2025` |
+
+Limits, stated plainly: the two member-month implementations and the two allocation implementations were written by the same model family, so their agreement is bounded consistency, not independent proof. The member crosswalk is still done by the test harness, not by a program. Sentences are fixed patterns: Common Tongue writes and reads its own English, not free English. And the lexicon was grown from what these programs needed, so it is small and untested by human readers.
+
+## Did you mean this? People's own words, and looking back
+
+Language is fluid and everyone uses words their own way. [`did_you_mean.py`](did_you_mean.py) reads a request in a person's own words. When a word could mean two things *here*, it asks once, and shows a real case from the data where the two readings part ways:
+
+> By "clinic", did you mean:
+>   1. the practice: the place, with all the doctors who work there
+>   2. the provider: one doctor or other person who gives care
+>
+> For example, in providers.csv, Dr. Imogen Vale and Dr. Tobias Quillon are both under Sandpiper Family Practice. Read as the practice, "clinic" counts them together as one; read as the provider, it counts them apart.
+
+> By "members", did you mean members (each person once) or member months? For example, in bb_eligibility.csv, BBM001007-01 is 1 as members but 18 as member months. (That case is worked out by the member months program above.)
+
+Every answer is a row, and the log only ever grows, so answers become data:
+
+- **Dialects.** A person's answer becomes their own meaning, so they aren't asked again. Anyone else still is. If someone changes their mind, the new answer sits beside the old one and the latest wins.
+- **Looking back.** When an answer arrives, earlier requests that used the word are read again. Any that now read differently are offered back to run again, never changed silently.
+- **Refining the language.** `refine` turns answers into proposals. If everyone who answered reads a word the same way, it's proposed as the shared meaning for that scope. If people differ, each keeps their own meaning. If only one person has answered, it stays theirs until a second person answers.
+
+The phrases come from the three planners' word lists that the code-into-data thread pulled into rows (PR 300): the hybrids planner, the Flows planner and Studio's ask box, 318 phrases in all. Each planner is its own scope, and inside a scope nothing collides. Put all three into one shared vocabulary and 13 phrases collide, even after joining two planners' names for one meaning ([`rows/same.csv`](rows/same.csv)): *plans* (payer or plan), *clinic(s)* (practice or provider), *members* (people or member months), *claims/visits/volume* (claims or claim events), *held* (claims or chains) and *er* (a filter or a triage grouping). The member months one quietly changes a denominator, so it matters.
+
+| File | What it holds |
+|---|---|
+| [`rows/phrases.csv`](rows/phrases.csv) | scope, phrase, concept: what a phrase can mean, per planner |
+| [`rows/concepts.csv`](rows/concepts.csv) | each meaning in plain words |
+| [`rows/examples.csv`](rows/examples.csv) | where to find a real case that tells two meanings apart (a table, or a Common Tongue program) |
+| [`rows/said.csv`](rows/said.csv), [`rows/asks.csv`](rows/asks.csv) | what people asked, and every "did you mean?" with its answer. Append-only, and empty in the repository: no answers have been recorded yet |
+
+```
+python modules/common-tongue/did_you_mean.py conflicts --scope studio
+python modules/common-tongue/did_you_mean.py read "paid by clinic for plans in March" --person will --scope studio
+python modules/common-tongue/did_you_mean.py answer clinic practice --person will --scope studio --said "paid by clinic for plans in March"
+python modules/common-tongue/did_you_mean.py look-back --person will
+python modules/common-tongue/did_you_mean.py refine
+```
+
+Not yet: an answer in your own words (the "or tell me" line) isn't parsed yet; it should become a proposed phrase row. And no person has used it yet: the tests use invented people.
+
+## Try it
+
+```
+python modules/common-tongue/common_tongue.py explain "stay money by month" --scope "healthcare/east calder/claim lines"
+python modules/common-tongue/common_tongue.py distinguish "stay money by month" "stay money to first month" --scope "healthcare/bluebonnet/claim lines" --space lines
+python modules/common-tongue/common_tongue.py nests
+python modules/common-tongue/common_tongue.py check
+python modules/common-tongue/test_common_tongue.py
+```
+
+## Decision forks
+
+Six decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Common Tongue on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement).
+
+## Next
+
+- A Studio panel: any measure's definition in words, with its scope and three questions: what could this mean, when would the answers differ (distinguish), and what can I safely do with it. This is the first deliverable the common tongue research proposed.
+- Carry the kernel's measures over: the semantic layer's `transform` and `hierarchy_parent` rows could point at Common Tongue programs, so a measure's explanation is generated from the same rows that compute it.
+- Let a word's examples run as its tests (T6 checks that each word has one; the examples aren't executed yet).
+- Learn new words from repeated step patterns (the DreamCoder idea in the common tongue research). Each new word must earn its place on held-out programs.

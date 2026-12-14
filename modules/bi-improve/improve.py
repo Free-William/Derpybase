@@ -38,6 +38,8 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 sys.path.insert(0, os.path.join(HERE, "..", "bi-blend"))
 import blend  # noqa: E402
 import bi_review  # noqa: E402
@@ -543,8 +545,7 @@ def used_by_sheets(root, ds):
     return used
 
 
-_TYPE = {"int64": "integer", "double": "real", "decimal": "real", "string": "string", "date": "date",
-         "datetime": "datetime", "boolean": "boolean", "integer": "integer", "real": "real"}
+_TYPE = type_map("interchange.to.tableau.improve")
 
 
 def _approved(cur, inv, rep):

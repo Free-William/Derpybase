@@ -26,6 +26,8 @@ It asks two questions (both have sensible defaults, so pressing Return all the w
 
 Tell Codex (in the ChatGPT app), Antigravity or Claude: *"Read installer/FOR-AGENTS.md from github.com/Free-William/Derpybase and do what it says on this computer."* [That page](FOR-AGENTS.md) is the whole job: the install asks the agent nothing, starts Derpy Home in the background so the agent's shell comes straight back, and ends with three lines for it to tell you. Your agent app will ask you once before it runs the installer, because the installer writes outside the agent's folder. That's the one approval it needs.
 
+Not sure you want an install at all? *"Read GET-DERPY.md from github.com/Free-William/Derpybase and get Derpy for me"* turns the habits on in your chat first and lays out every option, smallest first ([`GET-DERPY.md`](../GET-DERPY.md)).
+
 Not sure which agent app, which folder or which mode? `derpy agents` says, for each one ([`agent-apps.csv`](agent-apps.csv)).
 
 ## Connect your computers

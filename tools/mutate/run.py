@@ -35,6 +35,7 @@ Exit 0 only when every mutant is caught (or errors) and no test skipped. Standar
 import argparse
 import contextlib
 import csv
+import hashlib
 import os
 import re
 import shlex
@@ -42,6 +43,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 SKIPS = re.compile(r"skipped=(\d+)|(\d+) skipped")
 FAILED = re.compile(r"^(FAIL: |FAIL )", re.M)
@@ -232,17 +234,123 @@ def _can_link_dir(root):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _refresh_dir(root, tmp, rel):
-    """Replace tmp/rel with a fresh copy of root/rel (used in copy-fallback mode to avoid cross-mutant leaks)."""
-    src = os.path.join(root, rel)
-    dst = os.path.join(tmp, rel)
-    if os.path.exists(dst):
-        shutil.rmtree(dst)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copytree(src, dst, ignore=IGNORE)
+def _file_digest(path):
+    h = hashlib.blake2b(digest_size=16)
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.digest()
 
 
-def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None):
+def _snapshot_tree(tmp):
+    """Record every dir and file in a copied temp tree so copy-fallback runs reset all writable paths."""
+    dirs = set()
+    files = {}
+    recent = time.time_ns() - 5_000_000_000
+    stack = [("", tmp)]
+    while stack:
+        rel_dir, cur = stack.pop()
+        with os.scandir(cur) as it:
+            for e in it:
+                rel = os.path.join(rel_dir, e.name) if rel_dir else e.name
+                if is_link(e.path):
+                    continue
+                if e.is_dir(follow_symlinks=False):
+                    dirs.add(rel)
+                    stack.append((rel, e.path))
+                else:
+                    st = e.stat(follow_symlinks=False)
+                    files[rel] = (st.st_size, st.st_mtime_ns)
+    # Content-hash small trees completely, plus any file touched near snapshot time (guards coarse mtime ticks)
+    hash_all = len(files) <= 200
+    digests = {rel: _file_digest(os.path.join(tmp, rel))
+               for rel, (_sz, mt) in files.items() if hash_all or mt >= recent}
+    return {"dirs": dirs, "files": files, "digests": digests}
+
+
+def _force_remove(path):
+    """Remove a file, link, or directory tree inside tmp, clearing read-only bits if a test set them."""
+    if is_link(path):
+        unlink(path)
+        return
+    if os.path.isdir(path):
+        def _fix(fn, p, _exc):
+            os.chmod(p, 0o700)
+            fn(p)
+        kw = {"onexc": _fix} if sys.version_info >= (3, 12) else {"onerror": _fix}
+        shutil.rmtree(path, **kw)
+    else:
+        try:
+            os.unlink(path)
+        except PermissionError:
+            os.chmod(path, 0o600)
+            os.unlink(path)
+
+
+def _restore_file(src, dst):
+    parent = os.path.dirname(dst)
+    os.makedirs(parent, exist_ok=True)
+    if os.path.lexists(dst):
+        _force_remove(dst)
+    try:
+        shutil.copy2(src, dst)
+    except PermissionError:
+        os.chmod(parent, 0o700)
+        shutil.copy2(src, dst)
+
+
+def _reset_tree(root, tmp, snap, force=()):
+    """Reset every writable path in tmp back to root so neither baseline nor any mutant can leak state."""
+    expected_dirs = snap["dirs"]
+    expected_files = snap["files"]
+    digests = snap["digests"]
+    force_set = {os.path.normpath(p) for p in force if p}
+    seen_dirs = set()
+    seen_files = set()
+
+    stack = [("", tmp)]
+    while stack:
+        rel_dir, cur = stack.pop()
+        with os.scandir(cur) as it:
+            entries = list(it)
+        for e in entries:
+            rel = os.path.join(rel_dir, e.name) if rel_dir else e.name
+            if is_link(e.path):
+                unlink(e.path)
+                continue
+            if e.is_dir(follow_symlinks=False):
+                if rel not in expected_dirs:
+                    _force_remove(e.path)
+                else:
+                    seen_dirs.add(rel)
+                    stack.append((rel, e.path))
+            else:
+                if rel not in expected_files:
+                    _force_remove(e.path)
+                    continue
+                seen_files.add(rel)
+                st = e.stat(follow_symlinks=False)
+                changed = rel in force_set or (st.st_size, st.st_mtime_ns) != expected_files[rel]
+                if not changed and rel in digests:
+                    changed = _file_digest(e.path) != digests[rel]
+                if changed:
+                    _restore_file(os.path.join(root, rel), e.path)
+                    st2 = os.lstat(e.path)
+                    expected_files[rel] = (st2.st_size, st2.st_mtime_ns)
+
+    for rel in sorted(expected_dirs - seen_dirs, key=lambda p: p.count(os.sep)):
+        os.makedirs(os.path.join(tmp, rel), exist_ok=True)
+    for rel in sorted(expected_files.keys() - seen_files):
+        dst = os.path.join(tmp, rel)
+        _restore_file(os.path.join(root, rel), dst)
+        st2 = os.lstat(dst)
+        expected_files[rel] = (st2.st_size, st2.st_mtime_ns)
+
+
+def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None, snapshot=None):
     # An absolute file would replace the folder in os.path.join and point the write outside the disposable copy,
     # so refuse it, then check the resolved path really sits inside the repository before reading or writing.
     if os.path.isabs(m["file"]) or os.path.splitdrive(m["file"])[0]:
@@ -266,16 +374,12 @@ def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None):
     target_dir = os.path.normpath(os.path.dirname(target_rel))
     if target_dir == ".":
         raise ValueError("the repository root itself can't be the mutated folder")
-    _refresh_dir(root, shared_tmp, folder_rel)
-    if target_dir != folder_rel and not target_dir.startswith(folder_rel + os.sep):
-        _refresh_dir(root, shared_tmp, target_dir)
     try:
         with open(os.path.join(shared_tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
             f.write(src.replace(m["old"], m["new"]))
         rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
     finally:
-        if target_dir != folder_rel and not target_dir.startswith(folder_rel + os.sep):
-            _refresh_dir(root, shared_tmp, target_dir)
+        _reset_tree(root, shared_tmp, snapshot, force=(target_rel,))
     return verdict(rc, out), _why(out)
 
 
@@ -326,8 +430,10 @@ def main(argv=None):
     use_shared = not _can_link_dir(root)
     ctx = mirror(root, folder_rel, []) if use_shared else contextlib.nullcontext(None)
     with ctx as shared_tmp:
+        snap = _snapshot_tree(shared_tmp) if shared_tmp is not None else None
         if shared_tmp is not None:
             rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
+            _reset_tree(root, shared_tmp, snap)
         else:
             rc, out = baseline(a.folder, suite, timeout, root=root)
         if rc != 0:
@@ -342,7 +448,7 @@ def main(argv=None):
             return 3
         tally = {}
         for m in rows:
-            v, why = _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=shared_tmp)
+            v, why = _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=shared_tmp, snapshot=snap)
             tally[v] = tally.get(v, 0) + 1
             print("%-8s %-48s %s" % (v.upper(), m["why"][:48], "" if v == "caught" else why), flush=True)
     counted = sum(tally.get(k, 0) for k in COUNTED)

@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for testing/os-gates.csv and testing/check_os_gates.py."""
+import io
 import shutil
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,6 +49,32 @@ class OSGates(unittest.TestCase):
         ok2, detail2, _ = cg.run_gate(row_bad, repo=d)
         self.assertFalse(ok2)
         self.assertIn("CRLF", detail2)
+
+    def test_unknown_gate_id_and_empty_selection_fail_nonzero(self):
+        err = io.StringIO()
+        with redirect_stderr(err):
+            rc = cg.main(["--only", "studio-embed-typo"])
+        self.assertEqual(rc, 2)
+        self.assertIn("studio-embed-typo", err.getvalue())
+
+        err_list = io.StringIO()
+        with redirect_stderr(err_list):
+            rc_list = cg.main(["--list", "--only", "studio-embed-typo"])
+        self.assertEqual(rc_list, 2)
+        self.assertIn("studio-embed-typo", err_list.getvalue())
+
+        # Valid ID excluded by --self-contained -> empty execution selection must fail non-zero
+        err_empty = io.StringIO()
+        with redirect_stderr(err_empty):
+            rc_empty = cg.main(["--self-contained", "--only", "mod-savant"])
+        self.assertEqual(rc_empty, 2)
+        self.assertIn("0 gates", err_empty.getvalue())
+
+        out_list = io.StringIO()
+        with redirect_stdout(out_list):
+            rc_ok = cg.main(["--list"])
+        self.assertEqual(rc_ok, 0)
+        self.assertIn("studio-embed-lf", out_list.getvalue())
 
 
 if __name__ == "__main__":

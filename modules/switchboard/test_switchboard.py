@@ -868,6 +868,161 @@ class Loop(unittest.TestCase):
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "running")
 
 
+class History(unittest.TestCase):
+    """A big bus folds from a checkpoint and keeps its older files in a history folder, with the same result as
+    folding every file from the beginning (Antigravity on DERPY found the five-minute check taking an hour at
+    about 2,000 files, 2026-12-13)."""
+
+    def busy_bus(self, n=60):
+        bus, c = new_bus()
+        d = tempfile.mkdtemp(prefix="sb-hist-")
+        bus.history, bus.cache, bus.checkpoint = (os.path.join(d, "history"), os.path.join(d, "cache"),
+                                                   os.path.join(d, "checkpoint"))
+        for i in range(n):
+            if i % 3 == 0:
+                sb.say(bus, "codex", "hello %d" % i, written_at=c.at(1 + i))
+            else:
+                sb.publish(bus, "cloud", [], written_at=c.at(1 + i))
+        return bus, c
+
+    def full(self, bus):
+        return sb.fold(bus.entries(history=True))
+
+    def test_a_fold_from_the_checkpoint_matches_a_fold_from_the_beginning(self):
+        bus, c = self.busy_bus()
+        first = sb.fold_bus(bus)
+        self.assertIsNotNone(sb.load_checkpoint(bus.checkpoint))
+        sb.say(bus, "codex", "after the checkpoint", written_at=c.at(200))
+        sb._FOLDS.clear()
+        again = sb.fold_bus(bus)
+        self.assertEqual(again.digest, self.full(bus).digest)
+        self.assertNotEqual(again.digest, first.digest)
+        self.assertEqual(len(again.ledger), len(bus.entries()))
+
+    def test_a_file_placed_before_the_checkpoint_folds_everything_again(self):
+        bus, c = self.busy_bus()
+        sb.fold_bus(bus)
+        cp = sb.load_checkpoint(bus.checkpoint)
+        n, d = sb.encode("gemini", 1, "genesis", c.at(3), [("beat:gemini", "kind", "beat", "supplied"),
+                                                         ("beat:gemini", "pulse", c.at(3), "supplied")], seen=2)
+        bus.write(n, d)
+        self.assertFalse(sb.checkpoint_fits(cp, bus.entries()))
+        sb._FOLDS.clear()
+        self.assertEqual(sb.fold_bus(bus).digest, self.full(bus).digest)
+
+    def test_old_files_move_to_history_and_the_fold_is_unchanged(self):
+        bus, c = self.busy_bus()
+        before = sb.fold_bus(bus).digest
+        self.assertEqual(sb.archive(bus, 365 * 100), [])   # nothing is that old yet
+        moved = sb.archive(bus, 1)
+        self.assertTrue(moved)
+        left = {e["name"] for e in bus.entries()}
+        for w in ("codex", "cloud", "will"):   # each writer's newest file stays, so its next file finds it
+            newest = max(int(sb.NAME_RE.fullmatch(e["name"]).group(2)) for e in bus.entries(history=True)
+                         if e["name"].startswith(w + "."))
+            self.assertIn(newest, [int(sb.NAME_RE.fullmatch(n).group(2)) for n in left if n.startswith(w + ".")])
+        sb._FOLDS.clear()
+        self.assertEqual(sb.fold_bus(bus).digest, before)
+        sb.say(bus, "codex", "still talking", written_at=c.at(300))   # the chain goes on past moved files
+        sb._FOLDS.clear()
+        f = sb.fold_bus(bus)
+        self.assertEqual(f.ledger[-1]["state"], "admitted")
+        self.assertEqual(f.digest, self.full(bus).digest)
+        shutil.rmtree(bus.checkpoint)   # a box with no checkpoint reads the history folder
+        sb._FOLDS.clear()
+        self.assertEqual(sb.fold_bus(bus).digest, f.digest)
+
+    def test_young_files_stay_and_nothing_is_checkpointed_past_a_waiting_file(self):
+        bus, c = self.busy_bus(12)
+        seq, prev = sb.last_of(bus.entries(), "gemini")
+        a = sb.encode("gemini", 1, prev, c.at(30), [("beat:gemini", "kind", "beat", "supplied"),
+                                                    ("beat:gemini", "pulse", "a", "supplied")], seen=999)
+        b = sb.encode("gemini", 2, sb.sha(a[1]), c.at(31), [("beat:gemini", "pulse", "b", "supplied")], seen=3)
+        bus.write(*b)   # its file 1 hasn't arrived: it waits, so no checkpoint may be cut past it
+        for i in range(4):
+            sb.publish(bus, "cloud", [], written_at=c.at(40 + i))
+        sb.fold_bus(bus)
+        self.assertEqual(sb.archive(bus, 365 * 100), [])   # nothing is old enough to move
+        bus.write(*a)
+        sb._FOLDS.clear()
+        f = sb.fold_bus(bus)
+        self.assertEqual(f.digest, self.full(bus).digest)
+        self.assertEqual(state(f, "beat:gemini").get("pulse"), "b")
+
+    def test_a_forked_writer_rejoins_and_the_checkpoint_saves_again(self):
+        """box-derpy wrote file 645 twice at once (2026-12-12); every later file followed the refused twin and
+        waited forever, so no checkpoint could be cut (Antigravity on DERPY, 2026-12-13)."""
+        bus, c = self.busy_bus(6)
+        st = os.path.join(tempfile.mkdtemp(), "state.json")
+        sb.publish(bus, "codex", [], written_at=c.at(20), state_path=st)
+        seq, prev = sb.last_of(bus.entries(), "codex", st)
+        seen = 1 + max(sb.seen_of(e["data"]) for e in bus.entries())
+        a = sb.encode("codex", seq + 1, prev, c.at(21), [("beat:codex", "pulse", "a", "supplied")], seen)
+        b = sb.encode("codex", seq + 1, prev, c.at(22), [("beat:codex", "pulse", "b", "supplied")], seen)
+        bus.write(*a)
+        bus.write(*b)
+        later = b
+        for i in range(3):   # the box carries on from the twin the fold refuses
+            later = sb.encode("codex", seq + 2 + i, sb.sha(later[1]), c.at(23 + i),
+                              [("beat:codex", "pulse", "late %d" % i, "supplied")], seen + 1 + i)
+            bus.write(*later)
+        with open(st, "w", encoding="utf-8") as fh:
+            json.dump({"codex": [seq + 4, sb.sha(later[1]), seen + 3]}, fh)
+        sb._FOLDS.clear()
+        shutil.rmtree(bus.checkpoint, ignore_errors=True)
+        f = sb.fold_bus(bus)
+        stuck = [r for r in f.ledger if r["writer"] == "codex" and r["seq"] > seq + 1]
+        self.assertTrue(stuck and all(r["state"] == "refused" for r in stuck))   # refused at once, never waiting
+        self.assertEqual(f.chains["codex"][0], seq + 1)
+        self.assertEqual(sb.rejoin(f, "codex", bus.entries(), st), seq + 1)
+        self.assertIsNone(sb.rejoin(f, "codex", bus.entries(), st))   # once
+        sb.say(bus, "codex", "back in line", written_at=c.at(40), state_path=st)
+        sb.say(bus, "codex", "and again", written_at=c.at(41), state_path=st)
+        sb._FOLDS.clear()
+        f = sb.fold_bus(bus, now=T0 + 10 * 86400)
+        mine = [r for r in f.ledger if r["writer"] == "codex"][-2:]
+        self.assertEqual([r["state"] for r in mine], ["admitted", "admitted"])
+        self.assertEqual(f.digest, self.full(bus).digest)
+        self.assertGreaterEqual(len(sb.load_checkpoint(bus.checkpoint)["names"]), len(bus.entries()) - 2)   # cut past the fork
+
+    def test_one_writer_at_a_time(self):
+        d = tempfile.mkdtemp()
+        lock = os.path.join(d, "x.lock")
+        with sb._Lock(lock):
+            with self.assertRaises(TimeoutError):
+                with sb._Lock(lock, wait=0):
+                    pass
+        with sb._Lock(lock, wait=0):
+            pass
+        open(lock, "w").close()
+        os.utime(lock, (1, 1))   # a holder that died long ago
+        with sb._Lock(lock, wait=0, stale=60):
+            pass
+
+    def test_new_code_never_uses_an_old_checkpoint(self):
+        bus, c = self.busy_bus()
+        sb.fold_bus(bus)
+        idx = os.path.join(bus.checkpoint, "checkpoint.json")
+        with open(idx, encoding="utf-8") as fh:
+            cp = json.load(fh)
+        cp["code"] = "an older version"
+        with open(idx, "w", encoding="utf-8") as fh:
+            json.dump(cp, fh)
+        self.assertIsNone(sb.load_checkpoint(bus.checkpoint))
+        self.assertEqual(sb.archive(bus, 1), [])   # and nothing moves without a checkpoint that holds it
+
+    def test_the_cache_is_used_only_while_it_matches_the_name(self):
+        bus, c = self.busy_bus(6)
+        bus.entries()
+        name = sorted(os.listdir(bus.cache))[0]
+        with open(os.path.join(bus.cache, name), "wb") as fh:
+            fh.write(b"tampered")
+        fresh = sb.FolderBus(bus.path, cache=bus.cache)
+        got = next(e for e in fresh.entries() if e["name"] == name)
+        with open(os.path.join(bus.path, name), "rb") as fh:
+            self.assertEqual(got["data"], fh.read())
+
+
 class Demo(unittest.TestCase):
     def test_the_demo_night_is_the_same_every_time(self):
         night = demo.night(tempfile.mkdtemp())

@@ -26,11 +26,13 @@ import hashlib
 import io
 import json
 import os
+import queue
 import re
 import shlex
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -794,6 +796,99 @@ def default_cli_runner(argv, timeout=20):
     return r.returncode, r.stdout or "", r.stderr or ""
 
 
+def read_codex_limits(exe, timeout=15):
+    """Read a quota snapshot over stdio without starting a model turn."""
+    deadline = time.monotonic() + timeout
+    replies = queue.SimpleQueue()
+
+    def read_replies(stream):
+        try:
+            for line in stream:
+                try:
+                    message = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(message, dict) and "method" not in message:
+                    replies.put(message)
+        finally:
+            replies.put(None)
+
+    def receive(request_id):
+        while time.monotonic() < deadline:
+            reply = replies.get(timeout=max(0, deadline - time.monotonic()))
+            if reply is None:
+                break
+            if reply.get("id") == request_id:
+                return reply.get("result") if "error" not in reply else None
+        return None
+
+    try:
+        with subprocess.Popen([exe, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace") as server:
+            reader = threading.Thread(target=read_replies, args=(server.stdout,), daemon=True)
+            reader.start()
+            try:
+                def send(message):
+                    server.stdin.write(json.dumps(message) + "\n")
+                    server.stdin.flush()
+
+                send({"id": 1, "method": "initialize",
+                      "params": {"clientInfo": {"name": "derpybase_handover", "version": "1.0"}}})
+                if not isinstance(receive(1), dict):
+                    return {}
+                send({"method": "initialized"})
+                send({"id": 2, "method": "account/rateLimits/read"})
+                result = receive(2)
+                return result if isinstance(result, dict) else {}
+            finally:
+                server.kill()
+                reader.join(timeout=1)
+    except (OSError, queue.Empty):
+        return {}
+
+
+def codex_allowance(result, limit_id):
+    """Project a row-selected bucket onto the switchboard's short and weekly windows."""
+    named = result.get("rateLimitsByLimitId")
+    snapshot = named.get(limit_id) if isinstance(named, dict) else None
+    if snapshot is None:
+        legacy = result.get("rateLimits")
+        if isinstance(legacy, dict):
+            legacy_id = legacy.get("limitId")
+            if legacy_id == limit_id or (legacy_id is None and limit_id == "codex" and not named):
+                snapshot = legacy
+    if not isinstance(snapshot, dict) or snapshot.get("limitId") not in (None, limit_id):
+        return {}
+
+    allowance = {}
+    for key in ("primary", "secondary"):
+        window = snapshot.get(key)
+        if window is None:
+            continue
+        if not isinstance(window, dict):
+            return {}
+        used = window.get("usedPercent")
+        minutes = window.get("windowDurationMins")
+        if type(used) not in (float, int) or not 0 <= used <= 100 or type(minutes) is not int:
+            return {}
+        if minutes == 7 * 24 * 60:
+            prefix = "week"
+        elif 0 < minutes < 7 * 24 * 60:
+            prefix = "window"
+            allowance["window_hours"] = str(minutes / 60)
+        else:
+            return {}
+        if prefix + "_used" in allowance:
+            return {}  # The allowance format cannot represent two windows of the same kind.
+        allowance[prefix + "_used"] = fmt_pct(used)
+        if type(window.get("resetsAt")) is int:
+            try:
+                allowance[prefix + "_resets"] = sb.utc(window["resetsAt"])
+            except (ValueError, OverflowError, OSError):
+                return {}
+    return allowance
+
+
 def default_ollama_generate(tags_url, model, prompt, timeout=120):
     base = ollama_tags_url(tags_url)
     gen_url = base[:-len("/api/tags")] + "/api/generate" if base.endswith("/api/tags") else base.rstrip("/") + "/api/generate"
@@ -804,7 +899,7 @@ def default_ollama_generate(tags_url, model, prompt, timeout=120):
     return 0, str(data.get("response", "")), ""
 
 
-def discover_pools(pool_rows=None, now=None, runner=None, which=None, http_get=None, bus_view_data=None, prefixes=None):
+def discover_pools(pool_rows=None, now=None, runner=None, which=None, http_get=None, bus_view_data=None, prefixes=None, codex_meter=None):
     """Discover every independent token pool available on this computer from rows/pools.csv."""
     now = now if now is not None else (bus_view_data["now"] if bus_view_data else time.time())
     rows = pool_rows if pool_rows is not None else read_csv(os.path.join(ROWS, "pools.csv"))
@@ -812,6 +907,7 @@ def discover_pools(pool_rows=None, now=None, runner=None, which=None, http_get=N
     run_fn = runner or default_cli_runner
     http_fn = http_get or default_http_get
     cmd_cache = {}
+    codex_cache = {}
     stamp = sb.utc(now)
     out = []
 
@@ -866,6 +962,15 @@ def discover_pools(pool_rows=None, now=None, runner=None, which=None, http_get=N
                         live_metered = True
                         al["reported_at"] = stamp
                         al["check_with"] = "agy usage (%s)" % row.get("meter_match", "")
+
+            elif available and meter_kind == "codex_app_server":
+                if exe not in codex_cache:
+                    codex_cache[exe] = (codex_meter or read_codex_limits)(exe)
+                al = codex_allowance(codex_cache[exe], row.get("meter_match", ""))
+                if al:
+                    live_metered = True
+                    al["reported_at"] = stamp
+                    al["check_with"] = "Codex App Server account/rateLimits/read"
 
         if not al and bus_view_data:
             bus_al = (bus_view_data.get("pool_allowances") or {}).get(pid)

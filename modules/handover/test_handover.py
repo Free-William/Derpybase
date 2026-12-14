@@ -451,6 +451,39 @@ class IndependentPools(unittest.TestCase):
         self.assertEqual(b["Claude and GPT models"]["window_used"], "0")
         self.assertEqual(b["Claude and GPT models"]["week_resets"], "2026-12-20T21:28:48Z")
 
+    def test_codex_meter_selects_named_limit_and_reports_only_quota_windows(self):
+        row = next(row for row in ho.read_csv(os.path.join(ho.ROWS, "pools.csv"))
+                   if row["pool"] == "codex-openai")
+        short = {"usedPercent": 20, "windowDurationMins": 300, "resetsAt": int(T0) + 3600}
+        week = {"usedPercent": 40, "windowDurationMins": 10080}
+        snapshot = {"limitId": "codex", "primary": week, "secondary": short,
+                    "planType": "synthetic-plan", "credits": {"balance": "synthetic-credit"}}
+        result = {"rateLimits": {"limitId": "other", "primary": short},
+                  "rateLimitsByLimitId": {"codex": snapshot, "other": {"primary": short}}}
+        pools = ho.discover_pools(pool_rows=[row], now=T0, which=lambda _: "/fake/codex",
+                                  codex_meter=lambda _: result)
+        self.assertEqual(len(pools), 1)
+        pool = pools[0]
+        self.assertTrue(pool["live_metered"])
+        self.assertEqual(pool["allowance"], {
+            "window_hours": "5.0", "window_used": "20", "window_resets": sb.utc(T0 + 3600),
+            "week_used": "40", "reported_at": sb.utc(T0),
+            "check_with": "Codex App Server account/rateLimits/read",
+        })
+        self.assertEqual(ho.codex_allowance({"rateLimits": {"primary": week}}, "codex"), {"week_used": "40"})
+        self.assertEqual(ho.codex_allowance({"rateLimits": {"primary": week}}, "other"), {})
+
+    def test_codex_failed_live_read_keeps_manual_report_without_republishing_it(self):
+        row = next(row for row in ho.read_csv(os.path.join(ho.ROWS, "pools.csv"))
+                   if row["pool"] == "codex-openai")
+        manual = {"week_used": "60", "reported_at": sb.utc(T0), "check_with": "/status"}
+        pools = ho.discover_pools(pool_rows=[row], now=T0, which=lambda _: "/fake/codex",
+                                  codex_meter=lambda _: {}, bus_view_data={"allowances": {"codex": manual}})
+        self.assertFalse(pools[0]["live_metered"])
+        self.assertEqual(pools[0]["allowance"], manual)
+        with self.assertRaisesRegex(ValueError, "no live-metered pools"):
+            ho.auto_report_allowances(None, "codex", pools=pools)
+
     def test_parse_models_output_supports_tsv_and_gemini_cli_blocks(self):
         agy_m = ho.parse_models_output(AGY_MODELS_SAMPLE)
         self.assertEqual([m["id"] for m in agy_m], [

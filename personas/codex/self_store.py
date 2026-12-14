@@ -11,6 +11,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+FAMILY = ROOT / "modules/selves/families/codex"
 TABLETOP = ROOT / "modules/tabletop/rows"
 COMMUNITIES = ROOT / "modules/switchboard/communities/rows"
 TIERS = {"S1": 100_000, "S2": 1_000_000, "S3": 10_000_000}
@@ -40,6 +41,11 @@ def holdings(db, home):
         ])
     craft = HERE / "craft.csv"
     store_rows(db, craft, "craft", [row for row in rows(craft) if row["home"] == home])
+    for name in ("personas", "voice", "stay"):
+        path = FAMILY / f"{name}.csv"
+        store_rows(db, path, name, [
+            row for row in rows(path) if row.get("home", home) == home
+        ])
     sheets = TABLETOP / "characters.csv"
     cast = [row for row in rows(sheets) if row["home"] == home and row["campaign"] == "cast-codex"]
     if len(cast) != 3:
@@ -119,7 +125,7 @@ def packet(path, scope, world, exercise):
             "SELECT scope, prompt FROM exercise WHERE id = ? AND scope = ?", (exercise, scope)
         ).fetchone()
     core = {kind: [row for k, row in stored if k == kind]
-            for kind in ("homes", "craft", "self", "workflow", "companions")}
+            for kind in ("homes", "craft", "self", "workflow", "companions", "personas", "voice", "stay")}
     core["workflow"] = core["workflow"][:4]
     core["self"] = core["self"][:3]
     core["companions"] = core["companions"][:3]

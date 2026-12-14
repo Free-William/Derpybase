@@ -597,6 +597,15 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def test_one_check_at_a_time(self):
+        a = self.join("a", "beast")
+        lock = self.d / "a" / "link-tick.lock"
+        lock.write_text("1")   # a check still running (they overlapped and forked box-derpy, 2026-12-12)
+        self.assertEqual(self.c.tick(a, self.d / "a")["skipped"], "another check is still running")
+        lock.unlink()
+        self.assertNotIn("skipped", self.c.tick(a, self.d / "a"))
+        self.assertFalse(lock.exists())
+
     def test_the_team_root_keeps_the_current_process_log_and_old_bus_files_go_to_history(self):
         a = self.join("a", "beast")
         work = self.d / "wt"

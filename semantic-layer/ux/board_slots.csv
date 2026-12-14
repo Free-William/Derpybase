@@ -1,0 +1,5 @@
+marker,kind,sources,join,why
+/*STUDIO_CSS*/,fn,studio_css,,Use the base styles from Studio
+/*SNAPCSS*/,text,snap/snap.css,,Draw the same connectors as Studio
+/*KITCSS*/,text,snap/kit.css,,Share the board layout
+/*KITJS*/,script,snap/kit.js,,Share the interaction rules

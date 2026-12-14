@@ -48,10 +48,15 @@ class Data(unittest.TestCase):
 
     def test_gate_pieces_are_the_kernel_holds(self):
         g = self.d["gate"]
-        self.assertEqual(len(g["holds"]), 10)
+        self.assertEqual(len(g["holds"]), 13)
         self.assertEqual(len(g["pre"]), 3)
-        for h in g["holds"]:
-            self.assertIn(h["check"], ("parses", "domain", "blank", "agree"))
+        reversed_spans = [h for h in g["holds"] if h["code"] == "HOLD-REVERSED-SPAN"]
+        self.assertEqual(len(reversed_spans), 3)
+        for h in reversed_spans:
+            self.assertEqual(h["check"], "interval")
+            self.assertIsNone(h["release"])
+        for h in g["holds"] + g["pre"]:
+            self.assertIn(h["check"], dict(g["checks"]))
             if h["release"]:
                 self.assertIn(h["release"], g["adjustments"])
 

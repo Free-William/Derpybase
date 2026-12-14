@@ -530,5 +530,33 @@ class ReviewFindings(Base):
         self.assertIn("not on the file name", note)
 
 
+class ReviewGroups(unittest.TestCase):
+    def test_adapter_scope_and_defaults(self):
+        self.assertEqual(I.DEFAULT_KINDS, ("captions", "descriptions", "pane"))
+        self.assertEqual(set(I.KINDS), set(I.WRITABLE) | {"levels"})
+        self.assertNotIn("levels", I.WRITABLE)  # a Tableau drill, never a field fill
+
+    def test_group_change_moves_only_the_requested_proposal(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "groups.csv")
+            rows = os.path.join(d, "rows.csv")
+            blend.write_rows([blend.row("field:x", a, "v", "fill", "proposed")
+                              for a in ("description", "folder", "format")], rows)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("attr,kind\ndescription,pane\nfolder,descriptions\nformat,pane\n")
+            groups, _ = I.bi_review.groups(("description", "folder"), path)
+            result = I.bi_review.approve_all(rows, "fill", "tester", ("pane",), groups)
+            self.assertEqual([r["attr"] for r in result], ["description"])
+
+    def test_bad_rows_cannot_grant_hide_or_drop_a_group(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "groups.csv")
+            for extra in ("", "hidden,pane", "hidden,hides\nfolder,pane", "hidden,typo", "hidden,hides,extra"):
+                with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "groups.csv"):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write("attr,kind\nfolder,pane\n" + extra)
+                    I.bi_review.groups(("folder", "hidden"), path)
+
+
 if __name__ == "__main__":
     unittest.main()

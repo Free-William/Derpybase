@@ -9,7 +9,10 @@ Every page DERPYBase ships opens from disk: a template with its rows, scripts an
 | `js(obj, **kw)` | JSON that is safe inside `<script>` |
 | `script(text)` | JavaScript or JSON text that is safe inside `<script>` |
 | `fill(page, {marker: text}, name)` | Fills each marker in order. A marker that isn't there exactly once stops the build, naming it |
-| `build(template, slots.csv, fns)` | A page's recipe as rows: `marker, kind, sources, join, why`. Kinds: `text` (files joined), `script` (files joined, made safe), `json` (a JSON file, made safe), `fn` (computed by the builder, by name) |
+| `write_data(template, out, data, **options)` | Validates the data slot and writes a self-contained page with UTF-8 and LF line endings. |
+| `build(template, slots.csv, fns)` | Fills the markers defined by each row in the page recipe. |
+
+The pipeline and explanation boards share [four slots](../board_slots.csv) for Studio styles, layout and interaction. Their data still comes from each board's own builder.
 
 Studio's page is the first recipe kept as rows: [`../studio_slots.csv`](../studio_slots.csv) lists all 26 slots of `studio.html` and why each is there. Only the slots that compute something are functions in [`../embed.py`](../embed.py).
 

@@ -436,5 +436,13 @@ class MicrosoftTOM(Base):
         self.assertEqual(next(m for m in claim["measures"] if m["name"] == "Total Paid")["displayFolder"], "Cost\\Paid")
 
 
+class ReviewGroups(unittest.TestCase):
+    def test_supported_groups_only(self):
+        self.assertEqual(pi.DEFAULT_KINDS, ("descriptions", "pane", "formats"))
+        self.assertEqual(set(pi.KINDS), set(pi.WRITABLE))
+        self.assertIn("levels", pi.WRITABLE)
+        self.assertNotIn("caption", pi.KINDS)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,6 @@ under it (fct_claim.paid_amt renamed). The witness numbers are computed by the d
   python make_page.py [OUT_HTML] [--pg URL]     default OUT_HTML: blend.html beside this file; --pg uses Postgres
                                                 (a database this script may write the demo schema into)
 """
-import json
 import re
 import os
 import shutil
@@ -19,6 +18,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 sys.path.insert(0, HERE)
 import blend  # noqa: E402
 import dbconnect as dbc  # noqa: E402
@@ -176,10 +177,7 @@ def main():
         data = build(url, work)
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    tpl = open(os.path.join(HERE, "blend_page.html"), encoding="utf-8").read()
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(tpl.replace("/*DATA*/null", payload))
+    pagekit.write_data(os.path.join(HERE, "blend_page.html"), out, data, ensure_ascii=False, default=str)
     print("wrote %s (%d KB)" % (out, os.path.getsize(out) // 1024))
 
 

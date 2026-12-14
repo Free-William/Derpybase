@@ -6,9 +6,9 @@ pbi_improve.py,"return {r[""from""] for r in inv[""relationships""] if r[""to""]
 pbi_improve.py,"if f[""summarize""] not in (None, ""none"") and KEYISH.search(f[""name""]):",if False:,"if f[""summarize""] not in (None, ""none"") and KEYISH.search(f["
 pbi_improve.py,"if desc and not f[""description""]:\n                    add(s, ""description"", desc, ""ours"", ""from","if desc:\n                    add(s, ""description"", desc, ""ours"", ""from","if desc and not f[""description""]: add(s, ""description"", desc"
 pbi_improve.py,"and (t[""name""], f[""name""]) not in inv[""used""]:",:,"and (t[""name""], f[""name""]) not in inv[""used""]:"
-pbi_improve.py,"if r[""status""] == ""proposed"" and (origin is None or r[""origin""] == origin) and KINDS.get(a) in kinds]","if r[""status""] == ""proposed"" and (origin is None or r[""origin""] == origin)]","if r[""status""] == ""proposed"" and (origin is None or r[""origi"
+../bi-blend/bi_review.py,and groups.get(a) in kinds:,:,Approve only the requested Power BI groups
 pbi_improve.py,"return (v, None) if v in SUMMARIZE else","return (v, None) if True else","return (v, None) if v in SUMMARIZE else"
-pbi_improve.py,"return None, ""hidden takes true or false, not %r"" % v","return v, None","return None, ""hidden takes true or false, not %r"" % v"
+../bi-blend/bi_review.py,"return None, ""hidden takes true or false, not %r"" % v","return v, None","return None, ""hidden takes true or false, not %r"" % v"
 pbi_improve.py,"if have[""levels""] != v:",if False:,"if have[""levels""] != v:"
 pbi_improve.py,if tgt is None or v == name:,if False:,if tgt is None or v == name:
 pbi_improve.py,"if kind == ""measure"" and a in (""summarize"", ""sort_by""):",if False:,"if kind == ""measure"" and a in (""summarize"", ""sort_by""):"

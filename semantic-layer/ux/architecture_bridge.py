@@ -20,9 +20,12 @@ Python 3.9+, standard library only.
 import json
 import os
 import re
+import sys
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "pagekit"))
+import pagekit  # noqa: E402
 
 
 def read(name):
@@ -54,7 +57,7 @@ def build():
     loaded = set(p["intake_batches"])
     files = [f for f in p["files"] if f.get("batch") in loaded]
     payers = []
-    for code in ("BB", "EC", "HW"):
+    for code in sorted(p["payers"]):
         fs = [f for f in files if f["src"] == code]
         payers.append({"code": code, "name": p["payers"][code], "files": len(fs), "rows": sum(f["rows"] for f in fs),
                        "kinds": sorted({f["kind"] for f in fs})})
@@ -132,12 +135,8 @@ def build():
 
 def main():
     data = build()
-    app = read("architecture_app.html")
-    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    assert app.count("/*DATA*/null") == 1
-    out = app.replace("/*DATA*/null", blob)
-    with open(os.path.join(HERE, "architecture.html"), "w", encoding="utf-8") as f:
-        f.write(out)
+    pagekit.write_data(os.path.join(HERE, "architecture_app.html"), os.path.join(HERE, "architecture.html"),
+                       data, ensure_ascii=False)
     print("wrote architecture.html:", data["files"], "files,", data["rows_in"], "rows in,", data["store_rows"],
           "store rows,", len(data["surfaces"]), "surfaces,", data["fields"], "fields")
     return data

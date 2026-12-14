@@ -1,0 +1,6 @@
+code,check,label
+HOLD-UNPARSED-DATE,parses,Parses
+HOLD-UNKNOWN-CODE,domain,In its domain
+HOLD-BLANK,blank,Blank has a meaning
+HOLD-CONFLICT,agree,Sources agree
+HOLD-REVERSED-SPAN,interval,Start on or before end

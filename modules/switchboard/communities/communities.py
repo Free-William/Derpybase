@@ -285,11 +285,9 @@ def page_data(d):
 
 
 def write_page(d, out):
-    with open(os.path.join(HERE, "board.template.html"), encoding="utf-8") as fh:
-        t = fh.read()
-    data = json.dumps(page_data(d), ensure_ascii=False).replace("</", "<\\/")
-    with open(out, "w", encoding="utf-8") as fh:
-        fh.write(t.replace("/*DATA*/null", data))
+    sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "ux", "pagekit"))
+    import pagekit
+    pagekit.write_data(os.path.join(HERE, "board.template.html"), out, page_data(d), separators=None, ensure_ascii=False)
     return out
 
 

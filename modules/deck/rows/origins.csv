@@ -1,0 +1,4 @@
+origin,weight,says
+observed,1,"Read or measured first-hand, with evidence"
+reconstructed,1,"Written afterwards from notes, git or rows that show it"
+claimed,0.5,"Reported by its author and not yet reproduced by another family"

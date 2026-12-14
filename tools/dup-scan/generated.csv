@@ -27,3 +27,4 @@ semantic-layer/ux/blocks/blocks_demo.html,semantic-layer/ux/blocks/blocks.js,sem
 modules/tasks/tasks.html,modules/tasks/page.html,modules/tasks/tasks.py
 modules/tabletop/gazette.html,modules/tabletop/tabletop.py,modules/tabletop/tabletop.py
 modules/history/views/history.html,modules/history/page.html,modules/history/history.py
+modules/deck/views/deck.html,modules/deck/page.html,modules/deck/deck.py

@@ -1,0 +1,13 @@
+id,kind,severity,says,why
+D1,card_complete,error,"Every card names a known family, a home and a source","A card nobody can trace or find can't be tested or credited"
+D2,card_fits,error,"Every active card fits at least one situation","An idea with no situation is never dealt, so it is never reality-tested"
+D3,situation_options,warn,"Every situation has at least two cards that fit it","One road is where root-cause work finds the other options were never weighed (forks K1)"
+D4,refs_known,error,"Fits and trials name known cards, situations, claims, outcomes and origins","A typo would quietly drop evidence from the scores"
+D5,evidence_kind,error,"Every trial cites evidence of a known kind","A trial without a receipt is a story, not data"
+D6,rookies,note,"Cards with fewer than rookie_trials trials anywhere","New ideas must be played to count; the joker slot leans their way"
+D7,untested_claim,warn,"A strong claim older than stale_days with no trial in its situation","A claim that reality never touched is still a guess"
+D8,contradicted,warn,"A strong claim whose own trials mostly missed","The evidence disagrees with the claim: lower the claim or say why"
+D9,append_only,error,"trials.csv only grows: no row moved, changed or dropped","Agents have already dealt from those rows; corrections are new rows"
+D10,parents,error,"Every situation's parent is a known situation, with no loops, ending at any","Evidence pools up the tree; a loop or a stray parent breaks the pooling"
+D11,shelved_revisit,error,"A shelved card says when to revisit it","Nothing is rejected for good: a card that fails under today's models or tools may fit a future one, so it keeps the condition that brings it back"
+D12,setup_named,warn,"Every trial names the setup it ran under (models, tools)","A result under one model may not hold under the next; without the setup we can't tell"

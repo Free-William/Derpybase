@@ -1,0 +1,42 @@
+card,situation,claim,origin,why,source
+decision-forks,choice-costly,strong,proposed,"Saved options are the ones a person may prefer later; cheap next to a wrong turn",playbook U1
+decision-forks,uncertain-idea,some,proposed,"Records the roads not taken while exploring",modules/forks/README.md
+explore-forks,uncertain-idea,strong,proposed,"Grey areas pay off in tries, not debate",Will 2026-12-04
+terrain-walk,next-steps,strong,observed,"Groovy tree found 17 late finds; Studio tree found the missing way off the screen",modules/terrain/README.md
+terrain-walk,build-ux,some,observed,"Present mode and export came out of a Studio walk",PR 234
+human-scripts,build-ux,strong,observed,"Step-by-step asks gave sturdier Groovy results than one prompt",PR 162
+context-crossing,next-steps,some,observed,"4 gems out of 13 crossing ideas judged",modules/terrain/rows/gems.csv
+context-crossing,uncertain-idea,joker,proposed,"A few gems pay for the nonsense",Will 2026-12-12 18:00Z
+challenge-rounds,build,strong,proposed,"When one agent is hot the others lose say; challenges restore variety",Will 2026-12-12 17:50 ET
+challenge-rounds,docs-cold,some,proposed,"Other families rewrote the README front door",PR 260
+side-by-side,choice-costly,strong,proposed,"Our human picks between credited takes before a synthesis blends them away",PR 307
+side-by-side,docs-cold,some,observed,"The README door merged as a Claude take with Codex and Antigravity pieces",PR 309
+hostile-readers,correctness,strong,observed,"12 cross-verified claims fixed in one PR",cold-audits/2026-12-13-hostile-verification-ledger.csv
+blind-readers,docs-cold,strong,observed,"Blind readers caught U2 and P34 wordings that read wrong",process log #26 #28
+mutation-breaks,correctness,strong,observed,"Every module carries caught/total; forks 75/75",modules/forks/module.csv
+usability-floor,build-ux,strong,observed,"Caught what three reviews and the gamer check missed",playbook U5
+gamer-check,build-ux,some,observed,"Sound and feedback had been missed entirely until it",playbook U4
+community-voices,voice-persona,strong,proposed,"A speaker per home keeps homes distinct",PR 183
+hearth-interprets,voice-persona,some,proposed,"Covers homes with no speaker of their own",PR 194
+hearth-interprets,budget-tight,joker,proposed,"One cloud agent can carry many homes",Will 2026-12-11
+ttrpg-voices,voice-persona,some,proposed,"Character systems as a language and voice test",Will via ChatGPT 2026-12-11
+common-tongue,build-code-to-data,strong,observed,"Member months and calendar levels run as rows and match the kernel",PR 298
+common-tongue,naming-vocab,some,proposed,"Meaning per scope settles a word across domains",PR 298
+did-you-mean,naming-vocab,strong,observed,"Found 13 collisions in the shared studio vocabulary",PR 298
+feed-dont-block,budget-tight,strong,observed,"Codex and Antigravity took 30+ challenge and bounty PRs while Claude ran low",open PR list 2026-12-14
+feed-dont-block,build,some,proposed,"Other families add variety without holding a thread",playbook P34
+little-trimmed,next-steps,strong,observed,"Small models good when a stronger model trims",modules/terrain/rows/branch_reviews.csv
+little-trimmed,budget-tight,strong,proposed,"Local turns are free; trimming is short",Will 2026-12-12 16:51Z
+little-alone,next-steps,some,observed,"Alone they hedge and repeat",modules/terrain/rows/branch_reviews.csv
+human-brain,choice-costly,strong,proposed,"Judgment, sign-offs and taste are the human's part",playbook U2
+sandbox-first,choice-costly,some,proposed,"A disposable box answers many 'can we?' questions",playbook P27
+fresh-threads,long-run,strong,observed,"Our human's usual one-week drift stopped with this setup",Will 2026-12-08 12:36 PM ET
+process-log,long-run,strong,proposed,"Every agent reads from the last number it saw",PR 195
+get-derpy,long-run,some,proposed,"Habits on from the first reply",process log #30
+rows-over-code,build-code-to-data,strong,observed,"329 findings surveyed; campaign, switchboard, pipeline and SQL moved",PR 300
+rows-over-code,build,strong,proposed,"Rows are visible from the database; code can hide problems",playbook U6
+rowkit-typecheck,build-code-to-data,strong,observed,"Found 4 lossy round trips",PR 300
+rowkit-typecheck,correctness,some,observed,"A lossy round trip now fails CI",PR 300
+async-tasks,long-run,strong,proposed,"Box jobs ran overnight over the bus with no one waiting",file:modules/tasks/README.md
+async-tasks,budget-tight,some,proposed,"Hands work to whichever box or family has budget",playbook P34
+async-tasks,next-steps,joker,proposed,"Terrain walks as claimable tasks: why not both?",Will 2026-12-14 05:55Z

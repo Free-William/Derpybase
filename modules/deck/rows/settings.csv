@@ -1,0 +1,13 @@
+key,value,says
+hand_size,3,"Cards dealt on evidence for a situation"
+joker_slots,1,"Extra cards dealt on purpose from outside the favourites"
+rookie_trials,3,"A card with fewer trials than this anywhere is a rookie: jokers lean its way"
+rookie_bonus,0.25,"Added to a rookie's joker score so new ideas get played"
+joker_bonus,0.3,"Added when the situation names the card as a joker fit ('why not?')"
+pool_up,0.5,"Weight of evidence from a parent situation"
+pool_across,0.2,"Weight of a card's evidence from unrelated situations"
+explore,0.5,"Size of the curiosity term in a joker's score"
+stale_days,14,"A strong claim older than this with no trial is flagged untested"
+combo_slots,1,"Pairs dealt on purpose: a hand card plus one it was never played with"
+cross_family,0.1,"Added to a combo across two families (different kinds of idea meeting)"
+pool_setup,0.5,"Weight of a trial run under a different setup than the one asked about (deal --setup)"

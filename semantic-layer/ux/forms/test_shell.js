@@ -13,13 +13,13 @@
 //  - stage's tabs open on hover, on a press and when focus moves in, close again, and Esc gives focus back;
 //  - going back to desk puts the page back exactly (boxes within 1 px, the same classes on <body>);
 //  - no sideways page scrollbar at 1280, 1440 and 1920; no motion when reduced motion is asked for; no page errors.
-// Run: node forms/test_shell.js [path/to/studio.html]     (shots go to /tmp/shell-shots/)
+// Run: node forms/test_shell.js [path/to/studio.html]     (shots go to shell-shots under the OS temp directory)
 'use strict';
 const path = require('path'), fs = require('fs');
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
-const URL = 'file://' + path.resolve(PAGE);
-const SHOTS = '/tmp/shell-shots'; fs.mkdirSync(SHOTS, {recursive: true});
+const URL = require('url').pathToFileURL(path.resolve(PAGE)).href;
+const SHOTS = path.join(require('os').tmpdir(), 'shell-shots'); fs.mkdirSync(SHOTS, {recursive: true});
 let n = 0; const failed = [];
 const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name); else { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 600) : ''); } };
 const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
@@ -96,15 +96,35 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       await p.mouse.click(f0.x, f0.y, {button: 'right'}); await settle(p, 300);
       check('stage at rest: a right-click on a field in the rail opens its menu, and the rail stays as it is', await p.evaluate(() => !document.getElementById('ctxmenu').hidden) && !(await open1('data')) && Math.abs((await box(p, '.pane.left')).w - rail) <= 1);
       await p.keyboard.press('Escape'); await p.evaluate(() => { document.activeElement.blur(); document.getElementById('sh-vals').scrollLeft = 0; }); await p.mouse.move(720, 640); await settle(p, 400);
-      // a plain mouse wheel over a line moves it sideways
-      await p.mouse.move(S0.x + 200, S0.y + S0.h / 2); await p.mouse.wheel(0, 240); await settle(p, 200);
-      check('stage at rest: a plain wheel over a line that has more than fits moves it sideways', await p.evaluate(() => { const sc = document.getElementById('sh-vals'); return sc.scrollWidth <= sc.clientWidth + 1 || sc.scrollLeft > 0; }));
-      await p.evaluate(() => { document.getElementById('sh-vals').scrollLeft = 0; }); await p.mouse.move(720, 640); await settle(p, 300);
+      // Aim at the chips, not the seam between rows. A short line used to pass without scrolling
+      // sideways and could scroll the entire workspace before the next test. Force real overflow.
+      const wheel = await p.evaluate(() => {
+        const sc = document.getElementById('sh-vals'), saved = sc.getAttribute('style');
+        const chip = sc.querySelector('.chip');
+        sc.style.setProperty('max-width', Math.max(40, Math.floor(chip.getBoundingClientRect().width / 2)) + 'px', 'important');
+        sc.scrollLeft = 0;
+        const r = sc.getBoundingClientRect();
+        return {saved, x: r.left + r.width / 2, y: r.top + r.height / 2, overflow: sc.scrollWidth - sc.clientWidth};
+      });
+      const beforeWheel = await box(p, '#vizbox');
+      await p.mouse.move(wheel.x, wheel.y); await p.mouse.wheel(0, 240); await settle(p, 200);
+      const moved = await p.evaluate(() => document.getElementById('sh-vals').scrollLeft);
+      const afterWheel = await box(p, '#vizbox');
+      check('stage at rest: the wheel scrolls an overflowing chip line sideways without moving the chart',
+        wheel.overflow > 1 && moved > 0 && Math.abs(afterWheel.y - beforeWheel.y) < 1, {wheel, moved, beforeWheel, afterWheel});
+      await p.evaluate(saved => {
+        const sc = document.getElementById('sh-vals');
+        sc.scrollLeft = 0;
+        if (saved === null) sc.removeAttribute('style'); else sc.setAttribute('style', saved);
+      }, wheel.saved);
+      await p.mouse.move(720, 640); await settle(p, 300);
+      const beforeHover = await box(p, '#vizbox');
       // hover
       await p.hover('#shl-h-top'); await settle(p, 320);
       const S1 = await box(p, '#buildpane>.shelves');
       check('stage: hovering the top tab opens the sentence to its full rows', await open1('top') && S1.h > S0.h + 40, {S0, S1});
-      check('stage: the open sentence lies over what is under it, and the chart has not moved or shrunk', S1.b > S0.y + S0.h + 40 && Math.abs((await box(p, '#vizbox')).h - vb.h) < 1 && Math.abs((await box(p, '#vizbox')).y - vb.y) < 1, {S1, vb});
+      const afterHover = await box(p, '#vizbox');
+      check('stage: the open sentence lies over what is under it, and the chart has not moved or shrunk', S1.b > S0.y + S0.h + 40 && Math.abs(afterHover.h - beforeHover.h) < 1 && Math.abs(afterHover.y - beforeHover.y) < 1, {S1, beforeHover, afterHover});
       await p.screenshot({path: path.join(SHOTS, 'test-stage-sentence.png')});
       await p.mouse.move(S1.x + 300, S1.y + 60); await p.waitForTimeout(700);
       check('stage: it stays open while the pointer is on it', await open1('top'));

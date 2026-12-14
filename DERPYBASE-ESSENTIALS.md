@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-14T03:38Z from commit `7b77995` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-14T20:03Z from commit `2e9b665` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 31b51b76452b0bc0a74a2efbf29065d374d5c578d9f72302ead768cddb0076d4  AGENTS.md
-7f16b555fdaf35b68e37b3b42b048dd0f4adc1f7735084e0c5489514cf219ef2  README.md
+f32d823db38d34fcdff71c550b8dad2e7b5897c4943c3c36a419c8120fac4afb  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -450,6 +450,8 @@ We don't need any more data centers making models until we know what to make. It
 
 [The plan](docs/30-green-derpy.md) is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
 
+**The ideas nobody asks get tried.** Some of the bigger improvements here began as asks that would have felt silly to raise in a meeting, or that nobody would know how to ask a team for: a music studio made of rows, an interface room that is deliberately bonkers, "there are at least three bugs in here". An agent gives a long shot a bounded try in minutes, says what it became, and the record never names who asked, so it costs nobody anything to be wrong. [Ask it anyway](modules/ask-anyway/ASK-ANYWAY.md) names eight kinds of idea people keep to themselves, the levers that make each cheap, and a dated ledger of what such asks became (15 of 20 kept so far).
+
 ## Where to go next
 
 | You want to... | Go to | Time |
@@ -468,6 +470,7 @@ We don't need any more data centers making models until we know what to make. It
 | Use your own AI with it | [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a model on your own computer, or a cloud model with your own key, right in Studio's ask box | 5 min |
 | Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed, and where "process, not models" is truest | 5 min |
 | Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
+| Try the idea you wouldn't ask | [Ask it anyway](modules/ask-anyway/ASK-ANYWAY.md): why ideas go unasked, how a Derpied process invites them, and what they became here | 5 min |
 | See how it got here | [The history](modules/history/README.md): a dated timeline of ideas, rules and discoveries, and each ask traced to its pull requests, the checks that ran and what slowed it down | 15 min |
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
 | Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |

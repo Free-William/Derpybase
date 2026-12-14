@@ -13,6 +13,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 sys.path.insert(0, HERE)
 import io_core as ioc  # noqa: E402
 import demo  # noqa: E402
@@ -39,9 +41,7 @@ def main(argv=None):
         r["class"] = ioc.license_class(r["license"])
     data["allowed"] = ioc.ALLOWED_USES
     data["examples"] = EXAMPLES
-    page = open(os.path.join(HERE, "io_page.html")).read().replace("__DATA__", json.dumps(data).replace("</", "<\\/"))
-    with open(a.out, "w") as f:
-        f.write(page)
+    pagekit.write_data(os.path.join(HERE, "io_page.html"), a.out, data, marker="__DATA__", separators=None)
     print("wrote %s (%d KB)" % (a.out, os.path.getsize(a.out) // 1024))
 
 

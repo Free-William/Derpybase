@@ -20,12 +20,13 @@ localStorage, cookies or fetch: everything it shows is in the file. Standard lib
 """
 import datetime as dt
 import decimal
-import json
 import os
 import sqlite3
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "pagekit"))
+import pagekit  # noqa: E402
 sys.path.insert(0, os.path.join(HERE, "..", "rowkit"))
 from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 STUDIO_TYPE = type_map("interchange.to.studio")
@@ -101,15 +102,13 @@ def payload(store):
 
 def build(store, out):
     data = payload(store)
-    app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
+    app = pagekit.read(os.path.join(HERE, "app.html"))
     css = app[app.index("<style>") + 7: app.index("</style>")]
     root = css[css.index(":root{"): css.index("}", css.index(":root{")) + 1]   # Studio's colours and fonts, as written
-    page = open(os.path.join(HERE, "store_studio_app.html"), encoding="utf-8").read()
-    page = page.replace("/*STUDIO_ROOT*/", root)
-    page = page.replace("/*STORE*/", json.dumps(data, separators=(",", ":"), default=str).replace("</", "<\\/"))
+    page = pagekit.read(os.path.join(HERE, "store_studio_app.html"))
+    values = {"/*STUDIO_ROOT*/": root, "/*STORE*/": pagekit.js(data, separators=(",", ":"), default=str)}
     os.makedirs(os.path.dirname(os.path.abspath(out)) or ".", exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(page)
+    pagekit.write(out, pagekit.fill(page, values, "store_studio_app.html"))
     n = sum(len(t["rows"]) for t in data["tables"])
     print("wrote %s: %d table%s, %d rows, %d held cells" % (out, len(data["tables"]), "" if len(data["tables"]) == 1 else "s",
                                                            n, sum(len(t["holds"]) for t in data["tables"])))

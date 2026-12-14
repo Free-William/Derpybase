@@ -69,5 +69,6 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md), [Portable](portable.md) |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Playground](playground.md) |
+| [Selves](../modules/selves/README.md) | A Self database for each of the seven personas in three nesting sizes, plus the card an agent loads to play one | [Playground](playground.md), [AI improvement](ai.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [AI improvement](ai.md), [Portable](portable.md) |
 <!-- parts:end -->

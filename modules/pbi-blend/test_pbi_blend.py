@@ -45,7 +45,8 @@ def pg_up():
 
 def read_model(out):
     sm = glob.glob(os.path.join(out, "*.SemanticModel", "definition"))[0]
-    return {os.path.relpath(p, sm): text(p) for p in glob.glob(os.path.join(sm, "**", "*.tmdl"), recursive=True)}
+    return {os.path.relpath(p, sm).replace(os.sep, "/"): text(p)
+            for p in glob.glob(os.path.join(sm, "**", "*.tmdl"), recursive=True)}
 
 
 def text(path):

@@ -110,6 +110,16 @@ that names it (`claude on beast: ...`, `claude, ...`, `@claude`) or says urgent;
 tokens. A bus row switches tiers on every box, once per ask: `mem:cloud/wake` (or `mem:will/wake`), mem_type
 `reference`, body like `claude listen, codex full` (`on` and `off` still work).
 
+## Fetching code offline: the host-synced read-only mirror
+
+The five-minute check keeps a read-only bare mirror at `<workspace>/.derpy/repo-mirror.git` (`/work/.derpy/repo-mirror.git`
+inside a container), driven by rows in [`mirror-refs.csv`](mirror-refs.csv) (`ref_pattern,max_age_days,why`). Sandboxed
+agents fetch and clone only from this mirror, never from GitHub directly, and never push to it.
+
+- In a container or shell: `git clone /work/.derpy/repo-mirror.git /work/.sandbox/repos/my-work` or
+  `git fetch /work/.derpy/repo-mirror.git <branch>`
+- Inside a Windows AppContainer sandbox (or with `derpy`): `derpy mirror list` and `derpy mirror fetch <branch>`
+
 ## Publishing code: one answer
 
 Commit on a branch in your clone, then queue it. Don't push yourself.

@@ -7,6 +7,7 @@ import os
 import shutil
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -78,11 +79,29 @@ class Runner(unittest.TestCase):
                 f.write("value = 1\n")
             self.assertEqual(self.one("value = 1", "value = 2", file=target), "stale")
             self.assertEqual(self.one("value = 1", "value = 2", file=os.path.relpath(target, self.pkg)), "stale")
-            os.symlink(outside, os.path.join(self.pkg, "link"))
-            self.assertEqual(self.one("value = 1", "value = 2", file="link/harmless.py"), "stale")
+            linked = os.path.join(self.pkg, "link")
+            created_link = False
+            try:
+                os.symlink(outside, linked)
+                created_link = True
+            except OSError:
+                try:
+                    import _winapi
+                    _winapi.CreateJunction(outside, linked)
+                    created_link = True
+                except (ImportError, AttributeError, OSError):
+                    pass
+            if created_link:
+                self.assertEqual(self.one("value = 1", "value = 2", file="link/harmless.py"), "stale")
+            else:
+                real = os.path.realpath
+                with mock.patch("os.path.realpath", side_effect=lambda p: target if str(p).endswith("harmless.py") else real(p)):
+                    self.assertEqual(self.one("value = 1", "value = 2", file="link/harmless.py"), "stale")
             with open(target, encoding="utf-8") as f:
                 self.assertEqual(f.read(), "value = 1\n")
         finally:
+            if created_link and run.is_link(linked):
+                run.unlink(linked)
             shutil.rmtree(outside)
 
     def test_the_real_source_is_never_touched(self):
@@ -151,10 +170,51 @@ class NoSymlinks(unittest.TestCase):
         with open(os.path.join(root, "mod", "m.py"), "w") as f:
             f.write("")
         with run.mirror(root, "mod", []) as tmp:
-            self.assertTrue(os.path.islink(os.path.join(tmp, "keep")))
+            kept = os.path.join(tmp, "keep")
+            self.assertTrue(os.path.exists(os.path.join(kept, "deep", "f.txt")))
+            if run._can_link_dir(root):
+                self.assertTrue(run.is_link(kept))
         self.assertFalse(os.path.exists(tmp))
         self.assertTrue(os.path.exists(os.path.join(root, "keep", "deep", "f.txt")))
         shutil.rmtree(root)
+
+    def test_dir_falls_back_to_junction_then_copy_when_symlink_denied(self):
+        d = tempfile.mkdtemp()
+        try:
+            src = os.path.join(d, "src")
+            os.makedirs(src)
+            with open(os.path.join(src, "x.txt"), "w", encoding="utf-8") as f:
+                f.write("ok")
+            calls = []
+            fake_winapi = types.SimpleNamespace(CreateJunction=lambda s, dst: calls.append((s, dst)))
+            with mock.patch("os.symlink", side_effect=OSError(1314, "no symlink privilege")), \
+                    mock.patch.dict(sys.modules, {"_winapi": fake_winapi}):
+                run.link(src, os.path.join(d, "junc"))
+            self.assertEqual(calls, [(src, os.path.join(d, "junc"))])
+
+            def fail_leaving_empty_dir(s, target):
+                os.mkdir(target)
+                raise PermissionError(13, "denied")
+
+            bad_winapi = types.SimpleNamespace(CreateJunction=fail_leaving_empty_dir)
+            dst = os.path.join(d, "copied")
+            with mock.patch("os.symlink", side_effect=OSError(1314, "no symlink privilege")), \
+                    mock.patch.dict(sys.modules, {"_winapi": bad_winapi}):
+                run.link(src, dst)
+            self.assertTrue(os.path.isdir(dst) and not run.is_link(dst))
+            with open(os.path.join(dst, "x.txt"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), "ok")
+        finally:
+            shutil.rmtree(d)
+
+    def test_junction_unlink_uses_rmdir_not_rmtree(self):
+        with mock.patch("os.path.islink", return_value=False), \
+                mock.patch("os.path.isdir", return_value=True), \
+                mock.patch("os.rmdir") as rmdir, \
+                mock.patch("os.unlink") as unlink:
+            run.unlink("fake-junction")
+            rmdir.assert_called_once_with("fake-junction")
+            unlink.assert_not_called()
 
 
 if __name__ == "__main__":

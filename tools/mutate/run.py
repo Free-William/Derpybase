@@ -109,14 +109,20 @@ def repo_root(folder):
 
 
 def link(src, dst):
-    """A link from dst to src. Windows without the symlink privilege (WinError 1314): a folder becomes a junction and a
-    file a copy, so the mirror still works there."""
+    """A link from dst to src. Windows without the symlink privilege (WinError 1314): a folder becomes a junction,
+    and if junctions are also blocked (e.g. AppContainer WinError 5), falls back to a copy so the mirror still works."""
     try:
         os.symlink(src, dst)
     except OSError:
         if os.path.isdir(src):
-            import _winapi  # only reached on Windows
-            _winapi.CreateJunction(src, dst)
+            try:
+                import _winapi  # only reached on Windows
+                _winapi.CreateJunction(src, dst)
+            except (ImportError, AttributeError, OSError):
+                # _winapi.CreateJunction creates an empty directory at dst before DeviceIoControl fails (WinError 5)
+                if os.path.isdir(dst) and not is_link(dst):
+                    shutil.rmtree(dst, ignore_errors=True)
+                shutil.copytree(src, dst, ignore=IGNORE)
         else:
             shutil.copy2(src, dst)
 
@@ -201,8 +207,42 @@ def _paths(folder, root):
     return root, os.path.relpath(folder, root)
 
 
-def run_one(folder, m, suite, timeout, root=None):
-    root, folder_rel = _paths(folder, root)
+def _can_link_dir(root):
+    """True when symlinks or NTFS junctions work for directories; False when pure copy fallback is needed."""
+    probe_dir = next((os.path.join(root, n) for n in os.listdir(root)
+                      if n != ".git" and os.path.isdir(os.path.join(root, n))), None)
+    if not probe_dir:
+        return True
+    tmp = tempfile.mkdtemp(prefix="mutate-probe-")
+    dst = os.path.join(tmp, "p")
+    try:
+        try:
+            os.symlink(probe_dir, dst)
+            return True
+        except OSError:
+            try:
+                import _winapi
+                _winapi.CreateJunction(probe_dir, dst)
+                return True
+            except (ImportError, AttributeError, OSError):
+                return False
+    finally:
+        if is_link(dst):
+            unlink(dst)
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _refresh_dir(root, tmp, rel):
+    """Replace tmp/rel with a fresh copy of root/rel (used in copy-fallback mode to avoid cross-mutant leaks)."""
+    src = os.path.join(root, rel)
+    dst = os.path.join(tmp, rel)
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copytree(src, dst, ignore=IGNORE)
+
+
+def _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=None):
     # An absolute file would replace the folder in os.path.join and point the write outside the disposable copy,
     # so refuse it, then check the resolved path really sits inside the repository before reading or writing.
     if os.path.isabs(m["file"]) or os.path.splitdrive(m["file"])[0]:
@@ -217,11 +257,31 @@ def run_one(folder, m, suite, timeout, root=None):
     n = src.count(m["old"])
     if n != 1:
         return "stale", "old text found %d times (must be exactly once)" % n
-    with mirror(root, folder_rel, [target_rel]) as tmp:
-        with open(os.path.join(tmp, target_rel), "w", encoding="utf-8") as f:
+    if shared_tmp is None:
+        with mirror(root, folder_rel, [target_rel]) as tmp:
+            with open(os.path.join(tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
+                f.write(src.replace(m["old"], m["new"]))
+            rc, out = run_suite(os.path.join(tmp, folder_rel), suite, timeout)
+        return verdict(rc, out), _why(out)
+    target_dir = os.path.normpath(os.path.dirname(target_rel))
+    if target_dir == ".":
+        raise ValueError("the repository root itself can't be the mutated folder")
+    _refresh_dir(root, shared_tmp, folder_rel)
+    if target_dir != folder_rel and not target_dir.startswith(folder_rel + os.sep):
+        _refresh_dir(root, shared_tmp, target_dir)
+    try:
+        with open(os.path.join(shared_tmp, target_rel), "w", encoding="utf-8", newline="\n") as f:
             f.write(src.replace(m["old"], m["new"]))
-        rc, out = run_suite(os.path.join(tmp, folder_rel), suite, timeout)
+        rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
+    finally:
+        if target_dir != folder_rel and not target_dir.startswith(folder_rel + os.sep):
+            _refresh_dir(root, shared_tmp, target_dir)
     return verdict(rc, out), _why(out)
+
+
+def run_one(folder, m, suite, timeout, root=None):
+    root, folder_rel = _paths(folder, root)
+    return _run_one_in(root, folder_rel, m, suite, timeout)
 
 
 def baseline(folder, suite, timeout, root=None):
@@ -262,22 +322,29 @@ def main(argv=None):
         rows = [m for m in rows if any(o in m["why"] or o in m["old"] for o in a.only)]
     if s["needs"]:
         print("needs: " + s["needs"])
-    rc, out = baseline(a.folder, suite, timeout)
-    if rc != 0:
-        print("the unmutated suite fails, so no mutant can be judged:\n" + out[-2000:])
-        return 2
-    skips = max(0, skipped(out) - int(s["skips_ok"]))
-    if skips and not a.allow_skips:
-        print("the unmutated suite skips %d test(s), so survivors would only mean a missing service, not a gap:" % skips)
-        for ln in _skip_lines(out):
-            print("  " + ln)
-        print("set up what `needs` says and run again (the suite with -v names each skip), or pass --allow-skips for a PARTIAL score")
-        return 3
-    tally = {}
-    for m in rows:
-        v, why = run_one(a.folder, m, suite, timeout)
-        tally[v] = tally.get(v, 0) + 1
-        print("%-8s %-48s %s" % (v.upper(), m["why"][:48], "" if v == "caught" else why), flush=True)
+    root, folder_rel = _paths(a.folder, None)
+    use_shared = not _can_link_dir(root)
+    ctx = mirror(root, folder_rel, []) if use_shared else contextlib.nullcontext(None)
+    with ctx as shared_tmp:
+        if shared_tmp is not None:
+            rc, out = run_suite(os.path.join(shared_tmp, folder_rel), suite, timeout)
+        else:
+            rc, out = baseline(a.folder, suite, timeout, root=root)
+        if rc != 0:
+            print("the unmutated suite fails, so no mutant can be judged:\n" + out[-2000:])
+            return 2
+        skips = max(0, skipped(out) - int(s["skips_ok"]))
+        if skips and not a.allow_skips:
+            print("the unmutated suite skips %d test(s), so survivors would only mean a missing service, not a gap:" % skips)
+            for ln in _skip_lines(out):
+                print("  " + ln)
+            print("set up what `needs` says and run again (the suite with -v names each skip), or pass --allow-skips for a PARTIAL score")
+            return 3
+        tally = {}
+        for m in rows:
+            v, why = _run_one_in(root, folder_rel, m, suite, timeout, shared_tmp=shared_tmp)
+            tally[v] = tally.get(v, 0) + 1
+            print("%-8s %-48s %s" % (v.upper(), m["why"][:48], "" if v == "caught" else why), flush=True)
     counted = sum(tally.get(k, 0) for k in COUNTED)
     print(("PARTIAL (%d tests skipped): " % skips if skips else "") + "%d of %d mutants caught" % (counted, len(rows)) +
           "".join("; %d %s" % (n, k) for k, n in sorted(tally.items()) if k != "caught"))

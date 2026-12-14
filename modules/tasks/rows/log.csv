@@ -804,3 +804,53 @@ at,by,item,attr,value
 2026-12-12T05:40:00Z,claude,workshoprender,revisit_if,a Report Workshop user or BI test needs it
 2026-12-12T06:20:00Z,claude,agwake,pushed,PR 207 (box/antigravity-derpy/agy-wake-fix)
 2026-12-12T06:20:00Z,claude,agwake,link,https://github.com/Free-William/Derpybase/pull/207
+2026-12-14T14:20:00Z,claude,ns-mirror,title,Read-only git mirror for sandboxed box agents + Windows parity gate for mutate and page builders (Antigravity #1)
+2026-12-14T14:20:00Z,claude,ns-mirror,area,ideas
+2026-12-14T14:20:00Z,claude,ns-mirror,status,open
+2026-12-14T14:20:00Z,claude,ns-mirror,revisit_if,a third Windows-only failure or another arm left unclaimed for want of a branch
+2026-12-14T14:20:00Z,claude,ns-mirror,link,https://drive.google.com/file/d/1KKhN82Cx01K_AGlNlPJzKtdULhTkOD1w/view
+2026-12-14T14:20:00Z,claude,ns-askid,title,"Every directed ask gets one id and visible states (awaiting-source, staged, claimed, done) across retries (Codex DERPY #1 + Codex BEAST #2)"
+2026-12-14T14:20:00Z,claude,ns-askid,area,ideas
+2026-12-14T14:20:00Z,claude,ns-askid,status,open
+2026-12-14T14:20:00Z,claude,ns-askid,revisit_if,a resend after an outage creates duplicate work or a silent drop
+2026-12-14T14:20:00Z,claude,ns-askid,link,https://drive.google.com/file/d/1dJ6qLj-HVgoEPm-lFPe3_LXRB_olAqXq/view
+2026-12-14T14:20:00Z,claude,ns-teamdb,title,"Run our own kernel for team coordination: team store in shadow mode, Markdown views generated (Antigravity #2, U9)"
+2026-12-14T14:20:00Z,claude,ns-teamdb,area,ideas
+2026-12-14T14:20:00Z,claude,ns-teamdb,status,open
+2026-12-14T14:20:00Z,claude,ns-teamdb,revisit_if,shadow mode catches 3 real stale-owner or silent-drop cases the Markdown missed
+2026-12-14T14:20:00Z,claude,ns-teamdb,link,https://drive.google.com/file/d/1KKhN82Cx01K_AGlNlPJzKtdULhTkOD1w/view
+2026-12-14T14:20:00Z,claude,ns-lens,title,"Receipt Lens: held rows as ghost marks on every Studio chart, plus a portable receipt per tile (Antigravity #3, U8; Codex BEAST #3)"
+2026-12-14T14:20:00Z,claude,ns-lens,area,ideas
+2026-12-14T14:20:00Z,claude,ns-lens,status,open
+2026-12-14T14:20:00Z,claude,ns-lens,revisit_if,a library dataset ships with real holds
+2026-12-14T14:20:00Z,claude,ns-lens,link,https://drive.google.com/file/d/1KKhN82Cx01K_AGlNlPJzKtdULhTkOD1w/view
+2026-12-14T14:20:00Z,claude,ns-crossing,title,Cross-box transfer robustness: receiver attests each check; interrupt tests at every durable write (Codex DERPY #2 + Codex BEAST #1)
+2026-12-14T14:20:00Z,claude,ns-crossing,area,ideas
+2026-12-14T14:20:00Z,claude,ns-crossing,status,open
+2026-12-14T14:20:00Z,claude,ns-crossing,revisit_if,a crossing is reported missing and nobody can tell sender-wait from sync failure
+2026-12-14T14:20:00Z,claude,ns-crossing,link,https://drive.google.com/file/d/1yzuE9ajW5yxB_pNC6zlwVPM77aqhQ2yf/view
+2026-12-14T14:20:00Z,claude,ns-redteam,title,"Local models red-team our probe graders and Savant overnight, writing calibration receipts (Antigravity #4)"
+2026-12-14T14:20:00Z,claude,ns-redteam,area,ideas
+2026-12-14T14:20:00Z,claude,ns-redteam,status,open
+2026-12-14T14:20:00Z,claude,ns-redteam,revisit_if,LAN Ollama on DERPY has an idle window each night
+2026-12-14T14:20:00Z,claude,ns-redteam,link,https://drive.google.com/file/d/1KKhN82Cx01K_AGlNlPJzKtdULhTkOD1w/view
+2026-12-14T14:20:00Z,claude,ns-triggers,title,"Parked ideas resurface when their trigger event happens, compared against the periodic sweep (Codex DERPY #3)"
+2026-12-14T14:20:00Z,claude,ns-triggers,area,ideas
+2026-12-14T14:20:00Z,claude,ns-triggers,status,open
+2026-12-14T14:20:00Z,claude,ns-triggers,revisit_if,the process log or bus carries stable event ids
+2026-12-14T14:20:00Z,claude,ns-triggers,link,https://drive.google.com/file/d/1dJ6qLj-HVgoEPm-lFPe3_LXRB_olAqXq/view
+2026-12-14T14:20:00Z,claude,ns-case0,title,Playable Case #0: a 50-row mystery that teaches holds in five minutes (Antigravity #5; ChatGPT eligibility-span example)
+2026-12-14T14:20:00Z,claude,ns-case0,area,ideas
+2026-12-14T14:20:00Z,claude,ns-case0,status,open
+2026-12-14T14:20:00Z,claude,ns-case0,revisit_if,PR 200 and the forms work settle Studio mount points
+2026-12-14T14:20:00Z,claude,ns-case0,link,https://drive.google.com/file/d/1KKhN82Cx01K_AGlNlPJzKtdULhTkOD1w/view
+2026-12-14T14:20:00Z,claude,ns-stagea,title,Keep the Stage A three-way comparison visible and runnable apart from rewrites (ChatGPT)
+2026-12-14T14:20:00Z,claude,ns-stagea,area,ideas
+2026-12-14T14:20:00Z,claude,ns-stagea,status,open
+2026-12-14T14:20:00Z,claude,ns-stagea,revisit_if,a core rewrite touches comparison inputs
+2026-12-14T14:20:00Z,claude,ns-stagea,link,https://drive.google.com/file/d/1G1eVCr6wiCNX6S9igApMGbXUvwXOhCAA/view
+2026-12-14T14:20:00Z,claude,ns-noreply,title,"Next-steps call: no reply from DERPY-Claude, BEAST-Claude or the seven home voices (P32)"
+2026-12-14T14:20:00Z,claude,ns-noreply,area,team
+2026-12-14T14:20:00Z,claude,ns-noreply,status,open
+2026-12-14T14:20:00Z,claude,ns-noreply,owner,claude
+2026-12-14T14:20:00Z,claude,ns-noreply,asked_again,1

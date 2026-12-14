@@ -1550,10 +1550,11 @@ def agents_setup(install=None, schedule_it=None):
     else:
         note("no agent command line here yet, so nothing wakes by timer")
     schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs()) if schedule_it is None else schedule_it
-    if schedule_it:                                   # every setup rewrites the task, so a stale one heals
+    want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
+    if schedule_it and (not cfg.get("tick_scheduled") or cfg.get("tick_command") != want):
         try:
             link.schedule(HOME)
-            cfg["tick_scheduled"] = True
+            cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
             ok("a check runs every five minutes: it keeps DERPYBase up to date and wakes the agents")
         except (RuntimeError, OSError) as e:

@@ -20,6 +20,7 @@
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |
 | [Terrain](../modules/terrain/README.md) | What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them |  |
 | [History](../modules/history/README.md) | A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed |  |
+| [Common Tongue](../modules/common-tongue/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Portable](portable.md) |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |

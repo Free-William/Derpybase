@@ -14,6 +14,7 @@
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
+| [Get Derpy](../modules/get-derpy/README.md) | Tell any AI "read this and get Derpy for me": the habits switch on in that chat, then it offers the options your AI plan and computer allow | [Portable](portable.md) |
 | [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Portable](portable.md) |
 | [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Portable](portable.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |

@@ -1,0 +1,28 @@
+id,name,role,folder,facts,source,approval,definition,how,caveat
+option,Option,dimension,Level-up options,option|match,SRD,approved,"A feat or spell you could take at level 4, one row per SRD 5.2.1 entry (Magic Initiate once per spell list).","Put it on rows with Would have helped and New coverage, then show it as cards.",Only SRD rows exist; a feat the SRD lacks is 'not recorded'.
+kind,Pick type,dimension,Level-up options,option|match,SRD,approved,"Feat, spellbook spell (level 1+) or cantrip: the three things level 4 gives a wizard.",Use as a filter more often than a column.,
+level,Spell level,dimension,Level-up options,option|match,SRD,approved,The spell's level from its SRD row (0 = cantrip; feats have none).,,At level 4 you have slots up to level 2.
+school,School,dimension,Level-up options,option|match,SRD,approved,The spell's school of magic.,Evokers often prefer Evocation; the store never assumes it.,
+conc,Concentration,dimension,Level-up options,option|,SRD,approved,Whether the spell needs Concentration.,"Check against Web, Fog Cloud and Sleep, which already compete for it.",
+ritual,Ritual,dimension,Level-up options,option|,SRD,approved,Whether the spell has the Ritual tag (a wizard can cast it from the book without preparing it).,,
+eligible,Eligible at level 4,dimension,Level-up options,option|,SRD|SHEET,approved,Whether the option passes its SRD prerequisites against your sheet at level 4.,Keep ineligible rows visible: the reason is an answer.,
+session,Session,dimension,Campaign history,problem|match,LOG,approved,The session a problem happened in.,,GM foreshadowing has no session.
+encounter,Encounter,dimension,Campaign history,problem|match,LOG,approved,"The fight or scene, from the GM's recap.",,
+tag,Problem,dimension,Campaign history,problem|match,LOG|AI,approved,"What went wrong, as one of 15 tags (fell, got surprised, ran out of healing...).",Pair with Session as a heat grid.,Tags were drafted from recaps; the GM approved the tag list.
+place,Place,dimension,Campaign history,problem|,LOG,approved,Where it happened.,,
+foe_type,Foe type,dimension,Campaign history,problem|,SRD|LOG,approved,"Creature type of the main foe, from its SRD stat block.",,
+scope,Knowledge scope,dimension,Knowledge,problem|,GM,approved,"Who may know this row: party, one character, or GM only.",Players never see GM rows; the filter runs before ranking.,
+status,Claim status,dimension,Knowledge,problem|,LOG,approved,"Canon, rumour, disproved or house rule.",,A rumour isn't canon until the GM confirms it.
+approval,Link approval,dimension,Knowledge,match|,AI|GM,approved,Whether the option-to-problem link was approved by the GM or is still an AI proposal.,,"Proposed links count, drawn dashed."
+problems,Problems hit,measure,Campaign history,problem,LOG,approved,How many problems the party hit.,,
+hp_lost,HP lost,measure,Campaign history,problem,LOG,approved,"Hit points Tamsin lost to the problem, from the GM's recap.",,
+options,Options,measure,Level-up options,option,SRD,approved,How many options.,,
+helped,Would have helped,measure,Level-up options,match,AI|LOG,approved,"Canon problems you could see that this option would have answered, through an approved or proposed link.",Use with New coverage.,Rumours and other characters' rows never count.
+new_cov,New coverage,measure,Level-up options,match,AI|LOG,approved,"Of those, how many nothing you already have answers (through an approved link).",Sort by this first.,
+last,Last relevant,measure,Level-up options,match,LOG,approved,The latest session in which it would have helped.,,"A maximum, so it doesn't add up."
+f_canon,Canon only,filter,Filters,problem|match,LOG,approved,Leaves out rumours and disproved claims.,On by default; Would have helped needs it.,
+f_feat,Feats only,filter,Filters,option|match,SRD,approved,Pick type = feat.,,
+f_spell,Spellbook spells only,filter,Filters,option|match,SRD,approved,Pick type = spellbook spell (level 1+).,,
+f_cantrip,Cantrips only,filter,Filters,option|match,SRD,approved,Pick type = cantrip.,,
+f_eligible,Eligible only,filter,Filters,option|match,SRD|SHEET,approved,Passes its SRD prerequisites at level 4.,,
+f_unknown,Not already known,filter,Filters,option|match,SHEET,approved,Leaves out spells already in your book or cantrips you know.,,

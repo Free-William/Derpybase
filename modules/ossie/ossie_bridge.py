@@ -38,6 +38,8 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "kernel"))
 import derpybase_mini as k  # noqa: E402
 import semantic_layer as sl  # noqa: E402
@@ -56,9 +58,8 @@ OSSIE_TERMS = {
     "scope": "where an imported metric was declared: dataset or model",
     "expression": "an Ossie expression object kept verbatim (JSON)",
 }
-TYPE_TO_OSSIE = {"text": "String", "code": "String", "integer": "Integer", "decimal": "Decimal", "date": "Date"}
-OSSIE_TO_TYPE = {"String": "text", "Integer": "integer", "Decimal": "decimal", "Float": "decimal", "Date": "date",
-                 "Boolean": "code"}
+TYPE_TO_OSSIE = type_map("kernel.to.osi")
+OSSIE_TO_TYPE = type_map("osi.to.kernel")
 CARD_OUT = {"many_to_one": "ManyToOne", "one_to_one": "OneToOne", "one_to_many": "OneToMany"}
 CARD_IN = {v: kk for kk, v in CARD_OUT.items()}
 TRANSFORM = {"day": 10, "month": 7, "year": 4, "left3": 3}
@@ -951,7 +952,7 @@ def _map_foreign(doc, rc, prefix_model=True):
 def _term_rows(row, n, f):
     t = "term:" + n
     row(t, "meaning", f.get("description") or "(no description in the Ossie file)")
-    row(t, "type", OSSIE_TO_TYPE.get(f.get("datatype"), "text"))
+    row(t, "type", OSSIE_TO_TYPE.get(f.get("datatype"), OSSIE_TO_TYPE.fallback))
     row(t, "owner", "imported from Ossie")
 
 

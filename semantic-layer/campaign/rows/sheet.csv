@@ -1,0 +1,18 @@
+attr,value,session
+name,Tamsin Reed,0
+species,Gnome,0
+class,Wizard,0
+background,Sage,0
+subclass,Evoker,5
+level,3,5
+str,8,0
+dex,12,0
+con,15,0
+int,17,0
+wis,12,0
+cha,10,0
+hp_max,20,5
+ac,11,0
+gold_gp,140,9
+feat,magic-initiate:wizard,0
+fighting_style,none,0

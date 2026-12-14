@@ -1,0 +1,306 @@
+lang,path,line,end,lines,name,shape,entries,keys,leaf_share,row_form
+js,apps/field-guide/shell.html,745,751,7,rows,mixed,10,,0.46,Move the plain part to rows; the functions stay or become named formulas
+py,apps/rowapp/packs/data-catalog/make_sample.py,20,25,6,TERMS,keyed_table,6,#3,1.0,One CSV with the map key as the first column
+py,apps/rowapp/packs/data-catalog/make_sample.py,32,38,7,DS,nested,7,#5,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,apps/rowapp/packs/data-catalog/make_sample.py,104,114,11,STERMS,keyed_table,11,#3,1.0,One CSV with the map key as the first column
+py,apps/rowapp/packs/data-catalog/make_sample.py,122,153,32,SDS,nested,32,#6,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,apps/rowapp/packs/data-catalog/make_sample.py,184,190,7,SREP,table,16,#3,1.0,"One CSV, one row per record, one column per key"
+py,apps/rowapp/packs/equipment-loans/make_sample.py,27,32,6,ITEMS,table,11,#4,1.0,"One CSV, one row per record, one column per key"
+py,apps/rowapp/packs/equipment-loans/make_sample.py,142,147,6,subscript,nested,5,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,apps/rowapp/packs/service-desk/make_sample.py,118,123,6,SSV,nested,6,#3,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,apps/rowapp/packs/work-tracking/make_sample.py,68,73,6,PLANTED,map,4,,1.0,"Two-column CSV: key,value"
+py,apps/rowapp/packs/work-tracking/make_sample.py,149,156,8,SWORDS,nested,5,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,apps/rowapp/packs/work-tracking/out/app.html,403,440,38,R,mixed,11,,0,Move the plain part to rows; the functions stay or become named formulas
+js,apps/rowapp/packs/work-tracking/out/app.html,470,489,20,B,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
+js,apps/rowapp/shell.html,403,440,38,R,mixed,11,,0,Move the plain part to rows; the functions stay or become named formulas
+js,apps/rowapp/shell.html,470,489,20,B,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
+py,bench/pinwheel_bench.py,31,41,11,GRAINS,nested,9,#2,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,bench/pinwheel_bench.py,374,381,8,return,mixed,11,,0.54,Move the plain part to rows; the functions stay or become named formulas
+py,coordination/ledger.py,54,90,37,TERMS,table,33,#4,1.0,"One CSV, one row per record, one column per key"
+py,data/examples/erasmus-mobility/build.py,19,27,9,COUNTRY,map,54,,1.0,"Two-column CSV: key,value"
+py,data/examples/erasmus-mobility/build.py,61,67,7,call,mixed,18,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,data/examples/hotel-bookings/build.py,63,76,14,call,mixed,32,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,data/examples/playlist/build.py,37,42,6,call,mixed,15,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,data/examples/pokemon/build.py,56,63,8,return,mixed,7,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,data/examples/pokemon/build.py,158,167,10,call,mixed,16,,0.48,Move the plain part to rows; the functions stay or become named formulas
+py,data/examples/pokemon/build.py,238,274,37,DICTIONARY,mixed,35,,0.98,Move the plain part to rows; the functions stay or become named formulas
+py,data/examples/pokemon/build.py,275,282,8,RELATIONSHIPS,table,6,#6,1.0,"One CSV, one row per record, one column per key"
+py,data/examples/pokemon/build.py,283,289,7,MEASURES,table,5,#6,1.0,"One CSV, one row per record, one column per key"
+py,data/examples/pokemon/build.py,292,298,7,FUNCTIONS,table,5,#4,1.0,"One CSV, one row per record, one column per key"
+py,data/stage-a/checks/static_checks.py,967,973,7,ID_PATTERNS,table,5,#2,1.0,"One CSV, one row per record, one column per key"
+py,docs/cost-estimate/mc/mc.py,26,47,22,WPS,keyed_table,20,#3,1.0,One CSV with the map key as the first column
+py,docs/cost-estimate/mc/mc.py,54,60,7,VENDORS,nested,5,#2,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,docs/cost-estimate/mc/mc.py,77,88,12,out,mixed,7,,0.55,Move the plain part to rows; the functions stay or become named formulas
+js,docs/cost-estimate/report.html,225,235,11,REQ,table,10,#4,1,"One CSV, one row per record, one column per key"
+js,docs/cost-estimate/report.html,238,243,6,LAG,table,5,#5,1,"One CSV, one row per record, one column per key"
+js,docs/cost-estimate/report.html,244,251,8,Q,table,7,#3,1,"One CSV, one row per record, one column per key"
+py,docs/gallery/build_gallery.py,32,39,8,AREAS,table,6,#2,1.0,"One CSV, one row per record, one column per key"
+py,docs/gallery/build_gallery.py,237,242,6,call,mixed,8,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,docs/gallery/build_gallery.py,249,256,8,L,mixed,6,,0.67,Move the plain part to rows; the functions stay or become named formulas
+js,docs/gallery/record/capture.js,32,69,38,cap,mixed,11,,0,Move the plain part to rows; the functions stay or become named formulas
+py,docs/images/src/make_front_figures.py,38,50,13,parts,mixed,5,,0.0,Move the plain part to rows; the functions stay or become named formulas
+py,docs/images/src/make_front_figures.py,182,188,7,rows,table,5,#8,1.0,"One CSV, one row per record, one column per key"
+js,docs/images/src/memory_visual.html,78,83,6,C,table,6,#3,1,"One CSV, one row per record, one column per key"
+js,docs/images/src/memory_visual.html,93,99,7,MR,nested,6,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,docs/images/src/modules_visual.html,64,83,20,M,nested,6,c|cls|k|n|out|raw|rows|sc|sk|st,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,docs/images/src/same_total_visual.html,65,70,6,T,mixed,7,,0.42,Move the plain part to rows; the functions stay or become named formulas
+js,docs/images/src/story_visual.html,61,67,7,C,table,7,#5,1,"One CSV, one row per record, one column per key"
+js,docs/images/src/story_visual.html,87,105,19,P,table,18,#5,1,"One CSV, one row per record, one column per key"
+js,docs/images/src/story_visual.html,215,220,6,CS,nested,6,#2,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,installer/connect.py,456,461,6,report,mixed,6,,0.67,Move the plain part to rows; the functions stay or become named formulas
+py,installer/connect.py,1169,1195,27,lines,mixed,23,,0.91,Move the plain part to rows; the functions stay or become named formulas
+py,installer/connect.py,1197,1215,19,binop,mixed,12,,0.92,Move the plain part to rows; the functions stay or become named formulas
+py,installer/connect.py,1219,1227,9,augassign,list,6,,1.0,"One-column CSV, or a column in a nearby table"
+py,installer/connect.py,1649,1657,9,lines,list,8,,1.0,"One-column CSV, or a column in a nearby table"
+py,installer/connect.py,1666,1687,22,augassign,mixed,10,,0.7,Move the plain part to rows; the functions stay or become named formulas
+py,installer/connect.py,1689,1710,22,augassign,mixed,13,,0.69,Move the plain part to rows; the functions stay or become named formulas
+py,installer/derpy.py,120,156,37,TOOLS,table,11,#7,1.0,"One CSV, one row per record, one column per key"
+py,installer/derpy.py,1048,1058,11,return,mixed,20,,0.52,Move the plain part to rows; the functions stay or become named formulas
+js,modules/bi-blend/blend_page.html,225,230,6,LEDE,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-blend/demo_warehouse.py,39,55,17,MAP,nested,9,#3,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/bi-blend/make_page.py,51,57,7,call,mixed,14,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-improve/improve.py,66,71,6,ORDER,list,32,,1.0,"One-column CSV, or a column in a nearby table"
+py,modules/bi-improve/improve.py,176,189,14,call,mixed,17,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-improve/improve.py,881,886,6,augassign,list,7,,1.0,"One-column CSV, or a column in a nearby table"
+js,modules/bi-improve/improve_page.html,159,167,9,LOOP,nested,7,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/bi-improve/improve_page.html,171,176,6,SCENES,nested,4,name|on,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/bi-improve/improve_page.html,210,218,9,return,mixed,7,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/bi-improve/improve_page.html,225,234,10,return,mixed,8,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-improve/team_source.py,41,47,7,FOLDERS,nested,5,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/bi-lint/lint.py,33,46,14,RULES,table,4,fix|id|name|severity|why,1.0,"One CSV, one row per record, one column per key"
+py,modules/bi-lint/team_workbook.py,12,28,17,CALCS,keyed_table,15,#2,1.0,One CSV with the map key as the first column
+js,modules/bi-plugin/core/flow_rows.js,24,33,10,CARDS,nested,8,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/bi-plugin/core/recipe_rows.js,15,29,15,ROLES,nested,13,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/bi-plugin/fixtures/make_fixture.py,23,30,8,SQL,sql,1,,1.0,A rows/sql/*.sql file or a query row that names its parameters
+js,modules/bi-plugin/recipes/powerbi/webpack.statistics.prod.html,14,19,6,e,mixed,27,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/bi-three-ways/app.js,219,234,16,CHART,mixed,19,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/bi-three-ways/app.js,377,382,6,member,mixed,5,,0.8,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-three-ways/make_page.py,51,62,12,parts,mixed,10,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-three-ways/three_ways.py,108,119,12,CLAIMS_SQL,sql,1,,1.0,A rows/sql/*.sql file or a query row that names its parameters
+py,modules/bi-three-ways/three_ways.py,440,445,6,data,mixed,9,,0.56,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-your-layer/your_layer.py,117,125,9,tuple,mixed,16,,0.51,Move the plain part to rows; the functions stay or become named formulas
+py,modules/bi-your-layer/your_layer.py,255,262,8,tuple,mixed,14,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/data-io/demo.py,49,54,6,keyword,keyed_table,6,description,1.0,One CSV with the map key as the first column
+py,modules/data-io/demo.py,126,134,9,meanings,nested,7,#2,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/data-io/fixtures/tap_provider_directory.py,15,22,8,ROWS,table,6,#4,1.0,"One CSV, one row per record, one column per key"
+py,modules/data-io/io_core.py,58,68,11,LICENSE_CLASS,map,26,,1.0,"Two-column CSV: key,value"
+py,modules/data-io/io_core.py,75,82,8,ALLOWED_USES,nested,6,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/data-io/io_core.py,293,295,3,call,sql,1,,1.0,A rows/sql/*.sql file or a query row that names its parameters
+js,modules/data-io/io_page.html,211,217,7,VIA,keyed_table,5,#2,1,One CSV with the map key as the first column
+js,modules/data-io/io_page.html,279,286,8,TRAVEL,table,6,#2,1,"One CSV, one row per record, one column per key"
+py,modules/data-io/make_page.py,20,26,7,EXAMPLES,map,5,,1.0,"Two-column CSV: key,value"
+py,modules/data-io/send_out.py,215,220,6,meanings,map,12,,1.0,"Two-column CSV: key,value"
+py,modules/data-io/send_out.py,328,333,6,meta,mixed,6,,0.64,Move the plain part to rows; the functions stay or become named formulas
+py,modules/data-io/send_out.py,525,542,18,sql,mixed,4,,0.0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/desktop/gen.py,125,142,18,conf,mixed,8,,0.88,Move the plain part to rows; the functions stay or become named formulas
+py,modules/desktop/gen.py,143,153,11,shell,mixed,19,,0.51,Move the plain part to rows; the functions stay or become named formulas
+py,modules/dossier/dossier.py,231,240,10,out,mixed,14,,0.93,Move the plain part to rows; the functions stay or become named formulas
+py,modules/dossier/dossier.py,251,260,10,PARTS,nested,4,#4,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/dossier/dossier.py,301,314,14,subscript,mixed,20,,0.8,Move the plain part to rows; the functions stay or become named formulas
+py,modules/dossier/sample/make_sample.py,50,56,7,for,table,4,#6,1.0,"One CSV, one row per record, one column per key"
+py,modules/dossier/sample/make_sample.py,58,63,6,for,table,5,#4,1.0,"One CSV, one row per record, one column per key"
+py,modules/dossier/sample/make_sample.py,65,74,10,SKILLS,keyed_table,18,#3,1.0,One CSV with the map key as the first column
+py,modules/dossier/sample/make_sample.py,77,100,24,BULLETS,table,11,#4,1.0,"One CSV, one row per record, one column per key"
+py,modules/dossier/sample/make_sample.py,125,164,40,APPS,nested,19,#9,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/dossier/sample/make_sample.py,189,196,8,PLANTED,nested,5,,0.93,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/dossier/sample/out/app.html,401,438,38,R,mixed,11,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/dossier/sample/out/app.html,468,487,20,B,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/fleet/fleet.py,52,58,7,CODE_FILES,list,14,,1.0,"One-column CSV, or a column in a nearby table"
+py,modules/fleet/fleet.py,423,431,9,cmd,mixed,26,,0.65,Move the plain part to rows; the functions stay or become named formulas
+py,modules/forks/forks.py,484,501,18,return,mixed,19,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/forks/forks.py,523,531,9,augassign,mixed,11,,0.27,Move the plain part to rows; the functions stay or become named formulas
+py,modules/groovy/build.py,29,38,10,COLS,nested,8,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/groovy/build.py,245,255,11,parts,mixed,8,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,modules/groovy/groovy.js,37,42,6,STEPD,nested,4,,0.87,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/groovy/loft/build.py,162,175,14,parts,mixed,11,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,modules/groovy/loft/core.js,161,172,12,UNITS,mixed,6,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/groovy/loft/host_studio.js,38,44,7,call,mixed,5,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/groovy/loft/receipt/minions/run.py,467,479,13,summary,mixed,20,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/groovy/loft/seed.py,133,139,7,call,table,6,#3,1.0,"One CSV, one row per record, one column per key"
+py,modules/groovy/loft/seed.py,162,167,6,attribute,nested,4,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/groovy/loft/views/arrange.js,266,278,13,act,mixed,8,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/groovy/toyview.src.js,269,283,15,return,mixed,6,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/handover/handover.py,359,364,6,augassign,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/handover/handover.py,471,484,14,body,mixed,10,,0.7,Move the plain part to rows; the functions stay or become named formulas
+py,modules/handover/handover.py,486,496,11,augassign,mixed,11,,0.55,Move the plain part to rows; the functions stay or become named formulas
+py,modules/handover/handover.py,512,554,43,lines,mixed,40,,0.93,Move the plain part to rows; the functions stay or become named formulas
+py,modules/history/history.py,400,409,10,call,mixed,22,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/history/history.py,462,472,11,call,mixed,14,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/history/history.py,599,612,14,return,mixed,20,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/history/history.py,645,653,9,md,mixed,10,,0.8,Move the plain part to rows; the functions stay or become named formulas
+py,modules/history/history.py,664,678,15,augassign,mixed,11,,0.82,Move the plain part to rows; the functions stay or become named formulas
+js,modules/homes/studio.js,26,32,7,ROWS,mixed,5,,0.13,Move the plain part to rows; the functions stay or become named formulas
+js,modules/homes/studio.js,233,240,8,mount,mixed,6,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/homes/studio.py,156,166,11,return,mixed,22,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,modules/library/studio.js,16,30,15,ROWS,nested,5,,0.97,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/library/tree.js,112,129,18,Sound,mixed,4,,0.25,Move the plain part to rows; the functions stay or become named formulas
+js,modules/library/tree.js,346,368,23,api,mixed,15,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/library/world.js,19,26,8,Sound,mixed,6,,0.33,Move the plain part to rows; the functions stay or become named formulas
+js,modules/library/world.js,149,164,16,api,mixed,13,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/library/world.js,256,261,6,api,mixed,7,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/majordomo/majordomo.py,68,79,12,CHECKS,mixed,9,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/ossie/ossie_bridge.py,52,60,9,OSSIE_TERMS,map,7,,1.0,"Two-column CSV: key,value"
+py,modules/ossie/ossie_bridge.py,346,348,3,binop,sql,1,,1.0,A rows/sql/*.sql file or a query row that names its parameters
+py,modules/ossie/ossie_bridge.py,354,360,7,for,table,10,#3,1.0,"One CSV, one row per record, one column per key"
+py,modules/ossie/ossie_bridge.py,537,542,6,call,mixed,6,,0.54,Move the plain part to rows; the functions stay or become named formulas
+py,modules/ossie/ossie_bridge.py,609,611,3,binop,sql,1,,1.0,A rows/sql/*.sql file or a query row that names its parameters
+py,modules/ossie/ossie_bridge.py,677,692,16,FEATURES,table,11,#3,1.0,"One CSV, one row per record, one column per key"
+py,modules/pbi-improve/pbi_improve.py,875,880,6,augassign,list,7,,1.0,"One-column CSV, or a column in a nearby table"
+py,modules/pbi-improve/team_model.py,37,59,23,TABLES,nested,5,#3,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/process-log/process.py,160,175,16,out,mixed,21,,0.9,Move the plain part to rows; the functions stay or become named formulas
+py,modules/savant/features.py,116,131,16,p,mixed,16,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/savant/savant.py,263,272,10,f,mixed,14,,0.54,Move the plain part to rows; the functions stay or become named formulas
+py,modules/savant/savant.py,332,337,6,models,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/swatch/swatch.py,20,25,6,SIM,nested,4,#3,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,modules/switchboard/communities/board.template.html,96,102,7,META,keyed_table,6,arch|place|self,1,One CSV with the map key as the first column
+py,modules/switchboard/communities/communities.py,253,270,18,CREST,map,6,,1.0,"Two-column CSV: key,value"
+py,modules/switchboard/communities/communities.py,278,283,6,call,mixed,8,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/switchboard/communities/voices.py,49,56,8,return,mixed,13,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,modules/switchboard/communities/voices.py,544,551,8,sys_lines,mixed,4,,0.0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/switchboard/demo.py,39,49,11,voices,table,7,#4,1.0,"One CSV, one row per record, one column per key"
+py,modules/switchboard/demo.py,115,122,8,for,table,6,#7,1.0,"One CSV, one row per record, one column per key"
+js,modules/switchboard/page.html,400,416,17,VOICE,mixed,16,,0,Move the plain part to rows; the functions stay or become named formulas
+js,modules/switchboard/record/record.js,32,42,11,cam,mixed,9,,0,Move the plain part to rows; the functions stay or become named formulas
+py,modules/tasks/tasks.py,34,46,13,COLS,nested,11,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,modules/tasks/tasks.py,204,210,7,parts,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,pages/build.py,103,120,18,out,mixed,16,,0.69,Move the plain part to rows; the functions stay or become named formulas
+py,project/build_project.py,50,98,49,TERMS,nested,44,#4,0.99,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,project/build_project.py,457,468,12,L,mixed,8,,0.88,Move the plain part to rows; the functions stay or become named formulas
+py,project/build_project.py,540,545,6,L,mixed,10,,0.6,Move the plain part to rows; the functions stay or become named formulas
+py,project/build_project.py,602,608,7,L,mixed,12,,0.83,Move the plain part to rows; the functions stay or become named formulas
+py,project/build_project.py,620,625,6,augassign,list,7,,1.0,"One-column CSV, or a column in a nearby table"
+py,semantic-layer/campaign/campaign.py,290,310,21,return,mixed,27,,0.51,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/campaign/kernel_bridge.py,23,28,6,TERMS,table,12,#3,1.0,"One CSV, one row per record, one column per key"
+js,semantic-layer/ux/adapt/adapt.js,40,47,8,S,mixed,18,,0.44,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/adapt/adapt.js,104,112,9,GATES,mixed,7,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/app.html,931,937,7,state,nested,26,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/app.html,1273,1278,6,STAKE_KINDS,keyed_table,4,name|pc|pm,1,One CSV with the map key as the first column
+js,semantic-layer/ux/app.html,1464,1469,6,LENSES,nested,4,enc|note,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/app.html,1492,1499,8,member,mixed,6,,0.94,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/app.html,1869,1875,7,VIZ_META,keyed_table,19,#2,1,One CSV with the map key as the first column
+js,semantic-layer/ux/app.html,2047,2055,9,GLYPH,map,7,,1,"Two-column CSV: key,value"
+js,semantic-layer/ux/app.html,2148,2155,8,call,mixed,5,,0.86,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/app.html,2419,2438,20,AG_SYN,nested,25,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/app.html,2490,2495,6,return,mixed,11,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/app.html,2735,2743,9,PRESETS,nested,7,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/app.html,2926,2931,6,GPOS,keyed_table,19,#2,1,One CSV with the map key as the first column
+js,semantic-layer/ux/app.html,3047,3054,8,TEMPLATES,table,6,d|e|mean|n|name,1,"One CSV, one row per record, one column per key"
+js,semantic-layer/ux/app.html,3186,3198,13,rows,table,11,#6,1,"One CSV, one row per record, one column per key"
+js,semantic-layer/ux/architecture_app.html,99,116,18,CH,nested,8,key|name|plain|t|title|u,0.92,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/architecture_app.html,217,229,13,CARDS,mixed,12,,0,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/architecture_bridge.py,78,98,21,surfaces,nested,6,,0.95,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/architecture_bridge.py,112,130,19,return,mixed,22,,0.57,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/build_store.py,436,441,6,subscript,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/build_store.py,466,478,13,subscript,mixed,6,,0.92,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/byom/byom.js,51,58,8,member,mixed,11,,0.55,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/dock/dock.js,258,263,6,items,mixed,5,,0.64,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/dock/layers.js,14,20,7,rx,nested,8,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/dock/layers.js,21,27,7,qual,nested,8,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/dock/layers.js,28,34,7,net,nested,8,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/explain_app.html,247,253,7,spec,mixed,10,,0.77,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/explain_app.html,431,436,6,member,mixed,4,,0.25,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/explain_app.html,453,465,13,spec,mixed,13,,0.69,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/explain_bridge.py,95,97,3,binop,sql,1,,1.0,A rows/sql/*.sql file or a query row that names its parameters
+py,semantic-layer/ux/explain_bridge.py,135,149,15,return,mixed,8,,0.55,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/feel/feel.js,112,172,61,VOICES,mixed,54,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/feel/feel.js,397,405,9,FRAMES,mixed,7,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/core.js,24,31,8,nodes,nested,6,color|id|label|values|x|y,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/flow/core.js,32,40,9,nodes,nested,7,color|id|label|values|x|y,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/flow/core.js,43,59,17,nodes,nested,15,color|group|id|label|values|x|y,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/flow/core.js,80,87,8,JOURNEY,nested,6,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/flow/core.js,394,419,26,WORDS,nested,24,modes|path|says|value,0.99,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/flow/energy/build_energy.py,21,37,17,NODES,nested,14,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/flow/energy/build_energy.py,79,92,14,out,mixed,12,,0.79,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/flow/energy/build_sectors.py,31,36,6,SECTORS,nested,4,#4,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/flow/energy/build_sectors.py,115,125,11,out,mixed,13,,0.86,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/flow.js,256,276,21,call,mixed,14,,0.91,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/flow.js,282,290,9,ICON,mixed,7,,0.86,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/flow.js,301,311,11,SENT,mixed,8,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/flow.js,555,560,6,base,mixed,6,,0.17,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/journeys.js,62,75,14,cfg,mixed,28,,0.62,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/layers.js,126,140,15,PIECES,nested,13,label|rail|teeth|tip,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/flow/layers_tab.js,23,30,8,SENT,mixed,6,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/layers_tab.js,67,82,16,call,mixed,14,,0.82,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/view.js,21,28,8,DEFAULT,mixed,6,,0.38,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/flow/view.js,336,341,6,FlowView,mixed,33,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/forms/menubar.js,38,58,21,DO,mixed,19,,0,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/hybrids/build.py,135,142,8,return,mixed,14,,0.52,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/_scene-kit.js,28,39,12,F,mixed,21,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/beast-window-web.js,4,167,164,call,mixed,12,,0.96,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/bramble-hub-fragility.js,2,134,133,call,mixed,12,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/bramble-payer-exit.js,2,170,169,call,mixed,12,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/ember-er-handoff.js,29,211,183,return,mixed,12,,0.96,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/ember-patient-threads.js,23,165,143,return,mixed,12,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/opus-bars-open.js,3,149,147,call,mixed,15,,0.95,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/opus-scatter-net.js,2,70,69,call,mixed,13,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/rivet-knockout.js,3,189,187,call,mixed,12,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-hourglass.js,6,144,139,call,mixed,16,,0.96,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-hybrid.js,5,144,140,call,mixed,17,,0.84,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-reshape.js,7,127,121,call,mixed,17,,0.83,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-same-total.js,17,186,170,call,mixed,17,,0.8,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-star.js,6,219,214,call,mixed,17,,0.84,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-tower.js,6,171,166,call,mixed,16,,0.95,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/scene-worlds.js,8,199,192,call,mixed,17,,0.82,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/skye-corona.js,8,140,133,call,mixed,12,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/skye-loom.js,25,177,153,call,mixed,13,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/entries/wick-code-twins.js,5,236,232,call,mixed,13,,0.97,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/plan.js,14,31,18,CONCEPTS,nested,16,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/hybrids/plan.js,61,70,10,SCENE_PH,nested,8,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/hybrids/plan.js,232,261,30,call,mixed,8,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/hybrids/studio.js,26,44,19,SENTENCES,map,17,,1,"Two-column CSV: key,value"
+js,semantic-layer/ux/journeys/dotflow.js,673,685,13,api,mixed,25,,0,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/journeys/make_journeys.py,82,104,23,C,nested,21,#7,0.95,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/journeys/make_journeys.py,120,126,7,MULT,nested,5,,1.0,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/journeys/make_journeys.py,412,431,20,call,mixed,6,,0.51,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/journeys/make_journeys.py,446,466,21,out,mixed,13,,0.72,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/journeys/triage.js,9,25,17,ZONES,nested,15,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/journeys/triage.js,27,33,7,GROUPS,table,5,fill|id|label|short|tint|x0|x1,1,"One CSV, one row per record, one column per key"
+js,semantic-layer/ux/journeys/triage.js,47,58,12,COLS,nested,10,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/journeys/triage.js,78,84,7,LANE_LAYOUT,mixed,16,,0.71,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/journeys/triage.js,120,125,6,STATUS,nested,4,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/journeys/triage.js,132,137,6,RETC,nested,4,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/journeys/triage.js,150,159,10,COLOR,mixed,8,,0.33,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/journeys/triage.js,166,173,8,FOCUS,nested,6,,1,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/journeys/triage.js,198,203,6,return,mixed,5,,0.33,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/journeys/triage.js,269,276,8,return,mixed,8,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/journeys/triage.js,371,379,9,WALL,mixed,23,,0.74,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/journeys/triage.js,393,400,8,END,nested,6,col|id|label,0.94,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/journeys/triage.js,437,468,32,return,mixed,37,,0.69,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/make_dictionary.py,224,252,29,R,mixed,27,,0.0,Move the plain part to rows; the functions stay or become named formulas
+py,semantic-layer/ux/make_dictionary.py,254,274,21,ENT,mixed,19,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/pipeline_app.html,600,623,24,call,mixed,12,,0.52,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/pipeline_app.html,670,675,6,NEXT_STEP,map,4,,1,"Two-column CSV: key,value"
+js,semantic-layer/ux/pipeline_app.html,822,828,7,VIEWS,table,5,fmt|id|title|what,1,"One CSV, one row per record, one column per key"
+js,semantic-layer/ux/pipeline_app.html,1323,1331,9,PROPOSAL,keyed_table,7,#3,1,One CSV with the map key as the first column
+js,semantic-layer/ux/pipeline_app.html,1395,1411,17,call,mixed,13,,0.59,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/pipeline_app.html,1467,1474,8,RW_PRESETS,keyed_table,6,c|s|t|x|y,1,One CSV with the map key as the first column
+py,semantic-layer/ux/pipeline_bridge.py,139,144,6,dict,map,22,,1.0,"Two-column CSV: key,value"
+js,semantic-layer/ux/plan/routes.js,84,90,7,member,mixed,6,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/record/capture.js,34,74,41,cap,mixed,13,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/record/extract_hybrid.js,32,38,7,return,mixed,16,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/record/record.js,14,75,62,SCENES,mixed,4,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/tall_table_app.html,117,125,9,ch,nested,7,name|sub|t|title,0.89,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/tall_table_app.html,126,133,8,ch,nested,6,name|sub|t|title,0.88,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/tall_table_app.html,134,141,8,ch,nested,6,name|sub|t|title,0.88,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+js,semantic-layer/ux/tall_table_app.html,676,681,6,LAYOUTS,nested,4,col|h|how|title|w|x|y,0.86,"Two or more CSVs joined by a key, or one tall CSV (path,key,value)"
+py,semantic-layer/ux/tall_table_bridge.py,93,110,18,return,mixed,27,,0.53,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/geo_extract.js,61,67,7,out,mixed,9,,0.71,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,129,134,6,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,135,140,6,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,163,168,6,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,170,177,8,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,178,183,6,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,187,194,8,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,197,204,8,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,205,215,11,call,mixed,4,,0.5,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,227,248,22,view,mixed,20,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,249,259,11,calc,mixed,9,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,260,290,31,feature,mixed,27,,0,Move the plain part to rows; the functions stay or become named formulas
+js,semantic-layer/ux/viz/viz.js,293,307,15,NATIVE_LABELS,map,56,,1,"Two-column CSV: key,value"
+py,site/build_site.py,43,56,14,LABELS,map,48,,1.0,"Two-column CSV: key,value"
+py,site/evidence.py,90,95,6,NOT_YET,list,4,,1.0,"One-column CSV, or a column in a nearby table"
+py,site/evidence.py,156,161,6,ev,mixed,7,,0.62,Move the plain part to rows; the functions stay or become named formulas
+py,team/build_team_page.py,23,33,11,TERMS,table,9,#4,1.0,"One CSV, one row per record, one column per key"
+py,team/build_team_page.py,102,116,15,out,mixed,7,,0.14,Move the plain part to rows; the functions stay or become named formulas
+py,tools/core-line/build_map.py,20,41,22,SHOW,keyed_table,20,#2,1.0,One CSV with the map key as the first column
+py,tools/core-line/build_map.py,114,126,13,subs,mixed,10,,0.5,Move the plain part to rows; the functions stay or become named formulas

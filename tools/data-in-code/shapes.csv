@@ -1,0 +1,8 @@
+shape,meaning,row_form,move_cost
+table,"A list of records that share their keys (list of dicts, or of equal-length tuples)","One CSV, one row per record, one column per key",low
+keyed_table,"A map whose values are records that share their keys","One CSV with the map key as the first column",low
+map,"A map from a plain value to a plain value","Two-column CSV: key,value",low
+list,"A list of plain values","One-column CSV, or a column in a nearby table",low
+nested,"Records nesting lists or maps more than one level deep","Two or more CSVs joined by a key, or one tall CSV (path,key,value)",medium
+mixed,"A literal mixing plain values with expressions or functions","Move the plain part to rows; the functions stay or become named formulas",high
+sql,"An SQL statement written inside a code string","A rows/sql/*.sql file or a query row that names its parameters",low

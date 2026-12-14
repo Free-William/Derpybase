@@ -1,0 +1,19 @@
+list,key,how,session
+cantrips,fire-bolt,class,0
+cantrips,light,class,0
+cantrips,mage-hand,class,0
+cantrips,prestidigitation,magic-initiate:wizard,0
+cantrips,minor-illusion,magic-initiate:wizard,0
+spellbook,detect-magic,level 1,0
+spellbook,mage-armor,level 1,0
+spellbook,magic-missile,level 1,0
+spellbook,sleep,level 1,0
+spellbook,thunderwave,level 1,0
+spellbook,shield,level 1,0
+spellbook,burning-hands,level 2,3
+spellbook,fog-cloud,level 2,3
+spellbook,web,level 3,5
+spellbook,knock,level 3,5
+spellbook,scorching-ray,Evocation Savant,5
+spellbook,gust-of-wind,Evocation Savant,5
+always_prepared,find-familiar,magic-initiate:wizard,0

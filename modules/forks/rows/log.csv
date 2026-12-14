@@ -972,3 +972,132 @@ at,by,item,attr,value
 2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,verdict,chosen
 2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,verdict,saved
 2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,revisit_if,the refine proposals show everyone reads a word the same way: then it joins one shared vocabulary
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,ask,"Where do literal tables written as code (campaign store, switchboard rosters, pipeline dictionary) go?"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,where,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,area,data-first
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,stakes,reversible
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,status,open
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,label,"CSV per table + columns.csv types, read by rowkit"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,depth,built
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,evidence,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,result,"campaign 236, switchboard 107, pipeline 63 code lines out; every output byte-identical; tests and mutants pass"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,label,Move literals to JSON files
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,depth,sketched
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,result,"Fewer lines, but not rows: no common language, no per-cell types, invisible to the store"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,verdict,data
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,label,"One tall (entity,attr,value) genesis file per module"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,depth,sketched
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,result,"Matches DERPYBase's own shape, but switchboard genesis interleaves rows derived from team-rows.csv, so order would change"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,verdict,saved
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,revisit_if,the portable store loads pack rows directly instead of through genesis_rows()
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,label,Leave them as Python literals
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,depth,named
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,verdict,dropped
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,chose,typed-rows
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,why,"Same outputs, data a person can read and edit, and a type error names its file, line and column"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,status,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,ask,"How should translations between type systems (SQL, CSVW, OSI, Power BI, Tableau, the store) live?"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,where,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,area,data-first
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,stakes,reversible
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,status,open
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,label,"One crosswalk of rows (typemaps.csv + index), maps keep their names"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,depth,built
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,evidence,semantic-layer/rowkit/typemaps.csv
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,result,"17 hand-written dicts replaced, 5 kernel maps held equal by a test; typecheck found 4 open lossy round trips"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,label,Derive every map by composing through one hub type system
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,depth,tried
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,evidence,semantic-layer/rowkit/typecheck.py
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,result,"Composition changes behaviour (code vs text, date vs dateTime): the differences are real distinctions, so it became the loss check instead"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,verdict,data
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,label,Leave each module's own dict
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,verdict,dropped
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,chose,crosswalk
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,why,One place to read every translation; disagreements between maps became visible rows the day it landed
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,status,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/crosswalk,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,ask,How far can SQL itself become data?
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,where,branch:fork/data-in-code/sql-catalog
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,area,data-first
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,stakes,reversible
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,status,open
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,label,"Each dialect's catalog queries as .sql files named by queries.csv, same columns out"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,evidence,branch:fork/data-in-code/sql-catalog
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,result,SQLite and live Postgres 16 catalogs identical; one assembler instead of two
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,label,Add DuckDB from rows alone
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,evidence,modules/bi-blend/sql/duckdb
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,result,3 files + 3 rows + 20-line adapter; matches SQLite except SQLite's nullable-key quirk
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,label,"Split SQL into clause rows (select, from, join, where)"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,depth,sketched
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,result,"Fragments a declarative language people already read; no check gains, worse to read"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,verdict,data
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,label,Ad-hoc analytic SQL (three_ways CLAIMS_SQL) as requests to the semantic layer's planner
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,verdict,saved
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,revisit_if,the planner can union held chains with settled facts in one request
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,chose,files-by-rows
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,why,"SQL stays SQL (readable, runnable), while which query runs where is rows"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,status,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,ask,"Can behaviour (switchboard work actions, seven lambdas) be rows?"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,where,branch:claude/data-in-code
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,area,data-first
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,stakes,reversible
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,status,open
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,label,pack/actions.csv in the row apps' expression language (rowapp.Expr)
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,evidence,modules/switchboard/pack/actions.csv
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,result,"16 rows, suite green; a new row mutant exposed an untested branch (disagreeing check), now tested"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,label,A new plain-English rule language for actions
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,verdict,saved
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,revisit_if,the metadata-driven language thread settles a core vocabulary
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,chose,expr-rows
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,why,Reuses the expression language the row apps already check; no new evaluator
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions/expr-rows,verdict,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,ask,Should the hybrids gallery's card metadata move to rows?
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,where,semantic-layer/ux/hybrids
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,area,data-first
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,stakes,reversible
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,status,open
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,label,"Card fields (title, prompt, slots, words, needs, recipe) as rows, render stays code"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,depth,sketched
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,result,"511 data lines vs 2,305 render lines across 19 entries; 6 consumers inline entries"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,verdict,saved
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,revisit_if,"chart geometry rows (PR 297) load in Studio, so render and metadata move together"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,label,Move the metadata now
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,depth,named
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,verdict,data
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,chose,card-rows
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,why,Wait for the geometry rows: moving 18% of each entry now means touching 6 loaders twice
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,verdict,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,ask,Should the three planners' word lists become one vocabulary of rows?
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,where,tools/data-in-code/findings/planner-vocabularies.csv
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,area,data-first
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,stakes,reversible
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,status,open
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,label,"One shared phrase -> concept table for the hybrids, Flows and Studio planners"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,depth,sketched
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,evidence,tools/data-in-code/findings/planner-vocabularies.csv
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,result,"318 phrases, 46 in two or more lists, 3 conflicts (plans: payer vs plan; clinic: practice vs provider)"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,verdict,saved
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,revisit_if,the plain-English language thread picks its core vocabulary format
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,chose,one-vocabulary
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,why,Hand the extraction to the language thread rather than change three planners whose browser suites need a box
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,verdict,chosen
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,label,Keep three separate word lists
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,depth,named
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,result,Each planner drifts on its own (the 3 conflicts above)
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,verdict,data

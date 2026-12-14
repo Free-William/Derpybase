@@ -131,7 +131,7 @@ class Licences(unittest.TestCase):
                    "singer_sdk": "singer-sdk", "psycopg": "psycopg", "psycopg2": "psycopg2"}
         byid = {r["id"]: r for r in reg}
         ours = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(HERE, "*.py"))} | \
-               {"derpybase_mini", "dbconnect", "demo_warehouse", "bi_roundtrip", "blend"}
+               {"derpybase_mini", "dbconnect", "demo_warehouse", "bi_roundtrip", "blend", "rowkit"}
         stdlib = set(sys.stdlib_module_names)
         for p in glob.glob(os.path.join(HERE, "*.py")) + glob.glob(os.path.join(HERE, "fixtures", "*.py")):
             for node in ast.walk(ast.parse(open(p).read())):

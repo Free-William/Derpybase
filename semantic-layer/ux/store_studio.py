@@ -26,6 +26,9 @@ import sqlite3
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
+STUDIO_TYPE = type_map("interchange.to.studio")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "modules", "data-io"))
 
 
@@ -69,7 +72,7 @@ def payload(store):
         out_cols = []
         for c, ty in cols:
             term = d.get(back.get(c, c)) or {}
-            out_cols.append({"name": c, "type": {"decimal": "decimal", "int64": "int64", "date": "date"}.get(ty, "text"),
+            out_cols.append({"name": c, "type": STUDIO_TYPE.get(ty, STUDIO_TYPE.fallback),
                              "meaning": t.meanings.get(c) or "", "approval": term.get("approval") or "approved",
                              "unit": term.get("unit") or ""})
         rows = []

@@ -1,0 +1,5 @@
+from,kind,to,reason
+helped,needs,f_canon,a rumour must not count as something that happened
+new_cov,needs,f_canon,a rumour must not count as something that happened
+helped,use_with,new_cov,an option that only repeats what you have is a weaker pick
+last,avoid_with,kind,the latest session isn't additive across pick types

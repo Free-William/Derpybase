@@ -1,0 +1,80 @@
+table,column,type,meaning
+campaign,key,text,setting
+campaign,value,num|text,its value
+party,key,text,character id
+party,name,text,character name
+party,player,text,player (invented)
+party,summary,text,one-line summary
+sheet,attr,text,sheet attribute
+sheet,value,num|text,value
+sheet,session,int,session it was set in (0 = character creation)
+known_spells,list,text,cantrips | spellbook | always_prepared
+known_spells,key,text,SRD spell key
+known_spells,how,text,where it came from
+known_spells,session,int,session learned
+slots,level,int,character level
+slots,slot_level,int,spell slot level
+slots,slots,int,slots (SRD 5.2.1 Wizard Features table)
+level_counts,level,int,character level
+level_counts,cantrips,int,cantrips known
+level_counts,prepared,int,spells prepared
+sessions,n,int,session number
+sessions,date,text,date played
+sessions,title,text,title
+sessions,recap,text,recap
+encounters,id,text,encounter id
+encounters,session,int,session
+encounters,title,text,title
+encounters,place,text,place
+encounters,outcome,text,outcome
+encounters,rounds,int,rounds fought
+encounters,hp_low,int,Tamsin's lowest HP
+encounter_foes,encounter,text,encounter id
+encounter_foes,monster,text,SRD monster key
+encounter_foes,count,int,how many
+tags,tag,text,problem tag
+tags,label,text,what it means
+problems,id,text,problem id
+problems,enc,text?,encounter (empty = GM foreshadowing)
+problems,tag,text,tag
+problems,detail,text,what happened
+problems,scope,text,party | a character | gm
+problems,status,text,canon | rumour
+problems,teller,text,who told it
+problems,hp,int,HP lost to it
+claims,id,text,claim id
+claims,session,int,session
+claims,text,text,the claim
+claims,status,text,canon | rumour | disproved | house_rule
+claims,teller,text,who said it
+claims,scope,text,who may know it
+loot,id,text,loot id
+loot,session,int,session
+loot,item,text,item
+loot,holder,text,who holds it
+loot,note,text,note
+links,option,text,option (feat: prefix for feats)
+links,tag,text,problem tag
+links,approval,text,approved | proposed
+links,by,text,who linked it (inferred = AI draft)
+links,why,text,the SRD text it rests on
+rejected,option,text,option
+rejected,tag,text,problem tag
+rejected,why,text,the SRD text that rules it out
+feat_options,key,text,SRD feat key
+feat_options,sub,text?,sub-choice (empty = none)
+feat_options,label,text,label
+sem_fields,id,text,field id
+sem_fields,name,text,name people see
+sem_fields,role,text,dimension | measure | filter
+sem_fields,folder,text,folder
+sem_fields,facts,list|text,fact grains (one name for a measure)
+sem_fields,source,list,sources
+sem_fields,approval,text,approval
+sem_fields,definition,text,definition
+sem_fields,how,text,how to use
+sem_fields,caveat,text,caveat
+pairings,from,text,field
+pairings,kind,text,needs | use_with | avoid_with
+pairings,to,text,field
+pairings,reason,text,why

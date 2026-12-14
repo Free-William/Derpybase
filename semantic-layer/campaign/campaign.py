@@ -33,242 +33,45 @@ CAMPAIGN = "The Saltmere Light"
 VIEWER = "tamsin"           # the player asking for help
 NEW_LEVEL = 4
 
-# ------------------------------------------------------------------ the party (invented)
-PARTY = {
-    "tamsin": {"name": "Tamsin Reed", "player": "you", "summary": "Gnome wizard (Evoker), Sage background"},
-    "mira": {"name": "Mira", "player": "Jo", "summary": "Halfling rogue"},
-    "brannoc": {"name": "Brannoc", "player": "Sam", "summary": "Goliath fighter"},
-    "ada": {"name": "Sister Ada", "player": "Priya", "summary": "Human cleric"},
-}
+# ------------------------------------------------------------------ the campaign, as rows (rows/, typed by rows/columns.csv)
+# Everything about the party, the sessions, the problems they hit, the option -> problem links and the semantic
+# layer's field dictionary is rows. This file holds only the rules that read them.
+sys.path.insert(0, os.path.join(HERE, "..", "rowkit"))
+from rowkit import Rows  # noqa: E402
 
-# Tamsin's sheet at level 3. Each value carries the session it was set in. Level 1 = session 0 (character creation).
-SHEET = [
-    ("name", "Tamsin Reed", 0), ("species", "Gnome", 0), ("class", "Wizard", 0), ("background", "Sage", 0),
-    ("subclass", "Evoker", 5), ("level", 3, 5),
-    ("str", 8, 0), ("dex", 12, 0), ("con", 15, 0), ("int", 17, 0), ("wis", 12, 0), ("cha", 10, 0),
-    ("hp_max", 20, 5), ("ac", 11, 0), ("gold_gp", 140, 9),
-    ("feat", "magic-initiate:wizard", 0),   # from the Sage background (SRD 5.2.1)
-    ("fighting_style", "none", 0),
-]
-CANTRIPS = [("fire-bolt", "class", 0), ("light", "class", 0), ("mage-hand", "class", 0),
-            ("prestidigitation", "magic-initiate:wizard", 0), ("minor-illusion", "magic-initiate:wizard", 0)]
-SPELLBOOK = [("detect-magic", "level 1", 0), ("mage-armor", "level 1", 0), ("magic-missile", "level 1", 0),
-             ("sleep", "level 1", 0), ("thunderwave", "level 1", 0), ("shield", "level 1", 0),
-             ("burning-hands", "level 2", 3), ("fog-cloud", "level 2", 3),
-             ("web", "level 3", 5), ("knock", "level 3", 5),
-             ("scorching-ray", "Evocation Savant", 5), ("gust-of-wind", "Evocation Savant", 5)]
-ALWAYS_PREPARED = [("find-familiar", "magic-initiate:wizard", 0)]
-SLOTS_BY_LEVEL = {3: {1: 4, 2: 2}, 4: {1: 4, 2: 3}}          # SRD 5.2.1 Wizard Features table
-CANTRIPS_BY_LEVEL = {3: 3, 4: 4}
-PREPARED_BY_LEVEL = {3: 6, 4: 7}
+R = Rows(os.path.join(HERE, "rows"))
+_SET = {r["key"]: r["value"] for r in R.table("campaign")}
+CAMPAIGN, VIEWER, NEW_LEVEL = _SET["campaign"], _SET["viewer"], _SET["new_level"]
 
-SESSIONS = [
-    (1, "2026-08-08", "The Gull's Rest", "The party meets Captain Vell, who says the lighthouse keeper vanished a month ago."),
-    (2, "2026-08-22", "Rooftops at the docks", "Mira lifts a brass key from Vell. Smugglers bolt across the rooftops; the spy gets away."),
-    (3, "2026-09-05", "Saltmere", "The keeper's sister says he never left the lighthouse. The Saltmere sighting is disproved."),
-    (4, "2026-09-19", "The sea caves", "Darkmantles drop from the ceiling in the dark. Nobody acts in the first round."),
-    (5, "2026-10-03", "Smugglers' cove", "Ambush on the jetty. Tamsin drops to 0 HP; Ada is out of healing. Tamsin reaches level 3."),
-    (6, "2026-10-17", "The ledger", "A ledger in Primordial costs the party a day. A Spell Scroll turns up in the strongbox."),
-    (7, "2026-10-31", "The reef at low tide", "Merrow and a reef shark. The spy rows away, out of Fire Bolt range."),
-    (8, "2026-11-14", "The lamp room", "A specter in the lighthouse. It shrugs off most of the party's damage."),
-    (9, "2026-11-28", "Marsh lights", "Will-o'-wisps vanish and reappear around the party on the causeway."),
-]
-
-ENCOUNTERS = [
-    # id, session, title, place, foes [(monster, count)], outcome, rounds, tamsin lowest hp
-    ("e2", 2, "Rooftop chase", "Saltmere docks", [("bandit", 3), ("spy", 1)], "two bandits caught; spy escaped", 5, 13),
-    ("e3", 3, "Cellar rats", "Under the Gull's Rest", [("swarm-of-rats", 3)], "won", 3, 14),
-    ("e4", 4, "Sea caves", "Gullwing caves", [("darkmantle", 2)], "won, badly", 4, 6),
-    ("e5", 5, "Jetty ambush", "Smugglers' cove", [("bandit-captain", 1), ("bandit", 5), ("tough", 1)], "won; captain fled", 6, 0),
-    ("e6", 6, "The ledger", "Smugglers' cove", [], "a day lost", 0, 20),
-    ("e7", 7, "Reef at low tide", "Hook Reef", [("merrow", 2), ("reef-shark", 1)], "won; spy escaped by boat", 5, 11),
-    ("e8", 8, "The lamp room", "Saltmere lighthouse", [("specter", 1)], "won, slowly", 7, 5),
-    ("e9", 9, "Marsh lights", "Causeway marsh", [("will-o-wisp", 2)], "won", 6, 9),
-]
-
-TAGS = {
-    "fall_damage": "Took falling damage",
-    "pursuit_lost": "A quarry got away on foot",
-    "clustered_foes": "Many weak foes bunched together",
-    "surprised": "Ambushed; acted late",
-    "magical_darkness": "Magical darkness",
-    "caster_downed": "Tamsin dropped or nearly dropped",
-    "needed_healing": "The party ran out of healing",
-    "unreadable_text": "A text nobody could read",
-    "foe_escaped": "A foe escaped out of range",
-    "ally_dragged": "An ally was grabbed and dragged off",
-    "resistant_foe": "A foe resisted most damage types",
-    "concentration_broken": "Lost concentration to a hit",
-    "charmed": "Someone was charmed or whispered to",
-    "invisible_foe": "Fighting something invisible",
-    "fire_weakness": "Foes said to fear fire",
-}
-
-# Problems the party hit. scope: party | tamsin | mira | gm. status: canon | rumour. hp: hit points lost to it.
-PROBLEMS = [
-    ("p1", "e2", "pursuit_lost", "The spy ran the rooftops and was gone in two rounds.", "party", "canon", "GM recap s2", 0),
-    ("p2", "e2", "fall_damage", "Tamsin fell 20 feet from a roof edge (7 damage).", "party", "canon", "GM recap s2", 7),
-    ("p3", "e3", "clustered_foes", "Three rat swarms filled the cellar; Thunderwave cleared two.", "party", "canon", "GM recap s3", 6),
-    ("p4", "e4", "surprised", "Darkmantles dropped first; nobody acted in round one.", "party", "canon", "GM recap s4", 6),
-    ("p5", "e4", "magical_darkness", "The darkmantles' aura put out Tamsin's Light.", "party", "canon", "GM recap s4", 8),
-    ("p6", "e5", "surprised", "Bandits fired from the cliff before initiative.", "party", "canon", "GM recap s5", 5),
-    ("p7", "e5", "clustered_foes", "Five bandits bunched on the jetty.", "party", "canon", "GM recap s5", 0),
-    ("p8", "e5", "caster_downed", "Tamsin dropped to 0 HP in round three.", "party", "canon", "GM recap s5", 15),
-    ("p9", "e5", "needed_healing", "Ada was out of slots with Brannoc at 3 HP.", "party", "canon", "GM recap s5", 0),
-    ("p10", "e6", "unreadable_text", "The smugglers' ledger is written in Primordial.", "party", "canon", "GM recap s6", 0),
-    ("p11", "e7", "foe_escaped", "The spy rowed out of Fire Bolt range.", "party", "canon", "GM recap s7", 0),
-    ("p12", "e7", "ally_dragged", "A merrow dragged Brannoc into the surf.", "party", "canon", "GM recap s7", 0),
-    ("p13", "e8", "resistant_foe", "The specter resisted fire, cold and thunder.", "party", "canon", "GM recap s8", 0),
-    ("p14", "e8", "concentration_broken", "Tamsin lost Fog Cloud to the specter's Life Drain.", "party", "canon", "GM recap s8", 7),
-    ("p15", "e8", "caster_downed", "Life Drain cut Tamsin's HP maximum; she ended at 5 HP.", "party", "canon", "GM recap s8", 9),
-    ("p16", "e8", "charmed", "The specter whispered something only Mira heard.", "mira", "canon", "GM note to Mira s8", 0),
-    ("p17", "e9", "invisible_foe", "The wisps turned invisible between attacks.", "party", "canon", "GM recap s9", 11),
-    ("p18", "e9", "fire_weakness", "A fisherman swears the wisps are drowned sailors who hate fire.", "party", "rumour", "fisherman, s9", 0),
-    # GM-only foreshadowing: the next arc. Never in a player's view, never in a player's ranking.
-    ("g1", None, "invisible_foe", "Next arc: an invisible stalker guards the Drowned Bell.", "gm", "canon", "GM prep notes", 0),
-    ("g2", None, "resistant_foe", "Next arc: the bell-ringer is a ghost.", "gm", "canon", "GM prep notes", 0),
-]
-
-CLAIMS = [
-    # id, session, text, status, teller, scope
-    ("c1", 1, "The lighthouse keeper vanished a month ago.", "rumour", "Captain Vell", "party"),
-    ("c2", 2, "The keeper was seen in Saltmere.", "disproved", "a fisherman", "party"),
-    ("c3", 3, "The keeper never left the lighthouse.", "rumour", "the keeper's sister", "party"),
-    ("c4", 1, "Vell is paying the smugglers.", "canon", "GM", "gm"),
-    ("c5", 9, "The wisps are drowned sailors who hate fire.", "rumour", "a fisherman", "party"),
-    ("c6", 3, "Short rests take 10 minutes at this table.", "house_rule", "GM", "party"),
-]
-LOOT = [
-    # id, session, item, holder, note
-    ("l1", 2, "Brass key", "mira", "Lifted from Captain Vell."),
-    ("l2", 6, "Spell Scroll (Misty Step)", "tamsin", "From the smugglers' strongbox."),
-    ("l3", 6, "Smugglers' ledger", "tamsin", "Written in Primordial; pages 9-12 are in a cipher."),
-    ("l4", 8, "Lighthouse lens shard", "ada", "Cold to the touch."),
-]
-
-# Option -> problem-tag links: what an option would have done about a problem. Every link names the SRD text it
-# rests on. origin "inferred" links were drafted by the AI and stay proposed until the GM approves them.
-LINKS = [
-    ("feather-fall", "fall_damage", "approved", "GM, s2 recap", "takes no damage from the fall"),
-    ("misty-step", "pursuit_lost", "proposed", "inferred", "teleport up to 30 feet"),
-    ("expeditious-retreat", "pursuit_lost", "proposed", "inferred", "take the Dash action as a Bonus Action"),
-    ("hold-person", "pursuit_lost", "proposed", "inferred", "Humanoid ... Paralyzed condition"),
-    ("hold-person", "foe_escaped", "proposed", "inferred", "Humanoid ... Paralyzed condition"),
-    ("web", "pursuit_lost", "proposed", "inferred", "Restrained"),
-    ("ray-of-frost", "foe_escaped", "proposed", "inferred", "Speed is reduced by 10 feet"),
-    ("shatter", "clustered_foes", "approved", "GM, s5 recap", "Each creature in a 10-foot-radius Sphere"),
-    ("ice-knife", "clustered_foes", "proposed", "inferred", "each creature within 5 feet of the target"),
-    ("color-spray", "clustered_foes", "proposed", "inferred", "Each creature in a 15-foot Cone"),
-    ("thunderwave", "clustered_foes", "approved", "GM, s3 recap", "Each creature in a 15-foot Cube"),
-    ("burning-hands", "clustered_foes", "approved", "GM, s3 recap", "Each creature in a 15-foot Cone"),
-    ("sleep", "clustered_foes", "proposed", "inferred", "Each creature of your choice in a 5-foot-radius Sphere"),
-    ("feat:alert", "surprised", "approved", "GM, s5 recap", "add your Proficiency Bonus to the roll"),
-    ("feat:skilled", "surprised", "proposed", "inferred", "proficiency in any combination of three skills (Perception)"),
-    ("mirror-image", "caster_downed", "proposed", "inferred", "Three illusory duplicates"),
-    ("blur", "caster_downed", "proposed", "inferred", "Disadvantage on attack rolls against you"),
-    ("false-life", "caster_downed", "proposed", "inferred", "Temporary Hit Points"),
-    ("shield", "caster_downed", "approved", "GM, s5 recap", "+5 bonus to AC"),
-    ("mage-armor", "caster_downed", "approved", "GM, s5 recap", "base AC becomes 13 plus its Dexterity modifier"),
-    ("shocking-grasp", "caster_downed", "proposed", "inferred", "it can't make Opportunity Attacks"),
-    ("feat:ability-score-improvement", "caster_downed", "proposed", "inferred", "+1 Constitution: 1 more HP per level"),
-    ("feat:ability-score-improvement", "concentration_broken", "proposed", "inferred", "+1 Constitution: +1 to Constitution saves"),
-    ("feat:magic-initiate:cleric", "needed_healing", "proposed", "inferred", "a level 1 spell (Healing Word) ... cast it once without a spell slot"),
-    ("feat:magic-initiate:druid", "needed_healing", "proposed", "inferred", "a level 1 spell (Healing Word) ... cast it once without a spell slot"),
-    ("feat:magic-initiate:druid", "invisible_foe", "proposed", "inferred", "a level 1 spell (Faerie Fire): can't benefit from the Invisible condition"),
-    ("comprehend-languages", "unreadable_text", "approved", "GM, s6 recap", "understand any written language that you see"),
-    ("magic-missile", "resistant_foe", "approved", "GM, s8 recap", "Force damage"),
-    ("protection-from-evil-and-good", "charmed", "proposed", "inferred", "can't be possessed by or gain the Charmed ... condition"),
-    ("see-invisibility", "invisible_foe", "proposed", "inferred", "see creatures ... that have the Invisible condition"),
-    ("flaming-sphere", "fire_weakness", "proposed", "inferred", "Fire damage"),
-    ("dragons-breath", "fire_weakness", "proposed", "inferred", "Acid, Cold, Fire, Lightning, or Poison"),
-]
-# Links the AI drafted and a reviewer rejected, citing the SRD. Kept beside the rows (they never score).
-REJECTED = [
-    ("darkvision", "magical_darkness", "SRD, Darkmantle: \"Darkvision can't penetrate this area, and no light can illuminate it.\""),
-    ("light", "magical_darkness", "SRD, Darkmantle: \"no light can illuminate it.\""),
-    ("comprehend-languages", "unreadable_text:cipher", "SRD, Comprehend Languages: \"This spell doesn't decode symbols or secret messages.\" (Pages 9-12 of the ledger are a cipher.)"),
-]
-
-FEAT_OPTIONS = [
-    # key, sub-choice, label
-    ("ability-score-improvement", "int+1/con+1", "Ability Score Improvement (+1 Int, +1 Con)"),
-    ("ability-score-improvement", "int+2", "Ability Score Improvement (+2 Int)"),
-    ("alert", None, "Alert"),
-    ("magic-initiate", "cleric", "Magic Initiate (Cleric)"),
-    ("magic-initiate", "druid", "Magic Initiate (Druid)"),
-    ("magic-initiate", "wizard", "Magic Initiate (Wizard)"),
-    ("skilled", None, "Skilled"),
-    ("savage-attacker", None, "Savage Attacker"),
-    ("grappler", None, "Grappler"),
-    ("archery", None, "Archery"), ("defense", None, "Defense"), ("great-weapon-fighting", None, "Great Weapon Fighting"),
-    ("two-weapon-fighting", None, "Two-Weapon Fighting"),
-    ("boon-of-combat-prowess", None, "Boon of Combat Prowess"), ("boon-of-dimensional-travel", None, "Boon of Dimensional Travel"),
-    ("boon-of-fate", None, "Boon of Fate"), ("boon-of-irresistible-offense", None, "Boon of Irresistible Offense"),
-    ("boon-of-spell-recall", None, "Boon of Spell Recall"), ("boon-of-the-night-spirit", None, "Boon of the Night Spirit"),
-    ("boon-of-truesight", None, "Boon of Truesight"),
-]
-
-
-# The semantic layer's dictionary: one row per field people can drag. facts = which fact grains a dimension or
-# filter exists on (problem: one row per problem the party hit; option: one row per feat or spell you could pick;
-# match: one row per option x problem link). Sources: SHEET character sheet, LOG session log, SRD rules, GM, AI.
-SEM_FIELDS = [
-    # id, name, role, folder, facts or fact, source, approval, definition, how to use, caveat
-    ("option", "Option", "dimension", "Level-up options", ["option", "match"], ["SRD"], "approved",
-     "A feat or spell you could take at level 4, one row per SRD 5.2.1 entry (Magic Initiate once per spell list).",
-     "Put it on rows with Would have helped and New coverage, then show it as cards.", "Only SRD rows exist; a feat the SRD lacks is 'not recorded'."),
-    ("kind", "Pick type", "dimension", "Level-up options", ["option", "match"], ["SRD"], "approved",
-     "Feat, spellbook spell (level 1+) or cantrip: the three things level 4 gives a wizard.", "Use as a filter more often than a column.", ""),
-    ("level", "Spell level", "dimension", "Level-up options", ["option", "match"], ["SRD"], "approved",
-     "The spell's level from its SRD row (0 = cantrip; feats have none).", "", "At level 4 you have slots up to level 2."),
-    ("school", "School", "dimension", "Level-up options", ["option", "match"], ["SRD"], "approved",
-     "The spell's school of magic.", "Evokers often prefer Evocation; the store never assumes it.", ""),
-    ("conc", "Concentration", "dimension", "Level-up options", ["option"], ["SRD"], "approved",
-     "Whether the spell needs Concentration.", "Check against Web, Fog Cloud and Sleep, which already compete for it.", ""),
-    ("ritual", "Ritual", "dimension", "Level-up options", ["option"], ["SRD"], "approved",
-     "Whether the spell has the Ritual tag (a wizard can cast it from the book without preparing it).", "", ""),
-    ("eligible", "Eligible at level 4", "dimension", "Level-up options", ["option"], ["SRD", "SHEET"], "approved",
-     "Whether the option passes its SRD prerequisites against your sheet at level 4.", "Keep ineligible rows visible: the reason is an answer.", ""),
-    ("session", "Session", "dimension", "Campaign history", ["problem", "match"], ["LOG"], "approved",
-     "The session a problem happened in.", "", "GM foreshadowing has no session."),
-    ("encounter", "Encounter", "dimension", "Campaign history", ["problem", "match"], ["LOG"], "approved",
-     "The fight or scene, from the GM's recap.", "", ""),
-    ("tag", "Problem", "dimension", "Campaign history", ["problem", "match"], ["LOG", "AI"], "approved",
-     "What went wrong, as one of 15 tags (fell, got surprised, ran out of healing...).", "Pair with Session as a heat grid.",
-     "Tags were drafted from recaps; the GM approved the tag list."),
-    ("place", "Place", "dimension", "Campaign history", ["problem"], ["LOG"], "approved", "Where it happened.", "", ""),
-    ("foe_type", "Foe type", "dimension", "Campaign history", ["problem"], ["SRD", "LOG"], "approved",
-     "Creature type of the main foe, from its SRD stat block.", "", ""),
-    ("scope", "Knowledge scope", "dimension", "Knowledge", ["problem"], ["GM"], "approved",
-     "Who may know this row: party, one character, or GM only.", "Players never see GM rows; the filter runs before ranking.", ""),
-    ("status", "Claim status", "dimension", "Knowledge", ["problem"], ["LOG"], "approved",
-     "Canon, rumour, disproved or house rule.", "", "A rumour isn't canon until the GM confirms it."),
-    ("approval", "Link approval", "dimension", "Knowledge", ["match"], ["AI", "GM"], "approved",
-     "Whether the option-to-problem link was approved by the GM or is still an AI proposal.", "", "Proposed links count, drawn dashed."),
-    ("problems", "Problems hit", "measure", "Campaign history", "problem", ["LOG"], "approved",
-     "How many problems the party hit.", "", ""),
-    ("hp_lost", "HP lost", "measure", "Campaign history", "problem", ["LOG"], "approved",
-     "Hit points Tamsin lost to the problem, from the GM's recap.", "", ""),
-    ("options", "Options", "measure", "Level-up options", "option", ["SRD"], "approved", "How many options.", "", ""),
-    ("helped", "Would have helped", "measure", "Level-up options", "match", ["AI", "LOG"], "approved",
-     "Canon problems you could see that this option would have answered, through an approved or proposed link.",
-     "Use with New coverage.", "Rumours and other characters' rows never count."),
-    ("new_cov", "New coverage", "measure", "Level-up options", "match", ["AI", "LOG"], "approved",
-     "Of those, how many nothing you already have answers (through an approved link).", "Sort by this first.", ""),
-    ("last", "Last relevant", "measure", "Level-up options", "match", ["LOG"], "approved",
-     "The latest session in which it would have helped.", "", "A maximum, so it doesn't add up."),
-    ("f_canon", "Canon only", "filter", "Filters", ["problem", "match"], ["LOG"], "approved",
-     "Leaves out rumours and disproved claims.", "On by default; Would have helped needs it.", ""),
-    ("f_feat", "Feats only", "filter", "Filters", ["option", "match"], ["SRD"], "approved", "Pick type = feat.", "", ""),
-    ("f_spell", "Spellbook spells only", "filter", "Filters", ["option", "match"], ["SRD"], "approved", "Pick type = spellbook spell (level 1+).", "", ""),
-    ("f_cantrip", "Cantrips only", "filter", "Filters", ["option", "match"], ["SRD"], "approved", "Pick type = cantrip.", "", ""),
-    ("f_eligible", "Eligible only", "filter", "Filters", ["option", "match"], ["SRD", "SHEET"], "approved", "Passes its SRD prerequisites at level 4.", "", ""),
-    ("f_unknown", "Not already known", "filter", "Filters", ["option", "match"], ["SHEET"], "approved", "Leaves out spells already in your book or cantrips you know.", "", ""),
-]
-PAIRINGS = [("helped", "needs", "f_canon", "a rumour must not count as something that happened"),
-            ("new_cov", "needs", "f_canon", "a rumour must not count as something that happened"),
-            ("helped", "use_with", "new_cov", "an option that only repeats what you have is a weaker pick"),
-            ("last", "avoid_with", "kind", "the latest session isn't additive across pick types")]
+PARTY = {r.pop("key"): r for r in R.table("party")}
+SHEET = R.tuples("sheet")            # Tamsin's sheet at level 3; each value carries the session it was set in
+_KNOWN = R.table("known_spells")
+CANTRIPS, SPELLBOOK, ALWAYS_PREPARED = ([(r["key"], r["how"], r["session"]) for r in _KNOWN if r["list"] == k]
+                                        for k in ("cantrips", "spellbook", "always_prepared"))
+SLOTS_BY_LEVEL = {}
+for _r in R.table("slots"):                                     # SRD 5.2.1 Wizard Features table
+    SLOTS_BY_LEVEL.setdefault(_r["level"], {})[_r["slot_level"]] = _r["slots"]
+CANTRIPS_BY_LEVEL = {r["level"]: r["cantrips"] for r in R.table("level_counts")}
+PREPARED_BY_LEVEL = {r["level"]: r["prepared"] for r in R.table("level_counts")}
+SESSIONS = R.tuples("sessions")
+_FOES = {}
+for _r in R.table("encounter_foes"):
+    _FOES.setdefault(_r["encounter"], []).append((_r["monster"], _r["count"]))
+# id, session, title, place, foes [(monster, count)], outcome, rounds, tamsin lowest hp
+ENCOUNTERS = [(e["id"], e["session"], e["title"], e["place"], _FOES.get(e["id"], []), e["outcome"], e["rounds"], e["hp_low"])
+              for e in R.table("encounters")]
+TAGS = {r["tag"]: r["label"] for r in R.table("tags")}
+# Problems the party hit. scope: party | a character | gm (GM-only foreshadowing: never in a player's view or ranking).
+PROBLEMS = R.tuples("problems")
+CLAIMS = R.tuples("claims")
+LOOT = R.tuples("loot")
+# Option -> problem-tag links, each naming the SRD text it rests on; "inferred" links stay proposed until the GM approves.
+LINKS = R.tuples("links")
+REJECTED = R.tuples("rejected")       # links the AI drafted and a reviewer rejected, citing the SRD (they never score)
+FEAT_OPTIONS = R.tuples("feat_options")
+# The semantic layer's dictionary: one row per field people can drag (facts = the fact grains it exists on).
+SEM_FIELDS = R.tuples("sem_fields")
+PAIRINGS = R.tuples("pairings")
 
 
 def sheet():

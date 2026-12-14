@@ -1,0 +1,11 @@
+file,old,new,why
+rowkit.py,"        return value if value != """" else None","        return value","text? keeps an empty cell as None"
+rowkit.py,"        if value == """" and typ == ""int?"":\n            return None","","int? empty is None"
+rowkit.py,"        return value.split(""|"") if value != """" else []","        return value.split(""|"")","an empty list cell is an empty list"
+rowkit.py,"        if v in ("""", ""0"", ""false"", ""no""):\n            return False\n        raise ValueError(""not a yes/no value"")","        return False","bool refuses a value that is neither yes nor no"
+rowkit.py,"            if list(decl) != head:","            if False:","the header must match columns.csv"
+rowkit.py,"                if r[""type""] not in TYPES:","                if False:","an undeclared type is refused at open"
+rowkit.py,"        return [dict(r) for r in out]","        return out","a returned row is a copy"
+rowkit.py,"    m.fallback = _MAPS[name].fallback","","a type map carries its fallback"
+typecheck.py,"    return 1 if new else 0","    return 0","a new loss fails the check"
+typecheck.py,"                    if v in M[b] and M[b][v] != k:","                    if False:","round trips are checked"

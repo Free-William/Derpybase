@@ -1,0 +1,23 @@
+map,from_system,to_system,fallback,used_by,why
+osi.to.postgres.faa,osi,postgres,varchar(40),modules/savant/ossie_blind.py,Blind OSI build on the FAA tables: Postgres column types
+osi.to.postgres.tpcds,osi,postgres,varchar(20),modules/savant/tpcds.py,"TPC-DS subset for the savant: Postgres column types, sized for TPC-DS"
+kernel.to.osi,kernel,osi,,modules/ossie/ossie_bridge.py,Writing an OSI model from the store's dictionary
+osi.to.kernel,osi,kernel,text,modules/ossie/ossie_bridge.py,Reading an OSI model into dictionary rows
+interchange.to.kernel,interchange,kernel,,modules/data-io/io_core.py,Bringing a table in: the store's dictionary type
+interchange.to.dlt,interchange,dlt,,modules/data-io/dlt_bridge.py,dlt column hints
+kernel.to.interchange,kernel,interchange,string,modules/data-io/send_out.py,Sending a table out
+interchange.to.csvw,interchange,csvw,,modules/data-io/send_out.py,CSVW sidecar beside an exported CSV
+interchange.to.sql,interchange,sql,,modules/data-io/send_out.py,Portable SQL DDL for an exported table
+interchange.to.sqlite.export,interchange,sqlite,,modules/data-io/send_out.py,SQLite export (decimals kept as text so no cent is lost)
+csvw.to.interchange,csvw,interchange,string,modules/data-io/readers.py,Reading a CSVW sidecar back
+duckdb.to.interchange,duckdb,interchange,,modules/data-io/readers.py,Reading a Parquet file through DuckDB
+interchange.to.postgres.demo,interchange,postgres,,modules/bi-blend/demo_warehouse.py,The invented Heronwood demo warehouse
+tmdl.to.powerquery.yourlayer,tmdl,powerquery,,modules/bi-your-layer/your_layer.py,Embedding rows into a Power BI model you brought
+interchange.to.tableau.improve,interchange,tableau,,modules/bi-improve/improve.py,Tableau .tds columns written by bi-improve
+interchange.to.studio,interchange,studio,text,semantic-layer/ux/store_studio.py,Studio on your own store
+studio.to.kernel,studio,kernel,,semantic-layer/ux/studio_bridge.py,Studio's draft dictionary into the kernel's
+interchange.to.tmdl,interchange,tmdl,,kernel/bi_roundtrip.py,"Power BI .pbip columns (kernel; read-only here, checked for drift)"
+interchange.to.powerquery,interchange,powerquery,,kernel/bi_roundtrip.py,Power Query types in .pbip (kernel; checked for drift)
+interchange.to.tableau,interchange,tableau,,kernel/bi_roundtrip.py,Tableau .twb local types (kernel; checked for drift)
+interchange.to.tableau_remote,interchange,tableau_remote,,kernel/bi_roundtrip.py,Tableau remote-type codes (kernel; checked for drift)
+tmdl.to.interchange,tmdl,interchange,,kernel/bi_roundtrip.py,Reading a Power BI model back (kernel; checked for drift)

@@ -116,6 +116,55 @@ class Step1Connect(Base):
             self.assertEqual(dbc._norm_type(native), want, native)
 
 
+def _has_duckdb():
+    try:
+        import duckdb  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+class CatalogAsRows(unittest.TestCase):
+    """The catalog queries are files named by rows (sql/queries.csv): every dialect answers the same three questions."""
+
+    def test_every_dialect_answers_every_purpose_from_a_file(self):
+        import csv as _csv
+        rows = list(_csv.DictReader(open(os.path.join(HERE, "sql", "queries.csv"))))
+        for d in {r["dialect"] for r in rows}:
+            self.assertEqual({r["purpose"] for r in rows if r["dialect"] == d}, {"relations", "columns", "constraints"}, d)
+        for r in rows:
+            self.assertTrue(os.path.exists(os.path.join(HERE, "sql", r["file"])), r["file"])
+        with self.assertRaises(RuntimeError):
+            dbc.catalog_sql("mysql", "columns")   # known-bad: a dialect with no rows
+
+    def test_schema_goes_in_as_a_literal(self):
+        sql = dbc.catalog_sql("postgres", "relations", "it's")
+        self.assertIn("'it''s'", sql)
+        self.assertNotIn(":schema", sql)
+
+    @unittest.skipUnless(_has_duckdb(), "duckdb not installed")
+    def test_duckdb_catalog_matches_sqlite_from_three_files(self):
+        import duckdb
+        d = tempfile.mkdtemp()
+        try:
+            url = dw.build_sqlite(d)
+            p = os.path.join(d, "w.duckdb")
+            con = duckdb.connect(p)
+            con.execute(dw.warehouse_sql(dw.warehouse_ir(), "sqlite"))
+            con.close()
+
+            def shape(c):
+                # SQLite lets a non-INTEGER primary key hold NULL (a known SQLite quirk), so key columns compare on
+                # name and type only; every other column's nullability must match
+                return {t["name"]: ([(x["name"], x["datatype"], x["nullable"] or x["name"] in t["primary_key"])
+                                     for x in t["columns"]], t["primary_key"],
+                        sorted((tuple(f["columns"]), f["ref_table"], tuple(f["ref_columns"])) for f in t["foreign_keys"]))
+                        for t in c["tables"]}
+            self.assertEqual(shape(dbc.catalog(dbc.connect("duckdb:///" + p))), shape(dbc.catalog(dbc.connect(url))))
+        finally:
+            shutil.rmtree(d)
+
+
 class Step2Profile(Base):
     def test_small_cells_never_written(self):
         db = dbc.connect(self.url)

@@ -1,0 +1,10 @@
+type,empty_means,reads_as,why
+text,"",the text as written,"Most values are words; an empty cell stays an empty string"
+text?,None,"the text, or None when the cell is empty","For values that can be absent (an encounter with no session), so absence is not confused with an empty word"
+int,error,a whole number,"Counts, levels and sessions; a non-number is refused at load instead of failing later"
+int?,None,"a whole number, or None when empty",Optional counts
+float,error,a decimal number,Measures and weights
+num|text,"","a whole or decimal number when the cell is one, otherwise the text","For attribute-value rows (a character sheet) where one column holds both numbers and words"
+list,[],"a list of texts, split on |","For a cell that names several things (the facts a field lives on); | never appears inside these names"
+list|text,"","a list when the cell holds a |, otherwise the text","For a cell that is one name for some rows and several for others; a one-item list is written with a trailing |"
+bool,False,"True for 1, true or yes; False for 0, false, no or empty",Flags

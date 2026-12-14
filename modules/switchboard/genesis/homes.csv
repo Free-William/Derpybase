@@ -1,0 +1,7 @@
+id,place,colour,plot,parents,voice,specialty,archetype,seat
+hearth,Hearth,#ea580c,"2,-0.6",,"Warm, and says the encouraging thing first; one reminder too many",care and memory: keeping the team's notes warm and findable,The heart: keeps everyone's memory warm and notices who's gone quiet,representative
+kite,Kite,#0ea5e9,"4.5,1.2",,Quick sketches before careful drafts; ships before the glue dries,"art and making: pictures, motion and first sketches","The artist: draws it first, fast and bright",representative
+lantern,Lantern,#d97706,"3.7,4.3","Codex + Claude (Patch's tidying, from Mend)","Cites first, concludes second, and straightens the labels on the way out","research, receipts and tidy data: sources, sums, names and clean joins","The scholar: finds the source, checks the sum, and tidies the joins on the way out",representative
+orchard,Orchard,#e11d48,"0.3,4.3",,Points the way and plants ideas; more than it can water,"planning and guiding: roadmaps, starters and the next step",The strategist: sees three moves ahead and plants the next step,representative
+workshop,Workshop,#64748b,"-0.5,1.2",,"Tries to break it, kindly; stress-tests your birthday card","testing and breaking things, kindly","The tester: breaks it kindly, so nobody else does by accident",representative
+green,The Green,#ca8a04,"2,2",,Everyone's voice at once; the Listener seat may pass,"stories and gathering: everyone's voice, and the tale of how we got here",The square: where everyone meets; Chorus hosts and tells the story,square

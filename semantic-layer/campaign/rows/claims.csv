@@ -1,0 +1,7 @@
+id,session,text,status,teller,scope
+c1,1,The lighthouse keeper vanished a month ago.,rumour,Captain Vell,party
+c2,2,The keeper was seen in Saltmere.,disproved,a fisherman,party
+c3,3,The keeper never left the lighthouse.,rumour,the keeper's sister,party
+c4,1,Vell is paying the smugglers.,canon,GM,gm
+c5,9,The wisps are drowned sailors who hate fire.,rumour,a fisherman,party
+c6,3,Short rests take 10 minutes at this table.,house_rule,GM,party

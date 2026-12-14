@@ -21,8 +21,10 @@ import sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 SRC = os.path.join(HERE, "..", "ossie", "fixtures", "apache", "tpcds_semantic_model.yaml")
-TYPES = {"Integer": "integer", "Decimal": "numeric(7,2)", "String": "varchar(50)", "Date": "date", None: "varchar(20)"}
+TYPES = type_map("osi.to.postgres.tpcds")
 
 
 def build(seed=5):
@@ -47,7 +49,7 @@ def build(seed=5):
                 vals = [rnd.choice(pools[ref[(ds["name"], name)]]) for _ in range(rows)]
             else:
                 vals = roll(name, dtyp, rows, rnd)
-            cols.append({"name": name, "type": TYPES.get(dtyp, "varchar(20)"),
+            cols.append({"name": name, "type": TYPES.get(dtyp, TYPES.fallback),
                          "pk": pk.get(ds["name"]) == name, "fk": None, "values": vals[:200]})
         tables.append({"name": ds["name"], "rows": rows, "columns": cols})
     truth = []

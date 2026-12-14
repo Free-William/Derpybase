@@ -1,0 +1,33 @@
+option,tag,approval,by,why
+feather-fall,fall_damage,approved,"GM, s2 recap",takes no damage from the fall
+misty-step,pursuit_lost,proposed,inferred,teleport up to 30 feet
+expeditious-retreat,pursuit_lost,proposed,inferred,take the Dash action as a Bonus Action
+hold-person,pursuit_lost,proposed,inferred,Humanoid ... Paralyzed condition
+hold-person,foe_escaped,proposed,inferred,Humanoid ... Paralyzed condition
+web,pursuit_lost,proposed,inferred,Restrained
+ray-of-frost,foe_escaped,proposed,inferred,Speed is reduced by 10 feet
+shatter,clustered_foes,approved,"GM, s5 recap",Each creature in a 10-foot-radius Sphere
+ice-knife,clustered_foes,proposed,inferred,each creature within 5 feet of the target
+color-spray,clustered_foes,proposed,inferred,Each creature in a 15-foot Cone
+thunderwave,clustered_foes,approved,"GM, s3 recap",Each creature in a 15-foot Cube
+burning-hands,clustered_foes,approved,"GM, s3 recap",Each creature in a 15-foot Cone
+sleep,clustered_foes,proposed,inferred,Each creature of your choice in a 5-foot-radius Sphere
+feat:alert,surprised,approved,"GM, s5 recap",add your Proficiency Bonus to the roll
+feat:skilled,surprised,proposed,inferred,proficiency in any combination of three skills (Perception)
+mirror-image,caster_downed,proposed,inferred,Three illusory duplicates
+blur,caster_downed,proposed,inferred,Disadvantage on attack rolls against you
+false-life,caster_downed,proposed,inferred,Temporary Hit Points
+shield,caster_downed,approved,"GM, s5 recap",+5 bonus to AC
+mage-armor,caster_downed,approved,"GM, s5 recap",base AC becomes 13 plus its Dexterity modifier
+shocking-grasp,caster_downed,proposed,inferred,it can't make Opportunity Attacks
+feat:ability-score-improvement,caster_downed,proposed,inferred,+1 Constitution: 1 more HP per level
+feat:ability-score-improvement,concentration_broken,proposed,inferred,+1 Constitution: +1 to Constitution saves
+feat:magic-initiate:cleric,needed_healing,proposed,inferred,a level 1 spell (Healing Word) ... cast it once without a spell slot
+feat:magic-initiate:druid,needed_healing,proposed,inferred,a level 1 spell (Healing Word) ... cast it once without a spell slot
+feat:magic-initiate:druid,invisible_foe,proposed,inferred,a level 1 spell (Faerie Fire): can't benefit from the Invisible condition
+comprehend-languages,unreadable_text,approved,"GM, s6 recap",understand any written language that you see
+magic-missile,resistant_foe,approved,"GM, s8 recap",Force damage
+protection-from-evil-and-good,charmed,proposed,inferred,can't be possessed by or gain the Charmed ... condition
+see-invisibility,invisible_foe,proposed,inferred,see creatures ... that have the Invisible condition
+flaming-sphere,fire_weakness,proposed,inferred,Fire damage
+dragons-breath,fire_weakness,proposed,inferred,"Acid, Cold, Fire, Lightning, or Poison"

@@ -1,0 +1,17 @@
+action,attr,value,when,why
+claim,owner,me,,the one acting owns it
+claim,status,'claimed',,
+start,status,'running',,
+block,blocked_on,text,,what it waits on
+block,status,'blocked',,
+done,result,text,,
+done,status,'done',,
+done,receipt,receipt,receipt,a receipt only when one is given
+done,outcome,outcome,outcome,"a fork's outcome (kept or data), only when given"
+check,checker,me,,
+check,verdict,verdict,,
+check,status,"iff(verdict == 'agrees', 'checked', 'running')",,a disagreeing check sends the work back to running
+release,owner,'',,
+release,release_note,text,,
+release,status,'open',,
+drop,status,'dropped',,

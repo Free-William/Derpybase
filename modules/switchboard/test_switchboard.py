@@ -241,6 +241,15 @@ class Work(unittest.TestCase):
         e = state(f, self.any)
         self.assertEqual((e["status"], e["checker"], e["cross_family"]), ("checked", "member:argon", "yes"))
 
+    def test_a_disagreeing_check_sends_the_work_back_to_running(self):
+        """pack/actions.csv: check writes status iff(verdict == 'agrees', 'checked', 'running')."""
+        self.claim("codex", self.any, 3)
+        sb.change(self.bus, "codex", self.any, sb.ACTIONS["done"]("member:codex", demo.Args("fine")), written_at=self.c.at(4))
+        rows = sb.ACTIONS["check"]("member:argon", demo.Args(verdict="disagrees"))
+        self.assertEqual(rows, [("checker", "member:argon"), ("verdict", "disagrees"), ("status", "running")])
+        sb.change(self.bus, "argon", self.any, rows, written_at=self.c.at(5))
+        self.assertNotEqual(state(sb.fold(self.bus.entries()), self.any)["status"], "checked")
+
     def test_b01_a_finished_check_stays_with_its_checker(self):
         # hostile hunt B01 (CLAUDE-HH-01): anyone could blank a finished check; the owner could check its own work
         self.claim("codex", self.any, 3)

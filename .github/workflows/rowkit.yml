@@ -1,0 +1,36 @@
+# Data first (U6): typed rows folders (semantic-layer/rowkit), the one type crosswalk and its round-trip check, and the
+# survey of data still written as code (tools/data-in-code). A new lossy round trip between two type maps fails here.
+name: rowkit
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rowkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: rowkit tests (every rows folder loads; kernel type maps agree with the crosswalk)
+        run: python semantic-layer/rowkit/test_rowkit.py
+      - name: rowkit mutants (every one must be caught)
+        run: python tools/mutate/run.py semantic-layer/rowkit
+      - name: No new lossy round trip between type maps
+        run: python semantic-layer/rowkit/typecheck.py --all
+      - name: Survey of data written as code (acorn for the JavaScript half)
+        run: |
+          npm install --no-save --prefix /tmp/acorn acorn@8
+          NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/test_survey.py
+          NODE_PATH=/tmp/acorn/node_modules python tools/data-in-code/survey.py --summary > /dev/null

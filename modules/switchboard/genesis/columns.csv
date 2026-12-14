@@ -1,0 +1,31 @@
+table,column,type,meaning
+boxes,entity,text,box id
+boxes,attr,text,attribute
+boxes,value,text,value
+homes,id,text,community id (names and symbols come from team/team-rows.csv)
+homes,place,text,the home's name as team/team-rows.csv writes it for companions
+homes,colour,text,map colour
+homes,plot,text,"x,y plot on the village map"
+homes,parents,text,lineage override (empty = from team-rows small print)
+homes,voice,text,a first line for the community to rewrite
+homes,specialty,text,what its Self starts out good at
+homes,archetype,text,its character in the party
+homes,seat,text,representative | square
+folded,from,text,a companion's old home (folded)
+folded,to,text,the home it follows now
+personas,home,text,community id
+personas,style,text,hero | spy | business | fantasy | band
+personas,title,text,persona name
+personas,description,text,one line
+residents,id,text,member id
+residents,name,text,name
+residents,family,text,model family
+residents,home,text,community id
+residents,role,text,role line
+residents,how,text,recruited = recruited for the specialty
+members,id,text,member id (a writer)
+members,name,text,name
+members,family,text,model family
+members,box,text,box (empty = cloud)
+members,home,text,home community
+members,guilds,text,"guild communities, | between"

@@ -54,7 +54,7 @@ sys.path.insert(0, HERE)
 import io_core as ioc  # noqa: E402
 
 k = ioc.k
-ITYPE = {"integer": "int64", "decimal": "decimal", "date": "date", "code": "string", "text": "string"}
+ITYPE = ioc.type_map("kernel.to.interchange")
 TALL_COLUMNS = [("entity", "string"), ("attr", "string"), ("value", "string"), ("approval", "string"),
                 ("origin", "string"), ("source", "string"), ("approved_by", "string"), ("valid_from", "string"),
                 ("valid_to", "string"), ("learned_at", "string"), ("superseded_at", "string"), ("hold_code", "string")]
@@ -172,7 +172,7 @@ def wide_tables(conn, as_of=None, kinds=None):
         idents = list(by_kind[kind])
         keyless = bool(idents) and all(HASH_ID.match(i) for i in idents)
         idc = RECORD_ID if keyless else "id"
-        values = [(col_of[a], ITYPE.get((d.get(a) or {}).get("type") or "text", "string")) for a in attrs[kind]]
+        values = [(col_of[a], ITYPE.get((d.get(a) or {}).get("type") or "text", ITYPE.fallback)) for a in attrs[kind]]
         cols = (values + [(idc, "string")]) if keyless else ([(idc, "string")] + values)
         cols.append(("derpy_status", "string"))
         tab = []
@@ -181,7 +181,7 @@ def wide_tables(conn, as_of=None, kinds=None):
             rec, flags = {idc: ident}, []
             for a in attrs[kind]:
                 r = cell.get(a)
-                rec[col_of[a]] = _typed(r["value"], ITYPE.get((d.get(a) or {}).get("type") or "text", "string")) if r else None
+                rec[col_of[a]] = _typed(r["value"], ITYPE.get((d.get(a) or {}).get("type") or "text", ITYPE.fallback)) if r else None
                 if r and r["approval"] != "approved":
                     flags.append("%s:%s" % (col_of[a], r["approval"]))
             for h in held[kind].get(ident, []):
@@ -320,7 +320,7 @@ def _text(v):
     return v.isoformat() if isinstance(v, (dt.date, dt.datetime)) else str(v)
 
 
-CSVW_TYPE = {"int64": "integer", "decimal": "decimal", "date": "date", "string": "string"}
+CSVW_TYPE = ioc.type_map("interchange.to.csvw")
 
 
 def _csvw_sidecar(t, p):
@@ -449,7 +449,8 @@ def write_xlsx(tables, path):
     return [path]
 
 
-SQL_TYPE = {"int64": "bigint", "decimal": "numeric", "date": "date", "string": "text"}
+SQL_TYPE = ioc.type_map("interchange.to.sql")
+SQLITE_TYPE = ioc.type_map("interchange.to.sqlite.export")
 
 
 def _qi(n):
@@ -467,8 +468,7 @@ def write_sqlite(tables, path):
         for t in tables:
             con.execute("DROP TABLE IF EXISTS %s" % _qi(t.name))
             pk = ", PRIMARY KEY (%s)" % ", ".join(map(_qi, t.key)) if t.key else ""
-            con.execute("CREATE TABLE %s (%s%s)" % (_qi(t.name), ", ".join("%s %s" % (_qi(c), {"int64": "INTEGER", "decimal": "DECIMAL_TEXT",
-                        "date": "DATE", "string": "TEXT"}[it]) for c, it in t.columns), pk))
+            con.execute("CREATE TABLE %s (%s%s)" % (_qi(t.name), ", ".join("%s %s" % (_qi(c), SQLITE_TYPE[it]) for c, it in t.columns), pk))
             con.executemany("INSERT INTO %s VALUES (%s)" % (_qi(t.name), ",".join("?" * len(t.columns))),
                             [[_text(r.get(c)) if r.get(c) is not None and it in ("decimal", "date") else r.get(c)
                               for c, it in t.columns] for r in t.rows])

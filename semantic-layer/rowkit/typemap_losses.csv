@@ -1,0 +1,12 @@
+kind,first,second,type,becomes,status,why
+round_trip,kernel.to.osi,osi.to.kernel,code,text,accepted,"OSI has no code type; a code column comes back as plain text"
+round_trip,osi.to.kernel,kernel.to.osi,Float,Decimal,accepted,"The store's dictionary has one decimal type"
+round_trip,osi.to.kernel,kernel.to.osi,Boolean,String,accepted,"The store keeps yes/no as a code; OSI then sees a string"
+round_trip,interchange.to.kernel,kernel.to.interchange,double,decimal,accepted,"The store's dictionary has one decimal type, exact on the way out"
+round_trip,interchange.to.kernel,kernel.to.interchange,datetime,string,open,"Found by this crosswalk (2026-12-13): a datetime brought in is stored as text and sent out as a string; the kernel has no datetime type yet"
+round_trip,interchange.to.kernel,kernel.to.interchange,boolean,string,open,"Found by this crosswalk (2026-12-13): a boolean brought in becomes a code and goes out as a string"
+round_trip,kernel.to.interchange,interchange.to.kernel,code,text,accepted,"Code vs text is a dictionary choice the interchange format can't carry; bring_in proposes codes from the data again"
+round_trip,interchange.to.tmdl,tmdl.to.interchange,date,datetime,open,"Found by this crosswalk (2026-12-13): Power BI has one dateTime type, so a date written to a .pbip reads back as a datetime"
+round_trip,tmdl.to.interchange,interchange.to.tmdl,datetime,dateTime,accepted,"Same type, Power BI's spelling"
+disagree,interchange.to.tmdl+tmdl.to.powerquery.yourlayer,interchange.to.powerquery,datetime,type date,open,"Found by this crosswalk (2026-12-13): bi-your-layer embeds a dateTime column as type date (time of day dropped) where the round trip writes type datetime"
+disagree,tmdl.to.interchange+interchange.to.powerquery,tmdl.to.powerquery.yourlayer,dateTime,type datetime,open,"The same difference seen from the other side"

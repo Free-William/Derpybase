@@ -58,72 +58,24 @@ def allowed(src, field):
 
 
 # ------------------------------------------------------------------------------------------------ the dictionary
+# The dictionary is data too (C3): rows/pipeline/terms.csv, one row per key. A closed domain is either written in
+# `allowed` or named in `allowed_from` (SOURCE:field of status_domains.csv), so it never drifts from the inputs.
+sys.path.insert(0, os.path.join(HERE, "..", "rowkit"))
+from rowkit import Rows  # noqa: E402
+
+PIPE_ROWS = Rows(os.path.join(HERE, "rows", "pipeline"))
 # key: (meaning, type, unit, allowed, blank_meaning, grain)
-TERMS = {
-    "payer": ("The payer that sent the row", "code", "", "BB|HW|EC", "", "row"),
-    "member_id": ("The payer's own member identifier, as sent", "text", "", "", "", "row"),
-    "claim_form": ("Claim form: professional or institutional", "code", "", allowed("ALL", "claim_form"), "", "claim version"),
-    "bill_kind": ("Kind of bill (office, ED, inpatient, ...)", "code", "", allowed("ALL", "bill_kind"), "", "claim version"),
-    "frequency_kind": ("Institutional frequency kind", "code", "", allowed("ALL", "frequency_kind"), "", "claim version"),
-    "billing_npi": ("Billing provider number (invented; starts with 9)", "text", "", "", "", "claim version"),
-    "billing_name": ("Billing provider name, as sent", "text", "", "", "", "claim version"),
-    "admit_date": ("Admission date of an inpatient stay", "date", "", "", "not an inpatient stay", "claim version"),
-    "discharge_date": ("Discharge date of an inpatient stay", "date", "", "", "not discharged, or not an inpatient stay", "claim version"),
-    "svc_from": ("First billed day on the claim header", "date", "", "", "", "claim version"),
-    "svc_to": ("Last billed day on the claim header (F-C4)", "date", "", "", "", "claim version"),
-    "received_date": ("Day the payer received the claim", "date", "", "", "", "claim version"),
-    "processed_date": ("Day the payer adjudicated the claim", "date", "", "", "", "claim version"),
-    "paid_date": ("Day the payer paid (or zero-paid) this version", "date", "", "", "", "claim version"),
-    # Two meanings, two keys (C8): Bluebonnet and East Calder send totals per version, Heronwood sends deltas.
-    "billed_total": ("Billed amount of this version, as a full total", "decimal", "USD", "", "", "claim version"),
-    "paid_total": ("Paid amount of this version, as a full total (not settled; F-A5)", "decimal", "USD", "", "", "claim version"),
-    "billed_delta": ("Change in billed amount this adjustment makes", "decimal", "USD", "", "", "claim adjustment"),
-    "paid_delta": ("Change in paid amount this adjustment makes (not settled; F-A5)", "decimal", "USD", "", "", "claim adjustment"),
-    "bb_freq": ("Bluebonnet frequency code on a version", "code", "", allowed("BB", "freq"), "", "claim version"),
-    "bb_other_coverage": ("Bluebonnet other-coverage flag", "code", "", allowed("BB", "other_coverage"), "", "claim version"),
-    "hw_adj_type": ("Heronwood adjustment type", "code", "", allowed("HW", "adj_type"), "", "claim adjustment"),
-    "hw_encounter_flag": ("Heronwood fee-for-service or encounter", "code", "", allowed("HW", "encounter_flag"), "", "claim adjustment"),
-    "ec_icn_type": ("East Calder claim kind: original, void or rebill", "code", "", allowed("EC", "icn_type"), "", "claim version"),
-    "ec_crossover": ("East Calder Medicare crossover flag", "code", "", allowed("EC", "crossover"), "", "claim version"),
-    "line_code": ("Procedure or charge code on a line, as sent (R-CODE-CLEAN not applied)", "text", "", "", "", "claim line"),
-    "line_svc_from": ("First billed day on a line (F-C4)", "date", "", "", "", "claim line"),
-    "dx1": ("First diagnosis code on a line", "text", "", "", "no diagnosis on this line", "claim line"),
-    "line_paid_total": ("Paid amount on a line, full total", "decimal", "USD", "", "", "claim line"),
-    "line_paid_delta": ("Change in paid amount on a line", "decimal", "USD", "", "", "claim line"),
-    "bb_line_status": ("Bluebonnet line status", "code", "", allowed("BB", "line_status"), "", "claim line"),
-    "hw_line_status": ("Heronwood line status", "code", "", allowed("HW", "line_status"), "", "claim line"),
-    "ec_status": ("East Calder line status", "code", "", allowed("EC", "status"), "", "claim line"),
-    "dob": ("Date of birth, as the payer has it", "date", "", "", "", "member"),
-    "dod": ("Date of death, as the payer has it", "date", "", "", "no death reported", "member"),
-    "sex": ("Sex, as the payer has it", "code", "", "M|F", "", "member"),
-    "zip": ("Five-digit ZIP code, as sent", "text", "", "", "", "member"),
-    "coverage": ("Plan or aid category of a coverage span (valid time = the span)", "text", "", "", "", "coverage span"),
-    "ec_aid_category": ("East Calder aid category (status_domains lists only its five kinds of blank, so no closed domain)", "code", "", "", "", "coverage span"),
-    "ec_elig_status": ("East Calder eligibility status", "code", "", allowed("EC", "eligibility.status"), "", "coverage span"),
-    "relationship": ("Bluebonnet relationship to subscriber", "text", "", "", "", "member"),
-}
+TERMS = {t["key"]: (t["meaning"], t["type"], t["unit"],
+                    allowed(*t["allowed_from"].split(":", 1)) if t["allowed_from"] else t["allowed"],
+                    t["blank_meaning"], t["grain"]) for t in PIPE_ROWS.table("terms")}
 
 
 # ------------------------------------------------------------------------------------------------ adjustments
-# Curation choices a person could make in the middle of the road. Each one is a would-be decision row; the page lets
-# people try them in any combination (its own gate, checked against these kernel runs), and nothing here records one.
-ADJUSTMENTS = {
-    "no_ec_format": dict(kind="intake", title="Undo D-PIPE-01: no declared East Calder date format",
-                         what="East Calder's MM/DD/YYYY dates and $ amounts reach the gate as sent."),
-    "sex_u": dict(kind="dictionary", title="Add U to the sex domain",
-                  what="term:sex allowed = M|F|U. The row adds the code; a meaning for U would be a separate row."),
-    "ec_status_alias": dict(kind="intake", title="Read East Calder 'Approved' as 'Approve'",
-                            what="An intake recode, raw value kept. The domain stays Approve|Deny."),
-    "aid_blank": dict(kind="dictionary", title="Declare what a blank aid category means",
-                      what="blank_meaning 'not supplied by the feed' on ec_aid_category and coverage, quoting status_domains.csv."),
-    "zip_pad": dict(kind="intake", title="Pad four-digit ZIP codes with a leading zero",
-                    what="An intake transform for ZIPs that lost their leading zero, raw value kept."),
-    "bb_susp": dict(kind="dictionary", title="Add SUSP-RVW to Bluebonnet's line statuses",
-                    what="term:bb_line_status allowed gains SUSP-RVW. What it means waits on Bluebonnet; the row adds the code only."),
-    "strict_policy": dict(kind="policy", title="Strict data policy: approve nothing automatically",
-                          what="Admitted data rows stay proposed until a person approves them. The dictionary keeps its policy."),
-}
-FIXES = ("sex_u", "ec_status_alias", "aid_blank", "zip_pad", "bb_susp")
+# Curation choices a person could make in the middle of the road (rows/pipeline/adjustments.csv). Each one is a
+# would-be decision row; the page lets people try them in any combination (its own gate, checked against these
+# kernel runs), and nothing here records one.
+ADJUSTMENTS = {a["id"]: dict(kind=a["kind"], title=a["title"], what=a["what"]) for a in PIPE_ROWS.table("adjustments")}
+FIXES = tuple(a["id"] for a in PIPE_ROWS.table("adjustments") if a["in_all_fixes"])
 
 
 def term_spec(adj=frozenset()):

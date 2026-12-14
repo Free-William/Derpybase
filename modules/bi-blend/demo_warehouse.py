@@ -25,6 +25,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "kernel"))
 import bi_roundtrip as b  # noqa: E402
@@ -67,8 +69,7 @@ def _extra_values(r):
     day = 1 + h % 28
     return ["'B-2025-07-0%d'" % (1 + h % 3), "'%s-%02d'" % (r["paid_month"], day),
             "'2025-07-0%d %02d:%02d:00'" % (1 + h % 3, h % 24, h % 60)]
-PG_TYPES = {"string": "text", "int64": "integer", "decimal": "numeric(12,2)", "double": "double precision", "date": "date",
-            "datetime": "timestamp", "boolean": "boolean"}
+PG_TYPES = type_map("interchange.to.postgres.demo")
 
 
 def studio_ir():

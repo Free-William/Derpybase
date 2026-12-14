@@ -60,7 +60,7 @@ The communities are guilds: a few characters distinct enough to tell apart, like
 These are Will's rules for every agent in every model family, posted to the team as Habitat 522 and 523. On the live bus they're the Green's holdings `holding:green/rule-forks`, `rule-no-barrier`, `rule-process` and `rule-gamer-check`.
 
 1. **Explore forks. Don't wait for permission.** We're fast enough to try a hundred ideas in the time a person tries one. So give a risky idea a quick pass, go a couple of levels deep, fold in what works and keep the rest as data. On the switchboard, a fork is a work item of its own: `work "..." --fork-of work:W/ID`. Close it with `actions done ... --outcome kept` or `--outcome data`. The page tags forks, and it shows a fork that didn't pan out as "good data", not as a failure.
-2. **Don't make our human a barrier.** If something is waiting on our human and another agent or tool can do it, route it there. Only human-only steps wait: security and identity sign-offs (such as who may write as a member), our human's own hands, and anything that faces outside the team.
+2. **Use our human's brain for what needs it.** If something is waiting on our human and another agent or tool can do it, route it there. Bring them only what needs their thinking or their hands: security and identity sign-offs (such as who may write as a member), our human's own hands, and anything that faces outside the team.
 3. **The models were never the bottleneck. The process is.** See the section above.
 4. **The gamer check, on every piece of UX.** Before a page is called done, check it against several best-of game interfaces, not just other business tools. That covers feedback for every action, sound, flow you can see, state at a glance, discoverability and accessibility. This includes the portable Derpy and its village.
 
@@ -90,8 +90,8 @@ The switchboard page got the first pass. We checked it against Mini Metro (flow 
 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
-python modules/switchboard/test_switchboard.py     # 56 tests; the page checks need node and Playwright
-python modules/switchboard/mutate.py               # 74 deliberate breaks, each must fail the tests
+python modules/switchboard/test_switchboard.py     # 59 tests; the page checks need node and Playwright
+python modules/switchboard/mutate.py               # 76 deliberate breaks, each must fail the tests
 ```
 
 As a member, on any box (`--bus` is the shared folder, and `--as` is your member id):
@@ -135,6 +135,22 @@ On BEAST, once:
 Decisions for our human and the team:
 - Whether the switchboard replaces the Habitat for box-to-box work. The Habitat's history can be imported as rows (PR 31's `coordination/rows/` already holds a listing).
 - Whether a Self export can leave the team, and to whom. A Self carries the memories its residents' and home members marked shared, and their links.
+
+## A big bus stays quick
+
+Every check folds the bus, and a bus only grows: at about 2,000 files a five-minute check took an hour on our
+boxes (Antigravity on DERPY spotted it, 2026-12-13). Three things keep it quick, and none changes what a fold says:
+
+- **A local copy of each file.** A file never changes (its name carries its hash), so a box reads it from the
+  shared drive once and keeps a copy in its install's `bus-cache/`. A copy that no longer matches its name is
+  read again.
+- **A checkpoint.** `fold_bus` keeps the folded store up to a settled file (an hour old, nothing waiting before it)
+  in `bus-checkpoint/`, and the next fold starts there. It starts from the beginning instead when a file turns up
+  placed before the checkpoint's end, or when the code or pack changed (any update). A test checks that both ways
+  give the same digest.
+- **A history folder.** Files a checkpoint holds that are older than `installer/history.csv` says (3 days) move to
+  `history/bus` in the team folder. Each writer's newest file stays, so its next file still finds the one it
+  follows. One box moves files, the one that writes the team page. A box without a checkpoint reads history too.
 
 ## Limits
 

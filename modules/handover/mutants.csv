@@ -9,7 +9,7 @@ handover.py,"""now"": now if now is not None else time.time(), ""unread"": True}
 handover.py,"        ""## While your claim settles"", """",",,"the budget: ""## While your claim settles"", """","
 handover.py,"{r[""writer""] for r in done} - {claimant, f.app.get(""root_writer"", ""will"")}","{r[""writer""] for r in done} - {claimant}","the budget: {r[""writer""] for r in done} - {claimant, f.app.get(""root_wri"
 handover.py,"and max(r[""seen""] for r in rs) <= place:",:,"the budget: and max(r[""seen""] for r in rs) <= place:"
-handover.py,"                             for e in mine] or [""  none""]","                             for e in mine if False] or [""  none""]","the budget: for e in mine] or ["" none""]"
+handover.py,"                              for e in mine] or [""  none""])","                              for e in mine if False] or [""  none""])","the budget: for e in mine] or ["" none""]"
 handover.py,    if wr is not None and now >= wr:,    if False:,the budget: if wr is not None and now >= wr:
 handover.py,    if now - rep > hours * 3600:,    if False:,the budget: if now - rep > hours * 3600:
 handover.py,    if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_WINDOW:,    if wu >= HANDOFF_WINDOW:,the budget: if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_

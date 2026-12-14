@@ -7,7 +7,8 @@
 .hv-cloud text{fill:var(--ink2);font-size:13px}
 @keyframes hvflow{to{stroke-dashoffset:-26}}
 .hv-home{cursor:pointer;outline:none;animation:hvin .5s cubic-bezier(.2,.8,.2,1.2) both;animation-delay:calc(var(--i) * 60ms);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-@keyframes hvin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+/* fade and rise only: a scale here would make Studio's 11px label floor measure the labels mid-grow and blow them up */
+@keyframes hvin{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 .hv-home:hover{transform:scale(1.05)}
 .hv-home:active{transform:scale(.97);transition-duration:.06s}
 .hv-disc{fill:var(--panel,#fff);stroke:var(--c);stroke-width:3;transition:stroke-width .15s}
@@ -20,11 +21,11 @@
 .hv-halo{fill:none;stroke-width:2.5}
 .hv-r-gap{opacity:.55}
 .hv-name{font-weight:700;font-size:15px;fill:var(--ink)}
-.hv-sub{font-size:11px;fill:var(--ink2)}
-.hv-lens{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel,#fff);stroke-width:4px;stroke-linejoin:round}
-.hv-svg .hv-lens tspan{font-size:12px}
-.hv-svg .hv-lens tspan.hv-lens2{font-size:10.5px}
-.hv-svg .hv-name{font-size:15px}.hv-svg .hv-sub{font-size:11px}
+.hv-sub{font-size:12.5px;fill:var(--ink2)}
+.hv-lens{font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel,#fff);stroke-width:4px;stroke-linejoin:round}
+.hv-svg .hv-lens tspan{font-size:13px}
+.hv-svg .hv-lens tspan.hv-lens2{font-size:12.5px}
+.hv-svg .hv-name{font-size:15px}.hv-svg .hv-sub{font-size:12.5px}
 .hv-dot{transition:transform .15s}
 .hv-dot circle,.hv-dot rect{transition:r .15s}
 .hv-res circle{fill:var(--c);stroke:var(--panel,#fff);stroke-width:1.5}
@@ -89,3 +90,21 @@
   .hv-home:hover{transform:none}
 }
 .hv-still .hv-flow,.hv-still .hv-home{animation:none}
+
+/* combined with Antigravity's Atlas: emblems, bridges, matrix, workflows */
+.hv-svg .hv-emb{font-size:16px}
+.hv-b-workflow{stroke-dasharray:7 5}.hv-b-provenance{stroke-dasharray:2 4;stroke:var(--ink2)}.hv-b-interprets{stroke-dasharray:6 7}
+.hv-credit{font-style:italic}
+.hv-h5{margin:6px 0 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.hv-trials{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink2)}.hv-trials b{color:var(--ink)}
+[data-adkp="matrix"] .adkb,[data-adkp="crafts"] .adkb{padding:8px 12px}
+.hv-mx{border-collapse:separate;border-spacing:4px;width:100%;font-size:12.5px}
+.hv-mx th{text-align:left;font-weight:600;color:var(--ink)}.hv-mx thead th small{display:block;font-weight:400;color:var(--ink2);font-size:11px}
+.hv-mx tbody th{border-left:4px solid var(--c);padding-left:6px;white-space:nowrap}
+.hv-mx td button{width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--panel,#fff);color:var(--ink);padding:5px 7px;cursor:pointer;transition:transform .12s,border-color .12s}
+.hv-mx td button:hover{transform:translateY(-1px);border-color:var(--ink2)}.hv-mx td button:active{transform:scale(.97)}
+.hv-mx td button.on{box-shadow:inset 0 0 0 2px var(--accent,#c2410c)}
+.hv-mx td button i{font-style:normal}.hv-mx td button small{display:block;color:var(--ink2);font-size:11px}
+.hv-mx td.hv-r-native button{border-left:4px solid var(--ok,#15803d)}.hv-mx td.hv-r-gap button{border-left:4px solid var(--bad,#b91c1c);color:var(--ink2)}
+.hv-steps{margin:6px 0 0;padding-left:22px;display:grid;gap:8px;font-size:13px}.hv-steps small{display:block;color:var(--ink2);margin-top:3px}
+@media (prefers-reduced-motion: reduce){.hv-mx td button{transition:none!important}}

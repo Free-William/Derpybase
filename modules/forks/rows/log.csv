@@ -767,3 +767,422 @@ at,by,item,attr,value
 2026-12-12T23:12:08Z,claude/approach-diagrams,fork:readme-diagrams,why,"README keeps one-store, data-and-meaning and the tile map; the loop and same-label live on the Approach page"
 2026-12-12T23:12:08Z,claude/approach-diagrams,fork:readme-diagrams,status,chosen
 2026-12-12T23:12:08Z,claude/approach-diagrams,fork:readme-diagrams/one-store,verdict,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,ask,How should a fan-of-cards right-click menu lay its cards so they still read?
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,where,branch:claude/rooms-one-up
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,area,studio-ux
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,stakes,reversible
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,status,open
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,label,"A wide hand: 150 degrees, cards turned the full angle"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,depth,built
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,evidence,"file:semantic-layer/ux/forms/menu.js (first take, screenshots in thread)"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,label,"A narrower hand: 96 degrees on a 320px arc, cards turned 70% of their angle, top card above the press"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,depth,shipped
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,evidence,file:semantic-layer/ux/forms/test_rooms.js
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,label,"Pills along a rainbow arc, unrotated"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,depth,sketched
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,chose,narrow-96
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,why,At 150 degrees the end cards read sideways; at 96 every label reads and the hand still reads as a hand
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan,status,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/narrow-96,verdict,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/wide-150,verdict,data
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,verdict,saved
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:arc-fan/rainbow-pills,revisit_if,a room wants a fan with more than eight items
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,ask,Where does a field's rich card go in the heads-up hover form?
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,where,branch:claude/rooms-one-up
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,area,studio-ux
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,stakes,reversible
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,status,open
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,label,A wide three-column panel along the bottom
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,depth,built
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,label,"A 560px card above the bottom readout, labelled TARGET LOCK"
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,depth,shipped
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,chose,low-card
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,why,The three columns balanced into mostly empty space and covered the chart
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card,status,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/low-card,verdict,chosen
+2026-12-13T01:25:00Z,claude/rooms-one-up,fork:hud-card/wide-columns,verdict,data
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,ask,"How does a field found by search get renamed in one press, without costing names their width, rows their height or a choice of field form?"
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,where,branch:claude/c04-synthesis
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,area,studio-ux
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,stakes,reversible
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,status,open
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/codex-button,label,"Codex (PR 257): a Rename button beside each found field, as a fields form"
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/codex-button,depth,built
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/codex-button,verdict,data
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/floating-pencil,label,"A pencil floating over the row end on hover or focus, in its own family (found), with focus kept on the pressed row"
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/floating-pencil,depth,shipped
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/floating-pencil,verdict,chosen
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,label,Codex: Alt+Enter in the search box renames the top result
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,depth,named
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,verdict,data
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,chose,floating-pencil
+2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,why,"Keeps Codex's one-press rename and event isolation; fixes the four findings Antigravity's judging raised (name width, row height, family choice, focus on duplicate rows)"
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,label,"Village Dispatch & Futures Atlas: 7-home constellation, 7x4 box matrix, 80-agent roster, C15 packet preview, and sealed SHA-256 probability tree"
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,depth,built
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,evidence,branch:fork/community-view/antigravity-derpy
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,result,"51/51 tests pass (24 core + 27 Playwright Chromium E2E, 0 WCAG audit errors, 14/14 library regression clean)"
+2026-12-13T17:33:23Z,claude/community-views,fork:community-view/claude,label,"Claude: Homes and agents (modules/homes, PR 196 merged): seven homes round the Green, three lenses, route tree + sealed forecast tree docked"
+2026-12-13T17:33:24Z,claude/community-views,fork:community-view/claude,result,Merged 12-12 (PR 196). 11 tests; route counts match PR 194; 1 of 4 process forecasts revealed by build time
+2026-12-13T17:33:24Z,claude/community-views,fork:community-view/claude,evidence,pr:196
+2026-12-13T17:33:24Z,claude/community-views,fork:community-view,note,"Reveal 12-13 17:30Z: two versions (Claude, Antigravity on DERPY). Both blind builders independently chose a constellation of the seven homes round the Green with orbiting agents. Antigravity adds a 7x4 voice matrix, roster+workflow lens, emblems per home, live in-page seal checks and trials/reuses rows. No seal from ChatGPT, Codex, Antigravity on BEAST or the voices by the reveal"
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,label,"Combined: Homes and agents + Antigravity's Village Atlas (emblems, How work flows lens from bridges.csv, Who speaks where matrix, Roster and workflows panel, Antigravity's sealed forecast/trial/reuse rows read as-is)"
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,depth,built
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,result,13 tests; studio page 318/318; core-line clean; Atlas seals verified by S9
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view,chose,combined
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view,why,Will 12-13 17:58Z: combine away. Neither version alone had both the sealed process trees and the matrix/workflow lenses; Antigravity credited on every piece taken
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view,status,chosen
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,verdict,chosen
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,ask,How is a program in the plain-English language written down?
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,where,branch:claude/tongue
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,area,tongue
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,stakes,costly
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form,status,open
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,label,One step per row: name = word(args); English rendered from each word's sentence pattern
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,depth,built
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,evidence,branch:claude/tongue
+2026-12-13T21:26:25Z,claude/tongue,fork:tongue-form/step-rows,result,28/28 tests; every sentence reads back as its rows
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,label,Controlled English text is the source; rows parsed from it
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,depth,tried
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,evidence,branch:claude/tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/english-source,result,the round-trip parser already turns rendered sentences back into rows; hand-written sentences outside the patterns don't parse
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/expression-tree,label,Nested expression rows (a tree) instead of named steps
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/expression-tree,depth,sketched
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/commented-code,label,"Keep Python, add plain-English comments"
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/commented-code,depth,named
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/commented-code,result,comments drift from code; nothing checks them
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form,chose,step-rows
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form,why,Rows are the program and the English at once; named steps give every middle value a plain name a reader can follow
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form,status,chosen
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-form/step-rows,verdict,chosen
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,ask,How does data from higher up change what a program means and does?
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,where,branch:claude/tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,area,tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,stakes,costly
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context,status,open
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,label,"Scope paths (healthcare/heronwood/eligibility) plus uses; programs, values and terms looked up most specific first"
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,depth,built
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,evidence,branch:claude/tongue
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/scope-chain,result,member months written once matches the store builder for 3 payers; Heronwood's day-before end comes from one lower row
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/words-only,label,Context changes the wording (glossary) but never the behaviour
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/words-only,depth,sketched
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/words-only,result,can't express Heronwood's exclusive end or Bluebonnet's 2025 field rename
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/explicit-params,label,Pass every setting as an argument at every call
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/explicit-params,depth,named
+2026-12-13T21:26:26Z,claude/tongue,fork:tongue-context/explicit-params,result,"the meaning lives in the caller, not with the data it describes"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context,chose,scope-chain
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context,why,"Same program, different scope, different but traceable meaning; each value names its rule"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context,status,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-context/scope-chain,verdict,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,ask,What is the limited plain-English core?
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,where,branch:claude/tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,area,tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,stakes,reversible
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,status,open
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,label,"A small house lexicon (~400 words) grown from need, plus terms defined in it per scope"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,depth,built
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,evidence,branch:claude/tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/basic-english,label,Ogden's Basic English 850 words as the base
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/basic-english,depth,named
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/no-lexicon,label,"Only fixed sentence patterns, no word list"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/no-lexicon,depth,named
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/no-lexicon,result,names and terms could use any jargon
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,chose,house-lexicon
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,why,Checkable today; a new word must be added on purpose or defined as a term
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core,status,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-core/house-lexicon,verdict,chosen
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,ask,What is the language called?
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,where,branch:claude/tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,area,tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,stakes,reversible
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name,status,open
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/tongue,label,"Tongue (working name, after the common tongue conversation)"
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/tongue,depth,built
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/common-tongue,label,Common Tongue
+2026-12-13T21:26:27Z,claude/tongue,fork:tongue-name/common-tongue,depth,named
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/plainspeak,label,Plainspeak
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/plainspeak,depth,named
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/rowspeak,label,Rowspeak
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/rowspeak,depth,named
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name,chose,tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name,why,Working name only; a taste call for our human
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name,status,chosen
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-name/tongue,verdict,chosen
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,ask,What happens to money on a claim line whose last day is before its first?
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,where,branch:claude/tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,area,tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,stakes,costly
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,status,open
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/share-nothing,label,Share it over no days (the first version did this)
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/share-nothing,depth,tried
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/share-nothing,result,money silently vanished on BBL-000032-1; caught by the adds-up check
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,label,Hold it with a note (held when)
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,depth,built
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,evidence,branch:claude/tongue
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,chose,hold
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,why,"Spec: unresolved things are held, not guessed or dropped"
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line,status,chosen
+2026-12-13T21:26:28Z,claude/tongue,fork:tongue-backwards-line/hold,verdict,chosen
+2026-12-13T21:26:34Z,claude/tongue,fork:tongue-form/english-source,verdict,saved
+2026-12-13T21:26:34Z,claude/tongue,fork:tongue-form/english-source,revisit_if,people want to write programs as sentences first: the parser is the start of that
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-form/expression-tree,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-form/expression-tree,revisit_if,programs get long and the named middle steps become noise
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-context/words-only,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-context/words-only,revisit_if,a domain wants explanations tailored with no risk to behaviour
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-core/basic-english,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-core/basic-english,revisit_if,"we want a core people may already know, or outside readers ask for one"
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/common-tongue,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/common-tongue,revisit_if,our human prefers it
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/plainspeak,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/plainspeak,revisit_if,our human prefers it
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/rowspeak,verdict,saved
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/rowspeak,revisit_if,our human prefers it
+2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/tongue,evidence,branch:claude/tongue
+2026-12-13T21:26:36Z,claude/tongue,fork:tongue-backwards-line/share-nothing,evidence,branch:claude/tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,depth,built
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,evidence,branch:claude/tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,picked_by,will
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLR62eHBLAccxvyQXJasAM1q
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,human_pick,common-tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,human_why,People might have a bit too much fun with plain 'Tongue'
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,chose,common-tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,why,Our human's pick (2026-12-13 22:13Z)
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,status,chosen
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,verdict,chosen
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,verdict,saved
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,revisit_if,never mind the jokes
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,ask,"When a word means different things in different places (plans: payer or plan), what do we do?"
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,where,pr:298
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,area,tongue
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,stakes,costly
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,status,open
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,label,"Each planner keeps its own words as a scope; where scopes meet, ask 'did you mean?' with a real case, and keep the answer as the person's dialect"
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,depth,built
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,evidence,branch:claude/tongue
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,result,13 colliding phrases found in a shared vocabulary; 0 inside any one planner
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,label,"Merge the three planners into one vocabulary (code-into-data thread, fork:dic-vocab/one-vocabulary)"
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,depth,tried
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,evidence,branch:claude/data-in-code
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,result,merging turns 3 known collisions into 13 once names for the same meaning are joined
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,label,Pick one meaning per word and use it silently
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,depth,named
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,result,changes who or what gets counted with no one told
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,chose,scope-then-ask
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,why,People keep their own words; the data settles what can be settled and the rest is asked once
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,status,chosen
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,verdict,chosen
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,verdict,saved
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,revisit_if,the refine proposals show everyone reads a word the same way: then it joins one shared vocabulary
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,ask,"Where do literal tables written as code (campaign store, switchboard rosters, pipeline dictionary) go?"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,where,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,area,data-first
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,stakes,reversible
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,status,open
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,label,"CSV per table + columns.csv types, read by rowkit"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,depth,built
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,evidence,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,result,"campaign 236, switchboard 107, pipeline 63 code lines out; every output byte-identical; tests and mutants pass"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,label,Move literals to JSON files
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,depth,sketched
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,result,"Fewer lines, but not rows: no common language, no per-cell types, invisible to the store"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,verdict,data
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,label,"One tall (entity,attr,value) genesis file per module"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,depth,sketched
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,result,"Matches DERPYBase's own shape, but switchboard genesis interleaves rows derived from team-rows.csv, so order would change"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,verdict,saved
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,revisit_if,the portable store loads pack rows directly instead of through genesis_rows()
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,label,Leave them as Python literals
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,depth,named
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,verdict,dropped
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,chose,typed-rows
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,why,"Same outputs, data a person can read and edit, and a type error names its file, line and column"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,status,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,ask,"How should translations between type systems (SQL, CSVW, OSI, Power BI, Tableau, the store) live?"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,where,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,area,data-first
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,stakes,reversible
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,status,open
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,label,"One crosswalk of rows (typemaps.csv + index), maps keep their names"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,depth,built
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,evidence,semantic-layer/rowkit/typemaps.csv
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,result,"17 hand-written dicts replaced, 5 kernel maps held equal by a test; typecheck found 4 open lossy round trips"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,label,Derive every map by composing through one hub type system
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,depth,tried
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,evidence,semantic-layer/rowkit/typecheck.py
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,result,"Composition changes behaviour (code vs text, date vs dateTime): the differences are real distinctions, so it became the loss check instead"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,verdict,data
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,label,Leave each module's own dict
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,verdict,dropped
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,chose,crosswalk
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,why,One place to read every translation; disagreements between maps became visible rows the day it landed
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,status,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/crosswalk,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,ask,How far can SQL itself become data?
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,where,branch:fork/data-in-code/sql-catalog
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,area,data-first
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,stakes,reversible
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,status,open
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,label,"Each dialect's catalog queries as .sql files named by queries.csv, same columns out"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,evidence,branch:fork/data-in-code/sql-catalog
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,result,SQLite and live Postgres 16 catalogs identical; one assembler instead of two
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,label,Add DuckDB from rows alone
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,evidence,modules/bi-blend/sql/duckdb
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,result,3 files + 3 rows + 20-line adapter; matches SQLite except SQLite's nullable-key quirk
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,label,"Split SQL into clause rows (select, from, join, where)"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,depth,sketched
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,result,"Fragments a declarative language people already read; no check gains, worse to read"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,verdict,data
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,label,Ad-hoc analytic SQL (three_ways CLAIMS_SQL) as requests to the semantic layer's planner
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,verdict,saved
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,revisit_if,the planner can union held chains with settled facts in one request
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,chose,files-by-rows
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,why,"SQL stays SQL (readable, runnable), while which query runs where is rows"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,status,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,ask,"Can behaviour (switchboard work actions, seven lambdas) be rows?"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,where,branch:claude/data-in-code
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,area,data-first
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,stakes,reversible
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,status,open
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,label,pack/actions.csv in the row apps' expression language (rowapp.Expr)
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,evidence,modules/switchboard/pack/actions.csv
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,result,"16 rows, suite green; a new row mutant exposed an untested branch (disagreeing check), now tested"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,label,A new plain-English rule language for actions
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,verdict,saved
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,revisit_if,the metadata-driven language thread settles a core vocabulary
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,chose,expr-rows
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,why,Reuses the expression language the row apps already check; no new evaluator
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions/expr-rows,verdict,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,ask,Should the hybrids gallery's card metadata move to rows?
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,where,semantic-layer/ux/hybrids
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,area,data-first
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,stakes,reversible
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,status,open
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,label,"Card fields (title, prompt, slots, words, needs, recipe) as rows, render stays code"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,depth,sketched
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,result,"511 data lines vs 2,305 render lines across 19 entries; 6 consumers inline entries"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,verdict,saved
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,revisit_if,"chart geometry rows (PR 297) load in Studio, so render and metadata move together"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,label,Move the metadata now
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,depth,named
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,verdict,data
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,chose,card-rows
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,why,Wait for the geometry rows: moving 18% of each entry now means touching 6 loaders twice
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,verdict,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,ask,Should the three planners' word lists become one vocabulary of rows?
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,where,tools/data-in-code/findings/planner-vocabularies.csv
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,area,data-first
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,stakes,reversible
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,status,open
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,label,"One shared phrase -> concept table for the hybrids, Flows and Studio planners"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,depth,sketched
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,evidence,tools/data-in-code/findings/planner-vocabularies.csv
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,result,"318 phrases, 46 in two or more lists, 3 conflicts (plans: payer vs plan; clinic: practice vs provider)"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,verdict,saved
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,revisit_if,the plain-English language thread picks its core vocabulary format
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,chose,one-vocabulary
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,why,Hand the extraction to the language thread rather than change three planners whose browser suites need a box
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,verdict,chosen
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,label,Keep three separate word lists
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,depth,named
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,result,Each planner drifts on its own (the 3 conflicts above)
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,verdict,data
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,ask,How should a mark made of rows say where its shapes go?
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,where,branch:claude/geometry-rows
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,stakes,reversible
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,status,open
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,label,"Channel formulas in rows (x1=x; r=min(9, bw/5)), compiled by a small safe evaluator that refuses unknown names at load"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,depth,built
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,label,"A fixed encoding vocabulary (x: band(dim), y: linear(measure)), Vega-Lite style, no formulas"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,depth,sketched
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,label,"JavaScript snippets in rows, run with eval/new Function"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,depth,named
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,label,SVG path templates with {placeholders}
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,depth,sketched
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,chose,formulas
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,why,"Formulas reach shapes an encoding list can't (a ribbon inset by a node radius, a label on the rim) while staying rows: every name is checked when the rows load and nothing outside the layer's names is reachable; 10 escape attempts are witnesses in test_geometry.js"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,status,chosen
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,verdict,chosen
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,verdict,saved
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,revisit_if,people other than agents write marks often and formulas prove hard to read; an encoding list could compile to formulas
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,verdict,dropped
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,verdict,data
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,ask,"Where do curves (sigmoid, bezier, splines) come from?"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,where,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,stakes,reversible
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,status,open
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,label,"Parametric families in code (linear, step, smoothstep, sigmoid, bezier, power) plus an expr family that takes any formula in t"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,depth,built
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,label,Every curve a formula row; no families
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,depth,tried
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,label,"Splines from control-point lists in rows (Catmull-Rom, monotone)"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,depth,named
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,chose,families-plus-expr
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,why,"Families validate their parameters at load and are exact (bezier is solved, sigmoid rescaled to hit 0 and 1); the raw logistic as a formula row misses its ends (0.007, 0.993), kept as logistic_expr to show it; expr keeps the variety open-ended"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,status,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,verdict,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/expr-only,verdict,data
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/control-points,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/control-points,revisit_if,someone wants a hand-drawn curve or a monotone line through data points
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,ask,"Should the code marks (bar, line, treemap...) move into rows now?"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,where,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,stakes,reversible
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,status,open
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,label,Rows marks sit beside the code marks; a rows mark may not take a code mark's name
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,depth,built
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,label,Port each code mark's check() to needs rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,depth,tried
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,label,Replace heatRed/heatBlue/seqP with ramp rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,depth,tried
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,label,Port every mark's drawing to layers
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,depth,sketched
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,chose,beside
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,why,"Fold in by evidence, not by faith: treemap's check as needs rows agrees with the code on 7 cases and the three ramp rows are byte-identical to the code, so those are the next moves; full drawing ports wait for ghost, reference lines, facets and crosshair to have row forms"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,status,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,verdict,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,revisit_if,"after this lands: port all check()s, keep the code check as a parity test for one round"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,revisit_if,viz.js can load the rows bundle in Studio (embed.py)
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-existing/port-all,verdict,saved
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-existing/port-all,revisit_if,"ghost, reference lines, facets and crosshair have row forms"
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,ask,How does a rows mark get direct manipulation?
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,where,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,stakes,reversible
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,open
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,label,drag_value interaction row: re-run the cell's layer formulas with the new value and copy the attributes onto the live nodes
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,depth,built
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,label,Extend DV.editable with a placer per primitive
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,depth,sketched
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,chose,reevaluate
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,why,"Any mark that reads v gets dragging for free (the lollipop's stick follows its head with no drag code of its own); nodes stay, so keyboard focus survives"
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,chosen
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,verdict,chosen
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,verdict,data

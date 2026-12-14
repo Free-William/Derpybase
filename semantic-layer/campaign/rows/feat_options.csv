@@ -1,0 +1,21 @@
+key,sub,label
+ability-score-improvement,int+1/con+1,"Ability Score Improvement (+1 Int, +1 Con)"
+ability-score-improvement,int+2,Ability Score Improvement (+2 Int)
+alert,,Alert
+magic-initiate,cleric,Magic Initiate (Cleric)
+magic-initiate,druid,Magic Initiate (Druid)
+magic-initiate,wizard,Magic Initiate (Wizard)
+skilled,,Skilled
+savage-attacker,,Savage Attacker
+grappler,,Grappler
+archery,,Archery
+defense,,Defense
+great-weapon-fighting,,Great Weapon Fighting
+two-weapon-fighting,,Two-Weapon Fighting
+boon-of-combat-prowess,,Boon of Combat Prowess
+boon-of-dimensional-travel,,Boon of Dimensional Travel
+boon-of-fate,,Boon of Fate
+boon-of-irresistible-offense,,Boon of Irresistible Offense
+boon-of-spell-recall,,Boon of Spell Recall
+boon-of-the-night-spirit,,Boon of the Night Spirit
+boon-of-truesight,,Boon of Truesight

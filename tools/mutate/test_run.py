@@ -3,6 +3,7 @@
 
     python tools/mutate/test_run.py
 """
+import ast
 import os
 import shutil
 import stat
@@ -413,6 +414,7 @@ class NoSymlinks(unittest.TestCase):
             put("pkg/lib.py", LIB)
             put("shared/base.py", BASE)
             put("sibling/state.txt", "clean")
+            put("pkg/mutate.csv", "key,value\nsuite,python test_lib.py\n")
             put("pkg/mutants.csv",
                 "file,old,new,why\n"
                 "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor 3\n"
@@ -422,33 +424,44 @@ class NoSymlinks(unittest.TestCase):
             known_pkg_ns = 1_600_000_000_000_000_000
             known_sib_ns = 1_600_000_100_000_000_000
             put("pkg/test_lib.py", (
-                "import os, unittest\nimport lib\n\n"
+                "import os\n"
                 "PKG = os.path.dirname(os.path.abspath(__file__))\n"
                 "ROOT = os.path.abspath(os.path.join(PKG, '..'))\n"
                 "SIB = os.path.join(ROOT, 'sibling')\n"
+                "ENTRY = (\n"
+                "    (os.lstat(ROOT).st_atime_ns, os.lstat(ROOT).st_mtime_ns),\n"
+                "    (os.lstat(SIB).st_atime_ns, os.lstat(SIB).st_mtime_ns),\n"
+                "    (os.lstat(PKG).st_atime_ns, os.lstat(PKG).st_mtime_ns),\n"
+                ")\n"
+                "import unittest\nimport lib\n\n"
                 "OBS = %r\n"
                 "EXP_PKG = %r\n"
                 "EXP_SIB = %r\n\n"
                 "class T(unittest.TestCase):\n"
                 "    def test_dir_mtime_isolation(self):\n"
-                "        seen = (os.lstat(PKG).st_mtime_ns, os.lstat(SIB).st_mtime_ns, os.lstat(ROOT).st_mtime_ns)\n"
                 "        with open(OBS, 'a', encoding='utf-8') as fh:\n"
-                "            fh.write(repr(seen) + '\\n')\n"
-                "        # Baseline and each mutant create scratch files in pkg and scratch root, plus shift sibling mtime\n"
+                "            fh.write(repr(ENTRY) + '\\n')\n"
+                "        # Baseline and each mutant list dirs, create scratch files, and shift atime/mtime\n"
+                "        for d in (PKG, SIB, ROOT):\n"
+                "            with os.scandir(d) as it:\n"
+                "                list(it)\n"
                 "        with open(os.path.join(PKG, 'scratch.tmp'), 'w', encoding='utf-8') as fh:\n"
                 "            fh.write('scratch')\n"
                 "        with open(os.path.join(ROOT, 'root_scratch.tmp'), 'w', encoding='utf-8') as fh:\n"
                 "            fh.write('scratch')\n"
-                "        st_sib = os.lstat(SIB)\n"
-                "        os.utime(SIB, ns=(st_sib.st_atime_ns, st_sib.st_mtime_ns + 10_000_000_000))\n"
-                "        self.assertEqual(seen[0], EXP_PKG)\n"
-                "        self.assertEqual(seen[1], EXP_SIB)\n"
+                "        for d in (PKG, SIB, ROOT):\n"
+                "            st = os.lstat(d)\n"
+                "            os.utime(d, ns=(st.st_atime_ns + 5_000_000_000, st.st_mtime_ns + 10_000_000_000))\n"
+                "        self.assertEqual(ENTRY[2][1], EXP_PKG)\n"
+                "        self.assertEqual(ENTRY[1][1], EXP_SIB)\n"
                 "        self.assertEqual(lib.half(10), 5)\n"
-                "        self.assertEqual(lib.half(7), 3)\n"
+                "        self.assertEqual(lib.half(7), 3)\n\n"
+                "if __name__ == '__main__':\n"
+                "    unittest.main()\n"
             ) % (obs_file, known_pkg_ns, known_sib_ns))
             os.utime(pkg_dir, ns=(known_pkg_ns, known_pkg_ns))
-            os.utime(sib_dir, ns=(known_sib_ns, known_sib_ns))
             orig_pkg_ns = os.lstat(pkg_dir).st_mtime_ns
+            os.utime(sib_dir, ns=(known_sib_ns, known_sib_ns))
             orig_sib_ns = os.lstat(sib_dir).st_mtime_ns
 
             def deny_junction(s, dst):
@@ -461,12 +474,19 @@ class NoSymlinks(unittest.TestCase):
                 rc = run.main([pkg_dir])
             self.assertEqual(rc, 0)
             with open(obs_file, encoding="utf-8") as fh:
-                seen_runs = [ln.strip() for ln in fh if ln.strip()]
-            # Baseline + 2 mutants = 3 runs; every run must observe identical pkg, sibling, and scratch-root mtimes
+                seen_runs = [ast.literal_eval(ln.strip()) for ln in fh if ln.strip()]
+            # Baseline + 2 mutants = 3 runs
             self.assertEqual(len(seen_runs), 3)
-            self.assertEqual(seen_runs[0], seen_runs[1])
-            self.assertEqual(seen_runs[0], seen_runs[2])
-            self.assertTrue(seen_runs[0].startswith("(%d, %d, " % (orig_pkg_ns, orig_sib_ns)))
+            # Every OS: mtime on root/sib/pkg and atime on untouched sibling must match across all runs.
+            # On POSIX, launching cwd=pkg/test_lib.py does not advance root/pkg atime, so all 6 timestamps match.
+            for entry in seen_runs[1:]:
+                if os.name != "nt":
+                    self.assertEqual(entry, seen_runs[0])
+                else:
+                    self.assertEqual((entry[0][1], entry[1], entry[2][1]),
+                                     (seen_runs[0][0][1], seen_runs[0][1], seen_runs[0][2][1]))
+            self.assertEqual(seen_runs[0][2][1], orig_pkg_ns)
+            self.assertEqual(seen_runs[0][1][1], orig_sib_ns)
             self.assertFalse(os.path.exists(os.path.join(pkg_dir, "scratch.tmp")))
             self.assertFalse(os.path.exists(os.path.join(root, "root_scratch.tmp")))
         finally:
@@ -484,33 +504,147 @@ class NoSymlinks(unittest.TestCase):
                     fh.write("x = 1\n")
             pkg_tmp = os.path.join(tmp, "pkg")
             sib_tmp = os.path.join(tmp, "sibling")
-            t_pkg = 1_600_000_000_000_000_000
-            t_sib = 1_600_000_100_000_000_000
-            t_root = 1_600_000_200_000_000_000
-            os.utime(pkg_tmp, ns=(t_pkg, t_pkg))
-            os.utime(sib_tmp, ns=(t_sib, t_sib))
-            os.utime(tmp, ns=(t_root, t_root))
-            exp_pkg = os.lstat(pkg_tmp).st_mtime_ns
-            exp_sib = os.lstat(sib_tmp).st_mtime_ns
-            exp_root = os.lstat(tmp).st_mtime_ns
+            t_pkg = (1_500_000_000_000_000_000, 1_600_000_000_000_000_000)
+            t_sib = (1_500_000_100_000_000_000, 1_600_000_100_000_000_000)
+            t_root = (1_500_000_200_000_000_000, 1_600_000_200_000_000_000)
+            os.utime(pkg_tmp, ns=t_pkg)
+            exp_pkg = (os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns)
+            os.utime(sib_tmp, ns=t_sib)
+            exp_sib = (os.lstat(sib_tmp).st_atime_ns, os.lstat(sib_tmp).st_mtime_ns)
+            os.utime(tmp, ns=t_root)
+            exp_root = (os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns)
             snap = run._snapshot_tree(tmp)
+
+            # Immediately after snapshot (before baseline), live atime and mtime must already match snap
+            # (stat parent before children so Windows NTFS child-lookup atime updates do not skew tmp)
+            self.assertEqual((os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns), exp_root)
+            self.assertEqual((os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns), exp_pkg)
+            self.assertEqual((os.lstat(sib_tmp).st_atime_ns, os.lstat(sib_tmp).st_mtime_ns), exp_sib)
 
             # Mutate via scratch files in pkg and scratch root, plus timestamp-only shift on sibling
             with open(os.path.join(pkg_tmp, "scratch.tmp"), "w", encoding="utf-8") as fh:
                 fh.write("tmp")
             with open(os.path.join(tmp, "root_scratch.tmp"), "w", encoding="utf-8") as fh:
                 fh.write("tmp")
-            os.utime(sib_tmp, ns=(exp_sib, exp_sib + 10_000_000_000))
-            self.assertNotEqual(os.lstat(pkg_tmp).st_mtime_ns, exp_pkg)
-            self.assertNotEqual(os.lstat(sib_tmp).st_mtime_ns, exp_sib)
-            self.assertNotEqual(os.lstat(tmp).st_mtime_ns, exp_root)
+            os.utime(sib_tmp, ns=(exp_sib[0] + 5_000_000_000, exp_sib[1] + 10_000_000_000))
+            self.assertNotEqual(os.lstat(tmp).st_mtime_ns, exp_root[1])
+            self.assertNotEqual(os.lstat(pkg_tmp).st_mtime_ns, exp_pkg[1])
+            self.assertNotEqual(os.lstat(sib_tmp).st_mtime_ns, exp_sib[1])
 
             run._reset_tree(root, tmp, snap, force=(os.path.join("pkg", "lib.py"),))
+            self.assertEqual((os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns), exp_root)
+            self.assertEqual((os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns), exp_pkg)
+            self.assertEqual((os.lstat(sib_tmp).st_atime_ns, os.lstat(sib_tmp).st_mtime_ns), exp_sib)
             self.assertFalse(os.path.exists(os.path.join(pkg_tmp, "scratch.tmp")))
             self.assertFalse(os.path.exists(os.path.join(tmp, "root_scratch.tmp")))
-            self.assertEqual(os.lstat(pkg_tmp).st_mtime_ns, exp_pkg)
-            self.assertEqual(os.lstat(sib_tmp).st_mtime_ns, exp_sib)
-            self.assertEqual(os.lstat(tmp).st_mtime_ns, exp_root)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_snapshot_tree_resets_scan_atime_before_baseline(self):
+        root = tempfile.mkdtemp()
+        tmp = tempfile.mkdtemp()
+        try:
+            for base in (root, tmp):
+                os.makedirs(os.path.join(base, "pkg"))
+                with open(os.path.join(base, "pkg", "lib.py"), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write("x = 1\n")
+            pkg_tmp = os.path.join(tmp, "pkg")
+            old_root = (1_500_000_000_000_000_000, 1_600_000_000_000_000_000)
+            old_pkg = (1_500_000_100_000_000_000, 1_600_000_100_000_000_000)
+            os.utime(pkg_tmp, ns=old_pkg)
+            exp_pkg = (os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns)
+            os.utime(tmp, ns=old_root)
+            exp_root = (os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns)
+
+            # Simulate kernel relatime advancing directory atime when os.scandir reads it
+            real_scandir = os.scandir
+
+            def advancing_scandir(path):
+                it = real_scandir(path)
+                st = os.lstat(path)
+                os.utime(path, ns=(1_700_000_000_000_000_000, st.st_mtime_ns))
+                return it
+
+            with mock.patch("os.scandir", side_effect=advancing_scandir):
+                snap = run._snapshot_tree(tmp)
+
+            self.assertEqual((os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns), exp_root)
+            self.assertEqual((os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns), exp_pkg)
+            self.assertEqual(snap["root_meta"][3:5], exp_root)
+            self.assertEqual(snap["dirs"]["pkg"][3:5], exp_pkg)
+
+            with mock.patch("os.scandir", side_effect=advancing_scandir):
+                run._reset_tree(root, tmp, snap)
+            self.assertEqual((os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns), exp_root)
+            self.assertEqual((os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns), exp_pkg)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_snapshot_tree_preserves_exact_subsecond_timestamps(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            pkg_tmp = os.path.join(tmp, "pkg")
+            os.makedirs(pkg_tmp)
+            with open(os.path.join(pkg_tmp, "lib.py"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("x = 1\n")
+            sub_a = 1_600_000_000_123_456_700
+            sub_m = 1_600_000_100_234_567_800
+            os.utime(pkg_tmp, ns=(sub_a, sub_m))
+            native_pkg = (os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns)
+            os.utime(tmp, ns=(sub_a, sub_m))
+            native_root = (os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns)
+            snap_native = run._snapshot_tree(tmp)
+            self.assertEqual((os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns), native_root)
+            self.assertEqual((os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns), native_pkg)
+            self.assertEqual(snap_native["root_meta"][3:5], native_root)
+            self.assertEqual(snap_native["dirs"]["pkg"][3:5], native_pkg)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_snapshot_tree_establishes_representable_utime_on_rounding_fs(self):
+        root = tempfile.mkdtemp()
+        tmp = tempfile.mkdtemp()
+        try:
+            for base in (root, tmp):
+                os.makedirs(os.path.join(base, "pkg"))
+                with open(os.path.join(base, "pkg", "lib.py"), "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write("x = 1\n")
+            pkg_tmp = os.path.join(tmp, "pkg")
+            if os.lstat(pkg_tmp).st_mtime_ns % 1_000_000_000 == 0:
+                os.utime(pkg_tmp, ns=(1_600_000_000_318_884_500, 1_600_000_100_318_884_500))
+            if os.lstat(tmp).st_mtime_ns % 1_000_000_000 == 0:
+                os.utime(tmp, ns=(1_600_000_000_318_884_500, 1_600_000_100_318_884_500))
+            real_utime = os.utime
+
+            def rounding_utime(path, times=None, *, ns=None, **kw):
+                if ns is not None:
+                    ns = ((ns[0] // 1_000_000_000) * 1_000_000_000,
+                          (ns[1] // 1_000_000_000) * 1_000_000_000)
+                return real_utime(path, times, ns=ns, **kw)
+
+            with mock.patch("os.utime", side_effect=rounding_utime):
+                snap = run._snapshot_tree(tmp)
+                pre_baseline = (
+                    os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns,
+                    os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns,
+                )
+                self.assertEqual(pre_baseline, snap["root_meta"][3:5] + snap["dirs"]["pkg"][3:5])
+                for t in pre_baseline:
+                    self.assertEqual(t % 1_000_000_000, 0)
+                with open(os.path.join(tmp, "root_scratch.tmp"), "w", encoding="utf-8") as fh:
+                    fh.write("x")
+                with open(os.path.join(pkg_tmp, "scratch.tmp"), "w", encoding="utf-8") as fh:
+                    fh.write("x")
+                real_utime(pkg_tmp, ns=(pre_baseline[2] + 5_000_000_000, pre_baseline[3] + 10_000_000_000))
+                real_utime(tmp, ns=(pre_baseline[0] + 5_000_000_000, pre_baseline[1] + 10_000_000_000))
+                run._reset_tree(root, tmp, snap)
+                after_reset = (
+                    os.lstat(tmp).st_atime_ns, os.lstat(tmp).st_mtime_ns,
+                    os.lstat(pkg_tmp).st_atime_ns, os.lstat(pkg_tmp).st_mtime_ns,
+                )
+                self.assertEqual(after_reset, pre_baseline)
         finally:
             shutil.rmtree(root, ignore_errors=True)
             shutil.rmtree(tmp, ignore_errors=True)

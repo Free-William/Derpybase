@@ -116,9 +116,13 @@ The five-minute check keeps a read-only bare mirror at `<workspace>/.derpy/repo-
 inside a container), driven by rows in [`mirror-refs.csv`](mirror-refs.csv) (`ref_pattern,max_age_days,why`). Sandboxed
 agents fetch and clone only from this mirror, never from GitHub directly, and never push to it.
 
-- In a container or shell: `git clone /work/.derpy/repo-mirror.git /work/.sandbox/repos/my-work` or
-  `git fetch /work/.derpy/repo-mirror.git <branch>`
-- Inside a Windows AppContainer sandbox (or with `derpy`): `derpy mirror list` and `derpy mirror fetch <branch>`
+- Without `derpy` (containers, Windows AppContainer, or any shell): use the workspace-local bridge staged at
+  `<workspace>/.derpy/mirror.py` (`/work/.derpy/mirror.py` in a container):
+  `python3 /work/.derpy/mirror.py list`,
+  `python3 /work/.derpy/mirror.py clone /work/.sandbox/repos/my-work`, and
+  `python3 /work/.derpy/mirror.py fetch <branch> --clone /work/.sandbox/repos/my-work`
+  (tries direct git transport first and falls back to an incremental bundle bridge where local-directory git transport is blocked)
+- With `derpy`: `derpy mirror list`, `derpy mirror clone <dir>`, and `derpy mirror fetch <branch>`
 
 ## Publishing code: one answer
 

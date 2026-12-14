@@ -79,13 +79,20 @@ def run_gate(row, repo=REPO, timeout=600, lf_only=False):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Run OS parity gates from testing/os-gates.csv")
     ap.add_argument("--list", action="store_true", help="list gate rows without running")
-    ap.add_argument("--only", nargs="*", default=[], help="run only gates matching these ids")
+    ap.add_argument("--only", nargs="+", default=[], help="run only gates matching these ids")
     ap.add_argument("--windows-only", action="store_true", help="run only rows with must_pass_windows=true")
     ap.add_argument("--self-contained", action="store_true", help="skip rows that declare external needs (Playwright, Postgres, NumPy, loopback)")
     ap.add_argument("--check-lf-only", action="store_true", help="only verify line_endings=lf on check_path files")
     ap.add_argument("--timeout", type=float, default=900)
     a = ap.parse_args(argv)
-    rows = load_gates()
+    all_rows = load_gates()
+    if a.only:
+        known = {r["id"] for r in all_rows}
+        unknown = sorted(set(a.only) - known)
+        if unknown:
+            print("unknown OS gate id(s): %s (run --list to see valid ids)" % ", ".join(unknown), file=sys.stderr)
+            return 2
+    rows = list(all_rows)
     if a.windows_only:
         rows = [r for r in rows if r["must_pass_windows"] == "true"]
     if a.self_contained:
@@ -98,6 +105,9 @@ def main(argv=None):
             need = ("  needs=" + r["needs"]) if (r.get("needs") or "").strip() else ""
             print("%-18s win=%-5s eol=%-3s %s%s" % (r["id"], r["must_pass_windows"], r["line_endings"], r["suite"], need))
         return 0
+    if not rows:
+        print("no OS gates matched the selection (0 gates to run)", file=sys.stderr)
+        return 2
     failed = 0
     for r in rows:
         ok, detail, secs = run_gate(r, timeout=a.timeout, lf_only=a.check_lf_only)

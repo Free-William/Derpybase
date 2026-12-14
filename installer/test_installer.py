@@ -86,9 +86,10 @@ class Licences(unittest.TestCase):
     def test_launcher_imports_only_the_standard_library(self):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
-        # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
+        # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
         for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices", "majordomo"})):
+                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror"}),
+                         ("mirror.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -1603,10 +1604,69 @@ class RepoMirror(unittest.TestCase):
 
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("repo-mirror.git", files["AGENTS.md"])
+        self.assertIn("mirror.py", files["AGENTS.md"])
         self.assertIn("derpy mirror fetch", files["AGENTS.md"])
         note = self.c.wake_note("codex", a, work, [("t", "m", "hi")], REPO, {"launch": "sandbox:--net"})
-        self.assertIn("/work/.derpy/repo-mirror.git", note)
+        self.assertIn("/work/.derpy/mirror.py", note)
         self.assertNotIn("git clone https://github.com", note)
+        self.assertNotIn("git clone /work/.derpy/repo-mirror.git", note)
+        self.assertNotIn("git fetch /work/.derpy/repo-mirror.git", note)
+
+    def test_workspace_mirror_script_clones_and_fetches_without_derpy_cli(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        work = self.d / "work"
+        res = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(upstream))
+        self.assertTrue(res["ok"], res)
+        bridge = work / ".derpy" / "mirror.py"
+        self.assertTrue(bridge.is_file())
+
+        # Strip DERPY_HOME / PYTHONPATH so the staged script runs with zero derpy CLI or repo imports
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "DERPY_HOME", "DERPY_BIN")}
+
+        r_list = subprocess.run([sys.executable, str(bridge), "list"], cwd=str(work), env=env,
+                                capture_output=True, text=True)
+        self.assertEqual(r_list.returncode, 0, r_list.stderr)
+        self.assertIn("master", r_list.stdout)
+        self.assertIn("claude/adaptive-all-the-way", r_list.stdout)
+
+        # Fresh clone via workspace-local bridge (on Windows AppContainer this runs the real bundle bridge)
+        fresh = work / ".sandbox" / "repos" / "my-work"
+        r_clone = subprocess.run([sys.executable, str(bridge), "clone", str(fresh)], cwd=str(work), env=env,
+                                 capture_output=True, text=True)
+        self.assertEqual(r_clone.returncode, 0, r_clone.stderr)
+        self.assertEqual((fresh / "readme.txt").read_text("utf-8"), "base\n")
+        head_sha = subprocess.run(["git", "-C", str(fresh), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(head_sha, shas["master"])
+
+        # Fetch another branch into the fresh clone using the same workspace-local bridge (no derpy CLI)
+        r_fetch = subprocess.run([sys.executable, str(bridge), "fetch", "claude/adaptive-all-the-way"],
+                                 cwd=str(fresh), env=env, capture_output=True, text=True)
+        self.assertEqual(r_fetch.returncode, 0, r_fetch.stderr)
+        got = subprocess.run(["git", "-C", str(fresh), "rev-parse", "refs/remotes/mirror/claude/adaptive-all-the-way"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(got, shas["claude/adaptive-all-the-way"])
+
+        # Also exercise the bundle-bridge clone fallback explicitly on platforms where direct git clone succeeds
+        from unittest import mock
+        import mirror as mirror_mod
+        real_git = mirror_mod.git_safe
+
+        def fail_direct_clone(*a, **kw):
+            if a and a[0] in ("clone", "fetch") and str(self.c.mirror_path(work)) in a:
+                return 128, "", "simulated AppContainer sh.exe transport failure"
+            return real_git(*a, **kw)
+
+        fresh2 = work / ".sandbox" / "repos" / "my-work-bundle"
+        with mock.patch.object(mirror_mod, "git_safe", side_effect=fail_direct_clone):
+            cloned = mirror_mod.clone_repo(self.c.mirror_path(work), fresh2)
+            fetched = mirror_mod.fetch_ref(self.c.mirror_path(work), fresh2, "claude/adaptive-all-the-way")
+        self.assertEqual(cloned["via"], "bundle-bridge")
+        self.assertEqual(cloned["sha"], shas["master"])
+        self.assertEqual((fresh2 / "readme.txt").read_text("utf-8"), "base\n")
+        self.assertEqual(fetched["via"], "bundle-bridge")
+        self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
 
 if __name__ == "__main__":
     unittest.main()

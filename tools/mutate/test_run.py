@@ -216,6 +216,78 @@ class NoSymlinks(unittest.TestCase):
             rmdir.assert_called_once_with("fake-junction")
             unlink.assert_not_called()
 
+    def test_copy_mode_isolates_baseline_and_mutants_across_all_writable_paths(self):
+        root = tempfile.mkdtemp()
+        obs_dir = tempfile.mkdtemp()
+        obs_file = os.path.join(obs_dir, "obs.txt")
+        try:
+            def put(rel, text):
+                p = os.path.join(root, rel)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+
+            put("pkg/lib.py", LIB)
+            put("shared/base.py", BASE)
+            put("sibling/state.txt", "clean")
+            put("top.txt", "clean")
+            put("extra_keep/keep.txt", "keep")
+            put("pkg/mutants.csv",
+                "file,old,new,why\n"
+                "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor 3\n"
+                "lib.py,\"base.floor(n, 2)\",\"base.floor(n, 4)\",wrong divisor 4\n")
+            put("pkg/test_lib.py", (
+                "import os, shutil, unittest\nimport lib\n\n"
+                "ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))\n"
+                "OBS = %r\n\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_isolated_writes(self):\n"
+                "        sib = os.path.join(ROOT, 'sibling', 'state.txt')\n"
+                "        top = os.path.join(ROOT, 'top.txt')\n"
+                "        leaked = os.path.join(ROOT, 'sibling', 'leaked.txt')\n"
+                "        keep = os.path.join(ROOT, 'extra_keep', 'keep.txt')\n"
+                "        seen = (open(sib).read(), open(top).read(), os.path.exists(leaked), os.path.exists(keep))\n"
+                "        with open(OBS, 'a', encoding='utf-8') as fh:\n"
+                "            fh.write(repr(seen) + '\\n')\n"
+                "        # Dirty sibling (same byte length), top-level file, new files/dirs, and delete an existing dir\n"
+                "        open(sib, 'w', encoding='utf-8').write('dirty')\n"
+                "        open(top, 'w', encoding='utf-8').write('changed')\n"
+                "        open(leaked, 'w', encoding='utf-8').write('leak')\n"
+                "        os.makedirs(os.path.join(ROOT, 'new_dir'), exist_ok=True)\n"
+                "        open(os.path.join(ROOT, 'new_dir', 'junk.txt'), 'w', encoding='utf-8').write('x')\n"
+                "        shutil.rmtree(os.path.join(ROOT, 'extra_keep'))\n"
+                "        self.assertEqual(seen, ('clean', 'clean', False, True))\n"
+                "        self.assertEqual(lib.half(10), 5)\n"
+                "        self.assertEqual(lib.half(7), 3)\n"
+            ) % obs_file)
+
+            def deny_junction(s, dst):
+                raise PermissionError(13, "denied")
+
+            bad_winapi = types.SimpleNamespace(CreateJunction=deny_junction)
+            pkg = os.path.join(root, "pkg")
+            with mock.patch("os.symlink", side_effect=OSError(1314, "no symlink privilege")), \
+                    mock.patch.dict(sys.modules, {"_winapi": bad_winapi}), \
+                    mock.patch.object(run, "repo_root", lambda folder: root):
+                rc = run.main([pkg])
+            self.assertEqual(rc, 0)
+            with open(obs_file, encoding="utf-8") as fh:
+                seen_runs = [ln.strip() for ln in fh if ln.strip()]
+            # Baseline + 2 mutants = 3 runs; every single run must observe clean state
+            self.assertEqual(seen_runs, ["('clean', 'clean', False, True)"] * 3)
+            # Real source tree must remain untouched
+            def read_rel(rel):
+                with open(os.path.join(root, rel), encoding="utf-8") as fh:
+                    return fh.read()
+            self.assertEqual(read_rel("sibling/state.txt"), "clean")
+            self.assertEqual(read_rel("top.txt"), "clean")
+            self.assertFalse(os.path.exists(os.path.join(root, "sibling", "leaked.txt")))
+            self.assertFalse(os.path.exists(os.path.join(root, "new_dir")))
+            self.assertEqual(read_rel("extra_keep/keep.txt"), "keep")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+            shutil.rmtree(obs_dir, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main()

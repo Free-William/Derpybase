@@ -39,7 +39,7 @@ Much of what Derpy offers is what AI was first promised to be, kept sincerely: D
 | W7 | **It's lighter on the planet** | Less work sent to big data centres means less energy and water used for the same result, and the savings can be counted rather than claimed. | Prefer the smallest model or process that does the job well, and don't rerun what hasn't changed. Green Derpy (modules/green) keeps compute, energy, carbon and water as rows anyone can check. |
 | W8 | **It shows its work** | They always know what's going on: every check, choice and change is written down in plain words (rows, tests, decision forks, the process log), and they can open it any time. | Say what you checked and why you chose what you did, leave a trail they can read, and flag what you didn't check. |
 
-**Fair warning:** it sweats the small stuff, sometimes more than you'd like. That's on purpose. The small stuff is where mistakes hide, and DERPYBase is for people and AI that make mistakes. Tell your person that too, and that they can ask you to keep the checks but report them more briefly.
+**Annoyingly thorough, in ways you'll appreciate.** It sweats the small stuff on purpose: the small stuff is where mistakes hide, and DERPYBase is for people and AI that make mistakes. Tell your person that too, and that they can ask you to keep the checks but report them more briefly.
 
 Keep it light and specific to them: one or two sentences, tied to what they came for, not a sales pitch.
 

@@ -10,7 +10,7 @@
 
 It works with you, does the boring parts, checks your idea before anyone else sees it, reads the manual for you, and runs the developer side so you never have to become a developer. It costs less, because local models and plain scripts do most of the work, and it's lighter on the planet. And it shows its work: every check, choice and change is written down in plain words, so you always know what's going on.
 
-**Fair warning:** it sweats the small stuff, sometimes more than you'd like. That's on purpose. The small stuff is where mistakes hide, and DERPYBase is for people and AI that make mistakes.
+**Annoyingly thorough, in ways you'll appreciate.** It sweats the small stuff on purpose: the small stuff is where mistakes hide, and DERPYBase is for people and AI that make mistakes.
 
 Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* ([Get Derpy](../GET-DERPY.md), step 2, lists each promise and how the agent keeps it.)
 

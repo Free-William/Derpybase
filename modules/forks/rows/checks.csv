@@ -9,3 +9,5 @@ K7,irreversible_needs_human,irreversible,2,warn,"An irreversible choice was made
 K8,incident_single_path,reversible|costly|irreversible,2,warn,"An incident traces to a decision that had fewer than two explored options when the incident was recorded.","This is the pattern the forks exist to catch: a problem from a road nobody compared."
 K9,open_too_long,reversible|costly|irreversible,48,info,"Still open after this many hours.","An open fork is fine for a while; a forgotten one blocks nothing but helps nobody."
 K10,chose_is_option,reversible|costly|irreversible,,error,"The chosen or human-picked option isn't an option of this decision.","A pick must point at something that was on the table."
+K11,cross_family_judge,reversible|costly|irreversible,,error,"An option was judged by the same model family that proposed it (self-grading), or judged without naming judged_by.","Cross-family judging prevents self-grading blind spots (P35/P37)."
+K12,dropped_needs_why,reversible|costly|irreversible,,warn,"A dropped option has no result saying why it was dropped.","A dropped fork is good data only when the log records what killed it."

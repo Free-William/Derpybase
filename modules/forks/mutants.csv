@@ -12,9 +12,9 @@ forks.py,"            if did not in state[""decisions""]:\n                raise
 forks.py,"if k == ""decision"" and attr != ""ask"":",if False:,first row not ask
 forks.py,"if value not in state[""decisions""][did][""options""]:",if False:,pick any option
 forks.py,"if not m or m.group(1) not in state[""decisions""]:",if False:,incident any fork
-forks.py,"        trial.append(r)\n        state = fold(trial, many)",        pass,gate sees no batch
-forks.py,        if attr in many:\n,        if False:\n,multi becomes single
-forks.py,if value[1:] in vals:\n                    vals.remove(value[1:]),if False:\n                    pass,removal ignored
+forks.py,"        trial.append(r)\n        _apply_row(state, r, len(trial) - 1, many)",        pass,gate sees no batch
+forks.py,    if attr in many:\n,    if False:\n,multi becomes single
+forks.py,if value[1:] in vals:\n                vals.remove(value[1:]),if False:\n                pass,removal ignored
 forks.py,"if t.get(""stakes"", ""reversible"") in stakes and len(t[""options""]) < n]","if t.get(""stakes"", ""reversible"") in stakes and len(t[""options""]) < n - 1]",K1 off by one
 forks.py,"if t.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]","if n_explored(depths, t) < n]",stakes filter off
 forks.py,"return depths.get(o.get(""depth"", ""named""), {}).get(""counts_as_explored"") == ""yes""",return True,explored ignores rows
@@ -74,3 +74,7 @@ forks.py,        if k < last:\n,        if False:\n,seals may shrink
 forks.py,        if k > len(log):\n,        if False:\n,seal past the log
 forks.py,"    check_seals(log, load_seals(rows))\n    gate(new_rows",    gate(new_rows,append skips seals
 forks.py,                if seals[:len(old)] != old:\n,                if False:\n,base seals ignored
+forks.py,"                    if author_fam and judge_fam and author_fam == judge_fam:",                    if False:,K11 self-grading allowed
+forks.py,"                    if not jb:\n                        flag(""%s/%s"" % (item, o[""id""]), ""judge_verdict=%s without judged_by"" % o[""judge_verdict""])","                    if False:\n                        flag(""%s/%s"" % (item, o[""id""]), ""judge_verdict=%s without judged_by"" % o[""judge_verdict""])",K11 missing judged_by allowed
+forks.py,"                    if o.get(""verdict"") == ""dropped"" and not o.get(""result""):",                    if False:,K12 dropped without result allowed
+forks.py,    return families.get(token),    return None,family_of ignores families.csv

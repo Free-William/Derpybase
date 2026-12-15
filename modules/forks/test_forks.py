@@ -192,7 +192,7 @@ class RulesTest(Tmp):
         self.assertRaises(forks.Refused, forks.load_rules, self.tmp)
 
     def test_many_comes_from_attrs(self):
-        self.assertEqual(forks.many_attrs(self.attrs), {"where", "evidence"})
+        self.assertEqual(forks.many_attrs(self.attrs), {"where", "evidence", "judge_evidence"})
         self.rewrite("attrs.csv", lambda rows: [dict(r, many="yes") if r["attr"] == "area" else r for r in rows])
         attrs, _, _ = forks.load_rules(self.tmp)
         st = forks.fold([row("fork:x", "ask", "?"), row("fork:x", "area", "a"), row("fork:x", "area", "b")], forks.many_attrs(attrs))
@@ -876,6 +876,45 @@ class BuildTest(unittest.TestCase):
         log = forks.load_log()
         self.assertTrue(log)
         forks.gate(log, [], attrs)
+
+    def test_k11_cross_family_judge_and_k12_dropped_why(self):
+        attrs, depths, checks = forks.load_rules()
+        fams = forks.load_families()
+        many = forks.many_attrs(attrs)
+        base_log = [
+            row("fork:x", "ask", "which way", by="antigravity/derpy"),
+            row("fork:x", "seal", "sha256:abc123", by="antigravity/derpy"),
+            row("fork:x/a", "label", "Option A", by="antigravity/derpy"),
+            row("fork:x/b", "label", "Option B", by="antigravity/derpy"),
+            row("fork:x/b", "verdict", "dropped", by="antigravity/derpy"),
+        ]
+        # K12 flags dropped option without result
+        fl = forks.run_checks(base_log, depths, checks, at="2026-12-08T12:00Z", many=many, families=fams)
+        self.assertIn(("K12", "fork:x/b"), [(f["check"], f["item"]) for f in fl])
+        # Recording result clears K12
+        with_why = base_log + [row("fork:x/b", "result", "slower and broke concurrency", by="antigravity/derpy")]
+        fl2 = forks.run_checks(with_why, depths, checks, at="2026-12-08T12:00Z", many=many, families=fams)
+        self.assertNotIn(("K12", "fork:x/b"), [(f["check"], f["item"]) for f in fl2])
+        # K11 flags missing judged_by
+        no_jb = with_why + [row("fork:x/a", "judge_verdict", "better", by="codex/derpy")]
+        fl3 = forks.run_checks(no_jb, depths, checks, at="2026-12-08T12:00Z", many=many, families=fams)
+        self.assertIn(("K11", "fork:x/a"), [(f["check"], f["item"]) for f in fl3])
+        # K11 flags same-family self-grading (antigravity authored, gemini judged -> both google family)
+        self_grade = with_why + [
+            row("fork:x/a", "judged_by", "gemini/web", by="gemini/web"),
+            row("fork:x/a", "judge_verdict", "better", by="gemini/web"),
+        ]
+        fl4 = forks.run_checks(self_grade, depths, checks, at="2026-12-08T12:00Z", many=many, families=fams)
+        self.assertIn(("K11", "fork:x/a"), [(f["check"], f["item"]) for f in fl4])
+        # Cross-family judging (antigravity authored -> google; codex judged -> openai) passes cleanly
+        cross_grade = with_why + [
+            row("fork:x/a", "judged_by", "codex/derpy", by="codex/derpy"),
+            row("fork:x/a", "judge_verdict", "better", by="codex/derpy"),
+            row("fork:x/a", "judge_evidence", "tests:113/113", by="codex/derpy"),
+        ]
+        forks.gate(cross_grade, [], attrs)
+        fl5 = forks.run_checks(cross_grade, depths, checks, at="2026-12-08T12:00Z", many=many, families=fams)
+        self.assertNotIn(("K11", "fork:x/a"), [(f["check"], f["item"]) for f in fl5])
 
 
 if __name__ == "__main__":

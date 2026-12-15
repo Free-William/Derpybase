@@ -309,7 +309,7 @@ def read_pages():
 
 def splice(text, block):
     i, j = text.find(START), text.find(END)
-    if i < 0 or j < i: raise ValueError('README.md has no <!-- gallery:start --> ... <!-- gallery:end --> block')
+    if i < 0 or j < i: return text  # the front page has no gallery block right now; nothing to draw there
     return text[:i] + block + text[j + len(END):]
 
 

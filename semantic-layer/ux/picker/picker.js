@@ -35,7 +35,18 @@ const STARTER = (() => {
 
 // P.set: the chosen ids, or null for the whole layer. P.known: the ids that existed when the choice was made, so a field
 // made later in this session (a proposal) joins the project instead of hiding. P.hold: pieces a replay borrows.
-const P = {set: null, known: new Set(ids()), hold: new Set(), open: false, role: 'all', only: false, busy: false, last: '', lastCaption: ''};
+const P = {set: null, known: new Set(ids()), hold: new Set(), open: false, role: 'all', only: false, busy: false, last: '', lastCaption: '', matchedIds: []};
+const ROWS = window.PICKER_ROWS || {};
+const CUES_BY = Object.fromEntries((ROWS.cues || []).map(r => [r.name, r]));
+const TAG_RULES = ROWS.tags || [
+  {attr: 'status', match: 'deprecated', cls: 'warn', label: 'retired', title: ''},
+  {attr: 'status', match: 'not_built', cls: 'warn', label: 'not built', title: ''},
+  {attr: 'status', match: 'exploration', cls: 'warn', label: 'exploration', title: ''},
+  {attr: 'sensitivity', match: 'restricted', cls: 'lock', label: 'restricted', title: ''},
+  {attr: 'approval', match: 'proposed', cls: 'prop', label: 'proposed', title: ''},
+];
+const RANK_W = Object.assign({exact_name: 100, prefix_name: 60, word_name: 40, substr_name: 25, folder_match: 12, meaning_match: 8, context_match: 4},
+  Object.fromEntries((ROWS.ranking || []).map(r => [r.bucket, +r.weight || 0])));
 function load(){
   let o = null; try { o = JSON.parse(store.get(KEY) || 'null'); } catch (e) { o = null; }
   if (o && o.v === 1 && o.all === true){ P.set = null; return 'saved'; }
@@ -59,23 +70,22 @@ const inSet = id => P.set === null || P.set.has(id) || !P.known.has(id);
 const shows = id => inSet(id) || onShelf(id) || P.hold.has(id);
 const inUse = () => ids().filter(shows);
 
-// ------------------------------------------------------------ sound: a small hook, wired to studio-feel when it's on the page
+// ------------------------------------------------------------ sound: row-driven from picker/cues.csv, wired to studio-feel when on the page
 const CAP = document.createElement('div'); CAP.id = 'pkcap'; CAP.className = 'pkcap'; CAP.setAttribute('aria-hidden', 'true');
-const CAPTION = {tick: 'piece ticked', untick: 'piece unticked', refuse: 'kept: it is on the shelves', open: 'picker opens', close: 'picker closes', bulk: 'project set changed'};
-const FEEL_CUE = {tick: 'snap', untick: 'unsnap', refuse: 'refuse', open: 'open', close: 'close', bulk: 'done'};
 const soundOn = () => window.FEEL ? !!FEEL.sound : !!(window.SNAP ? SNAP.sound : store.get('derpy-snap-sound') === 'on');
 let AC = null;
 function cue(name){
   if (!soundOn()) return false;
-  P.lastCaption = CAPTION[name] || name;
+  const spec = CUES_BY[name] || {};
+  P.lastCaption = spec.caption || name;
   const cap = CAP; if (cap){ cap.textContent = '♪ ' + P.lastCaption; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); }
-  if (window.FEEL && FEEL.play){ try { FEEL.play(FEEL_CUE[name] || 'tap'); } catch (e) {} return true; }
+  if (window.FEEL && FEEL.play){ try { FEEL.play(spec.feel_cue || 'tap'); } catch (e) {} return true; }
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
-    const f = {tick: [880, 1320], untick: [660, 440], refuse: [170, 140], open: [520, 780], close: [780, 520], bulk: [660, 990]}[name] || [600, 600];
-    o.type = name === 'refuse' ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + .07);
-    g.gain.setValueAtTime(name === 'refuse' ? .04 : .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + .14);
+    const f0 = +spec.freq_start || 600, f1 = +spec.freq_end || 600;
+    o.type = spec.wave || 'triangle'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + .07);
+    g.gain.setValueAtTime(+spec.gain || .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + .14);
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .16);
   } catch (e) {}
   return true;
@@ -152,25 +162,72 @@ function paintHead(){
   } else {
     h.className = 'pickhead open';
     const lens = state.lens === 'tables' ? 'tables' : 'folders';
-    h.innerHTML = `<div class="pkline"><span class="pktitle"><b id="pkcount">${c.n} of ${c.of}</b> fields in this project</span><button class="pkbtn go" id="pkdone" aria-expanded="true" title="Back to the field list (Esc)">Done</button></div>${meter}` +
+    const narrowed = !!(state.q.trim() || P.role !== 'all' || P.only);
+    const untickedMatches = narrowed ? P.matchedIds.filter(id => !shows(id)).length : 0;
+    const stat = narrowed ? `<span class="pkstat" id="pkstat">${plural(P.matchedIds.length, 'match')}</span>` : '';
+    const tickBtn = untickedMatches ? `<button class="pkbtn pktick" data-pktickmatches title="Add every matching field in one click">Tick ${untickedMatches}</button>` : '';
+    h.innerHTML = `<div class="pkline"><span class="pktitle"><b id="pkcount">${c.n} of ${c.of}</b> fields in this project</span>${stat}<button class="pkbtn go" id="pkdone" aria-expanded="true" title="Back to the field list (Esc)">Done</button></div>${meter}` +
       `<div class="pkbar" role="toolbar" aria-label="Picker">` +
         `<button class="pkbtn${P.set === null ? ' on' : ''}" data-pkall title="Every field in the layer">All ${c.of}</button>` +
         `<button class="pkbtn" data-pkstarter title="The pieces Studio's own examples use">Starter ${STARTER.length}</button>` +
-        `<button class="pkbtn" data-pkclear title="Untick everything except what's on the shelves">Clear</button>` +
+        `<button class="pkbtn" data-pkclear title="Untick everything except what's on the shelves">Clear</button>` + tickBtn +
         `<span class="pkgap"></span><span class="pkseg" role="group" aria-label="Group by"><button class="pkbtn${lens === 'folders' ? ' on' : ''}" data-pklens="folders" aria-pressed="${lens === 'folders'}">Folders</button><button class="pkbtn${lens === 'tables' ? ' on' : ''}" data-pklens="tables" aria-pressed="${lens === 'tables'}">Tables</button></span>` +
         `<button class="pkbtn pksnd" data-pksound aria-pressed="${snd}" aria-label="Picker sound" title="Sound for each tick, with a caption (remembered)">${snd ? '\u{1F50A}' : '\u{1F507}'}</button></div>` +
       `<div class="pkbar pkfilt" role="group" aria-label="Show">${[['all', 'Everything'], ['measure', ROLE_CH.measure + ' Measures'], ['dimension', ROLE_CH.dimension + ' Dimensions'], ['filter', ROLE_CH.filter + ' Filters']].map(([k, l]) => `<button class="pkbtn${P.role === k ? ' on' : ''}" data-pkrole="${k}" aria-pressed="${P.role === k}">${l}</button>`).join('')}<label class="pkonly"><input type="checkbox" data-pkonly${P.only ? ' checked' : ''}> Ticked only</label></div>` +
-      `<div class="pksub">${roles}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last || 'Search above, tick what this project needs. / searches, Space ticks, Esc clears, then is done.')}</div>`;
+      `<div class="pksub">${roles}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last || 'Search above, tick what this project needs. / searches, Space ticks, Home/End/PgUp/PgDn jump, Esc clears.')}</div>`;
   }
   h.appendChild(CAP); // the caption survives a repaint
 }
 
-// ------------------------------------------------------------ the picker list, drawn in the field list's place
+// ------------------------------------------------------------ the picker list: cached search index, ranked matches & <mark> highlights
+const IDX = {n: -1, lens: '', byId: new Map(), fullGroups: null};
+function ensureIndex(){
+  const lens = state.lens === 'tables' ? 'tables' : 'folders';
+  if (IDX.n === FIELDS.length && IDX.lens === lens && IDX.fullGroups) return;
+  IDX.n = FIELDS.length; IDX.lens = lens; IDX.byId = new Map();
+  for (const f of FIELDS){
+    const nameL = (f.caption || f.name || '').toLowerCase();
+    const rawL = (f.name || '').toLowerCase();
+    const wordsN = (nameL + ' ' + rawL).split(/[\s(_/-]+/).filter(Boolean);
+    const folderL = [(ENT[f.entity] || {}).name, f.entity, ...lensPathsFor(f).map(p => p.join(' '))].filter(Boolean).join(' ').toLowerCase();
+    const meaningL = (f.meaning || '').toLowerCase();
+    const ctxL = (CTX[f.id] || []).map(c => c.text).filter(Boolean).join(' ').toLowerCase();
+    const allL = [f.id, f.name, f.caption, f.meaning, f.role, folderL, ctxL].filter(Boolean).join(' ').toLowerCase();
+    IDX.byId.set(f.id, {nameL, rawL, wordsN, folderL, meaningL, ctxL, allL});
+  }
+  IDX.fullGroups = groupsOf(FIELDS);
+}
 function words(f){
-  return [f.id, f.name, f.caption, f.meaning, f.role, (ENT[f.entity] || {}).name, f.entity, ...(CTX[f.id] || []).map(c => c.text), ...lensPathsFor(f).map(p => p.join(' '))].filter(Boolean).join(' ').toLowerCase();
+  ensureIndex();
+  const rec = IDX.byId.get(f.id);
+  return rec ? rec.allL : [f.id, f.name, f.caption, f.meaning, f.role, (ENT[f.entity] || {}).name, f.entity, ...(CTX[f.id] || []).map(c => c.text), ...lensPathsFor(f).map(p => p.join(' '))].filter(Boolean).join(' ').toLowerCase();
 }
 function lensPathsFor(f){ const keep = state.lens; state.lens = 'folders'; try { return lensPaths(f); } finally { state.lens = keep; } }
 const match = (f, q) => { const w = q.toLowerCase().split(/\s+/).filter(Boolean); if (!w.length) return true; const t = words(f); return w.every(x => t.includes(x)); };
+function scoreField(f, ql, toks){
+  if (!ql) return 0;
+  const rec = IDX.byId.get(f.id); if (!rec) return 0;
+  let s = 0;
+  if (rec.nameL === ql || rec.rawL === ql || f.id.toLowerCase() === ql) s += RANK_W.exact_name;
+  else if (rec.nameL.startsWith(ql) || rec.rawL.startsWith(ql)) s += RANK_W.prefix_name;
+  for (const tok of toks){
+    if (rec.nameL.includes(tok) || rec.rawL.includes(tok)){
+      s += rec.wordsN.some(w => w.startsWith(tok)) ? RANK_W.word_name : RANK_W.substr_name;
+    } else if (rec.folderL.includes(tok)) s += RANK_W.folder_match;
+    else if (rec.meaningL.includes(tok)) s += RANK_W.meaning_match;
+    else if (rec.ctxL.includes(tok)) s += RANK_W.context_match;
+  }
+  return s;
+}
+function makeHighlightRe(q){
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return toks.length ? new RegExp('(' + toks.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig') : null;
+}
+function highlight(text, re){
+  const raw = text || '';
+  if (!re) return esc(raw);
+  return raw.split(re).map((part, i) => i % 2 === 1 ? `<mark class="pkhi">${esc(part)}</mark>` : esc(part)).join('');
+}
 const roleOk = f => P.role === 'all' || (P.role === 'dimension' ? ['dimension', 'attribute'].includes(f.role) : f.role === P.role);
 function groupsOf(list){
   const by = new Map(), lens = state.lens === 'tables' ? 'tables' : 'folders', keep = state.lens;
@@ -183,30 +240,38 @@ function groupsOf(list){
 function statusTag(f){
   if (onShelf(f.id)) return `<span class="pktag onshelf" title="On the shelves now, so it stays in the project">on shelves</span>`;
   if (P.hold.has(f.id) && !inSet(f.id)) return `<span class="pktag hold">borrowed by the replay</span>`;
-  if (f.status === 'deprecated') return `<span class="pktag warn">retired</span>`;
-  if (f.status === 'not_built') return `<span class="pktag warn">not built</span>`;
-  if (f.status === 'exploration') return `<span class="pktag warn">exploration</span>`;
-  if (f.sensitivity === 'restricted') return `<span class="pktag lock">restricted</span>`;
-  if (f.approval === 'proposed') return `<span class="pktag prop">proposed</span>`;
+  for (const r of TAG_RULES){
+    if (f[r.attr] === r.match) return `<span class="pktag ${r.cls}"${r.title ? ` title="${esc(r.title)}"` : ''}>${esc(r.label)}</span>`;
+  }
   return '';
 }
 function renderPicker(){
-  const tb = $('#tree'); paintHead();
-  const q = state.q.trim();
+  const tb = $('#tree');
+  ensureIndex();
+  const q = state.q.trim(), ql = q.toLowerCase(), toks = ql ? ql.split(/\s+/).filter(Boolean) : [];
   const list = FIELDS.filter(f => match(f, q) && roleOk(f) && (!P.only || shows(f.id)));
-  const G = groupsOf(list), full = groupsOf(FIELDS);
+  const scores = ql ? new Map(list.map(f => [f.id, scoreField(f, ql, toks)])) : null;
+  if (scores) list.sort((a, b) => (scores.get(b.id) - scores.get(a.id)));
+  P.matchedIds = list.map(f => f.id);
+  paintHead();
+  const G = groupsOf(list), full = IDX.fullGroups, hiRe = makeHighlightRe(q);
+  const entries = [...G.entries()];
+  if (scores){
+    entries.forEach(([, fs]) => fs.sort((a, b) => scores.get(b.id) - scores.get(a.id)));
+    entries.sort((a, b) => Math.max(...b[1].map(f => scores.get(f.id))) - Math.max(...a[1].map(f => scores.get(f.id))));
+  }
   const html = [];
   let gi = 0;
-  for (const [g, fs] of G){
+  for (const [g, fs] of entries){
     const every = full.get(g) || fs, on = every.filter(f => shows(f.id)).length;
     html.push(`<div class="pkgrp" data-g="${esc(g)}" role="group" aria-label="${esc(g)}"><label class="pkgh"><input type="checkbox" data-pkgroup="${gi}"${on === every.length ? ' checked' : ''} aria-label="Select all in ${esc(g)}"><span class="pkgn">${esc(g)}</span><span class="pkn">${on} of ${every.length}</span></label>`);
     for (const f of fs){
       const sel = shows(f.id), cls = ['pkrow', sel ? 'on' : '', onShelf(f.id) ? 'pk-onshelf' : ''].join(' ');
-      html.push(`<label class="${cls}" data-id="${f.id}" data-role="${f.role}" title="${esc(f.meaning || '')}"><input type="checkbox" data-pk="${f.id}"${sel ? ' checked' : ''}><span class="role r-${f.role}">${ROLE_CH[f.role]}</span><span class="pknm">${esc(f.caption || f.name)}</span>${statusTag(f)}<span class="pkm">${esc(f.meaning || '')}</span></label>`);
+      html.push(`<label class="${cls}" data-id="${f.id}" data-role="${f.role}" title="${esc(f.meaning || '')}"><input type="checkbox" data-pk="${f.id}"${sel ? ' checked' : ''}><span class="role r-${f.role}">${ROLE_CH[f.role]}</span><span class="pknm">${highlight(f.caption || f.name, hiRe)}</span>${statusTag(f)}<span class="pkm">${esc(f.meaning || '')}</span></label>`);
     }
     html.push('</div>'); gi++;
   }
-  P.groups = [...G.keys()].map(g => (full.get(g) || []).map(f => f.id));
+  P.groups = entries.map(([g]) => (full.get(g) || []).map(f => f.id));
   tb.className = 'treebody picking';
   const narrowed = P.role !== 'all' || P.only;
   tb.innerHTML = html.join('') || `<div class="hint pkempty">${q ? `No field in the layer matches “${esc(q)}”${narrowed ? ' with these filters' : ''}. Try a meaning, like “cost” or “held”.` : 'No field shows with these filters.'}<span class="pkempty-acts">${q ? '<button type="button" class="chipbtn" data-pkclearq>Clear the search</button>' : ''}${narrowed ? '<button type="button" class="chipbtn" data-pkwhole>Show the whole layer</button>' : ''}</span></div>`;
@@ -260,6 +325,7 @@ head.addEventListener('click', e => {
   if (t.hasAttribute('data-pkall')) return all();
   if (t.hasAttribute('data-pkstarter')) return starter();
   if (t.hasAttribute('data-pkclear')) return clear();
+  if (t.hasAttribute('data-pktickmatches')) return setMany(P.matchedIds.filter(id => !shows(id)), true, 'search matches');
   if (t.hasAttribute('data-pksound')) return setSound(!soundOn());
   if (t.dataset.pkrole){ P.role = t.dataset.pkrole; renderPicker(); tell(`Showing ${t.textContent.replace(/^\S+ /, '').toLowerCase()}.`); return; }
   if (t.dataset.pklens){ const b = $(`#lens button[data-l="${t.dataset.pklens}"]`); if (b) b.click(); else { state.lens = t.dataset.pklens; renderTree(); } tell(`Grouped by ${t.dataset.pklens}.`); return; }
@@ -282,7 +348,11 @@ function clearQ(){ state.q = ''; Q.value = ''; renderPicker(); Q.focus(); tell('
 const boxes = () => $$('#tree .pkrow input, #tree .pkgh input').filter(x => x.offsetParent);
 $('#tree').addEventListener('keydown', e => {
   if (!P.open || !e.target.matches('input[type=checkbox]')) return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const L = boxes(), i = L.indexOf(e.target), n = L[i + (e.key === 'ArrowDown' ? 1 : -1)]; if (n) n.focus(); else if (e.key === 'ArrowUp') Q.focus(); }
+  const L = boxes(), i = L.indexOf(e.target);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const n = L[i + (e.key === 'ArrowDown' ? 1 : -1)]; if (n) n.focus(); else if (e.key === 'ArrowUp') Q.focus(); }
+  else if (e.key === 'Home'){ e.preventDefault(); L[0] && L[0].focus(); }
+  else if (e.key === 'End'){ e.preventDefault(); L[L.length - 1] && L[L.length - 1].focus(); }
+  else if (e.key === 'PageDown' || e.key === 'PageUp'){ e.preventDefault(); const step = e.key === 'PageDown' ? 8 : -8; const n = L[Math.max(0, Math.min(L.length - 1, i + step))]; n && n.focus(); }
   if (e.key === 'Enter'){ e.preventDefault(); e.target.click(); }
 });
 Q.addEventListener('keydown', e => {

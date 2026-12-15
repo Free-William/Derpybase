@@ -1,0 +1,8 @@
+bucket,weight,why
+exact_name,100,Exact caption or field name match jumps to top (0 scrolls)
+prefix_name,60,Prefix match on caption or name beats mid-word match
+word_name,40,Token starts a word inside caption or name
+substr_name,25,Substring match inside caption or name
+folder_match,12,Match inside folder or table path
+meaning_match,8,Match inside plain-words meaning
+context_match,4,Match inside caveats or context notes

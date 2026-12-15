@@ -706,6 +706,6 @@ document.addEventListener('click', e => {
 const baseAll = renderAll;
 renderAll = function(){ const r = baseAll.apply(this, arguments); if (state.tab === 'flows') draw(false); else stopDots(); return r; };
 const baseSwitch = switchTab;
-switchTab = function(t){ const r = baseSwitch.apply(this, arguments); document.body.classList.toggle('wide', ['bar', 'trip', 'flow', 'flows'].includes(t)); if (t === 'flows' && VIEW.board) VIEW.board.adopt(FL.board); if (t === 'flows') draw(false); return r; };
+switchTab = function(t){ const r = baseSwitch.apply(this, arguments); document.body.classList.toggle('wide', ['bar', 'trip', 'flow', 'flows', 'hybrids'].includes(t)); if (t === 'flows' && VIEW.board) VIEW.board.adopt(FL.board); if (t === 'flows') draw(false); return r; };
 if (/^#flows$/.test(location.hash)) switchTab('flows');
 })();

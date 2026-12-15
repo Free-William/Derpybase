@@ -25,7 +25,7 @@
     if (T.state.K && kitFor === cut) return T.state.K;
     const K = HK.init(HStudioRows.fromModel(M, cut));
     // scene forms read the repo's pipeline counts, clips and figures, inlined by embed.py from hybrids/build.py
-    K.PIPE = window.PIPE; K.HD = window.HD; K.TWO = window.TWO; K.EXPL = window.EXPL; K.WORLDS = window.WORLDS;
+    K.PIPE = window.PIPE; K.HD = window.HD; K.TWO = window.TWO; K.EXPL = window.EXPL; K.WORLDS = window.WORLDS; K.PROC = window.PROC;
     T.state.K = K; kitFor = cut;
     return K;
   }
@@ -50,10 +50,13 @@
     const asof = document.createElement('p'); asof.className = 'hyb-asof'; asof.id = 'hybasof';
     asof.textContent = `Claims as of ${state.cutoff}: ${K.R.filter(r => !r.held).length} settled chains and ${K.R.filter(r => r.held).length} held, voids dropped. Held chains are never counted as paid. Change “As of” in the header and this view is drawn again.`;
     wrap.append(top, mountEl, asof);
+    [S.tuck, S.bench && S.bench.tuck].forEach(t => t && t.dispose());   // a rebuild drops the old parts' Esc and click hooks
     host.replaceChildren(wrap);
     try {
       S.bench = HStudio.mount(mountEl, {K, hybrids: HYBRIDS, start: keep});
       S.cutoff = state.cutoff; S.builds++;
+      // the tab's own intro waits in a chip beside its heading (hybrids/tuck.csv, scope tab)
+      if (window.TUCK) S.tuck = TUCK.parts(wrap, (window.HTUCK || []).filter(r => r.scope === 'tab'), {bare: true});
     } catch (e) {
       S.bench = null; S.cutoff = null;
       mountEl.replaceChildren(Object.assign(document.createElement('div'), {className: 'hyb-err', textContent: 'The Hybrids workbench failed to load: ' + (e && e.message || e)}));
@@ -104,6 +107,30 @@
       return plan && plan.hybrid ? runPlan(plan, ask) : base(ask, replay);
     };
   }
+  // ------------------------------------------------------------ Ctrl K: every form, every part that tucks, both looks, and
+  // the forest's facts (each slice and each decision, by name, PR, option or quote), so nothing tucked is ever lost
+  function open(id) { switchTab(ID); const S = mount(); if (S && S.bench && id && S.bench.form() !== id) S.bench.select(id); return S; }
+  function light(fact) { open('scene-forest'); setTimeout(() => { const c = document.querySelector('#hybstudio .hs-canvas'); if (c && c.__forest) c.__forest.light(fact); }, 250); }
+  window.CMDS = window.CMDS || [];
+  window.CMDS.push(() => {
+    const out = [], when = ms => new Date(ms).toISOString().slice(0, 10);
+    HYBRIDS.forEach(h => out.push({k: 'Hybrid', t: `Open ${h.title}`, d: 'a form on the Hybrids tab', w: h.id, run: () => open(h.id)}));
+    (window.HTUCK || []).forEach(r => out.push({k: 'Show', t: `${r.title} (Hybrids)`, d: r.why, w: r.part + ' ' + r.chip, run: () => {
+      const S = r.scope === 'forest' ? open('scene-forest') : open(); if (!S || !S.bench) return;
+      setTimeout(() => { const c = document.querySelector('#hybstudio .hs-canvas'), t = r.scope === 'tab' ? S.tuck : r.scope === 'forest' ? c && c.__forest && c.__forest.tuck : S.bench.tuck; t && t.pop(r.part, true); }, 60); }}));
+    (window.HTUCK_LOOKS || []).forEach(L => out.push({k: 'Look', t: `Hybrids look: ${L.title}`, d: L.about, run: () => { const S = open(); S && S.bench && S.bench.setLook(L.look); }}));
+    const f = HYBRIDS.find(h => h.id === 'scene-forest'), K = T.state.K || (window.PROC && {PROC: window.PROC});
+    if (f && f.facts && K && K.PROC) {
+      const F = f.facts(K.PROC);
+      F.lanes.forEach(l => out.push({k: 'Fact', t: `Slice: ${l.title}`, d: `PR ${l.pr}, ${l.decs.length} ${l.decs.length === 1 ? 'tree' : 'trees'}, joined master ${when(l.mergedT)}${l.checks ? ', checked: ' + l.checks : ''}${l.go ? ', our human: “' + l.go + '”' : ''}`,
+        w: `${l.lane} ${l.family || ''} ${l.commit || ''}`, run: () => light('lane:' + l.lane)}));
+      F.decs.forEach(d => { const taken = d.opts.filter(o => o.v === 'chosen').map(o => o.label), saved = d.opts.filter(o => o.v === 'saved');
+        out.push({k: 'Fact', t: `Decision: ${d.ask}`, d: `${d.lane.title}: ${d.opts.length} options${taken.length ? ', took ' + taken.join(', ') : ''}${saved.length ? ', saved ' + saved.length : ''}${d.back ? ', changed road later' : ''}`,
+          w: `fork:${d.id} ${d.opts.map(o => o.id + ' ' + o.label + ' ' + o.revisit).join(' ')}`, run: () => light(d.id)}); });
+    }
+    return out;
+  });
+
   // #hybrids in the link: the page's first switchTab ran before this script, so mount now
   if (state.tab === ID) mount();
 })();

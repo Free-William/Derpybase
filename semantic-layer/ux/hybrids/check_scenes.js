@@ -160,5 +160,25 @@ console.log('6. The reviewer\'s fixes (the tower and hourglass reports, the dril
   eq('8. a Sales-only crosstab with the default drill cell fits', sm.fits(mk(sm, 'crosstab|sales|down|cobalt:support'), HK), null);
   eq('8. ...but at the drill stage the hidden cell is still refused', !!sm.fits(mk(sm, 'drill|sales|down|cobalt:support'), HK), true); }
 
+console.log('7. Slices and their trees (modules/forks/rows/log.csv and semantic-layer/ux/rows/process, read here with a plain CSV split)');
+{ global.HYBRIDS.length = 0; require('./entries/scene-forest.js');
+  const fo = HYBRIDS.find(h => h.id === 'scene-forest'), P = JSON.parse(cp.execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps(build.process_data()))`], {maxBuffer: 1 << 26}).toString());
+  const F = fo.facts(P);
+  // the log, parsed without build.py: a quoted field may hold commas, never a newline
+  const cells = l => { const out = []; let cur = '', q = false; for (let i = 0; i < l.length; i++) { const c = l[i]; if (q) { if (c === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; } else if (c === '"') q = true; else if (c === ',') { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; };
+  const rows = fs.readFileSync(path.join(ROOT, 'modules/forks/rows/log.csv'), 'utf8').trim().split('\n').slice(1).map(cells).filter(r => r[2].startsWith('fork:'));
+  const lanes = cells.length && fs.readFileSync(path.join(UX, 'rows/process/slices.csv'), 'utf8').trim().split('\n').slice(1).map(cells).map(r => r[0]);
+  const decs = new Set(rows.filter(r => lanes.includes(r[1])).map(r => r[2].split('/')[0])), last = {};
+  rows.filter(r => r[2].includes('/') && r[3] === 'verdict' && decs.has(r[2].split('/')[0])).forEach(r => { last[r[2]] = r[4]; });
+  const opts = new Set(rows.filter(r => r[2].includes('/') && decs.has(r[2].split('/')[0])).map(r => r[2]));
+  const count = v => [...opts].filter(o => (last[o] || 'open') === v).length;
+  eq('every slice row names a writer in the log, and every writer has a slice row', [lanes.every(l => rows.some(r => r[1] === l)), F.lanes.length], [true, lanes.length]);
+  eq('decisions and options', [F.decs.length, F.opts], [decs.size, opts.size]);
+  eq('taken, saved, kept as data, dropped, still open', [F.chosen, F.saved, F.data, F.dropped, F.open], [count('chosen'), count('saved'), count('data'), count('dropped'), count('open')]);
+  eq('every wait quotes its option\'s revisit_if exactly', F.waits.map(w => w.quoted), P.waits.map(() => true));
+  eq('the waits are ready: each named slice merged after the road was saved', F.waits.map(w => w.ready), P.waits.map(() => true));
+  eq('four decisions changed road; three by our human\'s pick', [F.backs.length, F.backs.filter(d => d.back.by === 'person').length], [4, 3]);
+  eq('the finding states these counts', [`${F.decs.length} decision trees`, `${F.opts} options`, `${F.chosen} taken`, `${F.saved} saved`, `${F.data} kept as data`, `${F.dropped} dropped`].every(t => fo.finding.includes(t)), true); }
+
 console.log(fail ? `\n${fail} of ${n} checks failed` : `\nall ${n} scene checks match the originals`);
 process.exit(fail ? 1 : 0);

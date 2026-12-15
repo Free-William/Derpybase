@@ -72,8 +72,8 @@ def hyb_js(page):
     hb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hb)
     data = ''.join('window.%s=%s;' % (k, js(v, separators=(',', ':'))) for k, v in (
-        ('PIPE', hb.pipe_data()), ('HD', hb.hybrid_data()), ('TWO', hb.two_meanings()), ('EXPL', hb.explain_data()), ('WORLDS', hb.worlds_data())))
-    parts = [data, read(os.path.join(H, 'kit.js'))] + [read(os.path.join(H, 'entries', f)) for f in entries] \
+        ('PIPE', hb.pipe_data()), ('HD', hb.hybrid_data()), ('TWO', hb.two_meanings()), ('EXPL', hb.explain_data()), ('WORLDS', hb.worlds_data()), ('PROC', hb.process_data()), ('HTUCK', csv_rows(os.path.join(H, 'tuck.csv'))), ('HTUCK_LOOKS', csv_rows(os.path.join(H, 'tuck_looks.csv')))))
+    parts = [data, read(os.path.join(H, 'kit.js')), read(os.path.join(H, 'tuck.js'))] + [read(os.path.join(H, 'entries', f)) for f in entries] \
         + [read(os.path.join(H, f)) for f in ('plan.js', 'studio.js', 'studio_rows.js')] + [read(os.path.join('hybtab', 'tab.js'))]
     return '\n'.join('<script>' + script(t) + '</script>' for t in parts)
 

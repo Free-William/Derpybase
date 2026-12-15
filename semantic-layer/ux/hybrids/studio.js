@@ -39,6 +39,7 @@
     'scene-hybrid': 'Run the hybrid layer up to {run.upto}|, combining 65+ and heart failure with {keys.op}|, with the maturity guard {guard.is}|, PMPM by {view.by}',
     'scene-same-total': 'Show the two counts up to {figure.upto}|, for {measures.show}|, with customers {layout.is}|, drilling into {drill.cell}',
     'scene-reshape': 'Run {direction.is}|, one row per {grain.is}|, with columns {cols.set}|, {asof.is}|, with {motion.is}',
+    'scene-forest': 'Show the slices up to {story.upto}|, each tree showing {sprigs.show}|, spaced by {axis.as}|, later steps finding {later.which}',
     'scene-worlds': 'Show {worlds.which}| up to {beat.upto}|, with the shared shape as {core.shows}|, keeping {status.only}',
     'wick-code-twins': 'Show {nodes.by}| linked by {links.via}| at least {links.min} in common|, sized by {size}|, bars of {with.0.of} beside them|, stray spellings {nodes.merge}',
   };
@@ -97,7 +98,7 @@
     K.mount(rootEl, `
       <div class="hs-forms" role="tablist" aria-label="Forms you can build">${list.map((h, i) => `<button type="button" role="tab" class="hs-tab" id="${u}-t${i}" data-form="${esc(h.id)}" aria-selected="false" tabindex="-1"><svg class="hs-glyph" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true" focusable="false">${glyph(h)}</svg><span>${esc(h.title)}</span>${h.slots && h.slots.length ? '' : '<span class="hs-soon">pieces coming</span>'}</button>`).join('')}</div>
       <form class="hs-ask" autocomplete="off"><label class="hs-sr" for="${u}-q">Describe a view</label><span class="hs-askicon" aria-hidden="true">✦</span><input id="${u}-q" class="hs-q" type="text" placeholder="Describe a view…" aria-describedby="${u}-hint"><button type="submit" class="hs-btn hs-go">Build it</button><button type="button" class="hs-btn hs-how" title="Rebuild the view below piece by piece, in front of you. You end with the same view.">▶ Show me how</button></form>
-      <p class="hs-hint" id="${u}-hint"></p>
+      <p class="hs-hint" id="${u}-hint"><span class="hs-ht"></span></p>
       <section class="hs-board" role="tabpanel" aria-labelledby="${u}-title">
         <div class="hs-head"><h3 class="hs-title" id="${u}-title"></h3><a class="hs-back" href="#" hidden>← Back to the card</a><span class="hs-tools"><button type="button" class="hs-btn hs-small hs-present" aria-pressed="false" title="Show the picture alone, as large as the window allows. Esc or this button comes back.">⤢ Present</button><button type="button" class="hs-btn hs-small hs-undo" disabled>Undo</button><button type="button" class="hs-btn hs-small hs-reset">Start over</button></span></div>
         <div class="hs-sentence" role="group" aria-label="Pieces"></div>
@@ -119,6 +120,15 @@
     const sleep = ms => new Promise(r => (S.skip || (S.busy && S.skip)) ? r() : setTimeout(r, reduced() ? Math.min(ms, 40) : ms));
     const slotOf = path => (S.h.slots || []).find(s => s.path === path);
     const fitsOf = r => S.h.fits ? S.h.fits(r, K) : null;
+    // the parts that wait in chips and pop out (hybrids/tuck.csv): the forms, the tips, the key and the build notes
+    const tk = root.TUCK ? root.TUCK.parts(rootEl, (opts.tuck || root.HTUCK || []).filter(r => r.scope === 'bench'), {say: t => say(t), buildBelow: '.hs-main'}) : null;
+    // the look switch: the same parts, a very different way of waiting and coming out (tuck_looks.csv)
+    if (tk && tk.looks.length > 1) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'hs-btn hs-small hs-look';
+      const paintLook = () => { const i = tk.looks.findIndex(l => l.look === tk.look().look), nx = tk.looks[(i + 1) % tk.looks.length]; b.innerHTML = `<span aria-hidden="true">${esc(nx.icon)}</span> ${esc(nx.title)}`; b.title = `Switch to ${nx.title}: ${nx.about}.`; b._nx = nx.look; };
+      paintLook(); b.addEventListener('click', e => { e.stopPropagation(); tk.setLook(b._nx); paintLook(); });
+      $('.hs-tools').append(b); S.paintLook = paintLook;
+    }
 
     // Present: the picture alone, as large as the window allows (the forms, the sentence and the side notes step out of
     // the way), so a view built here can stand in for a hand-made explainer. Esc or the same button comes back.
@@ -162,7 +172,7 @@
       $('.hs-title').textContent = h.title;
       { let ex = ''; const sl = (h.slots || []).find(x => x.path === 'links.via') || (h.slots || [])[0];
         if (sl && P && P.askFor) { const alt = sl.options.find(o => !same(o, K.get(h.recipe, sl.path))); if (alt != null) ex = ` or “same but ${P.askFor(sl, alt, K)}”`; }
-        $('.hs-hint').textContent = h.hint ? `Try ${h.hint} Planned in the page from your words, with no language model.` : `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
+        $('.hs-hint .hs-ht').textContent = h.hint ? `Try ${h.hint} Planned in the page from your words, with no language model.` : `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
       $$('.hs-tab').forEach(t => { const on = t.dataset.form === h.id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
       });
       if (!h.slots || !h.slots.length) {
@@ -243,6 +253,7 @@
       const h = list.find(x => x.id === id); if (!h) return false;
       S.h = h; S.recipe = clone(o.recipe || h.recipe); S.history = []; S.ghost = new Set(o.ghost ? (h.slots || []).map(s => s.path) : []);
       hideRefusal(); renderSentence(); draw();
+      if (tk) { tk.label('forms', h.title); tk.pop('forms', false); }
       if (!o.quiet) say(`${h.title}. ${h.slots && h.slots.length ? h.slots.length + ' pieces.' : 'Pieces for this form are coming.'}`);
       if (opts.onChange) opts.onChange({form: h.id, recipe: clone(S.recipe)});
       return true;
@@ -334,6 +345,7 @@
     async function run(steps, title, o = {}) {
       if (S.busy) { S.skip = true; await new Promise(r => { const t = setInterval(() => { if (!S.busy) { clearInterval(t); r(); } }, 20); }); }
       S.busy = true; S.stop = false; S.skip = false; rootEl.classList.add('hs-busy'); closeMenu(); hideRefusal();
+      const stepBack = tk ? tk.during('side') : () => {};   // the build notes come out while it runs, then step back
       const how = $('.hs-how'); how.textContent = 'Skip to end'; how.title = 'Finish building now. A click on the board or Esc does the same.'; $('.hs-undo').disabled = true;
       const start = {form: S.h.id, recipe: clone(S.recipe)}, sayEl = $('.hs-say');
       const fh = list.find(x => x.id === (steps.find(x => x.op === 'form') || {}).value);
@@ -369,7 +381,7 @@
       S.ghost.clear();
       renderSentence();
       if (fitsOf(S.recipe) == null && !same(start, {form: S.h.id, recipe: S.recipe}) && start.form === S.h.id) S.history.push(start.recipe);
-      S.busy = false; S.stop = false; S.skip = false; rootEl.classList.remove('hs-busy'); how.textContent = '▶ Show me how'; how.title = 'Rebuild the view below piece by piece, in front of you. You end with the same view.';
+      S.busy = false; S.stop = false; S.skip = false; rootEl.classList.remove('hs-busy'); stepBack(); how.textContent = '▶ Show me how'; how.title = 'Rebuild the view below piece by piece, in front of you. You end with the same view.';
       $('.hs-undo').disabled = !S.history.length; $('.hs-reset').disabled = !(S.h.slots && S.h.slots.length) || same(S.recipe, S.h.recipe);
       draw();
       addStep({op: 'note', say: o.end || 'Done. Every piece is yours to change.'}, n);
@@ -403,7 +415,7 @@
     return {el: rootEl, select: id => { if (!S.busy) { select(id); backEl.hidden = true; } },
       // opened from a card: say so (flash the board) and offer the way back
       arrive(id, back) { if (S.busy) return; select(id); backEl._to = back || null; backEl.hidden = !back; const b = $('.hs-board'); b.classList.remove('hs-flash'); void b.offsetWidth; b.classList.add('hs-flash'); clearTimeout(S.flashT); S.flashT = setTimeout(() => b.classList.remove('hs-flash'), 1200); }, set: (p, v) => setPiece(p, v, {keepFocus: true}), recipe: () => clone(S.recipe), form: () => S.h.id, ask, showHow, undo,
-      busy: () => S.busy};
+      busy: () => S.busy, tuck: tk, setLook(n) { if (!tk) return null; const L = tk.setLook(n); S.paintLook && S.paintLook(); return L; }};
   }
   root.HStudio = {mount, sentenceOf, SENTENCES};
 })(typeof window !== 'undefined' ? window : globalThis);

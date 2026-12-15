@@ -144,3 +144,90 @@
 .hstudio.hs-presenting>:is(.hs-forms,.hs-ask,.hs-hint),.hstudio.hs-presenting .hs-board>:not(.hs-head),.hstudio.hs-presenting .hs-side,.hstudio.hs-presenting .hs-back{display:none}
 .hstudio.hs-presenting .hs-main{grid-template-columns:minmax(0,1fr)}
 .hstudio.hs-presenting .hs-title{font-size:20px}
+
+/* tucked parts (tuck.js; which parts, where their chips sit and why, in tuck.csv): a part waits in a chip and pops out
+   over the page without moving it. Esc or a click outside tucks it back; 📌 keeps it out; ⤓ tucks it away again. */
+.tk-tucked{display:none!important}
+.tk-pop{position:absolute!important;z-index:60;margin:0!important;width:max-content;max-width:min(720px,calc(100% - 16px));max-height:min(70vh,560px);overflow:auto;background:var(--panel,#fff);color:var(--ink,#1c1c21);border:1px solid var(--line2,var(--line,#e4e2dc));border-radius:12px;padding:10px 12px!important;box-shadow:0 14px 36px rgba(20,20,50,.22),0 2px 6px rgba(20,20,50,.12);animation:tk-in .2s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes tk-in{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+.tk-bar{display:none}
+.tk-pop>.tk-bar,.tk-out>.tk-bar{display:flex;align-items:center;gap:8px;flex:1 0 100%;width:100%;font-size:12px;line-height:1.3;color:var(--muted,#686871);margin:0 0 6px;grid-column:1/-1}
+.tk-out>.tk-bar{margin:0 0 2px}
+.tk-out>.tk-bar>b{display:none}
+.tk-bar b{color:var(--ink,#1c1c21);font-weight:650;font-size:12.5px}
+.tk-why{font-style:italic}
+.tk-hands{margin-left:auto;display:flex;gap:4px}
+.tk-hands button{border:1px solid var(--line,#e4e2dc);background:var(--bg,#f6f5f2);color:var(--ink,#1c1c21);border-radius:7px;min-width:26px;height:24px;cursor:pointer;line-height:1;font-size:12px;transition:border-color .12s,transform .12s}
+.tk-hands button:hover{border-color:var(--accent,#4b3fd1);transform:translateY(-1px)}
+.tk-chip{display:inline-flex;align-items:center;gap:6px;height:30px;border:1px solid var(--line,#e4e2dc);background:var(--bg,#f6f5f2);border-radius:999px;padding:0 11px;font:inherit;font-size:12.5px;font-weight:550;color:var(--ink2,#45454d);cursor:pointer;position:relative;white-space:nowrap;transition:transform .12s ease-out,border-color .12s,box-shadow .12s,background .12s}
+.tk-chip:hover{border-color:var(--accent,#4b3fd1);transform:translateY(-1px);box-shadow:0 2px 7px rgba(30,30,60,.13)}
+.tk-chip:active{transform:translateY(0) scale(.97)}
+.tk-chip:focus-visible{outline:2px solid var(--accent,#4b3fd1);outline-offset:2px}
+.tk-chip[aria-expanded="true"]{border-color:var(--accent,#4b3fd1);background:var(--accent-soft,#eeecff);color:var(--accent,#4b3fd1)}
+.tk-chip.tk-kept{opacity:.75}
+.tk-chip .tk-i{font-size:13px;line-height:1}
+.tk-chip .tk-dot{display:none;width:8px;height:8px;border-radius:50%;background:var(--accent,#4b3fd1);position:absolute;top:-2px;right:-2px}
+.tk-chip.tk-new .tk-dot{display:block;animation:tk-pulse 1.1s ease-out 2}
+@keyframes tk-pulse{0%{box-shadow:0 0 0 0 rgba(75,63,209,.55)}100%{box-shadow:0 0 0 9px rgba(75,63,209,0)}}
+.tk-flash{animation:tk-flash .9s ease-out}
+@keyframes tk-flash{0%{box-shadow:0 0 0 3px var(--accent,#4b3fd1)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.tk-pop,.tk-chip.tk-new .tk-dot,.tk-flash{animation:none}.tk-chip,.tk-chip:hover{transition:none;transform:none}}
+[data-feel-less] .tk-pop,[data-feel-less] .tk-flash{animation:none}
+/* the workbench's chips: the form picker leads the ask row at the ask's height; the side notes give the picture the width */
+.hstudio .hs-ask>.tk-chip{height:42px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink,#1c1c21);padding:0 12px}
+.hstudio .hs-ask>.tk-chip[data-tk="forms"]{max-width:260px}
+.hstudio .hs-ask>.tk-chip[data-tk="forms"] .tk-l{overflow:hidden;text-overflow:ellipsis}
+.hstudio .hs-ask>.tk-chip[data-tk="forms"]::after{content:'▾';font-size:11px;color:var(--muted,#686871)}
+.hstudio .hs-forms.tk-pop{display:flex;flex-wrap:wrap}
+.hstudio .hs-side.tk-pop{width:330px;display:grid}
+.hstudio .hs-main:has(>.hs-side.tk-tucked),.hstudio .hs-main:has(>.hs-side.tk-pop){grid-template-columns:minmax(0,1fr)}
+.hstudio .hs-hint.tk-pop{max-width:520px;font-size:13px;color:var(--ink2,#45454d)}
+.hstudio.hs-presenting :not(.fo-dock)>.tk-chip,.hstudio.hs-presenting .tk-pop:not(.fo-found,.fo-key){display:none!important}
+/* look "rail" (tuck_looks.csv): tabs in a rail on the right edge; a part slides over the picture as a glassy drawer
+   that swings in a little in 3D. The picture keeps the full width; the rail costs 50px. */
+.tk-look-rail.hstudio{padding-right:62px}
+.tk-rail{position:absolute;top:14px;right:8px;bottom:14px;width:46px;display:flex;flex-direction:column;gap:8px;align-items:stretch;z-index:61}
+.tk-rail[hidden]{display:none}
+.tk-rail .tk-chip{width:46px;height:46px;padding:0;justify-content:center;border-radius:12px 4px 4px 12px;flex-direction:column;gap:1px;font-size:10px;box-shadow:inset -3px 0 0 var(--line,#e4e2dc)}
+.tk-rail .tk-chip .tk-i{font-size:17px}
+.tk-rail .tk-chip[aria-expanded="true"]{box-shadow:inset -3px 0 0 var(--accent,#4b3fd1);transform:translateX(-3px)}
+.tk-rail .tk-chip:hover{transform:translateX(-3px)}
+/* the label is a bubble that says what the tab holds, on hover or focus */
+.tk-rail .tk-chip .tk-l{position:absolute;right:54px;top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;background:var(--ink,#1c1c21);color:var(--panel,#fff);font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;white-space:nowrap;transition:opacity .14s,transform .14s;max-width:none}
+.tk-rail .tk-chip:hover .tk-l,.tk-rail .tk-chip:focus-visible .tk-l{opacity:1;transform:translate(0,-50%)}
+.tk-rail .tk-chip.tk-kept{opacity:1;box-shadow:inset -3px 0 0 var(--accent,#4b3fd1)}
+.tk-pop-drawer .tk-pop{background:color-mix(in srgb,var(--panel,#fff) calc(var(--tk-glass,1) * 100%),transparent);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);border-radius:14px 6px 6px 14px;border-right:3px solid var(--accent,#4b3fd1);box-shadow:-18px 0 40px rgba(20,20,50,.2),0 2px 8px rgba(20,20,50,.1);animation:tk-drawer .26s cubic-bezier(.2,.9,.25,1)}
+.tk-depth-3d .tk-pop{animation-name:tk-drawer3d}
+@keyframes tk-drawer{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes tk-drawer3d{from{opacity:0;transform:perspective(900px) translateX(30px) rotateY(-14deg)}to{opacity:1;transform:perspective(900px) rotateY(0)}}
+.tk-pop-drawer .hs-forms.tk-pop{flex-direction:column;flex-wrap:nowrap;width:300px}
+.tk-pop-drawer .hs-forms.tk-pop .hs-tab{width:100%}
+.tk-pop-drawer .hs-side.tk-pop{width:340px}
+/* look "inline": pills in place, solid cards that drop */
+.tk-shape-pill .tk-pop{border-radius:12px}
+@media (prefers-reduced-motion:reduce){.tk-pop-drawer .tk-pop,.tk-depth-3d .tk-pop{animation:none}.tk-rail .tk-chip .tk-l{transition:none}}
+[data-feel-less] .tk-pop-drawer .tk-pop{animation:none}
+.hstudio.hs-presenting .tk-rail{display:none}
+.hstudio.hs-presenting.tk-look-rail{padding-right:14px}
+@media(max-width:700px){.tk-look-rail.hstudio{padding-right:14px}.tk-rail{position:static;flex-direction:row;width:auto;order:-1}.tk-rail .tk-chip{width:auto;padding:0 10px;flex-direction:row;height:36px}.tk-rail .tk-chip .tk-l{position:static;opacity:1;transform:none;background:none;color:inherit;padding:0}}
+.tk-chip .tk-s{display:none}
+.tk-rail .tk-chip .tk-s{display:block;font-size:9.5px;font-weight:650;letter-spacing:.02em;line-height:1;color:var(--muted,#686871)}
+.tk-rail .tk-chip[aria-expanded="true"] .tk-s{color:var(--accent,#4b3fd1)}
+/* the forest scene's parts (scene-forest.js): chips on the picture's right, cards that name their source rows */
+.fo-parts{position:absolute;top:8px;right:104px;z-index:3}
+.fo-dock{display:flex;gap:6px}
+.fo-found.tk-pop{width:400px;max-width:none;display:grid;gap:8px}
+.fo-c{border:1px solid var(--line,#e4e2dc);border-left:4px solid var(--c);border-radius:9px;padding:7px 10px;background:var(--panel,#fff);transition:box-shadow .2s,transform .2s}
+.fo-c h5{margin:0 0 3px;font-size:12.5px;line-height:1.3;color:var(--ink,#1c1c21)}
+.fo-c p{margin:0;font-size:12px;line-height:1.4;color:var(--ink2,#45454d)}
+.fo-src{margin-top:4px!important;font-size:10.5px!important;color:var(--muted,#686871)!important;font-family:ui-monospace,Menlo,Consolas,monospace}
+.fo-found>.fo-src{font-family:inherit;font-style:italic}
+.fo-c.fo-lit{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent);transform:translateX(-2px)}
+.fo-key.tk-pop{width:400px;max-width:none;font-size:12px;color:var(--ink2,#45454d)}
+.fo-key p{margin:0 0 6px}
+.fo-key ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.fo-key li{display:flex;align-items:center;gap:6px}
+.fo-key li svg{flex:none}
+.hstudio .hs-ask:has(>.tk-chip[data-tk="forms"]) .hs-askicon{display:none}
+.hstudio .hs-ask:has(>.tk-chip[data-tk="forms"]) .hs-q{padding-left:14px}
+.hstudio .hs-side:is(.tk-pop,.tk-out) .hs-narr>h4{display:none}

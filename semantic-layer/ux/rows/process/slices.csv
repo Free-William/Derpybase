@@ -1,0 +1,16 @@
+lane,title,family,pr,opened,merged,commit,checks,go
+claude/decision-forks,Decision forks,Claude,184,2026-12-08T17:10:07Z,2026-12-08T21:28:33Z,2e86ab1c,"Codex on BEAST, five review rounds",love the little viz. Merge away
+claude/community-views,Homes view,Claude,196,2026-12-11T17:29:46Z,2026-12-12T06:42:16Z,5081e0c1,"Antigravity sealed a blind version, folded in later (PR 296)",merge the lot
+claude/adaptive-all-the-way,Adaptive interface,Claude,204,2026-12-12T05:49:16Z,2026-12-12T06:13:38Z,d4fb5c44,,merge the lot
+claude/rights,Security rights,Claude,205,2026-12-12T05:50:26Z,2026-12-12T06:29:11Z,921f5f05,,merge the lot
+claude/dbt-side,Beside dbt,Claude,206,2026-12-12T05:50:52Z,2026-12-12T06:46:58Z,3402986d,,merge the lot
+claude/adaptive-aim,Aim learning,Claude,210,2026-12-12T06:21:46Z,2026-12-12T07:42:55Z,8fd90c43,,
+claude/present-mode,Present and export,Claude,234,2026-12-12T18:37:09Z,2026-12-12T20:13:48Z,10aa6754,,
+claude/reorg-offerings,README reorganisation,Claude,200,2026-12-12T03:16:04Z,2026-12-12T20:22:16Z,a326e837,,
+claude/dash-arrange,Movable tiles,Claude,246,2026-12-12T21:59:16Z,2026-12-12T22:46:03Z,7d7b24af,,Merge away!
+claude/approach-diagrams,README diagrams,Claude,254,2026-12-12T23:12:46Z,2026-12-12T23:25:32Z,a4847560,,
+claude/rooms-one-up,Six rooms re-record,Claude,272,2026-12-13T01:23:38Z,2026-12-13T01:37:54Z,104bea49,,
+claude/c04-synthesis,Rename button (challenge C04),Claude,276,2026-12-13T02:57:52Z,2026-12-13T05:04:06Z,51af0172,"Codex built a rival version first; this is the synthesis",
+claude/geometry-rows,Chart marks as rows,Claude,297,2026-12-13T21:09:11Z,2026-12-14T01:57:03Z,e0f45d00,,merge the rest
+claude/tongue,Plain-English language,Claude,298,2026-12-13T21:27:42Z,2026-12-14T01:11:19Z,7648680f,,merge the rest
+claude/data-in-code,Building blocks into data,Claude,300,2026-12-13T21:39:33Z,2026-12-14T01:43:42Z,e130ec23,,merge the rest

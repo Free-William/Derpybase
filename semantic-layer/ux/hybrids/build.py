@@ -5,7 +5,7 @@ Inlines rows.json, kit.js, entries/*.js, and the workbench (plan.js, studio.js, 
 own card; an entry that throws shows its error in its card and the rest still draw. Each entry is its own <script>,
 so one that doesn't parse leaves the others working. The "Build one yourself" workbench at the top mounts HStudio
 with every entry, and each card's "Open in pieces" button loads its form there."""
-import html, json, sys
+import csv, html, json, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -72,6 +72,7 @@ K.HD = window.HD;       // record/hybrid-data.js: the real rows behind the hybri
 K.TWO = window.TWO;     // starters/two-meanings.md: the five-row sample and its store rows (scene-same-total)
 K.EXPL = window.EXPL;   // explain.html's data: one member's tall rows and claim lines (scene-reshape)
 K.WORLDS = window.WORLDS;   // the modules picture's six worlds and the starters' index (scene-worlds)
+K.PROC = window.PROC;   // the forks log's decisions and the process slices (scene-forest)
 const esc = K.esc;
 const list = HYBRIDS.slice();
 document.getElementById('hk-count').textContent = list.length;
@@ -140,6 +141,44 @@ def pipe_data():
             'holds': [h[6] for h in p['holds']], 'pre_holds': [h['code'] for h in p['pre_holds']],
             'terms': [t[0] for t in p['terms']], 'wiki': list(p['wiki']), 'known': p['known'],
             'cutoffs': [{'cutoff_id': c['cutoff_id'], 'as_of_utc': c['as_of_utc']} for c in p['cutoffs']], 'arch': arch}
+
+
+def process_data():
+    """The slices-and-trees scene: every decision in the forks log (modules/forks/rows/log.csv) folded to its last value per
+    attribute, with each option's verdict history kept, plus the slices (which pull request joined each writer's work) and the
+    saved options that wait on another slice, from semantic-layer/ux/rows/process."""
+    import csv
+    root = HERE.parents[2]
+    sys.path.insert(0, str(root / 'semantic-layer' / 'rowkit'))
+    import rowkit
+    R = rowkit.Rows(str(root / 'semantic-layer' / 'ux' / 'rows' / 'process'))
+    decisions, order = {}, []
+    with open(root / 'modules' / 'forks' / 'rows' / 'log.csv', encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f):
+            item = r['item']
+            if not item.startswith('fork:'):
+                continue
+            did, _, opt = item[5:].partition('/')
+            d = decisions.get(did)
+            if d is None:
+                d = decisions[did] = {'id': did, 'by': r['by'], 'at': r['at'], 'opts': {}}
+                order.append(did)
+            if opt:
+                o = d['opts'].setdefault(opt, {'id': opt, 'at': r['at'], 'verdicts': []})
+                if r['attr'] == 'verdict':
+                    o['verdicts'].append([r['at'], r['value']])
+                o[r['attr']] = r['value']
+            else:
+                d[r['attr']] = r['value']
+    keep = ('id', 'by', 'at', 'ask', 'area', 'stakes', 'status', 'chose', 'why', 'origin', 'picked_by', 'human_pick', 'human_why', 'pick_receipt')
+    okeep = ('id', 'at', 'label', 'depth', 'verdict', 'verdicts', 'revisit_if', 'result')
+    out = []
+    for did in order:
+        d = decisions[did]
+        x = {k: d[k] for k in keep if k in d}
+        x['opts'] = [{k: o[k] for k in okeep if k in o} for o in d['opts'].values()]
+        out.append(x)
+    return {'decisions': out, 'slices': R.table('slices'), 'waits': R.table('waits')}
 
 
 def hybrid_data():
@@ -258,6 +297,10 @@ def main(out=None):
     two = safe(json.dumps(two_meanings(), separators=(',', ':')))
     expl = safe(json.dumps(explain_data(), separators=(',', ':')))
     worlds = safe(json.dumps(worlds_data(), separators=(',', ':')))
+    proc = safe(json.dumps(process_data(), separators=(',', ':')))
+    rd = lambda n: list(csv.DictReader((HERE / n).open(encoding='utf-8', newline='')))
+    tuck = safe(json.dumps({'rows': rd('tuck.csv'), 'looks': rd('tuck_looks.csv')}, separators=(',', ':')))
+    tuck_js = safe((HERE / 'tuck.js').read_text(encoding='utf-8'))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
@@ -276,8 +319,10 @@ def main(out=None):
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>window.PIPE = {pipe};</script>
-<script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl}; window.WORLDS = {worlds};</script>
+<script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl}; window.WORLDS = {worlds}; window.PROC = {proc};</script>
+<script>(t => {{ window.HTUCK = t.rows; window.HTUCK_LOOKS = t.looks; }})({tuck});</script>
 <script>{kit}</script>
+<script>{tuck_js}</script>
 {js}
 <script>{bench_js}</script>
 <script>{BOOT}</script>

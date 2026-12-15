@@ -1,0 +1,8 @@
+part,scope,selector,dock,at,chip,icon,short,title,rest,pops_on,back_after,stay_after,why
+about,tab,.hyb-lede,.hyb-top h2,end,About,ⓘ,About,What this tab is,tucked,click,,3,Two lines of explaining sat above every form; a form explains itself once it is open
+forms,bench,.hs-forms,.hs-ask,start,{form},▦,Forms,Forms you can build,tucked,click,,,Nineteen forms took three rows above the work; the open one is named on its chip and the rest are one click away
+hint,bench,.hs-hint,.hs-ask,end,Tips,?,Tips,What you can type,tucked,click,,3,A line of example asks sat under the box on every visit; it is there when you want words to start from
+key,bench,.hs-key,.hs-head .hs-tools,start,Key,🗝,Key,How to read a piece,tucked,click,,3,How to read the pieces matters once; after that it is a line between you and the picture
+side,bench,.hs-side,.hs-head .hs-tools,start,How it was built,📜,Notes,How it was built,tucked,build,3200,3,The build notes took a third of the width beside the picture; they come out while a build runs and step back after
+found,forest,.fo-found,.fo-dock,start,What later steps found,↩,Found,What later steps found,tucked,build,5200,3,Five cards under the picture took a fifth of its height; they come out when a build ends and wait in this chip after
+fkey,forest,.fo-key,.fo-dock,end,Key,🗝,Key,How to read the forest,tucked,click,,3,A two-line key sat under the picture on every view; the colours are also on each branch's hover

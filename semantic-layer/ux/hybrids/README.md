@@ -129,3 +129,17 @@ Four more scene forms redraw visuals from the README and the docs, each from its
 
 - `scene-worlds` ("Many worlds, one row shape", `docs/images/src/modules_visual.html`, the README's `modules-many-worlds.gif`). The six worlds are read from that file's own list, the starters' index from `starters/README.md`, the messy-spreadsheet sample from its starter and the claim row from the stage-A inputs (`build.py`'s `worlds_data`, inlined as `window.WORLDS`, set on `K` as `K.WORLDS`; `S.worldFacts`). Pieces: worlds (all, or any one), show up to (raw lines, rows, refusals, what each makes), the shared shape shows as (one table, a table for each world, the four columns only), rows kept (all, approved, proposed, held). A single world with no rows of the kept status is refused with its own statuses. The default draws 12 rows from 6 worlds (6 approved, 3 proposed, 3 held).
 Check: `node check_scenes.js` (104 checks) recomputes the expected counts from the repo's own files (the markdown, the clips' data, explain.html, the figure script, the docs' stated numbers) with code that shares nothing with `build.py` or the forms, and compares them with what the forms compute.
+
+## Parts that tuck away (`tuck.csv`, `tuck_looks.csv`, `tuck.js`)
+
+The workbench's extra parts wait in chips and pop out over the page when wanted: the form picker, the tips, the piece key,
+the build notes and the tab's intro, plus the forest scene's found cards and key. Each part is a row in `tuck.csv`
+(selector, dock, icon, what it is, whether it rests tucked, what else pops it, how long it stays, and why it was
+tucked). Esc or a click outside tucks a part back, 📌 keeps one out, and ⤓ tucks it away again. A part you open three
+times stays out and says why; a part you tuck yourself is never moved back by learning. A build pops the build notes
+out beside the picture and they step back after it ends.
+
+Two looks, as rows in `tuck_looks.csv`, are far apart on purpose, so every demo can be recorded in both: **Right rail**
+(tabs on the right edge, glassy drawers that slide over with a slight 3D swing) and **Chips in place** (pills where
+each part belongs, solid cards that drop down). The ⇄ button on the board switches looks, and the choice is kept.
+In Studio, Ctrl K finds every form, tucked part, look and forest fact (each slice and decision) by name.

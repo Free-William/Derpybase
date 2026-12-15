@@ -16,7 +16,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import rowkit  # noqa: E402
 
-FOLDERS = ["semantic-layer/campaign/rows", "modules/switchboard/genesis", "semantic-layer/ux/rows/pipeline"]
+FOLDERS = ["semantic-layer/campaign/rows", "modules/switchboard/genesis", "semantic-layer/ux/rows/pipeline", "semantic-layer/ux/rows/process"]
 
 
 def folder(files):

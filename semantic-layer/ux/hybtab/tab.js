@@ -25,7 +25,7 @@
     if (T.state.K && kitFor === cut) return T.state.K;
     const K = HK.init(HStudioRows.fromModel(M, cut));
     // scene forms read the repo's pipeline counts, clips and figures, inlined by embed.py from hybrids/build.py
-    K.PIPE = window.PIPE; K.HD = window.HD; K.TWO = window.TWO; K.EXPL = window.EXPL; K.WORLDS = window.WORLDS;
+    K.PIPE = window.PIPE; K.HD = window.HD; K.TWO = window.TWO; K.EXPL = window.EXPL; K.WORLDS = window.WORLDS; K.PROC = window.PROC;
     T.state.K = K; kitFor = cut;
     return K;
   }

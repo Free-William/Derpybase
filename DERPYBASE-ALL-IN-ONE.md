@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-15T19:15Z from commit `5723ccc` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-15T19:37Z from commit `f5b98ee` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 31b51b76452b0bc0a74a2efbf29065d374d5c578d9f72302ead768cddb0076d4  AGENTS.md
-6a0b0b4d7edbdf61f2904add50bb6ec39fad2b139ca8161d7616c91f6dea0c1b  README.md
+4825711631f2e253e696b081aa77274241e74ad0ddac85c0a2f86715d1bb046c  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -198,6 +198,22 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. |
 | **[Enterprise](pages/enterprise.md)** | The other three working inside the tools a business already runs: Tableau and Power BI, security, dbt, and the documents a team already has. A proof of concept. |
 
+## Old ideas, new world
+
+**Almost nothing here is new. Most of it waited for tools cheap enough to keep it up.** Each idea below worked where people could afford the upkeep, and was dropped where they couldn't. Two costs changed: AI can now draft the curation a person used to type, and modern engines turn tall rows into the tables people read in seconds.
+
+| The idea | Where it comes from | Why it stalled | What changed |
+|---|---|---|---|
+| The catalog lives in the same store as the data | Codd's rule 4 for relational systems (1985) | Catalogs kept table and column names; the business meaning stayed in documents and people's heads | Definitions, owners, joins and rules are rows under the same gate as the facts |
+| Every fact has two clocks: when it was true, when it was learned | Temporal databases (Snodgrass and others, 1980s-90s); SQL:2011 added system-versioned tables | Costly to store and awkward to query by hand | Storage is cheap and the views are generated, so nobody writes the two-clock query twice |
+| Never edit, only append and correct | Double-entry ledgers; later Anchor Modeling (2009) and Datomic (2012) | Ledgers stayed in accounting; elsewhere, updating in place was simpler | Corrections sit beside the original, and any past moment can be replayed |
+| Store values tall, one fact per row | Entity-attribute-value in 1970s clinical record systems | The meaning lived in application code, and every report was a hand-written pivot | The meaning is rows too, and the planner generates the wide tables and checks them against the tall one |
+| Rules as data, not code | Decision tables (1960s) and the rule engines that followed | Rule sets grew past what anyone could review | Rules are rows with an origin and an approver, and the gate holds what no rule covers |
+| The machine drafts, a person decides | Mixed-initiative interfaces (Horvitz, 1999) | Drafts weren't good enough to be worth reviewing | Language models draft definitions, mappings and joins well enough that review is the cheap part |
+| Check hard work with overlapping, independent checkers | Managing interns in the 1990s, and *Deinococcus radiodurans*, a bacterium that rebuilds a shattered genome from overlapping copies | People are expensive to duplicate | Model checkers are cheap: each takes an overlapping pair of steps, one fresh and one who knows the history |
+
+What's ours is the combination, and holding the meaning to the same gate as the data. The rest is borrowed, gratefully.
+
 ## Watch it say no
 
 ```bash
@@ -347,14 +363,11 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **It started as an EAV-like table, and the storage still looks like one. The thinking is the opposite.** Classic entity-attribute-value was a storage trick: values went into a narrow table and their meaning lived somewhere else, in application code, report logic and people's heads. DERPYBase keeps the meaning in the data. Definitions, relationships, rules, time and approval are rows under one spec, [the Universal Data Curation System](spec/DERPYbase-spec-draft-0.1-merge-5.md), held to the same gate as the facts they describe. The stored form is the truth; tables, stars, BI models, apps and AI briefs are views of it. In the reference kernel it's a real table in SQLite, not a convention.
 
-**Why now.** Architects in the 1990s and 2000s left the richer relationships out on purpose, because keeping them curated cost more than it saved, and the confusing abstractions grew up to fill the gap. Both costs have moved:
-
-- **Curation got cheaper.** AI can draft definitions, propose mappings and joins, find duplicates and lay out the exceptions. A person still approves; they no longer type it all.
-- **Computing the views got cheaper.** Modern engines turn tall rows into the wide tables and stars people already use, fast. The kernel's store loaded 992,506 rows in about nine seconds.
+**Why now, in one line.** Keeping the meaning curated used to cost more than it saved; [Old ideas, new world](#old-ideas-new-world) above says what changed for each piece. The kernel's store loaded 992,506 rows in about nine seconds, on one machine.
 
 **And the loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition could spread just as fast, which is why every proposal stops at the gate. [The loop, drawn](pages/approach.md#why-now).
 
-**Old ideas, kept whole at last.** None of this is new on its own. It brings together Codd's rule 4 (the catalog lives in the same store as the data), immutable facts from Anchor Modeling and Datomic, Snodgrass's two clocks (when it was true, when it was learned), c-tables and provenance for carrying uncertainty through a query, Horvitz's mixed initiative (the machine drafts, a person decides), and the in-process, reproducible ergonomics of DuckDB and Dolt. *This lineage is the Antigravity (Gemini) team's, from their take on this page.*
+**Neighbours worth comparing.** Data Vault (append-only hubs and satellites with load dates), XTDB (a bitemporal database), RDF triple stores with provenance, c-tables for carrying uncertainty through a query, and semantic layers such as dbt's MetricFlow and Cube all share pieces of this. The Antigravity (Gemini) team also points to the in-process, reproducible ergonomics of DuckDB and Dolt. We haven't written a side-by-side yet; [where DERPYBase sits](docs/10-where-it-sits.md) covers the ones we have looked at.
 
 ## The spec runs everything else
 

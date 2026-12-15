@@ -176,3 +176,7 @@ carry-form,raw,The sender's own words verbatim,tried,saved,,,branch:claude/carry
 carry-form,spec,A tight spec,tried,data,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry
 carry-form,map,"A territory map (goal, hates, landmarks, edges, waypoints, taste, unsure)",tried,,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry
 carry-form,raw-plus-map,"Raw words cited plus a map beside them, never a spec alone",sketched,chosen,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry
+carry-conversation-form,transcript,Whole transcript verbatim,tried,saved,,,branch:claude/carry,,2026-12-15T22:57:03Z,claude/carry
+carry-conversation-form,trail,Element trail (kind + parent per element),tried,,,,branch:claude/carry,,2026-12-15T22:57:03Z,claude/carry
+carry-conversation-form,packet,Thought packet alone,tried,data,,,branch:claude/carry,,2026-12-15T22:57:04Z,claude/carry
+carry-conversation-form,packet-plus-trail,"Packet on top of the element trail, sender's own words kept for corrections",sketched,chosen,,,branch:claude/carry,,2026-12-15T22:57:04Z,claude/carry

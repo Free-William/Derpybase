@@ -1283,3 +1283,26 @@ at,by,item,attr,value
 2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw-plus-map,verdict,chosen
 2026-12-15T22:45:45Z,claude/carry,fork:carry-form/spec,verdict,data
 2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw,verdict,saved
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form,ask,How should a conversation travel so a fresh AI can follow the same journey and branch off it?
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form,where,branch:claude/carry
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form,area,process
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form,stakes,reversible
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form,status,open
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form/transcript,label,Whole transcript verbatim
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form/transcript,depth,tried
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form/transcript,evidence,branch:claude/carry
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form/trail,label,Element trail (kind + parent per element)
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form/trail,depth,tried
+2026-12-15T22:57:03Z,claude/carry,fork:carry-conversation-form/trail,evidence,branch:claude/carry
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet,label,Thought packet alone
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet,depth,tried
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet,evidence,branch:claude/carry
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet-plus-trail,label,"Packet on top of the element trail, sender's own words kept for corrections"
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet-plus-trail,depth,sketched
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet-plus-trail,evidence,branch:claude/carry
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form,chose,packet-plus-trail
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form,why,"t2: trail retells as well as the transcript at 59% of the words; packet alone confabulates a journey. t3: no form predicted Will's correction, so corrections must travel in his own words"
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form,status,chosen
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet-plus-trail,verdict,chosen
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/packet,verdict,data
+2026-12-15T22:57:04Z,claude/carry,fork:carry-conversation-form/transcript,verdict,saved

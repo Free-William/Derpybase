@@ -30,16 +30,58 @@ What got lost:
 Possible gains (said back but never sent; only gains once the sender agrees):
 
 - raw/sonnet: 'Thoughts?' is a real request to push back and contribute, not agree (ask Will)
-- raw/haiku: Thought packets for fuzzy ideas: open question, confidence, unexplored branches, passed between steps or agents (ask Will)
+- raw/haiku: Thought packets for fuzzy ideas: open question, confidence, unexplored branches, passed between steps or agents (confirmed by Will 22:52Z (main))
 - raw/haiku: Wander with checkpoints: branch broadly, then a compression step back into something a person can act on (ask Will)
 - raw/haiku: Unsure whether 'self-directed' means the AI picks its own goals or only its own paths to goals we set (ask Will)
-- map/sonnet: Round trips: the receiver reflects back, the sender corrects, and the correction trail becomes the payload (ask Will)
+- map/sonnet: Round trips: the receiver reflects back, the sender corrects, and the correction trail becomes the payload (confirmed by Will 22:52Z (main))
 - map/sonnet: Hand over a map plus a wandering budget; the receiver reports where it went (ask Will)
-- map/sonnet: His own human-to-human talk is a baseline and a subject of study, not only the AI case (ask Will)
+- map/sonnet: His own human-to-human talk is a baseline and a subject of study, not only the AI case (confirmed with condition by Will 22:52Z: only once broken into basic conversational elements an AI can follow and branch off)
 - map/haiku: Notice when he is only going through the motions (rote transfer) (ask Will)
 - map/haiku: Give a receiver the territory plus a goal and see whether it generates its own next asks (extends terrain trees) (ask Will)
 - spec/sonnet: Handoffs fail quietly because the receiver misreads, not because information is missing (ask Will)
 - spec/haiku: A check per payload shape: instruction restated, tree lists branches chosen, collection summarised and spot-checked on samples (ask Will)
+
+## Trial t2: The whole conversation so far (e01-e23): can a receiver retell the journey, not just the end?
+
+| Form | Receiver | Landed | Share | Words sent |
+|---|---|---|---|---|
+| packet | sonnet | 17 of 24 | 71% | 199 |
+| trail | haiku | 22.5 of 24 | 94% | 572 |
+| trail | sonnet | 24 of 24 | 100% | 572 |
+| transcript | sonnet | 24 of 24 | 100% | 975 |
+
+Mode the form put the receiver in: trail/sonnet explorer; trail/haiku explorer; packet/sonnet confabulated journey; transcript/sonnet explorer
+
+Bias: Same Opus session drew the elements, the packet and the key, and scored. The packet's taste field names the scoring idea.
+
+What got lost:
+
+- **J1** The journey began with older linguistics and engineered-language work, with LLMs read as evidence those ideas were right (not as alive) (missed by packet/sonnet)
+- **J2** The sender narrowed the focus to moving what's in one head into another (away from the linguistics history and the alive question) (missed by packet/sonnet)
+- **J3** Programming languages were reframed as the same attempt (missed by packet/sonnet)
+
+Possible gains (said back but never sent; only gains once the sender agrees):
+
+- trail/sonnet: Hand a correction trail plus a thought packet to fresh receivers, ask them to continue and branch, and score whether the branches stay in the intended territory (ask Will)
+- trail/haiku: Test whether corrections actually raise the rebuild score (corrected trail vs uncorrected) (ask Will)
+- packet/sonnet: A/B the packet with and without the correction trail to isolate the trail's value (ask Will)
+- transcript/sonnet: Decompose a real conversation, let a fresh model continue it, and compare its branches with what Will actually said next (run as t3 (predict-the-next-turn))
+
+## Trial t3: Predict Will's next turn from the record cut before it (e01-e21)
+
+| Form | Receiver | Landed | Share | Words sent |
+|---|---|---|---|---|
+| trail | haiku | 4.5 of 11 | 41% | 524 |
+| trail | sonnet | 3 of 11 | 27% | 524 |
+| transcript | sonnet | 6 of 11 | 55% | 940 |
+
+Bias: One turn, three receivers: an anecdote, not a rate. Ground truth is Will's real message, so the key itself is unbiased.
+
+What got lost:
+
+- **P2** Will picks thought packets as a main idea (missed by trail/sonnet)
+- **P3** Will ranks human conversations below the other two, as conditional or secondary (missed by trail/sonnet, trail/haiku, transcript/sonnet)
+- **P4** His condition: conversations only once broken into basic elements an AI can follow and branch off (missed by trail/sonnet, trail/haiku, transcript/sonnet)
 
 ## Seams we already have
 

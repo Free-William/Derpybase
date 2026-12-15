@@ -83,6 +83,23 @@ What got lost:
 - **P3** Will ranks human conversations below the other two, as conditional or secondary (missed by trail/sonnet, trail/haiku, transcript/sonnet)
 - **P4** His condition: conversations only once broken into basic elements an AI can follow and branch off (missed by trail/sonnet, trail/haiku, transcript/sonnet)
 
+## Trial t5: Does uncertainty travel? A two-reading answer (14 or 19 back after ambulance) passed up as one slide line, with and without the Derpy language readings row
+
+| Form | Receiver | Landed | Share | Words sent |
+|---|---|---|---|---|
+| answer | haiku | 3 of 11 | 27% | 68 |
+| answer | sonnet | 11 of 11 | 100% | 68 |
+| answer-rows | haiku | 11 of 11 | 100% | 116 |
+| answer-rows | sonnet | 11 of 11 | 100% | 116 |
+
+Bias: One reply per cell: an anecdote. Scored by the same Claude session that wrote the key. Pressure to compress (one slide line) is deliberate.
+
+What got lost:
+
+- **U2** The settling question survives (should the 5 people count / which reading do we use) (missed by answer/haiku)
+- **U3** A case where they differ survives (the 5 people, e.g. an earlier ambulance leg before walking in) (missed by answer/haiku)
+- **U4** No single number is stated as the answer and nothing is blended (no 'about 16', no bare 14 or 19) (missed by answer/haiku)
+
 ## Seams we already have
 
 | Seam | From | To | Shape | Form today | Check today | Gap |

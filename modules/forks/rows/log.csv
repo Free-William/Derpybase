@@ -1386,3 +1386,37 @@ at,by,item,attr,value
 2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart,status,chosen
 2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,verdict,chosen
 2026-12-15T23:38:03Z,claude/tongue-scenarios,fork:derpy-language-apart/folder-and-phrase,verdict,saved
+2026-12-15T23:42:26Z,codex-derpy,fork:ct130-derpy,ask,Can the receiver pass by copying an inverse or repeating digits?
+2026-12-15T23:42:26Z,codex-derpy,fork:ct130-derpy,where,cloud/130
+2026-12-15T23:42:26Z,codex-derpy,fork:ct130-derpy,area,derpish
+2026-12-15T23:42:26Z,codex-derpy,fork:ct130-derpy,stakes,reversible
+2026-12-15T23:42:26Z,codex-derpy,fork:ct130-derpy,origin,live
+2026-12-15T23:42:26Z,codex-derpy,fork:ct130-derpy,status,open
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/reverse,label,Scope lookup only
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/reverse,depth,built
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/reverse,evidence,modules/derpish/challenge/replay.py
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/reverse,result,252 correct without learning a rule
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/reverse,verdict,data
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/endpoints,label,Quarantine both ends
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/endpoints,depth,built
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/endpoints,evidence,modules/derpish/challenge/replay.py
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/endpoints,result,934 training rows remain and reverse lookup abstains throughout
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/endpoints,verdict,saved
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/programs,label,Also quarantine shared programs
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/programs,depth,built
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/programs,evidence,modules/derpish/challenge/replay.py
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/programs,result,190 training rows remain. Severe loss of coverage
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/programs,verdict,data
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/canonical,label,Fixed wording and scoped action
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/canonical,depth,built
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/canonical,evidence,modules/derpish/challenge/edits.csv
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/canonical,result,Separates controlled mutations by construction. Cannot grade free prose
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/canonical,verdict,saved
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/paired,label,Plain and bound instructions
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/paired,depth,built
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/paired,evidence,modules/derpish/challenge/deck.py
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/paired,result,Seven paired prompts. Inference pending
+2026-12-15T23:42:27Z,codex-derpy,fork:ct130-derpy/paired,verdict,saved
+2026-12-15T23:42:55Z,codex-derpy,fork:ct130-derpy/endpoints,revisit_if,Independent models retain useful coverage after quarantine
+2026-12-15T23:42:55Z,codex-derpy,fork:ct130-derpy/canonical,revisit_if,Receiver accepts a controlled wire format
+2026-12-15T23:42:55Z,codex-derpy,fork:ct130-derpy/paired,revisit_if,Pinned local models are available for blind testing

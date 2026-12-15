@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Slices of Common Tongue as training pairs for small models (EXPERIMENT).
+"""Slices of Derpy as training pairs for small models (EXPERIMENT).
 
 Each small model learns the shared core plus the slice for its own scopes, so models stay distinct but speak the
-same tongue (and the same tongue as whichever model speaks for everyone, such as Hearth's). Every pair is exact,
+same language (and the same language as whichever model speaks for everyone, such as Hearth's). Every pair is exact,
 because it comes from the round trip: the sentence parses back into the row, so a model's answer can be checked
 the same way (did it write a sentence that reads back as the right row?).
 
@@ -25,7 +25,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import common_tongue as ct  # noqa: E402
+import derpy_language as ct  # noqa: E402
 import scenarios as scn  # noqa: E402
 
 OUT = os.path.join(HERE, "views", "slices")
@@ -78,7 +78,7 @@ def scope_pairs(T, scope):
 
 
 def build(T=None, out=OUT):
-    T = T or ct.Tongue()
+    T = T or ct.Language()
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "core.jsonl"), "w", encoding="utf-8") as f:
         for w, r in sorted(T.words.items()):

@@ -1,8 +1,8 @@
 scope,term,means,source
 ,row,"One line of a table: one thing, with a value for each field.",spec (tall rows)
 ,field,"A named part of a row, such as the day cover starts.",spec
-,program,"A named list of steps, kept as rows, that gives an answer. Its words are the same as its steps.",modules/common-tongue
-,it,The one thing a program is working on just now.,modules/common-tongue
+,program,"A named list of steps, kept as rows, that gives an answer. Its words are the same as its steps.",modules/derpy-language
+,it,The one thing a program is working on just now.,modules/derpy-language
 healthcare,healthcare,"Care for people who are ill or hurt, and the money paid for it.",scenario/freeze-decisions-stage-a.md
 healthcare,health plan,A group that pays for the care of the people it covers.,scenario
 healthcare,state program,A health plan run by the state.,scenario

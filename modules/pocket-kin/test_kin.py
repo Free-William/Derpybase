@@ -68,7 +68,7 @@ class Scorer(unittest.TestCase):
                 self.assertGreaterEqual(r["A1_named_right"], 3 * r["A1_chance"], r)
 
     def test_distinct_areas_show_through(self):
-        # members whose Common Tongue area is theirs alone are named above chance from area sentences only;
+        # members whose Derpy language area is theirs alone are named above chance from area sentences only;
         # the three healthcare members share one set of programs and are not (README: the known collision)
         got = {r["member"]: r["A1_named_right"] for r in self.pick("tongue")}
         self.assertGreaterEqual(got["ember-pocket"], 6)

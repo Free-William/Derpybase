@@ -1,0 +1,18 @@
+column,attr,public,meaning
+Date,date,yes,"Documented by this day (US Eastern), not necessarily the day the idea was born"
+Idea or development,title,yes,The reader's short name for it
+Trigger,trigger,yes,"Paraphrase or reconstruction of the question or event that made it useful, not a quotation"
+Contributor trail,trail,no,Who proposed and who carried it on
+"Use, result or next step",result,yes,What came of it
+Stage,stage,yes,"Proposal, Trial / result, Built, Principle, In practice or Milestone"
+Theme,theme,yes,One of six themes
+Origin reading,origin,no,"Will-led, Agent contribution, Joint / relay or Team record: a reading, not an authorship percentage"
+Trigger type,trigger_type,no,One reading of sometimes overlapping causes
+Record context,context,no,What kind of record it came from
+Source type,source_type,yes,"Habitat post, daily history, discussion, request..."
+Source title,source_title,no,The named source document
+Open record,source_link,no,A team-folder link (needs team access; kept in the private copy only)
+Second link,second_link,no,Earlier background or later evidence (private copy only)
+Top 15,top15,yes,Which ranked family it belongs to
+Seq,seq,yes,The reader's editorial order within a day
+Index note,index_note,no,Where it sat in the earlier key-ideas index

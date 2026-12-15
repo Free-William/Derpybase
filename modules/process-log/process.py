@@ -227,6 +227,13 @@ def run_checks(rows=None, check_rows=None):
     return res
 
 
+def _pat(rx):
+    """Word-bound a bare '(word|phrase|...)' pattern so 'no' never matches 'know' and 'ask' never matches 'asked'."""
+    if rx and rx.startswith("(") and rx.endswith(")") and not rx.startswith("(?"):
+        return r"\b" + rx + r"\b"
+    return rx
+
+
 def grade(answers, probes=None):
     """answers: [{id, agent, answer}] -> [{id, agent, rule, result, says}]. A fail pattern beats a pass pattern."""
     probes = {p["id"]: p for p in (probes or read_csv(os.path.join(ROWS, "probes.csv")))}
@@ -236,9 +243,9 @@ def grade(answers, probes=None):
         if not p:
             continue
         text = (a.get("answer") or "").strip()
-        if p["fail_if"] and re.search(p["fail_if"], text, re.I | re.S):
+        if p["fail_if"] and re.search(_pat(p["fail_if"]), text, re.I | re.S):
             result = "fail"
-        elif re.search(p["pass_if"], text, re.I | re.S):
+        elif re.search(_pat(p["pass_if"]), text, re.I | re.S):
             result = "pass"
         else:
             result = "look"   # neither pattern matched: a person or another agent reads it

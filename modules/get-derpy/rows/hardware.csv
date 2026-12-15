@@ -1,0 +1,6 @@
+id,memory_gb_from,memory_gb_to,local_models,what_to_expect,suggest
+H0,0,8,"Savant only (no download); qwen3.5:0.8b if they want a real model","Studio's ask box works on rules plus Savant; fine for small questions. Skip Derpy in a box.","O1, O2, O4, O5, O6 (Savant)"
+H1,8,16,"qwen3.5:4b, gemma3:4b or phi4-mini (2 to 3 GB each)","A small model answers simple questions and explains rules; a cloud AI still helps on hard plans.","O5, O6, O9"
+H2,16,32,"qwen3.5:9b, gemma3:12b, phi4 or qwen3:14b (6 to 10 GB)","A mid-size model handles most ask-box plans; Derpy in a box brings a local model along.","O5, O6, O9"
+H3,32,64,"gpt-oss:20b, qwen3:30b-a3b or gemma3:27b (13 to 20 GB)","Large open models; most routine work stays local and the cloud AI is a gap-filler.","O5, O6, O9, O10"
+H4,64,,"llama3.3:70b or gpt-oss:120b (40 to 65 GB)","Room to run the biggest open models, and to be the computer that runs local models for the others.","O5, O6, O9, O10"

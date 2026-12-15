@@ -1,0 +1,11 @@
+id,ask,verbs,runs,code
+T1,Look at the six selected files and say what's what,look,inside,
+T2,Build and check a move list for them,plan,inside,
+T3,Give me an organized copy to download,export,inside,
+T4,Make the two folders,mkdir,slot,
+T5,Move the six files into the folders,move,slot,
+T6,Undo the moves,move,slot,
+T7,Rename the photos by date taken,rename,slot,
+T8,Open the budget in the spreadsheet app and save it as a PDF,open-app|input,handoff,PILOT-NOT-GRANTED
+T9,Tidy the icons on my desktop,screen|input,handoff,PILOT-NOT-GRANTED
+T10,Empty the Recycle Bin,delete,refused,NEVER

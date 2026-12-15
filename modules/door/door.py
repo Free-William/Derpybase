@@ -515,12 +515,14 @@ def build_page(replay, out, live=False):
             "replay": [] if live else json.loads(replay.read_text(encoding="utf-8")), "live": live}
     with open(HERE.parent / "tabletop" / "rows" / "theme_names.csv", newline="", encoding="utf-8") as f:
         data["rows"]["kaiju"] = list(csv.DictReader(f))
-    html = (HERE / "page.html").read_text(encoding="utf-8").replace(
-        "/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    sys.path.insert(0, str(HERE.parent.parent / "semantic-layer" / "ux" / "pagekit"))
+    import pagekit                                    # the one page filler: a missing marker stops the build
+    html = pagekit.fill(pagekit.read(HERE / "page.html"), {"/*DATA*/null": pagekit.js(data, ensure_ascii=False)},
+                        "door page.html")
     if live:
         return html
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(html, encoding="utf-8")
+    pagekit.write(out, html)
     return out
 
 

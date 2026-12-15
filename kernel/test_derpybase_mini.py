@@ -78,6 +78,39 @@ def test_undefined_attribute_refuses_whole_unit():
 
 
 # 2. Types: malformed values refuse; the dictionary refuses unsupported types; a term needs a meaning AND a type.
+def test_lock_at_time_check():
+    """Probe the write reservation at the time check without depending on the process scheduler."""
+    import os, sqlite3, tempfile
+    from contextlib import closing
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "lock.db")
+        with closing(db.connect(path)) as conn, closing(sqlite3.connect(path, timeout=0)) as other:
+            dictionary_batch(conn)
+            db.stage(conn, "lock", [row("l", "cust:x", "status", "OPEN")])
+            original = db._time_problem
+            blocked = []
+
+            def probe(writer, at):
+                problem = original(writer, at)
+                try:
+                    other.execute("BEGIN IMMEDIATE")
+                except sqlite3.OperationalError as exc:
+                    blocked.append("locked" in str(exc).lower())
+                else:
+                    other.rollback()
+                    blocked.append(False)
+                return problem
+
+            with patch.object(db, "_time_problem", probe):
+                db.admit(conn, "lock", "2026-02-01T00:00Z")
+            check("another writer cannot reserve the file after the clock check", blocked == [True], str(blocked))
+            other.execute("BEGIN IMMEDIATE")
+            check("the same writer can reserve the file after commit", other.in_transaction)
+            other.rollback()
+
+
 def test_types():
     conn = fresh()
     db.stage(conn, "b2", [row("r1", "cust:aster", "last_order", "June-ish")])

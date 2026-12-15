@@ -88,7 +88,7 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
+        for f, local in (("derpy.py", {"extras", "connect", "door"}), ("extras.py", {"io_core"}),
                          ("connect.py", {"switchboard", "voices", "majordomo", "mirror"}),
                          ("mirror.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
@@ -1162,6 +1162,26 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(s, 200)
         self.assertIn(b'content="test-token-123"', d)
         self.assertNotIn(b"__DERPY_TOKEN__", d)
+
+    def test_the_little_door_page_and_stop(self):
+        import shutil
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+        s, d = self.req("GET", "/door/?t=" + derpy.Home.token, token=False)
+        self.assertEqual(s, 200)
+        self.assertNotIn(b"__DERPY_TOKEN__", d)
+        self.assertIn(b'"live": true', d)
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st["installed"])                                  # a client install: no door at all
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
+        door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("personal")
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": True})[1])
+        self.assertTrue(st["offer"]["stopped"])
+        self.assertEqual(st["events"][-1]["state"], "stop")
+        self.assertEqual(st["events"][-1]["agent"], "owner-home")
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True}, token=False)[0], 401)   # a page can't
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": False})[1])
+        self.assertFalse(st["offer"]["stopped"])
 
     def test_status_lists_pieces_and_checks(self):
         s, d = self.req("GET", "/api/status")

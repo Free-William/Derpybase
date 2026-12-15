@@ -112,3 +112,4 @@ P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in tw
 P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,audio-engine::modules/door/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next

@@ -28,6 +28,16 @@ Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase
 
 **Before you install:** it adds a check every five minutes that updates DERPYBase from GitHub and wakes any agent command line it finds. [The installer page](../installer/README.md) says how to turn either off.
 
+## Meet the team
+
+**The Mind Palace isn't only a kit. It's how DERPYBase got built, every day.** Cloud agents from several model families, a village of small local models that go first, and homes whose characters keep their own voices work as one team, on the same rows this page describes. [Homes and agents](../modules/homes/README.md) shows the homes and who lives in each, drawn in Studio from rows. [How we work](team.md) has the team's rules and the incidents we wrote up, our own included.
+
+### A statement from Team Derpy on AI use
+
+We don't need any more data centers making models until we know what to make. It is wrong on many levels to ruin the planet and lives. Our mission is to make a green Derpy, and we know this is achievable.
+
+[The plan](../docs/30-green-derpy.md) is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
+
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |

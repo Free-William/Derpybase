@@ -1,8 +1,8 @@
 # DERPYBase features: Team & AI
 
-How the assistants work, remember and check each other. 6 features, each with its full clip. [Back to the whole gallery](README.md#team--ai).
+How the assistants work, remember and check each other. 8 features, each with its full clip. [Back to the whole gallery](README.md#team--ai).
 
-[Switchboard](#the-switchboard-the-village) · [Two boxes, one store](#two-boxes-one-store) · [Process and memory](#ai-process-and-memory) · [Overlapping checkers](#how-hard-work-gets-checked) · [The story so far](#the-story-so-far) · [Evidence ladder](#status-as-an-evidence-ladder)
+[Switchboard](#the-switchboard-the-village) · [Two boxes, one store](#two-boxes-one-store) · [Process and memory](#ai-process-and-memory) · [Work as slices and trees](#slices-and-their-trees) · [Typed: the process trees](#slices-and-their-trees-built-from-a-sentence) · [Overlapping checkers](#how-hard-work-gets-checked) · [The story so far](#the-story-so-far) · [Evidence ladder](#status-as-an-evidence-ladder)
 
 ## The switchboard: the village
 
@@ -39,6 +39,34 @@ An assistant works as a visible pipeline: it writes down which sources it may us
 Built with: An illustration, hand-built.
 
 Read more: [DERPYBase in brief: How an AI should work with DERPYBase (spec 15, Part E)](../../DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e) · added 2026-12-02
+
+## Slices and their trees
+
+> **In review, [PR 348](https://github.com/Free-William/Derpybase/pull/348).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/process-forest.gif" width="720" alt="Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.">
+
+**Fifteen slices of work grow as lanes, each decision recorded with decision forks sprouting a small tree of the options it named, tried, built or shipped. The slices drop into master through their pull requests, other families' checks and our human's go; then a later step asks the forest which roads changed later and which saved roads wait on work that has since landed.**
+
+A form on the hybrids bench drawn from the team's own rows: the decision-forks log (56 decisions, 161 options) plus two small tables of slices and waits in semantic-layer/ux/rows/process. Taken roads are blue, saved roads are dashed orange with the reason to come back, and a later step reads them instead of starting cold. Nothing in the picture is typed in by hand.
+
+Built with: Studio's Hybrids tab, in the Tinkerer work style: Show me how, then Present and Build it.
+
+Read more: [Decision forks](../../modules/forks/README.md) · added 2026-12-15
+
+## Slices and their trees, built from a sentence
+
+> **In review, [PR 348](https://github.com/Free-William/Derpybase/pull/348).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/build-forest.gif" width="720" alt="Someone types &quot;show how the team works: slices of work and the trees they grew&quot;, then &quot;same but only the saved roads, up to the joins&quot;, then &quot;same but up to later steps, finding roads waiting on other work&quot;, and the sentence snaps to match each time.">
+
+**Someone types "show how the team works: slices of work and the trees they grew", then "same but only the saved roads, up to the joins", then "same but up to later steps, finding roads waiting on other work", and the sentence snaps to match each time.**
+
+The words are planned in the page, with no language model, and the step list says which word set which piece. The last ask finds the three saved roads in one slice whose reason to come back named two other slices that have since joined master.
+
+Built with: Studio's Hybrids tab, in the Cockpit work style: a typed sentence.
+
+Read more: [Decision forks](../../modules/forks/README.md) · added 2026-12-15
 
 ## How hard work gets checked
 

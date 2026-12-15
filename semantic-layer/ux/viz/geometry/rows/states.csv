@@ -1,0 +1,8 @@
+state,treatment,why
+ok,draw,"A value: drawn."
+zero,draw,"Confirmed zero: drawn at zero, never hidden."
+partial,badge,"Drawn, with the ⏸ badge at the mark's anchor: held chains are not in it."
+immature,hatch,"Drawn translucent with dots over it: it compares against an incomplete period."
+none,ring,"No eligible result: a hollow ring in the strip under the plot, never a mark at zero and never a rank."
+unknown,ring,"A source said unknown: treated like no result, with its own words in the tooltip."
+suppressed,skip,"A small cell: never drawn (the engine already refuses restricted dimensions outside the crosstab and map)."

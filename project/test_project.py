@@ -393,6 +393,14 @@ def test_15_the_ladder_draws_what_the_rows_say():
           stance_batches == {"11-stance"}, str(sorted(stance_batches)))
 
 
+
+def test_16_short_withheld_prose_is_caught():
+    """Blind review run 2, finding 14: withheld text under 24 characters was never checked for leaks."""
+    check("short withheld prose is caught as whole words", bp._appears("fire the vendor", "Note: fire the vendor today."))
+    check("but not inside a longer word", not bp._appears("fire the vendor", "Note: fire the vendors today."))
+    check("a short single token (a file name) is a pointer, not prose", not bp._appears("STATUS.md", "see STATUS.md"))
+    check("long text still matches anywhere", bp._appears("x" * 30, "a" + "x" * 30 + "b"))
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

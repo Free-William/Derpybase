@@ -53,6 +53,6 @@ project/                   the project itself as rows: a generated status page, 
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal | [Playground](playground.md) |
 | [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [AI improvement](ai.md), [Portable](portable.md) |
 | [Installer and Derpy Home](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio | [Portable](portable.md) |
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 145 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
 | [Report Workshop](../starters/report-workshop.md) | Requirements, SQL and mockups to a semantic layer and dashboards | [Connect](connect.md) |
 <!-- parts:end -->

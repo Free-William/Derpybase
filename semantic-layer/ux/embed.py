@@ -149,6 +149,12 @@ FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': f
 
 if __name__ == '__main__':
     page = build('app.html', 'studio_slots.csv', FNS, 'studio.html')  # before opening studio.html: the hybrids read the old one
-    write('studio.html', page)
+    write('studio.html', page)  # pagekit.write forces newline='\n' so Windows builds match Linux/macOS
     # The Power BI / Tableau tab: compile the model just embedded and put the downloads and receipts in the page.
     subprocess.run([sys.executable, os.path.join('..', '..', 'kernel', 'bi_demo.py'), 'studio-payload', 'studio.html'], check=True)
+    # Guarantee LF line endings survive post-processing on Windows (prevents CRLF breaking JS mutation anchors).
+    with open('studio.html', 'rb') as f:
+        raw = f.read()
+    if b'\r\n' in raw:
+        with open('studio.html', 'w', encoding='utf-8', newline='\n') as f:
+            f.write(raw.decode('utf-8').replace('\r\n', '\n'))

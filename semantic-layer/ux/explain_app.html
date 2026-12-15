@@ -127,8 +127,8 @@ body.snap .skit .chip .skit-lab{max-width:260px;overflow:hidden;text-overflow:el
   </section>
 
   <section id="gate">
-    <h2><span class="n">3</span>The gate: four checks, and a hold when one fails</h2>
-    <p class="say">Every staged value has to pass four checks before it joins the store: it <b>parses</b> as its type, it's <b>in its domain</b>, a <b>blank has a declared meaning</b>, and the <b>sources agree</b>. A value's sockets are the checks it passed in the real kernel run. A value with a missing socket can't snap into the store. DERPYBase doesn't guess; it holds the value with a code and a reason. A decision on the record, the same choices the Curate tab re-runs, can fill that socket. Take the decision out and its values walk back to the holds.</p>
+    <h2><span class="n">3</span>Why a value is held</h2>
+    <p class="say">Each socket shows a check the value passed in the kernel run. Try moving a held value into the store to see which check it failed. A matching decision can release it. Remove that decision and the value returns to the holds. If a coverage period ends before it starts, the source must correct the dates.</p>
     <p class="how">Try: drag a red value from Held to “Into the store”. Then snap a decision in and watch its values move.</p>
     <div id="b-gate"></div>
     <div class="skit-out" id="o-gate"></div>
@@ -415,7 +415,7 @@ const BOARDS = window.BOARDS = {};
 
 // ======================================================================= 3. the gate
 (function(){
-  const G = D.gate, CHECKS = [['parses', 'Parses'], ['domain', 'In its domain'], ['blank', 'Blank has a meaning'], ['agree', 'Sources agree']];
+  const G = D.gate, CHECKS = G.checks;
   const values = [...G.holds.map(h => ({...h, held: true})), ...G.pre.map(h => ({...h, held: true, intake: true})), ...G.admitted.map(a => ({...a, held: false}))];
   const pieces = {};
   values.forEach((v, i) => {
@@ -427,7 +427,7 @@ const BOARDS = window.BOARDS = {};
   });
   const decs = [...new Set(values.map(v => v.release).filter(Boolean))];
   decs.forEach(d => pieces['d_' + d] = {label: G.adjustments[d], rail: 'dec', hue: HUE.dec, tip: 'A decision on the record: ' + G.adjustments[d]});
-  const passes = (id, st) => SnapKit.teethOf(spec, id, st).length === 4;
+  const passes = (id, st) => SnapKit.teethOf(spec, id, st).length === CHECKS.length;
   const humane = v => ({
     'HOLD-UNKNOWN-CODE': `“${v.value}” isn't one of the values ${v.attr} is allowed to take (${(G.terms[v.attr] || {}).allowed || 'declared domain'}).`,
     'HOLD-BLANK': `${v.attr} came in blank, and nobody has said what a blank means for it.`,
@@ -437,7 +437,7 @@ const BOARDS = window.BOARDS = {};
   function fit(id, rail, st){
     const P = pieces[id];
     if (rail !== 'store') return {ok: true};
-    if (passes(id, st)) return {ok: true, forecast: 'passes all four checks'};
+    if (passes(id, st)) return {ok: true, forecast: 'passes all checks'};
     const v = P.value, fixes = [];
     if (v.release) fixes.push({label: `Snap in the decision: ${G.adjustments[v.release]}`, apply: s => { if (!s.dec.includes('d_' + v.release)) s.dec.push('d_' + v.release); s.store.push(id); }});
     if (!st.held.includes(id)) fixes.push({label: 'Keep it held, with its reason', go: !v.release, apply: s => { s.held.push(id); }});
@@ -451,11 +451,11 @@ const BOARDS = window.BOARDS = {};
     return '';
   }
   const spec = {name: 'Gate board', toothWords: {tab: 'needs', socket: 'passed'}, keyLabel: 'A socket is a check the value passed', slots: CHECKS.map(([id, label]) => ({id, label})),
-    rails: [{id: 'store', kw: 'Into the store', kind: 'socket', empty: 'values that pass all four checks'},
+    rails: [{id: 'store', kw: 'Into the store', kind: 'socket', empty: 'values that pass all checks'},
             {id: 'held', kw: 'Held', what: 'with a code and a reason', kind: 'socket', empty: 'nothing held'},
             {id: 'dec', kw: 'Decisions', what: 'on the record', kind: 'plain', flex: '1 1 100%', empty: 'none yet: snap one in to release its holds'}],
     pieces, tray: Object.keys(pieces), trayLabel: 'Staged values and decisions',
-    // starts where the kernel left it: admitted values in the store, the 13 holds held. Drag a held one to the store to see why not
+    // starts where the kernel left it: admitted values in the store, all holds still held. Drag a held one to the store to see why not
     state: {store: Object.keys(pieces).filter(id => pieces[id].rail === 'store' && !pieces[id].value.held), held: Object.keys(pieces).filter(id => pieces[id].rail === 'store' && pieces[id].value.held), dec: []},
     fit, tooth, onChange: draw,
     // take a decision out and the values it let in walk back to the holds; a decision in releases its held values

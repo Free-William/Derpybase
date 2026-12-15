@@ -53,6 +53,7 @@ Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase
 | [Installer and Derpy Home](../installer/README.md) | No account, no cloud: drop a file, approve what it means, see it in Studio |  |
 | [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Studio](studio.md) |
 | [Fleet](../modules/fleet/README.md) | Linux VMs the boxes make, run and take down, as rows |  |
+| [The little door](../modules/door/README.md) | Agents stay in their container; one owner-signed file step at a time reaches your PC through a mail slot |  |
 <!-- parts:end -->
 
 **Try it:** paste [the portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from, or run the [installer](../installer/README.md).

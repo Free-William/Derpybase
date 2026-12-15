@@ -1,0 +1,5 @@
+id,kind,severity,says,why
+A1,cycle_member,error,Group membership (member_of) contains a cycle,Circular group nesting hides effective principals and breaks hierarchy assumptions
+A2,cycle_reports,error,Management tree (reports_to) contains a cycle,A reports_to cycle silently grants mutual visibility under op=under
+A3,shadowed_allow,warn,An approved allow rule is completely shadowed by an unconditional approved deny rule,Dead allow rules mislead auditors about effective access
+A4,dangling_principal,warn,A rule/col/grant references an unknown principal or unless group,Typos in principal or unless ids silently fail to match

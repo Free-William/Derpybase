@@ -98,7 +98,7 @@ What got lost:
 | S09 | a person's next asks | blind answerer | tree | terrain node + ASK.md | sealed forecast vs finds | already scores late finds: closest thing we have to gain |
 | S10 | options weighed | later reader | tree | fork rows | seals; K1-K8 | why is free text |
 | S11 | ways of working | situation | collection | Deck cards x situations | trials | cards don't say which form they pass ideas in |
-| S12 | plain English | engine | point | Common Tongue program | round trip T3 | the strongest check we have: English and rows rebuild each other |
+| S12 | plain English | engine | point | Derpy language program (was Common Tongue) | round trip T3 | the strongest check we have: English and rows rebuild each other |
 | S13 | requirements + SQL | semantic layer | collection | Report Workshop | tie-outs | requirements to rows is the Tableau-staging seam |
 | S14 | Tableau/Power BI layer | our rows and back | collection | .tds/.pbiviz import/export | values match in the desktop tools | meaning round-trips; captions and intent not scored |
 | S15 | a column | its meaning | point | proposed link, origin inferred | person approves | the original seam: proposed until approved |

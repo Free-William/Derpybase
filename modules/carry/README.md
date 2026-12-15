@@ -52,6 +52,8 @@ Will picked **correction trails** and **thought packets** as the main ideas, and
 
 What t3 suggests: **the sender's corrections are the elements a receiver can't infer.** They are the most information-dense part of a conversation, which is why a correction trail is worth carrying. A trail that keeps the corrections lets the next receiver follow the same journey and branch off it instead of guessing.
 
+Naming: Common Tongue was renamed the Derpy language on 2026-12-15 (modules/derpy-language). Rows use the new name; trial records, forms and replies keep the words as they were sent.
+
 ## Status
 
 Proposed. First pass, three trials. The seam inventory was drawn from project memory and the repository by one session and isn't checked by a second.

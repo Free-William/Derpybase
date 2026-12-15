@@ -1260,3 +1260,46 @@ at,by,item,attr,value
 2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,verdict,chosen
 2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/porch,revisit_if,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there
 2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/postbox,revisit_if,Same box experiment; Postbox may suit a client or night-time desk better
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,ask,How should Common Tongue explore a business or game problem?
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,where,branch:claude/tongue-scenarios
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,area,tongue
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,stakes,reversible
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,status,open
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/breadth-first,label,"Try every allowed move from every state, shortest first; keep the whole tree, the plans and why each branch stopped"
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/breadth-first,depth,built
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/breadth-first,evidence,branch:claude/tongue-scenarios
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/breadth-first,result,"pantry: 148 states, 1 distinct best plan; rain jars: 85 states, 6-move plan equals a separate solver"
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/best-first,label,"Expand the cheapest state first (cost-ordered), stopping at the first goal"
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/best-first,depth,named
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/best-first,result,finds one best plan faster but throws away the runners-up people may prefer
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/playouts,label,"Random playouts from each move, scored (Monte Carlo style), for games too big to search"
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/playouts,depth,named
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/model-proposes,label,A small model proposes the next moves; the rows check each one is allowed and score it
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/model-proposes,depth,named
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,chose,breadth-first
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,why,"Small problems first: everything tried is kept as rows, so people, small models and carry can read how the answer was found"
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search,status,chosen
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/breadth-first,verdict,chosen
+2026-12-15T23:05:51Z,claude/tongue-scenarios,fork:tongue-scenario-search/playouts,verdict,saved
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-scenario-search/playouts,revisit_if,a game whose tree is too big to search to the goal
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-scenario-search/model-proposes,verdict,saved
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-scenario-search/model-proposes,revisit_if,the small models trained on the slices can propose moves; the rows stay the gate
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-scenario-search/best-first,verdict,saved
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-scenario-search/best-first,revisit_if,trees get big and only the best plan matters
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,ask,What do small models learn Common Tongue from?
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,where,branch:claude/tongue-scenarios
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,area,tongue
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,stakes,reversible
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,status,open
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/round-trip-pairs,label,"Exact pairs from the round trip (sentence to row, row to sentence, situation to plan), one slice per scope plus the core"
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/round-trip-pairs,depth,built
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/round-trip-pairs,evidence,branch:claude/tongue-scenarios
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/round-trip-pairs,result,"625 read pairs, all read back exactly"
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/paraphrases,label,"A big model writes looser paraphrases of each sentence, checked by whether they still parse to the same row"
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/paraphrases,depth,named
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,chose,round-trip-pairs
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,why,"Every pair can be checked by the parser, so a small model's answers can be graded without a judge model"
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices,status,chosen
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/round-trip-pairs,verdict,chosen
+2026-12-15T23:05:52Z,claude/tongue-scenarios,fork:tongue-slices/paraphrases,verdict,saved
+2026-12-15T23:05:53Z,claude/tongue-scenarios,fork:tongue-slices/paraphrases,revisit_if,small models trained on exact pairs fail on people's own wording

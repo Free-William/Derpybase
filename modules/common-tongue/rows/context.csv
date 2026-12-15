@@ -26,3 +26,17 @@ healthcare/east calder/claim lines,from field,text,svc_from,R-LINE-DATES
 healthcare/east calder/claim lines,to field,text,svc_to,R-LINE-DATES
 healthcare/east calder/claim lines,amount field,text,paid,ec_claims_lines header
 healthcare/bluebonnet/claim lines/from 2025,amount field,text,paid_amount,"bb_claims_lines_2025Q1-Q3 header (paid_amt renamed, schema drift)"
+business/food pantry,start money,number,300,invented for the scenarios test
+business/food pantry,start helpers,number,4,invented for the scenarios test
+business/food pantry,start hours,number,2,invented for the scenarios test
+business/food pantry,start boxes,number,20,invented for the scenarios test
+business/food pantry,box price,number,50,invented for the scenarios test
+business/food pantry,boxes per buy,number,20,invented for the scenarios test
+business/food pantry,families per hour,number,15,invented for the scenarios test
+business/food pantry,families waiting,number,60,invented for the scenarios test
+business/food pantry,boxes per drive,number,15,invented for the scenarios test
+business/food pantry,helpers per hour,number,2,invented for the scenarios test
+business/food pantry,helpers per drive,number,1,invented for the scenarios test
+games/rain jars,big jar,number,5,invented for the scenarios test
+games/rain jars,small jar,number,3,invented for the scenarios test
+games/rain jars,rain wanted,number,4,invented for the scenarios test

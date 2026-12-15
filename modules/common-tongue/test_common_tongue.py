@@ -306,10 +306,81 @@ def t11_did_you_mean():
     shutil.rmtree(tmp)
 
 
+# ---------------------------------------------------------------------------------------------------- 12 scenarios
+def jars_reference(big, small, want):
+    """The two-jar puzzle solved again by plain breadth-first search, apart from the rows."""
+    from collections import deque
+    start, seen, q = (0, 0), {(0, 0): 0}, deque([(0, 0)])
+    while q:
+        b, s = q.popleft()
+        if b == want:
+            return seen[(b, s)]
+        pb, ps = min(b, small - s), min(s, big - b)
+        for n in ((big, s), (b, small), (0, s), (b, 0), (b - pb, s + pb), (b + ps, s - ps)):
+            if n not in seen:
+                seen[n] = seen[(b, s)] + 1
+                q.append(n)
+
+
+def t12_scenarios():
+    import scenarios as scn
+    r = scn.explore(T, "saturday at the pantry")
+    best = r["plans"][0]
+    ok(best["cost"] == 100 and sorted(best["moves"]) == ["buy boxes", "buy boxes", "open another hour", "open another hour"],
+       "food pantry: the cheapest plan buys two loads and opens two more hours, spending 100")
+    ok(len(r["plans"]) == 1 and r["found"] > 1,
+       "the %d orders of those moves, and plans with a wasted move, count as one choice" % r["found"])
+    w = scn.what_if(T, "saturday at the pantry", "families per hour", 20)
+    ok(w["changes"] and w["after"]["cost"] == 50 and "run a box drive" in w["after"]["moves"],
+       "what if each hour serves 20 families: the best plan changes to one box load, one more hour and two box drives, spending 50")
+    w2 = scn.what_if(T, "saturday at the pantry", "box price", 500)
+    ok(w2["after"] is None, "what if a load of boxes costs more than the money: no plan reaches the goal, and that is said, not guessed")
+    j = scn.explore(T, "measure the rain")
+    ok(len(j["plans"][0]["moves"]) == jars_reference(5, 3, 4) == 6,
+       "rain jars: the shortest plan is 6 moves, the same as the puzzle solved again apart from the rows")
+    stops = {n["stop"].split(" (")[0] for n in j["tree"] if n["stop"]}
+    ok(all(n["stop"] or n["goal"] or any(c["parent"] == n["node"] for c in j["tree"]) for n in j["tree"]) and "seen before" in stops,
+       "every branch of the tree either goes on, reaches the goal or says why it stopped (%s)" % ", ".join(sorted(stops)))
+    words = scn.say_plan(T, "measure the rain", j["plans"][0], j["start"])
+    ok(words.startswith("1. Fill the big jar (big 0 to 5).") and "big 5 to 4" in words,
+       "the plan is told in plain words, with what each move changed")
+    attrs = {r["attr"]: r["on"] for r in csv.DictReader(open(os.path.join(REPO, "modules", "forks", "rows", "attrs.csv")))}
+    fr = scn.fork_rows(r, "2026-12-15T00:00:00Z", "claude/test")
+    ok(fr and all(a in attrs for _, _, _, a, _ in fr), "the plans come out as decision-fork rows the forks log accepts")
+    jt = tongue.Tongue()
+    bad = [n for n in j["tree"] if n["state"] and not (0 <= n["state"]["big"] <= 5 and 0 <= n["state"]["small"] <= 3)]
+    ok(not bad, "no move ever overfills or empties a jar below zero, over all %d states tried" % len(j["tree"]))
+
+
+def t13_slices():
+    import tempfile
+    import json as js
+    import slices
+    out = tempfile.mkdtemp()
+    summary = slices.build(T, out)
+    n = bad = 0
+    for s in summary:
+        for line in open(os.path.join(out, s["file"]), encoding="utf-8"):
+            p = js.loads(line)
+            if p["task"] != "read":
+                continue
+            n += 1
+            prog = T.program(p["program"], p["scope"])
+            names = set(prog["takes"].split("|")) | {x["name"] for x in T.steps[(prog["program"], prog["scope"])]}
+            got = tongue.parse_step(T, prog, p["scope"], p["input"], names)
+            want = p["output"]
+            if ["%s = %s(%s)" % g for g in got] != [want]:
+                bad += 1
+    ok(n > 500 and bad == 0, "every one of %d sentence-to-row training pairs in the slices reads back exactly, so a small model's answer can be checked the same way" % n)
+    plans = [s for s in summary if s["scope"] in ("business/food pantry", "games/rain jars")]
+    ok(all(s["pairs"] > 0 for s in plans), "the business and game scopes each get their own slice, plan included")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
-              t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean):
+              t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
+              t12_scenarios, t13_slices):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

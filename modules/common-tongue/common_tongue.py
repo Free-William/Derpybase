@@ -51,6 +51,7 @@ def _csv(name, rows=ROWS):
 
 class Tongue:
     def __init__(self, rows=ROWS):
+        self.rows = rows
         self.words = {r["word"]: r for r in _csv("words.csv", rows)}
         self.programs = {(r["program"], r["scope"]): r for r in _csv("programs.csv", rows)}
         self.steps = {}
@@ -233,6 +234,12 @@ OPS = {
     "is_same": lambda r, a, b: a == b,
     "not_": lambda r, a: not a,
     "always": lambda r, x: True,
+    "plus": lambda r, a, b: a + b,
+    "minus": lambda r, a, b: a - b,
+    "times": lambda r, a, b: a * b,
+    "smaller_of": lambda r, a, b: min(a, b),
+    "at_least": lambda r, a, b: a >= b,
+    "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),
     "first_group": lambda r, g, a: {min(g): a} if g else {},
@@ -708,6 +715,9 @@ def build(T, out=os.path.join(HERE, "views")):
         w.writeheader()
         for r in nests(T):
             w.writerow(dict(r, nests="yes" if r["nests"] else "no"))
+    if out == os.path.join(HERE, "views"):
+        import slices
+        slices.build(T, os.path.join(out, "slices"))
 
 
 # ---------------------------------------------------------------------------------------------------- command line
@@ -754,7 +764,7 @@ def main(argv=None):
         return 1 if fails else 0
     elif a.cmd == "build":
         build(T)
-        print("wrote views/EXPLAIN.md and views/nests.csv")
+        print("wrote views/EXPLAIN.md, views/nests.csv and views/slices/")
     return 0
 
 

@@ -2986,8 +2986,28 @@
   "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 1000,
-  "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
   "pre": [
+   [
+    "eval",
+    "(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('tuck:'))localStorage.removeItem(k);HYBTAB.state.bench.setLook('rail')})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "click",
+    ".tk-rail [data-tk=forms]"
+   ],
+   [
+    "wait",
+    700
+   ],
    [
     "click",
     {
@@ -2997,11 +3017,11 @@
    ],
    [
     "wait",
-    1200
+    1400
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
    ],
    [
     "move",
@@ -3010,6 +3030,22 @@
    ]
   ],
   "steps": [
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    ".tk-rail [data-tk=key]"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "key",
+    "Escape"
+   ],
    [
     "wait",
     600
@@ -3025,7 +3061,7 @@
    ],
    [
     "wait",
-    900
+    3800
    ],
    [
     "click",
@@ -3043,8 +3079,21 @@
     }
    ],
    [
+    "move",
+    600,
+    960
+   ],
+   [
     "wait",
-    9500
+    12500
+   ],
+   [
+    "click",
+    ".fo-later[data-fact] circle"
+   ],
+   [
+    "wait",
+    2600
    ],
    [
     "move",
@@ -3052,7 +3101,7 @@
     40
    ]
   ],
-  "hold": 3200,
+  "hold": 2400,
   "out": "process-forest",
   "width": 960,
   "colours": 128,
@@ -3065,6 +3114,26 @@
   "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
   "pre": [
    [
+    "eval",
+    "(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('tuck:'))localStorage.removeItem(k);HYBTAB.state.bench.setLook('inline')})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "click",
+    ".hs-ask [data-tk=forms]"
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
     "click",
     {
      "text": "Slices and their trees",
@@ -3073,7 +3142,7 @@
    ],
    [
     "wait",
-    1200
+    1400
    ],
    [
     "eval",
@@ -3082,17 +3151,13 @@
    [
     "move",
     1100,
-    820
+    700
    ]
   ],
   "steps": [
    [
-    "wait",
-    900
-   ],
-   [
     "type",
-    ".hs-ask",
+    ".hs-ask .hs-q",
     "show how the team works: slices of work and the trees they grew"
    ],
    [
@@ -3109,7 +3174,7 @@
    ],
    [
     "click",
-    ".hs-ask"
+    ".hs-ask .hs-q"
    ],
    [
     "key",
@@ -3125,7 +3190,7 @@
    ],
    [
     "type",
-    ".hs-ask",
+    ".hs-ask .hs-q",
     "same but only the saved roads, up to the joins"
    ],
    [
@@ -3142,7 +3207,7 @@
    ],
    [
     "click",
-    ".hs-ask"
+    ".hs-ask .hs-q"
    ],
    [
     "key",
@@ -3158,7 +3223,7 @@
    ],
    [
     "type",
-    ".hs-ask",
+    ".hs-ask .hs-q",
     "same but up to later steps, finding roads waiting on other work"
    ],
    [
@@ -3179,13 +3244,334 @@
    ],
    [
     "wait",
-    7200
+    7400
+   ],
+   [
+    "key",
+    "Control+k"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "type",
+    "#cmdq",
+    "card-rows"
+   ],
+   [
+    "wait",
+    1100
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "wait",
+    3800
    ]
   ],
   "query": "style=cockpit&adaptlevel=off",
   "out": "build-forest",
   "width": 960,
   "colours": 128,
-  "hold": 2600
+  "hold": 2400
+ },
+ "present-forest-inline": {
+  "page": "semantic-layer/ux/studio.html#hybrids",
+  "w": 1200,
+  "h": 1000,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "eval",
+    "(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('tuck:'))localStorage.removeItem(k);HYBTAB.state.bench.setLook('inline')})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "click",
+    ".hs-ask [data-tk=forms]"
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    {
+     "text": "Slices and their trees",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1400
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    ".hs-head [data-tk=key]"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "key",
+    "Escape"
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "until",
+    "!document.querySelector('.hstudio').classList.contains('hs-busy')",
+    30000
+   ],
+   [
+    "wait",
+    3800
+   ],
+   [
+    "click",
+    ".hs-present"
+   ],
+   [
+    "wait",
+    1100
+   ],
+   [
+    "click",
+    {
+     "text": "Build it",
+     "in": ".hs-canvas button"
+    }
+   ],
+   [
+    "move",
+    600,
+    960
+   ],
+   [
+    "wait",
+    12500
+   ],
+   [
+    "click",
+    ".fo-later[data-fact] circle"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "move",
+    1150,
+    40
+   ]
+  ],
+  "hold": 2400,
+  "out": "process-forest-inline",
+  "width": 960,
+  "colours": 128,
+  "query": "style=storyteller&adaptlevel=off"
+ },
+ "build-forest-rail": {
+  "page": "semantic-layer/ux/studio.html#hybrids",
+  "w": 1200,
+  "h": 1000,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "eval",
+    "(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('tuck:'))localStorage.removeItem(k);HYBTAB.state.bench.setLook('rail')})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "click",
+    ".tk-rail [data-tk=forms]"
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    {
+     "text": "Slices and their trees",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1400
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "type",
+    ".hs-ask .hs-q",
+    "show how the team works: slices of work and the trees they grew"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    8000
+   ],
+   [
+    "click",
+    ".hs-ask .hs-q"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask .hs-q",
+    "same but only the saved roads, up to the joins"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ],
+   [
+    "click",
+    ".hs-ask .hs-q"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask .hs-q",
+    "same but up to later steps, finding roads waiting on other work"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "eval",
+    "(()=>{const c=document.querySelector('.hs-canvas');let e=c;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:c.getBoundingClientRect().top-90,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    7400
+   ],
+   [
+    "key",
+    "Control+k"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "type",
+    "#cmdq",
+    "card-rows"
+   ],
+   [
+    "wait",
+    1100
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "wait",
+    3800
+   ]
+  ],
+  "query": "style=presenter&adaptlevel=off",
+  "out": "build-forest-rail",
+  "width": 960,
+  "colours": 128,
+  "hold": 2400
  }
 }

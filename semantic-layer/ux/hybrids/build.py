@@ -5,7 +5,7 @@ Inlines rows.json, kit.js, entries/*.js, and the workbench (plan.js, studio.js, 
 own card; an entry that throws shows its error in its card and the rest still draw. Each entry is its own <script>,
 so one that doesn't parse leaves the others working. The "Build one yourself" workbench at the top mounts HStudio
 with every entry, and each card's "Open in pieces" button loads its form there."""
-import html, json, sys
+import csv, html, json, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -298,6 +298,9 @@ def main(out=None):
     expl = safe(json.dumps(explain_data(), separators=(',', ':')))
     worlds = safe(json.dumps(worlds_data(), separators=(',', ':')))
     proc = safe(json.dumps(process_data(), separators=(',', ':')))
+    rd = lambda n: list(csv.DictReader((HERE / n).open(encoding='utf-8', newline='')))
+    tuck = safe(json.dumps({'rows': rd('tuck.csv'), 'looks': rd('tuck_looks.csv')}, separators=(',', ':')))
+    tuck_js = safe((HERE / 'tuck.js').read_text(encoding='utf-8'))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
@@ -317,7 +320,9 @@ def main(out=None):
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>window.PIPE = {pipe};</script>
 <script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl}; window.WORLDS = {worlds}; window.PROC = {proc};</script>
+<script>(t => {{ window.HTUCK = t.rows; window.HTUCK_LOOKS = t.looks; }})({tuck});</script>
 <script>{kit}</script>
+<script>{tuck_js}</script>
 {js}
 <script>{bench_js}</script>
 <script>{BOOT}</script>

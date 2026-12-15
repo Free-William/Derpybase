@@ -1,0 +1,15 @@
+file,old,new,why
+parity.py,"if not os.path.exists(full):
+        return False","if False:
+        return False",missing proof files pass
+parity.py,"            if needle not in f.read():
+                return False","            if False:
+                return False",a needle that is gone passes
+parity.py,"if st['needs_proof'] == 'yes':
+            if not (r.get('proof') or '').strip():","if st['needs_proof'] == 'yes':
+            if False:",a claim without proof passes
+parity.py,if r.get('area') not in areas:,if False:,unknown area passes
+parity.py,if i in seen:,if False:,duplicate ids pass
+parity.py,if r.get(k) and not r[k].startswith('https://'):,if False:,non-https sources pass
+parity.py,if not full.startswith(os.path.normpath(root)):,if False:,proofs outside the repository pass
+parity.py,"par = sum(n for s, n in c.items() if stats.get(s, {}).get('counts_as_parity') == 'yes')",par = sum(c.values()),partial and open counted as parity

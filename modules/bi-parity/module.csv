@@ -1,0 +1,17 @@
+key,value
+id,bi-parity
+version,0.1.0
+kind,pack
+title,BI parity: every Tableau and Power BI capability as a row with its receipt
+for,"One honest answer to ""how does this compare with Tableau and Power BI?"": each capability is a row with what each tool does, what we do, a status and a proof the checker opens"
+needs,
+python,
+depends,rights
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/bi-parity/parity.py
+tests,python -m unittest modules/bi-parity/test_parity.py
+status_design,proposed
+status_source,first pass
+status_run,"Checker run in a cloud container; vendor source links not yet re-read by another family"

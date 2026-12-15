@@ -1,0 +1,17 @@
+setting,value,why
+session_minutes,480,A sign-in lasts a working day at most
+idle_minutes,60,A session nobody has used for an hour ends
+cookie,derpy_session,The session cookie's name; it is HttpOnly and SameSite=Strict
+secure_cookie,auto,"auto: the Secure flag is set when the request came over https or from a trusted proxy that says so; yes or no to force it"
+lockout_after,5,Failed sign-ins for one login before it is locked for a while
+lockout_minutes,15,How long a locked login waits
+min_password,12,Shortest password adduser accepts
+scrypt_n,16384,"scrypt cost (N); with r=8 and p=1, about 16 MB per hash"
+proxy_header,X-Forwarded-Email,"The header an identity-aware proxy (oauth2-proxy, Cloudflare Access, Entra application proxy...) sets to the signed-in person's login"
+trusted_proxies,,"Comma-separated addresses whose proxy header is believed; empty means single sign-on through a proxy is off"
+frame_ancestors,'none',"Who may put a view in a frame (Content-Security-Policy frame-ancestors): 'none', or the sites allowed to embed"
+tick_seconds,60,How often the scheduler looks for refreshes and subscriptions that are due
+outbox,outbox,"Folder for subscription and alert mail as .eml files (an MTA or a pickup folder sends them); smtp_host sends directly instead"
+smtp_host,,"Mail server for subscriptions and alerts; empty means write to the outbox folder"
+smtp_port,25,Mail server port
+mail_from,derpybase@localhost,The sender on subscription and alert mail

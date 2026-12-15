@@ -1,0 +1,28 @@
+# Hosted serving (modules/serve): sign-in, rights-enforced views, sharing, subscriptions and alerts, with deliberate breaks.
+name: serve
+
+on:
+  pull_request:
+    paths: ["modules/serve/**", "modules/rights/**", "kernel/derpybase_mini.py", ".github/workflows/serve.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/serve/**", "modules/rights/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  serve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (a real socket included)
+        working-directory: modules/serve
+        run: python -m unittest test_serve
+      - name: Deliberate breaks
+        run: python modules/serve/mutate.py

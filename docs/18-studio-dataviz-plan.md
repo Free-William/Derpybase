@@ -46,6 +46,8 @@ The kernel's own `_graph()` has the same zero-for-missing pattern (`w = r[measur
 
 ## 3. The honest gap table
 
+> **Superseded (2026-12-15).** Much of this table is now built. The current comparison, with a proof for every claim, is [the BI parity scorecard](../modules/bi-parity/SCORECARD.md). The table below is kept as the plan it was.
+
 **Studio**: ✓ has it, ◐ partly, ✗ doesn't. **Them**: what Tableau and Power BI offer, from documentation and our general knowledge of the tools, not tested. Items marked † come from 2026 release notes (sources at the end) and are the vendors' own descriptions.
 
 | Capability | Studio | Tableau and Power BI | Notes |

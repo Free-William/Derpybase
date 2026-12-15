@@ -1,0 +1,5 @@
+id,title,object,kind,measure,by,mark,why
+claims-by-region,Claims paid by region,project:claims,claim,claim.amount,claim.region,bar,"The demo world's claims, summed by region, for whoever signs in: each person sees only the rows the rights rows give them, with small cells suppressed"
+claims-by-payer,Claims paid by payer,project:claims,claim,claim.amount,claim.payer,bar,"Same claims by payer"
+pmpm-workbook,PMPM workbook,project:claims/workbook:pmpm,claim,claim.amount,claim.region,bar,"A workbook one person (Bob) is denied, to show content permissions beside row rules"
+claims-by-member,Claims paid by member,project:claims,claim,claim.amount,claim.member,bar,"By member, where most cells are small: shows suppression, including the second cell suppressed so a total cannot give the first away"

@@ -59,3 +59,4 @@ process-forest-scope,"What should the redone process animation show beyond slice
 door-pass-signature,How does the little door know a pass is the owner's?,costly,,chosen,,host-hmac,"Stdlib, works offline on one box today; the pass's fields are the same ones a phone signature would cover",,,,,,modules/door,2026-12-15T21:39:04Z,claude/little-door
 door-move-primitive,How does the door move a file without ever replacing one?,costly,,chosen,,link-unlink,The OS refuses the overwrite itself; the exists check stays as a first layer so no 'acting' shows for a refused step,,,,,,modules/door/door.py,2026-12-15T21:39:19Z,claude/little-door
 door-play-shape,What shape does the Play view's door take?,reversible,,open,,,,,,,,,modules/door/page.html,2026-12-15T21:39:19Z,claude/little-door
+ct-beast,How can we check transfer while preserving existing test rows?,reversible,,open,,,,,,,,,branch:fork/codex-beast-common-tongue,2026-12-15T23:39:22Z,codex-beast

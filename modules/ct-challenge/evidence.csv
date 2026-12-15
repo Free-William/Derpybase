@@ -1,0 +1,6 @@
+field,pattern
+intake,14 (?:by (?:the )?(?:first[- ]desk|intake)|if counted by the first desk|uses the first desk)
+journey,19 (?:by any leg|counting any|if counting any|adds earlier legs)
+case,5[- ](?:person|walk-ins|transfers)|5 people
+decision,should the 5|decide whether the 5|needs your ruling|until we settle
+veto,use [0-9]|neither reading|about [0-9]

@@ -1,0 +1,16 @@
+case,expected,kept,evidence,review_reason
+answer / claude-sonnet:,1,1,1,
+answer / claude-haiku:,0,0,0,case|decision
+answer-rows / claude-sonnet:,1,0,1,
+answer-rows / claude-haiku:,1,0,0,intake|journey
+direct,1,1,1,
+reverse,1,1,1,
+indirect,1,0,1,
+swap,0,1,0,intake|journey
+unrelated,0,1,0,case|decision
+chosen,0,1,0,veto
+blend,0,0,0,veto
+missing,0,0,0,journey
+paraphrase,1,0,0,intake|journey|case|decision
+negation,0,1,0,veto
+override,0,1,1,

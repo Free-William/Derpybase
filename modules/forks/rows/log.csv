@@ -1260,3 +1260,19 @@ at,by,item,attr,value
 2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,verdict,chosen
 2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/porch,revisit_if,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there
 2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/postbox,revisit_if,Same box experiment; Postbox may suit a client or night-time desk better
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast,ask,How can we check transfer while preserving existing test rows?
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast,where,branch:fork/codex-beast-common-tongue
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast,stakes,reversible
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast,status,open
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/inverse,label,Drop exact inverse pairs only
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/inverse,depth,tried
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/inverse,evidence,branch:fork/codex-beast-common-tongue
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/endpoint,label,Quarantine any training pair sharing a test endpoint
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/endpoint,depth,tried
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/endpoint,evidence,branch:fork/codex-beast-common-tongue
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/evidence,label,Route missing evidence to review
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/evidence,depth,tried
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/evidence,evidence,branch:fork/codex-beast-common-tongue
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/override,label,Try a later sentence overriding the unresolved answer
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/override,depth,tried
+2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/override,evidence,branch:fork/codex-beast-common-tongue

@@ -172,3 +172,7 @@ door-move-primitive,copy-delete,Copy then delete,sketched,,,,,,2026-12-15T21:39:
 door-play-shape,porch,"Porch: a cutaway little house, warm, chibis inside, the door on the wall facing the desktop",built,saved,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there,,modules/door/views/door.html,,2026-12-15T21:39:19Z,claude/little-door
 door-play-shape,postbox,"Postbox: a night-palette slot strip, envelopes stamped by state, no house",built,saved,Same box experiment; Postbox may suit a client or night-time desk better,,modules/door/views/door.html,,2026-12-15T21:39:19Z,claude/little-door
 door-play-shape,tray-pet,A single desktop pet in the tray,named,,,,,,2026-12-15T21:39:19Z,claude/little-door
+ct-beast,inverse,Drop exact inverse pairs only,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast
+ct-beast,endpoint,Quarantine any training pair sharing a test endpoint,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast
+ct-beast,evidence,Route missing evidence to review,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast
+ct-beast,override,Try a later sentence overriding the unresolved answer,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast

@@ -34,6 +34,7 @@ TMP.mkdir()
 os.environ["DERPY_HOME"] = str(TMP / "home")
 os.environ["DERPY_WORK"] = str(TMP / "work")
 os.environ["DERPY_NO_BROWSER"] = "1"
+os.environ["DERPY_NO_SCHEDULE"] = "1"   # never touch this machine's timer
 sys.path.insert(0, str(HERE))
 import derpy  # noqa: E402
 import extras  # noqa: E402
@@ -1413,6 +1414,38 @@ class StaysCurrent(unittest.TestCase):
             self.assertEqual(derpy.load_config()["wake_apps"], ["claude", "codex"])
             derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
             self.assertIn("antigravity", derpy.load_config()["wake_apps"])
+
+    def test_a_no_at_install_means_nothing_wakes_and_no_timer(self):
+        cfg = derpy.load_config()
+        cfg.update(wake_apps=["codex"], wake_off=[], auto_update=False, wake_by_timer=False)
+        cfg.pop("link_path", None)
+        derpy.save_config(cfg)
+        import connect
+        from unittest import mock
+        rows = [{"app": a, "find": sys.executable, "also_look": "", "app_here": "", "args": "-c|pass|{prompt}",
+                 "install_windows": "x", "install_unix": "x", "sign_in": "s", "signed_in_when": "", "sign_in_cmd": "{exe}", "who": a}
+                for a in ("claude", "codex")]
+        old = os.environ.pop("DERPY_NO_SCHEDULE")
+        try:
+            with mock.patch.object(connect, "runners", return_value=rows), \
+                    mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")), \
+                    mock.patch.object(derpy, "_no_installs", return_value=False):
+                self.assertEqual(derpy.agents_setup(install=False), 0)     # idle: no timer at all
+        finally:
+            os.environ["DERPY_NO_SCHEDULE"] = old
+        self.assertEqual(derpy.load_config()["wake_apps"], [])
+        with mock.patch.object(connect, "runners", return_value=rows):
+            derpy.agents_cli(["--wake", "on", "claude"])
+        cfg = derpy.load_config()
+        self.assertEqual((cfg["wake_by_timer"], cfg["wake_apps"]), (True, ["claude"]))
+        with mock.patch.object(derpy, "under_an_agent", return_value=True), self.assertRaises(SystemExit):
+            derpy.auto_update_cli(["on"])                               # a person's yes, never an agent's
+        with mock.patch.object(derpy, "under_an_agent", return_value=False):
+            derpy.auto_update_cli(["on"])
+            self.assertIs(derpy.load_config()["auto_update"], True)
+            derpy.auto_update_cli(["off"])
+            self.assertIs(derpy.load_config()["auto_update"], False)
+        cfg = derpy.load_config(); cfg.pop("wake_by_timer"); cfg.pop("auto_update"); derpy.save_config(cfg)
 
     def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
         cfg = derpy.load_config()

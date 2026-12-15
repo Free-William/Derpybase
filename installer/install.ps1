@@ -12,6 +12,8 @@
 #   -Source DIR     ($env:DERPY_SOURCE)       install from a folder you already have
 #   -NoOpen         ($env:DERPY_NO_OPEN=1)    don't open Derpy Home at the end
 # Folders: $env:DERPY_HOME (default %LOCALAPPDATA%\DERPYBase), $env:DERPY_WORK (default %USERPROFILE%\DERPYBase)
+#   $env:DERPY_AUTO_UPDATE=1   let it update itself from GitHub (asked at install; default no)
+#   $env:DERPY_WAKE=1          let its five-minute check wake your AI helpers' command lines (asked at install; default no)
 # Same five steps as install.sh: uv, a private Python 3.12, DERPYBase's files, licence-checked packages, `derpy`.
 param(
   [switch]$Yes, [switch]$Core, [string[]]$With = @(), [string]$Ref = "", [string]$Source = "", [switch]$NoOpen, [switch]$NoPostgres
@@ -79,6 +81,24 @@ if (-not $Core) { if (Ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt
 if ($With -contains "postgres") { $Extras += "postgres" }
 elseif (-not $NoPostgres -and (Ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" $false)) { $Extras += "postgres" }
 foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknown -With $w (choose: everything, postgres)" }; if ($w -notin $Extras) { $Extras += $w } }
+
+# Nothing runs on its own unless the person says yes. A fresh install defaults to no; a reinstall keeps what this
+# computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
+# for an install with nobody at the keyboard.
+$curCfg = Join-Path $DHome "config.json"
+$curUpd = $false; $curWake = $false
+if (Test-Path $curCfg) {
+  $raw = Get-Content $curCfg -Raw
+  $curUpd = $raw -notmatch '"auto_update":\s*false'
+  $curWake = $raw -notmatch '"wake_by_timer":\s*false'
+}
+function Pick($envValue, $q, $default) {
+  if ($envValue -match '^(1|y|yes|true)$') { return $true }
+  if ($envValue -match '^(0|n|no|false)$') { return $false }
+  return (Ask $q $default)
+}
+$Upd = Pick $env:DERPY_AUTO_UPDATE "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" $curUpd
+$Wake = Pick $env:DERPY_WAKE "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" $curWake
 
 New-Item -ItemType Directory -Force -Path $DHome, $Bin | Out-Null
 Set-Content -Path (Join-Path $DHome ".derpybase-home") -Value "DERPYBase home: derpy uninstall may delete this folder" -Encoding ASCII
@@ -205,6 +225,7 @@ $cfgPath = Join-Path $DHome "config.json"
 $cfg = @{}
 if (Test-Path $cfgPath) { try { (Get-Content $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch { } }
 $cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras); $cfg["work"] = $Work
+$cfg["auto_update"] = [bool]$Upd; $cfg["wake_by_timer"] = [bool]$Wake
 # UTF-8 without a BOM (Set-Content -Encoding UTF8 adds one on Windows PowerShell 5.1)
 [IO.File]::WriteAllText($cfgPath, ($cfg | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 $env:DERPY_HOME = $DHome; $env:DERPY_WORK = $Work
@@ -233,7 +254,9 @@ if (($userPath -split ';') -notcontains $Bin) {
 }
 $envKey.Close()
 
-Step "6." "your AI helpers: house rules, their command lines, the five-minute check (check: derpy agents --wake)"
+Step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
+if ($Upd -or $Wake) { Note ("the five-minute check: updates {0}, waking helpers {1}" -f $(if ($Upd) { "on" } else { "off" }), $(if ($Wake) { "on" } else { "off" })) }
+else { Note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)" }
 Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup   # nothing to answer; only sign-ins are left, on Derpy Home
 
 # Start menu and desktop shortcuts: double-click to open Derpy Home

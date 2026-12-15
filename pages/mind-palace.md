@@ -29,7 +29,7 @@
 
 ## If you install it
 
-Derpy Home installs with no account and no cloud: drop a file, approve what each column means, and see it in Studio. It also keeps itself running. By default it adds a check every five minutes; every six hours that check updates DERPYBase from GitHub, and it wakes agent command lines it finds (such as Claude Code or Codex) when there's work for them. To skip the timer, install with `DERPY_NO_SCHEDULE=1`. To keep it but stop updates, set `"auto_update": false` in `config.json`. To stop waking an agent, run `derpy agents --wake off`. [The installer page](../installer/README.md) has the details. Local models go first; a cloud model is a gap-filler, not the default.
+Derpy Home installs with no account and no cloud: drop a file, approve what each column means, and see it in Studio. **Nothing runs on its own unless you say yes.** The install asks two questions, both defaulting to no: whether DERPYBase may update itself from GitHub (a check every five minutes, an update every six hours), and whether that check may wake the agent command lines it finds (such as Claude Code or Codex) when there's work for them. Say no to both and no timer is added. `derpy update --auto on|off` and `derpy agents --wake on|off` change your answers later. [The installer page](../installer/README.md) has the details. Local models go first; a cloud model is a gap-filler, not the default.
 
 ## Meet the team
 

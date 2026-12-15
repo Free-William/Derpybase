@@ -30,7 +30,7 @@ Where the models came from:
   - say a row as a sentence;
   - give the best plan for a situation.
 
-  Every pair reads back exactly, so check R1 grades answers by exact match, with no judge. One fifth of each area's distinct sentences is held out of training for R1.
+  Every pair reads back exactly, so check R1 grades answers by exact match, with no judge. R1 uses Common Tongue's own test split, about a fifth of the pairs. The split is set by a hash of each input, so a sentence that recurs across programs never sits on both sides. Chorus's core-only slice has no test pairs yet.
 - **The home flavour.** Rows from the home's own corner of Common Tongue:
   - phrases for Ember;
   - terms, scopes and same-as for Patch;
@@ -60,10 +60,10 @@ Today Hearth speaks with mistral-small:24b on BEAST and llama3.3:70b on DERPY. N
 
 | stand-in | named right (of 14, chance 2) |
 |---|---|
-| quotes its home flavour | Ember 14, Bramble 14, Rivet 14, Skye 13, Patch 12, Wick 8 (Chorus quotes its home row) |
+| quotes its home flavour | Ember 14, Bramble 14, Rivet 14, Skye 13, Patch 11, Wick 9 (Chorus quotes its home row) |
 | only shared Common Tongue words (the A2 control) | 0 for everyone: the scorer names nobody |
-| quotes a sentence from its own Common Tongue area | Ember 9, Rivet 5, Wick 3, Bramble 2, Patch 0, Skye 0 |
-| quotes another member | 87 of 98 named as the member quoted; 3 credited to the speaker (chance is 14) |
+| quotes a sentence from its own Common Tongue area | Ember 9, Rivet 5, Wick 2, Bramble 0, Patch 0, Skye 0 |
+| quotes another member | 85 of 98 named as the member quoted, and almost never credited to the speaker (chance is 14) |
 
 The Hearth exchange scores verdicts and shape apart:
 - A perfect replier scores 20/20.
@@ -78,7 +78,7 @@ Adding Common Tongue's area pairs showed what each kind of slice is for.
 
 **Area sentences are mostly the shared core.** That is the point of Common Tongue, so the area sentences alone barely tell members apart:
 - Food pantry and rain jars do show through.
-- The three health-plan members run the same programs with different plan names, so they collide. They stay in on purpose, as a test of whether plan terms alone can separate members.
+- The three health-plan members run the same programs with different plan names, so they collide: each plan has only 6 to 12 pairs of its own (the `own` column in Common Tongue's slices.csv), and the scorer learns only from those. They stay in on purpose, as a test of whether plan terms alone can separate members.
 - Calendar sentences are pure core.
 
 **So the two slices do different jobs:**

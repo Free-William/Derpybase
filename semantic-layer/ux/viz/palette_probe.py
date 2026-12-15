@@ -1,5 +1,6 @@
 """Diagnostic for neighbouring category colours. No changes to chart assignments."""
 import re
+from itertools import permutations
 from pathlib import Path
 
 
@@ -26,6 +27,9 @@ def main():
         raise ValueError("expected eight distinct categories, review the search budget")
     light = {c: luminance(c) + 0.05 for c in colors}
     print("shipped", round(worst(colors, light), 4), *colors)
+    cycles = ((colors[0],) + rest for rest in permutations(colors[1:]))
+    best = max(cycles, key=lambda order: worst(order, light))
+    print("candidate", round(worst(best, light), 4), *best)
 
 
 if __name__ == "__main__":

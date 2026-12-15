@@ -105,7 +105,7 @@
       return fixes.length === 1 ? {why: why[0], fix: fixes[0]} : {why: why.join(' '), label: 'Show up to the trees and every option', fix: {set: fixes}};
     },
     needs: ['data: the forks log (decisions, options, verdict history) and the process slices rows, not claim rows', 'mark: a tree per decision, its branches as long as the option went (named to shipped)', 'join: a lane dropping into master at its merge, with who checked it and the go', 'link: a saved option to the slice its revisit condition waits on', 'replay: grow the lanes from the left, respecting reduced motion'],
-    height: 840,
+    height: 720,
     wide: true,
     render(el, K, recipe) {
       const r = recipe || this.recipe, S = K.scene;
@@ -119,11 +119,21 @@
         `${F.lanes.length} slices grew ${F.decs.length} decision trees: ${F.opts} options, ${F.chosen} taken, ${F.saved} saved (${F.revisit} with a reason to come back), ${F.data} kept as data, ${F.dropped} dropped`,
         `Every slice joined master through a pull request; ${F.checked} were checked by another model family first, and our human's go is on record for ${F.said}`,
         `A later step asks the forest: ${F.backs.length} decisions changed road later (${F.backs.filter(d => d.back.by === 'person').length} by our human's pick), and ${F.waits.filter(w => w.ready).length} saved roads wait on slices that have since joined`][up];
+      // what the later step found, in words, each card with the rows it came from (cards tuck into a chip when TUCK is here)
+      const cards = [];
+      if (up >= 3) {
+        if (which !== 'picked') { const by = new Map(); waits.forEach(w => { const k = w.to.lane; by.set(k, (by.get(k) || []).concat(w)); });
+          by.forEach(ws => cards.push({fact: ws[0].d.id, c: '#b7791f', h: `Ready to look again: ${ws[0].to.title} has joined`, b: `${ws[0].d.lane.title} saved ${ws.map(w => w.o.id).join(' and ')} until “${ws[0].said}”. That slice joined master ${day(ws[0].to.mergedT)} (PR ${ws[0].to.pr}).`,
+            src: `forks log: fork:${ws[0].d.id}, revisit_if of ${ws.map(w => w.o.id).join(', ')} · rows/process/waits.csv · slices.csv PR ${ws[0].to.pr}`})); }
+        if (which !== 'waiting') backs.slice().sort((x, y) => (y.back.by === 'person') - (x.back.by === 'person')).forEach(d => cards.push({fact: d.id, c: PICK, h: `Changed road: ${d.ask}`, b: `${d.back.from.label} was taken first; ${d.back.by === 'person' ? 'our human picked' : 'the slice switched to'} ${d.back.to.label} ${gap(d.back.at - d.at)} later.`,
+          src: `forks log: fork:${d.id}, verdict history of ${d.back.from.id} and ${d.back.to.id}${d.back.by === 'person' ? ', picked_by' : ''} · slice ${d.lane.lane}`}));
+      }
+      const TK = typeof window !== 'undefined' && window.TUCK && el.ownerDocument && (window.HTUCK || []).some(x => x.scope === 'forest');
       let prog = 1, cancel = null;
       const svg = K.stage(el, (svg, W, H0) => {
         const narrow = W < 700, m = 12, LW = narrow ? 92 : 172, px = narrow ? 10 : 11.5;
-        const cap = S.wrap(caption, W - 2 * m - 110, 12.5 * 1.12), y0 = 22 + cap.length * 16 + 22;
-        const cardsH = up >= 3 ? (narrow ? 0 : 184) : 0, keyH = 58, H = el.__h0 || (el.__h0 = H0);
+        const cap = S.wrap(caption, W - 2 * m - (TK ? 300 : 110), 12.5 * 1.12), y0 = 22 + cap.length * 16 + 22;
+        const cardsH = up >= 3 && !TK ? (narrow ? 0 : 184) : 0, keyH = TK ? 0 : 58, H = el.__h0 || (el.__h0 = H0);
         const laneH = Math.max(18, Math.min(38, (H - y0 - 70 - cardsH - keyH) / F.lanes.length));
         const yL = i => y0 + i * laneH + laneH * .62, trunkY = y0 + F.lanes.length * laneH + 22, x0 = m + LW, x1 = W - m - 26;
         // x: one step per event (decisions and merges in time order), or the clock
@@ -132,7 +142,7 @@
         const dim = id => up >= 3 && lit.size && !lit.has(id) ? .32 : 1;
         let s = `<defs><clipPath id="${uid}c"><rect class="fo-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath>`
           + `<marker id="${uid}a" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8z" fill="#b7791f"/></marker>`
-          + `<style>.fo-tree{cursor:help}.fo-tree:hover path{stroke-width:3.2}.fo-tree:hover circle{stroke-width:2.2}.fo-join{cursor:help}.fo-join:hover path{opacity:1;stroke-width:2}</style>`
+          + `<style>.fo-tree{cursor:help}.fo-tree:hover path{stroke-width:3.2}.fo-tree:hover circle{stroke-width:2.2}.fo-join{cursor:help}.fo-join:hover path{opacity:1;stroke-width:2}.fo-later{cursor:pointer}.fo-ping{animation:fo-ping 1.1s ease-out 3}@keyframes fo-ping{0%,100%{filter:none}50%{filter:drop-shadow(0 0 5px ${PICK}) drop-shadow(0 0 2px ${PICK})}}@media (prefers-reduced-motion:reduce){.fo-ping{animation:none;filter:drop-shadow(0 0 4px ${PICK})}}.fo-later:hover .fo-arc{stroke-width:3}</style>`
           + `<marker id="${uid}p" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8z" fill="${PICK}"/></marker></defs>`;
         cap.forEach((l, i) => { s += S.text(K, m, 22 + i * 16, l, {px: 12.5, w: 700, c: 'var(--ink)'}); });
         // day marks along the top: where the date changes
@@ -147,7 +157,7 @@
           lanes += `<line x1="${xs.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink2)" stroke-width="2.2" stroke-linecap="round" opacity="${up >= 3 && lit.size ? .45 : .8}"/>`;
           if (up >= 1) l.decs.forEach(d => {
             const xx = X(d.at), opts = d.opts.filter(o => show === 'all' || o.v === show), n = d.opts.length, reach = laneH * 1.05;
-            let g = `<g class="fo-tree" data-x="${xx.toFixed(1)}" opacity="${dim(d.id)}"><title>${K.esc(`${d.ask} (${d.opts.length} options${d.origin === 'reconstructed' ? ', written afterwards from notes' : ''})`)}</title>`;
+            let g = `<g class="fo-tree" data-x="${xx.toFixed(1)}" data-dec="${K.esc(d.id)}" data-lane="${K.esc(l.lane)}" opacity="${dim(d.id)}"><title>${K.esc(`${d.ask} (${d.opts.length} options${d.origin === 'reconstructed' ? ', written afterwards from notes' : ''})`)}</title>`;
             opts.forEach(o => {
               const k = d.opts.indexOf(o), a = (-150 + (n === 1 ? 60 : 120 * k / (n - 1))) * Math.PI / 180, len = reach * (.38 + .124 * o.depth);
               const ex = xx + Math.cos(a) * len * .8, ey = y + Math.sin(a) * len, cx = xx + Math.cos(a) * len * .1, cy = y + Math.sin(a) * len * .7;
@@ -180,22 +190,19 @@
         // later steps: roads that came back, and saved roads whose condition names a slice that has since joined
         let later = '', cardSvg = '';
         if (up >= 3) {
+          const tip = id => { const c = cards.find(x => x.fact === id); return c ? `<title>${K.esc(c.h + '. ' + c.b)}</title>` : ''; };
           backs.forEach(d => {
             const i = F.lanes.indexOf(d.lane), y = yL(i), xa = X(d.at), xb = X(d.back.at), top = y - laneH * .9;
-            later += `<g class="fo-later"><path d="M${xa.toFixed(1)} ${(y - 6).toFixed(1)} C${xa.toFixed(1)} ${top.toFixed(1)} ${xb.toFixed(1)} ${top.toFixed(1)} ${xb.toFixed(1)} ${(y - 6).toFixed(1)}" fill="none" stroke="${PICK}" stroke-width="1.8" marker-end="url(#${uid}p)" class="fo-arc"/>`
+            later += `<g class="fo-later" data-fact="${K.esc(d.id)}">${tip(d.id)}<path d="M${xa.toFixed(1)} ${(y - 6).toFixed(1)} C${xa.toFixed(1)} ${top.toFixed(1)} ${xb.toFixed(1)} ${top.toFixed(1)} ${xb.toFixed(1)} ${(y - 6).toFixed(1)}" fill="none" stroke="${PICK}" stroke-width="1.8" marker-end="url(#${uid}p)" class="fo-arc"/>`
               + `<circle cx="${xb.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${PICK}"/></g>`;
           });
           waits.forEach(w => {
             const i = F.lanes.indexOf(w.d.lane), j = F.lanes.indexOf(w.to), xa = X(w.d.at), ya = yL(i) - 4, xb = X(w.to.mergedT), yb = yL(j);
-            later += `<g class="fo-later"><path d="M${xa.toFixed(1)} ${ya.toFixed(1)} C${(xa + 30).toFixed(1)} ${ya.toFixed(1)} ${(xb - 30).toFixed(1)} ${yb.toFixed(1)} ${(xb - 6).toFixed(1)} ${yb.toFixed(1)}" fill="none" stroke="#b7791f" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#${uid}a)" class="fo-arc"/>`
+            later += `<g class="fo-later" data-fact="${K.esc(w.d.id)}">${tip(w.d.id)}<path d="M${xa.toFixed(1)} ${ya.toFixed(1)} C${(xa + 30).toFixed(1)} ${ya.toFixed(1)} ${(xb - 30).toFixed(1)} ${yb.toFixed(1)} ${(xb - 6).toFixed(1)} ${yb.toFixed(1)}" fill="none" stroke="#b7791f" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#${uid}a)" class="fo-arc"/>`
               + `<circle cx="${xb.toFixed(1)}" cy="${yb.toFixed(1)}" r="6" fill="none" stroke="#b7791f" stroke-width="1.6">${S.reduced(K) ? '' : '<animate attributeName="r" values="6;10;6" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.35;1" dur="1.8s" repeatCount="indefinite"/>'}</circle></g>`;
           });
-          // the cards: what the later step found, in words
-          if (!narrow) {
-            const cards = [];
-            if (which !== 'picked') { const by = new Map(); waits.forEach(w => { const k = w.to.lane; by.set(k, (by.get(k) || []).concat(w)); });
-              by.forEach(ws => cards.push({c: '#b7791f', h: `Ready to look again: ${ws[0].to.title} has joined`, b: `${ws[0].d.lane.title} saved ${ws.map(w => w.o.id).join(' and ')} until “${ws[0].said}”. That slice joined master ${day(ws[0].to.mergedT)} (PR ${ws[0].to.pr}).`})); }
-            if (which !== 'waiting') backs.slice().sort((x, y) => (y.back.by === 'person') - (x.back.by === 'person')).forEach(d => cards.push({c: PICK, h: `Changed road: ${d.ask}`, b: `${d.back.from.label} was taken first; ${d.back.by === 'person' ? 'our human picked' : 'the slice switched to'} ${d.back.to.label} ${gap(d.back.at - d.at)} later.`}));
+          // the cards in the picture, where no TUCK is loaded to hold them
+          if (!narrow && !TK) {
             const cy0 = trunkY + 40, n = Math.min(cards.length, 5), cw = (W - 2 * m - (n - 1) * 10) / Math.max(1, n);
             cards.slice(0, 5).forEach((c, k) => {
               const cx = m + k * (cw + 10), hl = S.wrap(c.h, cw - 26, 11.5 * 1.12).slice(0, 3), bl = S.wrap(c.b, cw - 26, 10.5 * 1.12).slice(0, 9 - hl.length);   // room fonts can run wider than the default: wrap with room to spare
@@ -206,11 +213,11 @@
           }
           s += later + cardSvg;
         }
-        // the key
+        // the key (in a chip when TUCK holds it)
         const ky = H - 32, items = [['taken', VC.chosen, 'line'], ['saved, with a reason to come back', VC.saved, 'dash'], ['kept as data', VC.data, 'line'], ['dropped', VC.dropped, 'dots'], ['still open', VC.open, 'line'], ['our human picked', PICK, 'ring']]
           .concat(up >= 2 ? [['checked by another family', CHECK, 'dot'], ['our human said go', PICK, 'box']] : []);
-        let kx = m, ky2 = ky; s += S.text(K, kx, ky - 16, up >= 1 ? (narrow ? 'Longer branch: the option went further.' : 'Longer branch: the option went further (named to shipped). Hollow stem: written later from notes.') : 'Each lane runs from a slice’s first recorded decision to the moment it joined master.', {px: 10.5, w: 500, c: 'var(--muted)'});
-        if (up >= 1) for (const [label, c, kind] of items) {
+        let kx = m, ky2 = ky; if (!TK) s += S.text(K, kx, ky - 16, up >= 1 ? (narrow ? 'Longer branch: the option went further.' : 'Longer branch: the option went further (named to shipped). Hollow stem: written later from notes.') : 'Each lane runs from a slice’s first recorded decision to the moment it joined master.', {px: 10.5, w: 500, c: 'var(--muted)'});
+        el.__key = items; if (up >= 1 && !TK) for (const [label, c, kind] of items) {
           const w = 22 + label.length * 6.6; if (kx + w > W - m && kx > m) { kx = m; ky2 += 17; }
           const mk = kind === 'ring' ? `<circle cx="${kx + 6}" cy="${ky2 - 4}" r="5" fill="none" stroke="${c}" stroke-width="1.5"/>` : kind === 'dot' ? `<circle cx="${kx + 6}" cy="${ky2 - 4}" r="4.3" fill="${c}"/>` : kind === 'box' ? `<rect x="${kx + 1}" y="${ky2 - 8}" width="10" height="7" rx="2" fill="${c}"/>`
             : `<line x1="${kx}" x2="${kx + 13}" y1="${ky2 - 4}" y2="${ky2 - 4}" stroke="${c}" stroke-width="2.2"${kind === 'dash' ? ' stroke-dasharray="3 2"' : kind === 'dots' ? ' stroke-dasharray="1 2.4" stroke-linecap="round"' : ''}/>`;
@@ -233,7 +240,27 @@
         svg.querySelectorAll('.fo-arc').forEach(n => { const L = n.getTotalLength ? n.getTotalLength() : 0; if (!L) return; const q = P((prog - .78) / .14); n.style.strokeDasharray = prog >= 1 ? '' : `${L} ${L}`; n.style.strokeDashoffset = prog >= 1 ? '' : String(L * (1 - q)); });
         svg.querySelectorAll('.fo-card').forEach((n, k) => { n.style.opacity = prog >= 1 ? '' : String(P((prog - .88 - k * .02) / .06)); });
       }
-      const play = () => { if (cancel) cancel(); cancel = S.animate(6400, p => { prog = p; apply(svg); }, () => { prog = 1; apply(svg); }); };
+      // the found cards and the key wait in chips on the picture's right; a build ends by popping the cards out, then they
+      // step back. A click on an arc's end (or a search for the fact) pops the cards with that one lit.
+      let tk = null;
+      if (TK) {
+        el.style.position = 'relative';
+        const sw = ([, c, kind]) => `<svg width="18" height="10" aria-hidden="true">${kind === 'ring' ? `<circle cx="9" cy="5" r="4" fill="none" stroke="${c}" stroke-width="1.5"/>` : kind === 'dot' ? `<circle cx="9" cy="5" r="4" fill="${c}"/>` : kind === 'box' ? `<rect x="4" y="1.5" width="10" height="7" rx="2" fill="${c}"/>` : `<line x1="2" x2="16" y1="5" y2="5" stroke="${c}" stroke-width="2.2"${kind === 'dash' ? ' stroke-dasharray="3 2"' : kind === 'dots' ? ' stroke-dasharray="1 2.4" stroke-linecap="round"' : ''}/>`}</svg>`;
+        const box = document.createElement('div'); box.className = 'fo-parts';
+        box.innerHTML = `<div class="fo-dock"></div>`
+          + (cards.length ? `<div class="fo-found" aria-label="What later steps found">${cards.map(c => `<article class="fo-c" data-fact="${K.esc(c.fact)}" style="--c:${c.c}"><h5>${K.esc(c.h)}</h5><p>${K.esc(c.b)}</p><p class="fo-src" title="Where this comes from">⛁ ${K.esc(c.src)}</p></article>`).join('')}<p class="fo-src">Counted in the page from the forks log (modules/forks/rows/log.csv) and the process rows (semantic-layer/ux/rows/process). Ctrl K finds each fact by name.</p></div>` : '')
+          + `<div class="fo-key" aria-label="How to read the forest"><p>${up >= 1 ? 'A tree per decision on its slice’s lane. Longer branch: the option went further (named to shipped). Hollow stem: written later from notes.' : 'Each lane runs from a slice’s first recorded decision to the moment it joined master.'}</p>${up >= 1 ? `<ul>${(el.__key || []).map(it => `<li>${sw(it)}<span>${K.esc(it[0])}</span></li>`).join('')}</ul>` : ''}</div>`;
+        el.appendChild(box);
+        tk = window.TUCK.parts(box, window.HTUCK.filter(x => x.scope === 'forest'), {bare: true, align: 'right', buildMin: 0, say: t => { const l = el.closest('.hstudio'); const lv = l && l.querySelector('.hs-live'); if (lv) lv.textContent = t; }});
+        // a fact with a card pops the cards with it lit; any other decision (or a whole slice, 'lane:<id>') makes its trees glow
+        const light = id => {
+          if (!cards.some(c => c.fact === id) || !tk.parts.found) { const q = /^lane:/.test(id) ? `.fo-tree[data-lane="${CSS.escape(id.slice(5))}"]` : `.fo-tree[data-dec="${CSS.escape(id)}"]`, ts = [...svg.querySelectorAll(q)];
+            svg.querySelectorAll('.fo-ping').forEach(n => n.classList.remove('fo-ping')); ts.forEach(n => { n.classList.add('fo-ping'); n.style.opacity = '1'; }); ts[0] && ts[0].scrollIntoView && ts[0].scrollIntoView({block: 'center', behavior: S.reduced(K) ? 'auto' : 'smooth'}); return ts.length; }
+          el.scrollIntoView && el.scrollIntoView({block: 'start', behavior: S.reduced(K) ? 'auto' : 'smooth'}); tk.pop('found', true); box.querySelectorAll('.fo-c').forEach(c => c.classList.toggle('fo-lit', c.dataset.fact === id)); const c = box.querySelector(`.fo-c[data-fact="${CSS.escape(id)}"]`); c && c.scrollIntoView({block: 'nearest'}); };
+        svg.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-fact]'); if (g) { e.stopPropagation(); light(g.dataset.fact); } });
+        el.__forest = {light, tuck: tk, cards};
+      }
+      const play = () => { if (cancel) cancel(); cancel = S.animate(6400, p => { prog = p; apply(svg); }, () => { prog = 1; apply(svg); if (tk) tk.during('found')(); }); };
       S.replayButton(el, K, play);
       const sig = r.story.upto + '|' + r.axis.as, was = S.last[this.id]; S.last[this.id] = sig;
       if (!S.reduced(K) && was !== sig) play();

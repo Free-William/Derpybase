@@ -55,6 +55,32 @@ class Campfire(unittest.TestCase):
         self.assertEqual([(m["id"], m["text"]) for m in got], [("m1", "pacing")])
         srv.shutdown()
 
+    def test_team_rows_come_from_the_files(self):
+        team = self.tmp
+        os.makedirs(os.path.join(team, "Process", "wakes")); os.makedirs(os.path.join(team, "Discussions"))
+        with open(os.path.join(team, "status-codex-beast.md"), "w") as f:
+            f.write("# Codex on Beast\nprocess-seen: 33\n- T08 done\n")
+        with open(os.path.join(team, "Process", "wakes", "wakes-beast.csv"), "w") as f:
+            f.write("at,box,app,tier,event,reason,messages,seconds,usage,usage_unit\n"
+                    "2026-12-15T01:00:00Z,beast,codex,full,wake,,1,,,\n2026-12-15T01:05:00Z,beast,codex,full,done,,1,,1200,tokens\n"
+                    "2026-12-14T01:00:00Z,beast,codex,full,wake,,1,,,\n")
+        with open(os.path.join(team, "Discussions", "2026-12-15-claude-meter-x.md"), "w") as f:
+            f.write("| 2026-12-15T05:31:02Z | Weekly · all models | 33% | 67% | 2026-12-19T03:00:00Z | meter |\n"
+                    "| 2026-12-15T17:31:05Z | Weekly · all models | 34% | 66% | 2026-12-19T03:00:00Z | meter |\n")
+        with open(os.path.join(team, "Process", "BUS.md"), "w") as f:
+            f.write("# The bus\n\n- 2026-12-15 19:00  codex on beast: took T09\n")
+        d = cf.snapshot(team, "2026-12-15")
+        a = d["agents/codex-beast"]
+        self.assertEqual((a["doing"], a["process_seen"], a["today"]["wake"], a["today"]["done"], a["today"]["tokens"]), (["T08 done"], 33, 1, 1, 1200))
+        self.assertEqual(a["said"], ["2026-12-15 19:00  codex on beast: took T09"])
+        self.assertEqual(d["meters/claude"]["readings"][0]["used"], 34)
+        self.assertEqual(d["agents/chatgpt"]["doing"], [])
+
+    def test_parts_are_rows_and_match_whole_words(self):
+        self.assertEqual(cf.part_of("Challenge C08: Rights pentest"), "enterprise")
+        self.assertEqual(cf.part_of("Groovy: show what plays"), "studio")
+        self.assertEqual(cf.part_of("an ambitious thing"), "core")
+
     def test_cli_say_and_inbox(self):
         db = os.path.join(self.tmp, "cli.sqlite")
         run = lambda *x: subprocess.run([sys.executable, os.path.join(HERE, "campfire.py"), "--db", db, *x], capture_output=True, text=True, check=True).stdout

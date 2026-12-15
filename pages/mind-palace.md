@@ -42,6 +42,7 @@ Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase
 | [Common Tongue](../modules/common-tongue/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
 | [Ask it anyway](../modules/ask-anyway/ASK-ANYWAY.md) | The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches |  |
+| [Campfire](../modules/campfire/README.md) | Talk with the team from your phone while you pace: tap, speak, it lands as a row; homes from the Self rows; on claude.ai or one Python file on a box, no Google Drive |  |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
 | [Tasks](../modules/tasks/README.md) | What needs you and everything the team is doing, as one log of rows through a gate |  |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly |  |

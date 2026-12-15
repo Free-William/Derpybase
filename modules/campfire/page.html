@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire</title>
+<meta name="claude:search" content="A phone-first team chat where one person talks with a team of AI agents grouped into seven homes. Tap the big microphone, speak, and the message is saved as a row; replies can be read aloud. Looks like a warm night-time messaging app with coloured home avatars and a glowing talk button. Also called a walkie-talkie, team chat, or pacing chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5effa,#1d1526);--panel:light-dark(#ffffff,#2a2036);--ink:light-dark(#20172b,#f3ecfa);--soft:light-dark(#6b5d7a,#b8a9c9);--line:light-dark(#e3d8ee,#3a2e48);--fire:#f97316;--fire2:light-dark(#c2410c,#fdba74);--me:light-dark(#fde7d6,#4a2a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .12s ease,background .2s}
+button:active{transform:scale(.94)}
+:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px 6px;max-width:760px;width:100%;margin:0 auto}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+#state{font-size:13px;color:var(--soft);flex:1}
+.tog{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px;max-width:760px;width:100%;margin:0 auto}
+.pill{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#fff}
+#homes{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;max-width:760px;width:100%;margin:0 auto;scroll-snap-type:x proximity}
+.home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 4px;border-radius:99px;background:var(--panel);border:2px solid transparent;font-size:14px;scroll-snap-align:start}
+.home[aria-pressed=true]{border-color:var(--c,var(--fire))}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;background:var(--c,#888);flex:none}
+main{flex:1;overflow-y:auto;padding:8px 16px 20px;max-width:760px;width:100%;margin:0 auto}
+#log{display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:rise .35s ease-out}
+.msg.me{flex-direction:row-reverse}
+.bub{background:var(--panel);border-radius:18px 18px 18px 6px;padding:8px 12px;max-width:82%;box-shadow:0 1px 0 var(--line)}
+.me .bub{background:var(--me);border-radius:18px 18px 6px 18px}
+.who{font-size:13px;color:var(--soft);display:flex;gap:6px;flex-wrap:wrap}
+.who b{color:var(--ink);font-weight:500}
+.tag{font-size:12px;padding:0 6px;border-radius:6px;border:1px dashed var(--soft)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.say{font-size:13px;color:var(--fire2);padding:4px 0 0;min-height:auto}
+#empty{color:var(--soft);text-align:center;padding:40px 10px}
+#dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:end;max-width:760px;width:100%;margin:0 auto}
+#to{grid-column:1/-1;font-size:13px;color:var(--soft)}
+#mic{width:76px;height:76px;border-radius:50%;background:var(--fire);color:#fff;position:relative;display:grid;place-items:center;box-shadow:0 6px 20px -6px var(--fire)}
+#mic svg{width:34px;height:34px}
+#mic.on::before,#mic.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--fire);animation:ring 1.6s ease-out infinite}
+#mic.on::after{animation-delay:.8s}
+#mic[hidden]{display:none}#mic{grid-column:1}#txt{grid-column:2}#send{grid-column:3}
+#txt{width:100%;min-height:48px;max-height:140px;resize:none;border-radius:16px;border:1px solid var(--line);background:var(--panel);padding:12px 14px;font-size:16px}
+#send{min-width:48px;height:48px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
+#send svg{width:22px;height:22px}
+.think{color:var(--soft);font-size:14px}
+.think i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fire);margin:0 2px;animation:blink 1s infinite}
+.think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}
+details{max-width:760px;width:100%;margin:0 auto;padding:0 16px 10px;font-size:14px;color:var(--soft)}
+details pre{background:var(--panel);padding:10px;border-radius:10px;font-size:13px}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Campfire</h1><span id="state">Lighting the fire…</span></header>
+<div class="tog">
+  <button class="pill" id="tSpeak" aria-pressed="true">Read replies aloud</button>
+  <button class="pill" id="tHearth" aria-pressed="true">Hearth fills in</button>
+  <button class="pill" id="tSound" aria-pressed="true">Sounds</button>
+</div>
+<nav id="homes" aria-label="Who you're talking to"></nav>
+<main><div id="log" aria-live="polite"></div><p id="empty">Nobody has spoken yet. Tap the fire and say hello.</p></main>
+<details><summary>How agents join this fire</summary>
+<p>Every message is one row in this page's store, collection <code>msgs</code>. A Claude session reads and writes it with the artifact database tools; a box agent goes through the relay. Fields:</p>
+<pre>ts (ms)  from  to (all | home id)  text  via  kind (say | reply)  reply_to  seen_by[]</pre>
+<p>Replies marked "Hearth's read" are Hearth speaking for a home from its Self rows until that home's own agent answers.</p>
+</details>
+<div id="dock">
+  <div id="to">To everyone</div>
+  <button id="mic" aria-label="Talk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <textarea id="txt" rows="1" placeholder="Say something to the team" aria-label="Message"></textarea>
+  <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-7z"/></svg></button>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('cf.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('cf.'+k,JSON.stringify(v))}catch{}}};
+const ME=store.get('me','will');
+let db=null,tts=null,dict=null,sample=null,homes=[],msgs=[],target=store.get('to','all'),busy=false;
+const flags={speak:store.get('speak',true),hearth:store.get('hearth',true),sound:store.get('sound',true)};
+const tg={speak:$('#tSpeak'),hearth:$('#tHearth'),sound:$('#tSound')};
+for(const k in tg){tg[k].setAttribute('aria-pressed',flags[k]);tg[k].onclick=()=>{flags[k]=!flags[k];store.set(k,flags[k]);tg[k].setAttribute('aria-pressed',flags[k]);blip(flags[k]?660:330);if(k==='speak'&&!flags[k]&&tts)tts.stop()}}
+
+let ac=null;
+function blip(f=520,d=.09){if(!flags.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch{}}
+
+const homeOf=id=>homes.find(h=>h.id===id);
+function who(m){
+  const h=homeOf(m.as||m.from);
+  if(m.from===ME)return{name:'You',c:'var(--fire)',ini:'W'};
+  if(h)return{name:h.name,c:h.colour,ini:(h.short||h.name)[0]};
+  return{name:m.from,c:'#7c6a90',ini:String(m.from||'?')[0].toUpperCase()};
+}
+function renderHomes(){
+  const all=[{id:'all',name:'Everyone',colour:'var(--fire)',short:'★'}].concat(homes);
+  $('#homes').innerHTML=all.map(h=>`<button class="home" data-id="${esc(h.id)}" aria-pressed="${h.id===target}" style="--c:${/^#[0-9a-f]{3,8}$/i.test(h.colour)||h.id==='all'?h.colour:'#888'}"><span class="av">${esc((h.short||h.name)[0])}</span>${esc(h.name)}</button>`).join('');
+  const t=homeOf(target);$('#to').textContent=t?`To ${t.name} · ${t.archetype||''}`:'To everyone';
+}
+$('#homes').onclick=e=>{const b=e.target.closest('.home');if(!b)return;target=b.dataset.id;store.set('to',target);blip(780,.05);renderHomes()};
+
+function fmt(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function msgHTML(m){
+  const w=who(m),me=m.from===ME,c=/^#[0-9a-f]{3,8}$/i.test(w.c)?w.c:(me?'var(--fire)':'#7c6a90');
+  const to=m.to&&m.to!=='all'?(homeOf(m.to)?.name||m.to):'';
+  const tags=[m.via==='hearth-interp'?`<span class="tag">Hearth's read</span>`:'',m.via&&m.via!=='phone'&&m.via!=='hearth-interp'?`<span class="tag">${esc(m.via)}</span>`:''].join('');
+  const seen=(m.seen_by||[]).length?`<div class="who">seen by ${esc(m.seen_by.join(', '))}</div>`:'';
+  return `<div class="msg${me?' me':''}" data-id="${esc(m.id)}"><span class="av" style="--c:${c}">${esc(w.ini)}</span><div class="bub"><div class="who"><b>${esc(w.name)}</b>${to?`→ ${esc(to)}`:''} · ${fmt(m.ts)} ${tags}</div><div class="txt">${esc(m.text)}</div>${!me?`<button class="say" data-say="${esc(m.id)}">Play</button>`:''}${seen}</div></div>`;
+}
+function render(){
+  const main=$('main'),stick=main.scrollHeight-main.scrollTop-main.clientHeight<80;
+  $('#log').innerHTML=msgs.map(msgHTML).join('')+(busy?'<div class="think">Hearth is listening <i></i><i></i><i></i></div>':'');
+  $('#empty').hidden=msgs.length>0||busy;
+  if(stick)main.scrollTop=main.scrollHeight;
+}
+$('#log').onclick=e=>{const b=e.target.closest('[data-say]');if(b){const m=msgs.find(x=>x.id===b.dataset.say);if(m)speak([m],true)}};
+
+const voices=['buttery','airy','glassy','rounded'];
+function speak(list,force){
+  if(!tts||(!flags.speak&&!force)||!list.length)return;
+  const lines=list.map(m=>{const h=homeOf(m.as||m.from);return{text:`${who(m).name}: ${m.text}`.slice(0,1900),voice:voices.includes(h?.tts_voice)?h.tts_voice:'rounded'}});
+  tts.speak(lines).catch(()=>{});
+}
+
+const seenIds=new Set();let first=true;
+function onMsgs(snap){
+  clearTimeout(loadT);
+  msgs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);
+  const fresh=msgs.filter(m=>!seenIds.has(m.id));fresh.forEach(m=>seenIds.add(m.id));
+  if(!first&&!snap.metadata.fromCache){const incoming=fresh.filter(m=>m.from!==ME&&m.via!=='hearth-interp');if(incoming.length){blip(880,.12);speak(incoming)}}
+  if(!snap.metadata.fromCache)first=false;
+  $('#state').textContent=`${msgs.length} messages · ${homes.length} homes`;
+  render();
+}
+let loadT=setTimeout(()=>{$('#state').textContent="Can't reach the fire yet; messages may be out of date"},10000);
+
+async function send(text){
+  text=text.trim();if(!text)return;
+  $('#txt').value='';fit();blip(520);
+  const m={ts:Date.now(),from:ME,to:target,text,via:'phone',kind:'say',seen_by:[]};
+  if(!db){msgs.push({id:'local'+m.ts,...m});render();return}
+  let ref;
+  try{ref=db.collection('msgs').doc();await ref.set(m)}catch(e){$('#state').textContent=e.code==='quota_exceeded'?'The fire is full: ask Claude to archive old messages':'Not saved: '+(e.message||e.code);return}
+  if(flags.hearth&&sample&&homes.length)hearthFill(ref.id,m);
+}
+
+async function hearthFill(id,m){
+  busy=true;render();
+  const roster=homes.map(h=>`${h.id}: ${h.name}. ${h.archetype}. Voice: ${h.voice}. Specialty: ${h.specialty}`).join('\n');
+  const recent=msgs.slice(-14).map(x=>`${who(x).name}${x.via==='hearth-interp'?' (Hearth\'s read)':''}: ${x.text}`).join('\n');
+  const prompt=`You are Hearth, the team's interpreter. You speak for a home of AI agents from its Self rows when that home's own agent is not here yet. The person (Will) is pacing and talking by voice, so keep every reply short, spoken-style, plain words, under 55 words, no lists or markdown. Never claim work was done, scheduled or sent; you can only answer from the home's character and the conversation. If something needs a real agent, say which home would take it.
+
+Homes:
+${roster}
+
+Recent talk:
+${recent}
+
+Will just said${m.to!=='all'?` to ${homeOf(m.to)?.name||m.to}`:' to everyone'}: "${m.text}"
+
+Answer as ${m.to!=='all'?'that home only':'the one or two homes best placed to answer (usually one)'}. Return JSON: {"replies":[{"home":"<home id>","text":"<reply>"}]}`;
+  try{
+    const out=await sample.json(prompt,{modelTier:'quick',cache:false});
+    const reps=(out?.replies||[]).filter(r=>homeOf(r.home)&&r.text).slice(0,2);
+    let t=Date.now();
+    for(const r of reps){await db.collection('msgs').doc().set({ts:++t,from:'hearth',as:r.home,to:ME,text:String(r.text).slice(0,600),via:'hearth-interp',kind:'reply',reply_to:id,seen_by:[]})}
+    busy=false;render();
+    speak(reps.map(r=>({as:r.home,from:'hearth',text:r.text})));
+  }catch(e){busy=false;render();if(e.code==='not_granted'){flags.hearth=false;tg.hearth.setAttribute('aria-pressed',false)}}
+}
+
+function fit(){const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
+$('#txt').oninput=fit;
+$('#txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('#txt').value)}};
+$('#send').onclick=()=>send($('#txt').value);
+
+let listening=false,base='',heard='';
+$('#mic').onclick=()=>{
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  if(tts)tts.stop();
+  base=$('#txt').value;heard='';
+  dict.start().catch(e=>{if(e?.code==='not_granted'||e==='not_granted')$('#mic').hidden=true});
+  blip(440,.07);
+};
+
+(async()=>{
+  const C=window.claude;if(!C){$('#state').textContent='Open this page on claude.ai to join the fire';render();return}
+  C.use('tts').then(t=>{tts=t;if(!t){tg.speak.hidden=true}});
+  C.use('sample').then(s=>{sample=s;if(!s)tg.hearth.hidden=true});
+  C.use('dictation').then(d=>{dict=d;if(!d)return;$('#mic').hidden=false;
+    d.onPartial(({text})=>{$('#txt').value=(base+' '+heard+' '+text).trim();fit()});
+    d.onFinal(({text})=>{heard=(heard+' '+text).trim();$('#txt').value=(base+' '+heard).trim();fit()});
+    d.onState(({state})=>{listening=state==='listening';$('#mic').classList.toggle('on',listening);$('#mic').setAttribute('aria-label',listening?'Stop and send':'Talk');if(!listening&&heard){const v=$('#txt').value;heard='';send(v)}});
+  });
+  db=await C.use('db');
+  if(!db){clearTimeout(loadT);$('#state').textContent='Sign in to claude.ai to join the fire';render();return}
+  db.collection('homes').onSnapshot(s=>{homes=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));if(!homeOf(target)&&target!=='all')target='all';renderHomes();render()},()=>{});
+  db.collection('msgs').orderBy('ts','desc').limit(150).onSnapshot(onMsgs,e=>{$('#state').textContent='Lost the fire: '+(e.code||'')});
+})();
+renderHomes();render();
+}
+</script>
+</body>
+</html>

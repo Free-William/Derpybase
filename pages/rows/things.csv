@@ -61,3 +61,4 @@ history,History,modules/history/README.md,"A dated timeline of the project's ide
 get-derpy,Get Derpy,modules/get-derpy/README.md,"Tell any AI ""read this and get Derpy for me"": the habits switch on in that chat, then it offers the options your AI plan and computer allow"
 common-tongue,Common Tongue,modules/common-tongue/README.md,"Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"
 ask-anyway,Ask it anyway,modules/ask-anyway/ASK-ANYWAY.md,"The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became"
+campfire,Campfire,modules/campfire/README.md,"Talk with the team from your phone while you pace: tap, speak, it lands as a row; homes from the Self rows; on claude.ai or one Python file on a box, no Google Drive"

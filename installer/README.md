@@ -2,7 +2,7 @@
 
 <img src="home/derpy.png" width="96" align="right" alt="Derpy, the DERPYBase tiger">
 
-One command, or one double-click, and DERPYBase runs on your own computer: Studio, the pipeline, the architecture, the BI modules and data in and out. No account, no cloud, no admin rights, no Python to install first. Nothing leaves your computer except the downloads listed below.
+One command, or one double-click, and DERPYBase runs on your own computer: Studio, the pipeline, the architecture, the BI modules and data in and out. No account, no cloud, no admin rights, no Python to install first. Nothing leaves your computer except the downloads listed below and the periodic GitHub update check described under [Five-minute check and automatic updates](#five-minute-check-and-automatic-updates).
 
 **Mac or Linux:** open Terminal and paste
 
@@ -29,6 +29,12 @@ Tell Codex (in the ChatGPT app), Antigravity or Claude: *"Read installer/FOR-AGE
 Not sure you want an install at all? *"Read GET-DERPY.md from github.com/Free-William/Derpybase and get Derpy for me"* turns the habits on in your chat first and lays out every option, smallest first ([`GET-DERPY.md`](../GET-DERPY.md)).
 
 Not sure which agent app, which folder or which mode? `derpy agents` says, for each one ([`agent-apps.csv`](agent-apps.csv)).
+
+## Five-minute check and automatic updates
+
+Step 6 of both installers runs `derpy agents --setup`, which registers a user-level scheduled job running `derpy link-tick` every five minutes while you are signed in (Windows Task Scheduler, macOS `launchd`, or Linux `crontab`; no administrator rights needed) — even if you never run `derpy connect`. Set `DERPY_NO_SCHEDULE=1` before installing to skip the scheduled job, or remove it later with `derpy disconnect` or `derpy uninstall`.
+
+For installs fetched from GitHub, `derpy link-tick` checks GitHub every six hours (`maybe_update`) for a newer commit on the installed branch — **`master` by default, not pinned to a release tag or digest** — and runs `derpy self-update` in the background when a newer commit appears, replacing the app folder while keeping your workspace and database. When computers are linked with `derpy connect`, it also honors update requests posted on the bus by the configured `update_from` writers (`will` and `cloud` by default). To turn automatic updates off, set `"auto_update": false` in `config.json` (copies installed with `--source` or from a release zip never auto-update).
 
 ## Connect your computers
 
@@ -87,7 +93,7 @@ The downloadable zips hold this repository and a launcher script, nothing else, 
 | Your workspace: drop folder, intake plans, your store, exports, demos, your Postgres data | `~/DERPYBase` | `%USERPROFILE%\DERPYBase` |
 | The `derpy` command | `~/.local/bin/derpy` (added to your PATH) | `%LOCALAPPDATA%\DERPYBase\bin\derpy.cmd` (added to your user PATH) |
 
-Change them with `DERPY_HOME` and `DERPY_WORK` before installing (and `DERPY_BIN` on Mac and Linux). Besides these, the installer adds one PATH line (your shell's startup file on Mac and Linux, your user PATH on Windows) and the shortcuts above. `derpy uninstall` removes all of it and keeps your workspace, including your database.
+Change them with `DERPY_HOME` and `DERPY_WORK` before installing (and `DERPY_BIN` on Mac and Linux). Besides these, the installer adds one PATH line (your shell's startup file on Mac and Linux, your user PATH on Windows), the shortcuts above, and the five-minute scheduled job (`derpy link-tick`, unless `DERPY_NO_SCHEDULE=1`). `derpy uninstall` removes all of it and keeps your workspace, including your database.
 
 ## Everything Home does is also a command
 
@@ -123,6 +129,7 @@ Already run Postgres? `DERPY_PG_URL=postgresql://user:password@host:5432/db derp
 | `--ref BRANCH` | `-Ref BRANCH` | `DERPY_REF` |
 | `--source DIR` | `-Source DIR` | `DERPY_SOURCE` |
 | `--no-open` | `-NoOpen` | `DERPY_NO_OPEN=1` |
+| *(env only)* | *(env only)* | `DERPY_NO_SCHEDULE=1` (skip the 5-minute scheduled job) |
 
 ## How it's checked
 
@@ -134,7 +141,7 @@ Already run Postgres? `DERPY_PG_URL=postgresql://user:password@host:5432/db derp
 
 | File | What it is |
 |---|---|
-| [`install.sh`](install.sh), [`install.ps1`](install.ps1) | The installers: five visible steps, each with its check. If one stops, fix what it says and run it again |
+| [`install.sh`](install.sh), [`install.ps1`](install.ps1) | The installers: six visible steps, each with its check. If one stops, fix what it says and run it again |
 | [`derpy.py`](derpy.py) | The launcher and Home's local server (standard library only) |
 | [`home/index.html`](home/index.html) | Derpy Home |
 | [`packages.csv`](packages.csv), [`extras.py`](extras.py) | What each option installs, and the licence gate |

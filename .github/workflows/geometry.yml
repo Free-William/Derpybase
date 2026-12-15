@@ -18,3 +18,7 @@ jobs:
         run: node semantic-layer/ux/viz/geometry/test_geometry.js
       - name: Rows marks mutations
         run: node semantic-layer/ux/viz/geometry/mutations.js
+      - name: Analytics checks (trend, forecast, anomalies, clusters, formatting)
+        run: node semantic-layer/ux/viz/analytics/test_analytics.js
+      - name: Analytics mutations
+        run: node semantic-layer/ux/viz/analytics/mutations.js

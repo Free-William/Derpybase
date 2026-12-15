@@ -1,0 +1,28 @@
+# BI parity scorecard (modules/bi-parity): every claimed row must point at a proof that exists, and the scorecard must match its rows.
+name: bi-parity
+
+on:
+  pull_request:
+    paths: ["modules/bi-parity/**", "modules/rights/rows/**", "testing/usability/**", ".github/workflows/bi-parity.yml"]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Proofs exist and the scorecard is fresh
+        run: python modules/bi-parity/parity.py --check
+      - name: Tests
+        run: python -m unittest modules/bi-parity/test_parity.py
+      - name: Deliberate breaks
+        run: python modules/bi-parity/mutate.py

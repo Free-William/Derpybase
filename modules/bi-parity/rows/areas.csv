@@ -1,0 +1,15 @@
+area,label,order
+connect,Connect to data,1
+prep,Prepare data,2
+model,Model and calculate,3
+charts,Charts,4
+analytics,Analytics,5
+interact,Interact,6
+dashboards,Dashboards,7
+export,Present and export,8
+ai,AI,9
+hosting,Host and share,10
+governance,Govern,11
+security,Security,12
+access,Accessibility,13
+extend,"Extend, licence and scale",14

@@ -26,6 +26,7 @@
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md) |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [AI improvement](ai.md) |
 | [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Studio](studio.md) |
+| [Serve](../modules/serve/README.md) | Views hosted for people who sign in, with the rights rows enforced on the server, sharing, subscriptions and alerts | [Studio](studio.md) |
 <!-- parts:end -->
 
 **Try it:** the [installer](../installer/README.md) is one command on Windows, macOS or Linux.

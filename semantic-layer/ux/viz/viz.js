@@ -656,9 +656,21 @@
     }
     if (F.fields[xd] && F.fields[xd].order && !R.sort) { const o = F.fields[xd].order; if (!nest.length) xkeys.sort((a, b) => (o.indexOf(JSON.parse(a)[0]) + 1 || 1e9) - (o.indexOf(JSON.parse(b)[0]) + 1 || 1e9)); }
     const series = colorD ? DV.valuesOf(Object.assign({}, F, {cells}), colorD) : [null];
+    // the analytics pane (analytics/analytics.js, rows): trend lines, forecast and anomalies, fitted on complete periods
+    const anaSpecs = !mini && DV.analytics ? (R.ref || []).filter(r => DV.analytics.methods[r.type]) : [];
+    let ana = null;
+    if (anaSpecs.length) {
+      const at = (xk, s) => cells.find(c => keyOf(c) === xk && (s == null || c.kv[colorD] === s));
+      const one = c => c && {v: c.v[ms[0]], ok: hasVal(c.st[ms[0]]), inc: !!c.inc || !mature(F, xd, c.kv[xd]) || c.st[ms[0]] === 'immature'};
+      ana = DV.analytics.overlays(anaSpecs, {F, view: mark, xd, m: ms[0], xkeys, series, nested: nest.length > 0, stacked: mark !== 'combo' && isStacked(F, R, ms[0]),
+        valueAt: (i, s) => one(at(xkeys[i], s)),
+        totalAt: i => { const cs = series.map(s => one(at(xkeys[i], s))).filter(Boolean); return cs.length ? {v: cs.filter(c => c.ok).reduce((a, c) => a + c.v, 0), ok: cs.some(c => c.ok), inc: cs.some(c => c.inc)} : null; },
+        lab: s => ctx.lab(colorD, s), lab0: xk => ctx.lab(xd, JSON.parse(xk).slice(-1)[0])});
+      ctx.anaNotes = (ctx.anaNotes || []).concat(ana.notes);
+    }
     const L = mini ? 2 : (opt.L || 62), Rt = mini ? 2 : (m2 ? 62 : 14), Tp = mini ? 2 : (m2 || opt.axisTitle ? 26 : 10), B = mini ? 2 : (nest.length ? 52 : 38);
     const X0 = box.x + L, X1 = box.x + box.w - Rt, Y0 = box.y + Tp, Y1 = box.y + box.h - B;
-    const bw = (X1 - X0) / Math.max(1, xkeys.length), xc = i => X0 + bw * (i + .5);
+    const bw = (X1 - X0) / Math.max(1, xkeys.length + (ana ? ana.extra : 0)), xc = i => X0 + bw * (i + .5);
     const cellAt = (xk, s) => cells.find(c => keyOf(c) === xk && (s == null || c.kv[colorD] === s));
     const stacked = mark !== 'combo' && isStacked(F, R, ms[0]);
     // y domain
@@ -668,6 +680,7 @@
       if (stacked) vals.push(pos, neg); });
     if (ctx.ghost) ctx.ghost.cells.forEach(c => { if (hasVal(c.st[ms[0]])) vals.push(c.v[ms[0]]); });
     (opt.refs || []).forEach(r => r.value != null && vals.push(r.value));
+    if (ana) ana.overlays.forEach(o => { (o.path || []).forEach(q => isFinite(q.v) && vals.push(q.v)); (o.band || []).forEach(q => vals.push(q.lo, q.hi)); });
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, lo === 0 ? 1e-9 : 0);
     if (fld(F, ms[0]).rank) { lo = 0; hi = Math.max(1, ...vals); }
     let ticks = niceTicks(lo, hi, mini ? 2 : 5); lo = ticks[0]; hi = ticks[ticks.length - 1];
@@ -788,6 +801,23 @@
       g += `<line x1="${X0}" x2="${X1}" y1="${r1(yy)}" y2="${r1(yy)}" class="dv-refline ${r.type}"><title>${esc(r.label)}</title></line>`;
       if (!mini) g += T(X0 + 6, yy - 5, `${r.label}: ${fmtOf(F, ms[0], r.value)}`, {c: 'dv-t dv-ref'});
     });
+    if (ana) {
+      const n0 = xkeys.length, P = pts => pts.map((q, k) => `${k ? 'L' : 'M'}${r1(xc(q.i))},${r1(y(q.v))}`).join(' ');
+      ana.overlays.forEach(o => {
+        const lc = col(o.series, o.j);
+        if (o.kind === 'trend') g += `<path d="${P(o.path)}" class="dv-ana dv-trend" stroke="${lc}" data-ana="${o.id}"><title>${esc(o.tip)}</title></path>`;
+        if (o.kind === 'forecast') {
+          const top = o.band.map((q, k) => `${k ? 'L' : 'M'}${r1(xc(q.i))},${r1(y(q.hi))}`).join(' '), bot = o.band.slice().reverse().map(q => `L${r1(xc(q.i))},${r1(y(q.lo))}`).join(' ');
+          g += `<path d="${top} ${bot} Z" class="dv-ana dv-fcband" fill="${lc}" data-ana="${o.id}"><title>${esc(o.label)}: 95% prediction band</title></path><path d="${P(o.path)}" class="dv-ana dv-fcline" stroke="${lc}" data-ana="${o.id}"/>`;
+          o.path.slice(1).forEach((q, k) => { g += `<circle cx="${r1(xc(q.i))}" cy="${r1(y(q.v))}" r="3" class="dv-ana dv-fcpt" stroke="${lc}" data-ana="${o.id}"><title>${esc(o.tips[k])}</title></circle>`; });
+        }
+        if (o.kind === 'anomaly') o.at.forEach(q => { g += `<circle cx="${r1(xc(q.i))}" cy="${r1(y(q.v))}" r="8" class="dv-ana dv-anom" stroke="${lc}" data-ana="${o.id}"><title>${esc(q.tip)}</title></circle>`; });
+      });
+      if (ana.extra) {
+        g += `<line x1="${r1(X0 + bw * n0)}" x2="${r1(X0 + bw * n0)}" y1="${Y0}" y2="${Y1}" class="dv-fcsep"/>` + T(X0 + bw * n0 + 4, Y1 - 6, 'forecast →', {c: 'dv-t dv-note'});
+        ana.futures.forEach((nm, k) => { g += T(xc(n0 + k), Y1 + 24, clip(ctx.lab(xd, nm), Math.max(4, Math.floor(bw / 6.5))), {a: 'middle', c: 'dv-t dv-ax dv-fcax'}); });
+      }
+    }
     if (mark === 'combo' && !mini) { g += T(box.x + 2, Y0 - 14, '▇ ' + clip(nameOf(F, ms[0]), 40) + ' (left)', {c: 'dv-t dv-axname', fill: opt.color || ctx.color(null, ms[0], 0)}) + T(box.x + box.w - 2, Y0 - 14, '— ' + clip(nameOf(F, m2), 40) + ' (right)', {a: 'end', c: 'dv-t dv-axname', fill: '#b2541a'}); }
     return {svg: g, series: innerVals || series, colorD: innerVals ? xd : colorD, xkeys, plot: {X0, X1, Y0, Y1}, bw};
   }
@@ -806,17 +836,23 @@
       ty.forEach(t => { g += `<line x1="${X0}" x2="${X1}" y1="${r1(y(t))}" y2="${r1(y(t))}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(X0 - 6, y(t) + 3.5, fmtOf(F, my, t), {a: 'end', c: 'dv-t dv-ax'}); });
       g += T((X0 + X1) / 2, Y1 + 29, nameOf(F, mx) + ' →', {a: 'middle', c: 'dv-t dv-axname'}) + T(X0 + 4, Y0 + 2, '↑ ' + nameOf(F, my), {c: 'dv-t dv-axname'}); }
     const series = cd ? DV.valuesOf(F, cd) : [null];
+    // clusters (analytics rows): k-means on both measures, coloured by cluster instead of by member
+    const cl = R.cluster && DV.analytics && !mini ? DV.analytics.cluster(F, cells, mx, my, R.cluster === true ? null : R.cluster) : null;
+    if (cl && cl.refused) ctx.anaNotes = (ctx.anaNotes || []).concat([cl.refused]);
+    const clu = cl && !cl.refused ? cl : null, cluCol = j => CATS[(j + 3) % CATS.length];
     pts.slice().sort((a, b) => (b.v[ms] || 0) - (a.v[ms] || 0)).forEach((c, i) => {
-      const s = cd ? c.kv[cd] : null, j = series.indexOf(s), col = s == null ? ctx.color(d, c.kv[d], i) : ctx.color(cd, s, j);
+      const s = cd ? c.kv[cd] : null, j = series.indexOf(s), col = clu && clu.of.has(c.k) ? cluCol(clu.of.get(c.k)) : s == null ? ctx.color(d, c.kv[d], i) : ctx.color(cd, s, j);
       const r = mini ? 1.6 : ms ? 3 + 15 * Math.sqrt(Math.abs(c.v[ms] || 0) / smax) : 4.5;
       const partial = [mx, my, ms].some(m => m && c.st[m] === 'partial');
       const inc = F.dims.some(dd => !mature(F, dd, c.kv[dd]));
-      const lines = [F.dims.map(dd => ctx.lab(dd, c.kv[dd])).join(' · '), `${nameOf(F, mx)}: ${fmtOf(F, mx, c.v[mx])}`, `${nameOf(F, my)}: ${fmtOf(F, my, c.v[my])}`].concat(ms ? [`${nameOf(F, ms)}: ${fmtOf(F, ms, c.v[ms])}`] : []).concat(partial ? ['⏸ partial: held chains not counted'] : []).concat(inc ? ['incomplete period'] : []);
+      const lines = [F.dims.map(dd => ctx.lab(dd, c.kv[dd])).join(' · '), `${nameOf(F, mx)}: ${fmtOf(F, mx, c.v[mx])}`, `${nameOf(F, my)}: ${fmtOf(F, my, c.v[my])}`].concat(ms ? [`${nameOf(F, ms)}: ${fmtOf(F, ms, c.v[ms])}`] : []).concat(clu ? [clu.tip(c)] : []).concat(partial ? ['⏸ partial: held chains not counted'] : []).concat(inc ? ['incomplete period'] : []);
       g += `<circle cx="${r1(x(c.v[mx]))}" cy="${r1(y(c.v[my]))}" r="${r1(r)}" fill="${col}" fill-opacity="${inc ? .25 : .72}" stroke="${partial ? col : '#fff'}" stroke-width="${partial ? 1.6 : .8}"${partial ? ' stroke-dasharray="2 2"' : ''}${markAttrs(ctx, {lines, k: c.k, m: my, cf: ctx.cf(c, d), delay: i * 8, cls: 'dv-pt', series: s})}/>`;
       if (!mini && (pts.length <= 18 || i < 5)) g += T(x(c.v[mx]) + r + 3, y(c.v[my]) + 3.5, clip(ctx.lab(d, c.kv[d]), 18), {c: 'dv-t dv-lbl'});
     });
     if (!mini && out.length) g += T(X1, Y0 + 2, `${out.length} not plotted: no eligible result on one axis`, {a: 'end', c: 'dv-t dv-note'});
-    return {svg: g, series, colorD: cd};
+    if (clu) { clu.centres.forEach((ce, j) => { const cx = x(ce.x), cy = y(ce.y); g += `<path d="M${r1(cx - 6)},${r1(cy)}H${r1(cx + 6)}M${r1(cx)},${r1(cy - 6)}V${r1(cy + 6)}" class="dv-ana dv-centre" stroke="${cluCol(j)}" data-ana="cluster"><title>Centre of cluster ${j + 1}</title></path>`; });
+      ctx.anaLegend = clu.centres.map((ce, j) => `<span><i class="dv-sw" style="background:${cluCol(j)}"></i>Cluster ${j + 1}</span>`).join('') + `<span class="dv-ana-l">${esc(clu.legend)}</span>`; }
+    return {svg: g, series: clu ? [null] : series, colorD: clu ? null : cd};
   }
 
   // ------------------------------------------------------------------ heatmap (the Stakes red; small cells guarded)
@@ -1058,6 +1094,9 @@
     const colPath = c => c.kind === 'grand' ? (X.cols.length ? 'all ' + X.cols.map(d => nameOf(F, d).toLowerCase()).join(' and ') : '') : X.cols.filter(d => d in c.assign).map(d => lab(d, c.assign[d])).join(' · ') + (c.kind === 'sub' ? ' (subtotal)' : '');
     const rowPath = r => r.kind === 'grand' ? (X.rows.length ? 'Total' : 'All') : X.rows.filter(d => d in r.assign).map(d => lab(d, r.assign[d])).join(' › ') + (r.kind === 'sub' ? ' (subtotal)' : '');
     const hr = {}; if (R.heat) ms.forEach(m => { const vs = []; leafR.forEach(r => leafC.forEach(c => { const g = X.get(r, c, m); if (hasVal(g.st)) vs.push(g.v); })); hr[m] = vs.length ? [Math.min(...vs), Math.max(...vs)] : [0, 1]; });
+    // conditional formatting (analytics/rows/formats.csv): data bars, icons, above/below rules, per measure's leaf range
+    const fmtR = R.fmt && R.fmt.length && DV.analytics ? R.fmt.filter(f => DV.analytics.formats[f.type]) : [], fr = {};
+    if (fmtR.length) ms.forEach(m => { const vs = []; leafR.forEach(r => leafC.forEach(c => { const g = X.get(r, c, m); if (hasVal(g.st)) vs.push(g.v); })); fr[m] = vs.length ? [Math.min(...vs), Math.max(...vs)] : [0, 1]; });
     const reasons = new Map(), sort = R.xtSort || null;
     const cellTD = (r, c, m) => {
       const g = X.get(r, c, m), st = g.st, tot = r.kind !== 'leaf' || c.kind !== 'leaf', leaf = !tot || (!X.rows.length && c.kind === 'leaf') || (!X.cols.length && r.kind === 'leaf');
@@ -1076,7 +1115,11 @@
       const cls = ['dv-xc', 'st-' + st, tot && !leaf ? 'dv-xtot' : '', g.inc ? 'dv-xinc' : '', m === ms[0] && X.cols.length ? 'dv-xfirst' : ''].filter(Boolean).join(' ');
       let bg = '', fg = '';
       if (R.heat && leaf && hasVal(st)) { const [lo, hi] = hr[m], p = hi > lo ? (g.v - lo) / (hi - lo) : .5; bg = seqP(.08 + .8 * p); if (Math.pow(.08 + .8 * p, .65) > .6) fg = '#fff'; }
-      const body = hasVal(st) ? `${esc(val)}${st === 'partial' ? BADGE_IN : ''}` : st === 'none' ? '<span class="dv-xn">no result</span>' : st === 'suppressed' ? `<span class="dv-xs">suppressed</span>` : st === 'refused' ? '<span class="dv-xr">n/a</span>' : `<span class="dv-xn">${esc(st)}</span>`;
+      const cf = fmtR.length ? DV.analytics.formatCell(fmtR, g.v, hasVal(st), leaf, fr[m], m) : null;
+      if (cf) { if (cf.bg) { bg = cf.bg; fg = cf.fg || ''; } if (cf.rule) lines.push('highlighted: ' + cf.rule); if (cf.icon) lines.push('icon: ' + cf.icon + ' of ' + nameOf(F, m)); }
+      const cfBar = cf && cf.bar ? `<i class="dv-xbar${cf.bar.neg ? ' neg' : ''}" style="width:${r1(cf.bar.w * 100)}%;background:${cf.bar.colour}" aria-hidden="true"></i>` : '';
+      const cfPre = cf && cf.pre ? `<span class="dv-xicon" aria-hidden="true">${esc(cf.pre)}</span>` : '';
+      const body = hasVal(st) ? `${cfBar}${cfPre}${esc(val)}${st === 'partial' ? BADGE_IN : ''}` : st === 'none' ? '<span class="dv-xn">no result</span>' : st === 'suppressed' ? `<span class="dv-xs">suppressed</span>` : st === 'refused' ? '<span class="dv-xr">n/a</span>' : `<span class="dv-xn">${esc(st)}</span>`;
       const i = ctx.marks.push({lines, k: leaf && g.cell && !restricted ? g.cell.k : null, m}) - 1;
       return `<td role="gridcell" class="${cls}" data-dv="${i}" tabindex="-1" aria-label="${esc(lines.join('. '))}"${bg ? ` style="background-color:${bg};${fg ? `color:${fg}` : ''}"` : ''}>${body}</td>`;
     };
@@ -1199,7 +1242,9 @@
     if (tg && tg !== 'advanced') {
       const no = [!DV.allowed('view', S.view || S.mark, tg) && DV.notNative('view', S.view || S.mark, tg, mark.label),
         S.calc && S.calc.op && !DV.allowed('calc', S.calc.op, tg) && DV.notNative('calc', S.calc.op, tg, DV.CALCS[S.calc.op]),
-        ...(S.ref || []).map(r => !DV.allowed('feature', 'ref_' + r.type, tg) && DV.notNative('feature', 'ref_' + r.type, tg, {iqr: 'A middle-half band'}[r.type] || 'That reference line'))].find(Boolean);
+        ...(S.ref || []).map(r => { const id = DV.analytics && DV.analytics.methods[r.type] ? 'ana_' + r.type : 'ref_' + r.type;
+          return !DV.allowed('feature', id, tg) && DV.notNative('feature', id, tg, id.startsWith('ana_') ? DV.analytics.methods[r.type].label : {iqr: 'A middle-half band'}[r.type] || 'That reference line'); }),
+        S.cluster && DV.analytics && !DV.allowed('feature', 'ana_cluster', tg) && DV.notNative('feature', 'ana_cluster', tg, 'Clusters')].find(Boolean);
       if (no) return {refused: no + '.', marks: []};
       if (ctx.ghost && !DV.allowed('feature', 'ghost', tg)) ctx.ghost = null;
       if (ctx.replay && !DV.allowed('feature', 'replay', tg)) { ctx.replay = false; ctx.anim = false; }
@@ -1256,7 +1301,7 @@
       });
       if (S.mark === 'combo') legend = `<span><i class="dv-sw" style="background:${ctx.color(null, R.y[0], 0)}"></i>${esc(nameOf(F, R.y[0]))} (bars, left)</span><span><i class="dv-sw dv-sw-l" style="background:#D55E00"></i>${esc(nameOf(F, R.y[1]))} (line, ${(fld(F, R.y[0]).unit || 1) === (fld(F, R.y[1]).unit || 2) ? 'same axis: same unit' : 'right axis'})</span>`;
     } else if (S.mark === 'point') {
-      const res = pointPanel(F, R, F.cells, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; series = res.series; colorD = res.colorD;
+      const res = pointPanel(F, R, F.cells, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; series = res.series; colorD = res.colorD; if (ctx.anaLegend) legend = ctx.anaLegend;
     } else if (S.mark === 'heat') {
       H = mini ? H : Math.min(560, Math.max(160, 40 + 26 * DV.valuesOf(F, isTime(F, F.dims[0]) ? F.dims[1] : F.dims[0]).length));
       const res = heatPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (!mini) H = Math.max(80, res.h + 6);
@@ -1292,7 +1337,7 @@
 
     function finish(o) {
       const states = cueLegend(F, R, S, ctx);
-      const note = [F.topNote, extra, F.calcApplied ? calcNote(F, R) : ''].filter(Boolean).join(' ');
+      const note = [F.topNote, extra, F.calcApplied ? calcNote(F, R) : '', ...[...new Set(ctx.anaNotes || [])]].filter(Boolean).join(' ');
       return Object.assign({
         html: o.html ? o.html : `${o.svg}${mini ? '' : `<div class="dv-legend">${legend}${states}</div>`}${note && !mini ? `<div class="dv-note">${note}</div>` : ''}`,
         marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, rowItems: ctx.rowItems, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),

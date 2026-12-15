@@ -127,6 +127,13 @@ def dash_move_js(page):
     return 'window.DASH_MOVE_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('dash', 'arrange.js')))
 
 
+def analytics_js(page):
+    """The analytics pane: methods and words are rows (viz/analytics/rows/*.csv), read as text and installed by
+    analytics.js, which checks them the way node does."""
+    rows = {f: read(os.path.join('viz', 'analytics', 'rows', f + '.csv')) for f in ('methods', 'words', 'formats')}
+    return 'window.DV_ANALYTICS_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('viz', 'analytics', 'analytics.js')))
+
+
 def known(page):
     return json.dumps(json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}, sort_keys=True)
 
@@ -144,7 +151,7 @@ def journeys_part(i):
     return part
 
 
-FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'present_js': present_js, 'dash_move_js': dash_move_js, 'known': known,
+FNS = {'flow_js': flow_js, 'analytics_js': analytics_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'present_js': present_js, 'dash_move_js': dash_move_js, 'known': known,
        'dotflow': journeys_part(0), 'triage': journeys_part(1), 'journeys': journeys_part(2)}
 
 if __name__ == '__main__':

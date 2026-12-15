@@ -152,6 +152,8 @@ Will asked (through ChatGPT, 2026-12-15) whether Derpy can carry what a small mo
 - [`unsure.py`](unsure.py) checks the *readings* kind. It runs one program at each reading's scope and keeps every answer, the items where they part ways, and the question that settles it. `kept()` checks a retelling and names what it lost.
 - The test case is a synthetic twin ([`rows/returns.csv`](rows/returns.csv), invented) of ChatGPT's triage example: *how many people who came back had first come by ambulance?* `back after ambulance` gives 14 at `healthcare/returns/intake` (what the first desk wrote) and 19 at `healthcare/returns/any leg` (counting an ambulance move from a care home). Five people part the readings. An independent count straight from the CSV agrees. A retelling that says "about 16", or says 19 without asking, is caught.
 
+First handoff trial (Carry, PR 359, t5; one reply per cell, so an anecdote): a fresh analyst turned `unsure.py returns` into one slide line. Sonnet kept both readings and the question with or without the *readings* row of `unsure.csv`. Haiku without the row led with a bare "14" and dropped the question; with it, Haiku kept everything. The rows may pay most when a small model receives.
+
 Not yet: the other five kinds have rows but no checker; once a person picks a reading, the pick isn't yet carried back through `did_you_mean` look-back to earlier answers; and no model has been run on it (ChatGPT's runs A and B, a plain model against one given a Derpy context pack, are the next step).
 
 ## Try it

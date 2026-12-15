@@ -10,6 +10,8 @@
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
+**Free, and free to leave.** Open source (code Apache-2.0, text CC BY 4.0), with no account and no licence fee. It's meant for schools, nonprofits, small teams and everyone else, and what you build exports to native Tableau and Power BI files, so nobody is locked in.
+
 Somewhere in your numbers, something is wrong right now. A code nobody recognises. A definition two teams use differently. A blank that a dashboard quietly turned into a zero. A figure an AI assistant added up because nothing told it not to.
 
 Most tools find out later, if at all. **DERPYBase finds out at the door.** Every value that comes in is admitted, held with its evidence, or refused whole, and the reason is kept either way. Nothing is guessed, nothing is edited in place, and nothing is lost.

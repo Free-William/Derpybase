@@ -1,0 +1,13 @@
+table,column,type,meaning
+slices,lane,text,"the writer id on the slice's decision-fork rows (modules/forks/rows/log.csv, column by)"
+slices,title,text,what the slice was for, in a few plain words
+slices,family,text,the model family that did the work
+slices,pr,int,the pull request that joined the slice to master
+slices,opened,text,when that pull request opened (UTC)
+slices,merged,text,when it merged (UTC)
+slices,commit,text,the merge commit's first eight characters
+slices,checks,text?,"who else checked the slice before it joined, when it is recorded; empty when nobody did"
+slices,go,text?,"our human's words that let it merge, when the team's notes record them"
+waits,option,text,"a saved option (fork:<decision>/<option> in the forks log)"
+waits,lane,text,the slice whose work its revisit condition waits on
+waits,said,text,"the words in the option's revisit_if that name that slice, quoted exactly"

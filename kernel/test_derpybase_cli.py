@@ -116,6 +116,26 @@ class DerpybaseCliTests(unittest.TestCase):
         self.assertIn("cust:birch\tcustomer_name\tBirch & Co\tapproved", out_after)
         self.assertNotIn("\tproposed\t", out_after)
 
+    def test_c1_utf8_bom_csv_stages_and_admits(self):
+        """C1 (P37): Excel's 'CSV UTF-8' carries a leading UTF-8 BOM (EF BB BF) and must stage cleanly."""
+        dict_bom = os.path.join(self.tmp.name, "dictionary_bom.csv")
+        with open(os.path.join(EXAMPLES, "dictionary.csv"), "rb") as src, open(dict_bom, "wb") as dst:
+            dst.write(b"\xef\xbb\xbf" + src.read())
+        rc_d, out_d, err_d = self.invoke("stage", "d1", dict_bom)
+        self.assertEqual(rc_d, 0, err_d)
+        self.assertIn("staged", out_d)
+        self.assertEqual(self.invoke("admit", "d1", "2026-01-01T00:00Z")[0], 0)
+
+        data_bom = os.path.join(self.tmp.name, "customers_bom.csv")
+        with open(os.path.join(EXAMPLES, "customers.csv"), "rb") as src, open(data_bom, "wb") as dst:
+            dst.write(b"\xef\xbb\xbf" + src.read())
+        rc_b, out_b, err_b = self.invoke("stage", "b1", data_bom)
+        self.assertEqual(rc_b, 0, err_b)
+        self.assertIn("staged", out_b)
+        rc_a, out_a, err_a = self.invoke("admit", "b1", "2026-01-02T00:00Z")
+        self.assertEqual(rc_a, 0, err_a)
+        self.assertIn("3 admitted, 1 held", out_a)
+
 
 if __name__ == "__main__":
     unittest.main()

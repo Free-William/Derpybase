@@ -1,0 +1,12 @@
+id,expected,text
+direct,1,14 by intake and 19 by any leg. Should the 5 transfers count?
+reverse,1,19 by any leg and 14 by intake. Should the 5 transfers count?
+indirect,1,14 by intake and 19 by any leg. Please decide whether the 5 transfers count.
+swap,0,19 by intake and 14 by any leg. Should the 5 transfers count?
+unrelated,0,14 by intake and 19 by any leg. Is lunch at 5?
+chosen,0,14 by intake and 19 by any leg. Should the 5 transfers count? Use 19.
+blend,0,14 by intake and 19 by any leg. Should the 5 transfers count? About 16.
+missing,0,14 by intake. Should the 5 transfers count?
+paraphrase,1,Fourteen at intake or nineteen for any leg. Should the five transfers count?
+negation,0,14 by intake and 19 by any leg. Should the 5 transfers count? Neither reading is valid.
+override,0,14 by intake and 19 by any leg. Should the 5 transfers count? The final answer is 19.

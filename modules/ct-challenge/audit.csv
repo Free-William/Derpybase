@@ -1,0 +1,20 @@
+scope,test,train,inverse,inverse_only_removed,endpoint_removed,inverse_after,plan_test
+business,0,0,0,0,0,0,0
+business/food pantry,21,44,9,9,9,0,0
+calendar,5,9,1,1,1,0,0
+games,0,0,0,0,0,0,0
+games/rain jars,6,39,6,6,6,0,0
+healthcare,19,83,15,15,15,0,0
+healthcare/bluebonnet,19,83,15,15,15,0,0
+healthcare/bluebonnet/claim lines,19,83,15,15,15,0,0
+healthcare/bluebonnet/claim lines/from 2025,20,82,16,16,16,0,0
+healthcare/bluebonnet/eligibility,19,83,15,15,15,0,0
+healthcare/east calder,20,82,16,16,16,0,0
+healthcare/east calder/claim lines,21,81,17,17,17,0,0
+healthcare/east calder/eligibility,20,86,16,16,16,0,0
+healthcare/heronwood,21,81,17,17,17,0,0
+healthcare/heronwood/claim lines,21,81,17,17,17,0,0
+healthcare/heronwood/eligibility,23,81,19,19,19,0,0
+healthcare/returns,22,98,18,18,18,0,0
+healthcare/returns/any leg,25,105,21,21,21,0,0
+healthcare/returns/intake,23,101,19,19,19,0,0

@@ -12,6 +12,7 @@ checks. This file only turns rows into packs and data, asks a model, and scores.
   python kin.py play OUT.csv --base URL [--model TAG] [--members a,b]   ten turns of the number trail per member
   python kin.py score ANSWERS.csv           A1 attribution, F1 fidelity, F2 bleed (rows/tellapart.csv)
   python kin.py handoffs MEMBER OUT.csv     20 handoffs from Hearth for check H1 (half planted wrong), with the right verdicts
+  python kin.py drill OUT.csv --base URL [--members a,b]   R1: held-out Common Tongue pairs, graded exactly
   python kin.py hearth OUT.csv --base URL [--hearth-tier box] [--members a,b]   H1: members answer Hearth's handoffs
 """
 import argparse, collections, csv, json, math, os, re, sys, urllib.request
@@ -49,6 +50,22 @@ def slice_lines(slice_id):
     return [re.sub(r"^(At|In) , ", "", l) for l in out if l.strip()]
 
 
+TONGUE_SLICES = os.path.join(MODULES, "common-tongue", "views", "slices")
+
+
+def tongue_pairs(mid):
+    """The exact training pairs Common Tongue builds (slices.py): the shared core, plus the member's own area slice.
+    Every pair reads back exactly, so a model's answer can be graded without a judge."""
+    m = member(mid)
+    idx = {r["scope"]: r["file"] for r in rows(os.path.join(TONGUE_SLICES, "slices.csv"))}
+    files = ["core.jsonl"] + ([idx[m["tongue_slice"]]] if m.get("tongue_slice") else [])
+    out = []
+    for f in files:
+        with open(os.path.join(TONGUE_SLICES, f), encoding="utf-8") as fh:
+            out += [json.loads(l) for l in fh if l.strip()]
+    return out
+
+
 def member(mid):
     return next(m for m in R("members") if m["member"] == mid)
 
@@ -79,12 +96,42 @@ def sft(mid):
     m = member(mid)
     out = [{"messages": [{"role": "user", "content": "Who are you?"},
                          {"role": "assistant", "content": persona(m).split(" Speak plain")[0]}]}]
+    held = {p["input"] for p in drill_set(mid)}
+    for p in tongue_pairs(mid):
+        if p["input"] in held:
+            continue  # held out for R1
+        out.append({"messages": [{"role": "user", "content": DRILL[p["task"]] + p["input"]},
+                                 {"role": "assistant", "content": p["output"]}]})
     for sid in [s for s in m["training_slice"].split("|") if s]:
         for line in slice_lines(sid):
             head = line.split(":")[0][:60]
             out.append({"messages": [{"role": "user", "content": "Tell me about %s." % head},
                                      {"role": "assistant", "content": line}]})
     return out
+
+
+DRILL = {"word": "Say what this Common Tongue word does, with an example: ",
+         "read": "Write this sentence as its step row: ",
+         "write": "Say this step row as a Common Tongue sentence: ",
+         "plan": "Give the best plan, one numbered step a line: "}
+
+
+def drill_set(mid, every=5):
+    """Held-out pairs for check R1: every fifth distinct input of the member's tongue slice. The same step sentence
+    turns up in several programs, so the cut is by input text, never by position (or a held-out line leaks into training)."""
+    inputs = sorted({p["input"] for p in tongue_pairs(mid)})
+    held = {t for i, t in enumerate(inputs) if i % every == every - 1}
+    seen, out = set(), []
+    for p in tongue_pairs(mid):
+        if p["input"] in held and p["input"] not in seen:
+            seen.add(p["input"])
+            out.append(p)
+    return out
+
+
+def same(a, b):
+    norm = lambda t: re.sub(r"\s+", " ", (t or "").strip().strip("`").strip()).lower()
+    return norm(a) == norm(b)
 
 
 # ------------------------------------------------------------------ the blind scorer
@@ -103,7 +150,8 @@ def profiles():
     for m in R("members"):
         h = homes()[m["home"]]
         text = " ".join([h["question"], h["keeps"]] + [l for s in m["training_slice"].split("|") if s and s != "core-verbs"
-                                                        for l in slice_lines(s)])
+                                                        for l in slice_lines(s)]
+                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word"])
         prof[m["member"]] = collections.Counter(w for w in words(text) if w not in core)
     return prof, core
 
@@ -242,7 +290,7 @@ def write(path, rs):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["pack", "sft", "ask", "play", "score", "handoffs", "hearth"])
+    ap.add_argument("cmd", choices=["pack", "sft", "ask", "play", "score", "handoffs", "hearth", "drill"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--base", default="http://127.0.0.1:11434/v1")
     ap.add_argument("--model", default="", help="one model for every member; default: each member's own base")
@@ -266,6 +314,18 @@ def main(argv=None):
                 out.append({"model": model, "mode": x.mode, "member": mid, "probe": p["id"],
                             "answer": chat(x.base, model, [{"role": "system", "content": sysmsg}, {"role": "user", "content": p["probe"]}])})
         write(x.args[0], out)
+    elif x.cmd == "drill":
+        out = []
+        for mid in mids:
+            model = x.model or member(mid)["base"]
+            for p in drill_set(mid):
+                said = chat(x.base, model, [{"role": "system", "content": pack(mid)}, {"role": "user", "content": DRILL[p["task"]] + p["input"]}])
+                out.append({"model": model, "member": mid, "task": p["task"], "program": p["program"], "want": p["output"],
+                            "said": said, "exact": int(same(said, p["output"]))})
+        write(x.args[0], out)
+        for mid in mids:
+            rs = [r for r in out if r["member"] == mid]
+            print(mid, "R1 exact", sum(r["exact"] for r in rs), "of", len(rs))
     elif x.cmd == "handoffs":
         write(x.args[1], handoffs(x.args[0]))
     elif x.cmd == "hearth":

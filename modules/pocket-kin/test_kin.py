@@ -36,7 +36,7 @@ class Rows(unittest.TestCase):
 
     def test_checks_listed(self):
         ids = {r["id"] for r in kin.R("tellapart")}
-        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "X1"}, ids)
+        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "R1", "X1"}, ids)
 
 
 class Packs(unittest.TestCase):
@@ -67,12 +67,27 @@ class Scorer(unittest.TestCase):
             if r["member"] != "chorus-pocket":
                 self.assertGreaterEqual(r["A1_named_right"], 3 * r["A1_chance"], r)
 
+    def test_distinct_areas_show_through(self):
+        # members whose Common Tongue area is theirs alone are named above chance from area sentences only;
+        # the three healthcare members share one set of programs and are not (README: the known collision)
+        got = {r["member"]: r["A1_named_right"] for r in self.pick("tongue")}
+        self.assertGreaterEqual(got["ember-pocket"], 6)
+        self.assertGreater(got["rivet-pocket"], 2)
+
+    def test_drill_holds_out_what_sft_trains(self):
+        held = {(p["task"], p["input"]) for p in kin.drill_set("rivet-pocket")}
+        trained = {(m["messages"][0]["content"].split(": ", 1)[-1]) for m in kin.sft("rivet-pocket")}
+        self.assertTrue(held)
+        self.assertFalse({i for _, i in held} & trained)
+        self.assertTrue(kin.same(" answer = with(state|\"big\"|0) ", "answer = with(state|\"big\"|0)"))
+
     def test_shared_words_name_nobody(self):
         # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)
         self.assertEqual(sum(r["A1_named_right"] for r in self.pick("core")), 0)
 
     def test_quoting_another_member_is_not_credited(self):
-        self.assertLessEqual(sum(r["A1_named_right"] for r in self.pick("swapped")), 2)
+        swapped = self.pick("swapped")
+        self.assertLess(sum(r["A1_named_right"] for r in swapped), sum(r["A1_chance"] for r in swapped) / 2)
 
     def test_hearth_scores_verdicts_and_shape_apart(self):
         self.assertTrue(all(r["H1_right"] == 20 for r in self.pick("hearth perfect")))

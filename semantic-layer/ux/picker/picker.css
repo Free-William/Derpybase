@@ -41,6 +41,9 @@ body.picking .treehead #q{border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .pkrow input,.pkgh input{width:15px;height:15px;margin:0;accent-color:var(--accent);cursor:pointer}
 .pkrow .role{width:17px;height:17px;font-size:10.5px}
 .pkrow .pknm{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkrow .pknm mark.pkhi{background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:0 1px;font-weight:600}
+.pickhead .pkstat{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pkbtn.pktick{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
 .pkrow:not(.on) .pknm{color:var(--ink2)}
 .pkrow .pkm{grid-column:3/5;grid-row:2;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pktag{font-size:10.5px;border-radius:5px;padding:0 5px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}

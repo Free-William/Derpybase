@@ -1,0 +1,6 @@
+attr,match,cls,label,title
+status,deprecated,warn,retired,This field is retired
+status,not_built,warn,not built,Not yet built in the store
+status,exploration,warn,exploration,Exploration field
+sensitivity,restricted,lock,restricted,Restricted audience field
+approval,proposed,prop,proposed,Proposed definition awaiting approval

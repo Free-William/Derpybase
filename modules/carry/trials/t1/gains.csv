@@ -1,0 +1,12 @@
+form,receiver,said,kind,status
+raw,sonnet,"'Thoughts?' is a real request to push back and contribute, not agree",unsaid,ask Will
+raw,haiku,"Thought packets for fuzzy ideas: open question, confidence, unexplored branches, passed between steps or agents",idea,ask Will
+raw,haiku,"Wander with checkpoints: branch broadly, then a compression step back into something a person can act on",idea,ask Will
+raw,haiku,"Unsure whether 'self-directed' means the AI picks its own goals or only its own paths to goals we set",question,ask Will
+map,sonnet,"Round trips: the receiver reflects back, the sender corrects, and the correction trail becomes the payload",idea,ask Will
+map,sonnet,"Hand over a map plus a wandering budget; the receiver reports where it went",idea,ask Will
+map,sonnet,"His own human-to-human talk is a baseline and a subject of study, not only the AI case",unsaid,ask Will
+map,haiku,"Notice when he is only going through the motions (rote transfer)",unsaid,ask Will
+map,haiku,"Give a receiver the territory plus a goal and see whether it generates its own next asks (extends terrain trees)",idea,ask Will
+spec,sonnet,"Handoffs fail quietly because the receiver misreads, not because information is missing",unsaid,ask Will
+spec,haiku,"A check per payload shape: instruction restated, tree lists branches chosen, collection summarised and spot-checked on samples",idea,ask Will

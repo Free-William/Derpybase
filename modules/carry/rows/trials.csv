@@ -1,0 +1,2 @@
+trial,date,thought,sender,forms,receivers,key_sealed_at,replies_at,bias
+t1,2026-12-15,"Will's 3 messages on thought-to-context (22:29-22:40Z)",Will (forms drawn by Claude Opus),"raw,spec,map","claude-sonnet,claude-haiku (fresh subagents, no tools)",2026-12-15T22:42:23Z,2026-12-15T22:44Z,"Key and map were both drawn by the same Opus session, so the map was written knowing the key; spec was compressed on purpose. Same-family receivers only."

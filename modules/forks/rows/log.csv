@@ -1260,3 +1260,26 @@ at,by,item,attr,value
 2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,verdict,chosen
 2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/porch,revisit_if,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there
 2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/postbox,revisit_if,Same box experiment; Postbox may suit a client or night-time desk better
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,ask,Which form should carry a fuzzy thought (cloud/territory) from a person to an agent?
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,where,branch:claude/carry
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,area,process
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,stakes,reversible
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,status,open
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw,label,The sender's own words verbatim
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw,depth,tried
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw,evidence,branch:claude/carry
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/spec,label,A tight spec
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/spec,depth,tried
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/spec,evidence,branch:claude/carry
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/map,label,"A territory map (goal, hates, landmarks, edges, waypoints, taste, unsure)"
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/map,depth,tried
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/map,evidence,branch:claude/carry
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw-plus-map,label,"Raw words cited plus a map beside them, never a spec alone"
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw-plus-map,depth,sketched
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw-plus-map,evidence,branch:claude/carry
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,chose,raw-plus-map
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,why,"Trial t1: raw 92-100% and map 88-96% landed, spec 44%; spec put receivers in builder mode and lost the meander/self-direction core"
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form,status,chosen
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw-plus-map,verdict,chosen
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/spec,verdict,data
+2026-12-15T22:45:45Z,claude/carry,fork:carry-form/raw,verdict,saved

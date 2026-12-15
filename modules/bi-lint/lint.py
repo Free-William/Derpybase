@@ -130,6 +130,16 @@ def row_ratio(formula, dims=(), names=None):
     return False
 
 
+def _workbook_root(root):
+    """Normalize only the workbook's own namespace, preserving extension tags."""
+    if root.tag.startswith("{") and root.tag.endswith("}workbook"):
+        prefix = root.tag[:-len("workbook")]
+        for element in root.iter():
+            if element.tag.startswith(prefix):
+                element.tag = element.tag[len(prefix):]
+    return root
+
+
 def load(path):
     """(name, root) for a .twb, or the .twb inside a .twbx."""
     if zipfile.is_zipfile(path):
@@ -138,8 +148,8 @@ def load(path):
                     [n for n in z.namelist() if n.lower().endswith(".twb")]
             if not names:
                 raise ValueError("%s holds no .twb" % path)
-            return names[0], ET.fromstring(z.read(names[0]))
-    return os.path.basename(path), ET.parse(path).getroot()
+            return names[0], _workbook_root(ET.fromstring(z.read(names[0])))
+    return os.path.basename(path), _workbook_root(ET.parse(path).getroot())
 
 
 def calcs(root):

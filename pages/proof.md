@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | **Proof** | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | **Proof** | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # Proof
@@ -39,9 +39,9 @@ With those checks in place, the pattern took six days at Thanksgiving, Studio re
 | [STATUS.md](../STATUS.md) | What exists, what has run and who checked it |  |
 | [What went wrong](../testing/usability/what-went-wrong.md) | Five Build-tab gaps found in a minute after 1,502 passing checks, and how the process changed |  |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot | [Studio](studio.md) |
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
 | [Healthcare flagship test](../starters/healthcare-flagship.md) | Pinwheel's claims and three payers, Stage A frozen, over a hundred planted cases |  |
 | [Pinwheel Bench](../docs/15-pinwheel-bench.md) | The flagship as a benchmark for AI data agents |  |
-| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [AI improvement](ai.md) |
+| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Mind Palace](mind-palace.md) |
 | [The features gallery](../docs/gallery/README.md) | Every feature with its clip |  |
 <!-- parts:end -->

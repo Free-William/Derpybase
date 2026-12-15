@@ -1,0 +1,5 @@
+id,name,severity,tools,why,fix
+L1,summed-ratio,misleading,tableau|powerbi,"a ratio computed row by row, then added up or averaged: big and small rows weigh the same, so the total isn't the ratio of the totals","compute the ratio of sums: SUM([a]) / SUM([b]) in the calculation, and drag it on as AGG()"
+L2,pct-of-distinct,misleading,tableau|powerbi,"percent of total over a distinct count, drawn as parts of a whole (a pie or a stack): one member can sit in several parts, so the slices add to more than 100%","show the parts side by side (bars, not a pie or a stack), or count something the parts don't share; the percentages themselves are right"
+L3,truncated-bar,misleading,tableau|powerbi,"a bar or area chart whose value axis starts above zero, or is logarithmic: bar length no longer shows size","let the axis include zero (Edit Axis > Automatic, Include zero), or draw dots or a line instead of bars"
+L4,missing-as-zero,check,tableau|powerbi,"ZN() or IFNULL(x, 0) draws a missing or held value as a true zero","leave missing values empty, or show them as a separate state; keep zero for a confirmed zero"

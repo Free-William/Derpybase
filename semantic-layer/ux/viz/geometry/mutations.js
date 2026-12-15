@@ -24,10 +24,13 @@ const M = [
   ['needs never refuse', "if (f) return fill(t.says, F, f, nd.arg); } return null; },", "} return null; },"],
   ['refused load still installs', "const res = G.load(src); if (!res.ok) return res;", "const res = G.load(src); if (!res.ok) { G.C = G.C || {}; }"],
   ['held ribbons not faded', "if (soft) st.opacity = 0.38;", ""],
+  ['stage layout ignores axes=0', "if (!mini && L.axes) ticks.forEach", "if (!mini) ticks.forEach"],
 ];
 const ROWS_DIR = path.join(__dirname, 'rows');
 const ROWM = [
   ['rose needs: additive row dropped', 'marks.csv', 'measures:1 additive not_cumulative', 'measures:1 not_cumulative'],
+  ['funnel needs: additive row dropped', 'marks.csv', 'measures:1 dims:1 additive not_cumulative', 'measures:1 dims:1 not_cumulative'],
+  ['gauge needs: no_negative row dropped', 'marks.csv', 'measures:1 dims:1 no_negative', 'measures:1 dims:1'],
   ['spring curve loses its overshoot', 'curves.csv', 'spring,bezier,0.34,1.56,0.64,1', 'spring,bezier,0.34,1,0.64,1'],
   ['heat_red ramp drifts', 'ramps.csv', 'heat_red,#fff5f0,#a50f15,ramp_55', 'heat_red,#fff5f0,#a50f15,ramp_65'],
   ['partial shown as plain', 'states.csv', 'partial,badge,', 'partial,draw,'],

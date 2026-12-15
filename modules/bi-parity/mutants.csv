@@ -11,5 +11,5 @@ parity.py,"if st['needs_proof'] == 'yes':
 parity.py,if r.get('area') not in areas:,if False:,unknown area passes
 parity.py,if i in seen:,if False:,duplicate ids pass
 parity.py,if r.get(k) and not r[k].startswith('https://'):,if False:,non-https sources pass
-parity.py,if not full.startswith(os.path.normpath(root)):,if False:,proofs outside the repository pass
+parity.py,"if os.path.splitdrive(full)[0].lower() != os.path.splitdrive(base)[0].lower() or os.path.commonpath([base, full]) != base:",if False:,proofs outside the repository pass
 parity.py,"par = sum(n for s, n in c.items() if stats.get(s, {}).get('counts_as_parity') == 'yes')",par = sum(c.values()),partial and open counted as parity

@@ -221,7 +221,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 | **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
 | **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |
 
-**How does it compare with Tableau and Power BI?** [The scorecard](modules/bi-parity/SCORECARD.md) answers in rows: 103 capabilities, each with both vendors' own pages and a proof in this repository that CI opens on every run. 81 are at parity or beyond, and the 22 that aren't are listed as partial or open.
+**How does it compare with Tableau and Power BI?** [The scorecard](modules/bi-parity/SCORECARD.md) answers in rows: 103 capabilities, each with both vendors' own pages and a proof in this repository that CI opens on every run. 73 are at parity or beyond, and the 30 that aren't are listed as partial or open.
 
 **See every feature move.** Each thumbnail opens its clip and says which tool built it.
 

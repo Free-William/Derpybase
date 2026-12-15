@@ -57,7 +57,7 @@ The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the
 
 ## What it was tested on
 
-`python modules/common-tongue/test_common_tongue.py` runs 49 checks on real modules (later ones cover "did you mean?", scenarios and slices, below):
+`python modules/common-tongue/test_common_tongue.py` runs 51 checks on real modules (later ones cover "did you mean?", scenarios and slices, below):
 
 | Test | Against | Result |
 |---|---|---|
@@ -138,7 +138,7 @@ Six core words were added for this: plus, minus, times, smaller of, at least, an
 
 ## Slices for small models
 
-[`slices.py`](slices.py) cuts Common Tongue into training slices: [`views/slices/core.jsonl`](views/slices/core.jsonl) for the shared core, and one file per scope with exact pairs. The pairs go sentence to row (read), row to sentence (write) and situation to best plan (plan). A small model trained on the core plus its own scopes speaks the same tongue as the others, and as whichever model speaks for everyone, while knowing its own area. Every read pair parses back exactly: all 625 do in the tests. So a small model's answers can be graded by the parser, with no judge model needed. [`views/slices/slices.csv`](views/slices/slices.csv) lists each slice, its pair count and the terms it knows.
+[`slices.py`](slices.py) cuts Common Tongue into training slices: [`views/slices/core.jsonl`](views/slices/core.jsonl) for the shared core, and one file per scope with exact pairs. The pairs go sentence to row (read), row to sentence (write) and situation to best plan (plan). A small model trained on the core plus its own scopes speaks the same tongue as the others, and as whichever model speaks for everyone, while knowing its own area. Every read pair parses back exactly: all 625 do in the tests. So a small model's answers can be graded by the parser, with no judge model needed. Each pair carries `split` (train or test, decided by a hash of its input, so a sentence that shows up in several programs never leaks across) and `own` (true when it reads differently here than one scope up, which is the part that makes an area distinct; the three health plans share most pairs and differ in 6 to 12). [`views/slices/slices.csv`](views/slices/slices.csv) lists each slice, its pair count, its own pairs and the terms it knows.
 
 Not yet: no model has been trained on the slices. Pairs in a person's own looser wording are a saved fork option (`tongue-slices/paraphrases`). The scenarios are small enough to search completely; bigger games would need playouts or a model proposing moves, both saved fork options in `tongue-scenario-search`.
 

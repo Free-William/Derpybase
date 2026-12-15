@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Scenarios: business and game problems in Derpy, solved by exploring them (EXPERIMENT).
+"""Scenarios: business and game problems in Derpish, solved by exploring them (EXPERIMENT).
 
-A scenario is rows: a start state, the moves you may make (each a Derpy program, with a test for when it is
+A scenario is rows: a start state, the moves you may make (each a Derpish program, with a test for when it is
 allowed), a goal (a program that says yes or no) and, if it matters, a cost (a program that gives a number). Every
 number in it is a context row at the scenario's scope, so "what if a box cost more?" is one row set lower down, and
 the moves are written once.
@@ -26,7 +26,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import derpy_language as ct  # noqa: E402
+import derpish as ct  # noqa: E402
 
 
 def scenarios(T):

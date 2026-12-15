@@ -1364,3 +1364,25 @@ at,by,item,attr,value
 2026-12-15T23:28:09Z,claude/tongue-scenarios,fork:tongue-unsure/one-answer-and-note,verdict,saved
 2026-12-15T23:28:09Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,verdict,saved
 2026-12-15T23:28:09Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,revisit_if,the cannot-judge checker is built
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name/derpish,label,Derpish
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name/derpish,depth,built
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name/derpish,evidence,branch:claude/tongue-scenarios
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name/derpish,result,modules/derpish; Derpy stays the assistant
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,picked_by,will
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLBRvJ58SChzwsHiA3xZTu5Z
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,human_pick,derpish
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,human_why,Avoids confusion with Derpy while still being funny
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,chose,derpish
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,why,Our human's pick (2026-12-15 23:37Z)
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name,status,chosen
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name/derpish,verdict,chosen
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:tongue-name/derpy,verdict,saved
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,label,Give the language its own name (Derpish)
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,depth,built
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,evidence,branch:claude/tongue-scenarios
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,result,No phrase rule needed
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart,chose,own-name
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart,why,Our human renamed the language to Derpish
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart,status,chosen
+2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,verdict,chosen
+2026-12-15T23:38:03Z,claude/tongue-scenarios,fork:derpy-language-apart/folder-and-phrase,verdict,saved

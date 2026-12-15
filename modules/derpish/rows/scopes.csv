@@ -11,9 +11,9 @@ healthcare/east calder,,"East Calder, a made-up state program, and how it writes
 healthcare/east calder/eligibility,,East Calder's file of who it covers and from when to when.,data/stage-a/inputs/ec_eligibility.csv
 healthcare/east calder/claim lines,,East Calder's lines of care it was billed for.,data/stage-a/inputs/ec_claims_lines_*.csv
 healthcare/bluebonnet/claim lines/from 2025,,"Bluebonnet's lines of care from the 2025 files on, where one field was given a new name.",data/stage-a/inputs/bb_claims_lines_2025Q1.csv header
-business,,"Work done to keep a group, a shop or a team going: money, people and time.",modules/derpy-language scenarios
+business,,"Work done to keep a group, a shop or a team going: money, people and time.",modules/derpish scenarios
 business/food pantry,,"A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open.",invented for the scenarios test
-games,,"Games and puzzles: a state, the moves you may make, and a goal.",modules/derpy-language scenarios
+games,,"Games and puzzles: a state, the moves you may make, and a goal.",modules/derpish scenarios
 games/rain jars,,A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks.,"the classic two-jar puzzle, retold for world #2"
 healthcare/returns,,"People who came back for care soon after a first visit, and how they came the first time.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 healthcare/returns/intake,,One reading: count how a person came by what the first desk wrote down.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"

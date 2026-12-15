@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Did you mean this? Reading people's own words, asking when a word could mean two things, and looking back
-(EXPERIMENT, part of Derpy).
+(EXPERIMENT, part of Derpish).
 
 People use words their own way, and that is fine. When a word in a request could mean two different things here,
 we ask once, with a real example from the data that shows where the two readings part ways. The answer is kept as
@@ -135,8 +135,8 @@ class Words:
                 continue
             rows = _csv(os.path.join(self.inputs, e["table"]))
             if e.get("program"):
-                # a count that one row turns into many: work it out with the Derpy program itself
-                import derpy_language as ct
+                # a count that one row turns into many: work it out with the Derpish program itself
+                import derpish as ct
                 T = ct.Language()
                 for r in rows:
                     got = ct.run(T, e["program"], e["scope"], {"rows": [r]})

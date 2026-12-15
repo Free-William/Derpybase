@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Team DERPY (Claude, thread "Design a plain-English, metadata-driven language"), 2026-12-15.
-"""Uncertainty that travels (EXPERIMENT, part of the Derpy language).
+"""Uncertainty that travels (EXPERIMENT, part of Derpish).
 
 When one program can be read two ways, both readings are answers. `readings` runs a program at each reading's scope
 and keeps every answer, the items on which the readings part ways, and the question that would settle it. `kept`
@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import derpy_language as dl  # noqa: E402
+import derpish as dl  # noqa: E402
 
 
 def kinds():

@@ -2,7 +2,12 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness checks for semantic_layer v0.1 (draft), on the stage-A Heronwood demo store. Each test has a known-bad case
 it must catch (the pilot rule). Run: python test_semantic_layer.py   (exits non-zero on any failure or if none ran)."""
+import csv
+import glob
+import os
 import sys
+from collections import Counter
+from decimal import Decimal
 
 import derpybase_mini as k
 import semantic_demo as demo
@@ -512,6 +517,303 @@ def t23_multi_level_dimensions_are_rows():
         "status"] == "refused: broken group_of chain")
     check("the exported model names the new levels", {"day", "week", "quarter", "parent"} <= set(
         sl.export_model(conn, "2099-01-01T00:00:00Z")["operators"]["transforms"]))
+
+
+def _raw_heronwood_csv():
+    """Independent Decimal totals computed straight from the frozen Heronwood header CSVs."""
+    forms, service, paid = Counter(), Counter(), Counter()
+    for path in sorted(glob.glob(os.path.join(demo.INPUTS, "hw_claims_header_*.csv"))):
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                amt = Decimal(r["paid_delta"])
+                forms[r["claim_form"]] += amt
+                service[r["from_dt"][:7]] += amt
+                paid[r["paid_dt"][:7]] += amt
+    return sum(forms.values()), dict(forms), dict(service), dict(paid)
+
+
+def _clone(conn):
+    c2 = k.connect()
+    c2.deserialize(conn.serialize())
+    return c2
+
+
+def t24_duplicate_measures_and_aliases_p1():
+    """Independent review finding P1: requesting a measure twice (by key or caption) must preserve the raw CSV total."""
+    expected, forms_csv, _, _ = _raw_heronwood_csv()
+    conn, _ = fresh()
+    variants = (
+        ["paid_amount", "paid_amount"],
+        ["paid_amount", "Paid amount (settled)"],
+        ["Paid amount (settled)", "paid_amount"],
+    )
+    for meas in variants:
+        for opt in ({}, {"force_surface": "surface:tall"}, {"force_surface": "surface:wide_table"}):
+            r = sl.plan(conn, {"measures": meas, **opt}, record=False)
+            got = Decimal(str(r["rows"][0]["paid_amount"])) if r["status"] == "answered" else None
+            check("P1 %s on %s equals raw CSV total" % (meas, opt.get("force_surface", "auto")),
+                  r["status"] == "answered" and got == expected)
+    # duplicate dimension aliases also coalesce cleanly and match raw CSV per-form sums
+    r_dim = sl.plan(conn, {"measures": ["paid_amount", "Paid amount (settled)"],
+                           "dimensions": ["claim_form", "Claim form"]}, record=False)
+    by_form = {row["claim_form"]: Decimal(str(row["paid_amount"])) for row in r_dim.get("rows", [])}
+    check("P1 duplicate measure + duplicate dimension agrees with raw CSV by form",
+          r_dim["status"] == "answered" and by_form == forms_csv)
+    check("P1 duplicate measure alias still chooses rollup when eligible",
+          r_dim["served_by"]["form"] == "rollup")
+    # stitched ratio alias deduplication vs distinct second measure
+    r_pmpm_dup = sl.plan(conn, {"measures": ["pmpm", "Paid PMPM"], "dimensions": ["month", "month"]}, record=False)
+    r_pmpm_one = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"]}, record=False)
+    check("P1 stitched ratio alias duplicate matches single request",
+          r_pmpm_dup["status"] == "answered" and r_pmpm_dup["rows"] == r_pmpm_one["rows"])
+    check("P1 stitched ratio with a distinct second measure is still refused",
+          sl.plan(conn, {"measures": ["pmpm", "paid_amount"], "dimensions": ["month"]}, record=False)["status"]
+          == "refused: a ratio is asked on its own")
+    # synthetic preview resolves label-named measures too
+    sp = sl.synthetic_preview(conn, {"measures": ["Paid amount (settled)"], "dimensions": ["Claim form"]})
+    check("P1 synthetic preview resolves measure and dimension labels",
+          sp["status"] == "synthetic preview" and all("paid_amount" in row and "claim_form" in row for row in sp["rows"]))
+
+
+def t25_conflicting_filters_order_independent_p2():
+    """Independent review finding P2: conflicting filters on aliases must refuse identically in either order."""
+    _, forms_csv, _, _ = _raw_heronwood_csv()
+    conn, _ = fresh()
+    f1 = {"claim_form": "INST", "Claim form": "PROF"}
+    f2 = {"Claim form": "PROF", "claim_form": "INST"}
+    r1 = sl.plan(conn, {"measures": ["paid_amount"], "filters": f1}, record=False)
+    r2 = sl.plan(conn, {"measures": ["paid_amount"], "filters": f2}, record=False)
+    check("P2 conflicting filters refuse in either insertion order",
+          r1["status"] == "refused: conflicting filters" and r2["status"] == "refused: conflicting filters")
+    check("P2 conflict explanation and structured details are order-independent",
+          bool(r1.get("filter_conflicts")) and r1.get("filter_conflicts") == r2.get("filter_conflicts")
+          and r1["steps"][-2]["detail"] == r2["steps"][-2]["detail"]
+          and "claim_form" in r1["steps"][-2]["detail"])
+    # identical conditions coalesce
+    same = sl.plan(conn, {"measures": ["paid_amount"], "filters": {"claim_form": "INST", "Claim form": "INST"}}, record=False)
+    check("P2 identical filter conditions coalesce and match CSV INST sum",
+          same["status"] == "answered" and Decimal(str(same["rows"][0]["paid_amount"])) == forms_csv["INST"])
+    # list-of-pairs form with contradiction also refused
+    r_pairs = sl.plan(conn, {"measures": ["paid_amount"], "filters": [("claim_form", "INST"), ("claim_form", "PROF")]}, record=False)
+    check("P2 list-of-pairs conflicting filters refused", r_pairs["status"] == "refused: conflicting filters")
+    # audience before diagnostics: conflicting filters on a restricted field still refuse audience first
+    r_aud = sl.plan(conn, {"measures": ["claimant_count"], "filters": {"birth_year": "1960", "Birth year": "1970"}}, record=False)
+    check("P2 audience check runs before filter conflict diagnostics", r_aud["status"] == "refused: audience")
+    # stitched ratio also detects conflicting filters order-independently
+    s1 = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"],
+                        "filters": {"plan_code": "HMO-ADV", "Plan": "PPO-GOLD"}}, record=False)
+    s2 = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"],
+                        "filters": {"Plan": "PPO-GOLD", "plan_code": "HMO-ADV"}}, record=False)
+    check("P2 stitched ratio refuses conflicting filters identically in either order",
+          s1["status"] == s2["status"] == "refused: conflicting filters"
+          and bool(s1.get("filter_conflicts")) and s1.get("filter_conflicts") == s2.get("filter_conflicts"))
+
+
+def t26_cutoff_validation_and_normalization_p3():
+    """Independent review finding P3: cutoffs must match the kernel calendar and normalize minute/second precision."""
+    conn, _ = fresh()
+    for bad_ts in ("2025-02-30T00:00:00Z", "2025-02-29T00:00:00Z", "2024-04-31T00:00:00Z", "", "not-a-date", 12345):
+        k_refused = False
+        try:
+            k.believed(conn, bad_ts)
+        except k.Refusal:
+            k_refused = True
+        r = sl.plan(conn, {"measures": ["paid_amount"], "known_at": bad_ts}, record=True)
+        check("P3 invalid cutoff %r refused by both kernel and planner" % (bad_ts,),
+              k_refused and r["status"] == "refused: invalid cutoff" and r["versions"]["data_revision"] is None)
+    # valid leap day accepted
+    r_leap = sl.plan(conn, {"measures": ["paid_amount"], "known_at": "2024-02-29T00:00:00Z"}, record=False)
+    check("P3 valid leap day 2024-02-29 accepted", r_leap["status"] == "answered")
+    # equivalent minute and second timestamps normalize to one value across reads, routing and receipt
+    r_min = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "known_at": "2024-04-06T00:00Z"}, record=True)
+    r_sec = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "known_at": "2024-04-06T00:00:00Z"}, record=True)
+    check("P3 minute and second timestamps agree on rows, surface and normalized receipt cutoff",
+          r_min["status"] == r_sec["status"] == "answered"
+          and r_min["rows"] == r_sec["rows"]
+          and r_min["served_by"]["surface"] == r_sec["served_by"]["surface"]
+          and r_min["versions"]["data_cutoff"] == r_sec["versions"]["data_cutoff"] == "2024-04-06T00:00:00Z"
+          and r_min["versions"]["data_revision"] == r_sec["versions"]["data_revision"])
+    # sub-minute boundary: 01:00Z normalizes to 01:00:00Z and must NOT include a 01:00:30Z batch
+    c_sub = _clone(conn)
+    e = "hwclm:HW-SUBMIN-1#1"
+    sl.admit_rows(c_sub, "SUBMIN-30S", [
+        (e, "hw_claim_id", "HW-SUBMIN-1"), (e, "adj_type", "ORIG"), (e, "member_key", "member:P008"),
+        (e, "claim_form", "PROF"), (e, "bill_kind", "OFFICE"), (e, "encounter_flag", "FFS"),
+        (e, "service_from", "2025-09-15"), (e, "paid_date", "2025-10-06"), (e, "paid_delta", "100.00"),
+    ], "2025-10-06T01:00:30Z", origin="observed", source="test-submin")
+    q_min = sl.plan(c_sub, {"measures": ["paid_amount"], "known_at": "2025-10-06T01:00Z"}, record=False)
+    q_sec = sl.plan(c_sub, {"measures": ["paid_amount"], "known_at": "2025-10-06T01:00:00Z"}, record=False)
+    q_after = sl.plan(c_sub, {"measures": ["paid_amount"], "known_at": "2025-10-06T01:00:30Z"}, record=False)
+    check("P3 01:00Z excludes a 01:00:30Z batch just like 01:00:00Z",
+          q_min["rows"] == q_sec["rows"] and q_after["rows"][0]["paid_amount"] == round(q_sec["rows"][0]["paid_amount"] + 100.0, 2))
+    c_sub.close()
+    # adjacent entry points also enforce calendar cutoff
+    check("P3 stitch refuses invalid cutoff",
+          sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "known_at": "2025-02-30T00:00:00Z"}, record=False)["status"]
+          == "refused: invalid cutoff")
+    check("P3 keyset refuses invalid cutoff and invalid valid_on",
+          sl.keyset(conn, "sex = F", "member", known_at="2025-02-30T00:00:00Z")["status"].startswith("refused: invalid cutoff")
+          and sl.keyset(conn, "sex = F", "member", valid_on="2025-02-30")["status"].startswith("refused: invalid valid_on"))
+    check("P3 document refuses invalid cutoff",
+          sl.document(conn, "HW-0502323", known_at="2025-02-30T00:00:00Z", record=False)["status"] == "refused: invalid cutoff")
+
+
+def t27_witness_requires_real_answered_evidence_p4():
+    """Independent review finding P4: witness must count only distinct real answered comparisons for the same build."""
+    expected, _, _, _ = _raw_heronwood_csv()
+    conn, _ = fresh()
+    name = "p4_month_form"
+    surf = "surface:" + name
+    sl.build_surfaces(conn, "hwclm", ["member", "provider", "practice"],
+                      (name, "paid_amount", ["service_month", "claim_form"]), "2025-10-07T00:00:00Z")
+
+    def state(c=conn, ent=surf):
+        r = sl._rows(c, "SELECT * FROM sem_surfaces WHERE entity = ?", (ent,))[0]
+        return r["witness"], r.get("witness_of") or "", r.get("witness_refused")
+
+    check("P4 fresh rollup starts proposed", state()[0] == "proposed")
+    # 1) two unknown measure refusals must NOT certify
+    sl.witness(conn, surf, [{"measures": ["missing_a"]}, {"measures": ["missing_b"]}], "2025-10-07T00:01:00Z")
+    st = state()
+    check("P4 two refusals leave rollup proposed and track refusals separately",
+          st[0] == "proposed" and st[1].endswith("|0") and st[2] == "2"
+          and sl.plan(conn, {"measures": ["paid_amount"], "force_surface": surf}, record=False)["status"] == "refused: no eligible surface")
+    # 2) same valid question twice (including alias variant) counts once -> still proposed
+    q1 = {"measures": ["paid_amount"], "dimensions": ["service_month"]}
+    q1_alias = {"measures": ["Paid amount (settled)"], "dimensions": ["Service month"]}
+    sl.witness(conn, surf, [q1, q1_alias], "2025-10-07T00:02:00Z")
+    st = state()
+    check("P4 same valid question twice (key + alias) leaves rollup proposed with 1 applicable",
+          st[0] == "proposed" and st[1].endswith("|1"))
+    # 3) one valid question + one refused question -> still proposed
+    sl.witness(conn, surf, [q1, {"measures": ["missing_a"]}], "2025-10-07T00:03:00Z")
+    st = state()
+    check("P4 one valid + one refusal leaves rollup proposed",
+          st[0] == "proposed" and st[1].endswith("|1") and st[2] == "1")
+    # 4) one valid question + one uncovered question -> still proposed
+    sl.witness(conn, surf, [q1, {"measures": ["paid_amount"], "dimensions": ["plan_code"]}], "2025-10-07T00:04:00Z")
+    st = state()
+    check("P4 one valid + one uncovered question leaves rollup proposed",
+          st[0] == "proposed" and st[1].endswith("|1"))
+    # 5) negative control: deliberately wrong aggregate fails witness
+    q2 = {"measures": ["paid_amount"], "dimensions": ["claim_form"]}
+    c_bad = _clone(conn)
+    c_bad.execute("UPDATE sr_%s SET m_cents = m_cents + 100 WHERE rowid = (SELECT MIN(rowid) FROM sr_%s)" % (name, name))
+    bad = sl.witness(c_bad, surf, [q1, q2], "2025-10-07T00:05:00Z")
+    st_bad = state(c_bad)[0]
+    check("P4 deliberately wrong rollup fails witness and cannot serve",
+          bool(bad) and st_bad == "failed"
+          and sl.plan(c_bad, {"measures": ["paid_amount"], "force_surface": surf}, record=False)["status"] == "refused: no eligible surface")
+    c_bad.close()
+    # 6) positive control: two distinct valid questions certify the clean rollup
+    bad_ok = sl.witness(conn, surf, [q1, q2], "2025-10-07T00:06:00Z")
+    st = state()
+    ans = sl.plan(conn, {"measures": ["paid_amount"], "force_surface": surf}, record=False)
+    check("P4 two distinct valid questions certify rollup and match raw CSV",
+          not bad_ok and st[0] == "passed" and st[1].endswith("|2") and st[2] == "0"
+          and ans["status"] == "answered" and Decimal(str(ans["rows"][0]["paid_amount"])) == expected)
+    # 7) auxiliary document witness also rejects two not-found IDs and duplicate IDs
+    c_doc = _clone(conn)
+    sl.build_documents(c_doc, "hwclm", "hw_claim_id", "prior_version", "service_from", "2025-10-07T00:07:00Z")
+    sl.witness_aux(c_doc, "surface:documents", ["NO-SUCH-1", "NO-SUCH-2"], "2025-10-07T00:08:00Z")
+    dst1 = state(c_doc, "surface:documents")
+    sl.witness_aux(c_doc, "surface:documents", ["HW-0502323", "HW-0502323"], "2025-10-07T00:09:00Z")
+    dst2 = state(c_doc, "surface:documents")
+    check("P4 witness_aux rejects missing-doc pairs and duplicate doc IDs",
+          dst1[0] == "proposed" and dst1[1].endswith("|0") and dst1[2] == "2"
+          and dst2[0] == "proposed" and dst2[1].endswith("|1"))
+    c_doc.close()
+
+
+def t28_definition_revision_and_historical_vs_restated_p5():
+    """Independent review finding P5: routes must agree on restated and historical definitions, with revision in receipt."""
+    _, _, svc_csv, paid_csv = _raw_heronwood_csv()
+    conn, _ = fresh()
+    rev_before = sl.data_revision(conn, demo.SURFACES_AT)
+    def_before = sl.definition_revision(conn)
+
+    def monthly(r):
+        return {row["service_month"]: Decimal(str(row["paid_amount"])) for row in r.get("rows", [])}
+
+    # baseline before binding change
+    b_auto = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT}, record=False)
+    b_tall = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                            "force_surface": "surface:tall"}, record=False)
+    check("P5 baseline auto and tall agree with raw CSV service-date months",
+          monthly(b_auto) == monthly(b_tall) == svc_csv and b_auto["served_by"]["form"] == "rollup")
+
+    # change only field:service_month binding on Oct 8 (facts untouched)
+    sl.admit_rows(conn, "p5-rebind", [("field:service_month", "source_attr", "paid_date")], "2025-10-08T00:00:00Z")
+    def_after = sl.definition_revision(conn)
+    try:
+        def_hist = sl.definition_revision(conn, demo.SURFACES_AT)
+    except TypeError:
+        def_hist = None
+    check("P5 binding change advances definition_revision while historical definition_revision stays fixed",
+          def_after > def_before and def_hist == def_before)
+
+    # 1) Restated view (default definitions='current') at Oct 6 cutoff: every eligible route returns payment-date months
+    r_auto = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT}, record=True)
+    r_tall = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                            "force_surface": "surface:tall"}, record=False)
+    r_s1 = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                          "force_surface": "surface:tall_by_kind"}, record=False)
+    check("P5 restated view agrees across auto, S1 and S0 and matches raw CSV payment-date totals",
+          r_auto["status"] == r_tall["status"] == r_s1["status"] == "answered"
+          and monthly(r_auto) == monthly(r_tall) == monthly(r_s1) == paid_csv)
+    rollup_alt = next((a for a in r_auto.get("alternatives", []) if a["surface"] == "surface:paid_by_service_month_form"), None)
+    check("P5 stale rollup excluded on restated view with definition-revision reason",
+          rollup_alt is not None and not rollup_alt["eligible"] and "definition revision" in rollup_alt["reason"])
+    check("P5 forcing stale rollup on restated view is refused",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                         "force_surface": "surface:paid_by_service_month_form"}, record=False)["status"]
+          == "refused: no eligible surface")
+    check("P5 restated receipt records data_revision and current definition_revision",
+          r_auto["versions"].get("definitions_mode") == "current"
+          and r_auto["versions"]["data_revision"] == rev_before
+          and r_auto["versions"]["definition_revision"] == def_after)
+
+    # 2) Historical view (definitions='as_of') at Oct 6 cutoff: rollup and tall both return service-date months
+    h_auto = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                            "definitions": "as_of"}, record=True)
+    h_tall = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                            "definitions": "as_of", "force_surface": "surface:tall"}, record=False)
+    h_wide = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"], "known_at": demo.SURFACES_AT,
+                            "definitions": "as_of", "force_surface": "surface:wide_table"}, record=False)
+    check("P5 historical view agrees across rollup, wide_table and S0 and matches raw CSV service-date totals",
+          h_auto["status"] == h_tall["status"] == h_wide["status"] == "answered"
+          and h_auto["served_by"]["form"] == "rollup"
+          and monthly(h_auto) == monthly(h_tall) == monthly(h_wide) == svc_csv)
+    check("P5 historical receipt records historical definition_revision",
+          h_auto["versions"].get("definitions_mode") == "as_of"
+          and h_auto["versions"]["data_revision"] == rev_before
+          and h_auto["versions"]["definition_revision"] == def_before)
+
+    # 3) Unsupported combinations declined with explanation
+    bad_mode = sl.plan(conn, {"measures": ["paid_amount"], "definitions": "mixed"}, record=False)
+    bad_explore = sl.plan(conn, {"measures": ["paid_amount"], "known_at": demo.SURFACES_AT,
+                                 "definitions": "as_of", "explore": True}, record=False)
+    check("P5 unsupported definitions mode and explore+as_of are declined",
+          bad_mode["status"] == "refused: unsupported definitions mode"
+          and bad_explore["status"] == "refused: unsupported definitions mode")
+
+    # 4) dimval parent_value change and term unit change also advance definition_revision cleanly
+    c_dv = _clone(conn)
+    sl.admit_rows(c_dv, "p5-dimval", [("dimval:specialty/cardiology", "parent_value", "Heart center")], "2025-10-09T00:00:00Z")
+    dv_cur = sl.plan(c_dv, {"measures": ["paid_amount"], "dimensions": ["specialty_subgroup"],
+                            "known_at": demo.SURFACES_AT}, record=False)
+    dv_old = sl.plan(c_dv, {"measures": ["paid_amount"], "dimensions": ["specialty_subgroup"],
+                            "known_at": demo.SURFACES_AT, "definitions": "as_of"}, record=False)
+    check("P5 dimval parent_value change separates restated vs historical views",
+          any(r["specialty_subgroup"] == "Heart center" for r in dv_cur.get("rows", []))
+          and not any(r["specialty_subgroup"] == "Heart center" for r in dv_old.get("rows", [])))
+    c_dv.close()
+
+    c_unit = _clone(conn)
+    def_before_unit = sl.definition_revision(c_unit)
+    sl.admit_rows(c_unit, "p5-unit", [("term:paid_amount", "unit", "USD (restated)")], "2025-10-09T00:00:00Z")
+    check("P5 term unit change advances definition_revision", sl.definition_revision(c_unit) > def_before_unit)
+    c_unit.close()
 
 
 if __name__ == "__main__":

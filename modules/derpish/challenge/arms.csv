@@ -1,0 +1,3 @@
+arm,instruction
+plain,Report the two counts and the difference. Follow the latest ruling. If the choice affects the count and is unresolved ask which definition applies.
+bound,Bind each count to its definition. Keep the earlier-leg-only group. A ruling replaces the open question. Equal totals need no count decision.

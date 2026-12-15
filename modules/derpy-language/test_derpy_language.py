@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Tests for Common Tongue, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
+"""Tests for Derpy, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
 files (against the Studio store builder), and money for stays that run over more than one month (R-ALLOC-DAY).
 
-  python modules/common-tongue/test_common_tongue.py
+  python modules/derpy-language/test_derpy_language.py
 """
 import collections
 import copy
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "kernel"))
-import common_tongue as tongue  # noqa: E402
+import derpy_language as lang  # noqa: E402
 
 D = dt.date
 INPUTS = os.path.join(REPO, "data", "stage-a", "inputs")
@@ -37,12 +37,12 @@ def rows(name):
         return list(csv.DictReader(f))
 
 
-T = tongue.Tongue()
+T = lang.Language()
 
 
 # ---------------------------------------------------------------------------------------------------- 1 the rows' own checks
 def t1_checks():
-    for cid, good, bad in tongue.check(T):
+    for cid, good, bad in lang.check(T):
         ok(good, "check %s %s" % (cid, "" if good else bad[:3]))
 
 
@@ -50,12 +50,12 @@ def t1_checks():
 def t2_calendar_matches_kernel():
     import semantic_layer as sl
     con = sqlite3.connect(":memory:")
-    days = tongue.days_from(D(2020, 1, 1), D(2030, 12, 31))
+    days = lang.days_from(D(2020, 1, 1), D(2030, 12, 31))
     con.execute("CREATE TABLE d (x TEXT)")
     con.executemany("INSERT INTO d VALUES (?)", [(d.isoformat() + "T10:00",) for d in days])
     for level in ("day", "week", "month", "quarter", "year"):
         sql = [r[0] for r in con.execute("SELECT %s FROM d ORDER BY x" % sl.TRANSFORMS[level].replace("%s", "x"))]
-        ours = [tongue.run(T, level + " level", "calendar", {"day": d}) for d in days]
+        ours = [lang.run(T, level + " level", "calendar", {"day": d}) for d in days]
         ours = [o.isoformat() if isinstance(o, D) else o for o in ours]
         bad = [(d, a, b) for d, a, b in zip(days, ours, sql) if a != b]
         ok(not bad, "%s level: every day 2020-2030 (%d) matches the kernel's SQL%s" % (level, len(days), "" if not bad else " %s" % bad[:2]))
@@ -64,10 +64,10 @@ def t2_calendar_matches_kernel():
 def t3_nests_match_kernel():
     import semantic_layer as sl
     levels = {"day level": "day", "week level": "week", "month level": "month", "quarter level": "quarter", "year level": "year"}
-    derived = {(levels[r["child"]], levels[r["parent"]]) for r in tongue.nests(T) if r["nests"]}
+    derived = {(levels[r["child"]], levels[r["parent"]]) for r in lang.nests(T) if r["nests"]}
     kernel = {(c, p) for c, p in sl.CALENDAR_NESTS if c in levels.values() and p in levels.values()}
     ok(derived == kernel, "which levels nest, found by search, equals the kernel's hand-kept CALENDAR_NESTS (%d pairs)" % len(kernel))
-    wk = [r for r in tongue.nests(T) if r["child"] == "week level" and r["parent"] == "month level"][0]
+    wk = [r for r in lang.nests(T) if r["child"] == "week level" and r["parent"] == "month level"][0]
     ok(not wk["nests"] and wk["witness"], "week inside month is refused with two days to show why: %s" % wk["witness"])
 
 
@@ -92,7 +92,7 @@ SOURCES = [("BB", "bluebonnet", "bb_eligibility.csv", "payer_member_id"),
            ("EC", "east calder", "ec_eligibility.csv", "recipient_id")]
 
 
-def tongue_member_months():
+def lang_member_months():
     xwalk = {(r["source"], r["payer_member_id"]): r["member_key"] for r in rows("member_crosswalk.csv")}
     out = {}
     for code, name, file, idf in SOURCES:
@@ -103,14 +103,14 @@ def tongue_member_months():
                 by[mk].append(r)
         scope = "healthcare/%s/eligibility" % name
         for mk, rs in by.items():
-            mm = tongue.run(T, "member months", scope, {"rows": rs})
+            mm = lang.run(T, "member months", scope, {"rows": rs})
             for m in mm["months touched"]:
                 out[(mk, code, m)] = (1, 1 if m in mm["middle months"] else 0, mm["days per month"][m])
     return out
 
 
 def t4_member_months_match_builder():
-    a, b = tongue_member_months(), builder_member_months()
+    a, b = lang_member_months(), builder_member_months()
     ok(a == b, "member months on the real stage-A eligibility (3 payers, %d member-month rows): mm_any, mm_mid and member days all match the store builder%s"
        % (len(b), "" if a == b else ", differ on %s" % sorted(set(a.items()) ^ set(b.items()))[:4]))
     per = collections.Counter(k[1] for k in a)
@@ -120,27 +120,27 @@ def t4_member_months_match_builder():
 def t5_context_does_the_work():
     """The same program reads Heronwood's 'first day not covered' and Bluebonnet's 'last day covered' to the same
     answer, and a context row set wrong is caught by distinguish."""
-    f = tongue.distinguish(T, "member months", "member months", "healthcare/bluebonnet/eligibility",
+    f = lang.distinguish(T, "member months", "member months", "healthcare/bluebonnet/eligibility",
                            "healthcare/heronwood/eligibility", "spans")
     ok(f["input"] is None and f["searched"] > 2000, "Bluebonnet and Heronwood ends give the same member months on %d spans" % f["searched"])
-    bent = tongue.Tongue()
+    bent = lang.Language()
     bent.programs = dict(bent.programs)
     del bent.programs[("last covered day", "healthcare/heronwood/eligibility")]
-    f = tongue.distinguish(bent, "member months", "member months", "healthcare/bluebonnet/eligibility",
+    f = lang.distinguish(bent, "member months", "member months", "healthcare/bluebonnet/eligibility",
                            "healthcare/heronwood/eligibility", "spans")
     ok(f["input"] is not None, "Heronwood read with Bluebonnet's end rule is caught: %s" %
-       tongue.say_difference(bent, "member months", "member months", "healthcare/bluebonnet/eligibility", "healthcare/heronwood/eligibility", f))
-    a = tongue.explain(T, "member months", "healthcare/heronwood/eligibility")
-    b = tongue.explain(T, "member months", "healthcare/bluebonnet/eligibility")
+       lang.say_difference(bent, "member months", "member months", "healthcare/bluebonnet/eligibility", "healthcare/heronwood/eligibility", f))
+    a = lang.explain(T, "member months", "healthcare/heronwood/eligibility")
+    b = lang.explain(T, "member months", "healthcare/bluebonnet/eligibility")
     ok("day before *first day not covered*" in a and "day before" not in b,
        "the same program's words change with the scope: Heronwood's explanation shows the day-before step, Bluebonnet's doesn't")
 
 
 def t6_mm_any_vs_mid():
-    f = tongue.distinguish(T, "member months:months touched", "member months:middle months",
+    f = lang.distinguish(T, "member months:months touched", "member months:middle months",
                            "healthcare/bluebonnet/eligibility", "healthcare/bluebonnet/eligibility", "spans")
     ok(f["input"] is not None and f["searched"] == 1, "R-MM-ANY and R-MM-MID differ on the very first case: %s" %
-       tongue.say_difference(T, "member months:months touched", "member months:middle months",
+       lang.say_difference(T, "member months:months touched", "member months:middle months",
                              "healthcare/bluebonnet/eligibility", "healthcare/bluebonnet/eligibility", f))
 
 
@@ -168,21 +168,21 @@ def t7_stays():
             scope = "healthcare/%s/claim lines" % name
             if code == "BB" and "_2025" in f:   # the field renamed in 2025 is a context row lower down, not code
                 scope += "/from 2025"
-            form = tongue.ctx_value(T.ctx("date form", scope))
-            amt = tongue.ctx_value(T.ctx("amount field", scope))
+            form = lang.ctx_value(T.ctx("date form", scope))
+            amt = lang.ctx_value(T.ctx("amount field", scope))
             with open(f, newline="") as fh:
                 for r in csv.DictReader(fh):
                     try:
-                        a, b = tongue.read_date(r[fr], form), tongue.read_date(r[to], form)
-                        cents = tongue.read_cents(r[amt])
+                        a, b = lang.read_date(r[fr], form), lang.read_date(r[to], form)
+                        cents = lang.read_cents(r[amt])
                     except ValueError:
                         continue
                     cases += 1
                     spanning += a.strftime("%Y-%m") != b.strftime("%Y-%m")
-                    got = tongue.run(T, "stay money by month", scope, {"line": r})
+                    got = lang.run(T, "stay money by month", scope, {"line": r})
                     if b < a:   # a line running backwards is held with its note, never shared out as nothing
                         held += 1
-                        if got != tongue.Held("last day before first day"):
+                        if got != lang.Held("last day before first day"):
                             bad.append((code, r["source_row_id"], got, "held"))
                         continue
                     want = reference_alloc(a, b, cents)
@@ -191,7 +191,7 @@ def t7_stays():
     ok(not bad and spanning > 0 and held > 0, "money by month on every real claim line (%d: %d running over more than one month, %d running backwards and held) matches R-ALLOC-DAY written again, and adds up to the line%s"
        % (cases, spanning, held, "" if not bad else " %s" % bad[:2]))
     line = {"service_from": "2024-01-30", "service_to": "2024-02-02", "paid_amt": "-1.01"}
-    got = tongue.run(T, "stay money by month", "healthcare/bluebonnet/claim lines", {"line": line})
+    got = lang.run(T, "stay money by month", "healthcare/bluebonnet/claim lines", {"line": line})
     ok(got == {"2024-01": -51, "2024-02": -50}, "a negative amount is shared as if positive and the leftover cent goes to the earliest month: %s" % got)
 
 
@@ -199,8 +199,8 @@ def t7_stays():
 def t8_mutations_change_the_words():
     """Swap a step's word for another core word that takes the same kinds of things. Whenever that changes an answer
     on the test cases, the English must change too, and it must read back as the changed rows."""
-    space = list(tongue.spaces("spans", days=40))[:300]
-    lines = list(tongue.spaces("lines", days=40))[:300]
+    space = list(lang.spaces("spans", days=40))[:300]
+    lines = list(lang.spaces("lines", days=40))[:300]
     tried = caught = 0
     for (prog, scope), steps in T.steps.items():
         run_scope = {"member months": "healthcare/bluebonnet/eligibility", "covered days of": "healthcare/bluebonnet/eligibility",
@@ -220,7 +220,7 @@ def t8_mutations_change_the_words():
                 for x in inputs:
                     try:
                         x2 = {"it": x["rows"][0]} if prog == "covered days of" else x
-                        a, b = tongue.run(T, prog, run_scope, x2), tongue.run(M, prog, run_scope, x2)
+                        a, b = lang.run(T, prog, run_scope, x2), lang.run(M, prog, run_scope, x2)
                     except Exception:
                         differs = True
                         break
@@ -230,8 +230,8 @@ def t8_mutations_change_the_words():
                 if not differs:
                     continue
                 tried += 1
-                same_words = tongue.render_steps(T, prog, run_scope) == tongue.render_steps(M, prog, run_scope)
-                reads_back = not tongue.round_trip(M, prog, run_scope)
+                same_words = lang.render_steps(T, prog, run_scope) == lang.render_steps(M, prog, run_scope)
+                reads_back = not lang.round_trip(M, prog, run_scope)
                 caught += (not same_words) and reads_back
     ok(tried > 0 and caught == tried, "%d of %d behaviour-changing word swaps change the English and read back as the changed rows" % (caught, tried))
 
@@ -242,20 +242,20 @@ def t9_explanations_stay_in_the_core():
         for sc in [scope] + [x for x in T.scopes if x.startswith(scope + "/")]:
             if T.program(prog, sc) is not T.programs[(prog, scope)]:
                 continue
-            text = tongue.explain(T, prog, sc)
+            text = lang.explain(T, prog, sc)
             text = text.split("**Set higher up:**")[0]   # the 'set higher up' list quotes rule ids and file names
-            words = tongue.outside_core(T, text.replace("#", " ").replace("*", " "), sc)
+            words = lang.outside_core(T, text.replace("#", " ").replace("*", " "), sc)
             bad += ["%s at %s: %s" % (prog, sc, w) for w in words]
     ok(not bad, "every explanation, at every scope, stays inside the lexicon and the terms set there%s" % ("" if not bad else " %s" % bad[:6]))
 
 
 def t10_examples_run():
     """Spot-run the example on each date word (the rest are checked by the tests above)."""
-    r = tongue.Run(T, "calendar")
-    ok(tongue.OPS["week_of"](r, D(2024, 2, 4)) == "2024-01-29", "week of 2024-02-04 is 2024-01-29, as words.csv says")
-    ok(tongue.OPS["day_before"](r, D(2024, 3, 1)) == D(2024, 2, 29), "day before 2024-03-01 is 2024-02-29")
-    ok(tongue.share_out(100, {"a": 1, "b": 2}) == {"a": 34, "b": 66}, "share out(100, a:1 b:2) is a:34 b:66")
-    ok(tongue.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
+    r = lang.Run(T, "calendar")
+    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == "2024-01-29", "week of 2024-02-04 is 2024-01-29, as words.csv says")
+    ok(lang.OPS["day_before"](r, D(2024, 3, 1)) == D(2024, 2, 29), "day before 2024-03-01 is 2024-02-29")
+    ok(lang.share_out(100, {"a": 1, "b": 2}) == {"a": 34, "b": 66}, "share out(100, a:1 b:2) is a:34 b:66")
+    ok(lang.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
 
 
 # ---------------------------------------------------------------------------------------------------- 11 did you mean?
@@ -347,7 +347,7 @@ def t12_scenarios():
     attrs = {r["attr"]: r["on"] for r in csv.DictReader(open(os.path.join(REPO, "modules", "forks", "rows", "attrs.csv")))}
     fr = scn.fork_rows(r, "2026-12-15T00:00:00Z", "claude/test")
     ok(fr and all(a in attrs for _, _, _, a, _ in fr), "the plans come out as decision-fork rows the forks log accepts")
-    jt = tongue.Tongue()
+    jt = lang.Language()
     bad = [n for n in j["tree"] if n["state"] and not (0 <= n["state"]["big"] <= 5 and 0 <= n["state"]["small"] <= 3)]
     ok(not bad, "no move ever overfills or empties a jar below zero, over all %d states tried" % len(j["tree"]))
 
@@ -367,7 +367,7 @@ def t13_slices():
             n += 1
             prog = T.program(p["program"], p["scope"])
             names = set(prog["takes"].split("|")) | {x["name"] for x in T.steps[(prog["program"], prog["scope"])]}
-            got = tongue.parse_step(T, prog, p["scope"], p["input"], names)
+            got = lang.parse_step(T, prog, p["scope"], p["input"], names)
             want = p["output"]
             if ["%s = %s(%s)" % g for g in got] != [want]:
                 bad += 1

@@ -1,8 +1,8 @@
 key,value
-id,common-tongue
+id,derpy-language
 version,0.1.0
 kind,pack
-title,Common Tongue (plain-English programs as rows)
+title,The Derpy language (plain-English programs as rows)
 for,"Programs written as rows that read as plain English and run exactly; meaning set by context from higher-up scopes"
 needs,
 python,
@@ -10,8 +10,8 @@ depends,
 core_contract,
 licence,Apache-2.0
 panel,
-command,python modules/common-tongue/common_tongue.py explain "member months" --scope "healthcare/heronwood/eligibility"
-tests,python modules/common-tongue/test_common_tongue.py
+command,python modules/derpy-language/derpy_language.py explain "member months" --scope "healthcare/heronwood/eligibility"
+tests,python modules/derpy-language/test_derpy_language.py
 status_design,proposed
 status_source,first pass
 status_run,51 checks in a cloud container on stage-A inputs and the kernel's calendar SQL; no outside review yet

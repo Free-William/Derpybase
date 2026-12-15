@@ -58,15 +58,28 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return out; }, o);
 
   // a real mouse click at a point inside the shape's fill (a donut's box centre is its hole)
-  // a person clicks a shape once it has stopped moving: let the page's finite transitions settle first (the donut
-  // re-renders after Escape, and a point taken mid-transition sometimes missed the slice; 1 run in 8, 12-14)
+  // a person clicks a shape once it is in view and has stopped moving, at a spot where it is the thing under the
+  // pointer. So: scroll instantly (a smooth scroll moves the shape after the point is taken), let the page's finite
+  // transitions settle, hover the point, settle again (hover can raise a tooltip or lift the slice), and click only
+  // where the shape is still on top. A late re-render could also scroll the slice back out of view (12-14: BEAST missed it every run, cloud 1 in 8).
   const settle = () => p.evaluate(() => Promise.race([Promise.all(document.getAnimations()
     .filter(a => { const t = a.effect && a.effect.getComputedTiming(); return t && isFinite(t.endTime); })
-    .map(a => a.finished.catch(() => null))), new Promise(r => setTimeout(r, 2000))]));
-  const clickShape = async sel => { await settle(); const pt = await p.evaluate(sel => { const el = document.querySelector(sel); el.scrollIntoView({block: 'center'}); const bb = el.getBBox(), m = el.getScreenCTM();
-      for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++){ const x = bb.x + bb.width * i / 12, y = bb.y + bb.height * j / 12; const q = new DOMPoint(x, y);
-        if (el.isPointInFill(q)){ const s = q.matrixTransform(m); if (document.elementFromPoint(s.x, s.y) === el) return {x: s.x, y: s.y}; } } return null; }, sel);
-    if (!pt) throw new Error('no clickable point in ' + sel); await p.mouse.click(pt.x, pt.y); };
+    .map(a => a.finished.catch(() => null))), new Promise(r => setTimeout(r, 2000))]))
+    .then(() => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  const clickShape = async sel => {
+    for (let tries = 0; tries < 5; tries++){   // a late re-render can put the page back where it was, so look again
+      await p.evaluate(sel => document.querySelector(sel).scrollIntoView({block: 'center', behavior: 'instant'}), sel);
+      await settle();
+      const pts = await p.evaluate(sel => { const el = document.querySelector(sel); const bb = el.getBBox(), m = el.getScreenCTM(), out = [];
+        for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++){ const q = new DOMPoint(bb.x + bb.width * i / 12, bb.y + bb.height * j / 12);
+          if (el.isPointInFill(q)){ const s = q.matrixTransform(m); if (document.elementFromPoint(s.x, s.y) === el) out.push({x: s.x, y: s.y}); } }
+        const c = out.reduce((a, q) => ({x: a.x + q.x / out.length, y: a.y + q.y / out.length}), {x: 0, y: 0});
+        return out.sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)); }, sel);
+      for (const pt of pts){
+        await p.mouse.move(pt.x, pt.y); await settle();
+        const top = await p.evaluate(([sel, x, y]) => document.elementFromPoint(x, y) === document.querySelector(sel), [sel, pt.x, pt.y]);
+        if (top){ await p.mouse.down(); await p.mouse.up(); return; } } }
+    throw new Error('no clickable point in ' + sel); };
   const base0 = await table(0), base1 = await table(1), base4 = await table(4);
   check('the dashboard draws: T0 has both years', Object.keys(base0).length === 2, base0);
 

@@ -1,0 +1,11 @@
+kind,category,authoritative,plain_label,note
+requested,authority,yes,Requested,"Agent or operator proposed a bounded plan or host action; nothing has moved"
+granted,authority,yes,Granted,"Person authorized a specific bound grant (person, agent, device, target, action, expiry)"
+acting,authority,yes,Acting,"Host executor is performing one verified step under an active grant"
+blocked,authority,yes,Blocked,"Host gate refused an unauthorized, expired, replayed, mismatched, escalated, or unisolated attempt"
+completed,authority,yes,Completed,"Verified step or plan finished with Tally before/after receipt"
+revoked,authority,yes,Revoked,"Person pressed Stop or revoked the grant; further writes halted immediately with undo report"
+undone,authority,yes,Undone,"Completed host move cleanly reversed to its original path with matching SHA-256"
+undo_conflict,authority,yes,Undo conflict,"Original path now holds another file; both files preserved untouched and conflict surfaced"
+idle,antics,no,Idle routine,"Optional cozy workspace routine inside the container; zero host authority"
+slapstick,antics,no,Fictional antics,"Purely visual slapstick on paper/cardboard props; never a real access path"

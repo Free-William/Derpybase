@@ -1,0 +1,6 @@
+action,tier,requires_host_grant,mail_slot_eligible,interactive_pilot_required,allows_mouse_keyboard_screen,allows_network_admin,allows_bin_or_delete,description
+isolated_plan,inside,no,no,no,no,no,no,"Inspect selected items inside container and draft a deterministic move plan without touching the host"
+isolated_export,inside,no,no,no,no,no,no,"Write an organized copy/export archive inside the container for local download or handoff"
+mail_slot_move,mail_slot,yes,yes,no,no,no,no,"Host component independently verifies the sealed plan and moves one approved file per step inside the authorized folder"
+mail_slot_undo,mail_slot,yes,yes,no,no,no,no,"Host component rolls back completed moves safely; preserves both files and surfaces conflict on filename collision"
+desktop_pilot_app,interactive_pilot,yes,no,yes,yes,no,no,"Separate timed interactive application session naming app, permitted actions, and duration; never implied by a folder grant"

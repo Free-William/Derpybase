@@ -1,0 +1,4 @@
+view,label,shows_crew,shows_stop_control,shows_scope_badge,shows_receipts,headless_behavior,note
+work,Work,no,yes,yes,yes,"Plain-language status indicator, bound scope, external Stop button, and readable event/receipt history","Calm default for everyday work; zero animation needed to know who can act, what changed, and how to stop it"
+watch,Watch,no,yes,yes,yes,"Labels headless container/VM runs explicitly as Headless activity and highlights the active control or mail-slot step","Real graphical session where available; Fleet QEMU runs display-off so Home renders live structured activity"
+play,Play,optional,yes,yes,yes,"Inhabited workspace with toggleable crew, Little Door + Mail Slot, timed Tiny Kaiju visitor badge, and labelled fictional antics","Borrows Little Computer People and Johnny Castaway; respects quiet/mute and reduced-motion preferences"

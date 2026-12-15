@@ -1,0 +1,11 @@
+task_id,title,optimal_mode,conventional_mode,inside_steps,host_steps,interactive_reason,mail_slot_ms,interactive_ms,mail_slot_interruptions,interactive_interruptions,mail_slot_error_risk,interactive_error_risk
+t01,Sort 6 messy desktop files into Finance & Artwork,mail_slot,interactive_pilot,2,6,"None — deterministic move plan applies via mail slot",18,4200,1,3,low,high
+t02,Preview proposed folder plan without touching host,inside,interactive_pilot,2,0,"None — stays 100% inside container",6,1800,0,2,zero,medium
+t03,Export organized ZIP bundle on Client profile without pilot,inside,interactive_pilot,3,0,"None — user downloads export from Studio/Home",12,2600,0,2,zero,medium
+t04,Normalize 40 invoice CSV headers and validate schema,inside,inside,4,0,"None — pure data-io inside container",24,24,0,0,zero,zero
+t05,Batch-rename 12 photos inside one authorized folder,mail_slot,interactive_pilot,2,12,"None — narrow rename plan through mail slot",31,7900,1,4,low,high
+t06,Undo 2 moved files with conflict-safe check after Stop,mail_slot,interactive_pilot,1,2,"None — host receipt rollback preserves both files",9,3100,1,3,zero,high
+t07,Archive last month's receipts from Downloads to Taxes,mail_slot,interactive_pilot,2,8,"None — narrow scoped move list",22,5400,1,3,low,high
+t08,Inspect live Tableau Desktop visual render & custom extension,interactive_pilot,interactive_pilot,1,5,"Requires real Tableau Desktop GUI rendering and window inspection",0,11500,0,2,na,medium
+t09,Verify Power BI Desktop .pbiviz custom visual formatting pane,interactive_pilot,interactive_pilot,1,4,"Requires live Power BI Desktop host UI interaction",0,9800,0,2,na,medium
+t10,Click through a legacy desktop app modal with no CLI or file API,interactive_pilot,interactive_pilot,1,3,"No file/CLI interface; requires explicit app-scoped mouse/keyboard grant",0,8400,0,3,na,high

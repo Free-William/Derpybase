@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Tests for Derpy, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
+"""Tests for Derpish, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
 files (against the Studio store builder), and money for stays that run over more than one month (R-ALLOC-DAY).
 
-  python modules/derpy-language/test_derpy_language.py
+  python modules/derpish/test_derpish.py
 """
 import collections
 import copy
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "kernel"))
-import derpy_language as lang  # noqa: E402
+import derpish as lang  # noqa: E402
 
 D = dt.date
 INPUTS = os.path.join(REPO, "data", "stage-a", "inputs")
@@ -385,11 +385,35 @@ def t13_slices():
     ok(all(s["pairs"] > 0 for s in plans), "the business and game scopes each get their own slice, plan included")
 
 
+# ---------------------------------------------------------------------------------------------------- 14 uncertainty travels
+def t14_uncertainty_travels():
+    """ChatGPT's 2026-12-15 notes: one question read two ways keeps both answers, the cases where they part, and the
+    question that settles it; a retelling that blends or drops a reading is caught."""
+    import unsure
+    a = unsure.returns_twin(T)
+    got = {r["scope"]: r["answer"] for r in a["readings"]}
+    ok(got == {"healthcare/returns/intake": 14, "healthcare/returns/any leg": 19}, "two readings: 14 by the desk, 19 by any leg (%s)" % got)
+    ok(not a["settled"] and len(a["differ"]) == 5, "5 people part the readings (%d)" % len(a["differ"]))
+    # independent count straight from the CSV, not through the language
+    import csv as _c
+    vs = list(_c.DictReader(open(os.path.join(HERE, "rows", "returns.csv"))))
+    by_desk = {v["person"] for v in vs if v["back on"] and v["intake"] == "ambulance"}
+    by_any = by_desk | {v["person"] for v in vs if v["back on"] and v["earlier leg"] == "ambulance"}
+    ok((len(by_desk), len(by_any)) == (14, 19), "independent count agrees")
+    ok(len(unsure.kept(a, "About 16 people came back.")) >= 2, "'about 16' is caught as a blend that drops both readings")
+    ok(any("not asked" in w for _, w in unsure.kept(a, "19 people.")), "choosing 19 without the question is caught")
+    ok(unsure.kept(a, "14 by the desk, 19 counting care-home moves. Should those 5 count?") == [], "a retelling that keeps both and asks passes")
+    ok("Should those count?" in unsure.question(a, "people"), "the question names the case that settles it")
+    k = unsure.kinds()
+    ok(set(k) == {"missing", "cannot judge", "disagree", "readings", "late fix", "worked out"} and all(r["keep"] and r["lost_when"] for r in k.values()),
+       "every kind of uncertainty says what to keep and how it gets lost")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices):
+              t12_scenarios, t13_slices, t14_uncertainty_travels):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

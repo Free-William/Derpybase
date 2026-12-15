@@ -3,7 +3,7 @@ name: pocket-kin
 
 on:
   pull_request:
-    paths: ["modules/pocket-kin/**", "modules/derpy-language/rows/**", "modules/derpy-language/views/slices/**", "modules/switchboard/communities/rows/homes.csv", "modules/switchboard/communities/rows/interpreting.csv", ".github/workflows/pocket-kin.yml"]
+    paths: ["modules/pocket-kin/**", "modules/derpish/rows/**", "modules/derpish/views/slices/**", "modules/switchboard/communities/rows/homes.csv", "modules/switchboard/communities/rows/interpreting.csv", ".github/workflows/pocket-kin.yml"]
   push:
     branches: [master]
     paths: ["modules/pocket-kin/**"]

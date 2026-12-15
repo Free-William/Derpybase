@@ -33,3 +33,8 @@ empty the small jar,games/rain jars,state,answer,{1} after emptying the small ja
 pour big into small,games/rain jars,state,answer,{1} after pouring the big jar into the small jar,Pour from the big jar into the small one until the big one is empty or the small one is full.,the two-jar puzzle
 pour small into big,games/rain jars,state,answer,{1} after pouring the small jar into the big jar,Pour from the small jar into the big one until the small one is empty or the big one is full.,the two-jar puzzle
 rain measured,games/rain jars,state,answer,whether {1} has the rain wanted,The big jar holds exactly the rain wanted.,the two-jar puzzle
+came back,healthcare/returns,visit,answer,whether the person of {1} came back,Yes when a later visit is written down for the same person.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+person of,healthcare/returns,visit,answer,the person of {1},Who the visit was for.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+came by ambulance,healthcare/returns/intake,visit,answer,whether {1} came by ambulance,Yes only when the first desk wrote down ambulance.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+came by ambulance,healthcare/returns/any leg,visit,answer,whether {1} came by ambulance,"Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+back after ambulance,healthcare/returns,visits,answer,"how many people who came back had first come by ambulance, from {1}",Count each person once.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"

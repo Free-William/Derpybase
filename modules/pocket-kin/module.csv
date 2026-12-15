@@ -2,11 +2,11 @@ key,value
 id,pocket-kin
 version,0.1.0
 kind,adapter
-title,"Pocket kin: one small model per home, sharing the Derpy language, usefully distinct"
-for,"Plan and harness for small models that fit web, phone, laptop and box memory, each speaking for one home from its own slice of the Derpy language, all able to talk with Hearth the same way"
+title,"Pocket kin: one small model per home, sharing Derpish, usefully distinct"
+for,"Plan and harness for small models that fit web, phone, laptop and box memory, each speaking for one home from its own slice of Derpish, all able to talk with Hearth the same way"
 needs,"an OpenAI-shaped model server such as Ollama (only for ask, play and hearth)"
 python,
-depends,derpy-language switchboard
+depends,derpish switchboard
 core_contract,merge-5
 licence,Apache-2.0
 panel,

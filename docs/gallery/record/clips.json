@@ -3263,5 +3263,216 @@
   "width": 960,
   "colours": 128,
   "query": "style=storyteller&adaptlevel=off"
+ },
+ "build-forest-kinds": {
+  "page": "semantic-layer/ux/studio.html#hybrids",
+  "w": 1200,
+  "h": 1000,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Slices and their trees",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "show how the team works: slices of work and the trees they grew"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "eval",
+    "(()=>{const c=document.querySelector('.hs-canvas');let e=c;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:c.getBoundingClientRect().top-90,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    7000
+   ],
+   [
+    "eval",
+    "(()=>{const a=document.querySelector('.hs-ask');let e=a;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:a.getBoundingClientRect().top-14,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but for routing work only"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "eval",
+    "(()=>{const c=document.querySelector('.hs-canvas');let e=c;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:c.getBoundingClientRect().top-90,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    6200
+   ],
+   [
+    "eval",
+    "(()=>{const a=document.querySelector('.hs-ask');let e=a;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:a.getBoundingClientRect().top-14,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but for enterprise work only"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "eval",
+    "(()=>{const c=document.querySelector('.hs-canvas');let e=c;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:c.getBoundingClientRect().top-90,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    6200
+   ],
+   [
+    "eval",
+    "(()=>{const a=document.querySelector('.hs-ask');let e=a;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:a.getBoundingClientRect().top-14,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but for play only"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "eval",
+    "(()=>{const c=document.querySelector('.hs-canvas');let e=c;while(e&&!(/(auto|scroll)/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight))e=e.parentElement;(e||document.scrollingElement).scrollBy({top:c.getBoundingClientRect().top-90,behavior:'smooth'})})()"
+   ],
+   [
+    "wait",
+    6200
+   ]
+  ],
+  "query": "style=playful&adaptlevel=off",
+  "out": "build-forest-kinds",
+  "width": 960,
+  "colours": 128,
+  "hold": 2600
  }
 }

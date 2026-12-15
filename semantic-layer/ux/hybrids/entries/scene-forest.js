@@ -43,6 +43,23 @@
     memo.set(P, F); return F;
   }
 
+  // the rows for one kind of work: its slices, the decisions they wrote, the waits between them and its lookahead trees
+  const subs = new WeakMap();
+  function sub(P, kind) {
+    if (kind === 'all' || !P.kinds) return P;
+    if (!subs.has(P)) subs.set(P, {});
+    const c = subs.get(P); if (c[kind]) return c[kind];
+    const of = new Map(P.kinds.map(k => [k.lane, k.kind])), keep = l => of.get(l) === kind;
+    const slices = P.slices.filter(x => keep(x.lane)), lanes = new Set(slices.map(x => x.lane));
+    const ahead = P.ahead ? {trees: P.ahead.trees.filter(tr => keep('terrain:' + tr.tree)), links: P.ahead.links.filter(l => lanes.has(l.lane) && keep('terrain:' + l.tree))} : null;
+    return c[kind] = {...P, slices, decisions: P.decisions.filter(d => lanes.has(d.by)), waits: P.waits.filter(w => lanes.has(w.lane) && P.decisions.some(d => lanes.has(d.by) && w.option.startsWith('fork:' + d.id + '/'))), ahead};
+  }
+  // what one kind's trees look like: options per decision, how far the options went, how many were saved
+  const profile = F => { const per = F.decs.length ? F.opts / F.decs.length : 0, deep = F.decs.flatMap(d => d.opts).filter(o => o.depth >= 4).length;
+    return {per, deep: F.opts ? deep / F.opts : 0, saved: F.opts ? F.saved / F.opts : 0}; };
+  const pct = x => Math.round(x * 100) + '%';
+  const KIND = {routing: 'routing work (how the team runs)', enterprise: 'enterprise work (business tooling)', play: 'play (game-like interfaces and music)'};
+
   const day = ms => new Date(ms).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'});
   const hm = ms => new Date(ms).toISOString().slice(11, 16);
   const gap = ms => { const m = Math.round(ms / 60000); return m < 90 ? `${m} min` : m < 60 * 36 ? `${Math.round(m / 60)} hours` : `${Math.round(m / 1440)} days`; };
@@ -53,6 +70,7 @@
     'axis.as': {steps: 'one step per event', clock: 'the clock'},
     'later.which': {all: 'every road that changed or waits', picked: 'decisions that changed road', waiting: 'saved roads waiting on other work'},
     'ahead.show': {faint: 'faint, ahead of the work', off: 'hidden'},
+    'work.kind': {all: 'every kind of work', routing: 'routing work', enterprise: 'enterprise work', play: 'play'},
   };
 
   HYBRIDS.push({
@@ -66,18 +84,19 @@
     words: ['slices', 'trees', 'decision trees', 'forks', 'decision forks', 'process', 'how we work', 'how the team works', 'exploration', 'saved options', 'saved roads', 'lanes', 'threads', 'joins', 'merges', 'later steps', 'came back', 'waiting', 'forest'],
     hint: '“the slices up to their trees, spaced by the clock” or “same but only the saved roads”.',
     glyph: '<path d="M2 6 H24 M2 13 H24" stroke="currentColor" stroke-width="1.4" opacity=".5"/><path d="M7 6 l3 -4 M7 6 l4 -1.5 M16 13 l2 -4 M16 13 l4 -3 M16 13 l4 -1" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M24 6 C26 6 26 19 22 19 H2" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".7"/>',
-    recipe: {data: 'process', story: {upto: 'later'}, sprigs: {show: 'all'}, axis: {as: 'steps'}, later: {which: 'all'}, ahead: {show: 'faint'}},
+    recipe: {data: 'process', story: {upto: 'later'}, sprigs: {show: 'all'}, axis: {as: 'steps'}, later: {which: 'all'}, ahead: {show: 'faint'}, work: {kind: 'all'}},
     slots: [
       {path: 'story.upto', label: 'Show up to', options: ['slices', 'trees', 'joins', 'later']},
       {path: 'sprigs.show', label: 'On each tree', options: ['all', 'chosen', 'saved']},
       {path: 'axis.as', label: 'Spaced by', options: ['steps', 'clock']},
       {path: 'later.which', label: 'Later steps find', options: ['all', 'picked', 'waiting']},
       {path: 'ahead.show', label: 'Lookahead trees', options: ['faint', 'off']},
+      {path: 'work.kind', label: 'Kind of work', options: ['all', 'routing', 'enterprise', 'play']},
     ],
     pl: {
       ph: PH,
-      ask: {'story.upto': (v, ph) => 'up to ' + ph, 'sprigs.show': (v, ph) => 'showing ' + ph, 'axis.as': (v, ph) => 'spaced by ' + ph, 'later.which': (v, ph) => 'finding ' + ph, 'ahead.show': v => v === 'off' ? 'without the lookahead trees' : 'with the lookahead trees'},
-      say: {'story.upto': (v, ph) => `The story goes up to ${ph}`, 'sprigs.show': (v, ph) => `Each tree shows ${ph}`, 'axis.as': (v, ph) => `Spaced by ${ph}`, 'later.which': (v, ph) => `Later steps find ${ph}`, 'ahead.show': v => v === 'off' ? 'The lookahead trees are hidden' : 'The lookahead trees show faint, ahead of the work'},
+      ask: {'story.upto': (v, ph) => 'up to ' + ph, 'sprigs.show': (v, ph) => 'showing ' + ph, 'axis.as': (v, ph) => 'spaced by ' + ph, 'later.which': (v, ph) => 'finding ' + ph, 'ahead.show': v => v === 'off' ? 'without the lookahead trees' : 'with the lookahead trees', 'work.kind': (v, ph) => v === 'all' ? 'for every kind of work' : 'for ' + ph + ' only'},
+      say: {'story.upto': (v, ph) => `The story goes up to ${ph}`, 'sprigs.show': (v, ph) => `Each tree shows ${ph}`, 'axis.as': (v, ph) => `Spaced by ${ph}`, 'later.which': (v, ph) => `Later steps find ${ph}`, 'ahead.show': v => v === 'off' ? 'The lookahead trees are hidden' : 'The lookahead trees show faint, ahead of the work', 'work.kind': (v, ph) => v === 'all' ? 'Every kind of work is shown' : `Only ${ph} is shown`},
       cue: {
         'story.upto': n => { let m;
           if ((m = n.match(/ (?:up )?(?:to|until|through|as far as) (?:the |their )?(slices?|lanes?|trees?|forks?|joins?|merges?|later steps?|reuse) /))) { const w = m[1]; return [/slice|lane/.test(w) ? 'slices' : /tree|fork/.test(w) ? 'trees' : /join|merge/.test(w) ? 'joins' : 'later', m[0].trim()]; }
@@ -91,6 +110,10 @@
         'axis.as': n => { let m;
           if ((m = n.match(/ (?:spaced |laid out )?(?:by|on|in) (?:the )?(?:clock|real time|time|hours?|dates?) /))) return ['clock', m[0].trim()];
           if ((m = n.match(/ (?:spaced |laid out )?(?:by|in|as) (?:one )?(?:steps?|order|events?)(?: per event)? /))) return ['steps', m[0].trim()];
+          return null; },
+        'work.kind': n => { let m;
+          if ((m = n.match(/ (?:for |only )?(?:the )?(routing|enterprise|business|play|game|games|gaming)(?: work)?(?: only)? /))) return [/rout/.test(m[1]) ? 'routing' : /enter|busi/.test(m[1]) ? 'enterprise' : 'play', m[0].trim()];
+          if ((m = n.match(/ (?:for )?(?:every|all|each) kinds? of work /))) return ['all', m[0].trim()];
           return null; },
         'ahead.show': n => { let m;
           if ((m = n.match(/ (?:without|no|hide|hiding) (?:the )?(?:lookahead|look ahead|forecast)(?: trees?)? /))) return ['off', m[0].trim()];
@@ -116,19 +139,21 @@
     render(el, K, recipe) {
       const r = recipe || this.recipe, S = K.scene;
       if (!K.PROC) { K.mount(el, '<p style="padding:12px;color:var(--held)">This form needs the forks log and process rows (window.PROC).</p>'); return; }
-      const F = facts(K.PROC), up = ['slices', 'trees', 'joins', 'later'].indexOf(r.story.upto), show = r.sprigs.show, which = r.later.which, clock = r.axis.as === 'clock';
+      const kind = (r.work || {}).kind || 'all', PK = sub(K.PROC, kind), F = facts(PK), up = ['slices', 'trees', 'joins', 'later'].indexOf(r.story.upto), show = r.sprigs.show, which = r.later.which, clock = r.axis.as === 'clock';
       const uid = 'fo' + Math.random().toString(36).slice(2, 7);
       const backs = up >= 3 && which !== 'waiting' ? F.backs : [], waits = up >= 3 && which !== 'picked' ? F.waits.filter(w => w.ready && w.quoted) : [];
       const lit = new Set([...backs.map(d => d.id), ...waits.map(w => w.d.id)]);
-      const caption = [
+      let caption = [
         `${F.lanes.length} slices of work, each on its own branch, from ${day(F.t0)} to ${day(F.t1)}`,
         `${F.lanes.length} slices grew ${F.decs.length} decision trees: ${F.opts} options, ${F.chosen} taken, ${F.saved} saved (${F.revisit} with a reason to come back), ${F.data} kept as data, ${F.dropped} dropped`,
         `Every slice joined master through a pull request; ${F.checked} were checked by another model family first, and our human's go is on record for ${F.said}`,
         `A later step asks the forest: ${F.backs.length} decisions changed road later (${F.backs.filter(d => d.back.by === 'person').length} by our human's pick), and ${F.waits.filter(w => w.ready).length} saved roads wait on slices that have since joined`][up];
+      if (kind !== 'all') { const pf = profile(F), pa = profile(facts(K.PROC));
+        caption = `${KIND[kind]}: ${F.lanes.length} slices, ${pf.per.toFixed(1)} options per decision (all work ${pa.per.toFixed(1)}), ${pct(pf.deep)} of options built or shipped (all ${pct(pa.deep)}), ${pct(pf.saved)} saved (all ${pct(pa.saved)}). ` + caption; }
       let prog = 1, cancel = null;
       const svg = K.stage(el, (svg, W, H0) => {
         const narrow = W < 700, m = 12, LW = narrow ? 92 : 172, px = narrow ? 10 : 11.5;
-        const AH = (r.ahead || {}).show === 'faint' && K.PROC.ahead ? K.PROC.ahead : null, G = AH ? 74 : 0;
+        const AH = (r.ahead || {}).show === 'faint' && PK.ahead && PK.ahead.trees.length ? PK.ahead : null, G = AH ? 74 : 0;
         const cap = S.wrap(caption, W - 2 * m - 110, 12.5 * 1.12), y0 = 22 + cap.length * 16 + 22 + G, yT = y0 - G;
         const cardsH = up >= 3 ? (narrow ? 0 : 184) : 0, keyH = 58, H = el.__h0 || (el.__h0 = H0);
         const laneH = Math.max(16, Math.min(38, (H - y0 - 70 - cardsH - keyH) / F.lanes.length));

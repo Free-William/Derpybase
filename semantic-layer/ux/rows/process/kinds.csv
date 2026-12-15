@@ -1,0 +1,18 @@
+lane,kind,why
+claude/decision-forks,routing,how the team records and revisits its own choices
+claude/community-views,routing,who speaks for which home and where work goes
+claude/reorg-offerings,routing,how the project's parts are split and found
+claude/approach-diagrams,routing,how readers are routed through the README
+claude/c04-synthesis,routing,a challenge round between model families
+claude/rights,enterprise,row and column security a business needs
+claude/dbt-side,enterprise,working beside a team's dbt project
+claude/present-mode,enterprise,getting dashboards into meetings and slides
+claude/dash-arrange,enterprise,dashboard layout and keyboard access
+claude/data-in-code,enterprise,building blocks as rows a business can audit
+claude/geometry-rows,enterprise,chart marks a business can define and check
+claude/tongue,enterprise,plain-English programs over business rules
+claude/adaptive-all-the-way,play,interfaces that reshape themselves like game rooms
+claude/adaptive-aim,play,aim assist learned the way games do it
+claude/rooms-one-up,play,six game-styled rooms re-recorded
+terrain:groovy,play,lookahead on the music studio
+terrain:studio,enterprise,lookahead on the dashboard tool

@@ -14,3 +14,6 @@ waits,said,text,"the words in the option's revisit_if that name that slice, quot
 ahead,tree,text,"a lookahead tree in modules/terrain (its tree column: groovy, studio)"
 ahead,lane,text,the slice that one of the tree's finds started
 ahead,said,text,"the start of that find's words in modules/terrain/rows/finds.csv, quoted exactly"
+kinds,lane,text,"a slice's lane, or terrain:<tree> for a lookahead tree"
+kinds,kind,text,"the kind of work it was: routing (how the team runs), enterprise (business tooling) or play (game-like interfaces and music)"
+kinds,why,text,why it counts as that kind

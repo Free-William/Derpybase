@@ -198,7 +198,7 @@ def process_data():
         trees.append({'tree': tree, 'sealed': sealed[tree], 'nodes': nodes, 'finds': sum(1 for f in finds if f['node'] == tree or f['node'].split('.')[0] == tree[0]),
                       'late': sum(1 for f in finds if f['late'] == 'yes' and (f['node'] == tree or f['node'].split('.')[0] == tree[0]))})
     links = [dict(a, found=next((f['said'] for f in finds if f['said'].startswith(a['said'])), None)) for a in R.table('ahead')]
-    return {'decisions': out, 'slices': R.table('slices'), 'waits': R.table('waits'), 'ahead': {'trees': trees, 'links': links}}
+    return {'decisions': out, 'slices': R.table('slices'), 'waits': R.table('waits'), 'ahead': {'trees': trees, 'links': links}, 'kinds': R.table('kinds')}
 
 
 def hybrid_data():

@@ -107,6 +107,7 @@ const P = [
   ['Show how the team works as slices of work and the decision trees they grew', 'scene-forest'],
   ['same but only the saved roads, up to the joins', 'scene-forest', {'sprigs.show': 'saved', 'story.upto': 'joins'}, 'scene-forest'],
   ['same but spaced by the clock', 'scene-forest', {'axis.as': 'clock'}, 'scene-forest'],
+  ['same but for enterprise work only', 'scene-forest', {'work.kind': 'enterprise'}, 'scene-forest'],
   ['Many worlds, one row shape, but only the held rows', 'scene-worlds', {'status.only': 'held'}],
   ['same but for the family reunion, shown up to the rows', 'scene-worlds', {'worlds.which': 'family-reunion', 'beat.upto': 'rows'}, 'scene-worlds'],
   ['same but as a table for each world', 'scene-worlds', {'core.shows': 'perworld'}, 'scene-worlds'],

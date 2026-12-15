@@ -181,6 +181,8 @@ console.log('7. Slices and their trees (modules/forks/rows/log.csv and semantic-
   const A = P.ahead;
   eq('lookahead: the studio and groovy trees, with walked nodes and late finds', [A.trees.map(x => x.tree), A.trees.every(x => x.nodes.some(n => n.walked) && x.late > 0)], [['groovy', 'studio'], true]);
   eq('lookahead: every link quotes a find exactly and names a slice', A.links.map(l => !!l.found && lanes.includes(l.lane)), A.links.map(() => true));
+  { const kinds = fs.readFileSync(path.join(UX, 'rows/process/kinds.csv'), 'utf8').trim().split('\n').slice(1).map(cells);
+    eq('kinds: every slice has exactly one kind, and every kind row names a slice or a lookahead tree', [lanes.every(l => kinds.filter(k => k[0] === l).length === 1), kinds.every(k => lanes.includes(k[0]) || /^terrain:(groovy|studio)$/.test(k[0]))], [true, true]); }
   eq('the finding states these counts', [`${F.decs.length} decision trees`, `${F.opts} options`, `${F.chosen} taken`, `${F.saved} saved`, `${F.data} kept as data`, `${F.dropped} dropped`].every(t => fo.finding.includes(t)), true); }
 
 console.log(fail ? `\n${fail} of ${n} checks failed` : `\nall ${n} scene checks match the originals`);

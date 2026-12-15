@@ -6,6 +6,6 @@ blocked,authority,yes,Blocked,"Host gate refused an unauthorized, expired, repla
 completed,authority,yes,Completed,"Verified step or plan finished with Tally before/after receipt"
 revoked,authority,yes,Revoked,"Person pressed Stop or revoked the grant; further writes halted immediately with undo report"
 undone,authority,yes,Undone,"Completed host move cleanly reversed to its original path with matching SHA-256"
-undo_conflict,authority,yes,Undo conflict,"Original path now holds another file; both files preserved untouched and conflict surfaced"
+undo_conflict,authority,yes,Undo conflict,"Original path holds another file or moved copy drifted after move; existing/edited files preserved untouched and conflict surfaced"
 idle,antics,no,Idle routine,"Optional cozy workspace routine inside the container; zero host authority"
 slapstick,antics,no,Fictional antics,"Purely visual slapstick on paper/cardboard props; never a real access path"

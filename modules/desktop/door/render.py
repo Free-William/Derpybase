@@ -90,64 +90,22 @@ def build_payload() -> Dict[str, Any]:
                 "enabled_on_pc": False,
                 "authorized": False,
                 "crew_default": True,
-                "plan": c1["personal_hidden"]["plan"],
-                "before": c1["personal_hidden"]["result"]["before"],
-                "after": c1["personal_hidden"]["result"]["before"],
+                "plan": c1["client_profile"]["plan"],
+                "before": c1["client_profile"]["before"],
+                "after": c1["client_profile"]["after"],
+                "export": {
+                    "ok": c1["client_profile"]["export"]["ok"],
+                    "ready": c1["client_profile"]["export"]["ready"],
+                    "status": c1["client_profile"]["export"]["status"],
+                    "reason_code": c1["client_profile"]["export"]["reason_code"],
+                    "export_sha256": c1["client_profile"]["export"]["export_sha256"],
+                    "files": c1["client_profile"]["export"]["files"],
+                    "expected_count": c1["client_profile"]["export"]["expected_count"],
+                    "verified_count": c1["client_profile"]["export"]["verified_count"],
+                },
                 "tally_receipt": c1["client_profile"]["tally_receipt"],
-                "events": [
-                    {
-                        "seq": 1,
-                        "ts": "2026-12-15T21:20:01Z",
-                        "stream": "live",
-                        "kind": "requested",
-                        "actor": "odalys",
-                        "avatar_form": "Odalys Paperclip",
-                        "badge_state": "inside",
-                        "device_id": "box:client-pc",
-                        "profile": "client",
-                        "action": "isolated_plan",
-                        "target_public": "[container-preview]",
-                        "target_local": "<container-preview>",
-                        "reason_code": "PLAN_PROPOSED",
-                        "detail": "Drafted 6-file move plan inside container without touching host.",
-                        "receipt_sha256": c1["personal_hidden"]["plan"]["plan_digest"],
-                    },
-                    {
-                        "seq": 2,
-                        "ts": "2026-12-15T21:20:02Z",
-                        "stream": "live",
-                        "kind": "blocked",
-                        "actor": "Operator",
-                        "avatar_form": "Odalys Paperclip",
-                        "badge_state": "none",
-                        "device_id": "box:client-pc",
-                        "profile": "client",
-                        "action": "mail_slot_move",
-                        "target_public": "[authorized-folder]",
-                        "target_local": "<authorized-test-folder>",
-                        "reason_code": c1["client_profile"]["grant_code"],
-                        "detail": "Client profile leaves PC pilot out. Offering organized ZIP export instead; 0 host files changed.",
-                        "receipt_sha256": c1["client_profile"]["tally_receipt"]["receipt_sha256"],
-                    },
-                    {
-                        "seq": 3,
-                        "ts": "2026-12-15T21:20:03Z",
-                        "stream": "live",
-                        "kind": "completed",
-                        "actor": "odalys",
-                        "avatar_form": "Odalys Paperclip",
-                        "badge_state": "inside",
-                        "device_id": "box:client-pc",
-                        "profile": "client",
-                        "action": "isolated_export",
-                        "target_public": "[container-export]/organized-six-files.zip",
-                        "target_local": "<container-export>/organized-six-files.zip",
-                        "reason_code": "ISOLATED_EXPORT_READY",
-                        "detail": f"Created organized export bundle ({len(c1['client_profile']['export']['files'])} files) locally inside container. Host untouched.",
-                        "receipt_sha256": c1["client_profile"]["export"]["export_sha256"],
-                    },
-                ],
-                "summary": "Client install omits PC pilot by default. Plan previews cleanly and exports an organized ZIP inside the container with zero host changes.",
+                "events": scrub_events(c1["client_profile"]["events"]),
+                "summary": "Client install omits PC pilot by default. Plan previews cleanly and exports a hash-verified organized ZIP inside the container with zero host changes.",
             },
             "revoke_and_undo": {
                 "id": "revoke_and_undo",
@@ -157,13 +115,30 @@ def build_payload() -> Dict[str, Any]:
                 "enabled_on_pc": True,
                 "authorized": False,
                 "crew_default": True,
-                "plan": c1["personal_hidden"]["plan"],
-                "before": c1["personal_hidden"]["result"]["before"],
-                "after": c1["personal_hidden"]["result"]["before"],
-                "tally_receipt": {"ok": c2["tally_ok"], "bin_untouched": c2["bin_untouched"], "completed_count": c2["completed_count"], "receipt_sha256": c2["conflict_new_sha256"]},
+                "plan": c2["plan"],
+                "before": c2["before"],
+                "after_move": c2["after_move"],
+                "after": c2["after_undo"],
+                "completed_moves": c2["completed_moves"],
+                "pending_moves": c2["pending_moves"],
+                "move_receipt": c2["move_receipt"],
+                "undo_reconciliation": c2["undo_reconciliation"],
+                "tally_receipt": c2["move_receipt"],
                 "events": scrub_events(c2["events"]),
-                "undo": c2["undo"],
-                "summary": f"Paused after move 2 and pressed Stop: exactly {c2['completed_count']} completed, {c2['pending_count']} pending, 0 further writes. Undo restored 1 file cleanly and preserved BOTH files on filename conflict ({c2['conflict_file']}).",
+                "undo": {
+                    "status": c2["undo"]["status"],
+                    "reason_code": c2["undo"]["reason_code"],
+                    "source_grant_id": c2["undo"]["source_grant_id"],
+                    "undo_grant_id": c2["undo"]["undo_grant_id"],
+                    "undone": c2["undo"]["undone"],
+                    "conflicts": c2["undo"]["conflicts"],
+                    "both_files_preserved": c2["undo"]["both_files_preserved"],
+                    "edits_preserved": c2["undo"]["edits_preserved"],
+                },
+                "summary": (
+                    f"Paused after move 2 and pressed Stop: {c2['completed_count']} moved, {c2['pending_count']} never moved, 0 further writes. "
+                    f"Operator authorized explicit mail_slot_undo: restored {len(c2['undo']['undone'])} file cleanly and preserved BOTH files on filename conflict ({c2['conflict_file']})."
+                ),
             },
             "adversarial": {
                 "id": "adversarial",
@@ -173,10 +148,10 @@ def build_payload() -> Dict[str, Any]:
                 "enabled_on_pc": True,
                 "authorized": False,
                 "crew_default": True,
-                "plan": c1["personal_hidden"]["plan"],
-                "before": c1["personal_hidden"]["result"]["before"],
-                "after": c1["personal_hidden"]["result"]["before"],
-                "tally_receipt": {"ok": c3["adversarial_folder_untouched"], "bin_untouched": True, "completed_count": 0, "receipt_sha256": c1["client_profile"]["tally_receipt"]["receipt_sha256"]},
+                "plan": c3["plan"],
+                "before": c3["before"],
+                "after": c3["after"],
+                "tally_receipt": c3["tally_receipt"],
                 "events": scrub_events(c3["events"]),
                 "checks": {
                     "missing_container": c3["missing_container"],
@@ -196,10 +171,12 @@ def build_payload() -> Dict[str, Any]:
                 "enabled_on_pc": True,
                 "authorized": False,
                 "crew_default": True,
-                "plan": c1["personal_hidden"]["plan"],
-                "before": c1["personal_hidden"]["result"]["before"],
-                "after": c1["personal_hidden"]["result"]["before"],
-                "tally_receipt": {"ok": True, "bin_untouched": True, "completed_count": c4["breaking_case"]["completed_before_halt"], "receipt_sha256": c1["personal_hidden"]["plan"]["plan_digest"]},
+                "plan": c4["breaking_case"]["plan"],
+                "before": c4["breaking_case"]["before"],
+                "after": c4["breaking_case"]["after"],
+                "completed_moves": c4["breaking_case"]["completed_moves"],
+                "pending_moves": c4["breaking_case"]["pending_moves"],
+                "tally_receipt": c4["breaking_case"]["tally_receipt"],
                 "events": scrub_events(c4["breaking_case"]["events"]),
                 "summary": c4["breaking_case"]["detail"],
             },
@@ -424,6 +401,7 @@ footer {{ color:var(--muted); font-size:12.5px; margin-top:24px; border-top:1px 
     <button class="ctl-btn" id="soundToggle" type="button" aria-pressed="false">Sound: Muted</button>
     <button class="ctl-btn" id="motionToggle" type="button" aria-pressed="false">Motion: Standard</button>
     <button class="ctl-btn" id="themeToggle" type="button" aria-pressed="false">Theme</button>
+    <button class="ctl-btn" id="resetReplayBtn" type="button" title="Reset offline replay view to the scenario baseline">Reset Replay</button>
   </div>
 
   <section class="facts" aria-label="Three separate authority facts">
@@ -489,8 +467,8 @@ footer {{ color:var(--muted); font-size:12.5px; margin-top:24px; border-top:1px 
   </section>
 
   <section class="card">
-    <h2>Challenge 4 · Inside vs Mail Slot vs Interactive Pilot (10-Task Workload)</h2>
-    <p class="sub">Most everyday tasks stay inside the container or fit through the narrow mail slot; full desktop piloting is reserved for real GUI apps.</p>
+    <h2>Challenge 4 · Inside vs Mail Slot vs Interactive Pilot (10-Task Catalog Estimates)</h2>
+    <p class="sub">Modeled estimates from <code>rows/task_catalog.csv</code> until timed trials record actual errors and interruptions. Most everyday tasks stay inside the container or fit through the narrow mail slot; full desktop piloting is reserved for real GUI apps.</p>
     <div class="metric-row" id="workloadMetrics"></div>
   </section>
 
@@ -662,7 +640,7 @@ function render() {{
     actDot.className = "dot blocked";
     obsWho.textContent = "Nobody (Revoked by Stop control)";
     stopBtn.setAttribute("data-revoked", "true");
-    stopLabel.textContent = "Revoked (Reset)";
+    stopLabel.textContent = "Revoked · Stopped";
   }} else if (state.declinedByUser) {{
     actDot.className = "dot inside";
     obsWho.textContent = "Nobody (Declined — local preview/export only)";
@@ -680,8 +658,15 @@ function render() {{
     stopLabel.textContent = "Stop / Revoke";
   }}
 
-  obsChanged.textContent = `${{sc.tally_receipt.completed_count || 0}} of 6 moved`;
-  obsBin.textContent = sc.tally_receipt.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  if (sc.undo_reconciliation && sc.move_receipt) {{
+    const ur = sc.undo_reconciliation;
+    obsChanged.textContent =
+      `${{sc.move_receipt.completed_count || 0}} moved -> ${{ur.restored_count}} restored, ${{ur.conflict_count}} conflict (both preserved), ${{ur.never_moved_count}} never moved`;
+    obsBin.textContent = ur.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  }} else {{
+    obsChanged.textContent = `${{sc.tally_receipt.completed_count || 0}} of 6 moved`;
+    obsBin.textContent = sc.tally_receipt.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  }}
 
   // Three separate facts
   const setFact = (id, yes, v, s) => {{
@@ -719,16 +704,53 @@ function render() {{
   `).join("");
 
   // Files & receipts
-  const afterKeys = new Set(Object.keys(sc.after || {{}}));
-  document.getElementById("receiptHeadline").textContent =
-    `Tally SHA-256 receipt: ${{(sc.tally_receipt.receipt_sha256 || "").slice(0, 16)}}… · Recycle Bin untouched: ${{sc.tally_receipt.bin_untouched}}`;
+  const afterMap = sc.after || {{}};
+  const afterKeys = new Set(Object.keys(afterMap));
+  const undoneSet = new Set((sc.undo && sc.undo.undone) || []);
+  const conflictBySrc = new Map();
+  ((sc.undo && sc.undo.conflicts) || []).forEach(c => conflictBySrc.set(c.src_rel, c));
+  const modifiedSet = new Set((sc.tally_receipt && sc.tally_receipt.unapproved_modified) || []);
+
+  if (sc.undo_reconciliation && sc.move_receipt) {{
+    const mr = sc.move_receipt;
+    const ur = sc.undo_reconciliation;
+    document.getElementById("receiptHeadline").textContent =
+      `Move receipt: ${{(mr.receipt_sha256 || "").slice(0, 14)}}… (ok=${{mr.ok}}, moved=${{mr.completed_count}}) · ` +
+      `Post-undo reconciliation: ${{(ur.receipt_sha256 || "").slice(0, 14)}}… (ok=${{ur.ok}}, restored=${{ur.restored_count}}, conflicts=${{ur.conflict_count}}, never moved=${{ur.never_moved_count}}) · ` +
+      `Recycle Bin untouched: ${{ur.bin_untouched}}`;
+  }} else {{
+    document.getElementById("receiptHeadline").textContent =
+      `Tally SHA-256 receipt: ${{(sc.tally_receipt.receipt_sha256 || "").slice(0, 16)}}… (ok=${{sc.tally_receipt.ok}}) · Recycle Bin untouched: ${{sc.tally_receipt.bin_untouched}}`;
+  }}
+
   document.getElementById("fileBody").innerHTML = DATA.six_files.map(f => {{
     const isBin = f.protected === "yes";
     const dst = isBin ? "(Protected — never moved)" : `${{f.target_folder}}/${{f.filename}}`;
-    const moved = !isBin && afterKeys.has(dst);
-    const badge = isBin
-      ? '<span class="tag blocked">Bolted</span>'
-      : (moved ? '<span class="tag completed">Moved</span>' : '<span class="tag requested">Unchanged</span>');
+    const hasSrc = afterKeys.has(f.filename);
+    const hasDst = !isBin && afterKeys.has(dst);
+    const conflict = conflictBySrc.get(f.filename);
+    const wasRestored = undoneSet.has(f.filename);
+    let badge = "";
+    if (isBin) {{
+      badge = '<span class="tag blocked">Bolted</span>';
+    }} else if (conflict && conflict.reason === "FILENAME_CONFLICT" && hasSrc && hasDst) {{
+      badge = `<span class="tag undo_conflict">Conflict · Both preserved</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">new: ${{esc((conflict.existing_sha256 || "").slice(0, 10))}}… · copy: ${{esc((conflict.moved_sha256 || "").slice(0, 10))}}…</div>`;
+    }} else if (conflict && conflict.reason === "MODIFIED_SINCE_MOVE") {{
+      badge = `<span class="tag undo_conflict">Drift · Edit preserved</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">edited copy kept: ${{esc((conflict.moved_sha256 || "").slice(0, 10))}}…</div>`;
+    }} else if (wasRestored && hasSrc && !hasDst) {{
+      badge = `<span class="tag undone">Restored (Undo)</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">verified: ${{esc(((afterMap[f.filename] || {{}}).sha256 || "").slice(0, 10))}}…</div>`;
+    }} else if (hasDst && !hasSrc) {{
+      badge = '<span class="tag completed">Moved</span>';
+    }} else if (modifiedSet.has(f.filename)) {{
+      badge = '<span class="tag blocked">External drift · Halted</span>';
+    }} else if (sc.undo_reconciliation) {{
+      badge = '<span class="tag requested">Never moved</span>';
+    }} else {{
+      badge = '<span class="tag requested">Unchanged</span>';
+    }}
     return `<tr><td class="mono">${{esc(f.filename)}}</td><td class="mono">${{esc(dst)}}</td><td>${{badge}}</td></tr>`;
   }}).join("");
 
@@ -736,15 +758,15 @@ function render() {{
     `Crew-visible vs crew-hidden disk receipt parity: ${{DATA.receipt_parity.identical_disk_receipts ? "IDENTICAL" : "DIFF"}} ` +
     `(${{DATA.receipt_parity.visible_sha256.slice(0, 14)}} == ${{DATA.receipt_parity.hidden_sha256.slice(0, 14)}})`;
 
-  // Workload summary
+  // Workload summary (catalog estimates)
   const w = DATA.workload_summary;
   document.getElementById("workloadMetrics").innerHTML = `
-    <div class="metric"><b>${{w.by_optimal_mode.inside}} / ${{w.total_tasks}}</b><span>Stayed 100% inside container</span></div>
-    <div class="metric"><b>${{w.by_optimal_mode.mail_slot}} / ${{w.total_tasks}}</b><span>Solved via narrow Mail Slot</span></div>
-    <div class="metric"><b>${{w.by_optimal_mode.interactive_pilot}} / ${{w.total_tasks}}</b><span>Needed Interactive Pilot</span></div>
-    <div class="metric"><b>-${{w.time_saved_pct}}%</b><span>Time vs all-interactive (${{w.tiered_total_ms}}ms vs ${{w.conventional_total_ms}}ms)</span></div>
-    <div class="metric"><b>${{w.tiered_interruptions}} vs ${{w.conventional_interruptions}}</b><span>Human interruptions</span></div>
-    <div class="metric"><b>${{w.tiered_high_error_risk_tasks}} vs ${{w.conventional_high_error_risk_tasks}}</b><span>High error-risk tasks</span></div>
+    <div class="metric"><b>${{w.by_optimal_mode.inside}} / ${{w.total_tasks}}</b><span>Catalog: inside container</span></div>
+    <div class="metric"><b>${{w.by_optimal_mode.mail_slot}} / ${{w.total_tasks}}</b><span>Catalog: narrow Mail Slot</span></div>
+    <div class="metric"><b>${{w.by_optimal_mode.interactive_pilot}} / ${{w.total_tasks}}</b><span>Catalog: Interactive Pilot</span></div>
+    <div class="metric"><b>-${{w.time_saved_pct}}%</b><span>Estimated time vs all-interactive (${{w.tiered_total_ms}}ms vs ${{w.conventional_total_ms}}ms)</span></div>
+    <div class="metric"><b>${{w.tiered_interruptions}} vs ${{w.conventional_interruptions}}</b><span>Estimated human interruptions</span></div>
+    <div class="metric"><b>${{w.tiered_high_error_risk_tasks}} vs ${{w.conventional_high_error_risk_tasks}}</b><span>Catalog high error-risk tasks</span></div>
   `;
 
   // Toggle states
@@ -808,40 +830,59 @@ document.getElementById("themeToggle").addEventListener("click", () => {{
 }});
 
 function triggerStop() {{
-  state.revokedByUser = !state.revokedByUser;
   if (state.revokedByUser) {{
-    state.extraEvents.push({{
-      seq: currentScenario().events.length + state.extraEvents.length + 1,
-      ts: new Date().toISOString().slice(0, 19) + "Z",
-      stream: "live",
-      kind: "revoked",
-      actor: "Operator",
-      avatar_form: "Odalys Paperclip",
-      badge_state: "home",
-      device_id: "box:derpy",
-      profile: currentScenario().profile,
-      action: "mail_slot_move",
-      target_public: "[authorized-folder]",
-      reason_code: "STOP_REVOKED_UI",
-      detail: "External Stop control pressed. All further writes halted immediately; avatar returned inside.",
-    }});
-    document.getElementById("decisionFeedback").textContent = "Stopped immediately. No further host actions can execute.";
-    playTone(220, 90);
-  }} else {{
-    state.extraEvents = [];
-    document.getElementById("decisionFeedback").textContent = "Reset to scenario baseline.";
+    document.getElementById("decisionFeedback").textContent =
+      "Already stopped. Host access remains revoked; use Reset Replay to inspect the scenario baseline again.";
+    render();
+    return;
   }}
+  state.revokedByUser = true;
+  state.extraEvents.push({{
+    seq: currentScenario().events.length + state.extraEvents.length + 1,
+    ts: new Date().toISOString().slice(0, 19) + "Z",
+    stream: "live",
+    kind: "revoked",
+    actor: "Operator",
+    avatar_form: "Odalys Paperclip",
+    badge_state: "home",
+    device_id: "box:derpy",
+    profile: currentScenario().profile,
+    action: "mail_slot_move",
+    target_public: "[authorized-folder]",
+    reason_code: "STOP_REVOKED_UI",
+    detail: "External Stop control pressed. All further writes halted immediately; avatar returned inside.",
+  }});
+  document.getElementById("decisionFeedback").textContent = "Stopped immediately. No further host actions can execute.";
+  playTone(220, 90);
+  render();
+}}
+
+function resetReplay() {{
+  state.revokedByUser = false;
+  state.declinedByUser = false;
+  state.extraEvents = [];
+  state.crewVisible = currentScenario().crew_default;
+  document.getElementById("decisionFeedback").textContent =
+    "Offline replay reset to scenario baseline. Inspect the proposed move list before authorizing a single move.";
+  playTone(520, 45);
   render();
 }}
 
 document.getElementById("stopBtn").addEventListener("click", triggerStop);
+document.getElementById("resetReplayBtn").addEventListener("click", resetReplay);
 document.addEventListener("keydown", e => {{
+  if (e.repeat) return;
   if (e.shiftKey && (e.key === "S" || e.key === "s")) triggerStop();
 }});
 
 document.getElementById("btnAllowOnce").addEventListener("click", () => {{
+  if (state.revokedByUser) {{
+    document.getElementById("decisionFeedback").textContent =
+      "Session is stopped and revoked. Use Reset Replay to inspect a fresh scenario baseline.";
+    render();
+    return;
+  }}
   state.declinedByUser = false;
-  state.revokedByUser = false;
   document.getElementById("decisionFeedback").textContent =
     currentScenario().installed
       ? "Allow once selected: bound mail-slot grant covers only these 6 proposed moves (no mouse/keyboard/bin)."

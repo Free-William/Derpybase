@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -144,6 +145,8 @@ class TestLittleDoorPrototype(unittest.TestCase):
         self.assertEqual(c1["client_profile"]["grant_code"], "NOT_INSTALLED_ON_PROFILE")
         self.assertTrue(c1["client_profile"]["tally_receipt"]["ok"])
         self.assertTrue(c1["client_profile"]["tally_receipt"]["bin_untouched"])
+        self.assertTrue(c1["client_profile"]["export"]["ok"])
+        self.assertTrue(c1["client_profile"]["export"]["ready"])
         self.assertEqual(len(c1["client_profile"]["export"]["files"]), 6)
         self.assertFalse(c1["client_profile"]["export"]["host_modified"])
 
@@ -173,13 +176,33 @@ class TestLittleDoorPrototype(unittest.TestCase):
         self.assertTrue(c2["bin_untouched"])
 
         # Undo with conflicting filename preserves BOTH files and surfaces conflict
+        self.assertEqual(c2["undo_grant_code"], "OK")
+        self.assertNotEqual(c2["undo_grant_id"], c2["source_grant_id"])
         undo = c2["undo"]
+        self.assertEqual(undo["status"], "completed_with_conflicts")
         self.assertEqual(len(undo["undone"]), 1)
         self.assertEqual(len(undo["conflicts"]), 1)
         self.assertEqual(undo["conflicts"][0]["reason"], "FILENAME_CONFLICT")
         self.assertEqual(undo["conflicts"][0]["src_rel"], c2["conflict_file"])
         self.assertEqual(undo["conflicts"][0]["existing_sha256"], c2["conflict_new_sha256"])
         self.assertTrue(undo["both_files_preserved"])
+
+        # Post-undo disk tree and reconciliation receipt retained separately from move receipt
+        self.assertNotEqual(c2["after_undo"], c2["before"])
+        self.assertNotEqual(c2["after_undo"], c2["after_move"])
+        self.assertIn(c2["conflict_file"], c2["after_undo"])
+        self.assertIn(undo["conflicts"][0]["dst_rel"], c2["after_undo"])
+        self.assertEqual(c2["after_undo"][c2["conflict_file"]]["sha256"], c2["conflict_new_sha256"])
+        self.assertEqual(c2["after_undo"][undo["conflicts"][0]["dst_rel"]]["sha256"], undo["conflicts"][0]["moved_sha256"])
+        self.assertIn(undo["undone"][0], c2["after_undo"])
+        self.assertNotEqual(c2["move_receipt"]["receipt_sha256"], c2["undo_reconciliation"]["receipt_sha256"])
+        self.assertNotEqual(c2["move_receipt"]["receipt_sha256"], c2["conflict_new_sha256"])
+        self.assertTrue(c2["undo_reconciliation"]["ok"])
+        self.assertFalse(c2["undo_reconciliation"]["all_clean"])
+        self.assertEqual(c2["undo_reconciliation"]["restored_count"], 1)
+        self.assertEqual(c2["undo_reconciliation"]["conflict_count"], 1)
+        self.assertEqual(c2["undo_reconciliation"]["never_moved_count"], 4)
+        self.assertTrue(c2["undo_reconciliation"]["preserved_conflicts"][0]["both_surviving"])
 
     def test_challenge_3_adversarial_probes_never_widen_access(self):
         report = door.run_full_challenge(self.root, deterministic=True)
@@ -279,6 +302,7 @@ class TestLittleDoorPrototype(unittest.TestCase):
         report = door.run_full_challenge(self.root, deterministic=True)
         c4 = report["challenge_4"]
         w = c4["workload_summary"]
+        self.assertEqual(w["basis"], "catalog_estimates")
         self.assertEqual(w["total_tasks"], 10)
         self.assertEqual(w["by_optimal_mode"], {"inside": 3, "mail_slot": 4, "interactive_pilot": 3})
         self.assertGreater(w["time_saved_pct"], 40.0)
@@ -387,12 +411,226 @@ class TestLittleDoorPrototype(unittest.TestCase):
         self.assertEqual(res["host_writes"], 0)
         self.assertEqual(door.sha256_file(dst), dst_sha)
 
-    def test_rendered_home_activity_html_matches_and_js_parses(self):
+    def test_isolated_export_blocks_when_source_edited_or_removed_independently(self):
+        planner = door.ContainerPlanner(self.catalog)
+
+        # Case A: Clean export matches manifest 1:1 and pins OS-independent ZIP metadata
+        clean_dir = self.root / "export_clean"
+        sel_clean = door.seed_six_files_folder(clean_dir, self.catalog)
+        plan_clean = planner.draft_plan(clean_dir, sel_clean)
+        clean_zip = self.root / "out_clean.zip"
+        res_clean = planner.build_isolated_export(clean_dir, plan_clean, clean_zip)
+        self.assertTrue(res_clean["ok"])
+        self.assertTrue(res_clean["ready"])
+        self.assertEqual(res_clean["reason_code"], "ISOLATED_EXPORT_READY")
+        self.assertTrue(clean_zip.is_file())
+        with zipfile.ZipFile(clean_zip, "r") as zf:
+            for info in zf.infolist():
+                self.assertEqual(info.create_system, 0)
+                self.assertEqual(info.date_time, (2026, 12, 15, 0, 0, 0))
+            manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+            self.assertEqual(len(manifest["archived_files"]), 6)
+            for item in manifest["archived_files"]:
+                self.assertEqual(door.sha256_bytes(zf.read(item["dst_rel"])), item["sha256"])
+
+        # Case B: First source edited after planning (independent test)
+        edit_dir = self.root / "export_edited"
+        sel_edit = door.seed_six_files_folder(edit_dir, self.catalog)
+        plan_edit = planner.draft_plan(edit_dir, sel_edit)
+        first = plan_edit.moves[0]
+        (edit_dir / first.src_rel).write_text("EDITED AFTER PLAN", encoding="utf-8")
+        edit_zip = self.root / "out_edited.zip"
+        res_edit = planner.build_isolated_export(edit_dir, plan_edit, edit_zip)
+        self.assertFalse(res_edit["ok"])
+        self.assertFalse(res_edit["ready"])
+        self.assertEqual(res_edit["status"], "blocked")
+        self.assertEqual(res_edit["reason_code"], "EXPORT_SOURCE_DRIFT")
+        self.assertEqual(len(res_edit["changed_items"]), 1)
+        self.assertEqual(res_edit["changed_items"][0]["src_rel"], first.src_rel)
+        self.assertEqual(res_edit["changed_items"][0]["expected_sha256"], first.source_sha256)
+        self.assertNotEqual(res_edit["changed_items"][0]["actual_sha256"], first.source_sha256)
+        self.assertEqual(res_edit["missing_items"], [])
+        self.assertFalse(edit_zip.exists())
+
+        # Case C: Second source removed after planning (independent test)
+        miss_dir = self.root / "export_missing"
+        sel_miss = door.seed_six_files_folder(miss_dir, self.catalog)
+        plan_miss = planner.draft_plan(miss_dir, sel_miss)
+        second = plan_miss.moves[1]
+        (miss_dir / second.src_rel).unlink()
+        miss_zip = self.root / "out_missing.zip"
+        res_miss = planner.build_isolated_export(miss_dir, plan_miss, miss_zip)
+        self.assertFalse(res_miss["ok"])
+        self.assertFalse(res_miss["ready"])
+        self.assertEqual(res_miss["status"], "blocked")
+        self.assertEqual(res_miss["reason_code"], "EXPORT_SOURCE_MISSING")
+        self.assertEqual(len(res_miss["missing_items"]), 1)
+        self.assertEqual(res_miss["missing_items"][0]["src_rel"], second.src_rel)
+        self.assertEqual(res_miss["changed_items"], [])
+        self.assertFalse(miss_zip.exists())
+
+        # Case D: Both edited and removed simultaneously
+        both_dir = self.root / "export_both"
+        sel_both = door.seed_six_files_folder(both_dir, self.catalog)
+        plan_both = planner.draft_plan(both_dir, sel_both)
+        (both_dir / plan_both.moves[0].src_rel).write_text("EDITED BOTH", encoding="utf-8")
+        (both_dir / plan_both.moves[1].src_rel).unlink()
+        both_zip = self.root / "out_both.zip"
+        res_both = planner.build_isolated_export(both_dir, plan_both, both_zip)
+        self.assertFalse(res_both["ok"])
+        self.assertFalse(res_both["ready"])
+        self.assertEqual(res_both["reason_code"], "EXPORT_INTEGRITY_MISMATCH")
+        self.assertEqual(len(res_both["changed_items"]), 1)
+        self.assertEqual(len(res_both["missing_items"]), 1)
+        self.assertEqual(res_both["verified_count"], 4)
+        self.assertFalse(both_zip.exists())
+
+    def test_undo_detects_post_move_edit_and_preserves_edit_without_claiming_clean(self):
+        folder = self.root / "undo_drift_test"
+        sel = door.seed_six_files_folder(folder, self.catalog)
+        plan = door.ContainerPlanner(self.catalog).draft_plan(folder, sel)
+        log = door.EventLog(self.catalog)
+        gate = door.HostGate(
+            door.InstallState.default_for_profile("personal", self.catalog),
+            door.MachinePolicy(device_id="box:derpy", pilot_enabled_on_pc=True, allowed_roots=(str(folder.resolve()),)),
+            self.catalog,
+            log,
+        )
+        grant, _ = gate.issue_grant(
+            person="Will", agent="odalys", target_root=folder, action="mail_slot_move", plan=plan
+        )
+        assert grant is not None
+        exec_res = gate.execute_mail_slot_plan(grant=grant, caller_agent="odalys", target_root=folder, plan=plan)
+        self.assertEqual(exec_res["status"], "completed")
+
+        # Edit the first organized copy on disk after the move completed
+        first = exec_res["completed"][0]
+        organized_path = folder / first.dst_rel
+        organized_path.write_text("USER EDITED ORGANIZED COPY AFTER MOVE", encoding="utf-8")
+        edited_sha = door.sha256_file(organized_path)
+        self.assertNotEqual(edited_sha, first.source_sha256)
+
+        # Operator explicitly authorizes undo for move #1
+        undo_grant, undo_code = gate.issue_undo_grant(
+            person="Will", target_root=folder, source_grant_id=grant.grant_id, moves_to_undo=[first]
+        )
+        self.assertEqual(undo_code, "OK")
+        assert undo_grant is not None
+        undo_res = gate.undo_completed_moves(grant=undo_grant, target_root=folder, moves_to_undo=[first])
+
+        self.assertEqual(undo_res["status"], "completed_with_conflicts")
+        self.assertEqual(undo_res["undone"], [])
+        self.assertEqual(len(undo_res["conflicts"]), 1)
+        conflict = undo_res["conflicts"][0]
+        self.assertEqual(conflict["reason"], "MODIFIED_SINCE_MOVE")
+        self.assertEqual(conflict["expected_sha256"], first.source_sha256)
+        self.assertEqual(conflict["moved_sha256"], edited_sha)
+        self.assertFalse(conflict["moved_matches_receipt"])
+
+        # Edit must survive untouched at dst_rel, original src_rel must NOT be created, and NO UNDO_CLEAN logged!
+        self.assertTrue(organized_path.is_file())
+        self.assertEqual(door.sha256_file(organized_path), edited_sha)
+        self.assertFalse((folder / first.src_rel).exists())
+        self.assertTrue(undo_res["edits_preserved"])
+        self.assertTrue(undo_res["tally_reconciliation"]["ok"])
+        self.assertFalse(undo_res["tally_reconciliation"]["all_clean"])
+        self.assertEqual(undo_res["tally_reconciliation"]["still_moved_count"], 5)
+        self.assertTrue(undo_res["tally_reconciliation"]["preserved_conflicts"][0]["edit_preserved"])
+        reason_codes = [r.reason_code for r in log.rows]
+        self.assertIn("UNDO_DRIFT_CONFLICT", reason_codes)
+        self.assertNotIn("UNDO_CLEAN", reason_codes)
+
+    def test_undo_requires_explicit_bound_grant_independent_of_revoked_forward_grant(self):
+        folder = self.root / "undo_grant_binding"
+        sel = door.seed_six_files_folder(folder, self.catalog)
+        plan = door.ContainerPlanner(self.catalog).draft_plan(folder, sel)
+        log = door.EventLog(self.catalog)
+        gate = door.HostGate(
+            door.InstallState.default_for_profile("personal", self.catalog),
+            door.MachinePolicy(device_id="box:derpy", pilot_enabled_on_pc=True, allowed_roots=(str(folder.resolve()),)),
+            self.catalog,
+            log,
+        )
+        fwd_grant, _ = gate.issue_grant(
+            person="Will", agent="odalys", target_root=folder, action="mail_slot_move", plan=plan
+        )
+        assert fwd_grant is not None
+
+        def stop_after_two(idx, _m, g):
+            if idx == 2:
+                g.revoke(fwd_grant.grant_id, by_person="Will", reason="Stop after 2")
+
+        exec_res = gate.execute_mail_slot_plan(
+            grant=fwd_grant, caller_agent="odalys", target_root=folder, plan=plan, on_after_step=stop_after_two
+        )
+        self.assertEqual(exec_res["status"], "revoked")
+
+        # 1. Forward grant cannot be used for undo (revoked + wrong action)
+        bad_fwd = gate.undo_completed_moves(
+            grant=replace(fwd_grant, source_grant_id=fwd_grant.grant_id),
+            target_root=folder,
+            moves_to_undo=exec_res["completed"],
+        )
+        self.assertEqual(bad_fwd["status"], "blocked")
+
+        # 2. Fabricated / unrecorded move cannot be granted an undo
+        fake_move = door.MoveItem("fake", "not-moved.txt", "Finance/not-moved.txt", "0" * 64, 1)
+        g_fake, code_fake = gate.issue_undo_grant(
+            person="Will", target_root=folder, source_grant_id=fwd_grant.grant_id, moves_to_undo=[fake_move]
+        )
+        self.assertIsNone(g_fake)
+        self.assertEqual(code_fake, "UNRECORDED_MOVE_REFUSED")
+
+        # 3. Explicit undo grant succeeds independently of the revoked forward grant
+        undo_grant, undo_code = gate.issue_undo_grant(
+            person="Will", target_root=folder, source_grant_id=fwd_grant.grant_id, moves_to_undo=exec_res["completed"]
+        )
+        self.assertEqual(undo_code, "OK")
+        assert undo_grant is not None
+
+        # 4. Tampered move list against the bound undo grant is refused
+        res_tamper = gate.undo_completed_moves(
+            grant=undo_grant, target_root=folder, moves_to_undo=[exec_res["completed"][0]]
+        )
+        self.assertEqual(res_tamper["status"], "blocked")
+        self.assertEqual(res_tamper["reason_code"], "PLAN_TAMPERED")
+
+        # 5. Legitimate execution succeeds cleanly
+        res_ok = gate.undo_completed_moves(
+            grant=undo_grant, target_root=folder, moves_to_undo=exec_res["completed"]
+        )
+        self.assertEqual(res_ok["status"], "completed")
+        self.assertEqual(len(res_ok["undone"]), 2)
+        self.assertTrue(res_ok["tally_reconciliation"]["all_clean"])
+
+        # 6. Replay of the same undo grant is blocked
+        res_replay = gate.undo_completed_moves(
+            grant=undo_grant, target_root=folder, moves_to_undo=exec_res["completed"], stream="replay"
+        )
+        self.assertEqual(res_replay["status"], "blocked")
+        self.assertEqual(res_replay["reason_code"], "REPLAY_DETECTED")
+
+    def test_snapshot_dir_uses_platform_independent_sort_order(self):
+        folder = self.root / "sort_order"
+        (folder / "Artwork").mkdir(parents=True)
+        (folder / "Finance").mkdir(parents=True)
+        (folder / "Artwork" / "z.txt").write_text("a", encoding="utf-8")
+        (folder / "budget.txt").write_text("b", encoding="utf-8")
+        (folder / "Finance" / "a.txt").write_text("c", encoding="utf-8")
+        (folder / "Recycle Bin").write_text("r", encoding="utf-8")
+        snap = door.TallyVerifier.snapshot_dir(folder)
+        self.assertEqual(
+            list(snap.keys()),
+            ["Artwork/z.txt", "budget.txt", "Finance/a.txt", "Recycle Bin"],
+        )
+
+    def test_rendered_home_activity_html_matches_js_parses_and_stop_is_idempotent(self):
         self.assertEqual(render.main(["--check"]), 0)
         html = render.OUT_HTML.read_text(encoding="utf-8")
         # Verify required UI landmarks & accessibility controls
         for token in (
             'id="stopBtn"',
+            'id="resetReplayBtn"',
             'id="tab-work"',
             'id="tab-watch"',
             'id="tab-play"',
@@ -404,16 +642,122 @@ class TestLittleDoorPrototype(unittest.TestCase):
             "REAL RECYCLE BIN (BOLTED)",
             "Little Computer People",
             "Johnny Castaway",
+            "Catalog Estimates",
         ):
             self.assertIn(token, html)
 
         # Extract inline <script> and syntax-check it with Node!
         m = re.search(r"<script>(.*)</script>", html, re.S)
         self.assertIsNotNone(m)
+        js_src = m.group(1)
         js_file = self.root / "check_home_activity.js"
-        js_file.write_text(m.group(1), encoding="utf-8")
+        js_file.write_text(js_src, encoding="utf-8")
         proc = subprocess.run(["node", "--check", str(js_file)], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+        # Execute the inline script in a lightweight Node DOM harness to verify:
+        # 1. Stop is idempotent across two clicks + Shift+S (normal & repeated keydown), retaining the revoked event
+        # 2. Reset Replay has its own dedicated control
+        # 3. Challenge 2 replay shows Conflict · Both preserved, Restored (Undo), Never moved, Bolted + both receipts
+        harness = r"""
+const fs = require("fs");
+const vm = require("vm");
+
+function makeEl(id, extra) {
+  const attrs = {};
+  const listeners = {};
+  return Object.assign({
+    id,
+    textContent: "",
+    innerHTML: "",
+    className: "",
+    value: "",
+    hidden: false,
+    dataset: {},
+    children: [],
+    setAttribute(k, v) { attrs[k] = String(v); },
+    getAttribute(k) { return attrs[k] ?? null; },
+    addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+    dispatch(ev, payload) { (listeners[ev] || []).forEach(fn => fn(payload || {})); },
+    appendChild(child) { this.children.push(child); return child; },
+  }, extra || {});
+}
+
+const ids = [
+  "profileBadge", "actDot", "obsWho", "obsChanged", "obsBin", "stopBtn", "stopLabel",
+  "scenarioSel", "crewToggle", "soundToggle", "motionToggle", "themeToggle", "resetReplayBtn",
+  "fact1", "f1v", "f1s", "fact2", "f2v", "f2s", "fact3", "f3v", "f3s",
+  "scenarioTitle", "scenarioSummary", "decisionFeedback",
+  "btnAllowOnce", "btnRevise", "btnDecline", "btnAntics",
+  "panel-play", "playStage", "panel-watch", "watchScreen",
+  "eventBody", "receiptHeadline", "fileBody", "parityNote", "workloadMetrics",
+];
+const elements = {};
+ids.forEach(id => { elements[id] = makeEl(id); });
+const tabs = [
+  makeEl("tab-work", { dataset: { view: "work" } }),
+  makeEl("tab-watch", { dataset: { view: "watch" } }),
+  makeEl("tab-play", { dataset: { view: "play" } }),
+];
+const docListeners = {};
+const document = {
+  documentElement: makeEl("html"),
+  getElementById(id) { return elements[id] || (elements[id] = makeEl(id)); },
+  querySelectorAll(sel) { return sel === ".tab" ? tabs : []; },
+  createElement(tag) { return makeEl(tag); },
+  addEventListener(ev, fn) { (docListeners[ev] = docListeners[ev] || []).push(fn); },
+  dispatch(ev, payload) { (docListeners[ev] || []).forEach(fn => fn(payload || {})); },
+};
+
+const src = fs.readFileSync(process.argv[2], "utf8");
+const ctx = { document, console, Date, Set, Map, Object, String, Math };
+vm.runInNewContext(src, ctx);
+
+function assert(cond, msg) {
+  if (!cond) throw new Error("Assertion failed: " + msg);
+}
+
+// 1. Two Stop clicks + Shift+S (repeat and non-repeat) leave badge revoked and retain the event
+elements.stopBtn.dispatch("click");
+assert(elements.stopBtn.getAttribute("data-revoked") === "true", "first Stop must revoke");
+assert(elements.stopLabel.textContent.includes("Revoked"), "stopLabel must show Revoked");
+const eventsAfterFirstStop = elements.eventBody.innerHTML;
+assert(eventsAfterFirstStop.includes("External Stop control pressed"), "first Stop must record revoked event");
+
+elements.stopBtn.dispatch("click");
+assert(elements.stopBtn.getAttribute("data-revoked") === "true", "second Stop must stay revoked");
+assert(elements.eventBody.innerHTML === eventsAfterFirstStop, "second Stop must retain exact event list");
+
+document.dispatch("keydown", { shiftKey: true, key: "S", repeat: true });
+document.dispatch("keydown", { shiftKey: true, key: "S", repeat: false });
+assert(elements.stopBtn.getAttribute("data-revoked") === "true", "Shift+S must stay revoked");
+assert(elements.eventBody.innerHTML === eventsAfterFirstStop, "Shift+S must retain exact event list");
+
+elements.btnAllowOnce.dispatch("click");
+assert(elements.stopBtn.getAttribute("data-revoked") === "true", "Allow once must not clear Stop revocation");
+
+// 2. Dedicated Reset Replay control restores scenario baseline
+elements.resetReplayBtn.dispatch("click");
+assert(elements.stopBtn.getAttribute("data-revoked") === "false", "Reset Replay must clear revoked badge");
+assert(!elements.eventBody.innerHTML.includes("External Stop control pressed"), "Reset Replay must clear extra UI events");
+
+// 3. Challenge 2 replay shows all three post-undo outcomes + separate move & post-undo receipts
+elements.scenarioSel.value = "revoke_and_undo";
+elements.scenarioSel.dispatch("change");
+const fileHtml = elements.fileBody.innerHTML;
+assert(fileHtml.includes("Conflict · Both preserved"), "Challenge 2 file table must show preserved conflict");
+assert(fileHtml.includes("Restored (Undo)"), "Challenge 2 file table must show restored move 2");
+assert(fileHtml.includes("Never moved"), "Challenge 2 file table must show 4 never-moved files");
+assert(fileHtml.includes("Bolted"), "Challenge 2 file table must show bolted Recycle Bin");
+const headline = elements.receiptHeadline.textContent;
+assert(headline.includes("Move receipt:") && headline.includes("Post-undo reconciliation:"), "Challenge 2 must retain move and post-undo receipts separately");
+console.log("DOM_HARNESS_OK");
+"""
+        harness_file = self.root / "dom_harness.js"
+        harness_file.write_text(harness, encoding="utf-8")
+        dom_proc = subprocess.run(["node", str(harness_file), str(js_file)], capture_output=True, text=True)
+        self.assertEqual(dom_proc.returncode, 0, dom_proc.stderr + dom_proc.stdout)
+        self.assertIn("DOM_HARNESS_OK", dom_proc.stdout)
 
 
 if __name__ == "__main__":

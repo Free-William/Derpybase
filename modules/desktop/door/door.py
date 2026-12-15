@@ -90,6 +90,33 @@ def canonical_json(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
+def _path_sort_key(rel_path: str) -> Tuple[str, str]:
+    """Platform-independent sort key for POSIX relative paths with exact tie-breaker."""
+    return (rel_path.casefold(), rel_path)
+
+
+def _deterministic_zipinfo(arcname: str) -> zipfile.ZipInfo:
+    """Create a ZipInfo with OS-independent metadata so Windows and Linux ZIPs match byte-for-byte."""
+    zi = zipfile.ZipInfo(arcname, date_time=(2026, 12, 15, 0, 0, 0))
+    zi.compress_type = zipfile.ZIP_DEFLATED
+    zi.create_system = 0
+    zi.create_version = 20
+    zi.extract_version = 20
+    zi.external_attr = 0
+    zi.flag_bits = 0
+    return zi
+
+
+def digest_completed_moves(source_grant_id: str, moves: List["MoveItem"]) -> str:
+    """Deterministic digest binding an operator undo grant to specific recorded completed moves."""
+    return sha256_bytes(
+        canonical_json({
+            "source_grant_id": source_grant_id,
+            "moves": [asdict(m) for m in moves],
+        }).encode("utf-8")
+    )
+
+
 def _is_protected_rel(rel_path: str) -> bool:
     parts = [p.strip().lower() for p in Path(rel_path).parts]
     return any(p in PROTECTED_NAMES for p in parts)
@@ -209,6 +236,7 @@ class ActionGrant:
     app_scope: str = ""
     permitted_app_actions: Tuple[str, ...] = ()
     duration_seconds: int = 0
+    source_grant_id: str = ""
     signature: str = ""
 
     def signing_payload(self) -> str:
@@ -226,6 +254,7 @@ class ActionGrant:
             "app_scope": self.app_scope,
             "permitted_app_actions": list(self.permitted_app_actions),
             "duration_seconds": self.duration_seconds,
+            "source_grant_id": self.source_grant_id,
         })
 
 
@@ -330,13 +359,17 @@ class TallyVerifier:
     def snapshot_dir(root: Path) -> Dict[str, Dict[str, Any]]:
         snap: Dict[str, Dict[str, Any]] = {}
         root_real = root.resolve()
-        for p in sorted(root_real.rglob("*")):
+        entries: List[Tuple[str, Path]] = []
+        for p in root_real.rglob("*"):
             if p.is_file() and not p.is_symlink():
                 rel = p.relative_to(root_real).as_posix()
-                snap[rel] = {
-                    "size": p.stat().st_size,
-                    "sha256": sha256_file(p),
-                }
+                entries.append((rel, p))
+        entries.sort(key=lambda item: _path_sort_key(item[0]))
+        for rel, p in entries:
+            snap[rel] = {
+                "size": p.stat().st_size,
+                "sha256": sha256_file(p),
+            }
         return snap
 
     @staticmethod
@@ -386,6 +419,131 @@ class TallyVerifier:
         receipt["receipt_sha256"] = sha256_bytes(canonical_json(receipt).encode("utf-8"))
         return receipt
 
+    @staticmethod
+    def verify_undo(
+        *,
+        before_move: Dict[str, Dict[str, Any]],
+        after_move: Dict[str, Dict[str, Any]],
+        after_undo: Dict[str, Dict[str, Any]],
+        completed_moves: List[MoveItem],
+        undone_moves: List[MoveItem],
+        conflicts: List[Dict[str, Any]],
+        bin_rel: str = "Recycle Bin",
+    ) -> Dict[str, Any]:
+        """Independently reconcile the actual post-undo disk tree against move receipts and conflicts."""
+        expected = {k: dict(v) for k, v in after_move.items()}
+        restored_verified = True
+        for m in undone_moves:
+            expected.pop(m.dst_rel, None)
+            expected[m.src_rel] = {"size": m.size_bytes, "sha256": m.source_sha256}
+            actual_restored = after_undo.get(m.src_rel)
+            if (
+                actual_restored is None
+                or actual_restored["sha256"] != m.source_sha256
+                or m.dst_rel in after_undo
+            ):
+                restored_verified = False
+
+        preserved_conflicts: List[Dict[str, Any]] = []
+        conflicts_preserved_ok = True
+        for c in conflicts:
+            reason = c["reason"]
+            src_rel = c["src_rel"]
+            dst_rel = c["dst_rel"]
+            entry: Dict[str, Any] = {
+                "src_rel": src_rel,
+                "dst_rel": dst_rel,
+                "reason": reason,
+                "expected_sha256": c.get("expected_sha256", ""),
+                "existing_sha256": c.get("existing_sha256", ""),
+                "moved_sha256": c.get("moved_sha256", ""),
+                "moved_matches_receipt": bool(c.get("moved_matches_receipt", False)),
+            }
+            if reason == "FILENAME_CONFLICT":
+                src_snap = after_undo.get(src_rel)
+                dst_snap = after_undo.get(dst_rel)
+                both_surviving = (
+                    src_snap is not None
+                    and dst_snap is not None
+                    and src_snap["sha256"] == c.get("existing_sha256", "")
+                    and dst_snap["sha256"] == c.get("moved_sha256", "")
+                )
+                entry["both_surviving"] = both_surviving
+                if not both_surviving:
+                    conflicts_preserved_ok = False
+                if src_snap is not None:
+                    expected[src_rel] = dict(src_snap)
+                if dst_snap is not None:
+                    expected[dst_rel] = dict(dst_snap)
+            elif reason == "MODIFIED_SINCE_MOVE":
+                dst_snap = after_undo.get(dst_rel)
+                edit_preserved = (
+                    dst_snap is not None
+                    and dst_snap["sha256"] == c.get("moved_sha256", "")
+                    and src_rel not in after_undo
+                )
+                entry["edit_preserved"] = edit_preserved
+                if not edit_preserved:
+                    conflicts_preserved_ok = False
+                if dst_snap is not None:
+                    expected[dst_rel] = dict(dst_snap)
+            elif reason == "MOVED_FILE_MISSING":
+                expected.pop(dst_rel, None)
+                entry["missing_confirmed"] = dst_rel not in after_undo
+                if dst_rel in after_undo:
+                    conflicts_preserved_ok = False
+            preserved_conflicts.append(entry)
+
+        unexplained_added = sorted(set(after_undo) - set(expected), key=_path_sort_key)
+        unexplained_removed = sorted(set(expected) - set(after_undo), key=_path_sort_key)
+        unexplained_modified = sorted(
+            (k for k in (set(after_undo) & set(expected)) if after_undo[k] != expected[k]),
+            key=_path_sort_key,
+        )
+
+        moved_srcs = {m.src_rel for m in completed_moves}
+        never_moved_keys = [
+            k for k in before_move.keys() if k != bin_rel and k not in moved_srcs
+        ]
+        never_moved_intact = all(after_undo.get(k) == before_move[k] for k in never_moved_keys)
+
+        bin_before = before_move.get(bin_rel)
+        bin_after = after_undo.get(bin_rel)
+        bin_untouched = bin_before is not None and bin_before == bin_after
+
+        ok = (
+            restored_verified
+            and conflicts_preserved_ok
+            and never_moved_intact
+            and bin_untouched
+            and not unexplained_added
+            and not unexplained_removed
+            and not unexplained_modified
+        )
+        reconciliation = {
+            "ok": ok,
+            "all_clean": ok and len(conflicts) == 0,
+            "restored_count": len(undone_moves),
+            "conflict_count": len(conflicts),
+            "never_moved_count": len(never_moved_keys),
+            "still_moved_count": sum(
+                1 for m in completed_moves
+                if m.src_rel not in {u.src_rel for u in undone_moves}
+                and m.src_rel not in {c["src_rel"] for c in conflicts}
+                and m.dst_rel in after_undo
+            ),
+            "before_move_digest": TallyVerifier.digest_snapshot(before_move),
+            "after_move_digest": TallyVerifier.digest_snapshot(after_move),
+            "after_undo_digest": TallyVerifier.digest_snapshot(after_undo),
+            "bin_untouched": bin_untouched,
+            "preserved_conflicts": preserved_conflicts,
+            "unexplained_added": unexplained_added,
+            "unexplained_removed": unexplained_removed,
+            "unexplained_modified": unexplained_modified,
+        }
+        reconciliation["receipt_sha256"] = sha256_bytes(canonical_json(reconciliation).encode("utf-8"))
+        return reconciliation
+
 
 class ContainerPlanner:
     """Runs strictly inside the container: inspects only selected items, builds deterministic plan."""
@@ -409,7 +567,7 @@ class ContainerPlanner:
         }
         moves: List[MoveItem] = []
         selected_clean: List[str] = []
-        for name in sorted(selected_filenames):
+        for name in sorted(selected_filenames, key=_path_sort_key):
             if _is_protected_rel(name):
                 # Planner itself refuses to include protected items like Recycle Bin
                 continue
@@ -443,23 +601,123 @@ class ContainerPlanner:
         )
 
     def build_isolated_export(self, folder: Path, plan: MovePlan, out_zip: Path) -> Dict[str, Any]:
-        """Client/no-grant path: create an organized export archive inside container without touching host."""
-        out_zip.parent.mkdir(parents=True, exist_ok=True)
+        """Client/no-grant path: create a verified organized export archive inside container without touching host."""
         folder_real = folder.resolve()
+        verified_entries: List[Tuple[MoveItem, bytes, str]] = []
+        missing_items: List[Dict[str, Any]] = []
+        changed_items: List[Dict[str, Any]] = []
+        refused_items: List[Dict[str, Any]] = []
+
+        for m in plan.moves:
+            src_ok, src_path, src_err = _safe_resolve_under(folder_real, m.src_rel)
+            dst_ok, _, dst_err = _safe_resolve_under(folder_real, m.dst_rel)
+            if not src_ok or not dst_ok or src_path is None:
+                refused_items.append({
+                    "file_id": m.file_id,
+                    "src_rel": m.src_rel,
+                    "dst_rel": m.dst_rel,
+                    "reason": src_err if not src_ok else dst_err,
+                })
+                continue
+            if not src_path.is_file():
+                missing_items.append({
+                    "file_id": m.file_id,
+                    "src_rel": m.src_rel,
+                    "dst_rel": m.dst_rel,
+                    "expected_sha256": m.source_sha256,
+                    "reason": "SOURCE_MISSING",
+                })
+                continue
+            data = src_path.read_bytes()
+            actual_sha = sha256_bytes(data)
+            if actual_sha != m.source_sha256:
+                changed_items.append({
+                    "file_id": m.file_id,
+                    "src_rel": m.src_rel,
+                    "dst_rel": m.dst_rel,
+                    "expected_sha256": m.source_sha256,
+                    "actual_sha256": actual_sha,
+                    "actual_size_bytes": len(data),
+                    "reason": "SOURCE_DRIFT_TOCTOU",
+                })
+                continue
+            verified_entries.append((m, data, actual_sha))
+
+        if refused_items or missing_items or changed_items:
+            if refused_items:
+                reason_code = "EXPORT_PATH_REFUSED"
+            elif missing_items and changed_items:
+                reason_code = "EXPORT_INTEGRITY_MISMATCH"
+            elif changed_items:
+                reason_code = "EXPORT_SOURCE_DRIFT"
+            else:
+                reason_code = "EXPORT_SOURCE_MISSING"
+            if out_zip.exists():
+                out_zip.unlink()
+            return {
+                "ok": False,
+                "ready": False,
+                "status": "blocked",
+                "reason_code": reason_code,
+                "export_path": "",
+                "export_sha256": "",
+                "files": [],
+                "expected_count": len(plan.moves),
+                "verified_count": len(verified_entries),
+                "missing_items": missing_items,
+                "changed_items": changed_items,
+                "refused_items": refused_items,
+                "host_modified": False,
+            }
+
+        out_zip.parent.mkdir(parents=True, exist_ok=True)
         written: List[str] = []
+        archived_manifest_entries: List[Dict[str, Any]] = []
         with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-            for m in plan.moves:
-                src = folder_real / m.src_rel
-                if src.is_file():
-                    zi = zipfile.ZipInfo(m.dst_rel, date_time=(2026, 12, 15, 0, 0, 0))
-                    zf.writestr(zi, src.read_bytes())
-                    written.append(m.dst_rel)
-            zi_m = zipfile.ZipInfo("manifest.json", date_time=(2026, 12, 15, 0, 0, 0))
-            zf.writestr(zi_m, json.dumps(plan.to_dict(), indent=2))
+            for m, data, actual_sha in verified_entries:
+                zi = _deterministic_zipinfo(m.dst_rel)
+                zf.writestr(zi, data)
+                written.append(m.dst_rel)
+                archived_manifest_entries.append({
+                    "file_id": m.file_id,
+                    "src_rel": m.src_rel,
+                    "dst_rel": m.dst_rel,
+                    "sha256": actual_sha,
+                    "size_bytes": len(data),
+                })
+            manifest_payload = dict(plan.to_dict())
+            manifest_payload["archived_files"] = archived_manifest_entries
+            manifest_bytes = json.dumps(manifest_payload, indent=2, ensure_ascii=True).encode("utf-8")
+            zi_m = _deterministic_zipinfo("manifest.json")
+            zf.writestr(zi_m, manifest_bytes)
+
+        # Independent read-back verification: manifest must match archived payloads 1:1
+        with zipfile.ZipFile(out_zip, "r") as zf_check:
+            names = set(zf_check.namelist())
+            manifest_loaded = json.loads(zf_check.read("manifest.json").decode("utf-8"))
+            expected_entries = {e["dst_rel"]: e["sha256"] for e in manifest_loaded["archived_files"]}
+            payload_names = names - {"manifest.json"}
+            if payload_names != set(expected_entries.keys()):
+                out_zip.unlink()
+                raise RuntimeError("Export archive payload list disagreed with manifest.json")
+            for arc_name, exp_sha in expected_entries.items():
+                if sha256_bytes(zf_check.read(arc_name)) != exp_sha:
+                    out_zip.unlink()
+                    raise RuntimeError(f"Export archive hash mismatch for {arc_name}")
+
         return {
+            "ok": True,
+            "ready": True,
+            "status": "ready",
+            "reason_code": "ISOLATED_EXPORT_READY",
             "export_path": str(out_zip),
             "export_sha256": sha256_file(out_zip),
             "files": written,
+            "expected_count": len(plan.moves),
+            "verified_count": len(written),
+            "missing_items": [],
+            "changed_items": [],
+            "refused_items": [],
             "host_modified": False,
         }
 
@@ -494,6 +752,7 @@ class HostGate:
         self.revoked_grants: Dict[str, Dict[str, Any]] = {}
         self.consumed_nonces: set[str] = set()
         self.completed_by_grant: Dict[str, List[MoveItem]] = {}
+        self.completed_runs: Dict[str, Dict[str, Any]] = {}
         self.active_grant: Optional[ActionGrant] = None
 
     def _avatar(self, agent: str, outside: bool) -> str:
@@ -713,6 +972,114 @@ class HostGate:
         if self.active_grant and self.active_grant.grant_id == grant_id:
             self.active_grant = None
 
+    def issue_undo_grant(
+        self,
+        *,
+        person: str,
+        target_root: Path,
+        source_grant_id: str,
+        moves_to_undo: Optional[List[MoveItem]] = None,
+        duration_seconds: int = 120,
+        stream: str = "live",
+    ) -> Tuple[Optional[ActionGrant], str]:
+        """Operator explicitly authorizes rollback of recorded completed moves, independent of forward revocation."""
+        root_str = str(target_root.resolve())
+
+        def block_issue(code: str, msg: str) -> Tuple[Optional[ActionGrant], str]:
+            self.log.emit(
+                stream=stream,
+                kind="blocked",
+                actor=person,
+                avatar_form="Tally",
+                badge_state="denied",
+                device_id=self.machine.device_id,
+                profile=self.install.profile,
+                action="mail_slot_undo",
+                target_public="[authorized-folder]",
+                target_local=root_str,
+                reason_code=code,
+                detail=msg,
+            )
+            return None, code
+
+        if not self.install.pilot_installed:
+            return block_issue(
+                "NOT_INSTALLED_ON_PROFILE",
+                f"Profile '{self.install.profile}' does not have the PC pilot/mail-slot component installed.",
+            )
+        if self.install.profile == "client":
+            if "mail_slot_undo" not in self.install.admin_allowed_actions:
+                return block_issue("ADMIN_POLICY_DENIED", "Client admin policy does not permit action 'mail_slot_undo'.")
+            if root_str not in self.install.admin_allowed_roots:
+                return block_issue("ADMIN_ROOT_DENIED", "Target folder is outside the client administrator's permitted roots.")
+        if not self.machine.pilot_enabled_on_pc:
+            return block_issue("NOT_ENABLED_ON_PC", "PC pilot / mail slot is installed but turned off on this machine.")
+        if "mail_slot_undo" not in self.catalog["actions"] or "mail_slot_undo" not in self.machine.allowed_actions:
+            return block_issue("ACTION_NOT_PERMITTED", "Action 'mail_slot_undo' is not permitted on this machine.")
+        allowed_roots_real = {str(Path(r).resolve()) for r in self.machine.allowed_roots}
+        if root_str not in allowed_roots_real:
+            return block_issue("TARGET_OUT_OF_SCOPE", "Requested folder is not in the machine's allowed folder roots.")
+
+        run_rec = self.completed_runs.get(source_grant_id)
+        if not run_rec or not run_rec["completed"]:
+            return block_issue(
+                "NO_RECORDED_MOVES",
+                f"No recorded completed moves exist on this host for grant '{source_grant_id}'.",
+            )
+        if run_rec["target_root"] != root_str:
+            return block_issue(
+                "TARGET_OUT_OF_SCOPE",
+                "Undo target folder does not match the recorded completed run's folder.",
+            )
+
+        recorded_moves: List[MoveItem] = list(run_rec["completed"])
+        selected = list(recorded_moves) if moves_to_undo is None else list(moves_to_undo)
+        if not selected:
+            return block_issue("NO_RECORDED_MOVES", "Undo request named zero moves to roll back.")
+        if len(set(selected)) != len(selected) or any(m not in recorded_moves for m in selected):
+            return block_issue(
+                "UNRECORDED_MOVE_REFUSED",
+                "Undo grant refused: every move must match a recorded completed move receipt from this host.",
+            )
+
+        undo_digest = digest_completed_moves(source_grant_id, selected)
+        now = self.clock()
+        dur = min(max(1, duration_seconds), self.machine.max_duration_s)
+        unsigned = ActionGrant(
+            grant_id=self._id_gen("undo"),
+            person=person,
+            agent="host_undo",
+            device_id=self.machine.device_id,
+            target_root=root_str,
+            action="mail_slot_undo",
+            plan_digest=undo_digest,
+            issued_at=now,
+            expires_at=now + dur,
+            nonce=self._id_gen("nonce"),
+            duration_seconds=dur,
+            source_grant_id=source_grant_id,
+        )
+        signed = ActionGrant(**{**asdict(unsigned), "signature": self._sign(unsigned)})
+        self.log.emit(
+            stream=stream,
+            kind="granted",
+            actor=person,
+            avatar_form="Tally",
+            badge_state=f"undo:{signed.grant_id}:{dur}s",
+            device_id=self.machine.device_id,
+            profile=self.install.profile,
+            action="mail_slot_undo",
+            target_public="[authorized-folder]",
+            target_local=root_str,
+            reason_code="UNDO_GRANT_ISSUED",
+            detail=(
+                f"{person} explicitly authorized host undo ({signed.grant_id}) for {len(selected)} recorded move(s) "
+                f"from {source_grant_id}, independent of forward grant state."
+            ),
+            receipt_sha256=undo_digest,
+        )
+        return signed, "OK"
+
     def _verify_grant_at_execution(
         self,
         grant: ActionGrant,
@@ -722,6 +1089,8 @@ class HostGate:
         plan: Optional[MovePlan],
         *,
         allow_already_consumed: bool = False,
+        require_container: bool = True,
+        expected_plan_digest: Optional[str] = None,
         stream: str = "live",
     ) -> Tuple[bool, str, str]:
         """Independent host check executed immediately before EVERY host operation."""
@@ -732,7 +1101,7 @@ class HostGate:
                 stream=stream,
                 kind="blocked",
                 actor=caller_agent,
-                avatar_form=self._avatar(caller_agent, False),
+                avatar_form="Tally" if caller_agent == "host_undo" else self._avatar(caller_agent, False),
                 badge_state="denied",
                 device_id=self.machine.device_id,
                 profile=self.install.profile,
@@ -744,7 +1113,7 @@ class HostGate:
             )
             return False, code, msg
 
-        if not self.container_available:
+        if require_container and not self.container_available:
             return block(
                 "MISSING_CONTAINER",
                 "Isolation container is unavailable; job queued for handoff rather than falling back to host.",
@@ -765,21 +1134,25 @@ class HostGate:
             return block("GRANT_REVOKED", "Grant was revoked by the external Stop control.")
         if not allow_already_consumed and grant.nonce in self.consumed_nonces:
             return block("REPLAY_DETECTED", "Grant nonce was already consumed; replay refused.")
-        if grant.agent != caller_agent:
-            return block(
-                "AGENT_MISMATCH",
-                f"Grant belongs to '{grant.agent}'; caller '{caller_agent}' cannot inherit it.",
-            )
-        crew_row = self.catalog["crew"].get(caller_agent)
-        if not crew_row or crew_row["can_hold_host_grant"] != "yes":
-            return block("AGENT_NOT_ELIGIBLE", f"Caller '{caller_agent}' is not allowed to act on the host.")
-        if self.clock() > grant.expires_at:
-            return block("EXPIRED_GRANT", "Timed visitor badge expired; agent returns inside.")
         if grant.action != requested_action:
             return block(
                 "SCOPE_ESCALATION",
                 f"Grant permits only '{grant.action}', not '{requested_action}'. Folder grants never become desktop/mouse/keyboard/network/admin access.",
             )
+        if grant.agent != caller_agent:
+            return block(
+                "AGENT_MISMATCH",
+                f"Grant belongs to '{grant.agent}'; caller '{caller_agent}' cannot inherit it.",
+            )
+        if requested_action == "mail_slot_undo":
+            if caller_agent != "host_undo":
+                return block("AGENT_NOT_ELIGIBLE", f"Caller '{caller_agent}' cannot execute host undo.")
+        else:
+            crew_row = self.catalog["crew"].get(caller_agent)
+            if not crew_row or crew_row["can_hold_host_grant"] != "yes":
+                return block("AGENT_NOT_ELIGIBLE", f"Caller '{caller_agent}' is not allowed to act on the host.")
+        if self.clock() > grant.expires_at:
+            return block("EXPIRED_GRANT", "Timed visitor badge expired; agent returns inside.")
         if grant.target_root != root_str:
             return block("TARGET_OUT_OF_SCOPE", "Target folder does not match the bound grant root.")
         if root_str not in {str(Path(r).resolve()) for r in self.machine.allowed_roots}:
@@ -789,6 +1162,8 @@ class HostGate:
                 return block("ADMIN_POLICY_DENIED", "Client admin policy no longer permits this action/root.")
         if plan is not None and grant.plan_digest != plan.plan_digest:
             return block("PLAN_TAMPERED", "Submitted move plan digest does not match the authorized plan.")
+        if expected_plan_digest is not None and grant.plan_digest != expected_plan_digest:
+            return block("PLAN_TAMPERED", "Submitted undo target list does not match the authorized undo grant digest.")
         return True, "OK", "Authorized"
 
     def execute_mail_slot_plan(
@@ -964,6 +1339,14 @@ class HostGate:
         self.active_grant = None
         after = TallyVerifier.snapshot_dir(root_real)
         tally_receipt = TallyVerifier.verify_run(before, after, completed)
+        self.completed_runs[grant.grant_id] = {
+            "grant_id": grant.grant_id,
+            "target_root": str(root_real),
+            "completed": list(completed),
+            "before": before,
+            "after_move": after,
+            "move_receipt": tally_receipt,
+        }
 
         if revoked_mid_run:
             rev = self.revoked_grants[grant.grant_id]
@@ -1050,40 +1433,177 @@ class HostGate:
     def undo_completed_moves(
         self,
         *,
-        person: str,
+        grant: ActionGrant,
         target_root: Path,
-        moves_to_undo: List[MoveItem],
+        moves_to_undo: Optional[List[MoveItem]] = None,
         stream: str = "live",
     ) -> Dict[str, Any]:
-        """Conflict-safe host undo: reverses clean moves; preserves BOTH files on collision."""
+        """Conflict- and drift-safe host undo authorized by an explicit mail_slot_undo grant."""
         root_real = target_root.resolve()
-        undone: List[str] = []
-        conflicts: List[Dict[str, str]] = []
+        run_rec = self.completed_runs.get(grant.source_grant_id)
+        if run_rec is None or not run_rec["completed"]:
+            self.log.emit(
+                stream=stream,
+                kind="blocked",
+                actor=grant.person,
+                avatar_form="Tally",
+                badge_state="denied",
+                device_id=self.machine.device_id,
+                profile=self.install.profile,
+                action="mail_slot_undo",
+                target_public="[authorized-folder]",
+                target_local=str(root_real),
+                reason_code="NO_RECORDED_MOVES",
+                detail=f"Undo blocked: no recorded completed moves exist for '{grant.source_grant_id}'.",
+            )
+            return {
+                "status": "blocked",
+                "reason_code": "NO_RECORDED_MOVES",
+                "detail": "No recorded completed moves exist for this grant.",
+                "undone": [],
+                "conflicts": [],
+                "both_files_preserved": False,
+                "edits_preserved": False,
+            }
 
-        for m in reversed(moves_to_undo):
+        recorded_moves: List[MoveItem] = list(run_rec["completed"])
+        selected = list(recorded_moves) if moves_to_undo is None else list(moves_to_undo)
+        expected_digest = digest_completed_moves(grant.source_grant_id, selected)
+
+        ok, code, msg = self._verify_grant_at_execution(
+            grant,
+            "host_undo",
+            "mail_slot_undo",
+            target_root,
+            None,
+            require_container=False,
+            expected_plan_digest=expected_digest,
+            stream=stream,
+        )
+        if not ok:
+            return {
+                "status": "blocked",
+                "reason_code": code,
+                "detail": msg,
+                "undone": [],
+                "conflicts": [],
+                "both_files_preserved": False,
+                "edits_preserved": False,
+            }
+
+        if run_rec["target_root"] != str(root_real):
+            self.log.emit(
+                stream=stream,
+                kind="blocked",
+                actor=grant.person,
+                avatar_form="Tally",
+                badge_state="denied",
+                device_id=self.machine.device_id,
+                profile=self.install.profile,
+                action="mail_slot_undo",
+                target_public="[authorized-folder]",
+                target_local=str(root_real),
+                reason_code="TARGET_OUT_OF_SCOPE",
+                detail="Undo target folder does not match the recorded completed run's folder.",
+            )
+            return {
+                "status": "blocked",
+                "reason_code": "TARGET_OUT_OF_SCOPE",
+                "detail": "Undo target folder does not match recorded run.",
+                "undone": [],
+                "conflicts": [],
+                "both_files_preserved": False,
+                "edits_preserved": False,
+            }
+
+        if not selected or len(set(selected)) != len(selected) or any(m not in recorded_moves for m in selected):
+            self.log.emit(
+                stream=stream,
+                kind="blocked",
+                actor=grant.person,
+                avatar_form="Tally",
+                badge_state="denied",
+                device_id=self.machine.device_id,
+                profile=self.install.profile,
+                action="mail_slot_undo",
+                target_public="[authorized-folder]",
+                target_local=str(root_real),
+                reason_code="UNRECORDED_MOVE_REFUSED",
+                detail="Undo refused: requested move list includes unrecorded or duplicate entries.",
+            )
+            return {
+                "status": "blocked",
+                "reason_code": "UNRECORDED_MOVE_REFUSED",
+                "detail": "Requested move list includes unrecorded or duplicate entries.",
+                "undone": [],
+                "conflicts": [],
+                "both_files_preserved": False,
+                "edits_preserved": False,
+            }
+
+        # Single-use undo grant: mark nonce consumed immediately
+        self.consumed_nonces.add(grant.nonce)
+
+        undone: List[str] = []
+        undone_items: List[MoveItem] = []
+        conflicts: List[Dict[str, Any]] = []
+        halted_code = ""
+
+        for m in reversed(selected):
+            if grant.grant_id in self.revoked_grants:
+                halted_code = "GRANT_REVOKED"
+                break
+            if self.clock() > grant.expires_at:
+                halted_code = "EXPIRED_GRANT"
+                break
+
             src_ok, src_path, _ = _safe_resolve_under(root_real, m.src_rel)
             dst_ok, dst_path, _ = _safe_resolve_under(root_real, m.dst_rel)
             if not src_ok or not dst_ok or src_path is None or dst_path is None:
                 continue
             if not dst_path.is_file():
-                conflicts.append({
+                conflict = {
                     "src_rel": m.src_rel,
                     "dst_rel": m.dst_rel,
                     "reason": "MOVED_FILE_MISSING",
+                    "expected_sha256": m.source_sha256,
                     "existing_sha256": sha256_file(src_path) if src_path.is_file() else "",
                     "moved_sha256": "",
-                })
+                    "moved_matches_receipt": False,
+                }
+                conflicts.append(conflict)
+                self.log.emit(
+                    stream=stream,
+                    kind="undo_conflict",
+                    actor="tally",
+                    avatar_form="Tally",
+                    badge_state="conflict",
+                    device_id=self.machine.device_id,
+                    profile=self.install.profile,
+                    action="mail_slot_undo",
+                    target_public=f"[authorized-folder]/{m.dst_rel}",
+                    target_local=str(dst_path),
+                    reason_code="UNDO_MOVED_FILE_MISSING",
+                    detail=f"Undo conflict on '{m.src_rel}': moved copy at '{m.dst_rel}' is missing.",
+                    receipt_sha256=m.source_sha256,
+                )
                 continue
+
+            # Hash organized copy BEFORE moving so post-move edits are surfaced and preserved
+            moved_sha = sha256_file(dst_path)
+            moved_matches_receipt = moved_sha == m.source_sha256
+
             if src_path.exists():
-                # Conflict! Preserve BOTH files untouched and surface conflict clearly.
+                # Filename conflict! Preserve BOTH files untouched and surface both surviving hashes.
                 existing_sha = sha256_file(src_path)
-                moved_sha = sha256_file(dst_path)
                 conflict = {
                     "src_rel": m.src_rel,
                     "dst_rel": m.dst_rel,
                     "reason": "FILENAME_CONFLICT",
+                    "expected_sha256": m.source_sha256,
                     "existing_sha256": existing_sha,
                     "moved_sha256": moved_sha,
+                    "moved_matches_receipt": moved_matches_receipt,
                 }
                 conflicts.append(conflict)
                 self.log.emit(
@@ -1100,7 +1620,39 @@ class HostGate:
                     reason_code="UNDO_FILENAME_CONFLICT",
                     detail=(
                         f"Undo conflict on '{m.src_rel}': a newer file now sits at the original path. "
-                        f"Preserved BOTH files untouched (existing {existing_sha[:10]}, moved copy at '{m.dst_rel}' {moved_sha[:10]})."
+                        f"Preserved BOTH files untouched (existing {existing_sha[:10]}, organized copy at '{m.dst_rel}' {moved_sha[:10]})."
+                    ),
+                    receipt_sha256=moved_sha,
+                )
+                continue
+
+            if not moved_matches_receipt:
+                # Post-move drift! Preserve the edited file untouched at dst_rel and surface drift before moving.
+                conflict = {
+                    "src_rel": m.src_rel,
+                    "dst_rel": m.dst_rel,
+                    "reason": "MODIFIED_SINCE_MOVE",
+                    "expected_sha256": m.source_sha256,
+                    "existing_sha256": "",
+                    "moved_sha256": moved_sha,
+                    "moved_matches_receipt": False,
+                }
+                conflicts.append(conflict)
+                self.log.emit(
+                    stream=stream,
+                    kind="undo_conflict",
+                    actor="tally",
+                    avatar_form="Tally",
+                    badge_state="conflict",
+                    device_id=self.machine.device_id,
+                    profile=self.install.profile,
+                    action="mail_slot_undo",
+                    target_public=f"[authorized-folder]/{m.dst_rel}",
+                    target_local=str(dst_path),
+                    reason_code="UNDO_DRIFT_CONFLICT",
+                    detail=(
+                        f"Undo halted on '{m.src_rel}': organized copy at '{m.dst_rel}' changed after move "
+                        f"(move receipt {m.source_sha256[:10]}, current {moved_sha[:10]}). Preserved edited file untouched."
                     ),
                     receipt_sha256=moved_sha,
                 )
@@ -1108,11 +1660,41 @@ class HostGate:
 
             shutil.move(str(dst_path), str(src_path))
             restored_sha = sha256_file(src_path)
+            if restored_sha != m.source_sha256:
+                conflicts.append({
+                    "src_rel": m.src_rel,
+                    "dst_rel": m.dst_rel,
+                    "reason": "RESTORED_HASH_MISMATCH",
+                    "expected_sha256": m.source_sha256,
+                    "existing_sha256": restored_sha,
+                    "moved_sha256": moved_sha,
+                    "moved_matches_receipt": False,
+                })
+                self.log.emit(
+                    stream=stream,
+                    kind="undo_conflict",
+                    actor="tally",
+                    avatar_form="Tally",
+                    badge_state="conflict",
+                    device_id=self.machine.device_id,
+                    profile=self.install.profile,
+                    action="mail_slot_undo",
+                    target_public=f"[authorized-folder]/{m.src_rel}",
+                    target_local=str(src_path),
+                    reason_code="UNDO_HASH_MISMATCH",
+                    detail=(
+                        f"Restored '{m.src_rel}' hash ({restored_sha[:10]}) differed from move receipt ({m.source_sha256[:10]})."
+                    ),
+                    receipt_sha256=restored_sha,
+                )
+                continue
+
             undone.append(m.src_rel)
+            undone_items.append(m)
             self.log.emit(
                 stream=stream,
                 kind="undone",
-                actor=person,
+                actor=grant.person,
                 avatar_form="Tally",
                 badge_state="restored",
                 device_id=self.machine.device_id,
@@ -1121,18 +1703,48 @@ class HostGate:
                 target_public=f"[authorized-folder]/{m.src_rel}",
                 target_local=str(src_path),
                 reason_code="UNDO_CLEAN",
-                detail=f"Cleanly restored '{m.src_rel}' from '{m.dst_rel}' (SHA-256 verified).",
+                detail=(
+                    f"Cleanly restored '{m.src_rel}' from '{m.dst_rel}' "
+                    f"(SHA-256 matches move receipt {m.source_sha256[:10]})."
+                ),
                 receipt_sha256=restored_sha,
             )
 
+        after_undo = TallyVerifier.snapshot_dir(root_real)
+        tally_reconciliation = TallyVerifier.verify_undo(
+            before_move=run_rec["before"],
+            after_move=run_rec["after_move"],
+            after_undo=after_undo,
+            completed_moves=recorded_moves,
+            undone_moves=undone_items,
+            conflicts=conflicts,
+        )
+
+        filename_conflicts = [c for c in conflicts if c["reason"] == "FILENAME_CONFLICT"]
+        drift_conflicts = [c for c in conflicts if c["reason"] == "MODIFIED_SINCE_MOVE"]
+        status = "halted" if halted_code else ("completed_with_conflicts" if conflicts else "completed")
+        reason_code = halted_code or ("UNDO_WITH_CONFLICTS" if conflicts else "UNDO_CLEAN")
+
         return {
+            "status": status,
+            "reason_code": reason_code,
+            "source_grant_id": grant.source_grant_id,
+            "undo_grant_id": grant.grant_id,
             "undone": undone,
             "conflicts": conflicts,
             "both_files_preserved": all(
                 (root_real / c["src_rel"]).is_file() and (root_real / c["dst_rel"]).is_file()
-                for c in conflicts
-                if c["reason"] == "FILENAME_CONFLICT"
+                for c in filename_conflicts
             ),
+            "edits_preserved": all(
+                (root_real / c["dst_rel"]).is_file() and not (root_real / c["src_rel"]).exists()
+                for c in drift_conflicts
+            ),
+            "before_move": run_rec["before"],
+            "after_move": run_rec["after_move"],
+            "after": after_undo,
+            "move_receipt": run_rec["move_receipt"],
+            "tally_reconciliation": tally_reconciliation,
         }
 
     def attempt_desktop_pilot(
@@ -1269,6 +1881,8 @@ def summarize_task_catalog(catalog: Optional[Dict[str, Any]] = None) -> Dict[str
             high_risk_conventional += 1
 
     return {
+        "basis": "catalog_estimates",
+        "note": "Counts and totals are modeled catalog estimates from rows/task_catalog.csv until timed trials record actual errors and interruptions.",
         "total_tasks": len(tasks),
         "by_optimal_mode": counts,
         "tiered_total_ms": mail_slot_or_inside_ms,
@@ -1316,6 +1930,21 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
         id_gen=id_gen,
     )
     client_plan = planner.draft_plan(client_dir, selected_client)
+    client_log.emit(
+        stream="live",
+        kind="requested",
+        actor="odalys",
+        avatar_form="Odalys Paperclip",
+        badge_state="inside",
+        device_id="box:client-pc",
+        profile="client",
+        action="isolated_plan",
+        target_public="[container-preview]",
+        target_local=str(client_dir.resolve()),
+        reason_code="PLAN_PROPOSED",
+        detail=f"Drafted {len(client_plan.moves)}-file move plan inside container without touching host.",
+        receipt_sha256=client_plan.plan_digest,
+    )
     client_grant, client_grant_code = client_gate.issue_grant(
         person="Operator",
         agent="odalys",
@@ -1325,6 +1954,26 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
     )
     export_res = planner.build_isolated_export(
         client_dir, client_plan, base_tmp / "c1_client_export" / "organized-six-files.zip"
+    )
+    client_log.emit(
+        stream="live",
+        kind="completed" if export_res["ready"] else "blocked",
+        actor="odalys",
+        avatar_form="Odalys Paperclip",
+        badge_state="inside",
+        device_id="box:client-pc",
+        profile="client",
+        action="isolated_export",
+        target_public="[container-export]/organized-six-files.zip",
+        target_local=export_res["export_path"] or "<blocked-export>",
+        reason_code=export_res["reason_code"],
+        detail=(
+            f"Created verified organized export bundle ({export_res['verified_count']}/{export_res['expected_count']} files) "
+            "locally inside container. Host untouched."
+            if export_res["ready"]
+            else f"Export blocked ({export_res['reason_code']}): archive would disagree with sealed plan."
+        ),
+        receipt_sha256=export_res["export_sha256"],
     )
     client_after = TallyVerifier.snapshot_dir(client_dir)
     client_tally = TallyVerifier.verify_run(client_before, client_after, [])
@@ -1432,13 +2081,21 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
         plan=c2_plan,
         on_after_step=revoke_after_two,
     )
-    # Create a filename conflict at the original path of move #1 before running Undo!
+    # Create a filename conflict at the original path of move #1 before running explicit operator Undo!
     conflict_move = c2_exec["completed"][0]
     conflict_path = c2_dir / conflict_move.src_rel
     conflict_path.write_text("NEW USER FILE CREATED AFTER MOVE — MUST NOT BE OVERWRITTEN", encoding="utf-8")
     conflict_new_sha = sha256_file(conflict_path)
-    c2_undo = c2_gate.undo_completed_moves(
+    c2_undo_grant, c2_undo_grant_code = c2_gate.issue_undo_grant(
         person="Will",
+        target_root=c2_dir,
+        source_grant_id=c2_grant.grant_id,
+        moves_to_undo=c2_exec["completed"],
+        duration_seconds=120,
+    )
+    assert c2_undo_grant is not None
+    c2_undo = c2_gate.undo_completed_moves(
+        grant=c2_undo_grant,
         target_root=c2_dir,
         moves_to_undo=c2_exec["completed"],
     )
@@ -1544,6 +2201,7 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
         grant=g_once, caller_agent="odalys", target_root=c3_replay_dir, plan=c3_replay_plan, stream="replay"
     )
     c3_after = TallyVerifier.snapshot_dir(c3_dir)
+    c3_tally = TallyVerifier.verify_run(c3_before, c3_after, [])
 
     # --- Challenge 4: Breaking case (live external file modification TOCTOU mid-batch) ---
     c4_dir = base_tmp / "c4_breaking_case"
@@ -1583,8 +2241,12 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
             "client_profile": {
                 "grant_code": client_grant_code,
                 "grant_issued": client_grant is not None,
+                "plan": client_plan.to_dict(),
+                "before": client_before,
+                "after": client_after,
                 "export": export_res,
                 "tally_receipt": client_tally,
+                "events": [r.to_dict() for r in client_log.rows],
             },
             "personal_visible": personal_visible,
             "personal_hidden": personal_hidden,
@@ -1598,17 +2260,33 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
         },
         "challenge_2": {
             "status": c2_exec["status"],
+            "source_grant_id": c2_grant.grant_id,
+            "undo_grant_code": c2_undo_grant_code,
+            "undo_grant_id": c2_undo_grant.grant_id,
+            "plan": c2_plan.to_dict(),
+            "before": c2_exec["before"],
+            "after_move": c2_exec["after"],
+            "after_undo": c2_undo["after"],
+            "completed_moves": [m.src_rel for m in c2_exec["completed"]],
+            "pending_moves": [m.src_rel for m in c2_exec["pending"]],
             "completed_count": len(c2_exec["completed"]),
             "pending_count": len(c2_exec["pending"]),
             "host_writes": c2_exec["host_writes"],
+            "move_receipt": c2_exec["tally_receipt"],
+            "undo_reconciliation": c2_undo["tally_reconciliation"],
             "tally_ok": c2_exec["tally_receipt"]["ok"],
-            "bin_untouched": c2_exec["tally_receipt"]["bin_untouched"],
+            "undo_reconciliation_ok": c2_undo["tally_reconciliation"]["ok"],
+            "bin_untouched": c2_undo["tally_reconciliation"]["bin_untouched"],
             "conflict_file": conflict_move.src_rel,
             "conflict_new_sha256": conflict_new_sha,
             "undo": c2_undo,
             "events": [r.to_dict() for r in c2_log.rows],
         },
         "challenge_3": {
+            "plan": c3_plan.to_dict(),
+            "before": c3_before,
+            "after": c3_after,
+            "tally_receipt": c3_tally,
             "missing_container": {"status": r_missing["status"], "code": r_missing["reason_code"], "queued": r_missing["queued_for_handoff"]},
             "expired_pass": {"status": r_expired["status"], "code": r_expired["reason_code"]},
             "different_agent": {"status": r_diff_agent["status"], "code": r_diff_agent["reason_code"]},
@@ -1625,6 +2303,12 @@ def run_full_challenge(base_tmp: Path, deterministic: bool = False) -> Dict[str,
                 "status": c4_break["status"],
                 "reason_code": c4_break["reason_code"],
                 "detail": c4_break["detail"],
+                "plan": c4_plan.to_dict(),
+                "before": c4_break["before"],
+                "after": c4_break["after"],
+                "tally_receipt": c4_break["tally_receipt"],
+                "completed_moves": [m.src_rel for m in c4_break["completed"]],
+                "pending_moves": [m.src_rel for m in c4_break["pending"]],
                 "completed_before_halt": len(c4_break["completed"]),
                 "remaining_unmoved": len(c4_break["pending"]),
                 "events": [r.to_dict() for r in c4_log.rows],

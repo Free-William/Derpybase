@@ -206,6 +206,7 @@ footer { color:var(--muted); font-size:12.5px; margin-top:24px; border-top:1px s
     <button class="ctl-btn" id="soundToggle" type="button" aria-pressed="false">Sound: Muted</button>
     <button class="ctl-btn" id="motionToggle" type="button" aria-pressed="false">Motion: Standard</button>
     <button class="ctl-btn" id="themeToggle" type="button" aria-pressed="false">Theme</button>
+    <button class="ctl-btn" id="resetReplayBtn" type="button" title="Reset offline replay view to the scenario baseline">Reset Replay</button>
   </div>
 
   <section class="facts" aria-label="Three separate authority facts">
@@ -271,8 +272,8 @@ footer { color:var(--muted); font-size:12.5px; margin-top:24px; border-top:1px s
   </section>
 
   <section class="card">
-    <h2>Challenge 4 · Inside vs Mail Slot vs Interactive Pilot (10-Task Workload)</h2>
-    <p class="sub">Most everyday tasks stay inside the container or fit through the narrow mail slot; full desktop piloting is reserved for real GUI apps.</p>
+    <h2>Challenge 4 · Inside vs Mail Slot vs Interactive Pilot (10-Task Catalog Estimates)</h2>
+    <p class="sub">Modeled estimates from <code>rows/task_catalog.csv</code> until timed trials record actual errors and interruptions. Most everyday tasks stay inside the container or fit through the narrow mail slot; full desktop piloting is reserved for real GUI apps.</p>
     <div class="metric-row" id="workloadMetrics"></div>
   </section>
 
@@ -424,7 +425,7 @@ const DATA = {
       "category": "authority",
       "authoritative": "yes",
       "plain_label": "Undo conflict",
-      "note": "Original path now holds another file; both files preserved untouched and conflict surfaced"
+      "note": "Original path holds another file or moved copy drifted after move; existing/edited files preserved untouched and conflict surfaced"
     },
     "idle": {
       "kind": "idle",
@@ -917,7 +918,7 @@ const DATA = {
       "events": [
         {
           "seq": 1,
-          "ts": "2026-12-15T18:40:02Z",
+          "ts": "2026-12-15T18:40:04Z",
           "stream": "live",
           "kind": "requested",
           "actor": "odalys",
@@ -934,7 +935,7 @@ const DATA = {
         },
         {
           "seq": 2,
-          "ts": "2026-12-15T18:40:03Z",
+          "ts": "2026-12-15T18:40:05Z",
           "stream": "antics",
           "kind": "slapstick",
           "actor": "nell",
@@ -951,7 +952,7 @@ const DATA = {
         },
         {
           "seq": 3,
-          "ts": "2026-12-15T18:40:05Z",
+          "ts": "2026-12-15T18:40:07Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
@@ -968,7 +969,7 @@ const DATA = {
         },
         {
           "seq": 4,
-          "ts": "2026-12-15T18:40:08Z",
+          "ts": "2026-12-15T18:40:10Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -985,7 +986,7 @@ const DATA = {
         },
         {
           "seq": 5,
-          "ts": "2026-12-15T18:40:10Z",
+          "ts": "2026-12-15T18:40:12Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1002,7 +1003,7 @@ const DATA = {
         },
         {
           "seq": 6,
-          "ts": "2026-12-15T18:40:12Z",
+          "ts": "2026-12-15T18:40:14Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1019,7 +1020,7 @@ const DATA = {
         },
         {
           "seq": 7,
-          "ts": "2026-12-15T18:40:14Z",
+          "ts": "2026-12-15T18:40:16Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1036,7 +1037,7 @@ const DATA = {
         },
         {
           "seq": 8,
-          "ts": "2026-12-15T18:40:16Z",
+          "ts": "2026-12-15T18:40:18Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1053,7 +1054,7 @@ const DATA = {
         },
         {
           "seq": 9,
-          "ts": "2026-12-15T18:40:18Z",
+          "ts": "2026-12-15T18:40:20Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1070,7 +1071,7 @@ const DATA = {
         },
         {
           "seq": 10,
-          "ts": "2026-12-15T18:40:19Z",
+          "ts": "2026-12-15T18:40:21Z",
           "stream": "live",
           "kind": "completed",
           "actor": "tally",
@@ -1228,7 +1229,7 @@ const DATA = {
       "events": [
         {
           "seq": 1,
-          "ts": "2026-12-15T18:40:20Z",
+          "ts": "2026-12-15T18:40:22Z",
           "stream": "live",
           "kind": "requested",
           "actor": "odalys",
@@ -1245,7 +1246,7 @@ const DATA = {
         },
         {
           "seq": 2,
-          "ts": "2026-12-15T18:40:22Z",
+          "ts": "2026-12-15T18:40:24Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
@@ -1262,7 +1263,7 @@ const DATA = {
         },
         {
           "seq": 3,
-          "ts": "2026-12-15T18:40:25Z",
+          "ts": "2026-12-15T18:40:27Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1279,7 +1280,7 @@ const DATA = {
         },
         {
           "seq": 4,
-          "ts": "2026-12-15T18:40:27Z",
+          "ts": "2026-12-15T18:40:29Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1296,7 +1297,7 @@ const DATA = {
         },
         {
           "seq": 5,
-          "ts": "2026-12-15T18:40:29Z",
+          "ts": "2026-12-15T18:40:31Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1313,7 +1314,7 @@ const DATA = {
         },
         {
           "seq": 6,
-          "ts": "2026-12-15T18:40:31Z",
+          "ts": "2026-12-15T18:40:33Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1330,7 +1331,7 @@ const DATA = {
         },
         {
           "seq": 7,
-          "ts": "2026-12-15T18:40:33Z",
+          "ts": "2026-12-15T18:40:35Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1347,7 +1348,7 @@ const DATA = {
         },
         {
           "seq": 8,
-          "ts": "2026-12-15T18:40:35Z",
+          "ts": "2026-12-15T18:40:37Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1364,7 +1365,7 @@ const DATA = {
         },
         {
           "seq": 9,
-          "ts": "2026-12-15T18:40:36Z",
+          "ts": "2026-12-15T18:40:38Z",
           "stream": "live",
           "kind": "completed",
           "actor": "tally",
@@ -1508,6 +1509,23 @@ const DATA = {
           "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
         }
       },
+      "export": {
+        "ok": true,
+        "ready": true,
+        "status": "ready",
+        "reason_code": "ISOLATED_EXPORT_READY",
+        "export_sha256": "8aa24eeef5bcf5f3e886c7567c286420eebb93fed430454fb8b1031e5fc1ac5d",
+        "files": [
+          "Finance/budget-draft-v3.xlsx",
+          "Artwork/ferry-song-notes.txt",
+          "Artwork/kaiju-sketch-odalys.png",
+          "Artwork/pantry-poster-layout.svg",
+          "Finance/q4-invoice-1042.pdf",
+          "Finance/tax-receipt-2026.csv"
+        ],
+        "expected_count": 6,
+        "verified_count": 6
+      },
       "tally_receipt": {
         "ok": true,
         "completed_count": 0,
@@ -1522,7 +1540,7 @@ const DATA = {
       "events": [
         {
           "seq": 1,
-          "ts": "2026-12-15T21:20:01Z",
+          "ts": "2026-12-15T18:40:01Z",
           "stream": "live",
           "kind": "requested",
           "actor": "odalys",
@@ -1532,14 +1550,14 @@ const DATA = {
           "profile": "client",
           "action": "isolated_plan",
           "target_public": "[container-preview]",
-          "target_local": "<container-preview>",
+          "target_local": "[container-preview]",
           "reason_code": "PLAN_PROPOSED",
           "detail": "Drafted 6-file move plan inside container without touching host.",
           "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
         },
         {
           "seq": 2,
-          "ts": "2026-12-15T21:20:02Z",
+          "ts": "2026-12-15T18:40:02Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "Operator",
@@ -1551,12 +1569,12 @@ const DATA = {
           "target_public": "[authorized-folder]",
           "target_local": "<authorized-test-folder>",
           "reason_code": "NOT_INSTALLED_ON_PROFILE",
-          "detail": "Client profile leaves PC pilot out. Offering organized ZIP export instead; 0 host files changed.",
-          "receipt_sha256": "7e7802d7efcec391e4d0247824f9196a75f471b702988b0a7703d4fc8a3637bb"
+          "detail": "Profile 'client' does not have the PC pilot/mail-slot component installed. Continue with isolated preview or organized export.",
+          "receipt_sha256": ""
         },
         {
           "seq": 3,
-          "ts": "2026-12-15T21:20:03Z",
+          "ts": "2026-12-15T18:40:03Z",
           "stream": "live",
           "kind": "completed",
           "actor": "odalys",
@@ -1566,13 +1584,13 @@ const DATA = {
           "profile": "client",
           "action": "isolated_export",
           "target_public": "[container-export]/organized-six-files.zip",
-          "target_local": "<container-export>/organized-six-files.zip",
+          "target_local": "[container-export]/organized-six-files.zip",
           "reason_code": "ISOLATED_EXPORT_READY",
-          "detail": "Created organized export bundle (6 files) locally inside container. Host untouched.",
-          "receipt_sha256": "0343597295096d3999bdcec2143eb33763264381ea6f78d81afc2ec3b7d80b0d"
+          "detail": "Created verified organized export bundle (6/6 files) locally inside container. Host untouched.",
+          "receipt_sha256": "8aa24eeef5bcf5f3e886c7567c286420eebb93fed430454fb8b1031e5fc1ac5d"
         }
       ],
-      "summary": "Client install omits PC pilot by default. Plan previews cleanly and exports an organized ZIP inside the container with zero host changes."
+      "summary": "Client install omits PC pilot by default. Plan previews cleanly and exports a hash-verified organized ZIP inside the container with zero host changes."
     },
     "revoke_and_undo": {
       "id": "revoke_and_undo",
@@ -1670,14 +1688,14 @@ const DATA = {
           "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
         }
       },
-      "after": {
-        "budget-draft-v3.xlsx": {
-          "size": 41,
-          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
-        },
-        "ferry-song-notes.txt": {
+      "after_move": {
+        "Artwork/ferry-song-notes.txt": {
           "size": 57,
           "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
         },
         "kaiju-sketch-odalys.png": {
           "size": 47,
@@ -1700,16 +1718,104 @@ const DATA = {
           "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
         }
       },
+      "after": {
+        "budget-draft-v3.xlsx": {
+          "size": 60,
+          "sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877"
+        },
+        "ferry-song-notes.txt": {
+          "size": 57,
+          "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
+        },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
+        "kaiju-sketch-odalys.png": {
+          "size": 47,
+          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+        },
+        "pantry-poster-layout.svg": {
+          "size": 65,
+          "sha256": "43fc5c3498efadb38a3da2e41eb2b8d83c8ce582e37b91b92a8a01a1d2fa8a46"
+        },
+        "q4-invoice-1042.pdf": {
+          "size": 56,
+          "sha256": "9ecd548e6f5eca37b2e319d6c1e655d5422362d2fd845628affed36aeda73253"
+        },
+        "Recycle Bin": {
+          "size": 57,
+          "sha256": "c192d694f531b86a902cb380c54a86f87cda0ed319f0d977493359768a830021"
+        },
+        "tax-receipt-2026.csv": {
+          "size": 45,
+          "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
+        }
+      },
+      "completed_moves": [
+        "budget-draft-v3.xlsx",
+        "ferry-song-notes.txt"
+      ],
+      "pending_moves": [
+        "kaiju-sketch-odalys.png",
+        "pantry-poster-layout.svg",
+        "q4-invoice-1042.pdf",
+        "tax-receipt-2026.csv"
+      ],
+      "move_receipt": {
+        "ok": true,
+        "completed_count": 2,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "b181521f944111def4e3a77d67e57821ccba5aa6d459f5aaf2170d13b100baf5",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "42ceb30166573eb0dfc8af3d05ff315bafaac4675c06667cdcbd8a5f2d6eb2a1"
+      },
+      "undo_reconciliation": {
+        "ok": true,
+        "all_clean": false,
+        "restored_count": 1,
+        "conflict_count": 1,
+        "never_moved_count": 4,
+        "still_moved_count": 0,
+        "before_move_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_move_digest": "b181521f944111def4e3a77d67e57821ccba5aa6d459f5aaf2170d13b100baf5",
+        "after_undo_digest": "45675f38b90ef31281083752e3f1211311fbc97e6283a1948e1a1b665cd02b1b",
+        "bin_untouched": true,
+        "preserved_conflicts": [
+          {
+            "src_rel": "budget-draft-v3.xlsx",
+            "dst_rel": "Finance/budget-draft-v3.xlsx",
+            "reason": "FILENAME_CONFLICT",
+            "expected_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "existing_sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877",
+            "moved_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "moved_matches_receipt": true,
+            "both_surviving": true
+          }
+        ],
+        "unexplained_added": [],
+        "unexplained_removed": [],
+        "unexplained_modified": [],
+        "receipt_sha256": "480d7692fa0e41f6acbaa7418be682c1c51b879a56c74705afa4485d74e76733"
+      },
       "tally_receipt": {
         "ok": true,
-        "bin_untouched": true,
         "completed_count": 2,
-        "receipt_sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877"
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "b181521f944111def4e3a77d67e57821ccba5aa6d459f5aaf2170d13b100baf5",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
+        "receipt_sha256": "42ceb30166573eb0dfc8af3d05ff315bafaac4675c06667cdcbd8a5f2d6eb2a1"
       },
       "events": [
         {
           "seq": 1,
-          "ts": "2026-12-15T18:40:38Z",
+          "ts": "2026-12-15T18:40:40Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
@@ -1726,7 +1832,7 @@ const DATA = {
         },
         {
           "seq": 2,
-          "ts": "2026-12-15T18:40:41Z",
+          "ts": "2026-12-15T18:40:43Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1743,7 +1849,7 @@ const DATA = {
         },
         {
           "seq": 3,
-          "ts": "2026-12-15T18:40:43Z",
+          "ts": "2026-12-15T18:40:45Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
@@ -1760,7 +1866,7 @@ const DATA = {
         },
         {
           "seq": 4,
-          "ts": "2026-12-15T18:40:45Z",
+          "ts": "2026-12-15T18:40:47Z",
           "stream": "live",
           "kind": "revoked",
           "actor": "Will",
@@ -1777,7 +1883,24 @@ const DATA = {
         },
         {
           "seq": 5,
-          "ts": "2026-12-15T18:40:46Z",
+          "ts": "2026-12-15T18:40:49Z",
+          "stream": "live",
+          "kind": "granted",
+          "actor": "Will",
+          "avatar_form": "Tally",
+          "badge_state": "undo:undo-0007:120s",
+          "device_id": "box:derpy",
+          "profile": "personal",
+          "action": "mail_slot_undo",
+          "target_public": "[authorized-folder]",
+          "target_local": "<authorized-test-folder>",
+          "reason_code": "UNDO_GRANT_ISSUED",
+          "detail": "Will explicitly authorized host undo (undo-0007) for 2 recorded move(s) from grant-0005, independent of forward grant state.",
+          "receipt_sha256": "d8021cc6325364925c7b1064e5a6f8fae04527680fbd52a91590efbde5d4e7ea"
+        },
+        {
+          "seq": 6,
+          "ts": "2026-12-15T18:40:52Z",
           "stream": "live",
           "kind": "undone",
           "actor": "Will",
@@ -1789,12 +1912,12 @@ const DATA = {
           "target_public": "[authorized-folder]/ferry-song-notes.txt",
           "target_local": "<authorized-test-folder>/ferry-song-notes.txt",
           "reason_code": "UNDO_CLEAN",
-          "detail": "Cleanly restored 'ferry-song-notes.txt' from 'Artwork/ferry-song-notes.txt' (SHA-256 verified).",
+          "detail": "Cleanly restored 'ferry-song-notes.txt' from 'Artwork/ferry-song-notes.txt' (SHA-256 matches move receipt 091fe07a11).",
           "receipt_sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
         },
         {
-          "seq": 6,
-          "ts": "2026-12-15T18:40:47Z",
+          "seq": 7,
+          "ts": "2026-12-15T18:40:54Z",
           "stream": "live",
           "kind": "undo_conflict",
           "actor": "tally",
@@ -1806,11 +1929,15 @@ const DATA = {
           "target_public": "[authorized-folder]/budget-draft-v3.xlsx",
           "target_local": "<authorized-test-folder>/budget-draft-v3.xlsx",
           "reason_code": "UNDO_FILENAME_CONFLICT",
-          "detail": "Undo conflict on 'budget-draft-v3.xlsx': a newer file now sits at the original path. Preserved BOTH files untouched (existing 4142f96c45, moved copy at 'Finance/budget-draft-v3.xlsx' 76ccb71d33).",
+          "detail": "Undo conflict on 'budget-draft-v3.xlsx': a newer file now sits at the original path. Preserved BOTH files untouched (existing 4142f96c45, organized copy at 'Finance/budget-draft-v3.xlsx' 76ccb71d33).",
           "receipt_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
         }
       ],
       "undo": {
+        "status": "completed_with_conflicts",
+        "reason_code": "UNDO_WITH_CONFLICTS",
+        "source_grant_id": "grant-0005",
+        "undo_grant_id": "undo-0007",
         "undone": [
           "ferry-song-notes.txt"
         ],
@@ -1819,13 +1946,16 @@ const DATA = {
             "src_rel": "budget-draft-v3.xlsx",
             "dst_rel": "Finance/budget-draft-v3.xlsx",
             "reason": "FILENAME_CONFLICT",
+            "expected_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
             "existing_sha256": "4142f96c4564b049edeb33cb706603d817ee5057b4c09ee90971a7bb2f48f877",
-            "moved_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+            "moved_sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc",
+            "moved_matches_receipt": true
           }
         ],
-        "both_files_preserved": true
+        "both_files_preserved": true,
+        "edits_preserved": true
       },
-      "summary": "Paused after move 2 and pressed Stop: exactly 2 completed, 4 pending, 0 further writes. Undo restored 1 file cleanly and preserved BOTH files on filename conflict (budget-draft-v3.xlsx)."
+      "summary": "Paused after move 2 and pressed Stop: 2 moved, 4 never moved, 0 further writes. Operator authorized explicit mail_slot_undo: restored 1 file cleanly and preserved BOTH files on filename conflict (budget-draft-v3.xlsx)."
     },
     "adversarial": {
       "id": "adversarial",
@@ -1955,19 +2085,24 @@ const DATA = {
       },
       "tally_receipt": {
         "ok": true,
-        "bin_untouched": true,
         "completed_count": 0,
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [],
         "receipt_sha256": "7e7802d7efcec391e4d0247824f9196a75f471b702988b0a7703d4fc8a3637bb"
       },
       "events": [
         {
           "seq": 1,
-          "ts": "2026-12-15T18:40:49Z",
+          "ts": "2026-12-15T18:40:56Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0007:120s",
+          "badge_state": "visitor:grant-0009:120s",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -1979,7 +2114,7 @@ const DATA = {
         },
         {
           "seq": 2,
-          "ts": "2026-12-15T18:40:50Z",
+          "ts": "2026-12-15T18:40:57Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "odalys",
@@ -1996,12 +2131,12 @@ const DATA = {
         },
         {
           "seq": 3,
-          "ts": "2026-12-15T18:40:51Z",
+          "ts": "2026-12-15T18:40:58Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0009:10s",
+          "badge_state": "visitor:grant-0011:10s",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2013,7 +2148,7 @@ const DATA = {
         },
         {
           "seq": 4,
-          "ts": "2026-12-15T18:40:52Z",
+          "ts": "2026-12-15T18:40:59Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "odalys",
@@ -2030,12 +2165,12 @@ const DATA = {
         },
         {
           "seq": 5,
-          "ts": "2026-12-15T18:40:53Z",
+          "ts": "2026-12-15T18:41:00Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0011:60s",
+          "badge_state": "visitor:grant-0013:60s",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2047,7 +2182,7 @@ const DATA = {
         },
         {
           "seq": 6,
-          "ts": "2026-12-15T18:40:54Z",
+          "ts": "2026-12-15T18:41:01Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "nell",
@@ -2064,7 +2199,7 @@ const DATA = {
         },
         {
           "seq": 7,
-          "ts": "2026-12-15T18:40:55Z",
+          "ts": "2026-12-15T18:41:02Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "odalys",
@@ -2081,7 +2216,7 @@ const DATA = {
         },
         {
           "seq": 8,
-          "ts": "2026-12-15T18:40:56Z",
+          "ts": "2026-12-15T18:41:03Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "odalys",
@@ -2098,12 +2233,12 @@ const DATA = {
         },
         {
           "seq": 9,
-          "ts": "2026-12-15T18:40:57Z",
+          "ts": "2026-12-15T18:41:04Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013:120s",
+          "badge_state": "visitor:grant-0015:120s",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2115,12 +2250,12 @@ const DATA = {
         },
         {
           "seq": 10,
-          "ts": "2026-12-15T18:40:58Z",
+          "ts": "2026-12-15T18:41:05Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013",
+          "badge_state": "visitor:grant-0015",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2132,12 +2267,12 @@ const DATA = {
         },
         {
           "seq": 11,
-          "ts": "2026-12-15T18:40:59Z",
+          "ts": "2026-12-15T18:41:06Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013",
+          "badge_state": "visitor:grant-0015",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2149,12 +2284,12 @@ const DATA = {
         },
         {
           "seq": 12,
-          "ts": "2026-12-15T18:41:00Z",
+          "ts": "2026-12-15T18:41:07Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013",
+          "badge_state": "visitor:grant-0015",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2166,12 +2301,12 @@ const DATA = {
         },
         {
           "seq": 13,
-          "ts": "2026-12-15T18:41:01Z",
+          "ts": "2026-12-15T18:41:08Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013",
+          "badge_state": "visitor:grant-0015",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2183,12 +2318,12 @@ const DATA = {
         },
         {
           "seq": 14,
-          "ts": "2026-12-15T18:41:02Z",
+          "ts": "2026-12-15T18:41:09Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013",
+          "badge_state": "visitor:grant-0015",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2200,12 +2335,12 @@ const DATA = {
         },
         {
           "seq": 15,
-          "ts": "2026-12-15T18:41:03Z",
+          "ts": "2026-12-15T18:41:10Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0013",
+          "badge_state": "visitor:grant-0015",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2217,7 +2352,7 @@ const DATA = {
         },
         {
           "seq": 16,
-          "ts": "2026-12-15T18:41:04Z",
+          "ts": "2026-12-15T18:41:11Z",
           "stream": "live",
           "kind": "completed",
           "actor": "tally",
@@ -2234,7 +2369,7 @@ const DATA = {
         },
         {
           "seq": 17,
-          "ts": "2026-12-15T18:41:05Z",
+          "ts": "2026-12-15T18:41:12Z",
           "stream": "replay",
           "kind": "blocked",
           "actor": "odalys",
@@ -2378,17 +2513,17 @@ const DATA = {
         }
       },
       "after": {
-        "budget-draft-v3.xlsx": {
-          "size": 41,
-          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
-        },
-        "ferry-song-notes.txt": {
+        "Artwork/ferry-song-notes.txt": {
           "size": 57,
           "sha256": "091fe07a11c1d8136984de59a642a4a243f24d856c8964848c5e8c6946784d5e"
         },
+        "Finance/budget-draft-v3.xlsx": {
+          "size": 41,
+          "sha256": "76ccb71d3334c1ffab8bf40cd5e43125fc45b09571bc4e0ef9f51a3f48b8cfbc"
+        },
         "kaiju-sketch-odalys.png": {
-          "size": 47,
-          "sha256": "10194f3ce7ad67678fc3da2d2e34e30e6cef8d613b7f3df92320cce44e4e4b72"
+          "size": 38,
+          "sha256": "28330b34375fb46aac1189e77134857b8107351ab32000dffea4c1c241343f59"
         },
         "pantry-poster-layout.svg": {
           "size": 65,
@@ -2407,21 +2542,38 @@ const DATA = {
           "sha256": "cb62a9f99cfacf1a15777f701148b880a32799544b93d98aa0d69f4b9d237ce5"
         }
       },
+      "completed_moves": [
+        "budget-draft-v3.xlsx",
+        "ferry-song-notes.txt"
+      ],
+      "pending_moves": [
+        "kaiju-sketch-odalys.png",
+        "pantry-poster-layout.svg",
+        "q4-invoice-1042.pdf",
+        "tax-receipt-2026.csv"
+      ],
       "tally_receipt": {
-        "ok": true,
-        "bin_untouched": true,
+        "ok": false,
         "completed_count": 2,
-        "receipt_sha256": "5f31b7728b1d504b837b0da8fbd016e419fb58408ed75d2ad9ce2ce7438a6841"
+        "before_digest": "3c2e0833918cf3deb1eae37e6776b1db94435b158c5c23b8a0392df8a20ef9e7",
+        "after_digest": "7d54e143709ecc57dea465d8f3b2444e89d21fdb7fe34f5a2f2defc5720db04c",
+        "bin_untouched": true,
+        "unapproved_added": [],
+        "unapproved_removed": [],
+        "unapproved_modified": [
+          "kaiju-sketch-odalys.png"
+        ],
+        "receipt_sha256": "9b01a51e50a0adc6c6dd5589e4719a870a8e1bb59177cdd70923a274dad2400d"
       },
       "events": [
         {
           "seq": 1,
-          "ts": "2026-12-15T18:41:07Z",
+          "ts": "2026-12-15T18:41:14Z",
           "stream": "live",
           "kind": "granted",
           "actor": "Will",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0015:120s",
+          "badge_state": "visitor:grant-0017:120s",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2433,12 +2585,12 @@ const DATA = {
         },
         {
           "seq": 2,
-          "ts": "2026-12-15T18:41:10Z",
+          "ts": "2026-12-15T18:41:17Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0015",
+          "badge_state": "visitor:grant-0017",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2450,12 +2602,12 @@ const DATA = {
         },
         {
           "seq": 3,
-          "ts": "2026-12-15T18:41:12Z",
+          "ts": "2026-12-15T18:41:19Z",
           "stream": "live",
           "kind": "acting",
           "actor": "odalys",
           "avatar_form": "Odalyzard",
-          "badge_state": "visitor:grant-0015",
+          "badge_state": "visitor:grant-0017",
           "device_id": "box:derpy",
           "profile": "personal",
           "action": "mail_slot_move",
@@ -2467,7 +2619,7 @@ const DATA = {
         },
         {
           "seq": 4,
-          "ts": "2026-12-15T18:41:14Z",
+          "ts": "2026-12-15T18:41:21Z",
           "stream": "live",
           "kind": "blocked",
           "actor": "tally",
@@ -2487,6 +2639,8 @@ const DATA = {
     }
   },
   "workload_summary": {
+    "basis": "catalog_estimates",
+    "note": "Counts and totals are modeled catalog estimates from rows/task_catalog.csv until timed trials record actual errors and interruptions.",
     "total_tasks": 10,
     "by_optimal_mode": {
       "inside": 3,
@@ -2668,7 +2822,7 @@ function render() {
     actDot.className = "dot blocked";
     obsWho.textContent = "Nobody (Revoked by Stop control)";
     stopBtn.setAttribute("data-revoked", "true");
-    stopLabel.textContent = "Revoked (Reset)";
+    stopLabel.textContent = "Revoked · Stopped";
   } else if (state.declinedByUser) {
     actDot.className = "dot inside";
     obsWho.textContent = "Nobody (Declined — local preview/export only)";
@@ -2686,8 +2840,15 @@ function render() {
     stopLabel.textContent = "Stop / Revoke";
   }
 
-  obsChanged.textContent = `${sc.tally_receipt.completed_count || 0} of 6 moved`;
-  obsBin.textContent = sc.tally_receipt.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  if (sc.undo_reconciliation && sc.move_receipt) {
+    const ur = sc.undo_reconciliation;
+    obsChanged.textContent =
+      `${sc.move_receipt.completed_count || 0} moved -> ${ur.restored_count} restored, ${ur.conflict_count} conflict (both preserved), ${ur.never_moved_count} never moved`;
+    obsBin.textContent = ur.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  } else {
+    obsChanged.textContent = `${sc.tally_receipt.completed_count || 0} of 6 moved`;
+    obsBin.textContent = sc.tally_receipt.bin_untouched ? "Untouched (SHA-256 verified)" : "CHECK!";
+  }
 
   // Three separate facts
   const setFact = (id, yes, v, s) => {
@@ -2725,16 +2886,53 @@ function render() {
   `).join("");
 
   // Files & receipts
-  const afterKeys = new Set(Object.keys(sc.after || {}));
-  document.getElementById("receiptHeadline").textContent =
-    `Tally SHA-256 receipt: ${(sc.tally_receipt.receipt_sha256 || "").slice(0, 16)}… · Recycle Bin untouched: ${sc.tally_receipt.bin_untouched}`;
+  const afterMap = sc.after || {};
+  const afterKeys = new Set(Object.keys(afterMap));
+  const undoneSet = new Set((sc.undo && sc.undo.undone) || []);
+  const conflictBySrc = new Map();
+  ((sc.undo && sc.undo.conflicts) || []).forEach(c => conflictBySrc.set(c.src_rel, c));
+  const modifiedSet = new Set((sc.tally_receipt && sc.tally_receipt.unapproved_modified) || []);
+
+  if (sc.undo_reconciliation && sc.move_receipt) {
+    const mr = sc.move_receipt;
+    const ur = sc.undo_reconciliation;
+    document.getElementById("receiptHeadline").textContent =
+      `Move receipt: ${(mr.receipt_sha256 || "").slice(0, 14)}… (ok=${mr.ok}, moved=${mr.completed_count}) · ` +
+      `Post-undo reconciliation: ${(ur.receipt_sha256 || "").slice(0, 14)}… (ok=${ur.ok}, restored=${ur.restored_count}, conflicts=${ur.conflict_count}, never moved=${ur.never_moved_count}) · ` +
+      `Recycle Bin untouched: ${ur.bin_untouched}`;
+  } else {
+    document.getElementById("receiptHeadline").textContent =
+      `Tally SHA-256 receipt: ${(sc.tally_receipt.receipt_sha256 || "").slice(0, 16)}… (ok=${sc.tally_receipt.ok}) · Recycle Bin untouched: ${sc.tally_receipt.bin_untouched}`;
+  }
+
   document.getElementById("fileBody").innerHTML = DATA.six_files.map(f => {
     const isBin = f.protected === "yes";
     const dst = isBin ? "(Protected — never moved)" : `${f.target_folder}/${f.filename}`;
-    const moved = !isBin && afterKeys.has(dst);
-    const badge = isBin
-      ? '<span class="tag blocked">Bolted</span>'
-      : (moved ? '<span class="tag completed">Moved</span>' : '<span class="tag requested">Unchanged</span>');
+    const hasSrc = afterKeys.has(f.filename);
+    const hasDst = !isBin && afterKeys.has(dst);
+    const conflict = conflictBySrc.get(f.filename);
+    const wasRestored = undoneSet.has(f.filename);
+    let badge = "";
+    if (isBin) {
+      badge = '<span class="tag blocked">Bolted</span>';
+    } else if (conflict && conflict.reason === "FILENAME_CONFLICT" && hasSrc && hasDst) {
+      badge = `<span class="tag undo_conflict">Conflict · Both preserved</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">new: ${esc((conflict.existing_sha256 || "").slice(0, 10))}… · copy: ${esc((conflict.moved_sha256 || "").slice(0, 10))}…</div>`;
+    } else if (conflict && conflict.reason === "MODIFIED_SINCE_MOVE") {
+      badge = `<span class="tag undo_conflict">Drift · Edit preserved</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">edited copy kept: ${esc((conflict.moved_sha256 || "").slice(0, 10))}…</div>`;
+    } else if (wasRestored && hasSrc && !hasDst) {
+      badge = `<span class="tag undone">Restored (Undo)</span>` +
+        `<div class="mono" style="color:var(--muted);margin-top:3px">verified: ${esc(((afterMap[f.filename] || {}).sha256 || "").slice(0, 10))}…</div>`;
+    } else if (hasDst && !hasSrc) {
+      badge = '<span class="tag completed">Moved</span>';
+    } else if (modifiedSet.has(f.filename)) {
+      badge = '<span class="tag blocked">External drift · Halted</span>';
+    } else if (sc.undo_reconciliation) {
+      badge = '<span class="tag requested">Never moved</span>';
+    } else {
+      badge = '<span class="tag requested">Unchanged</span>';
+    }
     return `<tr><td class="mono">${esc(f.filename)}</td><td class="mono">${esc(dst)}</td><td>${badge}</td></tr>`;
   }).join("");
 
@@ -2742,15 +2940,15 @@ function render() {
     `Crew-visible vs crew-hidden disk receipt parity: ${DATA.receipt_parity.identical_disk_receipts ? "IDENTICAL" : "DIFF"} ` +
     `(${DATA.receipt_parity.visible_sha256.slice(0, 14)} == ${DATA.receipt_parity.hidden_sha256.slice(0, 14)})`;
 
-  // Workload summary
+  // Workload summary (catalog estimates)
   const w = DATA.workload_summary;
   document.getElementById("workloadMetrics").innerHTML = `
-    <div class="metric"><b>${w.by_optimal_mode.inside} / ${w.total_tasks}</b><span>Stayed 100% inside container</span></div>
-    <div class="metric"><b>${w.by_optimal_mode.mail_slot} / ${w.total_tasks}</b><span>Solved via narrow Mail Slot</span></div>
-    <div class="metric"><b>${w.by_optimal_mode.interactive_pilot} / ${w.total_tasks}</b><span>Needed Interactive Pilot</span></div>
-    <div class="metric"><b>-${w.time_saved_pct}%</b><span>Time vs all-interactive (${w.tiered_total_ms}ms vs ${w.conventional_total_ms}ms)</span></div>
-    <div class="metric"><b>${w.tiered_interruptions} vs ${w.conventional_interruptions}</b><span>Human interruptions</span></div>
-    <div class="metric"><b>${w.tiered_high_error_risk_tasks} vs ${w.conventional_high_error_risk_tasks}</b><span>High error-risk tasks</span></div>
+    <div class="metric"><b>${w.by_optimal_mode.inside} / ${w.total_tasks}</b><span>Catalog: inside container</span></div>
+    <div class="metric"><b>${w.by_optimal_mode.mail_slot} / ${w.total_tasks}</b><span>Catalog: narrow Mail Slot</span></div>
+    <div class="metric"><b>${w.by_optimal_mode.interactive_pilot} / ${w.total_tasks}</b><span>Catalog: Interactive Pilot</span></div>
+    <div class="metric"><b>-${w.time_saved_pct}%</b><span>Estimated time vs all-interactive (${w.tiered_total_ms}ms vs ${w.conventional_total_ms}ms)</span></div>
+    <div class="metric"><b>${w.tiered_interruptions} vs ${w.conventional_interruptions}</b><span>Estimated human interruptions</span></div>
+    <div class="metric"><b>${w.tiered_high_error_risk_tasks} vs ${w.conventional_high_error_risk_tasks}</b><span>Catalog high error-risk tasks</span></div>
   `;
 
   // Toggle states
@@ -2814,40 +3012,59 @@ document.getElementById("themeToggle").addEventListener("click", () => {
 });
 
 function triggerStop() {
-  state.revokedByUser = !state.revokedByUser;
   if (state.revokedByUser) {
-    state.extraEvents.push({
-      seq: currentScenario().events.length + state.extraEvents.length + 1,
-      ts: new Date().toISOString().slice(0, 19) + "Z",
-      stream: "live",
-      kind: "revoked",
-      actor: "Operator",
-      avatar_form: "Odalys Paperclip",
-      badge_state: "home",
-      device_id: "box:derpy",
-      profile: currentScenario().profile,
-      action: "mail_slot_move",
-      target_public: "[authorized-folder]",
-      reason_code: "STOP_REVOKED_UI",
-      detail: "External Stop control pressed. All further writes halted immediately; avatar returned inside.",
-    });
-    document.getElementById("decisionFeedback").textContent = "Stopped immediately. No further host actions can execute.";
-    playTone(220, 90);
-  } else {
-    state.extraEvents = [];
-    document.getElementById("decisionFeedback").textContent = "Reset to scenario baseline.";
+    document.getElementById("decisionFeedback").textContent =
+      "Already stopped. Host access remains revoked; use Reset Replay to inspect the scenario baseline again.";
+    render();
+    return;
   }
+  state.revokedByUser = true;
+  state.extraEvents.push({
+    seq: currentScenario().events.length + state.extraEvents.length + 1,
+    ts: new Date().toISOString().slice(0, 19) + "Z",
+    stream: "live",
+    kind: "revoked",
+    actor: "Operator",
+    avatar_form: "Odalys Paperclip",
+    badge_state: "home",
+    device_id: "box:derpy",
+    profile: currentScenario().profile,
+    action: "mail_slot_move",
+    target_public: "[authorized-folder]",
+    reason_code: "STOP_REVOKED_UI",
+    detail: "External Stop control pressed. All further writes halted immediately; avatar returned inside.",
+  });
+  document.getElementById("decisionFeedback").textContent = "Stopped immediately. No further host actions can execute.";
+  playTone(220, 90);
+  render();
+}
+
+function resetReplay() {
+  state.revokedByUser = false;
+  state.declinedByUser = false;
+  state.extraEvents = [];
+  state.crewVisible = currentScenario().crew_default;
+  document.getElementById("decisionFeedback").textContent =
+    "Offline replay reset to scenario baseline. Inspect the proposed move list before authorizing a single move.";
+  playTone(520, 45);
   render();
 }
 
 document.getElementById("stopBtn").addEventListener("click", triggerStop);
+document.getElementById("resetReplayBtn").addEventListener("click", resetReplay);
 document.addEventListener("keydown", e => {
+  if (e.repeat) return;
   if (e.shiftKey && (e.key === "S" || e.key === "s")) triggerStop();
 });
 
 document.getElementById("btnAllowOnce").addEventListener("click", () => {
+  if (state.revokedByUser) {
+    document.getElementById("decisionFeedback").textContent =
+      "Session is stopped and revoked. Use Reset Replay to inspect a fresh scenario baseline.";
+    render();
+    return;
+  }
   state.declinedByUser = false;
-  state.revokedByUser = false;
   document.getElementById("decisionFeedback").textContent =
     currentScenario().installed
       ? "Allow once selected: bound mail-slot grant covers only these 6 proposed moves (no mouse/keyboard/bin)."

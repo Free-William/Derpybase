@@ -149,7 +149,9 @@ function place(key,p){const d=icons[key];d.style.left=p.x+'px';d.style.top=p.y+'
 function label(n){return shared?`item-${n}`:null}
 
 /* ---------- state replayed from the event rows ---------- */
-function sceneData(){return DATA.replay[scene]}
+const LIVE={title:'This PC, live',label:'live',events:[],items:{},passes:[]};
+function sceneData(){return DATA.live?LIVE:DATA.replay[scene]}
+function itemOf(ev){const it=sceneData().items;return it[ev.pass+':'+ev.n]||it[ev.n]}
 function initDesk(){
   $('#desk').innerHTML='';icons={};layout();
   for(const n of Object.keys(FILES.selected).concat(Object.keys(FILES.other))){const ext=n.split('.').pop();mk(n,n,'file',EXTC[ext]||'#ccc');place(n,pos[n])}
@@ -158,7 +160,7 @@ function initDesk(){
 function folderPos(f,k){const p=pos[f];return {x:p.x+110+(k%3)*96,y:p.y+(Math.floor(k/3))*96}}
 let inFolder={};
 function apply(ev,quiet){
-  const items=sceneData().items, it=items[ev.n];
+  const items=sceneData().items, it=itemOf(ev);
   icons_clear();
   if(ev.state==='completed'&&it){
     const [src,dst,verb]=it;
@@ -170,7 +172,7 @@ function apply(ev,quiet){
   if(ev.state==='acting'&&it&&icons[it[0]])icons[it[0]].classList.add('busy');
   if(ev.state==='blocked'&&ev.code==='CONFLICT'&&it&&ev.verb==='undo'&&it[2]==='move'){
     const k=it[0]+' (new)';const d=mk(k,it[0]+' (a NEW file saved since; the moved one stays in '+it[1].split('/')[0]+')','file','#ffd27a');place(k,pos[it[0]]);d.classList.add('flag');icons[it[0]].classList.add('flag')}
-  if(shared)for(const [n,[src]] of Object.entries(items))if(icons[src])icons[src].querySelector('.name').textContent=`item-${n}`;
+  if(shared)for(const [k,[src]] of Object.entries(items))if(icons[src])icons[src].querySelector('.name').textContent=`item-${k.split(':').pop()}`;
 }
 function icons_clear(){Object.values(icons).forEach(d=>d.classList.remove('busy'))}
 function flow(src,f){const a=icons[src],b=icons[f];if(!a||!b||document.body.classList.contains('still'))return;
@@ -208,14 +210,15 @@ function postEnvelope(state){if(document.body.classList.contains('porch'))return
 /* ---------- one event through all three views ---------- */
 let expires=null, who=null;
 function describe(ev){
- const it=sceneData().items[ev.n];const name=it?(shared?`item-${ev.n}`:(it[2]==='mkdir'?`folder ${it[1]}`:it[0]+' → '+it[1])):'';
+ const it=itemOf(ev);const name=it?(shared?`item-${ev.n}`:(it[2]==='mkdir'?`folder ${it[1]}`:it[0]+' → '+it[1])):'';
  if(ev.state==='stop'||ev.state==='go')return C[ev.state].plain;
  if(ev.state==='blocked')return (H[ev.code]?H[ev.code].plain:ev.code)+(name?` (${name})`:'');
  if(ev.verb==='undo'&&it)return `Undone: ${shared?'item-'+ev.n:(it[2]==='mkdir'?'folder '+it[1]+' removed':it[0]+' is back where it was')}.`;
- if(ev.source&&ev.source!=='slot')return `${S[ev.state].plain} Reported by the pilot (${ev.source}): ${shared?'details kept on this PC':ev.item}.`;
+ if(ev.source&&ev.source!=='slot')return `The pilot (${ev.source}) reports ${ev.state}: ${shared?'details kept on this PC':ev.item}. Shown here, not checked by the door.`;
  return S[ev.state].plain+(name?` ${name}`:'');
 }
 function step1(ev,quiet){
+ ev=Object.assign({},ev,{n:+ev.n||0});
  const sd=sceneData(), pass=sd.passes.find(p=>p.pass===ev.pass);
  // history (Work), always written
  const row=document.createElement('div');row.className='ev';const st=S[ev.state]||{color:ev.state==='stop'?'#ff8569':'#d7d2c4',glyph:'•'};
@@ -232,9 +235,10 @@ function step1(ev,quiet){
  $('#status').textContent=stopped?'Stopped. Nothing more happens until you press Go.':who?
    `${KAIJU[who]||who} may ${pass?'move '+(pass.steps)+' items':'act'} in "${pass?pass.target:''}" until ${expires.slice(11,16)} UTC`:
    ev.verb==='undo'&&ev.code==='CONFLICT'?'Undo kept both files where a name was taken. Your pick.':ev.verb==='undo'?'Undo in progress, by you.':ev.state==='blocked'?`No one is acting. Last ask turned away (${ev.code}); nothing changed.`:'No one can act on this PC right now.';
+ if(ev.source&&ev.source!=='slot'&&!stopped)$('#status').textContent=`${KAIJU[crewFor(ev.agent)]||ev.agent} (pilot, ${ev.source}) reports: ${ev.state}. Shown, not door-checked.`;
  $('#status').textContent+=` · now ${ev.at.slice(11,16)} UTC`;
  passState(ev);
- $('#activity').textContent=ev.n&&sd.items[ev.n]?`Headless activity, not a screen: the door ${ev.state} step ${ev.n} (${shared?'item-'+ev.n:sd.items[ev.n][0]||sd.items[ev.n][1]})`:`Headless activity, not a screen: ${ev.state}`;
+ $('#activity').textContent=ev.n&&itemOf(ev)?`Headless activity, not a screen: the door ${ev.state} step ${ev.n} (${shared?'item-'+ev.n:itemOf(ev)[0]||itemOf(ev)[1]})`:`Headless activity, not a screen: ${ev.state}`;
  $('#sr').textContent=describe(ev);
  const piloted=ev.source&&ev.source!=='slot';
  $('#live').textContent=piloted?'PILOT · REPORTED':'REPLAY';
@@ -256,11 +260,12 @@ function step1(ev,quiet){
 }
 function setStop(on,fromReplay){const b=$('#stop');b.classList.toggle('on',on);b.textContent=on?'Go':'Stop';b.setAttribute('aria-pressed',on);if(!fromReplay){tone(on?262:523);$('#live').textContent='LIVE · your press'}}
 let pstate='';
+function stateOf(id){const ev=sceneData().events.slice(0,DATA.live?undefined:step).filter(e=>e.pass===id);if(ev.some(e=>e.state==='revoked'))return 'REVOKED: no one can act on this pass any more';if(ev.some(e=>e.state==='completed'&&+e.n===0))return 'DONE: used up, a pass works once';return ev.some(e=>e.state==='granted')?'LIVE':''}
 function passState(ev){if(ev.state==='granted')pstate='LIVE';if(ev.state==='revoked')pstate='REVOKED: no one can act on this pass any more';if(ev.state==='completed'&&!ev.n&&ev.agent!=='owner')pstate='DONE: used up, a pass works once';
  const b=$('#scope b.ps');if(b)b.textContent=pstate||'NOT USED YET'}
 function legend(){$('#legend').innerHTML=DATA.rows.states.map(s=>`<span class="chip" style="background:${s.color}" title="${s.plain}">${s.state}</span>`).join('')}
-function scope(){const sd=sceneData();const p=sd.passes[0];
- pstate='';$('#scope').innerHTML=p?`<b class="ps">NOT USED YET</b> · <b>Pass</b> ${p.pass} · <b>for</b> ${p.person} · <b>agent</b> ${p.agent} · <b>folder</b> "${p.target}" · <b>steps</b> ${p.steps} · <b>until</b> ${p.expires.slice(11,16)} UTC. Moves and new folders only: no deletes, no overwrites, nothing outside the folder, no screen.`:'No pass.'}
+function scope(){const sd=sceneData();const p=DATA.live?sd.passes[sd.passes.length-1]:sd.passes[0];
+ pstate=p?stateOf(p.pass):'';$('#scope').innerHTML=p?`<b class="ps">${pstate||'NOT USED YET'}</b> · <b>Pass</b> ${p.pass} · <b>for</b> ${p.person} · <b>agent</b> ${p.agent} · <b>folder</b> "${p.target}" · <b>steps</b> ${p.steps} · <b>until</b> ${p.expires.slice(11,16)} UTC. Moves and new folders only: no deletes, no overwrites, nothing outside the folder, no screen.`:'No pass.'}
 
 /* ---------- replay clock ---------- */
 function reset(){clearTimeout(timer);step=0;inFolder={};who=null;expires=null;$('#history').innerHTML='';initDesk();drawStage();scope();setStop(false,true);$('#live').textContent='REPLAY';
@@ -286,8 +291,27 @@ if(q.get('variant')==='postbox')$('#variant').click();
 if(q.get('view'))setView(q.get('view'));
 if(q.get('scene'))scene=+q.get('scene'),$('#scene').value=scene;
 if(q.get('crew')==='off')$('#crew').click();
-legend();reset();
-if(q.get('paused')!=='1')timer=setTimeout(tick,800);else{playing=false;$('#play').textContent='Play'}
+legend();
+if(DATA.live){
+  const TOKEN='__DERPY_TOKEN__';
+  $('#scene').style.display='none';$('#play').style.display='none';
+  const api=(path,body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Derpy-Token':TOKEN},body:JSON.stringify(body||{})}).then(r=>r.json());
+  reset();$('#live').textContent='LIVE';
+  $('#stop').onclick=()=>api('/api/door/stop',{on:!$('#stop').classList.contains('on')}).then(pull);
+  let seen=0;
+  function pull(st){
+    if(!st.installed){$('#status').textContent="The little door isn't installed on this PC (a client install, or not set up yet). Agents keep working in their containers.";$('#stop').disabled=true;return}
+    Object.assign(LIVE.items,st.items);LIVE.passes=st.passes;
+    if(st.events.length<seen)seen=0;
+    const fresh=st.events.slice(seen);seen=st.events.length;
+    LIVE.events=st.events;if(fresh.length)scope();
+    fresh.forEach((ev,i)=>setTimeout(()=>{step1(ev,fresh.length>6);$('#live').textContent=ev.source&&ev.source!=='slot'?'PILOT · REPORTED':'LIVE'},i*(fresh.length>6?0:500)));
+    if(st.offer)$('#scope').insertAdjacentHTML('afterbegin',`<div style="opacity:.75">This PC: ${st.offer.profile} · door ${st.offer.enabled?'switched on':'switched off'} · folders: ${st.offer.targets.join(', ')||'none named'}</div>`.repeat(fresh.length?1:0));
+  }
+  const loop=()=>api('/api/door').then(pull).catch(()=>{$('#live').textContent='HOME OFFLINE'}).finally(()=>setTimeout(loop,2000));
+  loop();
+}else{reset();
+if(q.get('paused')!=='1')timer=setTimeout(tick,800);else{playing=false;$('#play').textContent='Play'}}
 window.__door={step:()=>{const ev=sceneData().events[step];if(ev){step1(ev,true);step++}return !!ev},reset,setView,scenes:DATA.replay.length,select:i=>{scene=i;reset()}};
 </script>
 </body>

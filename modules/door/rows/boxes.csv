@@ -1,0 +1,4 @@
+box,profile,variant,door_on_at_install,test_folder,status,note
+derpy,personal,porch,no,%USERPROFILE%\DerpyDoorTest,waits on our human's sign-off,"The Porch door. Switched on only by our human, only for the test folder, after he has read the plain-language pass screen."
+beast,personal,postbox,no,%USERPROFILE%\DerpyDoorTest,waits on our human's sign-off,"The Postbox door. Same rules; a different look so the two boxes are a real A/B."
+third-desktop,client,porch,no,,later,"A purer client install: no door at all. Proves the preview and organized-export path with nothing on the PC."

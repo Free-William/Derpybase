@@ -1,0 +1,7 @@
+state,order,plain,color,glyph,tone_hz,crew
+requested,1,"An agent asked to do something on this PC.",#7aa2ff,?,523,"knocks on the little door and waits on the mat"
+granted,2,"The owner allowed exactly this, until the time shown.",#5fd3a8,key,659,"gets a visitor badge, steps through and turns into its Tiny Kaiju self"
+acting,3,"The door is doing one step now.",#ffbc54,>,784,"carries one envelope across"
+blocked,4,"The door said no to this step. Nothing changed.",#ff8569,x,330,"shrugs, puts the envelope back in the tray, no fuss"
+completed,5,"Done and written down. Undo is available.",#9be37a,ok,880,"stamps the receipt and waves"
+revoked,6,"The owner stopped it. No further steps.",#c7a0ff,stop,262,"hands the badge back and walks home"

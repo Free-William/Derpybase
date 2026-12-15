@@ -1,0 +1,18 @@
+id,file,find,replace,what_breaks,needs
+M1,door.py,"        if g[""device""] != self.device():
+            return ""WRONG-DEVICE""","        if False:
+            return ""WRONG-DEVICE""",device binding dropped (a restored key on a re-imaged PC),
+M2,door.py,"        if g[""agent""] != agent:",        if False:,agent binding dropped,
+M3,door.py,"        if self.clock() >= parse(g[""expires""]):",        if False:,expiry ignored,
+M4,door.py,"        if plan_hash(plan) != g[""plan""]:",        if False:,plan binding dropped,
+M5,door.py,"            code = self.check(g, agent, plan)          # again, at the moment of the step","            code = """"",no re-check per step (revoke mid-run ignored),
+M6,door.py,"        if not hmac.compare_digest(self._sign(body), str(g.get(""sig"", """"))):",        if False:,signature not checked,
+M7,door.py,            if not code and dst.exists():,            if False:,taken name only caught by the move itself (an acting state shows for a refused step),
+M8,door.py,            if cur.is_symlink():,            if False:,links followed,symlinks
+M9,door.py,        if not self.enabled():,        if False:,enabled switch ignored,
+M10,door.py,        if back.exists():,        if False:,undo overwrites a taken name,
+M11,door.py,        if len(done) == len(plan):,        if False:,replay not noticed,
+M12,door.py,"        if self.revoked(g[""id""]):",        if False:,revocation ignored,
+M13,door.py,"        bad = [x for x in verbs if v.get(x, {}).get(""tier"") != ""slot""]",        bad = [],grant hands out never/pilot verbs,
+M15,door.py,"        return (""inside"", None) if have_container else (""queued"", ""NO-ISOLATION"")","        return (""inside"", None)",missing container silently runs anyway,
+M16,door.py,"            os.link(src, dst)","            os.replace(src, dst); return",the move primitive overwrites,

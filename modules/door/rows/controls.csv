@@ -1,0 +1,5 @@
+control,label,plain,where
+stop,Stop,"The owner pressed Stop. The door finishes nothing more until they press Go.","always on screen, outside the crew and outside any agent's reach; also `door.py stop`"
+go,Go,"The owner lifted Stop. Passes that were revoked stay revoked.","beside Stop once pressed"
+revoke,Revoke,"Ends one pass for good and prints what completed, what remains and which moves can be undone safely.","Work view, on the pass"
+undo,Undo,"Puts moved files back, newest first. A taken name is never replaced: both files stay and the conflict is shown.","Work view, on the pass"

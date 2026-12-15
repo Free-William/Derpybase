@@ -1,0 +1,23 @@
+# The little door (modules/door): Astra's challenge and its deliberate breaks, on Linux and on real Windows NTFS.
+name: door
+on:
+  push:
+    paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
+  pull_request:
+    paths: ["modules/door/**", "modules/tabletop/rows/theme_names.csv", ".github/workflows/door.yml"]
+jobs:
+  challenge:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: challenge + deliberate breaks
+        run: python modules/door/test_door.py
+      - name: the page builds from the rows
+        run: python modules/door/door.py page --out "${{ runner.temp }}/door.html"

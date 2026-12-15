@@ -1,0 +1,4 @@
+view,label,shows,motion
+work,Work,"A quiet status line (who, where, how long), the scope, a Stop button outside the agent's reach, and a readable history.",none
+watch,Watch,"The desktop with the item the door is touching right now. Door work is headless, so it is labelled 'activity', never shown as a screen.",flow lines (off under reduced motion)
+play,Play,"A little inhabited house. Chibis live inside; a granted visitor goes through the door as its Tiny Kaiju self with a timed badge, and goes home when the badge runs out.",idle routines (optional; quiet and still under reduced motion)

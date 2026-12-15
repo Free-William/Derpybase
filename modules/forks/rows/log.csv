@@ -1208,3 +1208,55 @@ at,by,item,attr,value
 2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,revisit_if,"our human prefers it, or the README wants the lookahead story in the same picture"
 2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,verdict,saved
 2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,revisit_if,"our human prefers it, or rows arrive from a real BEAST-style, enterprise or game workflow"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,ask,How does the little door know a pass is the owner's?
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,where,modules/door
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,stakes,costly
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,status,open
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,label,HMAC with a key that lives only in the door's host folder
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,depth,built
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,evidence,modules/door/challenge.py
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,result,"50/50 checks; second PC, edited pass and re-imaged PC all refused"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/phone-p256,label,"Owner's passkey signature from the phone (modules/approvals, PR 107)"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/phone-p256,depth,sketched
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/os-acl,label,"Only OS folder permissions, no pass"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/os-acl,depth,sketched
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature,chose,host-hmac
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature,why,"Stdlib, works offline on one box today; the pass's fields are the same ones a phone signature would cover"
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature,status,chosen
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature/host-hmac,verdict,chosen
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature/phone-p256,verdict,saved
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature/phone-p256,revisit_if,"When PR 107 merges: let the owner's phone sign passes, door keeps the HMAC for local taps"
+2026-12-15T21:39:11Z,claude/little-door,fork:door-pass-signature/os-acl,verdict,data
+2026-12-15T21:39:19Z,claude/little-door,fork:door-pass-signature/os-acl,result,"No binding to agent, plan or time; a folder ACL can't say 'these six moves, for fifteen minutes'"
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,ask,What shape does the Play view's door take?
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,where,modules/door/page.html
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,stakes,reversible
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,status,open
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,label,"Porch: a cutaway little house, warm, chibis inside, the door on the wall facing the desktop"
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,depth,built
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,evidence,modules/door/views/door.html
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,label,"Postbox: a night-palette slot strip, envelopes stamped by state, no house"
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,depth,built
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,evidence,modules/door/views/door.html
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/tray-pet,label,A single desktop pet in the tray
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/tray-pet,depth,named
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,verdict,saved
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,verdict,saved
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,ask,How does the door move a file without ever replacing one?
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,where,modules/door/door.py
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,stakes,costly
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,status,open
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,label,os.link then unlink (fails if the name exists); Windows rename refuses too
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,depth,built
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,evidence,mutant M16
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/check-then-rename,label,"Check exists, then rename"
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/check-then-rename,depth,sketched
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/check-then-rename,result,racy: a name taken between check and rename is overwritten on POSIX
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/copy-delete,label,Copy then delete
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/copy-delete,depth,sketched
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive,chose,link-unlink
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive,why,The OS refuses the overwrite itself; the exists check stays as a first layer so no 'acting' shows for a refused step
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive,status,chosen
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,verdict,chosen
+2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/porch,revisit_if,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there
+2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/postbox,revisit_if,Same box experiment; Postbox may suit a client or night-time desk better

@@ -1,0 +1,3 @@
+order,match,folder,why
+1,*.jpg|*.jpeg|*.png|*.heic,Photos,"pictures"
+2,*.pdf|*.docx|*.txt|*.md,Paperwork,"documents"

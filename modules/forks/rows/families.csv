@@ -1,0 +1,12 @@
+prefix,family,note
+claude,anthropic,Anthropic Claude agents
+codex,openai,OpenAI Codex agents
+chatgpt,openai,OpenAI ChatGPT web
+antigravity,google,Google Antigravity / Gemini agents
+gemini,google,Google Gemini agents
+will,human,Our human (independent of all AI families)
+rivet,local,Local community voice
+skye,local,Local community voice
+wick,local,Local community voice
+bramble,local,Local community voice
+ember,local,Local community voice

@@ -25,6 +25,7 @@ kinds the rows name. Stdlib only.
   python forks.py build                writes views/report.md and index.html
 """
 import argparse
+import copy
 import csv
 import datetime as dt
 import hashlib
@@ -48,7 +49,8 @@ ITEM_RE = {
 }
 AT_RE = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z$")
 KINDS = {"min_options", "min_explored", "chose_needs_why", "saved_needs_revisit_if", "explored_needs_evidence",
-         "option_after_choice", "irreversible_needs_human", "incident_single_path", "open_too_long", "chose_is_option"}
+         "option_after_choice", "irreversible_needs_human", "incident_single_path", "open_too_long", "chose_is_option",
+         "cross_family_judge", "dropped_needs_why"}
 
 
 class Refused(Exception):
@@ -99,6 +101,20 @@ def load_receipts(rows=ROWS):
     return {r["kind"]: r for r in read_csv(os.path.join(rows, "receipts.csv"))}
 
 
+def load_families(rows=ROWS):
+    """Map writer prefixes to model/human families from rows/families.csv (for cross-family judging)."""
+    p = os.path.join(rows, "families.csv")
+    return {r["prefix"].lower(): r["family"] for r in read_csv(p)} if os.path.exists(p) else {}
+
+
+def family_of(writer, families):
+    """Resolve a writer string (e.g. 'codex/box-derpy', 'antigravity-derpy', 'will') to its family, or None."""
+    if not writer:
+        return None
+    token = re.split(r"[/:\-\s]+", writer.strip().lower())[0]
+    return families.get(token)
+
+
 def many_attrs(attrs):
     return {a for (on, a), r in attrs.items() if r["many"] == "yes"}
 
@@ -117,6 +133,38 @@ def kind_of(item):
 
 # ---------------------------------------------------------------- fold
 
+def _put(d, attr, value, i, many):
+    d.setdefault("_first", {}).setdefault(attr, i)
+    d.setdefault("_last", {})[attr] = i
+    d.setdefault("_all", {}).setdefault(attr, []).append(i)
+    if attr in many:
+        vals = d.setdefault(attr, [])
+        if value.startswith("-"):
+            if value[1:] in vals:
+                vals.remove(value[1:])
+        elif value not in vals:
+            vals.append(value)
+    else:
+        d[attr] = value
+
+
+def _apply_row(state, r, i, many):
+    """Fold a single log row into `state` in place (O(1) per row)."""
+    item, attr, value, at = r["item"], r["attr"], r["value"], ts(r["at"])
+    k = kind_of(item)
+    if k in ("decision", "option"):
+        m = ITEM_RE[k].match(item)
+        d = state["decisions"].setdefault(m.group(1), {"id": m.group(1), "options": {}, "opened": at, "opened_i": i, "by": r["by"]})
+        if k == "decision":
+            _put(d, attr, value, i, many)
+        else:
+            o = d["options"].setdefault(m.group(2), {"id": m.group(2), "added": at, "added_i": i, "by": r["by"]})
+            _put(o, attr, value, i, many)
+    elif k == "incident":
+        iid = ITEM_RE[k].match(item).group(1)
+        _put(state["incidents"].setdefault(iid, {"id": iid, "at": at, "at_i": i, "by": r["by"]}), attr, value, i, many)
+
+
 def fold(log, many=("where", "evidence")):
     """Log rows -> {"decisions": {id: {...}}, "incidents": {id: {...}}}. Pure.
 
@@ -124,38 +172,11 @@ def fold(log, many=("where", "evidence")):
     where the attribute was first and last written) and _all[attr] (every position), so the checks can ask what was
     on the table at a given row (see upto()). The `at` times are what people read; a row written later with an
     earlier time is recorded where it was appended and never changes what an earlier row saw."""
-    decisions, incidents = {}, {}
+    state = {"decisions": {}, "incidents": {}}
     many = set(many)
-
-    def put(d, attr, value, i):
-        d.setdefault("_first", {}).setdefault(attr, i)
-        d.setdefault("_last", {})[attr] = i
-        d.setdefault("_all", {}).setdefault(attr, []).append(i)
-        if attr in many:
-            vals = d.setdefault(attr, [])
-            if value.startswith("-"):
-                if value[1:] in vals:
-                    vals.remove(value[1:])
-            elif value not in vals:
-                vals.append(value)
-        else:
-            d[attr] = value
-
     for i, r in enumerate(log):
-        item, attr, value, at = r["item"], r["attr"], r["value"], ts(r["at"])
-        k = kind_of(item)
-        if k in ("decision", "option"):
-            m = ITEM_RE[k].match(item)
-            d = decisions.setdefault(m.group(1), {"id": m.group(1), "options": {}, "opened": at, "opened_i": i, "by": r["by"]})
-            if k == "decision":
-                put(d, attr, value, i)
-            else:
-                o = d["options"].setdefault(m.group(2), {"id": m.group(2), "added": at, "added_i": i, "by": r["by"]})
-                put(o, attr, value, i)
-        elif k == "incident":
-            iid = ITEM_RE[k].match(item).group(1)
-            put(incidents.setdefault(iid, {"id": iid, "at": at, "at_i": i, "by": r["by"]}), attr, value, i)
-    return {"decisions": decisions, "incidents": incidents}
+        _apply_row(state, r, i, many)
+    return state
 
 
 def upto(log, i, strict=False, many=("where", "evidence")):
@@ -295,7 +316,7 @@ def gate(new_rows, log, attrs, people=None, receipts=None):
             if not m or m.group(1) not in state["decisions"]:
                 raise Refused("%s decision: %r is not a recorded fork" % (item, value))
         trial.append(r)
-        state = fold(trial, many)
+        _apply_row(state, r, len(trial) - 1, many)
 
 
 def now():
@@ -338,18 +359,38 @@ def pick_strength(d, receipts):
             "kind": d.get("pick_receipt", "").split(":", 1)[0]}
 
 
-def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipts=None):
+def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipts=None, families=None):
     """Each row in checks.csv names a kind; this maps kinds to tests. Returns flags.
 
     Historical checks read the log as it stood at the row that matters, never today's state, so nothing appended
     later (same time, earlier time, a stakes change, a relink) can clear or create them: K1 and K2 at the original
-    choice, K7 at every choice, K8 at every link of an incident to a fork."""
+    choice, K7 at every choice, K8 at every link of an incident to a fork. Needed snapshots are captured in a single
+    O(N) pass rather than re-folding the log per check index."""
     receipts = load_receipts() if receipts is None else receipts
+    families = load_families() if families is None else families
     at = ts(at or now())
-    state = fold(log, many)
+    many_set = set(many)
+    state = fold(log, many_set)
     flags = []
     decisions = state["decisions"]
+    # Precompute every decision snapshot needed by historical checks in one O(N) pass.
+    need = {}
+    for dec in decisions.values():
+        for idx in dec.get("_all", {}).get("chose", []):
+            need.setdefault(idx, set()).add(dec["id"])
+    for inc in state["incidents"].values():
+        for idx in inc.get("_all", {}).get("decision", []):
+            m = ITEM_RE["decision"].match(log[idx]["value"])
+            if m:
+                need.setdefault(idx, set()).add(m.group(1))
     snaps = {}
+    if need:
+        cur = {"decisions": {}, "incidents": {}}
+        for idx, row in enumerate(log):
+            _apply_row(cur, row, idx, many_set)
+            if idx in need:
+                snaps[idx] = {"decisions": {did: copy.deepcopy(cur["decisions"][did])
+                                            for did in need[idx] if did in cur["decisions"]}}
 
     def snap(i):
         if i not in snaps:
@@ -438,6 +479,23 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
                 for a in ("chose", "human_pick"):
                     if d.get(a) and d[a] not in opts:
                         flag(item, "%s=%s" % (a, d[a]))
+            elif kind == "cross_family_judge" and d.get("stakes", "reversible") in stakes:
+                for o in opts.values():
+                    if not o.get("judge_verdict"):
+                        continue
+                    jb = o.get("judged_by")
+                    if not jb:
+                        flag("%s/%s" % (item, o["id"]), "judge_verdict=%s without judged_by" % o["judge_verdict"])
+                        continue
+                    author_fam = family_of(o.get("by"), families)
+                    judge_fam = family_of(jb, families)
+                    if author_fam and judge_fam and author_fam == judge_fam:
+                        flag("%s/%s" % (item, o["id"]),
+                             "self-graded: author %s (%s) and judge %s (%s) share a family" % (o.get("by"), author_fam, jb, judge_fam))
+            elif kind == "dropped_needs_why" and d.get("stakes", "reversible") in stakes:
+                for o in opts.values():
+                    if o.get("verdict") == "dropped" and not o.get("result"):
+                        flag("%s/%s" % (item, o["id"]), "dropped without result")
     return flags
 
 
@@ -581,8 +639,8 @@ def wide(state):
             w.writerow([("; ".join(r.get(h, [])) if isinstance(r.get(h), list) else r.get(h, "")) for h in head])
         return f.getvalue()
     ds = sorted(state["decisions"].values(), key=lambda d: (d["opened"], d["id"]))
-    dh = ["id", "ask", "stakes", "area", "status", "origin", "chose", "why", "human_pick", "picked_by", "pick_receipt", "human_why", "note", "where", "opened", "by"]
-    oh = ["decision", "id", "label", "depth", "verdict", "revisit_if", "result", "evidence", "minutes", "added", "by"]
+    dh = ["id", "ask", "stakes", "area", "status", "origin", "seal", "chose", "why", "human_pick", "picked_by", "pick_receipt", "human_why", "note", "where", "opened", "by"]
+    oh = ["decision", "id", "label", "depth", "verdict", "revisit_if", "result", "evidence", "minutes", "judged_by", "judge_verdict", "judge_evidence", "added", "by"]
     opts = [dict(o, decision=d["id"]) for d in ds for o in d["options"].values()]
     return {"views/decisions.csv": table(dh, ds), "views/options.csv": table(oh, opts)}
 
@@ -605,7 +663,7 @@ def build(rows=ROWS, at=None, write=True):
     if write:
         seal(rows)
     state = fold(log, many)
-    flags = run_checks(log, depths, checks, at, many, load_receipts(rows))
+    flags = run_checks(log, depths, checks, at, many, load_receipts(rows), load_families(rows))
     a = analyse(state, depths, flags, log, many)
     shown = public(state)
     out = {"views/report.md": report_md(shown, a, flags), "index.html": page(shown, a, flags, depths, checks)}
@@ -636,8 +694,9 @@ def main(argv=None):
         p.add_argument("--at", default=None)
         return p
 
-    cmd("open", "decision", ask=1, where=1, area=1, stakes=1, origin=1)
+    cmd("open", "decision", ask=1, where=1, area=1, stakes=1, origin=1, seal=1)
     cmd("option", "decision", "option", label=1, depth=1, evidence=1, result=1, minutes=1, verdict=1, revisit_if=1)
+    cmd("judge", "decision", "option", verdict=1, evidence=1)
     cmd("choose", "decision", "option", why=1)
     cmd("prefer", "decision", "option", why=1, picked_by=1, receipt=1)
     cmd("set", "item", "attr", "value")
@@ -694,13 +753,18 @@ def main(argv=None):
 
     if args.cmd == "open":
         it = "fork:" + args.decision
-        for a in ("ask", "where", "area", "stakes", "origin"):
+        for a in ("ask", "where", "area", "stakes", "origin", "seal"):
             add(it, a, getattr(args, a))
         add(it, "status", "open")
     elif args.cmd == "option":
         it = "fork:%s/%s" % (args.decision, args.option)
         for a in ("label", "depth", "evidence", "result", "minutes", "verdict", "revisit_if"):
             add(it, a, getattr(args, a))
+    elif args.cmd == "judge":
+        it = "fork:%s/%s" % (args.decision, args.option)
+        add(it, "judged_by", args.by)
+        add(it, "judge_verdict", args.verdict)
+        add(it, "judge_evidence", args.evidence)
     elif args.cmd == "choose":
         add("fork:" + args.decision, "chose", args.option)
         add("fork:" + args.decision, "why", args.why)

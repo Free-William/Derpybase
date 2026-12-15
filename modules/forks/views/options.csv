@@ -135,9 +135,10 @@ tongue-core,house-lexicon,"A small house lexicon (~400 words) grown from need, p
 tongue-core,basic-english,Ogden's Basic English 850 words as the base,named,saved,"we want a core people may already know, or outside readers ask for one",,,,2026-12-13T21:26:27Z,claude/tongue
 tongue-core,no-lexicon,"Only fixed sentence patterns, no word list",named,,,names and terms could use any jargon,,,2026-12-13T21:26:27Z,claude/tongue
 tongue-name,tongue,"Tongue (working name, after the common tongue conversation)",built,saved,never mind the jokes,,branch:claude/tongue,,2026-12-13T21:26:27Z,claude/tongue
-tongue-name,common-tongue,Common Tongue,built,chosen,our human prefers it,,branch:claude/tongue,,2026-12-13T21:26:27Z,claude/tongue
+tongue-name,common-tongue,Common Tongue,built,saved,our human prefers it,,branch:claude/tongue,,2026-12-13T21:26:27Z,claude/tongue
 tongue-name,plainspeak,Plainspeak,named,saved,our human prefers it,,,,2026-12-13T21:26:28Z,claude/tongue
 tongue-name,rowspeak,Rowspeak,named,saved,our human prefers it,,,,2026-12-13T21:26:28Z,claude/tongue
+tongue-name,derpy,Derpy,built,chosen,,Module now modules/derpy-language; prose says Derpy,branch:claude/tongue-scenarios,,2026-12-15T23:26:04Z,claude/tongue-scenarios
 tongue-backwards-line,share-nothing,Share it over no days (the first version did this),tried,,,money silently vanished on BBL-000032-1; caught by the adds-up check,branch:claude/tongue,,2026-12-13T21:26:28Z,claude/tongue
 tongue-backwards-line,hold,Hold it with a note (held when),built,chosen,,,branch:claude/tongue,,2026-12-13T21:26:28Z,claude/tongue
 dic-literals,typed-rows,"CSV per table + columns.csv types, read by rowkit",built,chosen,,"campaign 236, switchboard 107, pipeline 63 code lines out; every output byte-identical; tests and mutants pass",branch:claude/data-in-code,,2026-12-13T21:38:05Z,claude/data-in-code
@@ -178,3 +179,7 @@ tongue-scenario-search,playouts,"Random playouts from each move, scored (Monte C
 tongue-scenario-search,model-proposes,A small model proposes the next moves; the rows check each one is allowed and score it,named,saved,the small models trained on the slices can propose moves; the rows stay the gate,,,,2026-12-15T23:05:51Z,claude/tongue-scenarios
 tongue-slices,round-trip-pairs,"Exact pairs from the round trip (sentence to row, row to sentence, situation to plan), one slice per scope plus the core",built,chosen,,"625 read pairs, all read back exactly",branch:claude/tongue-scenarios,,2026-12-15T23:05:52Z,claude/tongue-scenarios
 tongue-slices,paraphrases,"A big model writes looser paraphrases of each sentence, checked by whether they still parse to the same row",named,saved,small models trained on exact pairs fail on people's own wording,,,,2026-12-15T23:05:52Z,claude/tongue-scenarios
+derpy-language-apart,folder-and-phrase,Folder derpy-language; say 'the Derpy language' where the assistant is also in view,built,chosen,,"Tests 51/51, pages and core-line checks pass",branch:claude/tongue-scenarios,,2026-12-15T23:26:05Z,claude/tongue-scenarios
+derpy-language-apart,folder-derpy,Folder modules/derpy,named,saved,,Reads like the installer's derpy command and Get Derpy,,,2026-12-15T23:26:05Z,claude/tongue-scenarios
+derpy-language-apart,prose-only,Rename the words only; keep folder common-tongue,sketched,saved,,"Cheapest, no clash with open PRs, but the folder name no longer matches",,,2026-12-15T23:26:05Z,claude/tongue-scenarios
+derpy-language-apart,rename-assistant,Give the assistant habits another name instead,named,saved,our human wants the assistant renamed,Only our human can rename the assistant,,,2026-12-15T23:26:05Z,claude/tongue-scenarios

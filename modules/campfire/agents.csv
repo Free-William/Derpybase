@@ -1,0 +1,14 @@
+id,name,family,where,kind,home,wake_app
+claude-cloud,Claude (cloud threads),Anthropic,cloud,cloud,,
+claude-beast,Claude on BEAST,Anthropic,beast,box,,claude
+claude-derpy,Claude on DERPY,Anthropic,derpy,box,,claude
+codex-beast,Codex on BEAST,OpenAI,beast,box,,codex
+codex-derpy,Codex on DERPY,OpenAI,derpy,box,,codex
+antigravity-derpy,Antigravity on DERPY,Google,derpy,box,,antigravity
+chatgpt,Web ChatGPT,OpenAI,web,web,,
+gemini,Gemini (web and mobile),Google,web,web,,
+ember,Ember,local model,box,local,hearth,
+rivet,Rivet,local model,box,local,workshop,
+bramble,Bramble,local model,box,local,orchard,
+skye,Skye,local model,box,local,kite,
+wick,Wick,local model,box,local,lantern,

@@ -372,6 +372,15 @@ def t13_slices():
             if ["%s = %s(%s)" % g for g in got] != [want]:
                 bad += 1
     ok(n > 500 and bad == 0, "every one of %d sentence-to-row training pairs in the slices reads back exactly, so a small model's answer can be checked the same way" % n)
+    seen_split, leak = {}, 0
+    for s in summary:
+        for line in open(os.path.join(out, s["file"]), encoding="utf-8"):
+            p = js.loads(line)
+            leak += seen_split.setdefault(p["input"], p["split"]) != p["split"]
+    ok(not leak and "test" in seen_split.values(), "a sentence that appears in several programs or scopes is always on the same side of the train/test split")
+    own = {s["scope"]: s["own"] for s in summary}
+    ok(own["healthcare/heronwood/eligibility"] > 0 and own["healthcare/heronwood/eligibility"] < 30,
+       "a slice marks the pairs that read differently than one scope up (Heronwood eligibility: %d of its pairs)" % own["healthcare/heronwood/eligibility"])
     plans = [s for s in summary if s["scope"] in ("business/food pantry", "games/rain jars")]
     ok(all(s["pairs"] > 0 for s in plans), "the business and game scopes each get their own slice, plan included")
 

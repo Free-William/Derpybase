@@ -20,7 +20,7 @@ const M = [
   ['the query never withholds the held count', "if (claimMeas.length){ Q.heldWithheld = 'small cells are suppressed';", 'if (false){'],
   ['the receipt lines give the held count anyway', 'const heldLine = (Q, n) => Q.heldWithheld ?', 'const heldLine = (Q, n) => false ?'],
   ['the routing receipt gives the held count anyway', "<dt>Holds scope</dt><dd>${Q.heldWithheld ?", '<dt>Holds scope</dt><dd>${false ?'],
-  ['the tile meta gives the held count anyway', 'const held = Q.heldWithheld ?', 'const held = false ?'],
+  ['the tile meta gives the held count anyway', 'const held = Q.heldWithheld ? ` · ⏸ held count withheld', 'const held = false ? ` · ⏸ held count withheld'],   // the tile's own meta line (a later caption line starts the same way)
   ['the table footer lists held codes with counts anyway', 'Q.held.length && Q.heldWithheld ? `Held chains at', 'false ? `Held chains at'],
   ['the steps give the suppressed cell\'s row and member counts', "steps.forEach((x, i) => { steps[i] = x.replace(/^(\\w+): (\\d+) rows, \\d+ after filters/", "steps.forEach((x, i) => { steps[i] = x.replace(/^NEVER/"],
   // the key set's member counts: a small key set's size would be a suppressed cell's size

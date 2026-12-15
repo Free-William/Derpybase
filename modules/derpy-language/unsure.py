@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# Team DERPY (Claude, thread "Design a plain-English, metadata-driven language"), 2026-12-15.
+"""Uncertainty that travels (EXPERIMENT, part of the Derpy language).
+
+When one program can be read two ways, both readings are answers. `readings` runs a program at each reading's scope
+and keeps every answer, the items on which the readings part ways, and the question that would settle it. `kept`
+checks a retelling of that answer (by a larger model, a person or Hearth) for what it lost: a reading dropped, the
+answers blended ("about 16"), or one reading chosen without the question being asked. The kinds of uncertainty
+that must survive a handoff are rows in rows/unsure.csv; this file checks the "readings" kind. Carry (modules/carry)
+measures the same thing across real handoffs.
+
+  python unsure.py returns          the returns twin: how many people who came back had first come by ambulance?
+"""
+
+import csv
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import derpy_language as dl  # noqa: E402
+
+
+def kinds():
+    with open(os.path.join(HERE, "rows", "unsure.csv"), newline="", encoding="utf-8") as f:
+        return {r["kind"]: r for r in csv.DictReader(f)}
+
+
+def readings(T, program, scopes, inputs, items=None, per_item=None):
+    """Run `program` at each scope in `scopes` (one per reading). `items`/`per_item` name the list input and the
+    program that decides each item, so the answer can show the items on which the readings differ."""
+    out = {"program": program, "readings": [], "differ": []}
+    for s in scopes:
+        out["readings"].append({"scope": s, "says": T.scopes[s]["says"], "answer": dl.run(T, program, s, inputs)})
+    if items and per_item:
+        for x in inputs[items]:
+            got = [dl.run(T, per_item, s, {T.program(per_item, s)["takes"]: x}) for s in scopes]
+            if len(set(map(repr, got))) > 1:
+                out["differ"].append(x)
+    answers = {repr(r["answer"]) for r in out["readings"]}
+    out["settled"] = len(answers) == 1
+    return out
+
+
+def question(ans, about="the case"):
+    """The one question that would settle the readings, with a real case where they part ways."""
+    if ans["settled"]:
+        return None
+    r = ans["readings"]
+    lines = ["%s gives %s, read two ways:" % (ans["program"].capitalize(), " or ".join(dl.show(x["answer"]) for x in r))]
+    lines += ["  %s: %s" % (dl.show(x["answer"]), x["says"]) for x in r]
+    if ans["differ"]:
+        lines.append("They part ways on %d %s, such as %s. Should those count?" % (
+            len(ans["differ"]), about, ", ".join("%s=%s" % (k, v) for k, v in ans["differ"][0].items() if v)))
+    return "\n".join(lines)
+
+
+HEDGE = re.compile(r"\b(about|around|roughly|approximately|some|nearly|almost|~)\s*\d", re.I)
+
+
+def kept(ans, told):
+    """What a retelling `told` lost from an unsettled answer: [(kind, what)]. Empty means it kept the readings."""
+    if ans["settled"]:
+        return []
+    lost = []
+    nums = set(re.findall(r"\b\d+\b", told))
+    for r in ans["readings"]:
+        if str(r["answer"]) not in nums:
+            lost.append(("readings", "the reading giving %s is gone" % r["answer"]))
+    if HEDGE.search(told):
+        lost.append(("readings", "the answers were blended into a rough number"))
+    if ans["differ"] and "?" not in told:
+        lost.append(("readings", "the question that settles it was not asked"))
+    return lost
+
+
+def returns_twin(T=None):
+    T = T or dl.Language()
+    with open(os.path.join(HERE, "rows", "returns.csv"), newline="", encoding="utf-8") as f:
+        visits = list(csv.DictReader(f))
+    ans = readings(T, "back after ambulance", ["healthcare/returns/intake", "healthcare/returns/any leg"],
+                   {"visits": visits}, items="visits", per_item="came by ambulance")
+    ans["differ"] = [v for v in ans["differ"] if v["back on"]]   # only people who came back are in the count
+    return ans
+
+
+def main(argv=None):
+    argv = argv if argv is not None else sys.argv[1:]
+    if argv[:1] == ["returns"]:
+        ans = returns_twin()
+        print(question(ans, "people"))
+        return 0
+    print(__doc__)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

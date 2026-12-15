@@ -614,6 +614,128 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 - *end field*: Heronwood's end field is the first day NOT covered.
 - *open ends*: The ways a payer writes 'no last day yet'. Cover with an open end runs to the end of the window.
 
+### member months
+
+At **healthcare > returns > any leg**: The other reading: count every part of the trip to the first visit, such as a move from a care home. For one member and one payer: the months with any covered day, the months whose day 15 is covered, and the covered days in each month. Two rows that cover the same day count it once.
+
+It takes *rows* and gives *months touched* and *middle months* and *days per month*.
+
+1. *cover rows* is those of *rows* for which *counts as cover*.
+2. *day lists* is *covered days of* for each of *cover rows*.
+3. *covered days* is all of *day lists* put together, each one only once.
+4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
+5. *months touched* is the names of the groups in *days by month*, earliest first.
+6. *middle months* is those of *months touched* for which *middle is covered*.
+7. *days per month* is how many there are in each group of *days by month*.
+
+**The words it uses, as they are here:**
+
+*counts as cover* (set at healthcare): A row of a file of who is covered gives cover, unless the file says otherwise.
+
+    1. *answer* is yes, whatever *it* is.
+
+*covered days of* (set at healthcare): Every covered day of one row, inside the window.
+
+    1. *first day* is the first covered day of *it*.
+    2. *last day* is the last covered day of *it*.
+    3. *start* is the later of *first day* and *window start* [here: 2024-01-01].
+    4. *end* is the earlier of *last day* and *window end* [here: 2025-06-30].
+    5. *answer* is every day from *start* to *end*, both of them counted.
+
+*first covered day* (set at healthcare): The day cover starts.
+
+    1. *start text* is the *start field* [set lower down] of *it*.
+    2. *answer* is *start text* read as a day written *date form* [set lower down].
+
+*last covered day* (set at healthcare): The last day of cover, counted in. An open end means the end of the window.
+
+    1. *end text* is the *end field* [set lower down] of *it*.
+    2. *open* is whether *end text* is one of *open ends* [set lower down].
+    3. *end day* is *end text* read as a day written *date form* [set lower down].
+    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+
+*middle is covered* (set at healthcare): The middle day of a month (day 15, set higher up) is one of the covered days.
+
+    1. *middle* is day *middle day* [here: 15] of *it*.
+    2. *answer* is whether *middle* is one of *covered days*.
+
+**Set higher up:**
+
+- *start field* is not set here, set at - (-).
+- *date form* is not set here, set at - (-).
+- *end field* is not set here, set at - (-).
+- *open ends* is not set here, set at - (-).
+- *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
+- *window start* is 2024-01-01, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_start).
+- *middle day* is 15, set at healthcare (R-MM-MID).
+
+**What the names mean here:**
+
+- *rows*: Here: all the rows of one payer's eligibility for one member.
+- *it*: The one thing a program is working on just now.
+- *open ends*: The ways a payer writes 'no last day yet'. Cover with an open end runs to the end of the window.
+
+### member months
+
+At **healthcare > returns > intake**: One reading: count how a person came by what the first desk wrote down. For one member and one payer: the months with any covered day, the months whose day 15 is covered, and the covered days in each month. Two rows that cover the same day count it once.
+
+It takes *rows* and gives *months touched* and *middle months* and *days per month*.
+
+1. *cover rows* is those of *rows* for which *counts as cover*.
+2. *day lists* is *covered days of* for each of *cover rows*.
+3. *covered days* is all of *day lists* put together, each one only once.
+4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
+5. *months touched* is the names of the groups in *days by month*, earliest first.
+6. *middle months* is those of *months touched* for which *middle is covered*.
+7. *days per month* is how many there are in each group of *days by month*.
+
+**The words it uses, as they are here:**
+
+*counts as cover* (set at healthcare): A row of a file of who is covered gives cover, unless the file says otherwise.
+
+    1. *answer* is yes, whatever *it* is.
+
+*covered days of* (set at healthcare): Every covered day of one row, inside the window.
+
+    1. *first day* is the first covered day of *it*.
+    2. *last day* is the last covered day of *it*.
+    3. *start* is the later of *first day* and *window start* [here: 2024-01-01].
+    4. *end* is the earlier of *last day* and *window end* [here: 2025-06-30].
+    5. *answer* is every day from *start* to *end*, both of them counted.
+
+*first covered day* (set at healthcare): The day cover starts.
+
+    1. *start text* is the *start field* [set lower down] of *it*.
+    2. *answer* is *start text* read as a day written *date form* [set lower down].
+
+*last covered day* (set at healthcare): The last day of cover, counted in. An open end means the end of the window.
+
+    1. *end text* is the *end field* [set lower down] of *it*.
+    2. *open* is whether *end text* is one of *open ends* [set lower down].
+    3. *end day* is *end text* read as a day written *date form* [set lower down].
+    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+
+*middle is covered* (set at healthcare): The middle day of a month (day 15, set higher up) is one of the covered days.
+
+    1. *middle* is day *middle day* [here: 15] of *it*.
+    2. *answer* is whether *middle* is one of *covered days*.
+
+**Set higher up:**
+
+- *start field* is not set here, set at - (-).
+- *date form* is not set here, set at - (-).
+- *end field* is not set here, set at - (-).
+- *open ends* is not set here, set at - (-).
+- *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
+- *window start* is 2024-01-01, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_start).
+- *middle day* is 15, set at healthcare (R-MM-MID).
+
+**What the names mean here:**
+
+- *rows*: Here: all the rows of one payer's eligibility for one member.
+- *it*: The one thing a program is working on just now.
+- *open ends*: The ways a payer writes 'no last day yet'. Cover with an open end runs to the end of the window.
+
 ### middle is covered
 
 At **healthcare**: Care paid for by health plans: who was covered, when, and what was paid. The middle day of a month (day 15, set higher up) is one of the covered days.
@@ -939,6 +1061,94 @@ It takes *line* and gives *answer*.
 
 - *line*: Here: one of the claim lines.
 
+### stay money by month
+
+At **healthcare > returns > any leg**: The other reading: count every part of the trip to the first visit, such as a move from a care home. Money paid for a line of care that runs over more than one month, shared out to each month by its days.
+
+It takes *line* and gives *answer*.
+
+1. *parts* is the days and money of *line*.
+2. *amount* is the "amount" of *parts*.
+3. *days per month* is the "days per month" of *parts*.
+4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+5. *to* is the "to" of *parts*.
+6. *from* is the "from" of *parts*.
+7. *backwards* is whether *to* is before *from*.
+8. *answer* is *shared*, but held with the note "last day before first day" when *backwards*.
+
+**The words it uses, as they are here:**
+
+*line days and money* (set at healthcare): Read one line of care: its money in cents and how many of its days fall in each month.
+
+    1. *from text* is the *from field* [set lower down] of *line*.
+    2. *to text* is the *to field* [set lower down] of *line*.
+    3. *amount text* is the *amount field* [set lower down] of *line*.
+    4. *from* is *from text* read as a day written *date form* [set lower down].
+    5. *to* is *to text* read as a day written *date form* [set lower down].
+    6. *amount* is *amount text* read as money in cents.
+    7. *days per month* is the days in each month from *from* to *to*.
+
+*days in each month* (set at calendar): How many days from one day to another fall in each month, counting both ends.
+
+    1. *days* is every day from *from* to *to*, both of them counted.
+    2. *days by month* is *days* put into groups by *month of*, earliest group first.
+    3. *answer* is how many there are in each group of *days by month*.
+
+**Set higher up:**
+
+- *from field* is not set here, set at - (-).
+- *to field* is not set here, set at - (-).
+- *amount field* is not set here, set at - (-).
+- *date form* is not set here, set at - (-).
+
+**What the names mean here:**
+
+- *line*: Here: one of the claim lines.
+
+### stay money by month
+
+At **healthcare > returns > intake**: One reading: count how a person came by what the first desk wrote down. Money paid for a line of care that runs over more than one month, shared out to each month by its days.
+
+It takes *line* and gives *answer*.
+
+1. *parts* is the days and money of *line*.
+2. *amount* is the "amount" of *parts*.
+3. *days per month* is the "days per month" of *parts*.
+4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+5. *to* is the "to" of *parts*.
+6. *from* is the "from" of *parts*.
+7. *backwards* is whether *to* is before *from*.
+8. *answer* is *shared*, but held with the note "last day before first day" when *backwards*.
+
+**The words it uses, as they are here:**
+
+*line days and money* (set at healthcare): Read one line of care: its money in cents and how many of its days fall in each month.
+
+    1. *from text* is the *from field* [set lower down] of *line*.
+    2. *to text* is the *to field* [set lower down] of *line*.
+    3. *amount text* is the *amount field* [set lower down] of *line*.
+    4. *from* is *from text* read as a day written *date form* [set lower down].
+    5. *to* is *to text* read as a day written *date form* [set lower down].
+    6. *amount* is *amount text* read as money in cents.
+    7. *days per month* is the days in each month from *from* to *to*.
+
+*days in each month* (set at calendar): How many days from one day to another fall in each month, counting both ends.
+
+    1. *days* is every day from *from* to *to*, both of them counted.
+    2. *days by month* is *days* put into groups by *month of*, earliest group first.
+    3. *answer* is how many there are in each group of *days by month*.
+
+**Set higher up:**
+
+- *from field* is not set here, set at - (-).
+- *to field* is not set here, set at - (-).
+- *amount field* is not set here, set at - (-).
+- *date form* is not set here, set at - (-).
+
+**What the names mean here:**
+
+- *line*: Here: one of the claim lines.
+
 ### stay money to first month
 
 At **healthcare**: Care paid for by health plans: who was covered, when, and what was paid. All the money of a line goes to the month it starts in.
@@ -1252,3 +1462,74 @@ It takes *state* and gives *answer*.
 **Set higher up:**
 
 - *rain wanted* is 4, set at games/rain jars (invented for the scenarios test).
+
+### back after ambulance
+
+At **healthcare > returns**: People who came back for care soon after a first visit, and how they came the first time. Count each person once.
+
+It takes *visits* and gives *answer*.
+
+1. *back* is those of *visits* for which *came back*.
+2. *by ambulance* is those of *back* for which *came by ambulance*.
+3. *people* is *person of* for each of *by ambulance*.
+4. *each person* is *people*, each one only once, earliest first.
+5. *answer* is how many there are in *each person*.
+
+**The words it uses, as they are here:**
+
+*came back* (set at healthcare/returns): Yes when a later visit is written down for the same person.
+
+    1. *back on* is the "back on" of *visit*.
+    2. *none* is whether *back on* is empty.
+    3. *answer* is the opposite of *none*.
+
+*person of* (set at healthcare/returns): Who the visit was for.
+
+    1. *answer* is the "person" of *visit*.
+
+**What the names mean here:**
+
+- *visits*: Times people came for care.
+- *visit*: One time a person came for care.
+
+### came back
+
+At **healthcare > returns**: People who came back for care soon after a first visit, and how they came the first time. Yes when a later visit is written down for the same person.
+
+It takes *visit* and gives *answer*.
+
+1. *back on* is the "back on" of *visit*.
+2. *none* is whether *back on* is empty.
+3. *answer* is the opposite of *none*.
+
+**What the names mean here:**
+
+- *visit*: One time a person came for care.
+
+### person of
+
+At **healthcare > returns**: People who came back for care soon after a first visit, and how they came the first time. Who the visit was for.
+
+It takes *visit* and gives *answer*.
+
+1. *answer* is the "person" of *visit*.
+
+**What the names mean here:**
+
+- *visit*: One time a person came for care.
+
+### came by ambulance
+
+At **healthcare > returns > any leg**: The other reading: count every part of the trip to the first visit, such as a move from a care home. Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.
+
+It takes *visit* and gives *answer*.
+
+1. *how* is the "intake" of *visit*.
+2. *first leg* is the "earlier leg" of *visit*.
+3. *at desk* is whether *how* is "ambulance".
+4. *before* is whether *first leg* is "ambulance".
+5. *answer* is *at desk* when *at desk*, and if not, *before*.
+
+**What the names mean here:**
+
+- *visit*: One time a person came for care.

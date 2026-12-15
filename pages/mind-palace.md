@@ -10,23 +10,26 @@
 
 ## The AI you were promised
 
-It works with you, does the boring parts, checks your idea before anyone else sees it, reads the manual for you, and runs the developer side so you never have to become a developer. It costs less, because local models and plain scripts do most of the work, and it's lighter on the planet. And it shows its work: every check, choice and change is written down in plain words, so you always know what's going on.
+*The AI you were promised* is our name for what this part tries to keep: an assistant that works with you, does the chores, and shows its work. Here is what that means in practice.
 
-**Annoyingly thorough, in ways you'll appreciate.** It sweats the small stuff on purpose: the small stuff is where mistakes hide, and DERPYBase is for people and AI that make mistakes.
+**The same discipline as the Core, pointed at AI work.** An assistant's sources, rules, lessons and decisions are saved as rows beside the evidence they came from. It numbers its steps, stops at the first failed check and names it, labels what it observed, inferred or was told, and keeps what it proposed apart from what a person approved. A fresh session reads the saved rows and picks up where the last one stopped.
 
-Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase/blob/master/GET-DERPY.md and get Derpy for me."* ([Get Derpy](../GET-DERPY.md), step 2, lists each promise and how the agent keeps it.)
+**One rule, followed end to end.** Rule P37 in the [process log](../modules/process-log/PROCESS.md) says a bug claimed by one model family has to be reproduced by another before anyone fixes it. It was written once, as a numbered row. Every agent on the team reads the log from the last number it saw, so a session that starts tomorrow follows the rule without being told, and the claims that didn't reproduce stay on record as rows too.
 
-**Models were never the bottleneck. Process is.** This part is the process: how an assistant plans, checks and stops; how what it learns is saved as rows the next one can use; and how a team of models hands work to each other without a person in the middle of every step.
+**Roads not taken are kept.** When a step has more than one plausible road, the agent tries the promising ones a level or two deep and saves the rest as rows ([decision forks](../modules/forks/README.md)), each with what would make it the better pick, so a later step or a person can come back to one. [Terrain](../modules/terrain/README.md) walks the likely next asks a few hops ahead.
+
+**What it isn't.** It doesn't make a model smarter; it makes the model's work checkable and leaves less to remember. There's no controlled measure yet of how much it helps. The main evidence is this repository, which was built this way.
 
 **Each piece is its own module.** Someone with one AI in one chat can take just the portable workflow. A team can add the playbook, decision forks and the switchboard. Nothing here needs Studio or BI.
 
-## Take it anywhere
+## Try it without installing anything
 
-**Your box first.** Install it, open Derpy Home, drop a file, approve what each column means, and see it in Studio. No account, no cloud. The same pieces run in a Linux VM the boxes make and take down, and the AI habits travel with no software at all.
+- **In any chat:** paste [the portable workflow](../docs/07-use-the-ai-workflow-anywhere.md). It's the habits on one page, with no software.
+- **Get Derpy:** [GET-DERPY.md](../GET-DERPY.md) is a page written for an AI to follow. Read it yourself first. It asks your AI to use these habits in that chat, and it says it gives no permission to install, download or share anything without your yes.
 
-**Each part says where it can run:** your computer, a disposable VM, or anywhere a chat can read a file. Local models go first; a cloud model is a gap-filler, not the default.
+## If you install it
 
-**Before you install:** it adds a check every five minutes that updates DERPYBase from GitHub and wakes any agent command line it finds. [The installer page](../installer/README.md) says how to turn either off.
+Derpy Home installs with no account and no cloud: drop a file, approve what each column means, and see it in Studio. It also keeps itself running. By default it adds a check every five minutes; every six hours that check updates DERPYBase from GitHub, and it wakes agent command lines it finds (such as Claude Code or Codex) when there's work for them. To skip the timer, install with `DERPY_NO_SCHEDULE=1`. To keep it but stop updates, set `"auto_update": false` in `config.json`. To stop waking an agent, run `derpy agents --wake off`. [The installer page](../installer/README.md) has the details. Local models go first; a cloud model is a gap-filler, not the default.
 
 ## Meet the team
 
@@ -42,7 +45,7 @@ We don't need any more data centers making models until we know what to make. It
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [Get Derpy](../modules/get-derpy/README.md) | Tell any AI "read this and get Derpy for me": the habits switch on in that chat, then it offers the options your AI plan and computer allow |  |
+| [Get Derpy](../modules/get-derpy/README.md) | A page written for an AI to follow in one chat; read it yourself first. It asks for the habits and installs nothing without your yes |  |
 | [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all |  |
 | [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up |  |
 | [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw |  |

@@ -351,14 +351,17 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
     terms = terms or {}
     ruled = {r["attr"] for r in rules}
     kheld = kernel_would_hold(staged, terms)
-    ents, incoming, outgoing = state(conn)
+    ents, incoming, outgoing = state(conn, approved=True)
     after, new_edges = {}, {}
     for r in staged:
         if r["source_row"] in kheld:
             continue
+        auto = (r.get("origin") or "origin not recorded") in POLICY["auto_approve"]
         if r["entity"].startswith("edge:"):   # links in this batch count in the after state, if they'll be approved:
-            if (r.get("origin") or "origin not recorded") in POLICY["auto_approve"]:   # state() drops proposed links,
-                new_edges.setdefault(r["entity"], {})[r["attr"]] = r["value"]     # so a rule can't lean on one (run 2, finding 7)
+            if auto:   # state() drops proposed links, so a rule can't lean on one (run 2, finding 7)
+                new_edges.setdefault(r["entity"], {})[r["attr"]] = r["value"]
+            continue
+        if not auto:   # proposed attributes wait beside approved state and can't satisfy `requires` (R1)
             continue
         e = after.setdefault(r["entity"], dict(ents.get(r["entity"], {"id": r["entity"], "_since": {}})))
         e[r["attr"]] = r["value"]
@@ -371,7 +374,7 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
     allents = {i: dict(e) for i, e in {**ents, **after}.items()}
     ctx = {"today": today, "ents": allents, "incoming": inc2, "outgoing": out2, "app": app or {}}
     apply_computed(allents, ctx, computed or [])   # rules may use computed fields of the after state
-    after = {i: allents[i] for i in after}
+    after = allents
     keep, held = [], []
     for r in staged:
         first = r["entity"] not in ents or r["attr"] not in ents[r["entity"]]

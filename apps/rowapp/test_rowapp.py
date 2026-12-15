@@ -298,6 +298,43 @@ def blind_review():
     check(any(r["source_row"] == "s4" for r, _w in held), "run 2.7: a proposed (inferred) link can't satisfy a rule in its own batch")
     _keep, held = rowapp.transition_gate(conn, staged("observed"), rules, "2099-01-01", terms)
     check(not any(r["source_row"] == "s4" for r, _w in held), "run 2.7, positive control: an approved link in the batch does")
+
+    # R1 (P37): proposed attributes (same-batch or prior-stored) can't satisfy `requires`, matching proposed links
+    k = rowapp.k
+    c_r1 = k.connect()
+    k.stage(c_r1, "d", [
+        dict(source_row="t1", entity="term:status", attr="meaning", value="status", source="s", origin="supplied"),
+        dict(source_row="t2", entity="term:status", attr="type", value="code", source="s", origin="supplied"),
+        dict(source_row="t3", entity="term:status", attr="allowed", value="open|closed", source="s", origin="supplied"),
+        dict(source_row="t4", entity="term:resolution", attr="meaning", value="resolution", source="s", origin="supplied"),
+        dict(source_row="t5", entity="term:resolution", attr="type", value="text", source="s", origin="supplied"),
+    ])
+    k.admit(c_r1, "d", "2026-01-01T00:00Z", rowapp.POLICY)
+    k.stage(c_r1, "b1", [dict(source_row="r1", entity="t:1", attr="status", value="open", source="s", origin="supplied")])
+    k.admit(c_r1, "b1", "2026-01-02T00:00Z", rowapp.POLICY)
+    r1_rules = [{"attr": "status", "from": "open", "to": "closed", "requires": 'resolution != ""', "mode": "", "message": "needs resolution"}]
+    r1_terms = {"status": {"type": "code", "allowed": "open|closed"}, "resolution": {"type": "text"}}
+    _k1, h1 = rowapp.transition_gate(c_r1, [
+        dict(source_row="r2", entity="t:1", attr="resolution", value="ai guess", source="s", origin="inferred", valid_from=None, learned_at="2026-01-03T00:00Z"),
+        dict(source_row="r3", entity="t:1", attr="status", value="closed", source="s", origin="supplied", valid_from=None, learned_at="2026-01-03T00:00Z"),
+    ], r1_rules, "2026-01-03", r1_terms)
+    check(any(r["source_row"] == "r3" for r, _w in h1), "R1: a same-batch proposed (inferred) attribute can't satisfy requires")
+    _k2, h2 = rowapp.transition_gate(c_r1, [
+        dict(source_row="r2", entity="t:1", attr="resolution", value="confirmed fix", source="s", origin="supplied", valid_from=None, learned_at="2026-01-03T00:00Z"),
+        dict(source_row="r3", entity="t:1", attr="status", value="closed", source="s", origin="supplied", valid_from=None, learned_at="2026-01-03T00:00Z"),
+    ], r1_rules, "2026-01-03", r1_terms)
+    check(not any(r["source_row"] == "r3" for r, _w in h2), "R1, positive control: an approved attribute in the batch satisfies requires")
+    k.stage(c_r1, "b2", [dict(source_row="r4", entity="t:1", attr="resolution", value="prior guess", source="s", origin="inferred")])
+    k.admit(c_r1, "b2", "2026-01-03T00:00Z", rowapp.POLICY)
+    _k3, h3 = rowapp.transition_gate(c_r1, [
+        dict(source_row="r5", entity="t:1", attr="status", value="closed", source="s", origin="supplied", valid_from=None, learned_at="2026-01-04T00:00Z"),
+    ], r1_rules, "2026-01-04", r1_terms)
+    check(any(r["source_row"] == "r5" for r, _w in h3), "R1: a prior-stored proposed attribute can't satisfy requires")
+    k.approve(c_r1, "t:1", "reviewer", "D-R1", "2026-01-04T00:00Z")
+    _k4, h4 = rowapp.transition_gate(c_r1, [
+        dict(source_row="r6", entity="t:1", attr="status", value="closed", source="s", origin="supplied", valid_from=None, learned_at="2026-01-05T00:00Z"),
+    ], r1_rules, "2026-01-05", r1_terms)
+    check(not any(r["source_row"] == "r6" for r, _w in h4), "R1, positive control: once approved, the stored attribute satisfies requires")
     tmp = tempfile.mkdtemp()
     shutil.copytree(pack, os.path.join(tmp, "p"))
     with open(os.path.join(tmp, "p", "docs.csv"), "w", encoding="utf-8") as fh:

@@ -39,7 +39,7 @@ A cloud agent (Claude through Remote Control or computer use) reaches the PC **t
 
 ## Three views over the same event rows
 
-Open [`views/door.html`](views/door.html) (one file, works offline). Everything on it comes from the rows and a challenge replay.
+Open [`views/door.html`](views/door.html) (one file, works offline, a challenge replay), or `/door` on Derpy Home for this PC live. Everything on it comes from the rows.
 
 | View | What it shows |
 |---|---|
@@ -81,7 +81,7 @@ The door's host folder must not be mounted into any agent's container; each agen
 
 1. **The pass is signed on the box, not on the owner's phone.** It's an HMAC with a key in the door's host folder. The owner's phone passkey (modules/approvals, PR 107, still open) is the saved fork for when that lands. Anyone with admin rights on the PC can read that key; the door protects against agents in containers, not against the PC's own administrator.
 2. **Pilot steps are shown, not enforced.** Remote Control and computer use have their own approvals; the door only draws what the pilot reports.
-3. **The page is a replay.** On a box, Home would read the live `events.csv` and its Stop button would call `door.py stop`; that wiring, Home's panel and the installer's profile question aren't built yet.
+3. **Derpy Home shows it live** at `/door` (Home's own token, like every Home page): it reads this PC's door rows (offer, events, and receipts with paths for the owner only), and its Stop button calls the door. The door's host folder is `<Derpy home>/door`, outside the workspace, so no sandbox mounts it. Not built yet: the installer's profile question and a Home tile that links to `/door`; Home reaching `modules/door` is a core-to-module link like its others.
 4. **No real Windows run yet.** Windows `rename` refuses to overwrite and `os.link` works on NTFS, but neither has been exercised on DERPY or BEAST.
 5. Not reviewed by another model family yet.
 

@@ -58,7 +58,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     return out; }, o);
 
   // a real mouse click at a point inside the shape's fill (a donut's box centre is its hole)
-  const clickShape = async sel => { const pt = await p.evaluate(sel => { const el = document.querySelector(sel); el.scrollIntoView({block: 'center'}); const bb = el.getBBox(), m = el.getScreenCTM();
+  // a person clicks a shape once it has stopped moving: let the page's finite transitions settle first (the donut
+  // re-renders after Escape, and a point taken mid-transition sometimes missed the slice; 1 run in 8, 12-14)
+  const settle = () => p.evaluate(() => Promise.race([Promise.all(document.getAnimations()
+    .filter(a => { const t = a.effect && a.effect.getComputedTiming(); return t && isFinite(t.endTime); })
+    .map(a => a.finished.catch(() => null))), new Promise(r => setTimeout(r, 2000))]));
+  const clickShape = async sel => { await settle(); const pt = await p.evaluate(sel => { const el = document.querySelector(sel); el.scrollIntoView({block: 'center'}); const bb = el.getBBox(), m = el.getScreenCTM();
       for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++){ const x = bb.x + bb.width * i / 12, y = bb.y + bb.height * j / 12; const q = new DOMPoint(x, y);
         if (el.isPointInFill(q)){ const s = q.matrixTransform(m); if (document.elementFromPoint(s.x, s.y) === el) return {x: s.x, y: s.y}; } } return null; }, sel);
     if (!pt) throw new Error('no clickable point in ' + sel); await p.mouse.click(pt.x, pt.y); };

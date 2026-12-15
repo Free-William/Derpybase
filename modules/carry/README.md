@@ -15,6 +15,10 @@ Programming languages, specs, SQL, prompts, briefs and our own rows are all atte
 | `rows/forms.csv` | the ways of sending, what each suits and what it costs |
 | `rows/receivers.csv` | engine, small model, frontier model, person, next session: what each needs and whether it meanders |
 | `rows/seams.csv` | the 22 "this into that" points we already have, the form each uses today, its check and its gap |
+| `rows/elements.csv` | the kinds of conversational element (claim, focus, correction, sayback, branch, dead-end, gain-offer, pick...) and how each moves the journey |
+| `rows/packet_fields.csv` | the fields of a thought packet: question, pull, confidence, open branches, dead ends, taste, unsure, trail |
+| `conversations/<id>/elements.csv` | a conversation broken into elements, each naming the one it answers |
+| `packets/<id>.csv` | a thought packet built from a trail |
 | `rows/trials.csv` | one row per trial, with when the key was sealed and the bias |
 | `rows/checks.csv` | C1-C4 |
 | `trials/<id>/` | `key.csv` + `key.sha256`, the forms sent, `ask.md`, verbatim replies, `landed.csv`, `gains.csv`, `modes.csv` |
@@ -37,6 +41,17 @@ Bias, said plainly: one Opus session drew the key and the map, so the map was wr
 
 Chosen as a decision fork (`fork:carry-form`): send the person's raw words cited, with a map beside them, and never a spec alone for a cloud or a territory.
 
+
+## Rounds two and three (t2, t3, same day)
+
+Will picked **correction trails** and **thought packets** as the main ideas, and human conversations only **once broken into basic elements an AI can follow and branch off**. So today's conversation became 23 elements (`conversations/c1`), and a packet was built from them (`packets/p1.csv`).
+
+**t2, retell the journey:** the element trail (572 words) landed as fully as the whole transcript (975 words): 100% and 94% vs 100%. The packet (199 words) landed 71% and **made up a journey that never happened**. A packet is a state, not a path; it needs its trail beside it.
+
+**t3, predict Will's next turn** from the record cut just before it: every receiver got that he'd pick the correction trail. None predicted his condition on conversations. The transcript did best (55% vs 27-41%), probably because his own voice carries more than the labels do. One turn and three receivers is an anecdote, not a rate.
+
+What t3 suggests: **the sender's corrections are the elements a receiver can't infer.** They are the most information-dense part of a conversation, which is why a correction trail is worth carrying. A trail that keeps the corrections lets the next receiver follow the same journey and branch off it instead of guessing.
+
 ## Status
 
-Proposed. First pass, one trial. The seam inventory was drawn from project memory and the repository by one session and isn't checked by a second.
+Proposed. First pass, three trials. The seam inventory was drawn from project memory and the repository by one session and isn't checked by a second.

@@ -128,9 +128,25 @@ const GOOD = {title: 'Where the money goes', tiles: [
     check('misplaced fields are moved and the tile builds', t.length === 1 && sp && sp.rows.join() === 'payer' && sp.vals.join() === 'paid', sp);
     check('the move is said in the log', /moved Paid amount.* to the numbers/.test(l) && /moved Payer to the categories/.test(l), l.slice(0, 500)); }
 
+  // 4b2. shelf aliases (categories / measures from contract.csv) normalize cleanly and prompt names both shelves
+  check('prompt labels rows as categories and vals as measures', /rows \(categories\) and vals \(measures\)/.test(sys));
+  p.reply = r => r.fulfill(oa('Here is a plan using {payer} and {paid}:\n' + '{"title": "Aliases", "tiles": [{"title": "Paid by payer", "categories": ["payer"], "measures": ["paid"], "viz": "bars", "why": "Money by insurer.",}],}'));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'paid by payer');
+  { const t = await titles(p), l = await logText(p), sp = await p.evaluate(() => state.dash[0] && {rows: state.dash[0].rows, vals: state.dash[0].vals});
+    check('categories/measures aliases and prose braces + trailing commas build the tile', t.length === 1 && sp && sp.rows.join() === 'payer' && sp.vals.join() === 'paid', {t, sp, l: l.slice(0, 400)});
+    check('alias normalization is noted in the log', /read categories as the categories shelf/i.test(l) && /read measures as the measures shelf/i.test(l), l.slice(0, 500)); }
+
+  // 4b3. an empty silent plan (tiles: [], no refusals) is held by shape and falls back instead of leaving a blank board
+  p.reply = r => r.fulfill(oa(JSON.stringify({title: 'Nothing', tiles: [], refusals: []})));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'cost overview');
+  { const t = await titles(p), l = await logText(p);
+    check('empty silent plan falls back to rules instead of blank board', t.length > 0 && /wasn't a plan Studio can read/.test(l), {t, l: l.slice(0, 300)}); }
+
   // 4c. the model name isn't installed (Ollama reads llama3.2 as llama3.2:latest): Studio reads /models and uses the closest chat model
   p.reply = r => { const u = r.request().url();
-    if (/\/models$/.test(u)) return r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({data: [{id: 'nomic-embed-text:latest'}, {id: 'llama3.2:3b'}, {id: 'gemma3:4b'}]})});
+    if (/\/models$/.test(u)) return r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({data: [{id: 'nomic-embed-text:latest'}, {id: 'paraphrase-multilingual:latest'}, {id: 'llama3.2:3b'}, {id: 'gemma3:4b'}]})});
     const m = JSON.parse(r.request().postData() || '{}').model;
     if (m === 'llama3.2:3b') return r.fulfill(oa(JSON.stringify(GOOD)));
     return r.fulfill({status: 404, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({error: {message: `model '${m}' not found`}})}); };
@@ -139,13 +155,22 @@ const GOOD = {title: 'Where the money goes', tiles: [
   { const t = await titles(p), l = await logText(p), sent = p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-2).map(c => JSON.parse(c.body).model);
     check('closest installed model used', t.includes('PMPM by payer') && sent.join() === 'llama3.2,llama3.2:3b', sent);
     check('the swap is said in the log', /llama3\.2 isn't installed, so Studio used llama3\.2:3b/i.test(l), l.slice(0, 400));
-    check('an embedding model is never picked', !sent.includes('nomic-embed-text:latest')); }
+    check('an embedding model is never picked', !sent.includes('nomic-embed-text:latest') && !sent.includes('paraphrase-multilingual:latest')); }
   await p.click('#aiwho');
   await p.waitForFunction(() => document.querySelectorAll('#ai_ml option').length > 0, null, {timeout: 5000}).catch(() => {});
   check('Model box offers the installed chat models', (await p.$$eval('#ai_ml option', os => os.map(o => o.value))).join() === 'llama3.2:3b,gemma3:4b');
   await p.click('#ai_t'); await p.waitForSelector('#ai_s.good, #ai_s.bad');
   check('Test names the installed models when the name is wrong', /isn't installed\. This server has: llama3\.2:3b, gemma3:4b/.test(await p.textContent('#ai_s')), await p.textContent('#ai_s'));
   await p.keyboard.press('Escape');
+
+  // 4d. empty local model reads /models first instead of failing with "model is required"
+  await use(p, {provider: 'ollama', model: ''});
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'where does the money go?');
+  { const t = await titles(p), l = await logText(p), last = JSON.parse(p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-1)[0].body);
+    check('empty local model reads /models and skips embedding models', t.includes('PMPM by payer') && last.model === 'llama3.2:3b', {t, model: last.model});
+    check('log notes the /models pick', /No model was set, so Studio used llama3\.2:3b from \/models/.test(l), l.slice(0, 400)); }
+  await use(p, {provider: 'ollama', model: 'llama3.2'});
 
   // 5. an unreadable reply falls back to the rules, and says so
   p.reply = r => r.fulfill(oa('I think you should look at costs by payer.'));

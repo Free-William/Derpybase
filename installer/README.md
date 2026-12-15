@@ -22,6 +22,8 @@ It asks two questions (both have sensible defaults, so pressing Return all the w
 
 ![Derpy says hello, then members.csv is planned: one proposed meaning per column and nothing loads. The first approve is stopped because five meanings are still first drafts; the second loads the rows and offers Studio and exports.](../docs/images/derpy-home.gif)
 
+**What it leaves running.** The install adds one check that runs every five minutes while you're signed in (Task Scheduler, launchd or cron, no administrator needed). Every six hours it asks GitHub for the newest commit of the branch you installed from and, if there is one, updates in the background; set `"auto_update": false` in `config.json` in the DERPYBase folder to stop that, or install with `DERPY_NO_SCHEDULE=1` to skip the timer altogether. The same check wakes any agent command line it finds on this computer (Claude Code, Codex and the others in [`agent-apps.csv`](agent-apps.csv)) when there's news for it; `derpy agents --wake off` stops one.
+
 ## Rather have your AI agent do it?
 
 Tell Codex (in the ChatGPT app), Antigravity or Claude: *"Read installer/FOR-AGENTS.md from github.com/Free-William/Derpybase and do what it says on this computer."* [That page](FOR-AGENTS.md) is the whole job: the install asks the agent nothing, starts Derpy Home in the background so the agent's shell comes straight back, and ends with three lines for it to tell you. Your agent app will ask you once before it runs the installer, because the installer writes outside the agent's folder. That's the one approval it needs.

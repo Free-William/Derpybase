@@ -15,3 +15,6 @@ business,,"Work done to keep a group, a shop or a team going: money, people and 
 business/food pantry,,"A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open.",invented for the scenarios test
 games,,"Games and puzzles: a state, the moves you may make, and a goal.",modules/derpy-language scenarios
 games/rain jars,,A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks.,"the classic two-jar puzzle, retold for world #2"
+healthcare/returns,,"People who came back for care soon after a first visit, and how they came the first time.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns/intake,,One reading: count how a person came by what the first desk wrote down.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns/any leg,,"The other reading: count every part of the trip to the first visit, such as a move from a care home.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"

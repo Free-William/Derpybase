@@ -144,12 +144,23 @@ Six core words were added for this: plus, minus, times, smaller of, at least, an
 
 Not yet: no model has been trained on the slices. Pairs in a person's own looser wording are a saved fork option (`tongue-slices/paraphrases`). The scenarios are small enough to search completely; bigger games would need playouts or a model proposing moves, both saved fork options in `tongue-scenario-search`.
 
+## Uncertainty that travels
+
+Will asked (through ChatGPT, 2026-12-15) whether Derpy can carry what a small model knew, doubted or couldn't judge all the way up to a large model and back. The language side starts here; [Carry](https://github.com/Free-William/Derpybase/pull/359) measures what survives real handoffs.
+
+- [`rows/unsure.csv`](rows/unsure.csv) lists six kinds of uncertainty and, for each, what a receiver must keep and how it usually gets lost: *missing* (never zero), *cannot judge* (not the same as missing), *disagree*, *readings*, *late fix* and *worked out*.
+- [`unsure.py`](unsure.py) checks the *readings* kind. It runs one program at each reading's scope and keeps every answer, the items where they part ways, and the question that settles it. `kept()` checks a retelling and names what it lost.
+- The test case is a synthetic twin ([`rows/returns.csv`](rows/returns.csv), invented) of ChatGPT's triage example: *how many people who came back had first come by ambulance?* `back after ambulance` gives 14 at `healthcare/returns/intake` (what the first desk wrote) and 19 at `healthcare/returns/any leg` (counting an ambulance move from a care home). Five people part the readings. An independent count straight from the CSV agrees. A retelling that says "about 16", or says 19 without asking, is caught.
+
+Not yet: the other five kinds have rows but no checker; once a person picks a reading, the pick isn't yet carried back through `did_you_mean` look-back to earlier answers; and no model has been run on it (ChatGPT's runs A and B, a plain model against one given a Derpy context pack, are the next step).
+
 ## Try it
 
 ```
 python modules/derpy-language/derpy_language.py explain "stay money by month" --scope "healthcare/east calder/claim lines"
 python modules/derpy-language/derpy_language.py distinguish "stay money by month" "stay money to first month" --scope "healthcare/bluebonnet/claim lines" --space lines
 python modules/derpy-language/derpy_language.py nests
+python modules/derpy-language/unsure.py returns
 python modules/derpy-language/derpy_language.py check
 python modules/derpy-language/test_derpy_language.py
 ```

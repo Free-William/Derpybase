@@ -1342,3 +1342,25 @@ at,by,item,attr,value
 2026-12-15T23:26:08Z,claude/tongue-scenarios,fork:derpy-language-apart/rename-assistant,verdict,saved
 2026-12-15T23:26:08Z,claude/tongue-scenarios,fork:derpy-language-apart/rename-assistant,revisit_if,our human wants the assistant renamed
 2026-12-15T23:26:08Z,claude/tongue-scenarios,fork:tongue-name/common-tongue,verdict,saved
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,ask,How does an answer read two ways travel to a larger model and back?
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,where,branch:claude/tongue-scenarios
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,area,tongue
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,stakes,reversible
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,status,open
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/both-answers,label,"Keep every reading's answer, the cases where they part, and the settling question"
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/both-answers,depth,built
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/both-answers,evidence,branch:claude/tongue-scenarios
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/both-answers,result,"14 or 19, 5 people; 'about 16' caught"
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/one-answer-and-note,label,One answer plus a note that another reading exists
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/one-answer-and-note,depth,sketched
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/one-answer-and-note,result,The note is what gets dropped in a retelling
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,label,"A reason field on held answers first (missing vs cannot judge), before new words"
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,depth,named
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,result,"ChatGPT's suggestion; kinds are rows now, no checker yet"
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,chose,both-answers
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,why,Nothing to drop: the retelling is checked against the answers themselves
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure,status,chosen
+2026-12-15T23:28:08Z,claude/tongue-scenarios,fork:tongue-unsure/both-answers,verdict,chosen
+2026-12-15T23:28:09Z,claude/tongue-scenarios,fork:tongue-unsure/one-answer-and-note,verdict,saved
+2026-12-15T23:28:09Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,verdict,saved
+2026-12-15T23:28:09Z,claude/tongue-scenarios,fork:tongue-unsure/reason-field,revisit_if,the cannot-judge checker is built

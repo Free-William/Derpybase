@@ -112,3 +112,19 @@ pour small into big,games/rain jars,7,poured,with,"state|""small""|from left"
 pour small into big,games/rain jars,8,answer,with,"poured|""big""|to now"
 rain measured,games/rain jars,1,big,field,"state|""big"""
 rain measured,games/rain jars,2,answer,is,big|@rain wanted
+came back,healthcare/returns,1,back on,field,"visit|""back on"""
+came back,healthcare/returns,2,none,is empty,back on
+came back,healthcare/returns,3,answer,not,none
+person of,healthcare/returns,1,answer,field,"visit|""person"""
+came by ambulance,healthcare/returns/intake,1,how,field,"visit|""intake"""
+came by ambulance,healthcare/returns/intake,2,answer,is,"how|""ambulance"""
+came by ambulance,healthcare/returns/any leg,1,how,field,"visit|""intake"""
+came by ambulance,healthcare/returns/any leg,2,first leg,field,"visit|""earlier leg"""
+came by ambulance,healthcare/returns/any leg,3,at desk,is,"how|""ambulance"""
+came by ambulance,healthcare/returns/any leg,4,before,is,"first leg|""ambulance"""
+came by ambulance,healthcare/returns/any leg,5,answer,either,at desk|at desk|before
+back after ambulance,healthcare/returns,1,back,keep,visits|came back
+back after ambulance,healthcare/returns,2,by ambulance,keep,back|came by ambulance
+back after ambulance,healthcare/returns,3,people,each,by ambulance|person of
+back after ambulance,healthcare/returns,4,each person,once,people
+back after ambulance,healthcare/returns,5,answer,count,each person

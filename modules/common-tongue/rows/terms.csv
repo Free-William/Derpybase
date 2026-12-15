@@ -25,3 +25,12 @@ healthcare/east calder/eligibility,on hold mark,"The mark ""S"", for suspended: 
 healthcare/heronwood/eligibility,end field,Heronwood's end field is the first day NOT covered.,R-ENDDATE-HW
 healthcare/bluebonnet/eligibility,end field,"Bluebonnet's end field is the last covered day, counted in.",R-ENDDATE-BB
 healthcare/east calder/eligibility,end field,"East Calder's end field is the last covered day, counted in.",R-ENDDATE-EC
+business/food pantry,pantry,"A place that gives boxes of food to families who need them, for free.",invented
+business/food pantry,neighbours,The people who live nearby.,invented
+business/food pantry,families,Here: the families waiting for a box of food.,invented
+business/food pantry,box drive,"A helper goes around asking neighbours to give food, and brings it back in boxes.",invented
+games/rain jars,jar,A glass pot for rain. Ours have no marks on them.,the two-jar puzzle
+games/rain jars,barrel,A big tub that holds more rain than we will ever need.,the two-jar puzzle
+games/rain jars,rain,Water that falls from the sky. Here the inventors keep it in jars.,world #2
+games,patent office of impossible weather,"A made-up office where inventors bring weather nobody has made before, to have it written down as theirs.",Twelve worlds #2 (Claude's)
+games,inventors,"People who make new things, here new kinds of weather.",Twelve worlds #2

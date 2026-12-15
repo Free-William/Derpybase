@@ -17,3 +17,19 @@ line days and money,healthcare,line,amount|days per month|from|to,the days and m
 stay money by month,healthcare,line,answer,the money of {1} by month,"Money paid for a line of care that runs over more than one month, shared out to each month by its days.",R-ALLOC-DAY v2
 stay money to first month,healthcare,line,answer,the money of {1} all in the first month,All the money of a line goes to the month it starts in.,R-ALLOC-ADMIT
 stay money to last month,healthcare,line,answer,the money of {1} all in the last month,All the money of a line goes to the month it ends in.,R-ALLOC-DISCH
+buy boxes,business/food pantry,state,answer,{1} after buying boxes,Spend money on one load of boxes.,invented
+can buy boxes,business/food pantry,state,answer,whether {1} can buy boxes,There is enough money for one load.,invented
+open another hour,business/food pantry,state,answer,{1} after opening another hour,Two helpers keep the doors open one more hour.,invented
+can open another hour,business/food pantry,state,answer,whether {1} can open another hour,There are enough free helpers.,invented
+run a box drive,business/food pantry,state,answer,{1} after a box drive,"One helper spends the day asking neighbours for food, and brings back boxes.",invented
+can run a box drive,business/food pantry,state,answer,whether {1} can run a box drive,There is a free helper.,invented
+families served,business/food pantry,state,answer,the families served by {1},"As many families as there are boxes, but no more than the hours open can serve.",invented
+every family served,business/food pantry,state,answer,whether {1} serves every family,Everyone waiting gets a box.,invented
+money spent,business/food pantry,state,answer,the money spent by {1},Money spent since the start of the day.,invented
+fill the big jar,games/rain jars,state,answer,{1} after filling the big jar,Fill the big jar to the top from the rain barrel.,the two-jar puzzle
+empty the big jar,games/rain jars,state,answer,{1} after emptying the big jar,Pour all of the big jar away.,the two-jar puzzle
+fill the small jar,games/rain jars,state,answer,{1} after filling the small jar,Fill the small jar to the top from the rain barrel.,the two-jar puzzle
+empty the small jar,games/rain jars,state,answer,{1} after emptying the small jar,Pour all of the small jar away.,the two-jar puzzle
+pour big into small,games/rain jars,state,answer,{1} after pouring the big jar into the small jar,Pour from the big jar into the small one until the big one is empty or the small one is full.,the two-jar puzzle
+pour small into big,games/rain jars,state,answer,{1} after pouring the small jar into the big jar,Pour from the small jar into the big one until the small one is empty or the big one is full.,the two-jar puzzle
+rain measured,games/rain jars,state,answer,whether {1} has the rain wanted,The big jar holds exactly the rain wanted.,the two-jar puzzle

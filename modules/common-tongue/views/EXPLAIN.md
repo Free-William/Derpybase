@@ -1018,3 +1018,237 @@ It takes *line* and gives *answer*.
 **What the names mean here:**
 
 - *line*: Here: one of the claim lines.
+
+### buy boxes
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. Spend money on one load of boxes.
+
+It takes *state* and gives *answer*.
+
+1. *money* is the "money" of *state*.
+2. *boxes* is the "boxes" of *state*.
+3. *money left* is *money* minus *box price* [here: 50].
+4. *more boxes* is *boxes* plus *boxes per buy* [here: 20].
+5. *paid* is *state* with its "money" set to *money left*.
+6. *answer* is *paid* with its "boxes" set to *more boxes*.
+
+**Set higher up:**
+
+- *box price* is 50, set at business/food pantry (invented for the scenarios test).
+- *boxes per buy* is 20, set at business/food pantry (invented for the scenarios test).
+
+### can buy boxes
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. There is enough money for one load.
+
+It takes *state* and gives *answer*.
+
+1. *money* is the "money" of *state*.
+2. *answer* is whether *money* is at least *box price* [here: 50].
+
+**Set higher up:**
+
+- *box price* is 50, set at business/food pantry (invented for the scenarios test).
+
+### can open another hour
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. There are enough free helpers.
+
+It takes *state* and gives *answer*.
+
+1. *helpers* is the "helpers" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per hour* [here: 2].
+
+**Set higher up:**
+
+- *helpers per hour* is 2, set at business/food pantry (invented for the scenarios test).
+
+### can run a box drive
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. There is a free helper.
+
+It takes *state* and gives *answer*.
+
+1. *helpers* is the "helpers" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per drive* [here: 1].
+
+**Set higher up:**
+
+- *helpers per drive* is 1, set at business/food pantry (invented for the scenarios test).
+
+### every family served
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. Everyone waiting gets a box.
+
+It takes *state* and gives *answer*.
+
+1. *served* is the families served by *state*.
+2. *answer* is whether *served* is at least *families waiting* [here: 60].
+
+**The words it uses, as they are here:**
+
+*families served* (set at business/food pantry): As many families as there are boxes, but no more than the hours open can serve.
+
+    1. *boxes* is the "boxes" of *state*.
+    2. *hours* is the "hours" of *state*.
+    3. *room* is *hours* times *families per hour* [here: 15].
+    4. *answer* is the smaller of *boxes* and *room*.
+
+**Set higher up:**
+
+- *families per hour* is 15, set at business/food pantry (invented for the scenarios test).
+- *families waiting* is 60, set at business/food pantry (invented for the scenarios test).
+
+### families served
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. As many families as there are boxes, but no more than the hours open can serve.
+
+It takes *state* and gives *answer*.
+
+1. *boxes* is the "boxes" of *state*.
+2. *hours* is the "hours" of *state*.
+3. *room* is *hours* times *families per hour* [here: 15].
+4. *answer* is the smaller of *boxes* and *room*.
+
+**Set higher up:**
+
+- *families per hour* is 15, set at business/food pantry (invented for the scenarios test).
+
+### money spent
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. Money spent since the start of the day.
+
+It takes *state* and gives *answer*.
+
+1. *money* is the "money" of *state*.
+2. *answer* is *start money* [here: 300] minus *money*.
+
+**Set higher up:**
+
+- *start money* is 300, set at business/food pantry (invented for the scenarios test).
+
+### open another hour
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. Two helpers keep the doors open one more hour.
+
+It takes *state* and gives *answer*.
+
+1. *helpers* is the "helpers" of *state*.
+2. *hours* is the "hours" of *state*.
+3. *helpers left* is *helpers* minus *helpers per hour* [here: 2].
+4. *more hours* is *hours* plus 1.
+5. *busy* is *state* with its "helpers" set to *helpers left*.
+6. *answer* is *busy* with its "hours" set to *more hours*.
+
+**Set higher up:**
+
+- *helpers per hour* is 2, set at business/food pantry (invented for the scenarios test).
+
+### run a box drive
+
+At **business > food pantry**: A made-up food pantry getting ready for a Saturday: boxes of food, helpers and hours open. One helper spends the day asking neighbours for food, and brings back boxes.
+
+It takes *state* and gives *answer*.
+
+1. *helpers* is the "helpers" of *state*.
+2. *boxes* is the "boxes" of *state*.
+3. *helpers left* is *helpers* minus *helpers per drive* [here: 1].
+4. *more boxes* is *boxes* plus *boxes per drive* [here: 15].
+5. *busy* is *state* with its "helpers" set to *helpers left*.
+6. *answer* is *busy* with its "boxes" set to *more boxes*.
+
+**Set higher up:**
+
+- *helpers per drive* is 1, set at business/food pantry (invented for the scenarios test).
+- *boxes per drive* is 15, set at business/food pantry (invented for the scenarios test).
+
+### empty the big jar
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. Pour all of the big jar away.
+
+It takes *state* and gives *answer*.
+
+1. *answer* is *state* with its "big" set to 0.
+
+### empty the small jar
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. Pour all of the small jar away.
+
+It takes *state* and gives *answer*.
+
+1. *answer* is *state* with its "small" set to 0.
+
+### fill the big jar
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. Fill the big jar to the top from the rain barrel.
+
+It takes *state* and gives *answer*.
+
+1. *answer* is *state* with its "big" set to *big jar* [here: 5].
+
+**Set higher up:**
+
+- *big jar* is 5, set at games/rain jars (invented for the scenarios test).
+
+### fill the small jar
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. Fill the small jar to the top from the rain barrel.
+
+It takes *state* and gives *answer*.
+
+1. *answer* is *state* with its "small" set to *small jar* [here: 3].
+
+**Set higher up:**
+
+- *small jar* is 3, set at games/rain jars (invented for the scenarios test).
+
+### pour big into small
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. Pour from the big jar into the small one until the big one is empty or the small one is full.
+
+It takes *state* and gives *answer*.
+
+1. *from* is the "big" of *state*.
+2. *to* is the "small" of *state*.
+3. *room* is *small jar* [here: 3] minus *to*.
+4. *amount* is the smaller of *from* and *room*.
+5. *from left* is *from* minus *amount*.
+6. *to now* is *to* plus *amount*.
+7. *poured* is *state* with its "big" set to *from left*.
+8. *answer* is *poured* with its "small" set to *to now*.
+
+**Set higher up:**
+
+- *small jar* is 3, set at games/rain jars (invented for the scenarios test).
+
+### pour small into big
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. Pour from the small jar into the big one until the small one is empty or the big one is full.
+
+It takes *state* and gives *answer*.
+
+1. *from* is the "small" of *state*.
+2. *to* is the "big" of *state*.
+3. *room* is *big jar* [here: 5] minus *to*.
+4. *amount* is the smaller of *from* and *room*.
+5. *from left* is *from* minus *amount*.
+6. *to now* is *to* plus *amount*.
+7. *poured* is *state* with its "small" set to *from left*.
+8. *answer* is *poured* with its "big" set to *to now*.
+
+**Set higher up:**
+
+- *big jar* is 5, set at games/rain jars (invented for the scenarios test).
+
+### rain measured
+
+At **games > rain jars**: A puzzle from the Patent Office of Impossible Weather: measure rain with two jars that have no marks. The big jar holds exactly the rain wanted.
+
+It takes *state* and gives *answer*.
+
+1. *big* is the "big" of *state*.
+2. *answer* is whether *big* is *rain wanted* [here: 4].
+
+**Set higher up:**
+
+- *rain wanted* is 4, set at games/rain jars (invented for the scenarios test).

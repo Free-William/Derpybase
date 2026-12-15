@@ -505,19 +505,22 @@ def diff(before, after):
     return {"gone": gone, "new": new, "changed": changed}
 
 
-def build_page(replay, out):
-    """The Work / Watch / Play page: page.html plus the rows and a challenge replay, nothing else."""
+def build_page(replay, out, live=False):
+    """The Work / Watch / Play page: page.html plus the rows and a challenge replay, nothing else.
+    live=True returns the page for Derpy Home: no replay, it asks Home for this PC's own events."""
     sys.path.insert(0, str(HERE))
     import challenge
     data = {"rows": {n: rows(n) for n in ("states", "holds", "controls", "crew", "pilots", "views")},
             "files": {"selected": challenge.FILES, "other": challenge.NOT_SELECTED},
-            "replay": json.loads(replay.read_text(encoding="utf-8"))}
+            "replay": [] if live else json.loads(replay.read_text(encoding="utf-8")), "live": live}
     with open(HERE.parent / "tabletop" / "rows" / "theme_names.csv", newline="", encoding="utf-8") as f:
         data["rows"]["kaiju"] = list(csv.DictReader(f))
     sys.path.insert(0, str(HERE.parent.parent / "semantic-layer" / "ux" / "pagekit"))
     import pagekit                                    # the one page filler: a missing marker stops the build
     html = pagekit.fill(pagekit.read(HERE / "page.html"), {"/*DATA*/null": pagekit.js(data, ensure_ascii=False)},
                         "door page.html")
+    if live:
+        return html
     out.parent.mkdir(parents=True, exist_ok=True)
     pagekit.write(out, html)
     return out

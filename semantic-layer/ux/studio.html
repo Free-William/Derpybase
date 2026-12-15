@@ -23425,7 +23425,8 @@ window.HOMESTUDIO = {rows: ROWS, st, pick, draw: drawAll};
 'use strict';
 (function (root) {
   if (root.TUCK) return;
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  // everything here is built with textContent, so no text from the rows is ever parsed as markup
+  const mk = (doc, tag, cls, text, attrs) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
   const play = n => { try { root.FEEL && root.FEEL.play && root.FEEL.play(n); } catch (e) {} };
   const store = {
     get(k) { try { return JSON.parse(root.localStorage.getItem('tuck:' + k) || 'null'); } catch (e) { return null; } },
@@ -23454,7 +23455,8 @@ window.HOMESTUDIO = {rows: ROWS, st, pick, draw: drawAll};
       chip.type = 'button'; chip.className = 'tk-chip'; chip.dataset.tk = r.part;
       chip.setAttribute('aria-controls', el.id);
       chip.title = r.title + (r.why ? ': tucked here because ' + r.why.charAt(0).toLowerCase() + r.why.slice(1) : '');
-      chip.innerHTML = `<span class="tk-i" aria-hidden="true">${esc(r.icon)}</span><span class="tk-l">${esc(r.chip === '{form}' ? r.title : r.chip)}</span><span class="tk-s" aria-hidden="true">${esc(r.short || '')}</span><span class="tk-dot" aria-hidden="true"></span>`;
+      chip.append(mk(doc, 'span', 'tk-i', r.icon, {'aria-hidden': 'true'}), mk(doc, 'span', 'tk-l', r.chip === '{form}' ? r.title : r.chip),
+        mk(doc, 'span', 'tk-s', r.short || '', {'aria-hidden': 'true'}), mk(doc, 'span', 'tk-dot', null, {'aria-hidden': 'true'}));
       // the bar on a part: its name, why it is where it is, and the hands to move it
       const bar = p.bar = doc.createElement('span');
       bar.className = 'tk-bar';
@@ -23506,9 +23508,10 @@ window.HOMESTUDIO = {rows: ROWS, st, pick, draw: drawAll};
       chip.classList.toggle('tk-kept', !tucked);
       if (tucked && p.open) chip.classList.remove('tk-new');
       const why = !tucked ? (p.origin === 'learned' ? `Stays out: you opened it ${p.opens} times.` : p.origin === 'you' ? 'Kept out by you.' : '') : p.by === 'build' ? 'Out while the build runs.' : '';
-      bar.innerHTML = `<b>${esc(r.icon)} ${esc(r.title)}</b>${why ? `<span class="tk-why">${esc(why)}</span>` : ''}<span class="tk-hands">`
-        + (tucked ? `<button type="button" data-tkdo="keep" title="Keep it out in the page" aria-label="Keep ${esc(r.title)} out in the page">📌</button><button type="button" data-tkdo="close" title="Tuck it back (Esc)" aria-label="Tuck ${esc(r.title)} back">×</button>`
-          : `<button type="button" data-tkdo="tuck" title="Tuck it away into its chip" aria-label="Tuck ${esc(r.title)} away">⤓</button>`) + '</span>';
+      const doc = el.ownerDocument, hands = mk(doc, 'span', 'tk-hands'), hand = (d, t, title, label) => hands.append(mk(doc, 'button', null, t, {type: 'button', 'data-tkdo': d, title, 'aria-label': label}));
+      if (tucked) { hand('keep', '📌', 'Keep it out in the page', `Keep ${r.title} out in the page`); hand('close', '×', 'Tuck it back (Esc)', `Tuck ${r.title} back`); }
+      else hand('tuck', '⤓', 'Tuck it away into its chip', `Tuck ${r.title} away`);
+      bar.replaceChildren(mk(doc, 'b', null, `${r.icon} ${r.title}`), ...(why ? [mk(doc, 'span', 'tk-why', why)] : []), hands);
       rootEl.classList.toggle('tk-' + r.part + '-out', !tucked);
     }
     function place(p) {

@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 482" width="760" height="482" role="img" aria-labelledby="t d">
-<title id="t">BI parity scorecard</title><desc id="d">81 of 103 Tableau and Power BI capabilities at parity or beyond, by area</desc>
+<title id="t">BI parity scorecard</title><desc id="d">73 of 103 Tableau and Power BI capabilities at parity or beyond, by area</desc>
 <style>text{font:13px Inter,system-ui,sans-serif;fill:#2b2b33}.h{font-size:17px;font-weight:700}.s{font-size:12px;fill:#5a5a66}.n{font-size:11px;fill:#fff;font-weight:600}</style>
 <rect width="760" height="482" fill="#fbfaf7"/>
-<text x="16" y="26" class="h">BI parity: 81 of 103 at parity or beyond</text>
+<text x="16" y="26" class="h">BI parity: 73 of 103 at parity or beyond</text>
 <text x="16" y="44" class="s">Each square is one capability with a proof in the repository. Generated from rows.</text>
 <text x="16" y="71">Connect to data</text>
 <rect x="211.0" y="58" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>C04 Relationships across several fact tables: Beyond both</title></rect>
 <rect x="237.1" y="58" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>C05 Import from their semantic layer: Beyond both</title></rect>
 <rect x="263.2" y="58" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>C06 Pipeline and lineage interchange (dbt and OpenLineage): Beyond both</title></rect>
 <rect x="289.3" y="58" width="24.1" height="18" rx="3" fill="#4aa37b"><title>C01 Read CSV and Excel files: Meets</title></rect>
-<rect x="315.4" y="58" width="24.1" height="18" rx="3" fill="#4aa37b"><title>C02 Live connection to a database: Meets</title></rect>
+<rect x="315.4" y="58" width="24.1" height="18" rx="3" fill="#8fb8d8"><title>C02 Live connection to a database: Through their tool</title></rect>
 <rect x="341.6" y="58" width="24.1" height="18" rx="3" fill="#e0b84f"><title>C03 Many ready-made connectors: Partly</title></rect>
 <text x="16" y="97">Prepare data</text>
 <rect x="211.0" y="84" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>P03 Keep history of corrections: Beyond both</title></rect>
-<rect x="237.1" y="84" width="24.1" height="18" rx="3" fill="#4aa37b"><title>P02 Pivot and unpivot: Meets</title></rect>
-<rect x="263.2" y="84" width="24.1" height="18" rx="3" fill="#e0b84f"><title>P01 Clean and reshape before analysis: Partly</title></rect>
+<rect x="237.1" y="84" width="24.1" height="18" rx="3" fill="#e0b84f"><title>P01 Clean and reshape before analysis: Partly</title></rect>
+<rect x="263.2" y="84" width="24.1" height="18" rx="3" fill="#e0b84f"><title>P02 Pivot and unpivot: Partly</title></rect>
 <text x="16" y="123">Model and calculate</text>
 <rect x="211.0" y="110" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>M04 Folders and descriptions on fields: Beyond both</title></rect>
 <rect x="237.1" y="110" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>M10 Refuse numbers that can't be added up: Beyond both</title></rect>
 <rect x="263.2" y="110" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>M11 Combine tall, star, graph and time-series shapes: Beyond both</title></rect>
 <rect x="289.3" y="110" width="24.1" height="18" rx="3" fill="#4aa37b"><title>M03 Hierarchies and drill paths: Meets</title></rect>
-<rect x="315.4" y="110" width="24.1" height="18" rx="3" fill="#4aa37b"><title>M05 Parameters: Meets</title></rect>
-<rect x="341.6" y="110" width="24.1" height="18" rx="3" fill="#4aa37b"><title>M08 Bins: Meets</title></rect>
-<rect x="367.7" y="110" width="24.1" height="18" rx="3" fill="#4aa37b"><title>M09 Sets: Meets</title></rect>
-<rect x="393.8" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M01 Calculated fields and measures: Partly</title></rect>
-<rect x="419.9" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M07 Groups built by the user: Partly</title></rect>
+<rect x="315.4" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M01 Calculated fields and measures: Partly</title></rect>
+<rect x="341.6" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M05 Parameters: Partly</title></rect>
+<rect x="367.7" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M07 Groups built by the user: Partly</title></rect>
+<rect x="393.8" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M08 Bins: Partly</title></rect>
+<rect x="419.9" y="110" width="24.1" height="18" rx="3" fill="#e0b84f"><title>M09 Sets: Partly</title></rect>
 <rect x="446.0" y="110" width="24.1" height="18" rx="3" fill="#d9785a"><title>M02 Fixed-grain aggregates across grains: Open</title></rect>
 <rect x="472.1" y="110" width="24.1" height="18" rx="3" fill="#d9785a"><title>M06 What-if analysis on a number: Open</title></rect>
 <text x="16" y="149">Charts</text>
@@ -43,9 +43,9 @@
 <rect x="524.3" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V08 Treemap: Meets</title></rect>
 <rect x="550.4" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V09 Waterfall: Meets</title></rect>
 <rect x="576.6" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V11 Pie and donut: Meets</title></rect>
-<rect x="602.7" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V12 Filled maps: Meets</title></rect>
-<rect x="628.8" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V13 Small multiples: Meets</title></rect>
-<rect x="654.9" y="136" width="24.1" height="18" rx="3" fill="#d9785a"><title>V17 Funnel and gauge: Open</title></rect>
+<rect x="602.7" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V13 Small multiples: Meets</title></rect>
+<rect x="628.8" y="136" width="24.1" height="18" rx="3" fill="#4aa37b"><title>V17 Funnel and gauge: Meets</title></rect>
+<rect x="654.9" y="136" width="24.1" height="18" rx="3" fill="#e0b84f"><title>V12 Filled maps: Partly</title></rect>
 <text x="16" y="175">Analytics</text>
 <rect x="211.0" y="162" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>A02 Reference lines and bands: Beyond both</title></rect>
 <rect x="237.1" y="162" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>A08 Top N with an Other bucket: Beyond both</title></rect>
@@ -55,14 +55,14 @@
 <rect x="341.6" y="162" width="24.1" height="18" rx="3" fill="#4aa37b"><title>A04 Forecast: Meets</title></rect>
 <rect x="367.7" y="162" width="24.1" height="18" rx="3" fill="#4aa37b"><title>A05 Clustering: Meets</title></rect>
 <rect x="393.8" y="162" width="24.1" height="18" rx="3" fill="#4aa37b"><title>A06 Anomaly detection: Meets</title></rect>
-<rect x="419.9" y="162" width="24.1" height="18" rx="3" fill="#4aa37b"><title>A09 Conditional formatting rules: Meets</title></rect>
-<rect x="446.0" y="162" width="24.1" height="18" rx="3" fill="#e0b84f"><title>A07 Explain a change: Partly</title></rect>
+<rect x="419.9" y="162" width="24.1" height="18" rx="3" fill="#e0b84f"><title>A07 Explain a change: Partly</title></rect>
+<rect x="446.0" y="162" width="24.1" height="18" rx="3" fill="#e0b84f"><title>A09 Conditional formatting rules: Partly</title></rect>
 <text x="16" y="201">Interact</text>
 <rect x="211.0" y="188" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>I02 Cross-filter and highlight: Beyond both</title></rect>
 <rect x="237.1" y="188" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>I04 See the records behind a number: Beyond both</title></rect>
-<rect x="263.2" y="188" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>I06 Tooltips: Beyond both</title></rect>
-<rect x="289.3" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I01 Filters and slicers: Meets</title></rect>
-<rect x="315.4" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I03 Drill down and up: Meets</title></rect>
+<rect x="263.2" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I01 Filters and slicers: Meets</title></rect>
+<rect x="289.3" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I03 Drill down and up: Meets</title></rect>
+<rect x="315.4" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I06 Tooltips: Meets</title></rect>
 <rect x="341.6" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I09 Undo and redo: Meets</title></rect>
 <rect x="367.7" y="188" width="24.1" height="18" rx="3" fill="#4aa37b"><title>I10 Sort from the view: Meets</title></rect>
 <rect x="393.8" y="188" width="24.1" height="18" rx="3" fill="#d9785a"><title>I05 Drill through to a detail page: Open</title></rect>
@@ -86,14 +86,14 @@
 <rect x="289.3" y="266" width="24.1" height="18" rx="3" fill="#e0b84f"><title>AI04 AI narratives: Partly</title></rect>
 <text x="16" y="305">Host and share</text>
 <rect x="211.0" y="292" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>H08 Works offline from one file: Beyond both</title></rect>
-<rect x="237.1" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H01 Publish to a server: Meets</title></rect>
-<rect x="263.2" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H02 Sign in and share with people: Meets</title></rect>
-<rect x="289.3" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H04 Email subscriptions: Meets</title></rect>
-<rect x="315.4" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H05 Data-driven alerts: Meets</title></rect>
-<rect x="341.6" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H07 Desktop app: Meets</title></rect>
-<rect x="367.7" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H09 Comments on dashboards: Meets</title></rect>
-<rect x="393.8" y="292" width="24.1" height="18" rx="3" fill="#e0b84f"><title>H03 Scheduled refresh: Partly</title></rect>
-<rect x="419.9" y="292" width="24.1" height="18" rx="3" fill="#e0b84f"><title>H06 Embed in another app: Partly</title></rect>
+<rect x="237.1" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H02 Sign in and share with people: Meets</title></rect>
+<rect x="263.2" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H04 Email subscriptions: Meets</title></rect>
+<rect x="289.3" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H05 Data-driven alerts: Meets</title></rect>
+<rect x="315.4" y="292" width="24.1" height="18" rx="3" fill="#4aa37b"><title>H09 Comments on dashboards: Meets</title></rect>
+<rect x="341.6" y="292" width="24.1" height="18" rx="3" fill="#e0b84f"><title>H01 Publish to a server: Partly</title></rect>
+<rect x="367.7" y="292" width="24.1" height="18" rx="3" fill="#e0b84f"><title>H03 Scheduled refresh: Partly</title></rect>
+<rect x="393.8" y="292" width="24.1" height="18" rx="3" fill="#e0b84f"><title>H06 Embed in another app: Partly</title></rect>
+<rect x="419.9" y="292" width="24.1" height="18" rx="3" fill="#e0b84f"><title>H07 Desktop app: Partly</title></rect>
 <text x="16" y="331">Govern</text>
 <rect x="211.0" y="318" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>G01 Certified and endorsed data: Beyond both</title></rect>
 <rect x="237.1" y="318" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>G02 Lineage and impact: Beyond both</title></rect>
@@ -114,17 +114,17 @@
 <rect x="237.1" y="370" width="24.1" height="18" rx="3" fill="#4aa37b"><title>Y01 Keyboard navigation: Meets</title></rect>
 <rect x="263.2" y="370" width="24.1" height="18" rx="3" fill="#4aa37b"><title>Y02 Show as a table: Meets</title></rect>
 <rect x="289.3" y="370" width="24.1" height="18" rx="3" fill="#4aa37b"><title>Y03 High contrast: Meets</title></rect>
-<rect x="315.4" y="370" width="24.1" height="18" rx="3" fill="#4aa37b"><title>Y05 Alt text: Meets</title></rect>
+<rect x="315.4" y="370" width="24.1" height="18" rx="3" fill="#e0b84f"><title>Y05 Alt text: Partly</title></rect>
 <text x="16" y="409">Extend, licence and scale</text>
 <rect x="211.0" y="396" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>E01 Their tools run our charts: Beyond both</title></rect>
 <rect x="237.1" y="396" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>E02 Open formats and licence: Beyond both</title></rect>
 <rect x="263.2" y="396" width="24.1" height="18" rx="3" fill="#1b7f5a"><title>E03 Cost: Beyond both</title></rect>
 <rect x="289.3" y="396" width="24.1" height="18" rx="3" fill="#d9785a"><title>E04 Scale of data: Open</title></rect>
 <rect x="315.4" y="396" width="24.1" height="18" rx="3" fill="#d9785a"><title>E05 Paginated reports: Open</title></rect>
-<rect x="16" y="429" width="14" height="14" rx="3" fill="#1b7f5a"/><text x="36" y="440" class="s">Beyond both 40</text>
-<rect x="147.2" y="429" width="14" height="14" rx="3" fill="#4aa37b"/><text x="167.2" y="440" class="s">Meets 41</text>
-<rect x="235.2" y="429" width="14" height="14" rx="3" fill="#8fb8d8"/><text x="255.2" y="440" class="s">Through their tool 0</text>
-<rect x="416.79999999999995" y="429" width="14" height="14" rx="3" fill="#e0b84f"/><text x="436.79999999999995" y="440" class="s">Partly 12</text>
-<rect x="511.99999999999994" y="429" width="14" height="14" rx="3" fill="#d9785a"/><text x="532.0" y="440" class="s">Open 10</text>
+<rect x="16" y="429" width="14" height="14" rx="3" fill="#1b7f5a"/><text x="36" y="440" class="s">Beyond both 39</text>
+<rect x="147.2" y="429" width="14" height="14" rx="3" fill="#4aa37b"/><text x="167.2" y="440" class="s">Meets 33</text>
+<rect x="235.2" y="429" width="14" height="14" rx="3" fill="#8fb8d8"/><text x="255.2" y="440" class="s">Through their tool 1</text>
+<rect x="416.79999999999995" y="429" width="14" height="14" rx="3" fill="#e0b84f"/><text x="436.79999999999995" y="440" class="s">Partly 21</text>
+<rect x="511.99999999999994" y="429" width="14" height="14" rx="3" fill="#d9785a"/><text x="532.0" y="440" class="s">Open 9</text>
 <rect x="592.8" y="429" width="14" height="14" rx="3" fill="#9a9a9a"/><text x="612.8" y="440" class="s">Not a goal 0</text>
 </svg>

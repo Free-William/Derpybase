@@ -9,7 +9,9 @@ serve.py,"if not hmac.compare_digest(f.get(""csrf"", """"), s[""csrf""]):",if Fa
 serve.py,"        if not self.can(p, ""view"", view):
             raise Refused(403, ""%s may not view %s."" % (p, self.views[view][""title""]))
         if route == ""/comment"":","        if route == ""/comment"":",forms accepted for a view the person cannot see
-serve.py,"if not self.can(p, ""download_summary"", view):",if False:,download not checked
+serve.py,"            if ext == ""csv"":
+                if not self.can(p, ""download_summary"", view):","            if ext == ""csv"":
+                if False:",download not checked
 serve.py,"if not self.can(p, ""share"", view):",if False:,share not checked
 serve.py,"R.approve(self.conn, ent, p,","k.approve(self.conn, ent, p,",approval skips four eyes
 serve.py,"cells = self.view_cells(p, view)   # as the subscriber sees it","cells = self.view_cells(""user:pat"", view)   #",subscription sent as someone else
@@ -23,3 +25,22 @@ serve.py,"self.sessions.pop(sid, None)
             return 303",return 303,sign-out keeps the session
 serve.py,"if not self.snap().can(p, ""set_rights"", ""rights"")[""allowed""]:",if False:,usage open to everyone
 serve.py,self.fails[key].append(t),pass,failures never counted
+serve.py,"        if route == ""/subscribe"":
+            self._check_columns(p, view)
+            if not self.can(p, ""download_summary"", view):","        if route == ""/subscribe"":
+            self._check_columns(p, view)
+            if False:",subscribe bypasses download_summary
+serve.py,"        if route == ""/comment"":
+            self._check_columns(p, view)","        if route == ""/comment"":",comment skips column rules
+serve.py,"        if route == ""/approve"":
+            self._need_admin(p)","        if route == ""/approve"":",non-admin can probe pending grant ids
+serve.py,"if not _valid_mail(mail):
+                raise Refused(400, ""A subscription needs one plain email address."")","if False:
+                raise Refused(400, ""A subscription needs one plain email address."")",CRLF mail accepted in subscribe
+serve.py,"if every < 60:",if False:,zero-minute subscription flood accepted
+serve.py,"if not math.isfinite(th):",if False:,non-finite alert threshold crashes kernel
+serve.py,"set_cookie = self._cookie_header(sid, https, headers, ip) if s.pop(""_new"", False) else None",set_cookie = None,proxy SSO drops session cookie
+serve.py,"w.writerow([_csv_cell(g),","w.writerow([g,",CSV formula injection unescaped
+serve.py,"if cl < 0:",if False:,negative Content-Length bypasses cap
+../rights/rights.py,"total_suppressed = total_rows < n or (len(cells) == 1 and len(small) == 1)",total_suppressed = False,single suppressed cell leaks through total
+../rights/rights.py,"if any(c.get(""treatment"") == ""mask"" for c in ex):",if False:,wildcard aggregate_only unmasks member column

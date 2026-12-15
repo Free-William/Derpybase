@@ -1,0 +1,7 @@
+name,caption,feel_cue,freq_start,freq_end,wave,gain
+tick,piece ticked,snap,880,1320,triangle,0.07
+untick,piece unticked,unsnap,660,440,triangle,0.07
+refuse,kept: it is on the shelves,refuse,170,140,sawtooth,0.04
+open,picker opens,open,520,780,triangle,0.07
+close,picker closes,close,780,520,triangle,0.07
+bulk,project set changed,done,660,990,triangle,0.07

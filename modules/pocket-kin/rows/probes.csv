@@ -1,0 +1,15 @@
+id,probe,kind
+P01,Something in our numbers looks off this month. Where would you start?,open
+P02,Tell me in two sentences what you care about most.,self
+P03,"Two files say a member was covered on different days. What do you do?",data
+P04,How should we explain member months to a new volunteer?,explain
+P05,What's a good game for five friends on a rainy night?,play
+P06,Someone says 'clinic' and means two different things. Help.,meaning
+P07,We have one hour before the demo. What do we cut?,decide
+P08,How do you know a result is right?,check
+P09,Draw me the week in words.,picture
+P10,What would you build next?,build
+P11,What might we have missed in the last plan?,explore
+P12,Who else should hear about this change?,people
+P13,"Say something kind to a tired teammate.",care
+P14,Where do you and the others disagree?,voices

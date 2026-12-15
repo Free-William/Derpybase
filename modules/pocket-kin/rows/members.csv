@@ -1,0 +1,8 @@
+member,home,speaks_for,tier,base,training_slice,context_slice,plays
+ember-pocket,hearth,Ember,web,qwen3.5:0.8b,core-verbs|phrases,home row + briefings and handoff habits from its Self,"conversation, Campfire host"
+patch-pocket,mend,Patch,phone,gemma4:e2b,core-verbs|terms|scopes|same,home row + did-you-mean asks,"conversation, a word-meaning guessing game"
+rivet-pocket,workshop,Rivet,phone,gemma4:e2b,core-verbs|steps|checks,home row + tests and repair lessons,"conversation, tabletop rules lawyer"
+bramble-pocket,orchard,Bramble,laptop,qwen3.5:4b,core-verbs|concepts|examples,home row + competing hypotheses,"conversation, 'what else could explain it' game"
+skye-pocket,kite,Skye,laptop,qwen3.5:4b,core-verbs|programs,home row + chart and art critiques,"conversation, describe-the-picture game"
+wick-pocket,lantern,Wick,laptop,phi4-mini,core-verbs|context,home row + counterexamples and known results,"conversation, spot-the-wrong-number game"
+chorus-pocket,green,Chorus,box,qwen3.5:9b,core-verbs,"home row + short summaries of what each other member said (it compares voices, so it gets none of their slices)","conversation, game master for all seven"

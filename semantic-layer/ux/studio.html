@@ -28967,11 +28967,11 @@ F.aim = {keyOf, predict, heat, lead, joker, mem: () => JSON.parse(JSON.stringify
 'use strict';
 const F = window.FORMS; if (!F) return;
 const rows = () => (F.ROWS.deck_places || []);
-function apply(form){
+function apply(form, opt){
   const mv = F.move; if (!mv || mv.OFF) return [];
-  form = form || F.get('deck');
+  form = form || F.get('deck'); opt = opt || {};
   const mine = rows().filter(r => r.deck === form), named = new Set(rows().map(r => r.panel)), out = [];
-  for (const id of named){
+  if (opt.sweep !== false) for (const id of named){
     if (mine.some(r => r.panel === id)) continue;
     const w = mv.where(id), h = mv.home(id); if (w && h && w.zone !== h) out.push(Object.assign({id}, mv.place(id, h, null, {quiet: true, room: true})));
   }
@@ -28981,9 +28981,12 @@ function apply(form){
   }
   return out;
 }
-const later = () => requestAnimationFrame(() => { try { apply(); } catch (e) { console.error('deck', e); } });
+const later = opt => requestAnimationFrame(() => { try { apply(null, opt); } catch (e) { console.error('deck', e); } });
 F.on(f => { if (f === 'deck') later(); });
-if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+// on page load a panel a person moved stays where they left it (the mover saved it): only the chosen placement's own
+// rows are laid out, and panels are sent home only when the placement itself changes
+const first = () => later({sweep: false});
+if (document.readyState === 'complete') first(); else window.addEventListener('load', first);
 F.deck = {apply, rows};
 })();
 

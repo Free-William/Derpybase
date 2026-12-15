@@ -58,3 +58,57 @@ stay money to last month,healthcare,1,parts,line days and money,line
 stay money to last month,healthcare,2,amount,field,"parts|""amount"""
 stay money to last month,healthcare,3,days per month,field,"parts|""days per month"""
 stay money to last month,healthcare,4,answer,last group,days per month|amount
+buy boxes,business/food pantry,1,money,field,"state|""money"""
+buy boxes,business/food pantry,2,boxes,field,"state|""boxes"""
+buy boxes,business/food pantry,3,money left,minus,money|@box price
+buy boxes,business/food pantry,4,more boxes,plus,boxes|@boxes per buy
+buy boxes,business/food pantry,5,paid,with,"state|""money""|money left"
+buy boxes,business/food pantry,6,answer,with,"paid|""boxes""|more boxes"
+can buy boxes,business/food pantry,1,money,field,"state|""money"""
+can buy boxes,business/food pantry,2,answer,at least,money|@box price
+open another hour,business/food pantry,1,helpers,field,"state|""helpers"""
+open another hour,business/food pantry,2,hours,field,"state|""hours"""
+open another hour,business/food pantry,3,helpers left,minus,helpers|@helpers per hour
+open another hour,business/food pantry,4,more hours,plus,hours|1
+open another hour,business/food pantry,5,busy,with,"state|""helpers""|helpers left"
+open another hour,business/food pantry,6,answer,with,"busy|""hours""|more hours"
+can open another hour,business/food pantry,1,helpers,field,"state|""helpers"""
+can open another hour,business/food pantry,2,answer,at least,helpers|@helpers per hour
+run a box drive,business/food pantry,1,helpers,field,"state|""helpers"""
+run a box drive,business/food pantry,2,boxes,field,"state|""boxes"""
+run a box drive,business/food pantry,3,helpers left,minus,helpers|@helpers per drive
+run a box drive,business/food pantry,4,more boxes,plus,boxes|@boxes per drive
+run a box drive,business/food pantry,5,busy,with,"state|""helpers""|helpers left"
+run a box drive,business/food pantry,6,answer,with,"busy|""boxes""|more boxes"
+can run a box drive,business/food pantry,1,helpers,field,"state|""helpers"""
+can run a box drive,business/food pantry,2,answer,at least,helpers|@helpers per drive
+families served,business/food pantry,1,boxes,field,"state|""boxes"""
+families served,business/food pantry,2,hours,field,"state|""hours"""
+families served,business/food pantry,3,room,times,hours|@families per hour
+families served,business/food pantry,4,answer,smaller of,boxes|room
+every family served,business/food pantry,1,served,families served,state
+every family served,business/food pantry,2,answer,at least,served|@families waiting
+money spent,business/food pantry,1,money,field,"state|""money"""
+money spent,business/food pantry,2,answer,minus,@start money|money
+fill the big jar,games/rain jars,1,answer,with,"state|""big""|@big jar"
+empty the big jar,games/rain jars,1,answer,with,"state|""big""|0"
+fill the small jar,games/rain jars,1,answer,with,"state|""small""|@small jar"
+empty the small jar,games/rain jars,1,answer,with,"state|""small""|0"
+pour big into small,games/rain jars,1,from,field,"state|""big"""
+pour big into small,games/rain jars,2,to,field,"state|""small"""
+pour big into small,games/rain jars,3,room,minus,@small jar|to
+pour big into small,games/rain jars,4,amount,smaller of,from|room
+pour big into small,games/rain jars,5,from left,minus,from|amount
+pour big into small,games/rain jars,6,to now,plus,to|amount
+pour big into small,games/rain jars,7,poured,with,"state|""big""|from left"
+pour big into small,games/rain jars,8,answer,with,"poured|""small""|to now"
+pour small into big,games/rain jars,1,from,field,"state|""small"""
+pour small into big,games/rain jars,2,to,field,"state|""big"""
+pour small into big,games/rain jars,3,room,minus,@big jar|to
+pour small into big,games/rain jars,4,amount,smaller of,from|room
+pour small into big,games/rain jars,5,from left,minus,from|amount
+pour small into big,games/rain jars,6,to now,plus,to|amount
+pour small into big,games/rain jars,7,poured,with,"state|""small""|from left"
+pour small into big,games/rain jars,8,answer,with,"poured|""big""|to now"
+rain measured,games/rain jars,1,big,field,"state|""big"""
+rain measured,games/rain jars,2,answer,is,big|@rain wanted

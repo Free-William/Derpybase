@@ -57,7 +57,7 @@ The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the
 
 ## What it was tested on
 
-`python modules/common-tongue/test_common_tongue.py` runs 38 checks on real modules (the last 10 cover "did you mean?", below):
+`python modules/common-tongue/test_common_tongue.py` runs 49 checks on real modules (later ones cover "did you mean?", scenarios and slices, below):
 
 | Test | Against | Result |
 |---|---|---|
@@ -106,6 +106,42 @@ python modules/common-tongue/did_you_mean.py refine
 
 Not yet: an answer in your own words (the "or tell me" line) isn't parsed yet; it should become a proposed phrase row. And no person has used it yet: the tests use invented people.
 
+## Business and game problems: scenarios you can explore
+
+A scenario is rows. It has a start, the moves you may make (each one a Common Tongue program, with a test for when it's allowed), a goal (a program that says yes or no) and, where it matters, a cost. Every number is a context row at the scenario's scope, so "what if a box cost more?" is one row set lower down, and the moves are written only once. [`scenarios.py`](scenarios.py) explores a scenario by trying every allowed move from every state, shortest plans first, and it keeps all of it:
+
+- **Plans in plain words**, best first: cheapest, then fewest moves. The same moves in another order count as one choice, and a plan with a wasted move is dropped.
+- **The whole tree as rows** (`tree --csv`): each state, the move that led there, and why each branch stopped (not allowed, seen before, too deep). A person, a small model or the carry module can read how the answer was found.
+- **What if:** the same scenario with one row changed, and whether the best plan changes.
+- **Runners-up as decision-fork rows**, so a person can still pick another plan.
+
+Two scenarios to start, one business and one game:
+
+> **Saturday at the pantry** (`business/food pantry`, invented): serve all 60 waiting families, spending as little as possible, with 300 in money, 4 helpers, 2 hours open and 20 boxes. Best plan: buy two loads of boxes and open the doors two more hours, spending 100.
+> *What if each hour serves 20 families?* Then the best plan changes: buy one load, open one more hour and send two helpers on box drives, spending 50. *What if a load costs 500?* No plan reaches the goal, and it says so.
+
+> **Measure the rain** (`games/rain jars`, the classic two-jar puzzle, retold for the Patent Office of Impossible Weather): get exactly 4 into the 5 jar using a 3 jar. Best plan: 6 moves, the same answer a separate solver in the tests gives.
+
+```
+python modules/common-tongue/scenarios.py list
+python modules/common-tongue/scenarios.py explore "saturday at the pantry"
+python modules/common-tongue/scenarios.py whatif "saturday at the pantry" "families per hour" 20
+python modules/common-tongue/scenarios.py tree "measure the rain" --csv
+```
+
+| File | What it holds |
+|---|---|
+| [`rows/scenarios.csv`](rows/scenarios.csv) | scenario, scope, kind (business or game), start, goal program, cost program |
+| [`rows/moves.csv`](rows/moves.csv) | each move's program, its allowed test and how to say it |
+
+Six core words were added for this: plus, minus, times, smaller of, at least, and *with* (a move makes a new state from the old one and never changes the old one in place).
+
+## Slices for small models
+
+[`slices.py`](slices.py) cuts Common Tongue into training slices: [`views/slices/core.jsonl`](views/slices/core.jsonl) for the shared core, and one file per scope with exact pairs. The pairs go sentence to row (read), row to sentence (write) and situation to best plan (plan). A small model trained on the core plus its own scopes speaks the same tongue as the others, and as whichever model speaks for everyone, while knowing its own area. Every read pair parses back exactly: all 625 do in the tests. So a small model's answers can be graded by the parser, with no judge model needed. [`views/slices/slices.csv`](views/slices/slices.csv) lists each slice, its pair count and the terms it knows.
+
+Not yet: no model has been trained on the slices. Pairs in a person's own looser wording are a saved fork option (`tongue-slices/paraphrases`). The scenarios are small enough to search completely; bigger games would need playouts or a model proposing moves, both saved fork options in `tongue-scenario-search`.
+
 ## Try it
 
 ```
@@ -118,7 +154,7 @@ python modules/common-tongue/test_common_tongue.py
 
 ## Decision forks
 
-Six decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Common Tongue on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement).
+Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Common Tongue on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement), `tongue-scenario-search` (breadth-first, chosen; best-first, playouts and a model proposing moves saved) and `tongue-slices` (exact round-trip pairs, chosen; paraphrases saved).
 
 ## Next
 

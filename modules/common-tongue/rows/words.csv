@@ -30,3 +30,9 @@ always,always,thing,yes or no,"yes, whatever {1} is",always(x) -> yes,A test tha
 read cents,read_cents,text,number,{1} read as money in cents,read cents(28.05) -> 2805,"Money is kept in whole cents, so sharing it out adds up exactly."
 is before,is_before,day|day,yes or no,whether {1} is before {2},"is before(2024-03-05, 2024-03-06) -> yes",Compare two days.
 held when,held_when,yes or no|thing|text,thing,"{2}, but held with the note {3} when {1}","held when(yes, x, ""last day before first day"") -> held: last day before first day","Something that can't be worked out is held and named, never dropped or guessed (spec: holds)."
+plus,plus,number|number,number,{1} plus {2},"plus(2, 3) -> 5",Add two numbers.
+minus,minus,number|number,number,{1} minus {2},"minus(5, 3) -> 2",Take one number from another.
+times,times,number|number,number,{1} times {2},"times(2, 15) -> 30",Multiply two numbers.
+smaller of,smaller_of,number|number,number,the smaller of {1} and {2},"smaller of(20, 30) -> 20",The smaller of two numbers (can't serve more families than there are boxes).
+at least,at_least,number|number,yes or no,whether {1} is at least {2},"at least(60, 60) -> yes",Compare two numbers.
+with,with_,thing|text|thing,thing,{1} with its {2} set to {3},"with(row{a=1}, a, 2) -> row{a=2}","A move makes a new state from the old one; the old one is kept, never changed in place."

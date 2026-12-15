@@ -887,6 +887,28 @@ def doctor_checks(probe_ai=True):
 # --------------------------------------------------------------------------------------------- Home server
 
 HOME_PAGE = HERE / "home" / "index.html"
+DOOR_STATE = HOME / "door"          # the little door's host folder: keys, switches, ledgers; never mounted into a sandbox
+
+
+def door_mod():
+    sys.path.insert(0, str(REPO / "modules" / "door"))
+    import door
+    return door
+
+
+def door_state():
+    """What the door's Work / Watch / Play page reads: the offer, recent events (paths only from this PC's own
+    receipts, for its owner) and the passes. Reading grants nothing."""
+    door = door_mod()
+    d = door.Door(DOOR_STATE)
+    if not (DOOR_STATE / "install.csv").exists():
+        return {"installed": False, "offer": None, "events": [], "passes": [], "items": {}}
+    items = {}
+    for r in d._csv("receipts.csv"):
+        if r["kind"] == "do":
+            items["%s:%s" % (r["pass"], r["n"])] = [r["src"], r["dst"], r["verb"]]
+    return {"installed": True, "offer": d.offer(), "events": d.events()[-300:], "passes": d._csv("passes.csv"),
+            "items": items}
 STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
 color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
@@ -993,6 +1015,9 @@ class Home(http.server.BaseHTTPRequestHandler):
                               {"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-modals allow-downloads; "
                                                           "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                                           "img-src data:; form-action 'none'"})
+        if u.path in ("/door", "/door/"):
+            page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", self.token)
+            return self._send(200, page, "text/html; charset=utf-8", cookie)
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -1172,6 +1197,14 @@ def post(path, raw, headers):
             steps.append(("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on",
                                                 row["app"]], str(HOME)))
         return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
+    if path == "/api/door":
+        return door_state()
+    if path == "/api/door/stop":
+        # The owner's Stop, from Home: Home runs as the owner, outside every agent's sandbox.
+        if not (DOOR_STATE / "install.csv").exists():
+            raise ValueError("the little door isn't installed on this PC")
+        door_mod().Door(DOOR_STATE).stop(bool(body.get("on")), by="owner-home")
+        return door_state()
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()

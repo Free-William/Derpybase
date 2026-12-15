@@ -72,6 +72,8 @@
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [AI improvement](ai.md), [Connect](connect.md) |
 | [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Portable](portable.md) |
 | [Rights](../modules/rights/README.md) | Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI | [Core](core.md) |
+| [Serve](../modules/serve/README.md) | Views hosted for people who sign in, with the rights rows enforced on the server, sharing, subscriptions and alerts | [Portable](portable.md) |
+| [BI parity scorecard](../modules/bi-parity/SCORECARD.md) | 103 Tableau and Power BI capabilities as rows, each with a proof in this repository that CI opens |  |
 <!-- parts:end -->
 
 **Try it:** [open Studio in your browser](https://free-william.github.io/Derpybase/), or see [every feature move](../docs/gallery/studio.md).

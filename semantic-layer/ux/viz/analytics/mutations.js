@@ -6,6 +6,7 @@
 // applies).
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), {spawnSync} = require('child_process');
+const {tally, why} = require(path.join(__dirname, '..', '..', 'mut_verdict.js'));
 const ANA = path.join(__dirname, 'analytics.js'), VIZ = path.join(__dirname, '..', 'viz.js');
 const M = [
   ['ana', 'incomplete periods fitted', "if (c && c.ok && !c.inc) pts.push", "if (c && c.ok) pts.push"],
@@ -42,7 +43,7 @@ const M = [
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ana-mut-'));
 fs.symlinkSync(path.join(__dirname, 'rows'), path.join(tmp, 'rows'));
-let bad = 0;
+let bad = 0; const T = tally();
 const base = spawnSync(process.execPath, [path.join(__dirname, 'test_analytics.js')], {encoding: 'utf8'});
 if (base.status !== 0) { console.log('the unbroken engine fails its own checks:\n' + base.stdout); process.exit(1); }
 M.forEach(([which, name, from, to]) => {
@@ -52,8 +53,10 @@ M.forEach(([which, name, from, to]) => {
   fs.writeFileSync(out, src.replace(from, to));
   const env = Object.assign({}, process.env, which === 'ana' ? {ANA_JS: out, VIZ_JS: VIZ} : {VIZ_JS: out, ANA_JS: ANA});
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_analytics.js')], {encoding: 'utf8', env});
-  if (r.status === 0) { console.log('SURVIVED', name); bad++; } else console.log('caught  ', name);
+  const v = T.add(name, r);
+  console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, v === 'caught' ? '' : '(' + why(r) + ')');
+  if (v !== 'caught') bad++;
   fs.unlinkSync(out);
 });
-console.log(`${M.length - bad}/${M.length} mutations caught`);
+console.log(T.line('mutations', M.length));
 process.exit(bad ? 1 : 0);

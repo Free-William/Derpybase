@@ -1,11 +1,11 @@
 key,value
 id,serve
 version,0.1.0
-kind,app
+kind,pack
 title,"Serve: hosted views with sign-in, server-side rights, four-eyes sharing, subscriptions, alerts and comments"
 for,"People who would otherwise need Tableau Server or the Power BI service to share a view with colleagues, each seeing only what the rights rows let them"
 needs,
-python,3.10
+python,
 depends,rights
 core_contract,merge-5
 licence,Apache-2.0

@@ -101,6 +101,9 @@ portable,desktop
 studio,desktop
 core,rights
 studio,rights
+studio,serve
+portable,serve
+studio,bi-parity
 why,kernel
 why,forks
 why,usability

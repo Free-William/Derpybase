@@ -40,6 +40,7 @@ Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase
 | [Terrain](../modules/terrain/README.md) | What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them |  |
 | [History](../modules/history/README.md) | A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed |  |
 | [Common Tongue](../modules/common-tongue/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
+| [Carry](../modules/carry/README.md) | Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said |  |
 | [Ask it anyway](../modules/ask-anyway/ASK-ANYWAY.md) | The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches |  |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |

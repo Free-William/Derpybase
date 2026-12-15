@@ -172,3 +172,7 @@ door-move-primitive,copy-delete,Copy then delete,sketched,,,,,,2026-12-15T21:39:
 door-play-shape,porch,"Porch: a cutaway little house, warm, chibis inside, the door on the wall facing the desktop",built,saved,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there,,modules/door/views/door.html,,2026-12-15T21:39:19Z,claude/little-door
 door-play-shape,postbox,"Postbox: a night-palette slot strip, envelopes stamped by state, no house",built,saved,Same box experiment; Postbox may suit a client or night-time desk better,,modules/door/views/door.html,,2026-12-15T21:39:19Z,claude/little-door
 door-play-shape,tray-pet,A single desktop pet in the tray,named,,,,,,2026-12-15T21:39:19Z,claude/little-door
+carry-form,raw,The sender's own words verbatim,tried,saved,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry
+carry-form,spec,A tight spec,tried,data,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry
+carry-form,map,"A territory map (goal, hates, landmarks, edges, waypoints, taste, unsure)",tried,,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry
+carry-form,raw-plus-map,"Raw words cited plus a map beside them, never a spec alone",sketched,chosen,,,branch:claude/carry,,2026-12-15T22:45:45Z,claude/carry

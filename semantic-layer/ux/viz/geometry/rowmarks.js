@@ -175,7 +175,7 @@
     (T.primitives || []).forEach(r => need(G.PRIM[r.primitive], `primitives.csv ${r.primitive}: no writer for it in rowmarks.js`));
     (T.interactions || []).forEach(r => need(ATTACH.includes(r.attaches), `interactions.csv ${r.interaction}: unknown attachment "${r.attaches}"`));
     (T.layouts || []).forEach(r => { if (need(['band', 'point'].includes(r.x) && ['linear', 'rank', 'sqrt'].includes(r.y), `layouts.csv ${r.layout}: x must be band|point and y linear|rank|sqrt`))
-      C.layouts[r.layout] = {id: r.layout, x: r.x, y: r.y, polar: r.polar === '1', zero: r.zero === '1', height: +r.height || 0}; });
+      C.layouts[r.layout] = {id: r.layout, x: r.x, y: r.y, polar: r.polar === '1', zero: r.zero === '1', height: +r.height || 0, axes: r.axes !== '0'}; });
     (T.marks || []).forEach(r => {
       const id = r.mark, L = C.layouts[r.layout];
       if (!need(/^[a-z][a-z0-9_]*$/.test(id), `marks.csv "${id}": ids are lower_snake`)) return;
@@ -234,7 +234,7 @@
     const env = {W: box.w, H: box.h, n: xs.length, nseries: series.length};
     const items = [];  // one per cell: its vars
     if (!L.polar) {
-      const Lm = mini ? 2 : (L.y === 'rank' ? 40 : 62), Rm = mini ? 2 : (L.y === 'rank' && colorD ? 160 : 14), Tp = mini ? 4 : 16, Bm = mini ? 4 : 38;
+      const Lm = mini ? 2 : (L.y === 'rank' ? 40 : L.axes ? 62 : 16), Rm = mini ? 2 : (L.y === 'rank' && colorD ? 160 : 14), Tp = mini ? 4 : 16, Bm = mini ? 4 : 38;
       const X0 = box.x + Lm, X1 = box.x + box.w - Rm, Y0 = box.y + Tp, Y1 = box.y + box.h - Bm, bw = (X1 - X0) / Math.max(1, xs.length);
       Object.assign(env, {X0, X1, Y0, Y1, bw, step: bw});
       const xc = i => X0 + bw * (i + .5);
@@ -245,7 +245,7 @@
         if (R.domain && R.domain.y) { [lo, hi] = R.domain.y; ticks = h.niceTicks(lo, hi, mini ? 2 : 5).filter(t => t >= lo && t <= hi); }
         else { ticks = h.niceTicks(lo, hi, mini ? 2 : 5); lo = ticks[0]; hi = ticks[ticks.length - 1]; }
         y = h.lin(lo, hi, Y1, Y0); y0 = y(Math.max(lo, Math.min(hi, 0))); env.scale = {lo, hi, p0: Y1, p1: Y0};
-        if (!mini) ticks.forEach(t => { g += `<line x1="${X0}" x2="${X1}" y1="${r1(y(t))}" y2="${r1(y(t))}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + h.T(X0 - 6, y(t) + 3.5, h.axOf(F, m, t), {a: 'end', c: 'dv-t dv-ax'}); });
+        if (!mini && L.axes) ticks.forEach(t => { g += `<line x1="${X0}" x2="${X1}" y1="${r1(y(t))}" y2="${r1(y(t))}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + h.T(X0 - 6, y(t) + 3.5, h.axOf(F, m, t), {a: 'end', c: 'dv-t dv-ax'}); });
       }
       // ranks within each x: largest first; cells with no value get no rank
       const rankOf = new Map();
@@ -282,6 +282,7 @@
     def.layers.forEach(ly => {
       const curve = C.curves[ly.curveId] || (t => t);
       if (ly.each === 'pair') {
+        if (mini && ly.prim === 'text') return;
         series.forEach((s, j) => { const its = items.filter(it => it.s === s && it.has).sort((a, b) => a.i - b.i);
           for (let k = 1; k < its.length; k++) { const a = its[k - 1], b = its[k], soft = [a, b].some(x => ['badge', 'hatch'].includes(treat(x.vars.state)));
             const v = Object.assign({}, a.vars, {xa: a.vars.x, ya: a.vars.y, xb: b.vars.x, yb: b.vars.y, va: a.vars.v, vb: b.vars.v, ranka: a.vars.rank, rankb: b.vars.rank});

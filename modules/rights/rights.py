@@ -327,14 +327,26 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     if not c["allowed"]:
         return {"refused": "%s may not %s %s" % (p, _read_cap(snap, p), obj)}
     for a in (measure, by):
-        t = snap.column(p, kind, a)["treatment"]
+        col = snap.column(p, kind, a)
+        t = col["treatment"]
         if t in ("hide", "mask"):
             return {"refused": "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", p)}
+        rule = snap.cols.get(col["by"])
+        if rule and rule.get("attr") == "*" and t == "aggregate_only":
+            for lv in snap.levels(p, "deny"):
+                ex = [c for c in snap.cols.values()
+                      if c.get("applies_to") == kind and c.get("attr") == a and c.get("principal") in lv
+                      and snap._counts(c, "allow" if c.get("treatment") == "show" else "deny")]
+                if ex:
+                    if any(c.get("treatment") == "mask" for c in ex):
+                        return {"refused": "%s is masked for %s" % (a, p)}
+                    break
     vis = snap.visible(p, kind)
     cells = {}
     for ent, row in snap.data.get(kind, {}).items():
         if vis[ent]["visible"]:
-            g = cells.setdefault(row.get(by), {"rows": 0, "sum": 0.0})
+            gv = row.get(by)
+            g = cells.setdefault("(blank)" if gv is None else gv, {"rows": 0, "sum": 0.0})
             g["rows"] += 1
             g["sum"] += float(row.get(measure) or 0)
     n = int(snap.setting("min_cell") or 11)
@@ -343,8 +355,9 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
         rest = sorted((v["rows"], g) for g, v in cells.items() if g not in small)
         small.append(rest[0][1])
     total_rows = sum(v["rows"] for v in cells.values())
-    out = {"cells": {}, "suppressed": sorted(small), "min_cell": n,
-           "total": {"rows": total_rows, "sum": round(sum(v["sum"] for v in cells.values()), 2)}}
+    total_suppressed = total_rows < n or (len(cells) == 1 and len(small) == 1)
+    total = None if total_suppressed else {"rows": total_rows, "sum": round(sum(v["sum"] for v in cells.values()), 2)}
+    out = {"cells": {}, "suppressed": sorted(small), "min_cell": n, "total": total}
     for g, v in sorted(cells.items()):
         out["cells"][g] = None if g in small else {"rows": v["rows"], "sum": round(v["sum"], 2)}
     if record:

@@ -40,6 +40,8 @@ class Rows(unittest.TestCase):
 
     def test_a_proof_cannot_leave_the_repository(self):
         self.assertTrue(any('outside' in e for e in self.bad(self.row('meets'), proof='../../etc/hostname')))
+        sib = '../' + os.path.basename(os.path.normpath(P.ROOT)) + '-sibling/x'
+        self.assertTrue(any('outside' in e for e in self.bad(self.row('meets'), proof=sib)))
 
     def test_open_rows_need_no_proof(self):
         self.assertEqual(self.bad(self.row('open'), proof=''), [])

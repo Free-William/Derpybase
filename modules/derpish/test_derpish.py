@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Tests for Derpy, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
+"""Tests for Derpish, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
 files (against the Studio store builder), and money for stays that run over more than one month (R-ALLOC-DAY).
 
-  python modules/derpy-language/test_derpy_language.py
+  python modules/derpish/test_derpish.py
 """
 import collections
 import copy
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "kernel"))
-import derpy_language as lang  # noqa: E402
+import derpish as lang  # noqa: E402
 
 D = dt.date
 INPUTS = os.path.join(REPO, "data", "stage-a", "inputs")

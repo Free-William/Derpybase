@@ -1,0 +1,8 @@
+name,sql_template,nests_in
+none,%s,day|week|month|quarter|year
+day,"substr(%s,1,10)",week|month|quarter|year
+week,"date(substr(%s,1,10),'-6 days','weekday 1')",
+month,"substr(%s,1,7)",quarter|year
+quarter,"(substr(%s,1,4) || '-Q' || ((CAST(substr(%s,6,2) AS INTEGER) + 2) / 3))",year
+year,"substr(%s,1,4)",
+left3,"substr(%s,1,3)",

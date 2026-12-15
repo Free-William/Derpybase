@@ -1,0 +1,14 @@
+form,cost,aux
+rollup,1,no
+timeseries,2,no
+obt,3,no
+star,4,no
+snowflake,5,no
+materialized,6,no
+wide_view,7,no
+tall_partitioned,8,no
+tall,9,no
+intake,20,no
+graph,50,yes
+document,50,yes
+inverted_index,50,yes

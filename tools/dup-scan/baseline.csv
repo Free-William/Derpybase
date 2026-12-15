@@ -39,6 +39,7 @@ P,accent-token::site/record/og_card.html,1,Studio's colours pasted per page; the
 P,accent-token::tools/core-line/map.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,audio-engine::apps/field-guide/shell.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::docs/cost-estimate/report.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::modules/campfire/page.html,1,Campfire page ships as one self-contained file (claude.ai artifact CSP loads no repo scripts)
 P,audio-engine::modules/bi-your-layer/app.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::modules/forks/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::modules/green/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
@@ -60,6 +61,7 @@ P,esc-helper::modules/bi-blend/blend_page.html,1,"About 100 copies in 15 variant
 P,esc-helper::modules/bi-improve/improve_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/bi-three-ways/app.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/bi-your-layer/app.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/campfire/page.html,1,Campfire page ships as one self-contained file (claude.ai artifact CSP loads no repo scripts)
 P,esc-helper::modules/data-io/io_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/dossier/home.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/forks/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"

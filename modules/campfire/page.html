@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire</title>
+<meta name="claude:search" content="A phone-first team chat where one person talks with a team of AI agents grouped into seven homes, with a Team tab showing each agent, its latest status, usage and box activity, and a Project tab of work grouped by part. Tap the big microphone, speak, and the message is saved as a row; replies can be read aloud. Looks like a warm night-time messaging app with coloured home avatars and a glowing talk button. Also called a walkie-talkie, team chat, or pacing chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5effa,#1d1526);--panel:light-dark(#ffffff,#2a2036);--ink:light-dark(#20172b,#f3ecfa);--soft:light-dark(#6b5d7a,#b8a9c9);--line:light-dark(#e3d8ee,#3a2e48);--fire:#f97316;--fire2:light-dark(#c2410c,#fdba74);--me:light-dark(#fde7d6,#4a2a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform .12s ease,background .2s}
+button:active{transform:scale(.94)}
+:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px 6px;max-width:760px;width:100%;margin:0 auto}
+h1{font-size:32px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+#state{font-size:13px;color:var(--soft);flex:1}
+.tog{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px;max-width:760px;width:100%;margin:0 auto}
+.pill{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--soft)}
+.pill[aria-pressed=true]{background:var(--fire);border-color:var(--fire);color:#fff}
+#homes{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;max-width:760px;width:100%;margin:0 auto;scroll-snap-type:x proximity}
+.home{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 4px;border-radius:99px;background:var(--panel);border:2px solid transparent;font-size:14px;scroll-snap-align:start}
+.home[aria-pressed=true]{border-color:var(--c,var(--fire))}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;background:var(--c,#888);flex:none}
+main{flex:1;overflow-y:auto;padding:8px 16px 20px;max-width:760px;width:100%;margin:0 auto}
+#log{display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:rise .35s ease-out}
+.msg.me{flex-direction:row-reverse}
+.bub{background:var(--panel);border-radius:18px 18px 18px 6px;padding:8px 12px;max-width:82%;box-shadow:0 1px 0 var(--line)}
+.me .bub{background:var(--me);border-radius:18px 18px 6px 18px}
+.who{font-size:13px;color:var(--soft);display:flex;gap:6px;flex-wrap:wrap}
+.who b{color:var(--ink);font-weight:500}
+.tag{font-size:12px;padding:0 6px;border-radius:6px;border:1px dashed var(--soft)}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.say{font-size:13px;color:var(--fire2);padding:4px 0 0;min-height:auto}
+#empty{color:var(--soft);text-align:center;padding:40px 10px}
+#dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:end;max-width:760px;width:100%;margin:0 auto}
+#to{grid-column:1/-1;font-size:13px;color:var(--soft)}
+#mic{width:76px;height:76px;border-radius:50%;background:var(--fire);color:#fff;position:relative;display:grid;place-items:center;box-shadow:0 6px 20px -6px var(--fire)}
+#mic svg{width:34px;height:34px}
+#mic.on::before,#mic.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--fire);animation:ring 1.6s ease-out infinite}
+#mic.on::after{animation-delay:.8s}
+#mic[hidden]{display:none}#mic{grid-column:1}#txt{grid-column:2}#send{grid-column:3}
+#txt{width:100%;min-height:48px;max-height:140px;resize:none;border-radius:16px;border:1px solid var(--line);background:var(--panel);padding:12px 14px;font-size:16px}
+#send{min-width:48px;height:48px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center}
+#send svg{width:22px;height:22px}
+.think{color:var(--soft);font-size:14px}
+.think i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--fire);margin:0 2px;animation:blink 1s infinite}
+.think i:nth-child(2){animation-delay:.2s}.think i:nth-child(3){animation-delay:.4s}
+details{max-width:760px;width:100%;margin:0 auto;padding:0 16px 10px;font-size:14px;color:var(--soft)}
+details pre{background:var(--panel);padding:10px;border-radius:10px;font-size:13px}
+#tabs{display:flex;gap:4px;padding:6px 16px 0;max-width:760px;width:100%;margin:0 auto}
+#tabs a{flex:1;text-align:center;min-height:44px;display:grid;place-items:center;border-radius:12px 12px 0 0;color:var(--soft);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+#tabs a[aria-current=page]{color:var(--ink);border-color:var(--fire);background:var(--panel)}
+body:not(.v-fire) .fire{display:none!important}
+.view{display:none;flex:1;overflow-y:auto;padding:12px 16px 40px;max-width:760px;width:100%;margin:0 auto}
+body.v-team #team,body.v-project #project{display:block}
+.view h2{font-size:20px;margin:18px 0 8px;line-height:1.2}
+.card{background:var(--panel);border-radius:16px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 0 var(--line)}
+.row{display:flex;gap:10px;align-items:center}
+.row b{font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.sm{font-size:13px;color:var(--soft)}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--fire);border-radius:6px;transition:width .6s ease}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.app{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin-top:6px}
+.card .feed{font-size:13px;color:var(--soft);margin:8px 0 0;padding:0;list-style:none}
+.feed li{padding:4px 0;border-top:1px solid var(--line);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chip{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
+.chip.needs{background:var(--fire);color:#fff}.chip.working{background:#0284c7;color:#fff}.chip.review{background:#a16207;color:#fff}
+.item{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.item:first-of-type{border-top:0}
+.item span.t{flex:1}
+details.more summary{cursor:pointer;color:var(--soft);font-size:14px;padding:6px 0;min-height:auto}
+@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+@keyframes blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Campfire</h1><span id="state">Lighting the fire…</span></header>
+<nav id="tabs" aria-label="Views"><a href="#fire">Fire</a><a href="#team">Team</a><a href="#project">Project</a></nav>
+<div class="tog fire">
+  <button class="pill" id="tSpeak" aria-pressed="true">Read replies aloud</button>
+  <button class="pill" id="tHearth" aria-pressed="true">Hearth fills in</button>
+  <button class="pill" id="tSound" aria-pressed="true">Sounds</button>
+</div>
+<nav class="fire" id="homes" aria-label="Who you're talking to"></nav>
+<main class="fire"><div id="log" aria-live="polite"></div><p id="empty">Nobody has spoken yet. Tap the fire and say hello.</p></main>
+<details class="fire"><summary>How agents join this fire</summary>
+<p>Every message is one row in this page's store, collection <code>msgs</code>. A Claude session reads and writes it with the artifact database tools; a box agent goes through the relay. Fields:</p>
+<pre>ts (ms)  from  to (all | home id)  text  via  kind (say | reply)  reply_to  seen_by[]</pre>
+<p>Replies marked "Hearth's read" are Hearth speaking for a home from its Self rows until that home's own agent answers.</p>
+</details>
+<div id="dock" class="fire">
+  <div id="to">To everyone</div>
+  <button id="mic" aria-label="Talk" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <textarea id="txt" rows="1" placeholder="Say something to the team" aria-label="Message"></textarea>
+  <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-7z"/></svg></button>
+</div>
+<section class="view" id="team" aria-label="Team"><p class="sm" id="teamEmpty">Waiting for the team's rows…</p><div id="meter"></div><h2>The boxes today</h2><div class="grid2" id="boxes"></div><h2>The agents</h2><div id="agents"></div></section>
+<section class="view" id="project" aria-label="Project"><p class="sm" id="projAsOf"></p><div id="proj"></div></section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('cf.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('cf.'+k,JSON.stringify(v))}catch{}}};
+const ME=store.get('me','will');
+let db=null,tts=null,dict=null,sample=null,homes=[],msgs=[],target=store.get('to','all'),busy=false;
+const flags={speak:store.get('speak',true),hearth:store.get('hearth',true),sound:store.get('sound',true)};
+const tg={speak:$('#tSpeak'),hearth:$('#tHearth'),sound:$('#tSound')};
+for(const k in tg){tg[k].setAttribute('aria-pressed',flags[k]);tg[k].onclick=()=>{flags[k]=!flags[k];store.set(k,flags[k]);tg[k].setAttribute('aria-pressed',flags[k]);blip(flags[k]?660:330);if(k==='speak'&&!flags[k]&&tts)tts.stop()}}
+
+let ac=null;
+function blip(f=520,d=.09){if(!flags.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.02)}catch{}}
+
+
+let agents=[],boxes=[],meterDoc=null,work=[],meta=null;
+const ago=t=>{if(!t)return'never';const m=(Date.now()-Date.parse(t.length<=17?t.replace('Z',':00Z'):t))/6e4;return m<1?'just now':m<60?Math.round(m)+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const fresh=t=>{const m=(Date.now()-Date.parse(t||0))/6e4;return m<180?'#16a34a':m<1440?'#d97706':'#9ca3af'};
+const num=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n||0);
+const famC={Anthropic:'#d97757',OpenAI:'#10a37f',Google:'#4285f4','local model':'#7c3aed'};
+function renderTeam(){
+  $('#teamEmpty').hidden=agents.length>0;
+  const r=(meterDoc?.readings||[]);
+  $('#meter').innerHTML=r.length?`<h2>Claude's weekly meter</h2><div class="card">${r.map(x=>`<div class="row"><span style="flex:1">${esc(x.window)}</span><b>${esc(x.used)}% used</b></div><div class="bar"><i style="width:${Math.min(100,+x.used||0)}%"></i></div>`).join('')}<div class="sm">Read ${esc(ago(r[0].at))} · resets ${esc(new Date(r[0].resets).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))}</div></div>`:'';
+  $('#boxes').innerHTML=boxes.map(b=>{const apps=Object.entries(b.apps||{});const mx=Math.max(1,...apps.map(([,a])=>a.wake+a.skip));
+    return `<div class="card"><div class="row"><span class="dot" style="background:${fresh(b.last)}"></span><b style="flex:1">${esc(b.name)}</b><span class="sm">last activity ${esc(ago(b.last))}</span></div>${apps.map(([n,a])=>`<div class="app"><span>${esc(n)}</span><div class="bar" title="${a.done} done of ${a.wake} wakes, ${a.skip} skipped"><i style="width:${100*a.wake/mx}%"></i></div><span class="sm">${a.wake?`${a.done}/${a.wake} runs`:`listening (${a.skip})`}${a.tokens?` · ${num(a.tokens)} tok`:''}</span></div>`).join('')}<ul class="feed">${(b.feed||[]).slice(0,4).map(l=>`<li>${esc(l.replace(/^(\S+ \S+)\s+\w+: new in the team folder: \S*\/([^/]+?)\.md \(\w+\): /,'$1  new: '))}</li>`).join('')}</ul></div>`}).join('');
+  $('#agents').innerHTML=agents.map(a=>{const u=a.today||{};const use=[u.wake?`${u.done}/${u.wake} runs today`:'',u.tokens?`${num(u.tokens)} tokens reported`:'',a.usage_note||'',a.model?`model ${a.model}`:'',a.process_seen!=null?`process #${a.process_seen}`:''].filter(Boolean).join(' · ');
+    return `<div class="card"><div class="row"><span class="av" style="--c:${famC[a.family]||'#888'}">${esc(a.name[0])}</span><div style="flex:1"><b>${esc(a.name)}</b><div class="sm">${esc(a.family)} · ${esc(a.where)}</div></div><span class="dot" style="background:${fresh(a.updated)}" title="status updated ${esc(ago(a.updated))}"></span><span class="sm">${esc(ago(a.updated))}</span></div>${(a.doing||[]).length?`<ul>${a.doing.slice(0,3).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:'<p class="sm">No status written yet.</p>'}${use?`<div class="sm" style="margin-top:6px">${esc(use)}</div>`:''}</div>`}).join('');
+}
+const stOrder={'needs you':0,working:1,review:2,open:3,draft:4,done:5};
+function renderProject(){
+  const parts=meta?.parts||[{id:'core',label:'Core'},{id:'mind-palace',label:'Mind Palace'},{id:'studio',label:'Studio'},{id:'enterprise',label:'Enterprise'}];
+  $('#projAsOf').textContent=meta?`${work.length} threads and pull requests · snapshot ${ago(meta.as_of)}`:'Waiting for the project rows…';
+  const item=w=>`<a class="item" href="${/^https:\/\//.test(w.link)?esc(w.link):'#project'}" target="_blank" rel="noopener"><span class="chip ${w.state==='needs you'?'needs':w.state==='working'?'working':w.state==='review'?'review':''}">${esc(w.state)}</span><span class="t">${esc(w.title)}</span><span class="sm">${w.kind==='pr'?'PR':'thread'}</span></a>`;
+  const needs=work.filter(w=>w.state==='needs you'||w.state==='review');
+  $('#proj').innerHTML=(needs.length?`<h2>Waiting on you</h2><div class="card">${needs.map(item).join('')}</div>`:'')+parts.map(p=>{
+    const ws=work.filter(w=>w.part===p.id&&!needs.includes(w)).sort((a,b)=>(stOrder[a.state]??9)-(stOrder[b.state]??9)||String(b.updated).localeCompare(a.updated));
+    const live=ws.filter(w=>w.kind==='thread'||w.state==='open'),rest=ws.filter(w=>!live.includes(w));
+    const n=s=>ws.filter(w=>w.state===s).length;
+    return `<h2>${esc(p.label)}</h2><div class="card"><div class="sm">${ws.length} items · ${n('working')} working · ${n('draft')} draft PRs</div>${live.map(item).join('')}${rest.length?`<details class="more"><summary>${rest.length} draft pull requests</summary>${rest.map(item).join('')}</details>`:''}</div>`}).join('');
+}
+function route(){const v=(location.hash||'#fire').slice(1);const ok=['fire','team','project'].includes(v)?v:'fire';document.body.className='v-'+ok;document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+ok?'page':'false'))}
+addEventListener('hashchange',route);route();
+const homeOf=id=>homes.find(h=>h.id===id);
+function who(m){
+  const h=homeOf(m.as||m.from);
+  if(m.from===ME)return{name:'You',c:'var(--fire)',ini:'W'};
+  if(h)return{name:h.name,c:h.colour,ini:(h.short||h.name)[0]};
+  return{name:m.from,c:'#7c6a90',ini:String(m.from||'?')[0].toUpperCase()};
+}
+function renderHomes(){
+  const all=[{id:'all',name:'Everyone',colour:'var(--fire)',short:'★'}].concat(homes);
+  $('#homes').innerHTML=all.map(h=>`<button class="home" data-id="${esc(h.id)}" aria-pressed="${h.id===target}" style="--c:${/^#[0-9a-f]{3,8}$/i.test(h.colour)||h.id==='all'?h.colour:'#888'}"><span class="av">${esc((h.short||h.name)[0])}</span>${esc(h.name)}</button>`).join('');
+  const t=homeOf(target);$('#to').textContent=t?`To ${t.name} · ${t.archetype||''}`:'To everyone';
+}
+$('#homes').onclick=e=>{const b=e.target.closest('.home');if(!b)return;target=b.dataset.id;store.set('to',target);blip(780,.05);renderHomes()};
+
+function fmt(ts){const d=new Date(ts);return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function msgHTML(m){
+  const w=who(m),me=m.from===ME,c=/^#[0-9a-f]{3,8}$/i.test(w.c)?w.c:(me?'var(--fire)':'#7c6a90');
+  const to=m.to&&m.to!=='all'?(homeOf(m.to)?.name||m.to):'';
+  const tags=[m.via==='hearth-interp'?`<span class="tag">Hearth's read</span>`:'',m.via&&m.via!=='phone'&&m.via!=='hearth-interp'?`<span class="tag">${esc(m.via)}</span>`:''].join('');
+  const seen=(m.seen_by||[]).length?`<div class="who">seen by ${esc(m.seen_by.join(', '))}</div>`:'';
+  return `<div class="msg${me?' me':''}" data-id="${esc(m.id)}"><span class="av" style="--c:${c}">${esc(w.ini)}</span><div class="bub"><div class="who"><b>${esc(w.name)}</b>${to?`→ ${esc(to)}`:''} · ${fmt(m.ts)} ${tags}</div><div class="txt">${esc(m.text)}</div>${!me?`<button class="say" data-say="${esc(m.id)}">Play</button>`:''}${seen}</div></div>`;
+}
+function render(){
+  const main=$('main'),stick=main.scrollHeight-main.scrollTop-main.clientHeight<80;
+  $('#log').innerHTML=msgs.map(msgHTML).join('')+(busy?'<div class="think">Hearth is listening <i></i><i></i><i></i></div>':'');
+  $('#empty').hidden=msgs.length>0||busy;
+  if(stick)main.scrollTop=main.scrollHeight;
+}
+$('#log').onclick=e=>{const b=e.target.closest('[data-say]');if(b){const m=msgs.find(x=>x.id===b.dataset.say);if(m)speak([m],true)}};
+
+const voices=['buttery','airy','glassy','rounded'];
+function speak(list,force){
+  if(!tts||(!flags.speak&&!force)||!list.length)return;
+  const lines=list.map(m=>{const h=homeOf(m.as||m.from);return{text:`${who(m).name}: ${m.text}`.slice(0,1900),voice:voices.includes(h?.tts_voice)?h.tts_voice:'rounded'}});
+  tts.speak(lines).catch(()=>{});
+}
+
+const seenIds=new Set();let first=true;
+function onMsgs(snap){
+  clearTimeout(loadT);
+  msgs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);
+  const fresh=msgs.filter(m=>!seenIds.has(m.id));fresh.forEach(m=>seenIds.add(m.id));
+  if(!first&&!snap.metadata.fromCache){const incoming=fresh.filter(m=>m.from!==ME&&m.via!=='hearth-interp');if(incoming.length){blip(880,.12);speak(incoming)}}
+  if(!snap.metadata.fromCache)first=false;
+  $('#state').textContent=`${msgs.length} messages · ${homes.length} homes`;
+  render();
+}
+let loadT=setTimeout(()=>{$('#state').textContent="Can't reach the fire yet; messages may be out of date"},10000);
+
+async function send(text){
+  text=text.trim();if(!text)return;
+  $('#txt').value='';fit();blip(520);
+  const m={ts:Date.now(),from:ME,to:target,text,via:'phone',kind:'say',seen_by:[]};
+  if(!db){msgs.push({id:'local'+m.ts,...m});render();return}
+  let ref;
+  try{ref=db.collection('msgs').doc();await ref.set(m)}catch(e){$('#state').textContent=e.code==='quota_exceeded'?'The fire is full: ask Claude to archive old messages':'Not saved: '+(e.message||e.code);return}
+  if(flags.hearth&&sample&&homes.length)hearthFill(ref.id,m);
+}
+
+async function hearthFill(id,m){
+  busy=true;render();
+  const roster=homes.map(h=>`${h.id}: ${h.name}. ${h.archetype}. Voice: ${h.voice}. Specialty: ${h.specialty}`).join('\n');
+  const recent=msgs.slice(-14).map(x=>`${who(x).name}${x.via==='hearth-interp'?' (Hearth\'s read)':''}: ${x.text}`).join('\n');
+  const prompt=`You are Hearth, the team's interpreter. You speak for a home of AI agents from its Self rows when that home's own agent is not here yet. The person (Will) is pacing and talking by voice, so keep every reply short, spoken-style, plain words, under 55 words, no lists or markdown. Never claim work was done, scheduled or sent; you can only answer from the home's character and the conversation. If something needs a real agent, say which home would take it.
+
+Homes:
+${roster}
+
+Recent talk:
+${recent}
+
+Will just said${m.to!=='all'?` to ${homeOf(m.to)?.name||m.to}`:' to everyone'}: "${m.text}"
+
+Answer as ${m.to!=='all'?'that home only':'the one or two homes best placed to answer (usually one)'}. Return JSON: {"replies":[{"home":"<home id>","text":"<reply>"}]}`;
+  try{
+    const out=await sample.json(prompt,{modelTier:'quick',cache:false});
+    const reps=(out?.replies||[]).filter(r=>homeOf(r.home)&&r.text).slice(0,2);
+    let t=Date.now();
+    for(const r of reps){await db.collection('msgs').doc().set({ts:++t,from:'hearth',as:r.home,to:ME,text:String(r.text).slice(0,600),via:'hearth-interp',kind:'reply',reply_to:id,seen_by:[]})}
+    busy=false;render();
+    speak(reps.map(r=>({as:r.home,from:'hearth',text:r.text})));
+  }catch(e){busy=false;render();if(e.code==='not_granted'){flags.hearth=false;tg.hearth.setAttribute('aria-pressed',false)}}
+}
+
+function fit(){const t=$('#txt');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}
+$('#txt').oninput=fit;
+$('#txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('#txt').value)}};
+$('#send').onclick=()=>send($('#txt').value);
+
+let listening=false,base='',heard='';
+$('#mic').onclick=()=>{
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  if(tts)tts.stop();
+  base=$('#txt').value;heard='';
+  dict.start().catch(e=>{if(e?.code==='not_granted'||e==='not_granted')$('#mic').hidden=true});
+  blip(440,.07);
+};
+
+(async()=>{
+  const C=window.claude;if(!C){$('#state').textContent='Open this page on claude.ai to join the fire';render();return}
+  C.use('tts').then(t=>{tts=t;if(!t){tg.speak.hidden=true}});
+  C.use('sample').then(s=>{sample=s;if(!s)tg.hearth.hidden=true});
+  C.use('dictation').then(d=>{dict=d;if(!d)return;$('#mic').hidden=false;
+    d.onPartial(({text})=>{$('#txt').value=(base+' '+heard+' '+text).trim();fit()});
+    d.onFinal(({text})=>{heard=(heard+' '+text).trim();$('#txt').value=(base+' '+heard).trim();fit()});
+    d.onState(({state})=>{listening=state==='listening';$('#mic').classList.toggle('on',listening);$('#mic').setAttribute('aria-label',listening?'Stop and send':'Talk');if(!listening&&heard){const v=$('#txt').value;heard='';send(v)}});
+  });
+  db=await C.use('db');
+  if(!db){clearTimeout(loadT);$('#state').textContent='Sign in to claude.ai to join the fire';render();return}
+  db.collection('homes').onSnapshot(s=>{homes=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));if(!homeOf(target)&&target!=='all')target='all';renderHomes();render()},()=>{});
+  db.collection('agents').onSnapshot(s=>{agents=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));renderTeam()},()=>{});
+  db.collection('boxes').onSnapshot(s=>{boxes=s.docs.map(d=>({id:d.id,...d.data()}));renderTeam()},()=>{});
+  db.doc('meters/claude').onSnapshot(s=>{meterDoc=s.exists?s.data():null;renderTeam()},()=>{});
+  db.collection('work').onSnapshot(s=>{work=s.docs.map(d=>({id:d.id,...d.data()}));renderProject()},()=>{});
+  db.doc('meta/project').onSnapshot(s=>{meta=s.exists?s.data():null;renderProject()},()=>{});
+  db.collection('msgs').orderBy('ts','desc').limit(150).onSnapshot(onMsgs,e=>{$('#state').textContent='Lost the fire: '+(e.code||'')});
+})();
+renderHomes();render();renderTeam();renderProject();
+}
+</script>
+</body>
+</html>

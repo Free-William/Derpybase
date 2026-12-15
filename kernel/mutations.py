@@ -166,6 +166,8 @@ MUTATIONS = [
      '    if not isinstance(recorded_at, str):'),
     ("hostile GEMINI-HH-04: impossible valid dates are read as text",
      '    if valid_on is not None and not _type_ok("date", valid_on):', '    if False:'),
+    ("K10: approved history drops approved rows",
+     'rows = [r for r in rows if r[3] == "approved"]', 'rows = [r for r in rows if r[3] != "approved"]'),
     ("hostile GEMINI-HH-01: the approved view at a past time keeps proposals",
      '    if require_approved:\n        have', '    if False:\n        have'),
 ]

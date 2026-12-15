@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-15T21:45Z from commit `20eb369` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-15T22:38Z from commit `c8ef3fc` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 31b51b76452b0bc0a74a2efbf29065d374d5c578d9f72302ead768cddb0076d4  AGENTS.md
-4825711631f2e253e696b081aa77274241e74ad0ddac85c0a2f86715d1bb046c  README.md
+6ee445c967537621aed9e70e0bde235d5e9af709e362afb30549ec400ce0f6bd  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -425,7 +425,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="128" height="80" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 24 of 89. <a href="docs/gallery/README.md">Browse the whole gallery: all 89 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 24 of 93. <a href="docs/gallery/README.md">Browse the whole gallery: all 93 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## What it won't pretend

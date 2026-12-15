@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Scenarios: business and game problems in Common Tongue, solved by exploring them (EXPERIMENT).
+"""Scenarios: business and game problems in Derpy, solved by exploring them (EXPERIMENT).
 
-A scenario is rows: a start state, the moves you may make (each a Common Tongue program, with a test for when it is
+A scenario is rows: a start state, the moves you may make (each a Derpy program, with a test for when it is
 allowed), a goal (a program that says yes or no) and, if it matters, a cost (a program that gives a number). Every
 number in it is a context row at the scenario's scope, so "what if a box cost more?" is one row set lower down, and
 the moves are written once.
@@ -26,7 +26,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import common_tongue as ct  # noqa: E402
+import derpy_language as ct  # noqa: E402
 
 
 def scenarios(T):
@@ -135,7 +135,7 @@ def what_if(T, name, key, value, depth=8):
     """The best plan with one context row set differently at the scenario's scope, beside the best plan now."""
     sc = scenarios(T)[name]
     before = explore(T, name, depth)
-    U = ct.Tongue(T.rows)
+    U = ct.Language(T.rows)
     old = U.ctx(key, sc["scope"])
     if old is None:
         raise KeyError("no %r set at %s or above" % (key, sc["scope"]))
@@ -169,7 +169,7 @@ def main(argv=None):
     t = sub.add_parser("tree"); t.add_argument("scenario"); t.add_argument("--csv", action="store_true")
     sub.add_parser("list")
     a = ap.parse_args(argv)
-    T = ct.Tongue()
+    T = ct.Language()
     if a.cmd == "list":
         for n, r in scenarios(T).items():
             print("%-26s %-8s %s" % (n, r["kind"], r["says"]))

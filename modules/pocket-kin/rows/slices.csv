@@ -1,0 +1,13 @@
+slice,file,fields,say_as
+core-verbs,common-tongue/rows/words.csv,word|says|why,"{word}: {says}. {why}"
+core-lexicon,common-tongue/rows/lexicon.csv,word,
+phrases,common-tongue/rows/phrases.csv,phrase|concept|scope,"In {scope}, '{phrase}' is a {concept}."
+terms,common-tongue/rows/terms.csv,scope|term|means,"At {scope}, {term} means: {means}"
+scopes,common-tongue/rows/scopes.csv,scope|says,"{scope}: {says}"
+same,common-tongue/rows/same.csv,concept|same_as|why,"{concept} is the same as {same_as}: {why}"
+programs,common-tongue/rows/programs.csv,program|scope|says|about,"The program {program} at {scope} reads '{says}'. {about}"
+steps,common-tongue/rows/steps.csv,*,
+concepts,common-tongue/rows/concepts.csv,concept|says,"{concept}: {says}"
+checks,common-tongue/rows/checks.csv,id|says|why,"Check {id}: {says} {why}"
+examples,common-tongue/rows/examples.csv,concept_a|concept_b|table,"{concept_a} and {concept_b} differ in {table}."
+context,common-tongue/rows/context.csv,scope|key|value,"At {scope}, {key} is {value}."

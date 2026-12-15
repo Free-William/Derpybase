@@ -1,11 +1,11 @@
 key,value
 id,door
 version,0.1.0
-kind,adapter
+kind,pack
 title,"The little door: a mail slot between an agent's container and your PC"
 for,"Agents stay in their container; one narrow, owner-signed file operation at a time reaches the PC, with Stop, revoke with a report, undo that never overwrites, and Work / Watch / Play views over the same event rows"
 needs,
-python,3.9
+python,
 depends,
 core_contract,merge-5
 licence,Apache-2.0

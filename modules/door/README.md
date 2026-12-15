@@ -35,7 +35,7 @@ Every refusal is a row in [`rows/holds.csv`](rows/holds.csv) with a plain senten
 
 ## Cloud agents, too (our human, 15 Dec)
 
-A cloud agent (Claude through Remote Control or computer use) reaches the PC **through the box's own install**, not around it. It reads what the install offers right now (`door.py offer`: profile, installed, switched on, named folders, live passes, Stop) and fits its plan to that. File steps go through the slot like anyone else's. App work is piloting under that session's own approval, and the pilot reports each step on the same door (`door.py witness`), so the owner sees one picture whoever is acting: same door, same kaiju, a lilac **PILOT · reported** badge that says plainly it's shown, not door-checked. Pilot kinds are rows: [`rows/pilots.csv`](rows/pilots.csv). This is process rule P44.
+A cloud agent (Claude through Remote Control or computer use) reaches the PC **through the box's own install**, not around it. It reads what the install offers right now (`door.py offer`: profile, installed, switched on, named folders, live passes, Stop) and fits its plan to that. File steps go through the slot like anyone else's. App work is piloting under that session's own approval, and the pilot reports each step on the same door (`door.py witness`), so the owner sees one picture whoever is acting: same door, same kaiju, a lilac **PILOT · reported** badge that says plainly it's shown, not door-checked. Pilot kinds are rows: [`rows/pilots.csv`](rows/pilots.csv). This is process rule P45.
 
 ## Three views over the same event rows
 

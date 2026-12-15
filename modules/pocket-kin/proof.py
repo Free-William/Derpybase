@@ -3,8 +3,8 @@
 """CPU proof of the harness, no model needed: does the blind scorer tell members apart when they do differ, and
 fail to when they don't? Three stand-in speakers, each answering every probe:
   slice   - quotes a line of its own slice (what a member that learned its slice would sound like at best)
-  core    - uses only shared Derpy language words (what seven copies of one base model sound like: the A2 control)
-  tongue  - quotes a sentence from its own Derpy language area slice (the exact pairs, PR 362)
+  core    - uses only shared Derpish words (what seven copies of one base model sound like: the A2 control)
+  tongue  - quotes a sentence from its own Derpish area slice (the exact pairs, PR 362)
   swapped - quotes another member's slice (must be named as that other member, never as itself)
 plus the Hearth exchange scored with a perfect, a always-CONFIRM and a no-shape stand-in.
 Writes results-proof.csv. The thresholds it is judged by are rows/tellapart.csv."""
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main():
     rnd = random.Random(15)
     mids = [m["member"] for m in kin.R("members")]
-    core = sorted(w["word"] for w in kin.rows(os.path.join(kin.MODULES, "derpy-language", "rows", "lexicon.csv")))
+    core = sorted(w["word"] for w in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "lexicon.csv")))
     prof, _ = kin.profiles()
     out = []
     for stand_in in ("slice", "tongue", "core", "swapped"):

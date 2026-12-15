@@ -1,8 +1,8 @@
 scope,term,means,source
 ,row,"One line of a table: one thing, with a value for each field.",spec (tall rows)
 ,field,"A named part of a row, such as the day cover starts.",spec
-,program,"A named list of steps, kept as rows, that gives an answer. Its words are the same as its steps.",modules/derpy-language
-,it,The one thing a program is working on just now.,modules/derpy-language
+,program,"A named list of steps, kept as rows, that gives an answer. Its words are the same as its steps.",modules/derpish
+,it,The one thing a program is working on just now.,modules/derpish
 healthcare,healthcare,"Care for people who are ill or hurt, and the money paid for it.",scenario/freeze-decisions-stage-a.md
 healthcare,health plan,A group that pays for the care of the people it covers.,scenario
 healthcare,state program,A health plan run by the state.,scenario
@@ -34,3 +34,10 @@ games/rain jars,barrel,A big tub that holds more rain than we will ever need.,th
 games/rain jars,rain,Water that falls from the sky. Here the inventors keep it in jars.,world #2
 games,patent office of impossible weather,"A made-up office where inventors bring weather nobody has made before, to have it written down as theirs.",Twelve worlds #2 (Claude's)
 games,inventors,"People who make new things, here new kinds of weather.",Twelve worlds #2
+healthcare/returns,ambulance,A car that carries sick or hurt people to care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,intake,What the first desk writes down about how a person came.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,leg,One part of a trip.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,visit,One time a person came for care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,visits,Times people came for care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,care home,A place where people live and are cared for every day.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+healthcare/returns,desk,The place where a person is first met and written down.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"

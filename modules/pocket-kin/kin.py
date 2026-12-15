@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Pocket kin: small models, one per home, that share the Derpy language and are usefully distinct.
+"""Pocket kin: small models, one per home, that share Derpish and are usefully distinct.
 
 Everything is rows (rows/*.csv): the memory tiers, the candidate base models, the seven members (home, tier, base,
-the slice of the Derpy language each is trained on or given, the games it plays), the probes, the game and the tell-apart
+the slice of Derpish each is trained on or given, the games it plays), the probes, the game and the tell-apart
 checks. This file only turns rows into packs and data, asks a model, and scores.
 
   python kin.py pack MEMBER [TIER]          the member's context pack (system prompt) for that tier's window
@@ -12,7 +12,7 @@ checks. This file only turns rows into packs and data, asks a model, and scores.
   python kin.py play OUT.csv --base URL [--model TAG] [--members a,b]   ten turns of the number trail per member
   python kin.py score ANSWERS.csv           A1 attribution, F1 fidelity, F2 bleed (rows/tellapart.csv)
   python kin.py handoffs MEMBER OUT.csv     20 handoffs from Hearth for check H1 (half planted wrong), with the right verdicts
-  python kin.py drill OUT.csv --base URL [--members a,b]   R1: held-out Derpy language pairs, graded exactly
+  python kin.py drill OUT.csv --base URL [--members a,b]   R1: held-out Derpish pairs, graded exactly
   python kin.py hearth OUT.csv --base URL [--hearth-tier box] [--members a,b]   H1: members answer Hearth's handoffs
 """
 import argparse, collections, csv, json, math, os, re, sys, urllib.request
@@ -36,7 +36,7 @@ def homes():
 
 
 def slice_lines(slice_id):
-    """One plain sentence per row of a Derpy language slice, as rows/slices.csv says to read it."""
+    """One plain sentence per row of a Derpish slice, as rows/slices.csv says to read it."""
     s = next(r for r in R("slices") if r["slice"] == slice_id)
     out = []
     for r in rows(os.path.join(MODULES, s["file"])):
@@ -50,11 +50,11 @@ def slice_lines(slice_id):
     return [re.sub(r"^(At|In) , ", "", l) for l in out if l.strip()]
 
 
-TONGUE_SLICES = os.path.join(MODULES, "derpy-language", "views", "slices")
+TONGUE_SLICES = os.path.join(MODULES, "derpish", "views", "slices")
 
 
 def tongue_pairs(mid):
-    """The exact training pairs the Derpy language builds (slices.py): the shared core, plus the member's own area slice.
+    """The exact training pairs Derpish builds (slices.py): the shared core, plus the member's own area slice.
     Every pair reads back exactly, so a model's answer can be graded without a judge."""
     m = member(mid)
     idx = {r["scope"]: r["file"] for r in rows(os.path.join(TONGUE_SLICES, "slices.csv"))}
@@ -73,7 +73,7 @@ def member(mid):
 def persona(m):
     h = homes()[m["home"]]
     return ("You are %s, the pocket voice of %s from the %s home. Your home's question: %s You keep: %s "
-            "Speak plain English, in the words of the Derpy language below, and stay yourself. Two to four sentences."
+            "Speak plain English, in the words of Derpish below, and stay yourself. Two to four sentences."
             % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"]))
 
 
@@ -110,14 +110,14 @@ def sft(mid):
     return out
 
 
-DRILL = {"word": "Say what this Derpy language word does, with an example: ",
+DRILL = {"word": "Say what this Derpish word does, with an example: ",
          "read": "Write this sentence as its step row: ",
-         "write": "Say this step row as a Derpy language sentence: ",
+         "write": "Say this step row as a Derpish sentence: ",
          "plan": "Give the best plan, one numbered step a line: "}
 
 
 def drill_set(mid):
-    """Held-out pairs for check R1: the Derpy language's own test split (a hash of the input, so a sentence that recurs
+    """Held-out pairs for check R1: Derpish's own test split (a hash of the input, so a sentence that recurs
     across programs or scopes always lands on the same side), one pair per distinct input."""
     seen, out = set(), []
     for p in tongue_pairs(mid):
@@ -143,7 +143,7 @@ def words(text):
 
 def profiles():
     """Each member's word counts from its slice and home row only, never from its answers (A1 stays blind)."""
-    core = {r["word"].lower() for r in rows(os.path.join(MODULES, "derpy-language", "rows", "lexicon.csv"))}
+    core = {r["word"].lower() for r in rows(os.path.join(MODULES, "derpish", "rows", "lexicon.csv"))}
     prof = {}
     for m in R("members"):
         h = homes()[m["home"]]

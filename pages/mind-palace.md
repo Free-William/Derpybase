@@ -39,8 +39,8 @@ Any AI can start today: tell it *"Read https://github.com/Free-William/Derpybase
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |
 | [Terrain](../modules/terrain/README.md) | What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them |  |
 | [History](../modules/history/README.md) | A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed |  |
-| [The Derpy language](../modules/derpy-language/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
-| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of the Derpy language and all talking with Hearth the same way |  |
+| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
+| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way |  |
 | [Ask it anyway](../modules/ask-anyway/ASK-ANYWAY.md) | The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches |  |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |

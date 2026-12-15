@@ -1,6 +1,6 @@
 # Pocket kin
 
-Will asked (2026-12-15): can we have a set of small models, sized for different memory (down to a phone or a web page), that each take part in conversations and games, use the part of the Derpy language they're trained on or given, and so stay usefully distinct? He added: train them all to talk with Hearth's model, and keep that model steady, so they always talk to it the same way.
+Will asked (2026-12-15): can we have a set of small models, sized for different memory (down to a phone or a web page), that each take part in conversations and games, use the part of Derpish they're trained on or given, and so stay usefully distinct? He added: train them all to talk with Hearth's model, and keep that model steady, so they always talk to it the same way.
 
 This module is the plan as rows, a harness, and a proof that the harness can tell a real difference from none. **No model has answered yet.** The model runs go to the boxes.
 
@@ -10,8 +10,8 @@ This module is the plan as rows, a harness, and a proof that the harness can tel
 |---|---|
 | [tiers.csv](rows/tiers.csv) | five memory tiers (web, phone, laptop, box, big): runtime, context window, the Self tier each carries |
 | [candidates.csv](rows/candidates.csv) | the small base models current on 2026-12-15, with sources and what our benches already showed |
-| [members.csv](rows/members.csv) | one member per home: tier, base, its Derpy language area (`tongue_slice`), its home flavour (`training_slice`), the games it plays |
-| [slices.csv](rows/slices.csv) | how each home-flavour slice reads the Derpy language rows as plain sentences |
+| [members.csv](rows/members.csv) | one member per home: tier, base, its Derpish area (`tongue_slice`), its home flavour (`training_slice`), the games it plays |
+| [slices.csv](rows/slices.csv) | how each home-flavour slice reads Derpish rows as plain sentences |
 | [hearth.csv](rows/hearth.csv) | the model Hearth talks to kin with on each tier, pinned by digest: one family (Qwen3.5) at every size, proposed |
 | [exchange.csv](rows/exchange.csv) | the one exchange every member shares with Hearth: Hearth hands back what it said for that home; the member says CONFIRM, CORRECT or NOT RECORDED and names its row |
 | [probes.csv](rows/probes.csv), [game.csv](rows/game.csv) | the 14 conversation probes and the number-trail game |
@@ -25,13 +25,13 @@ Where the models came from:
 
 ## Two kinds of slice
 
-- **The shared tongue.** Each member learns the Derpy language's core plus one area, from the exact pairs the Derpy language builds itself (`common-tongue/slices.py`, PR 362):
+- **The shared tongue.** Each member learns Derpish's core plus one area, from the exact pairs Derpish builds itself (`derpish/slices.py`, PR 362):
   - read a sentence into its step row;
   - say a row as a sentence;
   - give the best plan for a situation.
 
-  Every pair reads back exactly, so check R1 grades answers by exact match, with no judge. R1 uses the Derpy language's own test split, about a fifth of the pairs. The split is set by a hash of each input, so a sentence that recurs across programs never sits on both sides. Chorus's core-only slice has no test pairs yet.
-- **The home flavour.** Rows from the home's own corner of the Derpy language:
+  Every pair reads back exactly, so check R1 grades answers by exact match, with no judge. R1 uses Derpish's own test split, about a fifth of the pairs. The split is set by a hash of each input, so a sentence that recurs across programs never sits on both sides. Chorus's core-only slice has no test pairs yet.
+- **The home flavour.** Rows from the home's own corner of Derpish:
   - phrases for Ember;
   - terms, scopes and same-as for Patch;
   - checks for Rivet;
@@ -60,10 +60,10 @@ Today Hearth speaks with mistral-small:24b on BEAST and llama3.3:70b on DERPY. N
 
 | stand-in | named right (of 14, chance 2) |
 |---|---|
-| quotes its home flavour | Ember 14, Bramble 14, Rivet 14, Skye 13, Patch 11, Wick 9 (Chorus quotes its home row) |
-| only shared Derpy language words (the A2 control) | 0 for everyone: the scorer names nobody |
-| quotes a sentence from its own Derpy language area | Ember 9, Rivet 5, Wick 2, Bramble 0, Patch 0, Skye 0 |
-| quotes another member | 85 of 98 named as the member quoted, and almost never credited to the speaker (chance is 14) |
+| quotes its home flavour | Ember 14, Rivet 14, Bramble 13, Skye 13, Wick 10, Patch 9 (Chorus quotes its home row) |
+| only shared Derpish words (the A2 control) | 0 for everyone: the scorer names nobody |
+| quotes a sentence from its own Derpish area | Ember 10, Rivet 4, Wick 2, Bramble 0, Patch 0, Skye 0 |
+| quotes another member | 90 of 98 named as the member quoted, and almost never credited to the speaker (chance is 14) |
 
 The Hearth exchange scores verdicts and shape apart:
 - A perfect replier scores 20/20.
@@ -74,11 +74,11 @@ The proof caught two faults before any model ran. Both causes are fixed:
 - **Shared slices.** Skye and Rivet both learned the `programs` slice, so Skye was named only 5 times in 14. Every member now has a slice of its own (Rivet took `steps` and `checks`, Wick took `context`), and a test keeps it so. Skye is now named 11 times in 14.
 - **Ties named Ember.** When an answer held only shared words, the scorer named Ember for all of them. It now names nobody.
 
-Adding the Derpy language's area pairs showed what each kind of slice is for.
+Adding Derpish's area pairs showed what each kind of slice is for.
 
-**Area sentences are mostly the shared core.** That is the point of the Derpy language, so the area sentences alone barely tell members apart:
+**Area sentences are mostly the shared core.** That is the point of Derpish, so the area sentences alone barely tell members apart:
 - Food pantry and rain jars do show through.
-- The three health-plan members run the same programs with different plan names, so they collide: each plan has only 6 to 12 pairs of its own (the `own` column in the Derpy language's slices.csv), and the scorer learns only from those. They stay in on purpose, as a test of whether plan terms alone can separate members.
+- The three health-plan members run the same programs with different plan names, so they collide: each plan has only 6 to 12 pairs of its own (the `own` column in Derpish's slices.csv), and the scorer learns only from those. They stay in on purpose, as a test of whether plan terms alone can separate members.
 - Calendar sentences are pure core.
 
 **So the two slices do different jobs:**

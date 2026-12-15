@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Slices of Derpy as training pairs for small models (EXPERIMENT).
+"""Slices of Derpish as training pairs for small models (EXPERIMENT).
 
 Each small model learns the shared core plus the slice for its own scopes, so models stay distinct but speak the
 same language (and the same language as whichever model speaks for everyone, such as Hearth's). Every pair is exact,
@@ -25,7 +25,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import derpy_language as ct  # noqa: E402
+import derpish as ct  # noqa: E402
 import scenarios as scn  # noqa: E402
 
 OUT = os.path.join(HERE, "views", "slices")

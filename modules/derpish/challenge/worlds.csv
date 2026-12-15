@@ -1,0 +1,8 @@
+world,extra,decision,why
+a,5,open,Original synthetic cohort
+b,5,intake,Desk only ruling
+c,5,journey,Any leg ruling
+d,1,open,One earlier leg
+e,1,intake,Same cohort after desk ruling
+f,1,journey,Same cohort after journey ruling
+g,0,open,No difference in the count

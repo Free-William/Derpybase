@@ -22,11 +22,11 @@ Nothing is drawn by hand in an editor. [`hojak.py`](hojak.py) (about 250 lines, 
 | `parts` | Every shape of the tiger, magpie, pine, seal, tile, rock and D: kind, geometry, fill and stroke tokens, mirror, and `min_px`, the smallest size at which the part is still worth drawing. Whiskers and ringed forehead spots drop out at favicon size by row, not by a separate drawing. |
 | `marks`, `placements`, `texts` | Each mark's canvas and use, where each group sits, and any words. |
 | `anims` | The banner's small motions: the tiger glances back at you, the magpie bobs its head and flicks its tail. Off for anyone who asks for reduced motion. |
-| `checks` | 12 contrast rows (23 checks over both grounds), run through [Swatch](../swatch/swatch.py). Inner detail lines got their own always-dark `line` token after the first run failed C7 on the dark ground. |
+| `checks` | 13 contrast rows (25 checks over both grounds), run through [Swatch](../swatch/swatch.py). Inner detail lines got their own always-dark `line` token after the first run failed C7 on the dark ground. |
 | `sources` | What we looked at, who holds it, its rights, and what we took from it. |
 
 ```
-python modules/hojak/hojak.py check            # 23 contrast checks + row sanity
+python modules/hojak/hojak.py check            # 25 contrast checks + row sanity
 python modules/hojak/hojak.py build            # out/*.svg, out/favicon.svg (follows the viewer's scheme), preview.html
 python -m unittest modules/hojak/test_hojak.py # 9 tests, 4 planted breaks caught
 ```
@@ -46,7 +46,7 @@ Will found the link from the film's tiger back to *jakhodo* in [this article in 
 ## What the first pass found
 
 - The magpie-only Hearth icon turns to mush below 32 px. A tighter crop (head, white shoulder, tail) is the next fork if Hearth needs a favicon.
-- Will (12-14): folk tigers are all asymmetrical. The tiger now has a near eye bigger and lower than the far one, ears of two sizes, three stripes on one cheek and two on the other, a lopsided grin with one big fang, and scattered spots. Each side is its own row; nothing is mirrored.
+- Will (12-14): folk tigers are all asymmetrical. The tiger now has a near eye bigger and lower than the far one, ears of two sizes, three stripes on one cheek and two on the other, a lopsided grin with one big fang, and scattered spots. Each side is its own row; nothing is mirrored. Then "Derpier!": tiny mismatched pupils (one rolled up at the magpie, one wandered toward the nose), a hiked brow against a slumped one, a tongue out of the crooked corner, and a 7 degree head tilt (a `rotate` column in placements).
 - The seal and the striped D both hold at 16 px. The seal keeps more character, and the D is cleaner in a crowded tab bar.
 - On the dark ground a light outline around the coat reads like a sticker edge. It passes contrast; whether it's the look we want is a taste call.
 - The folk paintings' brush texture and paper grain aren't here yet. The stripes are tapered wedges as a first step toward a brushed look.

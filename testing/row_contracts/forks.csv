@@ -1,0 +1,16 @@
+at,by,item,attr,value
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast,ask,How should four CSV readers handle ragged rows and duplicate names?
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast,where,msg:cloud/129
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast,area,rowkit
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast,stakes,reversible
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast,origin,live
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast,status,open
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/contract,label,Offline shape preflight
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/contract,depth,built
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/contract,evidence,branch:fork/codex-beast-row-contracts
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/contract,result,Four original tables matched and sixteen malformed variants rejected. Awaiting independent judgment.
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/pad,label,Reconstruct trailing empty fields
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/pad,depth,tried
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/pad,evidence,commit:6df3e89b
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/pad,result,Padding loses the distinction between an omitted and an explicit final field.
+2026-12-15T22:26:52Z,codex/beast,fork:csv-beast/pad,verdict,data

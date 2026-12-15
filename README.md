@@ -20,12 +20,12 @@ That one rule, applied to facts *and* to what they mean, is enough to build a lo
 
 **Four parts, one record.**
 
-| Part | What it is |
-|---|---|
-| **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. |
-| **[Mind Palace](pages/mind-palace.md)** | *(It's more of a Brain Carnival, if we're being honest.)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. |
-| **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. |
-| **[Enterprise](pages/enterprise.md)** | Core, Mind Palace and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. |
+| Part | What it is | Where it stands |
+|---|---|---|
+| **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
+| **[Mind Palace](pages/mind-palace.md)** | *(It's more of a Brain Carnival, if we're being honest.)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
+| **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
+| **[Enterprise](pages/enterprise.md)** | Core, Mind Palace and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
 <p align="center">
 <a href="pages/core.md"><img src="docs/images/always-has-been-meme.png" height="200" alt="The always-has-been meme: it's all one table? Always has been."></a>
@@ -49,6 +49,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 -Will&#x20;
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
+
+Team Derpy's [statement on AI use](pages/mind-palace.md#a-statement-from-team-derpy-on-ai-use) lives with the team.
 
 ## Old ideas, new world
 
@@ -109,6 +111,10 @@ The README can only describe. The parts most worth checking are in the code, and
 ## The same idea, pointed at AI work
 
 **Models were never the bottleneck. Process is.** An assistant's sources, rules, lessons and decisions are rows too, saved beside the evidence they came from. It numbers its steps, stops at a named step when a check fails, and says what it checked, guessed or left open. A fresh assistant reads the saved rows and picks up where the last one stopped. Everything here was built this way, by models anyone can use today. When a step has more than one plausible road, the assistant tries the promising ones a level or two deep and keeps the rest as rows ([decision forks](modules/forks/README.md)), so a later step, or a person, can pick one up again. [The portable workflow](docs/07-use-the-ai-workflow-anywhere.md) brings the same habits to any chat with no software at all.
+
+## Who checks the AI's work
+
+Other AI, from other model families, and then the running product. When a reader from one family claims a bug, a reader from a different family has to reproduce it before anyone fixes it, and claims that don't reproduce are kept as the false-alarm rate ([rule P37](modules/process-log/PROCESS.md)). In the first rounds, readers from three families (Claude, Gemini and OpenAI's) claimed 26 bugs; every one was reproduced by another family, so the false-alarm count is still zero. A person then tests the product itself, the way its users will.
 
 ## What isn't proven yet
 

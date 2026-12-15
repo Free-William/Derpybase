@@ -4,6 +4,7 @@
 fail to when they don't? Three stand-in speakers, each answering every probe:
   slice   - quotes a line of its own slice (what a member that learned its slice would sound like at best)
   core    - uses only shared Common Tongue words (what seven copies of one base model sound like: the A2 control)
+  tongue  - quotes a sentence from its own Common Tongue area slice (the exact pairs, PR 362)
   swapped - quotes another member's slice (must be named as that other member, never as itself)
 plus the Hearth exchange scored with a perfect, a always-CONFIRM and a no-shape stand-in.
 Writes results-proof.csv. The thresholds it is judged by are rows/tellapart.csv."""
@@ -19,11 +20,13 @@ def main():
     core = sorted(w["word"] for w in kin.rows(os.path.join(kin.MODULES, "common-tongue", "rows", "lexicon.csv")))
     prof, _ = kin.profiles()
     out = []
-    for stand_in in ("slice", "core", "swapped"):
+    for stand_in in ("slice", "tongue", "core", "swapped"):
         ans = []
         for i, mid in enumerate(mids):
             src = mids[(i + 1) % len(mids)] if stand_in == "swapped" else mid
             lines = kin.own_lines(src) or [kin.persona(kin.member(src))]
+            if stand_in == "tongue":
+                lines = [p["input"] for p in kin.tongue_pairs(src) if p["task"] != "word"] or lines
             for p in kin.R("probes"):
                 text = " ".join(rnd.sample(core, 25)) if stand_in == "core" else rnd.choice(lines)
                 ans.append({"model": "stand-in", "mode": stand_in, "member": mid, "probe": p["id"], "answer": text,

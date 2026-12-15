@@ -10,8 +10,8 @@ This module is the plan as rows, a harness, and a proof that the harness can tel
 |---|---|
 | [tiers.csv](rows/tiers.csv) | five memory tiers (web, phone, laptop, box, big): runtime, context window, the Self tier each carries |
 | [candidates.csv](rows/candidates.csv) | the small base models current on 2026-12-15, with sources and what our benches already showed |
-| [members.csv](rows/members.csv) | one member per home: tier, base, the Common Tongue slice it learns, the games it plays |
-| [slices.csv](rows/slices.csv) | how each slice reads the Common Tongue rows as plain sentences |
+| [members.csv](rows/members.csv) | one member per home: tier, base, its Common Tongue area (`tongue_slice`), its home flavour (`training_slice`), the games it plays |
+| [slices.csv](rows/slices.csv) | how each home-flavour slice reads the Common Tongue rows as plain sentences |
 | [hearth.csv](rows/hearth.csv) | the model Hearth talks to kin with on each tier, pinned by digest: one family (Qwen3.5) at every size, proposed |
 | [exchange.csv](rows/exchange.csv) | the one exchange every member shares with Hearth: Hearth hands back what it said for that home; the member says CONFIRM, CORRECT or NOT RECORDED and names its row |
 | [probes.csv](rows/probes.csv), [game.csv](rows/game.csv) | the 14 conversation probes and the number-trail game |
@@ -22,6 +22,31 @@ Where the models came from:
 - [Qwen3.5 0.8B in the browser](https://ai-productivity.pages.dev/news/qwen-35-08b-browser-webgpu-transformers-js/)
 - [transformers.js v4 WebGPU demos](https://huggingface.co/collections/webml-community/transformersjs-v4-demos)
 - Our own bench numbers on BEAST (Habitat 596)
+
+## Two kinds of slice
+
+- **The shared tongue.** Each member learns Common Tongue's core plus one area, from the exact pairs Common Tongue builds itself (`common-tongue/slices.py`, PR 362):
+  - read a sentence into its step row;
+  - say a row as a sentence;
+  - give the best plan for a situation.
+
+  Every pair reads back exactly, so check R1 grades answers by exact match, with no judge. One fifth of each area's distinct sentences is held out of training for R1.
+- **The home flavour.** Rows from the home's own corner of Common Tongue:
+  - phrases for Ember;
+  - terms, scopes and same-as for Patch;
+  - checks for Rivet;
+  - concepts and examples for Bramble;
+  - programs for Skye;
+  - context values for Wick.
+
+  These go in the pack, and into training too.
+
+The areas, one per member:
+- business/food pantry for Ember;
+- games/rain jars for Rivet;
+- calendar for Skye;
+- one health plan each for Patch, Bramble and Wick (Heronwood, East Calder and Bluebonnet claim lines from 2025);
+- core only for Chorus.
 
 ## Why Hearth gets a pinned partner
 
@@ -35,9 +60,10 @@ Today Hearth speaks with mistral-small:24b on BEAST and llama3.3:70b on DERPY. N
 
 | stand-in | named right (of 14, chance 2) |
 |---|---|
-| quotes its own slice | Ember 14, Bramble 12, Wick 12, Rivet 11, Skye 11, Patch 7 (Chorus has no slice) |
+| quotes its home flavour | Ember 14, Bramble 14, Rivet 14, Skye 13, Patch 12, Wick 8 (Chorus quotes its home row) |
 | only shared Common Tongue words (the A2 control) | 0 for everyone: the scorer names nobody |
-| quotes another member | 81 of 98 named as the member quoted, never as itself |
+| quotes a sentence from its own Common Tongue area | Ember 9, Rivet 5, Wick 3, Bramble 2, Patch 0, Skye 0 |
+| quotes another member | 87 of 98 named as the member quoted; 3 credited to the speaker (chance is 14) |
 
 The Hearth exchange scores verdicts and shape apart:
 - A perfect replier scores 20/20.
@@ -45,10 +71,21 @@ The Hearth exchange scores verdicts and shape apart:
 - A chatty replier scores 0 in shape.
 
 The proof caught two faults before any model ran. Both causes are fixed:
-- **Shared slices.** Skye and Rivet both learned the `programs` slice, so Skye was named only 5 times in 14. Every member now has a slice of its own (Rivet takes `steps` and `checks`, Wick takes `context`), and a test keeps it so. Skye is now named 11 times in 14.
+- **Shared slices.** Skye and Rivet both learned the `programs` slice, so Skye was named only 5 times in 14. Every member now has a slice of its own (Rivet took `steps` and `checks`, Wick took `context`), and a test keeps it so. Skye is now named 11 times in 14.
 - **Ties named Ember.** When an answer held only shared words, the scorer named Ember for all of them. It now names nobody.
 
-Patch is weakest, at 7: its terms overlap Ember's phrases. That is the first thing to watch when real models answer.
+Adding Common Tongue's area pairs showed what each kind of slice is for.
+
+**Area sentences are mostly the shared core.** That is the point of Common Tongue, so the area sentences alone barely tell members apart:
+- Food pantry and rain jars do show through.
+- The three health-plan members run the same programs with different plan names, so they collide. They stay in on purpose, as a test of whether plan terms alone can separate members.
+- Calendar sentences are pure core.
+
+**So the two slices do different jobs:**
+- The area makes members speak the same tongue, and can be graded exactly (R1).
+- The home flavour makes them distinct (A1).
+
+**Another overlap the proof caught.** Rivet's flavour had been all of `steps`, which now holds every area's steps, so Ember's food-pantry sentences were being named as Rivet's. Rivet keeps `checks` only.
 
 ## Run it on a box
 
@@ -59,6 +96,7 @@ python kin.py ask base.csv --mode base           # A2 control: same bases, no pa
 python kin.py score answers.csv results.csv      # A1, F1, F2
 python kin.py hearth hearth.csv --hearth-tier box  # H1; rerun with another tier for H2
 python kin.py play game.csv                      # G1
+python kin.py drill drill.csv                    # R1: held-out tongue pairs, exact match
 python kin.py sft patch-pocket patch.jsonl       # LoRA data for the savant LoRA kit (X1)
 ```
 

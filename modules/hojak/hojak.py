@@ -112,6 +112,8 @@ def render(mark, theme, pal=None, parts=None, px=None):
         s = float(pl["scale"])
         gpx = s * 100 * px / max(w, h)
         tf = "translate(%s %s) scale(%g)" % (pl["x"], pl["y"], s)
+        if pl.get("rotate"):
+            tf += " rotate(%s 50 50)" % pl["rotate"]
         if pl["flip"] == "yes":
             tf += " translate(100 0) scale(-1 1)"
         body.append('<g transform="%s">%s</g>' % (tf, group_svg(pl["group"], parts, theme, pal, gpx, anims)))

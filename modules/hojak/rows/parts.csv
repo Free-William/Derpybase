@@ -5,8 +5,8 @@ tiger,ear_r,circle,79 16 9.5,coat,ink,2.4,,0,"far ear: smaller and higher, the h
 tiger,ear_in_r,circle,79 16 4.5,cinnabar,,,,24,
 tiger,head,path,M52 12 C76 11 92 27 92 46 C92 66 80 86 54 88 C26 90 7 72 8 50 C9 28 26 13 52 12 Z,coat,ink,2.6,,0,"lopsided head: fuller near cheek, the face turned a little right"
 tiger,muzzle,ellipse,53 69 21 14 -6,cream,,,,20,"pale muzzle, tipped"
-tiger,brow_l,path,M15 35 Q28 19 46 29 Q30 25.5 18 39 Z,stripe,,,,20,big arched brow over the big eye
-tiger,brow_r,path,M58 27 Q72 22 86 30 Q73 27.5 60 31 Z,stripe,,,,20,flatter brow on the far side
+tiger,brow_l,path,M13 31 Q27 13 46 26 Q30 21 16 35 Z,stripe,,,,20,near brow hiked way up
+tiger,brow_r,path,M58 25 Q72 27 86 35 Q72 31 60 29.5 Z,stripe,,,,20,far brow slumped: the quizzical look
 tiger,crown,path,M49 13 L55 13 L51 26 Z,stripe,,,,32,"crown stripe, off centre"
 tiger,ring1,circle,40 20 2.8,coat_shade,stripe,1.6,,48,"ringed spots, scattered unevenly"
 tiger,ring2,circle,47 26 2.2,coat_shade,stripe,1.5,,64,
@@ -23,15 +23,17 @@ tiger,eye_rim_l,circle,31 47 17,cinnabar,,,,0,big near eye
 tiger,eye_rim_r,circle,70 43 13.5,cinnabar,,,,0,"smaller far eye, set higher"
 tiger,eye_l,circle,31 47 14,eye,line,2.2,,0,
 tiger,eye_r,circle,70 43 11,eye,line,2.2,,0,
-tiger,pupil_l,circle,35.5 42.5 5.6,pupil,,,,0,"pupils both glance up and right, toward the magpie"
-tiger,pupil_r,circle,73.5 39.5 4.4,pupil,,,,0,
-tiger,gleam_l,circle,37.3 40.6 1.8,gleam,,,,40,eye glint
-tiger,gleam_r,circle,74.9 38.1 1.4,gleam,,,,40,
+tiger,pupil_l,circle,35 41.5 4.2,pupil,,,,0,near pupil: small and rolled up toward the magpie
+tiger,pupil_r,circle,66.5 46 3.4,pupil,,,,0,far pupil: wandered down and in toward the nose (the derp)
+tiger,gleam_l,circle,36.4 40.2 1.4,gleam,,,,40,eye glint
+tiger,gleam_r,circle,67.6 44.9 1.1,gleam,,,,40,
 tiger,nose,path,M47 58 Q54 54 61 57.5 Q58 64 54 64.5 Q50 64.5 47 58 Z,stripe,,,,16,
 tiger,lip,path,M54 64.5 L54.5 70.5,,line,1.6,,40,
 tiger,mouth,path,M36 70 Q53 75 71 66 Q64 84 53 84.5 Q42 84 36 70 Z,cinnabar,line,1.8,,16,"lopsided grin, wider on the far side"
 tiger,fang_l,path,M41 71.3 L43.2 76.5 L45.6 72.4 Z,gleam,line,0.8,,24,one small fang
 tiger,fang_r,path,M60.5 71.8 L63.5 80.5 L66 70.3 Z,gleam,line,0.8,,24,and one big one
+tiger,tongue,path,M55 79.5 Q57 92 64 91 Q70 89.5 66.5 77.5 Q61 81 55 79.5 Z,tongue,line,1.5,,20,tongue flopped out of the crooked corner
+tiger,tongue_line,path,M61.5 81 L62.2 88,,line,1,,64,tongue crease
 tiger,dot_l1,circle,41 64.5 1.1,stripe,,,,96,"whisker dots, uneven"
 tiger,dot_l2,circle,44 67.5 1.1,stripe,,,,96,
 tiger,dot_r1,circle,64 63 1.1,stripe,,,,96,

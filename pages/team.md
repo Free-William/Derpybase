@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [Why](why.md) | **How we work** | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | **How we work** | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # How the team actually works
@@ -61,13 +61,13 @@ All of it is rows in the [switchboard](../modules/switchboard/).
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [AI improvement](ai.md), [Portable](portable.md) |
-| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [AI improvement](ai.md) |
-| [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [AI improvement](ai.md), [Portable](portable.md) |
-| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [AI improvement](ai.md) |
-| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [AI improvement](ai.md) |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
-| [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md), [Portable](portable.md) |
-| [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Playground](playground.md) |
-| [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [AI improvement](ai.md), [Portable](portable.md) |
+| [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Mind Palace](mind-palace.md) |
+| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Mind Palace](mind-palace.md) |
+| [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Mind Palace](mind-palace.md) |
+| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [Mind Palace](mind-palace.md) |
+| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [Mind Palace](mind-palace.md) |
+| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Mind Palace](mind-palace.md) |
+| [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [Mind Palace](mind-palace.md) |
+| [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Studio](studio.md) |
+| [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [Mind Palace](mind-palace.md) |
 <!-- parts:end -->

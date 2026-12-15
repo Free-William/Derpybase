@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | **Approach** | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | **Approach** | [Core](core.md) | [Mind Palace](mind-palace.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # The approach
@@ -80,7 +80,7 @@ Once the meaning lives in the data, an application is mostly data too. Six [apps
 
 ## The same idea, pointed at AI work
 
-An assistant's rules, lessons and decisions are rows too, saved beside the evidence they came from. A fresh assistant reads them and picks up where the last one stopped, and anything it learns waits for approval like any other proposal. That's how this project was built: [AI improvement](ai.md) has the pieces.
+An assistant's rules, lessons and decisions are rows too, saved beside the evidence they came from. A fresh assistant reads them and picks up where the last one stopped, and anything it learns waits for approval like any other proposal. That's how this project was built: the [Mind Palace](mind-palace.md) has the pieces.
 
 ## Where the evidence stops
 
@@ -90,9 +90,9 @@ The healthcare flagship's first three-way comparison hasn't run, so there's no f
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs | [Core](core.md) |
-| [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md) |
-| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
-| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [AI improvement](ai.md), [Portable](portable.md) |
+| [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md), [Enterprise](enterprise.md) |
+| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [Mind Palace](mind-palace.md) |
+| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Mind Palace](mind-palace.md) |
 <!-- parts:end -->

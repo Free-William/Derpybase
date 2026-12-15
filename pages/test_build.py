@@ -20,10 +20,10 @@ class RealTree(unittest.TestCase):
 
     def test_menu_marks_the_current_page(self):
         pages, _, _ = build.load()
-        bar = build.menu(pages, 'pages/ai.md')
-        self.assertIn('**AI improvement**', bar)
+        bar = build.menu(pages, 'pages/mind-palace.md')
+        self.assertIn('**Mind Palace**', bar)
         self.assertIn('[Home](../README.md)', bar)
-        self.assertNotIn('(ai.md)', bar)
+        self.assertNotIn('(mind-palace.md)', bar)
 
     def test_map_joins_shared_parts(self):
         pages, things, members = build.load()

@@ -500,13 +500,13 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Work styles](..
 
 ## One session, six rooms: the same data in different interfaces
 
-<img src="../images/studio-rooms.gif" width="720" alt="The same Build session runs at once in six work styles: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each adds Age band, adds Claims and takes one step back, using the pieces its room grows: a codex, a dealt card, an action bar's Undo slot, a drawer's story line.">
+<img src="../images/studio-rooms.gif" width="720" alt="The same Build session runs at once in six rooms: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each rests on a field, adds Age band from that field's own menu, adds Claims, takes a step back, then rests on a bar and opens the bar's menu. No two right-clicks or hovers look alike: a list, a fan of cards, a pie wheel, a type-to-order sheet, tiles and a ring; a card, a margin note, a heads-up lock, a spotlight, an inspector and a bubble. The pieces stand in different places, and every menu sits on a dark lift so it never reads as part of the page. It ends on the cells of each room's row in feel/work_styles.csv that differ from Studio's: 10 to 17 cells, same data, same answer, no code changed.">
 
-**The same Build session runs at once in six work styles: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each adds Age band, adds Claims and takes one step back, using the pieces its room grows: a codex, a dealt card, an action bar's Undo slot, a drawer's story line.**
+**The same Build session runs at once in six rooms: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each rests on a field, adds Age band from that field's own menu, adds Claims, takes a step back, then rests on a bar and opens the bar's menu. No two right-clicks or hovers look alike: a list, a fan of cards, a pie wheel, a type-to-order sheet, tiles and a ring; a card, a margin note, a heads-up lock, a spotlight, an inspector and a bubble. The pieces stand in different places, and every menu sits on a dark lift so it never reads as part of the page. It ends on the cells of each room's row in feel/work_styles.csv that differ from Studio's: 10 to 17 cells, same data, same answer, no code changed.**
 
 A work style is one row in feel/work_styles.csv. It names a theme and a whole interface: the page's layout, the menu type, how deep details open, how fields read, the shape of controls, and a room that rearranges the page. Every room reads the same rows and gives the same answer, so picking one is a matter of comfort, not capability. Full size: docs/videos/studio-rooms.mp4.
 
-Built with: Studio: six work styles from the Feel menu, recorded in sync (record/gallery_rig.sh).
+Built with: Studio: six work styles recorded in sync (record/gallery_rig.sh); forms menu, hover, lift and deck rows.
 
 Read more: [Forms: one Studio, many interfaces](../../semantic-layer/ux/forms/README.md) · added 2026-12-12
 

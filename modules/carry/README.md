@@ -52,6 +52,17 @@ Will picked **correction trails** and **thought packets** as the main ideas, and
 
 What t3 suggests: **the sender's corrections are the elements a receiver can't infer.** They are the most information-dense part of a conversation, which is why a correction trail is worth carrying. A trail that keeps the corrections lets the next receiver follow the same journey and branch off it instead of guessing.
 
+## Does uncertainty travel? (t5)
+
+With the Derpy language's uncertainty rows (PR 362): a two-reading answer (14 or 19 people back after an ambulance, parting on 5 people) went to a fresh analyst who had to turn it into one slide line for a manager.
+
+| Receiver | Answer alone | Answer + the `readings` row |
+|---|---|---|
+| Sonnet | 100% kept | 100% kept |
+| Haiku | 27%: led with "14 people returned", no question | 100% kept |
+
+The row's two lines (keep / lost when) made no difference to the stronger model and all the difference to the smaller one. One reply per cell, so an anecdote, but it points where the rows pay: **small and local models on the receiving end**, which is where Portable DERPYBase runs most of its work.
+
 Naming: Common Tongue was renamed the Derpy language on 2026-12-15 (modules/derpy-language). Rows use the new name; trial records, forms and replies keep the words as they were sent.
 
 ## Status

@@ -1,0 +1,4 @@
+id,action,every_minutes,why
+refresh,reload,60,"Re-read the data source rows (the demo reloads its CSVs) so views answer from fresh rows"
+subscriptions,send_subscriptions,60,"Send each subscription that is due: the view as its subscriber sees it, never as the sender sees it"
+alerts,check_alerts,15,"Check each alert against the view as its owner sees it, and mail once when it crosses"

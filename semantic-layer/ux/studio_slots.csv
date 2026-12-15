@@ -1,6 +1,7 @@
 marker,kind,sources,join,why
 /*MODEL*/,json,store.json,,"The semantic layer model, built from the store by studio_bridge.py"
 /*VIZJS*/,script,viz/vendor/geo-new-england.js|viz/viz.js,,"The chart engine (library-free), after the ZIP3 tiles and state outlines it maps (viz/geo_extract.js from us-atlas, ISC, and us-zips, MIT)"
+/*ANAJS*/,fn,analytics_js,,"The analytics pane (viz/analytics): trend lines, forecast, anomalies and clusters; the methods, the views each takes, the tools' names for it and every sentence it says are rows"
 /*VIZCSS*/,text,viz/viz.css,,The chart engine's styles
 /*SNAPCSS*/,text,snap/snap.css|snap/links.css|snap/pull.css,,Snap: the Build shelves as pieces that snap together
 /*SNAPJS*/,script,snap/snap.js|snap/links.js|snap/pull.js,nl,Snap runs after the main script and uses its globals

@@ -1,0 +1,7 @@
+status,label,meaning,counts_as_parity,needs_proof,colour
+beyond,Beyond both,"We do it, and do something neither tool does",yes,yes,#1b7f5a
+meets,Meets,"We do what the better of the two tools does",yes,yes,#4aa37b
+plugin,Through their tool,"We deliver it by running inside Tableau or Power BI, through our plugins or publish step",yes,yes,#8fb8d8
+partial,Partly,"Some of it is built; the note says what is missing",no,yes,#e0b84f
+open,Open,"Not built yet; the note says so plainly",no,no,#d9785a
+not_goal,Not a goal,"We chose not to build it; the note says why",no,no,#9a9a9a

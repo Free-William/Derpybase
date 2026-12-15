@@ -1,0 +1,25 @@
+file,old,new,why
+serve.py,"ok = check_password(password or """", rec or self._dummy) and rec is not None",ok = rec is not None,any password signs in
+serve.py,"if len(recent) >= int(st[""lockout_after""]):",if False:,no lockout
+serve.py,"return hmac.compare_digest(h.hex(), rec[""hash""])",return True,password check always passes
+serve.py,if email and ip in trusted:,if email:,proxy header believed from anyone
+serve.py,"or (t - s[""seen""]).total_seconds() > 60 * int(st[""idle_minutes""]):",:,no idle timeout
+serve.py,"if (t - s[""born""]).total_seconds() > 60 * int(st[""session_minutes""]) or ",if ,no lifetime limit
+serve.py,"if not hmac.compare_digest(f.get(""csrf"", """"), s[""csrf""]):",if False:,no CSRF check
+serve.py,"        if not self.can(p, ""view"", view):
+            raise Refused(403, ""%s may not view %s."" % (p, self.views[view][""title""]))
+        if route == ""/comment"":","        if route == ""/comment"":",forms accepted for a view the person cannot see
+serve.py,"if not self.can(p, ""download_summary"", view):",if False:,download not checked
+serve.py,"if not self.can(p, ""share"", view):",if False:,share not checked
+serve.py,"R.approve(self.conn, ent, p,","k.approve(self.conn, ent, p,",approval skips four eyes
+serve.py,"cells = self.view_cells(p, view)   # as the subscriber sees it","cells = self.view_cells(""user:pat"", view)   #",subscription sent as someone else
+serve.py,"if crossed and al[""entity""] not in self.sent_alerts:",if crossed:,alert mails every check
+serve.py,"if c is None:   # suppressed or not visible: an alert never reveals a hidden or small cell
+                continue","if c is None:
+                c = {""sum"": 0.0}",alert reads a suppressed cell
+serve.py,"""%s=%s; Path=/; HttpOnly; SameSite=Strict%s%s""","""%s=%s; Path=/%s%s""",cookie loses HttpOnly and SameSite
+serve.py,"""Content-Security-Policy"": ""default-src 'self'; script-src 'self';","""Content-Security-Policy"": ""default-src *;",CSP opened up
+serve.py,"self.sessions.pop(sid, None)
+            return 303",return 303,sign-out keeps the session
+serve.py,"if not self.snap().can(p, ""set_rights"", ""rights"")[""allowed""]:",if False:,usage open to everyone
+serve.py,self.fails[key].append(t),pass,failures never counted

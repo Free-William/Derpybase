@@ -1,0 +1,11 @@
+attr,meaning,type,allowed,blank_meaning
+serve.view,the published view a comment subscription alert or use is about,text,,
+serve.by,the principal who wrote subscribed set or used it,text,,
+serve.text,what a comment says,text,,
+serve.every,how often a subscription is sent in minutes,integer,,
+serve.mail,where subscription or alert mail goes,text,,
+serve.cell,the cell an alert watches (a value of the view's by field or * for the total),text,,
+serve.op,how an alert compares (above or below),code,above|below,
+serve.threshold,the number an alert compares with,decimal,,
+serve.event,what happened (view download share comment subscribe alert signin),code,view|download|share|comment|subscribe|alert|signin|signin_failed|refused,
+serve.at,when it happened,text,,

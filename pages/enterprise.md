@@ -22,6 +22,10 @@
 
 <br clear="right">
 
+## The healthcare flagship
+
+**The full enterprise test lives here.** [The healthcare flagship](../starters/healthcare-flagship.md) is an invented payer world (Pinwheel's claims, eligibility and three payers, with over a hundred planted cases) built to run the whole chain at once: intake through the gate, curation, the semantic layer, and dashboards in Studio, Tableau and Power BI. Its first stage's decisions and inputs are frozen and its answer key is hash-committed. The three-way comparison hasn't run yet, so there's no flagship result. [Pinwheel Bench](../docs/15-pinwheel-bench.md) offers the same world as a benchmark for AI data agents, and [patient journeys](../docs/27-patient-journeys.md) draws one invented week of it.
+
 ## Security, pipelines and documents
 
 **Row-level and object-level security as rows.** [Rights](../modules/rights/README.md) holds who may see which rows, fields and capabilities, and exports them to the BI tools' own security models.
@@ -54,6 +58,9 @@
 | [Report Workshop](../starters/report-workshop.md) | Requirements, SQL and mockups to a semantic layer and dashboards |  |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md) |
+| [Healthcare flagship test](../starters/healthcare-flagship.md) | Pinwheel's claims and three payers, Stage A frozen, over a hundred planted cases |  |
+| [Pinwheel Bench](../docs/15-pinwheel-bench.md) | The flagship as a benchmark for AI data agents |  |
+| [Patient journeys](../docs/27-patient-journeys.md) | The dot-flow viz type: journeys on an abstract care map | [Studio](studio.md) |
 <!-- parts:end -->
 
 **Try it:** bring your own Tableau or Power BI layer through [your layer in, a better one out](../modules/bi-your-layer/README.md), or a report request to the [Report Workshop](../starters/report-workshop.md).

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 642 1382" width="642" height="1382" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 642 1426" width="642" height="1426" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <title id="t">DERPYBase: the core, Mind Palace, Studio and Enterprise, drawn from rows</title>
-<desc id="d">57 parts as rows, 4 columns. 6 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
+<desc id="d">59 parts as rows, 4 columns. 7 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
 <style>
 :root{--bg:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e6e6e6;--dot:#191919;--shared:#257de0}
 @media (prefers-color-scheme: dark){:root{--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333333;--dot:#efefef;--shared:#338ced}}
@@ -11,17 +11,17 @@
 @keyframes pop{to{opacity:1}} @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion: reduce){.col,.link{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
-<rect class="bg" width="642" height="1382" rx="10"/>
+<rect class="bg" width="642" height="1426" rx="10"/>
 <text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>
-<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part (6 of 57).</text>
+<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part (7 of 59).</text>
 <text class="ink" x="296.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Core</text>
-<line class="grid" x1="296.0" y1="86" x2="296.0" y2="1340"/>
+<line class="grid" x1="296.0" y1="86" x2="296.0" y2="1384"/>
 <text class="ink" x="388.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Mind Palace</text>
-<line class="grid" x1="388.0" y1="86" x2="388.0" y2="1340"/>
+<line class="grid" x1="388.0" y1="86" x2="388.0" y2="1384"/>
 <text class="ink" x="480.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Studio</text>
-<line class="grid" x1="480.0" y1="86" x2="480.0" y2="1340"/>
+<line class="grid" x1="480.0" y1="86" x2="480.0" y2="1384"/>
 <text class="ink" x="572.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Enterprise</text>
-<line class="grid" x1="572.0" y1="86" x2="572.0" y2="1340"/>
+<line class="grid" x1="572.0" y1="86" x2="572.0" y2="1384"/>
 <line class="grid" x1="16" y1="109" x2="626" y2="109"/>
 <text class="ink" x="16" y="102" font-size="12">Semantic layer engine</text>
 <line class="link" x1="296.0" y1="98" x2="572.0" y2="98" style="animation-delay:1.40s"/>
@@ -118,22 +118,24 @@
 <text class="ink" x="16" y="696" font-size="12">Ask it anyway</text>
 <circle class="col dot" cx="388.0" cy="692" r="5" style="animation-delay:0.60s"><title>Ask it anyway: Mind Palace</title></circle>
 <line class="grid" x1="16" y1="725" x2="626" y2="725"/>
-<text class="ink" x="16" y="718" font-size="12">Power BI and Tableau round trip</text>
+<text class="ink" x="16" y="718" font-size="12">Patient journeys</text>
 <line class="link" x1="480.0" y1="714" x2="572.0" y2="714" style="animation-delay:2.24s"/>
-<circle class="col sh" cx="480.0" cy="714" r="5" style="animation-delay:0.82s"><title>Power BI and Tableau round trip: Studio, Enterprise</title></circle>
-<circle class="col sh" cx="572.0" cy="714" r="5" style="animation-delay:1.02s"><title>Power BI and Tableau round trip: Studio, Enterprise</title></circle>
+<circle class="col sh" cx="480.0" cy="714" r="5" style="animation-delay:0.82s"><title>Patient journeys: Studio, Enterprise</title></circle>
+<circle class="col sh" cx="572.0" cy="714" r="5" style="animation-delay:1.02s"><title>Patient journeys: Studio, Enterprise</title></circle>
 <line class="grid" x1="16" y1="747" x2="626" y2="747"/>
-<text class="ink" x="16" y="740" font-size="12">DERPYBase Studio</text>
-<circle class="col dot" cx="480.0" cy="736" r="5" style="animation-delay:0.83s"><title>DERPYBase Studio: Studio</title></circle>
+<text class="ink" x="16" y="740" font-size="12">Power BI and Tableau round trip</text>
+<line class="link" x1="480.0" y1="736" x2="572.0" y2="736" style="animation-delay:2.27s"/>
+<circle class="col sh" cx="480.0" cy="736" r="5" style="animation-delay:0.83s"><title>Power BI and Tableau round trip: Studio, Enterprise</title></circle>
+<circle class="col sh" cx="572.0" cy="736" r="5" style="animation-delay:1.04s"><title>Power BI and Tableau round trip: Studio, Enterprise</title></circle>
 <line class="grid" x1="16" y1="769" x2="626" y2="769"/>
-<text class="ink" x="16" y="762" font-size="12">Adaptive UX</text>
-<circle class="col dot" cx="480.0" cy="758" r="5" style="animation-delay:0.85s"><title>Adaptive UX: Studio</title></circle>
+<text class="ink" x="16" y="762" font-size="12">DERPYBase Studio</text>
+<circle class="col dot" cx="480.0" cy="758" r="5" style="animation-delay:0.85s"><title>DERPYBase Studio: Studio</title></circle>
 <line class="grid" x1="16" y1="791" x2="626" y2="791"/>
-<text class="ink" x="16" y="784" font-size="12">The Flows tab</text>
-<circle class="col dot" cx="480.0" cy="780" r="5" style="animation-delay:0.86s"><title>The Flows tab: Studio</title></circle>
+<text class="ink" x="16" y="784" font-size="12">Adaptive UX</text>
+<circle class="col dot" cx="480.0" cy="780" r="5" style="animation-delay:0.86s"><title>Adaptive UX: Studio</title></circle>
 <line class="grid" x1="16" y1="813" x2="626" y2="813"/>
-<text class="ink" x="16" y="806" font-size="12">Patient journeys</text>
-<circle class="col dot" cx="480.0" cy="802" r="5" style="animation-delay:0.88s"><title>Patient journeys: Studio</title></circle>
+<text class="ink" x="16" y="806" font-size="12">The Flows tab</text>
+<circle class="col dot" cx="480.0" cy="802" r="5" style="animation-delay:0.88s"><title>The Flows tab: Studio</title></circle>
 <line class="grid" x1="16" y1="835" x2="626" y2="835"/>
 <text class="ink" x="16" y="828" font-size="12">Dataset library</text>
 <circle class="col dot" cx="480.0" cy="824" r="5" style="animation-delay:0.90s"><title>Dataset library: Studio</title></circle>
@@ -201,10 +203,16 @@
 <text class="ink" x="16" y="1290" font-size="12">Report Workshop</text>
 <circle class="col dot" cx="572.0" cy="1286" r="5" style="animation-delay:1.41s"><title>Report Workshop: Enterprise</title></circle>
 <line class="grid" x1="16" y1="1319" x2="626" y2="1319"/>
-<text class="ink" x="16" y="1312" font-size="12">Beside your dbt project</text>
-<circle class="col dot" cx="572.0" cy="1308" r="5" style="animation-delay:1.43s"><title>Beside your dbt project: Enterprise</title></circle>
+<text class="ink" x="16" y="1312" font-size="12">Healthcare flagship test</text>
+<circle class="col dot" cx="572.0" cy="1308" r="5" style="animation-delay:1.43s"><title>Healthcare flagship test: Enterprise</title></circle>
 <line class="grid" x1="16" y1="1341" x2="626" y2="1341"/>
-<text class="ink" x="16" y="1334" font-size="12">Rights</text>
-<circle class="col dot" cx="572.0" cy="1330" r="5" style="animation-delay:1.44s"><title>Rights: Enterprise</title></circle>
-<text class="ink2" x="16" y="1364" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: pieces shared across parts.</text>
+<text class="ink" x="16" y="1334" font-size="12">Pinwheel Bench</text>
+<circle class="col dot" cx="572.0" cy="1330" r="5" style="animation-delay:1.44s"><title>Pinwheel Bench: Enterprise</title></circle>
+<line class="grid" x1="16" y1="1363" x2="626" y2="1363"/>
+<text class="ink" x="16" y="1356" font-size="12">Beside your dbt project</text>
+<circle class="col dot" cx="572.0" cy="1352" r="5" style="animation-delay:1.46s"><title>Beside your dbt project: Enterprise</title></circle>
+<line class="grid" x1="16" y1="1385" x2="626" y2="1385"/>
+<text class="ink" x="16" y="1378" font-size="12">Rights</text>
+<circle class="col dot" cx="572.0" cy="1374" r="5" style="animation-delay:1.47s"><title>Rights: Enterprise</title></circle>
+<text class="ink2" x="16" y="1408" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: pieces shared across parts.</text>
 </svg>

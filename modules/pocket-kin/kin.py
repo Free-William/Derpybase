@@ -116,14 +116,12 @@ DRILL = {"word": "Say what this Common Tongue word does, with an example: ",
          "plan": "Give the best plan, one numbered step a line: "}
 
 
-def drill_set(mid, every=5):
-    """Held-out pairs for check R1: every fifth distinct input of the member's tongue slice. The same step sentence
-    turns up in several programs, so the cut is by input text, never by position (or a held-out line leaks into training)."""
-    inputs = sorted({p["input"] for p in tongue_pairs(mid)})
-    held = {t for i, t in enumerate(inputs) if i % every == every - 1}
+def drill_set(mid):
+    """Held-out pairs for check R1: Common Tongue's own test split (a hash of the input, so a sentence that recurs
+    across programs or scopes always lands on the same side), one pair per distinct input."""
     seen, out = set(), []
     for p in tongue_pairs(mid):
-        if p["input"] in held and p["input"] not in seen:
+        if p.get("split") == "test" and p["input"] not in seen:
             seen.add(p["input"])
             out.append(p)
     return out
@@ -151,7 +149,7 @@ def profiles():
         h = homes()[m["home"]]
         text = " ".join([h["question"], h["keeps"]] + [l for s in m["training_slice"].split("|") if s and s != "core-verbs"
                                                         for l in slice_lines(s)]
-                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word"])
+                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)])
         prof[m["member"]] = collections.Counter(w for w in words(text) if w not in core)
     return prof, core
 

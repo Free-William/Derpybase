@@ -1186,6 +1186,28 @@ at,by,item,attr,value
 2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,chosen
 2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,verdict,chosen
 2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,verdict,data
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,ask,"What should the redone process animation show beyond slices, their trees, joins and later steps?"
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,where,pr:348
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,stakes,reversible
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,status,open
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,area,process
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,label,"Slices, decision trees, joins and later steps from the forks log"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,depth,built
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,evidence,branch:claude/process-forest
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,label,"Add the terrain lookahead trees, faint, ahead of the work, linked to the slice a late find started"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,depth,built
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,evidence,branch:fork/process-forest/lookahead
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,label,"Add a kind-of-work piece (routing, enterprise, play) with each kind's tree profile"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,depth,built
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,evidence,branch:fork/process-forest/kinds
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope,chose,core
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope,why,Smallest picture that answers the ask from real rows; the two additions are built on their own branches for our human to compare
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope,status,chosen
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,verdict,chosen
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,verdict,saved
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,revisit_if,"our human prefers it, or the README wants the lookahead story in the same picture"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,verdict,saved
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,revisit_if,"our human prefers it, or rows arrive from a real BEAST-style, enterprise or game workflow"
 2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,ask,How does the little door know a pass is the owner's?
 2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,where,modules/door
 2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,stakes,costly

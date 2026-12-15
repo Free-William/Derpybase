@@ -11,3 +11,6 @@ slices,go,text?,"our human's words that let it merge, when the team's notes reco
 waits,option,text,"a saved option (fork:<decision>/<option> in the forks log)"
 waits,lane,text,the slice whose work its revisit condition waits on
 waits,said,text,"the words in the option's revisit_if that name that slice, quoted exactly"
+ahead,tree,text,"a lookahead tree in modules/terrain (its tree column: groovy, studio)"
+ahead,lane,text,the slice that one of the tree's finds started
+ahead,said,text,"the start of that find's words in modules/terrain/rows/finds.csv, quoted exactly"

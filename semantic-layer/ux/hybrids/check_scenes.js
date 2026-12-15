@@ -178,6 +178,9 @@ console.log('7. Slices and their trees (modules/forks/rows/log.csv and semantic-
   eq('every wait quotes its option\'s revisit_if exactly', F.waits.map(w => w.quoted), P.waits.map(() => true));
   eq('the waits are ready: each named slice merged after the road was saved', F.waits.map(w => w.ready), P.waits.map(() => true));
   eq('four decisions changed road; three by our human\'s pick', [F.backs.length, F.backs.filter(d => d.back.by === 'person').length], [4, 3]);
+  const A = P.ahead;
+  eq('lookahead: the studio and groovy trees, with walked nodes and late finds', [A.trees.map(x => x.tree), A.trees.every(x => x.nodes.some(n => n.walked) && x.late > 0)], [['groovy', 'studio'], true]);
+  eq('lookahead: every link quotes a find exactly and names a slice', A.links.map(l => !!l.found && lanes.includes(l.lane)), A.links.map(() => true));
   eq('the finding states these counts', [`${F.decs.length} decision trees`, `${F.opts} options`, `${F.chosen} taken`, `${F.saved} saved`, `${F.data} kept as data`, `${F.dropped} dropped`].every(t => fo.finding.includes(t)), true); }
 
 console.log(fail ? `\n${fail} of ${n} checks failed` : `\nall ${n} scene checks match the originals`);

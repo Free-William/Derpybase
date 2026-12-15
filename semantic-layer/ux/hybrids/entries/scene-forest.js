@@ -52,6 +52,7 @@
     'sprigs.show': {all: 'every option', chosen: 'the roads taken', saved: 'the saved roads'},
     'axis.as': {steps: 'one step per event', clock: 'the clock'},
     'later.which': {all: 'every road that changed or waits', picked: 'decisions that changed road', waiting: 'saved roads waiting on other work'},
+    'ahead.show': {faint: 'faint, ahead of the work', off: 'hidden'},
   };
 
   HYBRIDS.push({
@@ -65,17 +66,18 @@
     words: ['slices', 'trees', 'decision trees', 'forks', 'decision forks', 'process', 'how we work', 'how the team works', 'exploration', 'saved options', 'saved roads', 'lanes', 'threads', 'joins', 'merges', 'later steps', 'came back', 'waiting', 'forest'],
     hint: '“the slices up to their trees, spaced by the clock” or “same but only the saved roads”.',
     glyph: '<path d="M2 6 H24 M2 13 H24" stroke="currentColor" stroke-width="1.4" opacity=".5"/><path d="M7 6 l3 -4 M7 6 l4 -1.5 M16 13 l2 -4 M16 13 l4 -3 M16 13 l4 -1" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M24 6 C26 6 26 19 22 19 H2" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".7"/>',
-    recipe: {data: 'process', story: {upto: 'later'}, sprigs: {show: 'all'}, axis: {as: 'steps'}, later: {which: 'all'}},
+    recipe: {data: 'process', story: {upto: 'later'}, sprigs: {show: 'all'}, axis: {as: 'steps'}, later: {which: 'all'}, ahead: {show: 'faint'}},
     slots: [
       {path: 'story.upto', label: 'Show up to', options: ['slices', 'trees', 'joins', 'later']},
       {path: 'sprigs.show', label: 'On each tree', options: ['all', 'chosen', 'saved']},
       {path: 'axis.as', label: 'Spaced by', options: ['steps', 'clock']},
       {path: 'later.which', label: 'Later steps find', options: ['all', 'picked', 'waiting']},
+      {path: 'ahead.show', label: 'Lookahead trees', options: ['faint', 'off']},
     ],
     pl: {
       ph: PH,
-      ask: {'story.upto': (v, ph) => 'up to ' + ph, 'sprigs.show': (v, ph) => 'showing ' + ph, 'axis.as': (v, ph) => 'spaced by ' + ph, 'later.which': (v, ph) => 'finding ' + ph},
-      say: {'story.upto': (v, ph) => `The story goes up to ${ph}`, 'sprigs.show': (v, ph) => `Each tree shows ${ph}`, 'axis.as': (v, ph) => `Spaced by ${ph}`, 'later.which': (v, ph) => `Later steps find ${ph}`},
+      ask: {'story.upto': (v, ph) => 'up to ' + ph, 'sprigs.show': (v, ph) => 'showing ' + ph, 'axis.as': (v, ph) => 'spaced by ' + ph, 'later.which': (v, ph) => 'finding ' + ph, 'ahead.show': v => v === 'off' ? 'without the lookahead trees' : 'with the lookahead trees'},
+      say: {'story.upto': (v, ph) => `The story goes up to ${ph}`, 'sprigs.show': (v, ph) => `Each tree shows ${ph}`, 'axis.as': (v, ph) => `Spaced by ${ph}`, 'later.which': (v, ph) => `Later steps find ${ph}`, 'ahead.show': v => v === 'off' ? 'The lookahead trees are hidden' : 'The lookahead trees show faint, ahead of the work'},
       cue: {
         'story.upto': n => { let m;
           if ((m = n.match(/ (?:up )?(?:to|until|through|as far as) (?:the |their )?(slices?|lanes?|trees?|forks?|joins?|merges?|later steps?|reuse) /))) { const w = m[1]; return [/slice|lane/.test(w) ? 'slices' : /tree|fork/.test(w) ? 'trees' : /join|merge/.test(w) ? 'joins' : 'later', m[0].trim()]; }
@@ -89,6 +91,10 @@
         'axis.as': n => { let m;
           if ((m = n.match(/ (?:spaced |laid out )?(?:by|on|in) (?:the )?(?:clock|real time|time|hours?|dates?) /))) return ['clock', m[0].trim()];
           if ((m = n.match(/ (?:spaced |laid out )?(?:by|in|as) (?:one )?(?:steps?|order|events?)(?: per event)? /))) return ['steps', m[0].trim()];
+          return null; },
+        'ahead.show': n => { let m;
+          if ((m = n.match(/ (?:without|no|hide|hiding) (?:the )?(?:lookahead|look ahead|forecast)(?: trees?)? /))) return ['off', m[0].trim()];
+          if ((m = n.match(/ (?:with|show|showing) (?:the )?(?:lookahead|look ahead|forecast)(?: trees?)? /))) return ['faint', m[0].trim()];
           return null; },
         'later.which': n => { let m;
           if ((m = n.match(/ (?:what |roads? (?:that )?|options? (?:that )?|decisions? (?:that )?)?(?:came back|changed road|changed course) /))) return ['picked', m[0].trim()];
@@ -122,12 +128,13 @@
       let prog = 1, cancel = null;
       const svg = K.stage(el, (svg, W, H0) => {
         const narrow = W < 700, m = 12, LW = narrow ? 92 : 172, px = narrow ? 10 : 11.5;
-        const cap = S.wrap(caption, W - 2 * m - 110, 12.5 * 1.12), y0 = 22 + cap.length * 16 + 22;
+        const AH = (r.ahead || {}).show === 'faint' && K.PROC.ahead ? K.PROC.ahead : null, G = AH ? 74 : 0;
+        const cap = S.wrap(caption, W - 2 * m - 110, 12.5 * 1.12), y0 = 22 + cap.length * 16 + 22 + G, yT = y0 - G;
         const cardsH = up >= 3 ? (narrow ? 0 : 184) : 0, keyH = 58, H = el.__h0 || (el.__h0 = H0);
-        const laneH = Math.max(18, Math.min(38, (H - y0 - 70 - cardsH - keyH) / F.lanes.length));
+        const laneH = Math.max(16, Math.min(38, (H - y0 - 70 - cardsH - keyH) / F.lanes.length));
         const yL = i => y0 + i * laneH + laneH * .62, trunkY = y0 + F.lanes.length * laneH + 22, x0 = m + LW, x1 = W - m - 26;
         // x: one step per event (decisions and merges in time order), or the clock
-        const evs = [...new Set(F.decs.map(d => d.at).concat(F.lanes.map(l => l.mergedT), F.backs.map(d => d.back.at)))].sort((a, b) => a - b), rank = new Map(evs.map((e, i) => [e, i]));
+        const evs = [...new Set(F.decs.map(d => d.at).concat(F.lanes.map(l => l.mergedT), F.backs.map(d => d.back.at), AH ? AH.trees.map(tr => t(tr.sealed)) : []))].sort((a, b) => a - b), rank = new Map(evs.map((e, i) => [e, i]));
         const X = ms => clock ? x0 + (x1 - x0) * (ms - F.t0) / (F.t1 - F.t0) : x0 + (x1 - x0) * (rank.has(ms) ? rank.get(ms) : evs.filter(e => e < ms).length) / (evs.length - 1);
         const dim = id => up >= 3 && lit.size && !lit.has(id) ? .32 : 1;
         let s = `<defs><clipPath id="${uid}c"><rect class="fo-clip" x="0" y="0" width="${W}" height="${H}"/></clipPath>`
@@ -137,13 +144,13 @@
         cap.forEach((l, i) => { s += S.text(K, m, 22 + i * 16, l, {px: 12.5, w: 700, c: 'var(--ink)'}); });
         // day marks along the top: where the date changes
         let lastDay = '', lastX = -99;
-        for (const e of evs) { const d = day(e), xx = X(e); if (d !== lastDay && xx - lastX > (narrow ? 34 : 46)) { s += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${y0 - 10}" y2="${trunkY}" stroke="var(--line)" stroke-dasharray="2 4"/>` + S.text(K, xx + 3, y0 - 4, d, {px: 9.5, w: 600, c: 'var(--muted)'}); lastX = xx; } lastDay = d; }
+        for (const e of evs) { const d = day(e), xx = X(e); if (d !== lastDay && xx - lastX > (narrow ? 34 : 46)) { s += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${yT - 10}" y2="${trunkY}" stroke="var(--line)" stroke-dasharray="2 4"/>` + S.text(K, xx + 3, yT - 4, d, {px: 9.5, w: 600, c: 'var(--muted)'}); lastX = xx; } lastDay = d; }
         // the lanes and their trees
         let lanes = '', joins = '', labels = '';
         F.lanes.forEach((l, i) => {
           const y = yL(i), xs = X(l.start), xe = X(l.mergedT);
           labels += S.text(K, m, y + 1, narrow ? S.wrap(l.title, LW - 6, 10)[0] : l.title, {px, w: 700, c: 'var(--ink)'});
-          if (!narrow && laneH >= 24) labels += S.text(K, m, y + 12, `PR ${l.pr} · ${l.decs.length} ${l.decs.length === 1 ? 'tree' : 'trees'}`, {px: 9.5, w: 500, c: 'var(--muted)'});
+          if (!narrow && laneH >= 27) labels += S.text(K, m, y + 12, `PR ${l.pr} · ${l.decs.length} ${l.decs.length === 1 ? 'tree' : 'trees'}`, {px: 9.5, w: 500, c: 'var(--muted)'});
           lanes += `<line x1="${xs.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink2)" stroke-width="2.2" stroke-linecap="round" opacity="${up >= 3 && lit.size ? .45 : .8}"/>`;
           if (up >= 1) l.decs.forEach(d => {
             const xx = X(d.at), opts = d.opts.filter(o => show === 'all' || o.v === show), n = d.opts.length, reach = laneH * 1.05;
@@ -171,6 +178,34 @@
             joins += '</g>';
           }
         });
+        // the lookahead trees: sealed forecasts of likely next asks, walked a few levels deep before the work, drawn faint and pointing forward
+        if (AH) {
+          const gy = yT + G / 2 + 2, dx = narrow ? 12 : 20;
+          labels += S.text(K, m, gy - 2, 'Lookahead', {px, w: 700, c: 'var(--ink2)'}) + (narrow ? '' : S.text(K, m, gy + 11, 'sealed forecasts, walked', {px: 9.5, w: 500, c: 'var(--muted)'}));
+          let ghost = `<g class="fo-ahead">`;
+          // each tree's root sits at its seal time; when two would overlap, the earlier one steps left, so time still runs forward
+          let left = 1e9; const rootX = new Map(), span = tr => Math.max(Math.max(...tr.nodes.map(n => n.depth)) * dx, narrow ? 40 : 118);
+          AH.trees.slice().sort((a, b) => t(b.sealed) - t(a.sealed)).forEach(tr => { const xr = Math.min(X(t(tr.sealed)), left - span(tr) - 26); left = xr; rootX.set(tr.tree, xr); });
+          AH.trees.forEach(tr => {
+            const xr = rootX.get(tr.tree); rootX.set(tr.tree, xr);
+            const kids = id => tr.nodes.filter(n => n.parent === id), pos = new Map();
+            // lay the tree out sideways: depth goes right, leaves share the band's height in order
+            let leaf = 0; const nLeaves = tr.nodes.filter(n => !kids(n.id).length).length;
+            const place = n => { const ks = kids(n.id); if (!ks.length) { pos.set(n.id, (leaf++ + .5) / nLeaves); return pos.get(n.id); } const v = ks.map(place).reduce((a, b) => a + b, 0) / ks.length; pos.set(n.id, v); return v; };
+            const rootN = tr.nodes.find(n => !n.parent); place(rootN);
+            const P = n => [xr + n.depth * dx, yT + 8 + pos.get(n.id) * (G - 16)];
+            tr.nodes.filter(n => n.parent).forEach(n => { const par = tr.nodes.find(q => q.id === n.parent); if (!par) return; const [x1_, y1_] = P(par), [x2, y2] = P(n);
+              ghost += `<path d="M${x1_.toFixed(1)} ${y1_.toFixed(1)} C${(x1_ + dx * .6).toFixed(1)} ${y1_.toFixed(1)} ${(x2 - dx * .6).toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="var(--ink2)" stroke-width="${(.6 + n.p * 4).toFixed(2)}" opacity="${n.walked ? .55 : .2}"><title>${K.esc(`p ${n.p}: ${n.ask}${n.walked ? ' (walked)' : ' (forecast only)'}`)}</title></path>`;
+              if (n.late) ghost += `<path d="M${x2.toFixed(1)} ${(y2 - 3.5).toFixed(1)} l3 3.5 l-3 3.5 l-3 -3.5z" fill="#b7791f" opacity=".9"><title>${K.esc(`${n.late} late ${n.late === 1 ? 'find' : 'finds'}: no forecast above it saw ${n.late === 1 ? 'it' : 'them'} coming`)}</title></path>`; });
+            const [rx, ry] = P(rootN);
+            ghost += `<circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="3" fill="var(--panel)" stroke="var(--ink2)" stroke-width="1.2"/>` + (narrow ? '' : S.text(K, rx - 2, yT + 4, `${tr.tree === 'studio' ? 'Studio' : 'Groovy'}: ${tr.nodes.length} asks, ${tr.late} late`, {px: 9.5, w: 650, c: 'var(--muted)'}));
+          });
+          // a find that started a slice: from the tree's root to the lane it started
+          (AH.links || []).filter(l => l.found).forEach(l => { const tr = AH.trees.find(q => q.tree === l.tree), i = F.lanes.findIndex(q => q.lane === l.lane); if (!tr || i < 0) return;
+            const xa = rootX.get(tr.tree) + 3 * dx, ya = yT + G - 6, xb = X(F.lanes[i].start), yb = yL(i) - 4;
+            ghost += `<path class="fo-arc" d="M${xa.toFixed(1)} ${ya.toFixed(1)} C${xa.toFixed(1)} ${(ya + 60).toFixed(1)} ${(xb - 40).toFixed(1)} ${yb.toFixed(1)} ${(xb - 6).toFixed(1)} ${yb.toFixed(1)}" fill="none" stroke="#b7791f" stroke-width="1.4" stroke-dasharray="2 3" marker-end="url(#${uid}a)"><title>${K.esc(`A late find on the lookahead walk started this slice: “${l.said}”`)}</title></path>`; });
+          lanes = ghost + '</g>' + lanes;
+        }
         s += labels + `<g clip-path="url(#${uid}c)">${lanes}</g>`;
         if (up >= 2) {
           s += `<g class="fo-trunk"><line x1="${x0}" x2="${x1 + 18}" y1="${trunkY}" y2="${trunkY}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`

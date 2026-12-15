@@ -178,7 +178,27 @@ def process_data():
         x = {k: d[k] for k in keep if k in d}
         x['opts'] = [{k: o[k] for k in okeep if k in o} for o in d['opts'].values()]
         out.append(x)
-    return {'decisions': out, 'slices': R.table('slices'), 'waits': R.table('waits')}
+    # the lookahead trees (modules/terrain): sealed forecasts of likely next asks, walked a few levels deep before the work
+    T = root / 'modules' / 'terrain' / 'rows'
+    rd = lambda n: list(csv.DictReader(open(T / n, encoding='utf-8', newline='')))
+    walked = {w['node'] for w in rd('walks.csv')}
+    finds = rd('finds.csv')
+    late = {}
+    for f in finds:
+        if f['late'] == 'yes':
+            for nid in [f['node']] + f['evidence'].split():
+                late[nid] = late.get(nid, 0) + 1
+    sealed = {}
+    for x in rd('seals.csv'):
+        sealed.setdefault(x['tree'], x['sealed_at'])
+    trees = []
+    for tree in ('groovy', 'studio'):
+        nodes = [{'id': n['id'], 'parent': n['parent'], 'depth': int(n['depth'] or 0), 'p': float(n['p'] or 0), 'ask': n['ask'][:140],
+                  'walked': n['id'] in walked, 'late': late.get(n['id'], 0)} for n in rd('nodes.csv') if n['tree'] == tree]
+        trees.append({'tree': tree, 'sealed': sealed[tree], 'nodes': nodes, 'finds': sum(1 for f in finds if f['node'] == tree or f['node'].split('.')[0] == tree[0]),
+                      'late': sum(1 for f in finds if f['late'] == 'yes' and (f['node'] == tree or f['node'].split('.')[0] == tree[0]))})
+    links = [dict(a, found=next((f['said'] for f in finds if f['said'].startswith(a['said'])), None)) for a in R.table('ahead')]
+    return {'decisions': out, 'slices': R.table('slices'), 'waits': R.table('waits'), 'ahead': {'trees': trees, 'links': links}}
 
 
 def hybrid_data():

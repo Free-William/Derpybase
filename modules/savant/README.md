@@ -16,7 +16,7 @@ Scores against the plain-rules baseline ([`rules.py`](rules.py): declared keys b
 | 3 domains it never trained on (library, food bank, sports league) | More: new words, same naming habits | 0.75 → 0.91 | 0.84 → 0.99 | 0.69 → 0.91 | 0.26 → 0.45 |
 | Heronwood, the BI modules' claims warehouse, answers from the team's own layer | Real names, a domain it never saw, **but I looked at it while building** (below) | 0.76 → **1.00** (15 of 15, including the undeclared `provider_name` and the name-mismatched `age_band_on_svc → age_band`) | 0.74 → 0.93 | 1.00 → 1.00 | 0.26 → 0.42 |
 | TPC-DS, Apache Ossie's example model | **Blind the first time, and it failed** (below) | blind: 0.00 → 0.00; after the fix: 0.00 → 1.00 | blind: 0.64 → 0.36 | | |
-| Four more Ossie models (flights, people, SAP business partner, renamed fields) | **Blind**: answers in [`blind_truth.csv`](blind_truth.csv), committed before any run | rules found 1 of 13; savant **11 of 13, no false ones** | | | |
+| Four more Ossie models (flights, people, SAP business partner, renamed fields) | **Blind**: answers in [`blind_truth.csv`](blind_truth.csv), committed before any run | rules found 1 of 13; savant **11 of 13, no false ones** on v1 data, whose only key-shared values were the true foreign keys. With decoys (v2: 35% of plain columns share values with a key), still 11 of 13 found but **7 false** (all in flights). See the note below | | | |
 
 What the data says so far:
 
@@ -26,7 +26,15 @@ What the data says so far:
 - **Drill paths that end at a key are semantic.** Heronwood's Year > Month and Specialty > Provider both end at a column with one value per row, and every column depends on such a column. Telling "Specialty > Provider" from "Grade level > Student" takes meaning, not structure. The small model says no (0 of 2). That's a job for the language half, or a person.
 - **Captions on real names are no better than rules.** Word overlap on Heronwood: rules 0.65, savant 0.69. "Primary diagnosis" and "Billing provider" come from knowing the domain. bi-improve's abbreviation table is read as rows into the word table, so `dx` → diagnosis carries over.
 - **Small-number counts look like categories.** `renewals` (0 to 3) and `goals` get called dimensions. Most of the held-out summarize misses are `value_per_lb` and `replacement_cost` read as sums. Rule cues as features ([`cues.csv`](cues.csv): `per`, `rate`, `price`…) fixed part of it, because the model learns how far to trust each cue and carries it to words it never saw.
-- **The rolled value samples are cleaner than real data.** Foreign keys were drawn from their keys, with a few orphans. Messy real samples are the next test (below).
+- **The v1 blind data planted the answer.** A cold-audit reader found it (2026-12-13). The generator drew only the
+  labelled foreign keys from their target key's values, and every other column was random. So value containment,
+  the savant's strongest relationship signal, came straight from the answer key, and "no false ones" was easier
+  than real data. v2 (`python ossie_blind.py OUT 0.35`) plants decoys: plain columns that share a key's values,
+  wholly or 70%, as codes, years and reused ids do. Recall holds at 11 of 13, but flights, with 14 decoys, gets 7
+  false relationships (precision 0.46). Results are in
+  [`results-ossie-blind-v2-decoys.csv`](results-ossie-blind-v2-decoys.csv). v1 is kept and reproduces. The fix to
+  try next is a relationship feature that doesn't lean on containment alone: names, cardinality, a column being a
+  key elsewhere. Then real messy samples.
 
 ## How it fits
 

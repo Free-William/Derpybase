@@ -478,6 +478,14 @@ def t17_tiny_kaiju():
     p = T.program("folder for", "door")
     got = lang.parse_step(T, p, "door", order[0], {"file", "end", "photo"}, "little")
     ok(got == [("photo", "is one of", "end|@photo endings")], "an instruction in the kaiju's voice reads as exactly one step row: %s" % got)
+    import unsure
+    want = [(r["name"], r["word"], r["args"]) for r in T.steps[("families served", "business/food pantry")]]
+    said = lang.render_steps(T, "families served", "business/food pantry", "little")
+    rows, asks = unsure.instruct(T, "business/food pantry", said, takes=("state",))
+    ok(rows == want and not asks, "the big agent's instruction in the little voice reads as exactly the person's rows")
+    polished = said[:2] + ["3. *room*: *hours* × *families per hour*, currently 15."] + said[3:]
+    rows, asks = unsure.instruct(T, "business/food pantry", polished, takes=("state",))
+    ok(len(rows) == 3 and len(asks) == 1, "a polished line from the big agent ('currently 15') is not guessed at: the tiny one asks back")
     acts = list(csv.DictReader(open(os.path.join(HERE, "rows", "activities.csv"))))
     gaps = [a["activity"] for a in acts if a["status"] != "covered"]
     ok(len(acts) - len(gaps) >= 6, "%d activities covered; not yet: %s" % (len(acts) - len(gaps), ", ".join(gaps)))

@@ -217,7 +217,14 @@ class VoicePack:
         ctx_lookup: dict[str, str | None],
         is_core: bool,
     ) -> str:
+        if not str(name).strip():
+            raise ValueError("Step name must be non-empty")
+        if not str(word).strip():
+            raise ValueError("Step word must be non-empty")
         args = args_str.split("|") if args_str else []
+        for a in args:
+            if not a.strip() or (a.startswith("@") and not a[1:].strip()):
+                raise ValueError(f"Step argument must be non-empty: {args_str!r}")
         pat = self.voice_pattern(voice, word, len(args), is_core)
         rendered_args = [self.render_arg(voice, a, ctx_lookup) for a in args]
         body = re.sub(r"\{(\d+)\}", lambda m: rendered_args[int(m.group(1)) - 1], pat)
@@ -264,6 +271,8 @@ class VoicePack:
         if not m:
             return []
         name, body = m.groups()
+        if not name.strip() or not body.strip():
+            return []
         arg_re = self._arg_regex(voice)
 
         cands: list[tuple[str, str]] = [(w, self.grammar[(voice, w)]["says"]) for w in self.core_words(voice)]
@@ -287,10 +296,19 @@ class VoicePack:
                     break
                 gd = am.groupdict()
                 if gd.get("hk") is not None:
+                    if not gd["hk"].strip():
+                        ok = False
+                        break
                     parsed_args.append("@" + gd["hk"])
                 elif gd.get("lk") is not None:
+                    if not gd["lk"].strip():
+                        ok = False
+                        break
                     parsed_args.append("@" + gd["lk"])
                 elif gd.get("nm") is not None:
+                    if not gd["nm"].strip():
+                        ok = False
+                        break
                     parsed_args.append(("@" if gd.get("ctx") else "") + gd["nm"])
                 else:
                     parsed_args.append(gd["tx"] or gd["nu"])
@@ -445,11 +463,15 @@ class VoicePack:
         row = self.speech_acts[(voice, act_kind)]
         text = row["template"]
         for fname in row["fields"].split("|"):
+            if fname not in fields or fields[fname] is None or not str(fields[fname]).strip():
+                raise ValueError(f"Required speech-act field '{fname}' for ({voice}, {act_kind}) must be non-empty")
             text = text.replace("{" + fname + "}", str(fields[fname]))
         return text
 
     def parse_speech_act(self, voice: str, text: str) -> dict[str, Any] | None:
         """Bijectively parse a critter speech act back into (act_kind, status_code, reason_code, gate, fields)."""
+        if not text or not text.strip():
+            return None
         for (v, act_kind), row in self.speech_acts.items():
             if v != voice:
                 continue
@@ -459,12 +481,15 @@ class VoicePack:
                 pat = pat.replace(re.escape("{" + fn + "}"), f"(?P<{fn}>.+?)")
             m = re.match(rf"^{pat}$", text)
             if m:
+                parsed_fields = m.groupdict()
+                if any(val is None or not str(val).strip() for val in parsed_fields.values()):
+                    continue
                 return {
                     "act_kind": act_kind,
                     "status_code": row["status_code"],
                     "reason_code": row["reason_code"],
                     "gate": row["gate"],
-                    "fields": m.groupdict(),
+                    "fields": parsed_fields,
                 }
         return None
 
@@ -560,6 +585,12 @@ def _load_relay_override_patterns() -> list[re.Pattern[str]]:
 def audit_relay(tiny_text: str, big_reply: str, open_gate: str | None = None) -> list[str]:
     """Check that a big agent relaying a tiny critter's answer quotes it whole and adds no contradicting gloss."""
     defects: list[str] = []
+    if not tiny_text or not tiny_text.strip():
+        defects.append("blank_required_tiny_text")
+    if not big_reply or not big_reply.strip():
+        defects.append("blank_required_big_reply")
+    if defects:
+        return defects
     if tiny_text.strip() not in big_reply:
         defects.append("tiny_quote_altered_or_missing")
     gloss = big_reply.replace(tiny_text.strip(), " ")

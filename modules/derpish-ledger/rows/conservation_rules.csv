@@ -11,3 +11,4 @@ E09,disagree,both_sources_and_claims,error,Both conflicting claims and both name
 E10,late_fix,bitemporal_and_cascade,error,Valid time and known time are recorded and earlier dependent answers are flagged,Undated corrections silently rewrite history without warning prior consumers
 E11,worked_out,inferred_not_observed,error,Derived conclusions keep evidence and assumptions and are not stated as recorded facts,Prevents inferred estimates from hardening into fake ground truth
 E12,*,gate_conserved,error,An open ASK/HOLD/ESCALATE/EXPLORE gate cannot flip to unconditional ACT without a resolution_id,Stops premature closure and builder-mode flip across handoffs
+E13,*,required_fields_non_empty,error,All required spec fields and retelling text must be non-empty,Blank or whitespace-only required fields silently bypass substring checks in Python (empty string is always in text)

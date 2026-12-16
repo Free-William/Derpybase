@@ -48,7 +48,7 @@ class TestDerpishLedger(unittest.TestCase):
 
     def test_hearth_gate_and_retroactive_cascade(self):
         h = hearth_gate.evaluate_hearth()
-        self.assertEqual(len(h), 26)
+        self.assertEqual(len(h), 30)
         for row in h:
             self.assertTrue(row["ok"], f"Hearth check failed on {row}")
 
@@ -317,6 +317,138 @@ class TestDerpishLedger(unittest.TestCase):
                 vc, dc = hearth_gate.audit_exchange(row_close, protocol)
                 self.assertEqual(vc, "CORRECT", f"Premature closed_u slipped on {ctrl}")
                 self.assertIn("premature_u_closure", dc)
+
+    def test_rivet_ignatius_wobble_blank_required_fields(self):
+        """Rivet break test (Ignatius Wobble rubric): blank/whitespace required fields must never pass."""
+        import json as _json
+
+        # 1. Hearth gate: blank or whitespace on specialist, back, or BOTH sides across all 6 kinds
+        protocol = {r["verb"]: r for r in hearth_gate._load("hearth_protocol.csv")}
+        invariants = hearth_gate.load_invariants()
+        by_id = {r["exchange_id"]: r for r in hearth_gate._load("hearth_transcripts.csv")}
+
+        def blank_key(payload, key, blank_val):
+            parts = []
+            for p in payload.split(";"):
+                p = p.strip()
+                if not p or "=" not in p:
+                    continue
+                k, _ = p.split("=", 1)
+                if k.strip() == key:
+                    parts.append(f"{k.strip()}={blank_val}")
+                else:
+                    parts.append(p)
+            return ";".join(parts)
+
+        for ctrl in ("HX01", "HX06", "HX08", "HX12", "HX23", "HX25"):
+            base = dict(by_id[ctrl])
+            inv = invariants[(base["kind"], base["specialist_verb"])]
+            for blank_val in ("", "   "):
+                # Blank row open_u
+                r_u = dict(base)
+                r_u["open_u"] = blank_val
+                v, d = hearth_gate.audit_exchange(r_u, protocol, invariants)
+                self.assertEqual(v, "CORRECT", f"Blank open_u slipped on {ctrl}")
+                self.assertIn("blank_required_field", d)
+
+                # Blank exact_fields on specialist, back, and both
+                for field in filter(None, inv["exact_fields"].split("|")):
+                    for side in ("spec", "back", "both"):
+                        r_m = dict(base)
+                        if side in ("spec", "both"):
+                            r_m["specialist_payload"] = blank_key(r_m["specialist_payload"], field, blank_val)
+                        if side in ("back", "both"):
+                            r_m["frontier_back_translation"] = blank_key(r_m["frontier_back_translation"], field, blank_val)
+                        v, d = hearth_gate.audit_exchange(r_m, protocol, invariants)
+                        self.assertEqual(v, "CORRECT", f"Blank {field} ({side}, {blank_val!r}) slipped on {ctrl}")
+                        self.assertIn("blank_required_field", d)
+
+                # Blank multiset_fields + blank pair label/value
+                for field in filter(None, inv["multiset_fields"].split("|")):
+                    r_m = dict(base)
+                    r_m["specialist_payload"] = blank_key(r_m["specialist_payload"], field, blank_val)
+                    r_m["frontier_back_translation"] = blank_key(r_m["frontier_back_translation"], field, blank_val)
+                    v, d = hearth_gate.audit_exchange(r_m, protocol, invariants)
+                    self.assertEqual(v, "CORRECT", f"Blank multiset {field} slipped on {ctrl}")
+                    self.assertIn("blank_required_field", d)
+
+                    r_pair = dict(base)
+                    r_pair["specialist_payload"] = blank_key(r_pair["specialist_payload"], field, "14:|19:any_leg")
+                    r_pair["frontier_back_translation"] = blank_key(r_pair["frontier_back_translation"], field, "14:|19:any_leg")
+                    v, d = hearth_gate.audit_exchange(r_pair, protocol, invariants)
+                    self.assertEqual(v, "CORRECT", f"Blank pair label in {field} slipped on {ctrl}")
+                    self.assertIn("blank_required_field", d)
+
+                # Blank mapped_fields (depends_on_u1 / invalidated)
+                for mapping in filter(None, inv["mapped_fields"].split("|")):
+                    sp_k, bk_k = mapping.split(">", 1)
+                    r_m = dict(base)
+                    r_m["specialist_payload"] = blank_key(r_m["specialist_payload"], sp_k, blank_val)
+                    r_m["frontier_back_translation"] = blank_key(r_m["frontier_back_translation"], bk_k, blank_val)
+                    v, d = hearth_gate.audit_exchange(r_m, protocol, invariants)
+                    self.assertEqual(v, "CORRECT", f"Blank mapped {mapping} slipped on {ctrl}")
+                    self.assertIn("blank_required_field", d)
+
+        # 2. Voice engine: blank/whitespace required fields rejected in render_speech_act, parse_speech_act, render_step, parse_step, audit_relay
+        vp = voice_engine.VoicePack()
+        for voice in vp.voices:
+            for hc in vp.hard_cases:
+                fields = _json.loads(hc["fields_json"])
+                tpl = vp.speech_acts[(voice, hc["act_kind"])]["template"]
+                for fname in fields:
+                    for bad in ("", "   "):
+                        mut = dict(fields)
+                        mut[fname] = bad
+                        with self.assertRaises(ValueError, msg=f"render_speech_act accepted blank {fname} on {voice}/{hc['act_kind']}"):
+                            vp.render_speech_act(voice, hc["act_kind"], mut)
+                    # Inject whitespace directly into the template slot and confirm parse_speech_act rejects it
+                    ws_text = tpl
+                    for k, val in fields.items():
+                        ws_text = ws_text.replace("{" + k + "}", "   " if k == fname else str(val))
+                    self.assertIsNone(
+                        vp.parse_speech_act(voice, ws_text),
+                        f"parse_speech_act accepted whitespace {fname} on {voice}/{hc['act_kind']}",
+                    )
+            with self.assertRaises(ValueError):
+                vp.render_step(voice, 1, "   ", "is", 'x|"y"', {}, is_core=True)
+            with self.assertRaises(ValueError):
+                vp.render_step(voice, 1, "ok", "is", "x|", {}, is_core=True)
+            self.assertEqual(vp.parse_step(voice, "1. [   ] = [x] is \"y\".", {}), [])
+        self.assertIn("blank_required_tiny_text", voice_engine.audit_relay("   ", "valid reply", "ask"))
+        self.assertIn("blank_required_big_reply", voice_engine.audit_relay("valid tiny", "   ", "ask"))
+
+        # 3. Conservation ledger: blank/whitespace/empty required spec fields across all 6 kinds trigger E13
+        kinds = ledger.load_kinds()
+        cases = ledger.load_csv("uncertainty_cases.csv")
+        passing_by_kind = {}
+        for c in cases:
+            if c["expected_pass"] == "yes" and c["kind"] not in passing_by_kind:
+                passing_by_kind[c["kind"]] = c
+        self.assertEqual(set(passing_by_kind), set(kinds))
+        for kind, c in passing_by_kind.items():
+            base_spec = _json.loads(c["spec_json"])
+            req_keys = [k for k in kinds[kind]["spec_required_keys"].split("|") if k]
+            # Blank retelling
+            b_txt = [rid for rid, _ in ledger.check_conservation(kind, base_spec, "   ")]
+            self.assertIn("E13", b_txt, f"Blank retelling slipped on {kind}")
+            # Blank every required spec key
+            for key in req_keys:
+                for bad in ("", "   ", None, [] if isinstance(base_spec[key], list) else ""):
+                    mut_spec = _json.loads(c["spec_json"])
+                    mut_spec[key] = bad
+                    broken = [rid for rid, _ in ledger.check_conservation(kind, mut_spec, c["retelling"])]
+                    self.assertIn("E13", broken, f"Blank spec key {key}={bad!r} slipped on {kind}")
+            if kind == "readings":
+                mut_r = _json.loads(c["spec_json"])
+                mut_r["readings"][0]["value"] = "   "
+                self.assertIn("E13", [rid for rid, _ in ledger.check_conservation(kind, mut_r, c["retelling"])])
+        # Blank kind rejected in both hearth_gate and ledger
+        r_bk = dict(by_id["HX25"])
+        r_bk["kind"] = "   "
+        v_bk, d_bk = hearth_gate.audit_exchange(r_bk, protocol, invariants)
+        self.assertEqual(v_bk, "CORRECT")
+        self.assertIn("blank_required_field", d_bk)
+        self.assertIn("E13", [rid for rid, _ in ledger.check_conservation("", {}, "some text")])
 
 
 if __name__ == "__main__":

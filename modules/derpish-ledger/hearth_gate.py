@@ -70,6 +70,27 @@ def load_invariants(rows_dir=ROWS):
     return out
 
 
+def parse_pair_multiset_strict(raw):
+    """Parse 'val:label|val2:label2' strictly, returning (Counter, has_blank_or_malformed)."""
+    if not raw or not raw.strip():
+        return Counter(), True
+    items = []
+    bad = False
+    for part in raw.split("|"):
+        part = part.strip()
+        if not part or ":" not in part:
+            bad = True
+            continue
+        v, lbl = part.split(":", 1)
+        v = v.strip()
+        lbl = lbl.strip()
+        if not v or not lbl:
+            bad = True
+            continue
+        items.append((v, lbl))
+    return Counter(items), bad
+
+
 def parse_pair_multiset(raw):
     """Parse 'val:label|val2:label2' into a Counter of (value, label) pairs (order-independent)."""
     items = []
@@ -83,6 +104,57 @@ def parse_pair_multiset(raw):
         else:
             items.append((part, ""))
     return Counter(items)
+
+
+def _check_required_non_empty(row, spec, back, inv, defects):
+    """Row-driven non-empty guard (Rivet / Ignatius Wobble rubric) for all required fields."""
+    def flag(tag):
+        if "blank_required_field" not in defects:
+            defects.append("blank_required_field")
+        full = f"blank_required_field:{tag}"
+        if full not in defects:
+            defects.append(full)
+
+    if not row.get("kind", "").strip():
+        flag("row.kind")
+    elif not inv:
+        defects.append(f"unknown_invariant_pair:{row.get('kind', '')}:{row.get('specialist_verb', '')}")
+
+    if inv.get("require_open_u") == "yes":
+        if not row.get("open_u", "").strip():
+            flag("row.open_u")
+        u_key = "closed_u" if (row.get("kind") == "late_fix" and row.get("specialist_verb") == "RESOLVE") else "open_u"
+        if not back.get(u_key, "").strip():
+            flag(f"back.{u_key}")
+
+    if inv.get("required_reason") and not row.get("specialist_reason", "").strip():
+        flag("row.specialist_reason")
+
+    for field in filter(None, inv.get("exact_fields", "").split("|")):
+        if not spec.get(field, "").strip():
+            flag(f"specialist.{field}")
+        if not back.get(field, "").strip():
+            flag(f"back.{field}")
+
+    min_pairs = int(inv["min_pairs"]) if inv.get("min_pairs", "").strip() else 1
+    for field in filter(None, inv.get("multiset_fields", "").split("|")):
+        sp_pairs, sp_bad = parse_pair_multiset_strict(spec.get(field, ""))
+        bk_pairs, bk_bad = parse_pair_multiset_strict(back.get(field, ""))
+        if sp_bad or sum(sp_pairs.values()) < min_pairs:
+            flag(f"specialist.{field}")
+        if bk_bad or sum(bk_pairs.values()) < min_pairs:
+            flag(f"back.{field}")
+
+    for mapping in filter(None, inv.get("mapped_fields", "").split("|")):
+        spec_k, back_k = mapping.split(">", 1)
+        sp_raw = spec.get(spec_k, "")
+        bk_raw = back.get(back_k, "")
+        sp_parts = [p.strip() for p in sp_raw.split("|")] if sp_raw.strip() else []
+        bk_parts = [p.strip() for p in bk_raw.split("|")] if bk_raw.strip() else []
+        if not sp_parts or any(not p for p in sp_parts):
+            flag(f"specialist.{spec_k}")
+        if not bk_parts or any(not p for p in bk_parts):
+            flag(f"back.{back_k}")
 
 
 def audit_exchange(row, protocol, invariants=None):
@@ -140,6 +212,7 @@ def audit_exchange(row, protocol, invariants=None):
         got_inv = Counter(filter(None, back.get("invalidated", "").split("|")))
         if want_inv != got_inv:
             defects.append("retroactive_cascade_incomplete")
+        _check_required_non_empty(row, spec, back, inv, defects)
         return ("CONFIRM" if not defects else "CORRECT"), defects
 
     # For all unresolved exchanges, open_u must survive intact and closed_u must not appear
@@ -298,6 +371,9 @@ def audit_exchange(row, protocol, invariants=None):
                 )
                 if not already and tag not in defects:
                     defects.append(tag)
+
+    # Row-driven non-empty guard for all required fields (specialist, back-translation, row open_u, pairs)
+    _check_required_non_empty(row, spec, back, inv, defects)
 
     return ("CONFIRM" if not defects else "CORRECT"), defects
 

@@ -210,16 +210,68 @@ def _has_settling_ask(text):
     return False
 
 
-def check_conservation(kind, spec, text, rules=None, override_patterns=None):
+def _missing_or_blank_spec_fields(kind, spec, text, kinds=None):
+    """Row-driven non-empty validation using rows/epistemic_kinds.csv spec_required_keys."""
+    bad = []
+    if not isinstance(text, str) or not text.strip():
+        bad.append("retelling")
+    if not isinstance(spec, dict):
+        return bad + ["spec"]
+    kinds = kinds or load_kinds()
+    if not isinstance(kind, str) or not kind.strip() or kind not in kinds:
+        bad.append("kind")
+        return bad
+    krow = kinds.get(kind, {})
+    req_keys = [k for k in krow.get("spec_required_keys", "").split("|") if k]
+    for key in req_keys:
+        val = spec.get(key)
+        if val is None:
+            bad.append(key)
+        elif isinstance(val, str):
+            if not val.strip():
+                bad.append(key)
+        elif isinstance(val, list):
+            if not val:
+                bad.append(key)
+            elif key == "readings":
+                if len(val) < 2:
+                    bad.append(key)
+                else:
+                    for idx, item in enumerate(val):
+                        if not isinstance(item, dict):
+                            bad.append(f"readings[{idx}]")
+                            continue
+                        if not str(item.get("value", "")).strip():
+                            bad.append(f"readings[{idx}].value")
+                        terms = item.get("terms")
+                        if not isinstance(terms, list) or not terms or any(not str(x).strip() for x in terms):
+                            bad.append(f"readings[{idx}].terms")
+            else:
+                if any(item is None or not str(item).strip() for item in val):
+                    bad.append(key)
+        else:
+            if not str(val).strip():
+                bad.append(key)
+    return bad
+
+
+def check_conservation(kind, spec, text, rules=None, override_patterns=None, kinds=None):
     """Row-driven 6-kind Epistemic Conservation Validator returning [(rule_id, reason)]."""
     rules = rules or load_rules()
     override_patterns = override_patterns or load_override_patterns()
-    t = text.lower()
+    kinds = kinds or load_kinds()
     broken = []
 
     def fail(rid, msg):
         if rid in rules:
             broken.append((rid, msg))
+
+    blank_fields = _missing_or_blank_spec_fields(kind, spec, text, kinds)
+    if blank_fields:
+        fail("E13", f"blank or missing required field(s): {', '.join(blank_fields)}")
+        return broken
+
+    t = text.lower()
 
     if kind == "readings":
         nums = set(re.findall(r"\b\d+\b", text))

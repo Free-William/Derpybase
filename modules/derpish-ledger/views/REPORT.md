@@ -26,9 +26,9 @@ Non-commutative scenario dedup counterexample: `2` distinct final states -> PR 3
 
 ## 3. Hearth Pinned Protocol & Retroactive Cascade (`rows/hearth_transcripts.csv`)
 
-- Offline Conservation Gate verdict + defect accuracy: **16/16** across all 6 uncertainty kinds.
+- Offline Conservation Gate verdict + defect accuracy: **30/30** across all 6 uncertainty kinds (including Codex DERPY round-2 invariants and Rivet / Ignatius Wobble blank required-field guards).
 - Retroactive cascade on signed `RES-2026-05-10-WILL` closing `U1`: flagged **2/2** dependent prior outputs (`['RPT-04', 'SLIDE-09']`) while leaving unrelated `PANTRY-01` untouched.
-- **Live small-model disclosure (PR 361):** `tongue-smalls` is not in the host-synced repo mirror and Ollama `:11434` is blocked in this sandbox. Zero live small-model training-gain claims are made here.
+- **Live small-model disclosure (PR 361):** Ollama `:11434` is blocked in this sandbox. Zero live small-model training-gain claims are made here.
 
 ## 4. Dual-Channel Carry Packet Compression (`rows/carry_dual_channel.csv`)
 

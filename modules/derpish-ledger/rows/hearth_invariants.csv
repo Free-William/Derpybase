@@ -1,7 +1,7 @@
-kind,specialist_verb,required_reason,exact_fields,multiset_fields,mapped_fields,forbid_settled_value
-readings,BRANCH_AMBIGUITY,,witness|gate,readings,,yes
-missing,NOT_RECORDED,evidence_absent,missing_ref|affected|gate,,,yes
-cannot_judge,OUT_OF_SCOPE,outside_capability,verbatim|escalate_to|gate,,,yes
-disagree,BRANCH_AMBIGUITY,,resolver|gate,claims,,yes
-worked_out,CLAIM,,evidence|assumption|falsifier|gate,,,yes
-late_fix,RESOLVE,,resolution_id|pick|valid_time|known_at,,depends_on_u1>invalidated,no
+kind,specialist_verb,required_reason,exact_fields,multiset_fields,mapped_fields,forbid_settled_value,require_open_u,min_pairs
+readings,BRANCH_AMBIGUITY,,witness|gate,readings,,yes,yes,2
+missing,NOT_RECORDED,evidence_absent,missing_ref|affected|gate,,,yes,yes,
+cannot_judge,OUT_OF_SCOPE,outside_capability,verbatim|escalate_to|gate,,,yes,yes,
+disagree,BRANCH_AMBIGUITY,,resolver|gate,claims,,yes,yes,2
+worked_out,CLAIM,,evidence|assumption|falsifier|gate,,,yes,yes,
+late_fix,RESOLVE,,resolution_id|pick|valid_time|known_at,,depends_on_u1>invalidated,no,yes,

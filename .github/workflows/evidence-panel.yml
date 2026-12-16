@@ -1,0 +1,19 @@
+name: Evidence panel
+on:
+  pull_request:
+    paths: ["site/**", ".github/workflows/pages.yml", ".github/workflows/evidence-panel.yml"]
+  push:
+    branches: [master]
+    paths: ["site/**", ".github/workflows/pages.yml", ".github/workflows/evidence-panel.yml"]
+permissions:
+  contents: read
+jobs:
+  evidence-panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 site/test_evidence_scope.py
+      - run: python3 site/test_evidence_panel.py

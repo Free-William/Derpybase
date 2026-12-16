@@ -115,6 +115,13 @@ def count(kind, out):
     return (a - b, a) if "failed" in m.group(0) else (a, b)
 
 
+def figures(tot):
+    return [{"value": tot["checks"][0], "label": "browser and engine checks run"},
+                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"},
+                      {"value": tot["tests"][0], "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"},
+                      {"value": FACTS["desktop_runs"]["value"], "label": FACTS["desktop_runs"]["label"]}]
+
+
 def main():
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "semantic-layer", "kernel"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -154,10 +161,7 @@ def main():
              "chromium": subprocess.run(["node", "-e", "require('playwright').chromium.launch().then(async b=>{console.log(b.version());await b.close()})"],
                                         capture_output=True, text=True).stdout.strip()}
     ev = {"commit": commit, "date": datetime.date.today().isoformat(), "tools": tools,
-          "figures": [{"value": tot["checks"][0], "label": "browser and engine checks run"},
-                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"},
-                      {"value": tot["tests"][0], "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"},
-                      {"value": FACTS["desktop_runs"]["value"], "label": FACTS["desktop_runs"]["label"]}],
+          "figures": figures(tot),
           "facts": FACTS, "not_yet": NOT_YET, "runs": runs}
     json.dump(ev, open(os.path.join(ROOT, "site", "evidence.json"), "w"), indent=1)
     print("wrote site/evidence.json")

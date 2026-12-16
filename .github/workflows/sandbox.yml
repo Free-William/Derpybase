@@ -1,0 +1,21 @@
+# The public sandbox: the MCP endpoint over the kernel (modules/sandbox-mcp) and the Hugging Face Space's one door.
+name: sandbox
+on:
+  push:
+    paths: ["modules/sandbox-mcp/**", ""kernel/derpybase_mini.py", "kernel/examples/**", ".github/workflows/sandbox.yml"]
+  pull_request:
+    paths: ["modules/sandbox-mcp/**", ""kernel/derpybase_mini.py", "kernel/examples/**", ".github/workflows/sandbox.yml"]
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: MCP endpoint over real HTTP
+        run: python -m unittest modules/sandbox-mcp/test_serve.py
+      - name: the Space's gateway with a stand-in model
+        run: python -m unittest modules/sandbox-mcp/space/test_gateway.py
+      - name: the Space upload holds exactly what the Dockerfile copies
+        run: python modules/sandbox-mcp/space/push.py check/space --dry-run

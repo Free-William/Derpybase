@@ -14,20 +14,20 @@ outliers,use,Compare,Light up the outliers,valued,outliers,20,,Marks more than t
 why,use,Explain,Why this number?,valued,why,45,,"How it was computed: which rows, which field, which sum or average, which filters"
 rows,use,Explain,Show the rows behind it,always,rows,35,how many are like it,The source rows that make up this mark
 lineage,use,Explain,Where it comes from,always,lineage,25,,From the source and its licence through every field and filter to this mark
-holds,use,Explain,Held rows and why,holds,holds,10,,Rows the gate held back from this dataset and the reasons
+holds,use,Explain,Held rows and why,holds,holds,20,,Rows the gate held back from this dataset and the reasons
 note,use,Keep,Pin a note here,always,note,15,,"A note on this mark, kept in this browser"
 copy,use,Keep,Copy this value,valued,copy,10,,The value with its label
 ask,use,Keep,Copy a question for your AI,always,ask,12,,"A ready question with the dataset, field sources and this value, for any AI you use"
-puton,use,Use,Put on {slot},slotfits,puton,50,,Place this field on a shelf of the current view
-colour,use,Use,Colour by {f},dimfield&hascolour,colour,30,,Split the current view by this field
+puton,use,Use,Put on {slot},slotfits&notonslot,puton,25,,Place this field on a shelf of the current view
+colour,use,Use,Colour by {f},dimfield&hascolour&notoncolour,colour,30,,Split the current view by this field
 fieldas,use,Use,Show {f} as…,always,fieldas,25,,Every view that uses this field
 describe,use,Explain,Describe {f},always,describe,35,,"Range, average, distinct values, top values, unit, source and whether it is synthetic"
 spread,use,Explain,Show how {f} spreads,measurefield,spread,25,,"Every row as a dot, one line per group"
-pick,use,Filter,Filter {f}…,dimfield,pick,40,,Tick the values to keep
+pick,use,Filter,Filter {f}…,dimfield,pick,30,,Tick the values to keep
 fnumbers,use,Explain,Show the numbers by {f},dimfield,fnumbers,15,,A table of the main measure by this field
 swap,use,View,Swap the axes,swappable,swap,20,,Columns become rows and rows become columns
-numbers,use,View,Show the numbers,always,numbers,20,,The table behind the current view
-coutliers,use,Compare,Light up the outliers,always,outliers,20,,Marks far from the rest
+numbers,use,View,Show the numbers,nottable,numbers,20,,The table behind the current view
+coutliers,use,Compare,Light up the outliers,hasmarks,outliers,20,,Marks far from the rest
 clear,use,Filter,Clear filters,filters,clear,60,,Show every row again
 cunhl,use,Filter,Stop highlighting,lit,unhighlight,60,,Bring every mark back
 clearnotes,use,Keep,Clear the notes on this view,notes,clearnotes,15,,Take every pinned note off this view
@@ -39,8 +39,8 @@ running,use,Compare,Running total up to here,valued&ordered,running,10,,"Adds th
 diffprev,use,Compare,Difference from the one before,valued&ordered,diffprev,14,,This mark against the mark just before it in order
 movavg,use,Compare,Smooth it: moving average of 3,valued&ordered,movavg,8,,"Each mark averaged with its two neighbours, to see the trend under the noise"
 cluster,use,Compare,Sort the dots into 3 clusters,dots,cluster,12,,Groups the dots that sit together (k-means on what is on screen) and colours them
-explainchg,use,Explain,What moved {v} since the last {t}?,numtime&filt&nextdim,explainchg,18,,Splits the change into the parts one level down and ranks them by how much each moved it
-forecast,use,Explain,Forecast the next {t},numtime&filt,forecast,14,,"A straight-line forecast from every period so far, with how far off the line has been"
+explainchg,use,Explain,What moved {v} since the last {t}?,hastime&filt&nextdim,explainchg,18,,Splits the change into the parts one level down and ranks them by how much each moved it
+forecast,use,Explain,Forecast the next {t},hastime&filt,forecast,14,,"A straight-line forecast from every period so far, with how far off the line has been"
 top,use,Filter,Keep the top 10 marks,valued,top,14,,Keeps the ten biggest marks on this view
 bottom,use,Filter,Keep the bottom 10 marks,valued,bottom,6,,Keeps the ten smallest marks on this view
 refavg,use,View,Add an average line,valued&axis,refavg,16,,A line at the average of the marks on screen
@@ -60,14 +60,14 @@ clabels,use,View,Show value labels,always,labels,10,,Writes each value on its ma
 csortname,use,View,Sort by name,sortable&notname,sortname,10,,Orders the bars A to Z
 csortsmall,use,View,Sort smallest first,sortable&notsmall,sortsmall,8,,"Orders the bars by value, smallest first"
 csortbig,use,View,Sort biggest first,sortable&notbig,sortbig,14,,"Orders the bars by value, biggest first (the default)"
-cplay,use,View,Play through the {t}s,numtime,play,14,,Steps through every period
+cplay,use,View,Play through the {ts},numtime,play,14,,Steps through every period
 cpct,use,Compare,Percent of the total for every mark,always,pct,10,,Every mark as a share of the whole
 crank,use,Compare,Rank every mark,always,rank,8,,Every mark from top to bottom
 ccluster,use,Compare,Sort the dots into 3 clusters,dots,cluster,10,,Groups dots that sit together
 csvg,use,Keep,Save the view as a picture,always,svg,5,,Downloads the view as an SVG picture
 clearov,use,View,Take off the added lines and labels,overlays,clearov,55,,"Removes reference lines, trend lines, labels and clusters"
 mode2,use,Suite,Edit the suite itself (E),always,mode,3,,"Switch to edit mode: rename, group, hide and give keys to the pieces of the suite"
-rename,edit,Arrange,Rename {f}…,always,rename,50,,"Your own name for it, in this browser; the source name stays in its lineage"
+rename,edit,Arrange,Rename {f}…,always,rename,30,,"Your own name for it, in this browser; the source name stays in its lineage"
 folder,edit,Arrange,Put {f} in a folder…,always,folder,40,,Folders sit at the top of the Fields pane
 pinf,edit,Arrange,Pin {f} to the top,notpinned,pinf,30,,Keeps it first in the Fields pane
 unpinf,edit,Arrange,Unpin {f},pinned,unpinf,30,,

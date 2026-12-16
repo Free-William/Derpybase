@@ -154,7 +154,7 @@
     s.pts.forEach(function (ps, j) {
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.6 : 2.6, class: 'draw', 'stroke-linejoin': 'round' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [] });
+        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m });
       if (!c.mini && s.cats.length <= 8) el('text', { x: x(ps[ps.length - 1].key[0]) + 6, y: y(ps[ps.length - 1].v) + 4, fill: c.cat[j % c.cat.length], class: 'endl' }, g, s.cats[j]);
     });
   };
@@ -166,7 +166,7 @@
     tops.forEach(function (band, j) {
       var up = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[1]).toFixed(1); }), dn = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[0]).toFixed(1); }).reverse();
       mark(el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c.cat[j % c.cat.length], 'fill-opacity': .85, class: 'fade' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(band[band.length - 1][1] - band[band.length - 1][0]) + ' in ' + s.ts[s.ts.length - 1], filt: [s.col, s.cats[j]], rows: [] });
+        { say: s.cats[j] + ': ' + c.fy(band[band.length - 1][1] - band[band.length - 1][0]) + ' in ' + s.ts[s.ts.length - 1], filt: [s.col, s.cats[j]], rows: [], v: band[band.length - 1][1] - band[band.length - 1][0], m: s.m });
     });
   };
   draw.small = function (g, c) {
@@ -179,7 +179,7 @@
       if (!c.mini) el('text', { x: ox + 10, y: oy + 14, class: 'endl', fill: c.cat[j % c.cat.length] }, g, s.cats[j]);
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.2 : 2.2, class: 'draw' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [] });
+        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m });
     });
   };
   draw.heat = function (g, c) {
@@ -277,7 +277,7 @@
         var col = tcol(c, tops, it), inset = c.mini ? .5 : (it.list.length ? 2 : 1);
         if (!it.list.length || rw * rh < 40) {
           mark(el('rect', { x: rx + inset, y: ry + inset, width: Math.max(0, rw - 2 * inset), height: Math.max(0, rh - 2 * inset), fill: col, 'fill-opacity': .45 + .18 * it.depth, rx: c.mini ? 0 : 3, class: 'fade' }, g), c,
-            { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: true });
+            { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
           if (!c.mini && rw > 30 && rh > 18) { var cap = Math.floor((rw - 10) / 6.6), nm = String(it.name); el('text', { x: rx + 6, y: ry + 15, class: 'tml' }, g, nm.length > cap ? nm.slice(0, Math.max(1, cap - 1)) + '…' : nm); }
         } else lay(it, rx + inset, ry + (c.mini || it.depth > 1 ? inset : 14), rw - 2 * inset, rh - (c.mini || it.depth > 1 ? 2 * inset : 16));
         if (!c.mini && it.depth === 1 && rw > 24) { var hcap = Math.floor((rw - 8) / 6.4), hn = it.name + ' · ' + c.fy(it.v); el('text', { x: rx + 6, y: ry + 11, class: 'tmh' }, g, hn.length > hcap ? hn.slice(0, Math.max(1, hcap - 1)) + '…' : hn); }
@@ -297,7 +297,7 @@
       var a = a0; n.list.forEach(function (it) {
         var a2 = a + (a1 - a0) * it.v / n.v;
         mark(el('path', { d: arc(a, Math.max(a, a2 - .004), ring * it.depth, ring * (it.depth + 1) - 1.5), fill: tcol(c, tops, it), 'fill-opacity': 1 - .2 * (it.depth - 1), class: 'fade' }, g), c,
-          { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '%)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: true });
+          { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '%)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
         if (!c.mini && (a2 - a) * ring * (it.depth + .5) > 46 && it.depth < 3) { var mid = (a + a2) / 2, rr = ring * (it.depth + .5); el('text', { x: cx + rr * Math.sin(mid), y: cy - rr * Math.cos(mid) + 4, 'text-anchor': 'middle', class: 'tml' }, g, it.name); }
         go(it, a, a2); a = a2;
       });
@@ -312,7 +312,7 @@
       var y = c.T + rh * i, col = tcol(c, tops, it), x0 = c.mini ? c.W * .45 : c.L + 230;
       if (!c.mini) el('text', { x: c.L + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name);
       mark(el('rect', { x: x0, y: y + rh * .18, width: Math.max(1, x(it.v) - x0), height: rh * .64, fill: col, 'fill-opacity': 1 - .22 * (it.depth - 1), rx: c.mini ? 0 : 2, class: 'growx' }, g), c,
-        { say: it.name + ': ' + fmt(it.v) + ' (log scale)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: true });
+        { say: it.name + ': ' + fmt(it.v) + ' (log scale)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
       if (!c.mini) el('text', { x: x(it.v) + 6, y: y + rh * .7, class: 'ax' }, g, fmt(it.v));
     });
   };

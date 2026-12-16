@@ -96,3 +96,8 @@ tc_diff,"needs a bar, line, small multiples, table or combined view with marks, 
 tc_pctdiff,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
 tc_mavg,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
 isown,needs one of your own datasets
+nottable,is already showing the numbers as a table
+hasmarks,needs marks with their own values on screen
+hastime,needs a mark whose dataset has a time field
+notonslot,is already on every shelf it fits
+notoncolour,is already colouring the view

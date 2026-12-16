@@ -1,0 +1,4 @@
+option,tag,why
+darkvision,magical_darkness,"SRD, Darkmantle: ""Darkvision can't penetrate this area, and no light can illuminate it."""
+light,magical_darkness,"SRD, Darkmantle: ""no light can illuminate it."""
+comprehend-languages,unreadable_text:cipher,"SRD, Comprehend Languages: ""This spell doesn't decode symbols or secret messages."" (Pages 9-12 of the ledger are a cipher.)"

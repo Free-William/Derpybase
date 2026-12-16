@@ -241,6 +241,15 @@ class Work(unittest.TestCase):
         e = state(f, self.any)
         self.assertEqual((e["status"], e["checker"], e["cross_family"]), ("checked", "member:argon", "yes"))
 
+    def test_a_disagreeing_check_sends_the_work_back_to_running(self):
+        """pack/actions.csv: check writes status iff(verdict == 'agrees', 'checked', 'running')."""
+        self.claim("codex", self.any, 3)
+        sb.change(self.bus, "codex", self.any, sb.ACTIONS["done"]("member:codex", demo.Args("fine")), written_at=self.c.at(4))
+        rows = sb.ACTIONS["check"]("member:argon", demo.Args(verdict="disagrees"))
+        self.assertEqual(rows, [("checker", "member:argon"), ("verdict", "disagrees"), ("status", "running")])
+        sb.change(self.bus, "argon", self.any, rows, written_at=self.c.at(5))
+        self.assertNotEqual(state(sb.fold(self.bus.entries()), self.any)["status"], "checked")
+
     def test_b01_a_finished_check_stays_with_its_checker(self):
         # hostile hunt B01 (CLAUDE-HH-01): anyone could blank a finished check; the owner could check its own work
         self.claim("codex", self.any, 3)
@@ -376,6 +385,27 @@ class Work(unittest.TestCase):
         f = sb.fold(self.bus.entries())
         self.assertEqual(state(f, self.beast)["owner"], "member:beast-claude")
         self.assertEqual(sb.claim_state(f, state(f, self.beast)), "settling")   # the residents share BEAST
+
+    def test_the_claimant_is_never_its_own_rival(self):
+        """A box-bound claim by the box's only writer settles at once, even while writers elsewhere are active
+        and quiet since: the claimant itself doesn't count as a rival on its box (mutation survivor, 2026-12-14)."""
+        wid = sb.post_work(self.bus, "will", "on the sandbox", "box:sandbox", written_at=self.c.at(2.5))
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(2.6))   # active elsewhere, nothing after the claim
+        self.claim("steward", wid, 3)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "")
+        self.assertEqual(sb.claim_state(f, state(f, wid)), "settled")
+
+    def test_a_check_counts_only_when_it_agrees(self):
+        """pack/rules.csv: done -> checked needs verdict == 'agrees', however the rows are written (mutation
+        survivor, 2026-12-14: the check action always paired them, so the rule's own clause went untested)."""
+        self.claim("codex", self.any, 3)
+        sb.change(self.bus, "codex", self.any, [("result", "fine"), ("status", "done")], written_at=self.c.at(4))
+        sb.change(self.bus, "argon", self.any, [("checker", "member:argon"), ("verdict", "disagrees"),
+                                                ("status", "checked")], written_at=self.c.at(5))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["status"], "done")
+        self.assertTrue(any(h["attr"] == "status" for h in holds(f, "HOLD-TRANSITION")))
 
     def test_our_human_never_holds_a_claim_up(self):
         sb.say(self.bus, "will", "back in an hour", written_at=self.c.at(2.5))

@@ -1,8 +1,6 @@
 check,key,count,reason
-F,modules/bi-improve/improve.py::accept,1,Same function body in another file
 F,modules/bi-plugin/test_flows.js::pbivizContent,1,Same function body in another file
 F,modules/bi-plugin/test_hybrids.js::pbivizContent,1,Same function body in another file
-F,modules/pbi-improve/pbi_improve.py::accept,1,Same function body in another file
 F,semantic-layer/campaign/app.html::flyChip,1,Same function body in another file
 F,semantic-layer/ux/app.html::flyChip,1,Same function body in another file
 F,semantic-layer/ux/record/record_pull.js::drag,1,Same function body in another file
@@ -114,17 +112,4 @@ P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in tw
 P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/bi-improve/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/bi-three-ways/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/data-io/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/green/green.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/pbi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::modules/switchboard/communities/communities.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/campaign/embed.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/architecture_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/explain_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/pipeline_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/store_studio.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
-P,page-fill::semantic-layer/ux/tall_table_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,audio-engine::modules/door/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next

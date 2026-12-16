@@ -1,0 +1,938 @@
+id,kind,parent,label,about,props,links
+spare_fields,rule,,3,Will (12-16): a chart with exactly the right fields and nothing else leaves people nothing to play with. Every dataset in the chooser keeps at least this many fields beyond what its best view uses.,,
+menu_big,rule,,3,Will (12-16): give the contextually likely options more real estate. The top few by score show as big buttons with their meaning.,,
+menu_fold,rule,,20,"Will (12-16): start with too many options like everyone, then show we can tuck the unlikely ones away. Below this score an option folds under More.",,
+menu_learn,rule,,6,"Each time you pick an option it gains this much, up to menu_learn_cap, so the menu learns what you reach for (this browser only).",,
+menu_learn_cap,rule,,30,"The most a habit can add, so a context signal can still beat it.",,
+animate_max_marks,rule,,400,"BEAST GUI test: the Views tab on the mammal tree ran ~16,700 entrance animations and a click took 30 s. A view with more marks than this, and every thumbnail, draws still.",,
+own_store_max,rule,,1500000,The most characters of your own data kept in this browser (localStorage holds about 5 MB for the whole suite). Past it the data stays for this visit only.,,
+own_rows_max,rule,,100000,The most rows read from your own file; more are left out and it says so.,,
+own_best,rule,,line|bar|treemap|scatter|heat|table,Which view opens first on your own data: the first of these that fits.,,
+fields_open_max,rule,,40,BEAST round 3 (hundreds of fields): a dataset with more fields than this starts with its folders closed (those holding a field on the view stay open) and a count on each folder.,,
+fields_page,rule,,60,"BEAST round 3: an open folder draws this many chips, then a Show more button, so a 300-column file does not draw 300 little graphs.",,
+qfile_peek,rule,,65536,"Judged round (OS04): Query a file reads only this many bytes to learn its columns; the rows load at Run, and only those that pass the query filters",,
+rows,demote,,rows,"A count of source lines: useful to check, rarely the question",,
+date,demote,,date,"Day-level time is noisy; month or year reads first, day is one drop away",,
+per_,agg_rule,mean,per_,A rate per person or per unit: adding them up means nothing,,
+_per,agg_rule,mean,_per,A rate per person or per unit,,
+avg,agg_rule,mean,avg,Already an average,,
+grade,agg_rule,mean,grade,"Grades average, they do not add",,
+pct,agg_rule,mean,pct,A share,,
+rate,agg_rule,mean,rate,A rate,,
+latitude,agg_rule,mean,latitude,A position,,
+longitude,agg_rule,mean,longitude,A position,,
+grandbend,source,,Grand Bend district (Ed-Fi sample),"Three tables about the same three schools, related on the school",,table:gb-attendance|table:gb-grades|table:gb-students
+worldmodel,source,,World (Gapminder and Our World in Data),"Countries by year, related to CO2 by country and year and to CO2 sources by region and year",,table:world|table:co2-map|table:co2-sources
+gb-attendance,dataset,grandbend,Grand Bend attendance by day,"Every absence and tardy in an invented school district, 2021-22, by school and day","{""grain"":""one line per date, month, weekday, short_name, level, category"",""dkind"":""synthetic"",""holds"":""3"",""licence"":""Apache-2.0"",""credit"":""Ed-Fi Alliance. Ed-Fi Data Standard, Samples/Sample XML, commit caae95c. Apache License 2.0"",""source_url"":""https://raw.githubusercontent.com/Ed-Fi-Alliance-OSS/Ed-Fi-Standard/caae95c95d6c15c751fa4128143b445e12a6c200/Samples/Sample%20XML/EducationOrganization.xml"",""best_for"":""change-over-time|calendar|part-to-whole|ranking"",""file"":""data/gb-attendance.csv""}",
+gb-grades,dataset,grandbend,Grand Bend grades by six weeks,"Average six-week grade by school, subject and period; the trend column adds seeded synthetic depth","{""grain"":""one line per period_no, short_name, level, subject"",""dkind"":""synthetic"",""holds"":""0"",""licence"":""Apache-2.0"",""credit"":""Ed-Fi Alliance. Ed-Fi Data Standard, Samples/Sample XML, commit caae95c. Apache License 2.0"",""source_url"":""https://raw.githubusercontent.com/Ed-Fi-Alliance-OSS/Ed-Fi-Standard/caae95c95d6c15c751fa4128143b445e12a6c200/Samples/Sample%20XML/EducationOrganization.xml"",""best_for"":""change-over-time|deviation|ranking|small-multiples"",""file"":""data/gb-grades.csv""}",
+gb-students,dataset,grandbend,Grand Bend students and home internet,"One row per student: school, grade, learning device and home internet","{""grain"":""one line per short_name, level, grade_level, grade_no, device_away_from_school, internet_at_home, internet_barrier, device_access"",""dkind"":""synthetic"",""holds"":""0"",""licence"":""Apache-2.0"",""credit"":""Ed-Fi Alliance. Ed-Fi Data Standard, Samples/Sample XML, commit caae95c. Apache License 2.0"",""source_url"":""https://raw.githubusercontent.com/Ed-Fi-Alliance-OSS/Ed-Fi-Standard/caae95c95d6c15c751fa4128143b445e12a6c200/Samples/Sample%20XML/EducationOrganization.xml"",""best_for"":""distribution|part-to-whole|correlation"",""file"":""data/gb-students.csv""}",
+co2-map,dataset,worldmodel,"CO2 by country, every five years","Fossil CO2, per person and in total, for 223 countries every five years from 1950 (Our World in Data)","{""grain"":""one line per country_year"",""dkind"":""real"",""holds"":""1"",""licence"":""CC BY 4.0 (OWID; underlying Global Carbon Project data CC BY 4.0)"",""credit"":""Our World in Data, CO2 and Greenhouse Gas Emissions dataset (Ritchie, Rosado, Roser et al.), built from the Global Carbon Project and others; commit 7c2082b"",""source_url"":""https://raw.githubusercontent.com/owid/co2-data/7c2082bcb5a4d340aa8b32a3374c68743848e2b0/owid-co2-data.csv"",""best_for"":""spatial|change-over-time|correlation|ranking|distribution"",""file"":""data/co2-map.csv""}",
+co2-sources,dataset,worldmodel,CO2 by region and fuel since 1900,"Coal, oil, gas, cement and flaring CO2 summed by world region, every year since 1900 (Our World in Data)","{""grain"":""one line per region, year"",""dkind"":""real"",""holds"":""1"",""licence"":""CC BY 4.0 (OWID; underlying Global Carbon Project data CC BY 4.0)"",""credit"":""Our World in Data, CO2 and Greenhouse Gas Emissions dataset (Ritchie, Rosado, Roser et al.), built from the Global Carbon Project and others; commit 7c2082b"",""source_url"":""https://raw.githubusercontent.com/owid/co2-data/7c2082bcb5a4d340aa8b32a3374c68743848e2b0/owid-co2-data.csv"",""best_for"":""change-over-time|part-to-whole|small-multiples"",""file"":""data/co2-sources.csv""}",
+mammal-tree,dataset,,Every mammal species as a tree,"6,904 mammal species by order, family and genus, with how many are threatened (Mammal Diversity Database)","{""grain"":""one line per subclass, order, family, genus, iucn_status, realm, decade_described"",""dkind"":""real"",""holds"":""2"",""licence"":""CC BY 4.0"",""credit"":""Mammal Diversity Database, American Society of Mammalogists (doi:10.5281/zenodo.4139722); commit 749c2de"",""source_url"":""https://raw.githubusercontent.com/mammaldiversity/mammaldiversity.github.io/749c2de16a949099cfc13ccbd2b86d427641e844/assets/data/mdd.csv"",""best_for"":""hierarchy|part-to-whole|ranking"",""file"":""data/mammal-tree.csv""}",
+cv-pop-health,dataset,,Cedar Valley population health by year,"An invented health plan's members summed by year, product, county and age band: months covered, cost, ED visits, stays, readmissions, care gaps and adherence (Cedar Valley is made up)","{""grain"":""one line per year, product_label, county_label, rural, deprivation, age_band"",""dkind"":""synthetic"",""holds"":""0"",""licence"":""Apache-2.0 (ours)"",""credit"":""Invented by Team DERPY from rows in data/examples/cedar-valley/spec"",""best_for"":""part-to-whole|ranking|correlation|small-multiples|spatial"",""file"":""data/cv-pop-health.csv""}",
+cv-claims,dataset,,Cedar Valley claims by month and service,"Paid medical claims of an invented health plan by month, service, place of service and product, 2024-2025 (Cedar Valley is made up; no prior authorization anywhere)","{""grain"":""one line per service_month, label, claim_type, pos_label, product"",""dkind"":""synthetic"",""holds"":""42"",""licence"":""Apache-2.0 (ours)"",""credit"":""Invented by Team DERPY from rows in data/examples/cedar-valley/spec"",""best_for"":""change-over-time|part-to-whole|ranking|small-multiples"",""file"":""data/cv-claims.csv""}",
+ou-students,dataset,,Open University students and outcomes,"32,593 real (anonymised) student registrations on 22 module runs, 2013-2014: pass and withdrawal rates by deprivation, prior education, gender and age, with average clicks and scores (The Open University, CC BY)","{""grain"":""one line per module, year, imd_band, highest_education, gender, age_band"",""dkind"":""real"",""holds"":""147"",""licence"":""CC-BY-4.0"",""credit"":""Kuzilek, J., Hlosta, M. and Zdrahal, Z. (2017). Open University Learning Analytics dataset. Scientific Data 4, 170171. https://doi.org/10.1038/sdata.2017.171"",""source_url"":""https://archive.ics.uci.edu/static/public/349/open+university+learning+analytics+dataset.zip"",""best_for"":""part-to-whole|ranking|correlation|deviation|small-multiples"",""file"":""data/ou-students.csv""}",
+ou-weekly,dataset,,Open University clicks week by week,"Average weekly clicks in the online learning environment for each module, split by how students finished; the curves part ways long before the exams (The Open University, CC BY)","{""grain"":""one line per week, module, start_month, final_result"",""dkind"":""real"",""holds"":""1826"",""licence"":""CC-BY-4.0"",""credit"":""Kuzilek, J., Hlosta, M. and Zdrahal, Z. (2017). Open University Learning Analytics dataset. Scientific Data 4, 170171. https://doi.org/10.1038/sdata.2017.171"",""source_url"":""https://archive.ics.uci.edu/static/public/349/open+university+learning+analytics+dataset.zip"",""best_for"":""change-over-time|small-multiples|deviation"",""file"":""data/ou-weekly.csv""}",
+tree-of-life,dataset,,The tree of life down to order,"Every order of living things, from domain to order, sized by how many species are named in it, with extinct species and Catalogue of Life estimates (Open Tree of Life, CC0; Catalogue of Life, CC BY)","{""grain"":""one line per domain, kingdom, phylum, class, order"",""dkind"":""real"",""holds"":""59"",""licence"":""CC0-1.0"",""credit"":""Open Tree Taxonomy ott3.7.4 (2026-12-02), https://opentreeoflife.org, CC0 1.0"",""source_url"":""https://files.opentreeoflife.org/ott/ott3.7.4/ott3.7.4.tgz"",""best_for"":""hierarchy|part-to-whole|ranking"",""file"":""data/tree-of-life.csv""}",
+school,dataset,,School year (synthetic),"Grades and attendance across three schools, five subjects and six grading periods. Shaped like the Ed-Fi Grand Bend sample; the real cut replaces it.","{""grain"":""grade level x subject x grading period"",""dkind"":""synthetic"",""holds"":""0"",""licence"":""CC0 (invented by DERPYBase)"",""credit"":""Synthetic stand-in shaped like Ed-Fi Grand Bend ISD"",""source_url"":""https://github.com/Ed-Fi-Alliance-OSS/Ed-Fi-Standard"",""best_for"":""heat|line|small|bar"",""file"":""school""}",
+world,dataset,worldmodel,World health and wealth,"Life expectancy, income per person and population for every country, every five years from 1960 to 2020.","{""grain"":""country x year"",""dkind"":""real"",""holds"":""0"",""licence"":""CC BY 4.0"",""credit"":""Based on free material from GAPMINDER.ORG, CC-BY LICENSE"",""source_url"":""https://github.com/open-numbers/ddf--gapminder--fasttrack"",""best_for"":""bubble|scatter|line|strip"",""file"":""world""}",
+energy,dataset,,US energy flow,"Where US energy came from and where it went, 2015 to 2025: ten sources, electric power, four sectors and losses.","{""grain"":""flow x year"",""dkind"":""real"",""holds"":""0"",""licence"":""US federal government work (public domain)"",""credit"":""US Energy Information Administration Monthly Energy Review"",""source_url"":""https://www.eia.gov/totalenergy/data/monthly/index.php#consumption"",""best_for"":""sankey|area|bar"",""file"":""energy""}",
+tree,dataset,,Tree of life,"Roughly how many species have been described in each branch of life, from kingdom to clade. Counts rounded hard.","{""grain"":""clade"",""dkind"":""mixed"",""holds"":""0"",""licence"":""CC0 (rounded summary counts)"",""credit"":""Approximate counts after Catalogue of Life and IUCN summary tables"",""source_url"":""https://www.catalogueoflife.org/"",""best_for"":""sunburst|treemap|tree|bar"",""file"":""tree""}",
+music,dataset,,Listening log,"360 invented tracks with genre, mood, tempo, energy and plays. Good for scatter, strips and stacked areas.","{""grain"":""track"",""dkind"":""synthetic"",""holds"":""0"",""licence"":""CC0 (invented by DERPYBase)"",""credit"":""Synthetic listening log"",""best_for"":""scatter|strip|area|heat"",""file"":""music""}",
+mh-visits,dataset,,mh-visits,"Maple Hollow food bank: Will (12-16) likes it but wants it for a different follow-up, not in Studio's chooser","{""withheld"":1}",
+mh-gifts,dataset,,mh-gifts,"Maple Hollow food bank: saved for a different follow-up (Will, 12-16)","{""withheld"":1}",
+mh-food,dataset,,mh-food,"Maple Hollow food bank: saved for a different follow-up (Will, 12-16)","{""withheld"":1}",
+date,field,gb-attendance,Day,One calendar day of the 2021-22 school year,"{""fkind"":""time"",""source_field"":""(built)"",""synthetic"":""0""}",
+month,field,gb-attendance,Month,Year and month,"{""fkind"":""time"",""source_field"":""(built)"",""synthetic"":""0""}",drill:date@School year
+weekday,field,gb-attendance,Weekday,Day of the week,"{""fkind"":""dim"",""source_field"":""(built)"",""synthetic"":""0""}",
+short_name,field,gb-attendance,School,Short name,"{""fkind"":""dim"",""source_field"":""School/ShortNameOfInstitution"",""synthetic"":""0""}",
+level,field,gb-attendance,School level,"Elementary, middle or high","{""fkind"":""dim"",""source_field"":""School/SchoolCategory"",""synthetic"":""0""}",
+category,field,gb-attendance,Kind of absence,"Excused, unexcused, tardy or partial day","{""fkind"":""dim"",""source_field"":""AttendanceEvent/AttendanceEventCategory"",""synthetic"":""0""}",
+rows,field,gb-attendance,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+days,field,gb-attendance,Days missed,Days missed (1 for a full-day absence) (total of each group),"{""fkind"":""measure"",""unit"":""days"",""source_field"":""AttendanceEvent/EventDuration"",""synthetic"":""0"",""agg"":""sum""}",
+excused_days,field,gb-attendance,Excused days,"Days missed, excused (total of each group)","{""fkind"":""measure"",""unit"":""days"",""source_field"":""(built from category + EventDuration)"",""synthetic"":""0"",""agg"":""sum""}",
+unexcused_days,field,gb-attendance,Unexcused days,"Days missed, unexcused (total of each group)","{""fkind"":""measure"",""unit"":""days"",""source_field"":""(built from category + EventDuration)"",""synthetic"":""0"",""agg"":""sum""}",
+tardies,field,gb-attendance,Late arrivals,Late arrivals (total of each group),"{""fkind"":""measure"",""unit"":""events"",""source_field"":""(built from category)"",""synthetic"":""0"",""agg"":""sum""}",
+period_no,field,gb-grades,Six weeks,"Order in the year, 1 to 6","{""fkind"":""time"",""source_field"":""GradingPeriod/PeriodSequence"",""synthetic"":""0""}",
+short_name,field,gb-grades,School,Short name,"{""fkind"":""dim"",""source_field"":""School/ShortNameOfInstitution"",""synthetic"":""0""}",
+level,field,gb-grades,School level,"Elementary, middle or high","{""fkind"":""dim"",""source_field"":""School/SchoolCategory"",""synthetic"":""0""}",
+subject,field,gb-grades,Subject,Academic subject,"{""fkind"":""dim"",""source_field"":""Course/AcademicSubject"",""synthetic"":""0""}",
+rows,field,gb-grades,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+numeric_grade,field,gb-grades,Average grade (published),"Grade earned, 0 to 100 (average of each group)","{""fkind"":""measure"",""unit"":""points"",""source_field"":""NumericGradeEarned"",""synthetic"":""0"",""agg"":""mean""}",
+grade_with_depth,field,gb-grades,Average grade (synthetic depth),"SYNTHETIC DEPTH (not Ed-Fi): the published grade plus a seeded per-student trend, period wobble, seasonal dip and 1.2 points per day absent in the period, so grades move over the year (average of each group)","{""fkind"":""measure"",""unit"":""points"",""source_field"":""(built by depth_grades, seed 1216)"",""synthetic"":""1"",""agg"":""mean""}",
+short_name,field,gb-students,School,Short name,"{""fkind"":""dim"",""source_field"":""School/ShortNameOfInstitution"",""synthetic"":""0""}",
+level,field,gb-students,School level,"Elementary, middle or high","{""fkind"":""dim"",""source_field"":""School/SchoolCategory"",""synthetic"":""0""}",
+grade_level,field,gb-students,Grade,Grade the student entered,"{""fkind"":""dim"",""source_field"":""EntryGradeLevel"",""synthetic"":""0""}",
+grade_no,field,gb-students,Grade number,Grade as a number (1 to 12) for sorting,"{""fkind"":""dim"",""source_field"":""EntryGradeLevel"",""synthetic"":""0"",""meta"":{""type"":""detail"",""detail_of"":""grade_level"",""synonyms"":""grade number""}}",detail_of:grade_level
+device_away_from_school,field,gb-students,Device at home,Main learning device away from school,"{""fkind"":""dim"",""source_field"":""StudentEducationOrganizationAssociation/PrimaryLearningDeviceAwayFromSchool"",""synthetic"":""0"",""meta"":{""type"":""dimension"",""folder"":""Home""}}",
+internet_at_home,field,gb-students,Home internet,1 if the home has internet access,"{""fkind"":""dim"",""source_field"":""StudentEducationOrganizationAssociation/InternetAccessInResidence"",""synthetic"":""0"",""meta"":{""type"":""dimension"",""folder"":""Home"",""synonyms"":""broadband, wifi, connectivity""}}",
+internet_barrier,field,gb-students,Why no internet,Why there is no home internet,"{""fkind"":""dim"",""source_field"":""StudentEducationOrganizationAssociation/BarrierToInternetAccessInResidence"",""synthetic"":""0"",""meta"":{""type"":""dimension"",""folder"":""Home"",""synonyms"":""why no internet""}}",
+device_access,field,gb-students,Device shared or own,Whether that device is shared,"{""fkind"":""dim"",""source_field"":""StudentEducationOrganizationAssociation/PrimaryLearningDeviceAccess"",""synthetic"":""0"",""meta"":{""type"":""dimension"",""folder"":""Home"",""synonyms"":""computer, laptop""}}",
+rows,field,gb-students,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+days_absent,field,gb-students,Days absent,Full days absent in the year (from fact_attendance) (average of each group),"{""fkind"":""measure"",""unit"":""days"",""source_field"":""(built from StudentSchoolAttendance)"",""synthetic"":""0"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec1"",""folder"":""Attendance"",""synonyms"":""absence, absent days, missed days"",""certified"":""1"",""owner"":""Ed-Fi Alliance""}}",
+avg_grade,field,gb-students,Average grade (published),Average published grade across all classes and periods (average of each group),"{""fkind"":""measure"",""unit"":""points"",""source_field"":""(built from StudentGrade)"",""synthetic"":""0"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec1"",""folder"":""Grades"",""synonyms"":""grade, mark, score"",""certified"":""1"",""owner"":""Ed-Fi Alliance""}}",
+avg_grade_with_depth,field,gb-students,Average grade (synthetic depth),SYNTHETIC DEPTH: average of grade_with_depth (average of each group),"{""fkind"":""measure"",""unit"":""points"",""source_field"":""(built)"",""synthetic"":""1"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec1"",""folder"":""Grades""}}",
+failing_grades,field,gb-students,Grades under 70 (synthetic depth),SYNTHETIC DEPTH: six-week grades under 70 (with depth) (average of each group),"{""fkind"":""measure"",""unit"":""grades"",""source_field"":""(built)"",""synthetic"":""1"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec1"",""folder"":""Grades"",""synonyms"":""fails, Fs""}}",
+name,field,co2-map,Country,Country name (OWID spelling),"{""fkind"":""dim"",""source_field"":""country"",""synthetic"":""0""}",
+region,field,co2-map,Region,World region (Gapminder four regions),"{""fkind"":""dim"",""source_field"":""gapminder world_4region"",""synthetic"":""0""}",drill:name@World
+income_group,field,co2-map,Income group,"Income group (Gapminder, from the World Bank)","{""fkind"":""dim"",""source_field"":""gapminder income_groups"",""synthetic"":""0""}",
+latitude,field,co2-map,Latitude,Latitude of the country centre,"{""fkind"":""geo"",""unit"":""degrees"",""source_field"":""gapminder latitude"",""synthetic"":""0""}",
+longitude,field,co2-map,Longitude,Longitude of the country centre,"{""fkind"":""geo"",""unit"":""degrees"",""source_field"":""gapminder longitude"",""synthetic"":""0""}",
+year,field,co2-map,Year,Year,"{""fkind"":""time"",""source_field"":""year"",""synthetic"":""0""}",
+population,field,co2-map,People,People,"{""fkind"":""measure"",""unit"":""people"",""source_field"":""population"",""synthetic"":""0"",""agg"":""sum"",""meta"":{""type"":""measure"",""format"":""short"",""synonyms"":""people""}}",
+co2,field,co2-map,CO2 (Mt),Fossil and industry CO2,"{""fkind"":""measure"",""unit"":""Mt"",""source_field"":""co2"",""synthetic"":""0"",""agg"":""sum""}",
+co2_per_capita,field,co2-map,CO2 per person (t),CO2 per person,"{""fkind"":""measure"",""unit"":""t"",""source_field"":""co2_per_capita"",""synthetic"":""0"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""tonnes"",""synonyms"":""emissions per person, carbon per person"",""certified"":""1"",""owner"":""Our World in Data""}}",
+region,field,co2-sources,Region,World region (Gapminder four regions),"{""fkind"":""dim"",""source_field"":""gapminder world_4region"",""synthetic"":""0""}",
+year,field,co2-sources,Year,Year,"{""fkind"":""time"",""source_field"":""year"",""synthetic"":""0""}",
+rows,field,co2-sources,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+coal_co2,field,co2-sources,Coal,CO2 from coal (total of each group),"{""fkind"":""measure"",""unit"":""Mt"",""source_field"":""coal_co2"",""synthetic"":""0"",""agg"":""sum""}",
+oil_co2,field,co2-sources,Oil,CO2 from oil (total of each group),"{""fkind"":""measure"",""unit"":""Mt"",""source_field"":""oil_co2"",""synthetic"":""0"",""agg"":""sum""}",
+gas_co2,field,co2-sources,Gas,CO2 from gas (total of each group),"{""fkind"":""measure"",""unit"":""Mt"",""source_field"":""gas_co2"",""synthetic"":""0"",""agg"":""sum""}",
+cement_co2,field,co2-sources,Cement,CO2 from cement (total of each group),"{""fkind"":""measure"",""unit"":""Mt"",""source_field"":""cement_co2"",""synthetic"":""0"",""agg"":""sum""}",
+flaring_co2,field,co2-sources,Flaring,CO2 from gas flaring (total of each group),"{""fkind"":""measure"",""unit"":""Mt"",""source_field"":""flaring_co2"",""synthetic"":""0"",""agg"":""sum""}",
+subclass,field,mammal-tree,Subclass,Subclass: Theria (live young) or Prototheria (egg-laying),"{""fkind"":""level"",""source_field"":""subclass"",""synthetic"":""0""}",drill:order@Tree of mammals
+order,field,mammal-tree,Order,Order,"{""fkind"":""level"",""source_field"":""order"",""synthetic"":""0""}",drill:family@Tree of mammals
+family,field,mammal-tree,Family,Family,"{""fkind"":""level"",""source_field"":""family"",""synthetic"":""0""}",drill:genus@Tree of mammals
+genus,field,mammal-tree,Genus,Genus,"{""fkind"":""level"",""source_field"":""genus"",""synthetic"":""0""}",
+iucn_status,field,mammal-tree,IUCN category,IUCN Red List category,"{""fkind"":""dim"",""source_field"":""iucnStatus"",""synthetic"":""0""}",
+realm,field,mammal-tree,Realm,"Biogeographic realm, or Several","{""fkind"":""dim"",""source_field"":""biogeographicRealm"",""synthetic"":""0""}",
+decade_described,field,mammal-tree,Decade named,Decade the species was named,"{""fkind"":""dim"",""source_field"":""authoritySpeciesYear"",""synthetic"":""0""}",
+rows,field,mammal-tree,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+threatened,field,mammal-tree,Threatened species,"1 if Vulnerable, Endangered or Critically endangered (total of each group)","{""fkind"":""measure"",""unit"":""species"",""source_field"":""iucnStatus"",""synthetic"":""0"",""agg"":""sum""}",
+extinct,field,mammal-tree,Extinct species,1 if recently extinct (total of each group),"{""fkind"":""measure"",""source_field"":""extinct"",""synthetic"":""0"",""agg"":""sum""}",
+domestic,field,mammal-tree,Domestic species,1 for a domestic form (total of each group),"{""fkind"":""measure"",""source_field"":""domestic"",""synthetic"":""0"",""agg"":""sum""}",
+year,field,cv-pop-health,Year,Calendar year,"{""fkind"":""time"",""source_field"":""spec/member_year.csv: fact_eligibility  key"",""synthetic"":""0""}",
+product_label,field,cv-pop-health,Product,Product name,"{""fkind"":""label"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+county_label,field,cv-pop-health,County,County name (invented),"{""fkind"":""label"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+rural,field,cv-pop-health,Rural,1 if rural,"{""fkind"":""dim"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+deprivation,field,cv-pop-health,Deprivation (1-5),"Deprivation score, 1 (least) to 5 (most)","{""fkind"":""dim"",""unit"":""score"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+age_band,field,cv-pop-health,Age band,Age band in the last enrolled month,"{""fkind"":""dim"",""source_field"":""spec/member_year.csv: fact_eligibility  last"",""synthetic"":""0""}",
+rows,field,cv-pop-health,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+months,field,cv-pop-health,Member-months,Months enrolled in the year (total of each group),"{""fkind"":""measure"",""unit"":""months"",""source_field"":""spec/member_year.csv: fact_eligibility  count"",""synthetic"":""0"",""agg"":""sum""}",
+allowed,field,cv-pop-health,Medical allowed ($),Medical allowed dollars (reversals net out) (total of each group),"{""fkind"":""measure"",""unit"":""$"",""source_field"":""spec/member_year.csv: fact_claim status!=denied sum:allowed"",""synthetic"":""0"",""agg"":""sum""}",
+rx_allowed,field,cv-pop-health,Pharmacy allowed ($),Pharmacy allowed dollars (total of each group),"{""fkind"":""measure"",""unit"":""$"",""source_field"":""spec/member_year.csv: fact_rx  sum:allowed"",""synthetic"":""0"",""agg"":""sum""}",
+pcp_visits,field,cv-pop-health,Primary care visits,Primary care and telehealth visits (total of each group),"{""fkind"":""measure"",""unit"":""visits"",""source_field"":""spec/member_year.csv: fact_claim service=pcp|tele;status=paid;adjusts_claim_id= count"",""synthetic"":""0"",""agg"":""sum""}",
+ed_visits,field,cv-pop-health,ED visits,Emergency department visits (total of each group),"{""fkind"":""measure"",""unit"":""visits"",""source_field"":""spec/member_year.csv: fact_claim service=ed;status=paid;adjusts_claim_id= count"",""synthetic"":""0"",""agg"":""sum""}",
+admits,field,cv-pop-health,Hospital stays,Hospital stays (total of each group),"{""fkind"":""measure"",""unit"":""stays"",""source_field"":""spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= count"",""synthetic"":""0"",""agg"":""sum""}",
+readmits,field,cv-pop-health,30-day readmissions,Stays starting within 30 days of the member's previous discharge (total of each group),"{""fkind"":""measure"",""unit"":""stays"",""source_field"":""spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= readmit:30"",""synthetic"":""0"",""agg"":""sum""}",
+wellness_visit,field,cv-pop-health,Members with a preventive visit,1 if the member had a preventive visit in the year (total of each group),"{""fkind"":""measure"",""source_field"":""spec/member_year.csv: fact_claim service=wellness;status=paid;adjusts_claim_id= any"",""synthetic"":""0"",""agg"":""sum""}",
+has_diabetes,field,cv-pop-health,Members with diabetes,1 if the member has diabetes (total of each group),"{""fkind"":""measure"",""source_field"":""spec/member_year.csv: fact_member_condition condition=DM any"",""synthetic"":""0"",""agg"":""sum""}",
+a1c_tests,field,cv-pop-health,HbA1c tests,HbA1c tests (the diabetes care-gap measure counts these) (total of each group),"{""fkind"":""measure"",""unit"":""tests"",""source_field"":""spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count"",""synthetic"":""0"",""agg"":""sum""}",
+conditions,field,cv-pop-health,Chronic conditions,Chronic conditions on file (total of each group),"{""fkind"":""measure"",""unit"":""conditions"",""source_field"":""spec/member_year.csv: fact_member_condition  count"",""synthetic"":""0"",""agg"":""sum""}",
+service_month,field,cv-claims,Month,Month of the first day of service,"{""fkind"":""time"",""source_field"":""from_date (built)"",""synthetic"":""0""}",
+label,field,cv-claims,Service,Service name,"{""fkind"":""label"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+claim_type,field,cv-claims,Claim type,Professional or institutional,"{""fkind"":""dim"",""source_field"":""spec (invented)"",""synthetic"":""0""}",drill:label@Care
+pos_label,field,cv-claims,Place of service,Place of service,"{""fkind"":""dim"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+product,field,cv-claims,Product,Product at first enrollment,"{""fkind"":""dim"",""source_field"":""spec (invented)"",""synthetic"":""0""}",
+rows,field,cv-claims,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+allowed,field,cv-claims,Allowed ($),Allowed amount (reversals negative) (total of each group),"{""fkind"":""measure"",""unit"":""$"",""source_field"":""spec (invented)"",""synthetic"":""0"",""agg"":""sum""}",
+paid,field,cv-claims,Plan paid ($),Paid by the plan (total of each group),"{""fkind"":""measure"",""unit"":""$"",""source_field"":""spec (invented)"",""synthetic"":""0"",""agg"":""sum""}",
+member_paid,field,cv-claims,Member paid ($),"Paid by the member (copay, deductible, coinsurance) (total of each group)","{""fkind"":""measure"",""unit"":""$"",""source_field"":""spec (invented)"",""synthetic"":""0"",""agg"":""sum""}",
+los_days,field,cv-claims,Hospital days,Length of stay (hospital stays) (total of each group),"{""fkind"":""measure"",""unit"":""days"",""source_field"":""spec (invented)"",""synthetic"":""0"",""agg"":""sum""}",
+module,field,ou-students,Module,Module code (anonymised: AAA to GGG),"{""fkind"":""dim"",""source_field"":""courses.code_module"",""synthetic"":""0""}",
+year,field,ou-students,Year,Year the presentation starts,"{""fkind"":""time"",""unit"":""year"",""source_field"":""code_presentation"",""synthetic"":""0""}",
+imd_band,field,ou-students,Deprivation band,Index of Multiple Deprivation band of where they lived (0-10% = most deprived),"{""fkind"":""dim"",""source_field"":""studentInfo.imd_band"",""synthetic"":""0""}",
+highest_education,field,ou-students,Prior education,Highest education on entry,"{""fkind"":""dim"",""source_field"":""studentInfo.highest_education"",""synthetic"":""0""}",
+gender,field,ou-students,Gender,Gender as recorded,"{""fkind"":""dim"",""source_field"":""studentInfo.gender"",""synthetic"":""0""}",
+age_band,field,ou-students,Age band,Age band,"{""fkind"":""dim"",""source_field"":""studentInfo.age_band"",""synthetic"":""0""}",
+rows,field,ou-students,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+passed,field,ou-students,Pass rate,1 if Pass or Distinction (average of each group),"{""fkind"":""measure"",""unit"":""students"",""source_field"":""studentInfo.final_result"",""synthetic"":""0"",""agg"":""mean""}",
+withdrew,field,ou-students,Withdrawal rate,1 if Withdrawn (average of each group),"{""fkind"":""measure"",""unit"":""students"",""source_field"":""studentInfo.final_result"",""synthetic"":""0"",""agg"":""mean""}",
+total_clicks,field,ou-students,Clicks per student,Clicks in the online learning environment over the run (average of each group),"{""fkind"":""measure"",""unit"":""clicks"",""source_field"":""studentVle.sum_click (summed)"",""synthetic"":""0"",""agg"":""mean""}",
+active_weeks,field,ou-students,Active weeks,Weeks with any activity (average of each group),"{""fkind"":""measure"",""unit"":""weeks"",""source_field"":""studentVle (weeks counted)"",""synthetic"":""0"",""agg"":""mean""}",
+avg_score,field,ou-students,Average score,Average score on tutor- and computer-marked assessments (average of each group),"{""fkind"":""measure"",""unit"":""points"",""source_field"":""studentAssessment.score (averaged)"",""synthetic"":""0"",""agg"":""mean""}",
+late_submissions,field,ou-students,Late hand-ins,Assessments handed in after the due day (average of each group),"{""fkind"":""measure"",""unit"":""assessments"",""source_field"":""studentAssessment.date_submitted vs assessments.date"",""synthetic"":""0"",""agg"":""mean""}",
+studied_credits,field,ou-students,Credits studied,Credits the student was studying at the time (average of each group),"{""fkind"":""measure"",""unit"":""credits"",""source_field"":""studentInfo.studied_credits"",""synthetic"":""0"",""agg"":""mean""}",
+week,field,ou-weekly,Week,Week from the module start (negative = before),"{""fkind"":""time"",""unit"":""week"",""source_field"":""floor(studentVle.date / 7)"",""synthetic"":""0""}",
+module,field,ou-weekly,Module,Module code (anonymised: AAA to GGG),"{""fkind"":""dim"",""source_field"":""courses.code_module"",""synthetic"":""0""}",
+start_month,field,ou-weekly,Starts in,Month it starts,"{""fkind"":""dim"",""source_field"":""code_presentation (B/J)"",""synthetic"":""0""}",
+final_result,field,ou-weekly,Final result,Final result,"{""fkind"":""dim"",""source_field"":""studentInfo.final_result"",""synthetic"":""0""}",
+rows,field,ou-weekly,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+clicks,field,ou-weekly,Clicks per student,Clicks that week (average of each group),"{""fkind"":""measure"",""unit"":""clicks"",""source_field"":""studentVle.sum_click (summed)"",""synthetic"":""0"",""agg"":""mean""}",
+days_active,field,ou-weekly,Days active,Days with any clicks that week (average of each group),"{""fkind"":""measure"",""unit"":""days"",""source_field"":""studentVle.date (counted)"",""synthetic"":""0"",""agg"":""mean""}",
+domain,field,tree-of-life,Domain,Domain,"{""fkind"":""level"",""source_field"":""lineage walk (parent_uid)"",""synthetic"":""0""}",drill:kingdom@Tree of life
+kingdom,field,tree-of-life,Kingdom,"Kingdom, or (nearest ranked ancestor) where the lineage has none","{""fkind"":""level"",""source_field"":""lineage walk (parent_uid)"",""synthetic"":""0""}",drill:phylum@Tree of life
+phylum,field,tree-of-life,Phylum,"Phylum, or (nearest ranked ancestor)","{""fkind"":""level"",""source_field"":""lineage walk (parent_uid)"",""synthetic"":""0""}",drill:class@Tree of life
+class,field,tree-of-life,Class,"Class, or (nearest ranked ancestor)","{""fkind"":""level"",""source_field"":""lineage walk (parent_uid)"",""synthetic"":""0""}",drill:order@Tree of life
+order,field,tree-of-life,Order,"Order, or (nearest ranked ancestor)","{""fkind"":""level"",""source_field"":""lineage walk (parent_uid)"",""synthetic"":""0""}",
+rows,field,tree-of-life,Records,How many source rows each line sums up,"{""fkind"":""measure"",""unit"":""records"",""source_field"":""(count)"",""synthetic"":""0"",""agg"":""sum""}",
+species,field,tree-of-life,Species named,Species named under the family in the Open Tree Taxonomy (barren names left out) (total of each group),"{""fkind"":""measure"",""unit"":""species"",""source_field"":""descendants of rank species"",""synthetic"":""0"",""agg"":""sum""}",
+living_species,field,tree-of-life,Living species,Species not flagged extinct (total of each group),"{""fkind"":""measure"",""unit"":""species"",""source_field"":""species - extinct_species"",""synthetic"":""0"",""agg"":""sum""}",
+extinct_species,field,tree-of-life,Extinct species,"Of those, flagged extinct (total of each group)","{""fkind"":""measure"",""unit"":""species"",""source_field"":""flags extinct, extinct_inherited"",""synthetic"":""0"",""agg"":""sum""}",
+estimated_living,field,tree-of-life,Estimated living species (where known),Catalogue of Life estimate of living species in the family (described or not) (total of each group),"{""fkind"":""measure"",""unit"":""species"",""source_field"":""COL25 SpeciesEstimate.estimate"",""synthetic"":""0"",""agg"":""sum""}",
+school,field,school,School,One of the district's three campuses,"{""fkind"":""dim"",""source_field"":""School.NameOfInstitution"",""synthetic"":""1""}",
+grade_level,field,school,Grade level,Grade 1 to 12,"{""fkind"":""dim"",""source_field"":""StudentSchoolAssociation.EntryGradeLevelDescriptor"",""synthetic"":""1""}",
+period,field,school,Grading period,Six-week grading period 1 to 6 of the school year,"{""fkind"":""time"",""unit"":""six weeks"",""source_field"":""GradingPeriod.PeriodSequence"",""synthetic"":""1""}",
+subject,field,school,Subject,Course subject area,"{""fkind"":""dim"",""source_field"":""Course.AcademicSubjectDescriptor"",""synthetic"":""1""}",
+avg_grade,field,school,Average grade,Mean numeric grade for the period,"{""fkind"":""measure"",""unit"":""points"",""source_field"":""Grade.NumericGradeEarned"",""synthetic"":""1"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec1"",""synonyms"":""grade, mark, score""}}",
+attendance_pct,field,school,Attendance,Share of school days attended,"{""fkind"":""measure"",""unit"":""%"",""source_field"":""StudentSchoolAttendanceEvent"",""synthetic"":""1"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""pct"",""synonyms"":""attendance, presence""}}",
+students,field,school,Students,Students in the grade level,"{""fkind"":""measure"",""unit"":""students"",""source_field"":""StudentSchoolAssociation"",""synthetic"":""1"",""agg"":""sum""}",
+term,field,school,Term,Fall (periods 1-3) or spring (4-6),"{""fkind"":""dim"",""source_field"":""GradingPeriod.Term"",""synthetic"":""1"",""aliases"":{""Fall"":""Autumn term"",""Spring"":""Spring term""}}",
+tardies,field,school,Tardies,Late arrivals in the period,"{""fkind"":""measure"",""unit"":""tardies"",""source_field"":""StudentSchoolAttendanceEvent (tardy)"",""synthetic"":""1"",""agg"":""sum""}",
+pct_on_track,field,school,On track,Share of students on track for the grade,"{""fkind"":""measure"",""unit"":""%"",""source_field"":""(derived)"",""synthetic"":""1"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""pct"",""synonyms"":""on track, on time""}}",
+country,field,world,Country,Country or territory,"{""fkind"":""label"",""source_field"":""geo"",""synthetic"":""0"",""meta"":{""type"":""dimension"",""synonyms"":""nation, state"",""certified"":""1"",""owner"":""Gapminder""}}",
+region,field,world,Region,Gapminder four-region split,"{""fkind"":""dim"",""source_field"":""world_4region"",""synthetic"":""0"",""meta"":{""type"":""dimension"",""synonyms"":""continent, area, part of the world"",""certified"":""1"",""owner"":""Gapminder""}}",
+year,field,world,Year,Every fifth year,"{""fkind"":""time"",""source_field"":""time"",""synthetic"":""0""}",
+life_expectancy,field,world,Life expectancy,Expected years of life at birth,"{""fkind"":""measure"",""unit"":""years"",""source_field"":""lex"",""synthetic"":""0"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""years"",""folder"":""Health"",""synonyms"":""lifespan, longevity, life span, age at death"",""certified"":""1"",""owner"":""Gapminder""}}",
+gdp_per_person,field,world,Income per person,GDP per capita in constant international dollars,"{""fkind"":""measure"",""unit"":""$ (2017 PPP)"",""source_field"":""gdp_pcap"",""synthetic"":""0"",""agg"":""mean"",""scale"":""log"",""meta"":{""type"":""measure"",""format"":""usd"",""folder"":""Wealth"",""synonyms"":""income, GDP per capita, wealth, money"",""certified"":""1"",""owner"":""Gapminder""}}",
+population,field,world,Population,Total population,"{""fkind"":""measure"",""unit"":""people"",""source_field"":""pop"",""synthetic"":""0"",""agg"":""sum"",""scale"":""sqrt"",""meta"":{""type"":""measure"",""format"":""short"",""folder"":""People"",""synonyms"":""people, inhabitants, headcount"",""certified"":""1"",""owner"":""Gapminder""}}",
+decade,field,world,Decade,The decade the year falls in,"{""fkind"":""dim"",""source_field"":""(derived from time)"",""synthetic"":""0"",""meta"":{""type"":""detail"",""detail_of"":""year"",""synonyms"":""ten years""}}",detail_of:year
+income_band,field,world,Income band,Our log-even bands of income per person,"{""fkind"":""dim"",""source_field"":""(derived from gdp_pcap)"",""synthetic"":""0"",""meta"":{""type"":""detail"",""detail_of"":""country"",""synonyms"":""income level, income group""}}",detail_of:country
+babies_per_woman,field,world,Babies per woman,Total fertility rate,"{""fkind"":""measure"",""unit"":""births"",""source_field"":""children_per_woman_total_fertility"",""synthetic"":""0"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec2"",""folder"":""Health"",""synonyms"":""fertility, birth rate, children per woman"",""certified"":""1"",""owner"":""Gapminder""}}",
+child_deaths_per_1000,field,world,Child deaths,Children dying before age 5,"{""fkind"":""measure"",""unit"":""per 1,000 born"",""source_field"":""child_mortality_0_5_year_olds_dying_per_1000_born"",""synthetic"":""0"",""agg"":""mean"",""meta"":{""type"":""measure"",""format"":""dec1"",""folder"":""Health"",""synonyms"":""child mortality, under five deaths"",""certified"":""1"",""owner"":""Gapminder""}}",
+year,field,energy,Year,Calendar year,"{""fkind"":""time"",""source_field"":""year"",""synthetic"":""0""}",
+from,field,energy,From,Where the energy came from (a source or electric power),"{""fkind"":""from"",""source_field"":""EIA series source"",""synthetic"":""0""}",
+to,field,energy,To,Where it went (electric power or an end-use sector),"{""fkind"":""to"",""source_field"":""EIA series sector"",""synthetic"":""0""}",
+quads,field,energy,Energy,Quadrillion Btu,"{""fkind"":""measure"",""unit"":""quads"",""source_field"":""EIA MER Tables 2.2-2.6"",""synthetic"":""0"",""agg"":""sum""}",
+source_kind,field,energy,Source kind,"Renewable, nuclear, fossil, imported or electric power","{""fkind"":""dim"",""source_field"":""(grouped from EIA series)"",""synthetic"":""0""}",
+route,field,energy,Route,"Into power, out of power, or straight to use","{""fkind"":""dim"",""source_field"":""(derived from from/to)"",""synthetic"":""0""}",
+share_pct,field,energy,Share of the year,This band as a share of the energy used that year,"{""fkind"":""measure"",""unit"":""%"",""source_field"":""(derived)"",""synthetic"":""0"",""agg"":""sum""}",
+kingdom,field,tree,Kingdom,Top branch (order 1),"{""fkind"":""level"",""source_field"":""kingdom"",""synthetic"":""0""}",
+group,field,tree,Group,Middle branch (order 2),"{""fkind"":""level"",""source_field"":""phylum or grouping"",""synthetic"":""0""}",
+clade,field,tree,Clade,Leaf branch (order 3),"{""fkind"":""level"",""source_field"":""class or grouping"",""synthetic"":""0""}",
+species,field,tree,Described species,Roughly how many species are described,"{""fkind"":""measure"",""unit"":""species"",""source_field"":""count"",""synthetic"":""1"",""agg"":""sum"",""scale"":""log""}",
+domain,field,tree,Domain,"Eukaryotes, Bacteria or Archaea","{""fkind"":""dim"",""source_field"":""(standard taxonomy)"",""synthetic"":""0""}",
+backbone,field,tree,Backbone,Vertebrate or not,"{""fkind"":""dim"",""source_field"":""(standard taxonomy)"",""synthetic"":""0""}",
+share_pct,field,tree,Share of all life,Share of all described species,"{""fkind"":""measure"",""unit"":""%"",""source_field"":""(derived)"",""synthetic"":""1"",""agg"":""sum""}",
+track,field,music,Track,An invented track,"{""fkind"":""label"",""synthetic"":""1""}",
+genre,field,music,Genre,,"{""fkind"":""dim"",""synthetic"":""1""}",
+mood,field,music,Mood,,"{""fkind"":""dim"",""synthetic"":""1""}",
+year,field,music,Year,Release year,"{""fkind"":""time"",""synthetic"":""1""}",
+tempo_bpm,field,music,Tempo,Beats per minute,"{""fkind"":""measure"",""unit"":""bpm"",""synthetic"":""1"",""agg"":""mean""}",
+energy,field,music,Energy,How intense it feels,"{""fkind"":""measure"",""unit"":""0-1"",""synthetic"":""1"",""agg"":""mean""}",
+plays,field,music,Plays,Times played,"{""fkind"":""measure"",""unit"":""plays"",""synthetic"":""1"",""agg"":""sum"",""scale"":""log""}",
+mode,field,music,Mode,Major or minor key,"{""fkind"":""dim"",""synthetic"":""1""}",
+length_sec,field,music,Length,Track length,"{""fkind"":""measure"",""unit"":""seconds"",""synthetic"":""1"",""agg"":""mean""}",
+skip_rate,field,music,Skip rate,Share of plays skipped early,"{""fkind"":""measure"",""unit"":""0-1"",""synthetic"":""1"",""agg"":""mean""}",
+gdp_total,calc,world,GDP (whole country),Income per person times people: the size of the whole economy,"{""fkind"":""measure"",""expr"":""[gdp_per_person] * [population]"",""format"":""usdshort"",""agg"":""sum"",""folder"":""Wealth""}",
+life_vs_region,calc,world,Years above the region's average,"A fixed level of detail: each country against its region's average in the same year, whatever the view shows","{""fkind"":""measure"",""expr"":""[life_expectancy] - { FIXED [region], [year] : AVG([life_expectancy]) }"",""format"":""years"",""agg"":""mean"",""folder"":""Health""}",
+pop_share,calc,world,Share of the world's people,"An aggregate: worked out per mark, so a region's bar is its share of everyone alive that year","{""fkind"":""measure"",""expr"":""SUM([population]) / MAX({ FIXED [year] : SUM([population]) })"",""format"":""share"",""folder"":""People""}",
+life_side,calc,world,Side of the life expectancy line,Moves when you change the Life expectancy line parameter,"{""fkind"":""dim"",""expr"":""IF [life_expectancy] >= [Life expectancy line] THEN \""At or above the line\"" ELSE \""Below the line\"" END"",""folder"":""Health""}",
+era,calc,world,Era,"A CASE over the decade, in three eras","{""fkind"":""dim"",""expr"":""CASE [decade] WHEN \""1960s\"" THEN \""1960s and 70s\"" WHEN \""1970s\"" THEN \""1960s and 70s\"" WHEN \""1980s\"" THEN \""1980s and 90s\"" WHEN \""1990s\"" THEN \""1980s and 90s\"" ELSE \""2000 on\"" END""}",
+co2_pp,calc,world,CO2 per person (Our World in Data),"Blended in from the CO2 table, matched on country and year by the relationship","{""fkind"":""measure"",""expr"":""RELATED(\""co2-map\"", \""co2_per_capita\"")"",""format"":""tonnes"",""agg"":""mean"",""folder"":""Related""}",
+passing,calc,school,Passing?,Moves with the Passing grade parameter,"{""fkind"":""dim"",""expr"":""IF [avg_grade] >= [Passing grade] THEN \""Passing\"" ELSE \""Below passing\"" END""}",
+grade_vs_school,calc,school,Grade against the school's average,A fixed level of detail: each row against its own school's average,"{""fkind"":""measure"",""expr"":""[avg_grade] - { FIXED [school] : AVG([avg_grade]) }"",""format"":""dec1"",""agg"":""mean""}",
+weekday_no,calc,gb-attendance,Day of the week (number),"A date function: Sunday is 1, Monday 2","{""fkind"":""dim"",""expr"":""DATEPART(\""weekday\"", [date])""}",
+quarter,calc,gb-attendance,Quarter,A date function with a check for rows without a date,"{""fkind"":""dim"",""expr"":""IF ISNULL([date]) THEN \""No date\"" ELSE \""Q\"" + STR(DATEPART(\""quarter\"", [date])) END""}",
+days_in,calc,gb-attendance,Days into the year,"Days from the first school day, a date difference","{""fkind"":""measure"",""expr"":""DATEDIFF(\""day\"", \""2021-08-23\"", [date])"",""format"":""int"",""agg"":""mean""}",
+life_bins,bin,world,Life expectancy (bins of 10 years),Each country-year in a ten-year band,"{""size"":""10""}",of:life_expectancy
+tempo_bins,bin,music,Tempo (bins of 20 bpm),Tracks in bands of 20 beats per minute,"{""size"":""20""}",of:tempo_bpm
+old_new,group,world,Old and New World,,"{""buckets"":[{""group"":""Old World"",""values"":""Africa|Asia|Europe""},{""group"":""New World"",""values"":""Americas""}]}",of:region
+sound,group,music,Acoustic or amplified,,"{""buckets"":[{""group"":""Acoustic"",""values"":""Baroque|Jazz|Folk""},{""group"":""Amplified"",""values"":""Hip hop|Electronic|Rock""}]}",of:genre
+top_pop,set,world,Most populous,The Top N countries by people; the Top N parameter moves it,"{""top"":""[Top N]"",""by"":""population""}",of:country
+long_lived,set,world,Long-lived,Countries whose average life expectancy is 72 or more,"{""condition"":""AVG([life_expectancy]) >= 72""}",of:country
+big_and_long,set,world,Populous and long-lived,A combined set: in both Most populous and Long-lived,"{""combine"":""top_pop&long_lived""}",of:country
+favourites,set,music,Favourites,A hand-picked set: flip tracks in and out from the marks,"{""members"":""Track 001|Track 002|Track 003|Track 010|Track 042""}",of:track
+top_n,param,world,Top N,How many countries count as Most populous,"{""type"":""number"",""value"":""10"",""min"":""1"",""max"":""40"",""step"":""1""}",
+life_line,param,world,Life expectancy line,Where Side of the life expectancy line splits,"{""type"":""number"",""value"":""70"",""min"":""40"",""max"":""85"",""step"":""1""}",
+region_pick,param,world,Region to show,A prompt with a list of values: the Only the region I pick filter uses it,"{""type"":""list"",""value"":""Europe"",""lov"":""region""}",
+pass_mark,param,school,Passing grade,Where Passing? splits,"{""type"":""number"",""value"":""70"",""min"":""50"",""max"":""90"",""step"":""1""}",
+geo,hierarchy,world,Geography,,,level:region|level:country
+calendar,hierarchy,world,Calendar,,,level:decade|level:year
+campus,hierarchy,school,Campus,,,level:school|level:grade_level
+schoolyear,hierarchy,school,School year,,,level:term|level:period
+schools,hierarchy,gb-attendance,Schools,,,level:level|level:short_name
+days,hierarchy,gb-attendance,Days,,,level:month|level:date
+schools,hierarchy,gb-grades,Schools,,,level:level|level:short_name
+schools,hierarchy,gb-students,Schools,,,level:level|level:short_name|level:grade_level
+geo,hierarchy,co2-map,Geography,,,level:region|level:name
+geo,hierarchy,co2-sources,Geography,,,level:region|level:year
+catalogue,hierarchy,music,Catalogue,,,level:genre|level:track
+supply,hierarchy,energy,Supply,,,level:source_kind|level:from
+life,hierarchy,tree,Tree of life,,,level:kingdom|level:group|level:clade
+tree,hierarchy,mammal-tree,Tree of mammals,,,level:subclass|level:order|level:family|level:genus
+since1990,mfilter,world,Since 1990,A predefined condition: switch it on from the Fields pane,"{""expr"":""[year] >= 1990"",""scope"":""predefined"",""on"":""0""}",
+million,mfilter,world,Countries of a million people or more,"A context filter: applied before sets and Top N, so Most populous is ranked among what is left","{""expr"":""[population] >= 1000000"",""scope"":""context"",""on"":""0""}",
+onlyregion,mfilter,world,Only the region I pick,A prompt: it asks for the Region to show parameter,"{""expr"":""[region] = [Region to show]"",""scope"":""predefined"",""on"":""0""}",
+noworld,mfilter,co2-sources,Leave out the world totals,"A data source filter: rows with no region are the world totals, and keeping them would count every tonne twice","{""expr"":""[region] != \""\"""",""scope"":""source"",""on"":""1""}",
+noworld,mfilter,co2-map,Leave out the world totals,A data source filter: rows with no region are totals,"{""expr"":""[region] != \""\"""",""scope"":""source"",""on"":""1""}",
+spring,mfilter,school,Spring term only,A predefined condition,"{""expr"":""[term] = \""Spring\"""",""scope"":""predefined"",""on"":""0""}",
+att_students,relation,grandbend,,Absences by day and students by grade both name the school; each table is added up to the school before they meet,"{""keys"":""short_name=short_name"",""cardinality"":""many to many""}",left:gb-attendance|right:gb-students
+grades_students,relation,grandbend,,"Grades by subject and students by grade, through the school","{""keys"":""short_name=short_name"",""cardinality"":""many to many""}",left:gb-grades|right:gb-students
+att_grades,relation,grandbend,,Two fact tables through the school: the classic chasm trap,"{""keys"":""short_name=short_name"",""cardinality"":""many to many""}",left:gb-attendance|right:gb-grades
+world_co2,relation,worldmodel,,The same country in the same year,"{""keys"":""country=name;year=year"",""cardinality"":""one to one""}",left:world|right:co2-map
+world_sources,relation,worldmodel,,Many countries share one region-year of CO2 by source,"{""keys"":""region=region;year=year"",""cardinality"":""many to one""}",left:world|right:co2-sources
+gb_students,context,grandbend,Through the students,"Attendance and grades each meet the students table; attendance reaches grades by way of the students (two steps, each added up first). From Antigravity on DERPY, PR 399 (contexts.csv)",,uses:att_students|uses:grades_students
+gb_facts,context,grandbend,The two fact tables by school,"Attendance meets grades directly on the school (the chasm-trap pair, each added up to the school first); students hang off grades",,uses:att_grades|uses:grades_students
+europe,role,world,Europe desk,"Sees Europe only, in every table that has a region","{""rule"":""[region] = \""Europe\""""}",
+europe,role,co2-map,Europe desk,,"{""rule"":""[region] = \""Europe\""""}",
+europe,role,co2-sources,Europe desk,,"{""rule"":""[region] = \""Europe\""""}",
+elementary,role,gb-students,Elementary staff,Sees the elementary school only; household details are restricted,"{""rule"":""[level] = \""Elementary\"""",""hide"":""internet_at_home|internet_barrier|device_away_from_school""}",
+elementary,role,gb-attendance,Elementary staff,,"{""rule"":""[level] = \""Elementary\""""}",
+elementary,role,gb-grades,Elementary staff,,"{""rule"":""[level] = \""Elementary\""""}",
+elementary,role,school,Elementary staff,,"{""rule"":""[school] = \""Grand Bend Elementary\""""}",
+analyst,role,gb-students,Analyst,"Every row, but no household details","{""hide"":""internet_at_home|internet_barrier|device_away_from_school""}",
+regional,role,world,Regional desk,"Each person sees the region named on their own user row (rows/users.csv attrs), like USERNAME() in a user filter","{""rule"":""[region] = USER(\""region\"")""}",
+regional,role,co2-map,Regional desk,,"{""rule"":""[region] = USER(\""region\"")""}",
+regional,role,co2-sources,Regional desk,,"{""rule"":""[region] = USER(\""region\"")""}",
+owner,user,,Owner of this file,"Whoever opened the file: every row. The file itself holds every row, so this is who you are until you sign in as someone else",,
+ana,user,,Ana Petrova,Europe desk: Europe only in every table that has a region,"{""attrs"":""region=Europe""}",role:europe
+kofi,user,,Kofi Mensah,"Regional desk: the rows of the region on his user row, through USER(""region"")","{""attrs"":""region=Africa""}",role:regional
+mei,user,,Mei Tanaka,"Regional desk: the rows of the region on her user row, through USER(""region"")","{""attrs"":""region=Asia""}",role:regional
+lee,user,,Lee Ortiz,Elementary staff: the elementary school only; household details restricted,,role:elementary
+sam,user,,Sam Okafor,"Analyst: every row, no household details",,role:analyst
+bar,viz,,Bars,"One bar per value, sorted; a colour field stacks them","{""slots"":""x:dim|time;y:measure;color:dim|from?"",""glyph"":""▮"",""question"":""Which is biggest?""}",
+line,viz,,Lines,One line per colour value across time,"{""slots"":""x:time;y:measure;color:dim|from?"",""glyph"":""〰"",""question"":""How did it change?""}",
+area,viz,,Stacked area,"Layers stack to the total, so the top edge is the whole","{""slots"":""x:time;y:measure;color:dim|from"",""glyph"":""◭"",""question"":""How did the mix change?""}",
+small,viz,,Small multiples,One small chart per value on a shared scale,"{""slots"":""x:time;y:measure;color:dim|from"",""glyph"":""▦"",""question"":""Which ones moved differently?""}",
+heat,viz,,Heat grid,"Two fields as a grid, colour is the measure","{""slots"":""x:time|dim;y:dim;color:measure"",""glyph"":""▩"",""question"":""Where are the hot spots?""}",
+scatter,viz,,Scatter,One dot per row; drag the year to move through time,"{""slots"":""x:measure;y:measure;color:dim?;detail:label?"",""glyph"":""⁘"",""question"":""Do these two move together?""}",
+bubble,viz,,Bubbles,Scatter with size; press play to watch the years,"{""slots"":""x:measure;y:measure;size:measure;color:dim?;detail:label?"",""glyph"":""◍"",""question"":""Who is where, and how big?""}",
+strip,viz,,Dot strip,Every row as a dot along one line per group,"{""slots"":""x:measure;y:dim;detail:label?"",""glyph"":""┄"",""question"":""How spread out is each group?""}",
+sankey,viz,,Flow,"Bands from each source to each destination, width is the amount","{""slots"":""from:from|dim;to:to|dim;y:measure"",""glyph"":""⇉"",""question"":""Where does it go?""}",
+treemap,viz,,Treemap,"Nested boxes, area is the measure","{""slots"":""levels:level+;y:measure"",""glyph"":""▣"",""question"":""What makes up the whole?""}",
+sunburst,viz,,Sunburst,"Rings from the trunk outward, angle is the measure","{""slots"":""levels:level+;y:measure"",""glyph"":""◔"",""question"":""How does it branch?""}",
+tree,viz,,Tree list,An indented outline with a bar for each branch,"{""slots"":""levels:level+;y:measure"",""glyph"":""☰"",""question"":""Where does each branch sit?""}",
+table,viz,,Table,"The numbers behind any view, always available","{""slots"":""x:dim|time|level|label|from;y:measure"",""glyph"":""▤"",""question"":""What are the exact numbers?""}",
+dotmap,viz,,Dot map,"Dots placed by their position, sized by the measure","{""slots"":""x:geo;y:geo;size:measure?;color:dim?"",""glyph"":""⌖"",""question"":""Where is it?""}",
+combo,viz,,Combined,Bars on the left axis and a line on its own right axis,"{""slots"":""x:dim|time;y:measure;y2:measure"",""glyph"":""◫"",""question"":""Do these two move together by group?""}",
+crosstab,viz,,Crosstab,"Rows nest up to three fields, with subtotals, a grand total and sections as options","{""slots"":""y:measure;cols:time|dim?;rows:dim|level|from+"",""glyph"":""▥"",""question"":""What are the totals by group?""}",
+change-over-time,family,,change-over-time,,,view:line|view:area|view:small
+calendar,family,,calendar,,,view:heat
+part-to-whole,family,,part-to-whole,,,view:treemap|view:area|view:bar
+ranking,family,,ranking,,,view:bar|view:table
+distribution,family,,distribution,,,view:strip
+correlation,family,,correlation,,,view:scatter|view:bubble
+deviation,family,,deviation,,,view:bar
+flow,family,,flow,,,view:sankey
+hierarchy,family,,hierarchy,,,view:sunburst|view:treemap|view:tree
+spatial,family,,spatial,,,view:dotmap
+small-multiples,family,,small-multiples,,,view:small
+network,family,,network,,,view:sankey
+g01,gallery,Start here,How did grades move through the year?,"The winter dip in periods 3 and 4, one line per subject","{""href"":""suite.html"",""dataset"":""school"",""viz"":""line"",""look_a"":""desk"",""look_b"":""arcade""}",
+g02,gallery,Start here,Watch sixty years of health and wealth,Press play: every country moves through income and life expectancy,"{""href"":""suite.html"",""dataset"":""world"",""viz"":""bubble"",""look_a"":""arcade"",""look_b"":""desk""}",
+g03,gallery,Start here,Follow US energy from source to sector,"Ten sources, electric power, four sectors and the losses","{""href"":""suite.html"",""dataset"":""energy"",""viz"":""sankey"",""look_a"":""desk"",""look_b"":""arcade""}",
+g04,gallery,Start here,How many species in each branch of life?,Insects alone outnumber everything else put together,"{""href"":""suite.html"",""dataset"":""tree"",""viz"":""sunburst"",""look_a"":""arcade"",""look_b"":""desk""}",
+g05,gallery,Start here,Which genres run hot?,Tempo against energy for 360 invented tracks,"{""href"":""suite.html"",""dataset"":""music"",""viz"":""scatter"",""look_a"":""desk"",""look_b"":""arcade""}",
+g06,gallery,Patterns,Where is attendance lowest?,Grade level against grading period,"{""href"":""suite.html"",""dataset"":""school"",""viz"":""heat"",""enc"":""x=period;y=grade_level;color=attendance_pct"",""look_a"":""arcade"",""look_b"":""desk""}",
+g07,gallery,Patterns,Each region on its own,"Life expectancy by region, small multiples","{""href"":""suite.html"",""dataset"":""world"",""viz"":""small"",""look_a"":""desk"",""look_b"":""arcade""}",
+g08,gallery,Patterns,The changing energy mix,Stacked by source over eleven years,"{""href"":""suite.html"",""dataset"":""energy"",""viz"":""area"",""enc"":""x=year;y=quads;color=from"",""look_a"":""arcade"",""look_b"":""desk""}",
+g09,gallery,Patterns,What makes up all described life,"Nested boxes by kingdom, group and clade","{""href"":""suite.html"",""dataset"":""tree"",""viz"":""treemap"",""look_a"":""desk"",""look_b"":""arcade""}",
+g10,gallery,Patterns,How spread out is each genre?,Every track as a dot,"{""href"":""suite.html"",""dataset"":""music"",""viz"":""strip"",""enc"":""x=tempo_bpm;y=genre"",""look_a"":""arcade"",""look_b"":""desk""}",
+g11,gallery,Patterns,Every mammal on one wheel,"Subclass, order, family and genus from the Mammal Diversity Database; rodents and bats are most of it","{""href"":""suite.html"",""dataset"":""mammal-tree"",""viz"":""sunburst"",""look_a"":""arcade"",""look_b"":""desk""}",
+g12,gallery,Patterns,Grand Bend: who has internet at home,"Real Ed-Fi sample district, students by grade and home internet","{""href"":""suite.html"",""dataset"":""gb-students"",""viz"":""bar"",""look_a"":""desk"",""look_b"":""arcade""}",
+g20,gallery,Made of rows,Groovy: a music studio made of rows,"Every note, track and effect is a row","{""href"":""../../../modules/groovy/groovy.html""}",
+g21,gallery,Made of rows,The full classic Studio,"The original all-in-one Studio with its rooms, forms and adaptive menus","{""href"":""../studio.html""}",
+g22,gallery,Made of rows,Field Guide explorer,Base stats explorer built from a row app,"{""href"":""../../../apps/field-guide/index.html""}",
+g23,gallery,Made of rows,Dataset library,"Outside datasets as rows, linked to a taxonomy","{""href"":""../../../modules/library/page.html""}",
+g24,gallery,Made of rows,The tall table,How one tall table holds every fact,"{""href"":""../tall_table.html""}",
+g25,gallery,Made of rows,The whole pipeline,"From file to dashboard, every stage drawn from rows","{""href"":""../pipeline.html""}",
+desk,look,,Desk,"Calm and light: square edges, a list menu, no bounce. The plain look Reset returns to.","{""menu"":""list"",""ease"":""cubic-bezier(.2,.7,.2,1)"",""ms"":""180"",""vars"":""--bg:#f6f5f1;--ink:#1d2330;--sub:#5b6474;--card:#ffffff;--line:#d9dbe1;--acc:#2a5bd7;--acc2:#c2410c;--glow:none;--r:4px;--font:system-ui,-apple-system,Segoe UI,sans-serif;--panelbg:#ffffff;--blur:0px""}",
+arcade,look,,Arcade,"Night and neon: glass panels, a radial ring menu, springy moves, glow on what you touch.","{""menu"":""radial"",""ease"":""cubic-bezier(.34,1.56,.64,1)"",""ms"":""320"",""vars"":""--bg:#0d0f1e;--ink:#eef0ff;--sub:#a4a9d6;--card:#171a33;--line:#2d3160;--acc:#38e1c4;--acc2:#ff5fa2;--glow:0 0 14px rgba(56,225,196,.55);--r:16px;--font:'Trebuchet MS',system-ui,sans-serif;--panelbg:rgba(23,26,51,.78);--blur:12px""}",
+cat,palette,desk,cat,,"{""colors"":""#2a5bd7|#c2410c|#0f8a5f|#8a3ffc|#b7791f|#0e7490|#be185d|#4d7c0f|#6b7280|#9d174d""}",
+seq,palette,desk,seq,,"{""colors"":""#eef2fb|#2a5bd7|#10245c""}",
+cat,palette,arcade,cat,,"{""colors"":""#38e1c4|#ff5fa2|#ffd166|#7aa2ff|#c084fc|#4ade80|#fb923c|#22d3ee|#f472b6|#a3e635""}",
+seq,palette,arcade,seq,,"{""colors"":""#1b1f3d|#38e1c4|#f5fffd""}",
+okabe,palette,scheme,Colour-blind safe (Okabe-Ito),,"{""colors"":""#E69F00|#56B4E9|#009E73|#F0E442|#0072B2|#D55E00|#CC79A7|#999999""}",
+cool,palette,scheme,Cool blues and greens,,"{""colors"":""#08519c|#3182bd|#6baed6|#31a354|#74c476|#9ecae1|#006d2c|#bdd7e7""}",
+warm,palette,scheme,Warm reds and golds,,"{""colors"":""#7f0000|#b30000|#d7301f|#ef6548|#fc8d59|#fdbb84|#fdd49e|#fee8c8""}",
+mono,palette,scheme,"One hue, light to dark",,"{""colors"":""#cfe0f5|#a9c7ee|#80acdf|#5a90cf|#3b74bb|#2a5bd7|#1d43a1|#142f73""}",
+bold,palette,scheme,Bold and distinct,,"{""colors"":""#e41a1c|#377eb8|#4daf4a|#984ea3|#ff7f00|#a65628|#f781bf|#999999""}",
+auto,format,both,Automatic,"The suite's own short numbers (12k, 3.4M)","{""vlabel"":""Automatic"",""fkind"":""auto"",""scale"":""1""}",
+int,format,both,Whole number,"12,345","{""vlabel"":""Whole numbers, 1,235"",""fkind"":""int"",""decimals"":""0"",""scale"":""1"",""compact"":""0"",""thousands"":""1""}",
+dec1,format,both,One decimal place,"1,234.5","{""vlabel"":""One decimal, 1,234.6"",""fkind"":""dec"",""decimals"":""1"",""scale"":""1"",""compact"":""0"",""thousands"":""1""}",
+dec2,format,both,Two decimal places,1.23,"{""vlabel"":""Two decimals, 1,234.57"",""fkind"":""dec"",""decimals"":""2"",""scale"":""1"",""compact"":""0"",""thousands"":""1""}",
+plain,format,view,"No separators, 1234.57",,"{""fkind"":""plain"",""decimals"":""2"",""scale"":""1"",""compact"":""0"",""thousands"":""0""}",
+pct,format,view,"Percent, 123,457%",,"{""fkind"":""pct"",""decimals"":""0"",""suffix"":""%"",""scale"":""100"",""compact"":""0"",""thousands"":""1""}",
+usd,format,both,Dollars,"$12,345","{""vlabel"":""Currency, $1,235"",""fkind"":""int"",""decimals"":""0"",""prefix"":""$"",""scale"":""1"",""compact"":""0"",""thousands"":""1""}",
+compact,format,view,"Compact, 1.2k",,"{""fkind"":""compact"",""decimals"":""1"",""scale"":""1"",""compact"":""1"",""thousands"":""0""}",
+sci,format,view,"Scientific, 1.23e+3",,"{""fkind"":""sci"",""decimals"":""2"",""scale"":""1"",""compact"":""0"",""thousands"":""0""}",
+short,format,field,"Short (12.3k, 4.5M)",For big counts like people,"{""decimals"":""1"",""scale"":""1"",""compact"":""1""}",
+usdshort,format,field,"Dollars, short","$12.3k, $4.5B","{""decimals"":""1"",""prefix"":""$"",""scale"":""1"",""compact"":""1""}",
+share,format,field,Percent of 1 (0.25 is 25%),For shares and ratios between 0 and 1,"{""decimals"":""1"",""suffix"":""%"",""scale"":""100"",""compact"":""0""}",
+pct,format,field,Percent (already out of 100),For values that are already percentages,"{""decimals"":""1"",""suffix"":""%"",""scale"":""1"",""compact"":""0""}",
+years,format,field,Years,For ages and lifespans,"{""decimals"":""1"",""suffix"":"" yrs"",""scale"":""1"",""compact"":""0""}",
+tonnes,format,field,Tonnes,For CO2 per person,"{""decimals"":""2"",""suffix"":"" t"",""scale"":""1"",""compact"":""0"",""thousands"":""1""}",
+sum,agg,,Sum,Adds the rows up,,
+mean,agg,,Average,The average of the rows,,
+median,agg,,Median,The middle row,,
+min,agg,,Minimum,The smallest row,,
+max,agg,,Maximum,The biggest row,,
+count,agg,,Count,How many rows have a value,,
+countd,agg,,Count distinct,How many different values,,
+kind,nub,,Shape is the kind,Will (2026-12-16): nubs shaped like what they join to. A field's nub matches the sockets on the shelves that take it; colour is a second clue: observed or synthetic.,"{""shape_by"":""kind"",""colour_by"":""origin"",""default"":""1""}",
+origin,nub,,Shape is the origin,"The other way round: shape says observed or synthetic, colour says which shelves take it. More than one answer can be right depending on the person.","{""shape_by"":""origin"",""colour_by"":""kind""}",
+off,nub,,No nubs,"Plain chips, for anyone who finds the shapes busy.","{""shape_by"":""none"",""colour_by"":""none""}",
+dim,nub_mark,kind,a dimension: splits the rows into groups,,"{""shape"":""triangle"",""colour"":""#0072B2""}",
+label,nub_mark,kind,a label: names each row,,"{""shape"":""twin"",""colour"":""#56B4E9""}",
+level,nub_mark,kind,a level in a hierarchy: one step inside the one before,,"{""shape"":""dovetail"",""colour"":""#56B4E9""}",
+from,nub_mark,kind,where a flow starts,,"{""shape"":""dovetail"",""colour"":""#D55E00""}",
+to,nub_mark,kind,where a flow ends,,"{""shape"":""dovetail"",""colour"":""#D55E00""}",
+time,nub_mark,kind,time: years or dates,,"{""shape"":""round"",""colour"":""#E69F00""}",
+measure,nub_mark,kind,a measure: a number that adds up or averages,,"{""shape"":""square"",""colour"":""#009E73""}",
+geo,nub_mark,kind,a place: latitude or longitude,,"{""shape"":""twin"",""colour"":""#F0E442""}",
+observed,nub_mark,origin,observed: as the source recorded it,,"{""shape"":""round"",""colour"":""#0072B2""}",
+synthetic,nub_mark,origin,"synthetic: seeded, invented values",,"{""shape"":""triangle"",""colour"":""#CC79A7""}",
+,nub_mark,none,no nub,,"{""shape"":""round""}",
+mode,menu,Mode,,"Use the data, or edit the suite itself: each has its own right-click menus","{""key"":""E"",""do"":""mode""}",
+pick,menu,Data,Choose a dataset…,"Every dataset with its source, licence and what it is good for","{""key"":""D"",""do"":""chooser""}",
+source,menu,Data,About this dataset,"Where the rows come from, the licence, and which fields are synthetic","{""do"":""source""}",
+csv,menu,Data,Download the rows (CSV),The rows behind the current view,"{""do"":""csv""}",
+fits,menu,View,Every fitting view…,"All views this dataset can make, drawn live","{""key"":""V"",""do"":""views""}",
+palette,menu,View,Everything I can do here…,"The universal list for whatever you last pointed at: the same behaviors as right-click, ranked the same way","{""key"":""/"",""do"":""palette""}",
+undo,menu,View,Undo,One step back,"{""key"":""Ctrl+Z"",""do"":""undo""}",
+clear,menu,View,Clear filters,Show every row again,"{""do"":""clear""}",
+looks,menu,Look,,Pick how the suite looks and moves,"{""do"":""looks""}",
+motion,menu,Look,Reduce motion,Turns every slide and spring off (also follows your system setting),"{""do"":""motion""}",
+sound,menu,Look,Sound,"Soft clicks on drops and picks; off until you turn it on, and remembered","{""do"":""sound""}",
+nubs,menu,Look,,"What the nubs on fields and shelves show: shape and colour are two separate clues, pick which is which","{""do"":""nubs""}",
+toggle,menu,Panel,Pop the panel out or in,The panel on the right folds to a thin rail so the view gets the room,"{""key"":""\\"",""do"":""panel""}",
+pin,menu,Panel,Keep this menu showing,Stop the top menu from hiding itself,"{""do"":""pinmenu""}",
+open,menu,Gallery,Open the demo gallery,"Every demo, outside the tool","{""key"":""G"",""do"":""gallery""}",
+plain,menu,Reset,Plain look and layout,"The anchor: back to the plain look, panel open, menu showing, whatever was changed","{""key"":""Ctrl+0"",""do"":""reset""}",
+save,menu,File,Save this view…,"Keep the dataset, view, fields, filters, calculations and formats in this browser","{""do"":""savedlg""}",
+open,menu,File,Open a saved view…,Every view you saved here,"{""do"":""opendlg""}",
+share,menu,File,Copy a link to this view,The address holds the whole state,"{""do"":""sharelink""}",
+png,menu,File,Export an image (PNG),The view as a picture,"{""do"":""png""}",
+svg,menu,File,Export an image (SVG),The view as a vector picture,"{""do"":""svg""}",
+pdf,menu,File,Print or save as PDF,Print the view; choose Save as PDF,"{""do"":""pdf""}",
+nums,menu,File,Download the numbers as shown,The values on the view as CSV,"{""do"":""csvmarks""}",
+viewdata,menu,Data,View the rows behind this view…,"Every row, sortable, with a download","{""do"":""viewdata""}",
+query,menu,Data,Query panel,"Result objects, filters, scope, run","{""do"":""qpanel""}",
+redo,menu,View,Redo,One step forward,"{""key"":""Ctrl+Y"",""do"":""redo""}",
+find,menu,View,Find…,"Search fields, values, views, datasets and actions","{""key"":""Ctrl+K"",""do"":""searchbox""}",
+keys,menu,View,Every key…,"The keys, from rows","{""key"":""?"",""do"":""keyshelp""}",
+own,menu,File,Open your own data…,"A .csv, .tsv or .json file (or drop one anywhere, or paste a table); it stays in this browser","{""key"":""Ctrl+O"",""do"":""owndata""}",
+dashpng,menu,File,Image of the whole dashboard (PNG),Every sheet in one picture,"{""do"":""dashpng""}",
+dashsvg,menu,File,Image of the whole dashboard (SVG),Every sheet in one vector picture,"{""do"":""dashsvg""}",
+pptx,menu,File,Save as PowerPoint (.pptx),One slide per sheet with its picture; built in this browser,"{""do"":""pptx""}",
+present,menu,View,Present the dashboard,"One sheet at a time, full screen","{""do"":""dashpresent""}",
+signin,menu,Data,Sign in as…,"Be one of the people in rows/users.csv: their rows and fields only, everywhere, kept in this browser","{""do"":""signinas""}",
+qfile,menu,Data,Query a CSV before it loads…,Only the header is read; Run loads just the rows that pass your query filters and the columns you pick,"{""do"":""qfile""}",
+ctype,quickbar,,Chart type,,"{""qkind"":""strip"",""when"":""always""}",
+sort,quickbar,,Sort,,"{""qkind"":""button"",""glyph"":""⇅"",""when"":""sortable""}",runs:sortcycle
+swap,quickbar,,Swap axes,,"{""qkind"":""button"",""glyph"":""⇄"",""when"":""swappable""}",runs:swap
+labels,quickbar,,Labels,,"{""qkind"":""toggle"",""glyph"":""#"",""when"":""always""}",runs:tglabels
+avg,quickbar,,Average,,"{""qkind"":""toggle"",""glyph"":""―"",""when"":""axis""}",runs:tgavg
+agg,quickbar,,Add up by,,"{""qkind"":""button"",""glyph"":""Σ"",""when"":""viewmeasure""}",runs:vaggv
+calc,quickbar,,Calculation,,"{""qkind"":""button"",""glyph"":""ƒ"",""when"":""always""}",runs:newcalc
+tip,quickbar,,Tooltip,,"{""qkind"":""button"",""glyph"":""✎"",""when"":""always""}",runs:tipedit
+save,quickbar,,Save,,"{""qkind"":""button"",""glyph"":""⤓"",""when"":""always""}",runs:qsave
+list,quickfilter,,Multiple values (list),Tick the values to keep; the little graph beside shows which are kept,"{""filter"":""in"",""kinds"":""dim|label|level|from|to|time""}",runs:qf_list
+range,quickfilter,,Range slider,Two sliders between the lowest and highest value,"{""filter"":""range"",""kinds"":""measure|geo""}",runs:qf_range
+date,quickfilter,,Date range,"From and until, picked from the periods the data has","{""filter"":""range"",""kinds"":""time""}",runs:qf_date
+wild,quickfilter,,Wildcard match,"Type Ch* or *land: * is any run of letters, ? is one letter","{""filter"":""wild"",""kinds"":""dim|label|level|from|to""}",runs:qf_wild
+topn,quickfilter,,Top N,The N biggest (or smallest) values by a measure,"{""filter"":""topn"",""kinds"":""dim|label|level|from|to""}",runs:qf_topn
+pct,tablecalc,,Percent of total,each mark as a share of everything on the view,"{""tkind"":""pct"",""unit"":""pct""}",runs:tc_pct
+running,tablecalc,,Running total,marks added up in order,"{""tkind"":""running""}",runs:tc_running
+rank,tablecalc,,Rank,1 is the biggest,"{""tkind"":""rank"",""unit"":""rank""}",runs:tc_rank
+diff,tablecalc,,Difference,each mark minus the one before it,"{""tkind"":""diff""}",runs:tc_diff
+pctdiff,tablecalc,,Percent difference,"each mark against the one before it, in percent","{""tkind"":""pctdiff"",""unit"":""pct""}",runs:tc_pctdiff
+mavg,tablecalc,,Moving average,each mark averaged with its two neighbours,"{""tkind"":""mavg"",""k"":""3""}",runs:tc_mavg
+Ctrl+K,key,anywhere,"Search fields, values, views, datasets and actions",,"{""do"":""searchbox""}",
+/,key,anywhere,Everything you can do with whatever you last pointed at (the ranked list),,"{""do"":""palette""}",
+?,key,anywhere,This list of keys,,"{""do"":""keyshelp""}",
+Tab / Shift+Tab,key,anywhere,"Walk through the panel, filter cards, quick filters, query objects and marks",,,
+Enter,key,"a chip, mark, filter card or query object",Open the menu on whatever has focus,,,
+Space,key,a field chip or a mark,Select or unselect the focused field or mark,,,
+Arrow keys,key,a mark,Move between marks; Shift adds each one to the selection,,,
+Ctrl+A,key,the view,Select every mark on the view,,"{""do"":""selectall""}",
+Esc,key,anywhere,"Clear the selection, close a menu or dialog",,"{""do"":""fsclear""}",
+Ctrl+Z / Ctrl+Y,key,anywhere,Undo and redo,,,
+E,key,anywhere,Switch between using the data and editing the suite,,"{""do"":""mode""}",
+"D, V",key,anywhere,"Choose a dataset, list the fitting views",,,
+Alt,key,anywhere,Bring the top menu back,,,
+Ctrl+0,key,anywhere,Back to the plain look and layout,,"{""do"":""reset""}",
+Ctrl+S,key,anywhere,"Save this view in this browser, no questions asked",,"{""do"":""qsave""}",
+Ctrl+O,key,anywhere,"Open your own data (a .csv, .tsv or .json file)",,"{""do"":""owndata""}",
+Double-click,key,a field chip or a mark,A field chip goes on the shelf it fits best; a mark drills down one level,,,
+Shift+D,key,anywhere,Switch dataset from the list in the top bar,,"{""do"":""dsswitch""}",
+Shift+F10 or the menu key,key,anywhere,"Open the right-click menu of whatever has focus: a mark, chip, shelf, filter, parameter, relationship or the view itself",,,
+B,key,the view or a mark,"Selection box from the keys: arrows move its corner, Shift+arrows move it, Space drops a corner point (a lasso), Enter picks the marks inside, Esc cancels",,"{""do"":""kbox""}",
+SUM,function,Totals,SUM(value),"Adds the values up, per mark","{""level"":""agg"",""min"":""1"",""max"":""1"",""example"":""SUM([population])""}",
+AVG,function,Totals,AVG(value),"The average of the values, per mark","{""level"":""agg"",""min"":""1"",""max"":""1"",""example"":""AVG([life_expectancy])""}",
+MIN,function,Totals,"MIN(value) or MIN(a, b)","With one value: the smallest per mark. With two: the smaller of the two, row by row","{""level"":""agg"",""min"":""1"",""max"":""2"",""example"":""MIN([year])""}",
+MAX,function,Totals,"MAX(value) or MAX(a, b)","With one value: the biggest per mark. With two: the bigger of the two, row by row","{""level"":""agg"",""min"":""1"",""max"":""2"",""example"":""MAX([year])""}",
+MEDIAN,function,Totals,MEDIAN(value),"The middle value, per mark","{""level"":""agg"",""min"":""1"",""max"":""1"",""example"":""MEDIAN([gdp_per_person])""}",
+COUNT,function,Totals,COUNT(value),"How many rows have a value, per mark","{""level"":""agg"",""min"":""1"",""max"":""1"",""example"":""COUNT([country])""}",
+COUNTD,function,Totals,COUNTD(value),"How many different values, per mark","{""level"":""agg"",""min"":""1"",""max"":""1"",""example"":""COUNTD([country])""}",
+ATTR,function,Totals,ATTR(value),"The value if every row under the mark has the same one, else nothing (shown as *)","{""level"":""agg"",""min"":""1"",""max"":""1"",""example"":""ATTR([region])""}",
+ABS,function,Numbers,ABS(number),The number without its sign,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""ABS([life_vs_region])""}",
+ROUND,function,Numbers,"ROUND(number, places)","Rounds to whole numbers, or to the places you give","{""level"":""row"",""min"":""1"",""max"":""2"",""example"":""ROUND([gdp_per_person] / 1000)""}",
+FLOOR,function,Numbers,FLOOR(number),Rounds down,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""FLOOR([life_expectancy])""}",
+CEILING,function,Numbers,CEILING(number),Rounds up,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""CEILING([life_expectancy])""}",
+SQRT,function,Numbers,SQRT(number),The square root,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""SQRT([population])""}",
+POWER,function,Numbers,"POWER(number, power)",Raises a number to a power,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""POWER([babies_per_woman], 2)""}",
+LN,function,Numbers,LN(number),The natural logarithm,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""LN([gdp_per_person])""}",
+LOG,function,Numbers,"LOG(number, base)","The logarithm, base 10 unless you give one","{""level"":""row"",""min"":""1"",""max"":""2"",""example"":""LOG([population])""}",
+EXP,function,Numbers,EXP(number),e to the power of the number,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""EXP(1)""}",
+ZN,function,Logic,ZN(value),"Zero when the value is missing, else the value","{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""ZN([co2_pp])""}",
+IIF,function,Logic,"IIF(test, then, else)",A one-line IF,"{""level"":""row"",""min"":""3"",""max"":""3"",""example"":""IIF([year] >= 1990, \""1990 on\"", \""Before\"")""}",
+IFNULL,function,Logic,"IFNULL(value, instead)",The value or what to use instead when it is missing,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""IFNULL([co2_pp], 0)""}",
+ISNULL,function,Logic,ISNULL(value),True when the value is missing,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""ISNULL([co2_pp])""}",
+LEFT,function,Text,"LEFT(text, n)",The first n letters,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""LEFT([country], 3)""}",
+RIGHT,function,Text,"RIGHT(text, n)",The last n letters,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""RIGHT([country], 3)""}",
+MID,function,Text,"MID(text, start, n)",Letters from a position (the first letter is 1),"{""level"":""row"",""min"":""2"",""max"":""3"",""example"":""MID([country], 2, 3)""}",
+LEN,function,Text,LEN(text),How many letters,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""LEN([country])""}",
+UPPER,function,Text,UPPER(text),In capitals,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""UPPER([region])""}",
+LOWER,function,Text,LOWER(text),In small letters,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""LOWER([region])""}",
+TRIM,function,Text,TRIM(text),Without spaces at either end,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""TRIM([country])""}",
+CONTAINS,function,Text,"CONTAINS(text, part)",True when the text holds the part,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""CONTAINS([country], \""land\"")""}",
+STARTSWITH,function,Text,"STARTSWITH(text, start)",True when the text starts with it,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""STARTSWITH([country], \""A\"")""}",
+ENDSWITH,function,Text,"ENDSWITH(text, end)",True when the text ends with it,"{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""ENDSWITH([country], \""ia\"")""}",
+REPLACE,function,Text,"REPLACE(text, old, new)",Every old part swapped for the new one,"{""level"":""row"",""min"":""3"",""max"":""3"",""example"":""REPLACE([region], \""Americas\"", \""The Americas\"")""}",
+STR,function,Text,STR(value),The value as text,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""STR([year])""}",
+FLOAT,function,Text,FLOAT(value),The value as a number,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""FLOAT([grade_level])""}",
+INT,function,Text,INT(value),The value as a whole number (cut towards zero),"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""INT([life_expectancy])""}",
+YEAR,function,Dates,YEAR(date),The year of a date,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""YEAR([date])""}",
+MONTH,function,Dates,MONTH(date),The month number of a date (1 to 12),"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""MONTH([date])""}",
+DAY,function,Dates,DAY(date),The day of the month,"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""DAY([date])""}",
+DATEPART,function,Dates,"DATEPART(part, date)","One part of a date as a number: year, quarter, month, week, day, weekday (Sunday is 1), dayofyear","{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""DATEPART(\""weekday\"", [date])""}",
+DATENAME,function,Dates,"DATENAME(part, date)","One part of a date as a word: month or weekday names, else the number as text","{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""DATENAME(\""month\"", [date])""}",
+DATETRUNC,function,Dates,"DATETRUNC(part, date)","The date cut back to the start of its year, quarter, month or week","{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""DATETRUNC(\""month\"", [date])""}",
+DATEDIFF,function,Dates,"DATEDIFF(part, start, end)","How many days, weeks, months, quarters or years from start to end","{""level"":""row"",""min"":""3"",""max"":""3"",""example"":""DATEDIFF(\""day\"", \""2021-08-23\"", [date])""}",
+DATEADD,function,Dates,"DATEADD(part, n, date)","The date moved on by n days, weeks, months, quarters or years","{""level"":""row"",""min"":""3"",""max"":""3"",""example"":""DATEADD(\""month\"", 1, [date])""}",
+MAKEDATE,function,Dates,"MAKEDATE(year, month, day)",A date from its parts,"{""level"":""row"",""min"":""3"",""max"":""3"",""example"":""MAKEDATE([year], 1, 1)""}",
+TODAY,function,Dates,TODAY(),Today's date,"{""level"":""row"",""min"":""0"",""max"":""0"",""example"":""TODAY()""}",
+RELATED,function,Model,"RELATED(""table"", ""field"")","A field from a related table, matched on the relationship's keys and added up to them first so nothing counts twice","{""level"":""row"",""min"":""2"",""max"":""2"",""example"":""RELATED(\""co2-map\"", \""co2_per_capita\"")""}",
+ISMEMBEROF,function,Security,ISMEMBEROF(role),True when you are viewing as that role (row-level security),"{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""ISMEMBEROF(\""europe\"")""}",
+USERROLE,function,Security,USERROLE(),"The role you are viewing as, or Everyone","{""level"":""row"",""min"":""0"",""max"":""0"",""example"":""USERROLE()""}",
+IF,function,Syntax,IF test THEN value ELSEIF test THEN value ELSE value END,Picks a value by testing in order,"{""level"":""syntax"",""example"":""IF [life_expectancy] >= 70 THEN \""Long\"" ELSE \""Short\"" END""}",
+CASE,function,Syntax,CASE value WHEN match THEN result ELSE result END,Picks a result by matching one value,"{""level"":""syntax"",""example"":""CASE [region] WHEN \""Europe\"" THEN \""EU\"" ELSE \""Other\"" END""}",
+FIXED,function,Syntax,{ FIXED [field] : SUM([value]) },"A total at the level you name, whatever is on the view (level of detail)","{""level"":""syntax"",""example"":""{ FIXED [region] : AVG([life_expectancy]) }""}",
+INCLUDE,function,Syntax,{ INCLUDE [field] : SUM([value]) },A total at the view's level plus the field you name,"{""level"":""syntax"",""example"":""{ INCLUDE [country] : AVG([life_expectancy]) }""}",
+EXCLUDE,function,Syntax,{ EXCLUDE [field] : SUM([value]) },A total at the view's level without the field you name,"{""level"":""syntax"",""example"":""{ EXCLUDE [region] : SUM([population]) }""}",
+USER,function,Security,USER(attribute),"The signed-in person's value for that attribute, from their row in rows/users.csv (row-level security per user)","{""level"":""row"",""min"":""1"",""max"":""1"",""example"":""USER(\""region\"")""}",
+USERNAME,function,Security,USERNAME(),"The signed-in person (rows/users.csv), owner when nobody has signed in","{""level"":""row"",""min"":""0"",""max"":""0"",""example"":""USERNAME()""}",
+^(year|yr|years)$|(^|_)(year|yr)$,own_hint,time,^(year|yr|years)$|(^|_)(year|yr)$,A column named year holding whole years is a time axis,,
+^(lat|latitude)$|(^|_)lat(itude)?$,own_hint,geo,^(lat|latitude)$|(^|_)lat(itude)?$,Latitude places a dot on a map,,
+^(lon|lng|long|longitude)$|(^|_)(lon|lng|longitude)$,own_hint,geo,^(lon|lng|long|longitude)$|(^|_)(lon|lng|longitude)$,Longitude places a dot on a map,,
+(^|_)(id|uuid|guid|code|zip|zipcode|postal|phone|ssn|sku|isbn)$|^id_,own_hint,label,(^|_)(id|uuid|guid|code|zip|zipcode|postal|phone|ssn|sku|isbn)$|^id_,"Identifiers are labels, not amounts: adding them up means nothing",,
+grade|rating|class|group|category|type|rank|month|quarter|weekday|day_of_week|season|decade,own_hint,dim,grade|rating|class|group|category|type|rank|month|quarter|weekday|day_of_week|season|decade,"A small whole number with a name like this is a group, not an amount",,
+_kg,own_unit,kg,_kg,,,
+_g,own_unit,g,_g,,,
+_lb,own_unit,lb,_lb,,,
+_km,own_unit,km,_km,,,
+_mi,own_unit,miles,_mi,,,
+_cm,own_unit,cm,_cm,,,
+_mm,own_unit,mm,_mm,,,
+_usd,own_unit,$,_usd,,,
+_eur,own_unit,€,_eur,,,
+_gbp,own_unit,£,_gbp,,,
+_pct,own_unit,%,_pct,,,
+_percent,own_unit,%,_percent,,,
+_hrs,own_unit,hours,_hrs,,,
+_hours,own_unit,hours,_hours,,,
+_min,own_unit,minutes,_min,,,
+_sec,own_unit,seconds,_sec,,,
+_ms,own_unit,ms,_ms,,,
+_c,own_unit,°C,_c,,,
+_f,own_unit,°F,_f,,,
+keep,behavior,Filter,Keep only {v},Filter every view to this value; the chip above the chart takes it off,"{""mode"":""use"",""when"":""filt"",""do"":""keep"",""weight"":""55"",""derpish"":""keep only"",""sel_drop"":1}",on:shape:mark|on:shape:value
+leave,behavior,Filter,Leave out {v},Drop this value from every view,"{""mode"":""use"",""when"":""filt"",""do"":""leave"",""weight"":""40"",""derpish"":""leave out"",""sel_drop"":1}",on:shape:mark|on:shape:value
+hl,behavior,Filter,Highlight {v},Dim everything else without filtering anything,"{""mode"":""use"",""when"":""filt"",""do"":""highlight"",""weight"":""30"",""sel_drop"":1}",on:shape:mark|on:shape:value
+unhl,behavior,Filter,Stop highlighting,Bring every mark back to full strength,"{""mode"":""use"",""when"":""lit"",""do"":""unhighlight"",""weight"":""60"",""boosts"":[[""lit"",40,""After a highlight, taking it off is the next step""]]}",on:shape:mark
+drill,behavior,Explore,Drill into {v},"Open this branch as the whole chart, one level down","{""mode"":""use"",""when"":""hier"",""do"":""drill"",""weight"":""55"",""sel_drop"":1,""boosts"":[[""viz=treemap|sunburst|tree"",30,""Hierarchies are read by going inside""]]}",on:shape:mark
+breakdown,behavior,Explore,Break {v} down by {n},Keep only this value and split it by the next field that has room,"{""mode"":""use"",""when"":""nextdim"",""do"":""breakdown"",""weight"":""50"",""derpish"":""look one level down"",""sel_drop"":1,""boosts"":[[""viz=bar|heat"",15,""One bar opens into the next level""]]}",on:shape:mark|on:shape:value
+up,behavior,Explore,Back up a level,Return to the chart you drilled from,"{""mode"":""use"",""when"":""drilled"",""do"":""up"",""weight"":""70"",""boosts"":[[""drilled"",30,""Inside a level, going back up is likely""]]}",on:shape:mark
+showas,behavior,Explore,Show {v} as…,"Every other view that fits, kept to this value","{""mode"":""use"",""when"":""filt"",""do"":""showas"",""weight"":""25"",""sel_drop"":1,""boosts"":[[""viz=area"",25,""Stacked areas distort the middle layers; switching to lines or small multiples is a top question""],[""viz=small"",25,""On small multiples, viewing a panel as another chart fits the panel workflow""]]}",on:shape:mark|on:shape:value
+prev,behavior,Compare,Change since the last {t},"This value now and one step back in time, with the change","{""mode"":""use"",""when"":""numtime&filt"",""do"":""prev"",""weight"":""35"",""boosts"":[[""numtime"",20,""A year view: change since the last year""],[""viz=dotmap"",25,""On a dot map with years, change since the last year is a top question""]]}",on:shape:mark
+avg,behavior,Compare,Compare with the rest,"Rank, share of the total and distance from the average among the marks on screen","{""mode"":""use"",""when"":""valued"",""do"":""avg"",""weight"":""35"",""boosts"":[[""viz=heat"",20,""On a heat grid cell, comparing against the rest of the grid spots hot and cold cells""]]}",on:shape:mark
+similar,behavior,Compare,Find the 5 most like this,"The nearest five on the same axes, lit up","{""mode"":""use"",""when"":""dots"",""do"":""similar"",""weight"":""30"",""boosts"":[[""viz=scatter|bubble|strip|dotmap"",30,""Dots invite 'which others are like this one?'""]]}",on:shape:mark
+outliers,behavior,Compare,Light up the outliers,Marks more than two standard deviations from the mean (or the three most extreme),"{""mode"":""use"",""when"":""valued"",""do"":""outliers"",""weight"":""20""}",on:shape:mark
+why,behavior,Explain,Why this number?,"How it was computed: which rows, which field, which sum or average, which filters","{""mode"":""use"",""when"":""valued"",""do"":""why"",""weight"":""45"",""boosts"":[[""viz=sankey"",15,""A flow's width needs its explanation""],[""synthetic"",15,""Synthetic values: say where they come from""],[""viz=dotmap"",15,""On a dot map, explaining a country's value beats generic similarity""]]}",on:shape:mark
+rows,behavior,Explain,Show the rows behind it,The source rows that make up this mark,"{""mode"":""use"",""when"":""always"",""do"":""rows"",""weight"":""35"",""derpish"":""how many are like it"",""sel_drop"":1}",on:shape:mark|on:shape:value
+lineage,behavior,Explain,Where it comes from,From the source and its licence through every field and filter to this mark,"{""mode"":""use"",""when"":""always"",""do"":""lineage"",""weight"":""25"",""boosts"":[[""synthetic"",20,""Synthetic values: show where they come from""]]}",on:shape:mark|on:shape:value
+holds,behavior,Explain,Held rows and why,Rows the gate held back from this dataset and the reasons,"{""mode"":""use"",""when"":""holds"",""do"":""holds"",""weight"":""20"",""boosts"":[[""holds"",35,""This dataset has held rows: their reasons matter""]]}",on:shape:mark|on:shape:canvas
+note,behavior,Keep,Pin a note here,"A note on this mark, kept in this browser","{""mode"":""use"",""when"":""always"",""do"":""note"",""weight"":""15"",""sel_drop"":1}",on:shape:mark
+copy,behavior,Keep,Copy this value,The value with its label,"{""mode"":""use"",""when"":""valued"",""do"":""copy"",""weight"":""10"",""sel_drop"":1}",on:shape:mark
+ask,behavior,Keep,Copy a question for your AI,"A ready question with the dataset, field sources and this value, for any AI you use","{""mode"":""use"",""when"":""always"",""do"":""ask"",""weight"":""12""}",on:shape:mark|on:shape:value
+puton,behavior,Use,Put on {slot},Place this field on a shelf of the current view,"{""mode"":""use"",""when"":""slotfits&notonslot"",""do"":""puton"",""weight"":""25"",""boosts"":[[""holder=field&slotfits"",25,""On a field chip, placing the field on a shelf is primary; on marks, shelves and links it stays available without taking the big slots""]]}",on:data
+colour,behavior,Use,Colour by {f},Split the current view by this field,"{""mode"":""use"",""when"":""dimfield&hascolour&notoncolour"",""do"":""colour"",""weight"":""30"",""boosts"":[[""holder=field&dimfield"",15,""Colour by it""]]}",on:data
+fieldas,behavior,Use,Show {f} as…,Every view that uses this field,"{""mode"":""use"",""when"":""always"",""do"":""fieldas"",""weight"":""25""}",on:data
+describe,behavior,Explain,Describe {f},"Range, average, distinct values, top values, unit, source and whether it is synthetic","{""mode"":""use"",""when"":""always"",""do"":""describe"",""weight"":""35""}",on:data
+spread,behavior,Explain,Show how {f} spreads,"Every row as a dot, one line per group","{""mode"":""use"",""when"":""measurefield"",""do"":""spread"",""weight"":""25"",""boosts"":[[""holder=field&measurefield"",20,""A measure's first question is how it spreads""]]}",on:data
+pick,behavior,Filter,Filter {f}…,Tick the values to keep,"{""mode"":""use"",""when"":""dimfield"",""do"":""pick"",""weight"":""30"",""boosts"":[[""holder=field&dimfield"",25,""A dimension is filtered more than anything else""]]}",on:data
+fnumbers,behavior,Explain,Show the numbers by {f},A table of the main measure by this field,"{""mode"":""use"",""when"":""dimfield"",""do"":""fnumbers"",""weight"":""15""}",on:data
+swap,behavior,View,Swap the axes,Columns become rows and rows become columns,"{""mode"":""use"",""when"":""swappable"",""do"":""swap"",""weight"":""20""}",on:shape:canvas
+numbers,behavior,View,Show the numbers,The table behind the current view,"{""mode"":""use"",""when"":""nottable"",""do"":""numbers"",""weight"":""20""}",on:shape:canvas
+coutliers,behavior,Compare,Light up the outliers,Marks far from the rest,"{""mode"":""use"",""when"":""hasmarks"",""do"":""outliers"",""weight"":""20""}",on:shape:canvas
+clear,behavior,Filter,Clear filters,Show every row again,"{""mode"":""use"",""when"":""filters"",""do"":""clear"",""weight"":""60"",""boosts"":[[""filters"",20,""Once filtered, the way back is close at hand""]]}",on:shape:canvas
+cunhl,behavior,Filter,Stop highlighting,Bring every mark back,"{""mode"":""use"",""when"":""lit"",""do"":""unhighlight"",""weight"":""60""}",on:shape:canvas
+clearnotes,behavior,Keep,Clear the notes on this view,Take every pinned note off this view,"{""mode"":""use"",""when"":""notes"",""do"":""clearnotes"",""weight"":""15""}",on:shape:canvas
+csv,behavior,Keep,Download the rows,The rows behind the current view as CSV,"{""mode"":""use"",""when"":""always"",""do"":""csv"",""weight"":""12"",""boosts"":[[""viz=table"",25,""On a table, downloading the rows is the natural next step""]]}",on:shape:canvas
+fold,behavior,View,Give the view the whole screen,Fold the panel to a rail,"{""mode"":""use"",""when"":""always"",""do"":""fold"",""weight"":""10""}",on:shape:canvas
+pct,behavior,Compare,Percent of the total,"Every mark on screen as a share of the whole, with this one marked","{""mode"":""use"",""when"":""valued"",""do"":""pct"",""weight"":""30"",""boosts"":[[""viz=bar"",20,""Bars of a whole are read as shares""]]}",on:shape:mark
+rank,behavior,Compare,Rank among the rest,"Where this mark stands, top to bottom, with its neighbours","{""mode"":""use"",""when"":""valued"",""do"":""rank"",""weight"":""25""}",on:shape:mark
+running,behavior,Compare,Running total up to here,"Adds the marks up in order, left to right, and says where this one lands","{""mode"":""use"",""when"":""valued&ordered"",""do"":""running"",""weight"":""10""}",on:shape:mark
+diffprev,behavior,Compare,Difference from the one before,This mark against the mark just before it in order,"{""mode"":""use"",""when"":""valued&ordered"",""do"":""diffprev"",""weight"":""14"",""boosts"":[[""viz=line|area"",30,""Lines are read as change, so the step from the one before is the next question""]]}",on:shape:mark
+movavg,behavior,Compare,Smooth it: moving average of 3,"Each mark averaged with its two neighbours, to see the trend under the noise","{""mode"":""use"",""when"":""valued&ordered"",""do"":""movavg"",""weight"":""8"",""boosts"":[[""viz=line|area"",15,""Noisy lines get smoothed""]]}",on:shape:mark
+cluster,behavior,Compare,Sort the dots into 3 clusters,Groups the dots that sit together (k-means on what is on screen) and colours them,"{""mode"":""use"",""when"":""dots"",""do"":""cluster"",""weight"":""12"",""boosts"":[[""viz=scatter|bubble|strip"",15,""Clumps of dots get named""]]}",on:shape:mark
+explainchg,behavior,Explain,What moved {v} since the last {t}?,Splits the change into the parts one level down and ranks them by how much each moved it,"{""mode"":""use"",""when"":""hastime&filt&nextdim"",""do"":""explainchg"",""weight"":""18"",""boosts"":[[""viz=line|area"",40,""Change over time: what moved it is the usual follow-up (Power BI's 'explain the increase')""]]}",on:shape:mark
+forecast,behavior,Explain,Forecast the next {t},"A straight-line forecast from every period so far, with how far off the line has been","{""mode"":""use"",""when"":""hastime&filt"",""do"":""forecast"",""weight"":""14"",""boosts"":[[""viz=line|area"",35,""A line over time invites 'and next?'""]]}",on:shape:mark
+top,behavior,Filter,Keep the top 10 marks,Keeps the ten biggest marks on this view,"{""mode"":""use"",""when"":""valued"",""do"":""top"",""weight"":""14"",""sel_drop"":1,""boosts"":[[""viz=bar"",20,""Ranked bars: the top ten is a common cut""]]}",on:shape:mark
+bottom,behavior,Filter,Keep the bottom 10 marks,Keeps the ten smallest marks on this view,"{""mode"":""use"",""when"":""valued"",""do"":""bottom"",""weight"":""6"",""sel_drop"":1}",on:shape:mark
+refavg,behavior,View,Add an average line,A line at the average of the marks on screen,"{""mode"":""use"",""when"":""valued&axis"",""do"":""refavg"",""weight"":""16""}",on:shape:mark
+refmed,behavior,View,Add a median line,A line at the middle value,"{""mode"":""use"",""when"":""valued&axis"",""do"":""refmed"",""weight"":""8""}",on:shape:mark
+band,behavior,View,Shade the middle half,Shades from the lower quarter to the upper quarter,"{""mode"":""use"",""when"":""valued&axis"",""do"":""band"",""weight"":""6""}",on:shape:mark
+labels,behavior,View,Show value labels,Writes each mark's value on it,"{""mode"":""use"",""when"":""valued"",""do"":""labels"",""weight"":""12""}",on:shape:mark
+trend,behavior,View,Add a trend line,"A straight line through the dots, with how well it fits","{""mode"":""use"",""when"":""dots"",""do"":""trend"",""weight"":""14"",""boosts"":[[""viz=scatter|bubble"",30,""Two measures: is there a relationship?""]]}",on:shape:mark
+copyrow,behavior,Keep,Copy its rows as CSV,"The rows behind this mark, ready to paste","{""mode"":""use"",""when"":""always"",""do"":""copyrow"",""weight"":""5"",""sel_drop"":1,""boosts"":[[""viz=table"",35,""A table is often copied out: copying its rows as CSV belongs near the top""]]}",on:shape:mark
+svg,behavior,Keep,Save the view as a picture,Downloads the view as an SVG picture,"{""mode"":""use"",""when"":""always"",""do"":""svg"",""weight"":""4""}",on:shape:mark
+topf,behavior,Filter,Top 10 {f} by the measure,Keeps the ten values of this field with the biggest total,"{""mode"":""use"",""when"":""dimfield&hasmeasure"",""do"":""topf"",""weight"":""12"",""sel_drop"":1}",on:data
+copyf,behavior,Keep,Copy what {f} means,"The field's name, meaning, source and kind, ready to paste","{""mode"":""use"",""when"":""always"",""do"":""copyf"",""weight"":""5""}",on:data
+clrshelf,behavior,Use,Take everything off {slot},Empties this shelf; required shelves refill with the next best field,"{""mode"":""both"",""when"":""shelffull"",""do"":""clrshelf"",""weight"":""40"",""boosts"":[[""holder=shelf"",20,""On a shelf, clearing the shelf is a primary shelf action""]]}",on:shape:shelf
+swapshelf,behavior,Use,Swap the axes,Columns and rows trade places,"{""mode"":""both"",""when"":""swappable"",""do"":""swap"",""weight"":""25"",""boosts"":[[""holder=shelf"",25,""On a swappable shelf, swapping the axes is a primary shelf action""]]}",on:shape:shelf
+ctrend,behavior,View,Add a trend line,A straight line through the dots,"{""mode"":""use"",""when"":""dots"",""do"":""trend"",""weight"":""12"",""boosts"":[[""viz=scatter|bubble"",30,""Two measures: is there a relationship?""]]}",on:shape:canvas
+cavg,behavior,View,Add an average line,A line at the average of the marks,"{""mode"":""use"",""when"":""axis"",""do"":""refavg"",""weight"":""12"",""boosts"":[[""viz=bar"",20,""On a bar chart, an average line anchors the comparison""]]}",on:shape:canvas
+clabels,behavior,View,Show value labels,Writes each value on its mark,"{""mode"":""use"",""when"":""always"",""do"":""labels"",""weight"":""10""}",on:shape:canvas
+csortname,behavior,View,Sort by name,Orders the bars A to Z,"{""mode"":""use"",""when"":""sortable&notname"",""do"":""sortname"",""weight"":""10"",""boosts"":[[""viz=bar"",15,""Bars with names people look up read best A to Z""]]}",on:shape:canvas
+csortsmall,behavior,View,Sort smallest first,"Orders the bars by value, smallest first","{""mode"":""use"",""when"":""sortable&notsmall"",""do"":""sortsmall"",""weight"":""8""}",on:shape:canvas
+csortbig,behavior,View,Sort biggest first,"Orders the bars by value, biggest first (the default)","{""mode"":""use"",""when"":""sortable&notbig"",""do"":""sortbig"",""weight"":""14""}",on:shape:canvas
+cplay,behavior,View,Play through the {ts},Steps through every period,"{""mode"":""use"",""when"":""numtime"",""do"":""play"",""weight"":""14"",""boosts"":[[""numtime"",15,""Years can be played""]]}",on:shape:canvas
+cpct,behavior,Compare,Percent of the total for every mark,Every mark as a share of the whole,"{""mode"":""use"",""when"":""always"",""do"":""pct"",""weight"":""10"",""boosts"":[[""viz=sankey|treemap|sunburst|tree"",20,""On flow and part-to-whole views, every mark as a share of the total fits the view""]]}",on:shape:canvas
+crank,behavior,Compare,Rank every mark,Every mark from top to bottom,"{""mode"":""use"",""when"":""always"",""do"":""rank"",""weight"":""8""}",on:shape:canvas
+ccluster,behavior,Compare,Sort the dots into 3 clusters,Groups dots that sit together,"{""mode"":""use"",""when"":""dots"",""do"":""cluster"",""weight"":""10""}",on:shape:canvas
+csvg,behavior,Keep,Save the view as a picture,Downloads the view as an SVG picture,"{""mode"":""use"",""when"":""always"",""do"":""svg"",""weight"":""5""}",on:shape:canvas
+clearov,behavior,View,Take off the added lines and labels,"Removes reference lines, trend lines, labels and clusters","{""mode"":""use"",""when"":""overlays"",""do"":""clearov"",""weight"":""55"",""boosts"":[[""overlays"",25,""After adding lines, taking them off""]]}",on:shape:canvas
+mode2,behavior,Suite,Edit the suite itself (E),"Switch to edit mode: rename, group, hide and give keys to the pieces of the suite","{""mode"":""use"",""when"":""always"",""do"":""mode"",""weight"":""3""}",on:shape:canvas
+rename,behavior,Arrange,Rename {f}…,"Your own name for it, in this browser; the source name stays in its lineage","{""mode"":""edit"",""when"":""always"",""do"":""rename"",""weight"":""30"",""direct"":1,""boosts"":[[""holder=field"",20,""On a field chip, renaming it is the first edit people reach for""]]}",on:data
+folder,behavior,Arrange,Put {f} in a folder…,Folders sit at the top of the Fields pane,"{""mode"":""edit"",""when"":""always"",""do"":""folder"",""weight"":""40""}",on:data
+pinf,behavior,Arrange,Pin {f} to the top,Keeps it first in the Fields pane,"{""mode"":""edit"",""when"":""notpinned"",""do"":""pinf"",""weight"":""30""}",on:data
+unpinf,behavior,Arrange,Unpin {f},,"{""mode"":""edit"",""when"":""pinned"",""do"":""unpinf"",""weight"":""30""}",on:data
+hidef,behavior,Arrange,Hide {f},Hidden from the Fields pane while you use the suite; still in the data,"{""mode"":""edit"",""when"":""nothidden"",""do"":""hidef"",""weight"":""25"",""direct"":1}",on:data
+showf,behavior,Arrange,Show {f} again,,"{""mode"":""edit"",""when"":""hidden"",""do"":""showf"",""weight"":""45""}",on:data
+keyf,behavior,Keys,Give {f} a key…,Press that key while using the suite and it lands on the view,"{""mode"":""edit"",""when"":""always"",""do"":""keyf"",""weight"":""35""}",on:data
+unkeyf,behavior,Keys,Take {f}'s key away,,"{""mode"":""edit"",""when"":""haskey"",""do"":""unkeyf"",""weight"":""30""}",on:data
+resetf,behavior,Arrange,Undo my edits to {f},,"{""mode"":""edit"",""when"":""edited"",""do"":""resetf"",""weight"":""20""}",on:data
+retitle,behavior,Arrange,Rename this view's title…,Your own question at the top of the view,"{""mode"":""edit"",""when"":""always"",""do"":""retitle"",""weight"":""40""}",on:shape:canvas
+nubsc,behavior,Arrange,What the nubs show…,Shape and colour are two clues; pick which shows the kind and which the origin,"{""mode"":""edit"",""when"":""always"",""do"":""nubsc"",""weight"":""30""}",on:shape:canvas
+keys,behavior,Keys,Show my keys,Every key you gave a field,"{""mode"":""edit"",""when"":""anykey"",""do"":""keys"",""weight"":""30""}",on:shape:canvas
+unhideall,behavior,Arrange,Show every hidden field,,"{""mode"":""edit"",""when"":""anyhidden"",""do"":""unhideall"",""weight"":""30""}",on:shape:canvas
+resetall,behavior,Arrange,Undo every edit in this dataset,,"{""mode"":""edit"",""when"":""anyedit"",""do"":""resetall"",""weight"":""10""}",on:shape:canvas
+modeback,behavior,Suite,Back to using the data (E),,"{""mode"":""edit"",""when"":""always"",""do"":""mode"",""weight"":""45""}",on:shape:canvas
+menuhide,behavior,Arrange,Hide {m} from the menu,"The Reset item (Ctrl+0) always stays, as the anchor","{""mode"":""edit"",""when"":""always"",""do"":""menuhide"",""weight"":""40""}",on:shape:menu
+menuleft,behavior,Arrange,Move {m} left,,"{""mode"":""edit"",""when"":""always"",""do"":""menuleft"",""weight"":""30""}",on:shape:menu
+menushow,behavior,Arrange,Show every hidden menu again,,"{""mode"":""edit"",""when"":""menuhidden"",""do"":""menushow"",""weight"":""30""}",on:shape:menu
+smoothmore,behavior,Tune,Smooth more (window {k+2}),The moving average reaches further: more marks on each side,"{""mode"":""use"",""when"":""always"",""do"":""fnvar"",""weight"":""30"",""boosts"":[[""fn:smooth"",10,""Right after smoothing, people tune how much""]]}",on:fn:smooth
+smoothless,behavior,Tune,Smooth less (window {k-2}),The moving average reaches less far,"{""mode"":""use"",""when"":""kbig"",""do"":""fnvar"",""weight"":""22""}",on:fn:smooth
+clustmore,behavior,Tune,One more cluster ({k+1}),Splits the dots into one more group,"{""mode"":""use"",""when"":""always"",""do"":""fnvar"",""weight"":""30"",""boosts"":[[""fn:cluster"",10,""Right after clustering, people try another count""]]}",on:fn:cluster
+clustless,behavior,Tune,One fewer cluster ({k-1}),Merges the dots into one fewer group,"{""mode"":""use"",""when"":""kbig"",""do"":""fnvar"",""weight"":""22""}",on:fn:cluster
+fnoff,behavior,Tune,Take off the {fn},Removes just this added line or grouping,"{""mode"":""use"",""when"":""always"",""do"":""fnoff"",""weight"":""26""}",on:fn:*
+gkeys,behavior,Group,Make {g} a keyboard (keys 1 to {n}),"Every field in the folder gets a number key, in order, like keys on a keyboard","{""mode"":""edit"",""when"":""always"",""do"":""gkeys"",""weight"":""45""}",on:group
+gput,behavior,Group,Put all of {g} on the view,Each field in the folder goes to the shelf that takes it,"{""mode"":""both"",""when"":""always"",""do"":""gput"",""weight"":""28""}",on:group
+gtable,behavior,Group,Show {g} side by side as numbers,A table with every field in the folder,"{""mode"":""use"",""when"":""always"",""do"":""gtable"",""weight"":""18""}",on:group
+gungroup,behavior,Group,Ungroup {g},The fields go back to their usual places,"{""mode"":""edit"",""when"":""always"",""do"":""gungroup"",""weight"":""20""}",on:group
+lnkflow,behavior,Connection,Show this connection as a flow,"From the bigger field to the one inside it, as bands","{""mode"":""use"",""when"":""derived"",""do"":""lnkflow"",""weight"":""40"",""boosts"":[[""holder=link"",20,""On a semantic connection, showing it as a flow comes first""]]}",on:shape:link
+lnkhow,behavior,Connection,How was this connection found?,What in the rows says the one sits inside the other,"{""mode"":""both"",""when"":""derived"",""do"":""lnkhow"",""weight"":""30"",""boosts"":[[""holder=link"",20,""On a semantic connection, how it was found belongs in the big three""]]}",on:shape:link
+lnkdrill,behavior,Connection,Drill from one into the other here,Bars of the bigger field; picking one opens the field inside it,"{""mode"":""use"",""when"":""derived"",""do"":""lnkdrill"",""weight"":""25"",""boosts"":[[""holder=link"",20,""On a semantic connection, drilling along it belongs in the big three""]]}",on:shape:link
+hdown,behavior,Explore,Drill down to {next},The next level of the hierarchy takes this field’s place on the view (a mark keeps only its own value),"{""mode"":""use"",""when"":""hdown"",""do"":""hdown"",""weight"":""52"",""boosts"":[[""hdown"",20,""A field with a level below it: drilling down is the usual next step""]]}",on:shape:mark|on:shape:shelf|on:shape:hier
+hup,behavior,Explore,Drill up to {up},The level above takes this field’s place and its filter comes off,"{""mode"":""use"",""when"":""hup"",""do"":""hup"",""weight"":""48""}",on:shape:mark|on:shape:shelf|on:shape:hier
+hputon,behavior,Hierarchy,Put {h} on the view,The top level of the hierarchy goes on the view,"{""mode"":""both"",""when"":""always"",""do"":""hputon"",""weight"":""30""}",on:shape:hier
+hierdel,behavior,Hierarchy,Ungroup the hierarchy {h},The levels go back to being plain fields,"{""mode"":""edit"",""when"":""always"",""do"":""hierdel"",""weight"":""20""}",on:shape:hier
+setadd,behavior,Sets,Add {v} to {set},Flips this value into the set; every view that uses the set follows,"{""mode"":""use"",""when"":""setout"",""do"":""setadd"",""weight"":""34""}",on:sem:setmark
+setdrop,behavior,Sets,Take {v} out of {set},Flips this value out of the set,"{""mode"":""use"",""when"":""setin"",""do"":""setdrop"",""weight"":""34""}",on:sem:setmark
+paramset,behavior,Parameter,Set {p}…,"A control for the value; calculations, sets and filters that use it follow","{""mode"":""use"",""when"":""always"",""do"":""paramset"",""weight"":""50""}",on:shape:param
+paramreset,behavior,Parameter,Put {p} back to {pdef},The value the model ships with,"{""mode"":""use"",""when"":""pchanged"",""do"":""paramreset"",""weight"":""30""}",on:shape:param
+paramedit,behavior,Parameter,Change {p}’s range and default…,"Type, default, smallest, biggest, step and the list of values","{""mode"":""edit"",""when"":""always"",""do"":""paramedit"",""weight"":""45""}",on:shape:param
+paramdel,behavior,Parameter,Delete {p},Calculations that use it will say so,"{""mode"":""edit"",""when"":""always"",""do"":""semdel"",""weight"":""10""}",on:shape:param
+mfon,behavior,Filter,Switch on {mf},"A filter the model already holds, switched on for every view","{""mode"":""use"",""when"":""mfoff"",""do"":""mfon"",""weight"":""45""}",on:shape:mfilter
+mfoff,behavior,Filter,Switch off {mf},,"{""mode"":""use"",""when"":""mfon"",""do"":""mfoff"",""weight"":""45""}",on:shape:mfilter
+mfctx,behavior,Filter,Make {mf} a context filter,"Applied before sets, Top N and FIXED, so they are worked out among what is left","{""mode"":""edit"",""when"":""notctx"",""do"":""mfctx"",""weight"":""25""}",on:shape:mfilter
+mfplain,behavior,Filter,Make {mf} an ordinary filter,"Applied after sets and FIXED, like a filter on the view","{""mode"":""edit"",""when"":""isctx"",""do"":""mfplain"",""weight"":""25""}",on:shape:mfilter
+mfdel,behavior,Filter,Delete {mf},,"{""mode"":""edit"",""when"":""notsrcship"",""do"":""semdel"",""weight"":""10""}",on:shape:mfilter
+viewas,behavior,Security,View as a role…,"Row-level security, previewed: see the rows and fields a role would see","{""mode"":""use"",""when"":""always"",""do"":""viewas"",""weight"":""14""}",on:shape:canvas
+viewasoff,behavior,Security,Stop viewing as {role},Back to every row,"{""mode"":""use"",""when"":""rls"",""do"":""viewasoff"",""weight"":""60"",""boosts"":[[""rls"",25,""While viewing as a role, the way back is close at hand""]]}",on:shape:canvas
+lov,behavior,Filter,Pick from every value of {f}…,The whole list of values with search and wildcards (* and ?); values your other filters leave out are left out here too,"{""mode"":""use"",""when"":""dimfield"",""do"":""lov"",""weight"":""30""}",on:data
+trace,behavior,Explain,Trace {f} back to its source,"Every field and table it is made from, down to the source, with who certified what","{""mode"":""both"",""when"":""always"",""do"":""trace"",""weight"":""22""}",on:data
+uses,behavior,Explain,What uses {f}?,"Calculations, sets, filters, hierarchies and the view that depend on it","{""mode"":""both"",""when"":""always"",""do"":""uses"",""weight"":""14""}",on:data
+bring,behavior,Related,Bring {f} into this view,"Matched on the relationship’s keys and added up to them first, so nothing counts twice","{""mode"":""both"",""when"":""always"",""do"":""bring"",""weight"":""50""}",on:shape:relfield
+relhow,behavior,Relationship,How {r} matches,"The keys, the declared and detected cardinality, and how many keys find a partner","{""mode"":""both"",""when"":""always"",""do"":""relhow"",""weight"":""40""}",on:shape:relation
+relfan,behavior,Relationship,Would a plain join count rows twice?,A plain join next to the relationship: what each would add up to,"{""mode"":""both"",""when"":""always"",""do"":""relfan"",""weight"":""35""}",on:shape:relation
+relopen,behavior,Relationship,Open {other},Switch to the other table,"{""mode"":""use"",""when"":""always"",""do"":""relopen"",""weight"":""20""}",on:shape:relation
+relcard,behavior,Relationship,Set how {r} matches (one or many)…,"Declare one to one, one to many, many to one or many to many; the suite checks it against the rows","{""mode"":""edit"",""when"":""always"",""do"":""relcard"",""weight"":""40""}",on:shape:relation
+newcalc,behavior,Create,New calculated field…,"A formula with fields, functions, IF and CASE, totals and fixed levels of detail","{""mode"":""edit"",""when"":""always"",""do"":""newcalc"",""weight"":""45"",""direct"":1}",on:shape:canvas
+calcfrom,behavior,Create,Calculated field from {f}…,A formula that starts with this field,"{""mode"":""edit"",""when"":""always"",""do"":""newcalc"",""weight"":""30"",""direct"":1}",on:data
+calcedit,behavior,Calculation,Edit the formula of {f}…,The formula editor with its live preview,"{""mode"":""edit"",""when"":""always"",""do"":""calcedit"",""weight"":""60"",""boosts"":[[""iscalc"",15,""A calculation is opened to change its formula""]]}",on:data:calc
+calcdup,behavior,Calculation,Duplicate {f},A copy to change without breaking the first,"{""mode"":""edit"",""when"":""always"",""do"":""calcdup"",""weight"":""12""}",on:data:calc
+semdel,behavior,Calculation,Delete {f},Anything that uses it will say so,"{""mode"":""edit"",""when"":""always"",""do"":""semdel"",""weight"":""10""}",on:data:calc|on:data:set|on:data:bin|on:data:group
+newbin,behavior,Create,Bins of {f}…,"Bands of equal size, as a new dimension with its own little graph","{""mode"":""edit"",""when"":""measurefield"",""do"":""newbin"",""weight"":""30""}",on:data
+newgroup,behavior,Create,Group {f}’s values…,"Values put together under one name, as a new dimension","{""mode"":""edit"",""when"":""dimfield"",""do"":""newgroup"",""weight"":""30"",""direct"":1,""boosts"":[[""dimfield"",5,""Dimensions get grouped""]]}",on:data
+groupmarks,behavior,Create,Group marks on the view…,The marks you lit or picked become one group,"{""mode"":""edit"",""when"":""filtmarks"",""do"":""groupmarks"",""weight"":""30""}",on:shape:canvas
+groupedit,behavior,Group,Change the groups of {f}…,,"{""mode"":""edit"",""when"":""always"",""do"":""groupedit"",""weight"":""40""}",on:data:group
+newset,behavior,Create,Set of {f}…,"In or out: picked by hand, the top N by a measure, or a condition","{""mode"":""edit"",""when"":""dimfield"",""do"":""newset"",""weight"":""28""}",on:data
+setedit,behavior,Sets,Change who is in {f}…,,"{""mode"":""edit"",""when"":""always"",""do"":""setedit"",""weight"":""40""}",on:data:set
+combset,behavior,Sets,Combine {f} with another set…,"In both, in either, or in the first and not the second","{""mode"":""edit"",""when"":""always"",""do"":""combset"",""weight"":""30""}",on:data:set
+binedit,behavior,Bins,Change the size of {f}…,,"{""mode"":""edit"",""when"":""always"",""do"":""binedit"",""weight"":""40""}",on:data:bin
+newhier,behavior,Create,Start a hierarchy with {f}…,Levels to drill up and down on every view,"{""mode"":""edit"",""when"":""dimfield&nohier"",""do"":""newhier"",""weight"":""26""}",on:data
+hieradd,behavior,Hierarchy,Add {f} to a hierarchy…,,"{""mode"":""edit"",""when"":""dimfield&nohier&anyhier"",""do"":""hieradd"",""weight"":""24""}",on:data
+hierout,behavior,Hierarchy,Take {f} out of its hierarchy,,"{""mode"":""edit"",""when"":""inhier"",""do"":""hierout"",""weight"":""18""}",on:data
+newparam,behavior,Create,New parameter…,"A value the reader can change, for calculations, sets and filters","{""mode"":""edit"",""when"":""always"",""do"":""newparam"",""weight"":""30"",""direct"":1}",on:shape:canvas
+paramfrom,behavior,Create,Parameter from {f}…,A parameter with this field’s range or its list of values,"{""mode"":""edit"",""when"":""always"",""do"":""paramfrom"",""weight"":""12"",""direct"":1}",on:data
+newfilter,behavior,Create,New filter in the model…,"A predefined condition, a context filter or a data source filter","{""mode"":""edit"",""when"":""always"",""do"":""newfilter"",""weight"":""24""}",on:shape:canvas
+alias,behavior,Arrange,Aliases for {f}’s values…,Your own name for each value; the data keeps its own,"{""mode"":""edit"",""when"":""dimfield"",""do"":""alias"",""weight"":""28""}",on:data
+fmt,behavior,Defaults,Default number format of {f}…,"How its numbers read on every view: axes, labels and hover","{""mode"":""edit"",""when"":""measurefield"",""do"":""fmt"",""weight"":""30"",""boosts"":[[""measurefield"",8,""A measure first gets its number format""]]}",on:data
+aggdef,behavior,Defaults,Default aggregation of {f}…,How it adds up when rows meet in one mark,"{""mode"":""edit"",""when"":""measurefield"",""do"":""aggdef"",""weight"":""28"",""direct"":1}",on:data
+meaning,behavior,Arrange,Meaning and synonyms of {f}…,What it means and the other words people search for,"{""mode"":""edit"",""when"":""always"",""do"":""meaning"",""weight"":""26""}",on:data
+otype,behavior,Arrange,Object type of {f}…,"Dimension, detail (of another field) or measure","{""mode"":""edit"",""when"":""always"",""do"":""otype"",""weight"":""18""}",on:data
+certify,behavior,Trust,Certify {f},A badge that says someone checked it,"{""mode"":""edit"",""when"":""notcert"",""do"":""certify"",""weight"":""14""}",on:data
+uncertify,behavior,Trust,Take the certification off {f},,"{""mode"":""edit"",""when"":""cert"",""do"":""uncertify"",""weight"":""14""}",on:data
+replace,behavior,Arrange,Replace {f} everywhere with…,"Every formula, set, bin, group, hierarchy, shelf and filter that uses it moves to the other field","{""mode"":""edit"",""when"":""always"",""do"":""replace"",""weight"":""16""}",on:data
+selkeep,behavior,Selection,Keep only the {sn} selected,Filter every view to just the selected marks,"{""mode"":""use"",""when"":""selmarks"",""do"":""selkeep"",""weight"":""75""}",on:shape:selection
+selleave,behavior,Selection,Leave out the {sn} selected,Drop the selected marks from every view,"{""mode"":""use"",""when"":""selmarks"",""do"":""selleave"",""weight"":""60""}",on:shape:selection
+selgroup,behavior,Selection,Group the {sn} selected…,"Make them one value, named by you, in every view","{""mode"":""use"",""when"":""selfield1"",""do"":""selgroup"",""weight"":""55""}",on:shape:selection
+seldetails,behavior,Selection,Show details of the {sn} selected,"The rows behind the selected marks, in a sortable table you can download","{""mode"":""use"",""when"":""selmarks"",""do"":""seldetails"",""weight"":""65""}",on:shape:selection
+selsum,behavior,Selection,Add up the {sn} selected,"Total, average, smallest, largest and their share of the view","{""mode"":""use"",""when"":""selnumeric"",""do"":""selsum"",""weight"":""40""}",on:shape:selection
+seldim,behavior,Selection,Dim everything but the selection,Keeps the selection at full strength and fades the rest,"{""mode"":""use"",""when"":""selmarks"",""do"":""seldim"",""weight"":""25""}",on:shape:selection
+selinvert,behavior,Selection,Select the others instead,Swap the selection for every other mark,"{""mode"":""use"",""when"":""selmarks"",""do"":""selinvert"",""weight"":""18""}",on:shape:selection
+selcopy,behavior,Selection,Copy the selected rows as CSV,"The rows behind the selection, ready to paste","{""mode"":""use"",""when"":""selmarks"",""do"":""selcopy"",""weight"":""12""}",on:shape:selection
+fsput,behavior,Selection,Put all {sn} selected on the view,Each selected field goes to the shelf that takes it,"{""mode"":""use"",""when"":""selfields"",""do"":""fsput"",""weight"":""70""}",on:shape:selection
+showme,behavior,Selection,Show the {sn} selected as…,"Show Me: every view that takes all of them, best fit first","{""mode"":""use"",""when"":""selfields"",""do"":""showme"",""weight"":""72""}",on:shape:selection
+fstable,behavior,Selection,Show the {sn} selected side by side as numbers,A table with the selected fields,"{""mode"":""use"",""when"":""selfields"",""do"":""fstable"",""weight"":""30""}",on:shape:selection
+fsquery,behavior,Selection,Add the {sn} selected to the query,They become result objects in the query panel,"{""mode"":""use"",""when"":""selfields"",""do"":""fsquery"",""weight"":""35""}",on:shape:selection
+fsquick,behavior,Selection,Make quick filters of the {sn} selected,"A list, slider or date range beside the view for each","{""mode"":""use"",""when"":""selfields"",""do"":""fsquick"",""weight"":""30""}",on:shape:selection
+fsfolder,behavior,Selection,Put the {sn} selected in a folder…,Folders sit at the top of the Fields pane,"{""mode"":""edit"",""when"":""selfields"",""do"":""fsfolder"",""weight"":""60""}",on:shape:selection
+fsclear,behavior,Selection,Clear the selection,Unselect every field and mark,"{""mode"":""both"",""when"":""selhas"",""do"":""fsclear"",""weight"":""20""}",on:shape:selection|on:shape:canvas
+searchbox,behavior,Find,"Search fields, values, views and actions…",One box over every object and value (Ctrl+K),"{""mode"":""both"",""when"":""always"",""do"":""searchbox"",""weight"":""14""}",on:shape:canvas
+keyshelp,behavior,Find,Show every key,"The keys, from rows/keys.csv","{""mode"":""both"",""when"":""always"",""do"":""keyshelp"",""weight"":""6""}",on:shape:canvas
+fdialog,behavior,Filter,Open the filter dialog for {f}…,"General, Condition and Top tabs, with a live row count","{""mode"":""use"",""when"":""isdialog"",""do"":""fdialog"",""weight"":""32""}",on:data
+qf_list,behavior,Quick filter,Quick filter: {f} as a list,Tick values beside the view,"{""mode"":""both"",""when"":""qk_list"",""do"":""qfadd"",""weight"":""20""}",on:data
+qf_range,behavior,Quick filter,Quick filter: {f} as a range slider,Two sliders beside the view,"{""mode"":""both"",""when"":""qk_range"",""do"":""qfadd"",""weight"":""20""}",on:data
+qf_date,behavior,Quick filter,Quick filter: {f} as a date range,From and until beside the view,"{""mode"":""both"",""when"":""qk_date"",""do"":""qfadd"",""weight"":""20""}",on:data
+qf_wild,behavior,Quick filter,Quick filter: {f} as a wildcard,Type a pattern beside the view,"{""mode"":""both"",""when"":""qk_wild"",""do"":""qfadd"",""weight"":""20""}",on:data
+qf_topn,behavior,Quick filter,Quick filter: {f} as a top N,"The N biggest by a measure, beside the view","{""mode"":""both"",""when"":""qk_topn"",""do"":""qfadd"",""weight"":""20""}",on:data
+qfoff,behavior,Quick filter,Take {f} off the quick filters,Removes the card beside the view and its filter,"{""mode"":""use"",""when"":""isqf"",""do"":""qfoff"",""weight"":""35""}",on:data
+qfreset,behavior,Quick filter,Reset this quick filter,Keep everything again,"{""mode"":""use"",""when"":""always"",""do"":""qfreset"",""weight"":""50""}",on:shape:quick
+fedit,behavior,Filter,Edit this filter…,Reopen it in the filter dialog,"{""mode"":""use"",""when"":""editable"",""do"":""fedit"",""weight"":""60""}",on:shape:filter
+fremove,behavior,Filter,Take this filter off,Show those rows again,"{""mode"":""use"",""when"":""always"",""do"":""fremove"",""weight"":""55""}",on:shape:filter
+finvert,behavior,Filter,Turn it around: keep becomes leave out,Swap the kept and the dropped values,"{""mode"":""use"",""when"":""invertible"",""do"":""finvert"",""weight"":""30""}",on:shape:filter
+fqf,behavior,Filter,Show it as a quick filter,A control beside the view that sets this same filter,"{""mode"":""use"",""when"":""qfable"",""do"":""fqf"",""weight"":""35""}",on:shape:filter
+fclearf,behavior,Filter,Take off every filter on {f},,"{""mode"":""use"",""when"":""hasfilter"",""do"":""fclearf"",""weight"":""20""}",on:data
+qpanel,behavior,Query,Open the query panel,"Result objects, query filters, scope of analysis, Run","{""mode"":""use"",""when"":""always"",""do"":""qpanel"",""weight"":""10""}",on:shape:canvas
+qadd,behavior,Query,Add {f} to the query,It becomes a result object,"{""mode"":""use"",""when"":""qnot"",""do"":""qadd"",""weight"":""22""}",on:data
+qfromview,behavior,Query,Make this view a query,"Its fields become result objects, its filters query filters","{""mode"":""use"",""when"":""always"",""do"":""qfromview"",""weight"":""8""}",on:shape:canvas
+qrun,behavior,Query,Run the query,Fills the view with the query’s result and counts the rows,"{""mode"":""use"",""when"":""qhas"",""do"":""qrun"",""weight"":""28""}",on:shape:canvas
+qdrop,behavior,Query,Take {f} out of the query,,"{""mode"":""use"",""when"":""always"",""do"":""qdrop"",""weight"":""50""}",on:shape:qobj
+qscope,behavior,Query,Move {f} to the scope of analysis,Kept ready for drilling without being in the result,"{""mode"":""use"",""when"":""always"",""do"":""qscope"",""weight"":""30""}",on:shape:qobj
+qfilter,behavior,Query,Filter {f} in the query…,"A query filter, applied before the data loads","{""mode"":""use"",""when"":""always"",""do"":""qfilter"",""weight"":""35""}",on:shape:qobj
+tc_pct,behavior,Calculate,Show as percent of the total,Every mark becomes its share of the whole; the values themselves change,"{""mode"":""use"",""when"":""tc_pct"",""do"":""calcset"",""weight"":""26"",""boosts"":[[""viz=bar"",10,""Bars are read as shares of the whole""]]}",on:shape:canvas|on:shape:mark|on:data
+tc_running,behavior,Calculate,Show as a running total,Marks added up in order; the values themselves change,"{""mode"":""use"",""when"":""tc_running"",""do"":""calcset"",""weight"":""14""}",on:shape:canvas|on:shape:mark|on:data
+tc_rank,behavior,Calculate,Show as a rank,1 is the biggest; the values themselves change,"{""mode"":""use"",""when"":""tc_rank"",""do"":""calcset"",""weight"":""20""}",on:shape:canvas|on:shape:mark|on:data
+tc_diff,behavior,Calculate,Show as the difference from the one before,Each mark minus the previous; the values themselves change,"{""mode"":""use"",""when"":""tc_diff"",""do"":""calcset"",""weight"":""14"",""boosts"":[[""viz=line|area"",10,""Lines invite the step from the one before""]]}",on:shape:canvas|on:shape:mark|on:data
+tc_pctdiff,behavior,Calculate,Show as percent change from the one before,"Each mark against the previous, in percent","{""mode"":""use"",""when"":""tc_pctdiff"",""do"":""calcset"",""weight"":""14""}",on:shape:canvas|on:shape:mark|on:data
+tc_mavg,behavior,Calculate,Show as a moving average of 3,Each mark averaged with its neighbours; the values themselves change,"{""mode"":""use"",""when"":""tc_mavg"",""do"":""calcset"",""weight"":""12"",""boosts"":[[""viz=line"",8,""Noisy lines get smoothed""]]}",on:shape:canvas|on:shape:mark|on:data
+tc_off,behavior,Calculate,Back to the plain values,Takes the table calculation off the view,"{""mode"":""use"",""when"":""tc_on"",""do"":""calcoff"",""weight"":""58""}",on:shape:canvas|on:shape:mark
+fmtnum,behavior,Format,Number format…,"Whole numbers, decimals, percent, currency, compact","{""mode"":""edit"",""when"":""always"",""do"":""fmtnum"",""weight"":""45""}",on:shape:canvas
+fmtaxis,behavior,Format,Axis range…,Fix the lowest and highest value on the axis,"{""mode"":""edit"",""when"":""always"",""do"":""fmtaxis"",""weight"":""40""}",on:shape:canvas
+fmtcolour,behavior,Format,Colour legend…,Pick a scheme or recolour each value,"{""mode"":""edit"",""when"":""hascolour"",""do"":""fmtcolour"",""weight"":""38""}",on:shape:canvas
+fmttip,behavior,Format,Tooltip text…,Your own hover text with field inserts,"{""mode"":""edit"",""when"":""always"",""do"":""fmttip"",""weight"":""34""}",on:shape:canvas
+fmtreset,behavior,Format,Put every format back,,"{""mode"":""edit"",""when"":""hasformat"",""do"":""fmtreset"",""weight"":""15""}",on:shape:canvas
+viewdata,behavior,Explain,View the rows behind this view,"Every row that feeds the view, sortable, paged, with a download","{""mode"":""use"",""when"":""always"",""do"":""viewdata"",""weight"":""32""}",on:shape:canvas
+png,behavior,Export,Save the view as an image (PNG),A picture with its styles baked in,"{""mode"":""use"",""when"":""always"",""do"":""png"",""weight"":""9""}",on:shape:canvas|on:shape:mark
+pdf,behavior,Export,Print or save as PDF,Opens print with only the view and its title; choose Save as PDF,"{""mode"":""use"",""when"":""always"",""do"":""pdf"",""weight"":""9""}",on:shape:canvas|on:shape:mark
+csvmarks,behavior,Export,Download the numbers as shown (CSV),"The values on the view, after any table calculation","{""mode"":""use"",""when"":""always"",""do"":""csvmarks"",""weight"":""9""}",on:shape:canvas
+mkcombo,behavior,View,Show as a combined chart with two axes,"Bars and a line, each on its own axis","{""mode"":""use"",""when"":""twomeasures"",""do"":""mkcombo"",""weight"":""12""}",on:shape:canvas
+dualsync,behavior,View,Share one axis for both measures,,"{""mode"":""use"",""when"":""sync"",""do"":""dualsync"",""weight"":""16""}",on:shape:canvas
+dualsync2,behavior,View,Give each measure its own axis,,"{""mode"":""use"",""when"":""unsync"",""do"":""dualsync"",""weight"":""16"",""boosts"":[[""viz=combo"",6,""Two measures, two axes""]]}",on:shape:canvas
+mkcross,behavior,View,Show as a crosstab with totals,"Rows nest; subtotals, grand totals and sections are options","{""mode"":""both"",""when"":""canmakecross"",""do"":""mkcross"",""weight"":""12""}",on:shape:canvas
+xtsub,behavior,Crosstab,Show subtotals,A subtotal row after each group,"{""mode"":""both"",""when"":""xtnosub"",""do"":""xtsub"",""weight"":""48"",""boosts"":[[""viz=crosstab"",14,""Nested rows invite subtotals""]]}",on:shape:canvas|on:shape:mark
+xtsub2,behavior,Crosstab,Hide subtotals,,"{""mode"":""both"",""when"":""xtsub"",""do"":""xtsub"",""weight"":""30""}",on:shape:canvas|on:shape:mark
+xtgrand,behavior,Crosstab,Show grand totals,"A total row, and a total column when there are columns","{""mode"":""both"",""when"":""xtnogrand"",""do"":""xtgrand"",""weight"":""46"",""boosts"":[[""viz=crosstab"",20,""A crosstab usually wants its totals""]]}",on:shape:canvas|on:shape:mark
+xtgrand2,behavior,Crosstab,Hide grand totals,,"{""mode"":""both"",""when"":""xtgrand"",""do"":""xtgrand"",""weight"":""28""}",on:shape:canvas|on:shape:mark
+xtsec,behavior,Crosstab,Split into sections by the first row field,Each group of the first field gets a header band and a page break when printed,"{""mode"":""both"",""when"":""xtnosec"",""do"":""xtsec"",""weight"":""44""}",on:shape:canvas|on:shape:mark
+xtsec2,behavior,Crosstab,Join the sections again,,"{""mode"":""both"",""when"":""xtsec"",""do"":""xtsec"",""weight"":""26""}",on:shape:canvas|on:shape:mark
+savedlg,behavior,File,Save this view…,"Dataset, view, fields, filters and formats, kept in this browser","{""mode"":""both"",""when"":""always"",""do"":""savedlg"",""weight"":""10""}",on:shape:canvas
+opendlg,behavior,File,Open a saved view…,,"{""mode"":""both"",""when"":""always"",""do"":""opendlg"",""weight"":""8""}",on:shape:canvas
+sharelink,behavior,File,Copy a link to this exact view,"The address holds the filters, calculations and formats too","{""mode"":""both"",""when"":""always"",""do"":""sharelink"",""weight"":""8""}",on:shape:canvas
+dashstart,behavior,Dashboard,Make a dashboard of this view,"Sheets side by side, with actions between them","{""mode"":""both"",""when"":""dashoff"",""do"":""dashstart"",""weight"":""14""}",on:shape:canvas
+dashnew,behavior,Dashboard,Add a sheet to the dashboard,Copies this view as a new sheet; change it and the others stay,"{""mode"":""both"",""when"":""always"",""do"":""dashnew"",""weight"":""13""}",on:shape:canvas
+dashact_filter,behavior,Dashboard,Marks filter the other sheets,Click a mark and the other sheets keep only that value,"{""mode"":""both"",""when"":""dashfilter"",""do"":""dashact"",""weight"":""30""}",on:shape:canvas
+dashact_hl,behavior,Dashboard,Marks highlight in the other sheets,Click a mark and the other sheets dim everything else,"{""mode"":""both"",""when"":""dashhl"",""do"":""dashact"",""weight"":""28""}",on:shape:canvas
+dashact_none,behavior,Dashboard,Marks do nothing to the other sheets,,"{""mode"":""both"",""when"":""dashnone"",""do"":""dashact"",""weight"":""10""}",on:shape:canvas
+dashclear,behavior,Dashboard,Clear the dashboard pick,,"{""mode"":""both"",""when"":""dashsel"",""do"":""dashclear"",""weight"":""55""}",on:shape:canvas
+dashclose,behavior,Dashboard,Close the dashboard,Back to one view,"{""mode"":""both"",""when"":""dashon"",""do"":""dashclose"",""weight"":""16""}",on:shape:canvas
+owndata,behavior,File,Open your own data…,"A .csv, .tsv or .json file, or a pasted table, read here in your browser and kept here; every fitting view works on it","{""mode"":""both"",""when"":""always"",""do"":""owndata"",""weight"":""12""}",on:shape:canvas
+ownforget,behavior,File,Forget this data of mine,Takes your own dataset out of this browser,"{""mode"":""both"",""when"":""isown"",""do"":""ownforget"",""weight"":""6""}",on:shape:canvas
+dashpresent,behavior,Dashboard,Present: one sheet at a time,"Full screen, one sheet at a time; arrows or Space to move on, Esc to leave","{""mode"":""both"",""when"":""dashon"",""do"":""dashpresent"",""weight"":""24""}",on:shape:canvas
+dashmax,behavior,Dashboard,Maximize the sheet I am editing,The sheet fills the whole area; the others wait,"{""mode"":""both"",""when"":""dashnotmax"",""do"":""dashmax"",""weight"":""20""}",on:shape:canvas
+dashrestore,behavior,Dashboard,Back to all the sheets,Every sheet on the page again,"{""mode"":""both"",""when"":""dashmaxed"",""do"":""dashrestore"",""weight"":""60""}",on:shape:canvas
+dashleft,behavior,Dashboard,Move this sheet earlier,"Also the left or up arrow on a sheet's grip, or drag it","{""mode"":""both"",""when"":""dashleft"",""do"":""dashleft"",""weight"":""10""}",on:shape:canvas
+dashright,behavior,Dashboard,Move this sheet later,"Also the right or down arrow on a sheet's grip, or drag it","{""mode"":""both"",""when"":""dashright"",""do"":""dashright"",""weight"":""10""}",on:shape:canvas
+dashpng,behavior,Dashboard,Image of the whole dashboard (PNG),"Every sheet in one picture, not only the one you are editing","{""mode"":""both"",""when"":""always"",""do"":""dashpng"",""weight"":""12""}",on:shape:canvas
+dashsvg,behavior,Dashboard,Image of the whole dashboard (SVG),Every sheet in one vector picture,"{""mode"":""both"",""when"":""always"",""do"":""dashsvg"",""weight"":""8""}",on:shape:canvas
+pptx,behavior,Export,Save as PowerPoint (.pptx),"One slide per sheet with its picture; built in your browser, nothing is sent anywhere","{""mode"":""use"",""when"":""always"",""do"":""pptx"",""weight"":""10""}",on:shape:canvas
+sortcycle,behavior,View,Sort: next order,"Biggest first, then smallest first, then A to Z, then Z to A; one press for the next","{""mode"":""use"",""when"":""sortable"",""do"":""sortcycle"",""weight"":""18""}",on:shape:canvas
+tglabels,behavior,View,Value labels on or off,"Writes each mark's value on it, or takes the labels off","{""mode"":""use"",""when"":""always"",""do"":""ovtoggle"",""weight"":""14""}",on:shape:canvas
+tgavg,behavior,View,Average line on or off,"A line at the average of the marks, or takes it off","{""mode"":""use"",""when"":""axis"",""do"":""ovtoggle"",""weight"":""14""}",on:shape:canvas
+qsave,behavior,File,Save this view (Ctrl+S),"Keeps the dataset, view, fields, filters, calculations and formats in this browser under its own name; no questions asked","{""mode"":""use"",""when"":""always"",""do"":""qsave"",""weight"":""16""}",on:shape:canvas
+tipedit,behavior,Format,Edit the tooltip text of this view,Words and field inserts for what hovering a mark says,"{""mode"":""edit"",""when"":""always"",""do"":""tipedit"",""weight"":""28"",""direct"":1}",on:shape:canvas|on:shape:mark
+obj_open,behavior,Grid,Arrange the pieces on a board,"Lay the sheets, shelves, panels, menus and field chips out as pieces you can align, group and connect.","{""mode"":""edit"",""when"":""obj_closed"",""do"":""obj_open"",""weight"":""30""}",on:shape:canvas
+obj_close,behavior,Grid,Leave the board,Back to the view. Sheet order follows the board.,"{""mode"":""edit"",""when"":""obj_board"",""do"":""obj_close"",""weight"":""15""}",on:shape:canvas
+obj_grid,behavior,Grid,Show or hide grid (now {grid}),Check spacing without changing where pieces land.,"{""mode"":""edit"",""when"":""obj_board"",""do"":""obj_grid"",""weight"":""20""}",on:shape:canvas
+obj_pitch,behavior,Grid,Set grid size… (now {pitch}),Match the grid to the scale of the drawing.,"{""mode"":""edit"",""when"":""obj_board"",""do"":""obj_pitch"",""weight"":""20""}",on:shape:canvas
+obj_snapgrid,behavior,Grid,Toggle snap to grid (now {snapgrid}),Land pieces on a regular step even with the grid hidden.,"{""mode"":""edit"",""when"":""obj_board"",""do"":""obj_snapgrid"",""weight"":""20""}",on:shape:canvas
+obj_snapobject,behavior,Grid,Toggle snap to objects (now {snapobj}),Line up edges and centres even between grid lines.,"{""mode"":""edit"",""when"":""obj_board"",""do"":""obj_snapobject"",""weight"":""20""}",on:shape:canvas
+obj_align,behavior,Arrange,Align to this piece…,"Choose left, centre, right, top, middle or bottom. Keep this piece still.","{""mode"":""edit"",""when"":""obj_piece&obj_pair&obj_movable"",""do"":""obj_align"",""weight"":""35""}",on:shape:mark|on:shape:menu
+obj_distribute,behavior,Arrange,Space evenly…,Choose across or down. Keep the two outer pieces fixed.,"{""mode"":""edit"",""when"":""obj_piece&obj_three&obj_movable"",""do"":""obj_distribute"",""weight"":""30""}",on:shape:mark|on:shape:menu
+obj_tidy,behavior,Arrange,Tidy into rows and columns,Preview a regular arrangement before moving the selection.,"{""mode"":""edit"",""when"":""obj_piece&obj_pair&obj_movable"",""do"":""obj_tidy"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_gap,behavior,Arrange,Set gap…,Change the gap along a row or column while keeping its order.,"{""mode"":""edit"",""when"":""obj_piece&obj_regular&obj_movable"",""do"":""obj_gap"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_swap,behavior,Arrange,Swap places…,Trade places with another piece in the arrangement. Keep links attached to their pieces.,"{""mode"":""edit"",""when"":""obj_piece&obj_regular&obj_movable"",""do"":""obj_swap"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_lock,behavior,Arrange,Lock size and position,Keep the piece in place while allowing content edits.,"{""mode"":""edit"",""when"":""obj_piece&obj_unlocked"",""do"":""obj_lock"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_unlock,behavior,Arrange,Unlock size and position,Allow this piece to move and resize again.,"{""mode"":""edit"",""when"":""obj_piece&obj_locked"",""do"":""obj_unlock"",""weight"":""40""}",on:shape:mark|on:shape:menu
+obj_group,behavior,Group,Group selected pieces,Move selected pieces and their selected lines as one unit. Keep field folders intact.,"{""mode"":""edit"",""when"":""obj_drawing&obj_pair&obj_movable"",""do"":""obj_group"",""weight"":""32""}",on:shape:mark|on:shape:menu|on:shape:link
+obj_ungroup,behavior,Group,Ungroup layout pieces,Release one level in place. Keep nested groups and field folders.,"{""mode"":""edit"",""when"":""obj_piece&obj_bundle&obj_movable"",""do"":""obj_ungroup"",""weight"":""32""}",on:shape:mark|on:shape:menu
+obj_dock,behavior,Group,Add to container…,Move with the chosen container. Reject cycles and locked destinations.,"{""mode"":""edit"",""when"":""obj_piece&obj_free&obj_target"",""do"":""obj_dock"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_release,behavior,Group,Remove from container,Keep the piece in place as it leaves the container.,"{""mode"":""edit"",""when"":""obj_piece&obj_member&obj_open"",""do"":""obj_release"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_seal,behavior,Group,Lock container membership,Block additions and removals while allowing the container to move.,"{""mode"":""edit"",""when"":""obj_piece&obj_container&obj_open"",""do"":""obj_seal"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_unseal,behavior,Group,Unlock container membership,Allow additions and removals again.,"{""mode"":""edit"",""when"":""obj_piece&obj_container&obj_sealed"",""do"":""obj_unseal"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_next,behavior,Connection,Duplicate and connect…,Choose a direction and create a linked copy of this piece.,"{""mode"":""edit"",""when"":""obj_piece&obj_writable"",""do"":""obj_next"",""weight"":""20""}",on:shape:mark|on:shape:menu
+obj_fixed,behavior,Connection,Attach end to a point…,Choose a port that stays fixed on its piece when it moves.,"{""mode"":""edit"",""when"":""obj_writable&obj_endpoint"",""do"":""obj_fixed"",""weight"":""20""}",on:shape:link
+obj_float,behavior,Connection,Attach end to whole piece…,Let the endpoint find a convenient side as pieces move.,"{""mode"":""edit"",""when"":""obj_writable&obj_endpoint"",""do"":""obj_float"",""weight"":""20""}",on:shape:link
+obj_bend,behavior,Connection,Add bend…,Place a waypoint without moving either end.,"{""mode"":""edit"",""when"":""obj_writable&obj_route"",""do"":""obj_bend"",""weight"":""20""}",on:shape:link
+obj_straighten,behavior,Connection,Clear bends,Remove manual waypoints and route again between the same ends.,"{""mode"":""edit"",""when"":""obj_writable&obj_bends"",""do"":""obj_straighten"",""weight"":""20""}",on:shape:link
+obj_reverse,behavior,Connection,Reverse drawn flow,Swap ends and their end labels together. Leave inferred relationships intact.,"{""mode"":""edit"",""when"":""obj_writable&obj_manual"",""do"":""obj_reverse"",""weight"":""20""}",on:shape:link
+obj_insert,behavior,Connection,Insert a step…,Replace the drawn line with two directed lines through a new piece in one undoable change.,"{""mode"":""edit"",""when"":""obj_writable&obj_manual"",""do"":""obj_insert"",""weight"":""20""}",on:shape:link
+obj_caption,behavior,Connection,Label this line…,Place a display label along the path. Keep source names intact.,"{""mode"":""edit"",""when"":""obj_writable&obj_route"",""do"":""obj_caption"",""weight"":""20""}",on:shape:link
+obj_jump,behavior,Connection,Toggle line jumps,Mark crossings on straight or right-angle paths without joining them.,"{""mode"":""edit"",""when"":""obj_writable&obj_crossing"",""do"":""obj_jump"",""weight"":""20""}",on:shape:link
+dsswitch,behavior,Data,Switch dataset (pick from the list),Hover the dataset name and the list of every dataset opens; one click on a name switches. Or press on the name,"{""mode"":""both"",""when"":""always"",""do"":""dsswitch"",""weight"":""30""}",on:shape:canvas
+vagg,behavior,Tune,Add up {f} differently in this view…,"Sum, average, median, smallest, biggest or count: only this view or sheet changes; the model default stays","{""mode"":""use"",""when"":""measurefield"",""do"":""vagg"",""weight"":""26""}",on:data
+vaggv,behavior,Tune,Add up by… (this view only),Change how the measures on this view add up without touching the model or any other sheet,"{""mode"":""use"",""when"":""viewmeasure"",""do"":""vagg"",""weight"":""24""}",on:shape:canvas
+drilltop,behavior,Explore,Back to the top of the drill,Every drill step undone at once; the trail beside the view name goes back to any level,"{""mode"":""use"",""when"":""drilled2"",""do"":""drilltop"",""weight"":""40""}",on:shape:mark|on:shape:canvas
+csortnamedesc,behavior,View,"Sort by name, Z to A",Orders the bars Z to A,"{""mode"":""use"",""when"":""sortable&notnamedesc"",""do"":""sortnamedesc"",""weight"":""6""}",on:shape:canvas
+csortby,behavior,View,Sort by a field…,"Pick any field and a direction: a measure orders the bars by its total per bar, any other field by its value","{""mode"":""use"",""when"":""sortable"",""do"":""sortby"",""weight"":""12""}",on:shape:canvas
+fsortby,behavior,View,Sort the bars by {f},Orders the bars by this field; again turns the order round,"{""mode"":""use"",""when"":""sortable&notbarx"",""do"":""sortbyf"",""weight"":""16""}",on:data
+pageby,behavior,View,Page through {f},"Puts the field on the Pages shelf: the view shows one of its values at a time, and play steps through them","{""mode"":""use"",""when"":""pageable"",""do"":""pageby"",""weight"":""14""}",on:data
+pagesoff,behavior,View,Stop paging,Takes the field off the Pages shelf; the view shows every value again,"{""mode"":""use"",""when"":""paging"",""do"":""pagesoff"",""weight"":""20""}",on:shape:canvas
+kbox,behavior,Selection,Pick marks with a box from the keys,"A selection box you steer with the arrow keys (B on the view): Enter picks what is inside, Space drops lasso corner points","{""mode"":""use"",""when"":""always"",""do"":""kbox"",""weight"":""6""}",on:shape:canvas
+signinas,behavior,Security,Sign in as…,"Be one of the people in rows/users.csv: only the rows and fields their role allows, in every view, export, search and query, kept in this browser","{""mode"":""use"",""when"":""always"",""do"":""signinas"",""weight"":""16""}",on:shape:canvas
+signout,behavior,Security,Sign out (back to the owner's every row),The file's owner sees every row,"{""mode"":""use"",""when"":""signedin"",""do"":""signout"",""weight"":""20""}",on:shape:canvas
+qfile,behavior,Query,Query a file before it loads…,Reads only a file's header; you pick result objects and query filters; Run loads just the rows that pass and the columns you picked,"{""mode"":""use"",""when"":""always"",""do"":""qfile"",""weight"":""12""}",on:shape:canvas
+relctx,behavior,Relationship,Contexts for the loop…,"The relationships go round in a circle: pick a context, a set of them without the loop, so a question takes one way","{""mode"":""both"",""when"":""inloop"",""do"":""relctx"",""weight"":""45""}",on:shape:relation
+relkeys,behavior,Relationship,Change the keys {r} matches on…,Pick the field on each side (or several pairs); the suite counts how many keys find a partner before you save,"{""mode"":""edit"",""when"":""always"",""do"":""relkeys"",""weight"":""38""}",on:shape:relation
+relnew,behavior,Relationship,New relationship from this table…,Relate this table to another: pick the table and the keys; it is checked against the rows,"{""mode"":""edit"",""when"":""always"",""do"":""relnew"",""weight"":""18""}",on:shape:canvas
+reldel,behavior,Relationship,Take this relationship away,Questions across it stop working until another relationship or context reaches that table,"{""mode"":""edit"",""when"":""always"",""do"":""reldel"",""weight"":""8""}",on:shape:relation
+xtrank,behavior,Crosstab,Rank within each group,"Each row of the last row field gets its rank inside its group (1 is the biggest), and the rows are ordered by it","{""mode"":""both"",""when"":""xtrankoff"",""do"":""xtrank"",""weight"":""42""}",on:shape:canvas|on:shape:mark
+xtrank2,behavior,Crosstab,Stop ranking within groups,,"{""mode"":""both"",""when"":""xtrankon"",""do"":""xtrank"",""weight"":""24""}",on:shape:canvas
+xttopk,behavior,Crosstab,Keep the top N in each group…,Top N of the last row field inside each group of the field above; subtotals still count the hidden rows,"{""mode"":""both"",""when"":""xtnest"",""do"":""xttopk"",""weight"":""40""}",on:shape:canvas|on:shape:mark
+dashrename,behavior,Dashboard,Rename this sheet,"Gives the sheet a name of your own: its tab, its tile, Present and every export use it (double-clicking a sheet tab does the same)","{""mode"":""both"",""when"":""always"",""do"":""dashrename"",""weight"":""9""}",on:shape:canvas
+renameinline,behavior,Arrange,Rename a field where it stands (double-click its name or F2),"One double-click on the name in the Fields pane (or F2 on the focused chip) types the new name in place; Enter or leaving the box keeps it, Escape does not. From Use it is a temporary Edit.","{""mode"":""edit"",""when"":""always"",""do"":""renameinline"",""weight"":""30""}",
+chipfilter,behavior,Filter,Filter icon on the field chip,One click on the funnel on a chip in the Fields pane opens the filter dialog for that field,"{""mode"":""use"",""when"":""always"",""do"":""chipfilter"",""weight"":""32""}",
+shelffilter,behavior,Filter,Filters shelf: drop a field to filter by it,One drag of a field onto the Filters shelf opens the filter dialog for it,"{""mode"":""use"",""when"":""always"",""do"":""shelffilter"",""weight"":""32""}",
+axisdbl,behavior,Format,Format an axis (double-click it),Double-click the axis: the Format card opens at its range and number format with the cursor in the lowest box; from Use it is a temporary Edit,"{""mode"":""edit"",""when"":""always"",""do"":""axisdbl"",""weight"":""30""}",
+filt,need,,needs a mark that stands for one value,,,
+valued,need,,needs a mark with a number,,,
+lit,need,,needs something highlighted first,,,
+hier,need,,needs a level inside a hierarchy,,,
+nextdim,need,,needs a field one level down that isn't on the view yet,,,
+drilled,need,,needs you to be inside a level first,,,
+numtime,need,,needs a view of one year or period,,,
+dots,need,,needs a view of dots,,,
+holds,need,,needs a dataset with held rows,,,
+slotfits,need,,needs a shelf on this view that takes it,,,
+dimfield,need,,needs a dimension,,,
+measurefield,need,,needs a measure,,,
+hascolour,need,,needs a view with a colour shelf,,,
+swappable,need,,needs two axes of the same kind,,,
+filters,need,,needs a filter to clear,,,
+notes,need,,needs a pinned note,,,
+ordered,need,,needs bars or lines in order,,,
+axis,need,,needs a view with a value axis,,,
+overlays,need,,needs an added line or label,,,
+sortable,need,,needs bars by name,,,
+notbig,need,,is already biggest first,,,
+notsmall,need,,is already smallest first,,,
+notname,need,,is already by name,,,
+hasmeasure,need,,needs a measure in the dataset,,,
+shelffull,need,,needs a field on this shelf,,,
+synthetic,need,,needs synthetic values,,,
+pinned,need,,needs it pinned first,,,
+notpinned,need,,is already pinned,,,
+hidden,need,,needs it hidden first,,,
+nothidden,need,,is already hidden,,,
+haskey,need,,needs a key first,,,
+edited,need,,needs an edit first,,,
+anykey,need,,needs a key given first,,,
+anyhidden,need,,needs a hidden field,,,
+anyedit,need,,needs an edit first,,,
+menuhidden,need,,needs a hidden menu,,,
+kbig,need,,is already as small as it goes,,,
+hdown,need,,"needs a field with a level below it in a hierarchy, on the view",,,
+hup,need,,"needs a field with a level above it in a hierarchy, on the view",,,
+setout,need,,needs a value that is out of the set,,,
+setin,need,,needs a value that is in the set,,,
+pchanged,need,,is already at its default,,,
+mfoff,need,,is already on,,,
+mfon,need,,is already off,,,
+notctx,need,,is already a context filter,,,
+isctx,need,,is already an ordinary filter,,,
+notsrcship,need,,is a data source filter that ships with the model,,,
+rls,need,,needs a role picked first,,,
+filtmarks,need,,needs marks that each stand for one value,,,
+nohier,need,,is already in a hierarchy,,,
+anyhier,need,,needs a hierarchy first,,,
+inhier,need,,needs it in a hierarchy,,,
+cert,need,,needs a certification first,,,
+notcert,need,,is already certified,,,
+selmarks,need,,needs two or more marks picked,,,
+selfields,need,,needs two or more fields picked,,,
+selfield1,need,,needs marks that are all values of one field,,,
+selhas,need,,needs something selected,,,
+selnumeric,need,,needs marks with numbers,,,
+isdialog,need,,needs a field you can filter,,,
+isqf,need,,needs a field that is a quick filter,,,
+invertible,need,,needs a filter that keeps or leaves out values,,,
+editable,need,,needs a filter you can edit,,,
+qfable,need,,needs a filter that can be a control,,,
+hasfilter,need,,needs a field with a filter on it,,,
+qhas,need,,needs at least one result object in the query,,,
+qnot,need,,needs a field that is not in the query yet,,,
+tc_on,need,,needs a table calculation on the view,,,
+hasformat,need,,needs a changed format,,,
+twomeasures,need,,needs two measures,,,
+sync,need,,needs a combined chart with separate axes,,,
+unsync,need,,needs a combined chart with one shared axis,,,
+canmakecross,need,,needs a dataset with a field to group by,,,
+xtnosub,need,,needs a crosstab without subtotals,,,
+xtsub,need,,needs a crosstab with subtotals,,,
+xtnogrand,need,,needs a crosstab without grand totals,,,
+xtgrand,need,,needs a crosstab with grand totals,,,
+xtnosec,need,,needs a crosstab without sections,,,
+xtsec,need,,needs a crosstab with sections,,,
+dashon,need,,needs a dashboard,,,
+dashoff,need,,needs no dashboard yet,,,
+dashsel,need,,needs a pick on the dashboard,,,
+dashfilter,need,,needs a dashboard that is not already filtering,,,
+dashhl,need,,needs a dashboard that is not already highlighting,,,
+dashnone,need,,needs a dashboard that acts on clicks,,,
+qk_list,need,,"needs a field this quick filter takes, not already one",,,
+qk_range,need,,"needs a field this quick filter takes, not already one",,,
+qk_date,need,,"needs a field this quick filter takes, not already one",,,
+qk_wild,need,,"needs a field this quick filter takes, not already one",,,
+qk_topn,need,,"needs a field this quick filter takes, not already one",,,
+tc_pct,need,,"needs a bar, line, small multiples, table or combined view with marks, and a measure",,,
+tc_running,need,,"needs a bar, line, small multiples, table or combined view with marks, and a measure",,,
+tc_rank,need,,"needs a bar, line, small multiples, table or combined view with marks, and a measure",,,
+tc_diff,need,,"needs a bar, line, small multiples, table or combined view with marks, and a measure",,,
+tc_pctdiff,need,,"needs a bar, line, small multiples, table or combined view with marks, and a measure",,,
+tc_mavg,need,,"needs a bar, line, small multiples, table or combined view with marks, and a measure",,,
+isown,need,,needs one of your own datasets,,,
+nottable,need,,is already showing the numbers as a table,,,
+hasmarks,need,,needs marks with their own values on screen,,,
+hastime,need,,needs a mark whose dataset has a time field,,,
+notonslot,need,,is already on every shelf it fits,,,
+notoncolour,need,,is already colouring the view,,,
+obj_closed,need,,the board is already open,,,
+derived,need,,"needs a connection found in the rows, not one you drew",,,
+obj_board,need,,needs an editable layout canvas,,,
+obj_piece,need,,needs a placed layout piece you can edit,,,
+obj_pair,need,,select at least two pieces on the same board,,,
+obj_three,need,,select at least three pieces on the same board,,,
+obj_movable,need,,unlock the pieces that would move or change group first,,,
+obj_regular,need,,select an evenly spaced run of at least two pieces,,,
+obj_unlocked,need,,size and position are already locked,,,
+obj_locked,need,,size and position are already free,,,
+obj_drawing,need,,select editable drawing objects only,,,
+obj_bundle,need,,select a layout group,,,
+obj_free,need,,release this piece from its current container first,,,
+obj_target,need,,needs an open container outside this piece and its descendants,,,
+obj_member,need,,choose a piece inside a container,,,
+obj_open,need,,unlock membership on the relevant container first,,,
+obj_container,need,,select a container,,,
+obj_sealed,need,,membership is already open,,,
+obj_writable,need,,needs an editable drawing layer,,,
+obj_endpoint,need,,choose an editable end and a compatible piece,,,
+obj_route,need,,needs an editable line path,,,
+obj_bends,need,,needs a path with editable bends,,,
+obj_manual,need,,needs a hand-drawn flow with editable ends,,,
+obj_crossing,need,,needs an editable straight or right-angle line crossing another line,,,
+viewmeasure,need,,needs a measure on the view,,,

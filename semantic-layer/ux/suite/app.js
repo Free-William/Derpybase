@@ -215,7 +215,7 @@
   function buildShelves() {
     var sh = $('#shelves'); sh.innerHTML = ''; var v = S.byId('viz', st.viz);
     S.slotsOf(v).forEach(function (s) {
-      var name = (v.id === 'crosstab' && { y: 'Values', cols: 'Column field', rows: 'Row fields' }[s.slot]) || (v.id === 'combo' && { y: 'Bars', y2: 'Line (right axis)' }[s.slot]) || { x: 'Columns', y: v.id === 'sankey' || v.id === 'treemap' || v.id === 'sunburst' || v.id === 'tree' ? 'Size' : 'Rows', color: 'Colour', size: 'Size', detail: 'Label', from: 'From', to: 'To', levels: 'Levels' }[s.slot] || s.slot;
+      var name = window.SUITE_OBJ.slotName(v, s.slot);
       var shelf = h('div', 'shelf' + (s.opt ? ' opt' : ''), null, sh); shelf.dataset.slot = s.slot; shelf.dataset.kinds = s.kinds.join('|');
       h('span', 'sname', name, shelf); SUITE_FIELDS.sockets(shelf, s.kinds);
       shelf.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf }, e.clientX, e.clientY); });

@@ -1,9 +1,0 @@
-pattern,agg,why
-per_,mean,"A rate per person or per unit: adding them up means nothing"
-_per,mean,"A rate per person or per unit"
-avg,mean,"Already an average"
-grade,mean,"Grades average, they do not add"
-pct,mean,"A share"
-rate,mean,"A rate"
-latitude,mean,"A position"
-longitude,mean,"A position"

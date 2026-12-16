@@ -30,20 +30,12 @@
   }
   var calcable = function () { return ['bar', 'line', 'small', 'table', 'combo'].indexOf(st.viz) >= 0; };
 
-  /* ---- number formats (rows/formats.csv) ---- */
-  function formatWith(r, v) {
-    var d = +r.digits, n = r.kind === 'pct' ? v * 100 : v, a = Math.abs(n), s;
-    if (r.kind === 'compact') { s = a >= 1e9 ? (n / 1e9).toFixed(d) + 'B' : a >= 1e6 ? (n / 1e6).toFixed(d) + 'M' : a >= 1e3 ? (n / 1e3).toFixed(d) + 'k' : n.toFixed(d); }
-    else if (r.kind === 'sci') s = n.toExponential(d);
-    else if (r.kind === 'plain') s = n.toFixed(d);
-    else s = n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-    return (r.prefix || '') + s + (r.suffix || '');
-  }
+  /* ---- number formats (unified in objects.js SUITE_OBJ.format) ---- */
+  var formatWith = window.SUITE_OBJ.format;
   window.SUITE_FMT = function (v) {
-    if (curCalc && curCalc.unit === 'pct') return (v >= 0 ? '' : '') + v.toFixed(1) + '%';
+    if (curCalc && curCalc.unit === 'pct') return v.toFixed(1) + '%';
     if (curCalc && curCalc.unit === 'rank') return '#' + Math.round(v);
-    if (curFmt && curFmt.kind !== 'auto') return formatWith(curFmt, v);
-    return null;
+    return curFmt && curFmt.kind !== 'auto' ? window.SUITE_OBJ.format(curFmt, v) : null;
   };
 
   /* ---- what render() gets: calc, axis range, colours, crosstab and combined-chart options ---- */
@@ -292,7 +284,7 @@
   function afterPaint() {
     FL.afterPaint(); window.SUITE_SELECT && SUITE_SELECT.afterPaint(); buildFormat(); buildQuery(); window.SUITE_DASH && SUITE_DASH.afterPaint();
   }
-  window.SUITE_VIEWS = { numberRows: numberRows, opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, styled: styled, state: state, restore: restore, formatWith: formatWith, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
+  window.SUITE_VIEWS = { numberRows: numberRows, opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, styled: styled, state: state, restore: restore, formatWith: window.SUITE_OBJ.format, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
   var dock = h('div', 'qzone qdock', 'Drop here to add to the query', $('#panel')); dock.id = 'qdock';   /* a drop strip on every tab while a field is dragged */
   if (restoreFromUrl()) { /* boot already painted once; paint again with the saved state */ }
   A.paint();

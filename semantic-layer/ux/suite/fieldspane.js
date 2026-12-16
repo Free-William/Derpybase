@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var S = window.SUITE, R = S.R, h = function (tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
-  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? +r.value : d; };
+  var rule = window.SUITE_OBJ.rule;
   var openMap = {}, more = {}, state = { q: '', host: null, groups: null, make: null, ds: '', used: null };
   function matches(f, q) { return !q || (SUITE_FIELDS.label(f) + ' ' + f.field + ' ' + (f.about || '') + ' ' + (f.synonyms || '') + ' ' + (f.source_field || '')).toLowerCase().indexOf(q) >= 0; }
   function draw() {

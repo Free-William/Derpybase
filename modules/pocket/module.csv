@@ -1,0 +1,16 @@
+key,value
+id,pocket
+version,0.1.0
+kind,app + transport
+title,"Derpy Pocket: your phone and your PC's Derpy, through a postbox that can't read the mail"
+for,"A phone app (installable web page) for Personal DERPYBase: glance, what needs you, approvals with a PIN, team talk, notes and small files, the little door's Stop. The PC only calls out to a postbox of sealed envelopes; every verb, tier and limit is a row."
+needs,
+python,
+depends,"installer (Derpy Home), door (optional)"
+core_contract,merge-5
+licence,Apache-2.0
+command,python modules/pocket/pocket.py --help
+tests,python modules/pocket/test_pocket.py; node modules/pocket/test_seal.mjs; node modules/pocket/e2e.mjs [--php]; node modules/pocket/e2e-demo.mjs
+status_design,proposed
+status_source,"first pass, not yet reviewed by another model family"
+status_run,"In a cloud container: 21 checks and 18/18 deliberate breaks caught; the phone's seal matches the PC's byte for byte; end to end in a phone-sized Chromium against a real Derpy Home (19/19 with the Python postbox, 18/18 with the PHP one). Not yet on a real phone, a real PC or a hosted postbox."

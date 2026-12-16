@@ -818,5 +818,6 @@ async function drag(p, from, to) {
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_r8.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_jd.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_oc.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
+  { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_obj.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
   await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails);
 })();

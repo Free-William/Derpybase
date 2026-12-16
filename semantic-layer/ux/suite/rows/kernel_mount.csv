@@ -1,0 +1,15 @@
+mount,kernel_field,column,kind,from,derive,about
+pinwheel-claims,payer,payer,dim,payer,,"The kernel's Payer field, on each settled claim"
+pinwheel-claims,month,month,time,svc_month,,Service month
+pinwheel-claims,year,year,time,svc_month,first4,The calendar year of the service month (the kernel's calendar rolls month up to it)
+pinwheel-claims,paid_month,paid_month,time,paid_month,,
+pinwheel-claims,claim_status,claim_status,dim,status,,
+pinwheel-claims,bill_kind,bill_kind,dim,bill_kind,,
+pinwheel-claims,settle_rule,settle_rule,dim,rule,,
+pinwheel-claims,specialty,specialty,dim,specialty,,
+pinwheel-claims,provider,provider,dim,provider,,
+pinwheel-claims,dx,dx,dim,dx_desc,,"The diagnosis, shown by its description"
+pinwheel-claims,paid,paid,measure,paid,,
+pinwheel-claims,allowed,allowed,measure,allowed,,
+pinwheel-claims,billed,billed,measure,billed,,
+pinwheel-claims,claim_events,claim_events,measure,,one,One per settled claim chain: their sum is the kernel's Claims (settled)

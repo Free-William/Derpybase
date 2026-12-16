@@ -37,6 +37,7 @@
     <button data-t="source" role="tab" title="Where the rows come from">ⓘ<span>Source</span></button>
     <button data-t="query" role="tab" title="Query panel: result objects, filters, scope, run">⌸<span>Query</span></button>
     <button data-t="format" role="tab" title="Format: numbers, axes, colours, tooltip">Aa<span>Format</span></button>
+    <button data-t="objects" role="tab" title="Objects: every piece of the suite, nested, each with its tiny graph">◎<span>Objects</span></button>
     <button data-t="detail" role="tab" title="What you asked about: explanations, rows, lineage, notes">✦<span>Detail</span></button>
   </div>
   <section class="pane" data-t="fields" id="pane-fields"></section>
@@ -44,6 +45,7 @@
   <section class="pane" data-t="source" id="pane-source" hidden></section>
   <section class="pane" data-t="query" id="pane-query" hidden></section>
   <section class="pane" data-t="format" id="pane-format" hidden></section>
+  <section class="pane" data-t="objects" id="pane-objects" hidden></section>
   <section class="pane" data-t="detail" id="pane-detail" hidden><p class="hint">Right-click (or press) any mark, field or empty space. Explanations, the rows behind a number, lineage and notes open here.</p></section>
 </aside>
 <div id="chooser" hidden role="dialog" aria-modal="true" aria-label="Choose a dataset">
@@ -59,6 +61,7 @@
 <script src="../snap/kit.js"></script>
 <script src="security.js"></script>
 <script src="suite.js"></script>
+<script src="obj.js"></script>
 <script src="owndata.js"></script>
 <script src="charts.js"></script>
 <script src="fields.js"></script>

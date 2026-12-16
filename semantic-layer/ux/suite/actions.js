@@ -126,7 +126,7 @@
      in the current mode. Right-click, click, hover and the / palette are all views of that same list: the only choice
      a surface makes is how much to show big, show, fold under "…", or grey out with the reason. */
   var DIRECT = {}; (R.direct || []).forEach(function (x) { DIRECT[x.behavior] = 1; });
-  var HOLD = {}; (R.holders || []).forEach(function (x) { (HOLD[x.behavior] = HOLD[x.behavior] || []).push(x.holder); });
+  var HOLD = {}; (window.SUITE_OBJ ? SUITE_OBJ.holders() : R.holders || []).forEach(function (x) { (HOLD[x.behavior] = HOLD[x.behavior] || []).push(x.holder); });   /* fork/suite-objects: worked out from attach.csv and kinds.csv (obj.js) */
   function dataOf(on, c) {
     if (c.data) return c.data;
     if (on === 'mark') return [c.info.filt && c.info.filt[0], c.info.m].filter(function (f, i, a) { return f && S.fieldOf(st.ds, f) && a.indexOf(f) === i; });

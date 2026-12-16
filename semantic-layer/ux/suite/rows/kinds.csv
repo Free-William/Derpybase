@@ -1,0 +1,49 @@
+kind,is_a,holder,nests,takes,from,about
+object,,,,,,"The one foundation: every object has an id, a kind, a parent, a label, and links to other objects. Everything below is an object"
+model,object,,source|dataset|role|user|viz|function|menu,,(the suite itself),"The whole model: every source, dataset, role, view kind, function and menu sits inside it"
+source,object,,table|dataset|relation|context|hierarchy,,sources.csv,"Tables that belong together, with the relationships between them and the contexts that pick a path through them"
+table,object,,field,,(kernel kind: rows),"A table of the kernel's model; the suite draws one of them as a dataset, and the rest show their fields and relationships"
+dataset,object,,field|calc|bin|group|set|hierarchy|param|mfilter|hold,,datasets.csv,"A table the suite can draw: its fields, its derived fields and its model sit inside it"
+field,object,data,value|alias|calc|bin|group|set|note,,fields.csv,"A column of a dataset; a mark, a shelf or a link carries the fields inside it, so their behaviors come along (holder data)"
+calc,field,data:calc,,,calcs.csv,"A field worked out from other fields: a field, plus its own formula behaviors. Nested under the first field it uses; linked to all of them"
+bin,field,data:bin,,,objects.csv,"A measure cut into bands: a field, nested under the measure it bins"
+group,field,data:group,bucket,,objects.csv,"Values put together under names: a field, nested under the field it groups; its buckets nest inside it"
+bucket,object,,value,,objects.csv,"One named bucket of a group, holding values"
+set,field,data:set,,,sets.csv,"In or out of a set: a field, nested under the field it is built on"
+setmember,object,sem:setmark,,,(on a mark),"A set seen from a mark whose value can go in or out of it"
+param,object,shape:param,,,params.csv,A value the person sets; calculations and sets that use it link to it
+hierarchy,object,shape:hier,level,,objects.csv,A drill path; its levels nest inside it in order
+level,object,,,,objects.csv,"One step of a hierarchy, linked to the field it uses"
+relation,object,shape:relation,relfield,,relations.csv,"A relationship between two datasets, linked to both and to its key fields"
+relfield,field,shape:relfield,,,(through a relation),A field of a related dataset brought in through a relationship
+context,object,,,,contexts.csv,"A choice of relationships that makes one path through a source, linked to each relationship"
+role,object,,rule,,security.csv,A row-level security role; its rules nest inside it
+rule,object,,,,security.csv,"One role's rule on one dataset, linked to the dataset"
+user,object,,,,users.csv,"A person you can sign in as, linked to their role"
+mfilter,object,shape:mfilter,,,model_filters.csv,"A filter the model holds (predefined or context), linked to the fields it uses"
+alias,object,,,,objects.csv,"A display name for one value of a field, nested under the field"
+note,object,,,,(kernel notes),"A note about a field (how to use it, a caution, where it came from), nested under the field"
+hold,object,,,,holds-examples.csv,"Rows the gate held back for one reason, with how many"
+value,object,shape:value,,,(found by search),"One value of a field; a mark is a value too, so a mark carries everything a value can do"
+viz,object,,shelf,,viz.csv,"A kind of view (bars, lines and the rest); its shelves nest inside it"
+function,object,,,,functions.csv,A function calculations can use
+menu,object,shape:menu,item,,menu.csv,A top menu; its items nest inside it
+item,object,,,,menu.csv,One item of a top menu
+sheet,object,,view|shelf|filter|overlay,,(st: the open sheet),"The open sheet: its view, shelves, filters and added lines nest inside it (state, carried by undo, the address and saved views)"
+view,object,shape:canvas,mark|overlay|selection,,(st.viz),"The drawn view (the canvas); its marks take the view's down-reaching behaviors"
+mark,value,shape:mark,,container|isa,(drawn),"One mark: a value (so it can be kept, left out, broken down) inside the view (so it takes the view's down-reaching behaviors)"
+shelf,object,shape:shelf,,,(viz.csv slots),A place on a view kind that takes fields
+filter,object,shape:filter,,,(st.filters),A filter card on the view
+quick,filter,shape:quick,,,(quickfilters.csv),"A quick filter beside the view: a filter, with its own list"
+overlay,object,fn:*,,,(st.ext.ov),"A line, band, label set or grouping drawn over the view"
+smooth,overlay,fn:smooth,,,(st.ext.ov),The moving average drawn over the view
+cluster,overlay,fn:cluster,,,(st.ext.ov),The clusters drawn over the view
+selection,object,shape:selection,,,(several picked),"Several fields or marks picked together: its own list plus its first member's (selection.csv)"
+link,object,shape:link,,,(found in the rows),A connection found between two fields (one sits inside the other)
+qobj,field,shape:qobj,,,(query panel),A result object in the query panel
+folder,object,group,field,,(your folders),"Fields you put in a folder carry the folder's behaviors"
+dashboard,object,,tile,,(st.ext.dash),Several sheets on one page
+tile,object,,,,(st.ext.dash.sheets),"One sheet on a dashboard, linked to its dataset"
+board,object,shape:canvas,piece|wire,,(st.ext.board),"The board in Edit mode: the suite's own objects as pieces (it opens as a canvas)"
+piece,object,shape:mark|shape:menu,piece,,(st.ext.board.pieces),"A piece on the board (opens as a mark, or as a menu when it stands for a menu); pieces nest in containers"
+wire,object,shape:link,,,(st.ext.board.lines),A line between two pieces on the board

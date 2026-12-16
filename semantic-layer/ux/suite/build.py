@@ -30,6 +30,10 @@ def main():
     for p in sorted(glob.glob(os.path.join(HERE, 'rows', '*.csv'))):
         name = os.path.basename(p)[:-4].split('-')[0]   # datasets-examples.csv adds to datasets (the data thread's exporter writes those)
         rows.setdefault(name, []).extend(table(p))
+    import objects        # fork/suite-objects: hierarchies, groups, bins and aliases are views of objects.csv; holders.csv of attach.csv + kinds.csv
+    import kernel_mount
+    rows['_objsrc'] = rows.pop('objects', [])
+    rows.update(objects.views(rows['_objsrc']))
     out_ = {r['dataset'] for r in rows.get('withheld', [])}   # withheld.csv: sets kept out of the chooser, even after a re-export
     rows['datasets'] = [d for d in rows['datasets'] if d['id'] not in out_]
     rows['fields'] = [f for f in rows['fields'] if f['dataset'] not in out_]
@@ -73,6 +77,14 @@ def main():
             thin.append('%s (%d spare)' % (d['id'], extra))
     if thin:
         raise SystemExit('Too thin to play with (rules.csv spare_fields=%d): %s' % (spare, ', '.join(thin)))
+    km = kernel_mount.mount(rows, data)   # one dataset through the kernel's gate, its whole model as objects
+    rows['holders'] = objects.holders(rows)
+    rows['objects'] = objects.objects(rows, data)
+    for t in ('datasets', 'fields', 'holds'):
+        rows[t] = [{k: v for k, v in r.items() if not k.startswith('_')} for r in rows.get(t, [])]
+    for t in ('_objsrc', '_kobjects'):
+        rows.pop(t, None)
+    rows['objects_meta'] = {'kernel': km, 'inherited': objects.inherited(rows)}
     rows['derpish'] = derpish(rows, data)
     out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
     out += 'window.SUITE_ROWS=' + json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + ';\n'
@@ -80,6 +92,7 @@ def main():
     with open(os.path.join(HERE, 'rows.js'), 'w', encoding='utf-8') as f:
         f.write(out.replace('</', '<\\/'))
     print('rows.js', len(out), 'bytes;', {k: len(v['rows']) for k, v in data.items()})
+    print('objects', len(rows['objects']), '; holders derived', len(rows['holders']), 'from attach', len(rows['attach']), '; kernel mount', km)
 
 
 def derpish(rows, data):

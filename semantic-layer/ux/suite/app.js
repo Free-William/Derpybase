@@ -209,6 +209,7 @@
     var tb = h('table', 'ftab', null, sp), tr = h('tr', null, null, tb); ['Field', 'Kind', 'From'].forEach(function (x) { h('th', null, x, tr); });
     S.fieldsOf(st.ds).forEach(function (f) { var r = h('tr', null, null, tb); h('td', null, f.label, r); h('td', null, f.kind + (f.synthetic === '1' ? ' · syn' : ''), r); h('td', null, f.source_field || '', r); });
     if (window.SUITE_SEM) SUITE_SEM.panel(fl, sp);   /* parameters, model filters, related tables, the model map (semantic.js) */
+    if (window.SUITE_OBJ) SUITE_OBJ.panel(fl, sp, $('#pane-objects'));   /* fork/suite-objects: the nesting, drawn (obj.js) */
   }
 
   /* ---- shelves on the stage: the current view's slots, each a drop target ---- */

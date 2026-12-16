@@ -5,3 +5,7 @@ mammal-tree,Tree of mammals,subclass,order
 mammal-tree,Tree of mammals,order,family
 mammal-tree,Tree of mammals,family,genus
 cv-claims,Care,claim_type,label
+tree-of-life,Tree of life,domain,kingdom
+tree-of-life,Tree of life,kingdom,phylum
+tree-of-life,Tree of life,phylum,class
+tree-of-life,Tree of life,class,order

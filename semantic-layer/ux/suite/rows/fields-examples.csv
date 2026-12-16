@@ -107,3 +107,13 @@ ou-weekly,final_result,dim,Final result,,Final result,studentInfo.final_result,0
 ou-weekly,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
 ou-weekly,clicks,measure,Clicks per student,clicks,Clicks that week (average of each group),studentVle.sum_click (summed),0,mean
 ou-weekly,days_active,measure,Days active,days,Days with any clicks that week (average of each group),studentVle.date (counted),0,mean
+tree-of-life,domain,level,Domain,,Domain,lineage walk (parent_uid),0,
+tree-of-life,kingdom,level,Kingdom,,"Kingdom, or (nearest ranked ancestor) where the lineage has none",lineage walk (parent_uid),0,
+tree-of-life,phylum,level,Phylum,,"Phylum, or (nearest ranked ancestor)",lineage walk (parent_uid),0,
+tree-of-life,class,level,Class,,"Class, or (nearest ranked ancestor)",lineage walk (parent_uid),0,
+tree-of-life,order,level,Order,,"Order, or (nearest ranked ancestor)",lineage walk (parent_uid),0,
+tree-of-life,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+tree-of-life,species,measure,Species named,species,Species named under the family in the Open Tree Taxonomy (barren names left out) (total of each group),descendants of rank species,0,sum
+tree-of-life,living_species,measure,Living species,species,Species not flagged extinct (total of each group),species - extinct_species,0,sum
+tree-of-life,extinct_species,measure,Extinct species,species,"Of those, flagged extinct (total of each group)","flags extinct, extinct_inherited",0,sum
+tree-of-life,estimated_living,measure,Estimated living species (where known),species,Catalogue of Life estimate of living species in the family (described or not) (total of each group),COL25 SpeciesEstimate.estimate,0,sum

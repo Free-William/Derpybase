@@ -6,3 +6,6 @@ grand-bend/tables/fact_grade.csv
 owid-co2/raw/owid-co2-fetched-*.csv.gz
 owid-co2/tables/fact_country_year.csv
 mammal-tree/raw/mdd-fetched-*.csv.gz
+cedar-valley/tables/fact_claim.csv
+cedar-valley/tables/fact_rx.csv
+cedar-valley/tables/fact_eligibility.csv

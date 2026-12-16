@@ -1436,7 +1436,7 @@ def verify_digests():
     s5 = _sums(os.path.join(STAGE, "history", "SHA256SUMS-r5"))
     ch = sorted(p for p in set(s) | set(s5) if s.get(p) != s5.get(p))
     out(f"- r5 -> r6 changed files: {ch} (claim: only rules.csv, payer_precedence.csv, status_domains.csv)")
-    return not bad and not missing
+    return not bad and not missing and present == listed
 
 
 # ================================================================ main
@@ -1636,7 +1636,7 @@ def main():
         "Read-only against the repository. Everything in the data is invented.")
     out("Legend: PASS = no exceptions; PASS (only the expected planted exceptions) = exceptions found are exactly the ones the "
         "request says to expect; FAIL = an unexpected exception, or an expected one not found.\n")
-    verify_digests()
+    digests_ok = verify_digests()
     DATA = Data()
     REVNO = re.search(r"revision (\d\.\d)", DATA.decisions)[1]
     with open(DATA.decisions_path, "rb") as f:
@@ -1659,12 +1659,13 @@ def main():
     for res in results:
         out(f"- {res.bullet} {res.title}: **{res.status()}** ({len(res.exceptions)} exception(s))")
     out(f"- controls rejected: {sum(1 for c in CONTROLS if c[3])} of {len(CONTROLS)}")
-    if "--write-report" not in sys.argv[1:]:
-        return  # read-only by default: the report is printed above
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "static_checks_report.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(OUT) + "\n")
+    ok = digests_ok and all(res.status() != "FAIL" for res in results) and all(c[3] for c in CONTROLS)
+    if "--write-report" in sys.argv[1:]:
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "static_checks_report.md"), "w", encoding="utf-8") as f:
+            f.write("\n".join(OUT) + "\n")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -23,7 +23,10 @@ const M = [
   ['gates fire with reduced motion', "<ol class=\"adgates${still() ? '' : ' adfire'}\">", "<ol class=\"adgates adfire\">"],
   ['X-ray takes presses', "xEl.setAttribute('aria-hidden', 'true'); body.appendChild(xEl);", "xEl.style.pointerEvents = 'auto'; xEl.setAttribute('aria-hidden', 'true'); body.appendChild(xEl);"],
   ['X-ray is silent', "if (announce) A.say(X.on ?", "if (false) A.say(X.on ?"],
-  ['a quick Alt flashes X-ray', "X.held = setTimeout(() => { X.by = 'alt'; xray(true, true); }, 300);", "X.by = 'alt'; xray(true, true);"],
+  ['bare Alt triggers X-ray', "const matchXrayKey = e => !e.repeat && e.altKey === XKEY.alt && e.ctrlKey === XKEY.ctrl && e.shiftKey === XKEY.shift && e.metaKey === XKEY.meta && ((e.key || '').toLowerCase() === XKEY.key || (XKEY.code && e.code === XKEY.code));", "const matchXrayKey = e => !e.repeat && e.key === 'Alt';"],
+  ['X-ray shortcut ignores xray.csv', "const row = ROWS.xray.find(b => b.on === 'key');", "const row = {text: 'Ctrl+Shift+Z'};"],
+  ['X-ray shortcut hijacks text inputs', "if (body.classList.contains('on-adapt') && !typingIn(e.target) && matchXrayKey(e))", "if (body.classList.contains('on-adapt') && matchXrayKey(e))"],
+  ['X-ray shortcut does not prevent default', "if (body.classList.contains('on-adapt') && !typingIn(e.target) && matchXrayKey(e)){ e.preventDefault(); xray(!X.on, true); sound('toggle'); return; }", "if (body.classList.contains('on-adapt') && !typingIn(e.target) && matchXrayKey(e)){ xray(!X.on, true); sound('toggle'); return; }"],
   ['the wheel zooms the wrong way', "zoom(e.deltaY < 0 ? 1 : -1);", "zoom(e.deltaY < 0 ? -1 : 1);"],
   ['marks do not show use', "style=\"--adu:${Math.min(6, n)}\"", "style=\"--adu:0\""],
   ['undoing a fold forgets the home you set', "return h && h.origin === 'you' ? [back, {op: 'restore', tool: c.tool, place: TOOLS[c.tool].home,", "return false ? [back, {op: 'restore', tool: c.tool, place: TOOLS[c.tool].home,"]

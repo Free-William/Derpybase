@@ -9,7 +9,8 @@ no data, so a value sample is rolled per column: keys get their own values, a la
 the key it points at (as referential integrity guarantees), everything else is rolled from its name and type. Only
 relationships are scored. A self-join (EMPLOYEE.MANAGER_ID) is a known gap of v0 and stays in the count.
 
-  python ossie_blind.py OUT_DIR       one OUT_DIR/<model>.json per model
+  python ossie_blind.py OUT_DIR [DECOYS]   one OUT_DIR/<model>.json per model; DECOYS (e.g. 0.35) is the share of
+                                           plain columns that share values with a key without being a foreign key
 """
 import csv
 import json
@@ -21,11 +22,12 @@ import sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 FIX = os.path.join(HERE, "..", "ossie", "fixtures", "apache")
 FILES = {"flights": "flights.semantic_model.yaml", "people": "people.semantic_model.yaml",
          "sap": "sap_business_partner.semantic_model.yaml", "renamed": "renamed_fields.yaml"}
-TYPES = {"Integer": "integer", "Decimal": "numeric(12,2)", "String": "varchar(40)", "Date": "date",
-         "Boolean": "boolean", None: "varchar(40)"}
+TYPES = type_map("osi.to.postgres.faa")
 # keys a database would know as unique even where the model names no primary key (FAA tables: code, id, tail_nr)
 KEYS = {("CARRIER", "code"), ("AIRPORT", "code"), ("ROUTE", "id"), ("AIRCRAFT", "tail_nr"), ("FLIGHT", "id"),
         ("AIRCRAFT", "serial_nr")}
@@ -76,7 +78,20 @@ def roll(name, dtype, n, rnd):
             for _ in range(n)]
 
 
-def build(model, rnd):
+def decoy(vals, pools, rnd):
+    """A column that is not a foreign key but shares values with a key, as real data often does (codes, years,
+    small integers, ids reused as labels). Its values come from a key pool of the same kind, wholly or in part, so
+    value containment alone can't tell it from a real relationship (cold audit, 2026-12-13)."""
+    num = all(v.lstrip("-").isdigit() for v in vals[:20] if v)
+    same = [p for p in pools.values() if all(v.lstrip("-").isdigit() for v in p[:20] if v) == num]
+    if not same:
+        return vals
+    pool = rnd.choice(same)
+    share = rnd.choice([1.0, 1.0, 0.7])
+    return [rnd.choice(pool) if rnd.random() < share else v for v in vals]
+
+
+def build(model, rnd, decoys=0.0):
     d = yaml.safe_load(open(os.path.join(FIX, FILES[model]), encoding="utf-8"))
     labels = [r for r in csv.DictReader(open(os.path.join(HERE, "blind_truth.csv"), encoding="utf-8"))
               if r["model"] == model]
@@ -106,7 +121,7 @@ def build(model, rnd):
                 vals = None
             else:
                 vals = roll(f["name"], f.get("datatype"), n, rnd)
-            cols.append({"name": f["name"], "type": TYPES.get(f.get("datatype"), "varchar(40)"),
+            cols.append({"name": f["name"], "type": TYPES.get(f.get("datatype"), TYPES.fallback),
                          "pk": bool(pk.get(k)), "fk": None, "values": vals})
         tables[ds["name"]] = {"name": ds["name"], "rows": n, "columns": cols}
     for t in tables.values():
@@ -116,6 +131,13 @@ def build(model, rnd):
                 src = next(x for x in tables[rt]["columns"] if x["name"] == rc)["values"]
                 c["values"] = [rnd.choice(src) for _ in range(t["rows"])]
             c["values"] = c["values"][:200]
+    if decoys:
+        for t in tables.values():
+            for c in t["columns"]:
+                k = (t["name"], c["name"])
+                if not c["pk"] and k not in pools and k not in ref and rnd.random() < decoys:
+                    c["values"] = decoy(c["values"], pools, rnd)
+                    c["decoy"] = True
     truth = [{"subject": "relationship:%s.%s->%s.%s" % (a + b), "attr": "active", "value": "true"}
              for a, b in ref.items()]
     return {"id": model, "domain": "ossie-" + model, "tables": list(tables.values()), "truth": truth}
@@ -123,8 +145,9 @@ def build(model, rnd):
 
 if __name__ == "__main__":
     out = sys.argv[1]
+    dec = float(sys.argv[2]) if len(sys.argv) > 2 else 0.0   # v1 ran with none; v2 plants decoys in this share of plain columns
     os.makedirs(out, exist_ok=True)
     rnd = random.Random(11)
     for m in FILES:
-        json.dump(build(m, rnd), open(os.path.join(out, m + ".json"), "w"))
+        json.dump(build(m, rnd, dec), open(os.path.join(out, m + ".json"), "w"))
         print(m)

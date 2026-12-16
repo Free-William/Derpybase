@@ -70,6 +70,22 @@ class Homes(unittest.TestCase):
         c = copy.deepcopy(self.c); c['palette'] = [p for p in c['palette'] if p['community'] != 'mend']
         self.assertTrue(any('mend' in e for e in S.checks(c, self.s)[0]))
 
+    def test_atlas_seal_and_branches_are_checked(self):
+        real = S.atlas_sealed
+        try:
+            S.atlas_sealed = lambda name: False
+            self.assertTrue(any(e.startswith("S9 Antigravity's sealed") for e in S.checks(self.c, self.s)[0]))
+        finally:
+            S.atlas_sealed = real
+        s = copy.deepcopy(self.s); s['atlas']['build_forecasts'][0]['probability'] = '0.99'
+        self.assertTrue(any(e.startswith('S9 the branches') for e in S.checks(self.c, s)[0]))
+
+    def test_bridges_and_emblems_name_real_homes(self):
+        s = copy.deepcopy(self.s); s['atlas']['bridges'][0]['to_home'] = 'atlantis'
+        self.assertTrue(any(e.startswith('S10 bridge') for e in S.checks(self.c, s)[0]))
+        s = copy.deepcopy(self.s); s['emblems'] = [e for e in s['emblems'] if e['home'] != 'kite']
+        self.assertTrue(any('kite has no emblem' in e for e in S.checks(self.c, s)[0]))
+
     def test_homes_json_is_current(self):
         import json
         d = json.load(open(os.path.join(S.HERE, 'homes.json'), encoding='utf-8'))

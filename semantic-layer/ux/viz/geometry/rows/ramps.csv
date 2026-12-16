@@ -1,0 +1,5 @@
+ramp,from,to,curve,clamp,why
+heat_red,#fff5f0,#a50f15,ramp_55,0,"Heatmap ramp for costs; same stops and curve as viz.js heatRed, checked equal by test_geometry.js."
+heat_blue,#f4f8ff,#084594,ramp_55,0,"Heatmap ramp for counts; same as viz.js heatBlue."
+seq_violet,#f4f2fd,#2b1f8f,ramp_65,1,"Sequential ramp; same as viz.js seqP (DV.seq), clamped to 0..1."
+seq_teal_s,#eefaf6,#00624a,sigmoid_soft,1,"A ramp on an S curve: separates the middle of the range most, for values that crowd the median."

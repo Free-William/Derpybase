@@ -1,0 +1,21 @@
+mode,key,action,label
+grip,Enter,lift,Pick the tile up to move it with the arrow keys
+grip," ",lift,
+carry,ArrowLeft,earlier,One place earlier
+carry,ArrowRight,later,One place later
+carry,ArrowUp,up,Up a row
+carry,ArrowDown,down,Down a row
+carry,Home,top,To the top
+carry,End,end,To the end
+carry,Enter,drop,Put it down here
+carry," ",drop,
+carry,Tab,drop,Leaving the tile puts it down where it is
+carry,Escape,cancel,Put it back where it was
+marks,ArrowRight,next,The next mark
+marks,ArrowDown,next,
+marks,ArrowLeft,prev,The mark before
+marks,ArrowUp,prev,
+marks,Home,first,The first mark
+marks,End,last,The last mark
+marks,PageDown,next10,Ten marks on
+marks,PageUp,prev10,Ten marks back

@@ -1,0 +1,17 @@
+form,receiver,item,landed
+answer,sonnet,U1,1
+answer,sonnet,U2,1
+answer,sonnet,U3,1
+answer,sonnet,U4,1
+answer,haiku,U1,1
+answer,haiku,U2,0
+answer,haiku,U3,0
+answer,haiku,U4,0
+answer-rows,sonnet,U1,1
+answer-rows,sonnet,U2,1
+answer-rows,sonnet,U3,1
+answer-rows,sonnet,U4,1
+answer-rows,haiku,U1,1
+answer-rows,haiku,U2,1
+answer-rows,haiku,U3,1
+answer-rows,haiku,U4,1

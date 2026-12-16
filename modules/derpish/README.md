@@ -1,0 +1,220 @@
+# Derpish: code that reads as plain English and runs exactly
+
+*Derpish is the language's name (Will, 2026-12-15: first Common Tongue, briefly Derpy, then Derpish, so Derpy stays the name of the assistant).*
+
+Usually you have to choose between something a person can read and something a machine can run. Derpish keeps one set of rows that is both. Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift away from the code: it *is* the code.
+
+What a piece of code means also depends on where it's used, so meaning comes from higher up. A program is written once and runs *in* a scope, such as `healthcare/heronwood/eligibility`. Every word, setting and term is looked up from that scope upward, most specific first. So the same "member months" program reads Heronwood's "first day not covered" end date and Bluebonnet's "last day covered" end date correctly, and its explanation says which rule did what, and where that rule came from.
+
+It's an experiment (a pack): nothing in the kernel changes. It grew out of the team's "common tongue" research (ChatGPT, 2026-12-10), which proposed a shared language that carries the data's own specification and treats examples as vocabulary.
+
+**See it:** [`views/EXPLAIN.md`](views/EXPLAIN.md) has every program in words, at every scope it runs in. [`views/nests.csv`](views/nests.csv) shows which calendar levels nest, found by search. Both are generated, so change the rows, not them.
+
+## A program, in its own words
+
+This is `member months` run for Heronwood, exactly as `python modules/derpish/derpish.py explain "member months" --scope "healthcare/heronwood/eligibility"` prints it (shortened):
+
+> 1. *cover rows* is those of *rows* for which *counts as cover*.
+> 2. *day lists* is *covered days of* for each of *cover rows*.
+> 3. *covered days* is all of *day lists* put together, each one only once.
+> 4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
+> 5. *months touched* is the names of the groups in *days by month*, earliest first.
+> 6. *middle months* is those of *months touched* for which *middle is covered*.
+> 7. *days per month* is how many there are in each group of *days by month*.
+>
+> *last covered day* (set at healthcare/heronwood/eligibility): Heronwood writes the first day NOT covered, so the last covered day is the day before it.
+>
+>     1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+>     2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+>     3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+>     4. *end day* is the day before *first day not covered*.
+>     5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+>
+> **Set higher up:** *date form* is iso, set at healthcare/heronwood (R-DATEFMT-HW). *end field* is span_end_exclusive, set at healthcare/heronwood/eligibility (R-ENDDATE-HW). ...
+
+Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappears: Bluebonnet's end field is already the last covered day. That one change comes from one lower row, not from a branch in the code.
+
+## The rows
+
+| File | What it holds |
+|---|---|
+| [`rows/words.csv`](rows/words.csv) | The core verbs (31): each has one exact operation, one sentence pattern, a worked example and why it exists. |
+| [`rows/lexicon.csv`](rows/lexicon.csv) | The limited plain-English core (about 400 words). Every sentence pattern, name and description must stay inside it. |
+| [`rows/terms.csv`](rows/terms.csv) | Domain words (member, payer, Heronwood, window), each set at a scope and explained in core words. A term can be used only at and below its scope. |
+| [`rows/programs.csv`](rows/programs.csv) | Named programs, each set at a scope, with what it takes, what it gives, its own sentence pattern (so it can be used as a word) and its source rule. |
+| [`rows/steps.csv`](rows/steps.csv) | Each program's steps: `name = word(args)`. An argument is a name, `"text"`, a number, or `@key` for a value set higher up. |
+| [`rows/context.csv`](rows/context.csv) | Values set at a scope: field names, date forms, the report window, the middle day of the month. Each names its rule. |
+| [`rows/scopes.csv`](rows/scopes.csv) | What each scope is, and which other scopes it draws on (`healthcare` uses `calendar`). |
+| [`rows/checks.csv`](rows/checks.csv) | Checks T1 to T7, each a row. |
+
+The code ([`derpish.py`](derpish.py)) does only what rows can't: the 31 core operations, the lookup from a scope upward, the sentence renderer and parser, and the search behind `distinguish`.
+
+## What it can do
+
+- **Explain any program at any scope**, with the words it uses as they are *there*, the values set higher up (and the rule behind each), and what its names mean there.
+- **Read its own English back** (check T3). Every sentence it writes parses into exactly one row, the one it came from. Swap a word in a program and the English changes and still reads back as the changed rows (25 of 25 behaviour-changing swaps in the tests).
+- **Stay inside the plain-English core** (T1, T2). A new word has to be added to the lexicon on purpose, or explained as a term at a scope.
+- **Distinguish.** `distinguish A B` searches small cases, smallest first, and says in words where two programs (or one program at two scopes) part ways: *"On cover from 2024-01-01 to 2024-01-01, both counted, months touched gives 2024-01, but middle months gives nothing."* No difference after a bounded search is reported as just that, never as proof that they agree.
+- **Hold, not drop.** A claim line whose last day comes before its first is held with a note (`held when`) instead of being shared out over no days.
+
+## What it was tested on
+
+`python modules/derpish/test_derpish.py` runs 51 checks on real modules (later ones cover "did you mean?", scenarios and slices, below):
+
+| Test | Against | Result |
+|---|---|---|
+| Calendar levels (day, week, month, quarter, year) | the kernel's `TRANSFORMS` SQL from PR 274, every day 2020 to 2030 | all 4,018 days match at every level |
+| Which levels nest | the kernel's hand-kept `CALENDAR_NESTS` | found by search, equal (7 pairs). Week-in-month is refused with two days that show why (2020-01-27 and 2020-02-01) |
+| Member months (R-MM-ANY, R-MM-MID, R-MD with F-E1) | the Studio store builder (`semantic-layer/ux/build_store.py`), written separately | all 2,646 member-month rows match across Bluebonnet, Heronwood and East Calder |
+| End-date conventions | Bluebonnet (inclusive) vs Heronwood (exclusive) on 2,484 spans | same answers. With Heronwood's override removed, the first case shows the difference |
+| Money for multi-month stays (R-ALLOC-DAY v2) | the rule written again in the test | all 1,036 real claim lines. 5 run over more than one month, and 1 runs backwards and is held. Bluebonnet's 2025 rename of `paid_amt` to `paid_amount` is one context row at `claim lines/from 2025` |
+
+Limits, stated plainly: the two member-month implementations and the two allocation implementations were written by the same model family, so their agreement is bounded consistency, not independent proof. The member crosswalk is still done by the test harness, not by a program. Sentences are fixed patterns: Derpish writes and reads its own English, not free English. And the lexicon was grown from what these programs needed, so it is small and untested by human readers.
+
+## Did you mean this? People's own words, and looking back
+
+Language is fluid and everyone uses words their own way. [`did_you_mean.py`](did_you_mean.py) reads a request in a person's own words. When a word could mean two things *here*, it asks once, and shows a real case from the data where the two readings part ways:
+
+> By "clinic", did you mean:
+>   1. the practice: the place, with all the doctors who work there
+>   2. the provider: one doctor or other person who gives care
+>
+> For example, in providers.csv, Dr. Imogen Vale and Dr. Tobias Quillon are both under Sandpiper Family Practice. Read as the practice, "clinic" counts them together as one; read as the provider, it counts them apart.
+
+> By "members", did you mean members (each person once) or member months? For example, in bb_eligibility.csv, BBM001007-01 is 1 as members but 18 as member months. (That case is worked out by the member months program above.)
+
+Every answer is a row, and the log only ever grows, so answers become data:
+
+- **Dialects.** A person's answer becomes their own meaning, so they aren't asked again. Anyone else still is. If someone changes their mind, the new answer sits beside the old one and the latest wins.
+- **Looking back.** When an answer arrives, earlier requests that used the word are read again. Any that now read differently are offered back to run again, never changed silently.
+- **Refining the language.** `refine` turns answers into proposals. If everyone who answered reads a word the same way, it's proposed as the shared meaning for that scope. If people differ, each keeps their own meaning. If only one person has answered, it stays theirs until a second person answers.
+
+The phrases come from the three planners' word lists that the code-into-data thread pulled into rows (PR 300): the hybrids planner, the Flows planner and Studio's ask box, 318 phrases in all. Each planner is its own scope, and inside a scope nothing collides. Put all three into one shared vocabulary and 13 phrases collide, even after joining two planners' names for one meaning ([`rows/same.csv`](rows/same.csv)): *plans* (payer or plan), *clinic(s)* (practice or provider), *members* (people or member months), *claims/visits/volume* (claims or claim events), *held* (claims or chains) and *er* (a filter or a triage grouping). The member months one quietly changes a denominator, so it matters.
+
+| File | What it holds |
+|---|---|
+| [`rows/phrases.csv`](rows/phrases.csv) | scope, phrase, concept: what a phrase can mean, per planner |
+| [`rows/concepts.csv`](rows/concepts.csv) | each meaning in plain words |
+| [`rows/examples.csv`](rows/examples.csv) | where to find a real case that tells two meanings apart (a table, or a Derpish program) |
+| [`rows/said.csv`](rows/said.csv), [`rows/asks.csv`](rows/asks.csv) | what people asked, and every "did you mean?" with its answer. Append-only, and empty in the repository: no answers have been recorded yet |
+
+```
+python modules/derpish/did_you_mean.py conflicts --scope studio
+python modules/derpish/did_you_mean.py read "paid by clinic for plans in March" --person will --scope studio
+python modules/derpish/did_you_mean.py answer clinic practice --person will --scope studio --said "paid by clinic for plans in March"
+python modules/derpish/did_you_mean.py look-back --person will
+python modules/derpish/did_you_mean.py refine
+```
+
+Not yet: an answer in your own words (the "or tell me" line) isn't parsed yet; it should become a proposed phrase row. And no person has used it yet: the tests use invented people.
+
+## Business and game problems: scenarios you can explore
+
+A scenario is rows. It has a start, the moves you may make (each one a Derpish program, with a test for when it's allowed), a goal (a program that says yes or no) and, where it matters, a cost. Every number is a context row at the scenario's scope, so "what if a box cost more?" is one row set lower down, and the moves are written only once. [`scenarios.py`](scenarios.py) explores a scenario by trying every allowed move from every state, shortest plans first, and it keeps all of it:
+
+- **Plans in plain words**, best first: cheapest, then fewest moves. The same moves in another order count as one choice, and a plan with a wasted move is dropped.
+- **The whole tree as rows** (`tree --csv`): each state, the move that led there, and why each branch stopped (not allowed, seen before, too deep). A person, a small model or the carry module can read how the answer was found.
+- **What if:** the same scenario with one row changed, and whether the best plan changes.
+- **Runners-up as decision-fork rows**, so a person can still pick another plan.
+
+Two scenarios to start, one business and one game:
+
+> **Saturday at the pantry** (`business/food pantry`, invented): serve all 60 waiting families, spending as little as possible, with 300 in money, 4 helpers, 2 hours open and 20 boxes. Best plan: buy two loads of boxes and open the doors two more hours, spending 100.
+> *What if each hour serves 20 families?* Then the best plan changes: buy one load, open one more hour and send two helpers on box drives, spending 50. *What if a load costs 500?* No plan reaches the goal, and it says so.
+
+> **Measure the rain** (`games/rain jars`, the classic two-jar puzzle, retold for the Patent Office of Impossible Weather): get exactly 4 into the 5 jar using a 3 jar. Best plan: 6 moves, the same answer a separate solver in the tests gives.
+
+```
+python modules/derpish/scenarios.py list
+python modules/derpish/scenarios.py explore "saturday at the pantry"
+python modules/derpish/scenarios.py whatif "saturday at the pantry" "families per hour" 20
+python modules/derpish/scenarios.py tree "measure the rain" --csv
+```
+
+| File | What it holds |
+|---|---|
+| [`rows/scenarios.csv`](rows/scenarios.csv) | scenario, scope, kind (business or game), start, goal program, cost program |
+| [`rows/moves.csv`](rows/moves.csv) | each move's program, its allowed test and how to say it |
+
+Six core words were added for this: plus, minus, times, smaller of, at least, and *with* (a move makes a new state from the old one and never changes the old one in place).
+
+## Slices for small models
+
+[`slices.py`](slices.py) cuts Derpish into training slices: [`views/slices/core.jsonl`](views/slices/core.jsonl) for the shared core, and one file per scope with exact pairs. The pairs go sentence to row (read), row to sentence (write) and situation to best plan (plan). A small model trained on the core plus its own scopes speaks the same tongue as the others, and as whichever model speaks for everyone, while knowing its own area. Every read pair parses back exactly: all 625 do in the tests. So a small model's answers can be graded by the parser, with no judge model needed. Each pair carries `split` (train or test, decided by a hash of its input, so a sentence that shows up in several programs never leaks across) and `own` (true when it reads differently here than one scope up, which is the part that makes an area distinct; the three health plans share most pairs and differ in 6 to 12). [`views/slices/slices.csv`](views/slices/slices.csv) lists each slice, its pair count, its own pairs and the terms it knows.
+
+Not yet: no model has been trained on the slices. Pairs in a person's own looser wording are a saved fork option (`tongue-slices/paraphrases`). The scenarios are small enough to search completely; bigger games would need playouts or a model proposing moves, both saved fork options in `tongue-scenario-search`.
+
+## Uncertainty that travels
+
+Will asked (through ChatGPT, 2026-12-15) whether Derpish can carry what a small model knew, doubted or couldn't judge all the way up to a large model and back. The language side starts here; [Carry](https://github.com/Free-William/Derpybase/pull/359) measures what survives real handoffs.
+
+- [`rows/unsure.csv`](rows/unsure.csv) lists six kinds of uncertainty and, for each, what a receiver must keep and how it usually gets lost: *missing* (never zero), *cannot judge* (not the same as missing), *disagree*, *readings*, *late fix* and *worked out*.
+- [`unsure.py`](unsure.py) checks the *readings* kind. It runs one program at each reading's scope and keeps every answer, the items where they part ways, and the question that settles it. `kept()` checks a retelling and names what it lost.
+- The test case is a synthetic twin ([`rows/returns.csv`](rows/returns.csv), invented) of ChatGPT's triage example: *how many people who came back had first come by ambulance?* `back after ambulance` gives 14 at `healthcare/returns/intake` (what the first desk wrote) and 19 at `healthcare/returns/any leg` (counting an ambulance move from a care home). Five people part the readings. An independent count straight from the CSV agrees. A retelling that says "about 16", or says 19 without asking, is caught.
+
+First handoff trial (Carry, PR 359, t5; one reply per cell, so an anecdote): a fresh analyst turned `unsure.py returns` into one slide line. Sonnet kept both readings and the question with or without the *readings* row of `unsure.csv`. Haiku without the row led with a bare "14" and dropped the question; with it, Haiku kept everything. The rows may pay most when a small model receives.
+
+A quick test of whether bigger models make Derpish less plain as they retell it is in [`findings/register-drift.md`](findings/register-drift.md).
+
+Not yet: the other five kinds have rows but no checker; once a person picks a reading, the pick isn't yet carried back through `did_you_mean` look-back to earlier answers; and no model has been run on it (ChatGPT's runs A and B, a plain model against one given a Derpish context pack, are the next step).
+
+## Voices: a tiny agent that talks simply
+
+Will (2026-12-16): the core should be very simple, childlike and blunt. A person asks a tiny agent something through a big agent, and the tiny agent answers in a sweet critter or naive-alien voice. That voice *is* the direct English reading of the rows.
+
+- **A voice is rows.** [`rows/voices.csv`](rows/voices.csv) gives a sentence for every core word, plus the frame of each line. The first voice is *little*: "*room*: *hours* times *families per hour* [here: 15]." Where a value comes from, and when this level doesn't know, are said out loud.
+- **A skin is a thin flavour on top of a voice.** [`rows/skins.csv`](rows/skins.csv) holds whole-phrase swaps and a line ending. The first skin is *Pip*, a small critter from the Green, who says "yip if" for "yes if" and ends each line with "~". Each home or critter can have its own skin over the same voice.
+- **Neither one can change meaning.** Check T8 reads every program, at every scope, back into exactly the same step rows: in the little voice, bare and with each skin. A skin that turned "yes if" into "if" is caught.
+- **Doubt is said out loud.** In Pip's voice, the returns twin says: "Ooh. Two answers. 14 if we go by intake. 19 if we go by any leg. 5 people make them different. Which one you mean? Pip waits! ~" `kept()` finds nothing lost. This closes the leak the [register-drift test](findings/register-drift.md) found.
+- **The relay rule.** A big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss. `unsure.relayed()` checks that the quote is whole, so any drift stays visible next to the source.
+- **Training target.** The slices now include *say little* pairs (a step row, then the little-voice line) for small models.
+- **Not just healthcare.** Groovy's talk-built ask 3 ("the drums are kind of in each other's way, can I treat them as one thing?") is five small programs at `music/groovy`. They make the same 11 channel routes the accepted step wrote, and Pip says them: "*answer*: if *drum*, then "drums", if not, then "master". ~". The one-off rows of that step (the drums and room strips, the reverb and its dials) stay plain rows; Derpish says the *rules*, and Groovy's gate still applies the change.
+- **The tiny kaiju barometer** (Will, 2026-12-16: every Derpish conversation should look right spoken by tiny kaiju). Check T9: every program, in the little voice, keeps each line to 20 words or fewer. [`rows/activities.csv`](rows/activities.csv) lists what tiny agents do and whether Derpish covers it. Covered so far: care counts, saying what is unsure, the pantry, puzzles, Groovy asks, and sorting files through the door (it matches the door's own sort rules). Not yet: Campfire chat and tabletop turns. A tiny agent needn't know all of Derpish. Give it `knows` (the areas it was taught), and any word from outside them comes out in its own voice as "I don't get *main route* yet. Big one, tiny kaiju asks: what is *main route*? (stomp)". Once a bigger agent teaches it that area, it says the whole thing itself. An instruction in the kaiju's voice reads back as exactly one step row.
+- **Both legs are Derpish** (Will, 2026-12-16: the big agent has to speak to the tiny one in Derpish too). `unsure.instruct()` reads a big agent's instruction, in the tiny agent's voice, back into step rows. Every line must read as exactly one row. A polished line such as "*room*: *hours* × *families per hour*, currently 15." isn't guessed at: the tiny agent asks back, in voice, for it to be said the Derpish way. That is the leg where a big model's polish could leak, so it is checked as strictly as the way up.
+- **Expansions** (Will, 2026-12-16: each tiny agent gets more Derpish for its own area). [`rows/expansions.csv`](rows/expansions.csv) gives each home the scopes its agent is taught, over the same core. Check T10: each agent can say every program in its area without asking. [`views/expansions.csv`](views/expansions.csv) shows what each has that no other has. The Workshop (jars, the door) and the Kite (calendar, Groovy) are clearly their own. Hearth has the doubt-and-ask words. **Mend, Orchard and Lantern say the same healthcare programs and differ only in settings.** Will predicted it: sounding alike in Derpish shows where to make agents differ in ways that matter. Lantern and Mend now have programs of their own. Lantern has *adds up*: does a line's money, spread over the months, add back to what was paid? On East Calder's real lines, 220 add up and 24 can't be read because of a '$' in the amount, and a spread that loses a cent is caught. Mend has *end both ways*: Heronwood's end date as written down and as the last day covered, side by side, so a person can say which they mean. Measured: it didn't make them more distinct yet. Pocket Kin's tell-apart score, as 30-seed means out of 14, went from 4.7 to 4.7 for Patch and from 7.0 to 6.6 for Wick. One program is a handful of pairs next to about 300 shared healthcare pairs, and both programs are said mostly in core words. Next: more programs of their own that bring their own terms (at `more/mend`, `more/lantern`). Orchard's what-ifs come after that. A real model may still differ where the uniform stand-in can't; the box run will tell.
+- **Two tiers, one set of rows** (Will, 2026-12-16: a fuller, more complete tier of every Derpish for larger agents). [`rows/tiers.csv`](rows/tiers.csv) marks the core words that need a bigger agent: *share out* and *held when* are *fancy*; *read date*, *days from* and the first/last group words are mid. A tiny agent asks about mid and big words, a mid one (laptop) only about fancy ones; a tiny-tier agent says everything else itself and asks the big one about those, in voice. The big tier uses every word, in the full sentences of `words.csv` (share out's rounding rule included), and both tiers read back to the same rows. New sophisticated words go in at the big tier first.
+- **The challenge ladder** (same message: harder and more varied challenges in line with each agent's work). [`views/ladder.csv`](views/ladder.csv) sorts every program from simplest to hardest. The rung is counted from the rows: steps, programs inside it, settings it reads, and big words it uses. Each row lists the agents that own it. Every agent has challenges on at least two rungs. The Workshop only reaches rung 2, so it needs harder work of its own.
+- **Antigravity's review (2026-12-16, on e5fa596a).** Antigravity, a challenger from another model family, ran the little voice through a small model (flash_lite) and found four gaps. All are fixed and each one is now a check:
+  - Skins rewrote quoted text, and Pip's "~" looked like a hedge. Skins now never touch names or quotes, and only a "~16" counts as a hedge.
+  - The model split "(here it is 15)" into extra arguments and swapped "the {2} on {1}". The voice now uses brackets, "[here: 15]", as the core does, and says every part in order. A check holds every little-voice sentence to {1} before {2}.
+  - Pip didn't name the deciding case. It now says "like P015". *held when* now states the hold condition before the value.
+  - `relayed()` missed a gloss that overrules: it now catches a number the tiny agent never said, and "currently" in place of "here".
+  
+  Still open, for the synthesis round: speech-act rows for refusing, for holding while running, and for tricky joins. Antigravity counted 1 of 8 hard cases covered. Receipts: branch box/antigravity-derpy/common-tongue, commit 90ce468b.
+- **Kind, never mocking.** A voice or skin is playful, never a parody of a real dialect, of children, or of a disability (the Mister Rogers test). A plain grown-up view is always one switch away: it is the core voice in `words.csv`.
+
+## One Derpish: areas, Fancy and downloads
+
+Will's shape (2026-12-16) is one Derpish for most tasks. Each community knows most of the core, plus specialist words for its own work. Communities aren't seven fixed modules, because their work overlaps. A **Fancy Derpish** covers most of what is left, and **Derpish Context Downloads** add specialist knowledge. The design below adds the coordinator's suggestions.
+
+| Piece | Built as | Checked by |
+|---|---|---|
+| Areas, not boxes | Words, settings and programs live at scopes (areas). An agent's [expansion](rows/expansions.csv) lists the areas it works in, and areas can be shared: Hearth and the Orchard both know the pantry. | T10, [`views/expansions.csv`](views/expansions.csv) |
+| Fancy Derpish | Not a second language: the [fancy tier](rows/tiers.csv) is the same rows said in full. Fancy words go here first, and smaller agents ask about them. | T3 and T8 read back; t19 |
+| Context Downloads | A pack is a folder of rows ([`packs/food-safety`](packs/food-safety/pack.csv), invented) with a name, a version, its own scope and the areas it needs. It is loaded as context: `Language(packs=[...])`. | Every check runs with the pack loaded, tiny kaiju included, and the pack may only add rows at its own scope. |
+| Handshake | Before talking, two agents swap the pack versions they hold. `handshake()` returns the packs to use and the ones to avoid. | t20 |
+| Growing from use | Every "I don't get X yet" goes into append-only [`rows/asked.csv`](rows/asked.csv). `propose_words()` proposes a word for an agent's own area once it has been asked about three times. | t20 |
+
+The first pack found a real bug. The parser split "*warmest allowed* (here it is 5) is *warmth* or more" at the "is" inside the note, so the line didn't read back. Arguments are now matched whole.
+
+## Try it
+
+```
+python modules/derpish/derpish.py explain "stay money by month" --scope "healthcare/east calder/claim lines"
+python modules/derpish/derpish.py distinguish "stay money by month" "stay money to first month" --scope "healthcare/bluebonnet/claim lines" --space lines
+python modules/derpish/derpish.py nests
+python modules/derpish/unsure.py returns
+python modules/derpish/derpish.py check
+python modules/derpish/test_derpish.py
+```
+
+## Decision forks
+
+Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Derpish on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement), `tongue-scenario-search` (breadth-first, chosen; best-first, playouts and a model proposing moves saved) and `tongue-slices` (exact round-trip pairs, chosen; paraphrases saved).
+
+## Next
+
+- A Studio panel: any measure's definition in words, with its scope and three questions: what could this mean, when would the answers differ (distinguish), and what can I safely do with it. This is the first deliverable the common tongue research proposed.
+- Carry the kernel's measures over: the semantic layer's `transform` and `hierarchy_parent` rows could point at Derpish programs, so a measure's explanation is generated from the same rows that compute it.
+- Let a word's examples run as its tests (T6 checks that each word has one; the examples aren't executed yet).
+- Learn new words from repeated step patterns (the DreamCoder idea in the common tongue research). Each new word must earn its place on held-out programs.

@@ -13,6 +13,16 @@ class Escape(unittest.TestCase):
         self.assertEqual(P.js({"a": "</script><b>"}), '{"a": "<\\/script><b>"}')
         self.assertNotIn("</", P.js(["</style>", "</SCRIPT"]))
 
+    def test_js_escapes_html_comment_and_line_separators_as_valid_json(self):
+        import json
+        payload = {"ask": "Label <!--<script> test\u2028line\u2029para</script>"}
+        encoded = P.js(payload, ensure_ascii=False)
+        self.assertNotIn("<!--", encoded)
+        self.assertNotIn("</", encoded)
+        self.assertNotIn("\u2028", encoded)
+        self.assertNotIn("\u2029", encoded)
+        self.assertEqual(json.loads(encoded), payload)
+
     def test_js_passes_dump_options(self):
         self.assertEqual(P.js({"b": 1, "a": "é"}, sort_keys=True, ensure_ascii=False, separators=(",", ":")), '{"a":"é","b":1}')
 
@@ -30,6 +40,22 @@ class Escape(unittest.TestCase):
 
 
 class Fill(unittest.TestCase):
+    def test_data_page_checks_the_slot_before_overwriting_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            template, out = (os.path.join(folder, f) for f in ("t.html", "out.html"))
+            P.write(template, "<script>/*DATA*/null</script>")
+            P.write_data(template, out, {"x": "é</a>"}, ensure_ascii=False)
+            expected = '<script>{"x":"é<\\/a>"}</script>'
+            self.assertEqual(P.read(out), expected)
+            for bad in ("", "/*DATA*/null" * 2):
+                P.write(template, bad)
+                with self.assertRaisesRegex(SystemExit, "t.html"):
+                    P.write_data(template, out, {})
+                self.assertEqual(P.read(out), expected)
+            P.write(template, "const D = __DATA__;")
+            P.write_data(template, out, {"ok": True}, marker="__DATA__", separators=None)
+            self.assertEqual(P.read(out), 'const D = {"ok": true};')
+
     def test_fills_in_order(self):
         self.assertEqual(P.fill("<a>/*A*/</a><b>/*B*/</b>", {"/*A*/": "1", "/*B*/": "2"}), "<a>1</a><b>2</b>")
 

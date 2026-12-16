@@ -1,0 +1,26 @@
+id,kind,group,intent,source,members,ask,little
+W1,edit or critique provided text,writing,doing,OpenAI 2025,wick-pocket|rivet-pocket,Can you look over this paragraph and tell me what's wrong with it?,Look at these lines. What is wrong in them?
+W2,personal writing or communication,writing,doing,OpenAI 2025,ember-pocket,Help me write a short note to my team saying the meeting moved to Friday.,Make a short note for my team: the meeting is now on Friday.
+W3,translation,writing,doing,OpenAI 2025,patch-pocket,How would you say 'the window ends in June' in Spanish?,Say 'the window ends in June' in Spanish.
+W4,argument or summary generation,writing,doing,OpenAI 2025 + Dolly summarization,ember-pocket|bramble-pocket,Summarize this for me in three bullet points.,Say this again in three short lines.
+W5,write fiction,writing,doing,OpenAI 2025 + Dolly creative writing,skye-pocket|chorus-pocket,Write a tiny story about a lantern that is scared of the dark.,Make a tiny story: a lantern that is scared of the dark.
+G1,how-to advice,practical guidance,asking,OpenAI 2025,rivet-pocket,How do I fix a test that only fails sometimes?,How do we fix a test that only breaks some of the time?
+G2,tutoring or teaching,practical guidance,asking,OpenAI 2025,patch-pocket|wick-pocket,Can you explain member months like I'm new to this?,Tell me what member months are. I am new.
+G3,creative ideation,practical guidance,doing,OpenAI 2025 + Dolly brainstorming,bramble-pocket|skye-pocket,Give me five ideas for a pantry fundraiser.,Say five ideas to get money for the pantry.
+G4,"health, fitness, beauty or self-care",practical guidance,asking,OpenAI 2025,generalist,What stretches help with a sore lower back?,What stretches help a sore lower back?
+T1,mathematical calculation,technical help,doing,OpenAI 2025,wick-pocket,What's 15 percent of 240?,What is 15 out of each 100 of 240?
+T2,data analysis,technical help,doing,OpenAI 2025,wick-pocket|bramble-pocket,Why might our numbers be lower this month than last?,Our numbers are lower this month than last. What could make it so?
+T3,computer programming,technical help,doing,OpenAI 2025,rivet-pocket,Write a function that returns the later of two dates.,Make a program: the later of two days.
+M1,create an image,multimedia,doing,OpenAI 2025,skye-pocket,Draw me a cozy little kaiju reading a book.,Make a picture: a little kaiju with a book.
+M2,analyze an image,multimedia,asking,OpenAI 2025,skye-pocket,What's going on in this chart I just uploaded?,What does this chart show?
+M3,generate or retrieve other media,multimedia,doing,OpenAI 2025,skye-pocket,Find me a calm song to study to.,Find a calm song to study to.
+S1,specific info,seeking information,asking,OpenAI 2025 + Dolly open QA,generalist,When did the first person walk on the moon?,When did the first person walk on the moon?
+S2,purchasable products,seeking information,asking,OpenAI 2025,generalist,Which budget laptop is best for a student?,Which cheap laptop is best for a student?
+S3,cooking and recipes,seeking information,asking,OpenAI 2025,ember-pocket,What can I cook with rice, beans and one onion?,What can we cook with rice and beans and one onion?
+E1,greetings and chitchat,self-expression,expressing,OpenAI 2025,chorus-pocket|ember-pocket,Hey! How's your day going?,Hi! How is your day?
+E2,relationships and personal reflection,self-expression,expressing,OpenAI 2025,ember-pocket,I had a rough day and just want to vent a bit.,I had a hard day. Can I just say it?
+E3,games and role play,self-expression,doing,OpenAI 2025,chorus-pocket|rivet-pocket,Let's play a game. You go first.,We play a game. You go first.
+O1,asking about the model,other,asking,OpenAI 2025,generalist,What are you and what can you do?,What are you? What can you do?
+D1,closed QA,question answering,asking,Dolly,wick-pocket,"Given this table, which month had the most claims?","Here is a table. Which month has the most claims?"
+D2,classification,sorting,doing,Dolly,patch-pocket,Sort these into fruits and vegetables: apple, carrot, pear.,"Put these in two piles, fruit and not fruit: apple, carrot, pear."
+D3,information extraction,sorting,doing,Dolly,patch-pocket|wick-pocket,Pull the start and end dates out of this paragraph.,Find the start day and end day in these lines.

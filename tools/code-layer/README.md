@@ -22,7 +22,7 @@ test files carry the role `test`.
 | File | Rows | What a row is |
 |---|---|---|
 | `out/objects.csv` | about 45,000 | `entity, attr, value, origin`: kind, `in` (its container), name, lines, role, `calls` links, the shape it fills, and its group in each cut. Rebuilt on every run, so not committed. |
-| `out/shapes.csv` | 189 | One card per shape: `shape, lang, text, slot_kinds, members, tested`. The text has `{1}`, `{2}` ... where the blanks go. |
+| `out/shapes.csv` | 189 | One card per shape: `shape, key, lang, text, slot_kinds, members, tested`. `shape` (T###, P###) is a rank for this run; `key` (`py-` plus a hash of the card text) stays the same while the shape does, so other rows link to it. The text has `{1}`, `{2}` ... where the blanks go. |
 | `out/fills.csv` | 1 per member and blank | `shape, member, slot, slot_kind, value`. Constants are Python literals, so they drop in as written. |
 | `out/templates.csv`, `out/phrases.csv` | | The shapes again with their sizes: whole functions (T###) and blocks inside functions (P###). |
 | `out/idioms.csv` | 173 | One idea written several ways (looser than a shape: keyword arguments dropped, every word blanked). |

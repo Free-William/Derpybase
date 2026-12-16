@@ -27,7 +27,7 @@ def build(root):
     assign = {c["cut"]: c["assign"] for c in r["cuts"]}
     owner = {}
     shapes = []
-    text = {row[0]: (row[2], row[5]) for row in r["shapes"]}
+    text = {row[0]: (row[3], row[6]) for row in r["shapes"]}
     for fam in r["fams"] + r["phrases"]:
         phrase = fam["id"].startswith("P")
         mem = []

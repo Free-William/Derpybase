@@ -532,9 +532,10 @@ def run(root, out, summary):
                     orig.body = strip_doc(orig)[1]
                 derived += derive_ok(text, blanks, orig)
         f["derived"] = derived
-        shapes.append((f["id"], "python", text if text is not None else "", ";".join(f["kinds"][i] for i in f["varying"]),
+        key = "py-" + hashlib.sha1((text or f["key"]).encode()).hexdigest()[:12]
+        shapes.append((f["id"], key, "python", text if text is not None else "", ";".join(f["kinds"][i] for i in f["varying"]),
                        len(f["members"]), "rebuilt %d/%d; derived from text %d/%d" % (f["rebuilt"], len(f["members"]), derived, len(f["members"]))))
-    write_csv(os.path.join(out, "shapes.csv"), ["shape", "lang", "text", "slot_kinds", "members", "tested"], shapes)
+    write_csv(os.path.join(out, "shapes.csv"), ["shape", "key", "lang", "text", "slot_kinds", "members", "tested"], shapes)
     tested = sum(f["rebuilt"] for f in fams + phr)
     total = sum(len(f["members"]) for f in fams + phr)
     derived = sum(f["derived"] for f in fams + phr)

@@ -77,7 +77,9 @@ class Layer(unittest.TestCase):
         rep = self.r["report"]
         self.assertEqual(rep["rebuilt"], rep["template_members"])
         self.assertEqual(rep["derived_from_text"], rep["template_members"])
-        text = [s for s in self.r["shapes"] if s[0] == "T001"][0][2]
+        row = [s for s in self.r["shapes"] if s[0] == "T001"][0]
+        self.assertRegex(row[1], r"^py-[0-9a-f]{12}$")
+        text = row[3]
         self.assertIn("{1}", text)
         self.assertIn("csv.DictReader", text)  # fixed words stay written in
 

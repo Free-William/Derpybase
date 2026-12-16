@@ -4,7 +4,9 @@
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
-# DERPYBase Enterprise
+# DERPYBase Enterprise (But still free!)
+
+*Enterprise-class tools, built to share rather than to sell: open source, with no account and no licence fee.*
 
 **The other three parts, working inside the tools a business already runs.** The core keeps the facts and their meaning, the Mind Palace keeps the AI work disciplined, and Studio is where people build. Enterprise puts them to work beside Tableau, Power BI, dbt and the documents a team already has: definitions authored once and used in every tool, the security those tools expect, and a way in for the requirements and process documents that usually live in someone's inbox.
 

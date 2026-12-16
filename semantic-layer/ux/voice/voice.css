@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* DERPYBase voice kit: two heavily different looks over the same controls (rows/looks.csv).
-   Halo: a console-style HUD orb, full radial wheel, cutscene subtitles. Walkie: a paper radio drawer on the right edge,
+   Nova: an original sci-fi HUD orb, full radial wheel, cutscene subtitles. Walkie: a paper radio drawer on the right edge,
    a tall talk bar, a half-fan wheel, speech bubbles. Both: state at a glance, every reply captioned, reduced motion
    honoured, focus always visible. The target home's colour (--vx-now) tints everything that is "about them". */
 .vx{position:fixed;z-index:9000;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;--vx-level:0}
@@ -50,52 +50,52 @@
 .vx-k{border-radius:5px;padding:1px 5px;font:600 10px/1.4 ui-monospace,Menlo,Consolas,monospace;transition:transform .08s}
 .vx-k.vx-down{transform:scale(.88);background:var(--vx-now);color:#fff}
 
-/* ===== Halo: console HUD, dark glass ===== */
-.vx-halo{color-scheme:dark;right:22px;bottom:22px;color:#e6f1ff;--vx-wedge-bg:rgba(10,18,32,.86);--vx-wedge-ink:#e6f1ff;--vx-line:rgba(160,200,255,.25)}
-.vx-halo .vx-dock{position:relative;display:grid;grid-template-columns:auto;justify-items:center;gap:6px}
-.vx-halo .vx-mic{width:84px;height:84px;border-radius:50%;color:#fff;
+/* ===== Nova: original sci-fi HUD, dark glass ===== */
+.vx-nova{color-scheme:dark;right:22px;bottom:22px;color:#e6f1ff;--vx-wedge-bg:rgba(10,18,32,.86);--vx-wedge-ink:#e6f1ff;--vx-line:rgba(160,200,255,.25)}
+.vx-nova .vx-dock{position:relative;display:grid;grid-template-columns:auto;justify-items:center;gap:6px}
+.vx-nova .vx-mic{width:84px;height:84px;border-radius:50%;color:#fff;
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--vx-now) 55%,#fff 10%),color-mix(in srgb,var(--vx-now) 35%,#050a14) 70%);
   box-shadow:0 0 0 2px color-mix(in srgb,var(--vx-now) 70%,#fff),0 0 calc(18px + 40px*var(--vx-level)) color-mix(in srgb,var(--vx-now) 80%,transparent),inset 0 -6px 14px rgba(0,0,0,.45);
   transition:transform .12s cubic-bezier(.2,.9,.3,1.4)}
-.vx-halo.vx-hot .vx-mic{transform:scale(1.08)}
-.vx-halo .vx-mic:active{transform:scale(.94)}
-.vx-halo .vx-rings i{position:absolute;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--vx-now) 70%,#9ff);opacity:.35}
-.vx-halo .vx-r0{inset:-12px}.vx-halo .vx-r1{inset:-22px;border-style:dotted!important}.vx-halo .vx-r2{inset:-34px;border-width:1px!important;border-style:solid!important;opacity:.18!important;
+.vx-nova.vx-hot .vx-mic{transform:scale(1.08)}
+.vx-nova .vx-mic:active{transform:scale(.94)}
+.vx-nova .vx-rings i{position:absolute;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--vx-now) 70%,#9ff);opacity:.35}
+.vx-nova .vx-r0{inset:-12px}.vx-nova .vx-r1{inset:-22px;border-style:dotted!important}.vx-nova .vx-r2{inset:-34px;border-width:1px!important;border-style:solid!important;opacity:.18!important;
   -webkit-mask:conic-gradient(#000 0 20%,transparent 0 25%,#000 0 45%,transparent 0 50%,#000 0 70%,transparent 0 75%,#000 0 95%,transparent 0);mask:conic-gradient(#000 0 20%,transparent 0 25%,#000 0 45%,transparent 0 50%,#000 0 70%,transparent 0 75%,#000 0 95%,transparent 0)}
-.vx-halo.vx-hot .vx-rings i,.vx-halo[data-state=speaking] .vx-rings i{opacity:.9}
-.vx-halo.vx-hot .vx-r0{animation:vx-spin 3s linear infinite}.vx-halo.vx-hot .vx-r1{animation:vx-spin 5s linear infinite reverse}.vx-halo.vx-hot .vx-r2{animation:vx-spin 9s linear infinite}
-.vx-halo[data-state=thinking] .vx-r0{opacity:.9;animation:vx-spin 1.2s linear infinite}
+.vx-nova.vx-hot .vx-rings i,.vx-nova[data-state=speaking] .vx-rings i{opacity:.9}
+.vx-nova.vx-hot .vx-r0{animation:vx-spin 3s linear infinite}.vx-nova.vx-hot .vx-r1{animation:vx-spin 5s linear infinite reverse}.vx-nova.vx-hot .vx-r2{animation:vx-spin 9s linear infinite}
+.vx-nova[data-state=thinking] .vx-r0{opacity:.9;animation:vx-spin 1.2s linear infinite}
 @keyframes vx-spin{to{transform:rotate(360deg)}}
-.vx-halo .vx-bar{left:50%;top:50%;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--vx-now) 40%,#fff),var(--vx-now));
+.vx-nova .vx-bar{left:50%;top:50%;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--vx-now) 40%,#fff),var(--vx-now));
   transform-origin:50% 0;transform:rotate(calc(var(--i)/var(--n)*360deg + 180deg)) translateY(50px) scaleY(var(--h,0));box-shadow:0 0 6px var(--vx-now)}
-.vx-halo .vx-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--vx-now);opacity:0}
-.vx-halo .vx-ring.vx-pulse{animation:vx-ping .6s ease-out}
+.vx-nova .vx-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--vx-now);opacity:0}
+.vx-nova .vx-ring.vx-pulse{animation:vx-ping .6s ease-out}
 @keyframes vx-ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
-.vx-halo .vx-rec{display:none}
-.vx-halo .vx-state{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 8px var(--vx-now);margin-top:30px}
-.vx-halo .vx-who{position:absolute;right:100px;bottom:30px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--vx-now) 70%,#fff);background:rgba(8,14,26,.82);color:#e6f1ff;backdrop-filter:blur(6px)}
-.vx-halo .vx-gear{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--vx-line);background:rgba(8,14,26,.85);color:#cfe3ff;z-index:3}
-.vx-halo .vx-hints{position:absolute;right:100px;bottom:2px;white-space:nowrap;color:#b8cbe6}
-.vx-halo .vx-k{background:rgba(255,255,255,.1);border:1px solid var(--vx-line)}
-.vx-halo .vx-wheel{position:fixed;left:50%;top:50%;width:400px;height:400px;transform:translate(-50%,-50%);border-radius:50%;
+.vx-nova .vx-rec{display:none}
+.vx-nova .vx-state{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 8px var(--vx-now);margin-top:30px}
+.vx-nova .vx-who{position:absolute;right:100px;bottom:30px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--vx-now) 70%,#fff);background:rgba(8,14,26,.82);color:#e6f1ff;backdrop-filter:blur(6px)}
+.vx-nova .vx-gear{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--vx-line);background:rgba(8,14,26,.85);color:#cfe3ff;z-index:3}
+.vx-nova .vx-hints{position:absolute;right:100px;bottom:2px;white-space:nowrap;color:#b8cbe6}
+.vx-nova .vx-k{background:rgba(255,255,255,.1);border:1px solid var(--vx-line)}
+.vx-nova .vx-wheel{position:fixed;left:50%;top:50%;width:400px;height:400px;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,rgba(4,8,16,.55) 0 55%,transparent 72%);box-shadow:0 0 0 100vmax rgba(2,6,14,.45)}
-.vx-halo .vx-wheel::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--vx-now) 60%,#9ff);opacity:.5;animation:vx-spin 14s linear infinite}
-.vx-halo .vx-wedge.vx-aim path{filter:drop-shadow(0 0 10px var(--vx-c))}
-.vx-halo.vx-wheeling .vx-wheel{animation:vx-bloom .18s cubic-bezier(.2,.9,.3,1.3)}
+.vx-nova .vx-wheel::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--vx-now) 60%,#9ff);opacity:.5;animation:vx-spin 14s linear infinite}
+.vx-nova .vx-wedge.vx-aim path{filter:drop-shadow(0 0 10px var(--vx-c))}
+.vx-nova.vx-wheeling .vx-wheel{animation:vx-bloom .18s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes vx-bloom{from{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-20deg)}}
-.vx-halo .vx-tab{display:none}
-.vx-halo .vx-drawer{position:absolute;right:0;bottom:150px;width:300px;display:flex;flex-direction:column;gap:6px}
-.vx-halo .vx-log{max-height:190px;display:flex;flex-direction:column;gap:4px;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}
-.vx-halo .vx-line{padding:6px 10px;border-radius:10px;background:rgba(8,14,26,.78);border-left:3px solid var(--vx-c,#7dd3fc);backdrop-filter:blur(6px)}
-.vx-halo .vx-me{border-left-color:#e6f1ff;opacity:.85}
-.vx-halo .vx-line b{color:var(--vx-c,#7dd3fc);text-transform:uppercase;font:700 10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em}
-.vx-halo .vx-type input{background:rgba(8,14,26,.82);border:1px solid var(--vx-line);color:#e6f1ff}
-.vx-halo .vx-type button{background:var(--vx-now);border:0;color:#fff}
-.vx-halo .vx-panel{right:0;bottom:150px;background:rgba(8,14,26,.94);border:1px solid var(--vx-line);backdrop-filter:blur(8px)}
-.vx-halo .vx-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:min(760px,60vw);padding:10px 18px;border-radius:12px;
+.vx-nova .vx-tab{display:none}
+.vx-nova .vx-drawer{position:absolute;right:0;bottom:150px;width:300px;display:flex;flex-direction:column;gap:6px}
+.vx-nova .vx-log{max-height:190px;display:flex;flex-direction:column;gap:4px;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}
+.vx-nova .vx-line{padding:6px 10px;border-radius:10px;background:rgba(8,14,26,.78);border-left:3px solid var(--vx-c,#7dd3fc);backdrop-filter:blur(6px)}
+.vx-nova .vx-me{border-left-color:#e6f1ff;opacity:.85}
+.vx-nova .vx-line b{color:var(--vx-c,#7dd3fc);text-transform:uppercase;font:700 10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.vx-nova .vx-type input{background:rgba(8,14,26,.82);border:1px solid var(--vx-line);color:#e6f1ff}
+.vx-nova .vx-type button{background:var(--vx-now);border:0;color:#fff}
+.vx-nova .vx-panel{right:0;bottom:150px;background:rgba(8,14,26,.94);border:1px solid var(--vx-line);backdrop-filter:blur(8px)}
+.vx-nova .vx-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:min(760px,60vw);padding:10px 18px;border-radius:12px;
   background:rgba(4,8,16,.84);color:#fff;font-size:20px;line-height:1.35;text-align:center;box-shadow:0 0 0 1px var(--vx-line),0 10px 30px rgba(0,0,0,.35)}
-.vx-halo .vx-cap.vx-live{box-shadow:0 0 0 2px var(--vx-now),0 0 24px color-mix(in srgb,var(--vx-now) 60%,transparent)}
-.vx-halo .vx-cap .vx-new{text-shadow:0 0 12px var(--vx-now)}
+.vx-nova .vx-cap.vx-live{box-shadow:0 0 0 2px var(--vx-now),0 0 24px color-mix(in srgb,var(--vx-now) 60%,transparent)}
+.vx-nova .vx-cap .vx-new{text-shadow:0 0 12px var(--vx-now)}
 
 /* ===== Walkie: paper radio drawer on the right edge ===== */
 .vx-walkie{color-scheme:light;right:0;bottom:16px;color:#1f2937;--vx-wedge-bg:#fffdf8;--vx-wedge-ink:#1f2937;--vx-line:#d6d3cc}

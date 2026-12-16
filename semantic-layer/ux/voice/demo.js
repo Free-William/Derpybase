@@ -18,7 +18,7 @@ homes.forEach((h, i) => {
   const p = mk('path', {class: 'link', id: 'ln-' + h.id, d: `M0,0 Q${x * .35 + y * .15},${y * .35 - x * .15} ${x},${y}`, stroke: col}, links);
   void p;
   const g = mk('g', {class: 'node', id: 'nd-' + h.id, transform: `translate(${x},${y})`, tabindex: '0', role: 'button', 'aria-label': 'Talk to ' + h.speaker + ' of ' + h.place}, nodes);
-  mk('circle', {class: 'halo', r: 38, stroke: col}, g);
+  mk('circle', {class: 'rim', r: 38, stroke: col}, g);
   mk('circle', {class: 'dot', r: 26, fill: col}, g);
   mk('text', {class: 'n', y: 4}, g).textContent = '0';
   mk('text', {y: 56}, g).textContent = h.speaker;

@@ -219,12 +219,23 @@
         };
         controls.source.onchange();
       }
-      button(body,'Apply',() => {
+      function draft() {
         const step = {id:op.value,keys:[...selected]};
         for (const [k,c] of Object.entries(controls)) step[k] = c.value.trim();
         step.values = [...picked];
-        append(step);
-      },'primary');
+        return step;
+      }
+      const actions=line(body);
+      button(actions,'Apply',()=>append(draft()),'primary');
+      button(actions,'Check impact',()=>{
+        const step=draft();
+        step.uid='calc_'+(book.steps.length+1);
+        const after=M.compile(S,{...book,steps:[...book.steps,step]});
+        const added=after.fields.slice(model.fields.length);
+        const sample=added.map(f=>f.label+' = '+display(f,after.rows[0]?.[f.field])).join(' · ');
+        say('Preview only · '+model.rows.length+' → '+after.rows.length+' rows · '+
+          model.fields.length+' → '+after.fields.length+' fields'+(sample ? ' · First row · '+sample : ''));
+      });
     }
     form();
   }

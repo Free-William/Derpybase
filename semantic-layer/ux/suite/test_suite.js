@@ -644,5 +644,12 @@ async function drag(p, from, to) {
   ok(await p.locator('.pair').count() >= 10, 'gallery shows each demo in two looks');
   ok(await p.locator('.every a').count() >= 30, 'gallery lists every dataset x view');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  { // BEAST GUI test 12-16: dropping a level onto the tree's levels shelf must not wipe the other levels
+    await p.goto(BASE + '/suite.html?ds=mammal-tree&viz=treemap'); await p.waitForTimeout(400);
+    await p.evaluate(() => { SUITE_APP.openPanel(); SUITE_APP.setTab('fields'); }); await p.waitForTimeout(150);
+    const a = await p.locator('#pane-fields .chip:not(.srelf)[data-field="order"]').first().boundingBox(), c = await p.locator('.shelf[data-slot="levels"]').boundingBox();
+    await p.mouse.move(a.x + 10, a.y + 8); await p.mouse.down(); await p.mouse.move(a.x + 40, a.y + 30, { steps: 5 }); await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
+    ok((await p.evaluate(() => SUITE_APP.st.enc.levels)).split(',').length === 4, 'a level dropped on the levels shelf joins the list instead of replacing it');
+  }
   await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails);
 })();

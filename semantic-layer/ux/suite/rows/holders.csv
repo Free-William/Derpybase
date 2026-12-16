@@ -275,3 +275,4 @@ tgavg,shape:canvas
 qsave,shape:canvas
 tipedit,shape:canvas
 tipedit,shape:mark
+holds,shape:canvas

@@ -1,0 +1,11 @@
+id,field,current,proposed,why
+pick,weight,40,30,"Keeps Filter <Field> #1 on field chips (via holder=field&dimfield +25 -> 55) while stopping it from hijacking 105/105 mark menus and 8/9 link menus"
+puton,weight,50,25,"Keeps Put on <slot> #1/#2 on field chips (via holder=field&slotfits +25 -> 50) while stopping it from overpowering mark, shelf, and link shape actions"
+puton,when,slotfits,slotfits&notonslot,"Stops offering Put on x when clicking a shelf or field that is already on x"
+colour,when,dimfield&hascolour,dimfield&hascolour&notoncolour,"Stops showing both Put on color and Colour by <Field> as duplicate BIG buttons when the field is already colouring the view"
+holds,weight,10,20,"Combined with +35 likely.csv boost -> 55 so datasets with held rows surface Held rows and why prominently on canvas and marks"
+numbers,when,always,nottable,"Stops Show the numbers (The table behind the current view) from occupying Canvas BIG #1/#2 on 11/11 table views"
+coutliers,when,always,hasmarks,"Stops Light up the outliers from appearing as a dead Canvas BIG #2 on 24/24 line/area/small views where marks() returns 0"
+forecast,when,numtime&filt,hastime&filt,"Unlocks the existing viz=line|area likely.csv boost (+25/35) that is currently 0/16 dead code on line and area views"
+explainchg,when,numtime&filt&nextdim,hastime&filt&nextdim,"Unlocks the existing viz=line|area likely.csv boost (+30/40) that is currently 0/16 dead code on line and area views"
+cplay,label,Play through the {t}s,Play through each {t},"Fixes double-s typo Play through the six weekss on gb-grades where time label is Six weeks"

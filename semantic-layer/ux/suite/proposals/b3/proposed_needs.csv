@@ -1,0 +1,6 @@
+test,says,why
+nottable,is already showing the numbers as a table,"Explains why Show the numbers is greyed out when the active view is table"
+hasmarks,needs marks with individual values on screen,"Explains why Light up the outliers is greyed out on line/area/small views"
+hastime,needs a dataset with a time field,"Explains why forecast and explain-change are greyed out on timeless datasets (tree, gb-students, mammal-tree)"
+notonslot,is already on every shelf it fits,"Explains why Put on <slot> is greyed out when the field is already placed on that shelf"
+notoncolour,is already colouring the view,"Explains why Colour by <Field> is greyed out when the field is already on the colour shelf"

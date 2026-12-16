@@ -39,11 +39,11 @@
   /* the named tests a row's `when` can use (joined with &) */
   var WHEN = {
     always: function () { return true; },
-    filt: function (c) { return !!(c.info && c.info.filt); },
+    filt: function (c) { return !!(c.info && c.info.filt && String(c.info.filt[1]).trim() !== ''); },   /* B3: a blank value has nothing to keep or break down */
     valued: function (c) { return !!(c.info && typeof c.info.v === 'number'); },
     lit: function () { return !!(st.hl || hlRows); },
     hier: function (c) { return !!(c.info && c.info.hier); },
-    nextdim: function (c) { return !!(c.info && c.info.filt && !c.info.hier && nextDim(c)); },
+    nextdim: function (c) { return !!(WHEN.filt(c) && !c.info.hier && nextDim(c)); },
     drilled: function () { return drillStack.length > 0; },
     numtime: function () { return A.last().year != null; },
     dots: function () { return ['scatter', 'bubble', 'strip', 'dotmap'].indexOf(st.viz) >= 0; },
@@ -52,17 +52,17 @@
     dimfield: function (c) { var k = field(c.field).kind; return k === 'dim' || k === 'label' || k === 'level' || k === 'from' || k === 'to'; },
     measurefield: function (c) { return field(c.field).kind === 'measure'; },
     hascolour: function () { return S.slotsOf(viz()).some(function (s) { return s.slot === 'color'; }); },
-    swappable: function () { var e = enc(); return e.x && e.y && field(e.x).kind === field(e.y).kind; },
+    swappable: function () { var e = enc(); return st.viz !== 'dotmap' && e.x && e.y && field(e.x).kind === field(e.y).kind; },
     filters: function () { return st.filters.length > 0; },
     notes: function () { return (store.get(notesKey()) || []).length > 0; },
-    ordered: function () { return ['bar', 'line', 'area'].indexOf(st.viz) >= 0 && marks().length > 2; },
+    ordered: function () { return st.viz === 'bar' &&   /* line and area draw one path per series, not one mark per step */  marks().length > 2; },
     axis: function () { return !!axis(); },
     overlays: function () { return ov.list.length > 0 && ov.viz === st.viz; },
     sortable: sortable,
     notbig: function () { return (st.sort || 'big') !== 'big'; }, notsmall: function () { return st.sort !== 'small'; }, notname: function () { return st.sort !== 'name'; },
     hasmeasure: function () { return S.fieldsOf(st.ds).some(function (f) { return f.kind === 'measure'; }); },
     shelffull: function (c) { var v = enc()[c.slot]; return !!v && v !== '-'; },
-    synthetic: function (c) { if (c.field) return field(c.field).synthetic === '1'; var e = enc(); return Object.keys(e).some(function (k) { return String(e[k]).split(',').some(function (f) { return field(f).synthetic === '1'; }); }); },
+    synthetic: function (c) { if (ds().kind === 'synthetic') return true; if (c.field) return field(c.field).synthetic === '1'; var e = enc(); return Object.keys(e).some(function (k) { return String(e[k]).split(',').some(function (f) { return field(f).synthetic === '1'; }); }); },
     pinned: function (c) { return cust().top.indexOf(c.field) >= 0; }, notpinned: function (c) { return cust().top.indexOf(c.field) < 0; },
     hidden: function (c) { return cust().hidden.indexOf(c.field) >= 0; }, nothidden: function (c) { return cust().hidden.indexOf(c.field) < 0; },
     haskey: function (c) { var k = cust().keys; return Object.keys(k).some(function (x) { return k[x] === c.field; }); },
@@ -70,15 +70,23 @@
     anykey: function () { return Object.keys(cust().keys).length > 0; }, anyhidden: function () { return cust().hidden.length > 0; },
     anyedit: function () { var C = cust(); return Object.keys(C.names).length + Object.keys(C.folders).length + C.hidden.length + C.top.length + Object.keys(C.keys).length + Object.keys(C.titles || {}).length > 0; },
     kbig: function (c) { return !!(c.fn && c.fn.k > (c.fn.t === 'cluster' ? 2 : 3)); },
-    menuhidden: function () { return menuCustom().hidden.length > 0; }
+    menuhidden: function () { return menuCustom().hidden.length > 0; },
+    /* B3 (Antigravity on DERPY): guards that keep dead or redundant options out of the big slots */
+    nottable: function () { return st.viz !== 'table'; },
+    hasmarks: function () { return ['line', 'area', 'small'].indexOf(st.viz) < 0 && marks().length > 2; },
+    hastime: function (c) { var tf = timeField(); return !!(tf && c.info && c.info.filt && c.info.filt[0] !== tf.field && typeof c.info.v === 'number'); },
+    notonslot: function (c) { return slotsFor(c.field).some(function (s) { return !onSlot(s.slot, c.field); }); },
+    notoncolour: function (c) { return !onSlot('color', c.field); }
   };
+  function onSlot(slot, f) { return String(enc()[slot] || '').split(',').indexOf(f) >= 0; }
   function slotsFor(fname) { var k = field(fname).kind; return S.slotsOf(viz()).filter(function (s) { return s.kinds.indexOf(k) >= 0 && !s.many; }); }
+  function plural(w) { return /s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'; }   /* 'six weeks' stays, 'year' becomes 'years' */
   function fill(t, c) {
     var nd = c.info ? nextDim(c) : null, tf = timeField();
     if (window.SUITE_SEM) t = SUITE_SEM.fill(t, c);   /* {next} {up} {h} {set} {p} {mf} {role} {r} (semantic.js) */
     return t.replace('{v}', c.info && c.info.filt ? String(c.info.filt[1]) : '').replace('{n}', nd ? nd.label.toLowerCase() : '')
       .replace(/\{k([+-]\d)\}/, function (m, d) { return c.fn ? String(c.fn.k + +d) : ''; }).replace('{fn}', c.fn ? FNAME[c.fn.t] || c.fn.t : '').replace('{g}', c.group || '').replace('{n}', c.group ? Math.min(9, groupFields(c.group).length) : '')
-      .replace('{sn}', c.n || '').replace('{f}', c.field ? fieldLabel(c.field) : '').replace('{t}', tf ? tf.label.toLowerCase() : 'period').replace('{m}', c.menu || '').replace('{slot}', c.slot || '{slot}');
+      .replace('{sn}', c.n || '').replace('{f}', c.field ? fieldLabel(c.field) : '').replace('{ts}', tf ? plural(tf.label.toLowerCase()) : 'periods').replace('{t}', tf ? tf.label.toLowerCase() : 'period').replace('{m}', c.menu || '').replace('{slot}', c.slot || '{slot}');
   }
 
   /* ---- the menu: every option that applies, scored, so the likely ones get the room (Will, 2026-12-16) ----
@@ -89,6 +97,7 @@
   function test(w, c) {
     var m = /^viz=(.+)$/.exec(w); if (m) return m[1].split('|').indexOf(st.viz) >= 0;
     var fm = /^fn:(.+)$/.exec(w); if (fm) return !!(c.fn && c.fn.t === fm[1]);
+    var hm = /^holder=(.+)$/.exec(w); if (hm) return hm[1].split('|').indexOf(c._on) >= 0;   /* B3: a signal scoped to what was clicked: field, mark, shelf, link, canvas */
     return !!(WHEN[w] && WHEN[w](c));
   }
   function habits() { return store.get('suite.used') || {}; }
@@ -120,8 +129,8 @@
     R.behaviors.forEach(function (a, order) {
       if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && DIRECT[a.id]))) return;   /* rows/direct.csv: a few Edit options are one step from Use */
       var hs = HOLD[a.id] || [], cands = [];
-      if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c));
-      if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f })); });
+      if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c, { _on: on }));
+      if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f, _on: on })); });
       /* a function drawing on the view brings its own variables (Will, 2026-12-16): one candidate per live function */
       if (on === 'canvas' || on === 'mark') liveFns().forEach(function (o) { if (hs.indexOf('fn:' + o.t) >= 0 || hs.indexOf('fn:*') >= 0) cands.push(Object.assign({}, c, { fn: o })); });
       /* things grouped together carry the group's behaviors: every folder a data element sits in */
@@ -131,7 +140,7 @@
         var failed = a.when.split('&').filter(function (w) { return !test(w, cc); });
         cc.bid = a.id; var sc = score(a, cc), base = { group: a.group, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
-        if (a.do === 'puton') { slotsFor(cc.field).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
+        if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
         out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.setMode('edit'); DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
@@ -148,6 +157,14 @@
   var menu = null, lastMenu = null;
   function close() { if (menu) { menu.remove(); menu = null; } }
   function everything() { return store.get('suite.menuview') === 'all'; }
+  /* the ranked split every surface shares: the likeliest few big (only if likely enough), then shown, then folded under More */
+  function split(its, all) {
+    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; }), lit = ranked.filter(function (i) { return i.score >= rule('menu_fold', 20); });
+    var big = all ? [] : (lit.length ? lit : ranked).slice(0, Math.min(rule('menu_big', 3), its.length >= 3 ? rule('menu_big', 3) : 1));   /* B3: only options likely enough are big; the Edit canvas keeps its three */
+    var rest = all ? its : ranked.filter(function (i) { return big.indexOf(i) < 0; });
+    var shown = all ? rest : rest.filter(function (i) { return i.score >= rule('menu_fold', 20); });
+    return { ranked: ranked, big: big, rest: rest, shown: shown, folded: all ? [] : rest.filter(function (i) { return shown.indexOf(i) < 0; }) };
+  }
   function open(on, c, x, y) {
     if ((on === 'mark' || on === 'field') && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(on, c); if (rd) { on = 'selection'; c = rd; } }   /* a mark or field inside a multi-selection opens the selection's menu */
     if (st.mode === 'edit' && on === 'mark') on = 'canvas';
@@ -157,10 +174,7 @@
     var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart') return chartMenu(on, c, its, grey, title, x, y);
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
-    var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
-    var big = all ? [] : ranked.slice(0, Math.min(rule('menu_big', 3), its.length > 4 ? rule('menu_big', 3) : 1));
-    var rest = all ? its : ranked.filter(function (i) { return big.indexOf(i) < 0; });
-    var shown = all ? rest : rest.filter(function (i) { return i.score >= rule('menu_fold', 20); }), folded = all ? [] : rest.filter(function (i) { return shown.indexOf(i) < 0; });
+    var rk = split(its, all), big = rk.big, rest = rk.rest, shown = rk.shown, folded = rk.folded;
     if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else { list(big, shown, folded, title, grey, all); heads(on, c); }
     foot(its.length + grey.length, folded.length);
     var w = innerWidth, hh = innerHeight, mh = radial ? 0 : menu.offsetHeight;
@@ -488,7 +502,7 @@
       A.toast(K + ' clusters: ' + ns.join(', ') + ' dots');
     },
     explainchg: function (c) {
-      var tf = timeField(), ts = S.times(S.D[st.ds], tf.field), y = A.last().year, i = ts.indexOf(y), m = c.info.m || enc().y || enc().size, nd = nextDim(c);
+      var tf = timeField(), ts = S.times(S.D[st.ds], tf.field), y = A.last().year != null ? A.last().year : ts[ts.length - 1], i = ts.indexOf(y), m = c.info.m || enc().y || enc().size, nd = nextDim(c);
       if (i <= 0) return A.toast('This is the first ' + tf.label.toLowerCase() + ' there is');
       var base = S.D[st.ds].filter(function (r) { return r[c.info.filt[0]] === c.info.filt[1]; }), parts = {};
       base.forEach(function (r) { var k = r[nd.field]; if (!parts[k]) parts[k] = [[], []]; if (r[tf.field] === ts[i - 1]) parts[k][0].push(r); if (r[tf.field] === y) parts[k][1].push(r); });
@@ -606,7 +620,7 @@
     ov.list.forEach(function (o) {
       if ((o.t === 'avg' || o.t === 'med') && ax) { var v = o.t === 'avg' ? mean : q(.5), y = ax(v); add('line', { x1: 60, x2: W - 20, y1: y, y2: y, class: 'ovline' }); add('text', { x: W - 22, y: y - 5, 'text-anchor': 'end', class: 'ovlab' }, (o.t === 'avg' ? 'average ' : 'median ') + fmt(v)); }
       if (o.t === 'band' && ax) { var y1 = ax(q(.75)), y0 = ax(q(.25)); add('rect', { x: 60, width: W - 80, y: Math.min(y0, y1), height: Math.abs(y0 - y1), class: 'ovband' }); add('text', { x: W - 22, y: Math.min(y0, y1) - 4, 'text-anchor': 'end', class: 'ovlab' }, 'middle half ' + fmt(q(.25)) + ' to ' + fmt(q(.75))); }
-      if (o.t === 'labels') ms.slice(0, 80).forEach(function (n) { var bb = n.getBBox(); add('text', { x: bb.x + bb.width / 2, y: bb.y - 3, 'text-anchor': 'middle', class: 'ovval' }, fmt(n.__info.v)); });
+      if (o.t === 'labels') ms.filter(function (n) { return n.tagName.toLowerCase() !== 'path'; }).slice(0, 80).forEach(function (n) { var bb = n.getBBox(); add('text', { x: bb.x + bb.width / 2, y: bb.y - 3, 'text-anchor': 'middle', class: 'ovval' }, fmt(n.__info.v)); });
       if (o.t === 'trend') {
         var P = ms.filter(function (n) { return n.tagName.toLowerCase() === 'circle'; }).map(function (n) { return [+n.getAttribute('cx'), +n.getAttribute('cy')]; }); if (P.length < 3) return;
         var k = P.length, mx = 0, my = 0; P.forEach(function (p) { mx += p[0] / k; my += p[1] / k; }); var sxx = 0, sxy = 0, syy = 0; P.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); sxy += (p[0] - mx) * (p[1] - my); syy += (p[1] - my) * (p[1] - my); });
@@ -640,7 +654,8 @@
       svg.appendChild(g);
     });
   }
-  function afterPaint() { paintLit(); drawNotes(); if (ov.viz !== st.viz) ov.list = []; drawOv(); }
+  var lastDs = null;
+  function afterPaint() { if (lastDs && lastDs !== st.ds) drillStack = []; lastDs = st.ds; paintLit(); drawNotes(); if (ov.viz !== st.viz) ov.list = []; drawOv(); }
   /* ---- the hover card (Use mode): the value, where it stands, what it means, where it comes from, its own little line
      over time, and the likeliest next step, so hovering already answers the first questions (Will, 2026-12-16) ---- */
   function tip(info, node) {
@@ -693,7 +708,7 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, score: score, ovOn: ovOn };
+  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

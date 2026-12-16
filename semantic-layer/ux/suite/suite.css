@@ -467,3 +467,15 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 
 /* R7-07: the value under the pointer while presenting */
 #present .ptip{position:fixed;z-index:96;pointer-events:none;background:var(--panel,#fff);color:var(--ink);border:1px solid var(--line,#ccc);border-radius:6px;padding:6px 10px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:420px}
+
+/* OC: one-click affordances (rename in place, filter icon and shelf, dataset list) */
+.sronly{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;border:0;padding:0}
+.dsbtn{font:inherit;color:inherit;background:transparent;border:1px solid var(--line,#8884);border-radius:var(--r,4px);max-width:280px;padding:1px 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsbtn:hover,.dsbtn[aria-expanded=true],.dsbtn:focus-visible{border-color:var(--acc);background:var(--card)}
+.dslist{position:fixed;z-index:97;display:flex;flex-direction:column;max-height:70vh;overflow:auto;background:var(--card);color:var(--fg,inherit);border:1px solid var(--line);border-radius:var(--r);padding:3px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dsitem{font:inherit;color:inherit;text-align:left;background:transparent;border:0;border-radius:var(--r);padding:5px 10px;cursor:pointer;white-space:nowrap}
+.dsitem:hover,.dsitem:focus-visible{background:var(--acc);color:var(--bg);outline:none}.dsitem.cur{font-weight:700}
+.chip .chipfilt{margin-left:4px;font:inherit;font-size:11px;line-height:1;width:22px;height:22px;padding:0;color:var(--sub);background:transparent;border:1px solid transparent;border-radius:var(--r);cursor:pointer;opacity:.45}
+.chip:hover .chipfilt,.chip:focus .chipfilt,.chip .chipfilt:focus-visible{opacity:1;border-color:var(--line)}.chip .chipfilt:hover{background:var(--acc);color:var(--bg);opacity:1}
+.chip .nmedit{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--acc);border-radius:var(--r);width:100%;padding:1px 4px;box-sizing:border-box}
+.shelf.filters .sname::before{content:'⏷ '}

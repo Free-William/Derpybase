@@ -265,7 +265,7 @@ obj_reverse,edit,Connection,Reverse drawn flow,obj_writable&obj_manual,obj_rever
 obj_insert,edit,Connection,Insert a step…,obj_writable&obj_manual,obj_insert,20,,Replace the drawn line with two directed lines through a new piece in one undoable change.
 obj_caption,edit,Connection,Label this line…,obj_writable&obj_route,obj_caption,20,,Place a display label along the path. Keep source names intact.
 obj_jump,edit,Connection,Toggle line jumps,obj_writable&obj_crossing,obj_jump,20,,Mark crossings on straight or right-angle paths without joining them.
-dsswitch,both,Data,Switch dataset (pick from the list),always,dsswitch,30,,One list of every dataset by name: opening it and picking one switches in one pick
+dsswitch,both,Data,Switch dataset (pick from the list),always,dsswitch,30,,Hover the dataset name and the list of every dataset opens; one click on a name switches. Or press on the name, slide to a dataset and let go: one physical click
 vagg,use,Tune,Add up {f} differently in this view…,measurefield,vagg,26,,"Sum, average, median, smallest, biggest or count: only this view or sheet changes; the model default stays"
 vaggv,use,Tune,Add up by… (this view only),viewmeasure,vagg,24,,Change how the measures on this view add up without touching the model or any other sheet
 drilltop,use,Explore,Back to the top of the drill,drilled2,drilltop,40,,"Every drill step undone at once; the trail beside the view name goes back to any level"
@@ -286,3 +286,7 @@ xtrank,both,Crosstab,Rank within each group,xtrankoff,xtrank,42,,"Each row of th
 xtrank2,both,Crosstab,Stop ranking within groups,xtrankon,xtrank,24,,
 xttopk,both,Crosstab,Keep the top N in each group…,xtnest,xttopk,40,,"Top N of the last row field inside each group of the field above; subtotals still count the hidden rows"
 dashrename,both,Dashboard,Rename this sheet,always,dashrename,9,,"Gives the sheet a name of your own: its tab, its tile, Present and every export use it (double-clicking a sheet tab does the same)"
+renameinline,edit,Arrange,Rename a field where it stands (double-click its name or F2),always,renameinline,30,,"One double-click on the name in the Fields pane (or F2 on the focused chip) types the new name in place; Enter or leaving the box keeps it, Escape does not. From Use it is a temporary Edit."
+chipfilter,use,Filter,Filter icon on the field chip,always,chipfilter,32,,"One click on the funnel on a chip in the Fields pane opens the filter dialog for that field"
+shelffilter,use,Filter,Filters shelf: drop a field to filter by it,always,shelffilter,32,,"One drag of a field onto the Filters shelf opens the filter dialog for it"
+axisdbl,edit,Format,Format an axis (double-click it),always,axisdbl,30,,"Double-click the axis: the Format card opens at its range and number format with the cursor in the lowest box; from Use it is a temporary Edit"

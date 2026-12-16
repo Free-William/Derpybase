@@ -1,0 +1,7 @@
+site_id,name,neighbourhood,x,y,kind
+S1,Main warehouse pantry,Downtown,52,48,full pantry
+S2,Riverside church pantry,Riverside,20,62,partner pantry
+S3,Northgate school pantry,Northgate,58,86,school pantry
+S4,Eastfield community center,Eastfield,84,40,partner pantry
+S5,Old Mill mobile stop,Old Mill,30,18,mobile
+S6,Hillcrest senior center,Hillcrest,72,12,senior site

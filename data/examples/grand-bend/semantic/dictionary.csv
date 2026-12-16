@@ -1,7 +1,7 @@
 table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
 dim_school,school_id,One school in the district (Ed-Fi SchoolId),code,,255901001|255901044|255901107,key,,School/SchoolId
 dim_school,name,School name,text,,,attribute,,School/NameOfInstitution
-dim_school,short_name,Short name,text,,,attribute,,School/ShortNameOfInstitution
+dim_school,short_name,Short name,code,,GBES|GBHS|GBMS,dimension,,School/ShortNameOfInstitution
 dim_school,level,"Elementary, middle or high",code,,Elementary|Middle|High,dimension,,School/SchoolCategory
 dim_school,lowest_grade,Lowest grade the school serves,code,,First grade|Second grade|Third grade|Fourth grade|Fifth grade|Sixth grade|Seventh grade|Eighth grade|Ninth grade|Tenth grade|Eleventh grade|Twelfth grade,attribute,,School/GradeLevel
 dim_school,highest_grade,Highest grade the school serves,code,,First grade|Second grade|Third grade|Fourth grade|Fifth grade|Sixth grade|Seventh grade|Eighth grade|Ninth grade|Tenth grade|Eleventh grade|Twelfth grade,attribute,,School/GradeLevel

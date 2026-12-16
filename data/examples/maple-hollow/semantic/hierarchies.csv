@@ -1,0 +1,9 @@
+hierarchy,level,table,field
+Calendar,1,dim_date,year
+Calendar,2,dim_date,quarter
+Calendar,3,dim_date,month
+Calendar,4,dim_date,date
+Food,1,dim_food,group
+Food,2,dim_food,name
+Town,1,dim_site,neighbourhood
+Town,2,dim_site,name

@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Turn example sets into Studio suite datasets, as rows say. Run: python export.py OUTDIR [cut ...]
+
+cuts.csv says which set, fact table and fields make each suite dataset, and whether to aggregate; kinds.csv maps a
+dictionary role and type to the suite's field kind. Joins come from the set's own relationships.csv (shortest path
+from the fact, first listed role wins). Writes OUTDIR/rows/datasets.csv, OUTDIR/rows/fields.csv, OUTDIR/data/<cut>.csv
+in the suite's contract, plus source_field, synthetic and holds so the suite can show where every number came from.
+Run each set's build.py first (check.py does)."""
+import csv
+import os
+import sys
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SETS = os.path.dirname(HERE)
+
+
+def rd(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def wr(path, cols, rows):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, cols, lineterminator="\n", extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def path_to(rels, start, goal):
+    """Shortest join path start -> goal as [(from_field, to_table, to_field)]; first-listed relationship wins ties."""
+    frontier, seen = [(start, [])], {start}
+    while frontier:
+        nxt = []
+        for t, p in frontier:
+            if t == goal:
+                return p
+            for r in rels:
+                if r["from_table"] == t and r["to_table"] not in seen:
+                    seen.add(r["to_table"])
+                    nxt.append((r["to_table"], p + [(r["from_table"], r["from_field"], r["to_table"], r["to_field"])]))
+        frontier = nxt
+    raise SystemExit("no join path from %s to %s" % (start, goal))
+
+
+def export(cut, kinds, out):
+    d = os.path.join(SETS, cut["set"])
+    dic = {(x["table"], x["field"]): x for x in rd(os.path.join(d, "semantic", "dictionary.csv"))}
+    rels = rd(os.path.join(d, "semantic", "relationships.csv"))
+    man = rd(os.path.join(d, "raw", "MANIFEST.csv"))
+    holds = rd(os.path.join(d, "holds.csv")) if os.path.exists(os.path.join(d, "holds.csv")) else []
+    tables = {}
+
+    def table(t):
+        if t not in tables:
+            rows = rd(os.path.join(d, "tables", t + ".csv"))
+            tables[t] = rows
+        return tables[t]
+
+    def index(t, f):
+        key = (t, f, "idx")
+        if key not in tables:
+            tables[key] = {r[f]: r for r in table(t)}
+        return tables[key]
+
+    specs = [f.split("=", 1) for f in cut["fields"].split("|")]   # table.field[=Label]
+    fields = [tuple(x[0].split(".", 1)) for x in specs]
+    labels = {tuple(x[0].split(".", 1)): x[1] for x in specs if len(x) == 2}
+    names = [f for _, f in fields]
+    cols = [f if names.count(f) == 1 else "%s_%s" % (t.split("_", 1)[1], f) for t, f in fields]
+    src = dict(zip(cols, fields))
+    paths = {t: path_to(rels, cut["fact"], t) for t, _ in fields}
+    rows = []
+    for r in table(cut["fact"]):
+        out_row = {}
+        for (t, f), c in zip(fields, cols):
+            cur = r
+            for _, ff, tt, tf in paths[t]:
+                cur = index(tt, tf).get(cur.get(ff, ""), {}) if cur else {}
+            out_row[c] = cur.get(f, "") if cur else ""
+        rows.append(out_row)
+
+    kind = {}
+    for (t, f), c in zip(fields, cols):
+        x = dic[(t, f)]
+        k = [m["kind"] for m in kinds if m["role"] == x["role"] and m["type"] == x["type"]]
+        if not k:
+            raise SystemExit("%s.%s: no kind for role %s, type %s in kinds.csv" % (t, f, x["role"], x["type"]))
+        kind[c] = k[0]
+    if cut["aggregate"]:
+        dims = [c for c in cols if kind[c] != "measure"]
+        meas = [c for c in cols if kind[c] == "measure"]
+        groups = defaultdict(list)
+        for r in rows:
+            groups[tuple(r[c] for c in dims)].append(r)
+        agg = []
+        for g, rs in sorted(groups.items()):
+            a = dict(zip(dims, g))
+            a["rows"] = len(rs)
+            for m in meas:
+                vals = [float(r[m]) for r in rs if r[m] != ""]
+                v = (sum(vals) / len(vals) if cut["aggregate"] == "avg" else sum(vals)) if vals else ""
+                a[m] = "" if v == "" else ("%.2f" % v).rstrip("0").rstrip(".")
+            agg.append(a)
+        rows, cols = agg, dims + ["rows"] + meas
+        kind["rows"] = "measure"
+    wr(os.path.join(out, "data", cut["cut"] + ".csv"), cols, rows)
+
+    field_rows = []
+    for c in cols:
+        if c == "rows":
+            field_rows.append({"dataset": cut["cut"], "field": c, "kind": "measure", "label": "Records",
+                               "unit": "records", "about": "How many source rows each line sums up",
+                               "source_field": "(count)", "synthetic": 0})
+            continue
+        t, f = src[c]
+        x = dic[(t, f)]
+        syn = int(x["meaning"].upper().startswith("SYNTHETIC"))
+        about = x["meaning"] + (" (%s of each group)" % ("average" if cut["aggregate"] == "avg" else "total")
+                                if cut["aggregate"] and kind[c] == "measure" else "")
+        field_rows.append({"dataset": cut["cut"], "field": c, "kind": kind[c], "label": labels.get((t, f), x["meaning"].split(":")[0][:48])
+                           + (" (synthetic depth)" if syn else ""), "unit": x["unit"], "about": about,
+                           "source_field": x["source_field"], "synthetic": syn})
+    used = {t for t, _ in fields}
+    m0 = man[0] if man else {}
+    invented = os.path.isdir(os.path.join(d, "spec")) or "fictional" in m0.get("publisher", "").lower()
+    real = "synthetic" if invented else "real"
+    if any(fr["synthetic"] for fr in field_rows):
+        real = "mixed" if real == "real" else real
+    ds = {"id": cut["cut"], "title": cut["title"], "blurb": cut["blurb"],
+          "grain": "one line per " + (", ".join(c for c in cols if kind[c] != "measure") if cut["aggregate"] else cut["fact"].replace("fact_", "")),
+          "licence": m0.get("licence", "") or ("Apache-2.0 (ours)" if invented else ""),
+          "credit": m0.get("citation", "") or "Invented by Team DERPY from rows in data/examples/%s/spec" % cut["set"], "source_url": m0.get("url", ""),
+          "best_for": cut["best_for"], "file": "data/%s.csv" % cut["cut"], "kind": real,
+          "holds": sum(1 for h in holds if h["table"] in used)}
+    return ds, field_rows, len(rows)
+
+
+def main(argv):
+    if not argv:
+        raise SystemExit(__doc__)
+    out, only = argv[0], set(argv[1:])
+    kinds = rd(os.path.join(HERE, "kinds.csv"))
+    dss, frs = [], []
+    for cut in rd(os.path.join(HERE, "cuts.csv")):
+        if only and cut["cut"] not in only:
+            continue
+        ds, fr, n = export(cut, kinds, out)
+        dss.append(ds)
+        frs += fr
+        print("%s: %d rows, %d fields, %d holds behind it" % (cut["cut"], n, len(fr), ds["holds"]))
+    wr(os.path.join(out, "rows", "datasets.csv"), ["id", "title", "blurb", "grain", "licence", "credit", "source_url",
+                                                   "best_for", "file", "kind", "holds"], dss)
+    wr(os.path.join(out, "rows", "fields.csv"), ["dataset", "field", "kind", "label", "unit", "about", "source_field",
+                                                 "synthetic"], frs)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

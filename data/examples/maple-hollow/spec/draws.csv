@@ -1,0 +1,2 @@
+draw,fact,grain,start,end,per_period,trend_per_year,period_shape,pick,amount,alpha,minimum,unit,about
+gifts,fact_donation,month,2023-01-01,2025-12-31,260,0.05,give,dim_donor_type,lognormal,1.05,40,USD,"One gift; amounts are skewed (median about 40 dollars, a long right tail)"

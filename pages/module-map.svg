@@ -118,11 +118,11 @@
 <text class="ink" x="16" y="696" font-size="12">Derpish</text>
 <circle class="col dot" cx="388.0" cy="692" r="5" style="animation-delay:0.60s"><title>Derpish: Mind Palace</title></circle>
 <line class="grid" x1="16" y1="725" x2="626" y2="725"/>
-<text class="ink" x="16" y="718" font-size="12">Pocket kin</text>
-<circle class="col dot" cx="388.0" cy="714" r="5" style="animation-delay:0.62s"><title>Pocket kin: Mind Palace</title></circle>
+<text class="ink" x="16" y="718" font-size="12">Ask it anyway</text>
+<circle class="col dot" cx="388.0" cy="714" r="5" style="animation-delay:0.62s"><title>Ask it anyway: Mind Palace</title></circle>
 <line class="grid" x1="16" y1="747" x2="626" y2="747"/>
-<text class="ink" x="16" y="740" font-size="12">Ask it anyway</text>
-<circle class="col dot" cx="388.0" cy="736" r="5" style="animation-delay:0.64s"><title>Ask it anyway: Mind Palace</title></circle>
+<text class="ink" x="16" y="740" font-size="12">Carry</text>
+<circle class="col dot" cx="388.0" cy="736" r="5" style="animation-delay:0.64s"><title>Carry: Mind Palace</title></circle>
 <line class="grid" x1="16" y1="769" x2="626" y2="769"/>
 <text class="ink" x="16" y="762" font-size="12">Patient journeys</text>
 <line class="link" x1="480.0" y1="758" x2="572.0" y2="758" style="animation-delay:2.30s"/>

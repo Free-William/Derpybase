@@ -38,7 +38,7 @@
   /* ---- the little graph on each field: spread for a measure, top values for a dimension, a line over time ---- */
   var cache = {};
   function mini(f) {
-    var key = S.R.datasets.length + ':' + f.dataset + ':' + f.field, ds = f.dataset, rows = S.D[ds], W = 64, H = 18;
+    var key = (S.rev || 0) + ':' + S.R.datasets.length + ':' + f.dataset + ':' + f.field,   /* S.rev: the semantic layer rebuilt the columns */ ds = f.dataset, rows = S.D[ds], W = 64, H = 18;
     var s = svg(W, H, 'mini'), d = cache[key];
     if (!d) {
       var vals = rows.map(function (r) { return r[f.field]; });
@@ -81,6 +81,7 @@
     var tops = fields.filter(function (f) { return c.top.indexOf(f.field) >= 0; }); if (tops.length) { out.push(['Pinned', tops]); tops.forEach(function (f) { used[f.field] = 1; }); }
     var fo = {}; fields.forEach(function (f) { var g = c.folders[f.field]; if (g && !used[f.field]) { (fo[g] = fo[g] || []).push(f); used[f.field] = 1; } });
     Object.keys(fo).sort().forEach(function (g) { out.push(['▸ ' + g, fo[g]]); });
+    if (window.SUITE_SEM) SUITE_SEM.groups(fields, used, editing).forEach(function (g) { out.push(g); });   /* the model's hierarchies and folders (semantic.js) */
     [['Dimensions', ['dim', 'label', 'level', 'from', 'to']], ['Time', ['time']], ['Measures', ['measure', 'geo']]].forEach(function (gr) {
       var fs = fields.filter(function (f) { return !used[f.field] && gr[1].indexOf(f.kind) >= 0 && (editing || c.hidden.indexOf(f.field) < 0); });
       if (fs.length) out.push([gr[0], fs]);
@@ -98,7 +99,8 @@
     if (f.unit) add('span', 'unit', f.unit); if (f.synthetic === '1') add('span', 'syn', 'synthetic').title = 'Seeded, invented values';
     if (o.used && o.used.length) add('span', 'on', o.used.join(' '));
     add('div', 'about', (f.about || '') + (f.source_field ? ' · from ' + f.source_field : ''));
-    decorate(d, f); return d;
+    decorate(d, f); if (window.SUITE_SEM) SUITE_SEM.badge(d, f);   /* calculated, set, bin, group, detail, certified (semantic.js) */
+    return d;
   }
 
   /* ---- how the fields connect: the semantic layer's links, drawn by the same chart engine as any view.

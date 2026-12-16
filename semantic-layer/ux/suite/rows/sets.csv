@@ -1,0 +1,5 @@
+dataset,id,label,field,members,top,by,condition,combine,about
+world,top_pop,Most populous,country,,[Top N],population,,,The Top N countries by people; the Top N parameter moves it
+world,long_lived,Long-lived,country,,,,AVG([life_expectancy]) >= 72,,Countries whose average life expectancy is 72 or more
+world,big_and_long,Populous and long-lived,country,,,,,top_pop&long_lived,A combined set: in both Most populous and Long-lived
+music,favourites,Favourites,track,Track 001|Track 002|Track 003|Track 010|Track 042,,,,,A hand-picked set: flip tracks in and out from the marks

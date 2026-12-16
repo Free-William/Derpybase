@@ -97,3 +97,55 @@ gungroup,edit,Group,Ungroup {g},always,gungroup,20,,The fields go back to their 
 lnkflow,use,Connection,Show this connection as a flow,always,lnkflow,40,,"From the bigger field to the one inside it, as bands"
 lnkhow,both,Connection,How was this connection found?,always,lnkhow,30,,What in the rows says the one sits inside the other
 lnkdrill,use,Connection,Drill from one into the other here,always,lnkdrill,25,,Bars of the bigger field; picking one opens the field inside it
+hdown,use,Explore,Drill down to {next},hdown,hdown,52,,The next level of the hierarchy takes this field’s place on the view (a mark keeps only its own value)
+hup,use,Explore,Drill up to {up},hup,hup,48,,The level above takes this field’s place and its filter comes off
+hputon,both,Hierarchy,Put {h} on the view,always,hputon,30,,The top level of the hierarchy goes on the view
+hierdel,edit,Hierarchy,Ungroup the hierarchy {h},always,hierdel,20,,The levels go back to being plain fields
+setadd,use,Sets,Add {v} to {set},setout,setadd,34,,Flips this value into the set; every view that uses the set follows
+setdrop,use,Sets,Take {v} out of {set},setin,setdrop,34,,Flips this value out of the set
+paramset,use,Parameter,Set {p}…,always,paramset,50,,"A control for the value; calculations, sets and filters that use it follow"
+paramreset,use,Parameter,Put {p} back to {pdef},pchanged,paramreset,30,,The value the model ships with
+paramedit,edit,Parameter,Change {p}’s range and default…,always,paramedit,45,,"Type, default, smallest, biggest, step and the list of values"
+paramdel,edit,Parameter,Delete {p},always,semdel,10,,Calculations that use it will say so
+mfon,use,Filter,Switch on {mf},mfoff,mfon,45,,"A filter the model already holds, switched on for every view"
+mfoff,use,Filter,Switch off {mf},mfon,mfoff,45,,
+mfctx,edit,Filter,Make {mf} a context filter,notctx,mfctx,25,,"Applied before sets, Top N and FIXED, so they are worked out among what is left"
+mfplain,edit,Filter,Make {mf} an ordinary filter,isctx,mfplain,25,,"Applied after sets and FIXED, like a filter on the view"
+mfdel,edit,Filter,Delete {mf},notsrcship,semdel,10,,
+viewas,use,Security,View as a role…,always,viewas,14,,"Row-level security, previewed: see the rows and fields a role would see"
+viewasoff,use,Security,Stop viewing as {role},rls,viewasoff,60,,Back to every row
+lov,use,Filter,Pick from every value of {f}…,dimfield,lov,30,,The whole list of values with search and wildcards (* and ?); values your other filters leave out are left out here too
+trace,both,Explain,Trace {f} back to its source,always,trace,22,,"Every field and table it is made from, down to the source, with who certified what"
+uses,both,Explain,What uses {f}?,always,uses,14,,"Calculations, sets, filters, hierarchies and the view that depend on it"
+bring,both,Related,Bring {f} into this view,always,bring,50,,"Matched on the relationship’s keys and added up to them first, so nothing counts twice"
+relhow,both,Relationship,How {r} matches,always,relhow,40,,"The keys, the declared and detected cardinality, and how many keys find a partner"
+relfan,both,Relationship,Would a plain join count rows twice?,always,relfan,35,,A plain join next to the relationship: what each would add up to
+relopen,use,Relationship,Open {other},always,relopen,20,,Switch to the other table
+relcard,edit,Relationship,Set how {r} matches (one or many)…,always,relcard,40,,"Declare one to one, one to many, many to one or many to many; the suite checks it against the rows"
+newcalc,edit,Create,New calculated field…,always,newcalc,45,,"A formula with fields, functions, IF and CASE, totals and fixed levels of detail"
+calcfrom,edit,Create,Calculated field from {f}…,always,newcalc,30,,A formula that starts with this field
+calcedit,edit,Calculation,Edit the formula of {f}…,always,calcedit,60,,The formula editor with its live preview
+calcdup,edit,Calculation,Duplicate {f},always,calcdup,12,,A copy to change without breaking the first
+semdel,edit,Calculation,Delete {f},always,semdel,10,,Anything that uses it will say so
+newbin,edit,Create,Bins of {f}…,measurefield,newbin,30,,"Bands of equal size, as a new dimension with its own little graph"
+newgroup,edit,Create,Group {f}’s values…,dimfield,newgroup,30,,"Values put together under one name, as a new dimension"
+groupmarks,edit,Create,Group marks on the view…,filtmarks,groupmarks,30,,The marks you lit or picked become one group
+groupedit,edit,Group,Change the groups of {f}…,always,groupedit,40,,
+newset,edit,Create,Set of {f}…,dimfield,newset,28,,"In or out: picked by hand, the top N by a measure, or a condition"
+setedit,edit,Sets,Change who is in {f}…,always,setedit,40,,
+combset,edit,Sets,Combine {f} with another set…,always,combset,30,,"In both, in either, or in the first and not the second"
+binedit,edit,Bins,Change the size of {f}…,always,binedit,40,,
+newhier,edit,Create,Start a hierarchy with {f}…,dimfield&nohier,newhier,26,,Levels to drill up and down on every view
+hieradd,edit,Hierarchy,Add {f} to a hierarchy…,dimfield&nohier&anyhier,hieradd,24,,
+hierout,edit,Hierarchy,Take {f} out of its hierarchy,inhier,hierout,18,,
+newparam,edit,Create,New parameter…,always,newparam,30,,"A value the reader can change, for calculations, sets and filters"
+paramfrom,edit,Create,Parameter from {f}…,always,paramfrom,12,,A parameter with this field’s range or its list of values
+newfilter,edit,Create,New filter in the model…,always,newfilter,24,,"A predefined condition, a context filter or a data source filter"
+alias,edit,Arrange,Aliases for {f}’s values…,dimfield,alias,28,,Your own name for each value; the data keeps its own
+fmt,edit,Defaults,Default number format of {f}…,measurefield,fmt,30,,"How its numbers read on every view: axes, labels and hover"
+aggdef,edit,Defaults,Default aggregation of {f}…,measurefield,aggdef,28,,How it adds up when rows meet in one mark
+meaning,edit,Arrange,Meaning and synonyms of {f}…,always,meaning,26,,What it means and the other words people search for
+otype,edit,Arrange,Object type of {f}…,always,otype,18,,"Dimension, detail (of another field) or measure"
+certify,edit,Trust,Certify {f},notcert,certify,14,,A badge that says someone checked it
+uncertify,edit,Trust,Take the certification off {f},cert,uncertify,14,,
+replace,edit,Arrange,Replace {f} everywhere with…,always,replace,16,,"Every formula, set, bin, group, hierarchy, shelf and filter that uses it moves to the other field"

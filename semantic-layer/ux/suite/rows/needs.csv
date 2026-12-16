@@ -36,3 +36,20 @@ anyhidden,needs a hidden field
 anyedit,needs an edit first
 menuhidden,needs a hidden menu
 kbig,is already as small as it goes
+hdown,"needs a field with a level below it in a hierarchy, on the view"
+hup,"needs a field with a level above it in a hierarchy, on the view"
+setout,needs a value that is out of the set
+setin,needs a value that is in the set
+pchanged,is already at its default
+mfoff,is already on
+mfon,is already off
+notctx,is already a context filter
+isctx,is already an ordinary filter
+notsrcship,is a data source filter that ships with the model
+rls,needs a role picked first
+filtmarks,needs marks that each stand for one value
+nohier,is already in a hierarchy
+anyhier,needs a hierarchy first
+inhier,needs it in a hierarchy
+cert,needs a certification first
+notcert,is already certified

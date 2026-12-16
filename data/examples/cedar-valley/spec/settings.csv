@@ -1,0 +1,7 @@
+name,value,about
+seed,1216,change it and every value changes
+members,1500,people simulated; the committed sample is small; run build.py --members 120000 for the full set
+start,2024-01-01,first month of the claims window
+end,2025-12-31,last day of the claims window
+plan,Cedar Valley Health Plan,an invented health plan
+runout_days,90,claims paid up to this many days after the window still count

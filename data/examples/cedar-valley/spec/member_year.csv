@@ -1,0 +1,22 @@
+field,from,where,how,unit,meaning
+member_id,fact_eligibility,,key,,Member
+year,fact_eligibility,,key,,Calendar year
+product,fact_eligibility,,last,,Product in the member's last enrolled month of the year
+county,fact_eligibility,,last,,County in the last enrolled month
+age_band,fact_eligibility,,last,,Age band in the last enrolled month
+months,fact_eligibility,,count,months,Months enrolled in the year
+allowed,fact_claim,status!=denied,sum:allowed,$,"Medical allowed dollars (reversals net out)"
+paid,fact_claim,status!=denied,sum:paid,$,Medical paid by the plan
+member_paid,fact_claim,status!=denied,sum:member_paid,$,Paid by the member
+rx_allowed,fact_rx,,sum:allowed,$,Pharmacy allowed dollars
+pcp_visits,fact_claim,service=pcp|tele;status=paid;adjusts_claim_id=,count,visits,Primary care and telehealth visits
+ed_visits,fact_claim,service=ed;status=paid;adjusts_claim_id=,count,visits,Emergency department visits
+admits,fact_claim,service=ip;status=paid;adjusts_claim_id=,count,stays,Hospital stays
+readmits,fact_claim,service=ip;status=paid;adjusts_claim_id=,readmit:30,stays,Stays starting within 30 days of the member's previous discharge
+bh_visits,fact_claim,service=bh;status=paid;adjusts_claim_id=,count,visits,Behavioral health visits
+wellness_visit,fact_claim,service=wellness;status=paid;adjusts_claim_id=,any,0|1,1 if the member had a preventive visit in the year
+conditions,fact_member_condition,,count,conditions,Chronic conditions on file
+has_diabetes,fact_member_condition,condition=DM,any,0|1,1 if the member has diabetes
+a1c_tests,fact_claim,service=lab_a1c;status=paid;adjusts_claim_id=,count,tests,HbA1c tests (the diabetes care-gap measure counts these)
+fills,fact_rx,,count,fills,Pharmacy fills
+pdc,fact_rx,,pdc,%,"Proportion of days covered, across the member's medicine classes (blank with fewer than 2 fills)"

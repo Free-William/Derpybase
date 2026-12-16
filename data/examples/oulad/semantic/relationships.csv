@@ -1,0 +1,6 @@
+from_table,from_field,to_table,to_field,cardinality,meaning
+dim_assessment,module_presentation,dim_module,module_presentation,many-to-one,the module run it belongs to
+fact_registration,module_presentation,dim_module,module_presentation,many-to-one,the module run
+fact_result,id_assessment,dim_assessment,id_assessment,many-to-one,the assessment
+fact_result,registration,fact_registration,registration,many-to-one,the student on that run
+fact_weekly_activity,registration,fact_registration,registration,many-to-one,the student on that run

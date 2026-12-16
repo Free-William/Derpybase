@@ -72,6 +72,18 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
   a + tab; double-click a field chip (best shelf) or a mark (drill); Ctrl+S saves; the dataset name opens the chooser. `rows/direct.csv` lists the Edit
   options (calculation, parameter, tooltip, rename, hide, aggregation, group) that also show in Use and switch to Edit by themselves.
 
+## Click depth, round 3 (a real-browser test against Tableau and Power BI)
+
+Checks `R3-01` to `R3-08` are in `test_r3.js` (also `node test_r3.js` alone). Each finding is rows plus a little code:
+
+- **Search to shelf** (`select.js`): a field found with Ctrl+K is draggable onto a shelf or the view; double-click or Enter puts it on its best shelf; Shift+Enter or a click keeps the ranked menu.
+- **Tooltip** and **Add up by** are buttons in the quick strip (`rows/quickbar.csv`); the dataset name in the top bar is a list of every dataset (`dsswitch`, Shift+D), one pick switches; the view's name still opens the chooser.
+- **Present** asks the browser for the real full screen (`requestFullscreen`) and falls back to filling the window; Esc leaves either.
+- **Aggregation per view** (`sheetagg.js`, `opts.agg` in `suite.js`): kept in `st.ext.agg` and in each dashboard sheet's `agg`; `S.aggOf(ds, field)` answers the view's own choice, else the model's default (Edit: Default aggregation of ...).
+- **A dataset per sheet** (`dash.js`): a sheet is `{ ds, viz, enc, agg }`. A pick filters sheets of the same dataset, of a related dataset (`rows/relations.csv` keys) or sharing a field of the same name; the dashboard bar says which sheets a pick did not reach.
+- **Exports** (`dashplus.js`): each sheet is drawn fresh at 1280x720 in a hidden holder, margins widened until no text box leaves the picture, then used for PowerPoint, the whole-dashboard image and Present. Not carried into those pictures: the average and other overlay lines and pinned notes of the live view.
+- **Fields pane at scale** (`fieldspane.js`, `rules.csv fields_open_max, fields_page`): folders with counts, closed when there are many, paged, one find box over every field.
+
 ## Rows
 
 | File | What its rows say |

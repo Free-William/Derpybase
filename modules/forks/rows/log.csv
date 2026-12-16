@@ -1553,3 +1553,21 @@ at,by,item,attr,value
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,verdict,chosen
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,verdict,saved
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,verdict,saved
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout,ask,Where should chart controls sit in Crossing?
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout,where,branch:challenge/C-suite/codex
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout,stakes,reversible
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout,status,open
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/rail,label,Paper with top selectors
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/rail,depth,built
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/rail,evidence,branch:challenge/C-suite/codex
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/rail,result,Two-layer keyboard and drag tests passed
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/deck,label,Signal with a bottom chart deck
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/deck,depth,built
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/deck,evidence,branch:challenge/C-suite/codex
+2026-12-16T08:07:34Z,codex/beast,fork:crossing-layout/deck,result,Keyboard recovery preserved both filtered totals
+2026-12-16T08:07:35Z,codex/beast,fork:crossing-layout,chose,rail
+2026-12-16T08:07:35Z,codex/beast,fork:crossing-layout,why,Top selectors leave more vertical plotting room. Keep the bottom deck as the second live demo.
+2026-12-16T08:07:35Z,codex/beast,fork:crossing-layout,status,chosen
+2026-12-16T08:07:35Z,codex/beast,fork:crossing-layout/rail,verdict,chosen
+2026-12-16T08:07:35Z,codex/beast,fork:crossing-layout/deck,verdict,saved
+2026-12-16T08:07:35Z,codex/beast,fork:crossing-layout/deck,revisit_if,Direct chart buttons save actions on repeated edits

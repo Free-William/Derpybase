@@ -212,3 +212,5 @@ tongue-shape,packs-as-training,Downloads trained into each model instead of load
 tongue-voice-marks,brackets,"[here: 15], the core's bracket, with every part said in order",built,chosen,,Antigravity: 44/44 read back on flash_lite with this shape,branch:claude/tongue-scenarios,,2026-12-16T02:24:09Z,claude/tongue-scenarios
 tongue-voice-marks,parens,"(here it is 15), more childlike",shipped,saved,,"flash_lite split it into extra arguments: 38/44, then 26/44",branch:claude/tongue-scenarios,,2026-12-16T02:24:09Z,claude/tongue-scenarios
 tongue-voice-marks,key-dash,"[@key — here: val], Antigravity's form",tried,saved,,44/44 on flash_lite; adds a symbol a person reads,branch:box/antigravity-derpy/common-tongue,,2026-12-16T02:24:09Z,claude/tongue-scenarios
+crossing-layout,rail,Paper with top selectors,built,chosen,,Two-layer keyboard and drag tests passed,branch:challenge/C-suite/codex,,2026-12-16T08:07:34Z,codex/beast
+crossing-layout,deck,Signal with a bottom chart deck,built,saved,Direct chart buttons save actions on repeated edits,Keyboard recovery preserved both filtered totals,branch:challenge/C-suite/codex,,2026-12-16T08:07:34Z,codex/beast

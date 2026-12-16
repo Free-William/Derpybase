@@ -1,0 +1,29 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg,scale
+school,school,dim,School,,One of the district's three campuses,School.NameOfInstitution,1,,
+school,grade_level,dim,Grade level,,Grade 1 to 12,StudentSchoolAssociation.EntryGradeLevelDescriptor,1,,
+school,period,time,Grading period,six weeks,Six-week grading period 1 to 6 of the school year,GradingPeriod.PeriodSequence,1,,
+school,subject,dim,Subject,,Course subject area,Course.AcademicSubjectDescriptor,1,,
+school,avg_grade,measure,Average grade,points,Mean numeric grade for the period,Grade.NumericGradeEarned,1,mean,
+school,attendance_pct,measure,Attendance,%,Share of school days attended,StudentSchoolAttendanceEvent,1,mean,
+school,students,measure,Students,students,Students in the grade level,StudentSchoolAssociation,1,sum,
+world,country,label,Country,,Country or territory,geo,0,,
+world,region,dim,Region,,Gapminder four-region split,world_4region,0,,
+world,year,time,Year,,Every fifth year,time,0,,
+world,life_expectancy,measure,Life expectancy,years,Expected years of life at birth,lex,0,mean,
+world,gdp_per_person,measure,Income per person,$ (2017 PPP),GDP per capita in constant international dollars,gdp_pcap,0,mean,log
+world,population,measure,Population,people,Total population,pop,0,sum,sqrt
+energy,year,time,Year,,Calendar year,year,0,,
+energy,from,from,From,,Where the energy came from (a source or electric power),EIA series source,0,,
+energy,to,to,To,,Where it went (electric power or an end-use sector),EIA series sector,0,,
+energy,quads,measure,Energy,quads,Quadrillion Btu,EIA MER Tables 2.2-2.6,0,sum,
+tree,kingdom,level,Kingdom,,Top branch (order 1),kingdom,0,,
+tree,group,level,Group,,Middle branch (order 2),phylum or grouping,0,,
+tree,clade,level,Clade,,Leaf branch (order 3),class or grouping,0,,
+tree,species,measure,Described species,species,Roughly how many species are described,count,1,sum,log
+music,track,label,Track,,An invented track,,1,,
+music,genre,dim,Genre,,,,1,,
+music,mood,dim,Mood,,,,1,,
+music,year,time,Year,,Release year,,1,,
+music,tempo_bpm,measure,Tempo,bpm,Beats per minute,,1,mean,
+music,energy,measure,Energy,0-1,How intense it feels,,1,mean,
+music,plays,measure,Plays,plays,Times played,,1,sum,log

@@ -1,0 +1,17 @@
+id,shelf,title,about,href,dataset,viz,enc,look_a,look_b
+g01,Start here,How did grades move through the year?,"The winter dip in periods 3 and 4, one line per subject",suite.html,school,line,,desk,arcade
+g02,Start here,Watch sixty years of health and wealth,"Press play: every country moves through income and life expectancy",suite.html,world,bubble,,arcade,desk
+g03,Start here,Follow US energy from source to sector,"Ten sources, electric power, four sectors and the losses",suite.html,energy,sankey,,desk,arcade
+g04,Start here,How many species in each branch of life?,"Insects alone outnumber everything else put together",suite.html,tree,sunburst,,arcade,desk
+g05,Start here,Which genres run hot?,"Tempo against energy for 360 invented tracks",suite.html,music,scatter,,desk,arcade
+g06,Patterns,Where is attendance lowest?,"Grade level against grading period",suite.html,school,heat,x=period;y=grade_level;color=attendance_pct,arcade,desk
+g07,Patterns,Each region on its own,"Life expectancy by region, small multiples",suite.html,world,small,,desk,arcade
+g08,Patterns,The changing energy mix,"Stacked by source over eleven years",suite.html,energy,area,x=year;y=quads;color=from,arcade,desk
+g09,Patterns,What makes up all described life,"Nested boxes by kingdom, group and clade",suite.html,tree,treemap,,desk,arcade
+g10,Patterns,How spread out is each genre?,"Every track as a dot",suite.html,music,strip,x=tempo_bpm;y=genre,arcade,desk
+g20,Made of rows,Groovy: a music studio made of rows,"Every note, track and effect is a row",../../../modules/groovy/groovy.html,,,,,
+g21,Made of rows,The full classic Studio,"The original all-in-one Studio with its rooms, forms and adaptive menus",../studio.html,,,,,
+g22,Made of rows,Field Guide explorer,"Base stats explorer built from a row app",../../../apps/field-guide/index.html,,,,,
+g23,Made of rows,Dataset library,"Outside datasets as rows, linked to a taxonomy",../../../modules/library/page.html,,,,,
+g24,Made of rows,The tall table,"How one tall table holds every fact",../tall_table.html,,,,,
+g25,Made of rows,The whole pipeline,"From file to dashboard, every stage drawn from rows",../pipeline.html,,,,,

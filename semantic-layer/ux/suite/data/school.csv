@@ -1,0 +1,361 @@
+school,grade_level,period,subject,avg_grade,attendance_pct,students
+Grand Bend High,9,1,English,80.5,95.5,67
+Grand Bend High,9,1,Math,78.1,93.8,64
+Grand Bend High,9,1,Science,79.6,95.1,66
+Grand Bend High,9,1,Social Studies,81.4,94.6,65
+Grand Bend High,9,1,Fine Arts,85.4,93.9,66
+Grand Bend High,9,2,English,78.2,95.4,57
+Grand Bend High,9,2,Math,76.6,93.9,66
+Grand Bend High,9,2,Science,79.0,94.9,66
+Grand Bend High,9,2,Social Studies,81.2,95.0,64
+Grand Bend High,9,2,Fine Arts,85.4,95.6,69
+Grand Bend High,9,3,English,78.6,92.2,57
+Grand Bend High,9,3,Math,77.7,93.6,66
+Grand Bend High,9,3,Science,78.4,93.9,69
+Grand Bend High,9,3,Social Studies,79.1,93.5,57
+Grand Bend High,9,3,Fine Arts,83.5,93.2,64
+Grand Bend High,9,4,English,79.8,92.8,68
+Grand Bend High,9,4,Math,78.8,93.0,57
+Grand Bend High,9,4,Science,79.2,93.4,63
+Grand Bend High,9,4,Social Studies,80.3,93.4,69
+Grand Bend High,9,4,Fine Arts,83.4,93.3,60
+Grand Bend High,9,5,English,84.0,94.5,58
+Grand Bend High,9,5,Math,78.4,95.3,68
+Grand Bend High,9,5,Science,81.7,95.4,62
+Grand Bend High,9,5,Social Studies,84.0,95.5,65
+Grand Bend High,9,5,Fine Arts,85.3,94.4,61
+Grand Bend High,9,6,English,84.6,94.8,58
+Grand Bend High,9,6,Math,81.6,95.8,57
+Grand Bend High,9,6,Science,82.4,94.3,66
+Grand Bend High,9,6,Social Studies,86.2,94.4,58
+Grand Bend High,9,6,Fine Arts,87.0,96.0,64
+Grand Bend High,10,1,English,84.0,94.4,58
+Grand Bend High,10,1,Math,81.8,94.6,58
+Grand Bend High,10,1,Science,82.4,94.4,67
+Grand Bend High,10,1,Social Studies,85.8,93.1,59
+Grand Bend High,10,1,Fine Arts,82.5,95.1,63
+Grand Bend High,10,2,English,81.8,95.0,63
+Grand Bend High,10,2,Math,80.8,94.9,66
+Grand Bend High,10,2,Science,82.0,93.7,64
+Grand Bend High,10,2,Social Studies,85.2,95.8,60
+Grand Bend High,10,2,Fine Arts,86.3,93.6,68
+Grand Bend High,10,3,English,82.5,93.6,66
+Grand Bend High,10,3,Math,79.5,92.1,66
+Grand Bend High,10,3,Science,82.0,92.2,68
+Grand Bend High,10,3,Social Studies,83.5,93.4,59
+Grand Bend High,10,3,Fine Arts,86.3,94.3,64
+Grand Bend High,10,4,English,83.0,92.8,64
+Grand Bend High,10,4,Math,82.3,92.7,57
+Grand Bend High,10,4,Science,82.6,92.2,64
+Grand Bend High,10,4,Social Studies,84.0,92.2,61
+Grand Bend High,10,4,Fine Arts,84.2,92.5,68
+Grand Bend High,10,5,English,84.7,94.8,63
+Grand Bend High,10,5,Math,81.1,94.4,68
+Grand Bend High,10,5,Science,82.9,94.9,61
+Grand Bend High,10,5,Social Studies,85.5,95.2,58
+Grand Bend High,10,5,Fine Arts,89.9,93.8,63
+Grand Bend High,10,6,English,86.0,94.6,62
+Grand Bend High,10,6,Math,83.3,94.5,62
+Grand Bend High,10,6,Science,85.3,94.4,66
+Grand Bend High,10,6,Social Studies,84.9,95.0,68
+Grand Bend High,10,6,Fine Arts,88.4,94.5,68
+Grand Bend High,11,1,English,82.8,95.4,63
+Grand Bend High,11,1,Math,80.3,93.8,59
+Grand Bend High,11,1,Science,79.2,95.2,57
+Grand Bend High,11,1,Social Studies,82.3,94.3,67
+Grand Bend High,11,1,Fine Arts,85.8,93.3,65
+Grand Bend High,11,2,English,82.2,94.1,67
+Grand Bend High,11,2,Math,79.5,94.5,68
+Grand Bend High,11,2,Science,79.5,95.6,65
+Grand Bend High,11,2,Social Studies,83.9,93.1,63
+Grand Bend High,11,2,Fine Arts,85.6,94.8,64
+Grand Bend High,11,3,English,80.7,92.2,64
+Grand Bend High,11,3,Math,79.1,93.0,59
+Grand Bend High,11,3,Science,79.8,93.1,60
+Grand Bend High,11,3,Social Studies,83.7,92.0,62
+Grand Bend High,11,3,Fine Arts,83.8,92.9,57
+Grand Bend High,11,4,English,82.4,92.2,57
+Grand Bend High,11,4,Math,81.7,93.0,68
+Grand Bend High,11,4,Science,81.9,91.9,62
+Grand Bend High,11,4,Social Studies,83.8,92.7,61
+Grand Bend High,11,4,Fine Arts,87.2,92.4,57
+Grand Bend High,11,5,English,84.4,95.3,65
+Grand Bend High,11,5,Math,81.0,94.1,65
+Grand Bend High,11,5,Science,83.6,94.2,57
+Grand Bend High,11,5,Social Studies,84.5,94.8,57
+Grand Bend High,11,5,Fine Arts,87.7,94.6,69
+Grand Bend High,11,6,English,85.9,93.5,66
+Grand Bend High,11,6,Math,82.3,94.2,58
+Grand Bend High,11,6,Science,84.6,94.6,67
+Grand Bend High,11,6,Social Studies,85.9,93.8,57
+Grand Bend High,11,6,Fine Arts,87.3,94.6,66
+Grand Bend High,12,1,English,82.7,94.7,58
+Grand Bend High,12,1,Math,79.9,94.9,69
+Grand Bend High,12,1,Science,81.6,95.0,66
+Grand Bend High,12,1,Social Studies,85.6,93.3,65
+Grand Bend High,12,1,Fine Arts,86.9,94.5,68
+Grand Bend High,12,2,English,81.3,92.8,62
+Grand Bend High,12,2,Math,80.3,94.7,57
+Grand Bend High,12,2,Science,81.8,93.7,59
+Grand Bend High,12,2,Social Studies,85.9,92.9,67
+Grand Bend High,12,2,Fine Arts,90.1,94.0,65
+Grand Bend High,12,3,English,82.0,93.1,57
+Grand Bend High,12,3,Math,79.2,93.1,59
+Grand Bend High,12,3,Science,78.8,91.9,62
+Grand Bend High,12,3,Social Studies,84.3,92.7,57
+Grand Bend High,12,3,Fine Arts,87.8,92.6,67
+Grand Bend High,12,4,English,83.0,94.1,69
+Grand Bend High,12,4,Math,80.4,92.6,68
+Grand Bend High,12,4,Science,81.7,92.6,61
+Grand Bend High,12,4,Social Studies,83.1,92.4,67
+Grand Bend High,12,4,Fine Arts,87.9,93.5,68
+Grand Bend High,12,5,English,85.4,93.3,67
+Grand Bend High,12,5,Math,82.5,94.9,63
+Grand Bend High,12,5,Science,83.8,93.8,60
+Grand Bend High,12,5,Social Studies,84.2,93.7,64
+Grand Bend High,12,5,Fine Arts,88.9,93.9,58
+Grand Bend High,12,6,English,86.9,93.7,68
+Grand Bend High,12,6,Math,82.8,95.0,66
+Grand Bend High,12,6,Science,82.6,93.7,68
+Grand Bend High,12,6,Social Studies,87.4,93.6,59
+Grand Bend High,12,6,Fine Arts,90.0,93.9,62
+Grand Bend Middle,6,1,English,81.7,94.8,107
+Grand Bend Middle,6,1,Math,78.8,95.9,107
+Grand Bend Middle,6,1,Science,81.9,96.1,106
+Grand Bend Middle,6,1,Social Studies,83.7,94.5,110
+Grand Bend Middle,6,1,Fine Arts,88.8,94.4,113
+Grand Bend Middle,6,2,English,81.8,95.9,106
+Grand Bend Middle,6,2,Math,80.7,96.7,113
+Grand Bend Middle,6,2,Science,84.8,95.4,110
+Grand Bend Middle,6,2,Social Studies,81.4,94.6,115
+Grand Bend Middle,6,2,Fine Arts,90.2,95.9,110
+Grand Bend Middle,6,3,English,83.0,93.6,111
+Grand Bend Middle,6,3,Math,79.2,94.5,112
+Grand Bend Middle,6,3,Science,79.4,93.2,110
+Grand Bend Middle,6,3,Social Studies,83.1,93.2,108
+Grand Bend Middle,6,3,Fine Arts,86.4,94.1,115
+Grand Bend Middle,6,4,English,85.4,93.6,109
+Grand Bend Middle,6,4,Math,82.3,93.7,109
+Grand Bend Middle,6,4,Science,81.4,93.7,112
+Grand Bend Middle,6,4,Social Studies,85.9,94.3,116
+Grand Bend Middle,6,4,Fine Arts,88.6,93.9,116
+Grand Bend Middle,6,5,English,87.9,95.4,111
+Grand Bend Middle,6,5,Math,82.7,96.7,104
+Grand Bend Middle,6,5,Science,83.2,96.0,114
+Grand Bend Middle,6,5,Social Studies,88.4,95.5,110
+Grand Bend Middle,6,5,Fine Arts,91.6,95.7,106
+Grand Bend Middle,6,6,English,84.6,94.9,113
+Grand Bend Middle,6,6,Math,83.1,95.7,108
+Grand Bend Middle,6,6,Science,84.3,95.2,111
+Grand Bend Middle,6,6,Social Studies,86.7,94.9,108
+Grand Bend Middle,6,6,Fine Arts,90.3,95.6,112
+Grand Bend Middle,7,1,English,81.9,94.7,105
+Grand Bend Middle,7,1,Math,79.3,95.1,115
+Grand Bend Middle,7,1,Science,80.8,96.1,111
+Grand Bend Middle,7,1,Social Studies,85.4,95.4,115
+Grand Bend Middle,7,1,Fine Arts,86.3,95.2,105
+Grand Bend Middle,7,2,English,81.9,95.0,116
+Grand Bend Middle,7,2,Math,81.4,95.4,114
+Grand Bend Middle,7,2,Science,81.9,96.0,104
+Grand Bend Middle,7,2,Social Studies,87.4,94.8,106
+Grand Bend Middle,7,2,Fine Arts,86.7,96.3,114
+Grand Bend Middle,7,3,English,82.7,93.1,112
+Grand Bend Middle,7,3,Math,78.3,94.0,112
+Grand Bend Middle,7,3,Science,80.7,92.8,105
+Grand Bend Middle,7,3,Social Studies,83.2,93.6,109
+Grand Bend Middle,7,3,Fine Arts,86.7,94.1,106
+Grand Bend Middle,7,4,English,86.2,93.4,106
+Grand Bend Middle,7,4,Math,82.0,93.5,109
+Grand Bend Middle,7,4,Science,80.5,94.5,105
+Grand Bend Middle,7,4,Social Studies,86.1,93.9,104
+Grand Bend Middle,7,4,Fine Arts,88.2,93.1,114
+Grand Bend Middle,7,5,English,84.0,95.2,116
+Grand Bend Middle,7,5,Math,82.9,95.6,114
+Grand Bend Middle,7,5,Science,83.2,96.1,115
+Grand Bend Middle,7,5,Social Studies,87.7,95.4,110
+Grand Bend Middle,7,5,Fine Arts,90.4,95.3,106
+Grand Bend Middle,7,6,English,88.2,94.0,110
+Grand Bend Middle,7,6,Math,83.8,96.2,109
+Grand Bend Middle,7,6,Science,86.2,94.6,108
+Grand Bend Middle,7,6,Social Studies,86.6,95.3,108
+Grand Bend Middle,7,6,Fine Arts,88.6,95.7,113
+Grand Bend Middle,8,1,English,83.8,95.4,115
+Grand Bend Middle,8,1,Math,81.5,94.9,107
+Grand Bend Middle,8,1,Science,82.9,94.7,108
+Grand Bend Middle,8,1,Social Studies,87.0,94.6,104
+Grand Bend Middle,8,1,Fine Arts,88.2,94.9,104
+Grand Bend Middle,8,2,English,84.6,95.0,108
+Grand Bend Middle,8,2,Math,81.0,94.3,110
+Grand Bend Middle,8,2,Science,83.1,95.1,115
+Grand Bend Middle,8,2,Social Studies,86.5,94.7,109
+Grand Bend Middle,8,2,Fine Arts,89.6,94.7,116
+Grand Bend Middle,8,3,English,81.6,92.8,105
+Grand Bend Middle,8,3,Math,83.1,93.5,104
+Grand Bend Middle,8,3,Science,85.9,93.8,111
+Grand Bend Middle,8,3,Social Studies,85.5,95.7,106
+Grand Bend Middle,8,3,Fine Arts,87.8,92.5,114
+Grand Bend Middle,8,4,English,84.7,92.7,116
+Grand Bend Middle,8,4,Math,85.0,93.6,107
+Grand Bend Middle,8,4,Science,86.0,93.9,112
+Grand Bend Middle,8,4,Social Studies,86.3,93.4,108
+Grand Bend Middle,8,4,Fine Arts,89.0,92.6,105
+Grand Bend Middle,8,5,English,86.3,95.4,112
+Grand Bend Middle,8,5,Math,84.4,94.0,106
+Grand Bend Middle,8,5,Science,87.1,94.5,108
+Grand Bend Middle,8,5,Social Studies,87.1,95.1,105
+Grand Bend Middle,8,5,Fine Arts,92.6,95.2,112
+Grand Bend Middle,8,6,English,87.6,95.7,107
+Grand Bend Middle,8,6,Math,82.8,94.8,114
+Grand Bend Middle,8,6,Science,87.0,95.6,104
+Grand Bend Middle,8,6,Social Studies,86.1,95.5,114
+Grand Bend Middle,8,6,Fine Arts,92.4,95.1,109
+Grand Bend Elementary,1,1,English,86.8,95.0,71
+Grand Bend Elementary,1,1,Math,82.9,96.8,81
+Grand Bend Elementary,1,1,Science,82.4,95.3,79
+Grand Bend Elementary,1,1,Social Studies,85.6,94.8,78
+Grand Bend Elementary,1,1,Fine Arts,89.7,96.0,81
+Grand Bend Elementary,1,2,English,84.8,96.1,71
+Grand Bend Elementary,1,2,Math,80.7,95.0,72
+Grand Bend Elementary,1,2,Science,84.1,95.7,69
+Grand Bend Elementary,1,2,Social Studies,86.3,95.3,70
+Grand Bend Elementary,1,2,Fine Arts,90.3,96.2,73
+Grand Bend Elementary,1,3,English,81.9,95.3,74
+Grand Bend Elementary,1,3,Math,82.8,94.3,79
+Grand Bend Elementary,1,3,Science,81.6,93.4,69
+Grand Bend Elementary,1,3,Social Studies,83.8,93.9,79
+Grand Bend Elementary,1,3,Fine Arts,86.4,94.1,76
+Grand Bend Elementary,1,4,English,84.7,94.1,78
+Grand Bend Elementary,1,4,Math,82.2,95.3,77
+Grand Bend Elementary,1,4,Science,84.5,94.6,74
+Grand Bend Elementary,1,4,Social Studies,84.7,94.4,80
+Grand Bend Elementary,1,4,Fine Arts,91.4,93.4,78
+Grand Bend Elementary,1,5,English,88.6,95.2,69
+Grand Bend Elementary,1,5,Math,83.4,95.6,73
+Grand Bend Elementary,1,5,Science,85.1,96.9,74
+Grand Bend Elementary,1,5,Social Studies,90.7,96.3,69
+Grand Bend Elementary,1,5,Fine Arts,90.5,94.7,70
+Grand Bend Elementary,1,6,English,86.6,95.2,80
+Grand Bend Elementary,1,6,Math,84.4,96.0,79
+Grand Bend Elementary,1,6,Science,87.0,96.2,81
+Grand Bend Elementary,1,6,Social Studies,89.8,96.2,78
+Grand Bend Elementary,1,6,Fine Arts,91.6,96.0,73
+Grand Bend Elementary,2,1,English,78.8,95.5,69
+Grand Bend Elementary,2,1,Math,77.1,95.2,72
+Grand Bend Elementary,2,1,Science,77.7,96.1,74
+Grand Bend Elementary,2,1,Social Studies,82.9,95.0,71
+Grand Bend Elementary,2,1,Fine Arts,82.8,95.0,77
+Grand Bend Elementary,2,2,English,79.8,95.2,69
+Grand Bend Elementary,2,2,Math,78.5,95.7,76
+Grand Bend Elementary,2,2,Science,81.2,95.3,81
+Grand Bend Elementary,2,2,Social Studies,83.7,94.9,81
+Grand Bend Elementary,2,2,Fine Arts,84.4,95.0,77
+Grand Bend Elementary,2,3,English,79.9,93.5,77
+Grand Bend Elementary,2,3,Math,75.8,93.1,80
+Grand Bend Elementary,2,3,Science,80.8,93.5,72
+Grand Bend Elementary,2,3,Social Studies,79.8,94.1,81
+Grand Bend Elementary,2,3,Fine Arts,84.2,93.7,78
+Grand Bend Elementary,2,4,English,78.3,94.0,80
+Grand Bend Elementary,2,4,Math,77.8,93.8,74
+Grand Bend Elementary,2,4,Science,82.0,92.9,79
+Grand Bend Elementary,2,4,Social Studies,82.5,93.9,81
+Grand Bend Elementary,2,4,Fine Arts,85.0,93.5,73
+Grand Bend Elementary,2,5,English,83.8,96.2,75
+Grand Bend Elementary,2,5,Math,82.0,94.6,81
+Grand Bend Elementary,2,5,Science,83.4,96.4,75
+Grand Bend Elementary,2,5,Social Studies,82.2,94.7,80
+Grand Bend Elementary,2,5,Fine Arts,84.9,94.9,78
+Grand Bend Elementary,2,6,English,84.3,96.3,72
+Grand Bend Elementary,2,6,Math,79.1,95.4,75
+Grand Bend Elementary,2,6,Science,84.0,95.4,80
+Grand Bend Elementary,2,6,Social Studies,86.4,95.7,73
+Grand Bend Elementary,2,6,Fine Arts,88.2,96.2,69
+Grand Bend Elementary,3,1,English,86.7,96.4,79
+Grand Bend Elementary,3,1,Math,83.5,95.2,71
+Grand Bend Elementary,3,1,Science,83.9,95.5,71
+Grand Bend Elementary,3,1,Social Studies,84.6,96.0,73
+Grand Bend Elementary,3,1,Fine Arts,87.5,96.0,69
+Grand Bend Elementary,3,2,English,81.7,95.6,78
+Grand Bend Elementary,3,2,Math,82.5,96.5,75
+Grand Bend Elementary,3,2,Science,87.7,95.1,73
+Grand Bend Elementary,3,2,Social Studies,85.4,96.8,81
+Grand Bend Elementary,3,2,Fine Arts,88.1,94.9,78
+Grand Bend Elementary,3,3,English,83.7,94.8,71
+Grand Bend Elementary,3,3,Math,81.1,93.4,71
+Grand Bend Elementary,3,3,Science,80.6,94.1,77
+Grand Bend Elementary,3,3,Social Studies,85.5,94.8,70
+Grand Bend Elementary,3,3,Fine Arts,87.8,92.9,75
+Grand Bend Elementary,3,4,English,83.9,94.1,69
+Grand Bend Elementary,3,4,Math,83.0,94.0,69
+Grand Bend Elementary,3,4,Science,82.2,93.9,75
+Grand Bend Elementary,3,4,Social Studies,86.6,94.2,75
+Grand Bend Elementary,3,4,Fine Arts,88.3,95.4,69
+Grand Bend Elementary,3,5,English,88.3,95.3,71
+Grand Bend Elementary,3,5,Math,83.9,96.3,71
+Grand Bend Elementary,3,5,Science,84.5,96.2,77
+Grand Bend Elementary,3,5,Social Studies,89.2,94.7,76
+Grand Bend Elementary,3,5,Fine Arts,91.2,94.9,80
+Grand Bend Elementary,3,6,English,87.2,95.4,78
+Grand Bend Elementary,3,6,Math,84.8,96.1,79
+Grand Bend Elementary,3,6,Science,84.8,95.7,71
+Grand Bend Elementary,3,6,Social Studies,86.8,96.1,80
+Grand Bend Elementary,3,6,Fine Arts,92.4,95.4,74
+Grand Bend Elementary,4,1,English,81.7,95.6,70
+Grand Bend Elementary,4,1,Math,79.5,97.0,70
+Grand Bend Elementary,4,1,Science,83.8,95.3,77
+Grand Bend Elementary,4,1,Social Studies,82.3,95.1,72
+Grand Bend Elementary,4,1,Fine Arts,86.7,95.2,75
+Grand Bend Elementary,4,2,English,84.5,94.9,74
+Grand Bend Elementary,4,2,Math,83.8,94.8,71
+Grand Bend Elementary,4,2,Science,83.0,95.7,75
+Grand Bend Elementary,4,2,Social Studies,84.8,95.3,77
+Grand Bend Elementary,4,2,Fine Arts,85.6,95.4,76
+Grand Bend Elementary,4,3,English,83.2,94.3,73
+Grand Bend Elementary,4,3,Math,80.4,93.9,72
+Grand Bend Elementary,4,3,Science,83.9,95.4,75
+Grand Bend Elementary,4,3,Social Studies,82.4,93.5,72
+Grand Bend Elementary,4,3,Fine Arts,85.4,94.2,74
+Grand Bend Elementary,4,4,English,82.5,93.8,78
+Grand Bend Elementary,4,4,Math,82.9,94.6,70
+Grand Bend Elementary,4,4,Science,83.3,93.0,76
+Grand Bend Elementary,4,4,Social Studies,84.9,93.6,69
+Grand Bend Elementary,4,4,Fine Arts,86.4,93.5,76
+Grand Bend Elementary,4,5,English,84.8,95.4,73
+Grand Bend Elementary,4,5,Math,84.5,95.7,75
+Grand Bend Elementary,4,5,Science,86.1,94.6,70
+Grand Bend Elementary,4,5,Social Studies,85.4,94.6,80
+Grand Bend Elementary,4,5,Fine Arts,91.0,94.3,81
+Grand Bend Elementary,4,6,English,85.7,94.9,69
+Grand Bend Elementary,4,6,Math,84.3,96.3,78
+Grand Bend Elementary,4,6,Science,84.5,94.0,78
+Grand Bend Elementary,4,6,Social Studies,87.3,95.5,79
+Grand Bend Elementary,4,6,Fine Arts,88.3,96.3,76
+Grand Bend Elementary,5,1,English,84.4,95.4,73
+Grand Bend Elementary,5,1,Math,81.1,96.5,73
+Grand Bend Elementary,5,1,Science,83.1,95.9,70
+Grand Bend Elementary,5,1,Social Studies,84.3,94.9,79
+Grand Bend Elementary,5,1,Fine Arts,86.6,95.2,70
+Grand Bend Elementary,5,2,English,85.8,95.5,76
+Grand Bend Elementary,5,2,Math,81.4,94.5,72
+Grand Bend Elementary,5,2,Science,82.2,96.0,75
+Grand Bend Elementary,5,2,Social Studies,85.8,96.3,80
+Grand Bend Elementary,5,2,Fine Arts,91.0,95.3,76
+Grand Bend Elementary,5,3,English,82.5,93.9,77
+Grand Bend Elementary,5,3,Math,79.9,93.9,70
+Grand Bend Elementary,5,3,Science,84.1,93.1,75
+Grand Bend Elementary,5,3,Social Studies,85.1,94.0,80
+Grand Bend Elementary,5,3,Fine Arts,86.5,93.4,71
+Grand Bend Elementary,5,4,English,84.2,94.9,80
+Grand Bend Elementary,5,4,Math,81.7,93.2,69
+Grand Bend Elementary,5,4,Science,84.9,95.0,73
+Grand Bend Elementary,5,4,Social Studies,86.1,94.3,74
+Grand Bend Elementary,5,4,Fine Arts,89.0,94.7,77
+Grand Bend Elementary,5,5,English,86.4,95.3,81
+Grand Bend Elementary,5,5,Math,87.3,94.7,77
+Grand Bend Elementary,5,5,Science,87.5,95.2,79
+Grand Bend Elementary,5,5,Social Studies,89.7,96.7,73
+Grand Bend Elementary,5,5,Fine Arts,92.0,95.1,72
+Grand Bend Elementary,5,6,English,86.1,96.8,75
+Grand Bend Elementary,5,6,Math,84.2,95.6,69
+Grand Bend Elementary,5,6,Science,85.9,95.8,76
+Grand Bend Elementary,5,6,Social Studies,87.8,94.3,79
+Grand Bend Elementary,5,6,Fine Arts,91.1,95.1,77

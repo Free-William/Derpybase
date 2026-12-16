@@ -1,0 +1,21 @@
+body.gallery{overflow:auto;padding:22px 28px 60px}
+.ghead{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.ghead h1{margin:0;font-size:28px}.ghead p{margin:4px 0;color:var(--sub);max-width:640px}
+.gbtn{display:inline-block;padding:8px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;margin-left:6px}
+.gbtn:hover{border-color:var(--acc);box-shadow:var(--glow)}
+.gshelf h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--sub);margin:26px 0 10px}
+.grow-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;transition:transform var(--ms) var(--ease),box-shadow var(--ms)}
+.gcard:hover{transform:translateY(-3px);box-shadow:var(--glow),0 10px 30px rgba(0,0,0,.12)}
+.gcard h3{margin:0 0 2px;font-size:15px}.gcard p{margin:0 0 8px;color:var(--sub);font-size:12.5px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair a{display:block;border-radius:8px;overflow:hidden;text-decoration:none;position:relative;border:1px solid var(--line)}
+.pair a span{position:absolute;left:6px;bottom:5px;font-size:10.5px;padding:1px 7px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff}
+.pair svg{display:block;width:100%;height:auto}
+.pair a:hover{outline:2px solid var(--acc)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--sub)}
+.link .go{display:inline-block;margin-top:6px;color:var(--acc);font-weight:700;text-decoration:none}
+.every{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.every a{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px;color:var(--ink);text-decoration:none;font-size:12px}
+.every a:hover{border-color:var(--acc);box-shadow:var(--glow)}
+.every svg{width:100%;height:auto;display:block}

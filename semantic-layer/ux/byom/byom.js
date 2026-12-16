@@ -51,7 +51,7 @@ function prompt(){
   return ['You plan dashboards for DERPYBase Studio, a semantic layer. Reply with ONE JSON object and nothing else.',
     'Plan keys:', ...R.contract.filter(r => r.level === 'plan').map(line),
     'Each tile has these keys:', ...R.contract.filter(r => r.level === 'tile').map(line),
-    'Rules: rows and vals are lists of field ids in quotes, like "rows": ["<dimension id>"], "vals": ["<measure id>"], never positions or numbers. A field id is the text before the first " | " in the list below, copied exactly. Use only those ids and never invent one. Prefer approved fields. If the ask cannot be met with these fields, return no tiles and say why in refusals. Do not guess numbers: Studio computes them.',
+    'Rules: rows (categories) and vals (measures) are lists of field ids in quotes, like "rows": ["<dimension id>"], "vals": ["<measure id>"], never positions or numbers. A field id is the text before the first " | " in the list below, copied exactly. Use only those ids and never invent one. Prefer approved fields. If the ask cannot be met with these fields, return no tiles and say why in refusals. Do not guess numbers: Studio computes them.',
     'Never group a number by a field the dictionary says to avoid it with:', ...avoids().map(x => `- ${x.from} by ${x.to}: ${x.reason}`),
     'Fields (id | role | name | grain | approval | meaning):',
     ...F.map(f => [f.id, f.role, f.name, f.grain || '', f.approval || '', (f.meaning || '').slice(0, 160)].join(' | ')),
@@ -80,7 +80,30 @@ async function call(c, system, user, signal){
 function parse(text){
   const s = String(text).replace(/```(?:json)?/gi, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   if (a < 0 || b < a) return null;
-  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+  const tryJson = raw => { try { return JSON.parse(raw); } catch (e) { try { return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1')); } catch (e2) { return null; } } };
+  const direct = tryJson(s.slice(a, b + 1));
+  if (direct) return direct;
+  // prose around the JSON sometimes contains stray braces like "{payer}": scan balanced objects and prefer one with tiles
+  let first = null;
+  for (let i = a; i <= b; i++){
+    if (s[i] !== '{') continue;
+    let depth = 0, str = false, escCh = false;
+    for (let j = i; j <= b; j++){
+      const ch = s[j];
+      if (str){ if (escCh) escCh = false; else if (ch === '\\') escCh = true; else if (ch === '"') str = false; continue; }
+      if (ch === '"') str = true;
+      else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0){
+        const cand = tryJson(s.slice(i, j + 1));
+        if (cand && typeof cand === 'object' && !Array.isArray(cand)){
+          if (Array.isArray(cand.tiles)) return cand;
+          if (!first) first = cand;
+        }
+        break;
+      }
+    }
+  }
+  return first;
 }
 
 // ---------------------------------------------------------------- the gates, read from the contract rows
@@ -92,15 +115,21 @@ function check(obj){
   const tl = range((P.find(r => r.key === 'tiles') || {}).limit) || [0, 6];
   if (obj.tiles.length > tl[1]) hold('size', `${obj.tiles.length} tiles`);
   const rf = P.find(r => r.key === 'refusals');
-  if (Array.isArray(obj.refusals)) plan.refusals = obj.refusals.slice(0, (range(rf && rf.limit) || [0, 6])[1]).map(x => String(x).slice(0, 300));
+  if (Array.isArray(obj.refusals)) plan.refusals = obj.refusals.slice(0, (range(rf && rf.limit) || [0, 6])[1]).map(x => String(x).slice(0, 300)).filter(Boolean);
+  if (obj.tiles.length === 0 && !plan.refusals.length){ hold('shape', 'An empty plan with no refusals'); return {plan: null, held}; }
   obj.tiles.slice(0, tl[1]).forEach((t0, i) => {
     let t = t0;
     const name = `Tile ${i + 1}` + (t && t.title ? ` (“${String(t.title).slice(0, 60)}”)` : ''), before = held.length, out = {};
     if (!t || typeof t !== 'object'){ hold('shape', name); return; }
-    // a measure in rows or a dimension in vals goes to its own shelf, read from the contract's allowed roles; the log says so
-    const shelf = Object.fromEntries(T.filter(r => r.type === 'fields').map(r => [r.key, r.allowed.split('|')]));
+    // shelf aliases (categories/measures from contract.csv) normalize into rows/vals; a measure in rows or dimension in vals moves to its own shelf
+    const shelfRows = T.filter(r => r.type === 'fields');
+    const shelf = Object.fromEntries(shelfRows.map(r => [r.key, r.allowed.split('|')]));
     const keys = Object.keys(shelf), arr = k => (Array.isArray(t[k]) ? t[k] : t[k] != null && t[k] !== '' ? [t[k]] : []).map(String);
     const lists = Object.fromEntries(keys.map(k => [k, arr(k)]));
+    for (const r of shelfRows) for (const al of (r.aliases || '').split('|').filter(Boolean)){
+      const extra = arr(al);
+      if (extra.length){ for (const id of extra) if (!lists[r.key].includes(id)) lists[r.key].push(id); moved.push(`${name}: read ${al} as the ${r.key === 'vals' ? 'measures' : 'categories'} shelf`); }
+    }
     for (const k of keys) for (const id of lists[k].slice()){
       const f = field(id), home = f && keys.find(o => o !== k && shelf[o].includes(f.role) && !shelf[k].includes(f.role));
       if (home){ lists[k] = lists[k].filter(x => x !== id); if (!lists[home].includes(id)) lists[home].push(id); moved.push(`${name}: moved ${f.name} to ${home === 'vals' ? 'the numbers' : 'the categories'}, where a ${f.role} goes`); }
@@ -145,6 +174,7 @@ async function installed(c, signal){
 }
 const closest = (want, have) => { const w = String(want || '').split(':')[0]; return have.find(h => h === want) || have.find(h => h.split(':')[0] === w) || have.find(h => w && h.startsWith(w)) || have[0]; };
 const short = (p, c) => p.name.replace(/ \(.*/, '') + (c.model ? ' (' + c.model + ')' : '');
+const MODEL_ERR = /not found|no such model|does not exist|model_not_found|model is required|missing.*model/i;
 // one try with one provider: a plan (maybe with held tiles) or a reason it failed
 async function attempt(c0, text, limit){
   let c = c0;
@@ -153,10 +183,14 @@ async function attempt(c0, text, limit){
   if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);
   try {
     let t0 = performance.now(), reply, swap = '';
+    if (!c.model && (p.kind === 'local' || p.kind === 'builtin')){
+      const loaded = closest('', await installed(c, ac.signal));
+      if (loaded){ swap = `No model was set, so Studio used ${loaded} from /models`; c = Object.assign({}, c, {model: loaded}); t0 = performance.now(); }
+    }
     try { reply = await call(c, prompt(), text, ac.signal); }
     catch (e){
-      // the model name isn't installed (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
-      if (!/not found|no such model|does not exist|model_not_found/i.test(e.message || '')) throw e;
+      // the model name isn't installed or was required (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
+      if (!MODEL_ERR.test(e.message || '')) throw e;
       const pick = closest(c.model, await installed(c, ac.signal));
       if (!pick || pick === c.model) throw e;
       swap = `${c.model || 'The default model'} isn't installed, so Studio used ${pick}, the closest one that is`; c = Object.assign({}, c, {model: pick}); t0 = performance.now();
@@ -275,7 +309,7 @@ function open(){
     $('#ai_p').onchange = e => { const p = byId(e.target.value); draw({provider: p.id, base_url: p.base_url, model: p.model, key: '', remember: false}); fx('toggle'); };
     $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); window.toast && toast('Dashboards are planned by ' + byId(cfg().provider).name); };
     const t = $('#ai_t'); if (t) t.onclick = () => test(read());
-    const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; });
+    const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; const mi = $('#ai_m'); if (mi && !mi.value && ms.length) mi.placeholder = `empty: ${ms[0]} (from /models)`; });
   };
   draw(cfg()); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.right - pop.offsetWidth)) + 'px';
@@ -286,11 +320,13 @@ async function test(c){
   const s = $('#ai_s'), p = byId(c.provider); s.className = 'wait'; s.textContent = 'Asking…';
   const t0 = performance.now(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
   try {
-    const out = parse(await call(c, 'Reply with the JSON object {"ok": true} and nothing else.', 'ping', ac.signal));
+    let use = c;
+    if (!use.model && (p.kind === 'local' || p.kind === 'builtin')){ const ms = await installed(use, ac.signal); if (ms.length) use = Object.assign({}, use, {model: ms[0]}); }
+    const out = parse(await call(use, 'Reply with the JSON object {"ok": true} and nothing else.', 'ping', ac.signal));
     const ms = Math.round(performance.now() - t0);
-    s.className = 'good'; s.textContent = `✓ Answered in ${(ms / 1000).toFixed(1)} s` + (out && out.ok === true ? '' : ' (but not as JSON: plans may be held)'); fx('done');
+    s.className = 'good'; s.textContent = `✓ Answered${!c.model && use.model ? ' with ' + use.model : ''} in ${(ms / 1000).toFixed(1)} s` + (out && out.ok === true ? '' : ' (but not as JSON: plans may be held)'); fx('done');
   } catch (e){
-    const have = /not found|no such model|does not exist|model_not_found/i.test(e.message || '') ? await installed(c) : [];
+    const have = MODEL_ERR.test(e.message || '') ? await installed(c) : [];
     if (have.length){ s.className = 'bad'; s.textContent = `✗ ${c.model || 'That model'} isn't installed. This server has: ${have.slice(0, 6).join(', ')}. Pick one in Model.`; fx('refuse'); return; }
     s.className = 'bad'; s.textContent = '✗ ' + (e instanceof TypeError ? 'Couldn\'t reach it. ' + (p.origin_note || 'Is it running, and does it allow this page?') : e.message); fx('refuse');
   } finally { clearTimeout(tm); }

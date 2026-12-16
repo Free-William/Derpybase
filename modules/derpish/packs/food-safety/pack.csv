@@ -1,0 +1,6 @@
+key,value
+name,food safety
+version,1
+scope,business/food pantry/food safety
+needs,business/food pantry
+says,"A Derpish Context Download: what a pantry must check before it gives food away. Made up for the test; not real food-safety advice."

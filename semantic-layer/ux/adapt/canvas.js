@@ -12,8 +12,9 @@
 //   3. ghosts      before any change is made (a drag in flight, or resting on a button that would change the
 //                  workspace) the page shows what would move and what the gates would say. Letting go on a refusal
 //                  changes nothing.
-//   4. X-ray       hold Alt, or press the X-ray button: every tool in view is labelled with where it lives, how many
-//                  actions it takes and what the parity floor allows (adapt/xray.csv holds the labels).
+//   4. X-ray       press Alt+X (adapt/xray.csv key row), or press the X-ray button: every tool in view is labelled with
+//                  where it lives, how many actions it takes and what the parity floor allows (adapt/xray.csv holds the
+//                  labels and shortcut).
 //   5. zoom        the Tools bar's presentations in order, from the map down to the rows themselves (the zoom column of
 //                  adapt/presentations.csv). Ctrl + wheel over the bar steps through them.
 // Checked by adapt/test_canvas.js.
@@ -225,9 +226,18 @@ document.addEventListener('keydown', e => {
 }, true);
 
 // ------------------------------------------------------------------ 4. X-ray: where every tool lives, drawn on the page
-const X = {on: false, held: 0, by: ''};
+const X = {on: false};
 const xEl = document.createElement('div'); xEl.id = 'adxray'; xEl.hidden = true; xEl.setAttribute('aria-hidden', 'true'); body.appendChild(xEl);
 const fill = (text, o) => text.replace(/\{(\w+)\}/g, (m, k) => o[k] == null ? '' : o[k]);
+// X-ray shortcut lives in adapt/xray.csv (on=key): chorded toggle (Alt+X) avoids Windows Chrome/Edge bare-Alt menu focus steal
+const XKEY = (() => {
+  const row = ROWS.xray.find(b => b.on === 'key');
+  const label = (row && row.text || 'Alt+X').trim(), parts = label.split('+').map(s => s.trim()).filter(Boolean);
+  const mods = new Set(parts.slice(0, -1).map(s => s.toLowerCase())), key = (parts[parts.length - 1] || 'x').toLowerCase();
+  return {label, key, code: key.length === 1 && /[a-z]/.test(key) ? 'Key' + key.toUpperCase() : '', alt: mods.has('alt'), ctrl: mods.has('ctrl') || mods.has('control'), shift: mods.has('shift'), meta: mods.has('meta')};
+})();
+const matchXrayKey = e => !e.repeat && e.altKey === XKEY.alt && e.ctrlKey === XKEY.ctrl && e.shiftKey === XKEY.shift && e.metaKey === XKEY.meta && ((e.key || '').toLowerCase() === XKEY.key || (XKEY.code && e.code === XKEY.code));
+const typingIn = el => !!(el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable));
 function drawXray(){
   if (!X.on){ xEl.hidden = true; xEl.innerHTML = ''; return; }
   const L = A.live(), B = ROWS.xray, out = [], seen = new Set(); let homes = 0, copies = 0;
@@ -244,9 +254,10 @@ function drawXray(){
   return {homes, copies, folded};
 }
 function xray(on, announce){ X.on = !!on; body.classList.toggle('adxrayon', X.on); const c = drawXray(); const b = $('#adbar [data-adxray]'); b && b.setAttribute('aria-pressed', String(X.on)); if (announce) A.say(X.on ? `X-ray on. ${c.homes} tools at home, ${c.copies} copies on the strip, ${c.folded} in the Tools bar` : 'X-ray off'); return X.on; }
-document.addEventListener('keydown', e => { if (e.key === 'Alt' && !e.repeat && body.classList.contains('on-adapt') && !X.on){ clearTimeout(X.held); X.held = setTimeout(() => { X.by = 'alt'; xray(true, true); }, 300); } else if (e.key !== 'Alt') clearTimeout(X.held); });
-document.addEventListener('keyup', e => { if (e.key === 'Alt'){ clearTimeout(X.held); if (X.on && X.by === 'alt'){ e.preventDefault(); X.by = ''; xray(false); } } });
-window.addEventListener('blur', () => { clearTimeout(X.held); if (X.on && X.by === 'alt'){ X.by = ''; xray(false); } });
+document.addEventListener('keydown', e => {
+  if (body.classList.contains('on-adapt') && !typingIn(e.target) && matchXrayKey(e)){ e.preventDefault(); xray(!X.on, true); sound('toggle'); return; }
+  if (!e.defaultPrevented && e.key === 'Escape' && X.on){ e.preventDefault(); xray(false, true); }
+});
 window.addEventListener('resize', () => X.on && drawXray()); document.addEventListener('scroll', () => X.on && drawXray(), true);
 
 // ------------------------------------------------------------------ 5. zoom: the Tools bar from the map down to the rows
@@ -260,7 +271,7 @@ document.addEventListener('wheel', e => { if (!e.ctrlKey || !(e.target.closest &
 function dress(){
   const bar = $('#adbar'), ws = bar && bar.querySelector('.adws'); if (!ws) return;
   if (!bar.querySelector('.adzoom')) ws.insertAdjacentHTML('afterend', `<div class="adzoom" role="group" aria-label="Zoom: how the Tools bar shows the workspace">${ZOOM.map(z => `<button type="button" data-adzoom="${z.presentation}" aria-pressed="${S.pres.toolsbar === z.presentation}" title="${esc(z.suits)}">${esc(z.title)}</button>`).join('')}</div>`);
-  const dock = bar.querySelector('.adh [data-addock]'); if (dock && !bar.querySelector('[data-adxray]')) dock.insertAdjacentHTML('beforebegin', `<button type="button" class="adib" data-adxray aria-pressed="${X.on}" title="X-ray: label every tool with where it lives and how many actions it takes (or hold Alt)" aria-label="X-ray the workspace">◫</button>`);
+  const dock = bar.querySelector('.adh [data-addock]'); if (dock && !bar.querySelector('[data-adxray]')) dock.insertAdjacentHTML('beforebegin', `<button type="button" class="adib" data-adxray aria-pressed="${X.on}" title="X-ray: label every tool with where it lives and how many actions it takes (${esc(XKEY.label)})" aria-label="X-ray the workspace">◫</button>`);
   const L = A.live();
   $$('#adbar .adgroup .adrow[data-adrow]').forEach(r => {
     const tool = r.dataset.adrow, u = S.uses[tool], n = runs(tool);
@@ -271,6 +282,6 @@ function dress(){
   drawMap();
 }
 A.after(what => { if (what === 'bar') dress(); if (PK && !drag) drawPeek(); if (X.on) drawXray(); });
-A.canvas = {verdict, move, foresee, lane: t => lane(t), peek, closePeek: () => closePeek(true), peeked: () => PK && {tool: PK.tool, path: PK.path.slice(), locked: PK.locked}, xray, zoom, ZOOM: ZOOM.map(z => z.presentation)};
+A.canvas = {verdict, move, foresee, lane: t => lane(t), peek, closePeek: () => closePeek(true), peeked: () => PK && {tool: PK.tool, path: PK.path.slice(), locked: PK.locked}, xray, xrayKey: XKEY.label, zoom, ZOOM: ZOOM.map(z => z.presentation)};
 try { A.paint(); } catch (e) {}
 })();

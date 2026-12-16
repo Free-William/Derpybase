@@ -4,3 +4,7 @@ bge,an embedding model (BGE family)
 minilm,an embedding model (MiniLM family)
 rerank,a reranking model: it sorts passages and can't write a plan
 whisper,a speech model
+paraphrase-multilingual,an embedding model (Sentence-Transformers multilingual family)
+gte-,an embedding model (GTE family)
+e5-,an embedding model (E5 family)
+kokoro,a text-to-speech model

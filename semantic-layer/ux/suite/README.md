@@ -107,8 +107,10 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
   role's rules (`[region] = USER("region")` per person) run on the page's data before the suite builds anything, so views,
   exports, quick filters, search, lists of values, the query panel and dashboards all see only their rows. What a browser page
   cannot do: this picks a person, it does not authenticate one, and `rows.js` still holds every row for whoever opens the file.
-- **Query a file before it loads** (OS04, `qfile.js`): only the header is read; Run streams the file and keeps only the rows
-  that pass the query filters and the columns picked. Bundled datasets are already in the page, and the Query tab says so.
+- **Query a file before it loads** (OS04, `qfile.js`): the first read samples the header and column types.
+  **Check impact** optionally scans the whole file and counts rows and columns before and after filtering and projection.
+  It reports malformed rows and matches over the row limit without retaining result rows. Editing the query clears the counts.
+  **Run** streams the file again and loads the selected columns from matching rows up to the limit. Bundled datasets are already in the page, and the Query tab says so.
 
 ## Rows
 

@@ -183,8 +183,15 @@ module.exports = async function (p, ok, go, settle, errs) {
   await p.locator('.qfcols input[value="region"]').check(); await p.locator('.qfcols input[value="sales"]').check();
   await p.click('.qfadd'); await p.selectOption('.qfc', 'region'); await p.fill('.qfv', 'North');
   await p.click('.qfadd'); await p.locator('.qfc').nth(1).selectOption('sales'); await p.locator('.qfo').nth(1).selectOption('>='); await p.locator('.qfv').nth(1).fill('900');
-  await p.click('.qfrun'); await settle(2500);
   const want = (() => { let n = 0; for (let i = 0; i < 60000; i++) if (i % 4 === 0 && ((i * 7919) % 1000 + 1) >= 900) n++; return n; })();
+  const before = await p.evaluate(() => [SUITE_APP.st.ds, Object.keys(SUITE.D).length, JSON.stringify(localStorage)]);
+  await p.click('.qfcheck'); await p.waitForSelector('.qfcheck:enabled');
+  const after = await p.evaluate(() => [SUITE_APP.st.ds, Object.keys(SUITE.D).length, JSON.stringify(localStorage)]);
+  ok(JSON.stringify(before) === JSON.stringify(after) && (await p.locator('.qfout').textContent()).includes(await p.evaluate(n => (60000).toLocaleString() + ' → ' + n.toLocaleString() + ' rows · 5 → 2 columns', want)), 'OS04 preview counts the filtered projection without changing data or storage');
+  await p.locator('.qfv').nth(1).fill('901');
+  ok(!(await p.locator('.qfout').textContent()), 'OS04 editing a filter clears the preview');
+  await p.locator('.qfv').nth(1).fill('900');
+  await p.click('.qfrun'); await settle(2500);
   const got = await p.evaluate(() => ({ ds: SUITE_APP.st.ds, n: SUITE.D[SUITE_APP.st.ds].length, cols: Object.keys(SUITE.D[SUITE_APP.st.ds][0]), reg: [...new Set(SUITE.D[SUITE_APP.st.ds].map(r => r.region))] }));
   ok(got.n === want && got.reg.join() === 'North' && !got.cols.includes('year') && !got.cols.includes('id'), 'JD-OS04-3 Run streams the file and keeps only what passes: ' + got.n + ' of 60,000 rows, columns ' + got.cols.join(', '));
   ok(/never entered the suite/.test(await p.locator('#toast').textContent()), 'JD-OS04-4 the message says how much never entered the suite');

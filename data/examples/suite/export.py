@@ -178,7 +178,45 @@ def export(cut, kinds, out, aggs):
         have = [col_of[(h["table"], h["field"])] for h in sorted(levels, key=lambda h: int(h["level"]))
                 if (h["table"], h["field"]) in col_of]
         drill += [{"dataset": cut["cut"], "hierarchy": name, "from_field": a, "to_field": b} for a, b in zip(have, have[1:])]
-    return ds, field_rows, len(rows), held, drill
+    # semantic model rows (the shapes make_dictionary.py drafts): terms, notes, edges, measures
+    terms, notes = [], []
+    np_ = os.path.join(d, "semantic", "notes.csv")
+    hand = rd(np_) if os.path.exists(np_) else []
+    held_by = defaultdict(dict)
+    for h in holds:
+        held_by[(h["table"], h["field"])].setdefault(h["code"], [0, h["reason"]])[0] += 1
+    for fr in field_rows:
+        c = fr["field"]
+        if c == "rows":
+            continue
+        t, f = src[c]
+        x = dic[(t, f)]
+        terms.append({"dataset": cut["cut"], "field": c, "name": fr["label"], "role": fr["kind"], "entity": t.split("_", 1)[1],
+                      "grain": "one per " + t.split("_", 1)[1].replace("_", " "), "additivity": {"sum": "additive", "mean": "non-additive (average)"}.get(fr["agg"], ""),
+                      "datatype": x["type"], "unit": x["unit"], "origin": "synthetic" if fr["synthetic"] else ("invented" if real == "synthetic" else "observed"),
+                      "approval": "proposed", "meaning": x["meaning"], "came_from": "data/examples/%s: %s.%s <- %s" % (cut["set"], t, f, x["source_field"])})
+        cf = "data/examples/%s/semantic/dictionary.csv" % cut["set"]
+        if x["blank_meaning"]:
+            notes.append({"dataset": cut["cut"], "target": c, "value": "", "kind": "blank", "text": "A blank here means: " + x["blank_meaning"], "came_from": cf})
+        if fr["synthetic"]:
+            notes.append({"dataset": cut["cut"], "target": c, "value": "", "kind": "caveat", "text": "Synthetic depth, seeded and labeled; not in the source.", "came_from": cf})
+        for code, (n, why) in sorted(held_by.get((t, f), {}).items()):
+            notes.append({"dataset": cut["cut"], "target": c, "value": "", "kind": "breaks",
+                          "text": "%d row%s held at the gate (%s)%s %s" % (n, "" if n == 1 else "s", code, ", e.g." if n > 1 else ":", why), "came_from": "data/examples/%s/holds.csv" % cut["set"]})
+        for h in hand:
+            if (h["table"], h["field"]) == (t, f):
+                notes.append({"dataset": cut["cut"], "target": c, "value": h["value"], "kind": h["kind"], "text": h["text"],
+                              "came_from": "data/examples/%s/semantic/notes.csv" % cut["set"]})
+    edges = [{"dataset": cut["cut"], "from_table": r["from_table"], "from_field": r["from_field"], "to_table": r["to_table"],
+              "to_field": r["to_field"], "cardinality": r["cardinality"], "meaning": r["meaning"],
+              "columns_from_to_table": "|".join(c for c in cols if c in src and src[c][0] == r["to_table"])}
+             for r in rels if r["from_table"] in used | {cut["fact"]} and r["to_table"] in used]
+    meas = []
+    for m in rd(os.path.join(d, "semantic", "measures.csv")):
+        meas.append({"dataset": cut["cut"], "name": m["name"], "label": m["label"], "table": m["table"], "expr": m["expr"],
+                     "per": m.get("per", ""), "scale": m.get("scale", ""), "unit": m["unit"], "meaning": m["meaning"],
+                     "in_this_cut": int(m["table"] == cut["fact"] or m["table"] in used)})
+    return ds, field_rows, len(rows), held, drill, (terms, notes, edges, meas)
 
 
 def main(argv):
@@ -199,10 +237,13 @@ def main(argv):
     fams = {f["family"]: int(f["slots"]) for f in rd(os.path.join(HERE, "families.csv"))}
     rules = {r["rule"]: int(r["value"]) for r in rd(os.path.join(HERE, "rules.csv"))}
     dss, frs, bad, hrs, drs = [], [], [], [], []
+    mdl = ([], [], [], [])
     for cut in rd(os.path.join(HERE, "cuts.csv")):
         if only and cut["cut"] not in only:
             continue
-        ds, fr, n, held, dr = export(cut, kinds, out, aggs)
+        ds, fr, n, held, dr, model = export(cut, kinds, out, aggs)
+        for acc, part in zip(mdl, model):
+            acc += part
         hrs += held
         drs += dr
         dss.append(ds)
@@ -216,6 +257,12 @@ def main(argv):
                                                           "source_field", "synthetic", "agg"], frs)
     wr(os.path.join(out, "rows", "holds%s.csv" % sfx), ["dataset", "table", "key", "field", "source_field", "value", "code", "reason"], hrs)
     wr(os.path.join(out, "rows", "drill%s.csv" % sfx), ["dataset", "hierarchy", "from_field", "to_field"], drs)
+    for nm, cols, part in zip(("terms", "notes", "edges", "measures"),
+                              (["dataset", "field", "name", "role", "entity", "grain", "additivity", "datatype", "unit", "origin", "approval", "meaning", "came_from"],
+                               ["dataset", "target", "value", "kind", "text", "came_from"],
+                               ["dataset", "from_table", "from_field", "to_table", "to_field", "cardinality", "meaning", "columns_from_to_table"],
+                               ["dataset", "name", "label", "table", "expr", "per", "scale", "unit", "meaning", "in_this_cut"]), mdl):
+        wr(os.path.join(out, "rows", "%s%s.csv" % (nm, sfx)), cols, part)
     if bad:
         raise SystemExit("too little room to explore (rules.csv):\n  " + "\n  ".join(bad))
 

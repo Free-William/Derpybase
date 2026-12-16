@@ -106,7 +106,7 @@
      score = the row's weight + every likely.csv signal that holds here + what you have reached for before (this browser).
      Ranked: the top menu_big as big buttons with their meaning, the rest grouped, the unlikely ones folded under More.
      Everything: every option at once, in row order, the way everyone else's menus look. */
-  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? +r.value : d; };
+  var rule = function (k, d) { return +S.rule(k, d); };
   function test(w, c) {
     var m = /^viz=(.+)$/.exec(w); if (m) return m[1].split('|').indexOf(st.viz) >= 0;
     var fm = /^fn:(.+)$/.exec(w); if (fm) return !!(c.fn && c.fn.t === fm[1]);

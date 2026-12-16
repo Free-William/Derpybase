@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var S = window.SUITE, R = S.R, KEY = 'suite.own';
-  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };
+  var rule = S.rule;
   var A = function () { return window.SUITE_APP; }, AC = function () { return window.SUITE_ACTIONS; };
   var MISSING = /^(|na|n\/a|null|nan|none|#n\/a|-)$/i;
 

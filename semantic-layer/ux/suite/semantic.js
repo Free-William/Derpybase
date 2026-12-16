@@ -393,7 +393,7 @@
   function mfOn(m) { var on = (cust().mfon || {})[m.id]; return m.scope === 'source' || (on == null ? m.on === '1' : !!on); }
   function roleRows(role, d) { return (R.security || []).filter(function (r) { return r.role === role && r.dataset === d; }); }
   function signedRole() { return window.SUITE_SECURITY ? SUITE_SECURITY.me().role || '' : ''; }
-  function roles() { var o = []; (R.security || []).forEach(function (r) { if (!o.some(function (x) { return x.role === r.role; })) o.push(r); }); return o; }
+  function roles() { return SO.of('role').map(function (e) { return { role: e.slice(5), label: SO.X.one(e, 'label') }; }); }   /* a role is an object; its row rules sit in it */
   function keep(rows, src, x, why) {
     if (!src) return rows; var c = compile(src, x.d); if (c.err) { x.errs.push(why + ': ' + c.err); return rows; }
     x.rows = rows; return rows.filter(function (r) { return truthy(ev(c.ast, r, x)); });
@@ -1017,7 +1017,7 @@
   function plainRows(rel) { var k = cardinality(rel), n = 0; k.both.forEach(function (kk) { n += k.cl[kk] * k.cr[kk]; }); return n; }
   /* ---- the Source tab: the source this table belongs to, its tables and their relationships, drawn and clickable ---- */
   function source(sp, d) {
-    var src = (R.sources || []).filter(function (s) { return s.tables.split('|').indexOf(d) >= 0; })[0], rels = model('relations'), w = h('section', 'smodel', null, sp);
+    var src = srcOf(d), rels = model('relations'), w = h('section', 'smodel', null, sp);
     h('h4', null, src ? 'The model: ' + src.title : 'The model', w);
     if (!src) { h('p', 'hint', 'This table is a source of its own: no relationships to other tables.', w); return; }
     h('p', 'hint', src.about + '. Lines are relationships; right-click one for how it matches and whether a plain join would count rows twice.', w);

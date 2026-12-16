@@ -76,7 +76,7 @@ function frame(o = {}) {
     kg: {name: 'Harvest', kind: 'measure', additive: true, fmt: v => v + ' kg'}, kpp: {name: 'Kg per plot', kind: 'measure', ratio: true, additive: false}},
     dims: ['season', 'crop'], meas: ['kg', 'kpp'], cells, maturity: (d, v) => d === 'season' && v === 'Fall' ? 'incomplete' : null}, o));
 }
-const one = (season = 'Summer', o = {}) => { const F = frame(); return DV.frame(Object.assign({}, F, {dims: ['crop'], cells: F.cells.filter(c => c.kv.season === season).map(c => ({k: c.k, kv: {crop: c.kv.crop}, v: c.v, st: c.st, held: c.held}))}, o)); };
+const one = (season = 'Summer', o = {}) => { const F = frame(); return DV.frame(Object.assign({}, F, {dims: ['crop'], cells: F.cells.filter(c => c.kv.season === season).map(c => ({k: c.k, kv: {crop: c.kv.crop}, rowCount: 1, v: c.v, st: c.st, held: c.held}))}, o)); };
 
 // ---------------------------------------------------------------- bump: draws from rows, keeps every state cue
 const b = DV.render(frame(), {mark: 'bump', x: 'season', color: 'crop', y: ['kg']}, {width: 700});
@@ -110,6 +110,12 @@ check('the picker offers rows marks with their reasons', (() => { const o = DV.o
 const l = DV.render(one(), {mark: 'lollipop', y: ['kg']}, {width: 400});
 check('lollipop draws a stick and a head per value', (l.html.match(/<line [^>]*data-rm-layer="1"/g) || []).length === 3 && (l.html.match(/<circle[^>]*class="dv-rm /g) || []).length === 3);
 check('lollipop heads carry drag data (drag_value row) on a linear layout', l.marks.every(m => m.rowEdit && m.rowEdit.scale && m.rowEdit.scale.hi > m.rowEdit.scale.lo));
+const mixed = one();
+mixed.cells[0].n.kg = 2;
+delete mixed.cells[1].rowCount;
+const heads = DV.render(mixed, {mark: 'lollipop', y: ['kg']}, {}).marks;
+check('aggregate and unknown row counts block drag while a single row remains editable',
+  heads.length === 3 && heads.filter(m => m.rowEdit).length === 1 && heads.some(m => m.rowEdit?.cell === mixed.cells[2]));
 check('render keeps the per-cell vars for live re-evaluation', l.rowItems && l.rowItems.length === 3 && l.rowItems[0].vars.y0 != null);
 const r = DV.render(one('Spring'), {mark: 'rose', y: ['kg']}, {width: 400, height: 320});
 check('rose draws an arc per value', (r.html.match(/<path[^>]*class="dv-rm dv-rm-rose"/g) || []).length === 3);

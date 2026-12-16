@@ -8,6 +8,9 @@
 const fs = require('fs'), os = require('os'), path = require('path'), {spawnSync} = require('child_process');
 const SRC = fs.readFileSync(path.join(__dirname, 'viz.js'), 'utf8');
 const M = [
+  ['duplicate keys pick a row', "ctx.editKeys.get(c.k) !== editRule.keys", "false"],
+  ['span ignores its last measure', "measures.every(m =>", "measures.slice(0, 1).every(m =>"],
+  ['one entity hides multiple contributing facts', "c.rowCount += m.attr ? (a[m.attr] || []).length : 1", "c.rowCount += 1"],
   ['no-result drawn as zero', "c.st[m] = c.v[m] == null ? 'none'", "c.st[m] = c.v[m] == null ? 'zero'"],
   ['hollow marker becomes a bar', "if (!hasVal(st)) { g += noneMark(i, s, j, c, m, xk); return; }", "if (!hasVal(st)) { c.v[m] = 0; }"],
   ['line skips the no-result marker', "if (p.v == null) { if (!mini) g += `<circle", "if (p.v == null) { if (false) g += `<circle"],

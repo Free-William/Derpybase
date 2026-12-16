@@ -105,6 +105,24 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   // another module's source, with key kinds as signals
   const added = await p.evaluate(() => { window.__lib = 0; const ok = ADAPT.source.add({source: 'lib:portal', title: 'Portal rodents', grain: 'one capture', about: 'From the dataset library', kinds: ['taxon'], start(){ window.__lib++; return true; }}); const dup = ADAPT.source.add({source: 'lib:portal', title: 'x', start(){}}); const r = ADAPT.source.start('lib:portal'); ADAPT.signals(); return {ok, dup, r, n: window.__lib, taxon: (ADAPT.S.signals.find(s => s.signal === 'taxon') || {}).value, listed: ADAPT.source.list().some(s => s.source === 'lib:portal')}; });
   check('another module can add a source: its own start runs and its key kinds become signals a rule can read', added.ok && !added.dup && added.r.ok && added.n === 1 && added.taxon === 1 && added.listed, added);
+  const roundTrip = await p.evaluate(() => {
+    const A = ADAPT, S = A.S, n = S.ledger.length;
+    const capture = () => JSON.stringify([S.ws, S.source, S.sourceKinds, state.rows, state.vals,
+      state.filters, state.keyset, state.sel, state.lens, [...document.querySelectorAll('#lens .on')].map(b => b.dataset.l)]);
+    const prior = capture(), target = S.ws === 'classic' ? 'focus' : 'classic';
+    A.source.add({source: 'test:external', title: 'External', kinds: ['other'], start(){
+      A.setWorkspace(target);
+      state.rows.length = 0; state.vals.length = 0; state.keyset = []; state.sel = null;
+      state.lens = state.lens === 'layers' ? 'folders' : 'layers';
+      return true;
+    }});
+    const started = A.source.start('test:external').ok && S.ws === target && S.ledger.length === n + 1 &&
+      document.querySelector('#lens .on').dataset.l === state.lens;
+    const undone = A.undo(S.ledger.at(-1).id);
+    A.signals();
+    return {started, undone, restored: prior === capture(), signal: S.signals.some(x => x.signal === 'taxon' && x.value === 1)};
+  });
+  check('one Undo restores registered source, signals, workspace, view and highlighted lens', Object.values(roundTrip).every(Boolean), roundTrip);
   await p.evaluate(() => ADAPT.reset()); await p.waitForTimeout(300);
   check('Reset still goes back to how Studio ships', await p.evaluate(() => ADAPT.S.ws === 'classic'));
   await ctx.close();

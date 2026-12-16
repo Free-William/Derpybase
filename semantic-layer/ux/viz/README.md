@@ -125,3 +125,9 @@ The crosstab is native in both tools: a Tableau text table with totals, and a Po
 ## Cytoscape.js
 
 `vendor/cytoscape-3.35.0.min.js` is unmodified from npm (MIT; `vendor/cytoscape-LICENSE.txt`, and the notice stays in the file). It draws only the network view on the Build canvas, using the built-in `cose` force layout. Tiles and thumbnails keep the small SVG ring. Gephi (CDDL or GPL desktop software) is reached by file, not by embedding, under the data-io rule that the licence decides how close an integration goes.
+
+### Which marks can write back
+
+Bars, spans and row-defined drag marks share one edit rule. The key must be unique in the input frame and each edited measure must have one contributing row. A computed view, an Other group or conflicting membership evidence makes the mark read-only. The tooltip and accessible label explain the refusal. For spans this applies to both ends, even when only one end is moving.
+
+Use `DV.fromRows` for individual records. For pre-aggregated input use `DV.frame` and provide the underlying count in `cell.rowCount` or per measure in `cell.n[measure]`. Missing counts leave the mark read-only. A caller that supplies an already summed record as an individual row discards the evidence this check needs. The caller still owns the final lookup and write.

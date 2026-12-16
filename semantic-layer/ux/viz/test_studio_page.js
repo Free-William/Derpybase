@@ -18,6 +18,27 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
   const set = (o) => p.evaluate(o => { Object.assign(state, o); state.vz = Object.assign({calc: '', ref: [], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared'}, o.vz || {}); renderBuild(); return {viz: state.viz, refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', svg: !!document.querySelector('#vizbox svg.dv-svg, #vizbox .cyhost, #vizbox .dv-kpis, #vizbox svg, #vizbox table[role="grid"]')}; }, o);
 
+  // Exercise both write paths with an aggregate beside a single editable member.
+  const edits = await p.evaluate(() => {
+    const F = DViz.fromTall(['A', 'A', 'B'].map((value, entity) => ({entity, attr: 's', value})),
+      {dims: ['s'], measure: {id: 'v'}});
+    const r = DViz.render(F, {mark: 'bar', x: 's', y: ['v']}, {});
+    const host = document.body.appendChild(document.createElement('div')), events = [];
+    host.innerHTML = r.html;
+    DViz.editable(host, r, {step: 1, max: 10, onLive: e => events.push('live ' + e.kv.s),
+      onCommit: e => events.push('commit ' + e.kv.s)});
+    for (const t of host.querySelectorAll('[data-dv]')) {
+      t.classList.add('dv-focus');
+      t.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowUp', shiftKey: true, bubbles: true}));
+      t.classList.remove('dv-focus');
+      for (const [type, y] of [['pointerdown', 50], ['pointermove', 230], ['pointerup', 230]])
+        t.dispatchEvent(new PointerEvent(type, {clientY: y, bubbles: true, pointerId: 3}));
+    }
+    host.remove();
+    return events;
+  });
+  check('keyboard and drag both skip aggregate A and edit only B', edits.join() === 'live B,commit B,live B,commit B', edits);
+
   // 1. every view, on several questions: it draws, or the picker greys it with a reason; nothing throws
   const QS = [
     {rows: ['payer', 'month'], vals: ['paid', 'mm_any', 'pmpm'], filters: []},

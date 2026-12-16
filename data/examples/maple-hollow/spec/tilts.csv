@@ -1,8 +1,0 @@
-flow,when,match,factor,about
-food,program_id=P3,group=Shelf-stable,1.6,weekend backpacks carry shelf-stable food
-food,program_id=P3,group=Fresh,0.2,
-food,program_id=P3,group=Non-food,0.2,
-food,source_id=R4,food_id=F1,3.0,local farms give produce
-food,source_id=R4,group=Shelf-stable,0.1,
-food,source_id=R4,group=Fresh,0.4,
-food,source_id=R4,group=Non-food,0.0,

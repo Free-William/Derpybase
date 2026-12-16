@@ -1,3 +1,0 @@
-series,fact,grain,start,end,by,base,trend_per_year,week_shape,year_shape,noise_sd,measure,unit,about
-visits,fact_visit,day,2023-01-02,2025-12-31,dim_site,62,0.07,week,year,0.12,households,households,Households served per site per open day
-volunteer_hours,fact_volunteer,week,2023-01-02,2025-12-31,dim_site,38,0.03,,year,0.18,hours,hours,Volunteer hours per site per week

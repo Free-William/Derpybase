@@ -1,6 +1,0 @@
-table,field,count,make,code,reason
-fact_visit,households,4,negative,HOLD-RANGE,a negative count of households (typed with a minus sign)
-fact_visit,households,3,huge,HOLD-RANGE,"over 2,000 households at one site in a day, far above any other day"
-fact_donation,amount_usd,5,blank,HOLD-BLANK,amount left empty on the gift form
-fact_donation,donor_type_id,3,unknown,HOLD-UNKNOWN-CODE,donor type code not in the list
-fact_volunteer,hours,2,negative,HOLD-RANGE,negative hours

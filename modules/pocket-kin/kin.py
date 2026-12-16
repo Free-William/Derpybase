@@ -13,6 +13,8 @@ checks. This file only turns rows into packs and data, asks a model, and scores.
   python kin.py score ANSWERS.csv           A1 attribution, F1 fidelity, F2 bleed (rows/tellapart.csv)
   python kin.py handoffs MEMBER OUT.csv     20 handoffs from Hearth for check H1 (half planted wrong), with the right verdicts
   python kin.py drill OUT.csv --base URL [--members a,b]   R1: held-out Derpish pairs, graded exactly
+  python kin.py ladder OUT.csv              the challenge ladder's rungs 1 to 7 for every member (rows/ladder.csv)
+  python kin.py climb OUT.csv [EXTRA.csv] --base URL   each member climbs; EXTRA adds box-made rungs 8 to 10
   python kin.py hearth OUT.csv --base URL [--hearth-tier box] [--members a,b]   H1: members answer Hearth's handoffs
 """
 import argparse, collections, csv, json, math, os, re, sys, urllib.request
@@ -207,6 +209,105 @@ def same(a, b):
     return norm(a) == norm(b)
 
 
+# ------------------------------------------------------------------ the challenge ladder (rows/ladder.csv)
+
+def row_form(T, program, scope):
+    p = T.program(program, scope)
+    return "\n".join("%s = %s(%s)" % (st["name"], st["word"], st["args"]) for st in T.steps.get((p["program"], p["scope"]), []))
+
+
+def level_of():
+    """Each program's complexity rung (1 to 5) from Derpish's own ladder view: steps, programs inside, settings, big words."""
+    return {(r["program"], r["scope"]): int(r["rung"]) for r in rows(os.path.join(MODULES, "derpish", "views", "ladder.csv"))}
+
+
+def word_tier(mid):
+    """Which Derpish word tier the member's memory tier gets (rows/tiers.csv derpish_tier): tiny asks about big words."""
+    t = member(mid)["tier"]
+    return next(r["derpish_tier"] for r in R("tiers") if r["tier"] == t)
+
+
+def spread(pairs, per):
+    """Up to `per` programs spread over the complexity levels, easiest first, so a ladder rung climbs too."""
+    lv = level_of()
+    by = collections.defaultdict(list)
+    for x in pairs:
+        by[lv.get(x, 0)].append(x)
+    out, levels = [], sorted(by)
+    while len(out) < per and any(by[l] for l in levels):
+        for l in levels:
+            if by[l] and len(out) < per:
+                out.append(by[l].pop(0))
+    return sorted(out, key=lambda x: lv.get(x, 0))
+
+
+def programs_at(mid, mine=True):
+    """(program, scope) pairs: the member's own (set at a scope its expansion teaches) or everyone else's."""
+    d, _, T = language()
+    k = set(knows(mid))
+    return sorted((n, s) for (n, s) in T.programs if s and ((s in k) == mine))
+
+
+def rungs(mid, per=6):
+    """The kin.py-made rungs (1 to 7) for one member, at most `per` items a rung, from held-out pairs where there are
+    any. Rungs 8 to 10 come from the box agents as rows in the same shape."""
+    d, _, T = language()
+    sk = member(mid).get("skin")
+    held = drill_set(mid)
+    items = []
+    def add(rung, i, prompt, want, grade="exact"):
+        items.append({"member": mid, "rung": rung, "id": "%s-R%d-%02d" % (mid, rung, i), "prompt": prompt, "want": want, "grade": grade})
+    # programs in rungs 4, 6 and 7 are spread over Derpish's complexity levels (views/ladder.csv), easiest first
+    for i, p in enumerate([p for p in tongue_pairs(mid) if p["task"] == "word"][-per:]):
+        add(1, i, DRILL["word"] + p["input"], p["output"])
+    for i, p in enumerate([p for p in held if p["task"] in ("read", "write")][:per]):
+        add(2, i, DRILL[p["task"]] + p["input"], p["output"])
+    for i, p in enumerate([p for p in held if p["task"] == "say little"][:per]):
+        add(3, i, DRILL["say little"] + p["input"], p["output"], "unskin")
+    tier = word_tier(mid)
+    say = lambda n, sc, **kw: "\n".join(d.render_steps(T, n, sc, "little", tier=tier, **kw))
+    for i, (n, sc) in enumerate(spread(programs_at(mid), per)):
+        add(4, i, "Say this program in your little voice, one line a step:\n" + row_form(T, n, sc), say(n, sc), "unskin")
+    for i, p in enumerate([p for p in tongue_pairs(mid) if p["task"] == "plan"][:per]):
+        add(5, i, DRILL["plan"] + p["input"], p["output"])
+    k = set(knows(mid))
+    theirs = programs_at(mid, mine=False)
+    untaught = [(n, sc) for (n, sc) in theirs if say(n, sc, knows=k) != say(n, sc)]
+    for i, (n, sc) in enumerate(spread(untaught, per)):
+        add(6, i, "Say this program in your little voice, one line a step:\n" + row_form(T, n, sc), say(n, sc, knows=k), "unskin")
+    for i, (n, sc) in enumerate(spread([x for x in theirs if x not in untaught], per)):
+        add(7, i, "The big one explains first:\n" + d.explain(T, n, sc) + "\n\nNow say it in your little voice, one line a step:\n"
+            + row_form(T, n, sc), say(n, sc), "unskin")
+    return items
+
+
+def passed(mid, item, said):
+    lines = lambda t: [l.strip() for l in (t or "").strip().splitlines() if l.strip()]
+    got = [unskinned(mid, l) for l in lines(said)] if item["grade"] == "unskin" else lines(said)
+    want = lines(item["want"])
+    return len(got) == len(want) and all(same(a, b) for a, b in zip(got, want))
+
+
+def climb(results, bar=0.8):
+    """Per member and model: the pass rate at each rung, and how high it climbs: the last rung of an unbroken run
+    from the bottom at or above the bar. A rung with no items for that member (no plan in its area yet) is skipped,
+    not failed, and listed as a gap."""
+    by = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in results:
+        by[(r.get("model", ""), r["member"])][int(r["rung"])].append(int(r["pass"]))
+    out = []
+    for (model, mid), rs in sorted(by.items()):
+        top = 0
+        for k in sorted(rs):
+            if sum(rs[k]) / len(rs[k]) < bar:
+                break
+            top = k
+        gaps = [k for k in range(1, max(rs) + 1) if k not in rs]
+        out.append(dict({"model": model, "member": mid, "reached": top, "gaps": "|".join(map(str, gaps))},
+                        **{"rung%d" % k: "%d/%d" % (sum(v), len(v)) for k, v in sorted(rs.items())}))
+    return out
+
+
 # ------------------------------------------------------------------ the blind scorer
 
 WORD = re.compile(r"[a-z][a-z']+")
@@ -390,7 +491,7 @@ def write(path, rs):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["pack", "sft", "ask", "play", "score", "handoffs", "hearth", "drill"])
+    ap.add_argument("cmd", choices=["pack", "sft", "ask", "play", "score", "handoffs", "hearth", "drill", "ladder", "climb"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--base", default="http://127.0.0.1:11434/v1")
     ap.add_argument("--model", default="", help="one model for every member; default: each member's own base")
@@ -414,6 +515,19 @@ def main(argv=None):
                 out.append({"model": model, "mode": x.mode, "member": mid, "probe": p["id"], "kind": p["kind"],
                             "answer": chat(x.base, model, [{"role": "system", "content": sysmsg}, {"role": "user", "content": p["little"]}])})
         write(x.args[0], out)
+    elif x.cmd == "ladder":
+        write(x.args[0], [it for mid in mids for it in rungs(mid)])
+    elif x.cmd == "climb":
+        out = []
+        extra = rows(x.args[1]) if len(x.args) > 1 else []  # rungs 8 to 10 from the box agents, same columns
+        for mid in mids:
+            model = x.model or member(mid)["base"]
+            for it in rungs(mid) + [e for e in extra if e["member"] == mid]:
+                said = chat(x.base, model, [{"role": "system", "content": pack(mid)}, {"role": "user", "content": it["prompt"]}])
+                out.append(dict(it, model=model, said=said, **{"pass": int(passed(mid, it, said))}))
+        write(x.args[0], out)
+        for r in climb(out):
+            print(r)
     elif x.cmd == "drill":
         out = []
         for mid in mids:

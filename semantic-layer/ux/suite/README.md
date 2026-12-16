@@ -63,8 +63,33 @@ their data come from the data thread's exporter (`python data/examples/suite/exp
 Sets listed in `rows/withheld.csv` stay out of the chooser even after a re-export (the Maple Hollow food bank is saved
 for a later follow-up). `python build.py` writes `rows.js`, which both pages load.
 
+## The semantic layer (`semantic.js`, rows first)
+
+Every object of the model is rows; what a person makes in Edit mode is saved in this browser
+(`localStorage suite.custom.<ds>`, under `sem`) in the same row shapes. `semantic.js` is the smallest code that reads them:
+a formula interpreter written by hand (no `eval`), one pipeline that turns the rows into columns, and the cards behind
+the behaviors. Each derived object is a field, so it gets a chip with its own little graph, a nub, drag and drop, and
+the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `data:bin`, `data:group`, `shape:param`,
+`shape:hier`, `shape:mfilter`, `shape:relation`, `shape:relfield`, `sem:setmark`).
+
+| File | What its rows say |
+|---|---|
+| `rows/calcs.csv` | calculated fields: a formula with `[fields]`, IF/ELSEIF/CASE, functions, totals (aggregate level) and `{ FIXED / INCLUDE / EXCLUDE [dims] : total }` |
+| `rows/functions.csv` | the formula language's functions: group, level (row or total), how many values, signature, meaning, example. Autocomplete, the function list and the argument checks read it |
+| `rows/hierarchies.csv` | levels to drill down and up on every view (marks, shelves and the hierarchy's own header) |
+| `rows/groups.csv`, `rows/sets.csv`, `rows/bins.csv` | values grouped under a name; sets in or out (by hand, top N by a measure, a condition, or combined); bins of a measure |
+| `rows/params.csv` | parameters with controls in the Fields pane; a list parameter takes its list of values from a field (a prompt) |
+| `rows/aliases.csv` | display names for values |
+| `rows/field_meta.csv`, `rows/number_formats.csv`, `rows/aggregations.csv` | per field: dimension, detail (of another field) or measure; default number format and aggregation; folder; synonyms; certification |
+| `rows/model_filters.csv` | data source filters (always on), context filters (before sets, Top N and FIXED) and predefined conditions |
+| `rows/sources.csv`, `rows/relations.csv` | sources made of several tables, and their relationships with keys and declared cardinality; `RELATED("table", "field")` blends a field across one, added up to the keys first so nothing counts twice |
+| `rows/security.csv` | roles for row-level security: a rule per table and the fields a role may not see; Use mode can view as a role |
+
+Order of operations: data source filters, the role's rows, context filters, then bins, groups, calculations and sets
+in dependency order, then predefined conditions, then aliases. A loop between calculations is named, not followed.
+
 ## Checks
 
-`node test_suite.js`: 22 browser checks, covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
+`node test_suite.js`: the browser checks (the semantic layer's are named SL01 to SL20, after `testing/usability/suite_parity.csv`), covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
 card), the chooser, the views that fit, both menu shapes, the rail, the reset anchor and reduced motion. Every dataset
 and fitting view is also drawn in both looks with no page errors.

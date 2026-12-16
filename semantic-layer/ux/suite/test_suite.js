@@ -199,6 +199,151 @@ async function drag(p, from, to) {
   await p.keyboard.press('Escape');
   await p.evaluate(() => localStorage.clear());
 
+  // ---- the semantic layer (semantic.js and its rows): probes SL01 to SL20 of testing/usability/suite_parity.csv ----
+  const SU = BASE + '/suite.html';
+  const go = async (q) => { await p.goto(SU + '?' + q); await p.waitForTimeout(350); };
+  const pick = async (sel, text) => { const tab = /chip|srel|sparam/.test(sel) ? (/srelitem/.test(sel) ? 'source' : 'fields') : null; if (tab) { await p.evaluate(t => { SUITE_APP.setTab(t); SUITE_APP.openPanel(); }, tab); await p.waitForTimeout(80); } await p.locator(sel).first().dispatchEvent('contextmenu'); await p.waitForTimeout(150); await p.locator('.ctx .citem', { hasText: text }).first().click(); await p.waitForTimeout(250); };
+  await go('ds=world&viz=bar&look=desk'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('suite.menuview', JSON.stringify('all')); });
+  // SL01, SL02, SL08: a source of several tables and their relationships; cardinality seen, declared and checked; no fan-out
+  await go('ds=gb-students&viz=bar&look=desk'); await p.evaluate(() => { SUITE_APP.setTab('source'); SUITE_APP.openPanel(); }); await p.waitForTimeout(150);
+  ok(await p.locator('#pane-source .smodel .stable').count() === 3 && await p.locator('#pane-source .smodel .srelline').count() === 3 && /Grand Bend district/.test(await p.locator('#pane-source .smodel h4').innerText()), 'SL01 the Source tab shows the source with its three tables and the relationships between them');
+  await pick('#pane-source .srelitem', 'matches');
+  ok(/many to many/.test(await p.locator('#pane-detail .dkv').innerText()) && /Keys on both sides/.test(await p.locator('#pane-detail').innerText()), 'SL02 a relationship says its keys, its declared cardinality and the one found in the rows');
+  await p.evaluate(() => SUITE_APP.setMode('edit')); await p.evaluate(() => { SUITE_APP.setTab('source'); }); await p.waitForTimeout(150);
+  await pick('#pane-source .srelitem', 'Set how'); await p.locator('#pane-detail .dview', { hasText: 'one to many' }).click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => SUITE_SEM.model('relations').some(r => r.cardinality === 'one to many')) && await p.locator('#pane-detail .swarn').count() === 1, 'SL02 cardinality can be declared in Edit mode, and the suite says when the rows disagree');
+  await p.evaluate(() => { SUITE_APP.setMode('use'); SUITE_APP.setTab('source'); }); await p.waitForTimeout(150);
+  await pick('#pane-source .srelitem', 'plain join');
+  ok(await p.evaluate(() => { const c = document.querySelector('#pane-detail .dcard'); return +c.dataset.times > 2 && +c.dataset.naive > +c.dataset.right; }) && /counted about/.test(await p.locator('#pane-detail .sfan').innerText()), 'SL08 a plain join would count rows many times (fan/chasm trap); the relationship adds each table up to the keys first');
+  // SL03, SL04, SL10: folders from rows, object types, synonyms and search, certification and lineage
+  await go('ds=world&viz=bar&look=desk'); await p.evaluate(() => SUITE_APP.setTab('fields'));
+  ok(await p.evaluate(() => { const g = [...document.querySelectorAll('#pane-fields .fgroup')].find(x => x.textContent === '▹ Health'); const fs = []; let n = g && g.nextElementSibling; while (n && n.classList.contains('chip')) { fs.push(n.dataset.field); n = n.nextElementSibling; } return fs.includes('life_expectancy') && fs.includes('life_vs_region'); }), 'SL03 the model\'s folders (field rows and calculation rows) group the Fields pane');
+  ok(await p.locator('.chip[data-field="income_band"] .sbadge.otype').count() === 1 && /detail of Country/i.test(await p.locator('.chip[data-field="income_band"] .sbadge.otype').getAttribute('title')) && await p.evaluate(() => SUITE.fieldOf('world', 'population').otype === 'measure' && SUITE.fieldOf('world', 'region').otype === 'dimension'), 'SL04 every object is a dimension, a detail of another dimension, or a measure');
+  await p.fill('#pane-fields .fsearch', 'lifespan'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => { const v = [...document.querySelectorAll('#pane-fields .chip')].filter(c => !c.hidden).map(c => c.dataset.field); return v.includes('life_expectancy') && v.length <= 2; }) && /also called lifespan/.test(await p.locator('.chip[data-field="life_expectancy"] .about').textContent()), 'SL10 the Fields search finds a field by a synonym, and the hover says what it means and what else it is called');
+  await p.fill('#pane-fields .fsearch', ''); await p.waitForTimeout(80);
+  await pick('.chip[data-field="life_vs_region"]', 'Trace');
+  ok(/certified by Gapminder/.test(await p.locator('#pane-detail .strace').innerText()) && /Life expectancy/.test(await p.locator('#pane-detail .strace').innerText()) && await p.locator('.chip[data-field="life_expectancy"] .sbadge.cert').count() === 1, 'SL10 lineage traces a calculation back to its certified source fields');
+  // SL09: default number format and default aggregation per measure
+  ok(/yrs$/.test(await p.locator('#view .ax text').first().textContent()) && /yrs/.test(await p.evaluate(() => document.querySelector('#view .mk').__info.say)), 'SL09 a measure\'s default number format reads on the axis and the marks (years)');
+  await p.evaluate(() => SUITE_APP.setMode('edit')); await p.evaluate(() => SUITE_APP.setTab('fields')); await p.waitForTimeout(100);
+  await pick('.chip[data-field="life_expectancy"]', 'Default aggregation'); await p.locator('#pane-detail .dview[data-agg="max"]').click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => { const m = document.querySelector('#view rect.mk'), i = m.__info, rs = SUITE.D.world.filter(r => r.region === i.filt[1] && r.year === SUITE_APP.last().year); return i.v === Math.max(...rs.map(r => r.life_expectancy)); }), 'SL09 a measure\'s default aggregation can be changed in Edit mode (Maximum) and every view uses it');
+  await pick('.chip[data-field="gdp_per_person"]', 'Default number format'); await p.locator('#pane-detail .dview[data-fmt="usdshort"]').click(); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => SUITE.fieldOf('world', 'gdp_per_person').format === 'usdshort' && JSON.parse(localStorage.getItem('suite.custom.world')).sem.field_meta.length >= 1), 'SL09 a default number format is picked from rows and saved in the same row shape');
+  // SL06, SL07: the formula editor, levels of detail
+  await p.evaluate(() => SUITE_ACTIONS.DO.newcalc({})); await p.waitForTimeout(150);
+  const ta = p.locator('#pane-detail .sfx'); await ta.fill(''); await ta.type('[income per'); await p.waitForTimeout(150);
+  ok(await p.locator('#pane-detail .sacit', { hasText: 'Income per person' }).count() >= 1, 'SL06 the formula editor suggests fields as you type');
+  await ta.press('Enter'); await ta.type(' / 1000'); await p.waitForTimeout(300);
+  ok(/^\[Income per person\] \/ 1000$/.test(await ta.inputValue()) && await p.locator('#pane-detail .sstat.good .slv.lv-row').count() === 1 && await p.locator('#pane-detail .sprev .mini').count() === 1, 'SL06 a picked field goes in, and the live preview shows the level (row) and the values as a little graph');
+  await ta.fill('SUM([gdp_per_person]) + [population]'); await p.waitForTimeout(250);
+  const mixErr = await p.locator('#pane-detail .sstat.bad').innerText();
+  await ta.fill('[Regoin]'); await p.waitForTimeout(250);
+  const typo = await p.locator('#pane-detail .sstat.bad').innerText();
+  ok(/mixes a total/.test(mixErr) && /Did you mean \[Region\]/.test(typo) && await p.locator('#pane-detail .ssnip mark').count() === 1, 'SL06 errors are in plain words with where they are (mixing totals with rows; a misspelt field)');
+  await ta.fill('IF [life_expectancy] >= 75 THEN "long" ELSEIF [life_expectancy] >= 60 THEN "middle" ELSE "short" END'); await p.waitForTimeout(250);
+  const ifOk = await p.locator('#pane-detail .sstat.good').count();
+  await ta.fill('SUM([population]) / 1000000'); await p.waitForTimeout(250);
+  const aggOk = await p.locator('#pane-detail .slv.lv-agg').count();
+  await ta.fill('[Income per person] / 1000'); await p.locator('#pane-detail input.dinput').first().fill('Income in thousands'); await p.waitForTimeout(200);
+  await p.locator('#pane-detail .dchip', { hasText: 'Save and put' }).click(); await p.waitForTimeout(350);
+  ok(ifOk === 1 && aggOk === 1 && await p.evaluate(() => Object.values(SUITE_APP.st.enc).includes('income_in_thousands')) && await p.locator('.chip[data-field="income_in_thousands"] .sbadge.sem').count() === 1 && await p.locator('.chip[data-field="income_in_thousands"] .mini').count() === 1, 'SL06 IF/ELSEIF and aggregate formulas check; a saved calculation is a field with its own little graph, on the view');
+  ok(await p.evaluate(() => { const d = SUITE.D['world'] && 0; const cx = SUITE_SEM.compile('DATEDIFF("day", "2021-08-23", DATEADD("month", 1, "2021-08-23"))', 'world'); const v = SUITE_SEM.ev(cx.ast, {}, {}); const w = SUITE_SEM.compile('DATENAME("weekday", "2021-08-23") + " " + STR(DATEPART("quarter", "2021-08-23"))', 'world'); return v === 31 && SUITE_SEM.ev(w.ast, {}, {}) === 'Monday 3'; }), 'SL06 date functions: DATEADD, DATEDIFF, DATENAME, DATEPART');
+  ok(await p.evaluate(() => { const rs = SUITE.D.world, r = rs.find(x => x.country === 'Japan' && x.year === 2000), peers = rs.filter(x => x.region === r.region && x.year === 2000), avg = peers.reduce((a, x) => a + x.life_expectancy, 0) / peers.length; return Math.abs(r.life_vs_region - (r.life_expectancy - avg)) < 1e-9; }), 'SL07 a FIXED level of detail: each country against its region-year average, whatever the view shows');
+  await p.evaluate(() => { SUITE_APP.setMode('use'); SUITE_APP.setViz('bar', { x: 'region', y: 'pop_share', color: '-' }, true); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const v = [...document.querySelectorAll('#view rect.mk')].map(n => n.__info.v); return v.length === 4 && Math.abs(v.reduce((a, b) => a + b, 0) - 1) < 1e-6 && /%$/.test(document.querySelector('#view rect.mk').__info.say); }), 'SL07 an aggregate over a FIXED total: each region\'s share of the world adds to 100% per year');
+  await p.evaluate(() => { SUITE_SEM.put('calcs', [{ dataset: 'world', id: 'excl', label: 'All regions', kind: 'measure', expr: '{ EXCLUDE [region] : SUM([population]) }', agg: 'mean' }, ]); SUITE_SEM.put('calcs', [{ dataset: 'world', id: 'incl', label: 'Per country', kind: 'measure', expr: '{ INCLUDE [country] : SUM([population]) }', agg: 'mean' }]); SUITE_APP.paint(); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const rs = SUITE.D.world, tot = rs.reduce((a, r) => a + r.population, 0), jp = rs.filter(r => r.country === 'Japan').reduce((a, r) => a + r.population, 0), r = rs.find(x => x.country === 'Japan'); return r.excl === tot && r.incl === jp; }), 'SL07 INCLUDE and EXCLUDE work from the dimensions on the view');
+  // SL05: hierarchies, drill down and up on any view, and built in Edit mode
+  await p.evaluate(() => SUITE_APP.setViz('bar', { x: 'region', y: 'life_expectancy' }, true)); await p.waitForTimeout(250);
+  await pick('#view rect.mk', 'Drill down to Country');
+  const down = await p.evaluate(() => SUITE_APP.st.enc.x === 'country' && SUITE_APP.st.filters.length === 1);
+  await pick('#view rect.mk', 'Drill up to Region');
+  ok(down && await p.evaluate(() => SUITE_APP.st.enc.x === 'region' && SUITE_APP.st.filters.length === 0), 'SL05 drill down a hierarchy from a bar, and back up');
+  await p.evaluate(() => SUITE_APP.setViz('line', { color: 'region' }, true)); await p.waitForTimeout(250);
+  await pick('#view path.mk', 'Drill down to Country');
+  const lineDown = await p.evaluate(() => SUITE_APP.st.enc.color === 'country');
+  await p.evaluate(() => { SUITE_APP.st.filters = []; SUITE_APP.setViz('heat', { y: 'region' }, true); }); await p.waitForTimeout(250);
+  await pick('.shelf[data-slot="y"]', 'Drill down to Country');
+  ok(lineDown && await p.evaluate(() => SUITE_APP.st.enc.y === 'country'), 'SL05 the same drill works on lines (a mark) and on a heat grid (its shelf)');
+  await p.evaluate(() => SUITE_APP.setMode('edit')); await p.evaluate(() => SUITE_APP.setTab('fields')); await p.waitForTimeout(100);
+  await pick('.chip[data-field="income_band"]', 'Start a hierarchy'); await p.locator('#pane-detail .sticks label', { hasText: 'Life expectancy (bins' }).locator('input').check(); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => SUITE_SEM.hiers().some(h => h.levels.join() === 'income_band,life_bins')) && await p.locator('#pane-fields .fgroup.shier', { hasText: 'Income band hierarchy' }).count() === 1, 'SL05 a hierarchy is built in Edit mode and shows in the Fields pane as an object with its own menu');
+  // SL11, SL12, SL14: aliases, groups (from marks too), bins
+  ok(await p.evaluate(() => SUITE_APP.setMode('use') || true) && await p.evaluate(() => { SUITE_APP.pickDataset('school'); return SUITE.D.school.some(r => r.term === 'Autumn term') && !SUITE.D.school.some(r => r.term === 'Fall'); }), 'SL11 aliases from rows rename values on every view (Fall reads Autumn term)');
+  await p.evaluate(() => SUITE_APP.pickDataset('world')); await p.waitForTimeout(300);
+  await p.evaluate(() => { SUITE_APP.setMode('edit'); SUITE_ACTIONS.DO.alias({ field: 'region' }); }); await p.waitForTimeout(150);
+  await p.locator('#pane-detail input.dinput[data-v="Asia"]').fill('Asia and the Pacific'); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(250);
+  await p.evaluate(() => SUITE_APP.setViz('bar', { x: 'region', y: 'population' }, true)); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#view rect.mk')].some(n => /^Asia and the Pacific/.test(n.__info.say))), 'SL11 an alias made in Edit mode shows on the marks');
+  await p.evaluate(() => { SUITE_APP.setMode('use'); SUITE_ACTIONS.DO.highlight({ info: { filt: ['region', 'Africa'] } }); }); await p.waitForTimeout(150);
+  await p.evaluate(() => { const C = SUITE_FIELDS.custom(); delete C.sem.aliases; SUITE_FIELDS.save(C); SUITE_APP.setMode('edit'); }); await p.waitForTimeout(200);
+  await p.evaluate(() => SUITE_ACTIONS.DO.highlight({ info: { filt: ['region', 'Africa'] } })); await p.waitForTimeout(100);
+  await p.locator('#view').click({ button: 'right', position: { x: 30, y: 30 } }); await p.waitForTimeout(150); await p.locator('.ctx .citem', { hasText: 'Group marks' }).click(); await p.waitForTimeout(200);
+  const preTicked = await p.evaluate(() => [...document.querySelectorAll('#pane-detail .sticks input:checked')].map(i => i.value));
+  await p.locator('#pane-detail .sticks label', { hasText: 'Europe' }).locator('input').check(); await p.locator('#pane-detail input.dinput').nth(2).fill('Africa and Europe'); await p.locator('#pane-detail input.dinput').nth(1).fill('Elsewhere');
+  await p.locator('#pane-detail .dchip', { hasText: 'Add the ticked' }).click(); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(300);
+  ok(preTicked.join() === 'Africa' && await p.evaluate(() => { const f = SUITE.fieldsOf('world').find(x => x.sem === 'group' && /Region \(group\)/.test(x.label)); return f && SUITE.D.world.every(r => r[f.field] === (['Africa', 'Europe'].includes(r.region) ? 'Africa and Europe' : 'Elsewhere')); }) && await p.locator('#pane-fields .chip.kind-dim .sbadge.s-group').count() >= 2, 'SL12 a group made from the lit marks (plus a ticked value) is a new dimension with its own chip');
+  await pick('.chip[data-field="gdp_per_person"]', 'Bins of'); await p.locator('#pane-detail input.dinput').nth(1).fill('5000'); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const f = SUITE.fieldsOf('world').find(x => x.sem === 'bin' && /Income per person \(bins/.test(x.label)); return f && SUITE.D.world.some(r => r[f.field] === '0 to 5,000'); }) && await p.locator('.chip[data-field="life_bins"] .mini').count() === 1, 'SL14 bins of a measure from rows and made in Edit mode, each with its own little graph');
+  // SL13, SL15, SL16: sets flipped in Use mode, combined sets, parameters driving sets, calcs and a prompt filter; model filters
+  await p.evaluate(() => { SUITE_APP.setMode('use'); SUITE_APP.setViz('bar', { x: 'country', y: 'population' }, true); }); await p.waitForTimeout(300);
+  const outName = await p.evaluate(() => { const n = SUITE_SEM.nodeOf('top_pop'); return [...document.querySelectorAll('#view rect.mk')].map(m => m.__info.filt[1]).find(v => !n.members[v]); });
+  await p.locator('#view rect.mk').nth(await p.evaluate(v => [...document.querySelectorAll('#view rect.mk')].findIndex(m => m.__info.filt[1] === v), outName)).click({ button: 'right', force: true }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'to Most populous' }).first().click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(v => { const n = SUITE_SEM.nodeOf('top_pop'); return Object.keys(n.members).length === 11 && n.members[v] && SUITE.D.world.filter(r => r.country === v).every(r => r.top_pop === 'In'); }, outName), 'SL13 a value flips into a set from its mark in Use mode, and the set field follows');
+  ok(await p.evaluate(() => { const a = SUITE_SEM.nodeOf('top_pop').members, b = SUITE_SEM.nodeOf('long_lived').members, c = SUITE_SEM.nodeOf('big_and_long').members; return Object.keys(c).length > 0 && Object.keys(c).every(k => a[k] && b[k]) && Object.keys(a).filter(k => b[k]).length === Object.keys(c).length; }), 'SL13 a combined set is exactly the countries in both sets');
+  await p.evaluate(() => SUITE_APP.setTab('fields'));
+  await p.locator('.sparam[data-param="top_n"] input[type=range]').evaluate(r => { r.value = 5; r.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
+  const below = await p.evaluate(() => SUITE.D.world.filter(r => r.life_side === 'Below the line').length);
+  await p.locator('.sparam[data-param="life_line"] input[type=range]').evaluate(r => { r.value = 60; r.dispatchEvent(new Event('change')); }); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => Object.keys(SUITE_SEM.nodeOf('top_pop').members).length === 6) && await p.evaluate(b => SUITE.D.world.filter(r => r.life_side === 'Below the line').length < b, below), 'SL15 parameter controls drive a set\'s Top N and a calculation\'s line');
+  await p.locator('.sparam[data-param="region_pick"] select').selectOption('Africa'); await p.waitForTimeout(250);
+  await p.locator('.smf[data-mf="onlyregion"]').click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => SUITE.D.world.length > 0 && SUITE.D.world.every(r => r.region === 'Africa')) && await p.locator('#filters .smfchip').count() === 1, 'SL15 a prompt: a list parameter (its values from the field) answers a predefined filter');
+  await p.locator('#filters .smfchip').click(); await p.waitForTimeout(250);
+  await p.locator('.smf[data-mf="since1990"]').click(); await p.waitForTimeout(250);
+  const since = await p.evaluate(() => Math.min(...SUITE.D.world.map(r => r.year)) === 1990 && SUITE_SEM.last().X.rows.length === SUITE_SEM.base().length);
+  await p.locator('.smf[data-mf="since1990"]').click(); await p.locator('.smf[data-mf="million"]').click(); await p.waitForTimeout(300);
+  const ctxOk = await p.evaluate(() => SUITE.D.world.every(r => r.population >= 1e6) && SUITE_SEM.last().X.rows.length < SUITE_SEM.base().length);
+  await p.locator('.smf[data-mf="million"]').click(); await p.waitForTimeout(200);
+  await go('ds=co2-sources&viz=bar&look=desk');
+  ok(since && ctxOk && await p.evaluate(() => SUITE.D['co2-sources'].every(r => r.region !== '') && SUITE_SEM.base().some(r => r.region === '')), 'SL16 predefined conditions switch on and off after sets and FIXED; context filters come before them; a data source filter is always on');
+  // SL17: lists of values with search, wildcards and cascading
+  await go('ds=world&viz=bar&look=desk');
+  await p.evaluate(() => SUITE_ACTIONS.DO.lov({ field: 'country' })); await p.waitForTimeout(150);
+  const allV = await p.locator('#pane-detail .sticks label').count();
+  await p.fill('#pane-detail input.dinput', '*land'); await p.waitForTimeout(100);
+  const shown = await p.evaluate(() => [...document.querySelectorAll('#pane-detail .sticks label')].filter(l => !l.hidden).map(l => l.querySelector('input').value));
+  await p.locator('#pane-detail .dchip', { hasText: 'Tick only the matches' }).click(); await p.locator('#pane-detail .dchip', { hasText: 'Keep the ticked' }).click(); await p.waitForTimeout(250);
+  const kept = await p.evaluate(() => SUITE_APP.st.filters.find(f => f[0] === 'in' && f[1] === 'country'));
+  await p.evaluate(() => { SUITE_APP.st.filters = [['region', 'Europe']]; SUITE_ACTIONS.DO.lov({ field: 'country' }); }); await p.waitForTimeout(150);
+  ok(allV > 150 && shown.length >= 3 && shown.every(v => /land$/.test(v)) && kept && kept[2].length === shown.length && await p.locator('#pane-detail .sticks label').count() < 60 && /cascades/.test(await p.locator('#pane-detail .dsub').innerText()), 'SL17 a list of values: every value, wildcard search, and it cascades from the other filters');
+  // SL18: row-level security, previewed as a role, from rows
+  await p.evaluate(() => { SUITE_APP.st.filters = []; SUITE_APP.paint(); }); await p.waitForTimeout(200);
+  await p.locator('#view').click({ button: 'right', position: { x: 30, y: 30 } }); await p.waitForTimeout(150); await p.locator('.ctx .citem', { hasText: 'View as a role' }).click(); await p.waitForTimeout(150);
+  await p.locator('#pane-detail .srole[data-role="europe"]').click(); await p.waitForTimeout(300);
+  const eu = await p.evaluate(() => SUITE.D.world.length > 0 && SUITE.D.world.every(r => r.region === 'Europe')) && await p.locator('#filters .srolechip').count() === 1;
+  await p.evaluate(() => SUITE_APP.pickDataset('gb-students')); await p.waitForTimeout(300);
+  ok(eu && await p.evaluate(() => SUITE.D['gb-students'].length === SUITE_SEM.base('gb-students').length) && await p.evaluate(() => { SUITE_SEM.st.role = 'elementary'; SUITE_APP.paint(); return SUITE.D['gb-students'].every(r => r.level === 'Elementary' && r.internet_at_home === ''); }) && await p.locator('.chip[data-field="internet_at_home"] .sbadge.lock').count() === 1, 'SL18 view as a role: rows filtered and fields restricted, from rows/security.csv');
+  await p.evaluate(() => SUITE_SEM.DO.viewasoff()); await p.waitForTimeout(200);
+  // SL19: replace references everywhere
+  await go('ds=world&viz=bar&look=desk&enc=x%3Dregion%3By%3Dlife_expectancy');
+  await p.evaluate(() => { SUITE_SEM.put('calcs', [{ dataset: 'world', id: 'twice', label: 'Twice the life', kind: 'measure', expr: '[Life expectancy] * 2', agg: 'mean' }]); SUITE_APP.setMode('edit'); SUITE_APP.setTab('fields'); }); await p.waitForTimeout(250);
+  await pick('.chip[data-field="life_expectancy"]', 'Replace'); await p.locator('#pane-detail .dview[data-field="babies_per_woman"]').click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => SUITE_SEM.model('calcs').find(c => c.id === 'twice').expr === '[Babies per woman] * 2' && SUITE_APP.st.enc.y === 'babies_per_woman' && SUITE_SEM.model('sets').find(s => s.id === 'long_lived').condition.includes('Babies')), 'SL19 replace references moves every formula, set and shelf to the other field');
+  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('suite.menuview', JSON.stringify('all')); SUITE_APP.setMode('use'); }); await go('ds=world&viz=bar&look=desk');
+  // SL20: several tables in one workspace, blended on the relationship's keys
+  ok(await p.evaluate(() => { const r = SUITE.D.world.find(x => x.country === 'Japan' && x.year === 2000), c = SUITE_SEM.base('co2-map').find(x => x.name === 'Japan' && x.year === 2000); return c && r.co2_pp === c.co2_per_capita; }) && await p.locator('.chip[data-field="co2_pp"] .mini').count() === 1, 'SL20 a field blended from a related table (RELATED) matches that table\'s own value, with its own little graph');
+  await p.locator('#pane-fields details.srel').first().evaluate(d => d.open = true);
+  await pick('#pane-fields .srelf[data-field="co2"]', 'Bring');
+  ok(await p.evaluate(() => { const f = SUITE.fieldsOf('world').find(x => /RELATED\("co2-map", "co2"\)/.test(x.expr || '')); return f && Object.values(SUITE_APP.st.enc).includes(f.field) && document.querySelectorAll('#view .mk').length > 0; }), 'SL20 a related table\'s fields sit in the Fields pane and come across onto the view');
+  // both looks, and reduced motion, for the new pieces
+  await go('ds=world&viz=bar&look=arcade'); await p.evaluate(() => SUITE_ACTIONS.DO.newcalc({})); await p.waitForTimeout(150);
+  ok(await p.locator('#pane-detail .scalc .sfx').count() === 1 && await p.locator('#pane-fields .sparam').count() === 3, 'the formula editor and parameter controls work in the Arcade look too');
+  await p.evaluate(() => localStorage.clear());
+
   // gallery: outside the tool, paired looks, every view
   await p.goto(BASE + '/gallery.html'); await p.waitForTimeout(500);
   ok(await p.locator('.pair').count() >= 10, 'gallery shows each demo in two looks');

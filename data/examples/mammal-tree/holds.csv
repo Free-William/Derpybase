@@ -1,0 +1,3 @@
+table,key,field,value,code,reason
+dim_species,1000144,iucn_status,NT,HOLD-CONFLICT,"marked extinct, but its IUCN status is Near threatened"
+dim_species,1000323,iucn_status,NT,HOLD-CONFLICT,"marked extinct, but its IUCN status is Near threatened"

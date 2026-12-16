@@ -1,0 +1,6 @@
+hierarchy,level,table,field
+World,1,dim_country,region
+World,2,dim_country,name
+Time,1,dim_year,era
+Time,2,dim_year,decade
+Time,3,dim_year,year

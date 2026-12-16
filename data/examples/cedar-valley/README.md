@@ -6,7 +6,7 @@ Valley, its seven counties and its practices don't exist. The codes are real pub
 diagnoses, CMS place of service, revenue codes) so the data reads like the real thing. There are no procedure
 codes, no drug names and nothing about prior authorization, on purpose.
 
-Healthcare examples belong to DERPYBase Enterprise; this set is the Studio-sized stand-in.
+Healthcare examples belong to DERPYBase Enterprise (But still free!); this set is the Studio-sized stand-in.
 
 ## How it is made
 

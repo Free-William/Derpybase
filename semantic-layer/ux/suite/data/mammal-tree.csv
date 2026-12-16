@@ -1,0 +1,2683 @@
+subclass,order,family,genus,iucn_status,rows
+Prototheria,Monotremata,Ornithorhynchidae,Ornithorhynchus,Near threatened,1
+Prototheria,Monotremata,Tachyglossidae,Tachyglossus,Least concern,1
+Prototheria,Monotremata,Tachyglossidae,Zaglossus,Critically endangered,2
+Prototheria,Monotremata,Tachyglossidae,Zaglossus,Vulnerable,1
+Theria,Afrosoricida,Chrysochloridae,Amblysomus,Endangered,1
+Theria,Afrosoricida,Chrysochloridae,Amblysomus,Least concern,1
+Theria,Afrosoricida,Chrysochloridae,Amblysomus,Near threatened,2
+Theria,Afrosoricida,Chrysochloridae,Amblysomus,Vulnerable,1
+Theria,Afrosoricida,Chrysochloridae,Calcochloris,Least concern,1
+Theria,Afrosoricida,Chrysochloridae,Carpitalpa,Vulnerable,1
+Theria,Afrosoricida,Chrysochloridae,Chlorotalpa,Least concern,1
+Theria,Afrosoricida,Chrysochloridae,Chlorotalpa,Vulnerable,1
+Theria,Afrosoricida,Chrysochloridae,Chrysochloris,Data deficient,1
+Theria,Afrosoricida,Chrysochloridae,Chrysochloris,Least concern,2
+Theria,Afrosoricida,Chrysochloridae,Chrysospalax,Endangered,1
+Theria,Afrosoricida,Chrysochloridae,Chrysospalax,Vulnerable,1
+Theria,Afrosoricida,Chrysochloridae,Cryptochloris,Critically endangered,1
+Theria,Afrosoricida,Chrysochloridae,Cryptochloris,Endangered,1
+Theria,Afrosoricida,Chrysochloridae,Eremitalpa,Least concern,1
+Theria,Afrosoricida,Chrysochloridae,Huetia,Data deficient,2
+Theria,Afrosoricida,Chrysochloridae,Neamblysomus,Endangered,2
+Theria,Afrosoricida,Potamogalidae,Micropotamogale,Least concern,1
+Theria,Afrosoricida,Potamogalidae,Micropotamogale,Vulnerable,1
+Theria,Afrosoricida,Potamogalidae,Potamogale,Least concern,1
+Theria,Afrosoricida,Tenrecidae,Echinops,Least concern,1
+Theria,Afrosoricida,Tenrecidae,Geogale,Least concern,1
+Theria,Afrosoricida,Tenrecidae,Hemicentetes,Least concern,2
+Theria,Afrosoricida,Tenrecidae,Microgale,Endangered,2
+Theria,Afrosoricida,Tenrecidae,Microgale,Least concern,15
+Theria,Afrosoricida,Tenrecidae,Microgale,Vulnerable,4
+Theria,Afrosoricida,Tenrecidae,Nesogale,Least concern,2
+Theria,Afrosoricida,Tenrecidae,Oryzorictes,Data deficient,1
+Theria,Afrosoricida,Tenrecidae,Oryzorictes,Least concern,1
+Theria,Afrosoricida,Tenrecidae,Setifer,Least concern,1
+Theria,Afrosoricida,Tenrecidae,Tenrec,Least concern,1
+Theria,Artiodactyla,Antilocapridae,Antilocapra,Least concern,1
+Theria,Artiodactyla,Balaenidae,Balaena,Least concern,1
+Theria,Artiodactyla,Balaenidae,Eubalaena,Critically endangered,1
+Theria,Artiodactyla,Balaenidae,Eubalaena,Endangered,1
+Theria,Artiodactyla,Balaenidae,Eubalaena,Least concern,1
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Critically endangered,1
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Data deficient,1
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Endangered,2
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Least concern,2
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Near threatened,1
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Not evaluated,1
+Theria,Artiodactyla,Balaenopteridae,Balaenoptera,Vulnerable,1
+Theria,Artiodactyla,Balaenopteridae,Eschrichtius,Least concern,1
+Theria,Artiodactyla,Balaenopteridae,Megaptera,Least concern,1
+Theria,Artiodactyla,Bovidae,Addax,Critically endangered,1
+Theria,Artiodactyla,Bovidae,Aepyceros,Least concern,1
+Theria,Artiodactyla,Bovidae,Alcelaphus,Least concern,1
+Theria,Artiodactyla,Bovidae,Ammodorcas,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Ammotragus,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Antidorcas,Least concern,1
+Theria,Artiodactyla,Bovidae,Antilope,Least concern,1
+Theria,Artiodactyla,Bovidae,Arabitragus,Endangered,1
+Theria,Artiodactyla,Bovidae,Beatragus,Critically endangered,1
+Theria,Artiodactyla,Bovidae,Bos,Critically endangered,2
+Theria,Artiodactyla,Bovidae,Bos,Extinct,1
+Theria,Artiodactyla,Bovidae,Bos,Near threatened,2
+Theria,Artiodactyla,Bovidae,Bos,Not evaluated,3
+Theria,Artiodactyla,Bovidae,Bos,Vulnerable,2
+Theria,Artiodactyla,Bovidae,Boselaphus,Least concern,1
+Theria,Artiodactyla,Bovidae,Bubalus,Critically endangered,1
+Theria,Artiodactyla,Bovidae,Bubalus,Endangered,3
+Theria,Artiodactyla,Bovidae,Bubalus,Not evaluated,1
+Theria,Artiodactyla,Bovidae,Budorcas,Not evaluated,1
+Theria,Artiodactyla,Bovidae,Budorcas,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Capra,Endangered,1
+Theria,Artiodactyla,Bovidae,Capra,Least concern,2
+Theria,Artiodactyla,Bovidae,Capra,Near threatened,4
+Theria,Artiodactyla,Bovidae,Capra,Not evaluated,1
+Theria,Artiodactyla,Bovidae,Capra,Vulnerable,2
+Theria,Artiodactyla,Bovidae,Capricornis,Least concern,2
+Theria,Artiodactyla,Bovidae,Capricornis,Vulnerable,2
+Theria,Artiodactyla,Bovidae,Cephalophorus,Least concern,7
+Theria,Artiodactyla,Bovidae,Cephalophorus,Near threatened,1
+Theria,Artiodactyla,Bovidae,Cephalophorus,Not evaluated,3
+Theria,Artiodactyla,Bovidae,Cephalophula,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Cephalophus,Endangered,2
+Theria,Artiodactyla,Bovidae,Cephalophus,Near threatened,2
+Theria,Artiodactyla,Bovidae,Connochaetes,Least concern,2
+Theria,Artiodactyla,Bovidae,Damaliscus,Least concern,2
+Theria,Artiodactyla,Bovidae,Dorcatragus,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Eudorcas,Endangered,1
+Theria,Artiodactyla,Bovidae,Eudorcas,Least concern,2
+Theria,Artiodactyla,Bovidae,Eudorcas,Not evaluated,1
+Theria,Artiodactyla,Bovidae,Eudorcas,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Gazella,Endangered,3
+Theria,Artiodactyla,Bovidae,Gazella,Least concern,1
+Theria,Artiodactyla,Bovidae,Gazella,Vulnerable,5
+Theria,Artiodactyla,Bovidae,Hemitragus,Near threatened,1
+Theria,Artiodactyla,Bovidae,Hippotragus,Extinct,1
+Theria,Artiodactyla,Bovidae,Hippotragus,Least concern,2
+Theria,Artiodactyla,Bovidae,Kobus,Endangered,1
+Theria,Artiodactyla,Bovidae,Kobus,Least concern,2
+Theria,Artiodactyla,Bovidae,Kobus,Near threatened,2
+Theria,Artiodactyla,Bovidae,Leucocephalophus,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Litocranius,Near threatened,1
+Theria,Artiodactyla,Bovidae,Madoqua,Data deficient,1
+Theria,Artiodactyla,Bovidae,Madoqua,Least concern,3
+Theria,Artiodactyla,Bovidae,Madoqua,Not evaluated,3
+Theria,Artiodactyla,Bovidae,Naemorhedus,Near threatened,1
+Theria,Artiodactyla,Bovidae,Naemorhedus,Not evaluated,3
+Theria,Artiodactyla,Bovidae,Naemorhedus,Vulnerable,2
+Theria,Artiodactyla,Bovidae,Nanger,Critically endangered,1
+Theria,Artiodactyla,Bovidae,Nanger,Least concern,1
+Theria,Artiodactyla,Bovidae,Nanger,Not evaluated,2
+Theria,Artiodactyla,Bovidae,Nanger,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Neotragus,Least concern,1
+Theria,Artiodactyla,Bovidae,Nesotragus,Least concern,2
+Theria,Artiodactyla,Bovidae,Nilgiritragus,Endangered,1
+Theria,Artiodactyla,Bovidae,Oreamnos,Least concern,1
+Theria,Artiodactyla,Bovidae,Oreotragus,Least concern,1
+Theria,Artiodactyla,Bovidae,Oryx,Endangered,2
+Theria,Artiodactyla,Bovidae,Oryx,Least concern,1
+Theria,Artiodactyla,Bovidae,Oryx,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Ourebia,Least concern,1
+Theria,Artiodactyla,Bovidae,Ovibos,Least concern,1
+Theria,Artiodactyla,Bovidae,Ovis,Least concern,3
+Theria,Artiodactyla,Bovidae,Ovis,Near threatened,2
+Theria,Artiodactyla,Bovidae,Ovis,Not evaluated,1
+Theria,Artiodactyla,Bovidae,Ovis,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Pantholops,Near threatened,1
+Theria,Artiodactyla,Bovidae,Pelea,Near threatened,1
+Theria,Artiodactyla,Bovidae,Philantomba,Data deficient,1
+Theria,Artiodactyla,Bovidae,Philantomba,Least concern,2
+Theria,Artiodactyla,Bovidae,Procapra,Endangered,1
+Theria,Artiodactyla,Bovidae,Procapra,Least concern,1
+Theria,Artiodactyla,Bovidae,Procapra,Near threatened,1
+Theria,Artiodactyla,Bovidae,Pseudois,Least concern,1
+Theria,Artiodactyla,Bovidae,Pseudoryx,Critically endangered,1
+Theria,Artiodactyla,Bovidae,Raphicerus,Least concern,3
+Theria,Artiodactyla,Bovidae,Redunca,Endangered,1
+Theria,Artiodactyla,Bovidae,Redunca,Least concern,2
+Theria,Artiodactyla,Bovidae,Rupicapra,Least concern,2
+Theria,Artiodactyla,Bovidae,Saiga,Near threatened,1
+Theria,Artiodactyla,Bovidae,Sylvicapra,Least concern,1
+Theria,Artiodactyla,Bovidae,Syncerus,Near threatened,1
+Theria,Artiodactyla,Bovidae,Tetracerus,Vulnerable,1
+Theria,Artiodactyla,Bovidae,Tragelaphus,Endangered,1
+Theria,Artiodactyla,Bovidae,Tragelaphus,Least concern,5
+Theria,Artiodactyla,Bovidae,Tragelaphus,Near threatened,2
+Theria,Artiodactyla,Bovidae,Tragelaphus,Not evaluated,1
+Theria,Artiodactyla,Bovidae,Tragelaphus,Vulnerable,1
+Theria,Artiodactyla,Camelidae,Camelus,Endangered,1
+Theria,Artiodactyla,Camelidae,Camelus,Not evaluated,2
+Theria,Artiodactyla,Camelidae,Lama,Least concern,2
+Theria,Artiodactyla,Camelidae,Lama,Not evaluated,2
+Theria,Artiodactyla,Cervidae,Alces,Least concern,1
+Theria,Artiodactyla,Cervidae,Andinocervus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Axis,Critically endangered,1
+Theria,Artiodactyla,Cervidae,Axis,Endangered,2
+Theria,Artiodactyla,Cervidae,Axis,Least concern,1
+Theria,Artiodactyla,Cervidae,Bisbalus,Not evaluated,1
+Theria,Artiodactyla,Cervidae,Blastocerus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Capreolus,Least concern,2
+Theria,Artiodactyla,Cervidae,Cervus,Least concern,4
+Theria,Artiodactyla,Cervidae,Cervus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Dama,Endangered,1
+Theria,Artiodactyla,Cervidae,Dama,Least concern,1
+Theria,Artiodactyla,Cervidae,Elaphodus,Near threatened,1
+Theria,Artiodactyla,Cervidae,Elaphurus,Extinct in the wild,1
+Theria,Artiodactyla,Cervidae,Hippocamelus,Endangered,1
+Theria,Artiodactyla,Cervidae,Hippocamelus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Hydropotes,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Mazama,Data deficient,2
+Theria,Artiodactyla,Cervidae,Mazama,Not evaluated,4
+Theria,Artiodactyla,Cervidae,Mazama,Vulnerable,2
+Theria,Artiodactyla,Cervidae,Muntiacus,Critically endangered,1
+Theria,Artiodactyla,Cervidae,Muntiacus,Data deficient,7
+Theria,Artiodactyla,Cervidae,Muntiacus,Least concern,3
+Theria,Artiodactyla,Cervidae,Muntiacus,Near threatened,1
+Theria,Artiodactyla,Cervidae,Muntiacus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Odocoileus,Least concern,2
+Theria,Artiodactyla,Cervidae,Odocoileus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Ozotoceros,Near threatened,1
+Theria,Artiodactyla,Cervidae,Passalites,Least concern,1
+Theria,Artiodactyla,Cervidae,Pudella,Data deficient,1
+Theria,Artiodactyla,Cervidae,Pudella,Not evaluated,1
+Theria,Artiodactyla,Cervidae,Pudu,Near threatened,1
+Theria,Artiodactyla,Cervidae,Rangifer,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Rucervus,Endangered,1
+Theria,Artiodactyla,Cervidae,Rucervus,Extinct,1
+Theria,Artiodactyla,Cervidae,Rucervus,Vulnerable,1
+Theria,Artiodactyla,Cervidae,Rusa,Endangered,1
+Theria,Artiodactyla,Cervidae,Rusa,Vulnerable,3
+Theria,Artiodactyla,Cervidae,Subulo,Least concern,1
+Theria,Artiodactyla,Cervidae,Subulo,Vulnerable,1
+Theria,Artiodactyla,Cetotheriidae,Caperea,Least concern,1
+Theria,Artiodactyla,Delphinidae,Aethalodelphis,Least concern,2
+Theria,Artiodactyla,Delphinidae,Cephalorhynchus,Endangered,1
+Theria,Artiodactyla,Delphinidae,Cephalorhynchus,Least concern,3
+Theria,Artiodactyla,Delphinidae,Cephalorhynchus,Near threatened,2
+Theria,Artiodactyla,Delphinidae,Delphinus,Least concern,1
+Theria,Artiodactyla,Delphinidae,Delphinus,Not evaluated,1
+Theria,Artiodactyla,Delphinidae,Feresa,Least concern,1
+Theria,Artiodactyla,Delphinidae,Globicephala,Least concern,2
+Theria,Artiodactyla,Delphinidae,Grampus,Least concern,1
+Theria,Artiodactyla,Delphinidae,Lagenodelphis,Least concern,1
+Theria,Artiodactyla,Delphinidae,Lagenorhynchus,Least concern,1
+Theria,Artiodactyla,Delphinidae,Leucopleurus,Least concern,1
+Theria,Artiodactyla,Delphinidae,Lissodelphis,Least concern,2
+Theria,Artiodactyla,Delphinidae,Orcaella,Endangered,1
+Theria,Artiodactyla,Delphinidae,Orcaella,Vulnerable,1
+Theria,Artiodactyla,Delphinidae,Orcinus,Data deficient,1
+Theria,Artiodactyla,Delphinidae,Orcinus,Not evaluated,2
+Theria,Artiodactyla,Delphinidae,Peponocephala,Least concern,1
+Theria,Artiodactyla,Delphinidae,Pseudorca,Near threatened,1
+Theria,Artiodactyla,Delphinidae,Sotalia,Endangered,1
+Theria,Artiodactyla,Delphinidae,Sotalia,Near threatened,1
+Theria,Artiodactyla,Delphinidae,Sousa,Critically endangered,1
+Theria,Artiodactyla,Delphinidae,Sousa,Endangered,1
+Theria,Artiodactyla,Delphinidae,Sousa,Vulnerable,2
+Theria,Artiodactyla,Delphinidae,Stenella,Least concern,5
+Theria,Artiodactyla,Delphinidae,Steno,Least concern,1
+Theria,Artiodactyla,Delphinidae,Tursiops,Least concern,1
+Theria,Artiodactyla,Delphinidae,Tursiops,Near threatened,1
+Theria,Artiodactyla,Delphinidae,Tursiops,Not evaluated,1
+Theria,Artiodactyla,Giraffidae,Giraffa,Not evaluated,3
+Theria,Artiodactyla,Giraffidae,Giraffa,Vulnerable,1
+Theria,Artiodactyla,Giraffidae,Okapia,Endangered,1
+Theria,Artiodactyla,Hippopotamidae,Choeropsis,Endangered,1
+Theria,Artiodactyla,Hippopotamidae,Hippopotamus,Extinct,2
+Theria,Artiodactyla,Hippopotamidae,Hippopotamus,Vulnerable,1
+Theria,Artiodactyla,Iniidae,Inia,Endangered,1
+Theria,Artiodactyla,Iniidae,Inia,Not evaluated,3
+Theria,Artiodactyla,Kogiidae,Kogia,Least concern,2
+Theria,Artiodactyla,Lipotidae,Lipotes,Critically endangered,1
+Theria,Artiodactyla,Monodontidae,Delphinapterus,Least concern,1
+Theria,Artiodactyla,Monodontidae,Monodon,Least concern,1
+Theria,Artiodactyla,Moschidae,Moschus,Endangered,6
+Theria,Artiodactyla,Moschidae,Moschus,Vulnerable,1
+Theria,Artiodactyla,Phocoenidae,Neophocaena,Endangered,1
+Theria,Artiodactyla,Phocoenidae,Neophocaena,Not evaluated,1
+Theria,Artiodactyla,Phocoenidae,Neophocaena,Vulnerable,1
+Theria,Artiodactyla,Phocoenidae,Phocoena,Critically endangered,1
+Theria,Artiodactyla,Phocoenidae,Phocoena,Least concern,2
+Theria,Artiodactyla,Phocoenidae,Phocoena,Near threatened,1
+Theria,Artiodactyla,Phocoenidae,Phocoenoides,Least concern,1
+Theria,Artiodactyla,Physeteridae,Physeter,Vulnerable,1
+Theria,Artiodactyla,Platanistidae,Platanista,Endangered,2
+Theria,Artiodactyla,Pontoporiidae,Pontoporia,Vulnerable,1
+Theria,Artiodactyla,Suidae,Babyrousa,Endangered,1
+Theria,Artiodactyla,Suidae,Babyrousa,Vulnerable,2
+Theria,Artiodactyla,Suidae,Hylochoerus,Least concern,1
+Theria,Artiodactyla,Suidae,Phacochoerus,Least concern,2
+Theria,Artiodactyla,Suidae,Porcula,Endangered,1
+Theria,Artiodactyla,Suidae,Potamochoerus,Least concern,2
+Theria,Artiodactyla,Suidae,Sus,Critically endangered,1
+Theria,Artiodactyla,Suidae,Sus,Endangered,1
+Theria,Artiodactyla,Suidae,Sus,Least concern,1
+Theria,Artiodactyla,Suidae,Sus,Near threatened,2
+Theria,Artiodactyla,Suidae,Sus,Not evaluated,1
+Theria,Artiodactyla,Suidae,Sus,Vulnerable,3
+Theria,Artiodactyla,Tayassuidae,Dicotyles,Least concern,1
+Theria,Artiodactyla,Tayassuidae,Parachoerus,Endangered,1
+Theria,Artiodactyla,Tayassuidae,Tayassu,Vulnerable,1
+Theria,Artiodactyla,Tragulidae,Hyemoschus,Least concern,1
+Theria,Artiodactyla,Tragulidae,Moschiola,Least concern,3
+Theria,Artiodactyla,Tragulidae,Tragulus,Data deficient,3
+Theria,Artiodactyla,Tragulidae,Tragulus,Endangered,1
+Theria,Artiodactyla,Tragulidae,Tragulus,Least concern,2
+Theria,Artiodactyla,Ziphiidae,Berardius,Least concern,2
+Theria,Artiodactyla,Ziphiidae,Berardius,Near threatened,1
+Theria,Artiodactyla,Ziphiidae,Hyperoodon,Least concern,1
+Theria,Artiodactyla,Ziphiidae,Hyperoodon,Near threatened,1
+Theria,Artiodactyla,Ziphiidae,Indopacetus,Least concern,1
+Theria,Artiodactyla,Ziphiidae,Mesoplodon,Data deficient,7
+Theria,Artiodactyla,Ziphiidae,Mesoplodon,Endangered,1
+Theria,Artiodactyla,Ziphiidae,Mesoplodon,Least concern,7
+Theria,Artiodactyla,Ziphiidae,Mesoplodon,Near threatened,1
+Theria,Artiodactyla,Ziphiidae,Tasmacetus,Data deficient,1
+Theria,Artiodactyla,Ziphiidae,Ziphius,Least concern,1
+Theria,Carnivora,Ailuridae,Ailurus,Endangered,1
+Theria,Carnivora,Ailuridae,Ailurus,Not evaluated,1
+Theria,Carnivora,Canidae,Atelocynus,Near threatened,1
+Theria,Carnivora,Canidae,Canis,Critically endangered,1
+Theria,Carnivora,Canidae,Canis,Endangered,1
+Theria,Carnivora,Canidae,Canis,Least concern,4
+Theria,Carnivora,Canidae,Canis,Not evaluated,2
+Theria,Carnivora,Canidae,Cerdocyon,Least concern,1
+Theria,Carnivora,Canidae,Chrysocyon,Near threatened,1
+Theria,Carnivora,Canidae,Cuon,Endangered,1
+Theria,Carnivora,Canidae,Dusicyon,Extinct,1
+Theria,Carnivora,Canidae,Lupulella,Least concern,2
+Theria,Carnivora,Canidae,Lycalopex,Endangered,1
+Theria,Carnivora,Canidae,Lycalopex,Least concern,3
+Theria,Carnivora,Canidae,Lycalopex,Near threatened,2
+Theria,Carnivora,Canidae,Lycaon,Endangered,1
+Theria,Carnivora,Canidae,Nyctereutes,Least concern,1
+Theria,Carnivora,Canidae,Nyctereutes,Not evaluated,1
+Theria,Carnivora,Canidae,Otocyon,Least concern,1
+Theria,Carnivora,Canidae,Speothos,Near threatened,1
+Theria,Carnivora,Canidae,Urocyon,Least concern,1
+Theria,Carnivora,Canidae,Urocyon,Near threatened,1
+Theria,Carnivora,Canidae,Vulpes,Least concern,12
+Theria,Carnivora,Eupleridae,Cryptoprocta,Extinct,1
+Theria,Carnivora,Eupleridae,Cryptoprocta,Vulnerable,1
+Theria,Carnivora,Eupleridae,Eupleres,Vulnerable,1
+Theria,Carnivora,Eupleridae,Fossa,Vulnerable,1
+Theria,Carnivora,Eupleridae,Galidia,Least concern,1
+Theria,Carnivora,Eupleridae,Galidictis,Vulnerable,1
+Theria,Carnivora,Eupleridae,Mungotictis,Endangered,1
+Theria,Carnivora,Eupleridae,Salanoia,Vulnerable,1
+Theria,Carnivora,Felidae,Acinonyx,Vulnerable,1
+Theria,Carnivora,Felidae,Caracal,Least concern,1
+Theria,Carnivora,Felidae,Caracal,Vulnerable,1
+Theria,Carnivora,Felidae,Catopuma,Endangered,1
+Theria,Carnivora,Felidae,Catopuma,Vulnerable,1
+Theria,Carnivora,Felidae,Felis,Least concern,4
+Theria,Carnivora,Felidae,Felis,Not evaluated,1
+Theria,Carnivora,Felidae,Felis,Vulnerable,2
+Theria,Carnivora,Felidae,Herpailurus,Least concern,1
+Theria,Carnivora,Felidae,Leopardus,Endangered,1
+Theria,Carnivora,Felidae,Leopardus,Least concern,3
+Theria,Carnivora,Felidae,Leopardus,Near threatened,2
+Theria,Carnivora,Felidae,Leopardus,Not evaluated,5
+Theria,Carnivora,Felidae,Leopardus,Vulnerable,2
+Theria,Carnivora,Felidae,Leptailurus,Least concern,1
+Theria,Carnivora,Felidae,Lynx,Least concern,3
+Theria,Carnivora,Felidae,Lynx,Vulnerable,1
+Theria,Carnivora,Felidae,Neofelis,Vulnerable,2
+Theria,Carnivora,Felidae,Otocolobus,Least concern,1
+Theria,Carnivora,Felidae,Panthera,Endangered,1
+Theria,Carnivora,Felidae,Panthera,Near threatened,1
+Theria,Carnivora,Felidae,Panthera,Vulnerable,3
+Theria,Carnivora,Felidae,Pardofelis,Near threatened,1
+Theria,Carnivora,Felidae,Prionailurus,Endangered,1
+Theria,Carnivora,Felidae,Prionailurus,Least concern,1
+Theria,Carnivora,Felidae,Prionailurus,Near threatened,1
+Theria,Carnivora,Felidae,Prionailurus,Not evaluated,1
+Theria,Carnivora,Felidae,Prionailurus,Vulnerable,1
+Theria,Carnivora,Felidae,Puma,Least concern,1
+Theria,Carnivora,Herpestidae,Atilax,Least concern,1
+Theria,Carnivora,Herpestidae,Bdeogale,Least concern,2
+Theria,Carnivora,Herpestidae,Bdeogale,Near threatened,1
+Theria,Carnivora,Herpestidae,Bdeogale,Vulnerable,1
+Theria,Carnivora,Herpestidae,Crossarchus,Least concern,4
+Theria,Carnivora,Herpestidae,Cynictis,Least concern,1
+Theria,Carnivora,Herpestidae,Dologale,Data deficient,1
+Theria,Carnivora,Herpestidae,Helogale,Least concern,2
+Theria,Carnivora,Herpestidae,Herpestes,Least concern,5
+Theria,Carnivora,Herpestidae,Ichneumia,Least concern,1
+Theria,Carnivora,Herpestidae,Liberiictis,Vulnerable,1
+Theria,Carnivora,Herpestidae,Mungos,Least concern,2
+Theria,Carnivora,Herpestidae,Paracynictis,Least concern,1
+Theria,Carnivora,Herpestidae,Rhynchogale,Least concern,1
+Theria,Carnivora,Herpestidae,Suricata,Least concern,1
+Theria,Carnivora,Herpestidae,Urva,Least concern,7
+Theria,Carnivora,Herpestidae,Urva,Near threatened,2
+Theria,Carnivora,Herpestidae,Xenogale,Least concern,1
+Theria,Carnivora,Hyaenidae,Crocuta,Least concern,1
+Theria,Carnivora,Hyaenidae,Hyaena,Near threatened,1
+Theria,Carnivora,Hyaenidae,Parahyaena,Near threatened,1
+Theria,Carnivora,Hyaenidae,Proteles,Least concern,1
+Theria,Carnivora,Hyaenidae,Proteles,Not evaluated,1
+Theria,Carnivora,Mephitidae,Conepatus,Least concern,3
+Theria,Carnivora,Mephitidae,Conepatus,Not evaluated,1
+Theria,Carnivora,Mephitidae,Mephitis,Least concern,2
+Theria,Carnivora,Mephitidae,Mydaus,Least concern,2
+Theria,Carnivora,Mephitidae,Spilogale,Least concern,2
+Theria,Carnivora,Mephitidae,Spilogale,Not evaluated,3
+Theria,Carnivora,Mephitidae,Spilogale,Vulnerable,2
+Theria,Carnivora,Mustelidae,Arctonyx,Least concern,2
+Theria,Carnivora,Mustelidae,Arctonyx,Vulnerable,1
+Theria,Carnivora,Mustelidae,Eira,Least concern,1
+Theria,Carnivora,Mustelidae,Enhydra,Endangered,1
+Theria,Carnivora,Mustelidae,Galictis,Least concern,2
+Theria,Carnivora,Mustelidae,Gulo,Least concern,1
+Theria,Carnivora,Mustelidae,Hydrictis,Near threatened,1
+Theria,Carnivora,Mustelidae,Ictonyx,Least concern,1
+Theria,Carnivora,Mustelidae,Lontra,Endangered,2
+Theria,Carnivora,Mustelidae,Lontra,Least concern,1
+Theria,Carnivora,Mustelidae,Lontra,Near threatened,1
+Theria,Carnivora,Mustelidae,Lontra,Not evaluated,1
+Theria,Carnivora,Mustelidae,Lutra,Endangered,1
+Theria,Carnivora,Mustelidae,Lutra,Near threatened,3
+Theria,Carnivora,Mustelidae,Lutra,Not evaluated,1
+Theria,Carnivora,Mustelidae,Lutra,Vulnerable,2
+Theria,Carnivora,Mustelidae,Lyncodon,Least concern,1
+Theria,Carnivora,Mustelidae,Martes,Least concern,6
+Theria,Carnivora,Mustelidae,Martes,Not evaluated,1
+Theria,Carnivora,Mustelidae,Martes,Vulnerable,1
+Theria,Carnivora,Mustelidae,Meles,Least concern,3
+Theria,Carnivora,Mustelidae,Meles,Not evaluated,2
+Theria,Carnivora,Mustelidae,Mellivora,Least concern,1
+Theria,Carnivora,Mustelidae,Melogale,Data deficient,1
+Theria,Carnivora,Mustelidae,Melogale,Endangered,1
+Theria,Carnivora,Mustelidae,Melogale,Least concern,3
+Theria,Carnivora,Mustelidae,Melogale,Not evaluated,1
+Theria,Carnivora,Mustelidae,Mustela,Critically endangered,1
+Theria,Carnivora,Mustelidae,Mustela,Endangered,1
+Theria,Carnivora,Mustelidae,Mustela,Least concern,9
+Theria,Carnivora,Mustelidae,Mustela,Near threatened,2
+Theria,Carnivora,Mustelidae,Mustela,Not evaluated,5
+Theria,Carnivora,Mustelidae,Neogale,Extinct,1
+Theria,Carnivora,Mustelidae,Neogale,Least concern,3
+Theria,Carnivora,Mustelidae,Neogale,Vulnerable,1
+Theria,Carnivora,Mustelidae,Pekania,Least concern,1
+Theria,Carnivora,Mustelidae,Poecilictis,Least concern,1
+Theria,Carnivora,Mustelidae,Poecilogale,Least concern,1
+Theria,Carnivora,Mustelidae,Pteronura,Endangered,1
+Theria,Carnivora,Mustelidae,Taxidea,Least concern,1
+Theria,Carnivora,Mustelidae,Vormela,Vulnerable,1
+Theria,Carnivora,Nandiniidae,Nandinia,Least concern,1
+Theria,Carnivora,Odobenidae,Odobenus,Vulnerable,1
+Theria,Carnivora,Otariidae,Arctocephalus,Endangered,1
+Theria,Carnivora,Otariidae,Arctocephalus,Least concern,7
+Theria,Carnivora,Otariidae,Callorhinus,Vulnerable,1
+Theria,Carnivora,Otariidae,Eumetopias,Near threatened,1
+Theria,Carnivora,Otariidae,Neophoca,Endangered,1
+Theria,Carnivora,Otariidae,Otaria,Least concern,1
+Theria,Carnivora,Otariidae,Phocarctos,Endangered,1
+Theria,Carnivora,Otariidae,Zalophus,Endangered,1
+Theria,Carnivora,Otariidae,Zalophus,Extinct,1
+Theria,Carnivora,Otariidae,Zalophus,Least concern,1
+Theria,Carnivora,Phocidae,Cystophora,Endangered,1
+Theria,Carnivora,Phocidae,Erignathus,Near threatened,1
+Theria,Carnivora,Phocidae,Halichoerus,Least concern,1
+Theria,Carnivora,Phocidae,Histriophoca,Least concern,1
+Theria,Carnivora,Phocidae,Hydrurga,Least concern,1
+Theria,Carnivora,Phocidae,Leptonychotes,Least concern,1
+Theria,Carnivora,Phocidae,Lobodon,Least concern,1
+Theria,Carnivora,Phocidae,Mirounga,Least concern,2
+Theria,Carnivora,Phocidae,Monachus,Vulnerable,1
+Theria,Carnivora,Phocidae,Neomonachus,Extinct,1
+Theria,Carnivora,Phocidae,Neomonachus,Vulnerable,1
+Theria,Carnivora,Phocidae,Ommatophoca,Least concern,1
+Theria,Carnivora,Phocidae,Pagophilus,Near threatened,1
+Theria,Carnivora,Phocidae,Phoca,Least concern,2
+Theria,Carnivora,Phocidae,Pusa,Endangered,1
+Theria,Carnivora,Phocidae,Pusa,Least concern,2
+Theria,Carnivora,Phocidae,Pusa,Not evaluated,1
+Theria,Carnivora,Prionodontidae,Prionodon,Least concern,2
+Theria,Carnivora,Procyonidae,Bassaricyon,Least concern,3
+Theria,Carnivora,Procyonidae,Bassaricyon,Near threatened,1
+Theria,Carnivora,Procyonidae,Bassariscus,Least concern,2
+Theria,Carnivora,Procyonidae,Nasua,Least concern,2
+Theria,Carnivora,Procyonidae,Nasua,Near threatened,1
+Theria,Carnivora,Procyonidae,Potos,Least concern,1
+Theria,Carnivora,Procyonidae,Procyon,Critically endangered,1
+Theria,Carnivora,Procyonidae,Procyon,Least concern,2
+Theria,Carnivora,Ursidae,Ailuropoda,Vulnerable,1
+Theria,Carnivora,Ursidae,Helarctos,Vulnerable,1
+Theria,Carnivora,Ursidae,Melursus,Vulnerable,1
+Theria,Carnivora,Ursidae,Tremarctos,Vulnerable,1
+Theria,Carnivora,Ursidae,Ursus,Least concern,2
+Theria,Carnivora,Ursidae,Ursus,Vulnerable,2
+Theria,Carnivora,Viverridae,Arctictis,Vulnerable,1
+Theria,Carnivora,Viverridae,Arctogalidia,Least concern,1
+Theria,Carnivora,Viverridae,Chrotogale,Endangered,1
+Theria,Carnivora,Viverridae,Civettictis,Least concern,1
+Theria,Carnivora,Viverridae,Cynogale,Endangered,1
+Theria,Carnivora,Viverridae,Diplogale,Vulnerable,1
+Theria,Carnivora,Viverridae,Genetta,Data deficient,2
+Theria,Carnivora,Viverridae,Genetta,Least concern,8
+Theria,Carnivora,Viverridae,Genetta,Near threatened,2
+Theria,Carnivora,Viverridae,Genetta,Not evaluated,1
+Theria,Carnivora,Viverridae,Genetta,Vulnerable,2
+Theria,Carnivora,Viverridae,Hemigalus,Near threatened,1
+Theria,Carnivora,Viverridae,Macrogalidia,Vulnerable,1
+Theria,Carnivora,Viverridae,Paguma,Least concern,1
+Theria,Carnivora,Viverridae,Paradoxurus,Least concern,3
+Theria,Carnivora,Viverridae,Paradoxurus,Not evaluated,2
+Theria,Carnivora,Viverridae,Poiana,Least concern,1
+Theria,Carnivora,Viverridae,Poiana,Vulnerable,1
+Theria,Carnivora,Viverridae,Viverra,Critically endangered,1
+Theria,Carnivora,Viverridae,Viverra,Endangered,1
+Theria,Carnivora,Viverridae,Viverra,Least concern,2
+Theria,Carnivora,Viverridae,Viverricula,Least concern,1
+Theria,Chiroptera,Cistugidae,Cistugo,Least concern,2
+Theria,Chiroptera,Craseonycteridae,Craseonycteris,Near threatened,1
+Theria,Chiroptera,Emballonuridae,Balantiopteryx,Least concern,1
+Theria,Chiroptera,Emballonuridae,Balantiopteryx,Vulnerable,2
+Theria,Chiroptera,Emballonuridae,Centronycteris,Least concern,2
+Theria,Chiroptera,Emballonuridae,Coleura,Critically endangered,1
+Theria,Chiroptera,Emballonuridae,Coleura,Data deficient,1
+Theria,Chiroptera,Emballonuridae,Coleura,Least concern,1
+Theria,Chiroptera,Emballonuridae,Coleura,Not evaluated,1
+Theria,Chiroptera,Emballonuridae,Cormura,Least concern,1
+Theria,Chiroptera,Emballonuridae,Cyttarops,Least concern,1
+Theria,Chiroptera,Emballonuridae,Diclidurus,Data deficient,1
+Theria,Chiroptera,Emballonuridae,Diclidurus,Least concern,3
+Theria,Chiroptera,Emballonuridae,Emballonura,Endangered,1
+Theria,Chiroptera,Emballonuridae,Emballonura,Least concern,6
+Theria,Chiroptera,Emballonuridae,Emballonura,Vulnerable,1
+Theria,Chiroptera,Emballonuridae,Mosia,Least concern,1
+Theria,Chiroptera,Emballonuridae,Paremballonura,Least concern,2
+Theria,Chiroptera,Emballonuridae,Peropteryx,Data deficient,2
+Theria,Chiroptera,Emballonuridae,Peropteryx,Least concern,3
+Theria,Chiroptera,Emballonuridae,Rhynchonycteris,Least concern,1
+Theria,Chiroptera,Emballonuridae,Saccolaimus,Least concern,3
+Theria,Chiroptera,Emballonuridae,Saccolaimus,Near threatened,1
+Theria,Chiroptera,Emballonuridae,Saccopteryx,Data deficient,1
+Theria,Chiroptera,Emballonuridae,Saccopteryx,Endangered,1
+Theria,Chiroptera,Emballonuridae,Saccopteryx,Least concern,3
+Theria,Chiroptera,Emballonuridae,Taphozous,Data deficient,2
+Theria,Chiroptera,Emballonuridae,Taphozous,Endangered,1
+Theria,Chiroptera,Emballonuridae,Taphozous,Least concern,10
+Theria,Chiroptera,Emballonuridae,Taphozous,Near threatened,1
+Theria,Chiroptera,Furipteridae,Amorphochilus,Vulnerable,1
+Theria,Chiroptera,Furipteridae,Furipterus,Least concern,1
+Theria,Chiroptera,Hipposideridae,Anthops,Vulnerable,1
+Theria,Chiroptera,Hipposideridae,Asellia,Data deficient,2
+Theria,Chiroptera,Hipposideridae,Asellia,Least concern,2
+Theria,Chiroptera,Hipposideridae,Aselliscus,Least concern,2
+Theria,Chiroptera,Hipposideridae,Aselliscus,Near threatened,1
+Theria,Chiroptera,Hipposideridae,Coelops,Near threatened,1
+Theria,Chiroptera,Hipposideridae,Coelops,Not evaluated,1
+Theria,Chiroptera,Hipposideridae,Coelops,Vulnerable,1
+Theria,Chiroptera,Hipposideridae,Doryrhina,Data deficient,1
+Theria,Chiroptera,Hipposideridae,Doryrhina,Least concern,1
+Theria,Chiroptera,Hipposideridae,Hipposideros,Critically endangered,2
+Theria,Chiroptera,Hipposideridae,Hipposideros,Data deficient,8
+Theria,Chiroptera,Hipposideridae,Hipposideros,Endangered,7
+Theria,Chiroptera,Hipposideridae,Hipposideros,Least concern,34
+Theria,Chiroptera,Hipposideridae,Hipposideros,Near threatened,6
+Theria,Chiroptera,Hipposideridae,Hipposideros,Not evaluated,6
+Theria,Chiroptera,Hipposideridae,Hipposideros,Vulnerable,13
+Theria,Chiroptera,Hipposideridae,Macronycteris,Least concern,2
+Theria,Chiroptera,Hipposideridae,Macronycteris,Near threatened,2
+Theria,Chiroptera,Hipposideridae,Macronycteris,Not evaluated,1
+Theria,Chiroptera,Megadermatidae,Cardioderma,Least concern,1
+Theria,Chiroptera,Megadermatidae,Eudiscoderma,Critically endangered,1
+Theria,Chiroptera,Megadermatidae,Lavia,Least concern,1
+Theria,Chiroptera,Megadermatidae,Lyroderma,Least concern,1
+Theria,Chiroptera,Megadermatidae,Lyroderma,Not evaluated,1
+Theria,Chiroptera,Megadermatidae,Macroderma,Vulnerable,1
+Theria,Chiroptera,Megadermatidae,Megaderma,Least concern,1
+Theria,Chiroptera,Miniopteridae,Miniopterus,Data deficient,7
+Theria,Chiroptera,Miniopteridae,Miniopterus,Endangered,2
+Theria,Chiroptera,Miniopteridae,Miniopterus,Least concern,19
+Theria,Chiroptera,Miniopteridae,Miniopterus,Near threatened,2
+Theria,Chiroptera,Miniopteridae,Miniopterus,Not evaluated,10
+Theria,Chiroptera,Miniopteridae,Miniopterus,Vulnerable,1
+Theria,Chiroptera,Molossidae,Austronomus,Least concern,2
+Theria,Chiroptera,Molossidae,Cabreramops,Endangered,1
+Theria,Chiroptera,Molossidae,Cheiromeles,Least concern,2
+Theria,Chiroptera,Molossidae,Cynomops,Data deficient,1
+Theria,Chiroptera,Molossidae,Cynomops,Least concern,4
+Theria,Chiroptera,Molossidae,Cynomops,Not evaluated,4
+Theria,Chiroptera,Molossidae,Eumops,Data deficient,3
+Theria,Chiroptera,Molossidae,Eumops,Least concern,11
+Theria,Chiroptera,Molossidae,Eumops,Not evaluated,2
+Theria,Chiroptera,Molossidae,Eumops,Vulnerable,1
+Theria,Chiroptera,Molossidae,Micronomus,Near threatened,1
+Theria,Chiroptera,Molossidae,Molossops,Data deficient,1
+Theria,Chiroptera,Molossidae,Molossops,Least concern,1
+Theria,Chiroptera,Molossidae,Molossops,Not evaluated,1
+Theria,Chiroptera,Molossidae,Molossus,Data deficient,1
+Theria,Chiroptera,Molossidae,Molossus,Least concern,8
+Theria,Chiroptera,Molossidae,Molossus,Not evaluated,7
+Theria,Chiroptera,Molossidae,Mops,Data deficient,6
+Theria,Chiroptera,Molossidae,Mops,Endangered,3
+Theria,Chiroptera,Molossidae,Mops,Least concern,23
+Theria,Chiroptera,Molossidae,Mops,Near threatened,2
+Theria,Chiroptera,Molossidae,Mops,Vulnerable,2
+Theria,Chiroptera,Molossidae,Mormopterus,Data deficient,1
+Theria,Chiroptera,Molossidae,Mormopterus,Endangered,1
+Theria,Chiroptera,Molossidae,Mormopterus,Least concern,3
+Theria,Chiroptera,Molossidae,Mormopterus,Vulnerable,2
+Theria,Chiroptera,Molossidae,Myopterus,Data deficient,1
+Theria,Chiroptera,Molossidae,Myopterus,Least concern,1
+Theria,Chiroptera,Molossidae,Neoplatymops,Least concern,1
+Theria,Chiroptera,Molossidae,Nyctinomops,Least concern,4
+Theria,Chiroptera,Molossidae,Nyctinomus,Least concern,1
+Theria,Chiroptera,Molossidae,Otomops,Data deficient,5
+Theria,Chiroptera,Molossidae,Otomops,Least concern,1
+Theria,Chiroptera,Molossidae,Otomops,Near threatened,1
+Theria,Chiroptera,Molossidae,Otomops,Vulnerable,1
+Theria,Chiroptera,Molossidae,Ozimops,Data deficient,2
+Theria,Chiroptera,Molossidae,Ozimops,Least concern,7
+Theria,Chiroptera,Molossidae,Platymops,Least concern,1
+Theria,Chiroptera,Molossidae,Promops,Data deficient,1
+Theria,Chiroptera,Molossidae,Promops,Least concern,2
+Theria,Chiroptera,Molossidae,Sauromys,Least concern,1
+Theria,Chiroptera,Molossidae,Setirostris,Near threatened,1
+Theria,Chiroptera,Molossidae,Tadarida,Data deficient,2
+Theria,Chiroptera,Molossidae,Tadarida,Endangered,1
+Theria,Chiroptera,Molossidae,Tadarida,Least concern,4
+Theria,Chiroptera,Molossidae,Tomopeas,Endangered,1
+Theria,Chiroptera,Mormoopidae,Mormoops,Least concern,2
+Theria,Chiroptera,Mormoopidae,Pteronotus,Endangered,1
+Theria,Chiroptera,Mormoopidae,Pteronotus,Least concern,8
+Theria,Chiroptera,Mormoopidae,Pteronotus,Not evaluated,7
+Theria,Chiroptera,Mystacinidae,Mystacina,Critically endangered,1
+Theria,Chiroptera,Mystacinidae,Mystacina,Vulnerable,1
+Theria,Chiroptera,Myzopodidae,Myzopoda,Least concern,2
+Theria,Chiroptera,Natalidae,Chilonatalus,Data deficient,1
+Theria,Chiroptera,Natalidae,Chilonatalus,Near threatened,1
+Theria,Chiroptera,Natalidae,Chilonatalus,Vulnerable,1
+Theria,Chiroptera,Natalidae,Natalus,Critically endangered,1
+Theria,Chiroptera,Natalidae,Natalus,Least concern,3
+Theria,Chiroptera,Natalidae,Natalus,Near threatened,1
+Theria,Chiroptera,Natalidae,Natalus,Not evaluated,1
+Theria,Chiroptera,Natalidae,Natalus,Vulnerable,1
+Theria,Chiroptera,Natalidae,Nyctiellus,Least concern,1
+Theria,Chiroptera,Noctilionidae,Noctilio,Least concern,2
+Theria,Chiroptera,Nycteridae,Nycteris,Data deficient,2
+Theria,Chiroptera,Nycteridae,Nycteris,Least concern,10
+Theria,Chiroptera,Nycteridae,Nycteris,Near threatened,1
+Theria,Chiroptera,Nycteridae,Nycteris,Vulnerable,1
+Theria,Chiroptera,Phyllostomidae,Ametrida,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Anoura,Data deficient,2
+Theria,Chiroptera,Phyllostomidae,Anoura,Least concern,7
+Theria,Chiroptera,Phyllostomidae,Anoura,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Ardops,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Ariteus,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Artibeus,Data deficient,2
+Theria,Chiroptera,Phyllostomidae,Artibeus,Least concern,10
+Theria,Chiroptera,Phyllostomidae,Artibeus,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Brachyphylla,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Carollia,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Carollia,Least concern,7
+Theria,Chiroptera,Phyllostomidae,Centurio,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Chiroderma,Endangered,1
+Theria,Chiroptera,Phyllostomidae,Chiroderma,Least concern,4
+Theria,Chiroptera,Phyllostomidae,Chiroderma,Not evaluated,2
+Theria,Chiroptera,Phyllostomidae,Choeroniscus,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Choeroniscus,Vulnerable,1
+Theria,Chiroptera,Phyllostomidae,Choeronycteris,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Chrotopterus,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Dermanura,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Dermanura,Least concern,10
+Theria,Chiroptera,Phyllostomidae,Desmodus,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Diaemus,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Diphylla,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Dryadonycteris,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Ectophylla,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Enchisthenes,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Erophylla,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Gardnerycteris,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Gardnerycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Gardnerycteris,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Glossophaga,Least concern,5
+Theria,Chiroptera,Phyllostomidae,Glossophaga,Not evaluated,4
+Theria,Chiroptera,Phyllostomidae,Glyphonycteris,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Glyphonycteris,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Hsunycteris,Data deficient,2
+Theria,Chiroptera,Phyllostomidae,Hsunycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Hsunycteris,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Hylonycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Lampronycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Leptonycteris,Endangered,1
+Theria,Chiroptera,Phyllostomidae,Leptonycteris,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Leptonycteris,Vulnerable,1
+Theria,Chiroptera,Phyllostomidae,Lichonycteris,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Lionycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Lonchophylla,Data deficient,4
+Theria,Chiroptera,Phyllostomidae,Lonchophylla,Endangered,2
+Theria,Chiroptera,Phyllostomidae,Lonchophylla,Least concern,4
+Theria,Chiroptera,Phyllostomidae,Lonchophylla,Near threatened,2
+Theria,Chiroptera,Phyllostomidae,Lonchophylla,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Lonchorhina,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Lonchorhina,Endangered,1
+Theria,Chiroptera,Phyllostomidae,Lonchorhina,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Lonchorhina,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Lonchorhina,Vulnerable,2
+Theria,Chiroptera,Phyllostomidae,Lophostoma,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Lophostoma,Least concern,5
+Theria,Chiroptera,Phyllostomidae,Lophostoma,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Lophostoma,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Macrophyllum,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Macrotus,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Mesophylla,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Micronycteris,Data deficient,5
+Theria,Chiroptera,Phyllostomidae,Micronycteris,Least concern,6
+Theria,Chiroptera,Phyllostomidae,Micronycteris,Not evaluated,2
+Theria,Chiroptera,Phyllostomidae,Mimon,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Monophyllus,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Musonycteris,Vulnerable,1
+Theria,Chiroptera,Phyllostomidae,Neonycteris,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Phylloderma,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Phylloderma,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Phyllonycteris,Critically endangered,1
+Theria,Chiroptera,Phyllostomidae,Phyllonycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Phyllops,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Phyllostomus,Least concern,4
+Theria,Chiroptera,Phyllostomidae,Platalina,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Platyrrhinus,Data deficient,3
+Theria,Chiroptera,Phyllostomidae,Platyrrhinus,Least concern,13
+Theria,Chiroptera,Phyllostomidae,Platyrrhinus,Near threatened,2
+Theria,Chiroptera,Phyllostomidae,Platyrrhinus,Not evaluated,1
+Theria,Chiroptera,Phyllostomidae,Pygoderma,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Rhinophylla,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Rhinophylla,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Scleronycteris,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Sphaeronycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Stenoderma,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Sturnira,Data deficient,5
+Theria,Chiroptera,Phyllostomidae,Sturnira,Endangered,1
+Theria,Chiroptera,Phyllostomidae,Sturnira,Least concern,14
+Theria,Chiroptera,Phyllostomidae,Sturnira,Near threatened,2
+Theria,Chiroptera,Phyllostomidae,Sturnira,Not evaluated,3
+Theria,Chiroptera,Phyllostomidae,Tonatia,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Tonatia,Not evaluated,2
+Theria,Chiroptera,Phyllostomidae,Trachops,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Trachops,Not evaluated,2
+Theria,Chiroptera,Phyllostomidae,Trinycteris,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Uroderma,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Uroderma,Not evaluated,3
+Theria,Chiroptera,Phyllostomidae,Vampyressa,Data deficient,1
+Theria,Chiroptera,Phyllostomidae,Vampyressa,Least concern,1
+Theria,Chiroptera,Phyllostomidae,Vampyressa,Not evaluated,3
+Theria,Chiroptera,Phyllostomidae,Vampyressa,Vulnerable,1
+Theria,Chiroptera,Phyllostomidae,Vampyriscus,Least concern,3
+Theria,Chiroptera,Phyllostomidae,Vampyrodes,Least concern,2
+Theria,Chiroptera,Phyllostomidae,Vampyrum,Near threatened,1
+Theria,Chiroptera,Phyllostomidae,Xeronycteris,Data deficient,1
+Theria,Chiroptera,Pteropodidae,Acerodon,Endangered,2
+Theria,Chiroptera,Pteropodidae,Acerodon,Vulnerable,3
+Theria,Chiroptera,Pteropodidae,Aethalops,Least concern,2
+Theria,Chiroptera,Pteropodidae,Alionycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Aproteles,Critically endangered,1
+Theria,Chiroptera,Pteropodidae,Balionycteris,Least concern,2
+Theria,Chiroptera,Pteropodidae,Boneia,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Casinycteris,Data deficient,1
+Theria,Chiroptera,Pteropodidae,Casinycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Casinycteris,Not evaluated,1
+Theria,Chiroptera,Pteropodidae,Chironax,Least concern,1
+Theria,Chiroptera,Pteropodidae,Chironax,Not evaluated,1
+Theria,Chiroptera,Pteropodidae,Cynopterus,Least concern,7
+Theria,Chiroptera,Pteropodidae,Desmalopex,Endangered,1
+Theria,Chiroptera,Pteropodidae,Desmalopex,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Dobsonia,Critically endangered,1
+Theria,Chiroptera,Pteropodidae,Dobsonia,Least concern,11
+Theria,Chiroptera,Pteropodidae,Dobsonia,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Dobsonia,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Dyacopterus,Endangered,1
+Theria,Chiroptera,Pteropodidae,Dyacopterus,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Dyacopterus,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Eidolon,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Eidolon,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Eonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Eonycteris,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Eonycteris,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Epomophorus,Data deficient,3
+Theria,Chiroptera,Pteropodidae,Epomophorus,Least concern,7
+Theria,Chiroptera,Pteropodidae,Epomophorus,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Epomops,Least concern,2
+Theria,Chiroptera,Pteropodidae,Haplonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Harpyionycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Harpyionycteris,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Hypsignathus,Least concern,1
+Theria,Chiroptera,Pteropodidae,Latidens,Endangered,1
+Theria,Chiroptera,Pteropodidae,Macroglossus,Least concern,2
+Theria,Chiroptera,Pteropodidae,Megaerops,Least concern,2
+Theria,Chiroptera,Pteropodidae,Megaerops,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Megaerops,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Megaloglossus,Least concern,2
+Theria,Chiroptera,Pteropodidae,Melonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Mirimiri,Critically endangered,1
+Theria,Chiroptera,Pteropodidae,Myonycteris,Endangered,1
+Theria,Chiroptera,Pteropodidae,Myonycteris,Least concern,4
+Theria,Chiroptera,Pteropodidae,Nanonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Neopteryx,Endangered,1
+Theria,Chiroptera,Pteropodidae,Nesonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Nesonycteris,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Nesonycteris,Not evaluated,2
+Theria,Chiroptera,Pteropodidae,Notopteris,Endangered,1
+Theria,Chiroptera,Pteropodidae,Notopteris,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Nyctimene,Data deficient,4
+Theria,Chiroptera,Pteropodidae,Nyctimene,Endangered,1
+Theria,Chiroptera,Pteropodidae,Nyctimene,Least concern,9
+Theria,Chiroptera,Pteropodidae,Nyctimene,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Nyctimene,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Otopteropus,Least concern,1
+Theria,Chiroptera,Pteropodidae,Paranyctimene,Least concern,2
+Theria,Chiroptera,Pteropodidae,Penthetor,Least concern,1
+Theria,Chiroptera,Pteropodidae,Pilonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Plerotes,Least concern,1
+Theria,Chiroptera,Pteropodidae,Ptenochirus,Least concern,2
+Theria,Chiroptera,Pteropodidae,Ptenochirus,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Pteralopex,Critically endangered,2
+Theria,Chiroptera,Pteropodidae,Pteralopex,Endangered,2
+Theria,Chiroptera,Pteropodidae,Pteralopex,Vulnerable,1
+Theria,Chiroptera,Pteropodidae,Pteropus,Critically endangered,2
+Theria,Chiroptera,Pteropodidae,Pteropus,Data deficient,4
+Theria,Chiroptera,Pteropodidae,Pteropus,Endangered,17
+Theria,Chiroptera,Pteropodidae,Pteropus,Extinct,6
+Theria,Chiroptera,Pteropodidae,Pteropus,Least concern,10
+Theria,Chiroptera,Pteropodidae,Pteropus,Near threatened,6
+Theria,Chiroptera,Pteropodidae,Pteropus,Not evaluated,1
+Theria,Chiroptera,Pteropodidae,Pteropus,Vulnerable,19
+Theria,Chiroptera,Pteropodidae,Rousettus,Data deficient,1
+Theria,Chiroptera,Pteropodidae,Rousettus,Least concern,2
+Theria,Chiroptera,Pteropodidae,Rousettus,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Rousettus,Vulnerable,3
+Theria,Chiroptera,Pteropodidae,Scotonycteris,Least concern,2
+Theria,Chiroptera,Pteropodidae,Scotonycteris,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Sphaerias,Least concern,1
+Theria,Chiroptera,Pteropodidae,Stenonycteris,Least concern,1
+Theria,Chiroptera,Pteropodidae,Styloctenium,Endangered,1
+Theria,Chiroptera,Pteropodidae,Styloctenium,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Syconycteris,Least concern,2
+Theria,Chiroptera,Pteropodidae,Syconycteris,Near threatened,1
+Theria,Chiroptera,Pteropodidae,Thoopterus,Least concern,2
+Theria,Chiroptera,Rhinolophidae,Rhinolophus,Data deficient,13
+Theria,Chiroptera,Rhinolophidae,Rhinolophus,Endangered,13
+Theria,Chiroptera,Rhinolophidae,Rhinolophus,Least concern,49
+Theria,Chiroptera,Rhinolophidae,Rhinolophus,Near threatened,9
+Theria,Chiroptera,Rhinolophidae,Rhinolophus,Not evaluated,29
+Theria,Chiroptera,Rhinolophidae,Rhinolophus,Vulnerable,5
+Theria,Chiroptera,Rhinonycteridae,Cloeotis,Least concern,1
+Theria,Chiroptera,Rhinonycteridae,Paratriaenops,Data deficient,1
+Theria,Chiroptera,Rhinonycteridae,Paratriaenops,Least concern,1
+Theria,Chiroptera,Rhinonycteridae,Paratriaenops,Vulnerable,1
+Theria,Chiroptera,Rhinonycteridae,Rhinonicteris,Least concern,1
+Theria,Chiroptera,Rhinonycteridae,Triaenops,Data deficient,1
+Theria,Chiroptera,Rhinonycteridae,Triaenops,Least concern,3
+Theria,Chiroptera,Rhinopomatidae,Rhinopoma,Endangered,1
+Theria,Chiroptera,Rhinopomatidae,Rhinopoma,Least concern,4
+Theria,Chiroptera,Rhinopomatidae,Rhinopoma,Not evaluated,1
+Theria,Chiroptera,Thyropteridae,Thyroptera,Data deficient,3
+Theria,Chiroptera,Thyropteridae,Thyroptera,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Afronycteris,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Afronycteris,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Afronycteris,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Afropipistrellus,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Afropipistrellus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Afropipistrellus,Not evaluated,3
+Theria,Chiroptera,Vespertilionidae,Alionoctula,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Alionoctula,Extinct,2
+Theria,Chiroptera,Vespertilionidae,Alionoctula,Least concern,13
+Theria,Chiroptera,Vespertilionidae,Alionoctula,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Alionoctula,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Antrozous,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Antrozous,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Arielulus,Least concern,4
+Theria,Chiroptera,Vespertilionidae,Arielulus,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Arielulus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Baeodon,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Barbastella,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Barbastella,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Barbastella,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Barbastella,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Bauerus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Cassistrellus,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Cassistrellus,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Chalinolobus,Critically endangered,1
+Theria,Chiroptera,Vespertilionidae,Chalinolobus,Endangered,1
+Theria,Chiroptera,Vespertilionidae,Chalinolobus,Least concern,3
+Theria,Chiroptera,Vespertilionidae,Chalinolobus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Chalinolobus,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Chalinolobus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Cnephaeus,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Cnephaeus,Least concern,11
+Theria,Chiroptera,Vespertilionidae,Cnephaeus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Corynorhinus,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Corynorhinus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Corynorhinus,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Eptesicus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Eptesicus,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Euderma,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Eudiscopus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Falsistrellus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Falsistrellus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Glauconycteris,Data deficient,6
+Theria,Chiroptera,Vespertilionidae,Glauconycteris,Least concern,6
+Theria,Chiroptera,Vespertilionidae,Glauconycteris,Not evaluated,3
+Theria,Chiroptera,Vespertilionidae,Glischropus,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Glischropus,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Glischropus,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Harpiocephalus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Harpiola,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Harpiola,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Hesperoptenus,Data deficient,2
+Theria,Chiroptera,Vespertilionidae,Hesperoptenus,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Hesperoptenus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Histiotus,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Histiotus,Least concern,4
+Theria,Chiroptera,Vespertilionidae,Histiotus,Not evaluated,4
+Theria,Chiroptera,Vespertilionidae,Hypsugo,Data deficient,9
+Theria,Chiroptera,Vespertilionidae,Hypsugo,Endangered,1
+Theria,Chiroptera,Vespertilionidae,Hypsugo,Least concern,6
+Theria,Chiroptera,Vespertilionidae,Ia,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Idionycteris,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Kerivoula,Data deficient,2
+Theria,Chiroptera,Vespertilionidae,Kerivoula,Endangered,2
+Theria,Chiroptera,Vespertilionidae,Kerivoula,Least concern,15
+Theria,Chiroptera,Vespertilionidae,Kerivoula,Near threatened,5
+Theria,Chiroptera,Vespertilionidae,Kerivoula,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Kerivoula,Vulnerable,2
+Theria,Chiroptera,Vespertilionidae,Laephotis,Data deficient,2
+Theria,Chiroptera,Vespertilionidae,Laephotis,Least concern,4
+Theria,Chiroptera,Vespertilionidae,Laephotis,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Laephotis,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Lasionycteris,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Lasiurus,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Lasiurus,Least concern,9
+Theria,Chiroptera,Vespertilionidae,Lasiurus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Lasiurus,Not evaluated,4
+Theria,Chiroptera,Vespertilionidae,Lasiurus,Vulnerable,3
+Theria,Chiroptera,Vespertilionidae,Mimetillus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Mirostrellus,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Murina,Critically endangered,2
+Theria,Chiroptera,Vespertilionidae,Murina,Data deficient,10
+Theria,Chiroptera,Vespertilionidae,Murina,Endangered,2
+Theria,Chiroptera,Vespertilionidae,Murina,Least concern,16
+Theria,Chiroptera,Vespertilionidae,Murina,Not evaluated,21
+Theria,Chiroptera,Vespertilionidae,Murina,Vulnerable,2
+Theria,Chiroptera,Vespertilionidae,Myotis,Critically endangered,3
+Theria,Chiroptera,Vespertilionidae,Myotis,Data deficient,25
+Theria,Chiroptera,Vespertilionidae,Myotis,Endangered,6
+Theria,Chiroptera,Vespertilionidae,Myotis,Least concern,61
+Theria,Chiroptera,Vespertilionidae,Myotis,Near threatened,11
+Theria,Chiroptera,Vespertilionidae,Myotis,Not evaluated,29
+Theria,Chiroptera,Vespertilionidae,Myotis,Vulnerable,8
+Theria,Chiroptera,Vespertilionidae,Neoeptesicus,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Neoeptesicus,Least concern,5
+Theria,Chiroptera,Vespertilionidae,Neoeptesicus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Neoeptesicus,Not evaluated,3
+Theria,Chiroptera,Vespertilionidae,Neoromicia,Least concern,5
+Theria,Chiroptera,Vespertilionidae,Neoromicia,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Nyctalus,Endangered,1
+Theria,Chiroptera,Vespertilionidae,Nyctalus,Least concern,4
+Theria,Chiroptera,Vespertilionidae,Nyctalus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Nyctalus,Vulnerable,2
+Theria,Chiroptera,Vespertilionidae,Nycticeinops,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Nycticeius,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Nycticeius,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Nycticeius,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Nyctophilus,Critically endangered,1
+Theria,Chiroptera,Vespertilionidae,Nyctophilus,Data deficient,2
+Theria,Chiroptera,Vespertilionidae,Nyctophilus,Extinct,1
+Theria,Chiroptera,Vespertilionidae,Nyctophilus,Least concern,10
+Theria,Chiroptera,Vespertilionidae,Nyctophilus,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Nyctophilus,Vulnerable,2
+Theria,Chiroptera,Vespertilionidae,Otonycteris,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Otonycteris,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Parastrellus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Perimyotis,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Pharotis,Critically endangered,1
+Theria,Chiroptera,Vespertilionidae,Philetor,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Phoniscus,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Phoniscus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Phoniscus,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Phoniscus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Pipistrellus,Data deficient,4
+Theria,Chiroptera,Vespertilionidae,Pipistrellus,Endangered,1
+Theria,Chiroptera,Vespertilionidae,Pipistrellus,Least concern,7
+Theria,Chiroptera,Vespertilionidae,Pipistrellus,Not evaluated,3
+Theria,Chiroptera,Vespertilionidae,Pipistrellus,Vulnerable,1
+Theria,Chiroptera,Vespertilionidae,Plecotus,Critically endangered,2
+Theria,Chiroptera,Vespertilionidae,Plecotus,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Plecotus,Least concern,9
+Theria,Chiroptera,Vespertilionidae,Plecotus,Near threatened,2
+Theria,Chiroptera,Vespertilionidae,Plecotus,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Pseudoromicia,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Pseudoromicia,Endangered,1
+Theria,Chiroptera,Vespertilionidae,Pseudoromicia,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Pseudoromicia,Near threatened,1
+Theria,Chiroptera,Vespertilionidae,Pseudoromicia,Not evaluated,4
+Theria,Chiroptera,Vespertilionidae,Rhogeessa,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Rhogeessa,Endangered,1
+Theria,Chiroptera,Vespertilionidae,Rhogeessa,Least concern,5
+Theria,Chiroptera,Vespertilionidae,Rhogeessa,Not evaluated,1
+Theria,Chiroptera,Vespertilionidae,Rhogeessa,Vulnerable,2
+Theria,Chiroptera,Vespertilionidae,Rhyneptesicus,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Scoteanax,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Scotoecus,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Scotoecus,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Scotoecus,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Scotomanes,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Scotophilus,Data deficient,3
+Theria,Chiroptera,Vespertilionidae,Scotophilus,Least concern,14
+Theria,Chiroptera,Vespertilionidae,Scotophilus,Not evaluated,3
+Theria,Chiroptera,Vespertilionidae,Scotorepens,Least concern,4
+Theria,Chiroptera,Vespertilionidae,Scotozous,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Submyotodon,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Submyotodon,Not evaluated,2
+Theria,Chiroptera,Vespertilionidae,Tylonycteris,Data deficient,1
+Theria,Chiroptera,Vespertilionidae,Tylonycteris,Least concern,2
+Theria,Chiroptera,Vespertilionidae,Tylonycteris,Not evaluated,3
+Theria,Chiroptera,Vespertilionidae,Vansonia,Least concern,1
+Theria,Chiroptera,Vespertilionidae,Vespadelus,Least concern,9
+Theria,Chiroptera,Vespertilionidae,Vespertilio,Least concern,2
+Theria,Cingulata,Chlamyphoridae,Calyptophractus,Data deficient,1
+Theria,Cingulata,Chlamyphoridae,Chlamyphorus,Data deficient,1
+Theria,Cingulata,Dasypodidae,Dasypus,Data deficient,2
+Theria,Cingulata,Dasypodidae,Dasypus,Least concern,3
+Theria,Cingulata,Dasypodidae,Dasypus,Near threatened,1
+Theria,Cingulata,Dasypodidae,Dasypus,Not evaluated,5
+Theria,Cingulata,Euphractidae,Chaetophractus,Least concern,1
+Theria,Cingulata,Euphractidae,Dasyphractus,Least concern,1
+Theria,Cingulata,Euphractidae,Euphractus,Least concern,1
+Theria,Cingulata,Euphractidae,Zaedyus,Near threatened,1
+Theria,Cingulata,Tolypeutidae,Cabassous,Least concern,4
+Theria,Cingulata,Tolypeutidae,Cabassous,Near threatened,1
+Theria,Cingulata,Tolypeutidae,Priodontes,Vulnerable,1
+Theria,Cingulata,Tolypeutidae,Tolypeutes,Near threatened,1
+Theria,Cingulata,Tolypeutidae,Tolypeutes,Vulnerable,1
+Theria,Dasyuromorphia,Dasyuridae,Antechinomys,Least concern,2
+Theria,Dasyuromorphia,Dasyuridae,Antechinomys,Not evaluated,2
+Theria,Dasyuromorphia,Dasyuridae,Antechinus,Endangered,2
+Theria,Dasyuromorphia,Dasyuridae,Antechinus,Least concern,10
+Theria,Dasyuromorphia,Dasyuridae,Antechinus,Not evaluated,2
+Theria,Dasyuromorphia,Dasyuridae,Antechinus,Vulnerable,1
+Theria,Dasyuromorphia,Dasyuridae,Dasycercus,,1
+Theria,Dasyuromorphia,Dasyuridae,Dasycercus,Least concern,1
+Theria,Dasyuromorphia,Dasyuridae,Dasycercus,Not evaluated,4
+Theria,Dasyuromorphia,Dasyuridae,Dasykaluta,Least concern,1
+Theria,Dasyuromorphia,Dasyuridae,Dasyuroides,Vulnerable,1
+Theria,Dasyuromorphia,Dasyuridae,Dasyurus,Endangered,2
+Theria,Dasyuromorphia,Dasyuridae,Dasyurus,Near threatened,4
+Theria,Dasyuromorphia,Dasyuridae,Murexia,Least concern,4
+Theria,Dasyuromorphia,Dasyuridae,Murexia,Near threatened,1
+Theria,Dasyuromorphia,Dasyuridae,Murexia,Not evaluated,5
+Theria,Dasyuromorphia,Dasyuridae,Myoictis,Data deficient,2
+Theria,Dasyuromorphia,Dasyuridae,Myoictis,Least concern,2
+Theria,Dasyuromorphia,Dasyuridae,Neophascogale,Least concern,1
+Theria,Dasyuromorphia,Dasyuridae,Ningaui,Least concern,3
+Theria,Dasyuromorphia,Dasyuridae,Parantechinus,Endangered,1
+Theria,Dasyuromorphia,Dasyuridae,Phascogale,Near threatened,2
+Theria,Dasyuromorphia,Dasyuridae,Phascogale,Vulnerable,1
+Theria,Dasyuromorphia,Dasyuridae,Phascolosorex,Least concern,2
+Theria,Dasyuromorphia,Dasyuridae,Planigale,Least concern,7
+Theria,Dasyuromorphia,Dasyuridae,Planigale,Not evaluated,2
+Theria,Dasyuromorphia,Dasyuridae,Pseudantechinus,Least concern,3
+Theria,Dasyuromorphia,Dasyuridae,Pseudantechinus,Near threatened,2
+Theria,Dasyuromorphia,Dasyuridae,Sarcophilus,Endangered,1
+Theria,Dasyuromorphia,Dasyuridae,Sminthopsis,Data deficient,1
+Theria,Dasyuromorphia,Dasyuridae,Sminthopsis,Least concern,12
+Theria,Dasyuromorphia,Dasyuridae,Sminthopsis,Near threatened,2
+Theria,Dasyuromorphia,Dasyuridae,Sminthopsis,Not evaluated,3
+Theria,Dasyuromorphia,Dasyuridae,Sminthopsis,Vulnerable,2
+Theria,Dasyuromorphia,Myrmecobiidae,Myrmecobius,Endangered,1
+Theria,Dasyuromorphia,Thylacinidae,Thylacinus,Extinct,1
+Theria,Dermoptera,Cynocephalidae,Cynocephalus,Least concern,1
+Theria,Dermoptera,Cynocephalidae,Galeopterus,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Caluromys,Least concern,3
+Theria,Didelphimorphia,Didelphidae,Caluromysiops,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Chacodelphys,Near threatened,1
+Theria,Didelphimorphia,Didelphidae,Chironectes,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Cryptonanus,Data deficient,3
+Theria,Didelphimorphia,Didelphidae,Cryptonanus,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Didelphis,Least concern,6
+Theria,Didelphimorphia,Didelphidae,Didelphis,Not evaluated,1
+Theria,Didelphimorphia,Didelphidae,Glironia,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Gracilinanus,Data deficient,1
+Theria,Didelphimorphia,Didelphidae,Gracilinanus,Least concern,5
+Theria,Didelphimorphia,Didelphidae,Gracilinanus,Not evaluated,1
+Theria,Didelphimorphia,Didelphidae,Hyladelphys,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Lestodelphys,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Lutreolina,Least concern,2
+Theria,Didelphimorphia,Didelphidae,Marmosa,Data deficient,3
+Theria,Didelphimorphia,Didelphidae,Marmosa,Least concern,9
+Theria,Didelphimorphia,Didelphidae,Marmosa,Near threatened,1
+Theria,Didelphimorphia,Didelphidae,Marmosa,Not evaluated,13
+Theria,Didelphimorphia,Didelphidae,Marmosa,Vulnerable,1
+Theria,Didelphimorphia,Didelphidae,Marmosops,Critically endangered,1
+Theria,Didelphimorphia,Didelphidae,Marmosops,Data deficient,2
+Theria,Didelphimorphia,Didelphidae,Marmosops,Least concern,9
+Theria,Didelphimorphia,Didelphidae,Marmosops,Not evaluated,7
+Theria,Didelphimorphia,Didelphidae,Marmosops,Vulnerable,2
+Theria,Didelphimorphia,Didelphidae,Metachirus,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Metachirus,Not evaluated,2
+Theria,Didelphimorphia,Didelphidae,Monodelphis,Critically endangered,1
+Theria,Didelphimorphia,Didelphidae,Monodelphis,Data deficient,2
+Theria,Didelphimorphia,Didelphidae,Monodelphis,Least concern,13
+Theria,Didelphimorphia,Didelphidae,Monodelphis,Not evaluated,8
+Theria,Didelphimorphia,Didelphidae,Monodelphis,Vulnerable,1
+Theria,Didelphimorphia,Didelphidae,Philander,Least concern,5
+Theria,Didelphimorphia,Didelphidae,Philander,Not evaluated,5
+Theria,Didelphimorphia,Didelphidae,Thylamys,Data deficient,2
+Theria,Didelphimorphia,Didelphidae,Thylamys,Least concern,5
+Theria,Didelphimorphia,Didelphidae,Thylamys,Near threatened,2
+Theria,Didelphimorphia,Didelphidae,Thylamys,Not evaluated,2
+Theria,Didelphimorphia,Didelphidae,Thylamys,Vulnerable,1
+Theria,Didelphimorphia,Didelphidae,Tlacuatzin,Least concern,1
+Theria,Didelphimorphia,Didelphidae,Tlacuatzin,Not evaluated,4
+Theria,Diprotodontia,Acrobatidae,Acrobates,Least concern,1
+Theria,Diprotodontia,Acrobatidae,Acrobates,Not evaluated,1
+Theria,Diprotodontia,Acrobatidae,Distoechurus,Least concern,1
+Theria,Diprotodontia,Burramyidae,Burramys,Critically endangered,1
+Theria,Diprotodontia,Burramyidae,Cercartetus,Least concern,4
+Theria,Diprotodontia,Hypsiprymnodontidae,Hypsiprymnodon,Least concern,1
+Theria,Diprotodontia,Macropodidae,Dendrolagus,Critically endangered,3
+Theria,Diprotodontia,Macropodidae,Dendrolagus,Endangered,4
+Theria,Diprotodontia,Macropodidae,Dendrolagus,Near threatened,2
+Theria,Diprotodontia,Macropodidae,Dendrolagus,Vulnerable,5
+Theria,Diprotodontia,Macropodidae,Dorcopsis,Critically endangered,1
+Theria,Diprotodontia,Macropodidae,Dorcopsis,Least concern,3
+Theria,Diprotodontia,Macropodidae,Dorcopsis,Near threatened,1
+Theria,Diprotodontia,Macropodidae,Dorcopsis,Not evaluated,1
+Theria,Diprotodontia,Macropodidae,Dorcopsis,Vulnerable,1
+Theria,Diprotodontia,Macropodidae,Lagorchestes,Extinct,2
+Theria,Diprotodontia,Macropodidae,Lagorchestes,Least concern,1
+Theria,Diprotodontia,Macropodidae,Lagorchestes,Near threatened,1
+Theria,Diprotodontia,Macropodidae,Lagostrophus,Vulnerable,1
+Theria,Diprotodontia,Macropodidae,Macropus,Least concern,2
+Theria,Diprotodontia,Macropodidae,Notamacropus,Extinct,1
+Theria,Diprotodontia,Macropodidae,Notamacropus,Least concern,6
+Theria,Diprotodontia,Macropodidae,Notamacropus,Vulnerable,1
+Theria,Diprotodontia,Macropodidae,Onychogalea,Extinct,1
+Theria,Diprotodontia,Macropodidae,Onychogalea,Least concern,1
+Theria,Diprotodontia,Macropodidae,Onychogalea,Vulnerable,1
+Theria,Diprotodontia,Macropodidae,Osphranter,Least concern,3
+Theria,Diprotodontia,Macropodidae,Osphranter,Near threatened,1
+Theria,Diprotodontia,Macropodidae,Petrogale,Endangered,3
+Theria,Diprotodontia,Macropodidae,Petrogale,Least concern,6
+Theria,Diprotodontia,Macropodidae,Petrogale,Near threatened,5
+Theria,Diprotodontia,Macropodidae,Petrogale,Vulnerable,3
+Theria,Diprotodontia,Macropodidae,Setonix,Vulnerable,1
+Theria,Diprotodontia,Macropodidae,Thylogale,Endangered,1
+Theria,Diprotodontia,Macropodidae,Thylogale,Least concern,3
+Theria,Diprotodontia,Macropodidae,Thylogale,Vulnerable,2
+Theria,Diprotodontia,Macropodidae,Wallabia,Least concern,1
+Theria,Diprotodontia,Petauridae,Dactylonax,Least concern,1
+Theria,Diprotodontia,Petauridae,Dactylonax,Not evaluated,2
+Theria,Diprotodontia,Petauridae,Dactylopsila,Endangered,1
+Theria,Diprotodontia,Petauridae,Dactylopsila,Least concern,2
+Theria,Diprotodontia,Petauridae,Gymnobelideus,Critically endangered,1
+Theria,Diprotodontia,Petauridae,Petaurus,Critically endangered,1
+Theria,Diprotodontia,Petauridae,Petaurus,Endangered,1
+Theria,Diprotodontia,Petauridae,Petaurus,Least concern,3
+Theria,Diprotodontia,Petauridae,Petaurus,Not evaluated,3
+Theria,Diprotodontia,Petauridae,Petaurus,Vulnerable,1
+Theria,Diprotodontia,Phalangeridae,Ailurops,Critically endangered,1
+Theria,Diprotodontia,Phalangeridae,Ailurops,Not evaluated,1
+Theria,Diprotodontia,Phalangeridae,Ailurops,Vulnerable,1
+Theria,Diprotodontia,Phalangeridae,Phalanger,Critically endangered,1
+Theria,Diprotodontia,Phalangeridae,Phalanger,Endangered,2
+Theria,Diprotodontia,Phalangeridae,Phalanger,Least concern,10
+Theria,Diprotodontia,Phalangeridae,Phalanger,Not evaluated,1
+Theria,Diprotodontia,Phalangeridae,Phalanger,Vulnerable,1
+Theria,Diprotodontia,Phalangeridae,Spilocuscus,Critically endangered,2
+Theria,Diprotodontia,Phalangeridae,Spilocuscus,Least concern,1
+Theria,Diprotodontia,Phalangeridae,Spilocuscus,Near threatened,1
+Theria,Diprotodontia,Phalangeridae,Spilocuscus,Not evaluated,1
+Theria,Diprotodontia,Phalangeridae,Spilocuscus,Vulnerable,1
+Theria,Diprotodontia,Phalangeridae,Strigocuscus,Near threatened,1
+Theria,Diprotodontia,Phalangeridae,Strigocuscus,Not evaluated,1
+Theria,Diprotodontia,Phalangeridae,Trichosurus,Least concern,3
+Theria,Diprotodontia,Phalangeridae,Trichosurus,Not evaluated,1
+Theria,Diprotodontia,Phalangeridae,Wyulda,Near threatened,1
+Theria,Diprotodontia,Phascolarctidae,Phascolarctos,Vulnerable,1
+Theria,Diprotodontia,Potoroidae,Aepyprymnus,Least concern,1
+Theria,Diprotodontia,Potoroidae,Bettongia,,1
+Theria,Diprotodontia,Potoroidae,Bettongia,Endangered,1
+Theria,Diprotodontia,Potoroidae,Bettongia,Extinct,2
+Theria,Diprotodontia,Potoroidae,Bettongia,Near threatened,2
+Theria,Diprotodontia,Potoroidae,Bettongia,Not evaluated,2
+Theria,Diprotodontia,Potoroidae,Caloprymnus,Extinct,1
+Theria,Diprotodontia,Potoroidae,Potorous,Critically endangered,1
+Theria,Diprotodontia,Potoroidae,Potorous,Extinct,1
+Theria,Diprotodontia,Potoroidae,Potorous,Near threatened,1
+Theria,Diprotodontia,Potoroidae,Potorous,Vulnerable,1
+Theria,Diprotodontia,Pseudocheiridae,Hemibelideus,Near threatened,1
+Theria,Diprotodontia,Pseudocheiridae,Petauroides,Endangered,1
+Theria,Diprotodontia,Pseudocheiridae,Petauroides,Not evaluated,2
+Theria,Diprotodontia,Pseudocheiridae,Pseudocheirus,Critically endangered,1
+Theria,Diprotodontia,Pseudocheiridae,Pseudocheirus,Least concern,1
+Theria,Diprotodontia,Pseudocheiridae,Pseudochirops,Least concern,2
+Theria,Diprotodontia,Pseudocheiridae,Pseudochirops,Near threatened,3
+Theria,Diprotodontia,Pseudocheiridae,Pseudochirops,Vulnerable,1
+Theria,Diprotodontia,Pseudocheiridae,Pseudochirulus,Least concern,6
+Theria,Diprotodontia,Pseudocheiridae,Pseudochirulus,Near threatened,1
+Theria,Diprotodontia,Pseudocheiridae,Pseudochirulus,Vulnerable,1
+Theria,Diprotodontia,Pseudocheiridae,Tous,Not evaluated,1
+Theria,Diprotodontia,Tarsipedidae,Tarsipes,Least concern,1
+Theria,Diprotodontia,Vombatidae,Lasiorhinus,Critically endangered,1
+Theria,Diprotodontia,Vombatidae,Lasiorhinus,Least concern,1
+Theria,Diprotodontia,Vombatidae,Vombatus,Least concern,1
+Theria,Eulipotyphla,Erinaceidae,Atelerix,Least concern,4
+Theria,Eulipotyphla,Erinaceidae,Echinosorex,Least concern,1
+Theria,Eulipotyphla,Erinaceidae,Erinaceus,Least concern,3
+Theria,Eulipotyphla,Erinaceidae,Erinaceus,Near threatened,1
+Theria,Eulipotyphla,Erinaceidae,Hemiechinus,Least concern,2
+Theria,Eulipotyphla,Erinaceidae,Hylomys,Least concern,1
+Theria,Eulipotyphla,Erinaceidae,Hylomys,Not evaluated,5
+Theria,Eulipotyphla,Erinaceidae,Hylomys,Vulnerable,1
+Theria,Eulipotyphla,Erinaceidae,Mesechinus,Least concern,2
+Theria,Eulipotyphla,Erinaceidae,Mesechinus,Not evaluated,3
+Theria,Eulipotyphla,Erinaceidae,Neohylomys,Endangered,1
+Theria,Eulipotyphla,Erinaceidae,Neohylomys,Near threatened,1
+Theria,Eulipotyphla,Erinaceidae,Neotetracus,Least concern,1
+Theria,Eulipotyphla,Erinaceidae,Otohylomys,Data deficient,1
+Theria,Eulipotyphla,Erinaceidae,Paraechinus,Least concern,4
+Theria,Eulipotyphla,Erinaceidae,Podogymnura,Endangered,1
+Theria,Eulipotyphla,Erinaceidae,Podogymnura,Least concern,1
+Theria,Eulipotyphla,Erinaceidae,Podogymnura,Not evaluated,2
+Theria,Eulipotyphla,Nesophontidae,Nesophontes,Extinct,6
+Theria,Eulipotyphla,Nesophontidae,Nesophontes,Not evaluated,2
+Theria,Eulipotyphla,Solenodontidae,Atopogale,Endangered,1
+Theria,Eulipotyphla,Solenodontidae,Atopogale,Not evaluated,1
+Theria,Eulipotyphla,Solenodontidae,Solenodon,Extinct,1
+Theria,Eulipotyphla,Solenodontidae,Solenodon,Least concern,1
+Theria,Eulipotyphla,Soricidae,Anourosorex,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Anourosorex,Least concern,3
+Theria,Eulipotyphla,Soricidae,Blarina,Least concern,3
+Theria,Eulipotyphla,Soricidae,Blarina,Not evaluated,2
+Theria,Eulipotyphla,Soricidae,Blarinella,Least concern,1
+Theria,Eulipotyphla,Soricidae,Blarinella,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Chimarrogale,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Chimarrogale,Endangered,1
+Theria,Eulipotyphla,Soricidae,Chimarrogale,Least concern,3
+Theria,Eulipotyphla,Soricidae,Chimarrogale,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Chimarrogale,Not evaluated,2
+Theria,Eulipotyphla,Soricidae,Chodsigoa,Data deficient,4
+Theria,Eulipotyphla,Soricidae,Chodsigoa,Least concern,2
+Theria,Eulipotyphla,Soricidae,Chodsigoa,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Chodsigoa,Not evaluated,3
+Theria,Eulipotyphla,Soricidae,Congosorex,Critically endangered,1
+Theria,Eulipotyphla,Soricidae,Congosorex,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Congosorex,Least concern,1
+Theria,Eulipotyphla,Soricidae,Crocidura,Critically endangered,4
+Theria,Eulipotyphla,Soricidae,Crocidura,Data deficient,44
+Theria,Eulipotyphla,Soricidae,Crocidura,Endangered,17
+Theria,Eulipotyphla,Soricidae,Crocidura,Extinct,1
+Theria,Eulipotyphla,Soricidae,Crocidura,Least concern,114
+Theria,Eulipotyphla,Soricidae,Crocidura,Near threatened,10
+Theria,Eulipotyphla,Soricidae,Crocidura,Not evaluated,25
+Theria,Eulipotyphla,Soricidae,Crocidura,Vulnerable,16
+Theria,Eulipotyphla,Soricidae,Cryptotis,Critically endangered,1
+Theria,Eulipotyphla,Soricidae,Cryptotis,Data deficient,16
+Theria,Eulipotyphla,Soricidae,Cryptotis,Endangered,5
+Theria,Eulipotyphla,Soricidae,Cryptotis,Least concern,15
+Theria,Eulipotyphla,Soricidae,Cryptotis,Not evaluated,15
+Theria,Eulipotyphla,Soricidae,Cryptotis,Vulnerable,3
+Theria,Eulipotyphla,Soricidae,Diplomesodon,Least concern,1
+Theria,Eulipotyphla,Soricidae,Diplomesodon,Not evaluated,1
+Theria,Eulipotyphla,Soricidae,Episoriculus,Least concern,3
+Theria,Eulipotyphla,Soricidae,Episoriculus,Not evaluated,3
+Theria,Eulipotyphla,Soricidae,Feroculus,Endangered,1
+Theria,Eulipotyphla,Soricidae,Megasorex,Least concern,1
+Theria,Eulipotyphla,Soricidae,Myosorex,Critically endangered,1
+Theria,Eulipotyphla,Soricidae,Myosorex,Data deficient,2
+Theria,Eulipotyphla,Soricidae,Myosorex,Endangered,7
+Theria,Eulipotyphla,Soricidae,Myosorex,Least concern,4
+Theria,Eulipotyphla,Soricidae,Myosorex,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Myosorex,Vulnerable,4
+Theria,Eulipotyphla,Soricidae,Nagasorex,Not evaluated,1
+Theria,Eulipotyphla,Soricidae,Nectogale,Least concern,1
+Theria,Eulipotyphla,Soricidae,Nectogale,Not evaluated,1
+Theria,Eulipotyphla,Soricidae,Neomys,Least concern,4
+Theria,Eulipotyphla,Soricidae,Notiosorex,Least concern,3
+Theria,Eulipotyphla,Soricidae,Notiosorex,Not evaluated,2
+Theria,Eulipotyphla,Soricidae,Notiosorex,Vulnerable,1
+Theria,Eulipotyphla,Soricidae,Palawanosorex,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Palawanosorex,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Parablarinella,Least concern,1
+Theria,Eulipotyphla,Soricidae,Parablarinella,Not evaluated,1
+Theria,Eulipotyphla,Soricidae,Paracrocidura,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Paracrocidura,Least concern,2
+Theria,Eulipotyphla,Soricidae,Pseudosoriculus,Least concern,1
+Theria,Eulipotyphla,Soricidae,Ruwenzorisorex,Vulnerable,1
+Theria,Eulipotyphla,Soricidae,Scutisorex,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Scutisorex,Least concern,1
+Theria,Eulipotyphla,Soricidae,Solisorex,Endangered,1
+Theria,Eulipotyphla,Soricidae,Sorex,Critically endangered,2
+Theria,Eulipotyphla,Soricidae,Sorex,Data deficient,9
+Theria,Eulipotyphla,Soricidae,Sorex,Endangered,1
+Theria,Eulipotyphla,Soricidae,Sorex,Least concern,58
+Theria,Eulipotyphla,Soricidae,Sorex,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Sorex,Not evaluated,16
+Theria,Eulipotyphla,Soricidae,Sorex,Vulnerable,2
+Theria,Eulipotyphla,Soricidae,Soriculus,Least concern,1
+Theria,Eulipotyphla,Soricidae,Soriculus,Not evaluated,5
+Theria,Eulipotyphla,Soricidae,Suncus,Data deficient,1
+Theria,Eulipotyphla,Soricidae,Suncus,Endangered,5
+Theria,Eulipotyphla,Soricidae,Suncus,Least concern,11
+Theria,Eulipotyphla,Soricidae,Suncus,Not evaluated,1
+Theria,Eulipotyphla,Soricidae,Surdisorex,Data deficient,2
+Theria,Eulipotyphla,Soricidae,Surdisorex,Least concern,1
+Theria,Eulipotyphla,Soricidae,Sylvisorex,Data deficient,5
+Theria,Eulipotyphla,Soricidae,Sylvisorex,Endangered,1
+Theria,Eulipotyphla,Soricidae,Sylvisorex,Least concern,6
+Theria,Eulipotyphla,Soricidae,Sylvisorex,Near threatened,1
+Theria,Eulipotyphla,Soricidae,Sylvisorex,Vulnerable,2
+Theria,Eulipotyphla,Talpidae,Alpiscaptulus,Not evaluated,1
+Theria,Eulipotyphla,Talpidae,Condylura,Least concern,1
+Theria,Eulipotyphla,Talpidae,Desmana,Critically endangered,1
+Theria,Eulipotyphla,Talpidae,Dymecodon,Least concern,1
+Theria,Eulipotyphla,Talpidae,Euroscaptor,Data deficient,1
+Theria,Eulipotyphla,Talpidae,Euroscaptor,Least concern,5
+Theria,Eulipotyphla,Talpidae,Euroscaptor,Not evaluated,5
+Theria,Eulipotyphla,Talpidae,Galemys,Endangered,1
+Theria,Eulipotyphla,Talpidae,Mogera,Endangered,1
+Theria,Eulipotyphla,Talpidae,Mogera,Least concern,4
+Theria,Eulipotyphla,Talpidae,Mogera,Near threatened,1
+Theria,Eulipotyphla,Talpidae,Mogera,Not evaluated,3
+Theria,Eulipotyphla,Talpidae,Mogera,Vulnerable,1
+Theria,Eulipotyphla,Talpidae,Neurotrichus,Least concern,1
+Theria,Eulipotyphla,Talpidae,Oreoscaptor,Least concern,1
+Theria,Eulipotyphla,Talpidae,Parascalops,Least concern,1
+Theria,Eulipotyphla,Talpidae,Parascaptor,Least concern,1
+Theria,Eulipotyphla,Talpidae,Scalopus,Least concern,1
+Theria,Eulipotyphla,Talpidae,Scapanulus,Least concern,1
+Theria,Eulipotyphla,Talpidae,Scapanus,Least concern,3
+Theria,Eulipotyphla,Talpidae,Scapanus,Not evaluated,2
+Theria,Eulipotyphla,Talpidae,Scaptochirus,Least concern,1
+Theria,Eulipotyphla,Talpidae,Scaptonyx,Least concern,1
+Theria,Eulipotyphla,Talpidae,Scaptonyx,Not evaluated,2
+Theria,Eulipotyphla,Talpidae,Talpa,Data deficient,1
+Theria,Eulipotyphla,Talpidae,Talpa,Least concern,12
+Theria,Eulipotyphla,Talpidae,Talpa,Not evaluated,3
+Theria,Eulipotyphla,Talpidae,Uropsilus,Data deficient,2
+Theria,Eulipotyphla,Talpidae,Uropsilus,Least concern,2
+Theria,Eulipotyphla,Talpidae,Uropsilus,Not evaluated,13
+Theria,Eulipotyphla,Talpidae,Urotrichus,Least concern,1
+Theria,Hyracoidea,Procaviidae,Dendrohyrax,Least concern,2
+Theria,Hyracoidea,Procaviidae,Dendrohyrax,Near threatened,1
+Theria,Hyracoidea,Procaviidae,Dendrohyrax,Not evaluated,1
+Theria,Hyracoidea,Procaviidae,Heterohyrax,Least concern,1
+Theria,Hyracoidea,Procaviidae,Procavia,Least concern,1
+Theria,Lagomorpha,Leporidae,Bunolagus,Critically endangered,1
+Theria,Lagomorpha,Leporidae,Caprolagus,Endangered,1
+Theria,Lagomorpha,Leporidae,Lepus,Endangered,2
+Theria,Lagomorpha,Leporidae,Lepus,Least concern,25
+Theria,Lagomorpha,Leporidae,Lepus,Near threatened,1
+Theria,Lagomorpha,Leporidae,Lepus,Not evaluated,4
+Theria,Lagomorpha,Leporidae,Lepus,Vulnerable,3
+Theria,Lagomorpha,Leporidae,Nesolagus,Data deficient,1
+Theria,Lagomorpha,Leporidae,Nesolagus,Endangered,1
+Theria,Lagomorpha,Leporidae,Oryctolagus,Endangered,1
+Theria,Lagomorpha,Leporidae,Oryctolagus,Not evaluated,1
+Theria,Lagomorpha,Leporidae,Pentalagus,Endangered,1
+Theria,Lagomorpha,Leporidae,Poelagus,Least concern,1
+Theria,Lagomorpha,Leporidae,Pronolagus,Least concern,4
+Theria,Lagomorpha,Leporidae,Romerolagus,Endangered,1
+Theria,Lagomorpha,Leporidae,Sylvilagus,Data deficient,4
+Theria,Lagomorpha,Leporidae,Sylvilagus,Endangered,2
+Theria,Lagomorpha,Leporidae,Sylvilagus,Least concern,9
+Theria,Lagomorpha,Leporidae,Sylvilagus,Near threatened,1
+Theria,Lagomorpha,Leporidae,Sylvilagus,Not evaluated,11
+Theria,Lagomorpha,Leporidae,Sylvilagus,Vulnerable,3
+Theria,Lagomorpha,Ochotonidae,Ochotona,Data deficient,1
+Theria,Lagomorpha,Ochotonidae,Ochotona,Endangered,4
+Theria,Lagomorpha,Ochotonidae,Ochotona,Least concern,23
+Theria,Lagomorpha,Ochotonidae,Ochotona,Not evaluated,8
+Theria,Lagomorpha,Prolagidae,Prolagus,Extinct,1
+Theria,Macroscelidea,Macroscelididae,Elephantulus,Data deficient,3
+Theria,Macroscelidea,Macroscelididae,Elephantulus,Least concern,5
+Theria,Macroscelidea,Macroscelididae,Galegeeska,Data deficient,1
+Theria,Macroscelidea,Macroscelididae,Galegeeska,Least concern,1
+Theria,Macroscelidea,Macroscelididae,Macroscelides,Least concern,3
+Theria,Macroscelidea,Macroscelididae,Petrodromus,Least concern,1
+Theria,Macroscelidea,Macroscelididae,Petrosaltator,Least concern,1
+Theria,Macroscelidea,Macroscelididae,Rhynchocyon,Endangered,1
+Theria,Macroscelidea,Macroscelididae,Rhynchocyon,Least concern,2
+Theria,Macroscelidea,Macroscelididae,Rhynchocyon,Not evaluated,1
+Theria,Macroscelidea,Macroscelididae,Rhynchocyon,Vulnerable,1
+Theria,Microbiotheria,Microbiotheriidae,Dromiciops,Near threatened,2
+Theria,Notoryctemorphia,Notoryctidae,Notoryctes,Least concern,2
+Theria,Paucituberculata,Caenolestidae,Caenolestes,Least concern,1
+Theria,Paucituberculata,Caenolestidae,Caenolestes,Near threatened,1
+Theria,Paucituberculata,Caenolestidae,Caenolestes,Vulnerable,3
+Theria,Paucituberculata,Caenolestidae,Lestoros,Least concern,1
+Theria,Paucituberculata,Caenolestidae,Rhyncholestes,Near threatened,1
+Theria,Peramelemorphia,Chaeropodidae,Chaeropus,Extinct,2
+Theria,Peramelemorphia,Peramelidae,Echymipera,Data deficient,1
+Theria,Peramelemorphia,Peramelidae,Echymipera,Endangered,1
+Theria,Peramelemorphia,Peramelidae,Echymipera,Least concern,3
+Theria,Peramelemorphia,Peramelidae,Isoodon,Least concern,3
+Theria,Peramelemorphia,Peramelidae,Isoodon,Not evaluated,2
+Theria,Peramelemorphia,Peramelidae,Microperoryctes,Least concern,2
+Theria,Peramelemorphia,Peramelidae,Microperoryctes,Not evaluated,1
+Theria,Peramelemorphia,Peramelidae,Microperoryctes,Vulnerable,2
+Theria,Peramelemorphia,Peramelidae,Perameles,Extinct,5
+Theria,Peramelemorphia,Peramelidae,Perameles,Least concern,1
+Theria,Peramelemorphia,Peramelidae,Perameles,Not evaluated,1
+Theria,Peramelemorphia,Peramelidae,Perameles,Vulnerable,2
+Theria,Peramelemorphia,Peramelidae,Peroryctes,Endangered,1
+Theria,Peramelemorphia,Peramelidae,Peroryctes,Least concern,1
+Theria,Peramelemorphia,Peramelidae,Peroryctes,Not evaluated,1
+Theria,Peramelemorphia,Peramelidae,Rhynchomeles,Endangered,1
+Theria,Peramelemorphia,Thylacomyidae,Macrotis,Extinct,1
+Theria,Peramelemorphia,Thylacomyidae,Macrotis,Vulnerable,1
+Theria,Perissodactyla,Equidae,Equus,Critically endangered,1
+Theria,Perissodactyla,Equidae,Equus,Endangered,2
+Theria,Perissodactyla,Equidae,Equus,Least concern,1
+Theria,Perissodactyla,Equidae,Equus,Near threatened,2
+Theria,Perissodactyla,Equidae,Equus,Not evaluated,2
+Theria,Perissodactyla,Equidae,Equus,Vulnerable,1
+Theria,Perissodactyla,Rhinocerotidae,Ceratotherium,Near threatened,1
+Theria,Perissodactyla,Rhinocerotidae,Dicerorhinus,Critically endangered,1
+Theria,Perissodactyla,Rhinocerotidae,Diceros,Critically endangered,1
+Theria,Perissodactyla,Rhinocerotidae,Rhinoceros,Critically endangered,1
+Theria,Perissodactyla,Rhinocerotidae,Rhinoceros,Vulnerable,1
+Theria,Perissodactyla,Tapiridae,Tapirus,Endangered,3
+Theria,Perissodactyla,Tapiridae,Tapirus,Vulnerable,1
+Theria,Pholidota,Manidae,Manis,Critically endangered,3
+Theria,Pholidota,Manidae,Manis,Endangered,1
+Theria,Pholidota,Manidae,Manis,Not evaluated,1
+Theria,Pholidota,Manidae,Phataginus,Endangered,1
+Theria,Pholidota,Manidae,Phataginus,Vulnerable,1
+Theria,Pholidota,Manidae,Smutsia,Endangered,1
+Theria,Pholidota,Manidae,Smutsia,Vulnerable,1
+Theria,Pilosa,Bradypodidae,Bradypus,Critically endangered,1
+Theria,Pilosa,Bradypodidae,Bradypus,Endangered,2
+Theria,Pilosa,Bradypodidae,Bradypus,Least concern,2
+Theria,Pilosa,Choloepodidae,Choloepus,Least concern,2
+Theria,Pilosa,Cyclopedidae,Cyclopes,Data deficient,3
+Theria,Pilosa,Cyclopedidae,Cyclopes,Least concern,4
+Theria,Pilosa,Myrmecophagidae,Myrmecophaga,Vulnerable,1
+Theria,Pilosa,Myrmecophagidae,Tamandua,Least concern,2
+Theria,Primates,Aotidae,Aotus,Endangered,1
+Theria,Primates,Aotidae,Aotus,Least concern,4
+Theria,Primates,Aotidae,Aotus,Near threatened,1
+Theria,Primates,Aotidae,Aotus,Vulnerable,4
+Theria,Primates,Archaeolemuridae,Archaeolemur,Not evaluated,1
+Theria,Primates,Atelidae,Alouatta,Endangered,2
+Theria,Primates,Atelidae,Alouatta,Least concern,4
+Theria,Primates,Atelidae,Alouatta,Near threatened,2
+Theria,Primates,Atelidae,Alouatta,Vulnerable,4
+Theria,Primates,Atelidae,Ateles,Critically endangered,1
+Theria,Primates,Atelidae,Ateles,Endangered,5
+Theria,Primates,Atelidae,Ateles,Vulnerable,1
+Theria,Primates,Atelidae,Brachyteles,Critically endangered,2
+Theria,Primates,Atelidae,Lagothrix,Critically endangered,1
+Theria,Primates,Atelidae,Lagothrix,Vulnerable,1
+Theria,Primates,Callitrichidae,Callimico,Vulnerable,1
+Theria,Primates,Callitrichidae,Callithrix,Critically endangered,1
+Theria,Primates,Callitrichidae,Callithrix,Endangered,1
+Theria,Primates,Callitrichidae,Callithrix,Least concern,3
+Theria,Primates,Callitrichidae,Callithrix,Vulnerable,1
+Theria,Primates,Callitrichidae,Cebuella,Vulnerable,2
+Theria,Primates,Callitrichidae,Leontopithecus,Endangered,4
+Theria,Primates,Callitrichidae,Mico,Endangered,1
+Theria,Primates,Callitrichidae,Mico,Least concern,9
+Theria,Primates,Callitrichidae,Mico,Near threatened,3
+Theria,Primates,Callitrichidae,Mico,Vulnerable,3
+Theria,Primates,Callitrichidae,Saguinus,Critically endangered,2
+Theria,Primates,Callitrichidae,Saguinus,Least concern,14
+Theria,Primates,Callitrichidae,Saguinus,Near threatened,4
+Theria,Primates,Callitrichidae,Saguinus,Not evaluated,2
+Theria,Primates,Callitrichidae,Saguinus,Vulnerable,3
+Theria,Primates,Cebidae,Cebus,Critically endangered,1
+Theria,Primates,Cebidae,Cebus,Least concern,2
+Theria,Primates,Cebidae,Cebus,Vulnerable,1
+Theria,Primates,Cebidae,Saimiri,Endangered,2
+Theria,Primates,Cebidae,Saimiri,Least concern,4
+Theria,Primates,Cebidae,Saimiri,Near threatened,1
+Theria,Primates,Cebidae,Saimiri,Not evaluated,1
+Theria,Primates,Cebidae,Sapajus,Critically endangered,1
+Theria,Primates,Cebidae,Sapajus,Endangered,2
+Theria,Primates,Cebidae,Sapajus,Least concern,1
+Theria,Primates,Cebidae,Sapajus,Near threatened,2
+Theria,Primates,Cebidae,Sapajus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Allenopithecus,Least concern,1
+Theria,Primates,Cercopithecidae,Allochrocebus,Endangered,1
+Theria,Primates,Cercopithecidae,Allochrocebus,Near threatened,1
+Theria,Primates,Cercopithecidae,Allochrocebus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Cercocebus,Critically endangered,1
+Theria,Primates,Cercopithecidae,Cercocebus,Endangered,4
+Theria,Primates,Cercopithecidae,Cercocebus,Least concern,1
+Theria,Primates,Cercopithecidae,Cercocebus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Cercopithecus,Critically endangered,1
+Theria,Primates,Cercopithecidae,Cercopithecus,Endangered,3
+Theria,Primates,Cercopithecidae,Cercopithecus,Least concern,5
+Theria,Primates,Cercopithecidae,Cercopithecus,Near threatened,6
+Theria,Primates,Cercopithecidae,Cercopithecus,Vulnerable,4
+Theria,Primates,Cercopithecidae,Chlorocebus,Endangered,1
+Theria,Primates,Cercopithecidae,Chlorocebus,Least concern,5
+Theria,Primates,Cercopithecidae,Chlorocebus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Colobus,Critically endangered,1
+Theria,Primates,Cercopithecidae,Colobus,Endangered,1
+Theria,Primates,Cercopithecidae,Colobus,Least concern,1
+Theria,Primates,Cercopithecidae,Colobus,Not evaluated,1
+Theria,Primates,Cercopithecidae,Colobus,Vulnerable,2
+Theria,Primates,Cercopithecidae,Erythrocebus,Critically endangered,1
+Theria,Primates,Cercopithecidae,Erythrocebus,Data deficient,1
+Theria,Primates,Cercopithecidae,Erythrocebus,Near threatened,1
+Theria,Primates,Cercopithecidae,Lophocebus,Not evaluated,4
+Theria,Primates,Cercopithecidae,Lophocebus,Vulnerable,2
+Theria,Primates,Cercopithecidae,Macaca,Critically endangered,2
+Theria,Primates,Cercopithecidae,Macaca,Endangered,9
+Theria,Primates,Cercopithecidae,Macaca,Least concern,3
+Theria,Primates,Cercopithecidae,Macaca,Near threatened,2
+Theria,Primates,Cercopithecidae,Macaca,Not evaluated,1
+Theria,Primates,Cercopithecidae,Macaca,Vulnerable,8
+Theria,Primates,Cercopithecidae,Mandrillus,Endangered,1
+Theria,Primates,Cercopithecidae,Mandrillus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Miopithecus,Near threatened,1
+Theria,Primates,Cercopithecidae,Miopithecus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Nasalis,Endangered,1
+Theria,Primates,Cercopithecidae,Papio,Least concern,5
+Theria,Primates,Cercopithecidae,Papio,Near threatened,1
+Theria,Primates,Cercopithecidae,Piliocolobus,Critically endangered,5
+Theria,Primates,Cercopithecidae,Piliocolobus,Endangered,7
+Theria,Primates,Cercopithecidae,Piliocolobus,Vulnerable,4
+Theria,Primates,Cercopithecidae,Presbytis,Critically endangered,4
+Theria,Primates,Cercopithecidae,Presbytis,Data deficient,1
+Theria,Primates,Cercopithecidae,Presbytis,Endangered,5
+Theria,Primates,Cercopithecidae,Presbytis,Near threatened,2
+Theria,Primates,Cercopithecidae,Presbytis,Vulnerable,8
+Theria,Primates,Cercopithecidae,Procolobus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Pygathrix,Critically endangered,3
+Theria,Primates,Cercopithecidae,Rhinopithecus,Critically endangered,3
+Theria,Primates,Cercopithecidae,Rhinopithecus,Endangered,2
+Theria,Primates,Cercopithecidae,Rungwecebus,Endangered,1
+Theria,Primates,Cercopithecidae,Semnopithecus,Endangered,2
+Theria,Primates,Cercopithecidae,Semnopithecus,Least concern,3
+Theria,Primates,Cercopithecidae,Semnopithecus,Near threatened,2
+Theria,Primates,Cercopithecidae,Semnopithecus,Vulnerable,1
+Theria,Primates,Cercopithecidae,Simias,Critically endangered,1
+Theria,Primates,Cercopithecidae,Theropithecus,Least concern,1
+Theria,Primates,Cercopithecidae,Trachypithecus,Critically endangered,4
+Theria,Primates,Cercopithecidae,Trachypithecus,Endangered,10
+Theria,Primates,Cercopithecidae,Trachypithecus,Near threatened,1
+Theria,Primates,Cercopithecidae,Trachypithecus,Not evaluated,2
+Theria,Primates,Cercopithecidae,Trachypithecus,Vulnerable,5
+Theria,Primates,Cheirogaleidae,Allocebus,Endangered,1
+Theria,Primates,Cheirogaleidae,Cheirogaleus,Critically endangered,1
+Theria,Primates,Cheirogaleidae,Cheirogaleus,Data deficient,1
+Theria,Primates,Cheirogaleidae,Cheirogaleus,Endangered,4
+Theria,Primates,Cheirogaleidae,Cheirogaleus,Not evaluated,1
+Theria,Primates,Cheirogaleidae,Cheirogaleus,Vulnerable,3
+Theria,Primates,Cheirogaleidae,Microcebus,Critically endangered,2
+Theria,Primates,Cheirogaleidae,Microcebus,Endangered,8
+Theria,Primates,Cheirogaleidae,Microcebus,Least concern,2
+Theria,Primates,Cheirogaleidae,Microcebus,Near threatened,1
+Theria,Primates,Cheirogaleidae,Microcebus,Vulnerable,6
+Theria,Primates,Cheirogaleidae,Mirza,Endangered,1
+Theria,Primates,Cheirogaleidae,Mirza,Vulnerable,1
+Theria,Primates,Cheirogaleidae,Phaner,Endangered,4
+Theria,Primates,Daubentoniidae,Daubentonia,Endangered,1
+Theria,Primates,Galagidae,Euoticus,Least concern,1
+Theria,Primates,Galagidae,Euoticus,Near threatened,1
+Theria,Primates,Galagidae,Galago,Least concern,4
+Theria,Primates,Galagidae,Galagoides,Least concern,2
+Theria,Primates,Galagidae,Galagoides,Near threatened,1
+Theria,Primates,Galagidae,Otolemur,Least concern,2
+Theria,Primates,Galagidae,Paragalago,Endangered,1
+Theria,Primates,Galagidae,Paragalago,Least concern,2
+Theria,Primates,Galagidae,Paragalago,Near threatened,1
+Theria,Primates,Galagidae,Paragalago,Vulnerable,1
+Theria,Primates,Galagidae,Sciurocheirus,Data deficient,1
+Theria,Primates,Galagidae,Sciurocheirus,Least concern,1
+Theria,Primates,Galagidae,Sciurocheirus,Near threatened,1
+Theria,Primates,Hominidae,Gorilla,Critically endangered,2
+Theria,Primates,Hominidae,Homo,Not evaluated,1
+Theria,Primates,Hominidae,Pan,Endangered,2
+Theria,Primates,Hominidae,Pongo,Critically endangered,3
+Theria,Primates,Hylobatidae,Hoolock,Endangered,2
+Theria,Primates,Hylobatidae,Hoolock,Vulnerable,1
+Theria,Primates,Hylobatidae,Hylobates,Endangered,9
+Theria,Primates,Hylobatidae,Nomascus,Critically endangered,5
+Theria,Primates,Hylobatidae,Nomascus,Endangered,2
+Theria,Primates,Hylobatidae,Symphalangus,Endangered,1
+Theria,Primates,Indriidae,Avahi,Critically endangered,2
+Theria,Primates,Indriidae,Avahi,Endangered,3
+Theria,Primates,Indriidae,Avahi,Vulnerable,4
+Theria,Primates,Indriidae,Indri,Critically endangered,1
+Theria,Primates,Indriidae,Propithecus,Critically endangered,8
+Theria,Primates,Indriidae,Propithecus,Endangered,1
+Theria,Primates,Lemuridae,Eulemur,Critically endangered,3
+Theria,Primates,Lemuridae,Eulemur,Endangered,4
+Theria,Primates,Lemuridae,Eulemur,Vulnerable,5
+Theria,Primates,Lemuridae,Hapalemur,Critically endangered,2
+Theria,Primates,Lemuridae,Hapalemur,Vulnerable,3
+Theria,Primates,Lemuridae,Lemur,Endangered,1
+Theria,Primates,Lemuridae,Prolemur,Critically endangered,1
+Theria,Primates,Lemuridae,Varecia,Critically endangered,2
+Theria,Primates,Lepilemuridae,Lepilemur,Critically endangered,8
+Theria,Primates,Lepilemuridae,Lepilemur,Endangered,15
+Theria,Primates,Lepilemuridae,Lepilemur,Vulnerable,2
+Theria,Primates,Lorisidae,Arctocebus,Least concern,1
+Theria,Primates,Lorisidae,Arctocebus,Near threatened,1
+Theria,Primates,Lorisidae,Loris,Endangered,1
+Theria,Primates,Lorisidae,Loris,Near threatened,1
+Theria,Primates,Lorisidae,Nycticebus,Critically endangered,2
+Theria,Primates,Lorisidae,Nycticebus,Endangered,3
+Theria,Primates,Lorisidae,Nycticebus,Vulnerable,3
+Theria,Primates,Lorisidae,Perodicticus,Least concern,2
+Theria,Primates,Lorisidae,Perodicticus,Near threatened,1
+Theria,Primates,Lorisidae,Xanthonycticebus,Endangered,2
+Theria,Primates,Megaladapidae,Megaladapis,Not evaluated,1
+Theria,Primates,Palaeopropithecidae,Palaeopropithecus,Extinct,1
+Theria,Primates,Pitheciidae,Cacajao,Least concern,5
+Theria,Primates,Pitheciidae,Cacajao,Near threatened,1
+Theria,Primates,Pitheciidae,Cacajao,Vulnerable,2
+Theria,Primates,Pitheciidae,Callicebus,Critically endangered,1
+Theria,Primates,Pitheciidae,Callicebus,Endangered,1
+Theria,Primates,Pitheciidae,Callicebus,Near threatened,1
+Theria,Primates,Pitheciidae,Callicebus,Vulnerable,2
+Theria,Primates,Pitheciidae,Cheracebus,Least concern,4
+Theria,Primates,Pitheciidae,Cheracebus,Not evaluated,1
+Theria,Primates,Pitheciidae,Cheracebus,Vulnerable,1
+Theria,Primates,Pitheciidae,Chiropotes,Endangered,1
+Theria,Primates,Pitheciidae,Chiropotes,Least concern,2
+Theria,Primates,Pitheciidae,Chiropotes,Vulnerable,2
+Theria,Primates,Pitheciidae,Pithecia,Data deficient,4
+Theria,Primates,Pitheciidae,Pithecia,Least concern,7
+Theria,Primates,Pitheciidae,Pithecia,Vulnerable,1
+Theria,Primates,Pitheciidae,Plecturocebus,Critically endangered,5
+Theria,Primates,Pitheciidae,Plecturocebus,Data deficient,1
+Theria,Primates,Pitheciidae,Plecturocebus,Endangered,1
+Theria,Primates,Pitheciidae,Plecturocebus,Least concern,12
+Theria,Primates,Pitheciidae,Plecturocebus,Near threatened,1
+Theria,Primates,Pitheciidae,Plecturocebus,Vulnerable,2
+Theria,Primates,Pitheciidae,Xenothrix,Extinct,1
+Theria,Primates,Tarsiidae,Carlito,Near threatened,1
+Theria,Primates,Tarsiidae,Cephalopachus,Vulnerable,1
+Theria,Primates,Tarsiidae,Tarsius,Critically endangered,1
+Theria,Primates,Tarsiidae,Tarsius,Data deficient,1
+Theria,Primates,Tarsiidae,Tarsius,Endangered,4
+Theria,Primates,Tarsiidae,Tarsius,Vulnerable,6
+Theria,Proboscidea,Elephantidae,Elephas,Endangered,1
+Theria,Proboscidea,Elephantidae,Loxodonta,Critically endangered,1
+Theria,Proboscidea,Elephantidae,Loxodonta,Endangered,1
+Theria,Rodentia,Abrocomidae,Abrocoma,Critically endangered,1
+Theria,Rodentia,Abrocomidae,Abrocoma,Data deficient,2
+Theria,Rodentia,Abrocomidae,Abrocoma,Least concern,3
+Theria,Rodentia,Abrocomidae,Cuscomys,Data deficient,2
+Theria,Rodentia,Anomaluridae,Anomalurus,Least concern,4
+Theria,Rodentia,Anomaluridae,Idiurus,Least concern,2
+Theria,Rodentia,Aplodontiidae,Aplodontia,Least concern,1
+Theria,Rodentia,Bathyergidae,Bathyergus,Least concern,2
+Theria,Rodentia,Bathyergidae,Cryptomys,Data deficient,1
+Theria,Rodentia,Bathyergidae,Cryptomys,Least concern,3
+Theria,Rodentia,Bathyergidae,Cryptomys,Not evaluated,1
+Theria,Rodentia,Bathyergidae,Fukomys,Data deficient,4
+Theria,Rodentia,Bathyergidae,Fukomys,Endangered,1
+Theria,Rodentia,Bathyergidae,Fukomys,Least concern,7
+Theria,Rodentia,Bathyergidae,Fukomys,Not evaluated,3
+Theria,Rodentia,Bathyergidae,Fukomys,Vulnerable,1
+Theria,Rodentia,Bathyergidae,Georychus,Least concern,1
+Theria,Rodentia,Bathyergidae,Heliophobius,Least concern,1
+Theria,Rodentia,Bathyergidae,Heliophobius,Not evaluated,1
+Theria,Rodentia,Calomyscidae,Calomyscus,Data deficient,2
+Theria,Rodentia,Calomyscidae,Calomyscus,Least concern,6
+Theria,Rodentia,Calomyscidae,Calomyscus,Not evaluated,4
+Theria,Rodentia,Castoridae,Castor,Least concern,2
+Theria,Rodentia,Caviidae,Cavia,Critically endangered,1
+Theria,Rodentia,Caviidae,Cavia,Data deficient,1
+Theria,Rodentia,Caviidae,Cavia,Least concern,4
+Theria,Rodentia,Caviidae,Cavia,Not evaluated,1
+Theria,Rodentia,Caviidae,Dolichotis,Least concern,1
+Theria,Rodentia,Caviidae,Dolichotis,Near threatened,1
+Theria,Rodentia,Caviidae,Galea,Data deficient,2
+Theria,Rodentia,Caviidae,Galea,Least concern,3
+Theria,Rodentia,Caviidae,Galea,Not evaluated,1
+Theria,Rodentia,Caviidae,Hydrochoerus,Data deficient,1
+Theria,Rodentia,Caviidae,Hydrochoerus,Least concern,1
+Theria,Rodentia,Caviidae,Kerodon,Data deficient,1
+Theria,Rodentia,Caviidae,Kerodon,Least concern,1
+Theria,Rodentia,Caviidae,Microcavia,Least concern,3
+Theria,Rodentia,Caviidae,Microcavia,Not evaluated,3
+Theria,Rodentia,Chinchillidae,Chinchilla,Endangered,2
+Theria,Rodentia,Chinchillidae,Lagidium,Data deficient,2
+Theria,Rodentia,Chinchillidae,Lagidium,Least concern,1
+Theria,Rodentia,Chinchillidae,Lagidium,Not evaluated,2
+Theria,Rodentia,Chinchillidae,Lagostomus,Least concern,1
+Theria,Rodentia,Cricetidae,Abrawayaomys,Least concern,1
+Theria,Rodentia,Cricetidae,Abrothrix,Least concern,6
+Theria,Rodentia,Cricetidae,Abrothrix,Near threatened,1
+Theria,Rodentia,Cricetidae,Abrothrix,Not evaluated,3
+Theria,Rodentia,Cricetidae,Aegialomys,Least concern,1
+Theria,Rodentia,Cricetidae,Aegialomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Aegialomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Aepeomys,Least concern,1
+Theria,Rodentia,Cricetidae,Aepeomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Akodon,Data deficient,7
+Theria,Rodentia,Cricetidae,Akodon,Least concern,27
+Theria,Rodentia,Cricetidae,Akodon,Near threatened,1
+Theria,Rodentia,Cricetidae,Akodon,Not evaluated,6
+Theria,Rodentia,Cricetidae,Akodon,Vulnerable,1
+Theria,Rodentia,Cricetidae,Alexandromys,Data deficient,2
+Theria,Rodentia,Cricetidae,Alexandromys,Least concern,9
+Theria,Rodentia,Cricetidae,Alexandromys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Allocricetulus,Least concern,2
+Theria,Rodentia,Cricetidae,Alticola,Data deficient,1
+Theria,Rodentia,Cricetidae,Alticola,Endangered,1
+Theria,Rodentia,Cricetidae,Alticola,Least concern,8
+Theria,Rodentia,Cricetidae,Alticola,Near threatened,1
+Theria,Rodentia,Cricetidae,Alticola,Not evaluated,3
+Theria,Rodentia,Cricetidae,Alticola,Vulnerable,1
+Theria,Rodentia,Cricetidae,Amphinectomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Andalgalomys,Least concern,2
+Theria,Rodentia,Cricetidae,Andinomys,Least concern,1
+Theria,Rodentia,Cricetidae,Anotomys,Endangered,1
+Theria,Rodentia,Cricetidae,Anteliomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Anteliomys,Least concern,3
+Theria,Rodentia,Cricetidae,Anteliomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Anteliomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Antillomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Arborimus,Least concern,1
+Theria,Rodentia,Cricetidae,Arborimus,Near threatened,2
+Theria,Rodentia,Cricetidae,Arvicola,Least concern,1
+Theria,Rodentia,Cricetidae,Arvicola,Near threatened,2
+Theria,Rodentia,Cricetidae,Arvicola,Not evaluated,1
+Theria,Rodentia,Cricetidae,Auliscomys,Least concern,3
+Theria,Rodentia,Cricetidae,Baiomys,Least concern,2
+Theria,Rodentia,Cricetidae,Baiomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Bibimys,Least concern,2
+Theria,Rodentia,Cricetidae,Bibimys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Blarinomys,Least concern,1
+Theria,Rodentia,Cricetidae,Bramus,Least concern,2
+Theria,Rodentia,Cricetidae,Brucepattersonius,Data deficient,2
+Theria,Rodentia,Cricetidae,Brucepattersonius,Least concern,1
+Theria,Rodentia,Cricetidae,Brucepattersonius,Not evaluated,1
+Theria,Rodentia,Cricetidae,Calassomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Calomys,Least concern,13
+Theria,Rodentia,Cricetidae,Calomys,Not evaluated,6
+Theria,Rodentia,Cricetidae,Cansumys,Least concern,1
+Theria,Rodentia,Cricetidae,Caryomys,Least concern,2
+Theria,Rodentia,Cricetidae,Casiomys,Endangered,1
+Theria,Rodentia,Cricetidae,Casiomys,Least concern,4
+Theria,Rodentia,Cricetidae,Casiomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Casiomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Castoria,Least concern,1
+Theria,Rodentia,Cricetidae,Cerradomys,Least concern,4
+Theria,Rodentia,Cricetidae,Cerradomys,Not evaluated,4
+Theria,Rodentia,Cricetidae,Chelemys,Near threatened,1
+Theria,Rodentia,Cricetidae,Chibchanomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Chilomys,Least concern,1
+Theria,Rodentia,Cricetidae,Chilomys,Not evaluated,6
+Theria,Rodentia,Cricetidae,Chinchillula,Least concern,1
+Theria,Rodentia,Cricetidae,Chionomys,Least concern,3
+Theria,Rodentia,Cricetidae,Chionomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Clethrionomys,Least concern,5
+Theria,Rodentia,Cricetidae,Cordimus,Not evaluated,1
+Theria,Rodentia,Cricetidae,Craseomys,Least concern,5
+Theria,Rodentia,Cricetidae,Cricetiscus,Least concern,2
+Theria,Rodentia,Cricetidae,Cricetulus,Least concern,3
+Theria,Rodentia,Cricetidae,Cricetus,Critically endangered,1
+Theria,Rodentia,Cricetidae,Daptomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Daptomys,Least concern,1
+Theria,Rodentia,Cricetidae,Daptomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Daptomys,Vulnerable,2
+Theria,Rodentia,Cricetidae,Delomys,Least concern,2
+Theria,Rodentia,Cricetidae,Delomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Deltamys,Least concern,1
+Theria,Rodentia,Cricetidae,Deltamys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Dicrostonyx,Data deficient,1
+Theria,Rodentia,Cricetidae,Dicrostonyx,Least concern,6
+Theria,Rodentia,Cricetidae,Dinaromys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Dinaromys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Drymoreomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Eligmodontia,Least concern,4
+Theria,Rodentia,Cricetidae,Eligmodontia,Not evaluated,3
+Theria,Rodentia,Cricetidae,Ellobius,Least concern,2
+Theria,Rodentia,Cricetidae,Eolagurus,Least concern,2
+Theria,Rodentia,Cricetidae,Eothenomys,Least concern,1
+Theria,Rodentia,Cricetidae,Eothenomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Eremoryzomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Eremoryzomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Euneomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Euryoryzomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Euryoryzomys,Least concern,4
+Theria,Rodentia,Cricetidae,Euryoryzomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Euryoryzomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Galenomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Geoxus,Least concern,1
+Theria,Rodentia,Cricetidae,Geoxus,Not evaluated,2
+Theria,Rodentia,Cricetidae,Geoxus,Vulnerable,1
+Theria,Rodentia,Cricetidae,Graomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Graomys,Least concern,2
+Theria,Rodentia,Cricetidae,Gyldenstolpia,Critically endangered,1
+Theria,Rodentia,Cricetidae,Gyldenstolpia,Not evaluated,1
+Theria,Rodentia,Cricetidae,Habromys,Critically endangered,5
+Theria,Rodentia,Cricetidae,Habromys,Endangered,1
+Theria,Rodentia,Cricetidae,Habromys,Near threatened,1
+Theria,Rodentia,Cricetidae,Handleyomys,Least concern,2
+Theria,Rodentia,Cricetidae,Hodomys,Least concern,1
+Theria,Rodentia,Cricetidae,Holochilus,Least concern,3
+Theria,Rodentia,Cricetidae,Holochilus,Not evaluated,5
+Theria,Rodentia,Cricetidae,Hylaeamys,Data deficient,2
+Theria,Rodentia,Cricetidae,Hylaeamys,Least concern,3
+Theria,Rodentia,Cricetidae,Hylaeamys,Near threatened,1
+Theria,Rodentia,Cricetidae,Hylaeamys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Hyperacrius,Least concern,1
+Theria,Rodentia,Cricetidae,Hyperacrius,Near threatened,1
+Theria,Rodentia,Cricetidae,Ichthyomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Ichthyomys,Least concern,1
+Theria,Rodentia,Cricetidae,Ichthyomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Ichthyomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Incanomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Irenomys,Least concern,1
+Theria,Rodentia,Cricetidae,Isthmomys,Least concern,1
+Theria,Rodentia,Cricetidae,Isthmomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Juliomys,Least concern,1
+Theria,Rodentia,Cricetidae,Juliomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Juliomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Juscelinomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Juscelinomys,Extinct,1
+Theria,Rodentia,Cricetidae,Kunsia,Least concern,1
+Theria,Rodentia,Cricetidae,Lagurus,Least concern,1
+Theria,Rodentia,Cricetidae,Lasiopodomys,Least concern,2
+Theria,Rodentia,Cricetidae,Lemmiscus,Least concern,1
+Theria,Rodentia,Cricetidae,Lemmus,Least concern,4
+Theria,Rodentia,Cricetidae,Lemmus,Not evaluated,2
+Theria,Rodentia,Cricetidae,Lenoxus,Least concern,1
+Theria,Rodentia,Cricetidae,Loxodontomys,Least concern,1
+Theria,Rodentia,Cricetidae,Lundomys,Least concern,1
+Theria,Rodentia,Cricetidae,Megadontomys,Endangered,3
+Theria,Rodentia,Cricetidae,Megalomys,Extinct,2
+Theria,Rodentia,Cricetidae,Megalomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Megaoryzomys,Extinct,1
+Theria,Rodentia,Cricetidae,Melanomys,Critically endangered,1
+Theria,Rodentia,Cricetidae,Melanomys,Least concern,2
+Theria,Rodentia,Cricetidae,Melanomys,Not evaluated,3
+Theria,Rodentia,Cricetidae,Mesocricetus,Endangered,1
+Theria,Rodentia,Cricetidae,Mesocricetus,Least concern,1
+Theria,Rodentia,Cricetidae,Mesocricetus,Near threatened,1
+Theria,Rodentia,Cricetidae,Mesocricetus,Vulnerable,1
+Theria,Rodentia,Cricetidae,Microakodontomys,Endangered,1
+Theria,Rodentia,Cricetidae,Microryzomys,Least concern,2
+Theria,Rodentia,Cricetidae,Microtus,Data deficient,2
+Theria,Rodentia,Cricetidae,Microtus,Endangered,2
+Theria,Rodentia,Cricetidae,Microtus,Least concern,46
+Theria,Rodentia,Cricetidae,Microtus,Near threatened,3
+Theria,Rodentia,Cricetidae,Microtus,Not evaluated,6
+Theria,Rodentia,Cricetidae,Microtus,Vulnerable,1
+Theria,Rodentia,Cricetidae,Mictomicrotus,Data deficient,1
+Theria,Rodentia,Cricetidae,Mictomys,Least concern,1
+Theria,Rodentia,Cricetidae,Mindomys,Endangered,1
+Theria,Rodentia,Cricetidae,Mindomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Myopus,Least concern,1
+Theria,Rodentia,Cricetidae,Neacomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Neacomys,Least concern,7
+Theria,Rodentia,Cricetidae,Neacomys,Not evaluated,16
+Theria,Rodentia,Cricetidae,Necromys,Data deficient,1
+Theria,Rodentia,Cricetidae,Necromys,Least concern,6
+Theria,Rodentia,Cricetidae,Necromys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Nectomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Nectomys,Least concern,4
+Theria,Rodentia,Cricetidae,Nectomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Nelsonia,Endangered,1
+Theria,Rodentia,Cricetidae,Nelsonia,Least concern,1
+Theria,Rodentia,Cricetidae,Neodon,Data deficient,1
+Theria,Rodentia,Cricetidae,Neodon,Least concern,6
+Theria,Rodentia,Cricetidae,Neodon,Not evaluated,13
+Theria,Rodentia,Cricetidae,Neofiber,Least concern,1
+Theria,Rodentia,Cricetidae,Neomicroxus,Endangered,1
+Theria,Rodentia,Cricetidae,Neomicroxus,Least concern,1
+Theria,Rodentia,Cricetidae,Neotoma,Critically endangered,1
+Theria,Rodentia,Cricetidae,Neotoma,Data deficient,1
+Theria,Rodentia,Cricetidae,Neotoma,Least concern,15
+Theria,Rodentia,Cricetidae,Neotoma,Near threatened,2
+Theria,Rodentia,Cricetidae,Neotoma,Not evaluated,3
+Theria,Rodentia,Cricetidae,Neotoma,Vulnerable,1
+Theria,Rodentia,Cricetidae,Neotomodon,Least concern,1
+Theria,Rodentia,Cricetidae,Neotomys,Least concern,1
+Theria,Rodentia,Cricetidae,Nephelomys,Least concern,7
+Theria,Rodentia,Cricetidae,Nephelomys,Not evaluated,7
+Theria,Rodentia,Cricetidae,Nesoryzomys,Extinct,2
+Theria,Rodentia,Cricetidae,Nesoryzomys,Vulnerable,3
+Theria,Rodentia,Cricetidae,Neusticomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Neusticomys,Least concern,1
+Theria,Rodentia,Cricetidae,Neusticomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Noronhomys,Extinct,1
+Theria,Rodentia,Cricetidae,Nothocricetulus,Least concern,1
+Theria,Rodentia,Cricetidae,Notiomys,Least concern,1
+Theria,Rodentia,Cricetidae,Nyctomys,Least concern,1
+Theria,Rodentia,Cricetidae,Ochrotomys,Least concern,1
+Theria,Rodentia,Cricetidae,Oecomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Oecomys,Least concern,13
+Theria,Rodentia,Cricetidae,Oecomys,Not evaluated,9
+Theria,Rodentia,Cricetidae,Oligoryzomys,Data deficient,3
+Theria,Rodentia,Cricetidae,Oligoryzomys,Extinct,1
+Theria,Rodentia,Cricetidae,Oligoryzomys,Least concern,12
+Theria,Rodentia,Cricetidae,Oligoryzomys,Not evaluated,8
+Theria,Rodentia,Cricetidae,Ondatra,Least concern,1
+Theria,Rodentia,Cricetidae,Onychomys,Least concern,3
+Theria,Rodentia,Cricetidae,Oreoryzomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Oreoryzomys,Not evaluated,3
+Theria,Rodentia,Cricetidae,Oryzomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Oryzomys,Endangered,1
+Theria,Rodentia,Cricetidae,Oryzomys,Extinct,2
+Theria,Rodentia,Cricetidae,Oryzomys,Least concern,2
+Theria,Rodentia,Cricetidae,Oryzomys,Not evaluated,5
+Theria,Rodentia,Cricetidae,Osgoodomys,Least concern,1
+Theria,Rodentia,Cricetidae,Otonyctomys,Least concern,1
+Theria,Rodentia,Cricetidae,Ototylomys,Least concern,1
+Theria,Rodentia,Cricetidae,Ototylomys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Oxymycterus,Endangered,1
+Theria,Rodentia,Cricetidae,Oxymycterus,Least concern,10
+Theria,Rodentia,Cricetidae,Oxymycterus,Near threatened,1
+Theria,Rodentia,Cricetidae,Oxymycterus,Not evaluated,5
+Theria,Rodentia,Cricetidae,Oxymycterus,Vulnerable,1
+Theria,Rodentia,Cricetidae,Pattonimus,Not evaluated,2
+Theria,Rodentia,Cricetidae,Paynomys,Least concern,1
+Theria,Rodentia,Cricetidae,Pennatomys,Extinct,1
+Theria,Rodentia,Cricetidae,Peromyscus,Critically endangered,8
+Theria,Rodentia,Cricetidae,Peromyscus,Data deficient,2
+Theria,Rodentia,Cricetidae,Peromyscus,Endangered,6
+Theria,Rodentia,Cricetidae,Peromyscus,Extinct,1
+Theria,Rodentia,Cricetidae,Peromyscus,Least concern,34
+Theria,Rodentia,Cricetidae,Peromyscus,Near threatened,2
+Theria,Rodentia,Cricetidae,Peromyscus,Not evaluated,30
+Theria,Rodentia,Cricetidae,Peromyscus,Vulnerable,2
+Theria,Rodentia,Cricetidae,Phaenomys,Endangered,1
+Theria,Rodentia,Cricetidae,Phenacomys,Least concern,2
+Theria,Rodentia,Cricetidae,Phodopus,Least concern,1
+Theria,Rodentia,Cricetidae,Phyllotis,Data deficient,2
+Theria,Rodentia,Cricetidae,Phyllotis,Endangered,2
+Theria,Rodentia,Cricetidae,Phyllotis,Least concern,10
+Theria,Rodentia,Cricetidae,Phyllotis,Near threatened,1
+Theria,Rodentia,Cricetidae,Phyllotis,Not evaluated,8
+Theria,Rodentia,Cricetidae,Podomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Podoxymys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Proedromys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Prometheomys,Least concern,1
+Theria,Rodentia,Cricetidae,Pseudoryzomys,Least concern,1
+Theria,Rodentia,Cricetidae,Punomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Punomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Reithrodon,Least concern,2
+Theria,Rodentia,Cricetidae,Reithrodon,Not evaluated,1
+Theria,Rodentia,Cricetidae,Reithrodontomys,Critically endangered,1
+Theria,Rodentia,Cricetidae,Reithrodontomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Reithrodontomys,Endangered,2
+Theria,Rodentia,Cricetidae,Reithrodontomys,Least concern,14
+Theria,Rodentia,Cricetidae,Reithrodontomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Reithrodontomys,Not evaluated,6
+Theria,Rodentia,Cricetidae,Reithrodontomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Rhagomys,Least concern,1
+Theria,Rodentia,Cricetidae,Rhagomys,Not evaluated,2
+Theria,Rodentia,Cricetidae,Rhagomys,Vulnerable,1
+Theria,Rodentia,Cricetidae,Rheomys,Endangered,1
+Theria,Rodentia,Cricetidae,Rheomys,Least concern,2
+Theria,Rodentia,Cricetidae,Rheomys,Near threatened,1
+Theria,Rodentia,Cricetidae,Rhipidomys,Data deficient,6
+Theria,Rodentia,Cricetidae,Rhipidomys,Least concern,16
+Theria,Rodentia,Cricetidae,Rhipidomys,Not evaluated,6
+Theria,Rodentia,Cricetidae,Salinomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Scapteromys,Least concern,2
+Theria,Rodentia,Cricetidae,Scapteromys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Scolomys,Least concern,2
+Theria,Rodentia,Cricetidae,Scotinomys,Least concern,2
+Theria,Rodentia,Cricetidae,Sigmodon,Least concern,10
+Theria,Rodentia,Cricetidae,Sigmodon,Not evaluated,2
+Theria,Rodentia,Cricetidae,Sigmodon,Vulnerable,2
+Theria,Rodentia,Cricetidae,Sigmodontomys,Least concern,1
+Theria,Rodentia,Cricetidae,Sooretamys,Least concern,1
+Theria,Rodentia,Cricetidae,Stenocranius,Least concern,2
+Theria,Rodentia,Cricetidae,Synaptomys,Least concern,1
+Theria,Rodentia,Cricetidae,Tanyuromys,Data deficient,1
+Theria,Rodentia,Cricetidae,Tanyuromys,Not evaluated,1
+Theria,Rodentia,Cricetidae,Tapecomys,Least concern,2
+Theria,Rodentia,Cricetidae,Thalpomys,Least concern,2
+Theria,Rodentia,Cricetidae,Thaptomys,Least concern,1
+Theria,Rodentia,Cricetidae,Thomasomys,Data deficient,9
+Theria,Rodentia,Cricetidae,Thomasomys,Endangered,1
+Theria,Rodentia,Cricetidae,Thomasomys,Least concern,24
+Theria,Rodentia,Cricetidae,Thomasomys,Near threatened,3
+Theria,Rodentia,Cricetidae,Thomasomys,Not evaluated,9
+Theria,Rodentia,Cricetidae,Thomasomys,Vulnerable,7
+Theria,Rodentia,Cricetidae,Transandinomys,Least concern,2
+Theria,Rodentia,Cricetidae,Tscherskia,Least concern,1
+Theria,Rodentia,Cricetidae,Tscherskia,Not evaluated,1
+Theria,Rodentia,Cricetidae,Tylomys,Critically endangered,2
+Theria,Rodentia,Cricetidae,Tylomys,Data deficient,2
+Theria,Rodentia,Cricetidae,Tylomys,Least concern,3
+Theria,Rodentia,Cricetidae,Urocricetus,Least concern,2
+Theria,Rodentia,Cricetidae,Volemys,Data deficient,1
+Theria,Rodentia,Cricetidae,Volemys,Near threatened,1
+Theria,Rodentia,Cricetidae,Wiedomys,Data deficient,1
+Theria,Rodentia,Cricetidae,Wiedomys,Least concern,1
+Theria,Rodentia,Cricetidae,Wilfredomys,Endangered,1
+Theria,Rodentia,Cricetidae,Xenomys,Endangered,1
+Theria,Rodentia,Cricetidae,Zygodontomys,Least concern,2
+Theria,Rodentia,Ctenodactylidae,Ctenodactylus,Data deficient,1
+Theria,Rodentia,Ctenodactylidae,Ctenodactylus,Least concern,1
+Theria,Rodentia,Ctenodactylidae,Felovia,Least concern,1
+Theria,Rodentia,Ctenodactylidae,Massoutiera,Least concern,1
+Theria,Rodentia,Ctenodactylidae,Pectinator,Least concern,1
+Theria,Rodentia,Ctenomyidae,Ctenomys,Critically endangered,3
+Theria,Rodentia,Ctenomyidae,Ctenomys,Data deficient,17
+Theria,Rodentia,Ctenomyidae,Ctenomys,Endangered,7
+Theria,Rodentia,Ctenomyidae,Ctenomys,Least concern,16
+Theria,Rodentia,Ctenomyidae,Ctenomys,Near threatened,3
+Theria,Rodentia,Ctenomyidae,Ctenomys,Not evaluated,20
+Theria,Rodentia,Ctenomyidae,Ctenomys,Vulnerable,1
+Theria,Rodentia,Cuniculidae,Cuniculus,Least concern,1
+Theria,Rodentia,Cuniculidae,Cuniculus,Near threatened,1
+Theria,Rodentia,Dasyproctidae,Dasyprocta,Critically endangered,1
+Theria,Rodentia,Dasyproctidae,Dasyprocta,Data deficient,5
+Theria,Rodentia,Dasyproctidae,Dasyprocta,Least concern,4
+Theria,Rodentia,Dasyproctidae,Dasyprocta,Near threatened,2
+Theria,Rodentia,Dasyproctidae,Myoprocta,Least concern,2
+Theria,Rodentia,Diatomyidae,Laonastes,Least concern,1
+Theria,Rodentia,Dinomyidae,Dinomys,Least concern,1
+Theria,Rodentia,Dipodidae,Allactaga,Least concern,2
+Theria,Rodentia,Dipodidae,Allactodipus,Least concern,1
+Theria,Rodentia,Dipodidae,Cardiocranius,Data deficient,1
+Theria,Rodentia,Dipodidae,Chimaerodipus,Not evaluated,1
+Theria,Rodentia,Dipodidae,Dipus,Least concern,1
+Theria,Rodentia,Dipodidae,Dipus,Not evaluated,1
+Theria,Rodentia,Dipodidae,Eremodipus,Least concern,1
+Theria,Rodentia,Dipodidae,Euchoreutes,Least concern,1
+Theria,Rodentia,Dipodidae,Jaculus,Least concern,3
+Theria,Rodentia,Dipodidae,Jaculus,Not evaluated,2
+Theria,Rodentia,Dipodidae,Orientallactaga,Least concern,3
+Theria,Rodentia,Dipodidae,Paradipus,Least concern,1
+Theria,Rodentia,Dipodidae,Pygeretmus,Least concern,3
+Theria,Rodentia,Dipodidae,Salpingotus,Data deficient,3
+Theria,Rodentia,Dipodidae,Salpingotus,Least concern,2
+Theria,Rodentia,Dipodidae,Salpingotus,Not evaluated,1
+Theria,Rodentia,Dipodidae,Scarturus,Data deficient,1
+Theria,Rodentia,Dipodidae,Scarturus,Least concern,5
+Theria,Rodentia,Dipodidae,Scarturus,Not evaluated,4
+Theria,Rodentia,Dipodidae,Stylodipus,Least concern,3
+Theria,Rodentia,Dipodidae,Stylodipus,Not evaluated,1
+Theria,Rodentia,Echimyidae,Boromys,Extinct,2
+Theria,Rodentia,Echimyidae,Brotomys,Extinct,1
+Theria,Rodentia,Echimyidae,Brotomys,Not evaluated,1
+Theria,Rodentia,Echimyidae,Callistomys,Endangered,1
+Theria,Rodentia,Echimyidae,Capromys,Least concern,1
+Theria,Rodentia,Echimyidae,Capromys,Not evaluated,2
+Theria,Rodentia,Echimyidae,Carterodon,Data deficient,1
+Theria,Rodentia,Echimyidae,Clyomys,Least concern,1
+Theria,Rodentia,Echimyidae,Dactylomys,Data deficient,1
+Theria,Rodentia,Echimyidae,Dactylomys,Least concern,2
+Theria,Rodentia,Echimyidae,Diplomys,Data deficient,1
+Theria,Rodentia,Echimyidae,Diplomys,Least concern,1
+Theria,Rodentia,Echimyidae,Echimys,Data deficient,2
+Theria,Rodentia,Echimyidae,Echimys,Least concern,1
+Theria,Rodentia,Echimyidae,Euryzygomatomys,Least concern,1
+Theria,Rodentia,Echimyidae,Geocapromys,Critically endangered,1
+Theria,Rodentia,Echimyidae,Geocapromys,Endangered,1
+Theria,Rodentia,Echimyidae,Geocapromys,Extinct,2
+Theria,Rodentia,Echimyidae,Geocapromys,Not evaluated,1
+Theria,Rodentia,Echimyidae,Heteropsomys,Extinct,1
+Theria,Rodentia,Echimyidae,Heteropsomys,Not evaluated,1
+Theria,Rodentia,Echimyidae,Hexolobodon,Extinct,1
+Theria,Rodentia,Echimyidae,Hoplomys,Least concern,1
+Theria,Rodentia,Echimyidae,Hyperplagiodontia,Not evaluated,1
+Theria,Rodentia,Echimyidae,Isolobodon,Extinct,2
+Theria,Rodentia,Echimyidae,Isothrix,Data deficient,2
+Theria,Rodentia,Echimyidae,Isothrix,Least concern,4
+Theria,Rodentia,Echimyidae,Kannabateomys,Least concern,1
+Theria,Rodentia,Echimyidae,Leiuromys,Data deficient,1
+Theria,Rodentia,Echimyidae,Lonchothrix,Least concern,1
+Theria,Rodentia,Echimyidae,Makalata,Least concern,2
+Theria,Rodentia,Echimyidae,Mesocapromys,Critically endangered,3
+Theria,Rodentia,Echimyidae,Mesocapromys,Endangered,1
+Theria,Rodentia,Echimyidae,Mesocapromys,Vulnerable,1
+Theria,Rodentia,Echimyidae,Mesomys,Data deficient,1
+Theria,Rodentia,Echimyidae,Mesomys,Least concern,3
+Theria,Rodentia,Echimyidae,Myocastor,Least concern,1
+Theria,Rodentia,Echimyidae,Mysateles,Near threatened,1
+Theria,Rodentia,Echimyidae,Olallamys,Data deficient,2
+Theria,Rodentia,Echimyidae,Pattonomys,Data deficient,3
+Theria,Rodentia,Echimyidae,Pattonomys,Least concern,1
+Theria,Rodentia,Echimyidae,Phyllomys,Critically endangered,2
+Theria,Rodentia,Echimyidae,Phyllomys,Data deficient,3
+Theria,Rodentia,Echimyidae,Phyllomys,Endangered,3
+Theria,Rodentia,Echimyidae,Phyllomys,Least concern,5
+Theria,Rodentia,Echimyidae,Phyllomys,Not evaluated,1
+Theria,Rodentia,Echimyidae,Plagiodontia,Extinct,1
+Theria,Rodentia,Echimyidae,Plagiodontia,Least concern,1
+Theria,Rodentia,Echimyidae,Plagiodontia,Not evaluated,1
+Theria,Rodentia,Echimyidae,Proechimys,Data deficient,7
+Theria,Rodentia,Echimyidae,Proechimys,Least concern,14
+Theria,Rodentia,Echimyidae,Proechimys,Near threatened,1
+Theria,Rodentia,Echimyidae,Rhizoplagiodontia,Not evaluated,1
+Theria,Rodentia,Echimyidae,Santamartamys,Critically endangered,1
+Theria,Rodentia,Echimyidae,Thrichomys,Data deficient,1
+Theria,Rodentia,Echimyidae,Thrichomys,Least concern,3
+Theria,Rodentia,Echimyidae,Thrichomys,Not evaluated,2
+Theria,Rodentia,Echimyidae,Toromys,Data deficient,1
+Theria,Rodentia,Echimyidae,Toromys,Least concern,1
+Theria,Rodentia,Echimyidae,Toromys,Not evaluated,1
+Theria,Rodentia,Echimyidae,Trinomys,Data deficient,2
+Theria,Rodentia,Echimyidae,Trinomys,Endangered,2
+Theria,Rodentia,Echimyidae,Trinomys,Least concern,5
+Theria,Rodentia,Echimyidae,Trinomys,Near threatened,1
+Theria,Rodentia,Erethizontidae,Chaetomys,Vulnerable,1
+Theria,Rodentia,Erethizontidae,Coendou,Data deficient,6
+Theria,Rodentia,Erethizontidae,Coendou,Least concern,8
+Theria,Rodentia,Erethizontidae,Coendou,Not evaluated,4
+Theria,Rodentia,Erethizontidae,Coendou,Vulnerable,1
+Theria,Rodentia,Erethizontidae,Erethizon,Least concern,1
+Theria,Rodentia,Geomyidae,Cratogeomys,Least concern,7
+Theria,Rodentia,Geomyidae,Geomys,Endangered,1
+Theria,Rodentia,Geomyidae,Geomys,Least concern,7
+Theria,Rodentia,Geomyidae,Geomys,Near threatened,1
+Theria,Rodentia,Geomyidae,Geomys,Not evaluated,5
+Theria,Rodentia,Geomyidae,Heterogeomys,Critically endangered,1
+Theria,Rodentia,Geomyidae,Heterogeomys,Least concern,6
+Theria,Rodentia,Geomyidae,Megascapheus,Least concern,4
+Theria,Rodentia,Geomyidae,Megascapheus,Not evaluated,9
+Theria,Rodentia,Geomyidae,Orthogeomys,Least concern,1
+Theria,Rodentia,Geomyidae,Pappogeomys,Least concern,1
+Theria,Rodentia,Geomyidae,Thomomys,Least concern,5
+Theria,Rodentia,Geomyidae,Zygogeomys,Endangered,1
+Theria,Rodentia,Gliridae,Chaetocauda,Data deficient,1
+Theria,Rodentia,Gliridae,Dryomys,Data deficient,1
+Theria,Rodentia,Gliridae,Dryomys,Least concern,1
+Theria,Rodentia,Gliridae,Dryomys,Not evaluated,1
+Theria,Rodentia,Gliridae,Dryomys,Vulnerable,1
+Theria,Rodentia,Gliridae,Eliomys,Least concern,2
+Theria,Rodentia,Gliridae,Eliomys,Vulnerable,1
+Theria,Rodentia,Gliridae,Glirulus,Least concern,1
+Theria,Rodentia,Gliridae,Glis,Least concern,1
+Theria,Rodentia,Gliridae,Glis,Not evaluated,1
+Theria,Rodentia,Gliridae,Graphiurus,Data deficient,6
+Theria,Rodentia,Gliridae,Graphiurus,Least concern,9
+Theria,Rodentia,Gliridae,Muscardinus,Least concern,1
+Theria,Rodentia,Gliridae,Myomimus,Data deficient,2
+Theria,Rodentia,Gliridae,Myomimus,Vulnerable,1
+Theria,Rodentia,Gliridae,Selevinia,Data deficient,1
+Theria,Rodentia,Heterocephalidae,Heterocephalus,Least concern,1
+Theria,Rodentia,Heterocephalidae,Heterocephalus,Not evaluated,1
+Theria,Rodentia,Heteromyidae,Chaetodipus,Least concern,15
+Theria,Rodentia,Heteromyidae,Chaetodipus,Near threatened,2
+Theria,Rodentia,Heteromyidae,Chaetodipus,Not evaluated,3
+Theria,Rodentia,Heteromyidae,Dipodomys,Critically endangered,1
+Theria,Rodentia,Heteromyidae,Dipodomys,Endangered,1
+Theria,Rodentia,Heteromyidae,Dipodomys,Least concern,14
+Theria,Rodentia,Heteromyidae,Dipodomys,Near threatened,1
+Theria,Rodentia,Heteromyidae,Dipodomys,Vulnerable,3
+Theria,Rodentia,Heteromyidae,Heteromys,Endangered,3
+Theria,Rodentia,Heteromyidae,Heteromys,Least concern,10
+Theria,Rodentia,Heteromyidae,Heteromys,Not evaluated,3
+Theria,Rodentia,Heteromyidae,Heteromys,Vulnerable,1
+Theria,Rodentia,Heteromyidae,Microdipodops,Least concern,2
+Theria,Rodentia,Heteromyidae,Microdipodops,Not evaluated,4
+Theria,Rodentia,Heteromyidae,Perognathus,Least concern,8
+Theria,Rodentia,Heteromyidae,Perognathus,Not evaluated,1
+Theria,Rodentia,Heteromyidae,Perognathus,Vulnerable,1
+Theria,Rodentia,Hystricidae,Atherurus,Least concern,2
+Theria,Rodentia,Hystricidae,Hystrix,Least concern,7
+Theria,Rodentia,Hystricidae,Hystrix,Vulnerable,1
+Theria,Rodentia,Hystricidae,Trichys,Least concern,1
+Theria,Rodentia,Muridae,Abditomys,Data deficient,1
+Theria,Rodentia,Muridae,Abeomelomys,Least concern,1
+Theria,Rodentia,Muridae,Acomys,Least concern,17
+Theria,Rodentia,Muridae,Acomys,Not evaluated,1
+Theria,Rodentia,Muridae,Aethomys,Data deficient,2
+Theria,Rodentia,Muridae,Aethomys,Least concern,7
+Theria,Rodentia,Muridae,Ammodillus,Data deficient,1
+Theria,Rodentia,Muridae,Anisomys,Least concern,1
+Theria,Rodentia,Muridae,Anonymomys,Data deficient,1
+Theria,Rodentia,Muridae,Apodemus,Least concern,19
+Theria,Rodentia,Muridae,Apodemus,Near threatened,1
+Theria,Rodentia,Muridae,Apodemus,Not evaluated,2
+Theria,Rodentia,Muridae,Apomys,Data deficient,2
+Theria,Rodentia,Muridae,Apomys,Least concern,16
+Theria,Rodentia,Muridae,Apomys,Not evaluated,3
+Theria,Rodentia,Muridae,Apomys,Vulnerable,1
+Theria,Rodentia,Muridae,Archboldomys,Data deficient,1
+Theria,Rodentia,Muridae,Archboldomys,Vulnerable,1
+Theria,Rodentia,Muridae,Arvicanthis,Least concern,6
+Theria,Rodentia,Muridae,Arvicanthis,Near threatened,1
+Theria,Rodentia,Muridae,Arvicanthis,Not evaluated,4
+Theria,Rodentia,Muridae,Baiyankamys,Data deficient,1
+Theria,Rodentia,Muridae,Baiyankamys,Least concern,1
+Theria,Rodentia,Muridae,Baletemys,Not evaluated,1
+Theria,Rodentia,Muridae,Bandicota,Least concern,3
+Theria,Rodentia,Muridae,Batomys,Data deficient,2
+Theria,Rodentia,Muridae,Batomys,Endangered,1
+Theria,Rodentia,Muridae,Batomys,Least concern,3
+Theria,Rodentia,Muridae,Berylmys,Least concern,5
+Theria,Rodentia,Muridae,Brachiones,Least concern,1
+Theria,Rodentia,Muridae,Brassomys,Data deficient,1
+Theria,Rodentia,Muridae,Bullimus,Least concern,2
+Theria,Rodentia,Muridae,Bullimus,Not evaluated,1
+Theria,Rodentia,Muridae,Bullimus,Vulnerable,1
+Theria,Rodentia,Muridae,Bunomys,Endangered,1
+Theria,Rodentia,Muridae,Bunomys,Least concern,3
+Theria,Rodentia,Muridae,Bunomys,Near threatened,1
+Theria,Rodentia,Muridae,Bunomys,Vulnerable,2
+Theria,Rodentia,Muridae,Carpomys,Data deficient,1
+Theria,Rodentia,Muridae,Carpomys,Least concern,1
+Theria,Rodentia,Muridae,Chingawaemys,Critically endangered,1
+Theria,Rodentia,Muridae,Chiromyscus,Least concern,2
+Theria,Rodentia,Muridae,Chiromyscus,Not evaluated,1
+Theria,Rodentia,Muridae,Chiropodomys,Data deficient,3
+Theria,Rodentia,Muridae,Chiropodomys,Least concern,2
+Theria,Rodentia,Muridae,Chiropodomys,Not evaluated,1
+Theria,Rodentia,Muridae,Chiropodomys,Vulnerable,1
+Theria,Rodentia,Muridae,Chiruromys,Least concern,3
+Theria,Rodentia,Muridae,Chrotomys,Data deficient,1
+Theria,Rodentia,Muridae,Chrotomys,Least concern,3
+Theria,Rodentia,Muridae,Chrotomys,Near threatened,1
+Theria,Rodentia,Muridae,Coccymys,Data deficient,1
+Theria,Rodentia,Muridae,Coccymys,Least concern,2
+Theria,Rodentia,Muridae,Colomys,Least concern,1
+Theria,Rodentia,Muridae,Colomys,Not evaluated,3
+Theria,Rodentia,Muridae,Congomys,Data deficient,1
+Theria,Rodentia,Muridae,Congomys,Least concern,1
+Theria,Rodentia,Muridae,Conilurus,Extinct,2
+Theria,Rodentia,Muridae,Conilurus,Vulnerable,1
+Theria,Rodentia,Muridae,Coryphomys,Extinct,1
+Theria,Rodentia,Muridae,Coryphomys,Not evaluated,1
+Theria,Rodentia,Muridae,Crateromys,Data deficient,1
+Theria,Rodentia,Muridae,Crateromys,Endangered,3
+Theria,Rodentia,Muridae,Cremnomys,Critically endangered,1
+Theria,Rodentia,Muridae,Cremnomys,Least concern,1
+Theria,Rodentia,Muridae,Crossomys,Least concern,1
+Theria,Rodentia,Muridae,Crunomys,Data deficient,5
+Theria,Rodentia,Muridae,Crunomys,Least concern,11
+Theria,Rodentia,Muridae,Crunomys,Near threatened,1
+Theria,Rodentia,Muridae,Crunomys,Not evaluated,1
+Theria,Rodentia,Muridae,Crunomys,Vulnerable,5
+Theria,Rodentia,Muridae,Dacnomys,Least concern,1
+Theria,Rodentia,Muridae,Dasymys,Data deficient,2
+Theria,Rodentia,Muridae,Dasymys,Endangered,1
+Theria,Rodentia,Muridae,Dasymys,Least concern,2
+Theria,Rodentia,Muridae,Dasymys,Not evaluated,9
+Theria,Rodentia,Muridae,Deomys,Least concern,1
+Theria,Rodentia,Muridae,Dephomys,Least concern,1
+Theria,Rodentia,Muridae,Dephomys,Not evaluated,1
+Theria,Rodentia,Muridae,Desmodilliscus,Least concern,1
+Theria,Rodentia,Muridae,Desmodillus,Least concern,1
+Theria,Rodentia,Muridae,Desmomys,Least concern,1
+Theria,Rodentia,Muridae,Desmomys,Vulnerable,1
+Theria,Rodentia,Muridae,Diomys,Data deficient,1
+Theria,Rodentia,Muridae,Diplothrix,Endangered,1
+Theria,Rodentia,Muridae,Echiothrix,Vulnerable,2
+Theria,Rodentia,Muridae,Eropeplus,Least concern,1
+Theria,Rodentia,Muridae,Frateromys,Least concern,1
+Theria,Rodentia,Muridae,Gerbilliscus,Least concern,15
+Theria,Rodentia,Muridae,Gerbilliscus,Not evaluated,3
+Theria,Rodentia,Muridae,Gerbillus,Data deficient,15
+Theria,Rodentia,Muridae,Gerbillus,Endangered,1
+Theria,Rodentia,Muridae,Gerbillus,Least concern,27
+Theria,Rodentia,Muridae,Gerbillus,Not evaluated,4
+Theria,Rodentia,Muridae,Gerbillus,Vulnerable,1
+Theria,Rodentia,Muridae,Golunda,Least concern,1
+Theria,Rodentia,Muridae,Gracilimus,Data deficient,1
+Theria,Rodentia,Muridae,Grammomys,Least concern,5
+Theria,Rodentia,Muridae,Grammomys,Not evaluated,2
+Theria,Rodentia,Muridae,Hadromys,Data deficient,1
+Theria,Rodentia,Muridae,Hadromys,Endangered,1
+Theria,Rodentia,Muridae,Haeromys,Data deficient,1
+Theria,Rodentia,Muridae,Haeromys,Near threatened,1
+Theria,Rodentia,Muridae,Haeromys,Vulnerable,1
+Theria,Rodentia,Muridae,Halmaheramys,Data deficient,1
+Theria,Rodentia,Muridae,Halmaheramys,Endangered,1
+Theria,Rodentia,Muridae,Hapalomys,Endangered,1
+Theria,Rodentia,Muridae,Hapalomys,Least concern,1
+Theria,Rodentia,Muridae,Hapalomys,Near threatened,1
+Theria,Rodentia,Muridae,Heimyscus,Least concern,1
+Theria,Rodentia,Muridae,Hybomys,Endangered,1
+Theria,Rodentia,Muridae,Hybomys,Least concern,1
+Theria,Rodentia,Muridae,Hybomys,Not evaluated,1
+Theria,Rodentia,Muridae,Hybomys,Vulnerable,1
+Theria,Rodentia,Muridae,Hydromys,Data deficient,3
+Theria,Rodentia,Muridae,Hydromys,Least concern,1
+Theria,Rodentia,Muridae,Hylomyscus,Data deficient,2
+Theria,Rodentia,Muridae,Hylomyscus,Endangered,2
+Theria,Rodentia,Muridae,Hylomyscus,Least concern,12
+Theria,Rodentia,Muridae,Hylomyscus,Not evaluated,5
+Theria,Rodentia,Muridae,Hyomys,Data deficient,1
+Theria,Rodentia,Muridae,Hyomys,Least concern,1
+Theria,Rodentia,Muridae,Hyorhinomys,Data deficient,1
+Theria,Rodentia,Muridae,Kadarsanomys,Endangered,1
+Theria,Rodentia,Muridae,Komodomys,Vulnerable,1
+Theria,Rodentia,Muridae,Lamottemys,Endangered,1
+Theria,Rodentia,Muridae,Leggadina,Least concern,2
+Theria,Rodentia,Muridae,Leimacomys,Data deficient,1
+Theria,Rodentia,Muridae,Lemniscomys,Data deficient,2
+Theria,Rodentia,Muridae,Lemniscomys,Least concern,8
+Theria,Rodentia,Muridae,Lenomys,Least concern,1
+Theria,Rodentia,Muridae,Lenomys,Not evaluated,1
+Theria,Rodentia,Muridae,Lenothrix,Least concern,1
+Theria,Rodentia,Muridae,Leopoldamys,Least concern,6
+Theria,Rodentia,Muridae,Leopoldamys,Not evaluated,2
+Theria,Rodentia,Muridae,Leopoldamys,Vulnerable,1
+Theria,Rodentia,Muridae,Leporillus,Extinct,1
+Theria,Rodentia,Muridae,Leporillus,Near threatened,1
+Theria,Rodentia,Muridae,Leptomys,Data deficient,2
+Theria,Rodentia,Muridae,Leptomys,Least concern,3
+Theria,Rodentia,Muridae,Limnomys,Least concern,2
+Theria,Rodentia,Muridae,Lophiomys,Least concern,1
+Theria,Rodentia,Muridae,Lophuromys,Critically endangered,1
+Theria,Rodentia,Muridae,Lophuromys,Data deficient,6
+Theria,Rodentia,Muridae,Lophuromys,Endangered,3
+Theria,Rodentia,Muridae,Lophuromys,Least concern,10
+Theria,Rodentia,Muridae,Lophuromys,Near threatened,2
+Theria,Rodentia,Muridae,Lophuromys,Not evaluated,10
+Theria,Rodentia,Muridae,Lophuromys,Vulnerable,2
+Theria,Rodentia,Muridae,Lorentzimys,Least concern,1
+Theria,Rodentia,Muridae,Macruromys,Data deficient,1
+Theria,Rodentia,Muridae,Macruromys,Least concern,1
+Theria,Rodentia,Muridae,Madromys,Least concern,1
+Theria,Rodentia,Muridae,Malacomys,Least concern,3
+Theria,Rodentia,Muridae,Mallomys,Endangered,1
+Theria,Rodentia,Muridae,Mallomys,Least concern,3
+Theria,Rodentia,Muridae,Mammelomys,Least concern,2
+Theria,Rodentia,Muridae,Margaretamys,Data deficient,1
+Theria,Rodentia,Muridae,Margaretamys,Least concern,1
+Theria,Rodentia,Muridae,Margaretamys,Vulnerable,2
+Theria,Rodentia,Muridae,Mastacomys,Near threatened,1
+Theria,Rodentia,Muridae,Mastomys,Least concern,8
+Theria,Rodentia,Muridae,Melasmothrix,Near threatened,1
+Theria,Rodentia,Muridae,Melomys,Data deficient,5
+Theria,Rodentia,Muridae,Melomys,Endangered,6
+Theria,Rodentia,Muridae,Melomys,Extinct,1
+Theria,Rodentia,Muridae,Melomys,Least concern,9
+Theria,Rodentia,Muridae,Melomys,Not evaluated,1
+Theria,Rodentia,Muridae,Melomys,Vulnerable,1
+Theria,Rodentia,Muridae,Meriones,Critically endangered,1
+Theria,Rodentia,Muridae,Meriones,Data deficient,1
+Theria,Rodentia,Muridae,Meriones,Least concern,13
+Theria,Rodentia,Muridae,Meriones,Not evaluated,2
+Theria,Rodentia,Muridae,Meriones,Vulnerable,1
+Theria,Rodentia,Muridae,Mesembriomys,Near threatened,1
+Theria,Rodentia,Muridae,Mesembriomys,Vulnerable,1
+Theria,Rodentia,Muridae,Micaelamys,Least concern,2
+Theria,Rodentia,Muridae,Microdillus,Data deficient,1
+Theria,Rodentia,Muridae,Microhydromys,Data deficient,2
+Theria,Rodentia,Muridae,Micromys,Least concern,1
+Theria,Rodentia,Muridae,Micromys,Not evaluated,2
+Theria,Rodentia,Muridae,Millardia,Endangered,1
+Theria,Rodentia,Muridae,Millardia,Least concern,3
+Theria,Rodentia,Muridae,Mirzamys,Data deficient,1
+Theria,Rodentia,Muridae,Mirzamys,Least concern,1
+Theria,Rodentia,Muridae,Montemys,Least concern,1
+Theria,Rodentia,Muridae,Mus,Data deficient,5
+Theria,Rodentia,Muridae,Mus,Endangered,2
+Theria,Rodentia,Muridae,Mus,Least concern,31
+Theria,Rodentia,Muridae,Mus,Not evaluated,6
+Theria,Rodentia,Muridae,Mus,Vulnerable,2
+Theria,Rodentia,Muridae,Musseromys,Data deficient,4
+Theria,Rodentia,Muridae,Mylomys,Data deficient,1
+Theria,Rodentia,Muridae,Mylomys,Least concern,1
+Theria,Rodentia,Muridae,Myomyscus,Least concern,1
+Theria,Rodentia,Muridae,Nesokia,Endangered,1
+Theria,Rodentia,Muridae,Nesokia,Least concern,1
+Theria,Rodentia,Muridae,Nilopegamys,Critically endangered,1
+Theria,Rodentia,Muridae,Niviventer,Endangered,1
+Theria,Rodentia,Muridae,Niviventer,Least concern,14
+Theria,Rodentia,Muridae,Niviventer,Not evaluated,8
+Theria,Rodentia,Muridae,Niviventer,Vulnerable,1
+Theria,Rodentia,Muridae,Notomys,Endangered,1
+Theria,Rodentia,Muridae,Notomys,Extinct,5
+Theria,Rodentia,Muridae,Notomys,Least concern,2
+Theria,Rodentia,Muridae,Notomys,Near threatened,2
+Theria,Rodentia,Muridae,Ochromyscus,Data deficient,1
+Theria,Rodentia,Muridae,Ochromyscus,Least concern,1
+Theria,Rodentia,Muridae,Ochromyscus,Not evaluated,1
+Theria,Rodentia,Muridae,Oenomys,Data deficient,1
+Theria,Rodentia,Muridae,Oenomys,Least concern,1
+Theria,Rodentia,Muridae,Otomys,Critically endangered,1
+Theria,Rodentia,Muridae,Otomys,Data deficient,1
+Theria,Rodentia,Muridae,Otomys,Endangered,2
+Theria,Rodentia,Muridae,Otomys,Least concern,15
+Theria,Rodentia,Muridae,Otomys,Near threatened,4
+Theria,Rodentia,Muridae,Otomys,Not evaluated,5
+Theria,Rodentia,Muridae,Otomys,Vulnerable,5
+Theria,Rodentia,Muridae,Pachyuromys,Least concern,1
+Theria,Rodentia,Muridae,Palawanomys,Least concern,1
+Theria,Rodentia,Muridae,Papagomys,Near threatened,1
+Theria,Rodentia,Muridae,Parahydromys,Least concern,1
+Theria,Rodentia,Muridae,Paraleptomys,Data deficient,1
+Theria,Rodentia,Muridae,Paraleptomys,Endangered,1
+Theria,Rodentia,Muridae,Paramelomys,Data deficient,1
+Theria,Rodentia,Muridae,Paramelomys,Endangered,1
+Theria,Rodentia,Muridae,Paramelomys,Least concern,7
+Theria,Rodentia,Muridae,Paucidentomys,Near threatened,1
+Theria,Rodentia,Muridae,Paulamys,Endangered,1
+Theria,Rodentia,Muridae,Pelomys,Data deficient,1
+Theria,Rodentia,Muridae,Pelomys,Least concern,3
+Theria,Rodentia,Muridae,Pelomys,Near threatened,1
+Theria,Rodentia,Muridae,Phloeomys,Least concern,2
+Theria,Rodentia,Muridae,Pithecheir,Data deficient,1
+Theria,Rodentia,Muridae,Pithecheir,Vulnerable,1
+Theria,Rodentia,Muridae,Pithecheirops,Data deficient,1
+Theria,Rodentia,Muridae,Pogonomelomys,Least concern,3
+Theria,Rodentia,Muridae,Pogonomys,Data deficient,1
+Theria,Rodentia,Muridae,Pogonomys,Endangered,1
+Theria,Rodentia,Muridae,Pogonomys,Least concern,3
+Theria,Rodentia,Muridae,Praomys,Data deficient,1
+Theria,Rodentia,Muridae,Praomys,Endangered,2
+Theria,Rodentia,Muridae,Praomys,Least concern,8
+Theria,Rodentia,Muridae,Praomys,Near threatened,1
+Theria,Rodentia,Muridae,Praomys,Not evaluated,1
+Theria,Rodentia,Muridae,Praomys,Vulnerable,1
+Theria,Rodentia,Muridae,Protochromys,Least concern,1
+Theria,Rodentia,Muridae,Psammomys,Data deficient,1
+Theria,Rodentia,Muridae,Psammomys,Least concern,1
+Theria,Rodentia,Muridae,Pseudohydromys,Data deficient,7
+Theria,Rodentia,Muridae,Pseudohydromys,Least concern,5
+Theria,Rodentia,Muridae,Pseudomys,Endangered,1
+Theria,Rodentia,Muridae,Pseudomys,Extinct,2
+Theria,Rodentia,Muridae,Pseudomys,Least concern,12
+Theria,Rodentia,Muridae,Pseudomys,Near threatened,1
+Theria,Rodentia,Muridae,Pseudomys,Not evaluated,2
+Theria,Rodentia,Muridae,Pseudomys,Vulnerable,6
+Theria,Rodentia,Muridae,Rattus,Critically endangered,2
+Theria,Rodentia,Muridae,Rattus,Data deficient,10
+Theria,Rodentia,Muridae,Rattus,Endangered,7
+Theria,Rodentia,Muridae,Rattus,Extinct,2
+Theria,Rodentia,Muridae,Rattus,Least concern,37
+Theria,Rodentia,Muridae,Rattus,Near threatened,3
+Theria,Rodentia,Muridae,Rattus,Not evaluated,8
+Theria,Rodentia,Muridae,Rattus,Vulnerable,7
+Theria,Rodentia,Muridae,Rhabdomys,Least concern,4
+Theria,Rodentia,Muridae,Rhabdomys,Not evaluated,1
+Theria,Rodentia,Muridae,Rhombomys,Least concern,1
+Theria,Rodentia,Muridae,Rhynchomys,Data deficient,1
+Theria,Rodentia,Muridae,Rhynchomys,Least concern,1
+Theria,Rodentia,Muridae,Rhynchomys,Near threatened,1
+Theria,Rodentia,Muridae,Rhynchomys,Not evaluated,2
+Theria,Rodentia,Muridae,Rhynchomys,Vulnerable,1
+Theria,Rodentia,Muridae,Saxatilomys,Data deficient,1
+Theria,Rodentia,Muridae,Sekeetamys,Least concern,1
+Theria,Rodentia,Muridae,Serengetimys,Data deficient,1
+Theria,Rodentia,Muridae,Solomys,Critically endangered,1
+Theria,Rodentia,Muridae,Solomys,Data deficient,1
+Theria,Rodentia,Muridae,Solomys,Endangered,1
+Theria,Rodentia,Muridae,Solomys,Not evaluated,1
+Theria,Rodentia,Muridae,Solomys,Vulnerable,1
+Theria,Rodentia,Muridae,Sommeromys,Near threatened,1
+Theria,Rodentia,Muridae,Soricomys,Data deficient,1
+Theria,Rodentia,Muridae,Soricomys,Least concern,3
+Theria,Rodentia,Muridae,Srilankamys,Vulnerable,1
+Theria,Rodentia,Muridae,Stenocephalemys,Data deficient,1
+Theria,Rodentia,Muridae,Stenocephalemys,Least concern,3
+Theria,Rodentia,Muridae,Stenocephalemys,Not evaluated,2
+Theria,Rodentia,Muridae,Stochomys,Least concern,1
+Theria,Rodentia,Muridae,Sundamys,Least concern,3
+Theria,Rodentia,Muridae,Sundamys,Vulnerable,1
+Theria,Rodentia,Muridae,Taeromys,Least concern,4
+Theria,Rodentia,Muridae,Taeromys,Near threatened,1
+Theria,Rodentia,Muridae,Taeromys,Vulnerable,3
+Theria,Rodentia,Muridae,Tarsomys,Least concern,1
+Theria,Rodentia,Muridae,Tarsomys,Not evaluated,1
+Theria,Rodentia,Muridae,Tarsomys,Vulnerable,1
+Theria,Rodentia,Muridae,Tateomys,Least concern,1
+Theria,Rodentia,Muridae,Tateomys,Near threatened,1
+Theria,Rodentia,Muridae,Tatera,Least concern,1
+Theria,Rodentia,Muridae,Taterillus,Least concern,8
+Theria,Rodentia,Muridae,Thallomys,Data deficient,1
+Theria,Rodentia,Muridae,Thallomys,Least concern,3
+Theria,Rodentia,Muridae,Thamnomys,Data deficient,1
+Theria,Rodentia,Muridae,Thamnomys,Least concern,2
+Theria,Rodentia,Muridae,Thamnomys,Not evaluated,2
+Theria,Rodentia,Muridae,Thamnomys,Vulnerable,1
+Theria,Rodentia,Muridae,Tokudaia,Critically endangered,1
+Theria,Rodentia,Muridae,Tokudaia,Endangered,2
+Theria,Rodentia,Muridae,Tonkinomys,Data deficient,1
+Theria,Rodentia,Muridae,Tryphomys,Data deficient,1
+Theria,Rodentia,Muridae,Typomys,Least concern,2
+Theria,Rodentia,Muridae,Uranomys,Least concern,1
+Theria,Rodentia,Muridae,Uromys,Critically endangered,5
+Theria,Rodentia,Muridae,Uromys,Data deficient,1
+Theria,Rodentia,Muridae,Uromys,Endangered,1
+Theria,Rodentia,Muridae,Uromys,Least concern,2
+Theria,Rodentia,Muridae,Uromys,Near threatened,2
+Theria,Rodentia,Muridae,Vandeleuria,Endangered,2
+Theria,Rodentia,Muridae,Vandeleuria,Least concern,1
+Theria,Rodentia,Muridae,Vernaya,Least concern,1
+Theria,Rodentia,Muridae,Vernaya,Not evaluated,3
+Theria,Rodentia,Muridae,Waiomys,Data deficient,1
+Theria,Rodentia,Muridae,Xenuromys,Least concern,1
+Theria,Rodentia,Muridae,Xeromys,Vulnerable,1
+Theria,Rodentia,Muridae,Zelotomys,Least concern,2
+Theria,Rodentia,Muridae,Zyzomys,Critically endangered,2
+Theria,Rodentia,Muridae,Zyzomys,Least concern,2
+Theria,Rodentia,Muridae,Zyzomys,Vulnerable,1
+Theria,Rodentia,Nesomyidae,Beamys,Least concern,1
+Theria,Rodentia,Nesomyidae,Beamys,Not evaluated,1
+Theria,Rodentia,Nesomyidae,Brachytarsomys,Least concern,1
+Theria,Rodentia,Nesomyidae,Brachytarsomys,Vulnerable,1
+Theria,Rodentia,Nesomyidae,Brachyuromys,Least concern,2
+Theria,Rodentia,Nesomyidae,Cricetomys,Least concern,3
+Theria,Rodentia,Nesomyidae,Cricetomys,Not evaluated,1
+Theria,Rodentia,Nesomyidae,Delanymys,Vulnerable,1
+Theria,Rodentia,Nesomyidae,Dendromus,Critically endangered,1
+Theria,Rodentia,Nesomyidae,Dendromus,Data deficient,2
+Theria,Rodentia,Nesomyidae,Dendromus,Least concern,6
+Theria,Rodentia,Nesomyidae,Dendromus,Not evaluated,6
+Theria,Rodentia,Nesomyidae,Dendromus,Vulnerable,1
+Theria,Rodentia,Nesomyidae,Dendroprionomys,Data deficient,1
+Theria,Rodentia,Nesomyidae,Eliurus,Data deficient,2
+Theria,Rodentia,Nesomyidae,Eliurus,Endangered,1
+Theria,Rodentia,Nesomyidae,Eliurus,Least concern,7
+Theria,Rodentia,Nesomyidae,Eliurus,Not evaluated,1
+Theria,Rodentia,Nesomyidae,Gymnuromys,Least concern,1
+Theria,Rodentia,Nesomyidae,Hypogeomys,Critically endangered,1
+Theria,Rodentia,Nesomyidae,Macrotarsomys,Data deficient,1
+Theria,Rodentia,Nesomyidae,Macrotarsomys,Endangered,1
+Theria,Rodentia,Nesomyidae,Macrotarsomys,Least concern,1
+Theria,Rodentia,Nesomyidae,Malacothrix,Least concern,1
+Theria,Rodentia,Nesomyidae,Megadendromus,Vulnerable,1
+Theria,Rodentia,Nesomyidae,Monticolomys,Least concern,1
+Theria,Rodentia,Nesomyidae,Mystromys,Vulnerable,1
+Theria,Rodentia,Nesomyidae,Nesomys,Endangered,1
+Theria,Rodentia,Nesomyidae,Nesomys,Least concern,2
+Theria,Rodentia,Nesomyidae,Petromyscus,Least concern,4
+Theria,Rodentia,Nesomyidae,Poemys,Least concern,2
+Theria,Rodentia,Nesomyidae,Poemys,Not evaluated,1
+Theria,Rodentia,Nesomyidae,Prionomys,Data deficient,1
+Theria,Rodentia,Nesomyidae,Saccostomus,Least concern,2
+Theria,Rodentia,Nesomyidae,Saccostomus,Not evaluated,1
+Theria,Rodentia,Nesomyidae,Steatomys,Data deficient,1
+Theria,Rodentia,Nesomyidae,Steatomys,Least concern,7
+Theria,Rodentia,Nesomyidae,Voalavo,Endangered,2
+Theria,Rodentia,Nesomyidae,Voalavo,Least concern,2
+Theria,Rodentia,Octodontidae,Aconaemys,Data deficient,2
+Theria,Rodentia,Octodontidae,Aconaemys,Least concern,1
+Theria,Rodentia,Octodontidae,Apnoctomys,Not evaluated,1
+Theria,Rodentia,Octodontidae,Octodon,Critically endangered,1
+Theria,Rodentia,Octodontidae,Octodon,Least concern,1
+Theria,Rodentia,Octodontidae,Octodon,Near threatened,1
+Theria,Rodentia,Octodontidae,Octodon,Not evaluated,1
+Theria,Rodentia,Octodontidae,Octodon,Vulnerable,1
+Theria,Rodentia,Octodontidae,Octodontomys,Least concern,1
+Theria,Rodentia,Octodontidae,Octomys,Least concern,1
+Theria,Rodentia,Octodontidae,Octomys,Not evaluated,1
+Theria,Rodentia,Octodontidae,Pipanacoctomys,Critically endangered,1
+Theria,Rodentia,Octodontidae,Spalacopus,Least concern,1
+Theria,Rodentia,Octodontidae,Tympanoctomys,Critically endangered,1
+Theria,Rodentia,Octodontidae,Tympanoctomys,Data deficient,1
+Theria,Rodentia,Octodontidae,Tympanoctomys,Near threatened,1
+Theria,Rodentia,Pedetidae,Pedetes,Least concern,2
+Theria,Rodentia,Petromuridae,Petromus,Least concern,1
+Theria,Rodentia,Platacanthomyidae,Platacanthomys,Vulnerable,1
+Theria,Rodentia,Platacanthomyidae,Typhlomys,Least concern,1
+Theria,Rodentia,Platacanthomyidae,Typhlomys,Not evaluated,7
+Theria,Rodentia,Sciuridae,Aeretes,Least concern,1
+Theria,Rodentia,Sciuridae,Aeromys,Data deficient,1
+Theria,Rodentia,Sciuridae,Aeromys,Least concern,1
+Theria,Rodentia,Sciuridae,Ammospermophilus,Endangered,1
+Theria,Rodentia,Sciuridae,Ammospermophilus,Least concern,3
+Theria,Rodentia,Sciuridae,Atlantoxerus,Least concern,1
+Theria,Rodentia,Sciuridae,Belomys,Least concern,1
+Theria,Rodentia,Sciuridae,Biswamoyopterus,Critically endangered,1
+Theria,Rodentia,Sciuridae,Biswamoyopterus,Data deficient,1
+Theria,Rodentia,Sciuridae,Biswamoyopterus,Not evaluated,1
+Theria,Rodentia,Sciuridae,Callosciurus,Critically endangered,1
+Theria,Rodentia,Sciuridae,Callosciurus,Least concern,12
+Theria,Rodentia,Sciuridae,Callosciurus,Near threatened,1
+Theria,Rodentia,Sciuridae,Callosciurus,Not evaluated,1
+Theria,Rodentia,Sciuridae,Callosciurus,Vulnerable,1
+Theria,Rodentia,Sciuridae,Callospermophilus,Least concern,2
+Theria,Rodentia,Sciuridae,Callospermophilus,Near threatened,1
+Theria,Rodentia,Sciuridae,Cynomys,Endangered,2
+Theria,Rodentia,Sciuridae,Cynomys,Least concern,3
+Theria,Rodentia,Sciuridae,Dremomys,Data deficient,1
+Theria,Rodentia,Sciuridae,Dremomys,Least concern,4
+Theria,Rodentia,Sciuridae,Dremomys,Not evaluated,1
+Theria,Rodentia,Sciuridae,Eoglaucomys,Least concern,1
+Theria,Rodentia,Sciuridae,Epixerus,Least concern,1
+Theria,Rodentia,Sciuridae,Eupetaurus,Endangered,1
+Theria,Rodentia,Sciuridae,Eupetaurus,Not evaluated,2
+Theria,Rodentia,Sciuridae,Eutamias,Least concern,1
+Theria,Rodentia,Sciuridae,Euxerus,Least concern,1
+Theria,Rodentia,Sciuridae,Exilisciurus,Data deficient,1
+Theria,Rodentia,Sciuridae,Exilisciurus,Least concern,2
+Theria,Rodentia,Sciuridae,Funambulus,Least concern,3
+Theria,Rodentia,Sciuridae,Funambulus,Vulnerable,3
+Theria,Rodentia,Sciuridae,Funisciurus,Data deficient,3
+Theria,Rodentia,Sciuridae,Funisciurus,Least concern,7
+Theria,Rodentia,Sciuridae,Geosciurus,Least concern,2
+Theria,Rodentia,Sciuridae,Glaucomys,Least concern,2
+Theria,Rodentia,Sciuridae,Glaucomys,Not evaluated,1
+Theria,Rodentia,Sciuridae,Glyphotes,Data deficient,1
+Theria,Rodentia,Sciuridae,Heliosciurus,Data deficient,2
+Theria,Rodentia,Sciuridae,Heliosciurus,Least concern,4
+Theria,Rodentia,Sciuridae,Hylopetes,Data deficient,4
+Theria,Rodentia,Sciuridae,Hylopetes,Endangered,1
+Theria,Rodentia,Sciuridae,Hylopetes,Least concern,3
+Theria,Rodentia,Sciuridae,Hylopetes,Near threatened,1
+Theria,Rodentia,Sciuridae,Hylopetes,Not evaluated,1
+Theria,Rodentia,Sciuridae,Hyosciurus,Least concern,2
+Theria,Rodentia,Sciuridae,Ictidomys,Least concern,2
+Theria,Rodentia,Sciuridae,Ictidomys,Not evaluated,1
+Theria,Rodentia,Sciuridae,Iomys,Endangered,1
+Theria,Rodentia,Sciuridae,Iomys,Least concern,1
+Theria,Rodentia,Sciuridae,Lariscus,Data deficient,1
+Theria,Rodentia,Sciuridae,Lariscus,Least concern,2
+Theria,Rodentia,Sciuridae,Lariscus,Near threatened,1
+Theria,Rodentia,Sciuridae,Marmota,Critically endangered,1
+Theria,Rodentia,Sciuridae,Marmota,Endangered,1
+Theria,Rodentia,Sciuridae,Marmota,Least concern,11
+Theria,Rodentia,Sciuridae,Marmota,Not evaluated,1
+Theria,Rodentia,Sciuridae,Marmota,Vulnerable,1
+Theria,Rodentia,Sciuridae,Menetes,Least concern,1
+Theria,Rodentia,Sciuridae,Microsciurus,Data deficient,1
+Theria,Rodentia,Sciuridae,Microsciurus,Least concern,3
+Theria,Rodentia,Sciuridae,Microsciurus,Not evaluated,6
+Theria,Rodentia,Sciuridae,Myosciurus,Least concern,1
+Theria,Rodentia,Sciuridae,Nannosciurus,Least concern,1
+Theria,Rodentia,Sciuridae,Neotamias,Endangered,1
+Theria,Rodentia,Sciuridae,Neotamias,Least concern,21
+Theria,Rodentia,Sciuridae,Neotamias,Not evaluated,3
+Theria,Rodentia,Sciuridae,Neotamias,Vulnerable,1
+Theria,Rodentia,Sciuridae,Notocitellus,Least concern,2
+Theria,Rodentia,Sciuridae,Olisthomys,Not evaluated,1
+Theria,Rodentia,Sciuridae,Otospermophilus,Least concern,2
+Theria,Rodentia,Sciuridae,Otospermophilus,Not evaluated,1
+Theria,Rodentia,Sciuridae,Paraxerus,Data deficient,2
+Theria,Rodentia,Sciuridae,Paraxerus,Endangered,1
+Theria,Rodentia,Sciuridae,Paraxerus,Least concern,8
+Theria,Rodentia,Sciuridae,Petaurillus,Data deficient,3
+Theria,Rodentia,Sciuridae,Petaurista,Least concern,6
+Theria,Rodentia,Sciuridae,Petaurista,Near threatened,1
+Theria,Rodentia,Sciuridae,Petaurista,Not evaluated,8
+Theria,Rodentia,Sciuridae,Petinomys,Data deficient,1
+Theria,Rodentia,Sciuridae,Petinomys,Least concern,3
+Theria,Rodentia,Sciuridae,Petinomys,Vulnerable,4
+Theria,Rodentia,Sciuridae,Poliocitellus,Least concern,1
+Theria,Rodentia,Sciuridae,Priapomys,Not evaluated,1
+Theria,Rodentia,Sciuridae,Prosciurillus,Endangered,1
+Theria,Rodentia,Sciuridae,Prosciurillus,Least concern,2
+Theria,Rodentia,Sciuridae,Prosciurillus,Near threatened,3
+Theria,Rodentia,Sciuridae,Prosciurillus,Vulnerable,1
+Theria,Rodentia,Sciuridae,Protoxerus,Least concern,1
+Theria,Rodentia,Sciuridae,Protoxerus,Near threatened,1
+Theria,Rodentia,Sciuridae,Pteromys,Least concern,2
+Theria,Rodentia,Sciuridae,Pteromyscus,Endangered,1
+Theria,Rodentia,Sciuridae,Ratufa,Least concern,1
+Theria,Rodentia,Sciuridae,Ratufa,Near threatened,3
+Theria,Rodentia,Sciuridae,Ratufa,Not evaluated,1
+Theria,Rodentia,Sciuridae,Rheithrosciurus,Vulnerable,1
+Theria,Rodentia,Sciuridae,Rhinosciurus,Near threatened,1
+Theria,Rodentia,Sciuridae,Rubrisciurus,Least concern,1
+Theria,Rodentia,Sciuridae,Sciurillus,Least concern,1
+Theria,Rodentia,Sciuridae,Sciurotamias,Least concern,2
+Theria,Rodentia,Sciuridae,Sciurus,Data deficient,3
+Theria,Rodentia,Sciuridae,Sciurus,Least concern,21
+Theria,Rodentia,Sciuridae,Sciurus,Near threatened,2
+Theria,Rodentia,Sciuridae,Sciurus,Not evaluated,3
+Theria,Rodentia,Sciuridae,Spermophilopsis,Least concern,1
+Theria,Rodentia,Sciuridae,Spermophilus,Critically endangered,1
+Theria,Rodentia,Sciuridae,Spermophilus,Endangered,1
+Theria,Rodentia,Sciuridae,Spermophilus,Least concern,11
+Theria,Rodentia,Sciuridae,Spermophilus,Near threatened,2
+Theria,Rodentia,Sciuridae,Spermophilus,Not evaluated,3
+Theria,Rodentia,Sciuridae,Sundasciurus,Data deficient,2
+Theria,Rodentia,Sciuridae,Sundasciurus,Least concern,11
+Theria,Rodentia,Sciuridae,Sundasciurus,Near threatened,2
+Theria,Rodentia,Sciuridae,Sundasciurus,Not evaluated,4
+Theria,Rodentia,Sciuridae,Sundasciurus,Vulnerable,1
+Theria,Rodentia,Sciuridae,Syntheosciurus,Data deficient,1
+Theria,Rodentia,Sciuridae,Tamias,Least concern,1
+Theria,Rodentia,Sciuridae,Tamiasciurus,Least concern,2
+Theria,Rodentia,Sciuridae,Tamiasciurus,Not evaluated,1
+Theria,Rodentia,Sciuridae,Tamiops,Least concern,4
+Theria,Rodentia,Sciuridae,Tamiops,Not evaluated,2
+Theria,Rodentia,Sciuridae,Trogopterus,Near threatened,1
+Theria,Rodentia,Sciuridae,Urocitellus,Endangered,1
+Theria,Rodentia,Sciuridae,Urocitellus,Least concern,9
+Theria,Rodentia,Sciuridae,Urocitellus,Near threatened,1
+Theria,Rodentia,Sciuridae,Urocitellus,Not evaluated,1
+Theria,Rodentia,Sciuridae,Urocitellus,Vulnerable,1
+Theria,Rodentia,Sciuridae,Xerospermophilus,Endangered,1
+Theria,Rodentia,Sciuridae,Xerospermophilus,Least concern,2
+Theria,Rodentia,Sciuridae,Xerospermophilus,Near threatened,1
+Theria,Rodentia,Sciuridae,Xerus,Least concern,1
+Theria,Rodentia,Sminthidae,Breviforamen,Not evaluated,1
+Theria,Rodentia,Sminthidae,Sicista,Critically endangered,3
+Theria,Rodentia,Sminthidae,Sicista,Endangered,1
+Theria,Rodentia,Sminthidae,Sicista,Least concern,10
+Theria,Rodentia,Sminthidae,Sicista,Near threatened,2
+Theria,Rodentia,Sminthidae,Sicista,Not evaluated,6
+Theria,Rodentia,Sminthidae,Sicista,Vulnerable,1
+Theria,Rodentia,Spalacidae,Cannomys,Least concern,1
+Theria,Rodentia,Spalacidae,Eospalax,Least concern,3
+Theria,Rodentia,Spalacidae,Eospalax,Not evaluated,5
+Theria,Rodentia,Spalacidae,Myospalax,Least concern,3
+Theria,Rodentia,Spalacidae,Myospalax,Not evaluated,2
+Theria,Rodentia,Spalacidae,Nannospalax,Least concern,3
+Theria,Rodentia,Spalacidae,Nannospalax,Not evaluated,17
+Theria,Rodentia,Spalacidae,Rhizomys,Least concern,3
+Theria,Rodentia,Spalacidae,Spalax,Critically endangered,1
+Theria,Rodentia,Spalacidae,Spalax,Endangered,3
+Theria,Rodentia,Spalacidae,Spalax,Least concern,3
+Theria,Rodentia,Spalacidae,Spalax,Not evaluated,1
+Theria,Rodentia,Spalacidae,Spalax,Vulnerable,1
+Theria,Rodentia,Spalacidae,Tachyoryctes,Endangered,1
+Theria,Rodentia,Spalacidae,Tachyoryctes,Least concern,1
+Theria,Rodentia,Thryonomyidae,Thryonomys,Least concern,2
+Theria,Rodentia,Zapodidae,Eozapus,Least concern,1
+Theria,Rodentia,Zapodidae,Eozapus,Not evaluated,2
+Theria,Rodentia,Zapodidae,Napaeozapus,Least concern,1
+Theria,Rodentia,Zapodidae,Napaeozapus,Not evaluated,1
+Theria,Rodentia,Zapodidae,Zapus,Least concern,3
+Theria,Rodentia,Zapodidae,Zapus,Not evaluated,5
+Theria,Rodentia,Zenkerellidae,Zenkerella,Least concern,1
+Theria,Scandentia,Ptilocercidae,Ptilocercus,Least concern,1
+Theria,Scandentia,Tupaiidae,Anathana,Least concern,1
+Theria,Scandentia,Tupaiidae,Dendrogale,Data deficient,1
+Theria,Scandentia,Tupaiidae,Dendrogale,Least concern,1
+Theria,Scandentia,Tupaiidae,Tupaia,Data deficient,4
+Theria,Scandentia,Tupaiidae,Tupaia,Endangered,1
+Theria,Scandentia,Tupaiidae,Tupaia,Least concern,13
+Theria,Scandentia,Tupaiidae,Tupaia,Vulnerable,1
+Theria,Sirenia,Dugongidae,Dugong,Vulnerable,1
+Theria,Sirenia,Dugongidae,Hydrodamalis,Extinct,1
+Theria,Sirenia,Trichechidae,Trichechus,Vulnerable,3
+Theria,Tubulidentata,Orycteropodidae,Orycteropus,Least concern,1

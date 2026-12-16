@@ -1,53 +1,67 @@
-dataset,field,kind,label,unit,about,source_field,synthetic
-gb-attendance,date,time,Day,,One calendar day of the 2021-22 school year,(built),0
-gb-attendance,month,time,Month,,Year and month,(built),0
-gb-attendance,weekday,dim,Weekday,,Day of the week,(built),0
-gb-attendance,short_name,dim,School,,Short name,School/ShortNameOfInstitution,0
-gb-attendance,level,dim,School level,,"Elementary, middle or high",School/SchoolCategory,0
-gb-attendance,category,dim,Kind of absence,,"Excused, unexcused, tardy or partial day",AttendanceEvent/AttendanceEventCategory,0
-gb-attendance,rows,measure,Records,records,How many source rows each line sums up,(count),0
-gb-attendance,days,measure,Days missed,days,Days missed (1 for a full-day absence) (total of each group),AttendanceEvent/EventDuration,0
-gb-grades,period_no,dim,Six weeks,,"Order in the year, 1 to 6",GradingPeriod/PeriodSequence,0
-gb-grades,short_name,dim,School,,Short name,School/ShortNameOfInstitution,0
-gb-grades,level,dim,School level,,"Elementary, middle or high",School/SchoolCategory,0
-gb-grades,subject,dim,Subject,,Academic subject,Course/AcademicSubject,0
-gb-grades,rows,measure,Records,records,How many source rows each line sums up,(count),0
-gb-grades,numeric_grade,measure,Average grade (published),points,"Grade earned, 0 to 100 (average of each group)",NumericGradeEarned,0
-gb-grades,grade_with_depth,measure,Average grade (synthetic depth),points,"SYNTHETIC DEPTH (not Ed-Fi): the published grade plus a seeded per-student trend, period wobble, seasonal dip and 1.2 points per day absent in the period, so grades move over the year (average of each group)","(built by depth_grades, seed 1216)",1
-mh-visits,date,time,Day,,One calendar day,(synthetic: spec/*.csv),0
-mh-visits,month,time,Month,,Year and month,(synthetic: spec/*.csv),0
-mh-visits,weekday,dim,Weekday,,Day of the week,(synthetic: spec/*.csv),0
-mh-visits,name,dim,Site,,Site name,(synthetic: spec/*.csv),0
-mh-visits,neighbourhood,dim,Neighbourhood,,Neighbourhood of the invented town,(synthetic: spec/*.csv),0
-mh-visits,x,geo,Map x,,"Map position across the town, 0 to 100",(synthetic: spec/*.csv),0
-mh-visits,y,geo,Map y,,"Map position up the town, 0 to 100",(synthetic: spec/*.csv),0
-mh-visits,event,label,Event,,"What was going on that day, if anything (from events.csv)",(synthetic: spec/*.csv),0
-mh-visits,households,measure,Households,households,Households served that day,(synthetic: spec/*.csv),0
-mh-gifts,date,time,Day,,One calendar day,(synthetic: spec/*.csv),0
-mh-gifts,month,time,Month,,Year and month,(synthetic: spec/*.csv),0
-mh-gifts,name,dim,Donor type,,Donor type name,(synthetic: spec/*.csv),0
-mh-gifts,event,label,Giving day,,"Giving day, if any",(synthetic: spec/*.csv),0
-mh-gifts,amount_usd,measure,Amount,USD,Gift amount,(synthetic: spec/*.csv),0
-mh-food,source_name,dim,Source,,Source name,(synthetic: spec/*.csv),0
-mh-food,group,dim,Food group,,"Fresh, shelf-stable or non-food",(synthetic: spec/*.csv),0
-mh-food,food_name,dim,Food,,Category name,(synthetic: spec/*.csv),0
-mh-food,program_name,dim,Program,,Program name,(synthetic: spec/*.csv),0
-mh-food,rows,measure,Records,records,How many source rows each line sums up,(count),0
-mh-food,pounds,measure,Pounds,pounds,Pounds of food (total of each group),(synthetic: spec/*.csv),0
-co2-map,name,dim,Country,,Country name (OWID spelling),country,0
-co2-map,region,dim,Region,,World region (Gapminder four regions),gapminder world_4region,0
-co2-map,income_group,dim,Income group,,"Income group (Gapminder, from the World Bank)",gapminder income_groups,0
-co2-map,latitude,geo,Latitude,degrees,Latitude of the country centre,gapminder latitude,0
-co2-map,longitude,geo,Longitude,degrees,Longitude of the country centre,gapminder longitude,0
-co2-map,year,time,Year,,Year,year,0
-co2-map,population,measure,People,people,People,population,0
-co2-map,co2,measure,CO2 (Mt),Mt,Fossil and industry CO2,co2,0
-co2-map,co2_per_capita,measure,CO2 per person (t),t,CO2 per person,co2_per_capita,0
-co2-sources,region,dim,Region,,World region (Gapminder four regions),gapminder world_4region,0
-co2-sources,year,time,Year,,Year,year,0
-co2-sources,rows,measure,Records,records,How many source rows each line sums up,(count),0
-co2-sources,coal_co2,measure,Coal,Mt,CO2 from coal (total of each group),coal_co2,0
-co2-sources,oil_co2,measure,Oil,Mt,CO2 from oil (total of each group),oil_co2,0
-co2-sources,gas_co2,measure,Gas,Mt,CO2 from gas (total of each group),gas_co2,0
-co2-sources,cement_co2,measure,Cement,Mt,CO2 from cement (total of each group),cement_co2,0
-co2-sources,flaring_co2,measure,Flaring,Mt,CO2 from gas flaring (total of each group),flaring_co2,0
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+gb-attendance,date,time,Day,,One calendar day of the 2021-22 school year,(built),0,
+gb-attendance,month,time,Month,,Year and month,(built),0,
+gb-attendance,weekday,dim,Weekday,,Day of the week,(built),0,
+gb-attendance,short_name,dim,School,,Short name,School/ShortNameOfInstitution,0,
+gb-attendance,level,dim,School level,,"Elementary, middle or high",School/SchoolCategory,0,
+gb-attendance,category,dim,Kind of absence,,"Excused, unexcused, tardy or partial day",AttendanceEvent/AttendanceEventCategory,0,
+gb-attendance,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+gb-attendance,days,measure,Days missed,days,Days missed (1 for a full-day absence) (total of each group),AttendanceEvent/EventDuration,0,sum
+gb-grades,period_no,time,Six weeks,,"Order in the year, 1 to 6",GradingPeriod/PeriodSequence,0,
+gb-grades,short_name,dim,School,,Short name,School/ShortNameOfInstitution,0,
+gb-grades,level,dim,School level,,"Elementary, middle or high",School/SchoolCategory,0,
+gb-grades,subject,dim,Subject,,Academic subject,Course/AcademicSubject,0,
+gb-grades,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+gb-grades,numeric_grade,measure,Average grade (published),points,"Grade earned, 0 to 100 (average of each group)",NumericGradeEarned,0,mean
+gb-grades,grade_with_depth,measure,Average grade (synthetic depth),points,"SYNTHETIC DEPTH (not Ed-Fi): the published grade plus a seeded per-student trend, period wobble, seasonal dip and 1.2 points per day absent in the period, so grades move over the year (average of each group)","(built by depth_grades, seed 1216)",1,mean
+gb-students,short_name,dim,School,,Short name,School/ShortNameOfInstitution,0,
+gb-students,level,dim,School level,,"Elementary, middle or high",School/SchoolCategory,0,
+gb-students,grade_level,dim,Grade,,Grade the student entered,EntryGradeLevel,0,
+gb-students,grade_no,dim,Grade number,,Grade as a number (1 to 12) for sorting,EntryGradeLevel,0,
+gb-students,device_away_from_school,dim,Device at home,,Main learning device away from school,StudentEducationOrganizationAssociation/PrimaryLearningDeviceAwayFromSchool,0,
+gb-students,internet_at_home,dim,Home internet,,1 if the home has internet access,StudentEducationOrganizationAssociation/InternetAccessInResidence,0,
+gb-students,internet_barrier,dim,Why no internet,,Why there is no home internet,StudentEducationOrganizationAssociation/BarrierToInternetAccessInResidence,0,
+gb-students,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+mh-visits,date,time,Day,,One calendar day,(synthetic: spec/*.csv),0,
+mh-visits,month,time,Month,,Year and month,(synthetic: spec/*.csv),0,
+mh-visits,weekday,dim,Weekday,,Day of the week,(synthetic: spec/*.csv),0,
+mh-visits,name,dim,Site,,Site name,(synthetic: spec/*.csv),0,
+mh-visits,neighbourhood,dim,Neighbourhood,,Neighbourhood of the invented town,(synthetic: spec/*.csv),0,
+mh-visits,x,geo,Map x,,"Map position across the town, 0 to 100",(synthetic: spec/*.csv),0,
+mh-visits,y,geo,Map y,,"Map position up the town, 0 to 100",(synthetic: spec/*.csv),0,
+mh-visits,event,label,Event,,"What was going on that day, if anything (from events.csv)",(synthetic: spec/*.csv),0,
+mh-visits,households,measure,Households,households,Households served that day,(synthetic: spec/*.csv),0,sum
+mh-gifts,date,time,Day,,One calendar day,(synthetic: spec/*.csv),0,
+mh-gifts,month,time,Month,,Year and month,(synthetic: spec/*.csv),0,
+mh-gifts,name,dim,Donor type,,Donor type name,(synthetic: spec/*.csv),0,
+mh-gifts,event,label,Giving day,,"Giving day, if any",(synthetic: spec/*.csv),0,
+mh-gifts,amount_usd,measure,Amount,USD,Gift amount,(synthetic: spec/*.csv),0,sum
+mh-food,source_name,dim,Source,,Source name,(synthetic: spec/*.csv),0,
+mh-food,group,dim,Food group,,"Fresh, shelf-stable or non-food",(synthetic: spec/*.csv),0,
+mh-food,food_name,dim,Food,,Category name,(synthetic: spec/*.csv),0,
+mh-food,program_name,dim,Program,,Program name,(synthetic: spec/*.csv),0,
+mh-food,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+mh-food,pounds,measure,Pounds,pounds,Pounds of food (total of each group),(synthetic: spec/*.csv),0,sum
+co2-map,name,dim,Country,,Country name (OWID spelling),country,0,
+co2-map,region,dim,Region,,World region (Gapminder four regions),gapminder world_4region,0,
+co2-map,income_group,dim,Income group,,"Income group (Gapminder, from the World Bank)",gapminder income_groups,0,
+co2-map,latitude,geo,Latitude,degrees,Latitude of the country centre,gapminder latitude,0,
+co2-map,longitude,geo,Longitude,degrees,Longitude of the country centre,gapminder longitude,0,
+co2-map,year,time,Year,,Year,year,0,
+co2-map,population,measure,People,people,People,population,0,sum
+co2-map,co2,measure,CO2 (Mt),Mt,Fossil and industry CO2,co2,0,sum
+co2-map,co2_per_capita,measure,CO2 per person (t),t,CO2 per person,co2_per_capita,0,mean
+co2-sources,region,dim,Region,,World region (Gapminder four regions),gapminder world_4region,0,
+co2-sources,year,time,Year,,Year,year,0,
+co2-sources,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+co2-sources,coal_co2,measure,Coal,Mt,CO2 from coal (total of each group),coal_co2,0,sum
+co2-sources,oil_co2,measure,Oil,Mt,CO2 from oil (total of each group),oil_co2,0,sum
+co2-sources,gas_co2,measure,Gas,Mt,CO2 from gas (total of each group),gas_co2,0,sum
+co2-sources,cement_co2,measure,Cement,Mt,CO2 from cement (total of each group),cement_co2,0,sum
+co2-sources,flaring_co2,measure,Flaring,Mt,CO2 from gas flaring (total of each group),flaring_co2,0,sum
+mammal-tree,subclass,level,Subclass,,Subclass: Theria (live young) or Prototheria (egg-laying),subclass,0,
+mammal-tree,order,level,Order,,Order,order,0,
+mammal-tree,family,level,Family,,Family,family,0,
+mammal-tree,genus,level,Genus,,Genus,genus,0,
+mammal-tree,iucn_status,dim,IUCN category,,IUCN Red List category,iucnStatus,0,
+mammal-tree,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum

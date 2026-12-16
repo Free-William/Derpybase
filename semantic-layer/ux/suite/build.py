@@ -7,6 +7,7 @@ import csv
 import glob
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -56,7 +57,10 @@ def main():
         num = lambda k, v: (int(float(v)) if float(v).is_integer() else float(v)) if k in nums and v != '' else v
         data[d['id']] = {'cols': cols, 'rows': [[num(k, r[k]) for k in cols] for r in recs]}
         d['n'] = len(recs)
-    out = 'window.SUITE_ROWS=' + json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + ';\n'
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'feel'))
+    import feel_rows   # the shared sound cues, so the suite plays feel.js's sounds under its one remembered switch
+    out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_ROWS=' + json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + ';\n'
     out += 'window.SUITE_DATA=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n'
     with open(os.path.join(HERE, 'rows.js'), 'w', encoding='utf-8') as f:
         f.write(out.replace('</', '<\\/'))

@@ -8,7 +8,7 @@
   var st = {
     ds: qs.get('ds') || 'school', viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
     look: qs.get('look') || store.getItem('suite.look') || 'desk', panel: store.getItem('suite.panel') || 'open', tab: 'fields',
-    pin: store.getItem('suite.pin') === '1', sound: store.getItem('suite.sound') === '1',
+    pin: store.getItem('suite.pin') === '1', sound: !!(window.FEEL && window.FEEL.sound),
     calm: store.getItem('suite.motion') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches
   };
   var undo = [], playing = null, last = null;
@@ -19,18 +19,8 @@
   function kindGlyph(k) { return { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤' }[k] || '?'; }
 
   /* ---- sound: soft, original, off until turned on (remembered) ---- */
-  var ac = null;
-  function blip(kind) {
-    if (!st.sound) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      var o = ac.createOscillator(), g = ac.createGain(), f = { pick: 520, drop: 660, open: 440, undo: 330, err: 196 }[kind] || 500;
-      o.type = st.look === 'arcade' ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f, ac.currentTime);
-      o.frequency.exponentialRampToValueAtTime(f * (kind === 'undo' ? .7 : 1.5), ac.currentTime + .09);
-      g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.06, ac.currentTime + .01); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .16);
-      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .18);
-    } catch (e) { /* no audio: silent is fine */ }
-  }
+  var CUE = { pick: 'tap', drop: 'snap', open: 'open', undo: 'unsnap', err: 'refuse' };
+  function blip(kind) { if (window.FEEL) window.FEEL.play(CUE[kind] || 'tap', { force: true }); }   /* feel.js: the one engine and the one remembered sound switch */
 
   /* ---- look: CSS variables and feel from looks.csv ---- */
   function applyLook() {
@@ -78,7 +68,7 @@
     if (what === 'undo') return doUndo();
     if (what === 'clear') { push(); st.filters = []; return paint('Filters cleared'); }
     if (what === 'motion') { st.calm = !st.calm; store.setItem('suite.motion', st.calm ? 'off' : 'on'); applyLook(); buildMenu(); return toast(st.calm ? 'Motion reduced' : 'Motion on'); }
-    if (what === 'sound') { st.sound = !st.sound; store.setItem('suite.sound', st.sound ? '1' : '0'); buildMenu(); blip('pick'); return toast(st.sound ? 'Sound on (soft clicks)' : 'Sound off'); }
+    if (what === 'sound') { st.sound = !st.sound; if (window.FEEL) window.FEEL.setSound(st.sound); buildMenu(); return toast(st.sound ? 'Sound on (soft clicks)' : 'Sound off'); }
     if (what === 'panel') { st.panel = st.panel === 'open' ? 'rail' : 'open'; store.setItem('suite.panel', st.panel); applyLook(); return setTimeout(paint, st.calm ? 0 : 260); }
     if (what === 'pinmenu') { st.pin = !st.pin; store.setItem('suite.pin', st.pin ? '1' : '0'); applyLook(); buildMenu(); return showMenu(true); }
     if (what === 'gallery') { location.href = 'gallery.html'; return; }

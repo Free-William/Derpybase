@@ -84,6 +84,32 @@ Checks `R3-01` to `R3-08` are in `test_r3.js` (also `node test_r3.js` alone). Ea
 - **Exports** (`dashplus.js`): each sheet is drawn fresh at 1280x720 in a hidden holder, margins widened until no text box leaves the picture, then used for PowerPoint, the whole-dashboard image and Present. Not carried into those pictures: the average and other overlay lines and pinned notes of the live view.
 - **Fields pane at scale** (`fieldspane.js`, `rules.csv fields_open_max, fields_page`): folders with counts, closed when there are many, paged, one find box over every field.
 
+## Judged round (three judges from other model families)
+
+Antigravity on DERPY and Codex on DERPY and on BEAST scored eb0c88f against `testing/usability/suite_parity.csv` by hand in
+real browsers. Every row any of them marked partial is fixed in behavior, with a check named `JD-<id>-<n>` in `test_jd.js`
+(also `node test_jd.js` alone) that would have failed before. The comparison with the rival versions is in
+`proposals/r3/side_by_side.csv`.
+
+- **Several fields dragged at once** (`select.js placeAll`): each takes its own slot, never one another's; if the view cannot
+  take them all the suite switches to one that can; the message counts what is on the finished view and names what is not.
+- **Search** narrows everything in the Fields pane (parameters, model filters and related tables too), and Ctrl+K reads synonyms.
+- **Keys** (OS07): every object with a menu is in the Tab order; Shift+F10, the menu key or Enter opens its menu; **B** draws a
+  selection box from the keys (Space drops lasso points).
+- **Pages shelf** (VW03) on every view for any field that is not a measure, with play. **Sort** (VW06) by any field either
+  way, Z to A, and from a field's own menu. **Drill trail** (VW10) above the view, every step clickable, kept in the saved state;
+  no second filter for the branch you are in. **Top N per group** (VW11) in the filter dialog and quick filter; crosstab rank and
+  top N within each group, subtotals still counting the hidden rows.
+- **Relationships** (SL02): change the keys (pairs of fields, checked against the rows before saving), new, take away.
+  **Loops and contexts** (SL08, `rows/contexts.csv`): the Source tab names a loop, counts what one query around it would make,
+  and a context picks the relationships `RELATED` uses (two steps through the middle table, each key counted once).
+- **Row-level security per user** (SL18, `security.js`, `rows/users.csv`): Sign in as a person; kept in this browser; their
+  role's rules (`[region] = USER("region")` per person) run on the page's data before the suite builds anything, so views,
+  exports, quick filters, search, lists of values, the query panel and dashboards all see only their rows. What a browser page
+  cannot do: this picks a person, it does not authenticate one, and `rows.js` still holds every row for whoever opens the file.
+- **Query a file before it loads** (OS04, `qfile.js`): only the header is read; Run streams the file and keeps only the rows
+  that pass the query filters and the columns picked. Bundled datasets are already in the page, and the Query tab says so.
+
 ## Rows
 
 | File | What its rows say |
@@ -129,7 +155,8 @@ the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `dat
 | `rows/field_meta.csv`, `rows/number_formats.csv`, `rows/aggregations.csv` | per field: dimension, detail (of another field) or measure; default number format and aggregation; folder; synonyms; certification |
 | `rows/model_filters.csv` | data source filters (always on), context filters (before sets, Top N and FIXED) and predefined conditions |
 | `rows/sources.csv`, `rows/relations.csv` | sources made of several tables, and their relationships with keys and declared cardinality; `RELATED("table", "field")` blends a field across one, added up to the keys first so nothing counts twice |
-| `rows/security.csv` | roles for row-level security: a rule per table and the fields a role may not see; Use mode can view as a role |
+| `rows/security.csv`, `rows/users.csv` | roles for row-level security: a rule per table (with `USER("attr")` from the person's row) and the fields a role may not see; people to sign in as, kept in this browser and enforced by `security.js`; View as a role previews |
+| `rows/contexts.csv` | contexts: loop-free sets of a source's relationships; the one picked decides which way `RELATED` goes |
 
 Order of operations: data source filters, the role's rows, context filters, then bins, groups, calculations and sets
 in dependency order, then predefined conditions, then aliases. A loop between calculations is named, not followed.
@@ -158,3 +185,6 @@ and fitting view is also drawn in both looks with no page errors.
 - Base suite, universal ranked menu and the wiring of both rounds: Claude.
 - B3 ranking audit (105 dataset-by-view combinations, 16 findings, row proposals): Antigravity on DERPY (Gemini family), `proposals/b3/`.
 - B1 diagram-tool rows (26 behaviors, 41 holder mappings, 22 reasons): Codex on BEAST, `proposals/b1/`.
+- Judged round: Antigravity on DERPY and Codex on DERPY and BEAST judged eb0c88f hands-on; their findings are the `JD-` checks.
+- Contexts as rows (`rows/contexts.csv`): from Antigravity on DERPY, PR 399. Reading only a file's header before a query runs
+  (`qfile.js`) and the per-section top N whose totals keep the hidden rows (crosstab): from Codex on BEAST, PR 398.

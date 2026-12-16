@@ -33,7 +33,12 @@ import serve  # noqa: E402
 
 with open(os.path.join(HERE, "space.csv"), newline="", encoding="utf-8") as f:
     S = {r["key"]: r["value"] for r in csv.DictReader(f)}
-STUDIO = os.path.join(ROOT, "semantic-layer", "ux", "studio.html")
+UX = os.path.join(ROOT, "semantic-layer", "ux")
+STUDIO = os.path.join(UX, "studio.html")
+PAGES = set(filter(None, S.get("pages", "").split("|")))
+LOST = ("<!doctype html><meta charset=utf-8><title>Not here</title><body style='font:16px system-ui;margin:3em'>"
+        "<h1>Nothing at this address</h1><p>This sandbox serves <a href='/'>DERPYBase Studio</a> and its pages, the MCP "
+        "endpoint at <code>/mcp</code> for your own AI, and a small model at <code>/v1</code>.</p>")
 
 
 def first_visit(page):
@@ -84,9 +89,9 @@ def make_handler(boxes, limiter, page, model_url):
             # Spaces sit behind a proxy that names the visitor first in X-Forwarded-For
             return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
 
-        def html(self):
-            data = page.encode()
-            self.send_response(200)
+        def html(self, body=None, status=200):
+            data = (page if body is None else body).encode()
+            self.send_response(status)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
@@ -110,7 +115,12 @@ def make_handler(boxes, limiter, page, model_url):
                 return self.html()
             if p == "/v1/models":
                 return self.forward("GET")
-            return Base.do_GET(self)
+            if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
+                with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
+                    return self.html(f.read())
+            if p == "/mcp":
+                return Base.do_GET(self)
+            return self.html(LOST, 404)
 
         def do_POST(self):
             p = self.path.split("?")[0]

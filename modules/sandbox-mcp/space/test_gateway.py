@@ -91,6 +91,17 @@ class Gateway(unittest.TestCase):
         self.assertIn('"provider": "site"', gateway.first_visit('<head></head><script>X={"id": "site"}</script>'))
         self.assertIn('"provider": "custom"', gateway.first_visit('<head></head><script>X={"id": "custom"}</script>'))
 
+    def test_studio_links_open_here_and_unknown_paths_are_friendly(self):
+        for name in sorted(gateway.PAGES):
+            st, body, h = self.req("/" + name)
+            self.assertEqual(st, 200, name)
+            self.assertIn("text/html", h["Content-Type"])
+        for path in ("/nope.html", "/../serve.py", "/semantic-layer/ux/app.html"):
+            st, body, _ = self.req(path)
+            self.assertEqual(st, 404, path)
+            self.assertIn("Nothing at this address", body)
+        self.assertEqual(self.req("/mcp")[0], 405)   # the MCP endpoint still answers as itself
+
     def test_model_is_capped(self):
         SEEN.clear()
         st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}], "max_tokens": 99999, "stream": True})

@@ -5,7 +5,7 @@ name: space-deploy
 on:
   push:
     branches: [master]
-    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", "semantic-layer/ux/studio.html", ".github/workflows/space-deploy.yml"]
+    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", "semantic-layer/ux/studio.html", "semantic-layer/ux/pipeline.html", "semantic-layer/ux/explain.html", "semantic-layer/ux/architecture.html", "semantic-layer/ux/tall_table.html", ".github/workflows/space-deploy.yml"]
   workflow_dispatch:
 concurrency: space-deploy
 jobs:

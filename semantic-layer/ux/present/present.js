@@ -57,6 +57,30 @@
     const more = s.length > 2 ? ` (${s.length} ${Q.dims.length > 1 ? 'combinations' : 'in all'}${zeros && lo !== s[s.length - 1] ? `, ${zeros} at zero` : ''})` : '';
     return `${compare(n, hi, lo, F)}${more}.${held}`;
   }
+  // a headline: the same reading as the sentence, said short, from present/headlines.csv (templates, never a model)
+  const HL = Object.fromEntries((R.headlines || []).map(r => [r.kind, r.template]));
+  const fillHL = (k, o) => (HL[k] || '').replace(/\{(\w+)\}/g, (_, x) => o[x] != null ? o[x] : '');
+  function headline(Q){
+    const m = Q.meas[0]; if (!m) return '';
+    const n = nm(m).replace(/\s*\([^)]*\)/g, '').trim() || nm(m), F = v => fmt(m, v);   // a headline drops the measure's bracketed gloss; the sentence keeps it
+    const rows = Q.rows.map(r => ({kv: r.kv.map((v, i) => show(Q.dims[i], v)), v: val(Q, m, r.k)})).filter(r => r.v != null && isFinite(r.v));
+    if (!rows.length) return fillHL('none', {n});
+    if (!Q.dims.length){ const t = totalOf(Q, m); return fillHL('one', {n, v: F(t != null ? t : rows[0].v)}); }
+    rows.forEach(r => { r.lab = r.kv.filter(x => x != null && x !== '').join(' · '); });
+    const ti = Q.dims.findIndex(d => TIME.has(d)), big = (hi, lo) => { const x = lo.v > 0 ? hi.v / lo.v : null; return x && isFinite(x) && x >= 2 && x < 20 ? (x >= 10 ? String(Math.round(x)) : x.toFixed(1)) : ''; };
+    if (ti >= 0 && Q.dims.length === 1 && rows.length > 1){
+      const s = rows.slice().sort((a, b) => String(a.kv[ti]).localeCompare(String(b.kv[ti]))), a = s[0], b = s[s.length - 1], ch = a.v ? (b.v - a.v) / Math.abs(a.v) : null;
+      const pct = ch != null && isFinite(ch) ? Math.abs(Math.round(ch * 100)) : 0;
+      return fillHL(pct < 2 ? 'trend_flat' : ch > 0 ? 'trend_up' : 'trend_down', {n, pct, first: a.lab, last: b.lab});
+    }
+    let s;
+    if (ti >= 0 && Q.dims.length === 2){ const ci = 1 - ti, g = {}; rows.forEach(r => { (g[r.kv[ci]] = g[r.kv[ci]] || []).push(r.v); }); s = Object.entries(g).map(([k, v]) => ({lab: k, v: median(v)})).sort((a, b) => b.v - a.v); }
+    else s = rows.slice().sort((a, b) => b.v - a.v);
+    if (s.length === 1) return fillHL('single', {hi: s[0].lab, n, v: F(s[0].v)});
+    const pos = s.filter(r => r.v > 0), hi = s[0], lo = pos.length > 1 ? pos[pos.length - 1] : s[s.length - 1], x = big(hi, lo);
+    if (Q.dims.length > 1 && ti < 0) return fillHL('top_of', {hi: hi.lab, n, count: s.length});
+    return fillHL(x ? 'compare_big' : 'compare', {hi: hi.lab, lo: lo.lab, n, x});
+  }
   function footerOf(t, Q){
     const parts = [t.cutoff];
     const sl = (state.slicers || []).filter(x => x && (x.values ? x.values.length : x.lo || x.hi));
@@ -68,7 +92,7 @@
     return parts.filter(Boolean).join(' · ');
   }
   function slideOf(t, i){
-    return withSpec(t, () => { const Q = runQuery(); return {i, t, title: t.title, sentence: takeaway(Q), footer: footerOf(t, Q)}; });
+    return withSpec(t, () => { const Q = runQuery(); return {i, t, title: t.title, sentence: takeaway(Q), headline: headline(Q), footer: footerOf(t, Q)}; });
   }
   const deck = () => state.dash.map(slideOf);
   // the chart for a slide, drawn by the same engine at the size it will be shown
@@ -143,6 +167,7 @@
   }
   document.addEventListener('keydown', e => {
     // Ctrl P on the dashboard (or in Present) prints the slides: the browser would print anyway; this makes the shortcut ours, so it can be checked
+    if (window.FRONT && FRONT.state.on && !P.on) return;   // the front page has its own keys (present/front.js)
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p' && (P.on || state.tab === 'dash')){ e.preventDefault(); e.stopPropagation(); window.print(); return; }
     if (!P.on) { // P on the dashboard opens Present, as F7 does in Tableau
       if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !e.altKey && state.tab === 'dash' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !e.target.isContentEditable){ e.preventDefault(); open('present', 0); }
@@ -361,10 +386,11 @@
   function dashHead(){
     const h = document.querySelector('#v-dash .dashhead'); if (!h || h.querySelector('.pr-head')) return;
     const g = document.createElement('div'); g.className = 'pr-head';
-    g.innerHTML = `<button class="btn pr-go" data-prdo="present" title="One tile at a time, full screen, with its sentence (P)">▶ Present</button><span class="pr-exp"><button class="btn" data-prdo="menu" aria-haspopup="menu" aria-expanded="false" title="Slides, PDF, images or print">⇩ Export</button><span class="pr-menu" role="menu" hidden></span></span>`;
+    g.innerHTML = `<button class="btn pr-go" data-prdo="present" title="One tile at a time, full screen, with its sentence (P)">▶ Present</button><button class="btn" data-prdo="front" title="The dashboard as a newspaper front page: a headline per tile, printable on one page">📰 Front page</button><span class="pr-exp"><button class="btn" data-prdo="menu" aria-haspopup="menu" aria-expanded="false" title="Slides, PDF, images or print">⇩ Export</button><span class="pr-menu" role="menu" hidden></span></span>`;
     h.appendChild(g);
     g.addEventListener('click', e => { const b = e.target.closest('[data-prdo]'), m = g.querySelector('.pr-menu');
       if (b && b.dataset.prdo === 'present') open('present', 0);
+      if (b && b.dataset.prdo === 'front' && window.FRONT) FRONT.open();
       if (b && b.dataset.prdo === 'menu'){ const on = m.hidden; m.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on){ m.innerHTML = (R.exports || []).filter(x => x.builder !== 'copy' && x.builder !== 'png').map(x => `<button role="menuitem" data-prexp="${x.id}" title="${E(x.what)}">${E(x.label)}<small>${E(x.ext || '')}</small></button>`).join(''); m.querySelector('button').focus(); play('open'); } }
       const x = e.target.closest('[data-prexp]'); if (x){ m.hidden = true; g.querySelector('[data-prdo="menu"]').setAttribute('aria-expanded', 'false'); exportAs(x.dataset.prexp); } });
     g.addEventListener('keydown', e => { const m = g.querySelector('.pr-menu'); if (m.hidden) return; const items = [...m.querySelectorAll('button')], k = items.indexOf(document.activeElement);
@@ -395,7 +421,7 @@
   if (typeof switchTab === 'function'){ const was = switchTab; switchTab = function(t){ const r = was.apply(this, arguments); if (t === 'dash') setTimeout(arrive, 120); return r; }; }
 
   // ------------------------------------------------------------ Ctrl K: the actions, from present/actions.csv
-  const RUN = {present: () => open('present', 0), story: () => open('story', 0), spotlight: i => open('spotlight', i),
+  const RUN = {present: () => open('present', 0), front: () => window.FRONT && FRONT.open(), story: () => open('story', 0), spotlight: i => open('spotlight', i),
     replay: i => { if (typeof switchTab === 'function') switchTab('dash'); setTimeout(() => { const b = document.querySelector(`[data-treplay="${i}"]`); if (b) b.click(); }, 80); }};
   function actions(){
     const out = [];
@@ -408,6 +434,6 @@
   }
   if (typeof commands === 'function'){ const was = commands; commands = function(){ return [...actions(), ...was.apply(this, arguments)]; }; }
 
-  window.PRESENT = {open, close, go, exportAs, deck, takeaway, actions, zip, pdf, pptx, crc32, state: P, rows: R, buildPrint};
+  window.PRESENT = {open, close, go, exportAs, deck, takeaway, headline, slideOf, chartOf, actions, zip, pdf, pptx, crc32, state: P, rows: R, buildPrint};
   if (document.getElementById('tiles') && state.dash && state.dash.length){ dashHead(); tileButtons(); }
 })();

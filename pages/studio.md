@@ -64,6 +64,7 @@
 | [Patient journeys](../docs/27-patient-journeys.md) | The dot-flow viz type: journeys on an abstract care map | [Enterprise](enterprise.md) |
 | [Dataset library](../modules/library/README.md) | Outside datasets as rows: where each lives, its licence, credit and checksum, never the data itself |  |
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety |  |
+| [Hojak marks](../modules/hojak/README.md) | Logos and icons drawn from rows after the Korean folk tiger-and-magpie paintings, contrast-checked on both grounds |  |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot |  |
 | [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Mind Palace](mind-palace.md) |
 | [Starters](../starters/README.md) | Eleven small doorways, each with a sample, a first result and one refusal |  |

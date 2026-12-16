@@ -48,7 +48,7 @@
     if (cf) {
       cols = K.uniq(c.rows.map(function (r) { return r[cf]; })).sort(cmp);
       /* R8-02: every column is shown while each can have a readable width; past that, a note says how many are not shown and the Total column says it counts them */
-      var room = c.mini ? 60 : Math.max(10, Math.floor((c.W - c.L - c.Rm - Math.min(250, (c.W - c.L - c.Rm) * .32)) / 40));
+      var room = Math.max(10, Math.floor((c.W - c.L - c.Rm - Math.min(250, (c.W - c.L - c.Rm) * .32)) / (c.mini ? 5 : 40)));
       if (cols.length > room) { hiddenCols = cols.length - room; cols = c.fx(cf).kind === 'time' ? cols.slice(-room) : K.agg(c.rows, [cf], m, K.addUp(fn)).sort(function (p, q) { return q.v - p.v; }).slice(0, room).map(function (q) { return q.key[0]; }).sort(cmp); }
     }
     function group(rs, depth) {
@@ -103,7 +103,7 @@
       cells.forEach(function (rs, j) {
         var v = one(rs); if (v == null) return;
         var x = c.L + lw + cw * j, tint = ln.t === 'leaf' && j < Math.max(1, cols.length);
-        var cell = K.el('rect', { x: x + 1, y: y + 1, width: cw - 2, height: rh - 2, fill: tint ? K.lerpColor(c.seq, (v - d[0]) / (d[1] - d[0])) : 'transparent', 'fill-opacity': tint ? .55 : 1, class: 'fade' }, g);
+        var cell = K.el('rect', { x: x + 1, y: y + 1, width: Math.max(.5, cw - 2), height: Math.max(.5, rh - 2), fill: tint ? K.lerpColor(c.seq, (v - d[0]) / (d[1] - d[0])) : 'transparent', 'fill-opacity': tint ? .55 : 1, class: 'fade' }, g);
         var cv = cols[j], where = ln.path.join(' › ') + (cv != null && j < cols.length ? ' × ' + cv : o.grand && cf && j === cols.length ? ' × all' : '');
         K.mark(cell, c, { say: where + ': ' + fmt(v), filt: ln.t === 'grand' ? null : [ln.n.field, ln.n.name], rows: rs, v: v, m: m, xt: ln.t });
         if (!c.mini) K.el('text', { x: x + cw - 6, y: y + rh * .7, 'text-anchor': 'end', class: 'num' + (bold ? ' xtb' : ''), 'pointer-events': 'none' }, g, fmt(v));

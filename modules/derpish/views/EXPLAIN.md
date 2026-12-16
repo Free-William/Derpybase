@@ -1662,6 +1662,93 @@ It takes *channel* and gives *answer*.
 
 - *channel*: Something that plays notes, such as a drum or a bass.
 
+### adds up
+
+At **healthcare > east calder > claim lines**: East Calder's lines of care it was billed for. Lantern's check: the money spread over the months adds back up to exactly what was paid.
+
+It takes *line* and gives *answer*.
+
+1. *parts* is the days and money of *line*.
+2. *amount* is the "amount" of *parts*.
+3. *spread* is the money of *line* by month.
+4. *total* is all the amounts in *spread* added up.
+5. *answer* is whether *total* is *amount*.
+
+**The words it uses, as they are here:**
+
+*line days and money* (set at healthcare): Read one line of care: its money in cents and how many of its days fall in each month.
+
+    1. *from text* is the *from field* [here: svc_from] of *line*.
+    2. *to text* is the *to field* [here: svc_to] of *line*.
+    3. *amount text* is the *amount field* [here: paid] of *line*.
+    4. *from* is *from text* read as a day written *date form* [here: us].
+    5. *to* is *to text* read as a day written *date form* [here: us].
+    6. *amount* is *amount text* read as money in cents.
+    7. *days per month* is the days in each month from *from* to *to*.
+
+*days in each month* (set at calendar): How many days from one day to another fall in each month, counting both ends.
+
+    1. *days* is every day from *from* to *to*, both of them counted.
+    2. *days by month* is *days* put into groups by *month of*, earliest group first.
+    3. *answer* is how many there are in each group of *days by month*.
+
+*stay money by month* (set at healthcare): Money paid for a line of care that runs over more than one month, shared out to each month by its days.
+
+    1. *parts* is the days and money of *line*.
+    2. *amount* is the "amount" of *parts*.
+    3. *days per month* is the "days per month" of *parts*.
+    4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+    5. *to* is the "to" of *parts*.
+    6. *from* is the "from" of *parts*.
+    7. *backwards* is whether *to* is before *from*.
+    8. *answer* is *shared*, but held with the note "last day before first day" when *backwards*.
+
+**Set higher up:**
+
+- *from field* is svc_from, set at healthcare/east calder/claim lines (R-LINE-DATES).
+- *to field* is svc_to, set at healthcare/east calder/claim lines (R-LINE-DATES).
+- *amount field* is paid, set at healthcare/east calder/claim lines (ec_claims_lines header).
+- *date form* is us, set at healthcare/east calder (R-DATEFMT-EC).
+
+**What the names mean here:**
+
+- *line*: Here: one of the claim lines.
+
+### end both ways
+
+At **healthcare > heronwood > eligibility**: Heronwood's file of who it covers and from when to when. Mend's question: the day written down, and the last day covered, side by side, so a person can say which they meant.
+
+It takes *it* and gives *answer*.
+
+1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+2. *as written* is *end text* read as a day written *date form* [here: iso].
+3. *last* is the last covered day of *it*.
+4. *written row* is a row with only its "written down" set to *as written*.
+5. *answer* is *written row* with its "last day covered" set to *last*.
+
+**The words it uses, as they are here:**
+
+*last covered day* (set at healthcare/heronwood/eligibility): Heronwood writes the first day NOT covered, so the last covered day is the day before it.
+
+    1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+    2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+    3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+    4. *end day* is the day before *first day not covered*.
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+
+**Set higher up:**
+
+- *end field* is span_end_exclusive, set at healthcare/heronwood/eligibility (R-ENDDATE-HW (first uncovered day)).
+- *date form* is iso, set at healthcare/heronwood (R-DATEFMT-HW).
+- *open ends* is 9999-12-31, set at healthcare/heronwood/eligibility (R-ENDDATE-HW; R-OPEN-END).
+- *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
+
+**What the names mean here:**
+
+- *it*: The one thing a program is working on just now.
+- *end field*: Heronwood's end field is the first day NOT covered.
+- *open ends*: The ways a payer writes 'no last day yet'. Cover with an open end runs to the end of the window.
+
 ### came by ambulance
 
 At **healthcare > returns > any leg**: The other reading: count every part of the trip to the first visit, such as a move from a care home. Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.

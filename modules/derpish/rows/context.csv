@@ -40,3 +40,5 @@ business/food pantry,helpers per drive,number,1,invented for the scenarios test
 games/rain jars,big jar,number,5,invented for the scenarios test
 games/rain jars,small jar,number,3,invented for the scenarios test
 games/rain jars,rain wanted,number,4,invented for the scenarios test
+music/groovy,sent to room,list,chords|lead,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send to the room"
+music/groovy,room amount,text,0.3,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send 0.3"

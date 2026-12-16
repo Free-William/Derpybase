@@ -18,3 +18,5 @@ games/rain jars,,A puzzle from the Patent Office of Impossible Weather: measure 
 healthcare/returns,,"People who came back for care soon after a first visit, and how they came the first time.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 healthcare/returns/intake,,One reading: count how a person came by what the first desk wrote down.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 healthcare/returns/any leg,,"The other reading: count every part of the trip to the first visit, such as a move from a care home.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+music,,"Music: sounds, loops, and a mixer that sends each sound somewhere.",modules/groovy
+music/groovy,,"Groovy, a music studio made of rows, built by people asking for things in plain words.",modules/groovy/loft/receipt/talk/prompts.md

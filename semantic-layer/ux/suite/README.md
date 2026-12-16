@@ -148,10 +148,11 @@ the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `dat
 |---|---|
 | `rows/calcs.csv` | calculated fields: a formula with `[fields]`, IF/ELSEIF/CASE, functions, totals (aggregate level) and `{ FIXED / INCLUDE / EXCLUDE [dims] : total }` |
 | `rows/functions.csv` | the formula language's functions: group, level (row or total), how many values, signature, meaning, example. Autocomplete, the function list and the argument checks read it |
-| `rows/hierarchies.csv` | levels to drill down and up on every view (marks, shelves and the hierarchy's own header) |
-| `rows/groups.csv`, `rows/sets.csv`, `rows/bins.csv` | values grouped under a name; sets in or out (by hand, top N by a measure, a condition, or combined); bins of a measure |
+| `rows/objects.csv` (fork/suite-objects; writes the views `hierarchies`, `groups`, `bins`, `aliases`) · hierarchies | levels to drill down and up on every view (marks, shelves and the hierarchy's own header) |
+| groups and bins (in `rows/objects.csv`), `rows/sets.csv` | values grouped under a name; sets in or out (by hand, top N by a measure, a condition, or combined); bins of a measure |
 | `rows/params.csv` | parameters with controls in the Fields pane; a list parameter takes its list of values from a field (a prompt) |
-| `rows/aliases.csv` | display names for values |
+| aliases (in `rows/objects.csv`) | display names for values |
+| `rows/kinds.csv`, `rows/attach.csv`, `rows/kernel_mount.csv` | fork/suite-objects: every kind of object (is-a, holder, what nests in it) and the behaviors attached to kinds (holders is worked out from them); the kernel dataset's columns. See `proposals/objects/FINDINGS.md` |
 | `rows/field_meta.csv`, `rows/number_formats.csv`, `rows/aggregations.csv` | per field: dimension, detail (of another field) or measure; default number format and aggregation; folder; synonyms; certification |
 | `rows/model_filters.csv` | data source filters (always on), context filters (before sets, Top N and FIXED) and predefined conditions |
 | `rows/sources.csv`, `rows/relations.csv` | sources made of several tables, and their relationships with keys and declared cardinality; `RELATED("table", "field")` blends a field across one, added up to the keys first so nothing counts twice |

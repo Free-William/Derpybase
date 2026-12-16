@@ -87,6 +87,9 @@
     R.datasets.filter(function (x) { return !x.hidden || x.id === st.ds; }).forEach(function (x) { var o = h('option', null, x.title + (x.n ? ' · ' + x.n + ' rows' : ''), sel); o.value = x.id; });
     var br = h('option', null, 'Browse with previews…', sel); br.value = '__browse'; sel.value = d.id;
     sel.onchange = function () { var id = sel.value; sel.value = d.id; if (id === '__browse') chooser(true); else if (id !== st.ds) pickDataset(id); };
+    sel.className += ' sronly'; sel.tabIndex = -1;   /* OC-04: the native select stays for assistive tech and scripts; the visible control is the one-click list below */
+    var db = h('button', 'dsbtn', d.title + ' ▾', c); db.id = 'dsbtn'; db.type = 'button'; db.setAttribute('aria-haspopup', 'listbox'); db.setAttribute('aria-expanded', 'false'); db.title = 'Switch dataset: hover or press for the list, one click on a name switches (Shift+D)';
+    c.insertBefore(db, sel.nextSibling); dsList(db, sel);
     var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter') chooser(true); };
     var tr = (st.ext && st.ext.drill) || [];   /* JD-VW10: the drill trail, every level a step back (rows/behaviors.csv crumbto) */
     var old = $('#drilltrail'); if (old) old.remove();
@@ -95,8 +98,35 @@
       tr.forEach(function (s, k) { if (k) h('span', 'dsep', ' › ', dt); var b = h('button', 'dcrumb', k ? tr[k - 1].at : 'All', dt); b.title = k ? 'Back to ' + tr[k - 1].at : 'Back to the top: everything'; b.onclick = function () { SUITE_ACTIONS.DO.crumbto({ k: k }); }; });
       h('span', 'dsep', ' › ', dt); var cur = h('b', 'dcrumb cur', tr[tr.length - 1].at, dt); cur.setAttribute('aria-current', 'location'); }
   }
+  /* OC-04: the dataset list opens on hover or press; a click on a name, or press on the button, slide and let go on a name, switches: one physical click either way */
+  function dsList(btn, sel) {
+    var box = null, byHover = false, away = null;
+    function close() { clearTimeout(away); if (box) { box.remove(); box = null; } btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); }
+    function outside(e) { if (box && !box.contains(e.target) && e.target !== btn) close(); }
+    function pick(id) { close(); if (id === '__browse') chooser(true); else if (id !== st.ds) pickDataset(id); }
+    function open(hover) {
+      if (box) return; byHover = hover; var r = btn.getBoundingClientRect();
+      box = h('div', 'dslist', null, document.body); box.id = 'dslist'; box.setAttribute('role', 'listbox'); box.style.left = r.left + 'px'; box.style.top = (r.bottom - 1) + 'px'; box.style.minWidth = r.width + 'px';
+      [].slice.call(sel.options).forEach(function (o) {
+        var it = h('button', 'dsitem' + (o.value === st.ds ? ' cur' : ''), o.textContent, box); it.type = 'button'; it.dataset.ds = o.value; it.setAttribute('role', 'option'); it.setAttribute('aria-selected', o.value === st.ds ? 'true' : 'false');
+        it.addEventListener('pointerup', function (e) { if (e.button === 0) { e.preventDefault(); pick(o.value); } });   /* press on the button, slide, let go here; or the click that follows a hover */
+        it.addEventListener('click', function () { if (box) pick(o.value); });   /* keyboard Enter */
+      });
+      btn.setAttribute('aria-expanded', 'true'); document.addEventListener('pointerdown', outside, true);
+      box.addEventListener('pointerenter', function () { clearTimeout(away); }); box.addEventListener('pointerleave', function () { if (byHover || true) away = setTimeout(close, 350); });
+      box.addEventListener('keydown', function (e) { var its = [].slice.call(box.querySelectorAll('.dsitem')), i = its.indexOf(document.activeElement);
+        if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); its[Math.min(its.length - 1, i + 1)].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); its[Math.max(0, i - 1)].focus(); } });
+    }
+    btn.addEventListener('pointerenter', function () { clearTimeout(away); open(true); });
+    btn.addEventListener('pointerleave', function () { away = setTimeout(function () { if (box && !box.matches(':hover')) close(); }, 350); });
+    btn.addEventListener('pointerdown', function (e) { if (e.button !== 0) return; if (!box) open(false); });
+    btn.addEventListener('pointerup', function (e) { var n = document.elementFromPoint(e.clientX, e.clientY), it = n && n.closest && n.closest('.dsitem'); if (it && box) pick(it.dataset.ds); });   /* touch: the up lands on the button; find the name under the finger */
+    btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (box) close(); open(false); var c = box && (box.querySelector('.cur') || box.querySelector('.dsitem')); if (c) c.focus(); } });
+    SUITE_DSLIST = { open: function () { open(false); var c = box && (box.querySelector('.cur') || box.querySelector('.dsitem')); if (c) c.focus(); }, close: close };
+  }
+  var SUITE_DSLIST = null;
   var hideT = null;
-  function showMenu(on) { clearTimeout(hideT); if (on) document.body.classList.add('menu-on'); else if (!st.pin) hideT = setTimeout(function () { if (!$('#menubar').matches(':hover') && !$('#menubar').contains(document.activeElement)) { document.body.classList.remove('menu-on'); $('#menubar').querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); } }, 900); }
+  function showMenu(on) { clearTimeout(hideT); if (on) document.body.classList.add('menu-on'); else if (!st.pin) hideT = setTimeout(function () { if (!$('#menubar').matches(':hover') && !$('#menubar').contains(document.activeElement) && !$('#dslist')) { document.body.classList.remove('menu-on'); $('#menubar').querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); } }, 900); }
 
   function act(what) {
     if (window.SUITE_ACTIONS && SUITE_ACTIONS.DO[what] && ['undo','redo','csv','clear'].indexOf(what) < 0 && !{ chooser: 1, source: 1, views: 1, motion: 1, sound: 1, panel: 1, pinmenu: 1, palette: 1, mode: 1, gallery: 1, reset: 1 }[what]) return SUITE_ACTIONS.DO[what]({});   /* menu rows may name any universal behavior's handler */
@@ -121,8 +151,9 @@
   function endTemp() { if (!tmpMode) return; var back = tmpMode.back; if (tmpMode.obs) tmpMode.obs.disconnect(); tmpMode = null; if (st.mode === 'edit') setMode(back, true); else buildMenu(); }
   function tempEdit(run) {
     if (st.mode === 'edit') return run();
-    var host = document.getElementById('pane-detail'), before = host && host.querySelector('.dcard'); tmpMode = { back: st.mode }; setMode('edit', true); run();
+    var host = document.getElementById('pane-detail'), before = host && host.querySelector('.dcard'); tmpMode = { back: st.mode }; setMode('edit', true); var r = run();
     var card = host && host.querySelector('.dcard'), me = tmpMode; if (!me) return;
+    if (r && typeof r.inline === 'function') { r.inline(function () { if (tmpMode === me) endTemp(); }); return; }   /* OC-01: a one-box edit in place hands back a way to say it is done */
     if (card && card !== before) {
       me.card = card; var bx = document.createElement('button'); bx.className = 'dchip tempx'; bx.textContent = 'Cancel · back to Using'; card.appendChild(bx);
       var cancel = function () { if (card.parentNode) card.remove(); endTemp(); }; bx.onclick = cancel;
@@ -150,7 +181,11 @@
       chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
       chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
       dragSource(chip, { field: f.field });
-      chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = chip.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field }, r.left - 10, r.top + r.height / 2); } });
+      if (window.SUITE_ACTIONS && SUITE_ACTIONS.WHEN.isdialog({ field: f.field })) {   /* OC-02: one click on the funnel opens the filter dialog */
+        var fb = h('button', 'chipfilt', '⏷', chip); fb.type = 'button'; fb.title = 'Filter by ' + SUITE_FIELDS.label(f) + ': one click'; fb.setAttribute('aria-label', 'Filter by ' + SUITE_FIELDS.label(f));
+        fb.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); fb.addEventListener('dblclick', function (e) { e.stopPropagation(); }); fb.addEventListener('click', function (e) { e.stopPropagation(); SUITE_ACTIONS.DO.chipfilter({ field: f.field }); });
+      }
+      chip.addEventListener('keydown', function (e) { if (e.key === 'F2' && e.target === chip) { e.preventDefault(); if (window.SUITE_QUICK) SUITE_QUICK.run('renameinline', { field: f.field }); } if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = chip.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field }, r.left - 10, r.top + r.height / 2); } });
       chip.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field }, e.clientX, e.clientY); });
     }
     var gs = SUITE_FIELDS.groups(S.fieldsOf(st.ds), st.mode === 'edit'), onView = {}; Object.keys(st.enc).forEach(function (k) { String(st.enc[k]).split(',').forEach(function (x) { onView[x] = 1; }); });
@@ -193,6 +228,9 @@
       });
       if (!last.enc[s.slot] || last.enc[s.slot] === '-') h('span', 'empty', s.opt ? 'drop to add' : 'drop a field', shelf);
     });
+    /* OC-02: the Filters shelf on every view: one drag of any field onto it opens the filter dialog for that field */
+    var fs = h('div', 'shelf opt filters', null, sh); fs.dataset.slot = 'filters'; fs.dataset.kinds = 'dim|label|level|time|from|to|geo|measure'; h('span', 'sname', 'Filters', fs);
+    var nf = (st.filters || []).length; h('span', 'empty', nf ? nf + ' on: cards sit above the view' : 'drop to filter', fs);
     /* JD-VW03: the Pages shelf on every view: any field that is not a measure pages the view, one value at a time, with play */
     var pg = h('div', 'shelf opt pages', null, sh); pg.dataset.slot = 'pages'; pg.dataset.kinds = 'dim|label|level|time|from|to|geo'; h('span', 'sname', 'Pages', pg); SUITE_FIELDS.sockets(pg, pg.dataset.kinds.split('|'));
     pg.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: 'pages', shelf: pg }, e.clientX, e.clientY); });
@@ -241,6 +279,7 @@
   }
   function dropOn(t, p) {
     if (!t) return;
+    if (t.classList && t.classList.contains('shelf') && t.dataset.slot === 'filters' && p.field && window.SUITE_FILTERS) { if (p.from) { /* dragged off another shelf: it stays there, the filter is extra */ } blip('drop'); return SUITE_ACTIONS.DO.shelffilter({ field: p.field }); }   /* OC-02 */
     if (window.SUITE_SELECT && SUITE_SELECT.drop(t, p)) return;
     if (p.viz) { if (t.id === 'stage' || t.closest('#stage')) setViz(p.viz, {}); return; }
     var f = S.fieldOf(st.ds, p.field);
@@ -410,6 +449,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

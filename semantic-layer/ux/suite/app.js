@@ -72,6 +72,12 @@
     var br = h('option', null, 'Browse with previews…', sel); br.value = '__browse'; sel.value = d.id;
     sel.onchange = function () { var id = sel.value; sel.value = d.id; if (id === '__browse') chooser(true); else if (id !== st.ds) pickDataset(id); };
     var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter') chooser(true); };
+    var tr = (st.ext && st.ext.drill) || [];   /* JD-VW10: the drill trail, every level a step back (rows/behaviors.csv crumbto) */
+    var old = $('#drilltrail'); if (old) old.remove();
+    if (tr.length) h('span', 'vname', ' › ' + tr.map(function (x) { return x.at; }).join(' › '), c);   /* the top crumb names where you are; the trail you click sits on the view, always in sight */
+    if (tr.length) { var dt = h('nav', 'drilltrail', null); dt.id = 'drilltrail'; dt.setAttribute('aria-label', 'Drill trail'); $('#filters').parentNode.insertBefore(dt, $('#filters')); h('span', 'dlab', 'Drilled: ', dt);
+      tr.forEach(function (s, k) { if (k) h('span', 'dsep', ' › ', dt); var b = h('button', 'dcrumb', k ? tr[k - 1].at : 'All', dt); b.title = k ? 'Back to ' + tr[k - 1].at : 'Back to the top: everything'; b.onclick = function () { SUITE_ACTIONS.DO.crumbto({ k: k }); }; });
+      h('span', 'dsep', ' › ', dt); var cur = h('b', 'dcrumb cur', tr[tr.length - 1].at, dt); cur.setAttribute('aria-current', 'location'); }
   }
   var hideT = null;
   function showMenu(on) { clearTimeout(hideT); if (on) document.body.classList.add('menu-on'); else if (!st.pin) hideT = setTimeout(function () { if (!$('#menubar').matches(':hover') && !$('#menubar').contains(document.activeElement)) { document.body.classList.remove('menu-on'); $('#menubar').querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); } }, 900); }
@@ -155,7 +161,16 @@
       });
       if (!last.enc[s.slot] || last.enc[s.slot] === '-') h('span', 'empty', s.opt ? 'drop to add' : 'drop a field', shelf);
     });
+    /* JD-VW03: the Pages shelf on every view: any field that is not a measure pages the view, one value at a time, with play */
+    var pg = h('div', 'shelf opt pages', null, sh); pg.dataset.slot = 'pages'; pg.dataset.kinds = 'dim|label|level|time|from|to|geo'; h('span', 'sname', 'Pages', pg); SUITE_FIELDS.sockets(pg, pg.dataset.kinds.split('|'));
+    pg.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: 'pages', shelf: pg }, e.clientX, e.clientY); });
+    var pf = pageOf();
+    if (pf) { var fo = S.fieldOf(st.ds, pf.f), pp = h('span', 'pill kind-' + fo.kind, SUITE_FIELDS.label(fo), pg); pp.dataset.field = pf.f; pp.tabIndex = 0; pp.title = 'Drag off (or Delete) to stop paging'; dragSource(pp, { field: pf.f, from: 'pages' }); pp.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') removeFrom('pages'); }); }
+    else h('span', 'empty', 'drop to page through', pg);
   }
+  function pageOf() { var p = st.ext && st.ext.pages; return p && S.fieldOf(st.ds, p.f) ? p : null; }
+  function pageVals(f) { var u = {}, out = []; S.D[st.ds].forEach(function (r) { var v = r[f]; if (v == null || v === '') return; var k = typeof v + ':' + v; if (!u[k]) { u[k] = 1; out.push(v); } }); return out.sort(function (a, b) { return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }); }); }
+  function setPages(f) { push(); st.ext = st.ext || {}; if (f) st.ext.pages = { f: f, i: 0 }; else delete st.ext.pages; paint(f ? S.fieldOf(st.ds, f).label + ' on Pages: one value at a time, ▶ plays them' : 'Pages cleared'); }
 
   /* ---- drag and drop with pointer events (mouse, pen and touch), with a ghost and live drop hints ---- */
   var drag = null, dropAt = null;   /* dropAt: where the pointer let go, so a many shelf (tree levels) can order by drop position */
@@ -198,6 +213,7 @@
     if (p.viz) { if (t.id === 'stage' || t.closest('#stage')) setViz(p.viz, {}); return; }
     var f = S.fieldOf(st.ds, p.field);
     if (t.id === 'panel') { if (p.from) removeFrom(p.from); return; }
+    if (t.classList.contains('shelf') && t.dataset.slot === 'pages') { if (t.dataset.kinds.split('|').indexOf(f.kind) < 0) { blip('err'); return toast(f.label + ' is a measure; Pages takes a field whose values can be pages'); } if (p.from && p.from !== 'pages') removeFrom(p.from); blip('drop'); return setPages(p.field); }
     if (t.classList.contains('shelf')) {
       if (t.dataset.kinds.split('|').indexOf(f.kind) < 0) { blip('err'); return toast(f.label + ' is a ' + f.kind + '; ' + t.querySelector('.sname').textContent + ' takes ' + t.dataset.kinds.replace(/\|/g, ' or ')); }
       push(); var enc = Object.assign({}, last.enc); if (p.from) { var fl = String(enc[p.from] || '').split(',').filter(function (x) { return x && x !== p.field; }); if (fl.length && p.from !== t.dataset.slot) enc[p.from] = fl.join(','); else delete enc[p.from]; }   /* moving one level out of a many shelf takes only that one */
@@ -215,7 +231,7 @@
       if (alt) { var e3 = {}; S.slotsOf(alt).some(function (s) { if (s.kinds.indexOf(f.kind) >= 0) { e3[s.slot] = p.field; return true; } }); setViz(alt.id, e3, true); }
     }
   }
-  function removeFrom(slot) { push(); var e = Object.assign({}, last.enc), s = S.slotsOf(S.byId('viz', st.viz)).filter(function (x) { return x.slot === slot; })[0]; if (s && s.opt) e[slot] = '-'; else { delete e[slot]; toast('That shelf needs a field, so the suite picked the next one that fits'); } st.enc = e; blip('undo'); paint('Removed from ' + slot); }
+  function removeFrom(slot) { if (slot === 'pages') return setPages(null); push(); var e = Object.assign({}, last.enc), s = S.slotsOf(S.byId('viz', st.viz)).filter(function (x) { return x.slot === slot; })[0]; if (s && s.opt) e[slot] = '-'; else { delete e[slot]; toast('That shelf needs a field, so the suite picked the next one that fits'); } st.enc = e; blip('undo'); paint('Removed from ' + slot); }
 
   /* ---- context menus: list (Desk) or radial ring (Arcade), from the look row ---- */
   function closeMenu() { if (window.SUITE_ACTIONS) SUITE_ACTIONS.close(); }
@@ -241,7 +257,7 @@
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
     blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
-  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) delete st.ext.agg; st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
+  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
     st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop'); paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); }
   function setViz(id, enc, keepFilters) { push(); st.viz = id; st.enc = enc || {}; if (!keepFilters) st.filters = st.filters; blip('drop'); paint(S.byId('viz', id).title + ': ' + S.byId('viz', id).question); }
 
@@ -249,7 +265,8 @@
   function paint(msg) {
     if (window.SUITE_SEM) SUITE_SEM.prepare(st);   /* the semantic layer turns its rows into columns first (semantic.js) */
     if (!S.fit(st.ds, st.viz)) st.viz = (S.fits(st.ds)[0] || {}).id;
-    var svg = $('#view'), filters = st.filters.filter(function (f) { return f.length === 2; }), outs = st.filters.filter(function (f) { return f.length !== 2; });   /* [field, value] keeps one value; every longer kind goes through filters.js */
+    var svg = $('#view'), pgf = pageOf(), pgv = pgf ? pageVals(pgf.f) : null, filters = st.filters.filter(function (f) { return f.length === 2; }).concat(pgf && pgv.length && S.fieldOf(st.ds, pgf.f).kind !== 'time' ? [[pgf.f, pgv[Math.min(pgf.i, pgv.length - 1)]]] : []), outs = st.filters.filter(function (f) { return f.length !== 2; });   /* [field, value] keeps one value; every longer kind goes through filters.js */
+    if (pgf && pgv.length && S.fieldOf(st.ds, pgf.f).kind === 'time') st.year = pgv[Math.min(pgf.i, pgv.length - 1)];   /* a time field on Pages is the year the view shows */
     D_filter(outs.concat(window.SUITE_DASH ? SUITE_DASH.extra(-1) : []));   /* dashboard actions: the other sheets' picks filter this one */
     S.hooks.vagg = (st.ext && st.ext.agg) || {};   /* r3: this view's own aggregation per measure (S.aggOf answers from it) */
     last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(), agg: st.ext && st.ext.agg });
@@ -272,7 +289,22 @@
   function D_filter(outs) { if (!outs.length) return; saved = S.D[st.ds]; S.D[st.ds] = window.SUITE_FILTERS ? SUITE_FILTERS.apply(saved, outs) : saved; }
   function D_unfilter() { if (saved) { S.D[st.ds] = saved; saved = null; } }
   function scrubber() {
-    var sc = $('#scrub'), tf = last.timeField; sc.hidden = !tf; if (!tf) return;
+    var sc = $('#scrub'), tf = last.timeField, pgf = pageOf(); sc.classList.toggle('paging', !!pgf);
+    if (pgf) {   /* JD-VW03: the scrubber pages through the Pages field's values */
+      var pv = pageVals(pgf.f), rr = $('#yr'); sc.hidden = false; pgf.i = Math.min(pgf.i, pv.length - 1); rr.min = 0; rr.max = pv.length - 1; rr.value = pgf.i; rr.setAttribute('aria-label', S.fieldOf(st.ds, pgf.f).label + ': page'); $('#yrl').textContent = pv[pgf.i] + ' (' + (pgf.i + 1) + ' of ' + pv.length + ')';
+      $('#play').setAttribute('aria-label', 'Play the pages');
+      rr.oninput = function () { pgf.i = +rr.value; paint(); };
+      $('#play').textContent = playing ? '❚❚' : '▶';
+      $('#play').onclick = function () {
+        if (playing) { clearInterval(playing); playing = null; $('#play').textContent = '▶'; return; }
+        if (pgf.i >= pv.length - 1) pgf.i = 0; $('#play').textContent = '❚❚';
+        playing = setInterval(function () { var q = pageOf(); if (!q || q.i >= pageVals(q.f).length - 1) { clearInterval(playing); playing = null; paint(); return; } q.i++; paint(); }, st.calm ? 1400 : 700);
+        paint();
+      };
+      return;
+    }
+    $('#yr').setAttribute('aria-label', 'Year'); $('#play').setAttribute('aria-label', 'Play the years');
+    sc.hidden = !tf; if (!tf) return;
     var ts = S.times(S.D[st.ds], tf), r = $('#yr'); r.min = 0; r.max = ts.length - 1; r.value = ts.indexOf(last.year); $('#yrl').textContent = last.year;
     r.oninput = function () { st.year = ts[+r.value]; paint(); };
     $('#play').textContent = playing ? '❚❚' : '▶';
@@ -346,6 +378,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

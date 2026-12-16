@@ -147,12 +147,40 @@
     if (busy) return false;
     if (p.field && t.classList && t.classList.contains('qzone')) { SUITE_VIEWS.queryAdd(fsel.indexOf(p.field) >= 0 && fsel.length > 1 ? fsel.slice() : [p.field]); if (fsel.length) clearFields(); return true; }
     if (!p.field || fsel.length < 2 || fsel.indexOf(p.field) < 0 || p.viz) return false;
-    var fs = fsel.slice();
     if (t.id === 'panel') return false;
-    A.push(); var n = 0; busy = true;
-    if (t.classList && t.classList.contains('shelf')) { var f0 = field(p.field); if (t.dataset.kinds.split('|').indexOf(f0.kind) >= 0) { A.dropOn(t, { field: p.field }); n++; fs = fs.filter(function (x) { return x !== p.field; }); } }
-    fs.forEach(function (f) { if (st.enc && DO.puton) { var before = JSON.stringify(st.enc); DO.puton({ field: f }); if (before !== JSON.stringify(st.enc)) n++; } });
-    busy = false; A.toast(n + ' of ' + (fs.length + (n && t.classList && t.classList.contains('shelf') ? 1 : 0)) + ' selected fields placed on the view'); clearFields(); return true;
+    var pin = t.classList && t.classList.contains('shelf') ? { field: p.field, slot: t.dataset.slot } : null;
+    if (pin && t.dataset.kinds.split('|').indexOf(field(p.field).kind) < 0) pin = null;
+    placeAll(fsel.slice(), pin); return true;
+  }
+  /* JD-OS06: several fields dropped at once all land, or the suite says which did not. Each field takes its own slot
+     (one replaces another only if it was on the view before, never another dropped field); when the view cannot take them
+     all, the best view that takes every one of them is used; the message counts what is on the finished view. */
+  function tryOn(vizId, fs, pin) {
+    var v = S.byId('viz', vizId), slots = S.slotsOf(v), base = vizId === st.viz ? Object.assign({}, A.last().enc) : {}, enc = {}, taken = {}, placed = [];
+    for (var k in base) { var l = String(base[k]).split(',').filter(function (x) { return x && x !== '-' && fs.indexOf(x) < 0; }); if (l.length) base[k] = l.join(','); else delete base[k]; }
+    var order = pin ? [pin.field].concat(fs.filter(function (x) { return x !== pin.field; })) : fs;
+    order.forEach(function (f) {
+      var kd = field(f).kind, cand = slots.filter(function (s) { return s.kinds.indexOf(kd) >= 0 && (s.many || !taken[s.slot]) && (!pin || f !== pin.field || s.slot === pin.slot); });
+      cand.sort(function (a, b) { return (a.many ? 1 : 0) - (b.many ? 1 : 0); });
+      var s = cand[0]; if (!s) return;
+      if (s.many) { var cur = enc[s.slot] || base[s.slot] || ''; enc[s.slot] = (cur ? cur + ',' : '') + f; } else enc[s.slot] = f;
+      taken[s.slot] = 1; placed.push(f);
+    });
+    for (var b in base) if (!taken[b] && !enc[b]) enc[b] = base[b];
+    var e2 = S.fit(st.ds, vizId, enc); if (!e2) return { placed: [], enc: null };
+    var on = fs.filter(function (f) { return Object.keys(e2).some(function (q) { return String(e2[q]).split(',').indexOf(f) >= 0; }); });
+    return { placed: on, enc: enc };
+  }
+  function placeAll(fs, pin) {
+    var here = tryOn(st.viz, fs, pin), best = here, vz = st.viz;
+    if (here.placed.length < fs.length) S.fits(st.ds).some(function (v) { if (v.id === st.viz) return false; var r = tryOn(v.id, fs, null); if (r.placed.length > best.placed.length) { best = r; vz = v.id; } return r.placed.length === fs.length; });
+    busy = true;
+    if (best.enc) { if (vz !== st.viz) A.setViz(vz, best.enc, true); else { A.push(); st.enc = best.enc; A.paint(); } }
+    busy = false;
+    var fin = A.last().enc, on = fs.filter(function (f) { return Object.keys(fin).some(function (q) { return String(fin[q]).split(',').indexOf(f) >= 0; }); }), off = fs.filter(function (f) { return on.indexOf(f) < 0; });
+    clearFields(); off.forEach(function (f) { toggleField(f); });   /* what did not land stays selected, so it can go somewhere else */
+    A.toast(on.length + ' of ' + fs.length + ' selected fields are on the view' + (off.length ? '. Not placed: ' + off.map(flabel).join(', ') + ' (no view takes all ' + fs.length + ' at once; still selected)' : '') + (best !== here ? ', as ' + S.byId('viz', vz).title + ' (it takes all of them)' : ''));
+    return { on: on, off: off };
   }
 
   /* ---- Show Me (OS05): the views that fit every selected field ---- */
@@ -183,7 +211,7 @@
       h('span', null, (i ? '' : '★ ') + o.viz.glyph + ' ' + o.viz.title, b); b.title = o.viz.question; b.onclick = function () { A.setViz(o.viz.id, o.enc, true); clearFields(); };
     });
   };
-  DO.fsput = function (c) { var fs = c.fields.slice(), n = 0; A.push(); fs.forEach(function (f) { var b = JSON.stringify(st.enc); DO.puton({ field: f }); if (b !== JSON.stringify(st.enc)) n++; }); clearFields(); A.toast(n + ' of ' + fs.length + ' fields placed'); };
+  DO.fsput = function (c) { placeAll(c.fields.slice(), null); };
   DO.fstable = function (c) { var e = {}; e.x = (c.fields.filter(function (f) { return field(f).kind !== 'measure'; })[0]) || c.fields[0]; var m = c.fields.filter(function (f) { return field(f).kind === 'measure'; })[0]; if (m) e.y = m; A.setViz('table', e, true); };
   DO.fsfolder = function (c) {
     AC.askText('Put the ' + c.n + ' selected fields in a folder', 'Folders sit at the top of the Fields pane.', '', function (t) { if (!t) return; var C = F.custom(); c.fields.forEach(function (f) { C.folders[f] = t; }); F.save(C); clearFields(); A.paint(c.n + ' fields are in ' + t); });
@@ -232,7 +260,7 @@
   function search(q) {
     q = q.trim().toLowerCase(); var out = { Fields: [], Values: [], Views: [], Datasets: [], Actions: [] }; if (!q) return out;
     var has = function (s) { return String(s || '').toLowerCase().indexOf(q) >= 0; };
-    S.fieldsOf(st.ds).forEach(function (f) { if (has(F.label(f)) || has(f.about) || has(f.field) || has(f.kind) || has(f.source_field)) out.Fields.push(f); });
+    S.fieldsOf(st.ds).forEach(function (f) { if (has(F.label(f)) || has(f.about) || has(f.field) || has(f.kind) || has(f.source_field) || has(f.synonyms)) out.Fields.push(f);   /* JD-OS01: synonyms too, as the Fields pane's find box */ });
     S.fieldsOf(st.ds).filter(function (f) { return ['dim', 'label', 'level', 'from', 'to'].indexOf(f.kind) >= 0; }).forEach(function (f) {
       var c = {}; S.D[st.ds].forEach(function (r) { if (has(r[f.field])) c[r[f.field]] = (c[r[f.field]] || 0) + 1; });
       Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 4).forEach(function (v) { out.Values.push({ f: f, v: S.D[st.ds].filter(function (r) { return String(r[f.field]) === v; })[0][f.field], n: c[v] }); });
@@ -298,11 +326,47 @@
   DO.selectall = function () { var ns = nodes().filter(function (n) { return n.closest('#view'); }); setMarks(ns.map(function (n) { return n.__info; }), false); A.toast(ns.length + ' marks selected'); };
   var KEYDO = { 'ctrl+k': 'searchbox', '?': 'keyshelp', 'ctrl+a': 'selectall', escape: 'fsclear' };
   function norm(e) { return (e.ctrlKey || e.metaKey ? 'ctrl+' : '') + (e.shiftKey && e.key.length > 1 ? 'shift+' : '') + e.key.toLowerCase(); }
+  /* JD-OS07: every object with a right-click menu is in the Tab order, and Shift+F10 or the menu key opens its menu (Enter too on
+     shelves, parameters, connections and relationships); the selection box (B) picks marks by rectangle or by corner points from the keys */
+  var FOCUSABLE = '#view, .shelf, .sparam, .connlist li, .srelline, .mfilter, .smf';
+  function focusables() { [].slice.call(document.querySelectorAll(FOCUSABLE)).forEach(function (n) { if (!n.hasAttribute('tabindex') && !/BUTTON|INPUT|SELECT|A/.test(n.tagName)) n.setAttribute('tabindex', '0'); }); }
+  function menuKey(t) { var r = t.getBoundingClientRect(); t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + Math.min(r.width / 2, 24), clientY: r.top + Math.min(r.height / 2, 16) })); }
+  var kb = null;
+  function kbDraw() {
+    var svg = $('#view'), box = svg.getBoundingClientRect(), k = (svg.viewBox.baseVal.width || box.width) / box.width, X = function (p) { return [((p[0] - box.left) * k).toFixed(1), ((p[1] - box.top) * k).toFixed(1)]; };
+    if (!kb.g || !kb.g.isConnected) { kb.g = document.createElementNS(NS, 'g'); kb.g.setAttribute('class', 'selarea kbox'); svg.appendChild(kb.g); }
+    kb.g.innerHTML = '';
+    var r = document.createElementNS(NS, kb.pts.length ? 'polyline' : 'rect'); kb.g.appendChild(r);
+    if (kb.pts.length) r.setAttribute('points', kb.pts.concat([kb.b, kb.pts[0]]).map(function (p) { return X(p).join(','); }).join(' '));
+    else { var a = X([Math.min(kb.a[0], kb.b[0]), Math.min(kb.a[1], kb.b[1])]); r.setAttribute('x', a[0]); r.setAttribute('y', a[1]); r.setAttribute('width', Math.abs(kb.b[0] - kb.a[0]) * k); r.setAttribute('height', Math.abs(kb.b[1] - kb.a[1]) * k); }
+    var c = document.createElementNS(NS, 'circle'), cp = X(kb.b); c.setAttribute('cx', cp[0]); c.setAttribute('cy', cp[1]); c.setAttribute('r', 5); c.setAttribute('class', 'kcorner'); kb.g.appendChild(c);
+  }
+  DO.kbox = function () {
+    var svg = $('#view'), box = svg.getBoundingClientRect(), f = document.activeElement && document.activeElement.closest && document.activeElement.closest('#view .mk'), r = f && f.getBoundingClientRect(), c = r ? [r.left + r.width / 2, r.top + r.height / 2] : [box.left + box.width / 2, box.top + box.height / 2];
+    kb = { a: [c[0] - 30, c[1] - 30], b: [c[0] + 30, c[1] + 30], pts: [], back: document.activeElement }; kbDraw(); svg.focus();
+    A.toast('Selection box: arrows move the corner, Shift+arrows move the whole box, Space drops a corner point (a lasso), Enter picks what is inside, Esc cancels');
+  };
+  function kbKey(e) {
+    var d = e.shiftKey ? 8 : 16, dx = { ArrowLeft: -d, ArrowRight: d }[e.key] || 0, dy = { ArrowUp: -d, ArrowDown: d }[e.key] || 0;
+    e.preventDefault(); e.stopPropagation();
+    if (dx || dy) { if (e.shiftKey) { kb.a = [kb.a[0] + dx, kb.a[1] + dy]; kb.pts = kb.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); } kb.b = [kb.b[0] + dx, kb.b[1] + dy]; return kbDraw(); }
+    if (e.key === ' ') { if (!kb.pts.length) kb.pts.push(kb.a.slice()); kb.pts.push(kb.b.slice()); return kbDraw(); }
+    var g = kb.g, lasso = kb.pts.length >= 2, pts = lasso ? kb.pts.concat([kb.b]) : [kb.a, kb.b]; if (g) g.remove(); kb = null;
+    if (e.key !== 'Enter') return A.toast('Selection box cancelled');
+    var hit = inArea(lasso, pts); if (hit.length) { setMarks(hit.map(function (n) { return n.__info; }), false); A.toast(hit.length + ' mark' + (hit.length === 1 ? '' : 's') + ' picked from the keys (' + (lasso ? 'lasso' : 'box') + '). Press / or Shift+F10 for what to do with them.'); hit[0].focus(); }
+    else A.toast('No marks inside');
+  }
   function keys(e) {
     var typing = /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName);
     var n = norm(e), mk = e.target && e.target.classList && e.target.classList.contains && e.target.classList.contains('mk') && e.target.__info;
     if (n === 'ctrl+k') { e.preventDefault(); return DO.searchbox(); }
     if (typing) return;
+    if (kb) return kbKey(e);
+    if (e.key === 'Tab') focusables();
+    var ae = document.activeElement;
+    if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && ae && ae !== document.body) { e.preventDefault(); e.stopPropagation(); return menuKey(ae); }
+    if (e.key === 'Enter' && ae && ae.matches && ae.matches('.shelf, .sparam, .connlist li, .srelline, #view')) { e.preventDefault(); e.stopPropagation(); return menuKey(ae); }
+    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && ae && ae.closest && ae.closest('#view')) { e.preventDefault(); e.stopPropagation(); return DO.kbox(); }
     if (mk && e.key === ' ') { e.preventDefault(); e.stopPropagation(); return toggle(e.target.__info); }
     if (mk && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       var ns = nodes().filter(function (x) { return x.closest('#view'); }), i = ns.indexOf(e.target), nx = ns[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + ns.length) % ns.length];
@@ -314,6 +378,7 @@
   }
 
   function afterPaint() {
+    focusables(); if (kb && !(kb.g && kb.g.isConnected)) kb = null;
     var keep = marksSel.list.filter(function (m) { return nodes().some(function (n) { return keyOf(n.__info) === m.key; }); }); marksSel.list = keep; marksSel.map = {}; keep.forEach(function (m) { marksSel.map[m.key] = m; });
     fsel = fsel.filter(function (f) { return S.fieldOf(st.ds, f); });
     paintSel(); paintFields();

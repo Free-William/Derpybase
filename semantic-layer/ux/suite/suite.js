@@ -110,13 +110,24 @@
   /* view options from views.js (table calculation, axis range, colour list); each is a tiny hook, the drawing stays here */
   function rng(c, d) { d = d.slice(); if (c.axis) { if (c.axis.min != null) d[0] = c.axis.min; if (c.axis.max != null) d[1] = c.axis.max; if (d[0] === d[1]) d[1] = d[0] + 1; } return d; }
   function ylab(c, m) { return (c.calc ? c.calc.label + ' of ' : '') + lab(c.ds, m); }
+  /* JD-VW06: by name either way, or by any field either way: a measure by its total per bar, anything else by its first value per bar */
+  function sortBars(c, tot, dim, so) {
+    var nm = function (a, b) { return String(a.key[0]).localeCompare(String(b.key[0]), undefined, { numeric: true }); };
+    if (so === 'name') return tot.sort(nm);
+    if (so === 'namedesc') return tot.sort(function (a, b) { return nm(b, a); });
+    var by = /^by:/.test(so) ? so.split(':') : null; if (!by || !fieldOf(c.ds, by[1])) return tot;
+    var sf = by[1], dir = by[2] === 'desc' ? -1 : 1, sv = {};
+    if (fieldOf(c.ds, sf).kind === 'measure') agg(c.rows, [dim], sf, c.fx(sf).agg).forEach(function (t) { sv[t.key[0]] = t.v; });
+    else c.rows.forEach(function (r) { var k = r[dim], v = r[sf]; if (v == null || v === '') return; if (!(k in sv) || String(v).localeCompare(String(sv[k]), undefined, { numeric: true }) < 0) sv[k] = v; });
+    var cv = function (x, y) { if (x == null) return y == null ? 0 : 1; if (y == null) return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir; };
+    return tot.sort(function (a, b) { return cv(sv[a.key[0]], sv[b.key[0]]) || nm(a, b); });
+  }
   var draw = {};
   draw.bar = function (g, c) {
     var e = c.enc, dim = e.x, m = e.y, fn = c.fx(m).agg, col = e.color;
-    var so = c.sort || 'big', tot = agg(c.rows, [dim], m, fn).sort(function (a, b) { return c.fx(dim).kind === 'time' ? a.key[0] - b.key[0] : b.v - a.v; }).slice(0, 30);
+    var so = c.sort || 'big', isT = c.fx(dim).kind === 'time', tot = agg(c.rows, [dim], m, fn).sort(function (a, b) { return isT ? a.key[0] - b.key[0] : so === 'small' ? a.v - b.v : b.v - a.v; }).slice(0, 30);   /* the 30 biggest (smallest) are kept, then ordered */
     if (c.calc) col = null;   /* a table calculation runs along the bars, so they are not stacked */
-    if (c.fx(dim).kind !== 'time' && so === 'small') tot.reverse();
-    if (c.fx(dim).kind !== 'time' && so === 'name') tot.sort(function (a, b) { return String(a.key[0]).localeCompare(String(b.key[0])); });
+    if (!isT) sortBars(c, tot, dim, so);
     if (c.calc) c.calc.run(tot);   /* percent of total, running total, rank, difference, moving average: the values themselves change */
     var keys = tot.map(function (t) { return t.key[0]; }), cats = col ? uniq(c.rows.map(function (r) { return r[col]; })) : [null];
     var gm = col && fn === 'mean' ? agg(c.rows, [dim, col], m, fn).map(function (t) { return t.v; }) : tot.map(function (t) { return t.v; }).concat(c.calc ? [0] : []);

@@ -232,7 +232,7 @@ dashright,use,Dashboard,Move this sheet later,dashright,dashright,10,,"Also the 
 dashpng,use,Dashboard,Image of the whole dashboard (PNG),always,dashpng,12,,"Every sheet in one picture, not only the one you are editing"
 dashsvg,use,Dashboard,Image of the whole dashboard (SVG),always,dashsvg,8,,Every sheet in one vector picture
 pptx,use,Export,Save as PowerPoint (.pptx),always,pptx,10,,"One slide per sheet with its picture; built in your browser, nothing is sent anywhere"
-sortcycle,use,View,Sort: next order,sortable,sortcycle,18,,"Biggest first, then smallest first, then A to Z; one press for the next"
+sortcycle,use,View,Sort: next order,sortable,sortcycle,18,,"Biggest first, then smallest first, then A to Z, then Z to A; one press for the next"
 tglabels,use,View,Value labels on or off,always,ovtoggle,14,,"Writes each mark's value on it, or takes the labels off"
 tgavg,use,View,Average line on or off,axis,ovtoggle,14,,"A line at the average of the marks, or takes it off"
 qsave,use,File,Save this view (Ctrl+S),always,qsave,16,,"Keeps the dataset, view, fields, filters, calculations and formats in this browser under its own name; no questions asked"
@@ -268,3 +268,20 @@ obj_jump,edit,Connection,Toggle line jumps,obj_writable&obj_crossing,obj_jump,20
 dsswitch,both,Data,Switch dataset (pick from the list),always,dsswitch,30,,One list of every dataset by name: opening it and picking one switches in one pick
 vagg,use,Tune,Add up {f} differently in this view…,measurefield,vagg,26,,"Sum, average, median, smallest, biggest or count: only this view or sheet changes; the model default stays"
 vaggv,use,Tune,Add up by… (this view only),viewmeasure,vagg,24,,Change how the measures on this view add up without touching the model or any other sheet
+drilltop,use,Explore,Back to the top of the drill,drilled2,drilltop,40,,"Every drill step undone at once; the trail beside the view name goes back to any level"
+csortnamedesc,use,View,"Sort by name, Z to A",sortable&notnamedesc,sortnamedesc,6,,Orders the bars Z to A
+csortby,use,View,Sort by a field…,sortable,sortby,12,,"Pick any field and a direction: a measure orders the bars by its total per bar, any other field by its value"
+fsortby,use,View,Sort the bars by {f},sortable&notbarx,sortbyf,16,,"Orders the bars by this field; again turns the order round"
+pageby,use,View,Page through {f},pageable,pageby,14,,"Puts the field on the Pages shelf: the view shows one of its values at a time, and play steps through them"
+pagesoff,use,View,Stop paging,paging,pagesoff,20,,Takes the field off the Pages shelf; the view shows every value again
+kbox,use,Selection,Pick marks with a box from the keys,always,kbox,6,,"A selection box you steer with the arrow keys (B on the view): Enter picks what is inside, Space drops lasso corner points"
+signinas,use,Security,Sign in as…,always,signinas,16,,"Be one of the people in rows/users.csv: only the rows and fields their role allows, in every view, export, search and query, kept in this browser"
+signout,use,Security,Sign out (back to the owner's every row),signedin,signout,20,,The file's owner sees every row
+qfile,use,Query,Query a file before it loads…,always,qfile,12,,"Reads only a file's header; you pick result objects and query filters; Run loads just the rows that pass and the columns you picked"
+relctx,both,Relationship,Contexts for the loop…,inloop,relctx,45,,"The relationships go round in a circle: pick a context, a set of them without the loop, so a question takes one way"
+relkeys,edit,Relationship,Change the keys {r} matches on…,always,relkeys,38,,"Pick the field on each side (or several pairs); the suite counts how many keys find a partner before you save"
+relnew,edit,Relationship,New relationship from this table…,always,relnew,18,,"Relate this table to another: pick the table and the keys; it is checked against the rows"
+reldel,edit,Relationship,Take this relationship away,always,reldel,8,,Questions across it stop working until another relationship or context reaches that table
+xtrank,use,Crosstab,Rank within each group,xtrankoff,xtrank,42,,"Each row of the last row field gets its rank inside its group (1 is the biggest), and the rows are ordered by it"
+xtrank2,use,Crosstab,Stop ranking within groups,xtrankon,xtrank,24,,
+xttopk,use,Crosstab,Keep the top N in each group…,xtnest,xttopk,40,,"Top N of the last row field inside each group of the field above; subtotals still count the hidden rows"

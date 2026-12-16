@@ -27,6 +27,17 @@ def paths():
     return out
 
 
+def check_card():
+    """Hugging Face refuses a card whose front matter breaks its rules; catch the ones we've hit before uploading."""
+    text = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    m = re.search(r"^short_description: (.*)$", text, re.M)
+    if m and len(m.group(1).strip()) > 60:
+        sys.exit("README.md short_description is %d characters; Hugging Face allows 60" % len(m.group(1).strip()))
+    for key in ("sdk: docker", "app_port: 7860"):
+        if key not in text:
+            sys.exit("README.md front matter needs " + key)
+
+
 def stage(dest):
     for p in paths():
         src = os.path.join(ROOT, p)
@@ -47,6 +58,7 @@ def main(argv=None):
     a.add_argument("space", help="<hf-name>/<space-name>")
     a.add_argument("--dry-run", action="store_true", help="list what would be uploaded and stop")
     o = a.parse_args(argv)
+    check_card()
     with tempfile.TemporaryDirectory() as d:
         stage(d)
         files = sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(d) for f in fs)

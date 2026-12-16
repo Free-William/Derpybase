@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 pinned: false
 license: apache-2.0
-short_description: Try DERPYBase Studio and its sandbox, with a small model or yours
+short_description: Try DERPYBase Studio with a small model or your own AI
 ---
 
 # DERPYBase sandbox (Hugging Face Space)

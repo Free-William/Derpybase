@@ -139,10 +139,10 @@ const d67Say=el('say','<b>Found from outside:</b> <span style="color:var(--ink2)
 const d3Say=el('seglab','',{display:'none'});
 const d3Tot=el('say','<b>The test we lost on purpose:</b> <span style="color:var(--ink2)">in blind round 2 only the blend held both the domain’s rules and the store’s guarantees, but the code-size gap didn’t repeat.</span>',{top:'478px'});
 // Tight: deliberate breaks caught per piece, and four proofs
-const BR=[['Studio',522],['Power BI + T6/T7',102],['Switchboard',91,93],['Communities',76],['Decision forks',75],['Data in and out',68],['Kernel (v0.3.6)',66],['Tableau T1c',43],['Library',37]];
+const BR=[['Studio',522],['Power BI + T6/T7',102],['Switchboard',93],['Communities',76],['Decision forks',75],['Data in and out',68],['Kernel (v0.3.6)',66],['Tableau T1c',43],['Library',37]];
 const brHead=el('seglab','<b style="font-size:20px">Deliberate breaks caught</b>each suite must fail on every planted bug',{left:'32px',top:'150px',width:'560px'});
 BR.forEach((r,i)=>{r.el=el('seglab','<div style="display:flex;align-items:center;gap:12px"><div style="width:170px;font-size:16px;font-weight:650;color:var(--ink);white-space:nowrap">'+r[0]+'</div><div style="flex:1;height:22px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:'+(r[2]?'var(--held)':'var(--ok)')+';border-radius:6px"></i></div><div style="width:112px;text-align:right;white-space:nowrap;font-family:var(--mono);font-size:16px;font-weight:700;color:'+(r[2]?'var(--held)':'var(--ok)')+'">'+r[1]+' / '+(r[2]||r[1])+'</div></div>',{left:'32px',top:(206+i*31)+'px',width:'570px'});});
-const brTot=el('seglab','<b style="font-size:20px;display:inline">1,483 of 1,485</b> caught across twenty-five suites (nine shown); the two misses stay in view',{left:'32px',top:'498px',width:'600px'});
+const brTot=el('seglab','<b style="font-size:20px;display:inline">1,504 of 1,504</b> caught across twenty-six suites (nine shown); two misses found on a re-run now have tests',{left:'32px',top:'498px',width:'600px'});
 const PF=[['43 of 43','usability tasks meet the floor set by Tableau and Power BI'],['300','hard kills in the middle of writes; 0 broken stores'],['to the cent','Postgres, Studio and Tableau Desktop agree on every sheet'],['435 vs 891','lines for a finance-close app on rows: 8 of 8 rules held, against 5']];
 PF.forEach((f,i)=>{f.el=el('stat','<b style="font-size:38px;color:var(--ink)">'+f[0]+'</b><span>'+f[1]+'</span>',{left:(660+(i%2)*300)+'px',top:(150+Math.floor(i/2)*170)+'px',width:'280px'});});
 const tightSay=el('say','<span style="font-size:19px;color:var(--ink2)">Caught before merge: a script-injection hole, a way past a rules gate, drill-down showing claims to the wrong audience, and a re-publish that deleted report pages.</span>',{top:'540px'});
@@ -237,7 +237,7 @@ const CS=[['Work tracking',[[57,'rows: 57 lines of CSV','o'],[1332,'plain-prompt
 ['CRM',[[55,'rows','o'],[1341710,'Twenty','x']]],
 ['Finance close',[[52,'rows','o'],[435,'rows + screens (blend)','o'],[891,'plain-prompt build','p'],[91655,'ERPNext accounting module','x']]],
 ['Data catalogue',[[43,'rows','o'],[1415,'plain-prompt build','p'],[1358826,'DataHub','x']]],
-['BI + semantic layer',[[41729,'Studio, with kernel and BI export','o'],[784068,'Superset','x'],[1116833,'Metabase','x']]],
+['BI + semantic layer',[[42977,'Studio, with kernel and BI export','o'],[784068,'Superset','x'],[1116833,'Metabase','x']]],
 ['Data in and out',[[1811,'ours','o'],[32569,'Meltano','x']]]];
 const COL={o:'var(--accent)',p:'var(--prop)',x:'#8b8b93'};
 const LX=262,LW=760,lg=v=>Math.log10(v),LMIN=1,LMAX=lg(2000000);
@@ -250,7 +250,7 @@ CS.forEach(([cat,bars])=>{const h=bars.length*17+14;const lab=el3('seglab','<b s
  yy+=h+4;});
 [[10,'10'],[100,'100'],[1000,'1,000'],[10000,'10k'],[100000,'100k'],[1000000,'1M']].forEach(([v,l])=>{el3('seglab','',{left:bx(v)+'px',top:'140px',width:'1px',height:(yy-140)+'px',background:'var(--line)'});el3('tick',l,{left:bx(v)+'px',top:(yy+4)+'px'});});
 const csLeg=el3('seglab','<span style="color:var(--accent);font-weight:800">■</span> DERPYBase &nbsp; <span style="color:var(--prop);font-weight:800">■</span> “make an app like this” build &nbsp; <span style="color:#8b8b93;font-weight:800">■</span> open-source product',{left:'32px',top:(yy+30)+'px',width:'760px',fontSize:'15px'});
-const csNote=el3('seglab','Lines of code, log scale, tests excluded. The six row apps share one 1,061-line engine and the 769-line kernel. The products do far more: users, scale, years of features. A blind second round didn’t repeat the plain-build gap; it did repeat the rules gap.',{left:'32px',top:(yy+56)+'px',width:'1216px',fontSize:'14px',color:'var(--muted)'});
+const csNote=el3('seglab','Lines of code, log scale, tests excluded. The six row apps share one 1,061-line engine and the 771-line kernel. The products do far more: users, scale, years of features. A blind second round didn’t repeat the plain-build gap; it did repeat the rules gap.',{left:'32px',top:(yy+56)+'px',width:'1216px',fontSize:'14px',color:'var(--muted)'});
 window.__seek=function(t){
  t=cl(t,0,T+TH-0.001);
  const ph=t<TH0?0:(t<TH?1:2);

@@ -41,6 +41,7 @@ clips record one script in both looks: `node record_pair.js OUTDIR`.
 | `rows/fields.csv`, `rows/fields-*.csv` | each field: kind (dim, measure, time, label, level, from, to, geo), label, unit, about, source_field, synthetic, agg, scale |
 | `rows/viz.csv` | each view: the slots it needs and the kinds each slot takes (`?` optional, `+` many), the question it answers |
 | `rows/families.csv` | chart families (the data thread's catalogue) mapped to views |
+| `rows/withheld.csv` | datasets kept out of the chooser, with why |
 | `rows/agg_rules.csv`, `rows/demote.csv` | how a measure adds up when its row doesn't say, and which fields fit but shouldn't be picked first |
 | `rows/menu.csv`, `rows/looks.csv`, `rows/palettes.csv` | the top menu, the looks (CSS variables, easing, menu shape) and their colours |
 | `rows/gallery.csv` | gallery shelves: each demo with its dataset, view, shelves and the two looks it is shown in |
@@ -50,8 +51,9 @@ with it, and a new view row reaches every dataset that can feed it.
 
 `python make_data.py --gapminder DIR` writes the starter sets (US energy from the repository's EIA rows, Gapminder
 health and wealth, a seeded school year, a rounded tree of life, a seeded listening log). The `-examples` rows and
-their data come from the data thread's exporter (`python data/examples/suite/export.py semantic-layer/ux/suite --name examples`): Grand Bend (Ed-Fi sample), the Mammal Diversity Database tree, Maple
-Hollow (invented food bank) and Our World in Data CO2. `python build.py` writes `rows.js`, which both pages load.
+their data come from the data thread's exporter (`python data/examples/suite/export.py semantic-layer/ux/suite --name examples`): Grand Bend (Ed-Fi sample), the Mammal Diversity Database tree and Our World in Data CO2.
+Sets listed in `rows/withheld.csv` stay out of the chooser even after a re-export (the Maple Hollow food bank is saved
+for a later follow-up). `python build.py` writes `rows.js`, which both pages load.
 
 ## Checks
 

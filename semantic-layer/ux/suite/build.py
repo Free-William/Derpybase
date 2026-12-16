@@ -30,6 +30,9 @@ def main():
     for p in sorted(glob.glob(os.path.join(HERE, 'rows', '*.csv'))):
         name = os.path.basename(p)[:-4].split('-')[0]   # datasets-examples.csv adds to datasets (the data thread's exporter writes those)
         rows.setdefault(name, []).extend(table(p))
+    out_ = {r['dataset'] for r in rows.get('withheld', [])}   # withheld.csv: sets kept out of the chooser, even after a re-export
+    rows['datasets'] = [d for d in rows['datasets'] if d['id'] not in out_]
+    rows['fields'] = [f for f in rows['fields'] if f['dataset'] not in out_]
     fam = {r['family']: r['views'].split('|') for r in rows['families']}
     for d in rows['datasets']:   # best_for may name views or chart families; the page sees views, best first
         seen = []

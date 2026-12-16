@@ -37,7 +37,7 @@ Will's three messages about delivering "what's in my head into someone else's br
 
 What the spec lost was the heart of it: the AI's value is meandering, the journey should become self-directed, programming languages are the same kind of attempt, and "Thoughts?" asks for exploration. Both spec receivers asked "is the deliverable a spec, a tool or a process?" **The form didn't just drop content; it switched the receiver into a different mode.**
 
-Bias, said plainly: one Opus session drew the key and the map, so the map was written knowing the key. Receivers were all Claude. A cross-family grader and receivers from other families are the next step.
+Bias, said plainly: one Opus session drew the key and the map, so the map was written knowing the key. Other families have since regraded and received (below).
 
 Chosen as a decision fork (`fork:carry-form`): send the person's raw words cited, with a map beside them, and never a spec alone for a cloud or a territory.
 
@@ -51,6 +51,21 @@ Will picked **correction trails** and **thought packets** as the main ideas, and
 **t3, predict Will's next turn** from the record cut just before it: every receiver got that he'd pick the correction trail. None predicted his condition on conversations. The transcript did best (55% vs 27-41%), probably because his own voice carries more than the labels do. One turn and three receivers is an anecdote, not a rate.
 
 What t3 suggests: **the sender's corrections are the elements a receiver can't infer.** They are the most information-dense part of a conversation, which is why a correction trail is worth carrying. A trail that keeps the corrections lets the next receiver follow the same journey and branch off it instead of guessing.
+
+## Other families' read (12-15 night)
+
+Codex (BEAST) and Gemini (Antigravity) regraded t1-t3 blind against the sealed keys, gave the first grades on t4, and ran t1 as receivers themselves.
+
+- **Graders agree with Claude on 101 of 114 items** (both families, 88.6%). Where they differ, Claude was mostly more generous on two-part items (K6, K10, K11, J4). Under Gemini's grades the spec gap widens: spec 37%, raw 88-96%.
+- **The spec gap is not Claude-specific.** t1 as receivers, graded by another family:
+
+| Receiver family | Raw | Map | Spec | Graded by |
+|---|---|---|---|---|
+| Claude (Sonnet / Haiku) | 100 / 92 | 88 / 96 | 44 / 44 | Claude; Codex and Gemini within a few points |
+| OpenAI (Codex on BEAST) | 87 | 67 | 42 | Gemini |
+| Google (Gemini Neon / Flash) | 83 / 87 | 88 / 87 | 42 / 42 | Claude |
+
+- **t4 (continue and branch), first grades:** Gemini scored packet+trail Sonnet 90%, packet alone 80%, packet+trail Haiku 73%. Codex noted that both Sonnet walks recycled the listed branches but each added a useful experiment, and suggests scoring the novelty of the list and of the experiment separately next time (`trials/codex-beast-review.md`).
 
 ## Does uncertainty travel? (t5)
 

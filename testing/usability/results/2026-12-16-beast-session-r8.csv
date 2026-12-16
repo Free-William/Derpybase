@@ -1,0 +1,46 @@
+﻿"step","at_seconds","did","worked_in_run","note"
+"1","0","open the suite with nothing chosen","yes",
+"2","17","pick the attendance data","yes",
+"3","33","sheet 1: bars of days missed by weekday","yes",
+"4","49","find the colour key","yes",
+"5","57","value labels on","yes",
+"6","66","is there an Average button here?","yes","None, and nothing says why (bars stacked by school)"
+"7","74","name the sheet: double-click its tab","yes",
+"8","90","sheet 2: lines over the months","yes",
+"9","105","value labels on the lines","yes",
+"10","120","too busy, take them off with Ctrl+Z","yes",
+"11","127","name it","yes",
+"12","137","sheet 3: heat grid of weekday by month","yes","The month labels overlap on this tile"
+"13","152","sheet 4: grades","yes",
+"14","168","name it","yes",
+"15","177","sheet 5: a small table of the grades","yes",
+"16","192","sheet 6: grades over the six-week periods","yes","GBHS, GBMS and GBES at the line ends are cut off on the tile being edited"
+"17","210","look over all six tiles","yes",
+"18","232","make a calculation: share of absences that are unexcused","yes","Opening the editor switched the page to Edit mode without saying so"
+"19","255","sheet 7? no: put it on sheet 3 as the colour","yes",
+"20","276","change my mind, undo","yes",
+"21","284","click a weekday to filter the other tiles","yes",
+"22","304","click it again to clear","yes",
+"23","313","click a school in the colour key","yes","Highlights that school. A second click clears it once the pointer moves away"
+"24","328","quick filter: drop excused absences","no","Not offered: the page was still in Edit mode, where quick filters are left out of the menu. Works after pressing E"
+"25","352","take the quick filter off","no","Followed from the step before"
+"26","368","move a tile","yes",
+"27","383","make one tile bigger, then Esc","no","Esc does not bring the tiles back. The Back to all the sheets button is missing in Edit mode"
+"28","403","save it (Ctrl+S)","yes",
+"29","414","close the tab and come back","yes","Came back with one tile filling the area, as saved"
+"30","430","present to the room","yes",
+"31","444","point at a bar while presenting","yes",
+"32","457","next slide","yes",
+"33","466","next slide","yes",
+"34","475","next slide","yes",
+"35","484","next slide","yes",
+"36","493","next slide","yes",
+"37","502","leave with Esc","yes",
+"38","509","export PowerPoint","yes",
+"39","520","export dashboard image","yes",
+"40","532","download the numbers","yes",
+"41","542","spare time: walk the tabs, looking for anything odd","yes","The other sheet was open for editing but the maximized tile kept showing sheet 2"
+"42","553","spare time: walk the tabs, looking for anything odd","yes",
+"43","563","spare time: walk the tabs, looking for anything odd","yes",
+"44","574","spare time: walk the tabs, looking for anything odd","yes",
+"45","584","spare time: walk the tabs, looking for anything odd","yes",

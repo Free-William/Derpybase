@@ -1,0 +1,106 @@
+check,mark,suite,pandas,same
+weighted,Europe,41823.6115412966,41823.6115412966,True
+weighted,Americas,35008.20220096639,35008.20220096639,True
+weighted,Asia,14651.123071077369,14651.123071077369,True
+weighted,Africa,5576.940633975294,5576.940633975294,True
+nested,Europe,41824.6115412966,41824.6115412966,True
+nested,Americas,35009.20220096639,35009.20220096639,True
+nested,Asia,14652.123071077369,14652.123071077369,True
+nested,Africa,5577.940633975294,5577.940633975294,True
+deep,Europe,41.8236115412966,41.8236115412966,True
+deep,Americas,35.008202200966394,35.008202200966394,True
+deep,Asia,14.651123071077366,14.651123071077366,True
+deep,Africa,5.576940633975294,5.576940633975294,True
+rich,Europe,100.0,100.0,True
+rich,Americas,92.42116283706169,92.42116283706169,True
+rich,Asia,51.867982863380405,51.867982863380405,True
+rich,Africa,16.945731610137788,16.945731610137788,True
+fixed,Africa,8.979059829059793,8.979059829059835,True
+fixed,Asia,7.489632664085761,7.489632664085704,True
+fixed,Europe,4.972504091652979,4.972504091653022,True
+fixed,Americas,4.572307692307788,4.572307692307703,True
+med,Europe,79.6,79.6,True
+med,Americas,74.1,74.1,True
+med,Asia,72.35,72.35,True
+med,Africa,63.6,63.6,True
+cnt,Europe,47.0,47.0,True
+cnt,Asia,40.0,40.0,True
+cnt,Americas,32.0,32.0,True
+cnt,Africa,8.0,8.0,True
+cmp,Asia,1.0,1.0,True
+cmp,Europe,1.0,1.0,True
+cmp,Americas,1.0,1.0,True
+cmp,Africa,0.0,0.0,True
+line end,Asia,14652.123071077369,14652.123071077369,True
+line end,Africa,5577.940633975294,5577.940633975294,True
+line end,Europe,41824.6115412966,41824.6115412966,True
+line end,Americas,35009.20220096639,35009.20220096639,True
+top3 pop each region rows,Europe,3.0,3.0,True
+top3 pop each region life_expectancy,Europe,76.39999999999999,76.39999999999999,True
+top3 pop each region rows,Americas,3.0,3.0,True
+top3 pop each region life_expectancy,Americas,74.56666666666668,74.56666666666668,True
+top3 pop each region rows,Asia,3.0,3.0,True
+top3 pop each region life_expectancy,Asia,74.13333333333334,74.13333333333334,True
+top3 pop each region rows,Africa,3.0,3.0,True
+top3 pop each region life_expectancy,Africa,65.26666666666667,65.26666666666667,True
+top3 then pop rows,Asia,3.0,3.0,True
+top3 then pop population,Asia,3103538654.0,3103538654.0,True
+top3 then pop rows,Americas,3.0,3.0,True
+top3 then pop population,Americas,674896055.0,674896055.0,True
+top3 then pop rows,Africa,3.0,3.0,True
+top3 then pop population,Africa,442228976.0,442228976.0,True
+top3 then pop rows,Europe,3.0,3.0,True
+top3 then pop population,Europe,316091699.0,316091699.0,True
+top5 life 2020 rows,Asia,4.0,4.0,True
+top5 life 2020 life_expectancy,Asia,84.45,84.45,True
+top5 life 2020 rows,Europe,1.0,1.0,True
+top5 life 2020 life_expectancy,Europe,84.0,84.0,True
+top5 life 1990,Asia,79.2,79.2,True
+top5 life 1990,Europe,78.35000000000001,78.35000000000001,True
+crosstab nested,Africa › 1960s › $2k to $8k × all,3088.9965923691743,3088.9965923691743,True
+crosstab nested,Africa › 1960s › $8k to $32k × all,8399.902276783849,8399.902276783849,True
+crosstab nested,Africa › 1960s › Under $2k × all,1287.8353488483485,1287.8353488483485,True
+crosstab nested,Africa › 1960s × all,2305.5804690913637,2305.5804690913637,True
+crosstab nested,Africa › 1970s › $2k to $8k × 1975,3305.73832321472,3305.73832321472,True
+crosstab nested,Africa › 1970s › $2k to $8k × all,3160.6089885733286,3160.6089885733286,True
+crosstab nested,Africa › 1970s › $8k to $32k × 1975,8983.128742380868,8983.128742380868,True
+crosstab nested,Africa › 1970s › $8k to $32k × all,8707.59818986747,8707.59818986747,True
+crosstab nested,Africa › 1970s › Under $2k × 1975,1293.2277194213868,1293.2277194213868,True
+crosstab nested,Africa › 1970s › Under $2k × all,1301.309549113029,1301.309549113029,True
+crosstab nested,Africa › 1970s × 1975,2903.4746776422057,2903.4746776422057,True
+crosstab nested,Africa › 1970s × all,2803.8974115948076,2803.8974115948076,True
+crosstab nested,Africa › 1980s › $2k to $8k × 1980,3821.1419984376776,3821.1419984376776,True
+crosstab nested,Africa › 1980s › $2k to $8k × 1985,3767.8958224912153,3767.8958224912153,True
+crosstab nested,Africa › 1980s › $2k to $8k × all,3792.9630944291953,3792.9630944291953,True
+crosstab nested,Africa › 1980s › $8k to $32k × 1980,9580.110071043997,9580.110071043997,True
+crosstab nested,Africa › 1980s › $8k to $32k × 1985,9755.018830957064,9755.018830957064,True
+crosstab nested,Africa › 1980s › $8k to $32k × all,9692.128023403428,9692.128023403428,True
+crosstab nested,Africa › 1980s › Under $2k × 1980,1257.2374561995805,1257.2374561995805,True
+crosstab nested,Africa › 1980s › Under $2k × 1985,1267.6854778231614,1267.6854778231614,True
+crosstab nested,Africa › 1980s › Under $2k × all,1262.6969858592688,1262.6969858592688,True
+crosstab nested,Africa › 1980s × 1980,3129.9088769770383,3129.9088769770383,True
+crosstab nested,Africa › 1980s × 1985,3412.0325412942148,3412.0325412942148,True
+crosstab nested,Africa › 1980s × all,3281.337329319107,3281.337329319107,True
+crosstab nested,Africa › 1990s › $2k to $8k × 1990,4159.850302890412,4159.850302890412,True
+crosstab nested,Africa › 1990s › $2k to $8k × 1995,3498.026737221276,3498.026737221276,True
+crosstab nested,Africa › 1990s › $2k to $8k × all,3846.747639197128,3846.747639197128,True
+crosstab nested,Africa › 1990s › $8k to $32k × 1990,10256.493607517257,10256.493607517257,True
+crosstab nested,Africa › 1990s › $8k to $32k × 1995,9316.693968738206,9316.693968738206,True
+crosstab nested,Africa › 1990s › $8k to $32k × all,9630.821024550989,9630.821024550989,True
+crosstab nested,Africa › 1990s › Under $2k × 1990,1334.1216921047478,1334.1216921047478,True
+crosstab nested,Africa › 1990s › Under $2k × 1995,1192.186991214081,1192.186991214081,True
+crosstab nested,Africa › 1990s › Under $2k × all,1256.4663616074313,1256.4663616074313,True
+crosstab nested,Africa › 1990s × 1990,3820.5983451914794,3820.5983451914794,True
+crosstab nested,Africa › 1990s × 1995,3768.6283214688024,3768.6283214688024,True
+crosstab nested,Africa › 1990s × all,3792.9345705142796,3792.9345705142796,True
+crosstab nested,Grand total × 1975,7420.841950401244,7420.841950401244,True
+crosstab nested,Grand total × 1980,8008.675064564773,8008.675064564773,True
+crosstab nested,Grand total × 1985,9341.934114980466,9341.934114980466,True
+crosstab nested,Grand total × 1990,10965.251258139186,10965.251258139186,True
+crosstab nested,Grand total × 1995,11295.743066396592,11295.743066396592,True
+crosstab nested,Grand total × 2000,12655.27788132018,12655.27788132018,True
+crosstab nested,Grand total × 2005,14278.270073358206,14278.270073358206,True
+crosstab nested,Grand total × 2010,15910.578991962762,15910.578991962762,True
+crosstab nested,Grand total × 2015,17738.39575344501,17738.39575344501,True
+crosstab nested,Grand total × 2020,18639.673295231623,18639.673295231623,True
+crosstab nested,Grand total × all,12334.647383950676,12334.647383950676,True

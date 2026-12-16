@@ -1,0 +1,9 @@
+feature,on_screen,other_dashboard_tiles,powerpoint,dashboard_image,note
+value labels on bars,yes,yes,yes,yes,
+value labels on lines,yes,yes,yes,yes,fixed since round 7
+average line,yes,yes,yes,yes,
+trend line on scatter,yes,yes,yes,yes,
+clusters on scatter,yes,yes,yes,yes,colour key still names the regions though the dots are coloured by group
+colour key,yes,yes,yes,yes,new; first 10 names then +N more
+tree list,yes 40 rows,not tested,yes 40 rows,yes 40 rows,fixed since round 7; says +2 more not shown
+crosstab subtotals grand totals sections,yes,yes,yes,yes,first three year columns are left out with no note

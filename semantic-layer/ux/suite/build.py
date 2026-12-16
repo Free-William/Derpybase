@@ -1,4 +1,4 @@
-"""Write rows.js: every rows/*.csv and data/*.csv as one script both pages load (works from file:// too).
+"""Write rows.js: the object stream and imported CSV feeds and data/*.csv as one script both pages load (works from file:// too).
 
 The pages hold no lists of their own: datasets, fields, views, menus, looks, palettes and gallery entries are rows.
     python build.py
@@ -25,11 +25,44 @@ def isnum(v):
         return False
 
 
-def main():
+def objects():
+    """Project one ordered object stream plus upstream exports into row views."""
     rows = {}
-    for p in sorted(glob.glob(os.path.join(HERE, 'rows', '*.csv'))):
-        name = os.path.basename(p)[:-4].split('-')[0]   # datasets-examples.csv adds to datasets (the data thread's exporter writes those)
-        rows.setdefault(name, []).extend(table(p))
+    with open(os.path.join(HERE, 'rows', 'objects.jsonl'), encoding='utf-8') as f:
+        for line in f:
+            kind, values = json.loads(line)
+            rows.setdefault(kind, []).append(values)
+    schema = {r['id']: r for r in rows['schema']}
+    if len(schema) != len(rows['schema']):
+        raise ValueError('duplicate object schema')
+    feeds = {}
+    for path in sorted(glob.glob(os.path.join(HERE, 'rows', '*-*.csv'))):
+        kind = os.path.basename(path).split('-')[0]
+        feeds.setdefault(kind, []).extend(table(path))
+    for kind, imported in feeds.items():
+        rows[kind] = imported + rows.get(kind, [])
+    for kind, records in rows.items():
+        if kind not in schema:
+            raise ValueError((kind, 'undeclared kind'))
+        columns = set(schema[kind]['columns'])
+        for record in records:
+            if record.keys() - columns:
+                raise ValueError((kind, record.keys() - columns))
+    for kind, spec in schema.items():
+        if set(spec['key'].split()) - set(spec['columns']):
+            raise ValueError((kind, 'unknown edit key'))
+        for role, (target, local, *foreign) in spec['links'].items():
+            if (target not in schema or len(foreign) > 2 or
+                    (len(foreign) == 2 and foreign[1] not in ('list', 'slots', 'array')) or
+                    set(local.split()) - set(spec['columns']) or
+                    (foreign and (len(local.split()) != len(foreign[0].split()) or
+                                  set(foreign[0].split()) - set(schema[target]['columns'])))):
+                raise ValueError((kind, role, 'invalid connection'))
+    return rows
+
+
+def main():
+    rows = objects()
     out_ = {r['dataset'] for r in rows.get('withheld', [])}   # withheld.csv: sets kept out of the chooser, even after a re-export
     rows['datasets'] = [d for d in rows['datasets'] if d['id'] not in out_]
     rows['fields'] = [f for f in rows['fields'] if f['dataset'] not in out_]

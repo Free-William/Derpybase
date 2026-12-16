@@ -1580,3 +1580,26 @@ at,by,item,attr,value
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy,ask,How can the suite nest objects without copying shared meanings?
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy,where,msg:cloud/150
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy,area,studio
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy,stakes,reversible
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy,status,open
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/tables,label,Independent tables and bespoke joins
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/tables,depth,built
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/tables,evidence,commit:c7252f3
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/tables,result,Works as a baseline. Edit keys and connections live in separate JS paths.
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/tables,verdict,saved
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/tables,revisit_if,An external editor requires the original individual CSV files
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/copies,label,Expand nested copies
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/copies,depth,sketched
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/copies,result,Grand Bend loops back to the starting dataset. Expansion needs a stop rule and invalidation.
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/copies,verdict,data
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/links,label,One object stream and named links resolved on demand
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/links,depth,built
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/links,evidence,semantic-layer/ux/suite/test_objects.js
+2026-12-16T19:59:17Z,codex-derpy,fork:suite-objects-codex-derpy/links,result,A live mark follows visible fields. A new inverse is one dictionary edit.
+2026-12-16T19:59:18Z,codex-derpy,fork:suite-objects-codex-derpy,chose,links
+2026-12-16T19:59:18Z,codex-derpy,fork:suite-objects-codex-derpy,why,Shared targets retain identity and traversal can stop after any step.
+2026-12-16T19:59:18Z,codex-derpy,fork:suite-objects-codex-derpy,status,chosen
+2026-12-16T19:59:18Z,codex-derpy,fork:suite-objects-codex-derpy/links,verdict,chosen

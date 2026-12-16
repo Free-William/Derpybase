@@ -16,11 +16,10 @@
   var BASE = {}, LAST = {}, PC = {}, X = null, uid = 0;
 
   /* ---- model rows: what ships in rows/*.csv for this dataset, then the person's own rows of the same shape ---- */
-  var KEY = { calcs: 'id', hierarchies: 'hierarchy', groups: 'id', sets: 'id', bins: 'id', params: 'id', model_filters: 'id', field_meta: 'field', aliases: 'value', relations: 'id' };
   function dsId() { return A() ? A().st.ds : ''; }
   function cust() { return F.custom(); }
   function semOf(C) { C.sem = C.sem || {}; return C.sem; }
-  function keyOf(t, r) { return t === 'aliases' ? r.field + '\u0001' + r.value : r[KEY[t]]; }
+  function keyOf(t, r) { return S.object(t, r).key(); }
   function model(t, d) {
     d = d || dsId(); var M = semOf(cust()), mine = (M[t] || []).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
     mine.forEach(function (r) { ids[keyOf(t, r)] = 1; });

@@ -125,11 +125,20 @@
      which data carry it. An object's list is its shape's behaviors plus the behaviors of every data element inside it,
      in the current mode. Right-click, click, hover and the / palette are all views of that same list: the only choice
      a surface makes is how much to show big, show, fold under "…", or grey out with the reason. */
-  var DIRECT = {}; (R.direct || []).forEach(function (x) { DIRECT[x.behavior] = 1; });
-  var HOLD = {}; (R.holders || []).forEach(function (x) { (HOLD[x.behavior] = HOLD[x.behavior] || []).push(x.holder); });
+  var actions = R.behaviors.map(function (row) {
+    var action = S.object('behaviors', row);
+    return { row: row, direct: action.follow('direct').length > 0,
+      holders: action.values('uses').map(function (use) { return use.holder; }) };
+  });
   function dataOf(on, c) {
     if (c.data) return c.data;
-    if (on === 'mark') return [c.info.filt && c.info.filt[0], c.info.m].filter(function (f, i, a) { return f && S.fieldOf(st.ds, f) && a.indexOf(f) === i; });
+    if (on === 'mark') {
+      var mark = (c.node && c.node.__object) || S.markObject(st.ds, c.info);
+      var fields = mark.values('fields');
+      return mark.value.fields.filter(function (f, i, a) {
+        return a.indexOf(f) === i && fields.some(function (row) { return row.field === f; });
+      });
+    }
     if (on === 'field') return [c.field];
     if (on === 'shelf') return String(enc()[c.slot] || '').split(',').filter(function (f) { return f && f !== '-'; });
     return [];
@@ -140,9 +149,10 @@
     function needsSay(w) { var n = (R.needs || []).filter(function (x) { return x.test === w; })[0]; return n ? n.says : 'not here'; }
   function items(on, c, withGrey) {
     var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {};
-    R.behaviors.forEach(function (a, order) {
-      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && DIRECT[a.id]))) return;   /* rows/direct.csv: a few Edit options are one step from Use */
-      var hs = HOLD[a.id] || [], cands = [];
+    actions.forEach(function (action, order) {
+      var a = action.row;
+      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && action.direct))) return;   /* rows/direct.csv: a few Edit options are one step from Use */
+      var hs = action.holders, cands = [];
       if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c, { _on: on }));
       if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f, _on: on })); });
       /* a function drawing on the view brings its own variables (Will, 2026-12-16): one candidate per live function */
@@ -156,7 +166,7 @@
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
+        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && action.direct && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
     });
     /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */

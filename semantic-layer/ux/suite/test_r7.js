@@ -61,6 +61,51 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(tm.treemap.length > 5 && tm.treemap.every(m => near(m.v, m.h) && m.v <= 100), 'R7-01m treemap: each order’s percent threatened is worked out over the order (' + tm.treemap.slice(0, 3).map(m => m.say).join('; ') + ')');
   await go('?ds=world&viz=bar'); await p.evaluate(() => { SUITE_SEM.drop('calcs', 'gpp2'); SUITE_SEM.drop('calcs', 'gpp'); });   /* leave the model as shipped for the checks after these */
   ok(tm.sunburst.length > 5 && tm.sunburst.every(m => near(m.v, m.h) && m.v <= 100), 'R7-01n sunburst: the same (' + tm.sunburst.slice(0, 2).map(m => m.say).join('; ') + ')');
+
+  // ---- R7-02: Ctrl+Z and Ctrl+Y undo and redo every edit of the semantic layer, on the same stack as the view
+  await go('?ds=world&viz=bar&mode=edit');
+  const key = async k => { await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press(k); await settle(150); };
+  const has = (t, id) => p.evaluate(([t, id]) => SUITE_SEM.model(t).some(r => (r.id || r.hierarchy || r.value) === id), [t, id]);
+  { // a bin and a calculation made through their own cards
+    await p.evaluate(() => { const cc = SUITE_SEM.binCard(null, 'population'); cc.nm.value = 'People bins'; [...cc.querySelectorAll('button')].find(b => b.textContent === 'Save').click(); });
+    const made = await p.evaluate(() => SUITE_SEM.model('bins').some(b => b.label === 'People bins'));
+    await key('Control+z'); const gone = await p.evaluate(() => !SUITE_SEM.model('bins').some(b => b.label === 'People bins') && !SUITE.fieldOf('world', 'people_bins'));
+    await key('Control+y'); const back = await p.evaluate(() => SUITE_SEM.model('bins').some(b => b.label === 'People bins'));
+    await key('Control+z');
+    ok(made && gone && back, 'R7-02a a bin made with its card goes with Ctrl+Z and comes back with Ctrl+Y (' + [made, gone, back] + ')');
+    await p.evaluate(() => { const cc = SUITE_SEM.calcEditor(null); const ta = cc.querySelector('textarea'); ta.value = '[population] / 1000'; ta.dispatchEvent(new Event('input')); const nm = cc.querySelector('input'); nm.value = 'Thousands of people'; nm.dispatchEvent(new Event('input')); [...cc.querySelectorAll('button')].find(b => b.textContent === 'Save').click(); });
+    const cm = await p.evaluate(() => SUITE_SEM.model('calcs').some(c => c.expr === '[population] / 1000'));
+    await key('Control+z'); const cg = await p.evaluate(() => !SUITE_SEM.model('calcs').some(c => c.expr === '[population] / 1000'));
+    ok(cm && cg, 'R7-02b a calculation saved from the editor goes with Ctrl+Z (' + [cm, cg] + ')');
+  }
+  { // every other kind of object, each one undo step
+    const kinds = [
+      ['groups', 'g7', () => SUITE_SEM.put('groups', [{ dataset: 'world', id: 'g7', label: 'G7 test', field: 'region', group: 'North', values: 'Europe|Americas', other: '' }])],
+      ['sets', 's7', () => SUITE_SEM.put('sets', [{ dataset: 'world', id: 's7', label: 'S7 test', field: 'country', members: 'Japan|Chile', top: '', by: '', condition: '', combine: '', about: '' }])],
+      ['params', 'p7', () => SUITE_SEM.put('params', [{ dataset: 'world', id: 'p7', label: 'P7 test', type: 'number', value: '3', min: '1', max: '9', step: '1', lov: '', about: '' }])],
+      ['aliases', 'Africa', () => SUITE_SEM.put('aliases', [{ dataset: 'world', field: 'region', value: 'Africa', alias: 'Afrique' }])],
+      ['hierarchies', 'h7', () => SUITE_SEM.put('hierarchies', [{ dataset: 'world', hierarchy: 'h7', label: 'H7 test', levels: 'income_band|country' }])],
+      ['relations', 'r7', () => SUITE_SEM.put('relations', [{ id: 'r7', left: 'world', right: 'co2-map', keys: 'country=name', cardinality: 'many to many', about: '' }])]];
+    const res = [];
+    for (const [t, id, fn] of kinds) { await p.evaluate(fn); await p.evaluate(() => SUITE_APP.paint()); const a = await has(t, id); await key('Control+z'); const b = await has(t, id); await key('Control+y'); const c = await has(t, id); await key('Control+z'); res.push(t + ':' + (a && !b && c ? 'ok' : [a, b, c].join('/'))); }
+    ok(res.every(r => /:ok$/.test(r)), 'R7-02c groups, sets, parameters, aliases, hierarchies and relationships each undo and redo (' + res.join(' ') + ')');
+    await p.evaluate(() => { const C = SUITE_FIELDS.custom(); C.names.population = 'Headcount'; SUITE_FIELDS.save(C); SUITE_APP.paint(); });
+    const rn = await p.evaluate(() => SUITE_FIELDS.label(SUITE.fieldOf('world', 'population'))); await key('Control+z');
+    const rn2 = await p.evaluate(() => SUITE_FIELDS.label(SUITE.fieldOf('world', 'population')));
+    ok(rn === 'Headcount' && rn2 !== 'Headcount', 'R7-02d a rename undoes (' + rn + ' → ' + rn2 + ')');
+    await p.evaluate(() => { SUITE_ACTIONS.DO.swap ? 0 : 0; SUITE_APP.push(); SUITE_APP.st.sort = 'small'; SUITE_APP.paint(); SUITE_SEM.put('bins', [{ dataset: 'world', id: 'b7', label: 'B7', field: 'population', size: '1000000', about: '' }]); });
+    const before = await p.evaluate(() => SUITE_APP.undoDepth()[0]); await key('Control+z');
+    const one = await p.evaluate(() => !SUITE_SEM.model('bins').some(b => b.id === 'b7') && SUITE_APP.st.sort !== 'small');
+    ok(one, 'R7-02e a view change and a model edit made in one action are one undo step (stack ' + before + ')');
+  }
+  { // signing in reloads the page with the person's rows; Ctrl+Z signs back out
+    await p.evaluate(() => SUITE_SECURITY.signIn('kofi')); await p.waitForLoadState('load'); await settle(500);
+    const inn = await p.evaluate(() => SUITE_SECURITY.restricted() && SUITE.D.world.every(r => r.region === 'Africa'));
+    await key('Control+z'); await p.waitForLoadState('load'); await settle(600);
+    const out = await p.evaluate(() => !SUITE_SECURITY.restricted() && SUITE.D.world.some(r => r.region !== 'Africa'));
+    ok(inn && out, 'R7-02f signing in as Kofi is undone by Ctrl+Z (' + [inn, out] + ')');
+    await p.evaluate(() => localStorage.removeItem('suite.user'));
+  }
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

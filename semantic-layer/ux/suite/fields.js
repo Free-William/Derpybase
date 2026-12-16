@@ -73,7 +73,7 @@
   /* ---- edit mode: the person's own names, folders, hidden fields and keys (this browser only) ---- */
   function key() { return 'suite.custom.' + (window.SUITE_APP ? SUITE_APP.st.ds : ''); }
   function custom() { return store.get(key()) || { names: {}, folders: {}, hidden: [], keys: {}, top: [] }; }
-  function save(c) { store.set(key(), c); }
+  function save(c) { var was = null; try { was = localStorage.getItem(key()); } catch (e) { } if (was !== JSON.stringify(c) && window.SUITE_APP && SUITE_APP.semEdit) SUITE_APP.semEdit(); store.set(key(), c); }   /* R7-02: every model edit is one undo step */
   function label(f) { var n = custom().names[f.field]; return n || f.label; }
   /* groups for the Fields pane: the person's folders first, then the usual ones; hidden fields only in edit mode */
   function groups(fields, editing) {

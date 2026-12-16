@@ -15,8 +15,24 @@
   };
   var undo = [], redo = [], playing = null, last = null;
   function parseEnc(s) { var o = {}; (s || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) o[kv[0]] = kv[1]; }); return o; }
-  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext }); }
-  function push() { redo.length = 0; undo.push(snap()); if (undo.length > 60) undo.shift(); }
+  /* R7-02: one undo stack for the view and the semantic layer. A snapshot also holds the stored model of the dataset (calculations, bins,
+     groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
+     signed in; every write to them goes through semEdit, which pushes once per action (an action that already pushed is not pushed twice). */
+  function semKeys() { return ['suite.custom.' + st.ds, 'suite.ctx', 'suite.user']; }
+  function semSnap() { var o = {}; semKeys().forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
+  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap() }); }
+  var pushedNow = false, semNow = false;   /* in this tick: something pushed; a model write pushed (a push right after it is the same step) */
+  function push() { if (semNow) return; redo.length = 0; undo.push(snap()); if (undo.length > 60) undo.shift(); if (!pushedNow) { pushedNow = true; setTimeout(function () { pushedNow = semNow = false; }, 0); } }
+  function semEdit() { if (!pushedNow) { push(); semNow = true; } }
+  function restore(json) {   /* the view state, then the stored model; a change of who is signed in reloads the page with the stacks kept */
+    var s = JSON.parse(json), sem = s.sem || {}, who = null; delete s.sem;
+    try { who = localStorage.getItem('suite.user'); Object.keys(sem).forEach(function (k) { if (sem[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sem[k]); }); } catch (e) { }
+    ['ds', 'viz', 'enc', 'filters', 'year', 'sort', 'ext'].forEach(function (k) { st[k] = s[k]; });   /* a key the snapshot left out (undefined) goes back to undefined too */
+    if ('suite.user' in sem && sem['suite.user'] !== who) { keepStacks(); location.reload(); return false; }
+    return true;
+  }
+  function keepStacks() { try { sessionStorage.setItem('suite.undo', JSON.stringify({ undo: undo, redo: redo })); } catch (e) { } }
+  (function () { try { var k = JSON.parse(sessionStorage.getItem('suite.undo') || 'null'); sessionStorage.removeItem('suite.undo'); if (k) { undo = k.undo || []; redo = k.redo || []; } } catch (e) { } })();   /* stacks kept over a sign-in's reload */
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function kindGlyph(k) { return { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤' }[k] || '?'; }
 
@@ -337,8 +353,8 @@
     if (undo.length) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
     t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
   }
-  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap()); Object.assign(st, JSON.parse(redo.pop())); blip('drop'); paint(); toast('Redone'); }
-  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap()); var s = JSON.parse(undo.pop()); Object.assign(st, s); blip('undo'); paint(); toast('Undone'); }
+  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap()); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
+  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap()); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
   function downloadCsv() {
     var rows = last.rows || S.D[st.ds], cols = Object.keys(rows[0] || {}), esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n')], { type: 'text/csv' }));
@@ -378,6 +394,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

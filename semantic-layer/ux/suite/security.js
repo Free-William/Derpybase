@@ -62,7 +62,7 @@
 
   window.SUITE_SECURITY = {
     me: function () { return me; }, users: function () { return users.slice(); }, report: report, attr: function (a) { return attrs[a]; },
-    signIn: function (id) { try { if (id && id !== (users[0] || {}).user) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY); } catch (e) { } location.reload(); },
+    signIn: function (id) { if (window.SUITE_APP && SUITE_APP.semEdit) { SUITE_APP.semEdit(); SUITE_APP.keepStacks(); }   /* R7-02: signing in is one undo step, kept over the reload */ try { if (id && id !== (users[0] || {}).user) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY); } catch (e) { } location.reload(); },
     restricted: function () { return !!me.role; }
   };
 })();

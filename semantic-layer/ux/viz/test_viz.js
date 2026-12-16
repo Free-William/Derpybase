@@ -509,6 +509,19 @@ check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' &
   const St = DV.fromRows([{s: 'a', g: 'x', v: 1}, {s: 'a', g: 'y', v: 2}], {dims: ['s', 'g'], meas: ['v']});
   check('workable marks: a stacked bar is not offered for dragging (its top is not its value)', DV.render(St, {mark: 'bar', x: 's', color: 'g', y: ['v']}, {}).marks.every(m => !m.edit));
   check('workable marks: a span says its two measures', r.marks[1].edit.type === 'span' && r.marks[1].edit.ms.join() === 'from,to' && r.marks[1].edit.cell.kv.id === 'c2');
+  const bar = frame => DV.render(frame, {mark: 'bar', x: 's', y: ['v']}, {}).marks;
+  const grouped = DV.fromTall(['one', 'two'].map(entity => ({entity, attr: 's', value: 'a'})),
+    {dims: ['s'], measure: {id: 'v'}});
+  check('aggregate bar stays readable and explains why it cannot edit a member', bar(grouped).length === 1 &&
+    !bar(grouped)[0].edit && bar(grouped)[0].lines.some(x => /single source row/.test(x)));
+  const repeated = DV.fromTall([{entity: 1, attr: 's', value: 'a'}, {entity: 1, attr: 'amount', value: 4},
+    {entity: 1, attr: 'amount', value: 6}], {dims: ['s'], measure: {id: 'v', attr: 'amount'}});
+  check('one entity with two contributing facts is still an aggregate', repeated.cells[0].v.v === 10 && !bar(repeated)[0].edit);
+  const duplicate = DV.fromRows([{s: 'a', v: 1}, {s: 'a', v: 2}], {dims: ['s'], meas: ['v']});
+  check('duplicate keys cannot select the first row for editing', bar(duplicate).length && bar(duplicate).every(m => !m.edit));
+  F.cells[0].n.to = 2;
+  const spans = DV.render(F, S, {}).marks;
+  check('a many-row end locks the whole span and leaves its neighbour editable', !spans[0].edit && spans[1].edit);
   check('editable and mount do nothing, quietly, where there is no page', DV.editable(null, r) === null && DV.mount(null, F, S) === null);
 }
 

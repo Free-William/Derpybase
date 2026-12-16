@@ -30,6 +30,9 @@ class Marks(unittest.TestCase):
                 with open(os.path.join(hojak.OUT, "%s-%s.svg" % (m["mark"], theme)), encoding="utf-8") as f:
                     self.assertEqual(f.read(), hojak.render(m, theme, pal, parts), m["mark"] + " is stale: run build")
 
+    def test_wired_pages_carry_the_mark(self):
+        self.assertEqual(hojak.wire(write=False), [], "a wired page is stale: run build")
+
     def test_small_sizes_drop_fine_parts(self):
         mark = next(m for m in REAL("marks") if m["mark"] == "seal-favicon")
         self.assertNotIn("M27 63 L5 59", hojak.render(mark, "light", px=16))      # whiskers gone at 16 px

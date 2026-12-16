@@ -1,0 +1,17 @@
+key,value
+id,pocket-kin
+version,0.1.0
+kind,adapter
+title,"Pocket kin: one small model per home, sharing Derpish, usefully distinct"
+for,"Plan and harness for small models that fit web, phone, laptop and box memory, each speaking for one home from its own slice of Derpish, all able to talk with Hearth the same way"
+needs,"an OpenAI-shaped model server such as Ollama (only for ask, play and hearth)"
+python,
+depends,derpish switchboard
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/pocket-kin/kin.py --help"
+tests,"python modules/pocket-kin/test_kin.py"
+status_design,proposed
+status_source,"written by one Claude session; no fresh-context review yet"
+status_run,"30 tests and the stand-in proof in a cloud container; no model has answered yet (box runs posted as a bounty)"

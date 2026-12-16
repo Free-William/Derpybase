@@ -1,0 +1,11 @@
+key,value,why
+port,7860,Hugging Face Spaces sends traffic to this port.
+model,Qwen/Qwen3-1.7B-GGUF:Q8_0,"Qwen's own GGUF build (1.8 GB). Small enough for the free CPU Basic box (2 vCPU, 16 GB); answers take tens of seconds there, faster on paid hardware."
+model_port,8081,llama-server listens here inside the box only; the gateway is the one door.
+context,8192,Room for Studio's prompt (the contract rows and the project set's fields) plus a plan.
+max_tokens,1200,"A plan is one JSON object; nobody gets a free essay machine."
+asks_per_minute,6,"Per visitor address, for the model only. Studio falls back to Savant and the rules when it's refused."
+studio_provider,site|custom,"The ask box row a first visit starts on: the first of these that the page has (site = ""This site's model"", from PR 384; custom = any OpenAI-compatible server)."
+studio_model,qwen3-1.7b,The name the ask box shows; llama-server answers with the one model it has.
+space_id,FreeWilliam/derpybase-sandbox,"Where the deploy workflow (space-deploy.yml) pushes on every merge to master that touches what the Space ships."
+pages,pipeline.html|explain.html|architecture.html|tall_table.html,"Studio's other pages, served beside it so its links (The whole road, How it works) open here. Each must also be in the Dockerfile's COPY."

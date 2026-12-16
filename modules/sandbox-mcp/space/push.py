@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Create (if needed) and upload the public sandbox as a Hugging Face Docker Space: only the paths the Dockerfile copies, with the Dockerfile
+and this folder's README (the Space's card) at the Space's root.
+
+    pip install -U huggingface_hub && hf auth login
+    python modules/sandbox-mcp/space/push.py <hf-name>/derpybase-sandbox [--dry-run]
+"""
+import argparse
+import os
+import re
+import shutil
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+
+def paths():
+    """Every source path the Dockerfile COPYs, read from the Dockerfile itself so the two can't drift."""
+    out = []
+    for line in open(os.path.join(HERE, "Dockerfile"), encoding="utf-8"):
+        m = re.match(r"COPY\s+(?:--\S+\s+)*(.+)\s+\S+\s*$", line.strip())
+        if m:
+            out += m.group(1).split()
+    return out
+
+
+def check_card():
+    """Hugging Face refuses a card whose front matter breaks its rules; catch the ones we've hit before uploading."""
+    text = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    m = re.search(r"^short_description: (.*)$", text, re.M)
+    if m and len(m.group(1).strip()) > 60:
+        sys.exit("README.md short_description is %d characters; Hugging Face allows 60" % len(m.group(1).strip()))
+    for key in ("sdk: docker", "app_port: 7860"):
+        if key not in text:
+            sys.exit("README.md front matter needs " + key)
+
+
+def stage(dest):
+    for p in paths():
+        src = os.path.join(ROOT, p)
+        if not os.path.exists(src):
+            sys.exit("missing: " + p)
+        to = os.path.join(dest, p)
+        if os.path.isdir(src):
+            shutil.copytree(src, to, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "test_*", "push.py"))
+        else:
+            os.makedirs(os.path.dirname(to), exist_ok=True)
+            shutil.copy2(src, to)
+    shutil.copy2(os.path.join(HERE, "Dockerfile"), os.path.join(dest, "Dockerfile"))
+    shutil.copy2(os.path.join(HERE, "README.md"), os.path.join(dest, "README.md"))
+
+
+def main(argv=None):
+    a = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    a.add_argument("space", help="<hf-name>/<space-name>")
+    a.add_argument("--dry-run", action="store_true", help="list what would be uploaded and stop")
+    o = a.parse_args(argv)
+    check_card()
+    with tempfile.TemporaryDirectory() as d:
+        stage(d)
+        files = sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(d) for f in fs)
+        print("\n".join(files))
+        if o.dry_run:
+            return 0
+        from huggingface_hub import HfApi
+        api = HfApi()   # uses the token from `hf auth login` (or HF_TOKEN)
+        # makes the Space if it isn't there yet (public, Docker, free CPU basic); leaves an existing one as it is
+        api.create_repo(o.space, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
+        api.upload_folder(repo_id=o.space, repo_type="space", folder_path=d, commit_message="DERPYBase sandbox")
+        print("Uploaded. Watch the build at https://huggingface.co/spaces/" + o.space)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -84,6 +84,7 @@ p.lead{margin:.2em 0 .7em;color:var(--soft);font-size:13px}
 </aside>
 <div id="tip" role="status"></div>
 <script>/*FEEL*/</script>
+<script>/*KIT*/</script>
 <script>
 const D = /*DATA*/null;
 const $ = s => document.querySelector(s), cv = $('#cv'), ctx = cv.getContext('2d');
@@ -162,17 +163,16 @@ function draw(now){
   requestAnimationFrame(draw);
 }
 function near(x, y){ let b = -1, bd = (D.cell + 3) ** 2; for (let i = 0; i < F.length; i++) { const dx = pos[i][0] - x, dy = pos[i][1] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; b = i; } } return b; }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(), i = near(e.clientX - r.left, e.clientY - r.top); hover = i; const t = $('#tip');
   if (i < 0) { t.style.opacity = 0; return; } const f = F[i];
-  t.innerHTML = `<code>${esc(f.id)}</code><br>${f.l} lines · ${esc(f.g[cut])}${f.t ? ' · test' : ''}${f.s ? `<br><b>fills shape ${f.s}</b> (${byShape[f.s].members.length} members) · click to open` : ''}`;
+  t.innerHTML = `<code>${HK.esc(f.id)}</code><br>${f.l} lines · ${HK.esc(f.g[cut])}${f.t ? ' · test' : ''}${f.s ? `<br><b>fills shape ${f.s}</b> (${byShape[f.s].members.length} members) · click to open` : ''}`;
   t.style.left = Math.min(innerWidth - 430, e.clientX + 14) + 'px'; t.style.top = (e.clientY + 14) + 'px'; t.style.opacity = 1; });
 cv.addEventListener('mouseleave', () => { hover = -1; $('#tip').style.opacity = 0; });
 cv.addEventListener('click', () => { if (hover >= 0 && F[hover].s) { const s = byShape[F[hover].s]; choose(s, s.members.find(m => m.fi === hover)); } else if (sel) { sel = null; pickMember = null; render(); play('close'); } });
 function choose(s, m){ sel = s; pickMember = m || s.members[0]; tab = 'card'; render(); play('open'); $('#panel').classList.remove('tuck'); }
 // ---- panel ----
 function cardHTML(s, m){
-  return esc(s.text).replace(/\{(\d+)\}/g, (_, n) => { const v = m ? m.v[n - 1] : '⟨' + n + '⟩'; return `<span class="blank" data-b="${n}" title="blank ${n}: ${esc(s.kinds[n - 1] || '')}">${esc(m ? v : n)}</span>`; });
+  return HK.esc(s.text).replace(/\{(\d+)\}/g, (_, n) => { const v = m ? m.v[n - 1] : '⟨' + n + '⟩'; return `<span class="blank" data-b="${n}" title="blank ${n}: ${HK.esc(s.kinds[n - 1] || '')}">${HK.esc(m ? v : n)}</span>`; });
 }
 function render(){
   const pb = $('#pb'), tabs = $('#tabs');
@@ -183,26 +183,26 @@ function render(){
     tabs.innerHTML = T.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('');
     const top = SH.slice().sort((a, b) => b.saved - a.saved), mx = Math.max(...top.map(s => s.saved));
     if (tab === 'card') pb.innerHTML = `<p class="lead">Each shape is a <b>Mad Libs card</b>: fixed words plus numbered blanks. Every member is rebuilt as Python from the card and its row of fills, and must give the same syntax tree. ${D.summary.derived_from_text} of ${D.summary.template_members} do.</p>
-      <div class="lst">${top.map(s => `<button data-s="${s.id}"><span class="sw" style="background:hsl(${s.hue} 62% 50%)"></span><span class="nm"><b>${s.id}</b> ${esc(s.first)}</span><span class="k">${s.members.length}×</span><span class="spark" style="width:${Math.max(3, 60 * s.saved / mx)}px" title="${s.saved} lines repeated"></span></button>`).join('')}</div>`;
+      <div class="lst">${top.map(s => `<button data-s="${s.id}"><span class="sw" style="background:hsl(${s.hue} 62% 50%)"></span><span class="nm"><b>${s.id}</b> ${HK.esc(s.first)}</span><span class="k">${s.members.length}×</span><span class="spark" style="width:${Math.max(3, 60 * s.saved / mx)}px" title="${s.saved} lines repeated"></span></button>`).join('')}</div>`;
     if (tab === 'idioms') pb.innerHTML = `<p class="lead">Looser than a shape: keyword arguments dropped and every word blanked. These are one idea written several ways (the drift a shared row would stop).</p>
-      <table><tr><th>idea</th><th>uses</th><th>spellings</th><th>folders</th></tr>${D.idioms.map(r => `<tr><td><code>${esc(r.first_line)}</code></td><td>${r.members}</td><td>${r.spellings}</td><td>${r.groups}</td></tr>`).join('')}</table>`;
+      <table><tr><th>idea</th><th>uses</th><th>spellings</th><th>folders</th></tr>${D.idioms.map(r => `<tr><td><code>${HK.esc(r.first_line)}</code></td><td>${r.members}</td><td>${r.spellings}</td><td>${r.groups}</td></tr>`).join('')}</table>`;
     if (tab === 'cuts') { const mx2 = Math.max(...D.cuts.map(c => +c.cross_links)), mx3 = Math.max(1, ...D.cuts.map(c => +c.repeated_lines_across_groups));
       pb.innerHTML = `<p class="lead">Three ways to cut the same objects into modules, each measured. Switch the cut at the top to see the dots regroup.</p>` + D.cuts.map(c => `<div class="cutnote"><b>${({repo: 'Folders', calls: 'Who calls whom', templates: 'Shared shapes'})[c.cut]}</b> · ${c.groups} modules, biggest ${c.biggest}</div>
-        <div class="bars"><span>calls that cross</span><i style="width:${100 * c.cross_links / mx2}%"></i><span>${c.cross_links}</span><span>repeated lines</span><i style="width:${100 * c.repeated_lines_across_groups / mx3}%"></i><span>${c.repeated_lines_across_groups}</span></div>`).join('') + `<p class="k" style="margin-top:1em">${esc(D.cutread)}</p>`; }
-    if (tab === 'about') pb.innerHTML = `<p class="lead">Every folder, file, class and function is an object row (entity, attr, value, origin) with a kind, a container and links, the same shape the semantic layer uses for fields and measures.</p><table>${Object.entries(D.summary).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td>${v}</td></tr>`).join('')}</table><p class="k">Built by tools/code-layer/layer.py from the repository at ${esc(D.commit)}. Python only so far. Hover a dot for its object; coloured dots fill a shared shape; grey-blue dots are tests.</p>`;
+        <div class="bars"><span>calls that cross</span><i style="width:${100 * c.cross_links / mx2}%"></i><span>${c.cross_links}</span><span>repeated lines</span><i style="width:${100 * c.repeated_lines_across_groups / mx3}%"></i><span>${c.repeated_lines_across_groups}</span></div>`).join('') + `<p class="k" style="margin-top:1em">${HK.esc(D.cutread)}</p>`; }
+    if (tab === 'about') pb.innerHTML = `<p class="lead">Every folder, file, class and function is an object row (entity, attr, value, origin) with a kind, a container and links, the same shape the semantic layer uses for fields and measures.</p><table>${Object.entries(D.summary).map(([k, v]) => `<tr><td>${HK.esc(k.replace(/_/g, ' '))}</td><td>${v}</td></tr>`).join('')}</table><p class="k">Built by tools/code-layer/layer.py from the repository at ${HK.esc(D.commit)}. Python only so far. Hover a dot for its object; coloured dots fill a shared shape; grey-blue dots are tests.</p>`;
   } else {
     const s = sel, m = pickMember;
     $('#ptitle').innerHTML = `<span class="sw" style="display:inline-block;background:hsl(${s.hue} 62% 50%)"></span> ${s.id} · ${s.kind} · ${s.members.length} members`;
     const T = [['card', 'Card'], ['fills', 'Fills'], ['derive', 'Derive']];
     tabs.innerHTML = T.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('') + `<button data-tab="back" title="Back to the list (Esc)">✕</button>`;
-    if (tab === 'card') pb.innerHTML = `<p class="lead">The fixed words are shared by all ${s.members.length}. Only the <span class="blank">blanks</span> change: ${s.kinds.join(', ') || 'none (an exact copy)'}. Tested: <span class="ok">${esc(s.tested)}</span>.</p><div class="card">${cardHTML(s)}</div>
-      <p class="k">Pick a member to fill the card with its words:</p><div class="lst">${s.members.map((x, k) => `<button data-m="${k}" ${x === m ? 'style="font-weight:700"' : ''}><span class="nm">${esc(x.id)}</span></button>`).join('')}</div>`;
+    if (tab === 'card') pb.innerHTML = `<p class="lead">The fixed words are shared by all ${s.members.length}. Only the <span class="blank">blanks</span> change: ${s.kinds.join(', ') || 'none (an exact copy)'}. Tested: <span class="ok">${HK.esc(s.tested)}</span>.</p><div class="card">${cardHTML(s)}</div>
+      <p class="k">Pick a member to fill the card with its words:</p><div class="lst">${s.members.map((x, k) => `<button data-m="${k}" ${x === m ? 'style="font-weight:700"' : ''}><span class="nm">${HK.esc(x.id)}</span></button>`).join('')}</div>`;
     if (tab === 'fills') { const n = s.kinds.length;
       pb.innerHTML = `<p class="lead">This is the EAV transpose, run on code. <b>${view === 'pivot' ? 'Pivoted' : 'Tall'}</b>: ${view === 'pivot' ? 'one row per member, one column per blank, like the wide table a dynamic SQL transpose makes' : 'one row per member and blank, the way the rows are stored'}.</p>
         <div class="seg" style="display:inline-flex;margin-bottom:8px"><button class="btn" data-view="pivot" aria-pressed="${view === 'pivot'}">Pivoted</button><button class="btn" data-view="tall" aria-pressed="${view === 'tall'}">Tall rows</button></div>` +
-        (view === 'pivot' ? `<table><tr><th>member</th>${s.kinds.map((k, i) => `<th>⟨${i + 1}⟩ <span class="k">${k}</span></th>`).join('')}</tr>${s.members.map((x, k) => `<tr data-m="${k}" class="${x === m ? 'pick' : ''}"><td><code>${esc(x.id.split('::').pop())}</code></td>${x.v.map(v => `<td><code>${esc(v)}</code></td>`).join('')}</tr>`).join('')}</table>`
-         : `<table><tr><th>shape</th><th>member</th><th>slot</th><th>kind</th><th>value</th></tr>${s.members.flatMap((x, k) => x.v.map((v, i) => `<tr data-m="${k}"><td>${s.id}</td><td><code>${esc(x.id.split('::').pop())}</code></td><td>${i + 1}</td><td>${s.kinds[i]}</td><td><code>${esc(v)}</code></td></tr>`)).join('')}</table>`) + (n ? '' : '<p class="k">No blanks: every member is the same code. One shared function would do.</p>'); }
-    if (tab === 'derive') pb.innerHTML = `<p class="lead">Python derived from rows: the card with <b>${esc(m.id)}</b>'s fills dropped in. Its syntax tree equals the original's (docstrings travel as their own fill).</p><div class="card">${cardHTML(s, m)}</div><p class="ok">✓ same tree as ${esc(m.id.replace('py:', ''))}</p>`;
+        (view === 'pivot' ? `<table><tr><th>member</th>${s.kinds.map((k, i) => `<th>⟨${i + 1}⟩ <span class="k">${k}</span></th>`).join('')}</tr>${s.members.map((x, k) => `<tr data-m="${k}" class="${x === m ? 'pick' : ''}"><td><code>${HK.esc(x.id.split('::').pop())}</code></td>${x.v.map(v => `<td><code>${HK.esc(v)}</code></td>`).join('')}</tr>`).join('')}</table>`
+         : `<table><tr><th>shape</th><th>member</th><th>slot</th><th>kind</th><th>value</th></tr>${s.members.flatMap((x, k) => x.v.map((v, i) => `<tr data-m="${k}"><td>${s.id}</td><td><code>${HK.esc(x.id.split('::').pop())}</code></td><td>${i + 1}</td><td>${s.kinds[i]}</td><td><code>${HK.esc(v)}</code></td></tr>`)).join('')}</table>`) + (n ? '' : '<p class="k">No blanks: every member is the same code. One shared function would do.</p>'); }
+    if (tab === 'derive') pb.innerHTML = `<p class="lead">Python derived from rows: the card with <b>${HK.esc(m.id)}</b>'s fills dropped in. Its syntax tree equals the original's (docstrings travel as their own fill).</p><div class="card">${cardHTML(s, m)}</div><p class="ok">✓ same tree as ${HK.esc(m.id.replace('py:', ''))}</p>`;
   }
 }
 $('#panel').addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-s],[data-m],[data-view]'); if (!b) return;

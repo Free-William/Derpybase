@@ -7,11 +7,14 @@ fills pivoted (the EAV transpose, run on code) and the Python derived from them.
   python tools/code-layer/view.py [--root DIR] [--out FILE]
 """
 import argparse
-import json
 import os
 import subprocess
+import sys
 
 import layer
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CUTREAD = ("Folders keep calls apart well (few calls cross a folder line), but the same shapes are written again in "
@@ -62,12 +65,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "out", "code-layer.html"))
     a = ap.parse_args()
     data = build(a.root)
-    with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
-        page = f.read()
-    with open(os.path.join(a.root, "semantic-layer", "ux", "feel", "feel.js"), encoding="utf-8") as f:
-        feel = f.read()
-    page = page.replace("/*FEEL*/", feel.replace("</script", "<\\/script"))
-    page = page.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/"))
+    ux = os.path.join(a.root, "semantic-layer", "ux")
+    page = pagekit.fill(pagekit.read(os.path.join(HERE, "page.html")), {
+        "/*FEEL*/": pagekit.script(pagekit.read(os.path.join(ux, "feel", "feel.js"))),
+        "/*KIT*/": pagekit.script(pagekit.read(os.path.join(ux, "hybrids", "kit.js"))),
+        "/*DATA*/null": pagekit.js(data, separators=(",", ":"), ensure_ascii=False),
+    }, "code-layer")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(page)

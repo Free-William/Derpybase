@@ -32,23 +32,23 @@ I030,8,7,7,"with open(path, 'w', encoding='utf-8', newline='') as fh:",py:module
 I031,8,5,2,"w1 = sb.post_work(bus, 'cloud', 'Handover dry run: read the kit and fix one gap', community='community:lantern",py:modules/handover/test_handover.py::live_like_bus
 I032,8,4,5,rows = {r['column']: r for r in bring_in.plan(streams)},py:modules/data-io/test_data_io.py::BringIn.test_declared_key_approved_inferred_meaning_proposed_and_not_loaded
 I033,8,3,1,"self.assertIn('C15 profiles', rules(edit(lambda d: d.update(profiles=[p for p in d['profiles'] if p['profile']",py:modules/switchboard/communities/test_interpret.py::Rows.test_designs_for_exactly_one_cloud_agent
-I034,8,2,8,"with open(os.path.join(HERE, 'shell.html'), encoding='utf-8') as f:",py:apps/rowapp/rowapp.py::write_page
-I035,8,2,7,"with open(os.path.join(out, 'app.html'), 'w', encoding='utf-8', newline='\n') as f:",py:apps/rowapp/rowapp.py::write_page
-I036,8,2,1,"check(any(('checks their own work' in p for p in with_change('duty:S-01', fresh='agent:cloud-a'))), ""6b the ow",py:coordination/test_ledger.py::test_6_duty_rules
-I037,8,2,2,"st = b.state_measure(self.ir, self.mt, self.m)",py:kernel/bi_flex.py::Sankey.state_name
-I038,8,2,6,"a, b = (keyed(num), keyed(den))",py:kernel/semantic_layer.py::stitch
-I039,8,2,4,"self.assertEqual(b.column(sales, 'Amount')['format'], 'currency:USD:2')",py:kernel/test_bi_roundtrip.py::Imports.test_power_bi_inventory
-I040,7,6,6,"return sorted(out, key=lambda b: (b['learned_at'], b['id']))",py:coordination/ledger.py::read_batches
-I041,7,6,4,"broken = dict(PAGES, **{f: PAGES[f].replace(f""## {r['title']}\n"", '## Renamed heading\n', 1)})",py:docs/gallery/test_gallery.py::Links.test_a_broken_anchor_is_caught
-I042,7,6,6,"seq = sorted(order_of, key=lambda k: order_of[k])",py:modules/bi-blend/blend.py::build_ir
-I043,7,4,1,"said = self.c.voices_run(b, self.d / 'b', wb, ask=ask, ram=128, installed=big)",py:installer/test_installer.py::Link.test_the_community_voices_speak_from_the_strongest_computer
-I044,7,4,1,"fleet.ask(bus, 'codex', 'kernel-check', 'box:beast', 'fake', 'local', 2, 2048, written_at=at(1), purpose='reru",py:modules/fleet/demo.py::run
-I045,7,3,4,"with open(os.path.join(crm, 'rows.csv'), 'a', newline='') as f:",py:apps/rowapp/test_rowapp.py::adversarial
-I046,7,3,5,"fin, care = (LAYERS['fin'][1], LAYERS['care'][1])",py:kernel/bi_flex.py::_parts
-I047,7,3,1,"db.stage(conn, 'd-qty', [row('t1', 'term:qty', 'meaning', 'units ordered', 'steward', 'supplied'), row('t2', '",py:kernel/test_derpybase_mini.py::test_types
-I048,7,3,1,"check('finding 5, positive control: a type every stored value fits is accepted', db._term(conn, 'customer_name",py:kernel/test_derpybase_mini.py::test_blind_review_kernel_findings
-I049,7,3,1,"r = self.C.majordomo_tick(self.cfg, self.home, self.work)",py:modules/majordomo/test_majordomo.py::Wiring.test_offline_notices_wait_in_order_then_catch_up
-I050,7,3,1,"rerun = sb.post_work(bus, 'will', ""Windows rerun of the kernel's durability suite (v0.3.3)"", 'box:beast', 'com",py:modules/switchboard/demo.py::night
+I034,8,2,7,"with open(os.path.join(out, 'app.html'), 'w', encoding='utf-8', newline='\n') as f:",py:apps/rowapp/rowapp.py::write_page
+I035,8,2,1,"check(any(('checks their own work' in p for p in with_change('duty:S-01', fresh='agent:cloud-a'))), ""6b the ow",py:coordination/test_ledger.py::test_6_duty_rules
+I036,8,2,2,"st = b.state_measure(self.ir, self.mt, self.m)",py:kernel/bi_flex.py::Sankey.state_name
+I037,8,2,6,"a, b = (keyed(num), keyed(den))",py:kernel/semantic_layer.py::stitch
+I038,8,2,4,"self.assertEqual(b.column(sales, 'Amount')['format'], 'currency:USD:2')",py:kernel/test_bi_roundtrip.py::Imports.test_power_bi_inventory
+I039,7,6,6,"return sorted(out, key=lambda b: (b['learned_at'], b['id']))",py:coordination/ledger.py::read_batches
+I040,7,6,4,"broken = dict(PAGES, **{f: PAGES[f].replace(f""## {r['title']}\n"", '## Renamed heading\n', 1)})",py:docs/gallery/test_gallery.py::Links.test_a_broken_anchor_is_caught
+I041,7,6,6,"seq = sorted(order_of, key=lambda k: order_of[k])",py:modules/bi-blend/blend.py::build_ir
+I042,7,4,1,"said = self.c.voices_run(b, self.d / 'b', wb, ask=ask, ram=128, installed=big)",py:installer/test_installer.py::Link.test_the_community_voices_speak_from_the_strongest_computer
+I043,7,4,1,"fleet.ask(bus, 'codex', 'kernel-check', 'box:beast', 'fake', 'local', 2, 2048, written_at=at(1), purpose='reru",py:modules/fleet/demo.py::run
+I044,7,3,4,"with open(os.path.join(crm, 'rows.csv'), 'a', newline='') as f:",py:apps/rowapp/test_rowapp.py::adversarial
+I045,7,3,5,"fin, care = (LAYERS['fin'][1], LAYERS['care'][1])",py:kernel/bi_flex.py::_parts
+I046,7,3,1,"db.stage(conn, 'd-qty', [row('t1', 'term:qty', 'meaning', 'units ordered', 'steward', 'supplied'), row('t2', '",py:kernel/test_derpybase_mini.py::test_types
+I047,7,3,1,"check('finding 5, positive control: a type every stored value fits is accepted', db._term(conn, 'customer_name",py:kernel/test_derpybase_mini.py::test_blind_review_kernel_findings
+I048,7,3,1,"r = self.C.majordomo_tick(self.cfg, self.home, self.work)",py:modules/majordomo/test_majordomo.py::Wiring.test_offline_notices_wait_in_order_then_catch_up
+I049,7,3,1,"rerun = sb.post_work(bus, 'will', ""Windows rerun of the kernel's durability suite (v0.3.3)"", 'box:beast', 'com",py:modules/switchboard/demo.py::night
+I050,7,2,7,"with open(os.path.join(HERE, 'shell.html'), encoding='utf-8') as f:",py:apps/rowapp/rowapp.py::write_page
 I051,7,2,5,"open(os.path.join(wt, 'views.csv'), 'w').write(v)",py:apps/rowapp/test_rowapp.py::adversarial
 I052,7,2,4,"with open(p, 'w', encoding='utf-8') as f:",py:bench/test_pinwheel_bench.py::_rekeyed
 I053,7,2,6,"j = json.load(open(os.path.join(out, 'lint.json')))",py:modules/bi-lint/test_lint.py::Lint.test_never_writes_the_workbook

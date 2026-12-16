@@ -1,0 +1,10 @@
+verb,allowed_from,allowed_to,requires_reason_code,preserves_open_u,closes_u,says
+CLAIM,specialist|frontier,hearth,no,yes,no,Submit a bounded claim with scope and any open uncertainty ids
+VERIFY,hearth,specialist|frontier,no,yes,no,Request independent verification of a back-translation against prior bounds
+CONFIRM,specialist,hearth,no,yes,no,Specialist confirms the larger model explanation kept every bound and open U#
+CORRECT,specialist|human,hearth,yes,yes,no,Specialist or human rejects a drifted explanation or posts a dated late fix
+NOT_RECORDED,specialist,hearth,yes,yes,no,Evidence is absent from the record (strictly reason_code=evidence_absent)
+OUT_OF_SCOPE,specialist,hearth,yes,yes,no,Evidence is present but outside this specialist's vocabulary or capability (reason_code=outside_capability)
+BRANCH_AMBIGUITY,specialist|hearth,frontier|human,yes,yes,no,Carry multiple defensible readings or disagreeing sources with diff witness
+ESCALATE,specialist|hearth,frontier|human,yes,yes,no,Hand an out-of-scope item with verbatim span to a capable tier or person
+RESOLVE,human,hearth,yes,no,yes,Signed human decision that closes an open U# and triggers retroactive cascade

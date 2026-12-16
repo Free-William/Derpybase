@@ -14,8 +14,9 @@
   var used = function () { var o = {}; Object.keys(enc()).forEach(function (k) { String(enc()[k]).split(',').forEach(function (f) { o[f] = k; }); }); return o; };
   function marks() { return [].slice.call(document.querySelectorAll('#view .mk')).filter(function (n) { return n.__info && typeof n.__info.v === 'number'; }); }
   function timeField() { return S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'time'; })[0]; }
-  function nextDim(c) {   /* the dataset's own drill path first (drill rows), then any dimension not yet on the view */
-    var u = used(), dr = (R.drill || []).filter(function (d) { return d.dataset === st.ds && c.info.filt && d.from_field === c.info.filt[0]; })[0];
+  function nextDim(c) {   /* the query's scope of analysis first, then the dataset's own drill path (drill rows), then any dimension not yet on the view */
+    var u = used(), sc = window.SUITE_VIEWS && SUITE_VIEWS.scopeNext(u, c.info && c.info.filt && c.info.filt[0]); if (sc) return sc;
+    var dr = (R.drill || []).filter(function (d) { return d.dataset === st.ds && c.info.filt && d.from_field === c.info.filt[0]; })[0];
     if (dr && S.fieldOf(st.ds, dr.to_field)) return S.fieldOf(st.ds, dr.to_field);
     return S.fieldsOf(st.ds).filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && !u[f.field] && (!c.info.filt || f.field !== c.info.filt[0]); })[0];
   }
@@ -76,7 +77,7 @@
     var nd = c.info ? nextDim(c) : null, tf = timeField();
     return t.replace('{v}', c.info && c.info.filt ? String(c.info.filt[1]) : '').replace('{n}', nd ? nd.label.toLowerCase() : '')
       .replace(/\{k([+-]\d)\}/, function (m, d) { return c.fn ? String(c.fn.k + +d) : ''; }).replace('{fn}', c.fn ? FNAME[c.fn.t] || c.fn.t : '').replace('{g}', c.group || '').replace('{n}', c.group ? Math.min(9, groupFields(c.group).length) : '')
-      .replace('{f}', c.field ? fieldLabel(c.field) : '').replace('{t}', tf ? tf.label.toLowerCase() : 'period').replace('{m}', c.menu || '').replace('{slot}', c.slot || '{slot}');
+      .replace('{sn}', c.n || '').replace('{f}', c.field ? fieldLabel(c.field) : '').replace('{t}', tf ? tf.label.toLowerCase() : 'period').replace('{m}', c.menu || '').replace('{slot}', c.slot || '{slot}');
   }
 
   /* ---- the menu: every option that applies, scored, so the likely ones get the room (Will, 2026-12-16) ----
@@ -118,7 +119,7 @@
       if (!(a.mode === mode || a.mode === 'both')) return;
       var hs = HOLD[a.id] || [], cands = [];
       if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c));
-      if (hs.indexOf('data') >= 0) data.forEach(function (f) { cands.push(Object.assign({}, c, { field: f })); });
+      if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f })); });
       /* a function drawing on the view brings its own variables (Will, 2026-12-16): one candidate per live function */
       if (on === 'canvas' || on === 'mark') liveFns().forEach(function (o) { if (hs.indexOf('fn:' + o.t) >= 0 || hs.indexOf('fn:*') >= 0) cands.push(Object.assign({}, c, { fn: o })); });
       /* things grouped together carry the group's behaviors: every folder a data element sits in */
@@ -132,6 +133,12 @@
         out.push(Object.assign(base, { label: l, run: function () { DO[a.do](cc); } }));
       });
     });
+    /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
+    if (on === 'selection' && c.primary && !c.inner) {
+      var drop = {}, have = {}; (R.selection || []).forEach(function (x) { drop[x.member] = 1; }); out.forEach(function (i) { have[i.id] = 1; });
+      var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1 }), true);
+      pin.forEach(function (i) { if (!drop[i.id] && !have[i.id]) out.push(i); }); (pin.grey || []).forEach(function (i) { if (!drop[i.id]) grey.push(i); });
+    }
     if (withGrey) out.grey = grey;
     return out;
   }
@@ -139,11 +146,12 @@
   function close() { if (menu) { menu.remove(); menu = null; } }
   function everything() { return store.get('suite.menuview') === 'all'; }
   function open(on, c, x, y) {
+    if (on === 'mark' && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(c); if (rd) { on = 'selection'; c = rd; } }   /* a mark inside a multi-selection opens the selection's menu */
     if (st.mode === 'edit' && on === 'mark') on = 'canvas';
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
     var radial = (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();
-    var title = on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
+    var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart') return chartMenu(on, c, its, grey, title, x, y);
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
     var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
@@ -632,7 +640,7 @@
      over time, and the likeliest next step, so hovering already answers the first questions (Will, 2026-12-16) ---- */
   function tip(info, node) {
     var d = document.createElement('div'); d.className = 'tipcard';
-    h('b', null, info.say, d);
+    h('b', null, (window.SUITE_VIEWS && SUITE_VIEWS.tipText(info)) || info.say, d);   /* VW08: the person's own tooltip text (views.js) */
     if (st.mode === 'edit') { h('small', null, 'Editing: right-click for the view’s own settings', d); return d; }
     var m = info.m || enc().y, f = m ? field(m) : null;
     if (typeof info.v === 'number') {
@@ -680,6 +688,6 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, score: score };
+  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, score: score };
   afterPaint();
 })();

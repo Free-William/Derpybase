@@ -169,7 +169,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:blind-reviewer"
    ],
-   "sha256": "0faad6297caac0df5adeff4ed42451919084217d12f669643a976b908feea278"
+   "sha256": "bde2879f6b1ca5d2410129af3b0be4de19dc9463bdb90816f05bd106e463d129"
   },
   "project/briefs/codex.md": {
    "audience": "agent:codex",

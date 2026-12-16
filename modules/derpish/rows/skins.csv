@@ -4,3 +4,12 @@ pip,little,yes if,yip if,Pip says yip for yes.
 pip,little,how many in,how many-many in,Pip loves counting.
 pip,little,Which one do you mean?,Which one you mean? Pip waits!,"Pip asks, then waits for a person to choose."
 pip,little,Two answers.,Ooh. Two answers.,Pip is pleased to find two.
+hearth,little,@end,(snug),"Ember's pocket critter, from the Hearth: ends each line warm."
+hearth,little,Which one do you mean?,Which one do you mean? Take your time, it keeps warm.,Hearth asks gently and waits.
+mend,little,@end,(mended),"Patch's pocket critter, from Mend: each line leaves something fixed."
+workshop,little,@end,(clank!),"Rivet's pocket critter, from the Workshop: a tool-bench sound after each step."
+workshop,little,yes if,yep if,Rivet says yep.
+orchard,little,@end,(hmm),"Bramble's pocket critter, from the Orchard: thinks a moment after each line."
+orchard,little,Two answers.,Two answers. Two apples on one branch.,Bramble likes when there is more than one way.
+kite,little,@end,(whoosh),"Skye's pocket critter, from the Kite: each line lifts off."
+lantern,little,@end,(checked),"Wick's pocket critter, from the Lantern: says out loud that it looked."

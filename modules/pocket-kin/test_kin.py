@@ -36,7 +36,33 @@ class Rows(unittest.TestCase):
 
     def test_checks_listed(self):
         ids = {r["id"] for r in kin.R("tellapart")}
-        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "R1", "X1"}, ids)
+        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "H3", "R1", "V1", "X1"}, ids)
+
+
+class Voice(unittest.TestCase):
+    def test_every_member_has_a_derpish_skin(self):
+        _, _, T = kin.language()
+        skins = {r["skin"] for r in T.skins}
+        self.assertEqual(len({m["skin"] for m in kin.R("members")}), 7)
+        for m in kin.R("members"):
+            self.assertIn(m["skin"], skins, m["member"])
+
+    def test_skinned_little_lines_read_back(self):
+        for m in kin.R("members"):
+            for p in [p for p in kin.tongue_pairs(m["member"]) if p["task"] == "say little"][:20]:
+                line = kin.skinned(m["member"], p["output"])
+                self.assertTrue(kin.same(kin.unskinned(m["member"], line), p["output"]), (m["member"], line))
+
+    def test_sft_speaks_with_the_skin(self):
+        got = [x["messages"][1]["content"] for x in kin.sft("rivet-pocket") if "little voice" in x["messages"][0]["content"]]
+        self.assertTrue(got)
+        self.assertTrue(all(g.endswith("(clank!)") for g in got))
+
+    def test_relay_rule(self):
+        _, unsure, _ = kin.language()
+        reply = "CONFIRM: the row says so. (snug)"
+        self.assertEqual(unsure.relayed(reply, "ember-pocket says: %s Hearth: Ember checked it." % reply), [])
+        self.assertTrue(unsure.relayed(reply, "Ember confirms it."))  # known-bad: a paraphrase is not a quote
 
 
 class Packs(unittest.TestCase):

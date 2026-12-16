@@ -122,7 +122,9 @@ class Layer(unittest.TestCase):
 
     def test_each_card_carries_its_robustness_rows(self):
         with open(os.path.join(self.out, "cards.csv")) as f:
-            rows = [l.split(",")[1] for l in f.read().splitlines()[1:]]
+            lines = [l.split(",") for l in f.read().splitlines()[1:]]
+        key = [s for s in self.r["shapes"] if s[0] == "T001"][0][1]
+        rows = [l[1] for l in lines if l[0] == key]
         for attr in ("kind", "members", "rebuilt", "derived", "tests_reaching", "blank:1:kind", "blank:1:distinct"):
             self.assertIn(attr, rows)
         self.assertEqual(rows.count("member"), 2)

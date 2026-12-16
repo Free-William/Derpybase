@@ -8,7 +8,8 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=world&viz=bar');
 
   // OBJS-01: every table the code read from a per-feature file at master c7252f3 is drawn back from the objects
-  const cmp = await p.evaluate(B => {
+  const LATER = ['groovy-song', 'journeys-steps'];   /* datasets added after master by other modules' intake recipes (recipe:datasets-groovy, recipe:datasets-journeys) */
+  const cmp = await p.evaluate(([B, LATER]) => {
     const R = SUITE.R, SP = SUITE_OBJ.SP, unordered = { field_meta: 1, direct: 1, selection: 1, holders: 1 }, out = { diff: [], tables: 0, rows: 0, known: [] };
     for (const t of Object.keys(B).filter(t => t !== 'holders' && t !== 'drill')) {   /* level two: no holder table at all (OBJS-05 checks what it said); drill pairs are hierarchies (OBJS2-03) */
       const a = B[t], b = R[t]; out.tables++; if (!b) { out.diff.push(t + ' missing'); continue; }
@@ -16,7 +17,8 @@ module.exports = async function (p, ok, go, settle, errs) {
       const norm = rows => rows.map(r => JSON.stringify(keys.map(k => [k, r[k] == null ? '' : String(r[k])])));
       // left out: what the page adds at run time (semantic.js's derived fields, the connections dataset fields.js adopts)
       // and the two behaviours and one menu item this fork adds on purpose (Every object; a field as an object)
-      const added = r => r.sem || r.dataset === '_links' || r.id === '_links' || (t === 'hierarchies' && SUITE_OBJ.originOf(SUITE_OBJ.X.by[r._e][0]).origin === 'inherited') || /^(objects|objof)$/.test(r.id || r.behavior || (t === 'menu' ? r.do : '') || '');
+      // and the datasets other modules hand the suite after master through their own intake recipes (Groovy's song, the patient journeys)
+      const added = r => LATER.includes(t === 'datasets' ? r.id : r.dataset) || r.sem || r.dataset === '_links' || r.id === '_links' || (t === 'hierarchies' && SUITE_OBJ.originOf(SUITE_OBJ.X.by[r._e][0]).origin === 'inherited') || /^(objects|objof)$/.test(r.id || r.behavior || (t === 'menu' ? r.do : '') || '');
       let x = norm(a), y = norm(b.filter(r => !added(r)));
       if (unordered[t]) { x.sort(); y.sort(); }
       else if (SP[t] && SP[t].each) { const by = (rows, k) => { const g = {}, o = []; rows.forEach((r, i) => { const q = JSON.parse(r)[0][1]; if (!g[q]) { g[q] = []; o.push(q); } g[q].push(r); }); return o.flatMap(q => g[q]); }; x = by(x); y = by(y); }
@@ -25,7 +27,7 @@ module.exports = async function (p, ok, go, settle, errs) {
       x.forEach((r, i) => { if (r !== y[i]) (t === 'behaviors' && /dsswitch/.test(r) ? out.known : out.diff).push(t + '#' + i); });
     }
     return out;
-  }, before);
+  }, [before, LATER]);
   ok(cmp.diff.length === 0 && cmp.tables === 48 && cmp.known.length === 1, 'OBJS-01 all ' + cmp.tables + ' tables (besides holders and drill) the code read at master (' + cmp.rows + ' rows) are drawn back from the objects, equal row for row (leaving out the two behaviours and the menu item this fork adds, and the drill paths level two takes in as hierarchies); the one difference is the dsswitch about, which the old file cut at an unquoted comma' + (cmp.diff.length ? ': ' + cmp.diff.slice(0, 6).join(', ') : ''));
 
   // OBJS-02: the objects passed the gate and the kernel, and every attribute has a dictionary entry
@@ -134,6 +136,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(menuReads.length === 0 && notDrawn.length === 5 && ownBid, 'OBJS2-01 the menus (actions.js items, quick.js, select.js) read behaviour objects through their kinds: no R.behaviors, R.holders, R.likely, R.needs, R.direct or R.selection read is left, and opening menus draws none of those tables (' + drawn.length + ' tables drawn: ' + drawn.join(', ') + ')' + (menuReads.length ? ' still: ' + JSON.stringify(menuReads) : ''));
   // OBJS2-02: every menu of a sample of objects is the same as before the change, item for item (label, group, score, order, greyed with its reason)
   const want = JSON.parse(SRC(path.join('..', '..', '..', 'proposals', 'objects-spec', 'menus_before.json'))), got = MS.digest(await MS.collect(p, settle));
+  Object.keys(got).filter(k => LATER.includes(k.split('/')[0])).forEach(k => delete got[k]);   /* the sample was taken before those datasets existed */
   /* step 2 took the exporter's drill pairs in as hierarchies: only those datasets' menus may change, and there they gain the hierarchy behaviours */
   const DRILL = fs.readFileSync(path.join(__dirname, 'rows', 'drill-examples.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')[0]);
   const mdiff = Object.keys(want).filter(k => want[k] !== got[k]), stray = mdiff.filter(k => !DRILL.includes(k.split('/')[0]));

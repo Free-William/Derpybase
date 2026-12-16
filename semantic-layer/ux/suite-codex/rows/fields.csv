@@ -1,0 +1,13 @@
+dataset,field,kind,label,unit,about
+rides,stamp,time,Hour starting,local,Local clock without DST changes
+rides,day,dim,Weekday,,Monday first
+rides,hour,dim,Hour of day,,00 through 23
+rides,rider,dim,Pass type,,Mutually exclusive rider groups
+rides,trips,measure,Trips,rides,Sum starts
+shop,month,time,Month,,First day of reporting month
+shop,department,dim,Department,,Product family
+shop,sales,measure,Sales,USD,Sum revenue
+shop,profit,measure,Profit,USD,Sum signed profit
+hunt,source,parent,From,,Previous stage
+hunt,target,dim,To,,Next stage or final outcome
+hunt,count,measure,Applications,transitions,Edge weight. Summing across stages counts repeat visits

@@ -1,0 +1,8 @@
+id,label,x,y,weight
+line,Timeline,time,measure,
+bar,Bars,category,measure,
+heatmap,Heatmap,category,category,measure
+scatter,Scatter,measure,measure,
+sankey,Flow,parent,dim,measure
+dot,Dot plot,category,measure,
+table,Records,,,

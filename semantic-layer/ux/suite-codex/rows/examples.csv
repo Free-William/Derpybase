@@ -1,0 +1,9 @@
+dataset,view,x,y,group,aggregation,question
+rides,line,stamp,trips,rider,sum,How do weekday peaks change on Saturday?
+rides,heatmap,hour,day,trips,sum,Which hours are busiest across both passes?
+rides,bar,day,trips,rider,sum,How does the weekday mix differ?
+shop,line,month,sales,department,sum,When did sales jump?
+shop,bar,department,profit,month,sum,Who lost money in November?
+shop,scatter,sales,profit,department,none,Which of 36 department months breaks the pattern?
+hunt,sankey,source,target,count,sum,Where did applicants leave the process?
+hunt,bar,target,count,source,sum,Where did applications go from the selected stage?

@@ -438,3 +438,7 @@ body.presenting #qbar{display:none}
 #exporthost{position:fixed;left:-30000px;top:0;width:1280px;height:720px;overflow:hidden;pointer-events:none;visibility:hidden}
 #exporthost svg{width:1280px;height:720px}
 .dreach{font-size:12px;color:var(--sub);flex-basis:100%}.tile header .tds{font-size:11px;color:var(--sub);margin-left:6px}
+
+/* exports drawn at 16:9 (dashplus.js): never animated, and text big enough for a projector (BEAST r4: 7.5 pt was too small) */
+svg.slidesheet,svg.slidesheet *{animation:none!important;transition:none!important}
+svg.slidesheet text{font-size:18px!important}

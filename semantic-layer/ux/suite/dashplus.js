@@ -14,7 +14,7 @@
   var SLIDE_W = 1280, SLIDE_H = 720;
   function holder() { var x = $('#exporthost'); if (!x) { x = h('div', null, null, document.body); x.id = 'exporthost'; x.setAttribute('aria-hidden', 'true'); } x.innerHTML = ''; return x; }
   function slideSvg(host, sh, i) {
-    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'still sheet'); host.appendChild(svg);
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'still slidesheet');   /* not 'sheet': that is the dialog class, whose fade-in left exports blank (BEAST r4) */ host.appendChild(svg);
     var opt = { W: SLIDE_W, H: SLIDE_H }, tries = 0;
     for (;;) {   /* draw, measure every text with getBBox, and widen the margin that clips (end labels on the right, axis labels on the left) until none does */
       DS.drawSheet(svg, sh, i, opt); var worst = { r: 0, l: 0 };
@@ -26,6 +26,10 @@
       var b; try { b = t.getBBox(); } catch (e) { return; } if (b.x + b.width <= SLIDE_W) return;
       var full = t.textContent; t.setAttribute('data-full', full); for (var n = full.length - 1; n > 3; n--) { t.textContent = full.slice(0, n) + '\u2026'; if (t.getBBox().x + t.getBBox().width <= SLIDE_W - 2) break; }
     });
+    /* anything still outside the picture (a sunburst's top and bottom rings) widens the viewBox so nothing is clipped (BEAST r4) */
+    try { var bb = svg.getBBox(), x0 = Math.min(0, bb.x - 4), y0 = Math.min(0, bb.y - 4), x1 = Math.max(SLIDE_W, bb.x + bb.width + 4), y1 = Math.max(SLIDE_H, bb.y + bb.height + 4);
+      if (x0 < 0 || y0 < 0 || x1 > SLIDE_W || y1 > SLIDE_H) { var vw = x1 - x0, vh = y1 - y0, k = SLIDE_W / SLIDE_H;   /* grow the short side too, so the picture stays 16:9 */
+        if (vw / vh > k) { y0 -= (vw / k - vh) / 2; vh = vw / k; } else { x0 -= (vh * k - vw) / 2; vw = vh * k; } svg.setAttribute('viewBox', [x0, y0, vw, vh].join(' ')); } } catch (e) { /* not laid out */ }
     return svg;
   }
   function sheets() {

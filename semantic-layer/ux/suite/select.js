@@ -256,8 +256,9 @@
           if (g === 'Fields') {
             b.appendChild(F.chip(o, { compact: true })); b.dataset.field = o.field; b.title = 'Drag onto a shelf or the view; double-click or Enter puts it on its best shelf; Shift+Enter or a click opens its menu';
             A.dragSource(b, { field: o.field });   /* r3: a found field is draggable like a chip in the Fields pane */
-            b.onclick = function () { done(); var rc = b.getBoundingClientRect(); AC.open('field', { field: o.field }, rc.left - 6, rc.top); };
-            b.ondblclick = function () { putFound(o.field); };
+            var tm = null;   /* a click waits a moment, so a double-click (put it on its best shelf) is not eaten by the first click closing the list (BEAST r4) */
+            b.onclick = function () { clearTimeout(tm); tm = setTimeout(function () { done(); var rc = b.getBoundingClientRect(); AC.open('field', { field: o.field }, rc.left - 6, rc.top); }, 260); };
+            b.ondblclick = function () { clearTimeout(tm); putFound(o.field); };
           }
           if (g === 'Values') { h('span', 'sv', String(o.v), b); h('small', null, 'in ' + F.label(o.f) + ' · ' + o.n + ' rows', b); b.onclick = function () { done(); var rc = b.getBoundingClientRect(); AC.open('value', { info: { filt: [o.f.field, o.v], say: o.v + ' (' + F.label(o.f) + ')', rows: [] }, data: [o.f.field], title: o.v + ' · a value of ' + F.label(o.f) }, rc.left - 6, rc.top); }; }
           if (g === 'Views') { h('span', 'sv', o.glyph + ' ' + o.title, b); h('small', null, o.question, b); b.onclick = function () { done(); A.setViz(o.id, {}, true); }; }

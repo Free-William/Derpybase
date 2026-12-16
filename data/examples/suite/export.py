@@ -46,7 +46,14 @@ def path_to(rels, start, goal):
     raise SystemExit("no join path from %s to %s" % (start, goal))
 
 
-def export(cut, kinds, out):
+def agg_of(x, cut, aggs):
+    """How the suite should roll a measure up: an averaged cut is a mean; otherwise agg.csv by unit, else sum."""
+    if cut["aggregate"] == "avg":
+        return "mean"
+    return next((a["agg"] for a in aggs if a["unit"] == x["unit"]), "sum")
+
+
+def export(cut, kinds, out, aggs):
     d = os.path.join(SETS, cut["set"])
     dic = {(x["table"], x["field"]): x for x in rd(os.path.join(d, "semantic", "dictionary.csv"))}
     rels = rd(os.path.join(d, "semantic", "relationships.csv"))
@@ -66,9 +73,10 @@ def export(cut, kinds, out):
             tables[key] = {r[f]: r for r in table(t)}
         return tables[key]
 
-    specs = [f.split("=", 1) for f in cut["fields"].split("|")]   # table.field[=Label]
+    specs = [f.split("=", 1) for f in cut["fields"].split("|")]   # table.field[=Label[~kind]]
     fields = [tuple(x[0].split(".", 1)) for x in specs]
-    labels = {tuple(x[0].split(".", 1)): x[1] for x in specs if len(x) == 2}
+    labels = {tuple(x[0].split(".", 1)): x[1].split("~")[0] for x in specs if len(x) == 2}
+    forced = {tuple(x[0].split(".", 1)): x[1].split("~")[1] for x in specs if len(x) == 2 and "~" in x[1]}
     names = [f for _, f in fields]
     cols = [f if names.count(f) == 1 else "%s_%s" % (t.split("_", 1)[1], f) for t, f in fields]
     src = dict(zip(cols, fields))
@@ -105,7 +113,7 @@ def export(cut, kinds, out):
         k = [m["kind"] for m in kinds if m["role"] == x["role"] and m["type"] == x["type"]]
         if not k:
             raise SystemExit("%s.%s: no kind for role %s, type %s in kinds.csv" % (t, f, x["role"], x["type"]))
-        kind[c] = k[0]
+        kind[c] = forced.get((t, f), k[0])
     if cut["aggregate"]:
         dims = [c for c in cols if kind[c] != "measure"]
         meas = [c for c in cols if kind[c] == "measure"]
@@ -130,7 +138,7 @@ def export(cut, kinds, out):
         if c == "rows":
             field_rows.append({"dataset": cut["cut"], "field": c, "kind": "measure", "label": "Records",
                                "unit": "records", "about": "How many source rows each line sums up",
-                               "source_field": "(count)", "synthetic": 0})
+                               "source_field": "(count)", "synthetic": 0, "agg": "sum"})
             continue
         t, f = src[c]
         x = dic[(t, f)]
@@ -139,7 +147,8 @@ def export(cut, kinds, out):
                                 if cut["aggregate"] and kind[c] == "measure" else "")
         field_rows.append({"dataset": cut["cut"], "field": c, "kind": kind[c], "label": labels.get((t, f), x["meaning"].split(":")[0][:48])
                            + (" (synthetic depth)" if syn else ""), "unit": x["unit"], "about": about,
-                           "source_field": x["source_field"], "synthetic": syn})
+                           "source_field": x["source_field"], "synthetic": syn,
+                           "agg": agg_of(x, cut, aggs) if kind[c] == "measure" else ""})
     used = {t for t, _ in fields}
     m0 = man[0] if man else {}
     invented = os.path.isdir(os.path.join(d, "spec")) or "fictional" in m0.get("publisher", "").lower()
@@ -158,20 +167,26 @@ def export(cut, kinds, out):
 def main(argv):
     if not argv:
         raise SystemExit(__doc__)
+    name = "datasets"
+    if "--name" in argv:   # --name examples writes rows/datasets-examples.csv and rows/fields-examples.csv
+        i = argv.index("--name")
+        name, argv = argv[i + 1], argv[:i] + argv[i + 2:]
     out, only = argv[0], set(argv[1:])
+    aggs = rd(os.path.join(HERE, "agg.csv"))
     kinds = rd(os.path.join(HERE, "kinds.csv"))
     dss, frs = [], []
     for cut in rd(os.path.join(HERE, "cuts.csv")):
         if only and cut["cut"] not in only:
             continue
-        ds, fr, n = export(cut, kinds, out)
+        ds, fr, n = export(cut, kinds, out, aggs)
         dss.append(ds)
         frs += fr
         print("%s: %d rows, %d fields, %d holds behind it" % (cut["cut"], n, len(fr), ds["holds"]))
-    wr(os.path.join(out, "rows", "datasets.csv"), ["id", "title", "blurb", "grain", "licence", "credit", "source_url",
+    sfx = "" if name == "datasets" else "-" + name
+    wr(os.path.join(out, "rows", "datasets%s.csv" % sfx), ["id", "title", "blurb", "grain", "licence", "credit", "source_url",
                                                    "best_for", "file", "kind", "holds"], dss)
-    wr(os.path.join(out, "rows", "fields.csv"), ["dataset", "field", "kind", "label", "unit", "about", "source_field",
-                                                 "synthetic"], frs)
+    wr(os.path.join(out, "rows", "fields%s.csv" % sfx), ["dataset", "field", "kind", "label", "unit", "about",
+                                                          "source_field", "synthetic", "agg"], frs)
 
 
 if __name__ == "__main__":

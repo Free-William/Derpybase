@@ -70,10 +70,10 @@ Use it when a chart needs a clean shape to show off. Real sets stay the default 
 
 ## Studio suite datasets
 
-`python suite/export.py OUTDIR` turns sets into the Studio suite's dataset rows (`rows/datasets.csv`, `rows/fields.csv`)
+`python suite/export.py OUTDIR [--name examples]` turns sets into the Studio suite's dataset rows (`rows/datasets.csv`, `rows/fields.csv`)
 and small tidy files (`data/<cut>.csv`), as `suite/cuts.csv` says. `suite/kinds.csv` maps dictionary roles to field
 kinds, and `suite/families.csv` names the chart families each cut is best for. Every field carries its source field
-and a synthetic flag.
+a synthetic flag and how it rolls up (`agg`: an averaged cut is a mean, otherwise `suite/agg.csv` by unit, else sum). A field spec `table.field=Label~kind` overrides its kind (an ordinal period as `time`).
 
 ## More candidates
 

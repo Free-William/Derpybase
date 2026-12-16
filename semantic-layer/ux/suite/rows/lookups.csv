@@ -1,0 +1,4 @@
+id,title,field,label,kind
+campuses,Grand Bend campus directory (synthetic),school,Campus,dim
+campuses,Grand Bend campus directory (synthetic),level,School level,dim
+campuses,Grand Bend campus directory (synthetic),short_name,School code,dim

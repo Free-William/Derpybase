@@ -1,0 +1,17 @@
+id,title,options
+role,Role,|dim|measure|detail
+agg,Aggregate,|sum|mean|min|max|count
+format,Format,|decimal|integer|currency|percent
+cardinality,Cardinality,many to one|one to one
+calc,Table calculation,Value|Percent of total|Running total|Rank|Difference|Moving average
+sort,Order,Highest first|Lowest first|A to Z|Z to A
+name,Name,
+folder,Folder,
+expression,Formula,
+about,Description,
+width,Width or N,
+threshold,Limit,
+source,Other source,
+key,Other key,
+remote,Other measure,
+values,Search values,

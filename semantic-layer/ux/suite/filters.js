@@ -56,13 +56,15 @@
     Object.keys(by).forEach(function (g) { var t = valueTest(o, by[g]); by[g].forEach(function (r) { if (t(r[o[1]])) keep[g + '\u0001' + r[o[1]]] = 1; }); });
     return function (r) { return !!keep[r[o[5]] + '\u0001' + r[o[1]]]; };
   }
-  function apply(rows, outs) {
+  /* R7-06: scope says which rows the view shows (its one-value filters and the year it holds): Top N and conditions rank inside them,
+     as Tableau ranks after dimension filters, so "Top 2 in each region" are the top two of the year on screen, not of every year added up */
+  function apply(rows, outs, scope) {
     var cur = rows, rowLevel = outs.filter(function (o) { return ['topn', 'cond', 'grp'].indexOf(o[0]) < 0; });
     rowLevel.forEach(function (o) {
       if (o[0] === 'rid') { var set = {}; o[2].forEach(function (i) { set[i] = 1; }); cur = cur.filter(function (r) { return set[rows.indexOf(r)]; }); return; }
       var t = valueTest(o, cur), f = fieldOfFilter(o); cur = cur.filter(function (r) { return t(r[f]); });
     });
-    outs.filter(function (o) { return o[0] === 'topn' || o[0] === 'cond'; }).forEach(function (o) { var t = rowTest(o, cur); cur = cur.filter(t); });
+    outs.filter(function (o) { return o[0] === 'topn' || o[0] === 'cond'; }).forEach(function (o) { var t = rowTest(o, scope ? cur.filter(scope) : cur); cur = cur.filter(t); });
     outs.filter(function (o) { return o[0] === 'grp'; }).forEach(function (o) {
       cur = cur.map(function (r) { if (o[3].indexOf(r[o[1]]) < 0) return r; var q = Object.assign({}, r); q[o[1]] = o[2]; return q; });
     });
@@ -206,16 +208,19 @@
     topn: function (ctrl, f) {
       var cur = current('topn', f), n = h('input', null, null, ctrl), m = h('select', null, null, ctrl), dir = h('select', null, null, ctrl), ms = S.fieldsOf(st.ds).filter(function (x) { return x.kind === 'measure'; });
       n.type = 'number'; n.min = 1; n.max = 500; n.value = cur ? cur[2] : 10; n.setAttribute('aria-label', 'How many');
-      ms.forEach(function (x) { var o = document.createElement('option'); o.value = x.field; o.textContent = 'by ' + x.label; m.appendChild(o); }); if (cur) m.value = cur[3];
+      ms.forEach(function (x) { var o = document.createElement('option'); o.value = x.field; o.textContent = 'by ' + x.label; m.appendChild(o); }); m.value = cur ? cur[3] : viewMeasure();
       [['top', 'Top'], ['bottom', 'Bottom']].forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; dir.appendChild(o); }); if (cur) dir.value = cur[4];
-      var per = h('select', 'qper', null, ctrl); per.setAttribute('aria-label', 'In each'); [['', 'overall']].concat(S.fieldsOf(st.ds).filter(function (x) { return isDim(x.field) && x.field !== f; }).map(function (x) { return [x.field, 'in each ' + x.label]; })).forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; per.appendChild(o); }); if (cur) per.value = cur[5] || '';
+      var per = h('select', 'qper', null, ctrl); per.setAttribute('aria-label', 'In each'); [['', 'overall']].concat(S.fieldsOf(st.ds).filter(function (x) { return perOK(x) && x.field !== f; }).map(function (x) { return [x.field, 'in each ' + x.label]; })).forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; per.appendChild(o); }); if (cur) per.value = cur[5] || '';
       function go() { var o = ['topn', f, Math.max(1, +n.value || 10), m.value, dir.value]; if (per.value) o.push(per.value); setFilter(o); } n.onchange = m.onchange = dir.onchange = per.onchange = go;
       if (!cur) setTimeout(function () { }, 0);
     }
   };
+  /* R7-06: a Top N ranks by the measure the view shows unless the person picks another (it used to take the dataset's first measure) */
+  function viewMeasure() { var e = (A.last() && A.last().enc) || st.enc || {}, ok = function (f) { return f && field(f) && field(f).kind === 'measure'; }; return ok(e.y) ? e.y : ok(e.color) ? e.color : ok(e.size) ? e.size : (S.fieldsOf(st.ds).filter(function (z) { return z.kind === 'measure'; })[0] || {}).field; }
+  var perOK = function (x) { return isDim(x.field) || x.kind === 'time'; };   /* R7-06: "in each Year" too */
   function addQuick(f, k) {
     A.push(); var x = X(); x.qf = x.qf.filter(function (q) { return !(q.f === f && q.k === k); }); x.qf.push({ f: f, k: k });
-    var row = qrow(k); if (row.filter === 'topn' && !current('topn', f)) { var m = (S.fieldsOf(st.ds).filter(function (z) { return z.kind === 'measure'; })[0] || {}).field; if (m) st.filters.push(['topn', f, 10, m, 'top']); }
+    var row = qrow(k); if (row.filter === 'topn' && !current('topn', f)) { var m = viewMeasure(); if (m) st.filters.push(['topn', f, 10, m, 'top']); }
     A.paint(flabel(f) + ' is a quick filter beside the view (' + row.label.toLowerCase() + ')');
   }
 
@@ -236,7 +241,7 @@
       if (tab === 'cond') return P.cv.value === '' ? null : ['cond', f, P.cm.value, P.cop.value, +P.cv.value];
       var tn = ['topn', f, Math.max(1, +P.tn.value || 10), P.tm.value, P.td.value]; if (P.tp && P.tp.value) tn.push(P.tp.value); return tn;
     }
-    function update() { var o = candidate(), base = list.filter(function (x, i) { return i !== fi && !(kindOf(x) === (o && kindOf(o)) && fieldOfFilter(x) === f); }), n = apply(S.D[st.ds].filter(function (r) { return base.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }), base.filter(function (x) { return x.length !== 2; }).concat(o ? [o] : []).filter(function (x) { return x.length !== 2; })), K = function (rs) { var u = {}; rs.forEach(function (r) { u[r[f]] = 1; }); return Object.keys(u).length; }; prev.textContent = (o ? label(o) : 'Nothing filtered') + ' · ' + n.length.toLocaleString() + ' rows, ' + K(n) + ' ' + fd.label + ' value' + (K(n) === 1 ? '' : 's'); }
+    function update() { var o = candidate(), base = list.filter(function (x, i) { return i !== fi && !(kindOf(x) === (o && kindOf(o)) && fieldOfFilter(x) === f); }), n = apply(S.D[st.ds].filter(function (r) { return base.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }), base.filter(function (x) { return x.length !== 2; }).concat(o ? [o] : []).filter(function (x) { return x.length !== 2; }), S.scopeOf(st.ds, st.viz, st.enc, [], st.year)), K = function (rs) { var u = {}; rs.forEach(function (r) { u[r[f]] = 1; }); return Object.keys(u).length; }; prev.textContent = (o ? label(o) : 'Nothing filtered') + ' · ' + n.length.toLocaleString() + ' rows, ' + K(n) + ' ' + fd.label + ' value' + (K(n) === 1 ? '' : 's'); }
     function draw() {
       body.innerHTML = ''; tabs.innerHTML = '';
       [['gen', 'General', true], ['cond', 'Condition', dim && ms.length], ['top', 'Top', dim && ms.length]].forEach(function (t) { var b = h('button', 'dtab' + (tab === t[0] ? ' on' : ''), t[1], tabs); b.disabled = !t[2]; b.setAttribute('aria-selected', tab === t[0]); b.onclick = function () { tab = t[0]; draw(); }; });
@@ -260,9 +265,9 @@
       } else {
         var r4 = h('div', 'drow', null, body); P.td = h('select', null, null, r4); [['top', 'Top'], ['bottom', 'Bottom']].forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; P.td.appendChild(o); });
         P.tn = h('input', null, null, r4); P.tn.type = 'number'; P.tn.min = 1; P.tn.value = ex && ex[0] === 'topn' ? ex[2] : 10; h('span', null, fd.label + ' by', r4);
-        P.tm = h('select', null, null, r4); ms.forEach(function (x) { var o = document.createElement('option'); o.value = x.field; o.textContent = x.label; P.tm.appendChild(o); }); if (ex && ex[0] === 'topn') { P.tm.value = ex[3]; P.td.value = ex[4]; }
+        P.tm = h('select', null, null, r4); ms.forEach(function (x) { var o = document.createElement('option'); o.value = x.field; o.textContent = x.label; P.tm.appendChild(o); }); if (ex && ex[0] === 'topn') { P.tm.value = ex[3]; P.td.value = ex[4]; } else P.tm.value = viewMeasure();
         var r5 = h('div', 'drow', null, body); h('span', null, 'Ranked', r5); P.tp = h('select', 'tper', null, r5); P.tp.setAttribute('aria-label', 'Ranked in each');
-        [['', 'across everything']].concat(S.fieldsOf(st.ds).filter(function (x) { return isDim(x.field) && x.field !== f; }).map(function (x) { return [x.field, 'in each ' + x.label]; })).forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; P.tp.appendChild(o); }); if (ex && ex[0] === 'topn') P.tp.value = ex[5] || '';
+        [['', 'across everything']].concat(S.fieldsOf(st.ds).filter(function (x) { return perOK(x) && x.field !== f; }).map(function (x) { return [x.field, 'in each ' + x.label]; })).forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; P.tp.appendChild(o); }); if (ex && ex[0] === 'topn') P.tp.value = ex[5] || '';
         P.td.onchange = P.tn.oninput = P.tm.onchange = P.tp.onchange = update;
       }
       update();

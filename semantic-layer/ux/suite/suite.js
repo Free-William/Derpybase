@@ -425,6 +425,13 @@
     return t.field;
   }
 
+  /* R7-06: the rows a view shows before it groups them (its one-value filters and its year): filters.js ranks Top N inside them */
+  function scopeOf(ds, vizId, enc, filters, year) {
+    var e = fit(ds, vizId, enc) || fit(ds, 'table') || {}, tf = needsYear(ds, vizId, e), yr = null;
+    if (tf) { var ts = times(D[ds], tf); yr = year != null && ts.indexOf(year) >= 0 ? year : ts[ts.length - 1]; }
+    var fs = filters || []; if (!fs.length && !tf) return null;
+    return function (r) { return (!tf || r[tf] === yr) && fs.every(function (f) { return r[f[0]] === f[1]; }); };
+  }
   function render(svg, ds, vizId, enc, opts) {
     opts = opts || {};
     enc = fit(ds, vizId, enc) || fit(ds, 'table');
@@ -459,5 +466,5 @@
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
   /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
   var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

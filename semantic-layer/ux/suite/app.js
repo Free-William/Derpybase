@@ -283,7 +283,7 @@
     if (!S.fit(st.ds, st.viz)) st.viz = (S.fits(st.ds)[0] || {}).id;
     var svg = $('#view'), pgf = pageOf(), pgv = pgf ? pageVals(pgf.f) : null, filters = st.filters.filter(function (f) { return f.length === 2; }).concat(pgf && pgv.length && S.fieldOf(st.ds, pgf.f).kind !== 'time' ? [[pgf.f, pgv[Math.min(pgf.i, pgv.length - 1)]]] : []), outs = st.filters.filter(function (f) { return f.length !== 2; });   /* [field, value] keeps one value; every longer kind goes through filters.js */
     if (pgf && pgv.length && S.fieldOf(st.ds, pgf.f).kind === 'time') st.year = pgv[Math.min(pgf.i, pgv.length - 1)];   /* a time field on Pages is the year the view shows */
-    D_filter(outs.concat(window.SUITE_DASH ? SUITE_DASH.extra(-1) : []));   /* dashboard actions: the other sheets' picks filter this one */
+    D_filter(outs.concat(window.SUITE_DASH ? SUITE_DASH.extra(-1) : []), S.scopeOf(st.ds, st.viz, st.enc, filters, st.year));   /* R7-06: Top N ranks inside what the view shows */   /* dashboard actions: the other sheets' picks filter this one */
     S.hooks.vagg = (st.ext && st.ext.agg) || {};   /* r3: this view's own aggregation per measure (S.aggOf answers from it) */
     last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(), agg: st.ext && st.ext.agg });
     D_unfilter();
@@ -302,7 +302,7 @@
     if (msg) toast(msg);
   }
   var saved = null;
-  function D_filter(outs) { if (!outs.length) return; saved = S.D[st.ds]; S.D[st.ds] = window.SUITE_FILTERS ? SUITE_FILTERS.apply(saved, outs) : saved; }
+  function D_filter(outs, scope) { if (!outs.length) return; saved = S.D[st.ds]; S.D[st.ds] = window.SUITE_FILTERS ? SUITE_FILTERS.apply(saved, outs, scope) : saved; }
   function D_unfilter() { if (saved) { S.D[st.ds] = saved; saved = null; } }
   function scrubber() {
     var sc = $('#scrub'), tf = last.timeField, pgf = pageOf(); sc.classList.toggle('paging', !!pgf);

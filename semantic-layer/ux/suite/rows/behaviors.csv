@@ -285,3 +285,4 @@ reldel,edit,Relationship,Take this relationship away,always,reldel,8,,Questions 
 xtrank,use,Crosstab,Rank within each group,xtrankoff,xtrank,42,,"Each row of the last row field gets its rank inside its group (1 is the biggest), and the rows are ordered by it"
 xtrank2,use,Crosstab,Stop ranking within groups,xtrankon,xtrank,24,,
 xttopk,use,Crosstab,Keep the top N in each group…,xtnest,xttopk,40,,"Top N of the last row field inside each group of the field above; subtotals still count the hidden rows"
+dashrename,use,Dashboard,Rename this sheet,always,dashrename,9,,"Gives the sheet a name of your own: its tab, its tile, Present and every export use it (double-clicking a sheet tab does the same)"

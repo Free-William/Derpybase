@@ -178,7 +178,7 @@
         var v = c.calc ? tot[i].v : agg(rs, [dim], m, fn)[0].v, grouped = col && fn === 'mean', gw = bw * .76 / cats.length;
         var y0 = y(grouped ? 0 : base), y1 = y(grouped ? v : base + v); if (!grouped) base += v;
         mark(el('rect', { x: c.L + bw * i + bw * .12 + (grouped ? gw * j : 0), width: grouped ? gw - 1 : bw * .76, y: Math.min(y0, y1), height: Math.abs(y0 - y1), fill: c.cat[j % c.cat.length], class: 'grow' }, g), c,
-          { say: k + (ct !== null ? ', ' + ct : '') + ': ' + c.fy(v), filt: [dim, k], rows: rs, v: v, m: m });
+          { say: k + (ct !== null ? ', ' + ct : '') + ': ' + c.fy(v), filt: [dim, k], rows: rs, v: v, m: m, cat: ct === null ? undefined : ct });
       });
     });
   };
@@ -201,8 +201,8 @@
     s.pts.forEach(function (ps, j) {
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.6 : 2.6, class: 'draw', 'stroke-linejoin': 'round' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m,
-          pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v }; }) });   /* R7-05: the points, so value labels can be written on a line */
+        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m, cat: s.col ? s.cats[j] : undefined,
+          pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v, k: p.key[0] }; }) });   /* R7-05: the points, so value labels can be written on a line */
       if (!c.mini && s.cats.length <= 8) { var et = el('text', { x: x(ps[ps.length - 1].key[0]) + 6, y: y(ps[ps.length - 1].v) + 4, fill: c.cat[j % c.cat.length], class: 'endl' }, g, s.cats[j]); ends.push(et); if (c.big) wrap(et, Math.max(c.Rm - 12, 120), 2, '1em'); }   /* r6: long names wrap in the right margin */
     });
     if (ends.length > 1) spreadY(ends, c.big ? 20 : 14, c.T, c.H - c.B);   /* r6: two lines that finish close together keep their names apart */
@@ -215,7 +215,7 @@
     tops.forEach(function (band, j) {
       var up = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[1]).toFixed(1); }), dn = band.map(function (b, i) { return x(s.ts[i]).toFixed(1) + ',' + y(b[0]).toFixed(1); }).reverse();
       mark(el('path', { d: 'M' + up.join('L') + 'L' + dn.join('L') + 'Z', fill: c.cat[j % c.cat.length], 'fill-opacity': .85, class: 'fade' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(band[band.length - 1][1] - band[band.length - 1][0]) + ' in ' + s.ts[s.ts.length - 1], filt: [s.col, s.cats[j]], rows: [], v: band[band.length - 1][1] - band[band.length - 1][0], m: s.m });
+        { say: s.cats[j] + ': ' + c.fy(band[band.length - 1][1] - band[band.length - 1][0]) + ' in ' + s.ts[s.ts.length - 1], filt: [s.col, s.cats[j]], rows: [], v: band[band.length - 1][1] - band[band.length - 1][0], m: s.m, cat: s.cats[j] });
     });
   };
   draw.small = function (g, c) {
@@ -228,7 +228,7 @@
       if (!c.mini) el('text', { x: ox + 10, y: oy + 14, class: 'endl', fill: c.cat[j % c.cat.length] }, g, s.cats[j]);
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.2 : 2.2, class: 'draw' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m, pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v }; }) });
+        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m, cat: s.cats[j], pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v, k: p.key[0] }; }) });
     });
   };
   draw.heat = function (g, c) {
@@ -236,6 +236,7 @@
     if (xs.length > 60) xs = xs.slice(-60);
     if (ys.length > 30) { var top = agg(c.rows, [e.y], e.color, addUp(c.fx(e.color).agg)).sort(function (a, b) { return b.v - a.v; }).slice(0, 30).map(function (a) { return a.key[0]; }); ys = ys.filter(function (v) { return top.indexOf(v) >= 0; }); }
     var cells = agg(c.rows.filter(function (r) { return xs.indexOf(r[e.x]) >= 0 && ys.indexOf(r[e.y]) >= 0; }), [e.x, e.y], e.color, c.fx(e.color).agg), d = ext(cells.map(function (q) { return q.v; }));
+    c.seqRange = d; c.fy2 = c.ff(e.color);
     var L = c.mini ? 4 : c.L + 40, cw = (c.W - L - c.Rm) / xs.length, ch = (c.H - c.T - c.B) / ys.length;
     if (!c.mini) {
       ys.forEach(function (v, i) { el('text', { x: L - 6, y: c.T + ch * (i + .5) + 4, 'text-anchor': 'end', class: 'ax' }, g, v); });
@@ -258,7 +259,7 @@
     rows.slice().sort(function (a, b) { return withSize ? b[e.size] - a[e.size] : 0; }).forEach(function (r) {
       var id = e.detail ? r[e.detail] : '';
       mark(el('circle', { cx: x(r[e.x]), cy: y(r[e.y]), r: withSize ? sz(r[e.size]) : (c.mini ? 1.6 : 4.5), fill: e.color ? c.cat[cats.indexOf(r[e.color]) % c.cat.length] : c.cat[0], 'fill-opacity': withSize ? .72 : .8, class: 'pop', 'data-k': id }, g), c,
-        { say: (id ? id + ': ' : '') + lab(c.ds, e.x) + ' ' + c.fxx(r[e.x]) + ', ' + lab(c.ds, e.y) + ' ' + c.fy(r[e.y]) + (withSize ? ', ' + lab(c.ds, e.size) + ' ' + c.ff(e.size)(r[e.size]) : ''), filt: e.color ? [e.color, r[e.color]] : (e.detail ? [e.detail, r[e.detail]] : null), rows: [r], v: r[e.y], m: e.y });
+        { say: (id ? id + ': ' : '') + lab(c.ds, e.x) + ' ' + c.fxx(r[e.x]) + ', ' + lab(c.ds, e.y) + ' ' + c.fy(r[e.y]) + (withSize ? ', ' + lab(c.ds, e.size) + ' ' + c.ff(e.size)(r[e.size]) : ''), filt: e.color ? [e.color, r[e.color]] : (e.detail ? [e.detail, r[e.detail]] : null), rows: [r], v: r[e.y], m: e.y, cat: e.color ? r[e.color] : undefined });
     });
     c.catList = e.color ? cats : null;
     if (!c.mini && e.color) legend(g, c, cats);
@@ -266,10 +267,25 @@
   function legend(g, c, cats) {   /* r6: its own row above the plot (the y-axis title sits below it), each entry as wide as its measured text, and "+N more" when the row is full */
     var lg = el('g', { class: 'legend' }, g), x = c.L + 4, y = c.T - (c.big ? 44 : 30), lim = c.W - c.Rm - (c.big ? 70 : 0), n = 0, full = false;
     cats.slice(0, 10).forEach(function (ct, j) {
-      if (full) return; var dot = el('circle', { cx: x + 5, cy: y - 4, r: 5, fill: c.cat[j % c.cat.length] }, lg), t = el('text', { x: x + 14, y: y }, lg, ct), w = tw(t, 7);
-      if (n && x + 14 + w > lim) { dot.remove(); t.remove(); full = true; return; } x += 24 + w; n++;
+      if (full) return; var it = el('g', { class: 'legit', 'data-cat': String(ct), tabindex: c.mini ? -1 : 0, role: 'button', 'aria-label': 'Highlight ' + ct }, lg), dot = el('circle', { cx: x + 5, cy: y - 4, r: 5, fill: c.cat[j % c.cat.length] }, it), t = el('text', { x: x + 14, y: y }, it, ct), w = tw(t, 7);
+      if (n && x + 14 + w > lim) { it.remove(); full = true; return; } x += 24 + w; n++;
+      it.__cat = ct; it.addEventListener('click', function (e) { e.stopPropagation(); legendPick(g, ct, it); }); it.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); legendPick(g, ct, it); } });   /* R7-07: a legend entry highlights its marks */
     });
     if (n < cats.length) el('text', { x: x + 4, y: y, class: 'axl' }, lg, '+' + (cats.length - n) + ' more');
+  }
+  /* R7-07: clicking a legend entry lights that category's marks and dims the rest; clicking it again (or another view) clears it */
+  function legendPick(g, ct, it) {
+    var on = it.classList.contains('on'), svg = g.ownerSVGElement || g; [].slice.call(svg.querySelectorAll('.legit')).forEach(function (x) { x.classList.remove('on'); });
+    [].slice.call(svg.querySelectorAll('.mk')).forEach(function (n) { var k = n.__info && n.__info.cat; n.classList.toggle('dim', !on && k !== undefined && String(k) !== String(ct)); n.classList.toggle('lit2', !on && k !== undefined && String(k) === String(ct)); });
+    if (!on) it.classList.add('on');
+  }
+  /* R7-07: every view with a colour field gets the legend row (scatter and bubble drew theirs already); a colour measure (heat) gets low to high */
+  function legendFor(g, c, vizId) {
+    if (c.mini || g.querySelector('g.legend')) return;
+    if (c.catList && c.catList.length > 1) return legend(g, c, c.catList);
+    if (vizId === 'heat' && c.seqRange) { var lg = el('g', { class: 'legend seqleg' }, g), x = c.L + 4, y = c.T - (c.big ? 44 : 30), t0 = el('text', { x: x, y: y }, lg, c.fy2(c.seqRange[0])), w0 = tw(t0, 7);
+      for (var i = 0; i < 5; i++) el('rect', { x: x + w0 + 8 + i * 16, y: y - 11, width: 16, height: 12, fill: lerpColor(c.seq, i / 4) }, lg);
+      el('text', { x: x + w0 + 8 + 5 * 16 + 6, y: y }, lg, c.fy2(c.seqRange[1]) + '  ' + lab(c.ds, c.enc.color)); }
   }
   draw.scatter = function (g, c) { dots(g, c, false); };
   draw.bubble = function (g, c) { dots(g, c, true); };
@@ -405,12 +421,13 @@
     var X = function (v) { return ox + (v - xd[0]) * k; }, Y = geoLL || /lat/i.test(yf) ? function (v) { return oy + (yd[1] - v) * k; } : function (v) { return oy + (v - yd[0]) * k; };
     var sz = e.size ? scale([0, Math.max.apply(null, pts.map(function (p) { return p.v; }))], [c.mini ? 1 : 2, c.mini ? 7 : 30], 'sqrt') : function () { return c.mini ? 1.5 : 4; };
     var cats = e.color ? uniq(pts.map(function (p) { return p.key[2]; })) : [];
+    c.catList = e.color ? cats : null;   /* R7-07: its legend */
     el('rect', { x: ox, y: oy, width: k * (xd[1] - xd[0]), height: k * (yd[1] - yd[0]), class: 'cell', rx: 6 }, g);
     pts.sort(function (a, b) { return b.v - a.v; }).forEach(function (p) {
       var who = p.rows[0][e.detail] || (fieldsOf(c.ds).filter(function (f) { return f.kind === 'dim'; })[0] || {}).field;
       var name = e.detail ? p.rows[0][e.detail] : (who && p.rows[0][who]) || '';
       mark(el('circle', { cx: X(p.key[0]), cy: Y(p.key[1]), r: sz(p.v), fill: e.color ? c.cat[cats.indexOf(p.key[2]) % c.cat.length] : c.cat[0], 'fill-opacity': .7, class: 'pop' }, g), c,
-        { say: name + (e.size ? ': ' + lab(c.ds, e.size) + ' ' + c.ff(e.size)(p.v) : ''), filt: e.color ? [e.color, p.key[2]] : null, rows: p.rows, v: p.v, m: e.size });
+        { say: name + (e.size ? ': ' + lab(c.ds, e.size) + ' ' + c.ff(e.size)(p.v) : ''), filt: e.color ? [e.color, p.key[2]] : null, rows: p.rows, v: p.v, m: e.size, cat: e.color ? p.key[2] : undefined });
     });
     if (!c.mini && e.color) legend(g, c, cats);
   };
@@ -450,7 +467,7 @@
     if (opts.view) for (var vk in opts.view) if (vk !== 'cat') c[vk] = opts.view[vk];   /* views.js: calc, axis, xt (crosstab options) */
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
-    var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
+    var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); legendFor(g, c, vizId); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
     /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
     var cap = (R.rules.filter(function (x) { return x.rule === 'animate_max_marks'; })[0] || {}).value;
     svg.classList.toggle('still', mini || c.k > (cap ? +cap : 400));

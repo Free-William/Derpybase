@@ -8,7 +8,7 @@
   var D = DS.state, on = DS.on;
   function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
   var sync = DS.sync;   /* dash.js: the active sheet's record = { ds, viz, enc, agg } */
-  function ttl(sh, i) { var v = S.byId('viz', sh.viz) || {}; return (S.byId('datasets', DS.sdsOf(sh, i)) || {}).title + ' · ' + (v.title || sh.viz); }
+  function ttl(sh, i) { var v = S.byId('viz', sh.viz) || {}; if (sh.name) return sh.name;   /* R7-07: the sheet's own name */ return (S.byId('datasets', DS.sdsOf(sh, i)) || {}).title + ' · ' + (v.title || sh.viz); }
   /* r3: every sheet in order, each drawn fresh at slide shape (16:9, SLIDE_W x SLIDE_H) in a hidden holder with room on the right for end labels, so a
      picture of a sheet is the same whatever size the screen tile was. Its title and the svg it is drawn in. The holder is cleared on each call. */
   var SLIDE_W = 1280, SLIDE_H = 720;
@@ -77,7 +77,7 @@
     var d = D(); sync(); var n = d.sheets.length; i = Math.max(0, Math.min(n - 1, i)); pres.i = i;
     var sh = d.sheets[i], svg = pres.svg; svg.removeAttribute('class');
     DS.drawSheet(svg, sh, i);
-    svg.classList.add('still'); pres.t.textContent = ttl(sh, i); pres.n.textContent = (i + 1) + ' of ' + n; pres.prev.disabled = i === 0; pres.next.disabled = i === n - 1;
+    svg.classList.add('still'); pres.tip.hidden = true; pres.t.textContent = ttl(sh, i); pres.n.textContent = (i + 1) + ' of ' + n; pres.prev.disabled = i === 0; pres.next.disabled = i === n - 1;
   }
   /* r3: Present asks the browser for the real full screen (the Fullscreen API) and falls back to filling the window where it is refused or missing; Esc leaves either way */
   function endPresent() {
@@ -92,7 +92,13 @@
     var bar = h('header', null, null, ov), t = h('b', null, '', bar), n = h('span', 'pn', '', bar); n.setAttribute('aria-live', 'polite');
     var prev = h('button', 'sact', '‹ Previous', bar), next = h('button', 'sact', 'Next ›', bar), x = h('button', 'sact', 'Exit (Esc)', bar);
     var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'The sheet on show'); ov.appendChild(svg);
-    pres = { ov: ov, svg: svg, t: t, n: n, prev: prev, next: next, i: d.active }; document.body.classList.add('presenting');
+    var tip = h('div', 'ptip', null, ov); tip.hidden = true; tip.setAttribute('role', 'status');   /* R7-07: the value of the mark under the pointer (or focused), while presenting */
+    var show = function (n, x, y) { if (!n || !n.__info) { tip.hidden = true; return; } tip.textContent = (window.SUITE_VIEWS && SUITE_VIEWS.tipText(n.__info)) || n.__info.say;
+      var P = n.__info.pts, m = P && n.getScreenCTM(); if (m) { var q = new DOMPoint(x, y).matrixTransform(m.inverse()), b = P.reduce(function (a, p) { return Math.abs(p.x - q.x) < Math.abs(a.x - q.x) ? p : a; }); tip.textContent = (n.__info.cat != null ? n.__info.cat + ' · ' : '') + b.k + ': ' + S.fmt(b.v); }   /* a line: the point nearest the pointer */ tip.hidden = false; tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.min(y + 14, innerHeight - tip.offsetHeight - 8) + 'px'; };
+    svg.addEventListener('pointermove', function (e) { show(e.target.closest && e.target.closest('.mk'), e.clientX, e.clientY); });
+    svg.addEventListener('pointerleave', function () { tip.hidden = true; });
+    svg.addEventListener('focusin', function (e) { var n = e.target.closest && e.target.closest('.mk'), r = n && n.getBoundingClientRect(); if (r) show(n, r.left + r.width / 2, r.top); });
+    pres = { ov: ov, svg: svg, t: t, n: n, prev: prev, next: next, i: d.active, tip: tip }; document.body.classList.add('presenting');
     prev.onclick = function () { showSlide(pres.i - 1); }; next.onclick = function () { showSlide(pres.i + 1); }; x.onclick = endPresent;
     showSlide(d.active); next.focus();
     try { var rq = ov.requestFullscreen && ov.requestFullscreen(); if (rq && rq.then) rq.then(function () { if (pres) { pres.full = true; showSlide(pres.i); } }, function () { pres && (pres.full = false); }); } catch (e) { }   /* refused: the window-filling overlay stays */

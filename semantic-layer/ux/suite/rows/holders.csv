@@ -342,3 +342,4 @@ xtrank2,shape:canvas
 xttopk,shape:canvas
 xtrank,shape:mark
 xttopk,shape:mark
+dashrename,shape:canvas

@@ -87,6 +87,16 @@ class TinyKaiju(unittest.TestCase):
         self.assertTrue(all(r["K2_kaiju_lines"] == 0 for r in mode("chatty")))      # known-bad: too many lines
         self.assertTrue(all(r["D1_handed_off"] == 0 for r in mode("guesser")))      # known-bad: answers what it wasn't taught
 
+    def test_asks_are_logged_for_derpish_to_grow(self):
+        path = os.path.join(tempfile.mkdtemp(), "asked.csv")
+        line = kin.ask_bigger("rivet-pocket", "jet") + "\n" + kin.ask_bigger("rivet-pocket", "tax")
+        self.assertEqual(kin.asks_in("rivet-pocket", line), ["jet", "tax"])
+        for _ in range(3):
+            kin.log_asks("rivet-pocket", line, path)
+        d, _, _ = kin.language()
+        got = d.propose_words(path)
+        self.assertIn("jet", {g[1] for g in got})
+
     def test_ask_line_in_skin(self):
         line = kin.ask_bigger("rivet-pocket", "jet")
         self.assertTrue(line.endswith("(clank!)") and "*jet*" in line)
@@ -106,9 +116,9 @@ class Ladder(unittest.TestCase):
         self.assertEqual(rungs, set(range(1, 11)))
         items = kin.rungs("rivet-pocket")
         self.assertTrue(any("Big one, what is" in i["want"] for i in items if i["rung"] == 6))  # hands off untaught lines
-        big = {r["word"] for r in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "tiers.csv")) if r["tier"] in ("mid", "big")}
+        big = {r["word"] for r in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "tiers.csv")) if r["tier"] in ("mid", "fancy")}
         asked = {w for i in items if i["rung"] == 7 for w in re.findall(r"what is \*([^*]+)\*", i["want"])}
-        self.assertLessEqual(asked, big)  # explained first: a tiny one still asks only about Derpish's mid and big words
+        self.assertLessEqual(asked, big)  # explained first: a tiny one still asks only about Derpish's mid and fancy words
 
     def test_a_chatty_answer_misses_the_rung(self):
         it = next(i for i in kin.rungs("rivet-pocket") if i["rung"] == 4)

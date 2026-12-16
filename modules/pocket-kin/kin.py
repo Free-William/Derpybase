@@ -103,6 +103,23 @@ def expansion_words(mid):
     return ["%s: %s" % (t, r["means"]) for (s, t), r in T.terms.items() if s == sc]
 
 
+def asks_in(mid, text):
+    """The words a member said it doesn't get (Derpish's @ask line), read from its answer after unskinning."""
+    _, _, T = language()
+    pat = re.escape(T.voices[("little", "@ask")]["says"]).replace(re.escape("{w}"), r"([^*]+)", 1).replace(re.escape("{w}"), r"[^*]+")
+    return re.findall(pat, unskinned(mid, text or ""))
+
+
+def log_asks(mid, text, path=None):
+    """Every real 'I don't get X yet' goes to Derpish's asked log, so the words a member keeps needing can be proposed
+    for its expansion (Derpish propose_words, after 3 asks)."""
+    import datetime
+    d, _, _ = language()
+    for w in asks_in(mid, text):
+        d.log_ask(mid, w, "more/" + member(mid)["expansion"], datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  **({"path": path} if path else {}))
+
+
 def outside(mid, text, expanded=True):
     """Words in text outside Derpish's lexicon and every term the member is taught."""
     d, _, T = language()
@@ -519,6 +536,7 @@ def main(argv=None):
     ap.add_argument("--model", default="", help="one model for every member; default: each member's own base")
     ap.add_argument("--mode", default="context", choices=["context", "base"], help="base = no pack (the A2 control)")
     ap.add_argument("--members", default="")
+    ap.add_argument("--no-log", action="store_true", help="don't add this run's 'I don't get X' lines to Derpish's asked log")
     ap.add_argument("--hearth-tier", default="box", help="which rows/hearth.csv pin Hearth speaks with (for the H2 rerun)")
     x = ap.parse_args(argv)
     mids = x.members.split(",") if x.members else [m["member"] for m in R("members")]
@@ -536,6 +554,8 @@ def main(argv=None):
             for p in R("probes"):
                 out.append({"model": model, "mode": x.mode, "member": mid, "probe": p["id"], "kind": p["kind"],
                             "answer": chat(x.base, model, [{"role": "system", "content": sysmsg}, {"role": "user", "content": p["little"]}])})
+                if not x.no_log:
+                    log_asks(mid, out[-1]["answer"])
         write(x.args[0], out)
     elif x.cmd == "fit":
         got, gaps = fit()
@@ -555,6 +575,8 @@ def main(argv=None):
             for it in rungs(mid) + [e for e in extra if e["member"] == mid]:
                 said = chat(x.base, model, [{"role": "system", "content": pack(mid)}, {"role": "user", "content": it["prompt"]}])
                 out.append(dict(it, model=model, said=said, **{"pass": int(passed(mid, it, said))}))
+                if not x.no_log:
+                    log_asks(mid, said)
         write(x.args[0], out)
         for r in climb(out):
             print(r)

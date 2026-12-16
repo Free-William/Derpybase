@@ -56,6 +56,14 @@ def question(ans, about="the case"):
     return "\n".join(lines)
 
 
+def _witness(ans):
+    """The first case where the readings part ways, by its first field (such as a person's id)."""
+    if not ans["differ"]:
+        return "none"
+    x = ans["differ"][0]
+    return str(next(iter(x.values()))) if isinstance(x, dict) else str(x)
+
+
 def say(T, ans, about="cases", voice="little", skin_name=None):
     """The answer in a voice, from that voice's @readings row: both answers, what splits them, and the question.
     A tiny agent says this; a bigger one quotes it word for word before adding anything of its own."""
@@ -64,7 +72,8 @@ def say(T, ans, about="cases", voice="little", skin_name=None):
     a, b = ans["readings"][:2]
     text = T.voices[(voice, "@readings")]["says"]
     for k, v in (("{a}", dl.show(a["answer"])), ("{b}", dl.show(b["answer"])), ("{ra}", a["scope"].split("/")[-1]),
-                 ("{rb}", b["scope"].split("/")[-1]), ("{n}", str(len(ans["differ"]))), ("{about}", about)):
+                 ("{rb}", b["scope"].split("/")[-1]), ("{n}", str(len(ans["differ"]))), ("{about}", about),
+                 ("{w}", _witness(ans))):
         text = text.replace(k, v)
     return dl.skin(T, skin_name, [text])[0] if skin_name else text
 
@@ -89,13 +98,24 @@ def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
     return rows, asks
 
 
+TIME_WORDS = re.compile(r"\b(currently|right now|at the moment|nowadays|these days|for now)\b", re.I)
+
+
 def relayed(tiny, relay):
     """The relay rule: a big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss.
-    [] if `relay` holds `tiny` whole; otherwise what is missing."""
-    return [] if tiny.strip() in relay else ["the tiny agent's words were not quoted whole"]
+    The gloss may explain but not overrule: no number the tiny agent didn't say, and no 'currently' where the tiny
+    one said 'here' (a place turned into a time). [] if all is well; otherwise what went wrong."""
+    if tiny.strip() not in relay:
+        return ["the tiny agent's words were not quoted whole"]
+    gloss = relay.replace(tiny.strip(), " ")
+    said = set(re.findall(r"\d+(?:\.\d+)?", tiny))
+    lost = ["the gloss says %s, which the tiny agent never said" % n for n in re.findall(r"\d+(?:\.\d+)?", gloss) if n not in said]
+    if ("here" in tiny) and TIME_WORDS.search(gloss):
+        lost.append("the gloss turns 'here' (a place) into a time: %r" % TIME_WORDS.search(gloss).group(0))
+    return lost
 
 
-HEDGE = re.compile(r"\b(about|around|roughly|approximately|some|nearly|almost|~)\s*\d", re.I)
+HEDGE = re.compile(r"(\b(about|around|roughly|approximately|some|nearly|almost)\s+\d|~\d)", re.I)
 
 
 def kept(ans, told):

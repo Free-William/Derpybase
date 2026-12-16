@@ -2,12 +2,12 @@
    SUITE.draw(svg, dsId, vizId, enc, opts) is shared by the suite and the gallery thumbnails. */
 (function () {
   'use strict';
-  var R = window.SUITE_ROWS, D = {};
+  var R = window.SUITE_ROWS, D = {}, object = window.SUITE_OBJECT;
   Object.keys(window.SUITE_DATA).forEach(function (k) { var t = window.SUITE_DATA[k]; D[k] = t.rows.map(function (r) { var o = {}; t.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }); });
   var NS = 'http://www.w3.org/2000/svg';
   var hooks = { aggs: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
   var byId = function (t, id) { return R[t].filter(function (r) { return r.id === id; })[0]; };
-  var fieldsOf = function (ds) { return R.fields.filter(function (f) { return f.dataset === ds; }); };
+  var fieldsOf = function (ds) { return object('datasets', { id: ds }).values('fields'); };
   var fieldOf = function (ds, name) { return fieldsOf(ds).filter(function (f) { return f.field === name; })[0]; };
   var uniq = function (a) { var s = {}, o = []; a.forEach(function (v) { if (!s[v]) { s[v] = 1; o.push(v); } }); return o; };
   var fmt0 = function (v) {
@@ -98,12 +98,20 @@
   function ext(vals, zero) { var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (zero) lo = Math.min(0, lo); if (lo === hi) hi = lo + 1; return [lo, hi]; }
 
   /* ---- marks carry their own description, so hover and keyboard can say what each is ---- */
-  function mark(node, ctx, info) { node.setAttribute('class', (node.getAttribute('class') || '') + ' mk'); node.__info = info; node.setAttribute('tabindex', ctx.mini ? -1 : 0); node.setAttribute('aria-label', info.say); node.style.setProperty('--i', Math.min(ctx.k++, 60)); return node; }
+  function markObject(ds, info) {
+    return object('marks', { ds: ds, shape: 'shape:mark', info: info,
+      fields: [info.filt && info.filt[0], info.m].filter(Boolean) });
+  }
+  function mark(node, ctx, info) {
+    node.setAttribute('class', (node.getAttribute('class') || '') + ' mk');
+    node.__object = markObject(ctx.ds, info);
+    node.__info = info;
+    node.setAttribute('tabindex', ctx.mini ? -1 : 0); node.setAttribute('aria-label', info.say); node.style.setProperty('--i', Math.min(ctx.k++, 60)); return node; }
   /* r6 text fitting (exports draw text at 18 px, so the old character-count guesses were too small). A width is measured in the svg's own font; a detached or
      unlaid-out svg answers 0, and a per-character estimate stands in. clip cuts with an ellipsis, wrap breaks at spaces into tspans (at most `lines`), spreadY pushes
      labels that sit on one another apart vertically (line ends, flow sources). */
   function tw(t, est) { var w = 0; try { w = t.getComputedTextLength(); } catch (e) { /* not laid out */ } return w > 0 ? w : String(t.textContent).length * (est || 7); }
-  function clip(t, maxw) { var s0 = String(t.textContent); if (s0.length * 12 < maxw || tw(t) <= maxw) return t; t.setAttribute('data-full', s0); for (var n = s0.length - 1; n > 1; n--) { t.textContent = s0.slice(0, n) + '…'; if (tw(t) <= maxw) break; } return t; }
+  function clip(t, maxw) { var s0 = String(t.textContent); if (s0.length * 12 < maxw || tw(t) <= maxw) return t; t.setAttribute('data-full', s0); for (var n = s0.length - 1; n >= 0; n--) { t.textContent = s0.slice(0, n) + '…'; if (tw(t) <= maxw) return t; } t.textContent = ''; return t; }
   function wrap(t, maxw, lines, lh) {
     var s0 = String(t.textContent); if (tw(t) <= maxw) return t; var words = s0.split(/\s+/), out = [], cur = '';
     words.forEach(function (w) { var tryl = cur ? cur + ' ' + w : w; t.textContent = tryl; if (cur && tw(t) > maxw) { out.push(cur); cur = w; } else cur = tryl; }); out.push(cur);
@@ -483,5 +491,5 @@
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
   /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
   var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  window.SUITE = { object: object, markObject: markObject, scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

@@ -1,0 +1,53 @@
+$ (cd semantic-layer/ux && node forms/test_more.js)
+# exit 0
+ok   box: one default form
+ok   box: in families.csv
+ok   depth: one default form
+ok   depth: in families.csv
+ok   lean: one default form
+ok   lean: in families.csv
+ok   hold: one default form
+ok   hold: in families.csv
+ok   lean rows: every row has after, then, weight
+ok   hold rows: every row has a selector and what it stops
+ok   work styles: every style names a form of each new family
+ok   box=curved: the shelf's frame changes
+ok   box=curved: text colour is the theme's
+ok   box=notch: the shelf's frame changes
+ok   box=notch: text colour is the theme's
+ok   box=bevel: the shelf's frame changes
+ok   box=bevel: text colour is the theme's
+ok   box=glass: the shelf's frame changes
+ok   box=glass: text colour is the theme's
+ok   box=sketch: the shelf's frame changes
+ok   box=sketch: text colour is the theme's
+ok   box=frame: the shelf's frame changes
+ok   box=frame: text colour is the theme's
+ok   box=glass: the shelf is at least half opaque, as its token says
+ok   box back to Studio: the frame is exactly as shipped
+ok   depth=tilt: a tile under the pointer leans toward it
+ok   depth back to flat: nothing leans
+ok   lean=off: a menu opens
+ok   lean=off: nothing is pulled in
+ok   lean=peek: the rows' next steps are named, without buttons
+ok   lean=pull: the next steps come as choices, heaviest first
+ok   lean=pull: one press adds the field and opens its next step
+ok   lean: two steps taken by hand on the same kind of thing are counted on this device
+ok   lean: the count lives only in localStorage derpy-lean
+ok   menu=tiles: the same 11 items as the list
+ok   menu=radial: the same 11 items as the list
+ok   menu=radial with lean=pull: satellites past the wedge, and the ring is not redrawn
+ok   menu=radial: every satellite is on the screen
+ok   hold=lock: each container in the rows gets a lock button with a label
+ok   hold: pressing the lock locks the shelf
+ok   hold: a locked shelf survives a change by another road (state, then renderAll)
+ok   hold: its chip's × is refused
+ok   hold: "Take off" is marked and refused in its menu
+ok   hold: a locked panel refuses to be moved, and says why
+ok   hold: once unlocked the change goes through
+ok   hold=free: no lock buttons and nothing marked locked
+ok   reduced motion: depth=tilt leans nothing
+ok   no page errors
+
+48/48 passed
+

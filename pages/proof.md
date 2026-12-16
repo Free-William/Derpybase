@@ -8,9 +8,13 @@
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](../STATUS.md) says what exists, what has run and who checked it. Every check must fail once, on a deliberate mistake, before it counts.
 
-**Re-run it from a clean copy.** The kernel suite (21 tests, 146 checks), its 47 deliberate breaks, the Stage A pipeline (byte-identical output) and the core-line gate all run with the standard library from a fresh clone. Three things worth noticing along the way: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
+**Re-run it from a clean copy.** The kernel suite (24 tests, 188 checks), its 66 deliberate breaks, the Stage A pipeline (byte-identical output) and the core-line gate all run with the standard library from a fresh clone. Three things worth noticing along the way: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
 
 **What went wrong, kept in the open.** After 1,502 passing browser checks, a gamer check and three practitioner reviews, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](../testing/usability/what-went-wrong.md) says why the process missed them and how it changed: a measuring probe, a Tableau-shaped control page and a parity gate. The flagship's first three-way comparison hasn't run, so there is no flagship result yet.
+
+**Other model families try to break it.** When a reader from one model family claims a bug, a reader from a different family has to reproduce it before anyone fixes it, and claims that don't reproduce are kept as the false-alarm rate ([rule P37](../modules/process-log/PROCESS.md)). In the first rounds, readers from three families (Claude, Gemini and OpenAI's) claimed 26 bugs, and every one was reproduced by another family.
+
+**What would it cost to build?** A blind estimate of what DERPYBase would take a conventional team: [what it would cost](../docs/31-what-it-would-cost.md).
 
 ## The story so far
 

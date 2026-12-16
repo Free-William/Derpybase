@@ -2,13 +2,15 @@
 # One door (port 7860, gateway.py); llama-server is only reachable from inside the box. Settings are rows: space.csv.
 FROM ghcr.io/ggml-org/llama.cpp:server
 RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
-RUN useradd -m -u 1000 user
+# Spaces run as uid 1000. Ubuntu 24.04 images (this one) already have uid 1000 ("ubuntu"), so reuse it rather
+# than add a second user with the same id, which fails the build.
+RUN (id -u 1000 >/dev/null 2>&1 || useradd -m -u 1000 user) && mkdir -p /home/user/app /home/user/.cache && chown -R 1000:1000 /home/user
 WORKDIR /home/user/app
-COPY --chown=user kernel/derpybase_mini.py kernel/
-COPY --chown=user kernel/examples/ kernel/examples/
-COPY --chown=user modules/sandbox-mcp/ modules/sandbox-mcp/
-COPY --chown=user semantic-layer/ux/studio.html semantic-layer/ux/studio.html
-USER user
+COPY --chown=1000:1000 kernel/derpybase_mini.py kernel/
+COPY --chown=1000:1000 kernel/examples/ kernel/examples/
+COPY --chown=1000:1000 modules/sandbox-mcp/ modules/sandbox-mcp/
+COPY --chown=1000:1000 semantic-layer/ux/studio.html semantic-layer/ux/studio.html
+USER 1000
 ENV HOME=/home/user LLAMA_CACHE=/home/user/.cache/llama
 EXPOSE 7860
 ENTRYPOINT ["python3", "modules/sandbox-mcp/space/gateway.py"]

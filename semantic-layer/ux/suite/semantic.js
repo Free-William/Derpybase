@@ -149,7 +149,7 @@
   function contexts(src) { return src ? (R.contexts || []).filter(function (c) { return c.source === src.id; }) : []; }
   function ctxStore() { try { return JSON.parse(localStorage.getItem('suite.ctx') || '{}'); } catch (e) { return {}; } }
   function ctxOn(src) { var id = src && ctxStore()[src.id]; return id ? contexts(src).filter(function (c) { return c.id === id; })[0] || null : null; }
-  function setCtx(src, id) { var o = ctxStore(); if (id) o[src.id] = id; else delete o[src.id]; try { localStorage.setItem('suite.ctx', JSON.stringify(o)); } catch (e) { } }
+  function setCtx(src, id) { var o = ctxStore(); if (A() && A().semEdit) A().semEdit();   /* R7-02 */ if (id) o[src.id] = id; else delete o[src.id]; try { localStorage.setItem('suite.ctx', JSON.stringify(o)); } catch (e) { } }
   function activeRels(d) {
     var all = model('relations'), src = srcOf(d), c = ctxOn(src); if (!c) return all; var ids = c.relations.split('|'), ts = src.tables.split('|');
     return all.filter(function (r) { return !(ts.indexOf(r.left) >= 0 && ts.indexOf(r.right) >= 0) || ids.indexOf(r.id) >= 0; });

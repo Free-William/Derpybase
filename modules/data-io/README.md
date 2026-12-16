@@ -37,11 +37,25 @@ Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or Du
 
 ## Keep the columns you need, promote the rest later
 
-Many sources come with dozens or hundreds of columns nobody wants or understands. `load` reads only the columns `mapping.csv` approves, so which fields reach the store is a setting in the metadata, not in code. For a big feed that is one more option on top of the usual ones: take only what is needed now, or all of it. Nothing is lost from view: every other column keeps its row in `mapping.csv` (proposed, rejected, or `skip`), `review.md` lists it, and every load's receipt names it under `left_out`.
+Many sources come with dozens or hundreds of columns nobody wants or understands. Each column sits at a level, and the levels are rows in [`levels.csv`](levels.csv), so a team can add its own:
 
-When someone says "I need that", `approve` the column and load the same delivery again. Only that column comes in; the columns already admitted aren't restated, and every later delivery of the feed carries the new column with no further approval (`test_a_left_out_column_can_be_promoted_later_and_only_it_comes_in`, beside `test_a_known_feed_keeps_its_decisions`). Once admitted, it is in the tall table and its per-kind copies straight away; a `field:` row ([the semantic layer](../../docs/12-the-semantic-layer.md)) then makes it something the planner can answer with.
+| Level | What the column gets | How it gets there |
+|---|---|---|
+| virtual | A view over the recorded delivery, read where it sits. Nothing staged, nothing indexed. The minimum every column of a recorded delivery gets | Any column of a delivery `load` read |
+| loaded | Tall rows in the store through the gate, with both clocks, holds and receipts, covered by the store's indexes | `approve` before a load, or `promote` afterwards |
+| field | A `field:` row, so [the semantic layer](../../docs/12-the-semantic-layer.md)'s planner can answer with it | `promote --field dimension\|attribute\|measure` |
 
-**Not built yet:** a left-out column's values aren't kept in the store, so promoting one reads the delivery again (the source file, or the feed's next run). And promotion is two steps, intake then the field row; nothing yet turns one "I need that" into both.
+So which fields go on to the next step is a setting in the metadata, not in code. For a big feed that's one more option on top of the usual ones: take only what a step needs now, or all of it, or anything between. Nothing unapproved is staged (the virtual staging the spec accepted for its next merge; [notes from the old school](../../docs/11-notes-from-the-old-school.md#3-admitting-isnt-copying-virtualise-the-staging), section 3).
+
+Every `load` records the delivery it read in `deliveries.csv` beside `mapping.csv`: the source, its SHA-256, every column it had, and the batch. `bring_in.py view OUT/mapping.csv STREAM --left-out` reads the columns that weren't loaded, straight from that delivery. `bring_in.py levels OUT/mapping.csv --store STORE` lists each column's level.
+
+When someone says "I need that", one call does it:
+
+```
+python bring_in.py promote OUT/mapping.csv fills.days_supply STORE --field measure --aggregation sum
+```
+
+That approves the column, admits it from every recorded delivery of the stream with no reload (only that column is staged; nothing already admitted is restated), and with `--field` adds its field row. The feed keeps the decision, so every later delivery carries the column. A delivery that changed or vanished since it was recorded is refused before anything is approved. A database, a pipe or a protocol stream has no digest, so it is marked "replay unavailable", and its column comes in with the next delivery instead. Tests: `test_a_left_out_column_is_promoted_from_the_recorded_delivery_with_no_reload`, `test_a_promotion_refuses_a_delivery_that_changed_since_it_was_recorded` and `test_promote_with_a_field_role_reaches_the_semantic_layer_in_one_step`.
 
 ## Out: `send_out.py`
 
@@ -84,7 +98,7 @@ Then it sends the store to nine targets, all read back and matching. Two refusal
 ## Run it
 
 ```
-python -m unittest test_data_io -v     # 66 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
+python -m unittest test_data_io -v     # 69 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
 python mutate.py                        # 68 deliberate breaks, each must fail the suite
 python demo.py OUT --pg postgresql://USER:PASSWORD@HOST:5432/DB
 python make_page.py --pg postgresql://USER:PASSWORD@HOST:5432/DB     # rebuilds io.html

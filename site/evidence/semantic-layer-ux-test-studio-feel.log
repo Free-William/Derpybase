@@ -1,16 +1,16 @@
 $ (cd semantic-layer/ux && /usr/local/bin/python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel)
 # exit 0
 
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f77ae5eca90>
+/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4ca90>
   body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f77ae5ecd60>
+/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4cd60>
   body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f77ae5ed6c0>
+/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4d6c0>
   body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f77ae5ed030>
+/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:346: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4d030>
   body = [list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])]
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 /home/user/derpybase/semantic-layer/ux/pipeline_bridge.py:382: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/derpybase/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv'>
@@ -181,19 +181,19 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ..../home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/pipeline_bridge.py' mode='r' encoding='UTF-8'>
   src = open(os.path.join(HERE, "pipeline_bridge.py")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f77ae5edf30>
+./home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4df30>
   by_key.setdefault((r[2], r[3], r[7]), set()).add((r[4], r[8]))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f77ae5ee110>
+/home/user/derpybase/semantic-layer/ux/../../kernel/derpybase_mini.py:444: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbdedd4e110>
   by_key.setdefault((r[2], r[3], r[7]), set()).add((r[4], r[8]))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 /home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:121: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
   page = open(os.path.join(HERE, "pipeline_app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1_n35wir/d.json' mode='w' encoding='UTF-8'>
+/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0i2q11s0/d.json' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "d.json"), "w").write(json.dumps(d))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:126: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1_n35wir/gate.js' mode='w' encoding='UTF-8'>
+/home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:126: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0i2q11s0/gate.js' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "gate.js"), "w").write(gate)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./home/user/derpybase/semantic-layer/ux/test_pipeline_bridge.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/derpybase/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
@@ -234,6 +234,6 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .............
 ----------------------------------------------------------------------
-Ran 40 tests in 1154.827s
+Ran 40 tests in 1117.586s
 
 OK

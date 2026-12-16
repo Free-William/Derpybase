@@ -145,6 +145,17 @@ module.exports = async function (p, ok, go, settle, errs) {
   const drillReads = ['actions.js', 'fields.js', 'semantic.js'].filter(f => /\bR\.drill\b/.test(SRC(f)));
   ok(drillReads.length === 0 && dh.h.includes('domain>kingdom>phylum>class>order') && dh.links === 4 && dh.down.includes('hierout'), 'OBJS2-03 the exporter\'s drill pairs are taken in as hierarchy objects (' + dh.h.join(', ') + '): breakdown, the connections (' + dh.links + ' links) and the hierarchy behaviours read them; nothing reads or rebuilds a drill table' + (drillReads.length ? ' still: ' + drillReads : ''));
 
+  // OBJS2-04: "what uses it?" and "replace it everywhere" are one walk over every model object's field-naming columns (relationship columns, and formulas by their term)
+  await go('?ds=world&viz=bar');
+  const rw = await p.evaluate(() => { const S = SUITE_SEM, u = f => S.usesOf(f).map(x => x[0] + ':' + x[1]);
+    const before = { region: u('region'), top: u('top_pop'), country: u('country') };
+    S.replaceRefs('region', 'income_band');
+    const moved = { hier: S.hiers().find(h => h.id === 'geo').levels.join('>'), group: S.model('groups').filter(g => g.id === 'old_new').every(g => g.field === 'income_band'), lov: S.model('params').filter(p => p.lov).map(p => p.lov) };
+    localStorage.removeItem('suite.custom.world'); return { before, moved }; });
+  const perKind = /model\('(calcs|sets|bins|groups|hierarchies|model_filters)'\)\.forEach/.test(SRC('semantic.js').slice(SRC('semantic.js').indexOf('function usesOf'), SRC('semantic.js').indexOf('var DO = {')));
+  ok(!perKind && rw.before.region.some(x => /^Groups:/.test(x)) && rw.before.region.some(x => /^Parameter:/.test(x)) && rw.before.top.some(x => /^Set:/.test(x)) && rw.before.country.some(x => /^Field:/.test(x)) && rw.moved.hier === 'income_band>country' && rw.moved.group && rw.moved.lov.includes('income_band'),
+    'OBJS2-04 what uses a field and replace-everywhere walk every model object\'s relationship and formula columns (no per-kind loop): region is used by ' + rw.before.region.join(', ') + '; replacing it moves the hierarchy (' + rw.moved.hier + '), the group and the parameter\'s list too');
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

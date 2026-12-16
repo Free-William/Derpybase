@@ -4197,6 +4197,7 @@ term:question,meaning,the question a view type answers,inferred
 term:question,type,text,inferred
 term:expr,meaning,a formula in the suite's formula language,inferred
 term:expr,type,text,inferred
+term:expr,names_fields,formula,
 term:format,meaning,its number format (a numformat id),inferred
 term:format,type,text,inferred
 term:folder,meaning,"the folder it shows in, in the Fields pane",inferred
@@ -4211,8 +4212,10 @@ term:top,meaning,a top-N set: how many (a number or a [parameter]),inferred
 term:top,type,text,inferred
 term:condition,meaning,a set by condition: the formula a member must pass,inferred
 term:condition,type,text,inferred
+term:condition,names_fields,formula,
 term:combine,meaning,"a combined set: two sets and & (both), | (either) or - (the first, not the second)",inferred
 term:combine,type,text,inferred
+term:combine,names_fields,list,
 term:size,meaning,the width of one bin,inferred
 term:size,type,decimal,inferred
 term:datatype,meaning,what a parameter holds (was the column type in params.csv),inferred
@@ -4254,6 +4257,9 @@ term:cardinality,meaning,"one or many on each side of a relationship, as declare
 term:cardinality,type,text,inferred
 term:row_filter,meaning,the formula a row must pass for this role in this table (was the column rule in security.csv),inferred
 term:row_filter,type,text,inferred
+term:row_filter,names_fields,formula,
+term:names_fields,meaning,"formula: it names fields as [Field]; list: it is names joined by & | or -. Either way 'what uses this field?' and 'replace it everywhere' read it the way they read a relationship",inferred
+term:names_fields,type,text,inferred
 term:attrs,meaning,"a person's attributes that rules read with USER(), name=value",inferred
 term:attrs,type,text,inferred
 term:mode,meaning,"whether a behaviour is offered while using the data, editing the suite, or both",inferred

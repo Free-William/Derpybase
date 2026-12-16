@@ -81,3 +81,5 @@ a synthetic flag and how it rolls up (`agg`: an averaged cut is a mean, otherwis
 [tidytuesday-shortlist.csv](tidytuesday-shortlist.csv) lists 14 sets with what each suits, the idea-library
 pairing (PR 88) and licence status. Next up: UN Votes and LEGO (licences to verify first). Formula 1 is on
 hold (non-commercial licence). Politically charged sets are left out on purpose.
+
+**Room to explore (checked).** A cut that carries exactly the fields its featured chart needs leaves people nothing to swap, filter or slice. `suite/rules.csv` sets the floor (3 spare fields beyond the widest view in `best_for`, using the `slots` column of `families.csv`; at least 2 dimensions and 2 measures besides the Records count). `export.py` stops on any cut below it, and `check.py` (no arguments, or `--suite`) runs that export. The export also writes `rows/holds-<name>.csv` (held rows with code and reason) and `rows/drill-<name>.csv` (drill paths from each set's hierarchies) for Studio's right-click menus.

@@ -161,7 +161,20 @@ def export(cut, kinds, out, aggs):
           "credit": m0.get("citation", "") or "Invented by Team DERPY from rows in data/examples/%s/spec" % cut["set"], "source_url": m0.get("url", ""),
           "best_for": cut["best_for"], "file": "data/%s.csv" % cut["cut"], "kind": real,
           "holds": sum(1 for h in holds if h["table"] in used)}
-    return ds, field_rows, len(rows)
+    # what the suite's right-click menus chain through: held rows with reasons, and drill paths
+    col_of = {src[c]: c for c in cols if c in src}
+    held = [{"dataset": cut["cut"], "table": h["table"], "key": h["key"], "field": col_of.get((h["table"], h["field"]), ""),
+             "source_field": h["field"], "value": h["value"], "code": h["code"], "reason": h["reason"]}
+            for h in holds if h["table"] in used]
+    drill, hier = [], defaultdict(list)
+    hp = os.path.join(d, "semantic", "hierarchies.csv")
+    for h in (rd(hp) if os.path.exists(hp) else []):
+        hier[h["hierarchy"]].append(h)
+    for name, levels in hier.items():
+        have = [col_of[(h["table"], h["field"])] for h in sorted(levels, key=lambda h: int(h["level"]))
+                if (h["table"], h["field"]) in col_of]
+        drill += [{"dataset": cut["cut"], "hierarchy": name, "from_field": a, "to_field": b} for a, b in zip(have, have[1:])]
+    return ds, field_rows, len(rows), held, drill
 
 
 def main(argv):
@@ -174,19 +187,44 @@ def main(argv):
     out, only = argv[0], set(argv[1:])
     aggs = rd(os.path.join(HERE, "agg.csv"))
     kinds = rd(os.path.join(HERE, "kinds.csv"))
-    dss, frs = [], []
+    fams = {f["family"]: int(f["slots"]) for f in rd(os.path.join(HERE, "families.csv"))}
+    rules = {r["rule"]: int(r["value"]) for r in rd(os.path.join(HERE, "rules.csv"))}
+    dss, frs, bad, hrs, drs = [], [], [], [], []
     for cut in rd(os.path.join(HERE, "cuts.csv")):
         if only and cut["cut"] not in only:
             continue
-        ds, fr, n = export(cut, kinds, out, aggs)
+        ds, fr, n, held, dr = export(cut, kinds, out, aggs)
+        hrs += held
+        drs += dr
         dss.append(ds)
         frs += fr
+        bad += roomy(ds, fr, fams, rules)
         print("%s: %d rows, %d fields, %d holds behind it" % (cut["cut"], n, len(fr), ds["holds"]))
     sfx = "" if name == "datasets" else "-" + name
     wr(os.path.join(out, "rows", "datasets%s.csv" % sfx), ["id", "title", "blurb", "grain", "licence", "credit", "source_url",
                                                    "best_for", "file", "kind", "holds"], dss)
     wr(os.path.join(out, "rows", "fields%s.csv" % sfx), ["dataset", "field", "kind", "label", "unit", "about",
                                                           "source_field", "synthetic", "agg"], frs)
+    wr(os.path.join(out, "rows", "holds%s.csv" % sfx), ["dataset", "table", "key", "field", "source_field", "value", "code", "reason"], hrs)
+    wr(os.path.join(out, "rows", "drill%s.csv" % sfx), ["dataset", "hierarchy", "from_field", "to_field"], drs)
+    if bad:
+        raise SystemExit("too little room to explore (rules.csv):\n  " + "\n  ".join(bad))
+
+
+def roomy(ds, fr, fams, rules):
+    """Will 12-16: a chart with exactly the fields it needs leaves people nothing to play with."""
+    own = [f for f in fr if f["field"] != "rows"]
+    need = max(fams[b] for b in ds["best_for"].split("|"))
+    dims = sum(1 for f in own if f["kind"] != "measure")
+    meas = len(own) - dims
+    out = []
+    if len(own) - need < rules["spare_fields"]:
+        out.append("%s: %d spare fields beyond its widest view (%d slots), needs %d" % (ds["id"], len(own) - need, need, rules["spare_fields"]))
+    if dims < rules["min_dims"]:
+        out.append("%s: %d dimensions, needs %d" % (ds["id"], dims, rules["min_dims"]))
+    if meas < rules["min_measures"]:
+        out.append("%s: %d measures, needs %d" % (ds["id"], meas, rules["min_measures"]))
+    return out
 
 
 if __name__ == "__main__":

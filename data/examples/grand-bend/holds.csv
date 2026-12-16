@@ -1,0 +1,27 @@
+table,key,field,value,code,reason
+fact_attendance,604891:2022-05-15,date,2022-05-15,HOLD-CALENDAR,"a Sunday, when school isn't in session"
+fact_attendance,604906:2022-05-15,date,2022-05-15,HOLD-CALENDAR,"a Sunday, when school isn't in session"
+fact_attendance,604923:2022-05-15,date,2022-05-15,HOLD-CALENDAR,"a Sunday, when school isn't in session"
+fact_assessment,0+KxanZG+CdQReWPdaJiMPEjaCZJQP2IDP0mU2I4,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,FwShw9USgO87wNiJghgHvsL459eNDZgPIk7RK1CC,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,n0RYsLgQeGiFp1q2OmV9eGdd7EnYxnJtk6TAK/3d,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,Rf+gJKVIqv6nfRQWsGjNiEQnpbcW5D0INc75WDRb,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,tjg6eiki3QDPxOS0CKOWUAB7/qJLxRdzNcvXHAxj,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,YeOuQhzwd3RBkYLXtTrQ++fGQxNg1gluRHPnv+VJ,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,YwM5tn85aUGJBnnKM9AlC44eLsqKWyTTMbeqtmaE,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,1YOGV0cm24SP4bh1mizCMUwkcVpqBwfb8hYYAZgr,date,2021-04-08,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,0CR2jJB43489mQDoOsxHJh7qGfZ8x4OUuyIm+/IK,date,2021-05-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,8+N8+pQSxKFMPcXVhDV+k7uGavNOIsULMXjYVDLP,date,2021-05-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,9Yy/TDRuWUObau4Bbuev/g3QLONndrybbIAa9pyK,date,2021-05-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,xNQJniKYC9R7FUpUF6zpg+6ZEiJPFBKCtxXUSzgC,date,2021-05-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,sy0qOxwtMf+BY0B3S/rO9m/4sFeBX3TvrrMSSLBE,date,2021-05-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,VocKDHTbEo4cXd1+qTjKQ/jJ94qVl3SGDpcPXFH3,date,2021-05-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,EGpd3cZBHPxREn439BE8EhXEwEF515twfzRBpGCm,date,2021-04-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,8emk8lF81W9MvxdWW2g2H/oY0p0rm5x/49ATbTdj,date,2021-04-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,Vad5JDXQDwu+V16uohXPekFr9OdDByl//Z9nV7VQ,date,2021-04-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,ICM7q/555keg+UWHP0zKysAhgQo7gd8KFvvz89Tw,date,2021-04-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,esBYCmBk6Jh5L8I/by27Ent13FbgJuBhqXCoUlDc,date,2021-04-01,HOLD-RANGE,outside the 2021-22 school year
+fact_assessment,50d100d4-564c-4040-b636-b3a5d31f1cfa,student_id,1000833,HOLD-NO-STUDENT,no such student
+fact_assessment,ceb1dfda-b652-4aa6-87ab-9b4a434facec,student_id,1000186,HOLD-NO-STUDENT,no such student
+fact_assessment,5ff91e88-d7c1-4dce-8b45-988e5658c7b7,student_id,1000056,HOLD-NO-STUDENT,no such student
+fact_assessment,31aa39b9-a74b-4534-aa43-25e0ba5c6adb,student_id,1001035,HOLD-NO-STUDENT,no such student

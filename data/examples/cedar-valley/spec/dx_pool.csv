@@ -1,0 +1,20 @@
+icd10,label,services,weight
+Z00.00,Encounter for general adult medical examination without abnormal findings,wellness,10
+Z00.129,Encounter for routine child health examination without abnormal findings,wellness,6
+J06.9,"Acute upper respiratory infection, unspecified",pcp|urgent|tele|ed,8
+J02.9,"Acute pharyngitis, unspecified",pcp|urgent|tele,4
+J11.1,Influenza due to unidentified influenza virus with other respiratory manifestations,pcp|urgent|ed|ip,2
+J18.9,"Pneumonia, unspecified organism",ed|ip,2
+M54.50,"Low back pain, unspecified",pcp|specialist|imaging|tele,5
+R10.9,Unspecified abdominal pain,ed|pcp|imaging,4
+R07.9,"Chest pain, unspecified",ed|imaging|specialist,4
+S93.401A,"Sprain of unspecified ligament of right ankle, initial encounter",urgent|ed|imaging,2
+N39.0,"Urinary tract infection, site not specified",pcp|urgent|ed|lab,3
+K21.9,Gastro-esophageal reflux disease without esophagitis,pcp|specialist,3
+F41.1,Generalized anxiety disorder,bh|pcp|tele,4
+M17.11,"Unilateral primary osteoarthritis, right knee",specialist|op_surg|imaging,2
+K80.20,Calculus of gallbladder without cholecystitis without obstruction,op_surg|ed|imaging,1
+Z12.31,Encounter for screening mammogram for malignant neoplasm of breast,imaging,3
+Z01.419,Encounter for gynecological examination (general) (routine) without abnormal findings,specialist,2
+R53.83,Other fatigue,pcp|lab,3
+E78.5,"Hyperlipidemia, unspecified",pcp|lab,5

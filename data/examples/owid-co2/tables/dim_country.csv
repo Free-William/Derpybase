@@ -1,0 +1,224 @@
+iso3,name,region,income_group,latitude,longitude,landlocked
+ABW,Aruba,Americas,High income,12.5,-69.96667,0
+AFG,Afghanistan,Asia,,33.0,66.0,1
+AGO,Angola,Africa,Lower middle income,-12.5,18.5,0
+AIA,Anguilla,Americas,,18.21667,-63.05,0
+ALB,Albania,Europe,Upper middle income,41.0,20.0,0
+AND,Andorra,Europe,High income,42.50779,1.52109,1
+ARE,United Arab Emirates,Asia,High income,23.75,54.5,0
+ARG,Argentina,Americas,Upper middle income,-34.0,-64.0,0
+ARM,Armenia,Europe,Upper middle income,40.25,45.0,1
+ATA,Antarctica,Europe,,-90.0,0.0,
+ATG,Antigua and Barbuda,Americas,High income,17.05,-61.8,0
+AUS,Australia,Asia,High income,-25.0,135.0,0
+AUT,Austria,Europe,High income,47.33333,13.33333,1
+AZE,Azerbaijan,Europe,Upper middle income,40.5,47.5,1
+BDI,Burundi,Africa,,-3.5,30.0,1
+BEL,Belgium,Europe,High income,50.75,4.5,0
+BEN,Benin,Africa,,9.5,2.25,0
+BES,Bonaire Sint Eustatius and Saba,,,,,
+BFA,Burkina Faso,Africa,,12.5,-1.66667,1
+BGD,Bangladesh,Asia,Lower middle income,24.0,90.0,0
+BGR,Bulgaria,Europe,Upper middle income,42.66667,25.25,0
+BHR,Bahrain,Asia,High income,26.03333,50.55,0
+BHS,Bahamas,Americas,High income,25.04082,-77.37122,0
+BIH,Bosnia and Herzegovina,Europe,Upper middle income,44.25,17.83333,0
+BLR,Belarus,Europe,Upper middle income,53.0,28.0,1
+BLZ,Belize,Americas,Upper middle income,17.49952,-88.19756,0
+BMU,Bermuda,Americas,High income,32.2949,-64.78303,0
+BOL,Bolivia,Americas,Lower middle income,-17.0,-65.0,1
+BRA,Brazil,Americas,Upper middle income,-10.0,-55.0,0
+BRB,Barbados,Americas,High income,13.16667,-59.53333,0
+BRN,Brunei,Asia,High income,4.5,114.66667,0
+BTN,Bhutan,Asia,Lower middle income,27.5,90.5,1
+BWA,Botswana,Africa,Upper middle income,-22.0,24.0,1
+CAF,Central African Republic,Africa,,7.0,21.0,1
+CAN,Canada,Americas,High income,60.10867,-113.64258,0
+CHE,Switzerland,Europe,High income,47.00016,8.01427,1
+CHL,Chile,Americas,High income,-33.45694,-70.64827,0
+CHN,China,Asia,Upper middle income,35.0,105.0,0
+CIV,Cote d'Ivoire,Africa,Lower middle income,8.0,-5.5,0
+CMR,Cameroon,Africa,Lower middle income,6.0,12.5,0
+COD,Democratic Republic of Congo,Africa,,-2.5,23.5,1
+COG,Congo,Africa,Lower middle income,-1.0,15.5,0
+COK,Cook Islands,Asia,,-21.24842,-159.78516,0
+COL,Colombia,Americas,Upper middle income,4.0,-73.25,0
+COM,Comoros,Africa,Lower middle income,-12.23333,44.44553,0
+CPV,Cape Verde,Africa,Lower middle income,16.0,-24.0,0
+CRI,Costa Rica,Americas,Upper middle income,10.0,-84.0,0
+CUB,Cuba,Americas,Upper middle income,22.0,-79.5,0
+CUW,Curacao,Americas,High income,12.16667,-68.96667,0
+CXR,Christmas Island,Asia,,-10.5,105.66667,0
+CYP,Cyprus,Europe,High income,35.0,33.0,0
+CZE,Czechia,Europe,High income,49.75,15.0,1
+DEU,Germany,Europe,High income,51.5,10.5,0
+DJI,Djibouti,Africa,Lower middle income,11.58901,43.14503,0
+DMA,Dominica,Americas,Upper middle income,15.5,-61.33333,0
+DNK,Denmark,Europe,High income,56.0,10.0,0
+DOM,Dominican Republic,Americas,Upper middle income,19.0,-70.66667,0
+DZA,Algeria,Africa,Upper middle income,28.0,3.0,0
+ECU,Ecuador,Americas,Upper middle income,-1.25,-78.25,0
+EGY,Egypt,Africa,Lower middle income,27.0,30.0,0
+ERI,Eritrea,Africa,,15.0,39.0,0
+ESP,Spain,Europe,High income,40.0,-4.0,0
+EST,Estonia,Europe,High income,59.0,26.0,0
+ETH,Ethiopia,Africa,,9.0,39.5,0
+FIN,Finland,Europe,High income,64.0,26.0,0
+FJI,Fiji,Asia,Upper middle income,-18.0,178.0,0
+FRA,France,Europe,High income,46.0,2.0,0
+FRO,Faroe Islands,Europe,High income,62.0,-7.0,0
+FSM,Micronesia (country),Asia,Lower middle income,6.924,158.162,0
+GAB,Gabon,Africa,Upper middle income,-1.0,11.75,0
+GBR,United Kingdom,Europe,High income,54.75844,-2.69531,0
+GEO,Georgia,Europe,Upper middle income,41.99998,43.4999,0
+GHA,Ghana,Africa,Lower middle income,8.1,-1.2,0
+GIN,Guinea,Africa,,10.83333,-10.66667,0
+GLP,Guadeloupe,Americas,,16.25,-61.58333,0
+GMB,Gambia,Africa,,13.5,-15.5,0
+GNB,Guinea-Bissau,Africa,,12.0,-15.0,0
+GNQ,Equatorial Guinea,Africa,Upper middle income,1.7,10.5,0
+GRC,Greece,Europe,High income,39.0,22.0,0
+GRD,Grenada,Americas,Upper middle income,12.11667,-61.66667,0
+GRL,Greenland,Europe,High income,72.0,-40.0,0
+GTM,Guatemala,Americas,Upper middle income,14.64072,-90.51327,0
+GUF,French Guiana,Americas,,4.0,-53.0,0
+GUY,Guyana,Americas,Upper middle income,5.0,-59.0,0
+HKG,Hong Kong,Asia,High income,22.28552,114.15769,0
+HND,Honduras,Americas,Lower middle income,15.0,-86.5,0
+HRV,Croatia,Europe,High income,45.16667,15.5,0
+HTI,Haiti,Americas,,19.0,-72.41667,0
+HUN,Hungary,Europe,High income,47.0,20.0,1
+IDN,Indonesia,Asia,Lower middle income,-5.0,120.0,0
+IND,India,Asia,Lower middle income,22.0,79.0,0
+IRL,Ireland,Europe,High income,53.0,-8.0,0
+IRN,Iran,Asia,Upper middle income,32.0,53.0,0
+IRQ,Iraq,Asia,Upper middle income,33.0,44.0,0
+ISL,Iceland,Europe,High income,65.0,-18.0,0
+ISR,Israel,Asia,High income,31.5,34.75,0
+ITA,Italy,Europe,High income,42.83333,12.83333,0
+JAM,Jamaica,Americas,Upper middle income,18.16667,-77.25,0
+JOR,Jordan,Asia,Upper middle income,31.0,36.0,0
+JPN,Japan,Asia,High income,35.68536,139.75309,0
+KAZ,Kazakhstan,Asia,Upper middle income,48.0,68.0,1
+KEN,Kenya,Africa,Lower middle income,1.0,38.0,0
+KGZ,Kyrgyzstan,Asia,Lower middle income,41.5,75.0,1
+KHM,Cambodia,Asia,Lower middle income,13.0,105.0,0
+KIR,Kiribati,Asia,Lower middle income,1.421,172.984,0
+KNA,Saint Kitts and Nevis,Americas,High income,17.33333,-62.75,0
+KOR,South Korea,Asia,High income,36.5,127.75,0
+KWT,Kuwait,Asia,High income,29.36972,47.97833,0
+LAO,Laos,Asia,Lower middle income,18.0,105.0,1
+LBN,Lebanon,Asia,Upper middle income,33.83333,35.83333,0
+LBR,Liberia,Africa,,6.5,-9.5,0
+LBY,Libya,Africa,Upper middle income,28.0,17.0,0
+LCA,Saint Lucia,Americas,Upper middle income,13.88333,-60.96667,0
+LIE,Liechtenstein,Europe,High income,47.16667,9.53333,1
+LKA,Sri Lanka,Asia,Upper middle income,7.75,80.75,0
+LSO,Lesotho,Africa,Lower middle income,-29.5,28.25,1
+LTU,Lithuania,Europe,High income,55.41667,24.0,0
+LUX,Luxembourg,Europe,High income,49.61167,6.13,1
+LVA,Latvia,Europe,High income,57.0,25.0,0
+MAC,Macao,Asia,High income,22.20056,113.54611,0
+MAR,Morocco,Africa,Lower middle income,32.0,-6.0,0
+MCO,Monaco,Europe,High income,43.73333,7.41667,0
+MDA,Moldova,Europe,Lower middle income,47.25,28.58333,1
+MDG,Madagascar,Africa,,-20.0,47.0,0
+MDV,Maldives,Asia,Upper middle income,3.2,73.0,0
+MEX,Mexico,Americas,Upper middle income,19.42847,-99.12766,0
+MHL,Marshall Islands,Asia,Upper middle income,7.113,171.236,0
+MKD,North Macedonia,Europe,Upper middle income,41.66667,21.75,1
+MLI,Mali,Africa,,18.0,-2.0,1
+MLT,Malta,Europe,High income,35.91667,14.43333,0
+MMR,Myanmar,Asia,Lower middle income,21.0,96.0,0
+MNE,Montenegro,Europe,Upper middle income,42.75,19.25,0
+MNG,Mongolia,Asia,Lower middle income,46.0,105.0,1
+MOZ,Mozambique,Africa,,-18.25,35.0,0
+MRT,Mauritania,Africa,Lower middle income,20.25,-10.5,0
+MSR,Montserrat,Americas,,16.75,-62.2,0
+MTQ,Martinique,Americas,,14.66667,-61.0,0
+MUS,Mauritius,Africa,Upper middle income,-20.3,57.58333,0
+MWI,Malawi,Africa,,-13.5,34.0,1
+MYS,Malaysia,Asia,Upper middle income,2.5,112.5,0
+MYT,Mayotte,Africa,,-12.83333,45.16667,0
+NAM,Namibia,Africa,Upper middle income,-22.0,17.0,0
+NCL,New Caledonia,Asia,High income,-21.5,165.5,0
+NER,Niger,Africa,,18.0,9.0,1
+NGA,Nigeria,Africa,Lower middle income,10.0,8.0,0
+NIC,Nicaragua,Americas,Lower middle income,13.0,-85.0,0
+NIU,Niue,Asia,,-19.03333,-169.86667,0
+NLD,Netherlands,Europe,High income,52.25,5.75,0
+NOR,Norway,Europe,High income,62.0,10.0,0
+NPL,Nepal,Asia,,28.0,84.0,1
+NRU,Nauru,Asia,Upper middle income,-0.517,166.933,0
+NZL,New Zealand,Asia,High income,-42.0,174.0,0
+OMN,Oman,Asia,High income,21.0,57.0,0
+PAK,Pakistan,Asia,Lower middle income,30.0,70.0,0
+PAN,Panama,Americas,High income,8.9936,-79.51973,0
+PER,Peru,Americas,Upper middle income,-10.0,-75.25,0
+PHL,Philippines,Asia,Lower middle income,13.0,122.0,0
+PLW,Palau,Asia,High income,7.503,134.621,0
+PNG,Papua New Guinea,Asia,Lower middle income,-6.0,147.0,0
+POL,Poland,Europe,High income,52.0,20.0,0
+PRK,North Korea,Asia,,40.0,127.0,0
+PRT,Portugal,Europe,High income,39.6945,-8.13057,0
+PRY,Paraguay,Americas,Upper middle income,-23.33333,-58.0,1
+PSE,Palestine,Asia,Lower middle income,31.92157,35.20329,0
+PYF,French Polynesia,Asia,High income,-15.0,-140.0,0
+QAT,Qatar,Asia,High income,25.27932,51.52245,0
+REU,Reunion,Africa,,-20.88231,55.4504,0
+ROU,Romania,Europe,Upper middle income,46.0,25.0,0
+RUS,Russia,Europe,Upper middle income,60.0,100.0,0
+RWA,Rwanda,Africa,,-2.0,30.0,1
+SAU,Saudi Arabia,Asia,High income,25.0,45.0,0
+SDN,Sudan,Africa,Lower middle income,16.0,30.0,0
+SEN,Senegal,Africa,Lower middle income,14.5,-14.25,0
+SGP,Singapore,Asia,High income,1.28967,103.85007,0
+SHN,Saint Helena,Africa,,-15.95,-5.7,0
+SLB,Solomon Islands,Asia,Lower middle income,-8.0,159.0,0
+SLE,Sierra Leone,Africa,,8.5,-11.5,0
+SLV,El Salvador,Americas,Lower middle income,13.83333,-88.91667,0
+SMR,San Marino,Europe,High income,43.93667,12.44639,1
+SOM,Somalia,Africa,,6.0,48.0,0
+SPM,Saint Pierre and Miquelon,Americas,,46.83333,-56.33333,0
+SRB,Serbia,Europe,Upper middle income,44.81892,20.45998,1
+SSD,South Sudan,Africa,,7.5,30.0,1
+STP,Sao Tome and Principe,Africa,Lower middle income,1.0,7.0,0
+SUR,Suriname,Americas,Upper middle income,4.0,-56.0,0
+SVK,Slovakia,Europe,High income,48.66667,19.5,1
+SVN,Slovenia,Europe,High income,46.08333,15.0,0
+SWE,Sweden,Europe,High income,62.0,15.0,0
+SWZ,Eswatini,Africa,Lower middle income,-26.5,31.5,1
+SXM,Sint Maarten (Dutch part),Americas,High income,18.04167,-63.06667,
+SYC,Seychelles,Africa,High income,-4.58333,55.66667,0
+SYR,Syria,Asia,,35.0,38.0,0
+TCA,Turks and Caicos Islands,Americas,High income,21.73333,-71.58333,0
+TCD,Chad,Africa,,15.0,19.0,1
+TGO,Togo,Africa,,8.66667,1.08333,0
+THA,Thailand,Asia,Upper middle income,15.5,101.0,0
+TJK,Tajikistan,Asia,,39.0,71.0,1
+TKM,Turkmenistan,Asia,Upper middle income,39.75,59.66667,1
+TLS,East Timor,Asia,Lower middle income,-8.83333,125.75,0
+TON,Tonga,Asia,Upper middle income,-20.0,-175.0,0
+TTO,Trinidad and Tobago,Americas,High income,11.0,-61.0,0
+TUN,Tunisia,Africa,Lower middle income,34.0,9.0,0
+TUR,Turkey,Europe,Upper middle income,39.0,35.0,0
+TUV,Tuvalu,Asia,Upper middle income,-8.51719,179.14478,0
+TWN,Taiwan,Asia,High income,24.0,121.0,0
+TZA,Tanzania,Africa,,-6.0,35.0,0
+UGA,Uganda,Africa,,1.25,32.5,1
+UKR,Ukraine,Europe,Lower middle income,49.0,32.0,0
+URY,Uruguay,Americas,High income,-33.0,-56.0,0
+USA,United States,Americas,High income,39.76,-98.5,0
+UZB,Uzbekistan,Asia,Lower middle income,41.66667,63.83333,1
+VAT,Vatican,Europe,,41.90236,12.45332,1
+VCT,Saint Vincent and the Grenadines,Americas,Upper middle income,13.08333,-61.2,0
+VEN,Venezuela,Americas,Upper middle income,8.0,-66.0,0
+VGB,British Virgin Islands,Americas,High income,18.5,-64.5,0
+VNM,Vietnam,Asia,Lower middle income,16.16667,107.83333,0
+VUT,Vanuatu,Asia,Lower middle income,-16.0,167.0,0
+WLF,Wallis and Futuna,Asia,,-13.3,-176.2,0
+WSM,Samoa,Asia,Upper middle income,-13.8,-172.13333,0
+YEM,Yemen,Asia,,15.5,47.5,0
+ZAF,South Africa,Africa,Upper middle income,-29.0,24.0,0
+ZMB,Zambia,Africa,Lower middle income,-14.33333,28.5,1
+ZWE,Zimbabwe,Africa,Lower middle income,-19.0,29.75,1

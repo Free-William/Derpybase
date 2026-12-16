@@ -1,0 +1,7 @@
+table,count_per_10k,make,code,reason
+fact_claim,6,outside_eligibility,HOLD-NO-ELIGIBILITY,service date in a month the member wasn't enrolled
+fact_claim,4,negative_allowed,HOLD-RANGE,a negative allowed amount on an original claim
+fact_claim,4,bad_dx,HOLD-UNKNOWN-CODE,a diagnosis code not in our code list
+fact_claim,3,paid_before_service,HOLD-ORDER,paid before the service happened
+fact_claim,5,duplicate,HOLD-DUPLICATE,the same member/service/day/amount sent twice under a new claim number
+dim_member,2,old_birth,HOLD-RANGE,a birth year that makes the member over 110

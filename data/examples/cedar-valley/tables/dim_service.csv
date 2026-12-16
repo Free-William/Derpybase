@@ -1,0 +1,14 @@
+service,label,claim_type,pos,pos_label,rev_code,about
+pcp,Primary care visit,professional,11,Office,,office visit with the member's own doctor
+wellness,Preventive visit,professional,11,Office,,yearly checkup; dx Z00
+specialist,Specialist visit,professional,11,Office,,
+tele,Telehealth visit,professional,10,Telehealth in home,,
+bh,Behavioral health visit,professional,11,Office,,counseling; boosted by depression
+urgent,Urgent care visit,professional,20,Urgent care facility,,
+ed,Emergency department visit,institutional,23,Emergency room,0450,
+ip,Hospital stay,institutional,21,Inpatient hospital,0110,an inpatient admission
+op_surg,Outpatient surgery,institutional,22,Outpatient hospital,0360,
+imaging,Imaging,professional,22,Outpatient hospital,,
+lab,Lab test,professional,81,Independent laboratory,,
+lab_a1c,HbA1c test,professional,81,Independent laboratory,,the diabetes test quality measures count
+lab_kidney,Kidney function test,professional,81,Independent laboratory,,

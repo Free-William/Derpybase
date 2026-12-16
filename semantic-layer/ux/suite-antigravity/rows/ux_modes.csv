@@ -1,0 +1,3 @@
+mode,label,tagline,panel_style,shelf_style,canvas_drop_default,flow_wires_default,idle_rail_px,default_theme,inspiration,about
+atelier_rail,Atelier Rail,Minimal 44px right icon spine opening calm slide-over drawers,slide_drawer,compact_drawer,on_drag,false,44,paper_studio,Monument Valley + Civilization VI + Figma,Visualization owns 80%+ of the viewport; tools stay tucked as a slim right icon rail until clicked.
+kinetic_deck,Kinetic Command Deck,Floating right HUD chips + spatial canvas drop zones + live flow wires,floating_chips,inline_hud_pills,always_on_drag,true,188,phosphor_arcade,Factorio + Hades + Balatro,Tactile game-HUD shelf pills along the right margin with magnetic axis drop targets and live SVG flow lines.

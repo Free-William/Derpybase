@@ -1,0 +1,46 @@
+hour_slot,transit_line,day_band,riders_k,on_time_pct,headway_min,slot_label
+06:00,Blue Express,Morning Peak,18,95.0,10.1,Blue Express @ 06:00
+08:00,Blue Express,Morning Peak,86,85.5,4.6,Blue Express @ 08:00
+10:00,Blue Express,Midday,42,91.6,8.1,Blue Express @ 10:00
+12:00,Blue Express,Midday,39,92.0,8.4,Blue Express @ 12:00
+14:00,Blue Express,Midday,44,91.3,8.0,Blue Express @ 14:00
+16:00,Blue Express,Evening Peak,68,88.0,6.1,Blue Express @ 16:00
+18:00,Blue Express,Evening Peak,92,84.6,4.1,Blue Express @ 18:00
+20:00,Blue Express,Night,41,91.8,8.2,Blue Express @ 20:00
+22:00,Blue Express,Night,19,94.8,10.0,Blue Express @ 22:00
+06:00,Red Orbital,Morning Peak,14,94.9,10.4,Red Orbital @ 06:00
+08:00,Red Orbital,Morning Peak,71,87.0,5.8,Red Orbital @ 08:00
+10:00,Red Orbital,Midday,48,90.2,7.7,Red Orbital @ 10:00
+12:00,Red Orbital,Midday,52,89.6,7.3,Red Orbital @ 12:00
+14:00,Red Orbital,Midday,55,89.2,7.1,Red Orbital @ 14:00
+16:00,Red Orbital,Evening Peak,64,87.9,6.4,Red Orbital @ 16:00
+18:00,Red Orbital,Evening Peak,78,86.0,5.3,Red Orbital @ 18:00
+20:00,Red Orbital,Night,49,90.0,7.6,Red Orbital @ 20:00
+22:00,Red Orbital,Night,26,93.3,9.4,Red Orbital @ 22:00
+06:00,Green Harbor,Morning Peak,11,94.8,10.6,Green Harbor @ 06:00
+08:00,Green Harbor,Morning Peak,52,89.0,7.3,Green Harbor @ 08:00
+10:00,Green Harbor,Midday,38,91.0,8.5,Green Harbor @ 10:00
+12:00,Green Harbor,Midday,49,89.4,7.6,Green Harbor @ 12:00
+14:00,Green Harbor,Midday,58,88.2,6.9,Green Harbor @ 14:00
+16:00,Green Harbor,Evening Peak,63,87.5,6.5,Green Harbor @ 16:00
+18:00,Green Harbor,Evening Peak,66,87.1,6.2,Green Harbor @ 18:00
+20:00,Green Harbor,Night,52,89.0,7.3,Green Harbor @ 20:00
+22:00,Green Harbor,Night,31,92.0,9.0,Green Harbor @ 22:00
+06:00,Amber Crosstown,Morning Peak,16,93.5,10.2,Amber Crosstown @ 06:00
+08:00,Amber Crosstown,Morning Peak,68,86.2,6.1,Amber Crosstown @ 08:00
+10:00,Amber Crosstown,Midday,45,89.4,7.9,Amber Crosstown @ 10:00
+12:00,Amber Crosstown,Midday,47,89.1,7.7,Amber Crosstown @ 12:00
+14:00,Amber Crosstown,Midday,49,88.8,7.6,Amber Crosstown @ 14:00
+16:00,Amber Crosstown,Evening Peak,61,87.2,6.6,Amber Crosstown @ 16:00
+18:00,Amber Crosstown,Evening Peak,74,85.3,5.6,Amber Crosstown @ 18:00
+20:00,Amber Crosstown,Night,38,90.4,8.5,Amber Crosstown @ 20:00
+22:00,Amber Crosstown,Night,17,93.3,10.1,Amber Crosstown @ 22:00
+06:00,Silver Airport,Morning Peak,29,91.0,9.2,Silver Airport @ 06:00
+08:00,Silver Airport,Morning Peak,54,87.5,7.2,Silver Airport @ 08:00
+10:00,Silver Airport,Midday,61,86.6,6.6,Silver Airport @ 10:00
+12:00,Silver Airport,Midday,58,87.0,6.9,Silver Airport @ 12:00
+14:00,Silver Airport,Midday,63,86.3,6.5,Silver Airport @ 14:00
+16:00,Silver Airport,Evening Peak,66,85.9,6.2,Silver Airport @ 16:00
+18:00,Silver Airport,Evening Peak,60,86.7,6.7,Silver Airport @ 18:00
+20:00,Silver Airport,Night,48,88.4,7.7,Silver Airport @ 20:00
+22:00,Silver Airport,Night,34,90.3,8.8,Silver Airport @ 22:00

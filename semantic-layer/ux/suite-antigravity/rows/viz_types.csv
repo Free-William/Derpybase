@@ -1,0 +1,15 @@
+viz,label,category,icon,required_kinds,optional_kinds,supports_layer2,inspiration,summary
+bar,Ranked Bar,Comparison,▊,dim+measure,"color:dim|measure,layer2:measure,facet:dim",yes,Tableau Public & Power BI core comparison,Ranked horizontal or vertical bars with optional Layer 2 benchmark line.
+lollipop,Lollipop Plot,Comparison,─●,dim+measure,"color:dim,layer2:measure",yes,r/dataisbeautiful clean editorial rankings,Low-ink stem-and-dot ranking that highlights exact values without heavy bar fill.
+line,Multi-Series Line,Trend,∿,time+measure,"color:dim,layer2:measure",yes,Our World in Data / Tableau Public time stories,Clean multi-series trend lines with interactive hover callouts and Layer 2 target band.
+area_stream,Stacked Area / Stream,Trend,⛰,time+dim+measure,color:dim,no,r/dataisbeautiful energy & music streamgraphs,Stacked composition over time showing how category shares evolve together.
+dual_combo,Dual-Layer Bar + Line,Multi-Layer,▊∿,time+measure+measure,"dim:dim,layer2:measure",yes,Power BI executive revenue + margin combo,Primary measure as bars on the left axis with a Layer 2 trend line on the right axis.
+scatter,Scatter & Trendline,Relationship,⁘,measure+measure,"color:dim,size:measure,label:label",yes,Gapminder / Tableau Public quadrant analysis,"Bubble scatter plot with OLS trendline, quadrant medians, and direct hover inspection."
+heatmap,Matrix Heatmap,Distribution,▦,dim+dim+measure,time:time,no,r/dataisbeautiful transit & climate rhythm matrices,Dense 2D tile matrix encoding intensity by perceptually uniform color and crisp cell labels.
+treemap,Hierarchical Treemap,Hierarchy,◫,parent+measure,"color:dim,label:label",no,Tableau Public budget & taxonomy treemaps,Space-filling squarified rectangles sized by measure and grouped by parent lineage.
+sunburst,Radial Sunburst,Hierarchy,◎,parent+measure,"color:dim,label:label",no,r/dataisbeautiful tree-of-life & clade rings,Concentric hierarchy rings revealing parent-child proportions at a glance.
+sankey,Flow / Sankey,Flow,⥤,dim+dim+measure,parent:parent,no,r/dataisbeautiful personal finance & cohort flows,Weighted curved ribbons tracing volume from source dimension to destination outcome.
+geo_hex,Geo Hex Cartogram,Geographic,⬡,geo+measure,"color:dim,label:label",no,r/dataisbeautiful & NPR equal-area US/World hex maps,Offline-ready equal-area hex tile map preventing tiny states or regions from vanishing.
+waterfall,Waterfall Bridge,Financial,▙,dim+measure,"time:time,layer2:measure",yes,Power BI CFO variance & ARR bridge charts,"Running cumulative bridge distinguishing positive drivers, headwinds, and ending totals."
+slopegraph,Period Slopegraph,Change,⤢,dim+time+measure,color:dim,no,Tufte / Tableau Public before-and-after slope charts,Direct start-to-end slope lines emphasizing rank shifts and net change across periods.
+small_multiples,Small Multiples Grid,Facets,⊞,dim+time+measure,"color:dim,layer2:measure",yes,Tableau Public & NYT trellis trend grids,Shared-scale trellis of spark-charts letting every subgroup speak without line spaghetti.

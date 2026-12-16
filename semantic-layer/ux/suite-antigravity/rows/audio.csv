@@ -1,0 +1,9 @@
+cue,wave,freq_hz,freq_end_hz,duration_ms,gain,caption
+hover,sine,520,560,28,0.025,Soft hover tick
+drag_start,triangle,340,480,65,0.05,Picked up field
+drop_snap,triangle,440,660,95,0.065,Field snapped into shelf
+drop_refuse,sawtooth,210,140,120,0.05,Drop refused
+filter,sine,580,460,70,0.045,Filter toggled
+undo,sine,480,330,85,0.05,Step undone
+view_switch,triangle,392,587,90,0.05,View changed
+rescue,sine,523,784,140,0.07,Clean UX restored

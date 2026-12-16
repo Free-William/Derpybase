@@ -11,7 +11,7 @@
    and back (toState), so it can be read like everything else. Load after rows.js, before everything else. */
 (function () {
   'use strict';
-  var T0 = Date.now(), SRC = window.SUITE_OBJECTS || { rows: [], codes: {} }, R = window.SUITE_ROWS = window.SUITE_ROWS || {};
+  var T0 = Date.now(), DRAWN = {}, SRC = window.SUITE_OBJECTS || { rows: [], codes: {} }, R = window.SUITE_ROWS = window.SUITE_ROWS || {};
   var CODES = SRC.codes || {};
 
   function Index(rows, base) {   /* base: another index whose relationship kinds this one uses (a person's rows use the pack's) */
@@ -121,22 +121,7 @@
   }
   var SP = {}; X.order.forEach(function (e) { if (e.indexOf('spinoff:') === 0) SP[e.slice(8)] = Spinoff(e); });
 
-  /* ---- behaviours come with the kind: holder tokens reached through kinds ---- */
-  function tokens(k, seen, I) {
-    I = I || X; seen = seen || {}; if (seen[k]) return []; seen[k] = 1;
-    var t = I.one(k, 'holder'); if (t) return [t];
-    var out = [], kids = I.order.filter(function (e) { return e.indexOf('kind:') === 0 && I.all(e, 'isa').indexOf(k) >= 0; });
-    kids.forEach(function (c) { tokens(c, seen, I).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); }); }); return out;
-  }
-  function holders(I) {   /* I: any index of objects (default: what ships); a kind's behaviours reach every kind below it */
-    I = I || X; var out = [];
-    I.order.forEach(function (b) {
-      if (b.indexOf('behavior:') !== 0) return; var got = [];
-      I.all(b, 'on').forEach(function (k) { tokens(k, null, I).forEach(function (t) { if (got.indexOf(t) < 0) got.push(t); }); });
-      got.forEach(function (t) { out.push({ behavior: b.slice(9), holder: t }); });
-    });
-    return out;
-  }
+  /* ---- behaviours come with the kind ---- */
   var ON = null;
   function onIndex() { if (ON) return ON; ON = {}; X.order.forEach(function (b) { if (b.indexOf('behavior:') === 0) X.all(b, 'on').forEach(function (k) { (ON[k] = ON[k] || []).push(b); }); }); return ON; }
   /* every behaviour an object has, and where it comes from: its own kind (supplied) or a parent kind (inherited) */
@@ -145,12 +130,14 @@
     ks.forEach(function (kk, i) { (on[kk] || []).forEach(function (b) { out.push({ behavior: b, from: kk, origin: i ? 'inherited' : 'supplied' }); }); });
     return out;
   }
-  /* how many behaviour reaches are listed per holder, and how many come through a kind (the brief's measure) */
-  function reach() {
-    var listed = 0, viaParent = 0, pairs = 0;
-    X.order.forEach(function (b) { if (b.indexOf('behavior:') !== 0) return; X.all(b, 'on').forEach(function (k) { listed++; var t = X.one(k, 'holder') ? 1 : tokens(k).length; pairs += t; if (!X.one(k, 'holder')) viaParent += t; }); });
-    return { onRows: listed, holderPairs: pairs, reachedThroughAbstractKinds: viaParent };
-  }
+  var HAS = {};   /* the behaviours a kind has, its own and its parents' (cached: kinds do not change while the page runs) */
+  function has(k, b) { if (!HAS[k]) { HAS[k] = {}; behaviors(k).forEach(function (x) { HAS[k][x.behavior] = 1; }); } return !!HAS[k][b]; }
+
+  /* ---- an object read directly: the objects of a kind, and one object's rows as a record ---- */
+  function of(kind, I) { I = I || X; var p = kind + ':'; return I.order.filter(function (e) { return e.indexOf(p) === 0; }); }
+  function rec(e, I) { I = I || X; var o = { id: e.slice(e.indexOf(':') + 1), e: e }; (I.by[e] || []).forEach(function (r) { if (!(r[1] in o)) o[r[1]] = r[2]; }); return o; }
+  /* what a click lands on is an object of the kind whose surface row names it (kind:mark has surface mark) */
+  var SURFACE = {}; of('kind').forEach(function (k) { var t = X.one(k, 'surface'); if (t) SURFACE[t] = k; });
 
   /* ---- page state as objects: the view, its sheets and dashboard, what is drawn on it, the board ---- */
   var STATE_KIND = { 'ext.dash': 'dashboard', 'ext.dash.sheets': 'sheet', 'ext.ov': 'state', 'ext.ov.list': 'fn', 'ext.board': 'state', 'ext.board.pieces': 'piece' };
@@ -202,11 +189,11 @@
   }
 
   /* the tables the rest of the suite reads, drawn now */
-  Object.keys(SP).forEach(function (n) { R[n] = SP[n].project(X); });
-  R.holders = holders();
+  /* drawn when first read, so a table no code reads any more is never drawn */
+  Object.keys(SP).forEach(function (n) { var v; Object.defineProperty(R, n, { configurable: true, enumerable: true, get: function () { DRAWN[n] = 1; return v || (v = SP[n].project(X)); }, set: function (x) { v = x; } }); });
 
   window.SUITE_OBJ = { X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
-    chain: chain, SP: SP, resolver: resolver, holders: holders, behaviors: behaviors, reach: reach, ofState: ofState, toState: toState,
+    chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState,
     graph: graph, label: function (e) { return X.one(e, 'label') || X.one(e, 'text') || e.split(':').slice(1).join(':').split('/').pop(); },
     glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };
   window.SUITE_OBJ.ms = Date.now() - T0;   /* what drawing every table from the objects costs at load */

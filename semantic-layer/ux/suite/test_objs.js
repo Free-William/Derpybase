@@ -10,7 +10,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   // OBJS-01: every table the code read from a per-feature file at master c7252f3 is drawn back from the objects
   const cmp = await p.evaluate(B => {
     const R = SUITE.R, SP = SUITE_OBJ.SP, unordered = { field_meta: 1, direct: 1, selection: 1, holders: 1 }, out = { diff: [], tables: 0, rows: 0, known: [] };
-    for (const t of Object.keys(B)) {
+    for (const t of Object.keys(B).filter(t => t !== 'holders')) {   /* level two: no holder table at all; OBJS-05 checks what it said */
       const a = B[t], b = R[t]; out.tables++; if (!b) { out.diff.push(t + ' missing'); continue; }
       const keys = [...new Set(a.flatMap(r => Object.keys(r)))].filter(k => k !== 'null');
       const norm = rows => rows.map(r => JSON.stringify(keys.map(k => [k, r[k] == null ? '' : String(r[k])])));
@@ -26,7 +26,7 @@ module.exports = async function (p, ok, go, settle, errs) {
     }
     return out;
   }, before);
-  ok(cmp.diff.length === 0 && cmp.tables === 50 && cmp.known.length === 1, 'OBJS-01 all ' + cmp.tables + ' tables the code read at master (' + cmp.rows + ' rows) are drawn back from the objects, equal row for row (leaving out the two behaviours and the menu item this fork adds); the one difference is the dsswitch about, which the old file cut at an unquoted comma' + (cmp.diff.length ? ': ' + cmp.diff.slice(0, 6).join(', ') : ''));
+  ok(cmp.diff.length === 0 && cmp.tables === 49 && cmp.known.length === 1, 'OBJS-01 all ' + cmp.tables + ' tables (besides holders) the code read at master (' + cmp.rows + ' rows) are drawn back from the objects, equal row for row (leaving out the two behaviours and the menu item this fork adds); the one difference is the dsswitch about, which the old file cut at an unquoted comma' + (cmp.diff.length ? ': ' + cmp.diff.slice(0, 6).join(', ') : ''));
 
   // OBJS-02: the objects passed the gate and the kernel, and every attribute has a dictionary entry
   const rc = await p.evaluate(() => { const X = SUITE_OBJ.X, rc = SUITE_OBJ.receipt, terms = new Set(X.order.filter(e => e.startsWith('term:')).map(e => e.slice(5)));
@@ -48,16 +48,24 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(left.length === 0 && fs.existsSync(path.join(__dirname, 'rows', 'objects.csv')) && recipes.filter(r => r[1] === 'convert').length === 27,
     'OBJS-04 the ' + gone.length + ' per-feature files are converted into rows/objects.csv and deleted; ' + recipes.filter(r => r[1] === 'wide').length + ' vocabularies stay wide on purpose and ' + recipes.filter(r => r[1] === 'intake').length + ' exports are intake, each read through a spin-off backwards' + (left.length ? ' still there: ' + left : ''));
 
-  // OBJS-05: behaviours come with kinds: the holders the menus use are worked out from on rows and isa
-  const hb = await p.evaluate(B => { const a = new Set(B.holders.map(h => h.behavior + '|' + h.holder)), now = SUITE.R.holders.map(h => h.behavior + '|' + h.holder).filter(x => !/^(objects|objof)\|/.test(x));
-    return { same: now.length === a.size && now.every(x => a.has(x)), reach: SUITE_OBJ.reach(), live: JSON.stringify(SUITE.R.holders) === JSON.stringify(SUITE_OBJ.holders()) }; }, before);
-  ok(hb.same && hb.live && hb.reach.onRows < hb.reach.holderPairs, 'OBJS-05 the menus\' behaviour holders are worked out from ' + hb.reach.onRows + ' on rows to kinds through isa (' + hb.reach.holderPairs + ' holder pairs, ' + hb.reach.reachedThroughAbstractKinds + ' of them through piece, view, point and derived), the same pairs holders.csv listed one by one');
+  // OBJS-05: behaviours come with kinds: what holders.csv listed one pair at a time, each kind now has through on rows and isa, with no holder table
+  const hb = await p.evaluate(B => { const O = SUITE_OBJ, onRows = O.X.rows.filter(r => r[1] === 'on' && r[0].startsWith('behavior:')).length;
+    /* the old menus gave an object of each kind the behaviours of these holder tokens */
+    const TOK = { 'kind:field': ['data'], 'kind:folder': ['group'], 'kind:fn': ['fn:*'], 'kind:setmark': ['sem:setmark'] };
+    ['calc', 'set', 'bin', 'group'].forEach(t => { TOK['kind:' + t] = ['data', 'data:' + t]; }); ['smooth', 'cluster'].forEach(t => { TOK['kind:' + t] = ['fn:*', 'fn:' + t]; });
+    Object.keys(O.surface).forEach(s => { TOK[O.surface[s]] = ['shape:' + s]; });
+    const diff = [], pairs = Object.keys(TOK).map(k => { const want = new Set(B.holders.filter(h => TOK[k].includes(h.holder.trim())).map(h => h.behavior));
+      const got = new Set(O.behaviors(k).map(x => x.behavior.slice(9)).filter(b => !/^(objects|objof)$/.test(b)));
+      if (want.size !== got.size || [...want].some(b => !got.has(b))) diff.push(k + ' ' + [...want].filter(b => !got.has(b)).concat([...got].filter(b => !want.has(b)).map(b => '+' + b)).slice(0, 4).join(','));
+      return got.size; }).reduce((s, n) => s + n, 0);
+    return { diff, kinds: Object.keys(TOK).length, onRows, pairs, holder: O.X.rows.filter(r => r[1] === 'holder').length, R: 'holders' in SUITE.R }; }, before);
+  ok(hb.diff.length === 0 && hb.holder === 0 && !hb.R && hb.onRows < hb.pairs, 'OBJS-05 every one of ' + hb.kinds + ' kinds the menus open has exactly the behaviours holders.csv gave it, from ' + hb.onRows + ' on rows through isa (' + hb.pairs + ' kind-behaviour pairs); no holder table or holder token is left' + (hb.diff.length ? ': ' + hb.diff.join(' | ') : ''));
 
   // OBJS-06: a calculation has its own kind's behaviours and inherits every behaviour of its parents; a new one on a parent reaches every child
   const inh = await p.evaluate(() => { const O = SUITE_OBJ, bs = O.behaviors('calc:world/gdp_total'), field = O.X.order.filter(b => b.startsWith('behavior:') && O.X.all(b, 'on').includes('kind:field'));
-    const rows = O.X.rows.concat([['behavior:objects', 'on', 'kind:derived']]), I = O.Index(rows), toks = O.holders(I).filter(h => h.behavior === 'objects').map(h => h.holder).sort();
-    return { own: bs.filter(b => b.origin === 'supplied' && b.from === 'kind:calc').length, inh: bs.filter(b => b.origin === 'inherited').length, allField: field.every(b => bs.some(x => x.behavior === b && x.origin === 'inherited' && x.from === 'kind:field')), toks }; });
-  ok(inh.own > 0 && inh.allField && inh.toks.join() === 'data:bin,data:calc,data:group,data:set,shape:canvas', 'OBJS-06 a calculation has ' + inh.own + ' behaviours from its own kind and inherits ' + inh.inh + ' (every one on kind:field, marked inherited); one on row added to kind:derived reaches calc, set, bin and group at once (' + inh.toks.join(', ') + ')');
+    const below = O.of('kind').filter(k => O.ancestors(k).includes('kind:derived')).sort();
+    return { own: bs.filter(b => b.origin === 'supplied' && b.from === 'kind:calc').length, inh: bs.filter(b => b.origin === 'inherited').length, allField: field.every(b => bs.some(x => x.behavior === b && x.origin === 'inherited' && x.from === 'kind:field')), toks: below }; });
+  ok(inh.own > 0 && inh.allField && inh.toks.join() === 'kind:bin,kind:calc,kind:group,kind:set', 'OBJS-06 a calculation has ' + inh.own + ' behaviours from its own kind and inherits ' + inh.inh + ' (every one on kind:field, marked inherited); one on row on kind:derived reaches ' + inh.toks.join(', ') + ' at once');
 
   // OBJS-07: what a person makes is kept as object rows (the spin-off read backwards), and drawn back the same way
   const pm = await p.evaluate(() => { const S = SUITE_SEM; localStorage.removeItem('suite.custom.world'); SUITE_FIELDS.save && 0;
@@ -115,6 +123,19 @@ module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=world&viz=bar');
   const mn = await p.evaluate(() => ({ canvas: SUITE_ACTIONS.items('canvas', {}).some(i => i.id === 'objects'), calc: SUITE_ACTIONS.items('field', { field: 'gdp_total' }).some(i => i.id === 'objof') }));
   ok(mn.canvas && mn.calc, 'OBJS-13 the canvas\'s list offers Every object (on kind:canvas) and a calculation\'s list offers it as an object (on kind:field, inherited)');
+  // ---- level two: the engine reads objects directly ----
+  const SRC = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), MS = require(path.join(__dirname, '..', '..', '..', 'proposals', 'objects-spec', 'menus_snapshot.js'));
+  // OBJS2-01: the menus read behaviour objects and kinds, not projected tables
+  const menuReads = ['actions.js', 'quick.js', 'select.js'].map(f => [f, (SRC(f).match(/\bR\.(behaviors|holders|likely|needs|direct|selection)\b/g) || [])]).filter(x => x[1].length);
+  await go('?ds=world&viz=bar');
+  const drawn = await p.evaluate(() => { const AC = SUITE_ACTIONS, mk = document.querySelector('#view .mk'); AC.items('canvas', {}, true); AC.items('field', { field: 'region' }, true); if (mk) AC.items('mark', { info: mk.__info, node: mk }, true); return Object.keys(SUITE_OBJ.drawn); });
+  const notDrawn = ['behaviors', 'likely', 'needs', 'direct', 'selection'].filter(t => !drawn.includes(t));
+  ok(menuReads.length === 0 && notDrawn.length === 5, 'OBJS2-01 the menus (actions.js items, quick.js, select.js) read behaviour objects through their kinds: no R.behaviors, R.holders, R.likely, R.needs, R.direct or R.selection read is left, and opening menus draws none of those tables (' + drawn.length + ' tables drawn: ' + drawn.join(', ') + ')' + (menuReads.length ? ' still: ' + JSON.stringify(menuReads) : ''));
+  // OBJS2-02: every menu of a sample of objects is the same as before the change, item for item (label, group, score, order, greyed with its reason)
+  const want = JSON.parse(SRC(path.join('..', '..', '..', 'proposals', 'objects-spec', 'menus_before.json'))), got = MS.digest(await MS.collect(p, settle));
+  const mdiff = Object.keys(want).filter(k => want[k] !== got[k]);
+  ok(mdiff.length === 0 && Object.keys(got).length === Object.keys(want).length, 'OBJS2-02 all ' + Object.keys(want).length + ' menus of the sample (every field, shelf, canvas and top menu in Use and Edit, marks, a live function, on 2 views of each dataset) are the same as before level two, item for item' + (mdiff.length ? ': ' + mdiff.slice(0, 5).join(', ') : ''));
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

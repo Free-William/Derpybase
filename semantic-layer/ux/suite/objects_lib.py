@@ -276,37 +276,6 @@ def spinoffs(O):
     return {e.split(':', 1)[1]: Spinoff(O, e) for e in O.order if e.startswith('spinoff:')}
 
 
-# ---- holders: behaviours reach the old holder tokens through kinds ------------------------------------------
-def holder_tokens(O, k, seen=None):
-    """A kind with its own holder token is a holder; an abstract kind reaches its children's tokens (inheritance)."""
-    seen = seen if seen is not None else set()
-    if k in seen:
-        return []
-    seen.add(k)
-    t = O.one(k, 'holder')
-    if t:
-        return [t]
-    out = []
-    for c in O.children(k):
-        for x in holder_tokens(O, c, seen):
-            if x not in out:
-                out.append(x)
-    return out
-
-
-def holders(O):
-    out = []
-    for e in O.order:
-        if e.startswith('behavior:'):
-            got = []
-            for k in O.all(e, 'on'):
-                for t in holder_tokens(O, k):
-                    if t not in got:
-                        got.append(t)
-            out += [{'behavior': e[9:], 'holder': t} for t in got]
-    return out
-
-
 def effective_behaviors(O, e):
     """Every behaviour an object (or a kind) has, and where it comes from: its own kind, or a parent kind."""
     k = e if e.startswith('kind:') else kind_of(e)

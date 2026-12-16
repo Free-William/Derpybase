@@ -1,6 +1,6 @@
 """Before and after numbers for the objects-spec fork: the suite at master c7252f3 against the working tree.
 
-    python proposals/objects-spec/measure.py        (from the repository root; prints a Markdown table)
+    python proposals/objects-spec/measure.py [base]   (from the repository root; prints a Markdown table; base defaults to master c7252f3)
 """
 import csv
 import io
@@ -10,7 +10,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SUITE = 'semantic-layer/ux/suite'
-BASE = 'c7252f3'
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'c7252f3'
 
 
 def git(*a):
@@ -59,23 +59,33 @@ def stats(rows_files, read, js_files, py_files, rowsjs):
     return out
 
 
+def reads(read, js_files):
+    """How app code reads the projected tables: distinct R.<table> names and the places that read one."""
+    import re
+    js = [p for p in js_files if not os.path.basename(p).startswith(('test_', 'record_', 'smoke')) and not p.endswith(('rows.js', 'objects.js'))]
+    sites = [m for p in js for m in re.findall(r'\bR\.([a-z_]+)\b', read(p))]
+    return len(set(sites)), len(sites)
+
+
 def main():
     b_rows = files_before('rows', '.csv')
     b = stats(b_rows, text_before, files_before('', '.js'), files_before('', '.py'), SUITE + '/rows.js')
     n_rows = files_now('rows', '.csv')
     n = stats(n_rows, text_now, files_now('', '.js'), files_now('', '.py'), SUITE + '/rows.js')
-    hold = list(csv.DictReader(io.StringIO(text_before(SUITE + '/rows/holders.csv'))))
-    b['behaviour holder rows (listed one per holder)'] = len(hold)
+    try:
+        b['behaviour holder rows (listed one per holder)'] = len(list(csv.DictReader(io.StringIO(text_before(SUITE + '/rows/holders.csv')))))
+    except subprocess.CalledProcessError:
+        b['behaviour holder rows (listed one per holder)'] = 0
     sys.path.insert(0, os.path.join(ROOT, SUITE))
     import objects_lib as L
     O = L.Objects(L.read_tall(os.path.join(ROOT, SUITE, 'rows', 'objects.csv')))
     on = [(e, k) for e in O.order if e.startswith('behavior:') for k in O.all(e, 'on')]
-    abstract = [(e, k) for e, k in on if not O.one(k, 'holder')]
-    n['behaviour holder rows (listed one per holder)'] = len(on) - len(abstract)
-    n['behaviour on rows to abstract kinds'] = len(abstract)
-    n['holder pairs those reach'] = sum(len(L.holder_tokens(O, k)) for _, k in abstract)
+    n['behaviour holder rows (listed one per holder)'] = 0
+    n['behaviour on rows (to kinds; isa carries them down)'] = len(on)
     calc = L.effective_behaviors(O, 'calc:world/gdp_total')
     n['a calculation: behaviours from its kind / inherited'] = '%d / %d' % (sum(1 for x in calc if x[2] == 'supplied'), sum(1 for x in calc if x[2] == 'inherited'))
+    b['projected tables app code reads (distinct / sites)'] = '%d / %d' % reads(text_before, files_before('', '.js'))
+    n['projected tables app code reads (distinct / sites)'] = '%d / %d' % reads(text_now, files_now('', '.js'))
     print('| measure | before (%s) | after |' % BASE)
     print('|---|---|---|')
     for k in list(b) + [k for k in n if k not in b]:

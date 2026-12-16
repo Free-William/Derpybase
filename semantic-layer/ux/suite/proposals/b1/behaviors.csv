@@ -1,0 +1,27 @@
+id,mode,group,label,when,do,weight,derpish,about,why
+obj_grid,edit,Grid,Show or hide grid,obj_board,obj_grid,20,,Check spacing without changing where pieces land.,"Lucidchart — Separate grid visibility, grid spacing and the two snap targets."
+obj_pitch,edit,Grid,Set grid size…,obj_board,obj_pitch,20,,Match the grid to the scale of the drawing.,"Lucidchart — Separate grid visibility, grid spacing and the two snap targets."
+obj_snapgrid,edit,Grid,Toggle snap to grid,obj_board,obj_snapgrid,20,,Land pieces on a regular step even with the grid hidden.,"Lucidchart — Separate grid visibility, grid spacing and the two snap targets."
+obj_snapobject,edit,Grid,Toggle snap to objects,obj_board,obj_snapobject,20,,Line up edges and centres even between grid lines.,"Lucidchart — Separate grid visibility, grid spacing and the two snap targets."
+obj_align,edit,Arrange,Align to this piece…,obj_piece&obj_pair&obj_movable,obj_align,35,,"Choose left, centre, right, top, middle or bottom. Keep this piece still.",Lucidchart — Keep a chosen reference steady when sizes differ.
+obj_distribute,edit,Arrange,Space evenly…,obj_piece&obj_three&obj_movable,obj_distribute,30,,Choose across or down. Keep the two outer pieces fixed.,Lucidchart — Fix irregular gaps without moving the whole run.
+obj_tidy,edit,Arrange,Tidy into rows and columns,obj_piece&obj_pair&obj_movable,obj_tidy,20,,Preview a regular arrangement before moving the selection.,Figma — Recover a pattern from roughly placed pieces.
+obj_gap,edit,Arrange,Set gap…,obj_piece&obj_regular&obj_movable,obj_gap,20,,Change the gap along a row or column while keeping its order.,Figma — Tune repeated spacing in one operation.
+obj_swap,edit,Arrange,Swap places…,obj_piece&obj_regular&obj_movable,obj_swap,20,,Trade places with another piece in the arrangement. Keep links attached to their pieces.,Figma — Reorder a sequence without rebuilding the spacing.
+obj_lock,edit,Arrange,Lock size and position,obj_piece&obj_unlocked,obj_lock,20,,Keep the piece in place while allowing content edits.,Lucidchart — Prevent layout accidents without freezing text.
+obj_unlock,edit,Arrange,Unlock size and position,obj_piece&obj_locked,obj_unlock,40,,Allow this piece to move and resize again.,Lucidchart — Give the owner a direct way back.
+obj_group,edit,Group,Group selected pieces,obj_drawing&obj_pair&obj_movable,obj_group,32,,Move selected pieces and their selected lines as one unit. Keep field folders intact.,draw.io — Keep a diagram fragment together across moves.
+obj_ungroup,edit,Group,Ungroup layout pieces,obj_piece&obj_bundle&obj_movable,obj_ungroup,32,,Release one level in place. Keep nested groups and field folders.,draw.io — Recover individual pieces without redrawing the diagram.
+obj_dock,edit,Group,Add to container…,obj_piece&obj_free&obj_target,obj_dock,20,,Move with the chosen container. Reject cycles and locked destinations.,Visio — Preserve membership when moving a panel.
+obj_release,edit,Group,Remove from container,obj_piece&obj_member&obj_open,obj_release,20,,Keep the piece in place as it leaves the container.,Visio — Let a piece leave without deleting it.
+obj_seal,edit,Group,Lock container membership,obj_piece&obj_container&obj_open,obj_seal,20,,Block additions and removals while allowing the container to move.,Visio — Protect the set of pieces separately from its position.
+obj_unseal,edit,Group,Unlock container membership,obj_piece&obj_container&obj_sealed,obj_unseal,20,,Allow additions and removals again.,Visio — Make membership changes reversible.
+obj_next,edit,Connection,Duplicate and connect…,obj_piece&obj_writable,obj_next,20,,Choose a direction and create a linked copy of this piece.,draw.io — Extend a flow in one step without copying source records.
+obj_fixed,edit,Connection,Attach end to a point…,obj_writable&obj_endpoint,obj_fixed,20,,Choose a port that stays fixed on its piece when it moves.,Visio — Keep an input or output on its intended side.
+obj_float,edit,Connection,Attach end to whole piece…,obj_writable&obj_endpoint,obj_float,20,,Let the endpoint find a convenient side as pieces move.,Visio — Avoid long detours after rearranging pieces.
+obj_bend,edit,Connection,Add bend…,obj_writable&obj_route,obj_bend,20,,Place a waypoint without moving either end.,draw.io — Route a line around labels and other obstacles.
+obj_straighten,edit,Connection,Clear bends,obj_writable&obj_bends,obj_straighten,20,,Remove manual waypoints and route again between the same ends.,draw.io — Recover after a layout change.
+obj_reverse,edit,Connection,Reverse drawn flow,obj_writable&obj_manual,obj_reverse,20,,Swap ends and their end labels together. Leave inferred relationships intact.,draw.io — Keep endpoint descriptions with their pieces.
+obj_insert,edit,Connection,Insert a step…,obj_writable&obj_manual,obj_insert,20,,Replace the drawn line with two directed lines through a new piece in one undoable change.,Miro — Make room for a missing step in an existing flow.
+obj_caption,edit,Connection,Label this line…,obj_writable&obj_route,obj_caption,20,,Place a display label along the path. Keep source names intact.,Miro — Explain what travels along a connection.
+obj_jump,edit,Connection,Toggle line jumps,obj_writable&obj_crossing,obj_jump,20,,Mark crossings on straight or right-angle paths without joining them.,Miro — Distinguish a crossing from a junction.

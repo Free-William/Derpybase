@@ -610,6 +610,24 @@ class Link(unittest.TestCase):
         self.assertNotIn("skipped", self.c.tick(a, self.d / "a"))
         self.assertFalse(lock.exists())
 
+    def test_team_sync_never_rolls_back_a_newer_process_log(self):
+        a = self.join("a", "beast")
+        work = self.d / "wt"
+        log = self.c.team_path(a) / "PROCESS.md"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        installed = (REPO / "modules" / "process-log" / "PROCESS.md").read_bytes()
+        newer = re.sub(rb"Latest: \*\*#[0-9]+", b"Latest: **#1000000", installed, count=1)
+        self.assertNotEqual(newer, installed)
+        log.write_bytes(newer)
+        result = self.c.team_sync(a, work)
+        self.assertNotIn("PROCESS.md", result["made"])
+        self.assertEqual(log.read_bytes(), newer)
+        self.assertEqual((work / "team" / "PROCESS.md").read_bytes(), newer)
+        for old in (newer.replace(b"#1000000", b"#1"), installed + b"obsolete"):
+            log.write_bytes(old)
+            self.assertIn("PROCESS.md", self.c.team_sync(a, work)["made"])
+            self.assertEqual(log.read_bytes(), installed)
+
     def test_the_team_root_keeps_the_current_process_log_and_old_bus_files_go_to_history(self):
         a = self.join("a", "beast")
         work = self.d / "wt"

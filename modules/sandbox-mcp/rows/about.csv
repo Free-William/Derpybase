@@ -1,0 +1,5 @@
+line
+"DERPYBase is a Universal Data Curation System: rows go through a gate, held rows carry a reason, and approval is a separate step a person takes."
+"This is a sandbox. Each conversation gets its own small store in memory. Nothing you stage is shared, and it is gone an hour after your last call."
+"Try: load_example, then holds to see what the gate held and why, then approve an entity and show values."
+"Read more: https://github.com/Free-William/Derpybase (start with README.md and llms.txt)."

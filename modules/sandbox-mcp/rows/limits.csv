@@ -1,0 +1,6 @@
+key,value,why
+session_minutes,60,"A sandbox store lives this long after its last call, then it's gone."
+max_sessions,200,"Oldest sandboxes go first past this, so a busy day can't fill memory."
+max_rows_per_stage,500,"Enough to try real work, small enough that nobody hosts data here."
+max_body_kb,256,"Requests bigger than this are refused before they're read."
+allowed_origins,,"Browser origins allowed to call (| between). Empty: requests that carry an Origin header are refused, which stops a web page from driving a local sandbox (DNS rebinding). AI apps call from their servers and send none."

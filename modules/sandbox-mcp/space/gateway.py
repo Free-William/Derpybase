@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""The one door of the public sandbox: Studio at /, the sandbox MCP endpoint at /mcp, the small model at /v1.
+
+It starts llama-server on a port only this box can reach (space.csv: model, model_port, context), then serves:
+  /                         Studio, with the ask box starting on this Space's model the first time (space.csv rows)
+  /mcp                      modules/sandbox-mcp, unchanged
+  /v1/chat/completions      forwarded to llama-server, max_tokens capped, asks_per_minute per visitor
+  /v1/models                forwarded
+Standard library only. Threaded: a slow model answer never holds up the page or /mcp.
+
+    python modules/sandbox-mcp/space/gateway.py [--no-model]     # --no-model: Studio and /mcp only (tests, tiny boxes)
+"""
+import argparse
+import csv
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
+from http.server import ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.dirname(HERE))
+import serve  # noqa: E402
+
+with open(os.path.join(HERE, "space.csv"), newline="", encoding="utf-8") as f:
+    S = {r["key"]: r["value"] for r in csv.DictReader(f)}
+UX = os.path.join(ROOT, "semantic-layer", "ux")
+STUDIO = os.path.join(UX, "studio.html")
+PAGES = set(filter(None, S.get("pages", "").split("|")))
+LOST = ("<!doctype html><meta charset=utf-8><title>Not here</title><body style='font:16px system-ui;margin:3em'>"
+        "<h1>Nothing at this address</h1><p>This sandbox serves <a href='/'>DERPYBase Studio</a> and its pages, the MCP "
+        "endpoint at <code>/mcp</code> for your own AI, and a small model at <code>/v1</code>.</p>")
+
+
+def first_visit(page):
+    """Studio with one line ahead of its scripts: on a first visit (no choice saved), the ask box starts on this
+    Space's model. A visitor's own choice always wins after that."""
+    have = [p for p in S["studio_provider"].split("|") if ('"id": "%s"' % p) in page or ('"id":"%s"' % p) in page]
+    pick = json.dumps({"provider": (have or S["studio_provider"].split("|")[-1:])[0], "base_url": "", "model": S["studio_model"]})
+    line = ("<script>try{if(!localStorage.getItem('derpybase.ai')){var c=%s;c.base_url=location.origin+'/v1';"
+            "localStorage.setItem('derpybase.ai',JSON.stringify(c));}}catch(e){}</script>" % pick)
+    i = page.find("<head>")
+    return page[:i + 6] + line + page[i + 6:] if i >= 0 else line + page
+
+
+def start_model():
+    exe = shutil.which("llama-server") or ("/app/llama-server" if os.path.exists("/app/llama-server") else None)
+    if not exe:
+        print("No llama-server here: /v1 will answer 503 and Studio will use its fallbacks.")
+        return None
+    return subprocess.Popen([exe, "-hf", S["model"], "--host", "127.0.0.1", "--port", S["model_port"],
+                             "-c", S["context"], "--alias", S["studio_model"], "--jinja"])
+
+
+class Limiter:
+    def __init__(self, per_minute, clock=time.monotonic):
+        self.n, self.clock, self.seen, self.lock = int(per_minute), clock, defaultdict(deque), threading.Lock()
+
+    def ok(self, who):
+        with self.lock:
+            return self._ok(who)
+
+    def _ok(self, who):
+        q, t = self.seen[who], self.clock()
+        while q and t - q[0] > 60:
+            q.popleft()
+        if len(q) >= self.n:
+            return False
+        q.append(t)
+        return True
+
+
+def make_handler(boxes, limiter, page, model_url):
+    # threaded, so a slow model answer never holds up the page or /mcp; every sandbox call goes to one worker thread
+    one = ThreadPoolExecutor(max_workers=1)
+    Base = serve.make_handler(boxes, run=lambda f, *a: one.submit(f, *a).result())
+
+    class H(Base):
+        def visitor(self):
+            # Spaces sit behind a proxy that names the visitor first in X-Forwarded-For
+            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+
+        def html(self, body=None, status=200):
+            data = (page if body is None else body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def forward(self, method, body=None):
+            if not model_url:
+                return self.send(503, {"error": {"message": "This box runs no model; Studio falls back to Savant and the rules"}})
+            req = urllib.request.Request(model_url + self.path, data=body, method=method, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    return self.send(r.status, json.loads(r.read() or b"null"))
+            except urllib.error.HTTPError as e:
+                return self.send(e.code, {"error": {"message": "The model said: HTTP %d" % e.code}})
+            except (urllib.error.URLError, OSError):
+                return self.send(503, {"error": {"message": "The model is still starting (it downloads once); try again in a minute"}})
+
+        def do_GET(self):
+            p = self.path.split("?")[0]
+            if p in ("/", "/index.html", "/studio.html"):
+                return self.html()
+            if p == "/v1/models":
+                return self.forward("GET")
+            if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
+                with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
+                    return self.html(f.read())
+            if p == "/mcp":
+                return Base.do_GET(self)
+            return self.html(LOST, 404)
+
+        def do_POST(self):
+            p = self.path.split("?")[0]
+            if p != "/v1/chat/completions":
+                return Base.do_POST(self)
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > int(serve.LIMITS["max_body_kb"]) * 1024:
+                return self.send(413, {"error": {"message": "Request too big"}})
+            if not limiter.ok(self.visitor()):
+                return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}")
+            except ValueError:
+                return self.send(400, {"error": {"message": "Not JSON"}})
+            if not isinstance(body, dict):
+                return self.send(400, {"error": {"message": "Not a chat request"}})
+            body["max_tokens"] = min(int(body.get("max_tokens") or S["max_tokens"]), int(S["max_tokens"]))
+            body["stream"] = False
+            return self.forward("POST", json.dumps(body).encode())
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+    return H
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--no-model", action="store_true")
+    p.add_argument("--port", type=int, default=int(S["port"]))
+    a = p.parse_args(argv)
+    proc = None if a.no_model else start_model()
+    with open(STUDIO, encoding="utf-8") as f:
+        page = first_visit(f.read())
+    srv = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(serve.Sandboxes(), Limiter(S["asks_per_minute"]), page,
+                                                      "http://127.0.0.1:%s" % S["model_port"] if proc else None))
+    print("DERPYBase sandbox on port %d: / Studio, /mcp, /v1" % a.port)
+    try:
+        srv.serve_forever()
+    finally:
+        if proc:
+            proc.terminate()
+
+
+if __name__ == "__main__":
+    main()

@@ -78,8 +78,24 @@ With Derpish's uncertainty rows (PR 362): a two-reading answer (14 or 19 people 
 
 The row's two lines (keep / lost when) made no difference to the stronger model and all the difference to the smaller one. One reply per cell, so an anecdote, but it points where the rows pay: **small and local models on the receiving end**, which is where Portable DERPYBase runs most of its work.
 
+## A tree for small local models (t6)
+
+A tree-shaped thought: two linked decision forks (chosen, saved with a revisit condition, ruled out, kept as data), then a new fact that meets the saved road's revisit condition. Sent as the fork rows (CSV), a plain indented tree, or the tree plus a packet. Local models ran on BEAST through Ollama (Codex), and Antigravity graded them blind, with Haiku replies shuffled in as calibration.
+
+| Receiver | Fork rows | Plain tree | Tree + packet |
+|---|---|---|---|
+| Claude Haiku | 96% | 93% | 79% |
+| phi4 14b | 54% | 82% | 75% |
+| granite3.3 8b | 43% | 39% | 75% |
+| qwen2.5 3b | 25% | 39% | 14% |
+
+- **Raw fork rows are the worst form for small models.** The same tree written out in words lifted phi4 from 54% to 82%.
+- **No local model fully acted on the revisit condition** (V6: 0 or 0.5 everywhere; Haiku 1 everywhere). They retell a saved road but don't notice when its moment has come. This is the step to carry explicitly ("if X, then do Y") rather than leave for the receiver to infer.
+- **The packet helps the middle models and sinks the smallest** (granite 39% -> 75%, qwen 39% -> 14%).
+- One reply per cell, one grader. Replies: `trials/t6/replies/`; grades: `trials/t6/grades-antigravity-derpy.csv` (box PRs 376, 378).
+
 Naming: Common Tongue was renamed Derpish on 2026-12-15 (briefly "the Derpy language") (modules/derpish). Rows use the new name; trial records, forms and replies keep the words as they were sent.
 
 ## Status
 
-Proposed. First pass, three trials. The seam inventory was drawn from project memory and the repository by one session and isn't checked by a second.
+Proposed. First pass, six trials. The seam inventory was drawn from project memory and the repository by one session and isn't checked by a second.

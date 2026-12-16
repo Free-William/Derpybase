@@ -30,6 +30,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 import exlib  # noqa: E402
+from claims_synth import poisson  # noqa: E402  (one shared copy)
 
 
 def rd(path):
@@ -53,19 +54,6 @@ def month_end(m):
 def lifts(text):
     """'MCD:2|MA:1.5' -> {'MCD': 2.0, 'MA': 1.5}"""
     return {k: float(v) for k, v in (p.split(":") for p in (text or "").split("|") if p)}
-
-
-def poisson(rng, lam):
-    if lam <= 0:
-        return 0
-    if lam > 30:
-        return max(0, int(round(rng.gauss(lam, math.sqrt(lam)))))
-    k, p, L = 0, 1.0, math.exp(-lam)
-    while True:
-        p *= rng.random()
-        if p <= L:
-            return k
-        k += 1
 
 
 def main(argv):

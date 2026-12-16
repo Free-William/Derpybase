@@ -1580,3 +1580,28 @@ at,by,item,attr,value
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,ask,How does Derpish become Python and SQL (and later other languages)?
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,where,branch:claude/derpish-code
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,area,tongue
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,stakes,reversible
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,status,open
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,label,Template rows per core word and language (rows/targets.csv); compile.py only walks steps and fills slots; each step keeps its Derpish sentence as a comment
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,depth,built
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,evidence,branch:claude/derpish-code
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,result,"47/47 programs write out as Python (1 only inside its caller), 22 as SQL; 430/430 Python runs and 4/4 SQLite programs match the interpreter; template mutations caught"
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,label,A hand-written code generator per language with the word meanings in code
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,depth,sketched
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,verdict,saved
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,revisit_if,"a target needs control flow that slot templates can't say (loops with state, async)"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,label,"Go through the code-as-layer thread's shapes.csv/fills.csv as the one IR: a Derpish word names a shape id, the shape's text per language is the template"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,depth,sketched
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,verdict,saved
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,revisit_if,code-as-layer merges shapes.csv; then targets.csv gains a shape column filled per word and the two tables meet
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,label,Ask a model to translate the English sentences to code
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,depth,named
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,verdict,saved
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,revisit_if,"never as the source of truth; maybe to propose a missing template row, checked by t21"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,chose,template-rows
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,why,"Data first: each word's meaning per language is a row anyone can read and fix, the output keeps the Derpish phrasing, and a shape column lets it meet the code-layer IR instead of being a second one"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,status,chosen
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/template-rows,verdict,chosen

@@ -197,6 +197,21 @@ Will's shape (2026-12-16) is one Derpish for most tasks. Each community knows mo
 
 The first pack found a real bug. The parser split "*warmest allowed* (here it is 5) is *warmth* or more" at the "is" inside the note, so the line didn't read back. Arguments are now matched whole.
 
+## Derpish as Python and SQL
+
+Will (2026-12-16): Derpish, with its packs, should translate straight into Python and SQL, and later other languages. That output needn't read like English, but it keeps Derpish's own phrasing wherever it can. So code is one more way of saying the same rows, like the little voice.
+
+- [`rows/targets.csv`](rows/targets.csv) gives each core word a template per language (`word, lang, template, shape, note`). For example, `is one of` is `({1} in {2})` in Python and `({1} IN {2})` in SQL. The `shape` column is where a word meets the code-as-layer thread's `shapes.csv`, so the two share one in-between form rather than keeping two.
+- [`compile.py`](compile.py) only walks the step rows and fills the slots. Each program becomes a Python function, with one cached function per step, named after the step and commented with its Derpish sentence. A program that reads one row and gives one value also becomes a single `SELECT`. Context turns into literals, fields into quoted columns, and a scope's own settings choose the columns.
+- `python compile.py coverage` writes [`views/targets.csv`](views/targets.csv). All 47 programs write out as Python: 46 stand alone, and `middle is covered` only runs inside `member months`, since it reads that program's names. 22 also write out as SQL. The others wait on SQL templates for `with`, `count`, `each`, `total of`, `days from`, `held when` and the group words, or they give more than one value.
+- Test t21 runs the written Python on real inputs (stage-A eligibility and claim lines, the returns twin, the door's files, calendar days) and gets 430 of 430 answers the same as the interpreter. It also runs the written SQL in SQLite for four programs. Changing one template row breaks it.
+
+```
+python modules/derpish/compile.py python "folder for" --scope door
+python modules/derpish/compile.py sql "came by ambulance" --scope "healthcare/returns/any leg"
+python modules/derpish/compile.py coverage
+```
+
 ## Try it
 
 ```
@@ -210,7 +225,7 @@ python modules/derpish/test_derpish.py
 
 ## Decision forks
 
-Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Derpish on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement), `tongue-scenario-search` (breadth-first, chosen; best-first, playouts and a model proposing moves saved) and `tongue-slices` (exact round-trip pairs, chosen; paraphrases saved).
+Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Derpish on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement), `tongue-scenario-search` (breadth-first, chosen; best-first, playouts and a model proposing moves saved) and `tongue-slices` (exact round-trip pairs, chosen; paraphrases saved). `tongue-code` chose template rows per word and language; a hand-written generator, going through the code-as-layer shapes, and model translation are saved.
 
 ## Next
 

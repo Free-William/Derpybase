@@ -1,0 +1,10 @@
+id,kind,behavior,glyph,text,when
+ctype,strip,,,Chart type,always
+sort,button,sortcycle,⇅,Sort,sortable
+swap,button,swap,⇄,Swap axes,swappable
+labels,toggle,tglabels,#,Labels,always
+avg,toggle,tgavg,―,Average,axis
+agg,button,vaggv,Σ,Add up by,viewmeasure
+calc,button,newcalc,ƒ,Calculation,always
+tip,button,tipedit,✎,Tooltip,always
+save,button,qsave,⤓,Save,always

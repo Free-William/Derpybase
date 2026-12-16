@@ -1,0 +1,6 @@
+id,left,right,keys,cardinality,about
+att_students,gb-attendance,gb-students,short_name=short_name,many to many,"Absences by day and students by grade both name the school; each table is added up to the school before they meet"
+grades_students,gb-grades,gb-students,short_name=short_name,many to many,"Grades by subject and students by grade, through the school"
+att_grades,gb-attendance,gb-grades,short_name=short_name,many to many,"Two fact tables through the school: the classic chasm trap"
+world_co2,world,co2-map,country=name;year=year,one to one,"The same country in the same year"
+world_sources,world,co2-sources,region=region;year=year,many to one,"Many countries share one region-year of CO2 by source"

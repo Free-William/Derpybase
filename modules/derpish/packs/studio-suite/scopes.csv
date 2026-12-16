@@ -1,0 +1,3 @@
+scope,uses,says,source
+studio/suite,,"How the suite reads one row: the field and the value you picked, and the next level down.",semantic-layer/ux/suite (PR 388)
+studio/suite/answers,,"The answers you get when you pick a mark and ask: keep it, leave it out, look one level down, or see how many are like it.",semantic-layer/ux/suite/rows/actions.csv

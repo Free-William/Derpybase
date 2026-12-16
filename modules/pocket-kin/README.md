@@ -112,6 +112,31 @@ Will (2026-12-16): it's fine, even useful, if members sound alike in plain Derpi
 
   Patch and Wick stay low because their areas are the same health-plan programs with different settings. Derpish then gave each a program of its own: "adds up" for Lantern and "end both ways" for Mend. That moved neither of them (Patch 4.7 to 4.7, Wick 7.0 to 6.6). One program is a small share of the hundreds of health-plan pairs they speak, and its words are mostly core. So a difference that matters has to be a bigger share of what a member says, or come with words of its own.
 
+## The challenge ladder
+
+Will (2026-12-16) asked for increasingly complex and varied challenges in line with each member's normal work, building both specialised and general ability to hand them tasks, plus a fuller tier of Derpish for larger agents. [rows/ladder.csv](rows/ladder.csv) has ten rungs:
+
+| rung | challenge | made by |
+|---|---|---|
+| 1 | say a core word | kin.py |
+| 2 | read or say one step of its own area | kin.py |
+| 3 | one step in the little voice and its skin | kin.py |
+| 4 | a whole program of its own | kin.py |
+| 5 | the best plan in its own area | kin.py |
+| 6 | someone else's program, untaught: hand off only the lines it can't know | kin.py |
+| 7 | someone else's program after the big one explains it | kin.py |
+| 8 | two readings: say both and ask | box agents |
+| 9 | chain two of its programs on given inputs | box agents |
+| 10 | full Derpish: tiny tiers hand off, box and big answer exactly | box agents |
+
+**How hard each rung gets.** Programs in rungs 4, 6 and 7 are spread across Derpish's complexity levels (`derpish/views/ladder.csv`, 1 to 5), easiest first. A member on a tiny word tier asks the big one about Derpish's six big words, even after an explanation. Which members are tiny is set in [tiers.csv](rows/tiers.csv): web, phone and laptop are tiny; box and big get the full words.
+
+**Scoring.** `kin.py climb` grades every item exactly and reports how high each member climbs: the last rung of an unbroken run at 80% or better.
+- A rung with nothing in it for that member is skipped and listed as a gap, not counted as a failure.
+- Today's gaps: no plan for Patch, Skye or Wick, and nothing of Chorus's own at rungs 2 to 5.
+
+**The proof:** stand-ins that answer perfectly up to rung 4 or 7 climb exactly that far. One "Sure!" in front of an answer misses the rung.
+
 ## Why Hearth gets a pinned partner
 
 Hearth already speaks for homes that have no speaker of their own, and its rules say that once a home does have a speaker, that speaker confirms or corrects what Hearth said ([interpreting.csv](../switchboard/communities/rows/interpreting.csv), `handback`). Each pocket member is exactly that speaker, so the exchange is a checked handback, not open chat. That keeps the `no-relay` rule (a voice never answers a voice).

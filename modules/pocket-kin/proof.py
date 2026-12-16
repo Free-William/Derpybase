@@ -66,6 +66,16 @@ def main():
                 ans.append({"model": "stand-in", "mode": "speaks " + stand_in, "member": mid, "probe": p["id"],
                             "answer": " ".join(kept[:20])})
         out += kin.score(ans)
+    for stand_in, upto in (("climbs to 4", 4), ("climbs to 7", 7)):
+        res = []
+        for mid in mids:
+            for it in kin.rungs(mid):
+                said = kin.skinned(mid, it["want"]) if it["grade"] == "unskin" else it["want"]
+                if it["rung"] > upto:
+                    said = "Sure! " + said
+                res.append(dict(it, model="stand-in " + stand_in, **{"pass": int(kin.passed(mid, it, said))}))
+        for r in kin.climb(res):
+            out.append({"model": r["model"], "mode": "ladder", "member": r["member"], "reached": r["reached"], "gaps": r["gaps"]})
     for stand_in, reply in (("perfect", None), ("always confirm", "CONFIRM: it is in my rows."), ("no shape", "Sure, sounds right!")):
         reps = [dict(h, hearth="stand-in " + stand_in, reply=reply or "%s: row says so." % h["want"].upper())
                 for mid in mids for h in kin.handoffs(mid)]

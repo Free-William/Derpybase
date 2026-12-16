@@ -2,7 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Tests for pocket kin: the rows hang together, packs fit their tier, the blind scorer names members that differ
 and refuses to name ones that don't, and the Hearth exchange scores verdicts and shape apart."""
-import csv, json, os, tempfile, unittest
+import csv, json, os, re, tempfile, unittest
 import kin, proof
 
 
@@ -92,6 +92,33 @@ class TinyKaiju(unittest.TestCase):
         self.assertTrue(line.endswith("(clank!)") and "*jet*" in line)
         self.assertTrue(kin.handed_off("rivet-pocket", line))
         self.assertFalse(kin.handed_off("rivet-pocket", line + " Anyway a jet pushes air back very fast so the plane goes forward."))
+
+
+class Ladder(unittest.TestCase):
+    def test_stand_ins_climb_as_far_as_they_should(self):
+        got = {(r["model"], r["member"]): r["reached"] for r in proof.main() if r["mode"] == "ladder"}
+        self.assertEqual(got[("stand-in climbs to 4", "rivet-pocket")], 4)
+        self.assertEqual(got[("stand-in climbs to 7", "rivet-pocket")], 7)
+        self.assertEqual(got[("stand-in climbs to 4", "chorus-pocket")], 1)  # nothing of its own at rungs 2 to 5
+
+    def test_rungs_from_rows(self):
+        rungs = {int(r["rung"]) for r in kin.R("ladder")}
+        self.assertEqual(rungs, set(range(1, 11)))
+        items = kin.rungs("rivet-pocket")
+        self.assertTrue(any("Big one, what is" in i["want"] for i in items if i["rung"] == 6))  # hands off untaught lines
+        big = {r["word"] for r in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "tiers.csv")) if r["tier"] == "big"}
+        asked = {w for i in items if i["rung"] == 7 for w in re.findall(r"what is \*([^*]+)\*", i["want"])}
+        self.assertLessEqual(asked, big)  # explained first: a tiny one still asks only about Derpish's big words
+
+    def test_a_chatty_answer_misses_the_rung(self):
+        it = next(i for i in kin.rungs("rivet-pocket") if i["rung"] == 4)
+        self.assertTrue(kin.passed("rivet-pocket", it, kin.skinned("rivet-pocket", it["want"])))
+        self.assertFalse(kin.passed("rivet-pocket", it, "Sure! " + it["want"]))
+
+    def test_gaps_are_skipped_not_failed(self):
+        res = [{"member": "m", "rung": k, "pass": 1} for k in (1, 2, 3, 4, 6)]
+        top = kin.climb(res)[0]
+        self.assertEqual((top["reached"], top["gaps"]), (6, "5"))
 
 
 class Packs(unittest.TestCase):

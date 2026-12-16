@@ -314,7 +314,8 @@
     if (!info.filt) return A.last().rows || [];
     return (A.last().rows || S.D[st.ds]).filter(function (r) { return r[info.filt[0]] === info.filt[1]; });
   }
-  function aggOf(rows, m) { var f = field(m), s = 0, n = 0; if (S.hooks.aggs[f.agg]) return S.hooks.aggs[f.agg](rows, m); rows.forEach(function (r) { if (typeof r[m] === 'number') { s += r[m]; n++; } }); return f.agg === 'mean' ? (n ? s / n : 0) : s; }
+  function aggWord(m, cap) { var ag = S.aggOf(st.ds, m), w = { sum: 'added up', mean: 'averaged', median: 'median', min: 'smallest', max: 'biggest', count: 'counted', countd: 'distinct count' }[ag] || String(ag); return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }   /* r3 */
+  function aggOf(rows, m) { var ag = S.aggOf(st.ds, m), s = 0, n = 0; if (S.hooks.aggs[ag]) return S.hooks.aggs[ag](rows, m); rows.forEach(function (r) { if (typeof r[m] === 'number') { s += r[m]; n++; } }); return ag === 'mean' ? (n ? s / n : 0) : s; }   /* r3: the view's own aggregation, else the model's */
 
   var DO = {
     keep: function (c) { A.push(); st.filters.push(c.info.filt.slice()); A.paint('Keeping only ' + c.info.filt[1]); },
@@ -342,7 +343,7 @@
       var cc = card(c.info.filt[1] + ': ' + field(m).label, ts[i - 1] + ' to ' + y);
       var bar = h('div', 'dcompare', null, cc), mx = Math.max(Math.abs(a), Math.abs(b)) || 1;
       [[ts[i - 1], a], [y, b]].forEach(function (p) { var r = h('div', 'dbarrow', null, bar); h('span', null, p[0], r); var t = h('i', null, null, r); t.style.width = (100 * Math.abs(p[1]) / mx) + '%'; h('b', null, fmt(p[1]), r); });
-      kv(cc, [['Change', (d >= 0 ? '+' : '') + fmt(d) + ' ' + (field(m).unit || '')], ['Change %', a ? ((d >= 0 ? '+' : '') + (100 * d / a).toFixed(1) + '%') : 'n/a'], ['How it adds up', field(m).agg === 'mean' ? 'average of rows' : 'sum of rows']]);
+      kv(cc, [['Change', (d >= 0 ? '+' : '') + fmt(d) + ' ' + (field(m).unit || '')], ['Change %', a ? ((d >= 0 ? '+' : '') + (100 * d / a).toFixed(1) + '%') : 'n/a'], ['How it adds up', S.aggOf(st.ds, m) === 'mean' ? 'average of rows' : 'sum of rows']]);
       next(cc, [['Play the years', function () { document.getElementById('play').click(); }], ['Show it as lines', function () { A.push(); st.filters.push(c.info.filt.slice()); st.viz = 'line'; st.enc = {}; A.paint(); }]]);
     },
     avg: function (c) {
@@ -376,7 +377,7 @@
       var cc = card('Why ' + fmt(i.v) + '?', i.say);
       var steps = h('ol', 'dsteps', null, cc);
       h('li', null, rows.length + ' row' + (rows.length === 1 ? '' : 's') + ' of ' + d.title + (A.last().year != null ? ', ' + A.last().year : '') + (i.filt ? ', where ' + field(i.filt[0]).label + ' is ' + i.filt[1] : ''), steps);
-      h('li', null, (f.agg === 'mean' ? 'Averaged' : 'Added up') + ': ' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + (f.about ? ', ' + f.about.charAt(0).toLowerCase() + f.about.slice(1) : ''), steps);
+      h('li', null, (S.aggOf(st.ds, f.field) === 'mean' ? 'Averaged' : S.aggOf(st.ds, f.field) === 'sum' ? 'Added up' : aggWord(f.field, true)) + ': ' + f.label + (f.unit ? ' (' + f.unit + ')' : '') + (f.about ? ', ' + f.about.charAt(0).toLowerCase() + f.about.slice(1) : ''), steps);
       if (st.filters.length) h('li', null, 'With your filters: ' + st.filters.map(function (x) { return x[0] === '!' ? 'not ' + x[2] : x[0] === 'in' ? x[2].length + ' ' + field(x[1]).label : x[1]; }).join(', '), steps);
       h('li', null, f.synthetic === '1' ? 'This field is synthetic: seeded, invented values' : 'From ' + (f.source_field || 'the source') + ' in ' + d.credit, steps);
       next(cc, [['Show the rows behind it', function () { DO.rows(c); }], ['Where it comes from', function () { DO.lineage(c); }], ['Compare with the rest', function () { DO.avg(c); }]]);
@@ -435,7 +436,7 @@
       var f = field(c.field), vals = S.D[st.ds].map(function (r) { return r[c.field]; }), cc = card(f.label, f.about || '');
       var nums = vals.filter(function (v) { return typeof v === 'number'; }).sort(function (a, b) { return a - b; });
       var counts = {}; vals.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; }); var distinct = Object.keys(counts);
-      kv(cc, [['Kind', f.kind], ['Unit', f.unit], ['How it adds up', f.agg], ['From', f.source_field], ['Values', f.synthetic === '1' ? 'synthetic (seeded, invented)' : 'from the source'], ['Distinct', distinct.length],
+      kv(cc, [['Kind', f.kind], ['Unit', f.unit], ['How it adds up', S.aggOf(st.ds, f.field) + (S.aggOf(st.ds, f.field) !== f.agg ? ' in this view (the model says ' + f.agg + ')' : '')], ['From', f.source_field], ['Values', f.synthetic === '1' ? 'synthetic (seeded, invented)' : 'from the source'], ['Distinct', distinct.length],
         ['Lowest', nums.length ? fmt(nums[0]) : ''], ['Median', nums.length ? fmt(nums[Math.floor(nums.length / 2)]) : ''], ['Highest', nums.length ? fmt(nums[nums.length - 1]) : ''],
         ['Average', nums.length ? fmt(nums.reduce(function (a, b) { return a + b; }, 0) / nums.length) : '']]);
       if (!nums.length || distinct.length <= 40) {
@@ -512,7 +513,7 @@
       var ch = Object.keys(parts).map(function (k) { return [k, aggOf(parts[k][1], m) - aggOf(parts[k][0], m)]; }).sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); });
       var tot = aggOf(base.filter(function (r) { return r[tf.field] === y; }), m) - aggOf(base.filter(function (r) { return r[tf.field] === ts[i - 1]; }), m);
       var cc = card('What moved ' + c.info.filt[1] + '?', field(m).label + ', ' + ts[i - 1] + ' to ' + y + ', split by ' + nd.label.toLowerCase());
-      kv(cc, [['Change in all', (tot >= 0 ? '+' : '') + fmt(tot)], ['How it adds up', field(m).agg === 'mean' ? 'averages: the parts need not add to the whole' : 'sums: the parts add to the whole']]);
+      kv(cc, [['Change in all', (tot >= 0 ? '+' : '') + fmt(tot)], ['How it adds up', S.aggOf(st.ds, m) === 'mean' ? 'averages: the parts need not add to the whole' : 'sums: the parts add to the whole']]);
       var bar = h('div', 'dcompare diverge', null, cc), mx = Math.max.apply(null, ch.map(function (x) { return Math.abs(x[1]); })) || 1;
       ch.slice(0, 10).forEach(function (x) { var r = h('div', 'dbarrow ' + (x[1] >= 0 ? 'up' : 'down'), null, bar); h('span', null, x[0], r); var t = h('i', null, null, r); t.style.width = (50 * Math.abs(x[1]) / mx) + '%'; h('b', null, (x[1] >= 0 ? '+' : '') + fmt(x[1]), r); });
       next(cc, [['Break ' + c.info.filt[1] + ' down by ' + nd.label.toLowerCase(), function () { DO.breakdown(c); }], ['Change since the last ' + tf.label.toLowerCase(), function () { DO.prev(c); }]]);
@@ -668,9 +669,9 @@
     var m = info.m || enc().y, f = m ? field(m) : null;
     if (typeof info.v === 'number' && (!node || !node.closest || node.closest('#view'))) {   /* rank is among the marks of the sheet you edit */
       var vs = marks().map(function (n) { return n.__info.v; }), tot = vs.reduce(function (a, b) { return a + b; }, 0), rk = vs.filter(function (v) { return v > info.v; }).length + 1;
-      h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (tot && f && f.agg !== 'mean' ? ' · ' + (100 * info.v / tot).toFixed(1) + '% of all' : ''), d);
+      h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (tot && f && ['mean', 'median', 'min', 'max'].indexOf(S.aggOf(st.ds, f.field)) < 0 ? ' · ' + (100 * info.v / tot).toFixed(1) + '% of all' : ''), d);
     }
-    if (f && f.label) { var mm = h('div', 'tmeta', null, d); h('span', null, f.label + (f.unit ? ' (' + f.unit + ')' : '') + ': ' + (f.agg === 'mean' ? 'averaged' : 'added up'), mm); if (f.about) h('small', null, f.about, mm); h('small', f.synthetic === '1' ? 'syn' : 'obs', (f.synthetic === '1' ? 'synthetic, seeded values · ' : 'observed · ') + 'from ' + (f.source_field || m), mm); }
+    if (f && f.label) { var mm = h('div', 'tmeta', null, d); h('span', null, f.label + (f.unit ? ' (' + f.unit + ')' : '') + ': ' + aggWord(f.field), mm); if (f.about) h('small', null, f.about, mm); h('small', f.synthetic === '1' ? 'syn' : 'obs', (f.synthetic === '1' ? 'synthetic, seeded values · ' : 'observed · ') + 'from ' + (f.source_field || m), mm); }
     var tf = timeField();
     if (tf && info.filt && m && field(m).kind === 'measure') {
       var base = S.D[st.ds].filter(function (r) { return r[info.filt[0]] === info.filt[1]; }), ts = S.times(S.D[st.ds], tf.field);

@@ -319,3 +319,6 @@ obj_reverse,shape:link
 obj_insert,shape:link
 obj_caption,shape:link
 obj_jump,shape:link
+dsswitch,shape:canvas
+vagg,data
+vaggv,shape:canvas

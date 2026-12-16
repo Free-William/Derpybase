@@ -216,7 +216,7 @@
   function queryResult() {
     var q = Q(), rows = queryRows(), dims = q.objs.filter(function (f) { return DIMS.indexOf(field(f).kind) >= 0 || field(f).kind === 'time'; }), ms = q.objs.filter(function (f) { return field(f).kind === 'measure'; }), g = {}, order = [];
     rows.forEach(function (r) { var k = dims.map(function (d) { return r[d]; }).join('\u0001'); if (!g[k]) { g[k] = { d: dims.map(function (d) { return r[d]; }), n: 0, s: {}, c: {} }; order.push(k); } var o = g[k]; o.n++; ms.forEach(function (m) { if (typeof r[m] === 'number') { o.s[m] = (o.s[m] || 0) + r[m]; o.c[m] = (o.c[m] || 0) + 1; } }); });
-    var out = order.map(function (k) { var o = g[k]; ms.forEach(function (m) { if (field(m).agg === 'mean' && o.c[m]) o.s[m] /= o.c[m]; }); return o; });
+    var out = order.map(function (k) { var o = g[k]; ms.forEach(function (m) { if (S.aggOf(st.ds, m) === 'mean' && o.c[m]) o.s[m] /= o.c[m]; }); return o; });
     return { dims: dims, ms: ms, rows: out, source: S.D[st.ds].length, after: rows.length };
   }
   function buildQuery() {

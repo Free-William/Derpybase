@@ -64,7 +64,15 @@
     }
     crumbs();
   }
-  function crumbs() { var c = $('#crumb'); if (!c) return; var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz); c.textContent = d.title + ' › ' + (v ? v.title : ''); c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = 'Switch dataset'; c.onclick = function () { chooser(true); }; c.onkeydown = function (e) { if (e.key === 'Enter') chooser(true); }; }   /* the dataset name opens the chooser */
+  /* r3: the dataset name is a list of every dataset, so one pick switches (rows/behaviors.csv dsswitch); the view's name still opens the chooser */
+  function crumbs() {
+    var c = $('#crumb'); if (!c) return; var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz); c.innerHTML = '';
+    var sel = h('select', 'dssel', null, c); sel.id = 'dssel'; sel.setAttribute('aria-label', 'Dataset: pick one to switch'); sel.title = 'Switch dataset: every dataset by name, one pick switches (Shift+D)';
+    R.datasets.filter(function (x) { return !x.hidden || x.id === st.ds; }).forEach(function (x) { var o = h('option', null, x.title + (x.n ? ' · ' + x.n + ' rows' : ''), sel); o.value = x.id; });
+    var br = h('option', null, 'Browse with previews…', sel); br.value = '__browse'; sel.value = d.id;
+    sel.onchange = function () { var id = sel.value; sel.value = d.id; if (id === '__browse') chooser(true); else if (id !== st.ds) pickDataset(id); };
+    var vn = h('span', 'vname', ' › ' + (v ? v.title : ''), c); vn.tabIndex = 0; vn.setAttribute('role', 'button'); vn.title = 'Browse datasets with previews'; vn.onclick = function () { chooser(true); }; vn.onkeydown = function (e) { if (e.key === 'Enter') chooser(true); };
+  }
   var hideT = null;
   function showMenu(on) { clearTimeout(hideT); if (on) document.body.classList.add('menu-on'); else if (!st.pin) hideT = setTimeout(function () { if (!$('#menubar').matches(':hover') && !$('#menubar').contains(document.activeElement)) { document.body.classList.remove('menu-on'); $('#menubar').querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); } }, 900); }
 
@@ -97,20 +105,18 @@
     var head = h('button', 'dshead', null, fl); h('b', null, d.title, head); h('span', 'badge k-' + d.kind, d.kind, head); h('small', null, d.n + ' rows · change ▸', head); head.onclick = function () { chooser(true); };
     var C = SUITE_FIELDS.custom(), keyOf = {}; Object.keys(C.keys).forEach(function (k) { keyOf[C.keys[k]] = k; });
     if (st.mode === 'edit') h('p', 'hint edithint', 'Editing: right-click a field to rename it, put it in a folder, pin it, hide it or give it a key. Hidden fields show faded here only.', fl);
-    SUITE_FIELDS.groups(S.fieldsOf(st.ds), st.mode === 'edit').forEach(function (gr) {
-      var fs = gr[1];
-      h('div', 'fgroup', gr[0], fl);
-      fs.forEach(function (f) {
-        /* one renderer for a field wherever it appears: this pane, a menu's header, the connections chart's nodes */
-        var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
-        var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); fl.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
-        chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-        chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
-        dragSource(chip, { field: f.field });
-        chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = chip.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field }, r.left - 10, r.top + r.height / 2); } });
-        chip.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field }, e.clientX, e.clientY); });
-      });
-    });
+    /* one renderer for a field wherever it appears: this pane, a menu's header, the connections chart's nodes */
+    function addChip(host, f) {
+      var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
+      var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); host.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
+      chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
+      chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
+      dragSource(chip, { field: f.field });
+      chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = chip.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field }, r.left - 10, r.top + r.height / 2); } });
+      chip.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field }, e.clientX, e.clientY); });
+    }
+    var gs = SUITE_FIELDS.groups(S.fieldsOf(st.ds), st.mode === 'edit'), onView = {}; Object.keys(st.enc).forEach(function (k) { String(st.enc[k]).split(',').forEach(function (x) { onView[x] = 1; }); });
+    SUITE_FPANE.list(fl, gs, addChip, st.ds, onView);   /* fieldspane.js: folders with counts, closed when there are hundreds, paged */
     var vw = $('#pane-views'); vw.innerHTML = '';
     h('p', 'hint', 'Every view this dataset can make. Drag one onto the canvas or press it.', vw);
     S.fits(st.ds).forEach(function (v) {
@@ -235,7 +241,8 @@
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
     blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
-  function pickDataset(id) { push(); st.ds = id; st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop'); paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); }
+  function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) delete st.ext.agg; st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
+    st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop'); paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); }
   function setViz(id, enc, keepFilters) { push(); st.viz = id; st.enc = enc || {}; if (!keepFilters) st.filters = st.filters; blip('drop'); paint(S.byId('viz', id).title + ': ' + S.byId('viz', id).question); }
 
   /* ---- paint ---- */
@@ -244,7 +251,8 @@
     if (!S.fit(st.ds, st.viz)) st.viz = (S.fits(st.ds)[0] || {}).id;
     var svg = $('#view'), filters = st.filters.filter(function (f) { return f.length === 2; }), outs = st.filters.filter(function (f) { return f.length !== 2; });   /* [field, value] keeps one value; every longer kind goes through filters.js */
     D_filter(outs.concat(window.SUITE_DASH ? SUITE_DASH.extra(-1) : []));   /* dashboard actions: the other sheets' picks filter this one */
-    last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts() });
+    S.hooks.vagg = (st.ext && st.ext.agg) || {};   /* r3: this view's own aggregation per measure (S.aggOf answers from it) */
+    last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(), agg: st.ext && st.ext.agg });
     D_unfilter();
     st.enc = last.enc; st.year = last.year;
     var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
@@ -332,12 +340,12 @@
       if (ck && S.fieldOf(st.ds, ck)) { e.preventDefault(); return SUITE_ACTIONS.DO.puton({ field: ck }); }
       if (e.key === 'e' || e.key === 'E') return act('mode');
       if (e.key === '/') { e.preventDefault(); return SUITE_ACTIONS.palette(); }
-      if (e.key === 'd' || e.key === 'D') act('chooser'); if (e.key === 'v' || e.key === 'V') act('views'); if (e.key === 'g' || e.key === 'G') act('gallery'); if (e.key === '\\') act('panel');
+      if (e.key === 'D') return SUITE_ACTIONS.DO.dsswitch({}); if (e.key === 'd') act('chooser'); if (e.key === 'v' || e.key === 'V') act('views'); if (e.key === 'g' || e.key === 'G') act('gallery'); if (e.key === '\\') act('panel');
     });
     var ro = new ResizeObserver(function () { if (last) paint(); }); ro.observe($('#stage'));
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

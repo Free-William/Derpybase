@@ -106,7 +106,7 @@
     var ctx = c || null, on = 'selection';
     if (!ctx) { var nn = nodes().filter(function (n) { return keyOf(n.__info) === L[0].key; })[0]; if (nn) { ctx = { info: nn.__info, node: nn }; on = 'mark'; } }
     if (ctx) top(on, ctx, 3).forEach(function (it) { var x = h('button', 'sact', it.label, b); x.title = it.about || ''; x.onclick = function () { it.run(); }; });
-    var cl = h('button', 'sact ghost', 'Clear', b); cl.onclick = clearMarks;
+    var cl = h('button', 'sact clr', 'Clear', b); cl.onclick = clearMarks;
   }
 
   /* ---- fields ---- */
@@ -117,7 +117,7 @@
       var bx = h('div', 'fselbar', null, null); pf.insertBefore(bx, pf.firstChild.nextSibling || null);
       h('b', null, fsel.length + ' selected', bx);
       var ctx = fieldCtx(); if (ctx) top('selection', ctx, 4).forEach(function (it) { var x = h('button', 'sact', it.label, bx); x.title = it.about || ''; x.onclick = function () { it.run(); }; });
-      var cl = h('button', 'sact ghost', 'Clear', bx); cl.onclick = clearFields;
+      var cl = h('button', 'sact clr', 'Clear', bx); cl.onclick = clearFields;
     }
     var v = $('#pane-views'); if (v) showMeMark(v);
     pointer();
@@ -253,7 +253,12 @@
         if (!r[g].length) return; h('div', 'sgroup', g, res);
         r[g].forEach(function (o) {
           var b = h('button', 'sres', null, res); n++; b.dataset.g = g;
-          if (g === 'Fields') { b.appendChild(F.chip(o, { compact: true })); b.onclick = function () { done(); var rc = b.getBoundingClientRect(); AC.open('field', { field: o.field }, rc.left - 6, rc.top); }; }
+          if (g === 'Fields') {
+            b.appendChild(F.chip(o, { compact: true })); b.dataset.field = o.field; b.title = 'Drag onto a shelf or the view; double-click or Enter puts it on its best shelf; Shift+Enter or a click opens its menu';
+            A.dragSource(b, { field: o.field });   /* r3: a found field is draggable like a chip in the Fields pane */
+            b.onclick = function () { done(); var rc = b.getBoundingClientRect(); AC.open('field', { field: o.field }, rc.left - 6, rc.top); };
+            b.ondblclick = function () { putFound(o.field); };
+          }
           if (g === 'Values') { h('span', 'sv', String(o.v), b); h('small', null, 'in ' + F.label(o.f) + ' · ' + o.n + ' rows', b); b.onclick = function () { done(); var rc = b.getBoundingClientRect(); AC.open('value', { info: { filt: [o.f.field, o.v], say: o.v + ' (' + F.label(o.f) + ')', rows: [] }, data: [o.f.field], title: o.v + ' · a value of ' + F.label(o.f) }, rc.left - 6, rc.top); }; }
           if (g === 'Views') { h('span', 'sv', o.glyph + ' ' + o.title, b); h('small', null, o.question, b); b.onclick = function () { done(); A.setViz(o.id, {}, true); }; }
           if (g === 'Datasets') { h('span', 'sv', o.title, b); h('small', null, o.n + ' rows', b); b.onclick = function () { done(); A.pickDataset(o.id); }; }
@@ -263,16 +268,19 @@
       if (!n && i.value.trim()) h('div', 'sgroup', 'Nothing matches “' + i.value + '” in fields, values, views, datasets or actions', res);
     }
     function done() { res.hidden = true; i.value = ''; }
+    function putFound(f) { done(); DO.puton({ field: f }); }   /* the same one-step put-on as double-clicking a chip */
     i.oninput = draw;
     i.addEventListener('keydown', function (e) {
       e.stopPropagation();
       if (e.key === 'Escape') { done(); i.blur(); }
-      if (e.key === 'Enter') { var f = res.querySelector('.sres'); if (f) f.click(); }
+      if (e.key === 'Enter') { var f = res.querySelector('.sres'); if (f) { if (f.dataset.field && !e.shiftKey) putFound(f.dataset.field); else f.click(); } }
       if (e.key === 'ArrowDown') { e.preventDefault(); var f2 = res.querySelector('.sres'); if (f2) f2.focus(); }
     });
     res.addEventListener('keydown', function (e) {
       var bs = [].slice.call(res.querySelectorAll('.sres')), k = bs.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown' && bs[k + 1]) { e.preventDefault(); bs[k + 1].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); (bs[k - 1] || i).focus(); } if (e.key === 'Escape') { done(); i.focus(); } e.stopPropagation();
+      if (e.key === 'ArrowDown' && bs[k + 1]) { e.preventDefault(); bs[k + 1].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); (bs[k - 1] || i).focus(); } if (e.key === 'Escape') { done(); i.focus(); }
+      if (e.key === 'Enter' && document.activeElement && document.activeElement.dataset.field) { e.preventDefault(); if (e.shiftKey) document.activeElement.click(); else putFound(document.activeElement.dataset.field); }   /* Enter: best shelf; Shift+Enter: the ranked menu */
+      e.stopPropagation();
     });
     document.addEventListener('pointerdown', function (e) { if (!e.target.closest('#psearch') && !res.hidden) res.hidden = true; });
     return i;

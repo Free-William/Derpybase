@@ -265,3 +265,6 @@ obj_reverse,edit,Connection,Reverse drawn flow,obj_writable&obj_manual,obj_rever
 obj_insert,edit,Connection,Insert a step…,obj_writable&obj_manual,obj_insert,20,,Replace the drawn line with two directed lines through a new piece in one undoable change.
 obj_caption,edit,Connection,Label this line…,obj_writable&obj_route,obj_caption,20,,Place a display label along the path. Keep source names intact.
 obj_jump,edit,Connection,Toggle line jumps,obj_writable&obj_crossing,obj_jump,20,,Mark crossings on straight or right-angle paths without joining them.
+dsswitch,both,Data,Switch dataset (pick from the list),always,dsswitch,30,,One list of every dataset by name: opening it and picking one switches in one pick
+vagg,use,Tune,Add up {f} differently in this view…,measurefield,vagg,26,,"Sum, average, median, smallest, biggest or count: only this view or sheet changes; the model default stays"
+vaggv,use,Tune,Add up by… (this view only),viewmeasure,vagg,24,,Change how the measures on this view add up without touching the model or any other sheet

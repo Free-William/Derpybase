@@ -107,7 +107,7 @@
     var want = cur.slice().sort(function (p, q) { return p.band - q.band || p.x - q.x || p.i - q.i; }).map(function (s) { return s.i; });
     if (want.every(function (v, i) { return v === i; })) return false;
     var to = {}; want.forEach(function (old, nu) { to[old] = nu; });
-    if (d.sheets[d.active]) d.sheets[d.active] = { viz: st.viz, enc: JSON.parse(JSON.stringify(st.enc)) };
+    if (d.sheets[d.active]) d.sheets[d.active] = SUITE_DASH.cur();
     d.sheets = want.map(function (old) { return d.sheets[old]; }); d.active = to[d.active]; if (d.sel) d.sel.from = to[d.sel.from]; if (d.max != null) d.max = to[d.max];
     var rename = function (id) { var m = /^sheet:(\d+)$/.exec(id); return m ? 'sheet:' + to[+m[1]] : id; }, np = {};
     ids().forEach(function (k) { var p = b.pieces[k]; p.id = rename(k); if (p.parent) p.parent = rename(p.parent); np[p.id] = p; }); b.pieces = np;

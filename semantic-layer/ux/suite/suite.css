@@ -416,7 +416,7 @@ body.presenting #qbar{display:none}
 #qbar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-height:28px;padding:2px 0}.qstrip{display:inline-flex;gap:2px;margin-right:8px;padding-right:8px;border-right:1px solid var(--line)}
 .qb{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:12.5px;line-height:20px}.qb:hover,.qb:focus-visible{border-color:var(--acc)}.qb.on,.qb[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}.qb.qv{padding:2px 7px}
 #sheettabs{display:flex;gap:2px;align-items:flex-end;overflow-x:auto;padding-top:4px}.stab{padding:3px 12px;border:1px solid var(--line);border-bottom:2px solid transparent;border-radius:var(--r) var(--r) 0 0;background:var(--card);font-size:12.5px;white-space:nowrap}.stab.on{border-bottom-color:var(--acc);font-weight:600}.stab.plus{font-weight:700}
-#crumb{cursor:pointer}#crumb:hover,#crumb:focus-visible{text-decoration:underline}
+#crumb{cursor:pointer}#crumb .vname:hover,#crumb .vname:focus-visible{text-decoration:underline}#dssel{font:inherit;color:inherit;background:transparent;border:1px solid var(--line,#8884);border-radius:var(--r,4px);max-width:260px;padding:1px 4px}#dssel option{color:#111;background:#fff}
 /* the board (diagram.js) */
 #board{position:absolute;inset:0;z-index:6;background:var(--bg);overflow:auto;border-radius:var(--r)}
 #board.grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:var(--pitch) var(--pitch)}
@@ -429,3 +429,12 @@ body.presenting #qbar{display:none}
 #board .bline .bhit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}
 #board .bhop{fill:none;stroke:var(--acc);stroke-width:2}#board .bbend{fill:var(--acc)}#board .blabel,#board .bend{font-size:11px;fill:var(--ink,#888)}
 #board .barrowh{fill:var(--ink,#888)}.btp{fill:var(--card);stroke:var(--line)}.btt{font-size:10px;fill:currentColor}
+/* r3: the Fields pane at scale (fieldspane.js) */
+.fgroup[data-n]::after{content:" · " attr(data-n);opacity:.7}
+.fgroup.fold{cursor:pointer}.fgroup.fold::before{content:"▾ "}.fgroup.fold[data-open="0"]::before{content:"▸ "}
+.fgroup.fold:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fcount{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin:6px 0 2px}.fcount .fn{flex:1}
+.fmore{margin:4px 0 8px;width:100%}
+#exporthost{position:fixed;left:-30000px;top:0;width:1280px;height:720px;overflow:hidden;pointer-events:none;visibility:hidden}
+#exporthost svg{width:1280px;height:720px}
+.dreach{font-size:12px;color:var(--sub);flex-basis:100%}.tile header .tds{font-size:11px;color:var(--sub);margin-left:6px}

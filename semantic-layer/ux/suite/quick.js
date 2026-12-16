@@ -32,9 +32,9 @@
   }
   function tabs() {
     var host = $('#sheettabs'); if (!host) return; host.innerHTML = '';
-    var d = window.SUITE_DASH && SUITE_DASH.on() ? SUITE_DASH.state() : null, list = d ? d.sheets : [{ viz: st.viz }];
+    var d = window.SUITE_DASH && SUITE_DASH.on() ? SUITE_DASH.state() : null, list = d ? d.sheets : [{ viz: st.viz }], multi = d && d.sheets.some(function (x, k) { return (k === d.active ? st.ds : x.ds || st.ds) !== st.ds; });   /* r3: name the dataset on each tab once the sheets differ */
     list.forEach(function (sh, i) {
-      var v = S.byId('viz', i === (d ? d.active : 0) ? st.viz : sh.viz) || {}, b = h('button', 'stab' + (i === (d ? d.active : 0) ? ' on' : ''), (i + 1) + ' · ' + (v.title || sh.viz), host); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === (d ? d.active : 0));
+      var v = S.byId('viz', i === (d ? d.active : 0) ? st.viz : sh.viz) || {}, b = h('button', 'stab' + (i === (d ? d.active : 0) ? ' on' : ''), (i + 1) + ' · ' + (v.title || sh.viz) + (multi ? ' · ' + ((S.byId('datasets', d.active === i ? st.ds : sh.ds || st.ds) || {}).title || '') : ''), host); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === (d ? d.active : 0));
       b.onclick = function () { if (d && i !== d.active) DO.dashactive({ sheet: i }); };
     });
     var p = h('button', 'stab plus', '+', host); p.title = 'New sheet: a copy of this view to change; the sheets together make a dashboard'; p.setAttribute('aria-label', 'New sheet'); p.onclick = function () { DO.dashnew({}); };
@@ -46,6 +46,8 @@
     try { localStorage.setItem('suite.saved', JSON.stringify(all)); A.toast('Saved: ' + name + '. File › Open a saved view brings it back.'); } catch (e) { A.toast('This browser would not keep it (storage is full)'); }
   };
   DO.tipedit = function () { A.setTab('format'); A.openPanel(); setTimeout(function () { var t = document.querySelector('#pane-format textarea'); if (t) t.focus(); }, 60); };
+  /* r3: open the dataset list in the top bar (the same select a click opens); a pick switches */
+  DO.dsswitch = function () { document.body.classList.add('menu-on'); var s = document.getElementById('dssel'); if (!s) return; s.focus(); try { s.showPicker && s.showPicker(); } catch (e) { } };
   DO.sortcycle = DO.sortcycle || function () {};
 
   /* double-click: a chip goes on the shelf it fits best; a mark drills one level down */

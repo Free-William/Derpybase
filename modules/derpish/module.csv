@@ -14,5 +14,5 @@ command,python modules/derpish/derpish.py explain "member months" --scope "healt
 tests,python modules/derpish/test_derpish.py
 status_design,proposed
 status_source,first pass
-status_run,94 checks in a cloud container on stage-A inputs and the kernel's calendar SQL; no outside review yet
+status_run,102 checks in a cloud container on stage-A inputs and the kernel's calendar SQL; no outside review yet
 audience,team

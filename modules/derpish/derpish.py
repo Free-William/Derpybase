@@ -49,23 +49,36 @@ def _csv(name, rows=ROWS):
         return list(csv.DictReader(f))
 
 
+PACKS = os.path.join(HERE, "packs")
+
+
+def pack_info(name):
+    """A Derpish Context Download: packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
+    row files. It adds terms, settings and programs at its own scope, defined in words the agent already has."""
+    return {r["key"]: r["value"] for r in _csv("pack.csv", os.path.join(PACKS, name))}
+
+
 class Language:
-    def __init__(self, rows=ROWS):
-        self.rows = rows
-        self.words = {r["word"]: r for r in _csv("words.csv", rows)}
-        self.programs = {(r["program"], r["scope"]): r for r in _csv("programs.csv", rows)}
+    def __init__(self, rows=ROWS, packs=()):
+        self.rows, self.packs = rows, {p: pack_info(p) for p in packs}
+        dirs = [rows] + [os.path.join(PACKS, p) for p in packs]
+
+        def load(name):
+            return [r for d in dirs for r in _csv(name, d)]
+        self.words = {r["word"]: r for r in load("words.csv")}
+        self.programs = {(r["program"], r["scope"]): r for r in load("programs.csv")}
         self.steps = {}
-        for r in _csv("steps.csv", rows):
+        for r in load("steps.csv"):
             self.steps.setdefault((r["program"], r["scope"]), []).append(r)
         for k in self.steps:
             self.steps[k].sort(key=lambda r: int(r["step"]))
-        self.context = {(r["scope"], r["key"]): r for r in _csv("context.csv", rows)}
-        self.scopes = {r["scope"]: r for r in _csv("scopes.csv", rows)}
-        self.terms = {(r["scope"], r["term"]): r for r in _csv("terms.csv", rows)}
-        self.lexicon = {r["word"].lower(): r for r in _csv("lexicon.csv", rows)}
+        self.context = {(r["scope"], r["key"]): r for r in load("context.csv")}
+        self.scopes = {r["scope"]: r for r in load("scopes.csv")}
+        self.terms = {(r["scope"], r["term"]): r for r in load("terms.csv")}
+        self.lexicon = {r["word"].lower(): r for r in load("lexicon.csv")}
         self.checks = _csv("checks.csv", rows)
-        self.voices = {(r["voice"], r["word"]): r for r in _csv("voices.csv", rows)}
-        self.skins = _csv("skins.csv", rows)
+        self.voices = {(r["voice"], r["word"]): r for r in load("voices.csv")}
+        self.skins = load("skins.csv")
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -403,7 +416,7 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-TIER_ASKS = {"tiny": {"mid", "big"}, "mid": {"big"}}   # which tiers of word an agent asks a bigger one about
+TIER_ASKS = {"tiny": {"mid", "fancy"}, "mid": {"fancy"}}   # which tiers of word an agent asks a bigger one about
 
 
 def tiers(T):
@@ -468,7 +481,7 @@ def ladder(T):
         u = used(T, n, s)
         steps = sum(len(T.steps.get(k, [])) for k in u["programs"])
         words = {r["word"] for k in u["programs"] for r in T.steps.get(k, [])}
-        bigw = sorted(w for w in words if big.get(w) == "big")
+        bigw = sorted(w for w in words if big.get(w) == "fancy")
         out.append({"program": n, "scope": s, "steps": steps, "inside": len(u["programs"]) - 1, "settings": len(u["ctx"]),
                     "big": bigw, "owners": sorted(e for e in ex if s in know[e]),
                     "score": steps + 3 * (len(u["programs"]) - 1) + len(u["ctx"]) + 4 * len(bigw)})
@@ -476,6 +489,39 @@ def ladder(T):
     for r in out:
         r["rung"] = 1 + min(4, r["score"] // 8)
     return out
+
+
+def handshake(a, b):
+    """Two agents say which pack versions they hold ({pack: version}) before they talk. Returns the packs both can
+    use, and the ones to avoid: held by one only, or at different versions."""
+    both = sorted(p for p in a if b.get(p) == a[p])
+    avoid = sorted(set(a) ^ set(b) | {p for p in a if p in b and a[p] != b[p]})
+    return {"use": both, "avoid": avoid}
+
+
+ASKED = os.path.join(ROWS, "asked.csv")
+
+
+def log_ask(agent, word, scope, at, path=ASKED):
+    """Every 'I don't get X yet' is kept (append-only), so the words an agent keeps needing can grow its own Derpish."""
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(["at", "agent", "word", "scope"])
+        w.writerow([at, agent, word, scope])
+
+
+def propose_words(path=ASKED, at_least=3):
+    """[(agent, word, scope, times)] asked about at least `at_least` times: proposals for that agent's own area."""
+    if not os.path.exists(path):
+        return []
+    n = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            k = (r["agent"], r["word"], r["scope"])
+            n[k] = n.get(k, 0) + 1
+    return sorted((a, w, s, c) for (a, w, s), c in n.items() if c >= at_least)
 
 
 def skin(T, name, lines):
@@ -573,6 +619,9 @@ def _arg_re(T, voice):
 
 
 ARG = _arg_re(None, None)
+# what one argument can look like in a sentence: a *name* (with its note in brackets), "text", or a number. Matching
+# whole arguments, not any text, keeps a note such as "(here it is 5)" from being split at its own "is".
+ARG_SHAPE = r'(\*[^*]+\*(?: (?:\([^()]*\)|\[[^\[\]]*\]))?|"[^"]*"|-?\d+)'
 
 
 def parse_step(T, prog, scope, line, names, voice=None):
@@ -590,7 +639,7 @@ def parse_step(T, prog, scope, line, names, voice=None):
     found = []
     for w, says in cands:
         order = [int(x) for x in re.findall(r"\{(\d)\}", says)]
-        pat = "^" + re.sub(r"\\\{(\d)\\\}", r"(.+?)", re.escape(says)) + "$"
+        pat = "^" + re.sub(r"\\\{(\d)\\\}", lambda m: ARG_SHAPE, re.escape(says)) + "$"
         mm = re.match(pat, body)
         if not mm:
             continue

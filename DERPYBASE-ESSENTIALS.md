@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-16T02:32Z from commit `0da6aaa9` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-16T04:01Z from commit `bb7a0095` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,10 +26,10 @@
 ## Sources (path and SHA-256)
 
 ```
-31b51b76452b0bc0a74a2efbf29065d374d5c578d9f72302ead768cddb0076d4  AGENTS.md
+add5ed731b617c0daf4a4f95ac9d035f243d74d1498ebd87b7918fecf22cd4bf  AGENTS.md
 233b5e4de592e7576acf9dafb80af36a8ef2b5add959a72536925397ee3302ff  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
-146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
+da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
@@ -70,6 +70,8 @@ addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/repor
 ## File: `AGENTS.md`
 
 # For AI assistants using this repository
+
+**For People and AI that make mistakes.**
 
 **If your person said "get Derpy for me"** (or "set me up with Derpy"), read [`GET-DERPY.md`](GET-DERPY.md) and follow it: it turns DERPYBase's habits on in your session at once, then offers the options their agent, cloud AI plan and computer allow.
 
@@ -473,6 +475,8 @@ The healthcare flagship's own diagrams are in [the tour](01-the-tour.md).
 ## File: `DERPYBASE-IN-BRIEF.md`
 
 # DERPYBase in brief
+
+**For People and AI that make mistakes.**
 
 **DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Data Curation System for people and AIs: a way of keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
 

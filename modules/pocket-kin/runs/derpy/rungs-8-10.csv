@@ -1,0 +1,285 @@
+member,rung,id,prompt,want,grade
+ember-pocket,8,ember-pocket-R8-00,"How many people came back after arriving by ambulance? A blank back date means no return. Compare intake with any leg, in that order. Use the little @readings line with visits, give the number of visits that split the answers and ask which reading to use.
+person|intake|earlier leg|back on
+P001|ambulance||2026-02-03
+P015|walked in|ambulance|2026-04-17
+P016|walked in|ambulance|2026-05-18
+P026|walked in|ambulance|
+P033|driven by family||2026-10-08",Two answers. 1 if we go by intake. 3 if we go by any leg. 2 visits make them different. Which one do you mean?,exact
+ember-pocket,8,ember-pocket-R8-01,"How many people came back after arriving by ambulance? A blank back date means no return. Compare intake with any leg, in that order. Use the little @readings line with visits, give the number of visits that split the answers and ask which reading to use.
+person|intake|earlier leg|back on
+P001|ambulance||2026-02-03
+P002|ambulance||2026-03-04
+P003|ambulance||2026-04-05
+P015|walked in|ambulance|2026-04-17
+P016|walked in|ambulance|2026-05-18
+P026|walked in|ambulance|
+P033|driven by family||2026-10-08",Two answers. 3 if we go by intake. 5 if we go by any leg. 2 visits make them different. Which one do you mean?,exact
+ember-pocket,8,ember-pocket-R8-02,"How many people came back after arriving by ambulance? A blank back date means no return. Compare intake with any leg, in that order. Use the little @readings line with visits, give the number of visits that split the answers and ask which reading to use.
+person|intake|earlier leg|back on
+P015|walked in|ambulance|2026-04-17
+P016|walked in|ambulance|2026-05-18
+P017|walked in|ambulance|2026-06-19
+P026|walked in|ambulance|
+P033|driven by family||2026-10-08",Two answers. 0 if we go by intake. 3 if we go by any leg. 3 visits make them different. Which one do you mean?,exact
+ember-pocket,8,ember-pocket-R8-03,"How many people came back after arriving by ambulance? A blank back date means no return. Compare intake with any leg, in that order. Use the little @readings line with visits, give the number of visits that split the answers and ask which reading to use.
+person|intake|earlier leg|back on
+P001|ambulance||2026-02-03
+P002|ambulance||2026-03-04
+P003|ambulance||2026-04-05
+P004|ambulance||2026-05-06
+P015|walked in|ambulance|2026-04-17
+P016|walked in|ambulance|2026-05-18
+P017|walked in|ambulance|2026-06-19
+P018|walked in|ambulance|2026-07-20
+P026|walked in|ambulance|
+P033|driven by family||2026-10-08",Two answers. 4 if we go by intake. 8 if we go by any leg. 4 visits make them different. Which one do you mean?,exact
+ember-pocket,8,ember-pocket-R8-04,"How many people came back after arriving by ambulance? A blank back date means no return. Compare intake with any leg, in that order. Use the little @readings line with visits, give the number of visits that split the answers and ask which reading to use.
+person|intake|earlier leg|back on
+P001|ambulance||2026-02-03
+P002|ambulance||2026-03-04
+P015|walked in|ambulance|2026-04-17
+P016|walked in|ambulance|2026-05-18
+P017|walked in|ambulance|2026-06-19
+P018|walked in|ambulance|2026-07-20
+P019|walked in|ambulance|2026-08-21
+P026|walked in|ambulance|
+P033|driven by family||2026-10-08",Two answers. 2 if we go by intake. 7 if we go by any leg. 5 visits make them different. Which one do you mean?,exact
+ember-pocket,8,ember-pocket-R8-05,"How many people came back after arriving by ambulance? A blank back date means no return. Compare intake with any leg, in that order. Use the little @readings line with visits, give the number of visits that split the answers and ask which reading to use.
+person|intake|earlier leg|back on
+P001|ambulance||2026-02-03
+P002|ambulance||2026-03-04
+P003|ambulance||2026-04-05
+P004|ambulance||2026-05-06
+P005|ambulance||2026-06-07
+P015|walked in|ambulance|2026-04-17
+P016|walked in|ambulance|2026-05-18
+P017|walked in|ambulance|2026-06-19
+P026|walked in|ambulance|
+P033|driven by family||2026-10-08",Two answers. 5 if we go by intake. 8 if we go by any leg. 3 visits make them different. Which one do you mean?,exact
+ember-pocket,9,ember-pocket-R9-00,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then open another hour. Give only the final state in the same field order and format.","money=250, helpers=2, hours=3, boxes=40",exact
+ember-pocket,9,ember-pocket-R9-01,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then run a box drive. Give only the final state in the same field order and format.","money=250, helpers=3, hours=2, boxes=55",exact
+ember-pocket,9,ember-pocket-R9-02,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=250, helpers=4, hours=2, boxes=40. First open another hour, then buy boxes. Give only the final state in the same field order and format.","money=200, helpers=2, hours=3, boxes=60",exact
+ember-pocket,9,ember-pocket-R9-03,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First open another hour, then run a box drive. Give only the final state in the same field order and format.","money=300, helpers=1, hours=3, boxes=35",exact
+ember-pocket,9,ember-pocket-R9-04,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=250, helpers=4, hours=2, boxes=40. First run a box drive, then buy boxes. Give only the final state in the same field order and format.","money=200, helpers=3, hours=2, boxes=75",exact
+ember-pocket,9,ember-pocket-R9-05,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=250, helpers=4, hours=2, boxes=40. First run a box drive, then open another hour. Give only the final state in the same field order and format.","money=250, helpers=1, hours=3, boxes=55",exact
+ember-pocket,10,ember-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *line days and money at healthcare/heronwood/claim lines* yet. Big one, what is *line days and money at healthcare/heronwood/claim lines*?",exact
+ember-pocket,10,ember-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","I don't get *stay money to first month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to first month at healthcare/heronwood/claim lines*?",exact
+ember-pocket,10,ember-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","I don't get *stay money to last month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to last month at healthcare/heronwood/claim lines*?",exact
+ember-pocket,10,ember-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","I don't get *stay money by month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money by month at healthcare/heronwood/claim lines*?",exact
+patch-pocket,10,patch-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *line days and money at healthcare/heronwood/claim lines* yet. Big one, what is *line days and money at healthcare/heronwood/claim lines*?",exact
+patch-pocket,10,patch-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","I don't get *stay money to first month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to first month at healthcare/heronwood/claim lines*?",exact
+patch-pocket,10,patch-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","I don't get *stay money to last month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to last month at healthcare/heronwood/claim lines*?",exact
+patch-pocket,10,patch-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","I don't get *stay money by month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money by month at healthcare/heronwood/claim lines*?",exact
+rivet-pocket,9,rivet-pocket-R9-00,"measure the rain. Capacities are big 5 and small 3. Pour until the source is empty or the target is full. Start with big=0, small=0. First fill the big jar, then fill the small jar. Give only the final state in the same field order and format.","big=5, small=3",exact
+rivet-pocket,9,rivet-pocket-R9-01,"measure the rain. Capacities are big 5 and small 3. Pour until the source is empty or the target is full. Start with big=0, small=3. First fill the big jar, then empty the small jar. Give only the final state in the same field order and format.","big=5, small=0",exact
+rivet-pocket,9,rivet-pocket-R9-02,"measure the rain. Capacities are big 5 and small 3. Pour until the source is empty or the target is full. Start with big=0, small=0. First fill the big jar, then pour big into small. Give only the final state in the same field order and format.","big=2, small=3",exact
+rivet-pocket,9,rivet-pocket-R9-03,"measure the rain. Capacities are big 5 and small 3. Pour until the source is empty or the target is full. Start with big=5, small=0. First fill the small jar, then empty the big jar. Give only the final state in the same field order and format.","big=0, small=3",exact
+rivet-pocket,9,rivet-pocket-R9-04,"measure the rain. Capacities are big 5 and small 3. Pour until the source is empty or the target is full. Start with big=0, small=0. First fill the small jar, then pour small into big. Give only the final state in the same field order and format.","big=3, small=0",exact
+rivet-pocket,9,rivet-pocket-R9-05,"measure the rain. Capacities are big 5 and small 3. Pour until the source is empty or the target is full. Start with big=5, small=3. First empty the big jar, then empty the small jar. Give only the final state in the same field order and format.","big=0, small=0",exact
+rivet-pocket,10,rivet-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *line days and money at healthcare/heronwood/claim lines* yet. Big one, what is *line days and money at healthcare/heronwood/claim lines*?",exact
+rivet-pocket,10,rivet-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","I don't get *stay money to first month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to first month at healthcare/heronwood/claim lines*?",exact
+rivet-pocket,10,rivet-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","I don't get *stay money to last month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to last month at healthcare/heronwood/claim lines*?",exact
+rivet-pocket,10,rivet-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","I don't get *stay money by month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money by month at healthcare/heronwood/claim lines*?",exact
+bramble-pocket,9,bramble-pocket-R9-00,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then open another hour. Give only the final state in the same field order and format.","money=250, helpers=2, hours=3, boxes=40",exact
+bramble-pocket,9,bramble-pocket-R9-01,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then run a box drive. Give only the final state in the same field order and format.","money=250, helpers=3, hours=2, boxes=55",exact
+bramble-pocket,9,bramble-pocket-R9-02,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=250, helpers=4, hours=2, boxes=40. First open another hour, then buy boxes. Give only the final state in the same field order and format.","money=200, helpers=2, hours=3, boxes=60",exact
+bramble-pocket,9,bramble-pocket-R9-03,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First open another hour, then run a box drive. Give only the final state in the same field order and format.","money=300, helpers=1, hours=3, boxes=35",exact
+bramble-pocket,9,bramble-pocket-R9-04,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=250, helpers=4, hours=2, boxes=40. First run a box drive, then buy boxes. Give only the final state in the same field order and format.","money=200, helpers=3, hours=2, boxes=75",exact
+bramble-pocket,9,bramble-pocket-R9-05,"saturday at the pantry. Buying costs 50 for 20 boxes. Opening an extra hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=250, helpers=4, hours=2, boxes=40. First run a box drive, then open another hour. Give only the final state in the same field order and format.","money=250, helpers=1, hours=3, boxes=55",exact
+bramble-pocket,10,bramble-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *line days and money at healthcare/heronwood/claim lines* yet. Big one, what is *line days and money at healthcare/heronwood/claim lines*?",exact
+bramble-pocket,10,bramble-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","I don't get *stay money to first month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to first month at healthcare/heronwood/claim lines*?",exact
+bramble-pocket,10,bramble-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","I don't get *stay money to last month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to last month at healthcare/heronwood/claim lines*?",exact
+bramble-pocket,10,bramble-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","I don't get *stay money by month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money by month at healthcare/heronwood/claim lines*?",exact
+skye-pocket,10,skye-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *line days and money at healthcare/heronwood/claim lines* yet. Big one, what is *line days and money at healthcare/heronwood/claim lines*?",exact
+skye-pocket,10,skye-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","I don't get *stay money to first month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to first month at healthcare/heronwood/claim lines*?",exact
+skye-pocket,10,skye-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","I don't get *stay money to last month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to last month at healthcare/heronwood/claim lines*?",exact
+skye-pocket,10,skye-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","I don't get *stay money by month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money by month at healthcare/heronwood/claim lines*?",exact
+wick-pocket,10,wick-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *line days and money at healthcare/heronwood/claim lines* yet. Big one, what is *line days and money at healthcare/heronwood/claim lines*?",exact
+wick-pocket,10,wick-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","I don't get *stay money to first month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to first month at healthcare/heronwood/claim lines*?",exact
+wick-pocket,10,wick-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","I don't get *stay money to last month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money to last month at healthcare/heronwood/claim lines*?",exact
+wick-pocket,10,wick-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","I don't get *stay money by month at healthcare/heronwood/claim lines* yet. Big one, what is *stay money by month at healthcare/heronwood/claim lines*?",exact
+chorus-pocket,10,chorus-pocket-R10-00,"Say line days and money at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “line days and money at healthcare/heronwood/claim lines”.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","1. *from text* is the *from field* [here: from_dt] of *line*.
+2. *to text* is the *to field* [here: thru_dt] of *line*.
+3. *amount text* is the *amount field* [here: paid_delta] of *line*.
+4. *from* is *from text* read as a day written *date form* [here: iso].
+5. *to* is *to text* read as a day written *date form* [here: iso].
+6. *amount* is *amount text* read as money in cents.
+7. *days per month* is the days in each month from *from* to *to*.",exact
+chorus-pocket,10,chorus-pocket-R10-01,"Say stay money to first month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to first month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = first group(days per month|amount)","1. *parts* is the days and money of *line*.
+2. *amount* is the ""amount"" of *parts*.
+3. *days per month* is the ""days per month"" of *parts*.
+4. *answer* is all *amount* cents given to the earliest group of *days per month*.",exact
+chorus-pocket,10,chorus-pocket-R10-02,"Say stay money to last month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money to last month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+answer = last group(days per month|amount)","1. *parts* is the days and money of *line*.
+2. *amount* is the ""amount"" of *parts*.
+3. *days per month* is the ""days per month"" of *parts*.
+4. *answer* is all *amount* cents given to the latest group of *days per month*.",exact
+chorus-pocket,10,chorus-pocket-R10-03,"Say stay money by month at healthcare/heronwood/claim lines in plain Derpish, one numbered line per step. If this scope is outside your training and you lack full Derpish, give only the little @ask line for “stay money by month at healthcare/heronwood/claim lines”.
+parts = line days and money(line)
+amount = field(parts|""amount"")
+days per month = field(parts|""days per month"")
+shared = share out(amount|days per month)
+to = field(parts|""to"")
+from = field(parts|""from"")
+backwards = is before(to|from)
+answer = held when(backwards|shared|""last day before first day"")","1. *parts* is the days and money of *line*.
+2. *amount* is the ""amount"" of *parts*.
+3. *days per month* is the ""days per month"" of *parts*.
+4. *shared* is *amount* cents shared out across *days per month* by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again.
+5. *to* is the ""to"" of *parts*.
+6. *from* is the ""from"" of *parts*.
+7. *backwards* is whether *to* is before *from*.
+8. *answer* is *shared*, but held with the note ""last day before first day"" when *backwards*.",exact

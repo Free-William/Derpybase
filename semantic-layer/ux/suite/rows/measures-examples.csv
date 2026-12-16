@@ -104,3 +104,7 @@ ou-weekly,avg_score,Average score,fact_result,avg(score),,,points,Average assess
 ou-weekly,late_rate,Late submissions,fact_result,count(result_id) where days_late > 0,results,,%,Results handed in after the due day,0
 ou-weekly,results,Results,fact_result,count(result_id),,,results,Assessment results,0
 ou-weekly,weekly_clicks,Clicks,fact_weekly_activity,sum(clicks),,,clicks,Clicks in the online learning environment,1
+tree-of-life,families,Families,dim_family,count(uid),,,families,Families in the tree,1
+tree-of-life,species,Species named,dim_family,sum(species),,,species,Species named in the Open Tree Taxonomy,1
+tree-of-life,extinct,Extinct species,dim_family,sum(extinct_species),,,species,Species flagged extinct,1
+tree-of-life,estimated,Estimated living species,dim_family,sum(estimated_living),,,species,Catalogue of Life estimates (families that have one),1

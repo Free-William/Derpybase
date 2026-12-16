@@ -112,6 +112,18 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
 
 ## Rows
 
+**Objects (fork `fork/suite-objects-spec`).** The 27 per-feature files this section and the semantic layer's table name (datasets, fields,
+viz, calcs, groups, sets, bins, params, aliases, field_meta, model_filters, sources, relations, contexts, security, users, behaviors,
+holders, direct, selection, needs, likely, quickbar, keys, quickfilters, tablecalcs, hierarchies) are now one file,
+`rows/objects.csv`: rows `entity,attr,value,origin`, an object's kind from its id (`calc:world/gdp_total` is a `kind:calc`), `in` rows
+for nesting and other declared `rel:` rows for links, a `term:` row for every attribute. Kinds `isa` other kinds, and a behaviour's
+`on` rows name kinds, so a calculation has its kind's behaviours and inherits the field's (`holders` is worked out, not listed).
+The old tables are `spinoff:` rows that read the objects one way and a wide file (or a person's edit) the other way.
+`build.py` derives (origin inherited or inferred), runs the gate and the kernel (`objects_lib.py`) and fails on any refusal or
+held row; `objects.js` draws the tables at load; `objview.js` is Data > Every object (each object with its small graph).
+Checks OBJS-01 to OBJS-14 (`test_objs.js`). The rows below that are still files are vocabularies kept wide on purpose.
+
+
 | File | What its rows say |
 |---|---|
 | `rows/datasets.csv`, `rows/datasets-*.csv` | each dataset: title, blurb, grain, kind (real, synthetic or mixed), licence, credit, link, best_for (view ids or chart families) |

@@ -4,3 +4,4 @@ co2-map,World,region,name
 mammal-tree,Tree of mammals,subclass,order
 mammal-tree,Tree of mammals,order,family
 mammal-tree,Tree of mammals,family,genus
+cv-claims,Care,claim_type,label

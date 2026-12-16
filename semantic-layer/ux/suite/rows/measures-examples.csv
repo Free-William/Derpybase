@@ -1,0 +1,106 @@
+dataset,name,label,table,expr,per,scale,unit,meaning,in_this_cut
+gb-attendance,students,Students,dim_student,count(student_id),,,students,Students on the roll,0
+gb-attendance,absence_days,Days absent,fact_attendance,sum(days) where category != 'Tardy',,,days,"Full days missed, excused or not",1
+gb-attendance,unexcused_days,Unexcused days,fact_attendance,sum(days) where category = 'Unexcused Absence',,,days,Full days missed without an excuse,1
+gb-attendance,tardies,Tardies,fact_attendance,count(event_id) where category = 'Tardy',,,events,Late arrivals,1
+gb-attendance,avg_grade,Average grade,fact_grade,avg(numeric_grade),,,points,Mean six-week grade; held grades leave out,0
+gb-attendance,avg_grade_depth,Average grade (with synthetic depth),fact_grade,avg(grade_with_depth),,,points,"Mean of grade_with_depth; use for trends over the year, say it is synthetic",0
+gb-attendance,failing_grades,Failing grades,fact_grade,count(grade_id) where numeric_grade < 70,,,grades,Six-week grades under 70,0
+gb-attendance,fail_rate,Failing share,fact_grade,count(grade_id) where numeric_grade < 70 / count(grade_id),,,share,Share of six-week grades under 70,0
+gb-attendance,program_students,Students in a program,fact_program,count(distinct student_id),,,students,Students with any program spell,0
+gb-attendance,no_home_internet,No home internet,dim_student,count(student_id) where internet_at_home = 0,,,students,Students whose home has no internet,0
+gb-attendance,left_school,Left during the year,fact_enrollment,count(enrollment_id) where exit_type != '',,,students,Enrollments that ended before the year did,0
+gb-grades,students,Students,dim_student,count(student_id),,,students,Students on the roll,0
+gb-grades,absence_days,Days absent,fact_attendance,sum(days) where category != 'Tardy',,,days,"Full days missed, excused or not",0
+gb-grades,unexcused_days,Unexcused days,fact_attendance,sum(days) where category = 'Unexcused Absence',,,days,Full days missed without an excuse,0
+gb-grades,tardies,Tardies,fact_attendance,count(event_id) where category = 'Tardy',,,events,Late arrivals,0
+gb-grades,avg_grade,Average grade,fact_grade,avg(numeric_grade),,,points,Mean six-week grade; held grades leave out,1
+gb-grades,avg_grade_depth,Average grade (with synthetic depth),fact_grade,avg(grade_with_depth),,,points,"Mean of grade_with_depth; use for trends over the year, say it is synthetic",1
+gb-grades,failing_grades,Failing grades,fact_grade,count(grade_id) where numeric_grade < 70,,,grades,Six-week grades under 70,1
+gb-grades,fail_rate,Failing share,fact_grade,count(grade_id) where numeric_grade < 70 / count(grade_id),,,share,Share of six-week grades under 70,1
+gb-grades,program_students,Students in a program,fact_program,count(distinct student_id),,,students,Students with any program spell,0
+gb-grades,no_home_internet,No home internet,dim_student,count(student_id) where internet_at_home = 0,,,students,Students whose home has no internet,0
+gb-grades,left_school,Left during the year,fact_enrollment,count(enrollment_id) where exit_type != '',,,students,Enrollments that ended before the year did,0
+gb-students,students,Students,dim_student,count(student_id),,,students,Students on the roll,1
+gb-students,absence_days,Days absent,fact_attendance,sum(days) where category != 'Tardy',,,days,"Full days missed, excused or not",0
+gb-students,unexcused_days,Unexcused days,fact_attendance,sum(days) where category = 'Unexcused Absence',,,days,Full days missed without an excuse,0
+gb-students,tardies,Tardies,fact_attendance,count(event_id) where category = 'Tardy',,,events,Late arrivals,0
+gb-students,avg_grade,Average grade,fact_grade,avg(numeric_grade),,,points,Mean six-week grade; held grades leave out,0
+gb-students,avg_grade_depth,Average grade (with synthetic depth),fact_grade,avg(grade_with_depth),,,points,"Mean of grade_with_depth; use for trends over the year, say it is synthetic",0
+gb-students,failing_grades,Failing grades,fact_grade,count(grade_id) where numeric_grade < 70,,,grades,Six-week grades under 70,0
+gb-students,fail_rate,Failing share,fact_grade,count(grade_id) where numeric_grade < 70 / count(grade_id),,,share,Share of six-week grades under 70,0
+gb-students,program_students,Students in a program,fact_program,count(distinct student_id),,,students,Students with any program spell,0
+gb-students,no_home_internet,No home internet,dim_student,count(student_id) where internet_at_home = 0,,,students,Students whose home has no internet,1
+gb-students,left_school,Left during the year,fact_enrollment,count(enrollment_id) where exit_type != '',,,students,Enrollments that ended before the year did,1
+co2-map,co2,CO2 emitted,fact_country_year,sum(co2),,,Mt,"Sum over countries (leaves out international aviation and shipping, so it is a little under the world total)",1
+co2-map,per_person,CO2 per person,fact_country_year,sum(co2) / sum(population),,,Mt per person,Weighted by population,1
+co2-map,coal,From coal,fact_country_year,sum(coal_co2),,,Mt,,1
+co2-map,oil,From oil,fact_country_year,sum(oil_co2),,,Mt,,1
+co2-map,gas,From gas,fact_country_year,sum(gas_co2),,,Mt,,1
+co2-map,ghg,All greenhouse gases,fact_country_year,sum(total_ghg),,,Mt CO2e,,1
+co2-sources,co2,CO2 emitted,fact_country_year,sum(co2),,,Mt,"Sum over countries (leaves out international aviation and shipping, so it is a little under the world total)",1
+co2-sources,per_person,CO2 per person,fact_country_year,sum(co2) / sum(population),,,Mt per person,Weighted by population,1
+co2-sources,coal,From coal,fact_country_year,sum(coal_co2),,,Mt,,1
+co2-sources,oil,From oil,fact_country_year,sum(oil_co2),,,Mt,,1
+co2-sources,gas,From gas,fact_country_year,sum(gas_co2),,,Mt,,1
+co2-sources,ghg,All greenhouse gases,fact_country_year,sum(total_ghg),,,Mt CO2e,,1
+mammal-tree,species,Species,dim_species,count(species_id),,,species,Species in the selection,1
+mammal-tree,threatened,Threatened species,dim_species,count(species_id) where iucn_status = 'Vulnerable' or iucn_status = 'Endangered' or iucn_status = 'Critically endangered',,,species,"VU, EN or CR",1
+cv-pop-health,member_months,Member-months,fact_eligibility,count(member_month),,,member-months,Months of coverage; the denominator of PMPM and rates,0
+cv-pop-health,members,Members,dim_member,count(member_id),,,members,Invented members ever enrolled,0
+cv-pop-health,allowed,Allowed dollars,fact_claim,sum(allowed) where status != 'denied',,,$,"Medical allowed, reversals netting out",0
+cv-pop-health,paid,Paid dollars,fact_claim,sum(paid) where status != 'denied',,,$,Medical paid by the plan,0
+cv-pop-health,pmpm,Medical cost PMPM,fact_claim,sum(allowed) where status != 'denied',member_months,,$,Allowed dollars per member per month,0
+cv-pop-health,rx_pmpm,Pharmacy cost PMPM,fact_rx,sum(allowed),member_months,,$,Pharmacy allowed per member per month,0
+cv-pop-health,ed_per_1000,ED visits per 1000,fact_claim,count(claim_id) where service = 'ed' and status = 'paid',member_months,12000,visits,Emergency visits per 1000 member-years,0
+cv-pop-health,admits_per_1000,Admissions per 1000,fact_claim,count(claim_id) where service = 'ip' and status = 'paid',member_months,12000,stays,Hospital stays per 1000 member-years,0
+cv-pop-health,denial_rate,Denial rate,fact_claim,count(claim_id) where status = 'denied' / count(claim_id),,,%,Share of claims denied,0
+cv-pop-health,prevalence,Prevalence,fact_member_condition,count(member_id),members,,%,Share of members with a condition,0
+cv-pop-health,fills,Fills,fact_rx,count(fill_id),,,fills,Pharmacy fills,0
+cv-pop-health,member_years,Member-years,fact_member_year,count(member_year),,,member-years,One member in one year (the pop health view),1
+cv-pop-health,dm_members,Members with diabetes (11+ months),fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11,,,members,Denominator of the HbA1c care gap,1
+cv-pop-health,a1c_tested,Diabetes: HbA1c tested,fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests >= 1,dm_members,,%,Care-gap measure (HEDIS-like idea; our own definition),1
+cv-pop-health,a1c_gap,Diabetes: no HbA1c test (care gap),fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests = 0,,,members,Members to reach out to,1
+cv-pop-health,readmit_rate,30-day readmission rate,fact_member_year,sum(readmits),admits_total,,%,Stays starting within 30 days of a discharge per stay,1
+cv-pop-health,admits_total,Hospital stays,fact_member_year,sum(admits),,,stays,Paid stays in the pop health view,1
+cv-pop-health,pdc_80,Medicine adherence (PDC 80%),fact_member_year,count(member_year) where pdc >= 0.8,adherence_members,,%,Members covered 80%+ of days per member with 2+ fills,1
+cv-pop-health,adherence_members,Members with 2+ fills of a class,fact_member_year,count(member_year) where pdc != '',,,members,Denominator of adherence,1
+cv-pop-health,wellness_rate,Members with a preventive visit,fact_member_year,count(member_year) where wellness_visit = 1 and months >= 11,member_years_11,,%,Preventive visit share among members enrolled 11+ months,1
+cv-pop-health,member_years_11,Member-years with 11+ months,fact_member_year,count(member_year) where months >= 11,,,member-years,Continuous-enrollment denominator,1
+cv-claims,member_months,Member-months,fact_eligibility,count(member_month),,,member-months,Months of coverage; the denominator of PMPM and rates,0
+cv-claims,members,Members,dim_member,count(member_id),,,members,Invented members ever enrolled,1
+cv-claims,allowed,Allowed dollars,fact_claim,sum(allowed) where status != 'denied',,,$,"Medical allowed, reversals netting out",1
+cv-claims,paid,Paid dollars,fact_claim,sum(paid) where status != 'denied',,,$,Medical paid by the plan,1
+cv-claims,pmpm,Medical cost PMPM,fact_claim,sum(allowed) where status != 'denied',member_months,,$,Allowed dollars per member per month,1
+cv-claims,rx_pmpm,Pharmacy cost PMPM,fact_rx,sum(allowed),member_months,,$,Pharmacy allowed per member per month,0
+cv-claims,ed_per_1000,ED visits per 1000,fact_claim,count(claim_id) where service = 'ed' and status = 'paid',member_months,12000,visits,Emergency visits per 1000 member-years,1
+cv-claims,admits_per_1000,Admissions per 1000,fact_claim,count(claim_id) where service = 'ip' and status = 'paid',member_months,12000,stays,Hospital stays per 1000 member-years,1
+cv-claims,denial_rate,Denial rate,fact_claim,count(claim_id) where status = 'denied' / count(claim_id),,,%,Share of claims denied,1
+cv-claims,prevalence,Prevalence,fact_member_condition,count(member_id),members,,%,Share of members with a condition,0
+cv-claims,fills,Fills,fact_rx,count(fill_id),,,fills,Pharmacy fills,0
+cv-claims,member_years,Member-years,fact_member_year,count(member_year),,,member-years,One member in one year (the pop health view),0
+cv-claims,dm_members,Members with diabetes (11+ months),fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11,,,members,Denominator of the HbA1c care gap,0
+cv-claims,a1c_tested,Diabetes: HbA1c tested,fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests >= 1,dm_members,,%,Care-gap measure (HEDIS-like idea; our own definition),0
+cv-claims,a1c_gap,Diabetes: no HbA1c test (care gap),fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests = 0,,,members,Members to reach out to,0
+cv-claims,readmit_rate,30-day readmission rate,fact_member_year,sum(readmits),admits_total,,%,Stays starting within 30 days of a discharge per stay,0
+cv-claims,admits_total,Hospital stays,fact_member_year,sum(admits),,,stays,Paid stays in the pop health view,0
+cv-claims,pdc_80,Medicine adherence (PDC 80%),fact_member_year,count(member_year) where pdc >= 0.8,adherence_members,,%,Members covered 80%+ of days per member with 2+ fills,0
+cv-claims,adherence_members,Members with 2+ fills of a class,fact_member_year,count(member_year) where pdc != '',,,members,Denominator of adherence,0
+cv-claims,wellness_rate,Members with a preventive visit,fact_member_year,count(member_year) where wellness_visit = 1 and months >= 11,member_years_11,,%,Preventive visit share among members enrolled 11+ months,0
+cv-claims,member_years_11,Member-years with 11+ months,fact_member_year,count(member_year) where months >= 11,,,member-years,Continuous-enrollment denominator,0
+ou-students,registrations,Registrations,fact_registration,count(registration),,,students,Students on module runs,1
+ou-students,pass_rate,Pass rate,fact_registration,sum(passed),registrations,,%,Pass or Distinction per registration,1
+ou-students,withdrawal_rate,Withdrawal rate,fact_registration,sum(withdrew),registrations,,%,Withdrawn per registration,1
+ou-students,clicks_per_student,Clicks per student,fact_registration,sum(total_clicks),registrations,,clicks,Online activity per registration,1
+ou-students,avg_score,Average score,fact_result,avg(score),,,points,Average assessment score,0
+ou-students,late_rate,Late submissions,fact_result,count(result_id) where days_late > 0,results,,%,Results handed in after the due day,0
+ou-students,results,Results,fact_result,count(result_id),,,results,Assessment results,0
+ou-students,weekly_clicks,Clicks,fact_weekly_activity,sum(clicks),,,clicks,Clicks in the online learning environment,0
+ou-weekly,registrations,Registrations,fact_registration,count(registration),,,students,Students on module runs,1
+ou-weekly,pass_rate,Pass rate,fact_registration,sum(passed),registrations,,%,Pass or Distinction per registration,1
+ou-weekly,withdrawal_rate,Withdrawal rate,fact_registration,sum(withdrew),registrations,,%,Withdrawn per registration,1
+ou-weekly,clicks_per_student,Clicks per student,fact_registration,sum(total_clicks),registrations,,clicks,Online activity per registration,1
+ou-weekly,avg_score,Average score,fact_result,avg(score),,,points,Average assessment score,0
+ou-weekly,late_rate,Late submissions,fact_result,count(result_id) where days_late > 0,results,,%,Results handed in after the due day,0
+ou-weekly,results,Results,fact_result,count(result_id),,,results,Assessment results,0
+ou-weekly,weekly_clicks,Clicks,fact_weekly_activity,sum(clicks),,,clicks,Clicks in the online learning environment,1

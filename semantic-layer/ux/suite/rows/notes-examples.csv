@@ -1,0 +1,67 @@
+dataset,target,value,kind,text,came_from
+gb-attendance,short_name,,value,"GBES elementary, GBMS middle, GBHS high school.",data/examples/grand-bend/semantic/notes.csv
+gb-attendance,category,Tardy,value,A late arrival; it doesn't count toward days missed.,data/examples/grand-bend/semantic/notes.csv
+gb-attendance,days,,blank,A blank here means: not a full-day count (tardy or partial),data/examples/grand-bend/semantic/dictionary.csv
+gb-attendance,days,,how_to_use,Sum for days missed; tardies carry a duration but are left out of absence totals.,data/examples/grand-bend/semantic/notes.csv
+gb-grades,short_name,,value,"GBES elementary, GBMS middle, GBHS high school.",data/examples/grand-bend/semantic/notes.csv
+gb-grades,numeric_grade,,blank,A blank here means: held: out of range,data/examples/grand-bend/semantic/dictionary.csv
+gb-grades,numeric_grade,,caveat,"The Ed-Fi sample repeats each semester grade across all three six-week periods, so this column is flat over time. Use grade_with_depth for a trend.",data/examples/grand-bend/semantic/notes.csv
+gb-grades,grade_with_depth,,blank,A blank here means: published grade held or no period,data/examples/grand-bend/semantic/dictionary.csv
+gb-grades,grade_with_depth,,caveat,"Synthetic depth, seeded and labeled; not in the source.",data/examples/grand-bend/semantic/dictionary.csv
+gb-grades,grade_with_depth,,how_to_use,Seeded synthetic depth on top of the published grade: a mid-semester dip and -1.2 points per day absent. Good for trends; not real.,data/examples/grand-bend/semantic/notes.csv
+gb-students,short_name,,value,"GBES elementary, GBMS middle, GBHS high school.",data/examples/grand-bend/semantic/notes.csv
+gb-students,internet_at_home,,how_to_use,"1 if the student has internet at home. Pair with internet_barrier for why not, and with days absent or grades for the digital divide story.",data/examples/grand-bend/semantic/notes.csv
+gb-students,internet_barrier,,blank,A blank here means: home has internet or not asked,data/examples/grand-bend/semantic/dictionary.csv
+gb-students,device_access,,blank,A blank here means: not asked,data/examples/grand-bend/semantic/dictionary.csv
+gb-students,avg_grade,,blank,A blank here means: no grades,data/examples/grand-bend/semantic/dictionary.csv
+gb-students,avg_grade,,caveat,"Averages every published grade for the student, so it inherits the repeated-period flatness.",data/examples/grand-bend/semantic/notes.csv
+gb-students,avg_grade_with_depth,,blank,A blank here means: no grades,data/examples/grand-bend/semantic/dictionary.csv
+gb-students,avg_grade_with_depth,,caveat,"Synthetic depth, seeded and labeled; not in the source.",data/examples/grand-bend/semantic/dictionary.csv
+gb-students,failing_grades,,caveat,"Synthetic depth, seeded and labeled; not in the source.",data/examples/grand-bend/semantic/dictionary.csv
+gb-students,failing_grades,,how_to_use,Count of six-week grades under 70 in the synthetic-depth column; a quick way to find students to check on.,data/examples/grand-bend/semantic/notes.csv
+co2-map,region,,blank,A blank here means: held: not in Gapminder list,data/examples/owid-co2/semantic/dictionary.csv
+co2-map,region,,breaks,"1 row held at the gate (HOLD-NO-MATCH): not in Gapminder's country list, so no region",data/examples/owid-co2/holds.csv
+co2-map,income_group,,blank,A blank here means: not given,data/examples/owid-co2/semantic/dictionary.csv
+co2-map,latitude,,blank,A blank here means: not given,data/examples/owid-co2/semantic/dictionary.csv
+co2-map,longitude,,blank,A blank here means: not given,data/examples/owid-co2/semantic/dictionary.csv
+co2-map,population,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+co2-map,co2,,blank,"A blank here means: not estimated, or held",data/examples/owid-co2/semantic/dictionary.csv
+co2-map,co2_per_capita,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+co2-sources,region,,blank,A blank here means: held: not in Gapminder list,data/examples/owid-co2/semantic/dictionary.csv
+co2-sources,region,,breaks,"1 row held at the gate (HOLD-NO-MATCH): not in Gapminder's country list, so no region",data/examples/owid-co2/holds.csv
+co2-sources,coal_co2,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+co2-sources,oil_co2,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+co2-sources,gas_co2,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+co2-sources,cement_co2,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+co2-sources,flaring_co2,,blank,A blank here means: not estimated,data/examples/owid-co2/semantic/dictionary.csv
+mammal-tree,iucn_status,,blank,A blank here means: held: conflicts with the extinct flag,data/examples/mammal-tree/semantic/dictionary.csv
+mammal-tree,iucn_status,,breaks,"2 rows held at the gate (HOLD-CONFLICT), e.g. marked extinct, but its IUCN status is Near threatened",data/examples/mammal-tree/holds.csv
+mammal-tree,realm,,blank,A blank here means: not recorded,data/examples/mammal-tree/semantic/dictionary.csv
+mammal-tree,decade_described,,blank,A blank here means: not recorded,data/examples/mammal-tree/semantic/dictionary.csv
+cv-pop-health,county_label,,caveat,Invented counties on an invented map; zip3 values are made up too.,data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,deprivation,,how_to_use,"1 is least deprived, 5 most. It lifts condition prevalence and ED use and lowers test rates and adherence: a built-in equity story.",data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,age_band,,caveat,Age band in the member's last enrolled month of the year.,data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,months,,how_to_use,"Sum it for member-months: the denominator of every PMPM and per-1,000 rate. Divide allowed by it for cost per member per month.",data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,allowed,,how_to_use,"Divide by member-months for PMPM. Medicare Advantage runs about three times Commercial, so compare within a product or adjust by age band.",data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,ed_visits,,how_to_use,"ED visits per 1,000 = ED visits / member-months x 12,000. Medicaid and deprived counties run higher, on purpose.",data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,readmits,,how_to_use,Readmission rate = readmissions / hospital stays. A stay counts if it starts within 30 days of the member's previous discharge.,data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,readmits,,caveat,Replacement claims from adjustments are left out so one stay isn't counted twice.,data/examples/cedar-valley/semantic/notes.csv
+cv-pop-health,a1c_tests,,how_to_use,"Care gap: members with diabetes, enrolled 11+ months, and no HbA1c test in the year. Deprived counties test less often, on purpose.",data/examples/cedar-valley/semantic/notes.csv
+cv-claims,service_month,,how_to_use,Month of the first day of service. Claims paid more than 90 days after year end are not in the data (claims runout).,data/examples/cedar-valley/semantic/notes.csv
+cv-claims,allowed,,blank,A blank here means: held: duplicate or impossible amount,data/examples/cedar-valley/semantic/dictionary.csv
+cv-claims,allowed,,breaks,"3 rows held at the gate (HOLD-DUPLICATE), e.g. the same member, service, day and amount as CLM000011520 under a new claim number (planted on purpose)",data/examples/cedar-valley/holds.csv
+cv-claims,allowed,,breaks,"11 rows held at the gate (HOLD-RANGE), e.g. a negative allowed amount on an original claim (planted on purpose)",data/examples/cedar-valley/holds.csv
+cv-claims,allowed,,caveat,"Reversals carry negative amounts and their replacement claims positive ones, so sums net out. Denied claims carry the billed-style allowed but pay 0.",data/examples/cedar-valley/semantic/notes.csv
+cv-claims,los_days,,how_to_use,Days from admission to discharge; only hospital stays have it.,data/examples/cedar-valley/semantic/notes.csv
+ou-students,module,,caveat,Module codes are anonymised by the publisher (AAA to GGG); subjects are only known as STEM or social sciences in the paper.,data/examples/oulad/semantic/notes.csv
+ou-students,imd_band,,blank,A blank here means: not recorded,data/examples/oulad/semantic/dictionary.csv
+ou-students,imd_band,,caveat,The source writes one band as 10-20 (no %); we write 10-20% so the bands sort and match.,data/examples/oulad/semantic/notes.csv
+ou-students,imd_band,,how_to_use,0-10% is the most deprived tenth of UK areas. Pass rates climb with the band: a ready-made equity story.,data/examples/oulad/semantic/notes.csv
+ou-students,total_clicks,,how_to_use,Online activity over the whole run. Plot against final result: students who withdraw or fail click far less from the first weeks.,data/examples/oulad/semantic/notes.csv
+ou-students,avg_score,,blank,A blank here means: no marked assessments,data/examples/oulad/semantic/dictionary.csv
+ou-weekly,week,,how_to_use,Weeks count from the module start; negative weeks are the run-up. Students' click curves split by final result well before the first assessment.,data/examples/oulad/semantic/notes.csv
+ou-weekly,module,,caveat,Module codes are anonymised by the publisher (AAA to GGG); subjects are only known as STEM or social sciences in the paper.,data/examples/oulad/semantic/notes.csv
+ou-weekly,final_result,Withdrawn,value,"Left before the end. Withdrawals are almost a third of registrations, the biggest outcome after Pass.",data/examples/oulad/semantic/notes.csv
+ou-weekly,clicks,,blank,A blank here means: held: activity after unregistering,data/examples/oulad/semantic/dictionary.csv
+ou-weekly,clicks,,breaks,"1679 rows held at the gate (HOLD-AFTER-EXIT), e.g. clicks in week 22, more than a week after the student unregistered (day 119)",data/examples/oulad/holds.csv
+ou-weekly,clicks,,caveat,"Summed from 10.6 million daily click rows (studentVle) by the team's box agent; activity types (forum, quiz, page) are not in this weekly rollup.",data/examples/oulad/semantic/notes.csv

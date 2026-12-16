@@ -144,7 +144,9 @@ async function test(p,id) {
         hit('High only · include'); ok(count()===3); hit('High only · include'); ok(count()===1); break;
       case 'SL17':
         select('school'); set('Action','include'); set('Search values','High','input'); ok(all('.values input').length===1);
-        q('.values input').click(); hit('Apply'); run('school'); ok(count()===1 && names()[0]===school); break;
+        q('.values input').click(); hit('Check impact');
+        ok(q('output').textContent.includes('360 → '+raw.filter(r=>r.school===school).length+' rows') && !btn('School · include'));
+        hit('Apply'); run('school'); ok(count()===1 && names()[0]===school); break;
       case 'SL18': ok(!window.SUITE_DATA.school?.rows?.length,'All source rows delivered without an authenticated identity'); break;
       case 'SL19':
         run('school','students'); const before=numbers().join(); select('students'); apply('properties',{Name:'Headcount'});

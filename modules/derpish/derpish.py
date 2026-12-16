@@ -403,6 +403,9 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
+TIER_ASKS = {"tiny": {"mid", "big"}, "mid": {"big"}}   # which tiers of word an agent asks a bigger one about
+
+
 def tiers(T):
     """{word: tier} from rows/tiers.csv; a core word not listed is 'tiny' (every agent may say it)."""
     return {r["word"]: r["tier"] for r in _csv("tiers.csv", T.rows)}
@@ -419,9 +422,9 @@ def render_steps(T, program, scope, voice=None, knows=None, tier=None):
             slots0, _ = T.slots(s["word"], scope)
             used_words = [s["word"]] + [a for a, sl in zip(args, slots0) if sl == "program"]
             strange = [w for w in used_words if knows is not None and T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
-            if tier == "tiny":
+            if tier in TIER_ASKS:
                 big = tiers(T)
-                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) == "big"]
+                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier]]
             if strange:
                 body = mark(T, voice, "@ask").replace("{w}", strange[0])
                 lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(

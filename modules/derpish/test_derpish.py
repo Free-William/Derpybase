@@ -554,9 +554,14 @@ def t19_tiers_and_ladder():
     """Will (2026-12-16): ever harder, more varied challenges in line with each agent's work, special and general;
     and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
     big = lang.tiers(T)
-    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "big"}, "every tier row names a real core word")
+    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "mid", "big"}, "every tier row names a real core word")
     tiny = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="tiny")
     ok(sum("Big one" in l for l in tiny) == 2, "a tiny-tier agent asks the big one about 'share out' and 'held when', and says the rest itself")
+    mid = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="mid")
+    ok(sum("Big one" in l for l in mid) == 2, "a mid-tier agent (laptop) also asks only about 'share out' and 'held when'")
+    mid2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="mid")
+    tiny2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="tiny")
+    ok(sum("Big one" in l for l in tiny2) > sum("Big one" in l for l in mid2), "a tiny agent asks about more words than a mid one (reading dates, days between)")
     full = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines")
     ok(not lang.round_trip(T, "stay money by month", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
        "the big tier says the whole rule, share out's rounding included, and still reads back to the same rows")

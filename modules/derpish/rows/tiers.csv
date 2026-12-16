@@ -1,7 +1,7 @@
 word,tier,why
 share out,big,"Cents shared by sizes, rounding and the leftovers in order: many rules in one word."
 held when,big,Deciding to hold instead of answer needs judgement about what can't be worked out.
-first group,big,Gives all of an amount to one group: right only when a rule says so.
-last group,big,Gives all of an amount to one group: right only when a rule says so.
-read date,big,Dates are written many ways; reading one needs to know which way.
-days from,big,Every day between two days: easy to be one off.
+first group,mid,Gives all of an amount to one group: right only when a rule says so.
+last group,mid,Gives all of an amount to one group: right only when a rule says so.
+read date,mid,Dates are written many ways; reading one needs to know which way.
+days from,mid,Every day between two days: easy to be one off.

@@ -287,3 +287,14 @@ body[data-calm="1"] #tabs button.news::after{animation:none}
 .palette .citem.big .ca{display:none}
 .palette .pg{font-size:10.5px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px}
 body[data-look=arcade] .palette{border-radius:22px;border-color:var(--acc);box-shadow:var(--glow);backdrop-filter:blur(var(--blur));background:var(--panelbg)}
+
+/* ---- menus, panels and charts are one kind of thing ---- */
+.ctx .cheads{display:grid;gap:2px;padding:2px 4px 6px;border-bottom:1px solid var(--line)}
+.ctx .chip.compact,.ctx .ctitle .chip{margin:0 0 6px;cursor:default;font-size:12.5px;padding:3px 6px;background:var(--bg)}
+.ctx .chip.compact .about{display:block;position:static;background:none;color:var(--sub);padding:0;font-size:11px;flex-basis:100%}
+.ctx .chip.compact{flex-wrap:wrap}
+.ctx.chart{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transition:opacity var(--ms) var(--ease)}
+.ctx.chart.in{opacity:1}.ctx.chart .ctitle{font-size:11.5px;color:var(--sub);padding:2px 4px 6px}
+.ctx.chart .cchart .mk{cursor:pointer}.ctx.chart .cchart .mk:hover,.ctx.chart .cchart .mk:focus{fill-opacity:1 !important;stroke:var(--ink);stroke-width:1.5;outline:none}
+.conn{margin:12px 0}.conn h4{margin:0 0 2px}.connsvg{width:100%;height:auto}
+.connlist{list-style:none;padding:0;margin:4px 0;font-size:12px;columns:2}.connlist li{cursor:context-menu;padding:1px 0}

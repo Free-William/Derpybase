@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const base = 'file://' + require('path').resolve(__dirname) + '/suite.html';
   await p.goto(base); await p.waitForTimeout(400);
-  const combos = await p.evaluate(() => SUITE.R.datasets.flatMap(d => SUITE.fits(d.id).map(v => [d.id, v.id])));
+  const combos = await p.evaluate(() => SUITE.R.datasets.filter(d => !d.hidden).flatMap(d => SUITE.fits(d.id).map(v => [d.id, v.id])));
   console.log('combos', combos.length);
   for (const [ds, viz] of combos) {
     for (const look of ['desk', 'arcade']) {

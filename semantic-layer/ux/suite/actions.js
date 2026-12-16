@@ -143,13 +143,14 @@
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
     var radial = (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();
-    var title = on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : S.byId('viz', st.viz).title;
+    var title = on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
+    if (store.get('suite.menuview') === 'chart') return chartMenu(on, c, its, grey, title, x, y);
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
     var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
     var big = all ? [] : ranked.slice(0, Math.min(rule('menu_big', 3), its.length > 4 ? rule('menu_big', 3) : 1));
     var rest = all ? its : ranked.filter(function (i) { return big.indexOf(i) < 0; });
     var shown = all ? rest : rest.filter(function (i) { return i.score >= rule('menu_fold', 20); }), folded = all ? [] : rest.filter(function (i) { return shown.indexOf(i) < 0; });
-    if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else list(big, shown, folded, title, grey, all);
+    if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else { list(big, shown, folded, title, grey, all); heads(on, c); }
     foot(its.length + grey.length, folded.length);
     var w = innerWidth, hh = innerHeight, mh = radial ? 0 : menu.offsetHeight;
     menu.style.left = Math.min(Math.max(radial ? 250 : 4, x), w - (radial ? 250 : 330)) + 'px';
@@ -186,9 +187,36 @@
       more.onclick = function () { box.hidden = !box.hidden; more.textContent = '… ' + n + (box.hidden ? ' more ▾' : ' fewer ▴'); if (!box.hidden) (box.querySelector('.citem:not([disabled])') || more).focus(); };
     }
   }
+  /* a menu's header shows the objects it is about, drawn by the same renderer as the Fields pane (little graph, nub, meaning) */
+  function heads(on, c) {
+    var ds_ = dataOf(on, c); if (!ds_.length || on === 'field') { if (on === 'field') { var hc = menu.querySelector('.ctitle'); hc.textContent = ''; hc.appendChild(F.chip(field(c.field), { compact: true })); } return; }
+    var hd = h('div', 'cheads', null, null); ds_.forEach(function (f) { hd.appendChild(F.chip(field(f), { compact: true })); }); menu.insertBefore(hd, menu.querySelector('.ctitle').nextSibling);
+  }
+  /* the same menu, drawn as a chart by the view engine: one box per option, sized by how likely it is here, grouped */
+  function chartMenu(on, c, its, grey, title, x, y) {
+    var W = 460, H = 320, sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    menu = h('div', 'ctx chart', null, document.body); menu.setAttribute('role', 'menu'); h('div', 'ctitle', title + ' · the menu as a chart: box size is how likely each option is here', menu);
+    if (on !== 'canvas' && on !== 'menu') heads(on, c);
+    menu.appendChild(sv); sv.setAttribute('class', 'cchart'); sv.style.width = W + 'px'; sv.style.height = H + 'px';
+    S.adopt('_menu', 'Menu', [{ field: 'group', kind: 'level', label: 'Group' }, { field: 'option', kind: 'level', label: 'Option' }, { field: 'likely', kind: 'measure', label: 'How likely here', agg: 'sum' }],
+      its.map(function (i) { return { group: i.group, option: i.label, likely: Math.max(1, i.score) }; }));
+    S.render(sv, '_menu', 'treemap', { levels: 'group,option', y: 'likely' }, { W: W, H: H, pad: 2, look: st.look });
+    [].slice.call(sv.querySelectorAll('.mk')).forEach(function (n) {
+      var f = n.__info.filt, it = f && f[0] === 'option' && its.filter(function (i) { return i.label === f[1]; })[0]; if (!it) return;
+      n.setAttribute('tabindex', '0'); n.setAttribute('role', 'menuitem'); n.classList.add('citem'); n.setAttribute('aria-label', it.label);
+      var t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = it.label + (it.about ? ': ' + it.about : '') + ' · score ' + it.score; n.appendChild(t);
+      var go = function () { close(); var u = habits(); u[it.id] = (u[it.id] || 0) + 1; store.set('suite.used', u); it.run(); if (it.derpish) sayDerpish(it.derpish, it.c); };
+      n.addEventListener('click', go); n.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    });
+    foot(its.length + grey.length, 0);
+    menu.style.left = Math.min(Math.max(4, x), innerWidth - W - 30) + 'px'; menu.style.top = Math.min(Math.max(4, y), innerHeight - menu.offsetHeight - 8) + 'px';
+    requestAnimationFrame(function () { if (menu) menu.classList.add('in'); }); menu.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    A.blip('open');
+  }
   function foot(n, nf) {
-    var f = h('div', 'cfoot', null, menu), all = everything();
-    var a = h('button', all ? '' : 'on', 'Ranked', f), b = h('button', all ? 'on' : '', 'Everything (' + n + ')', f);
+    var f = h('div', 'cfoot', null, menu), view = store.get('suite.menuview') || 'ranked', all = view === 'all';
+    var a = h('button', view === 'ranked' ? 'on' : '', 'Ranked', f), b = h('button', all ? 'on' : '', 'Everything (' + n + ')', f), ch = h('button', view === 'chart' ? 'on' : '', 'As a chart', f);
+    ch.title = 'The same options drawn by the chart engine: box size is how likely each one is here'; ch.onclick = function () { store.set('suite.menuview', 'chart'); reopen(); };
     a.title = 'Likely options first and big; unlikely ones folded under More'; b.title = 'Every option at once, in a fixed order, the way most tools show them';
     a.onclick = function () { store.set('suite.menuview', 'ranked'); reopen(); }; b.onclick = function () { store.set('suite.menuview', 'all'); reopen(); };
     var w = h('button', 'cwhy', 'Why this order?', f); w.onclick = function () { var L = lastMenu; close(); whyOrder(L); };
@@ -493,6 +521,9 @@
     },
     clrshelf: function (c) { A.removeFrom(c.slot); },
     mode: function () { A.act('mode'); },
+    lnkflow: function (c) { var m = (S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'measure'; })[0] || {}).field; A.setViz('sankey', { from: c.link.a, to: c.link.b, y: m }, true); },
+    lnkhow: function (c) { var cc = card(fieldLabel(c.link.a) + ' → ' + fieldLabel(c.link.b), 'How the suite knows'); h('p', null, c.link.how.charAt(0).toUpperCase() + c.link.how.slice(1) + '. ' + c.link.n + ' values of ' + fieldLabel(c.link.b).toLowerCase() + ' sit inside ' + fieldLabel(c.link.a).toLowerCase() + '.', cc); next(cc, [['Show it as a flow', function () { DO.lnkflow(c); }]]); },
+    lnkdrill: function (c) { var m = (S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'measure'; })[0] || {}).field; A.setViz('bar', { x: c.link.a, y: m }, true); A.toast('Click a bar, then Break it down: the next level is ' + fieldLabel(c.link.b)); },
     fnvar: function (c) {   /* turn a function's variable: the same function, drawn again with the new value */
       var d = /\{k([+-]\d)\}/.exec(R.behaviors.filter(function (b) { return b.id === c.bid; })[0].label);
       var k = c.fn.k + +d[1]; if (c.fn.t === 'smooth') DO.movavg({ k: k }); if (c.fn.t === 'cluster') DO.cluster({ k: k });

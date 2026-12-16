@@ -98,15 +98,10 @@
       var fs = gr[1];
       h('div', 'fgroup', gr[0], fl);
       fs.forEach(function (f) {
-        var chip = h('div', 'chip kind-' + f.kind + (C.hidden.indexOf(f.field) >= 0 ? ' hid' : ''), null, fl); chip.tabIndex = 0; chip.dataset.field = f.field; chip.setAttribute('role', 'button');
-        chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-        h('span', 'glyph', kindGlyph(f.kind), chip); var nm = h('span', 'nm', SUITE_FIELDS.label(f), chip); if (C.names[f.field]) nm.title = 'Renamed from ' + f.label;
-        if (keyOf[f.field]) h('kbd', 'fkey', keyOf[f.field], chip).title = 'Press ' + keyOf[f.field] + ' to put it on the view';
-        if (f.unit) h('span', 'unit', f.unit, chip); if (f.synthetic === '1') h('span', 'syn', 'synthetic', chip).title = 'Seeded, invented values';
+        /* one renderer for a field wherever it appears: this pane, a menu's header, the connections chart's nodes */
         var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
-        if (used.length) h('span', 'on', used.join(' '), chip);
-        h('div', 'about', (f.about || '') + (f.source_field ? ' · from ' + f.source_field : ''), chip);
-        SUITE_FIELDS.decorate(chip, f);
+        var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); fl.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
+        chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
         chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
         dragSource(chip, { field: f.field });
         chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = chip.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field }, r.left - 10, r.top + r.height / 2); } });
@@ -128,6 +123,7 @@
     var dl = h('dl', null, null, sp);
     [['Kind', d.kind + (d.kind !== 'real' ? ' (fields marked synthetic are seeded, invented values)' : '')], ['Grain', d.grain], ['Rows', d.n], ['Licence', d.licence], ['Credit', d.credit], ['Held rows', d.holds || '0']].forEach(function (p) { h('dt', null, p[0], dl); h('dd', null, p[1], dl); });
     if (d.source_url) { var a = h('a', null, 'Open the source ↗', sp); a.href = d.source_url; a.target = '_blank'; a.rel = 'noopener'; }
+    SUITE_FIELDS.connections(sp, st.ds);
     var tb = h('table', 'ftab', null, sp), tr = h('tr', null, null, tb); ['Field', 'Kind', 'From'].forEach(function (x) { h('th', null, x, tr); });
     S.fieldsOf(st.ds).forEach(function (f) { var r = h('tr', null, null, tb); h('td', null, f.label, r); h('td', null, f.kind + (f.synthetic === '1' ? ' · syn' : ''), r); h('td', null, f.source_field || '', r); });
   }
@@ -208,6 +204,7 @@
     var c = $('#chooser'); c.hidden = !on; if (!on) return;
     var grid = $('#dsgrid'); grid.innerHTML = '';
     R.datasets.forEach(function (d) {
+      if (d.hidden) return;
       var card = h('button', 'dscard' + (d.id === st.ds ? ' cur' : ''), null, grid);
       var best = (d.best_for || '').split('|')[0], svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); card.appendChild(svg);
       S.render(svg, d.id, best, {}, { mini: true, W: 260, H: 120, look: st.look });

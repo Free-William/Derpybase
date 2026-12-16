@@ -196,3 +196,5 @@ tongue-tiny-kaiju,whole-language,Teach every tiny agent the whole of Derpish,nam
 tongue-tiny-kaiju,big-one-rewrites,The big one quietly rewrites anything the tiny one can't say,named,saved,,Hides what the tiny one knew; breaks the relay rule,,,2026-12-16T00:25:12Z,claude/tongue-scenarios
 tongue-expansions,scopes-per-home,An expansion is a list of scopes per home over the shared core,built,chosen,,T10 green; view shows own programs/terms/settings,branch:claude/tongue-scenarios,,2026-12-16T00:38:34Z,claude/tongue-scenarios
 tongue-expansions,own-words-per-home,Each home gets its own new core words,named,saved,,Splits the core; agents could no longer instruct each other,,,2026-12-16T00:38:34Z,claude/tongue-scenarios
+tongue-tiers,word-tiers,Mark core words tiny or big; tiny agents ask about big words; big agents use the full sentences,built,chosen,,"Same rows, both tiers read back",branch:claude/tongue-scenarios,,2026-12-16T00:58:50Z,claude/tongue-scenarios
+tongue-tiers,separate-big-language,A separate richer language for big agents,named,saved,,Two languages to keep in step; translation between them could leak,,,2026-12-16T00:58:50Z,claude/tongue-scenarios

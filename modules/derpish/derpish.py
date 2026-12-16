@@ -403,17 +403,25 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-def render_steps(T, program, scope, voice=None, knows=None):
+def tiers(T):
+    """{word: tier} from rows/tiers.csv; a core word not listed is 'tiny' (every agent may say it)."""
+    return {r["word"]: r["tier"] for r in _csv("tiers.csv", T.rows)}
+
+
+def render_steps(T, program, scope, voice=None, knows=None, tier=None):
     """`knows`: the scopes a tiny agent was taught. A step that uses a program set at a scope outside them is said
     with the voice's @ask line instead: it doesn't get that word yet and asks a bigger agent."""
     p = T.program(program, scope)
     lines = []
     for i, s in enumerate(T.steps.get((p["program"], p["scope"]), []), 1):
         args = s["args"].split("|") if s["args"] else []
-        if knows is not None and voice is not None:
+        if (knows is not None or tier is not None) and voice is not None:
             slots0, _ = T.slots(s["word"], scope)
             used_words = [s["word"]] + [a for a, sl in zip(args, slots0) if sl == "program"]
-            strange = [w for w in used_words if T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
+            strange = [w for w in used_words if knows is not None and T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
+            if tier == "tiny":
+                big = tiers(T)
+                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) == "big"]
             if strange:
                 body = mark(T, voice, "@ask").replace("{w}", strange[0])
                 lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(
@@ -444,6 +452,27 @@ def reach(T, name):
     k = knows_of(T, name)
     return ({n for (n, s) in T.programs if s in k}, {t for (s, t) in T.terms if s in k},
             {"%s at %s" % (key, s) for (s, key) in T.context if s in k})
+
+
+def ladder(T):
+    """Every program, from simplest to hardest, as rungs for challenges: steps it takes (with the programs inside it),
+    programs inside, settings it reads, and big-tier words. Owners are the expansions whose agents can say it."""
+    big = tiers(T)
+    ex = expansions(T)
+    know = {n: knows_of(T, n) for n in ex}
+    out = []
+    for (n, s) in sorted(T.programs):
+        u = used(T, n, s)
+        steps = sum(len(T.steps.get(k, [])) for k in u["programs"])
+        words = {r["word"] for k in u["programs"] for r in T.steps.get(k, [])}
+        bigw = sorted(w for w in words if big.get(w) == "big")
+        out.append({"program": n, "scope": s, "steps": steps, "inside": len(u["programs"]) - 1, "settings": len(u["ctx"]),
+                    "big": bigw, "owners": sorted(e for e in ex if s in know[e]),
+                    "score": steps + 3 * (len(u["programs"]) - 1) + len(u["ctx"]) + 4 * len(bigw)})
+    out.sort(key=lambda r: (r["score"], r["scope"], r["program"]))
+    for r in out:
+        r["rung"] = 1 + min(4, r["score"] // 8)
+    return out
 
 
 def skin(T, name, lines):
@@ -873,6 +902,11 @@ def build(T, out=os.path.join(HERE, "views")):
             others = [set().union(*[reached[o][i] for o in ex if o != n]) for i in range(3)]
             p, t, c = reached[n]
             w.writerow([n, r["home"], len(p), len(t)] + ["|".join(sorted(x - o)) for x, o in zip((p, t, c), others)])
+    with open(os.path.join(out, "ladder.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["rung", "program", "scope", "steps", "programs inside", "settings", "big words", "owners"])
+        for r in ladder(T):
+            w.writerow([r["rung"], r["program"], r["scope"], r["steps"], r["inside"], r["settings"], "|".join(r["big"]), "|".join(r["owners"])])
     if out == os.path.join(HERE, "views"):
         import slices
         slices.build(T, os.path.join(out, "slices"))

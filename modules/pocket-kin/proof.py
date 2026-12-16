@@ -6,7 +6,8 @@ fail to when they don't? Three stand-in speakers, each answering every probe:
   core    - uses only shared Derpish words (what seven copies of one base model sound like: the A2 control)
   tongue  - quotes a sentence from its own Derpish area slice (the exact pairs, PR 362)
   swapped - quotes another member's slice (must be named as that other member, never as itself)
-plus three stand-ins on the tiny-kaiju checks (kaiju: short lines and the @ask line for what it isn't taught;
+plus two speakers that keep only the Derpish they are taught (plain: the shared core; expanded: core plus the
+home's expansion), to measure what an expansion adds to telling members apart, plus three stand-ins on the tiny-kaiju checks (kaiju: short lines and the @ask line for what it isn't taught;
 chatty: too many lines; guesser: answers what it isn't taught), plus the Hearth exchange scored with a perfect, a always-CONFIRM and a no-shape stand-in.
 Writes results-proof.csv. The thresholds it is judged by are rows/tellapart.csv."""
 import csv, os, random
@@ -52,6 +53,18 @@ def main():
                 else:
                     text = kin.skinned(mid, " ".join(rnd.choice(lines).split()[:18]))
                 ans.append({"model": "stand-in", "mode": "probes " + stand_in, "member": mid, "probe": p["id"], "answer": text})
+        out += kin.score(ans)
+    for stand_in in ("plain", "expanded"):
+        ans = []
+        for mid in mids:
+            pool = (kin.own_lines(mid) + [p["input"] for p in kin.tongue_pairs(mid) if p["task"] != "word"]
+                    + kin.expansion_words(mid)) or [kin.persona(kin.member(mid))]
+            for p in probes:
+                text = " ".join(rnd.sample(pool, min(3, len(pool))))
+                bad = set(kin.outside(mid, text, expanded=(stand_in == "expanded")))
+                kept = [w for w in text.split() if w.strip(".,:;*'\"()").lower() not in {b.lower() for b in bad}]
+                ans.append({"model": "stand-in", "mode": "speaks " + stand_in, "member": mid, "probe": p["id"],
+                            "answer": " ".join(kept[:20])})
         out += kin.score(ans)
     for stand_in, reply in (("perfect", None), ("always confirm", "CONFIRM: it is in my rows."), ("no shape", "Sure, sounds right!")):
         reps = [dict(h, hearth="stand-in " + stand_in, reply=reply or "%s: row says so." % h["want"].upper())

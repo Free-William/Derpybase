@@ -21,3 +21,11 @@ healthcare/returns/any leg,,"The other reading: count every part of the trip to 
 music,,"Music: sounds, loops, and a mixer that sends each sound somewhere.",modules/groovy
 music/groovy,,"Groovy, a music studio made of rows, built by people asking for things in plain words.",modules/groovy/loft/receipt/talk/prompts.md
 door,,"The little door: an agent asks to move a person's files, one careful step at a time.",modules/door/README.md
+more,,"More words a home's tiny one may use in its own part of the work. Each home gets its own, and each word is said in plain words.",pocket kin (Will 2026-12-16: an expansion for each)
+more/hearth,,"Words for Ember: who needs to know or do what.",switchboard homes.csv hearth
+more/mend,,"Words for Patch: does meaning come through the trip whole.",switchboard homes.csv mend
+more/workshop,,"Words for Rivet: make it, test it, keep it plain.",switchboard homes.csv workshop
+more/orchard,,"Words for Bramble: what else could make it so, and what to test.",switchboard homes.csv orchard
+more/kite,,"Words for Skye: what people can see, get and do.",switchboard homes.csv kite
+more/lantern,,"Words for Wick: is it exact, backed up and the same each time.",switchboard homes.csv lantern
+more/green,,"Words for Chorus: where our voices agree, part or leave a gap.",switchboard homes.csv green

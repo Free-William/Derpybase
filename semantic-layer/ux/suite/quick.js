@@ -1,0 +1,66 @@
+/* One-press affordances (BEAST GUI test: "one click deeper than Tableau and Power BI"). A visible strip above the view: chart type,
+   sort, swap axes, value labels, average line, new calculation, save; sheet tabs with a + under it; double-click a field chip to put it on
+   its best shelf and a mark to drill; Ctrl+S saves, Ctrl+O opens your own data; the dataset name in the top bar opens the chooser.
+   Each button runs a behavior row (rows/quickbar.csv names it), so the same action is in every ranked menu too. */
+(function () {
+  'use strict';
+  var S = window.SUITE, A = window.SUITE_APP, AC = window.SUITE_ACTIONS, R = S.R, DO = AC.DO, WHEN = AC.WHEN, st = A.st, h = A.h;
+  var $ = function (q) { return document.querySelector(q); };
+  var beh = function (id) { return R.behaviors.filter(function (b) { return b.id === id; })[0] || {}; };
+  var ok = function (w) { return String(w || 'always').split('&').every(function (x) { return WHEN[x] && WHEN[x]({}); }); };
+  var TOG = { tglabels: 'labels', tgavg: 'avg' };
+
+  function strip(host) {   /* every view that fits, as small buttons: the current one lit */
+    var box = h('span', 'qstrip', null, host); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Chart type');
+    S.fits(st.ds).forEach(function (v) {
+      var b = h('button', 'qb qv' + (v.id === st.viz ? ' on' : ''), v.glyph, box); b.dataset.viz = v.id; b.title = v.title + ': ' + v.question; b.setAttribute('aria-label', 'Chart type: ' + v.title); b.setAttribute('aria-pressed', v.id === st.viz ? 'true' : 'false');
+      b.onclick = function () { if (v.id !== st.viz) A.setViz(v.id, {}, true); };
+    });
+  }
+  function bar() {
+    var host = $('#qbar'); if (!host) return; host.innerHTML = '';
+    (R.quickbar || []).forEach(function (q) {
+      if (q.kind === 'strip') return strip(host);
+      if (!ok(q.when)) return;
+      var b = h('button', 'qb', null, host), bh = beh(q.behavior); b.dataset.b = q.behavior; h('span', 'qg', q.glyph, b); h('span', 'qt', q.text, b); b.title = (bh.label || q.text) + (bh.about ? ': ' + bh.about : '');
+      if (q.kind === 'toggle') { var on = AC.ovOn(TOG[q.behavior]); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('on', on); }
+      b.onclick = function () { run(q.behavior); };
+    });
+  }
+  function run(id) {   /* a behavior row's handler, with the same context a canvas menu gives it */
+    var b = beh(id), c = { bid: id }; if (b.mode === 'edit' && st.mode !== 'edit') A.setMode('edit'); DO[b.do](c);
+  }
+  function tabs() {
+    var host = $('#sheettabs'); if (!host) return; host.innerHTML = '';
+    var d = window.SUITE_DASH && SUITE_DASH.on() ? SUITE_DASH.state() : null, list = d ? d.sheets : [{ viz: st.viz }];
+    list.forEach(function (sh, i) {
+      var v = S.byId('viz', i === (d ? d.active : 0) ? st.viz : sh.viz) || {}, b = h('button', 'stab' + (i === (d ? d.active : 0) ? ' on' : ''), (i + 1) + ' · ' + (v.title || sh.viz), host); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === (d ? d.active : 0));
+      b.onclick = function () { if (d && i !== d.active) DO.dashactive({ sheet: i }); };
+    });
+    var p = h('button', 'stab plus', '+', host); p.title = 'New sheet: a copy of this view to change; the sheets together make a dashboard'; p.setAttribute('aria-label', 'New sheet'); p.onclick = function () { DO.dashnew({}); };
+  }
+  DO.qsave = function () {   /* Save without a question: the same record File > Save this view… keeps, named after the view */
+    var all; try { all = JSON.parse(localStorage.getItem('suite.saved') || '[]') || []; } catch (e) { all = []; }
+    var name = S.byId('datasets', st.ds).title + ' · ' + S.byId('viz', st.viz).title; all = all.filter(function (x) { return x.name !== name; });
+    all.unshift({ name: name, at: new Date().toISOString().slice(0, 16).replace('T', ' '), s: SUITE_VIEWS.state() });
+    try { localStorage.setItem('suite.saved', JSON.stringify(all)); A.toast('Saved: ' + name + '. File › Open a saved view brings it back.'); } catch (e) { A.toast('This browser would not keep it (storage is full)'); }
+  };
+  DO.tipedit = function () { A.setTab('format'); A.openPanel(); setTimeout(function () { var t = document.querySelector('#pane-format textarea'); if (t) t.focus(); }, 60); };
+  DO.sortcycle = DO.sortcycle || function () {};
+
+  /* double-click: a chip goes on the shelf it fits best; a mark drills one level down */
+  document.addEventListener('dblclick', function (e) {
+    var chip = e.target.closest && e.target.closest('#pane-fields .chip[data-field]');
+    if (chip) { e.preventDefault(); return DO.puton({ field: chip.dataset.field }); }
+    var n = e.target.closest && e.target.closest('.mk');
+    if (n && n.__info) {
+      AC.close(); var its = AC.items('mark', { info: n.__info, node: n }), it = its.filter(function (x) { return x.id === 'drill'; })[0] || its.filter(function (x) { return x.id === 'breakdown'; })[0];
+      if (it) { e.preventDefault(); it.run(); } else A.toast('Nothing lower to drill into from ' + String(n.__info.say).split(':')[0]);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return; var k = e.key.toLowerCase();
+    if (k === 's') { e.preventDefault(); DO.qsave(); } else if (k === 'o') { e.preventDefault(); DO.owndata({}); }
+  });
+  window.SUITE_QUICK = { afterPaint: function () { bar(); tabs(); }, run: run };
+})();

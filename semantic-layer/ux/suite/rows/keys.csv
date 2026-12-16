@@ -13,3 +13,6 @@ E,Switch between using the data and editing the suite,anywhere,mode
 "D, V","Choose a dataset, list the fitting views",anywhere,
 Alt,Bring the top menu back,anywhere,
 Ctrl+0,Back to the plain look and layout,anywhere,reset
+Ctrl+S,"Save this view in this browser, no questions asked",anywhere,qsave
+Ctrl+O,"Open your own data (a .csv, .tsv or .json file)",anywhere,owndata
+Double-click,A field chip goes on the shelf it fits best; a mark drills down one level,a field chip or a mark,

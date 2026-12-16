@@ -69,6 +69,8 @@ body[data-pin="1"] #stage{top:38px}
 .draw{stroke-dasharray:3000;animation:draw calc(var(--ms)*3) ease both}
 @keyframes grow{from{transform:scaleY(0)}}@keyframes growx{from{transform:scaleX(0)}}@keyframes pop{from{transform:scale(0)}}@keyframes fade{from{opacity:0}}@keyframes draw{from{stroke-dashoffset:3000}}
 body[data-calm="1"] *{animation:none!important;transition:none!important}
+/* still: Views-tab and chooser thumbnails, and any view past rules.csv animate_max_marks, never animate (the tab once ran ~16,700 animations) */
+svg.still *,#pane-views svg *,.dscard svg *{animation:none!important;transition:none!important}
 
 /* right panel: pops out to a rail */
 #panel{position:fixed;top:0;right:0;bottom:0;width:var(--panel);background:var(--panelbg);backdrop-filter:blur(var(--blur));border-left:1px solid var(--line);transition:width var(--ms) var(--ease);display:flex;flex-direction:column;z-index:20;overflow:hidden}
@@ -89,7 +91,7 @@ body[data-panel=rail] #panel:hover .pane:not([hidden]){display:block}
 .dshead small{grid-column:1/3;color:var(--sub)}
 .dshead:hover{border-color:var(--acc);box-shadow:var(--glow)}
 .badge{font-size:10.5px;padding:1px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.5px;align-self:center}
-.k-real{background:#0f8a5f;color:#fff}.k-synthetic{background:#8a3ffc;color:#fff}.k-mixed{background:#b7791f;color:#fff}
+.k-yours{background:var(--acc);color:var(--bg)}.k-real{background:#0f8a5f;color:#fff}.k-synthetic{background:#8a3ffc;color:#fff}.k-mixed{background:#b7791f;color:#fff}
 .fgroup{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);margin:10px 0 4px}
 .chip{position:relative;display:flex;align-items:center;gap:7px;padding:6px 8px;margin:3px 0;border-radius:var(--r);border:1px solid transparent;cursor:grab;touch-action:none;user-select:none}
 .chip:hover,.chip:focus{border-color:var(--line);background:var(--card)}
@@ -377,6 +379,12 @@ body.dragging .qzone{border-color:var(--acc);background:color-mix(in srgb,var(--
 #view .xtb{font-weight:700;fill:var(--ink);font-size:12px}#view .xtbreak{stroke:var(--sub);stroke-dasharray:3 3}
 #view .axr2{fill:var(--acc2);font-size:11.5px}
 /* print: only the view and its title (PDF through the browser) */
+/* print, landscape: fit every sheet to the page so the bar chart is never cut off (BEAST GUI test) */
+@page{margin:8mm}
+@media print and (orientation:landscape){html,body{height:auto!important;margin:0!important;overflow:visible!important}#stage{display:block;height:auto;margin:0}#vrow,#tiles{display:block;height:auto;overflow:visible}
+ #view,.tile svg{display:block;width:100%;height:auto;max-height:calc(100vh - 40mm);min-height:0}
+ #tiles.dash{display:grid;grid-template-columns:1fr 1fr;gap:6mm;overflow:visible}#tiles.dash>#view{border:0}.tile{break-inside:avoid;page-break-inside:avoid}.tile header .grip,.tile header .fx{display:none}
+ #vhead{margin:0 0 4mm}#qbar,#sheettabs{display:none!important}}
 @media print{#menubar,#lip,#panel,#shelves,#scrub,#qfs,#seltools,#dashbar,#toast,#tip,.ctx,.dlg{display:none!important}
  html,body{overflow:visible;background:#fff}#stage{position:static;padding:0}#vrow,#tiles{display:block}#view{width:100%;height:auto;min-height:60vh}.tile{break-inside:avoid}}
 body.printing #menubar{display:none}
@@ -391,3 +399,20 @@ body.dragging .qdock{display:flex!important}
 #seltools{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}#seltools::-webkit-scrollbar{display:none}
 .qcard header{flex-wrap:wrap}.qcard header .qk{order:5;width:100%;margin-top:-2px}.qcard .chip .about{display:none!important}
 body[data-dash="1"] #seltools{top:40px}
+
+/* your own data (owndata.js) */
+#owndrop{position:fixed;inset:10px;z-index:120;border:3px dashed var(--acc);border-radius:var(--r);background:color-mix(in srgb,var(--bg) 82%,transparent);display:flex;align-items:center;justify-content:center;font-size:20px;pointer-events:none}
+.ownnew{border-style:dashed;display:flex;flex-direction:column;justify-content:center;min-height:120px}.ownforget{display:inline-block;margin-top:6px;font-size:12px;color:var(--sub);text-decoration:underline;cursor:pointer}
+.ownpaste{width:100%;font-family:ui-monospace,monospace}
+
+/* dashboards further (dashplus.js) */
+#tiles.hasmax{display:flex!important;flex-direction:column}#tiles.hasmax>.tile:not(.max),#tiles.hasmax>#view:not(.max){display:none}#tiles.hasmax>.max{flex:1;min-height:0}
+.grip{cursor:grab;touch-action:none;border-radius:var(--r);padding:0 5px}.grip:hover,.grip:focus-visible{background:var(--line)}
+.droptile{outline:3px dashed var(--acc);outline-offset:-3px}body.moving{cursor:grabbing}
+#present{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;padding:14px 20px}#present header{display:flex;gap:10px;align-items:center;font-size:16px}#present header b{flex:1}#present svg{flex:1;min-height:0;width:100%}
+body.presenting #qbar{display:none}
+/* one-press strip and sheet tabs (quick.js) */
+#qbar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-height:28px;padding:2px 0}.qstrip{display:inline-flex;gap:2px;margin-right:8px;padding-right:8px;border-right:1px solid var(--line)}
+.qb{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:12.5px;line-height:20px}.qb:hover,.qb:focus-visible{border-color:var(--acc)}.qb.on,.qb[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}.qb.qv{padding:2px 7px}
+#sheettabs{display:flex;gap:2px;align-items:flex-end;overflow-x:auto;padding-top:4px}.stab{padding:3px 12px;border:1px solid var(--line);border-bottom:2px solid transparent;border-radius:var(--r) var(--r) 0 0;background:var(--card);font-size:12.5px;white-space:nowrap}.stab.on{border-bottom-color:var(--acc);font-weight:600}.stab.plus{font-weight:700}
+#crumb{cursor:pointer}#crumb:hover,#crumb:focus-visible{text-decoration:underline}

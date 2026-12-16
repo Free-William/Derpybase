@@ -275,7 +275,7 @@
   function afterPaint() {
     FL.afterPaint(); window.SUITE_SELECT && SUITE_SELECT.afterPaint(); buildFormat(); buildQuery(); window.SUITE_DASH && SUITE_DASH.afterPaint();
   }
-  window.SUITE_VIEWS = { opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, state: state, restore: restore, formatWith: formatWith, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
+  window.SUITE_VIEWS = { opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, styled: styled, state: state, restore: restore, formatWith: formatWith, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
   var dock = h('div', 'qzone qdock', 'Drop here to add to the query', $('#panel')); dock.id = 'qdock';   /* a drop strip on every tab while a field is dragged */
   if (restoreFromUrl()) { /* boot already painted once; paint again with the saved state */ }
   A.paint();

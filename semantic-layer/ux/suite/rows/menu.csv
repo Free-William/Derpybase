@@ -27,3 +27,8 @@ Data,query,Query panel,,qpanel,"Result objects, filters, scope, run"
 View,redo,Redo,Ctrl+Y,redo,One step forward
 View,find,Find…,Ctrl+K,searchbox,"Search fields, values, views, datasets and actions"
 View,keys,Every key…,?,keyshelp,"The keys, from rows"
+File,own,Open your own data…,Ctrl+O,owndata,"A .csv, .tsv or .json file (or drop one anywhere, or paste a table); it stays in this browser"
+File,dashpng,Image of the whole dashboard (PNG),,dashpng,Every sheet in one picture
+File,dashsvg,Image of the whole dashboard (SVG),,dashsvg,Every sheet in one vector picture
+File,pptx,Save as PowerPoint (.pptx),,pptx,One slide per sheet with its picture; built in this browser
+View,present,Present the dashboard,,dashpresent,"One sheet at a time, full screen"

@@ -153,3 +153,13 @@ folder for,door,2,photo,is one of,end|@photo endings
 folder for,door,3,paper,is one of,end|@paper endings
 folder for,door,4,not a photo,either,"paper|""Paperwork""|""stay"""
 folder for,door,5,answer,either,"photo|""Photos""|not a photo"
+adds up,healthcare/east calder/claim lines,1,parts,line days and money,line
+adds up,healthcare/east calder/claim lines,2,amount,field,"parts|""amount"""
+adds up,healthcare/east calder/claim lines,3,spread,stay money by month,line
+adds up,healthcare/east calder/claim lines,4,total,total of,spread
+adds up,healthcare/east calder/claim lines,5,answer,is,total|amount
+end both ways,healthcare/heronwood/eligibility,1,end text,field,it|@end field
+end both ways,healthcare/heronwood/eligibility,2,as written,read date,end text|@date form
+end both ways,healthcare/heronwood/eligibility,3,last,last covered day,it
+end both ways,healthcare/heronwood/eligibility,4,written row,new row,"""written down""|as written"
+end both ways,healthcare/heronwood/eligibility,5,answer,with,"written row|""last day covered""|last"

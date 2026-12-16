@@ -1,0 +1,3 @@
+name,label,table,expr,unit,meaning
+species,Species,dim_species,count(species_id),species,Species in the selection
+threatened,Threatened species,dim_species,count(species_id) where iucn_status = 'Vulnerable' or iucn_status = 'Endangered' or iucn_status = 'Critically endangered',species,"VU, EN or CR"

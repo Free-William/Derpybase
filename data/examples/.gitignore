@@ -5,3 +5,4 @@ __pycache__/
 grand-bend/tables/fact_grade.csv
 owid-co2/raw/owid-co2-fetched-*.csv.gz
 owid-co2/tables/fact_country_year.csv
+mammal-tree/raw/mdd-fetched-*.csv.gz

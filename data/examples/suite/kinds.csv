@@ -13,3 +13,5 @@ key,date,time,a day on the time axis
 geo,integer,geo,a position on a map
 time,integer,time,a year on the time axis
 geo,decimal,geo,a position on a map
+level,text,level,one level of a tree, in order
+label,text,label,a name shown on hover

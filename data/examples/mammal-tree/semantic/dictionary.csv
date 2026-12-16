@@ -1,0 +1,15 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+dim_species,species_id,One species (MDD id),code,,,key,,id
+dim_species,scientific_name,Scientific name,text,,,label,,sciName
+dim_species,common_name,Common name in English,text,,,label,,mainCommonName
+dim_species,subclass,Subclass: Theria (live young) or Prototheria (egg-laying),text,,Theria|Prototheria,level,,subclass
+dim_species,order,Order,text,,,level,,order
+dim_species,family,Family,text,,,level,,family
+dim_species,genus,Genus,text,,,level,,genus
+dim_species,iucn_status,IUCN Red List category,text,,Least concern|Near threatened|Vulnerable|Endangered|Critically endangered|Extinct in the wild|Extinct|Data deficient|Not evaluated,dimension,held: conflicts with the extinct flag,iucnStatus
+dim_species,iucn_assessed_as,"The older name IUCN assessed it under, if different",text,,,attribute,assessed under this name,iucnStatus (as ...)
+dim_species,extinct,1 if recently extinct,boolean,,0|1,dimension,,extinct
+dim_species,domestic,1 for a domestic form,boolean,,0|1,dimension,,domestic
+dim_species,realm,"Biogeographic realm, or Several",text,,,dimension,not recorded,biogeographicRealm
+dim_species,realms,How many realms it lives in,integer,realms,,measure,,biogeographicRealm
+dim_species,year_described,Year the species was named,integer,,,dimension,not recorded,authoritySpeciesYear

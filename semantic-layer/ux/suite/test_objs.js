@@ -16,7 +16,8 @@ module.exports = async function (p, ok, go, settle, errs) {
       const norm = rows => rows.map(r => JSON.stringify(keys.map(k => [k, r[k] == null ? '' : String(r[k])])));
       // left out: what the page adds at run time (semantic.js's derived fields, the connections dataset fields.js adopts)
       // and the two behaviours and one menu item this fork adds on purpose (Every object; a field as an object)
-      const added = r => r.sem || r.dataset === '_links' || r.id === '_links' || (t === 'hierarchies' && SUITE_OBJ.originOf(SUITE_OBJ.X.by[r._e][0]).origin === 'inherited') || /^(objects|objof)$/.test(r.id || r.behavior || (t === 'menu' ? r.do : '') || '');
+      const added = r => r.sem || r.dataset === '_links' || r.id === '_links' || r.dataset === 'groovy-song' || (t === 'datasets' && r.id === 'groovy-song') ||   /* Groovy's song: a dataset this fork adds on purpose (7967959) */
+        (t === 'hierarchies' && SUITE_OBJ.originOf(SUITE_OBJ.X.by[r._e][0]).origin === 'inherited') || /^(objects|objof)$/.test(r.id || r.behavior || (t === 'menu' ? r.do : '') || '');
       let x = norm(a), y = norm(b.filter(r => !added(r)));
       if (unordered[t]) { x.sort(); y.sort(); }
       else if (SP[t] && SP[t].each) { const by = (rows, k) => { const g = {}, o = []; rows.forEach((r, i) => { const q = JSON.parse(r)[0][1]; if (!g[q]) { g[q] = []; o.push(q); } g[q].push(r); }); return o.flatMap(q => g[q]); }; x = by(x); y = by(y); }
@@ -134,6 +135,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(menuReads.length === 0 && notDrawn.length === 5 && ownBid, 'OBJS2-01 the menus (actions.js items, quick.js, select.js) read behaviour objects through their kinds: no R.behaviors, R.holders, R.likely, R.needs, R.direct or R.selection read is left, and opening menus draws none of those tables (' + drawn.length + ' tables drawn: ' + drawn.join(', ') + ')' + (menuReads.length ? ' still: ' + JSON.stringify(menuReads) : ''));
   // OBJS2-02: every menu of a sample of objects is the same as before the change, item for item (label, group, score, order, greyed with its reason)
   const want = JSON.parse(SRC(path.join('..', '..', '..', 'proposals', 'objects-spec', 'menus_before.json'))), got = MS.digest(await MS.collect(p, settle));
+  Object.keys(got).forEach(k => { if (k.split('/')[0] === 'groovy-song') delete got[k]; });   /* Groovy's song is a dataset added after the snapshot (7967959) */
   /* step 2 took the exporter's drill pairs in as hierarchies: only those datasets' menus may change, and there they gain the hierarchy behaviours */
   const DRILL = fs.readFileSync(path.join(__dirname, 'rows', 'drill-examples.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')[0]);
   const mdiff = Object.keys(want).filter(k => want[k] !== got[k]), stray = mdiff.filter(k => !DRILL.includes(k.split('/')[0]));

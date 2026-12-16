@@ -192,6 +192,21 @@ and fitting view is also drawn in both looks with no page errors.
   "How was this connection found?" answers the same before and after. Sheet pieces in reading order set the dashboard's sheet order. The board
   lives in `st.ext.board`, so undo, the address and saved views carry it. Checks `B1-00` to `B1-31` are in `test_diagram.js`.
 
+## With a game controller (`pad.js`, `pad.css`)
+
+Plug in a controller (standard layout) and the suite is driven from it, with a drawing of a generic controller (our own
+SVG, no maker's marks) in the bottom right that lights each button and leans each stick as it is used, and a hint strip
+above it saying what each button does where the pointer is. The left stick moves a pointer of its own (dead zone,
+response curve, speed that builds); the D-pad steps focus between controls, fields, shelves and marks; A clicks, and on a
+field, shelf pill or view card picks it up, carry it with the stick, A again drops it (or hold A and let go); B backs
+out; X opens the ranked right-click list of whatever is under the pointer as a ring in every look, the right stick picks
+a wedge and letting go (or A) runs it; Y switches Use and Edit; RB next sheet, RT next panel tab; Start the top menu as a
+ring; View/Back undo; Guide shows or hides the drawing. LB and LT are left free for the voice module (`VOICE.padButton`).
+The controller sends the same pointer and context-menu events a mouse does, so drag and drop and every menu are the
+suite's own. The map is objects in `rows/objects.csv`: `padbinding:` (button, index, `fires` a `padaction:`), `padaction:`
+(Y's `runs` the suite behaviour `mode2`), `padcontext:` with `padhint:` inside, and `padtune:` numbers. Checks:
+`node test_pad.js` (PAD-01..24, also run by `test_suite.js`); a recorded session: `node record_pad.js [out.mp4]`.
+
 ## Credits
 
 - Base suite, universal ranked menu and the wiring of both rounds: Claude.

@@ -740,12 +740,56 @@ def t22_tabletop_pack():
        "a Derpish-only player agent asks the big one about 'keep' in the roll, and says the in-character rule itself")
 
 
+def t23_find_packs_and_grow():
+    """Will (2026-12-16): models look for context packs on their own when they meet an unfamiliar word or a
+    confusing scenario; and the two tiers may grow, in ways that stay Derpy, when concepts (above all working ones,
+    not a word's uses or exceptions) turn up shared across packs."""
+    import shutil
+    import unsure
+    found = lang.find_packs(T, lang.words_in("is the roll a critical, and is the box cold enough?"))
+    ok(found.get("critical") == ["tabletop"] and found.get("cold enough") == ["food-safety"] and "box" not in found,
+       "a model finds which pack has a word it doesn't know, and doesn't go looking for words it has (%s)" % found)
+    ok(lang.find_packs(T, ["claim"]) == {} and lang.find_packs(T, ["claim"], senses=True) == {"claim": ["tabletop"]},
+       "a word it knows isn't looked up, unless asked for senses: then it finds the pack that gives 'claim' its own meaning")
+    fs = "business/food pantry/food safety"
+    lines = ["1. *cold*: what *cold enough* says for *box*.", '2. *answer*: if *cold*, then "give", if not, then "keep".']
+    rows, asks = unsure.instruct(T, fs, lines, takes=("box",))
+    ok(len(rows) == 1 and asks == ["I don't get *cold enough* yet. The food-safety pack has it. Big one, can I have it?"],
+       "without the pack, the tiny agent says which pack has the word and asks for it, in voice: %s" % asks[0])
+    rows, asks, added = unsure.understand(T, fs, lines, takes=("box",))
+    ok(added == ["food-safety"] and len(rows) == 2 and not asks,
+       "understand() finds the pack, loads it, and then reads every line as one step row")
+    rows, asks, added = unsure.understand(T, "games/tabletop/rules", ["1. *six*: what *is a six* says for *die*."], takes=("die",))
+    ok(added == ["tabletop"] and len(rows) == 1, "in an area it has never heard of, the tiny agent finds and loads the tabletop pack for its verb, then reads the line")
+    bad = os.path.join(lang.PACKS, "zz-broken-test")
+    try:
+        shutil.copytree(os.path.join(lang.PACKS, "food-safety"), bad)
+        with open(os.path.join(bad, "pack.csv"), "w") as f:
+            f.write("key,value\nname,broken\nversion,1\nscope,business/food pantry/broken\nneeds,business/food pantry\nsays,a test pack\n")
+        with open(os.path.join(bad, "terms.csv"), "w") as f:
+            f.write("scope,term,means,source\nbusiness/food pantry/broken,zorble,a florp of the quux,test\n")
+        with open(os.path.join(bad, "programs.csv"), "w") as f:
+            f.write("program,scope,takes,gives,says,about,source\n")
+        with open(os.path.join(bad, "steps.csv"), "w") as f:
+            f.write("program,scope,step,name,word,args\n")
+        _L, added = lang.with_packs_for(T, ["zorble"])
+    finally:
+        shutil.rmtree(bad, ignore_errors=True)
+    ok(added == [], "a pack that fails a check is never loaded on its own, however well it matches")
+    props = lang.propose_core(T)
+    ok(props and all(len(p[0].split(" > ")) >= 2 and len({o for o, _x, _y in p[2]}) >= 2 for p in props),
+       "shared concepts are proposed for the core: patterns of two or more steps found in two or more places (%d: %s)" % (
+           len(props), "; ".join(p[0] for p in props)))
+    ok(all(t in ("derpish", "high") for _p, t, _x in props), "each proposal names the tier it would join")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t21_compiles_to_python_and_sql, t22_tabletop_pack):
+              t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t23_find_packs_and_grow):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

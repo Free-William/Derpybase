@@ -15,7 +15,7 @@
   var viz = function () { return S.byId('viz', st.viz); };
   var enc = function () { return A.last().enc; };
   var used = function () { var o = {}; Object.keys(enc()).forEach(function (k) { String(enc()[k]).split(',').forEach(function (f) { o[f] = k; }); }); return o; };
-  function marks() { return [].slice.call(document.querySelectorAll('#view .mk')).filter(function (n) { return n.__info && typeof n.__info.v === 'number'; }); }
+  function marks(svg) { return [].slice.call((svg || document.getElementById('view')).querySelectorAll('.mk')).filter(function (n) { return n.__info && typeof n.__info.v === 'number'; }); }
   function timeField() { return S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'time'; })[0]; }
   function nextDim(c) {   /* the query's scope of analysis first, then the dataset's own drill path (drill rows), then any dimension not yet on the view */
     var u = used(), sc = window.SUITE_VIEWS && SUITE_VIEWS.scopeNext(u, c.info && c.info.filt && c.info.filt[0]); if (sc) return sc;
@@ -24,18 +24,23 @@
     return S.fieldsOf(st.ds).filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && !u[f.field] && (!c.info.filt || f.field !== c.info.filt[0]); })[0];
   }
   var F = window.SUITE_FIELDS, fieldLabel = function (f) { return F.label(field(f)); };
-  var ov = { viz: null, list: [] }; function ovOn(t) { return ov.viz === st.viz && ov.list.some(function (o) { return o.t === t; }); }   /* added lines, labels and clusters: drawn over the view after every paint */
+  /* r6: added lines, labels, bands, trend, smooth and clusters are part of the sheet's state: st.ext.ov = { viz, list:[{t,k?}] }, so undo, saved views, the address and
+     each dashboard sheet ({ds,viz,enc,agg,ov}) carry them. They hold no pixels: paintOv(svg, list) works them out from the marks of whatever svg it is given
+     (the main view, a tile, a slide), which is the one place every picture of a sheet gets them. */
+  function ovGet() { var o = st.ext && st.ext.ov; return o && o.viz === st.viz ? o.list : []; }
+  function ovSet(list) { st.ext = st.ext || {}; if (list.length) st.ext.ov = { viz: st.viz, list: list }; else delete st.ext.ov; drawOv(); }
+  function ovOn(t) { return ovGet().some(function (o) { return o.t === t; }); }
   function cust() { return F.custom(); }
   function menuCustom() { return store.get('suite.menucustom') || { hidden: [], order: [] }; }
-  function axis() {   /* value -> pixel on the view's value axis, fitted from the marks themselves (bars and dots) */
-    var pts = marks().map(function (n) { var t = n.tagName.toLowerCase(); if (t === 'rect') return [n.__info.v, n.__info.v >= 0 ? +n.getAttribute('y') : +n.getAttribute('y') + +n.getAttribute('height')]; if (t === 'circle') return [n.__info.v, +n.getAttribute('cy')]; return null; }).filter(Boolean);
+  function axis(svg) {   /* value -> pixel on the view's value axis, fitted from the marks themselves (bars and dots) */
+    var pts = marks(svg).map(function (n) { var t = n.tagName.toLowerCase(); if (t === 'rect') return [n.__info.v, n.__info.v >= 0 ? +n.getAttribute('y') : +n.getAttribute('y') + +n.getAttribute('height')]; if (t === 'circle') return [n.__info.v, +n.getAttribute('cy')]; return null; }).filter(Boolean);
     if (pts.length < 2) return null; var n = pts.length, mx = 0, my = 0; pts.forEach(function (p) { mx += p[0] / n; my += p[1] / n; });
     var sxx = 0, sxy = 0, syy = 0; pts.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); sxy += (p[0] - mx) * (p[1] - my); syy += (p[1] - my) * (p[1] - my); });
     if (!sxx || !syy) return null; var b = sxy / sxx, r2 = sxy * sxy / (sxx * syy); if (r2 < .98) return null;
     return function (v) { return my + b * (v - mx); };
   }
   function nameOf(n) { return String(n.__info.say).split(':')[0]; }
-  function inOrder() { return marks().sort(function (a, b) { return a.getBBox().x - b.getBBox().x; }); }
+  function inOrder(svg) { return marks(svg).sort(function (a, b) { return a.getBBox().x - b.getBBox().x; }); }
   function sortable() { var e = enc(); return st.viz === 'bar' && e.x && field(e.x).kind !== 'time'; }
   function notesKey() { return 'suite.notes.' + st.ds + '.' + st.viz; }
 
@@ -62,7 +67,7 @@
     notes: function () { return (store.get(notesKey()) || []).length > 0; },
     ordered: function () { return st.viz === 'bar' &&   /* line and area draw one path per series, not one mark per step */  marks().length > 2; },
     axis: function () { return !!axis(); },
-    overlays: function () { return ov.list.length > 0 && ov.viz === st.viz; },
+    overlays: function () { return ovGet().length > 0; },
     sortable: sortable,
     notbig: function () { return (st.sort || 'big') !== 'big'; }, notsmall: function () { return st.sort !== 'small'; }, notname: function () { return st.sort !== 'name'; }, notnamedesc: function () { return st.sort !== 'namedesc'; }, notbarx: function (c) { return !!c.field && enc().x !== c.field; },
     hasmeasure: function () { return S.fieldsOf(st.ds).some(function (f) { return f.kind === 'measure'; }); },
@@ -129,7 +134,7 @@
     if (on === 'shelf') return String(enc()[c.slot] || '').split(',').filter(function (f) { return f && f !== '-'; });
     return [];
   }
-  function liveFns() { return ov.viz === st.viz ? ov.list : []; }
+  function liveFns() { return ovGet(); }
   var FNAME = { smooth: 'moving average', cluster: 'clusters', trend: 'trend line', avg: 'average line', med: 'median line', band: 'shaded middle half', labels: 'value labels' };
   function groupFields(g) { var C = cust(); return S.fieldsOf(st.ds).filter(function (f) { return C.folders[f.field] === g; }).map(function (f) { return f.field; }); }
     function needsSay(w) { var n = (R.needs || []).filter(function (x) { return x.test === w; })[0]; return n ? n.says : 'not here'; }
@@ -499,20 +504,13 @@
       next(cc, [['Smooth it', function () { DO.movavg(c); }], ['Running total', function () { DO.running(c); }]]);
     },
     movavg: function (c) {
-      var K = (c && c.k) || 3, hw = (K - 1) / 2, list = inOrder(), vs = list.map(function (n) { return n.__info.v; }), sm = vs.map(function (v, i) { var w = vs.slice(Math.max(0, i - hw), i + hw + 1); return w.reduce(function (a, b) { return a + b; }, 0) / w.length; });
-      ov.viz = st.viz; ov.list = ov.list.filter(function (o) { return o.t !== 'smooth'; }); ov.list.push({ t: 'smooth', k: K, pts: list.map(function (n, i) { var bb = n.getBBox(); return [bb.x + bb.width / 2, sm[i]]; }) }); drawOv();
-      var i = list.indexOf(c.node); A.toast('Smoothed line added' + (i >= 0 ? ': ' + nameOf(c.node) + ' averages ' + fmt(sm[i]) + ' with its neighbours' : ''));
+      var K = (c && c.k) || 3; A.push(); ovSet(ovGet().filter(function (o) { return o.t !== 'smooth'; }).concat([{ t: 'smooth', k: K }]));
+      var inf = lastOv.smooth, i = inf ? inf.nodes.indexOf(c.node) : -1; A.toast('Smoothed line added' + (i >= 0 ? ': ' + nameOf(c.node) + ' averages ' + fmt(inf.sm[i]) + ' with its neighbours' : ''));
     },
     cluster: function (c) {
       var K = (c && c.k) || 3, ms = marks().filter(function (n) { return n.tagName.toLowerCase() === 'circle'; }); if (ms.length < 6) return A.toast('Too few dots to cluster');
-      var P = ms.map(function (n) { return [+n.getAttribute('cx'), +n.getAttribute('cy')]; }), sx = P.slice().sort(function (a, b) { return a[0] - b[0]; });
-      var C = [], lab = []; for (var q = 0; q < K; q++) C.push(sx[Math.round(q * (sx.length - 1) / (K - 1))].slice());
-      for (var it = 0; it < 12; it++) {
-        lab = P.map(function (p) { var b = 0, bd = 1e18; C.forEach(function (q, k) { var d = (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]); if (d < bd) { bd = d; b = k; } }); return b; });
-        C = C.map(function (q, k) { var m = P.filter(function (p, i) { return lab[i] === k; }); return m.length ? [m.reduce(function (a, p) { return a + p[0]; }, 0) / m.length, m.reduce(function (a, p) { return a + p[1]; }, 0) / m.length] : q; });
-      }
-      ov.viz = st.viz; ov.list = ov.list.filter(function (o) { return o.t !== 'cluster'; }); var ns = C.map(function (q, k) { return lab.filter(function (l) { return l === k; }).length; }); ov.list.push({ t: 'cluster', k: K, C: C, lab: lab, n: ns }); drawOv();
-      A.toast(K + ' clusters: ' + ns.join(', ') + ' dots');
+      A.push(); ovSet(ovGet().filter(function (o) { return o.t !== 'cluster'; }).concat([{ t: 'cluster', k: K }]));
+      A.toast(K + ' clusters: ' + ((lastOv.cluster || {}).n || []).join(', ') + ' dots');
     },
     explainchg: function (c) {
       var tf = timeField(), ts = S.times(S.D[st.ds], tf.field), y = A.last().year != null ? A.last().year : ts[ts.length - 1], i = ts.indexOf(y), m = c.info.m || enc().y || enc().size, nd = nextDim(c);
@@ -546,11 +544,11 @@
       var keep = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; }).slice(0, 10), raw = {}; S.D[st.ds].forEach(function (r) { raw[String(r[c.field])] = r[c.field]; });
       A.push(); st.filters.push(['in', c.field, keep.map(function (k) { return raw[k]; })]); A.paint('Top 10 ' + fieldLabel(c.field) + ' by ' + field(m).label.toLowerCase());
     },
-    ovtoggle: function (c) { var t = { tglabels: 'labels', tgavg: 'avg' }[c.bid] || c.t; if (ovOn(t)) { ov.list = ov.list.filter(function (o) { return o.t !== t; }); drawOv(); A.toast('Took off the ' + FNAME[t]); } else addOv({ t: t }); },   /* quick bar toggles */
+    ovtoggle: function (c) { var t = { tglabels: 'labels', tgavg: 'avg' }[c.bid] || c.t; if (ovOn(t)) { A.push(); ovSet(ovGet().filter(function (o) { return o.t !== t; })); A.toast('Took off the ' + FNAME[t]); } else addOv({ t: t }); },   /* quick bar toggles */
     sortcycle: function () { var o = ['big', 'small', 'name', 'namedesc'], n = o[(o.indexOf(st.sort || 'big') + 1) % o.length]; A.push(); st.sort = n; A.paint(sortSay(n)); },
     refavg: function () { addOv({ t: 'avg' }); }, refmed: function () { addOv({ t: 'med' }); }, band: function () { addOv({ t: 'band' }); },
     labels: function () { addOv({ t: 'labels' }); }, trend: function () { addOv({ t: 'trend' }); },
-    clearov: function () { ov.list = []; drawOv(); A.toast('Added lines and labels taken off'); },
+    clearov: function () { A.push(); ovSet([]); A.toast('Added lines and labels taken off'); },
     sortbig: function () { A.push(); st.sort = 'big'; A.paint('Biggest first'); }, sortsmall: function () { A.push(); st.sort = 'small'; A.paint('Smallest first'); }, sortname: function () { A.push(); st.sort = 'name'; A.paint('A to Z'); }, sortnamedesc: function () { A.push(); st.sort = 'namedesc'; A.paint('Z to A'); },
     sortbyf: function (c) { var f = c.field, cur = String(st.sort || '').split(':'), dir = cur[0] === 'by' && cur[1] === f ? (cur[2] === 'asc' ? 'desc' : 'asc') : (field(f).kind === 'measure' ? 'desc' : 'asc'); A.push(); st.sort = 'by:' + f + ':' + dir; A.paint(sortSay(st.sort)); },
     sortby: function () {   /* JD-VW06: the sort dialog: any field, either direction */
@@ -577,7 +575,7 @@
       var d = /\{k([+-]\d)\}/.exec(R.behaviors.filter(function (b) { return b.id === c.bid; })[0].label);
       var k = c.fn.k + +d[1]; if (c.fn.t === 'smooth') DO.movavg({ k: k }); if (c.fn.t === 'cluster') DO.cluster({ k: k });
     },
-    fnoff: function (c) { ov.list = ov.list.filter(function (o) { return o !== c.fn; }); drawOv(); A.toast('Took off the ' + (FNAME[c.fn.t] || c.fn.t)); },
+    fnoff: function (c) { A.push(); ovSet(ovGet().filter(function (o) { return o.t !== c.fn.t; })); A.toast('Took off the ' + (FNAME[c.fn.t] || c.fn.t)); },
     gkeys: function (c) { var C = cust(), fs = groupFields(c.group).slice(0, 9); Object.keys(C.keys).forEach(function (k) { if (/^[1-9]$/.test(k)) delete C.keys[k]; }); fs.forEach(function (f, i) { C.keys[String(i + 1)] = f; }); F.save(C); A.paint(c.group + ' is a keyboard: ' + fs.map(function (f, i) { return (i + 1) + ' ' + fieldLabel(f); }).join(', ')); },
     gput: function (c) { groupFields(c.group).forEach(function (f) { if (slotsFor(f).length) DO.puton({ field: f }); }); },
     gtable: function (c) { var e = {}, fs = groupFields(c.group); e.x = fs.filter(function (f) { return field(f).kind !== 'measure'; })[0]; A.setViz('table', e, true); A.toast('Table of ' + c.group + ': ' + fs.map(fieldLabel).join(', ')); },
@@ -632,26 +630,53 @@
     var b = h('button', 'dchip', 'Save', cc); b.onclick = function () { done(inp.value.trim()); };
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value.trim()); e.stopPropagation(); }); return cc;
   }
-  function addOv(o) { if (ov.viz !== st.viz) ov.list = []; ov.viz = st.viz; ov.list = ov.list.filter(function (x) { return x.t !== o.t; }); ov.list.push(o); drawOv(); A.toast({ avg: 'Average line added', med: 'Median line added', band: 'Middle half shaded', labels: 'Values written on the marks', trend: 'Trend line added' }[o.t] || 'Added'); }
-  function drawOv() {
-    var sv = document.getElementById('view'), old = sv.querySelector('g.ov'); if (old) old.remove(); if (ov.viz !== st.viz || !ov.list.length) return;
+  function addOv(o) { A.push(); ovSet(ovGet().filter(function (x) { return x.t !== o.t; }).concat([o])); A.toast({ avg: 'Average line added', med: 'Median line added', band: 'Middle half shaded', labels: 'Values written on the marks', trend: 'Trend line added' }[o.t] || 'Added'); }
+  var lastOv = {};   /* what the last paintOv worked out (cluster sizes, smoothed values), for the toasts */
+  function drawOv() { lastOv = paintOv(document.getElementById('view'), ovGet()); }
+  /* draw a sheet's overlays onto any svg that holds its marks: the main view, a dashboard tile, a slide (dash.js drawSheet, dashplus.js slideSvg). Redrawing is safe: the old layer goes first. */
+  function paintOv(sv, list) {
+    var old = sv.querySelector('g.ov'), info = {}; if (old) old.remove();
+    [].slice.call(sv.querySelectorAll('.mk')).forEach(function (n) { if (n.classList) n.classList.remove('cl0', 'cl1', 'cl2', 'cl3', 'cl4', 'cl5'); });
+    if (!list || !list.length) return info;
     var g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'ov'); sv.appendChild(g);
-    var ms = marks(), vs = ms.map(function (n) { return n.__info.v; }).sort(function (a, b) { return a - b; }), ax = axis(), W = sv.viewBox.baseVal.width || 800;
+    var ms = marks(sv), vs = ms.map(function (n) { return n.__info.v; }).sort(function (a, b) { return a - b; }), ax = axis(sv), W = sv.viewBox.baseVal.width || 800;
     var q = function (p) { return vs[Math.min(vs.length - 1, Math.floor(p * vs.length))]; }, mean = vs.reduce(function (a, b) { return a + b; }, 0) / (vs.length || 1);
+    var x0m = Math.max(0, Math.min.apply(null, ms.map(function (n) { return n.getBBox().x; }).concat([60])) - 6);   /* lines start at the plot's left edge, not over the axis labels */
     function add(n, a, t) { var e = document.createElementNS('http://www.w3.org/2000/svg', n); for (var k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; g.appendChild(e); return e; }
-    ov.list.forEach(function (o) {
-      if ((o.t === 'avg' || o.t === 'med') && ax) { var v = o.t === 'avg' ? mean : q(.5), y = ax(v); add('line', { x1: 60, x2: W - 20, y1: y, y2: y, class: 'ovline' }); add('text', { x: W - 22, y: y - 5, 'text-anchor': 'end', class: 'ovlab' }, (o.t === 'avg' ? 'average ' : 'median ') + fmt(v)); }
-      if (o.t === 'band' && ax) { var y1 = ax(q(.75)), y0 = ax(q(.25)); add('rect', { x: 60, width: W - 80, y: Math.min(y0, y1), height: Math.abs(y0 - y1), class: 'ovband' }); add('text', { x: W - 22, y: Math.min(y0, y1) - 4, 'text-anchor': 'end', class: 'ovlab' }, 'middle half ' + fmt(q(.25)) + ' to ' + fmt(q(.75))); }
-      if (o.t === 'labels') ms.filter(function (n) { return n.tagName.toLowerCase() !== 'path'; }).slice(0, 80).forEach(function (n) { var bb = n.getBBox(); add('text', { x: bb.x + bb.width / 2, y: bb.y - 3, 'text-anchor': 'middle', class: 'ovval' }, fmt(n.__info.v)); });
+    list.forEach(function (o) {
+      if ((o.t === 'avg' || o.t === 'med') && ax) { var v = o.t === 'avg' ? mean : q(.5), y = ax(v); add('line', { x1: x0m, x2: W - 20, y1: y, y2: y, class: 'ovline' }); add('text', { x: W - 22, y: y - 5, 'text-anchor': 'end', class: 'ovlab' }, (o.t === 'avg' ? 'average ' : 'median ') + fmt(v)); }
+      if (o.t === 'band' && ax) { var y1 = ax(q(.75)), y0 = ax(q(.25)); add('rect', { x: x0m, width: W - 20 - x0m, y: Math.min(y0, y1), height: Math.abs(y0 - y1), class: 'ovband' }); add('text', { x: W - 22, y: Math.min(y0, y1) - 4, 'text-anchor': 'end', class: 'ovlab' }, 'middle half ' + fmt(q(.25)) + ' to ' + fmt(q(.75))); }
+      if (o.t === 'labels') {
+        var boxes = [];   /* a value that would sit on its neighbour's is left out (the mark still has it in its tooltip), so a crowded slide stays readable */
+        ms.filter(function (n) { return n.tagName.toLowerCase() !== 'path'; }).slice(0, 80).forEach(function (n) {
+          var bb = n.getBBox(), t = add('text', { x: bb.x + bb.width / 2, y: bb.y - 3, 'text-anchor': 'middle', class: 'ovval' }, fmt(n.__info.v)), tb; try { tb = t.getBBox(); } catch (e) { return; }
+          if (boxes.some(function (b) { return tb.x < b.x + b.width && b.x < tb.x + tb.width && tb.y < b.y + b.height && b.y < tb.y + tb.height; })) t.remove(); else boxes.push(tb);
+        });
+      }
       if (o.t === 'trend') {
         var P = ms.filter(function (n) { return n.tagName.toLowerCase() === 'circle'; }).map(function (n) { return [+n.getAttribute('cx'), +n.getAttribute('cy')]; }); if (P.length < 3) return;
         var k = P.length, mx = 0, my = 0; P.forEach(function (p) { mx += p[0] / k; my += p[1] / k; }); var sxx = 0, sxy = 0, syy = 0; P.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); sxy += (p[0] - mx) * (p[1] - my); syy += (p[1] - my) * (p[1] - my); });
         var b = sxy / (sxx || 1), x0 = Math.min.apply(null, P.map(function (p) { return p[0]; })), x1 = Math.max.apply(null, P.map(function (p) { return p[0]; })), r2 = sxy * sxy / ((sxx * syy) || 1);
         add('line', { x1: x0, x2: x1, y1: my + b * (x0 - mx), y2: my + b * (x1 - mx), class: 'ovtrend' }); add('text', { x: x1, y: my + b * (x1 - mx) - 6, 'text-anchor': 'end', class: 'ovlab' }, 'trend · fits ' + Math.round(100 * r2) + '% of the spread');
       }
-      if (o.t === 'smooth' && ax) add('path', { d: o.pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ',' + ax(p[1]); }).join(' '), class: 'ovsmooth' });
-      if (o.t === 'cluster') { var dots = ms.filter(function (n) { return n.tagName.toLowerCase() === 'circle'; }); dots.forEach(function (n, i) { n.classList.remove('cl0', 'cl1', 'cl2', 'cl3', 'cl4', 'cl5'); n.classList.add('cl' + (o.lab[i] % 6)); }); o.C.forEach(function (cq, k) { add('circle', { cx: cq[0], cy: cq[1], r: 9, class: 'ovcent cl' + (k % 6) }); add('text', { x: cq[0] + 12, y: cq[1] + 4, class: 'ovlab' }, 'group ' + (k + 1) + ' · ' + o.n[k]); }); }
+      if (o.t === 'smooth' && ax) {   /* the moving average of the marks left to right, worked out here from this svg's own marks */
+        var K = o.k || 3, hw = (K - 1) / 2, nodes = inOrder(sv), sv2 = nodes.map(function (n) { return n.__info.v; }), sm = sv2.map(function (v, i) { var w = sv2.slice(Math.max(0, i - hw), i + hw + 1); return w.reduce(function (a, b) { return a + b; }, 0) / w.length; });
+        add('path', { d: nodes.map(function (n, i) { var bb = n.getBBox(); return (i ? 'L' : 'M') + (bb.x + bb.width / 2) + ',' + ax(sm[i]); }).join(' '), class: 'ovsmooth' }); info.smooth = { nodes: nodes, sm: sm };
+      }
+      if (o.t === 'cluster') {   /* k-means on the dots' positions, started from evenly spaced dots left to right, so the same picture always gives the same groups */
+        var K2 = o.k || 3, dots = ms.filter(function (n) { return n.tagName.toLowerCase() === 'circle'; }); if (dots.length < 6) return;
+        var P2 = dots.map(function (n) { return [+n.getAttribute('cx'), +n.getAttribute('cy')]; }), sx = P2.slice().sort(function (a, b) { return a[0] - b[0]; }), C = [], lab = [];
+        for (var qq = 0; qq < K2; qq++) C.push(sx[Math.round(qq * (sx.length - 1) / (K2 - 1))].slice());
+        for (var it = 0; it < 12; it++) {
+          lab = P2.map(function (p) { var bi = 0, bd = 1e18; C.forEach(function (c2, kk) { var d = (p[0] - c2[0]) * (p[0] - c2[0]) + (p[1] - c2[1]) * (p[1] - c2[1]); if (d < bd) { bd = d; bi = kk; } }); return bi; });
+          C = C.map(function (c2, kk) { var m = P2.filter(function (p, i) { return lab[i] === kk; }); return m.length ? [m.reduce(function (a, p) { return a + p[0]; }, 0) / m.length, m.reduce(function (a, p) { return a + p[1]; }, 0) / m.length] : c2; });
+        }
+        var ns = C.map(function (c2, kk) { return lab.filter(function (l) { return l === kk; }).length; }); info.cluster = { n: ns };
+        dots.forEach(function (n, i) { n.classList.add('cl' + (lab[i] % 6)); });
+        C.forEach(function (cq, kk) { add('circle', { cx: cq[0], cy: cq[1], r: 9, class: 'ovcent cl' + (kk % 6) }); add('text', { x: cq[0] + 12, y: cq[1] + 4, class: 'ovlab' }, 'group ' + (kk + 1) + ' · ' + ns[kk]); });
+      }
     });
+    return info;
   }
   function copyText(t, msg) { try { navigator.clipboard.writeText(t).then(function () { A.toast(msg); }, function () { fallback(); }); } catch (e) { fallback(); } function fallback() { var cc = card('Copy this'), ta = h('textarea', 'dnote', t, cc); ta.rows = 6; ta.select(); } }
 
@@ -677,7 +702,7 @@
     });
   }
   var lastDs = null;
-  function afterPaint() { if (lastDs && lastDs !== st.ds && st.ext) st.ext.drill = []; lastDs = st.ds; paintLit(); drawNotes(); if (ov.viz !== st.viz) ov.list = []; drawOv(); }
+  function afterPaint() { if (lastDs && lastDs !== st.ds && st.ext) st.ext.drill = []; lastDs = st.ds; paintLit(); drawNotes(); if (st.ext && st.ext.ov && st.ext.ov.viz !== st.viz) delete st.ext.ov; drawOv(); }
   /* ---- the hover card (Use mode): the value, where it stands, what it means, where it comes from, its own little line
      over time, and the likeliest next step, so hovering already answers the first questions (Will, 2026-12-16) ---- */
   function tip(info, node) {
@@ -730,7 +755,7 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills };
+  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills, paintOv: paintOv };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

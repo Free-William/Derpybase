@@ -47,9 +47,9 @@
   };
 
   /* ---- what render() gets: calc, axis range, colours, crosstab and combined-chart options ---- */
-  function opts() {
+  function opts(sh) {   /* r6: sh is a dashboard sheet drawn as a tile or slide: its crosstab options (totals, sections...) are its own */
     curCalc = calcable() ? calcOf() : null; curFmt = row('formats', X().nf || 'auto');
-    var o = { calc: curCalc, axis: (X().axes || {})[st.viz] || null, xt: X().xt || {}, dual: X().dual || {} };
+    var o = { calc: curCalc, axis: (X().axes || {})[st.viz] || null, xt: (sh ? sh.xt : X().xt) || {}, dual: X().dual || {} };
     var sc = X().colors || (X().scheme && row('colorschemes', X().scheme) && row('colorschemes', X().scheme).colors.split('|')); if (sc) o.cat = sc;
     return o;
   }

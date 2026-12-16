@@ -7,3 +7,4 @@ choice,5,a chart type or sort Studio doesn't have,"isn't one of Studio's choices
 size,6,more tiles or fields than the contract allows,"is more than the contract allows"
 reason,7,a tile with no title or no why,"has no reason a person can read"
 pairs,8,"a number grouped by a field the dictionary says to avoid it with (its avoid_with pairs)","is a pairing the dictionary says to avoid"
+claims,9,"a tile whose title promises a setting (Top 5, sorted descending) that its own settings contradict. When the setting is missing, the title's promise fills it and the log says so","says one thing in its title and another in its settings"

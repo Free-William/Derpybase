@@ -1,0 +1,4 @@
+claim,pattern,key,value,why
+top N,"\btop\s+(\d{1,2})\b",topN,$1,"Qwen3.5 2B titled a tile ""Top 5"" and sent no topN, so 15 bars showed (BEAST, 12-16). The title's promise becomes the tile's setting"
+largest first,\b(sorted\s+)?(descending|largest first|highest first|biggest first)\b,sort,desc,"Qwen3.5 2B titled a tile ""Sorted Descending"" and sent no sort (BEAST, 12-16)"
+smallest first,\b(sorted\s+)?(ascending|smallest first|lowest first)\b,sort,asc,The same promise the other way

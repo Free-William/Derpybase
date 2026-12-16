@@ -11,6 +11,9 @@ The choices, the reply contract and the gates are rows. `byom.js` only reads the
 | `providers.csv` | a choice: kind, API shape, address, default model, whether it needs a key, its fallback order, and the note on letting a browser page call it |
 | `contract.csv` | a key a plan or tile may carry: its type, allowed values, limit, and the line the prompt gives the model about it |
 | `gates.csv` | a gate and what it refuses |
+| `browser_models.csv` | a model that can run inside the tab (WebLLM): its download and memory size (WebLLM 0.2.89's own figure), what it's good for, and which is the default |
+| `choice_aliases.csv` | a plain synonym a model may write for a choice (`bar` for `bars`), read as what it means and named in the log |
+| `title_claims.csv` | a promise a tile's title can make (Top 5, sorted descending) and the setting it needs: a missing setting takes it, a contradicting one is held by the claims gate |
 | `not_chat.csv` | a name pattern for models that can't plan (embedding, reranking, speech), left out of the Model box and `derpy ai` |
 
 How a plan travels: the prompt is written from `contract.csv`, the field list (names, roles, grains, approvals,
@@ -22,8 +25,9 @@ model's plan stands in for `agentPlan` only for that one build.
 
 ## Evidence
 
-- `node byom/test_byom.js`: 95 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
-- `node byom/mutations.js`: 29 deliberate breaks, each one caught.
+- `node byom/test_byom.js`: 121 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
+- `node byom/mutations.js`: 36 deliberate breaks, each one caught.
+- Live in real Chrome on BEAST with WebGPU, the in-browser model on the public Space (12-16): Qwen3.5 2B was ready in 157 s and planned 5 of 5 asks (18 tiles, 1 held); Qwen3 0.6B built 0 (it writes `bar`, now read as bars) and gemma3 1B's replies were unreadable. The 2B titled tiles "Top 5" and "Sorted Descending" without the settings: the claims gate rows came from that.
 - `BYOM_PROVIDER=savant node byom/test_byom_live.js`: the same page, served from 127.0.0.1, against a real model server.
   Against Savant (`modules/savant/fallback/serve.py`), 3 of 5 asks built a tile, one was declined, and the pairs gate
   held PMPM by billing provider.

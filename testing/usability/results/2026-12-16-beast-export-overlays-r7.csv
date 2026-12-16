@@ -1,0 +1,11 @@
+feature,on_screen,other_dashboard_tiles,powerpoint,dashboard_image,note
+value labels on bars,yes,yes,yes,yes,
+average line,yes,yes,yes,yes,
+trend line on scatter,yes,yes,yes,yes,
+clusters on scatter,yes,yes,yes,yes,
+value labels on combined,yes,not tested,yes,yes,
+value labels on lines,no,no,no,no,says Values written on the marks but draws nothing
+median line,yes,not tested,not tested,not tested,
+moving average on bars,yes,not tested,not tested,not tested,refused on the line chart
+crosstab subtotals grand totals sections,yes,yes,yes,yes,kept per sheet
+tree list,yes 40 rows,not tested,partly 26 rows,partly 26 rows,rows left out with no note

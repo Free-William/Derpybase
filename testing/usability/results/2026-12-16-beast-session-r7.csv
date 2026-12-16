@@ -1,0 +1,37 @@
+﻿"step","at_seconds","did","worked_in_run","note"
+"1","0","open the suite with nothing chosen","yes",
+"2","16","pick the attendance data from the top list","yes",
+"3","33","sheet 1: bars, then look for how to sort","yes",
+"4","46","press Sort","yes",
+"5","54","value labels on","yes",
+"6","63","average line on","no","No Average button on this chart: it is stacked by school. Nothing says why"
+"7","81","sheet 2: + then lines over time","yes",
+"8","96","value labels on the line chart","yes","Says Values written on the marks; none are drawn"
+"9","107","take the labels off again with Ctrl+Z","yes",
+"10","116","sheet 3: + then a heat grid","yes",
+"11","131","sheet 4: + then switch it to grades","yes",
+"12","147","make it bars","yes",
+"13","160","look at the whole dashboard","yes",
+"14","180","rename a sheet: double-click its tab","no","No way found to rename a sheet"
+"15","195","rename a sheet: right-click its tab","yes","Right-click on a tab shows no menu"
+"16","210","click a school bar to filter the others","no","Script fault: it aimed at the blank weekday, a bar with no height. Rechecked on a real bar: works"
+"17","233","click the same bar again to clear it","no","Same script fault. Rechecked: a second click clears the filter"
+"18","251","filter every sheet to one kind of absence","yes",
+"19","272","does that quick filter reach the other sheets?","yes",
+"20","284","undo twice","yes",
+"21","295","move a tile: drag its grip onto another","yes",
+"22","310","make one tile bigger, then back","yes","Esc does not bring the other tiles back. The Back to all the sheets button does"
+"23","326","name and save the dashboard (Ctrl+S)","yes",
+"24","339","close the browser tab and come back","yes",
+"25","357","open the saved view from File","yes",
+"26","373","present to the room","yes",
+"27","386","next slide","yes",
+"28","399","next slide","yes",
+"29","412","next slide","yes",
+"30","425","next slide","yes",
+"31","438","hover a mark while presenting","no","Script fault. Rechecked: the bar lights up but no value is shown"
+"32","454","leave with Esc","yes",
+"33","463","export PowerPoint","yes",
+"34","477","export dashboard image","yes",
+"35","490","download the numbers","yes",
+"36","503","last look: what changed since the start","yes",

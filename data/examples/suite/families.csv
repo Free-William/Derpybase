@@ -1,0 +1,13 @@
+family,label,needs,examples,about
+change-over-time,Change over time,time + measure,line|area|slope|bump,How a number moves across days or months
+calendar,Calendar,day + measure,calendar heatmap|weekday x hour grid,Patterns by day of week and season
+part-to-whole,Part of a whole,dim + measure,stacked bar|treemap|waffle|donut,How a total splits
+ranking,Ranking,dim + measure,sorted bar|lollipop|bump,Who or what is biggest
+distribution,Distribution,measure (many rows),histogram|box|beeswarm|violin,How values spread and where the tail is
+correlation,Correlation,two measures,scatter|bubble|connected scatter,Whether two numbers move together
+deviation,Deviation,measure + reference,diverging bar|above/below line,Gap from a target or an average
+flow,Flow,two or more dims in stages + measure,Sankey|alluvial|chord,What moves from where to where
+hierarchy,Hierarchy,parent + child,tree|sunburst|icicle|treemap,What sits inside what
+spatial,Map,geo or x/y,dot map|choropleth|hex map,Where things are
+small-multiples,Small multiples,dim + time + measure,grid of small charts,The same chart once per group
+network,Network,pairs of entities,node-link|adjacency matrix,Who connects to whom

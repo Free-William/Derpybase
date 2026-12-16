@@ -1,0 +1,30 @@
+table,key,label,weight,attrs
+dim_site,S1,Main warehouse pantry,1.6,neighbourhood=Downtown|x=52|y=48|kind=full pantry
+dim_site,S2,Riverside church pantry,0.9,neighbourhood=Riverside|x=20|y=62|kind=partner pantry
+dim_site,S3,Northgate school pantry,0.7,neighbourhood=Northgate|x=58|y=86|kind=school pantry
+dim_site,S4,Eastfield community center,1.0,neighbourhood=Eastfield|x=84|y=40|kind=partner pantry
+dim_site,S5,Old Mill mobile stop,0.5,neighbourhood=Old Mill|x=30|y=18|kind=mobile
+dim_site,S6,Hillcrest senior center,0.6,neighbourhood=Hillcrest|x=72|y=12|kind=senior site
+dim_program,P1,Choice pantry,1.0,about=families pick their own food
+dim_program,P2,Mobile market,0.35,about=a truck that parks at a different stop each week
+dim_program,P3,Weekend backpacks,0.25,about=food sent home with school children on Fridays
+dim_program,P4,Senior boxes,0.2,about=a monthly box for people over 60
+dim_donor_type,D1,Individuals,0.55,about=many small gifts
+dim_donor_type,D2,Local businesses,0.15,
+dim_donor_type,D3,Foundations and grants,0.05,about=few large gifts|amount_scale=25
+dim_donor_type,D4,Faith groups,0.12,
+dim_donor_type,D5,Schools and clubs,0.13,about=food drives
+dim_food,F1,Produce,0.30,group=Fresh
+dim_food,F2,Dairy and eggs,0.12,group=Fresh
+dim_food,F3,Meat and protein,0.10,group=Fresh
+dim_food,F4,Bread and bakery,0.08,group=Fresh
+dim_food,F5,Canned vegetables,0.12,group=Shelf-stable
+dim_food,F6,Grains and pasta,0.13,group=Shelf-stable
+dim_food,F7,Canned protein,0.07,group=Shelf-stable
+dim_food,F8,Baby food and formula,0.03,group=Shelf-stable
+dim_food,F9,Hygiene items,0.05,group=Non-food
+dim_source,R1,Grocery rescue,0.38,about=food stores would otherwise throw out
+dim_source,R2,Regional food network,0.30,about=bought or allocated wholesale
+dim_source,R3,Community food drives,0.17,
+dim_source,R4,Local farms,0.10,about=gleaned and donated produce
+dim_source,R5,Purchased,0.05,about=bought with donated money

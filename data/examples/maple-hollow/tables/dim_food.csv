@@ -1,0 +1,10 @@
+food_id,name,group
+F1,Produce,Fresh
+F2,Dairy and eggs,Fresh
+F3,Meat and protein,Fresh
+F4,Bread and bakery,Fresh
+F5,Canned vegetables,Shelf-stable
+F6,Grains and pasta,Shelf-stable
+F7,Canned protein,Shelf-stable
+F8,Baby food and formula,Shelf-stable
+F9,Hygiene items,Non-food

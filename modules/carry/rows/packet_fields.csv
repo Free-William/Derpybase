@@ -1,0 +1,11 @@
+field,says,required
+question,"The open question this thought is about, in one line",yes
+pull,"What the sender wants to end up with (the pressure, not the path)",yes
+confidence,"How sure the sender is of the framing: low, some, high",yes
+known,"Landmarks already there to build from",no
+hates,"What would count as missing the point",no
+open_branches,"Branches named but not explored yet",yes
+dead_ends,"Roads tried and lost, with the result that closed them",no
+taste,"Short checks the sender would use to judge a result",no
+unsure,"Where the sender knows they're unsure",no
+trail,"Element ids from the conversation this packet was built from",yes

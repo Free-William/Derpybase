@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | **Why** | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Mind Palace](mind-palace.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | **Why** | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # Why we made these calls
@@ -30,14 +30,22 @@ Every big choice here was made on purpose, and most of them go against what's us
 
 **Free, with an easy way out.** *Why:* schools, nonprofits and small teams shouldn't have to keep paying to rebuild the same tools, and nobody should be trapped in ours. Everything exports to the formats people already use.
 
+## Where this is going
+
+**Free tools that work, so nobody has to keep rebuilding the same things.** The aim is that every school, university and nonprofit can have something better than the BI tool it pays for, at no cost, with an easy way off that tool and full compatibility for as long as it stays. Designing for them produces every piece anyone else needs, so it's for small businesses and public agencies too. The floor we build to is never less than they do and never more clicks to reach it ([the usability floor](../testing/usability/README.md)).
+
+**One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
+
+**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left. Rows explain themselves, read the same in every tool and can be checked from the database. Code can hide a problem that the data never shows. When the two are close we take rows, even at a small cost in speed.
+
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 145 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
-| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [AI improvement](ai.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught | [Core](core.md) |
+| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved | [Mind Palace](mind-palace.md) |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot | [Studio](studio.md) |
-| [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [Studio](studio.md), [AI improvement](ai.md), [Connect](connect.md) |
-| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [AI improvement](ai.md), [Portable](portable.md) |
-| [Green Derpy](../modules/green/README.md) | Compute, energy, carbon and water as rows, and a ledger anyone can check | [AI improvement](ai.md), [Portable](portable.md) |
+| [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [Core](core.md), [Enterprise](enterprise.md) |
+| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Mind Palace](mind-palace.md) |
+| [Green Derpy](../modules/green/README.md) | Compute, energy, carbon and water as rows, and a ledger anyone can check | [Mind Palace](mind-palace.md) |
 <!-- parts:end -->

@@ -31,9 +31,13 @@ const M = [
   ['the fallback inherits the spent clock', "timer = setTimeout(() => ac.abort('time'), limit);", "timer = setTimeout(() => (ac.abort('time'), ctl.abort('time')), limit);"],
   ['Esc does not reach a fallback attempt', "if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);", "void 0;"],
   ['a refusal is dropped', "plan.refusals = obj.refusals.slice(", "plan.refusals = [].slice("],
-  ['prose around the JSON breaks the read', "replace(/```(?:json)?/gi, ''), a = s.indexOf('{')", "replace(/```(?:json)?/gi, ''), a = 0"],
+  ['prose around the JSON breaks the read', "const s = String(text).replace(/```(?:json)?/gi, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');", "try { return JSON.parse(String(text)); } catch (e) { return null; } const s = '', a = -1, b = -1;"],
   ['reduced motion still animates', "@media (prefers-reduced-motion: reduce){.byom-pop,#askbtn.byom-busy{animation:none}", "@media (max-width: 1px){.byom-pop,#askbtn.byom-busy{animation:none}"],
   ['the log still says the rules planned it', "${replay ? '' : esc(plan.planner ||", "${replay ? '' : esc(null ||"],
+  ['shelf aliases from contract.csv are ignored', "for (const al of (r.aliases || '').split('|').filter(Boolean))", "for (const al of [])"],
+  ['empty silent plan is accepted instead of falling back', "if (obj.tiles.length === 0 && !plan.refusals.length){ hold('shape', 'An empty plan with no refusals'); return {plan: null, held}; }", ""],
+  ['empty local model skips /models lookup', "if (!c.model && (p.kind === 'local' || p.kind === 'builtin')){", "if (false && !c.model && (p.kind === 'local' || p.kind === 'builtin')){"],
+  ['prose braces break JSON plan recovery', "if (direct) return direct;", "return direct;"],
 ];
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(), broken = [];

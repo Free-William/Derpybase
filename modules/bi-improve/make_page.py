@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build improve.html from real runs of improve.py on the invented team data source. Run: python make_page.py"""
 import csv
-import json
 import os
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 sys.path.insert(0, HERE)
 import improve as I  # noqa: E402
 import team_source as T  # noqa: E402
@@ -63,11 +64,7 @@ def build():
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "improve.html")
-    with open(os.path.join(HERE, "improve_page.html"), encoding="utf-8") as f:
-        page = f.read()
-    data = json.dumps(build(), separators=(",", ":")).replace("</", "<\\/")
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(page.replace("/*DATA*/null", data))
+    pagekit.write_data(os.path.join(HERE, "improve_page.html"), out, build())
     print("wrote %s (%d KB)" % (out, os.path.getsize(out) // 1024))
 
 

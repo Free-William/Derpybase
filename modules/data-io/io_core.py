@@ -28,6 +28,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
 sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder: both have a make_page.py and a mutate.py
 import derpybase_mini as k  # noqa: E402
@@ -37,8 +39,7 @@ MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowe
 ROLES = ("key", "value", "valid_from", "valid_to", "skip")
 STATUSES = ("proposed", "approved", "rejected")
 # interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
-KERNEL_TYPE = {"int64": "integer", "decimal": "decimal", "double": "decimal", "date": "date", "datetime": "text",
-               "boolean": "code", "string": "text"}
+KERNEL_TYPE = type_map("interchange.to.kernel")
 CODE_MAX = 12            # a text column with at most this many distinct values (and repeats) is proposed as a code
 NOW = "2026-12-03T00:00:00Z"
 

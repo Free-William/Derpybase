@@ -1,0 +1,11 @@
+attr,kind
+caption,captions
+description,descriptions
+value_labels,descriptions
+folder,pane
+position,pane
+levels,pane
+sort_by,pane
+format,formats
+summarize,formats
+hidden,hides

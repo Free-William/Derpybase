@@ -1,0 +1,7 @@
+cue,freq_hz,end_hz,ms,wave,gain,about
+open,360,520,75,triangle,0.06,Menu opens softly
+pick,520,660,55,sine,0.06,Hero action triggered
+prune,480,290,90,sine,0.05,Firehose pruned to row-ranked adaptive menu
+firehose,280,440,90,sawtooth,0.04,Expanded to raw unpruned firehose
+switch,420,540,65,triangle,0.05,Switched scenario or UX mode
+guard,210,170,110,square,0.05,Semantic guard / refusal cue

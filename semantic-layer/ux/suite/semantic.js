@@ -168,6 +168,10 @@
       var r = resolve(n.name, NM);
       if (!r) { var sug = near(n.name, NM.map(function (x) { return x.label; }).concat(NM.map(function (x) { return x.name; }))); throw oops(n.at, 'There is no field or parameter called [' + n.name + ']' + (sug ? '. Did you mean [' + sug + ']?' : '')); }
       if (r.p) { n.p = r.p; return (n.lv = 'const'); }
+      /* R7-01: a reference to an aggregate calculation is itself an aggregate (worked out over the mark's rows at the view's grain),
+         never its per-row column added up row by row (that gave Africa 333k for a GDP per person of 5,578) */
+      var nd = r.node || (r.f && r.f.node); n.calc = null;
+      if (nd && nd.type === 'calc' && calcLv(nd, d) === 'agg') { n.calc = nd; n.f = r.name; refs.push(r.name); return (n.lv = 'agg'); }
       n.f = r.name; refs.push(r.name); return (n.lv = 'row');
     }
     if (n.t === 'lod') {
@@ -188,15 +192,23 @@
         return (n.lv = 'row');
       }
       var agg = fr.level === 'agg' && !((n.fn === 'MIN' || n.fn === 'MAX') && n.args.length === 2), ls = n.args.map(lv);
-      if (agg) { if (ls.indexOf('agg') >= 0) throw oops(n.at, n.fn + ' holds another total inside it. Take one of them away'); return (n.lv = 'agg'); }
+      if (agg) { if (ls.indexOf('agg') >= 0) { var ac = aggRef(n.args); throw oops(n.at, ac ? '[' + ac.name + '] is already a total (an aggregate calculation, one value per mark), so ' + n.fn + '([' + ac.name + ']) would total a total. Use [' + ac.name + '] on its own' : n.fn + ' holds another total inside it. Take one of them away'); } return (n.lv = 'agg'); }
       return (n.lv = mix(ls, n));
     }
     var kids = n.t === 'un' ? [n.a] : n.t === 'bin' ? [n.a, n.b] : n.t === 'if' ? [].concat.apply([], n.cs).concat(n.el ? [n.el] : []) : [n.x].concat([].concat.apply([], n.ws)).concat(n.el ? [n.el] : []);
     return (n.lv = mix(kids.map(lv), n, kids));
   }
+  /* R7-01: the levels of the calculations a formula uses (compiled on demand, a loop answers 'row' and is named by build) */
+  var LVSEEN = {};
+  function calcLv(nd, d) {
+    if (nd.c && nd.c.lv) return nd.c.lv; if (LVSEEN[nd.id]) return 'row';
+    LVSEEN[nd.id] = 1; try { var c = compile(nd.row.expr, d); if (!c.err) nd.c = c; return c.lv || 'row'; } finally { delete LVSEEN[nd.id]; }
+  }
+  function aggRef(ks) { var o = null; (function walk(k) { if (!k || o) return; if (k.t === 'ref' && k.calc) o = k; [k.a, k.b, k.e, k.x, k.el].concat(k.args || [], [].concat.apply([], k.cs || []), [].concat.apply([], k.ws || [])).forEach(walk); })({ args: ks }); return o; }
   function mix(ls, n, kids) {
     if (ls.indexOf('agg') >= 0 && ls.indexOf('row') >= 0) {
-      var raw = (kids || n.args || []).filter(function (k) { return k.lv === 'row'; })[0], nm = raw && raw.t === 'ref' ? '[' + raw.name + ']' : 'a plain row value';
+      var raw = (kids || n.args || []).filter(function (k) { return k.lv === 'row'; })[0], nm = raw && raw.t === 'ref' ? '[' + raw.name + ']' : 'a plain row value', ac = aggRef(kids || n.args || []);
+      if (ac) throw oops(n.at || (raw && raw.at) || 0, '[' + ac.name + '] is an aggregate calculation (one value per mark), and ' + nm + ' has one value per row: the two can’t be mixed. Wrap ' + nm + ' in a total (SUM, AVG, MIN, MAX or ATTR), or fix its level with { FIXED … }');
       throw oops(n.at || (raw && raw.at) || 0, 'This mixes a total (like SUM) with ' + nm + ', which has one value per row. Wrap ' + nm + ' in a total too (SUM, AVG, MIN, MAX or ATTR), or fix its level with { FIXED … }');
     }
     return ls.indexOf('agg') >= 0 ? 'agg' : ls.indexOf('row') >= 0 ? 'row' : 'const';
@@ -269,7 +281,8 @@
     switch (n.t) {
       case 'num': case 'str': case 'bool': return n.v;
       case 'null': return null;
-      case 'ref': return n.p ? pval(n.p) : nz(r[n.f]);
+      case 'ref': if (n.calc && n.calc.c) return ev(n.calc.c.ast, null, x, G || [r]);   /* R7-01: an aggregate calculation, worked out over the mark's rows */
+        return n.p ? pval(n.p) : nz(r[n.f]);
       case 'un': var a = ev(n.a, r, x, G); return n.op === 'NOT' ? !truthy(a) : a == null ? null : -num(a);
       case 'bin': return binop(n.op, ev(n.a, r, x, G), ev(n.b, r, x, G));
       case 'if': for (var i = 0; i < n.cs.length; i++) if (truthy(ev(n.cs[i][0], r, x, G))) return ev(n.cs[i][1], r, x, G); return n.el ? ev(n.el, r, x, G) : null;

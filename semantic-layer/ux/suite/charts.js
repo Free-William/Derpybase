@@ -47,7 +47,7 @@
     var cols = [];
     if (cf) {
       cols = K.uniq(c.rows.map(function (r) { return r[cf]; })).sort(cmp);
-      if (cols.length > 10) { cols = c.fx(cf).kind === 'time' ? cols.slice(-10) : K.agg(c.rows, [cf], m, 'sum').sort(function (p, q) { return q.v - p.v; }).slice(0, 10).map(function (q) { return q.key[0]; }).sort(cmp); }
+      if (cols.length > 10) { cols = c.fx(cf).kind === 'time' ? cols.slice(-10) : K.agg(c.rows, [cf], m, K.addUp(fn)).sort(function (p, q) { return q.v - p.v; }).slice(0, 10).map(function (q) { return q.key[0]; }).sort(cmp); }
     }
     function group(rs, depth) {
       if (depth >= rf.length) return [];

@@ -712,7 +712,7 @@
     var m = info.m || enc().y, f = m ? field(m) : null;
     if (typeof info.v === 'number' && (!node || !node.closest || node.closest('#view'))) {   /* rank is among the marks of the sheet you edit */
       var vs = marks().map(function (n) { return n.__info.v; }), tot = vs.reduce(function (a, b) { return a + b; }, 0), rk = vs.filter(function (v) { return v > info.v; }).length + 1;
-      h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (tot && f && ['mean', 'median', 'min', 'max'].indexOf(S.aggOf(st.ds, f.field)) < 0 ? ' · ' + (100 * info.v / tot).toFixed(1) + '% of all' : ''), d);
+      h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (tot && f && S.additive(st.ds, f.field) ? ' · ' + (100 * info.v / tot).toFixed(1) + '% of all' : ''), d);
     }
     if (f && f.label) { var mm = h('div', 'tmeta', null, d); h('span', null, f.label + (f.unit ? ' (' + f.unit + ')' : '') + ': ' + aggWord(f.field), mm); if (f.about) h('small', null, f.about, mm); h('small', f.synthetic === '1' ? 'syn' : 'obs', (f.synthetic === '1' ? 'synthetic, seeded values · ' : 'observed · ') + 'from ' + (f.source_field || m), mm); }
     var tf = timeField();

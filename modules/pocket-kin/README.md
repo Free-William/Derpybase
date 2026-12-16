@@ -129,7 +129,7 @@ Will (2026-12-16) asked for increasingly complex and varied challenges in line w
 | 9 | chain two of its programs on given inputs | box agents |
 | 10 | full Derpish: tiny tiers hand off, box and big answer exactly | box agents |
 
-**How hard each rung gets.** Programs in rungs 4, 6 and 7 are spread across Derpish's complexity levels (`derpish/views/ladder.csv`, 1 to 5), easiest first. A member on a tiny word tier asks the big one about Derpish's six big words, even after an explanation. Which members are tiny is set in [tiers.csv](rows/tiers.csv): web and phone are tiny (they ask about Derpish's mid and big words); laptop is mid (it asks only about the big ones: share out, held when); box and big get the full words.
+**How hard each rung gets.** Programs in rungs 4, 6 and 7 are spread across Derpish's complexity levels (`derpish/views/ladder.csv`, 1 to 5), easiest first. A member on the tiny or mid word tier asks the big one about the words above its tier, even after an explanation. Which members are tiny is set in [tiers.csv](rows/tiers.csv): web and phone are tiny (they ask about Derpish's mid and fancy words); laptop is mid (it asks only about the fancy ones: share out, held when); box and big speak Fancy Derpish, every word.
 
 **Scoring.** `kin.py climb` grades every item exactly and reports how high each member climbs: the last rung of an unbroken run at 80% or better.
 - A rung with nothing in it for that member is skipped and listed as a gap, not counted as a failure.

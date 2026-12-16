@@ -38,6 +38,10 @@ const M = [
   ['empty silent plan is accepted instead of falling back', "if (obj.tiles.length === 0 && !plan.refusals.length){ hold('shape', 'An empty plan with no refusals'); return {plan: null, held}; }", ""],
   ['empty local model skips /models lookup', "if (!c.model && (p.kind === 'local' || p.kind === 'builtin')){", "if (false && !c.model && (p.kind === 'local' || p.kind === 'builtin')){"],
   ['prose braces break JSON plan recovery', "if (direct) return direct;", "return direct;"],
+  ['a downloading in-tab model holds up the ask', "if (!wait) throw new Error(`it's still downloading", "if (false) throw new Error(`it's still downloading"],
+  ['no WebGPU check before fetching the in-tab model', "if (!GPU.has()) throw new Error(", "if (false) throw new Error("],
+  ['the in-tab model thinks out loud', "extra_body: {enable_thinking: false}", "extra_body: {}"],
+  ['the browser kind claims something is sent', "${p.kind === 'browser' ? `<p class=\"sent\"><b>Nothing leaves the page:</b>", "${false ? `<p class=\"sent\"><b>Nothing leaves the page:</b>"],
 ];
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(), broken = [];

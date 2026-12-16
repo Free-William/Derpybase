@@ -109,7 +109,7 @@ def feel_js(page):
 def byom_js(page):
     """Bring your own AI: the ask box can send your words to a model you choose (byom/providers.csv), under a reply
     contract (byom/contract.csv) and gates (byom/gates.csv). byom.js runs last and wraps runAgent."""
-    rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat')}
+    rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat', 'browser_models')}
     return 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js')))
 
 

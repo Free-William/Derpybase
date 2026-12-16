@@ -11,6 +11,7 @@ The choices, the reply contract and the gates are rows. `byom.js` only reads the
 | `providers.csv` | a choice: kind, API shape, address, default model, whether it needs a key, its fallback order, and the note on letting a browser page call it |
 | `contract.csv` | a key a plan or tile may carry: its type, allowed values, limit, and the line the prompt gives the model about it |
 | `gates.csv` | a gate and what it refuses |
+| `browser_models.csv` | a model that can run inside the tab (WebLLM): its download and memory size (WebLLM 0.2.89's own figure), what it's good for, and which is the default |
 | `not_chat.csv` | a name pattern for models that can't plan (embedding, reranking, speech), left out of the Model box and `derpy ai` |
 
 How a plan travels: the prompt is written from `contract.csv`, the field list (names, roles, grains, approvals,

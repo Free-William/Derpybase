@@ -1,12 +1,12 @@
 key,value
 id,pocket
 version,0.1.0
-kind,app + transport
+kind,pack
 title,"Derpy Pocket: your phone and your PC's Derpy, through a postbox that can't read the mail"
 for,"A phone app (installable web page) for Personal DERPYBase: glance, what needs you, approvals with a PIN, team talk, notes and small files, the little door's Stop. The PC only calls out to a postbox of sealed envelopes; every verb, tier and limit is a row."
 needs,
 python,
-depends,"installer (Derpy Home), door (optional)"
+depends,
 core_contract,merge-5
 licence,Apache-2.0
 command,python modules/pocket/pocket.py --help

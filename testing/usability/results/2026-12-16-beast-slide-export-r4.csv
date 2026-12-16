@@ -1,0 +1,17 @@
+chart,as_shipped_motion_on,as_shipped_reduced_motion,fix_svg_sheet_only,fix_svg_sheet_and_marks
+bar,0,56.56,56.56,56.56
+line,0,2.23,2.23,2.23
+area,0,73.36,0.71,73.36
+small,0,1.18,1.18,1.18
+heat,0,72.59,0.24,72.59
+scatter,0,1.89,1.89,1.89
+bubble,0,4.08,4.08,4.08
+strip,0,1.09,1.09,1.09
+table,0,13.11,13.11,13.11
+combo,0,52.63,52.63,52.63
+crosstab,0,26,21.73,26
+dotmap,0,3.19,3.19,3.19
+sankey,0,51.79,50.29,51.79
+treemap,0,51.09,51.09,51.09
+sunburst,0,39.21,39.21,39.21
+tree,0,29.56,29.56,29.56

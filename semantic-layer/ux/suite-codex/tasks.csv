@@ -1,0 +1,9 @@
+id,setup,action,expected,actions,scrolls,max_depth,observed
+A,Gallery,Choose Night trains and open the editor,"Only fitting views offered. No gallery wall in editor. Plot stays visible with right panel open.",,,,
+B,Night trains,Plot monthly Actual and add Target from field 304 by drag,"12 months. January 345 vs 375. June 450 vs 450. December 576 vs 540. Totals 5526 vs 5490 tickets.",,,,
+C,Night trains,Repeat B keyboard only and filter Summit,"Two layers. 2088 vs 2070 tickets. January 130 vs 145. December 218 vs 200.",,,,
+D,C in the wilder theme,Wait for menu to hide and recover plain appearance by keyboard,"Selection and layers survive. Focus remains visible. No hover required. Repeat by touch.",,,,
+E,Clear filters then choose Same fields new units,Rebind monthly Actual and Target if needed,"11052 vs 10980 parcels. No tickets in axis legend tooltip or accessible description.",,,,
+F,E,Choose Station poll,"Four stations. Harbor comma East is one zero. Orchard and Summit tie at 7. North has 2. Total 16 votes. No stale month or target. No time series or two-measure scatter.",,,,
+G,Station poll,Try incompatible drop then cancel with Escape,"No silent remapping. Reason visible and announced. Focus returns. Chart unchanged.",,,,
+H,Either theme,Enable reduced motion and mute then reload,"No animated reveal required. Mute persists. Visible action feedback remains.",,,,

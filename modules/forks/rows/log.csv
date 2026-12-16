@@ -1553,3 +1553,27 @@ at,by,item,attr,value
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,verdict,chosen
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,verdict,saved
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,verdict,saved
+2026-12-16T08:59:05Z,codex-derpy,fork:suite-c-marks,ask,How should Focus rank mark questions without deepening Studio commands?
+2026-12-16T08:59:05Z,codex-derpy,fork:suite-c-marks,where,msg:cloud/142
+2026-12-16T08:59:05Z,codex-derpy,fork:suite-c-marks,area,studio
+2026-12-16T08:59:05Z,codex-derpy,fork:suite-c-marks,stakes,reversible
+2026-12-16T08:59:05Z,codex-derpy,fork:suite-c-marks,status,open
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/flat,label,All actions in one list
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/flat,depth,built
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/flat,evidence,file:semantic-layer/ux/suite-c/compare.cjs
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/flat,result,21 actions on the first paid mark with all fields included.
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/flat,verdict,saved
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/flat,revisit_if,A user wants a stable linear scan.
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/nested,label,Three suggestions and everything else under More
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/nested,depth,tried
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/nested,evidence,probe:P18
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/nested,result,Keep only exceeded two actions.
+2026-12-16T08:59:06Z,codex-derpy,fork:suite-c-marks/nested,verdict,data
+2026-12-16T08:59:07Z,codex-derpy,fork:suite-c-marks/grid,label,Ranked questions above paired native commands
+2026-12-16T08:59:07Z,codex-derpy,fork:suite-c-marks/grid,depth,built
+2026-12-16T08:59:07Z,codex-derpy,fork:suite-c-marks/grid,evidence,file:semantic-layer/ux/suite-c/test.cjs
+2026-12-16T08:59:07Z,codex-derpy,fork:suite-c-marks/grid,result,Keep only in two actions. Whole-layer plan split and undo replayed.
+2026-12-16T08:59:08Z,codex-derpy,fork:suite-c-marks,chose,grid
+2026-12-16T08:59:08Z,codex-derpy,fork:suite-c-marks,why,The first three questions get more space without pushing native commands down a level.
+2026-12-16T08:59:08Z,codex-derpy,fork:suite-c-marks,status,chosen
+2026-12-16T08:59:08Z,codex-derpy,fork:suite-c-marks/grid,verdict,chosen

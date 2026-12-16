@@ -1,0 +1,901 @@
+{
+ "page": "semantic-layer/ux/suite-c.html",
+ "page_sha256": "5e8344b3bb6620a58342930358585b21ee8a3f88ea097da53d8334e14cf344de",
+ "when": "2026-12-16T08:59:57.403Z",
+ "thresholds": {
+  "canvas_visible": 0.9,
+  "canvas_min_share": 0.4,
+  "dropzone_share": 0.2,
+  "field_pane_share": 0.7,
+  "layer_fields": 300,
+  "layer_count": 2
+ },
+ "sizes": {
+  "1280x800": {
+   "vh": 800,
+   "canvas": {
+    "x": 326,
+    "y": 389.484375,
+    "w": 938,
+    "h": 370
+   },
+   "tree": {
+    "x": 0,
+    "y": 238.359375,
+    "w": 309,
+    "h": 561.640625
+   },
+   "core": true,
+   "shelves": 8,
+   "vis": 1,
+   "canvasShare": 0.4625,
+   "treeShown": 561.640625,
+   "zTop": 121.796875,
+   "zBot": 275.296875,
+   "zoneH": 153.5,
+   "rowH": 24.1875,
+   "treeRowsVisible": 23,
+   "fields": 351,
+   "layers": 6
+  },
+  "1440x900": {
+   "vh": 900,
+   "canvas": {
+    "x": 326,
+    "y": 353.484375,
+    "w": 1098,
+    "h": 506
+   },
+   "tree": {
+    "x": 0,
+    "y": 202.359375,
+    "w": 309,
+    "h": 697.640625
+   },
+   "core": true,
+   "shelves": 8,
+   "vis": 1,
+   "canvasShare": 0.5622222222222222,
+   "treeShown": 697.640625,
+   "zTop": 85.796875,
+   "zBot": 239.296875,
+   "zoneH": 153.5,
+   "rowH": 24.1875,
+   "treeRowsVisible": 28,
+   "fields": 351,
+   "layers": 6
+  },
+  "1920x1080": {
+   "vh": 1080,
+   "canvas": {
+    "x": 326,
+    "y": 388.28125,
+    "w": 1578,
+    "h": 651
+   },
+   "tree": {
+    "x": 0,
+    "y": 202.359375,
+    "w": 309,
+    "h": 877.640625
+   },
+   "core": true,
+   "shelves": 8,
+   "vis": 1,
+   "canvasShare": 0.6027777777777777,
+   "treeShown": 877.640625,
+   "zTop": 120.59375,
+   "zBot": 274.09375,
+   "zoneH": 153.5,
+   "rowH": 24.1875,
+   "treeRowsVisible": 36,
+   "fields": 351,
+   "layers": 6
+  }
+ },
+ "probes": {
+  "P1-canvas-at-rest": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "canvas_visible": 1,
+     "canvas_top": 389,
+     "canvas_height_share": 0.46,
+     "window_h": 800
+    },
+    {
+     "size": "1440x900",
+     "canvas_visible": 1,
+     "canvas_top": 353,
+     "canvas_height_share": 0.56,
+     "window_h": 900
+    },
+    {
+     "size": "1920x1080",
+     "canvas_visible": 1,
+     "canvas_top": 388,
+     "canvas_height_share": 0.6,
+     "window_h": 1080
+    }
+   ]
+  },
+  "P2-dropzones-above-canvas": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "rows_and_values_zones_found": true,
+     "dropzone_height": 154,
+     "share": 0.19,
+     "above_canvas": true
+    },
+    {
+     "size": "1440x900",
+     "rows_and_values_zones_found": true,
+     "dropzone_height": 154,
+     "share": 0.17,
+     "above_canvas": true
+    },
+    {
+     "size": "1920x1080",
+     "rows_and_values_zones_found": true,
+     "dropzone_height": 154,
+     "share": 0.14,
+     "above_canvas": true
+    }
+   ]
+  },
+  "P3-field-pane-height": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "field_list_on_screen": 562,
+     "share": 0.7,
+     "rows_visible": 23
+    },
+    {
+     "size": "1440x900",
+     "field_list_on_screen": 698,
+     "share": 0.78,
+     "rows_visible": 28
+    },
+    {
+     "size": "1920x1080",
+     "field_list_on_screen": 878,
+     "share": 0.81,
+     "rows_visible": 36
+    }
+   ]
+  },
+  "P4-field-pane-collapses": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "control": "Hide the Data panel",
+     "pane_hidden": true,
+     "canvas_width_gained": 270,
+     "pane_back": true
+    },
+    {
+     "size": "1440x900",
+     "control": "Hide the Data panel",
+     "pane_hidden": true,
+     "canvas_width_gained": 270,
+     "pane_back": true
+    },
+    {
+     "size": "1920x1080",
+     "control": "Hide the Data panel",
+     "pane_hidden": true,
+     "canvas_width_gained": 270,
+     "pane_back": true
+    }
+   ]
+  },
+  "P5a-context-menu-field": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "field",
+     "menu_at_pointer": true,
+     "items": 9,
+     "closes_on_command": true
+    },
+    {
+     "size": "1440x900",
+     "on": "field",
+     "menu_at_pointer": true,
+     "items": 9,
+     "closes_on_command": true
+    },
+    {
+     "size": "1920x1080",
+     "on": "field",
+     "menu_at_pointer": true,
+     "items": 9,
+     "closes_on_command": true
+    }
+   ]
+  },
+  "P5b-context-menu-shelf-piece": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "shelf piece",
+     "menu_at_pointer": true,
+     "items": 16,
+     "closes_on_command": true
+    },
+    {
+     "size": "1440x900",
+     "on": "shelf piece",
+     "menu_at_pointer": true,
+     "items": 16,
+     "closes_on_command": true
+    },
+    {
+     "size": "1920x1080",
+     "on": "shelf piece",
+     "menu_at_pointer": true,
+     "items": 16,
+     "closes_on_command": true
+    }
+   ]
+  },
+  "P5c-context-menu-mark": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "chart mark",
+     "menu_at_pointer": true,
+     "items": 19,
+     "closes_on_command": true
+    },
+    {
+     "size": "1440x900",
+     "on": "chart mark",
+     "menu_at_pointer": true,
+     "items": 19,
+     "closes_on_command": true
+    },
+    {
+     "size": "1920x1080",
+     "on": "chart mark",
+     "menu_at_pointer": true,
+     "items": 19,
+     "closes_on_command": true
+    }
+   ]
+  },
+  "P6-drag-and-see-round-trip": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "lastField": "Value-based contracts only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasFullyInView": true,
+     "drop_answered": true,
+     "drag_error": null,
+     "forced_scrolls": 0
+    },
+    {
+     "size": "1440x900",
+     "lastField": "Value-based contracts only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasFullyInView": true,
+     "drop_answered": true,
+     "drag_error": null,
+     "forced_scrolls": 0
+    },
+    {
+     "size": "1920x1080",
+     "lastField": "Value-based contracts only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasFullyInView": true,
+     "drop_answered": true,
+     "drag_error": null,
+     "forced_scrolls": 0
+    }
+   ]
+  },
+  "P7-realistic-scale": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "fields_counted_in_tree": 351,
+     "semantic_layers": 6,
+     "need": "300+ fields from 2+ layers"
+    },
+    {
+     "size": "1440x900",
+     "fields_counted_in_tree": 351,
+     "semantic_layers": 6,
+     "need": "300+ fields from 2+ layers"
+    },
+    {
+     "size": "1920x1080",
+     "fields_counted_in_tree": 351,
+     "semantic_layers": 6,
+     "need": "300+ fields from 2+ layers"
+    }
+   ]
+  },
+  "P8-field-search": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "found": true,
+     "query": "Gap closure rate (vs target)",
+     "rows_before": 357,
+     "rows_after": 1
+    },
+    {
+     "size": "1440x900",
+     "found": true,
+     "query": "Gap closure rate (vs target)",
+     "rows_before": 357,
+     "rows_after": 1
+    },
+    {
+     "size": "1920x1080",
+     "found": true,
+     "query": "Gap closure rate (vs target)",
+     "rows_before": 357,
+     "rows_after": 1
+    }
+   ]
+  },
+  "P10-hide-field": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Hide",
+     "hidden": true,
+     "count": "1 hidden"
+    }
+   ]
+  },
+  "P12-switch-layer": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "switcher": true,
+     "chips": 6,
+     "changed": true
+    }
+   ]
+  },
+  "P14-tooltip-editor": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "dialog": true
+    }
+   ]
+  },
+  "P16-duplicate-sheet": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Duplicate",
+     "tabs_before": 1,
+     "tabs_after": 2
+    }
+   ]
+  },
+  "P18-keep-only-from-mark": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Keep only HW \u00b7 2024-02",
+     "filter_pills": 2
+    }
+   ]
+  },
+  "P20-filter-control": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Show a filter control on the view",
+     "controls": 4
+    }
+   ]
+  },
+  "P22-move-to-folder": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Move to a folder\u2026\u25b8",
+     "editor_open": true
+    }
+   ]
+  },
+  "P24-undo-keyboard": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "change": "double-click member_key",
+     "undone": true
+    }
+   ]
+  },
+  "P26-change-chart-type": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "clicked": "Table"
+    }
+   ]
+  },
+  "P28-data-table": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "tables_before": 0,
+     "tables_after": 1
+    }
+   ]
+  },
+  "P30-reference-line": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "view_changed": true
+    }
+   ]
+  },
+  "P32-colour-by-second-dimension": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "dims": 2,
+     "legend": 4
+    }
+   ]
+  },
+  "P34-hover-values": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 0,
+     "pass": true,
+     "tip": true
+    }
+   ]
+  },
+  "P36-reorder-pieces": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "before": "payer,month",
+     "after": "month,payer"
+    }
+   ]
+  },
+  "P38-nested-folders": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 0,
+     "pass": true,
+     "folders": 54,
+     "nested": 42,
+     "toggles": true
+    }
+   ]
+  },
+  "P44-present-dashboard": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "shown": true,
+     "title": "Cost per member per month (PMPM) by insurer (money layer)",
+     "first": "Cost per member per month (PMPM) by insurer (money layer)",
+     "sentence": true
+    }
+   ]
+  },
+  "P46-export-slides": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "control": true,
+     "item": true,
+     "file": "DERPYBase dashboard 2026-12-16.pptx"
+    }
+   ]
+  },
+  "P48-export-images": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "control": true,
+     "item": true,
+     "file": "DERPYBase dashboard 2026-12-16 images.zip"
+    }
+   ]
+  },
+  "P50-move-tile": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "before": "Cost per member per month (PMPM) by insurer (money layer) | Claims by specialty and doctor (care layer)",
+     "after": "Claims by specialty and doctor (care layer) | Cost per member per month (PMPM) by insurer (money layer)"
+    }
+   ]
+  },
+  "P40-format-numbers": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "view_changed": true,
+     "target": true,
+     "item": "Format Paid amount (settled) as $1,234.5"
+    }
+   ]
+  },
+  "P42-new-calc-button": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "editor": true
+    }
+   ]
+  },
+  "P9-rename-f2": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "editor": true,
+     "name_after": "Probe renamed"
+    }
+   ]
+  },
+  "P11-new-calc-from-field": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "New calculation from it\u2026",
+     "expr": "COUNT_DISTINCT([Date of birth])"
+    }
+   ]
+  },
+  "P13-swap": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "changed": true,
+     "back": true
+    }
+   ]
+  },
+  "P15-new-sheet": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "tabs_before": 1,
+     "tabs_after": 2
+    }
+   ]
+  },
+  "P17-save-ctrl-s": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "saved": true,
+     "board_back_after_reload": true
+    }
+   ]
+  },
+  "P19-aggregation": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Aggregation: Average",
+     "badges": 1
+    }
+   ]
+  },
+  "P21-group-values": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "target": true,
+     "item": "Group values\u2026\u25b8",
+     "editor_open": true
+    }
+   ]
+  },
+  "P23-full-screen": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "full": true,
+     "width_gained": 310,
+     "esc_exits": true
+    }
+   ]
+  },
+  "P25-double-click-adds": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "field": "member_key",
+     "fields_tried": 1
+    }
+   ]
+  },
+  "P27-tile-cross-filter": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "focus_set": true
+    }
+   ]
+  },
+  "P29-data-labels": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "view_changed": true
+    }
+   ]
+  },
+  "P31-quick-table-calc": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "picked": "% of total",
+     "view_changed": true
+    }
+   ]
+  },
+  "P33-export": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "control": true,
+     "file": "derpybase-bars-paid-amount-settled-member-months-any-day-pmpm-paid-per-cut-2025-h1.csv"
+    }
+   ]
+  },
+  "P35-drill-plus": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "board_changed": true
+    }
+   ]
+  },
+  "P37-dimension-measure-cues": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 0,
+     "pass": true,
+     "fields": 357,
+     "fields_with_cue": 357,
+     "pieces": 5,
+     "pieces_with_cue": 5
+    }
+   ]
+  },
+  "P39-sort": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "picked": "Largest first",
+     "view_changed": true
+    }
+   ]
+  },
+  "P45-make-one-chart-big": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "chart_w": 1328,
+     "frac": 0.92,
+     "mode": "spotlight"
+    }
+   ]
+  },
+  "P47-export-pdf": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 2,
+     "pass": true,
+     "control": true,
+     "item": true,
+     "file": "DERPYBase dashboard 2026-12-16.pdf"
+    }
+   ]
+  },
+  "P49-print-dashboard": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "pages": 4,
+     "tiles": 4
+    }
+   ]
+  },
+  "P51-chart-marks-by-keyboard": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "tabs_from_receipt": 1,
+     "filtered": true,
+     "stops": 4,
+     "tiles": 4
+    }
+   ]
+  },
+  "P43-sort-one-click": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "view_changed": true
+    }
+   ]
+  },
+  "P41-make-parameter": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1440x900",
+     "actions": 1,
+     "pass": true,
+     "control": true,
+     "params_before": 0,
+     "params_after": 1
+    }
+   ]
+  }
+ }
+}

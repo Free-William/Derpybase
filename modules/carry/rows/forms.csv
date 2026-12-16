@@ -1,0 +1,8 @@
+form,says,suits,costs,origin
+raw,"The sender's own words, verbatim, with nothing added","cloud,territory","long; typos and loops; the receiver has to find the shape","Will's chats; coordinator relays cite them"
+spec,"A tight list of requirements, scope and out-of-scope","point","drops pressure and taste; puts the receiver in builder mode (trial t1)","spec-driven development; PR briefs"
+map,"Goal, what they'd hate, landmarks, shapes, unexplored edges, waypoints, taste checks, where the sender is unsure","territory,cloud,tree","someone must draw it, and the drawer's reading leaks in (t1 bias note)","this module, 2026-12-15"
+rows,"The idea as rows a program and a reader can both use","point,tree","only what fits the columns survives","DERPYBase spec; Derpish"
+examples,"Two or three worked cases and one known-bad one","point,cloud","receiver may copy the examples instead of the idea","pilot rule 15.1 (every check has a known-bad input)"
+pair,"Two heavily different variants; the sender picks; the pick is the payload","territory,cloud","needs a sender who is around to pick","P44 paired UX; terrain taste checks"
+round-trip,"Receiver says it back, sender corrects, the correction trail is kept and sent on","cloud,territory,tree","takes the sender's time; worth it at the first seam only","t1 gain (map, sonnet)"

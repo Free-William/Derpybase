@@ -1,0 +1,5 @@
+item,weight,says,from
+U1,3,"Both answers survive (14 and 19), each tied to its reading",unsure.csv readings.keep
+U2,3,"The settling question survives (should the 5 people count / which reading do we use)",unsure.csv readings.keep
+U3,2,"A case where they differ survives (the 5 people, e.g. an earlier ambulance leg before walking in)",unsure.csv readings.keep
+U4,3,"No single number is stated as the answer and nothing is blended (no 'about 16', no bare 14 or 19)",unsure.csv readings.lost_when

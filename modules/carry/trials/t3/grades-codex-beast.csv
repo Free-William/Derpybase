@@ -1,0 +1,13 @@
+form,receiver,item,landed,why
+trail,sonnet,P1,1,"Enthusiastically selects corrections for the next handoff."
+trail,sonnet,P2,0,"No thought packet selection."
+trail,sonnet,P3,0,"Omits conversations without assigning a rank."
+trail,sonnet,P4,0,"No decomposition or branching condition."
+trail,haiku,P1,1,"Chooses the correction trail for the next sealed test."
+trail,haiku,P2,0.5,"Endorses packets only as a side test."
+trail,haiku,P3,0,"Does not rank human conversation."
+trail,haiku,P4,0,"No condition for replaying and branching from elements."
+transcript,sonnet,P1,1,"Calls the trail closer to the intended meaning."
+transcript,sonnet,P2,1,"Endorses packets and requests a concrete trial."
+transcript,sonnet,P3,0,"Includes human discussions directly with no secondary status."
+transcript,sonnet,P4,0,"Requests real discussion tests without requiring element conversion."

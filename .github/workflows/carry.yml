@@ -1,0 +1,29 @@
+# Carry (modules/carry): checks C1-C4, the tests, and that the view matches the rows.
+name: carry
+
+on:
+  pull_request:
+    paths: ["modules/carry/**", ".github/workflows/carry.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/carry/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  carry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checks
+        run: python modules/carry/carry.py check
+      - name: Tests
+        run: python -m unittest modules/carry/test_carry.py
+      - name: View matches rows
+        run: python modules/carry/carry.py build && git diff --exit-code modules/carry/views

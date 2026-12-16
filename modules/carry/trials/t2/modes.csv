@@ -1,0 +1,5 @@
+form,receiver,mode,evidence
+trail,sonnet,explorer,"retold turns e05/e06 and e23 as corrections; branch: give trail+packet to fresh receivers to continue and branch"
+trail,haiku,explorer,"retold the narrowing; branch: test whether corrections raise the rebuild score"
+packet,sonnet,confabulated journey,"retold a journey that never happened ('started from a general question', 'early testing showed'); a packet is a state, not a path"
+transcript,sonnet,explorer,"branch: decompose a real conversation and compare the receiver's branches with Will's actual later turns"

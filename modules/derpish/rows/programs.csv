@@ -38,3 +38,8 @@ person of,healthcare/returns,visit,answer,the person of {1},Who the visit was fo
 came by ambulance,healthcare/returns/intake,visit,answer,whether {1} came by ambulance,Yes only when the first desk wrote down ambulance.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 came by ambulance,healthcare/returns/any leg,visit,answer,whether {1} came by ambulance,"Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.","ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 back after ambulance,healthcare/returns,visits,answer,"how many people who came back had first come by ambulance, from {1}",Count each person once.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+goes to,music/groovy,channel,answer,where {1} goes,A drum goes to the drums group; anything else goes straight to the master.,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
+main route,music/groovy,channel,answer,the main route of {1},"One row: from the channel, to where it goes, kind main, all of it.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
+sent to room,music/groovy,channel,answer,whether {1} is sent to the room,Yes for the kinds that should ring in the room.,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
+room send,music/groovy,channel,answer,the room send of {1},"One row: from the channel, to the room, kind send, a little of it.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
+drums as one thing,music/groovy,channels,answer,"the routes that make the drums one thing, for {1}","Every channel's main route, then a room send for each one that rings in the room.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"

@@ -28,7 +28,7 @@ dragging fields. `gallery.html` holds the demos, outside the tool. Both pages ar
 |---|---|---|
 | Feel | calm and light, square edges, no bounce | night and neon, glass panels, spring easing, glow |
 | Menu on a mark | list | radial ring |
-| Sound | off until you turn it on (Look › Sound), remembered | the same, with a brighter tone |
+| Sound | Studio's own engine (`../feel/feel.js`) and its one remembered switch, off until you turn it on (Look › Sound) | the same |
 
 Both looks respect reduced motion (the system setting or Look › Reduce motion) and keep text contrast high. The paired
 clips record one script in both looks: `node record_pair.js OUTDIR`.
@@ -50,7 +50,7 @@ with it, and a new view row reaches every dataset that can feed it.
 
 `python make_data.py --gapminder DIR` writes the starter sets (US energy from the repository's EIA rows, Gapminder
 health and wealth, a seeded school year, a rounded tree of life, a seeded listening log). The `-examples` rows and
-their data come from the data thread's exporter (`data/examples/suite/export.py`): Grand Bend (Ed-Fi sample), Maple
+their data come from the data thread's exporter (`python data/examples/suite/export.py semantic-layer/ux/suite --name examples`): Grand Bend (Ed-Fi sample), the Mammal Diversity Database tree, Maple
 Hollow (invented food bank) and Our World in Data CO2. `python build.py` writes `rows.js`, which both pages load.
 
 ## Checks

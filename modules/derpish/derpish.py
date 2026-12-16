@@ -242,6 +242,7 @@ OPS = {
     "smaller_of": lambda r, a, b: min(a, b),
     "at_least": lambda r, a, b: a >= b,
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
+    "new_row": lambda r, k, v: {k: v},
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),
     "first_group": lambda r, g, a: {min(g): a} if g else {},

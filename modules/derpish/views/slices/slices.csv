@@ -18,3 +18,5 @@ healthcare/heronwood/eligibility,healthcare--heronwood--eligibility.jsonl,156,18
 healthcare/returns,healthcare--returns.jsonl,180,27,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
 healthcare/returns/any leg,healthcare--returns--any-leg.jsonl,195,15,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
 healthcare/returns/intake,healthcare--returns--intake.jsonl,186,6,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
+music,music.jsonl,0,0,channel|channels|drums|dry|master|room|route|routes|send|sends
+music/groovy,music--groovy.jsonl,60,60,channel|channels|drums|dry|master|room|route|routes|send|sends

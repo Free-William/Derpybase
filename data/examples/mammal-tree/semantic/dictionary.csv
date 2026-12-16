@@ -13,3 +13,5 @@ dim_species,domestic,1 for a domestic form,boolean,,0|1,dimension,,domestic
 dim_species,realm,"Biogeographic realm, or Several",text,,,dimension,not recorded,biogeographicRealm
 dim_species,realms,How many realms it lives in,integer,realms,,measure,,biogeographicRealm
 dim_species,year_described,Year the species was named,integer,,,dimension,not recorded,authoritySpeciesYear
+dim_species,decade_described,Decade the species was named,text,,,dimension,not recorded,authoritySpeciesYear
+dim_species,threatened,"1 if Vulnerable, Endangered or Critically endangered",integer,species,0|1,measure,,iucnStatus

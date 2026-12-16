@@ -193,7 +193,21 @@ def main(argv):
         for p in probs:
             print("   " + p)
         bad += bool(probs)
+    if not argv or "--suite" in argv:
+        bad += suite_room()
     return 1 if bad else 0
+
+
+def suite_room():
+    """Every Studio cut must leave room to explore (suite/rules.csv); export.py enforces it."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "suite", "export.py"), tmp],
+                           capture_output=True, text=True)
+    print(("PASS " if r.returncode == 0 else "FAIL ") + "suite cuts leave room to explore (suite/rules.csv)")
+    if r.returncode:
+        print("   " + (r.stderr or r.stdout).strip().replace("\n", "\n   "))
+    return r.returncode != 0
 
 
 if __name__ == "__main__":

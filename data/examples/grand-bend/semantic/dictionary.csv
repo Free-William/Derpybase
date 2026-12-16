@@ -44,6 +44,10 @@ fact_enrollment,grade_no,Grade as a number (1 to 12) for sorting,integer,,,dimen
 fact_enrollment,exit_date,Day the student left,date,,,date,"still enrolled, or held",ExitWithdrawDate
 fact_enrollment,exit_type,Why the student left,text,,Dropout|Involuntarily Removed,dimension,still enrolled,ExitWithdrawType
 fact_enrollment,next_year_school_id,School the student moves to next year,code,,255901001|255901044|255901107,dimension,stays at the same school or not planned,NextYearSchoolReference
+fact_enrollment,days_absent,Full days absent in the year (from fact_attendance),integer,days,,measure,,(built from StudentSchoolAttendance)
+fact_enrollment,avg_grade,Average published grade across all classes and periods,decimal,points,,measure,no grades,(built from StudentGrade)
+fact_enrollment,avg_grade_with_depth,SYNTHETIC DEPTH: average of grade_with_depth,decimal,points,,measure,no grades,(built)
+fact_enrollment,failing_grades,SYNTHETIC DEPTH: six-week grades under 70 (with depth),integer,grades,,measure,,(built)
 fact_attendance,event_id,One attendance event (student:date),text,,,key,,StudentSchoolAttendanceEvent
 fact_attendance,student_id,Student,code,,,dimension,,StudentReference
 fact_attendance,school_id,School,code,,255901001|255901044|255901107,dimension,held: no enrollment there,SchoolReference
@@ -51,6 +55,9 @@ fact_attendance,date,Day of the event,date,,,date,held: not a school day,Attenda
 fact_attendance,category,"Excused, unexcused, tardy or partial day",text,,Excused Absence|Unexcused Absence|Tardy|Partial,dimension,,AttendanceEvent/AttendanceEventCategory
 fact_attendance,reason,Reason as recorded,text,,Absent excused|Absent unexcused|Tardy,attribute,,AttendanceEvent/AttendanceEventReason
 fact_attendance,days,Days missed (1 for a full-day absence),integer,days,,measure,not a full-day count (tardy or partial),AttendanceEvent/EventDuration
+fact_attendance,excused_days,"Days missed, excused",integer,days,,measure,,(built from category + EventDuration)
+fact_attendance,unexcused_days,"Days missed, unexcused",integer,days,,measure,,(built from category + EventDuration)
+fact_attendance,tardies,Late arrivals,integer,events,0|1,measure,,(built from category)
 fact_grade,grade_id,One student's grade in one section for one six-week period,text,,,key,,Grade
 fact_grade,student_id,Student,code,,,dimension,,StudentSectionAssociationReference
 fact_grade,section_id,Class section,text,,,dimension,held: not in the master schedule,SectionReference/SectionIdentifier

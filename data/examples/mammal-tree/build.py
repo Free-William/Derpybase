@@ -35,7 +35,9 @@ def main():
                      "subclass": r["subclass"], "order": r["order"].title(), "family": r["family"].title(),
                      "genus": r["genus"], "iucn_status": status, "iucn_assessed_as": older.rstrip(")"), "extinct": r["extinct"], "domestic": r["domestic"],
                      "realm": realms[0] if len(realms) == 1 else ("Several" if realms else ""), "realms": len(realms),
-                     "year_described": r["authoritySpeciesYear"] if r["authoritySpeciesYear"].isdigit() else ""})
+                     "year_described": r["authoritySpeciesYear"] if r["authoritySpeciesYear"].isdigit() else "",
+                     "decade_described": "%ds" % (int(r["authoritySpeciesYear"]) // 10 * 10) if r["authoritySpeciesYear"].isdigit() else "",
+                     "threatened": int(code in ("VU", "EN", "CR"))})
     exlib.write(os.path.join(HERE, "tables", "dim_species.csv"), list(rows[0]), rows)
     exlib.write(os.path.join(HERE, "holds.csv"), exlib.HOLD_COLS, H.rows)
     print("%d species, %d orders, %d families, %d genera, %d holds" % (

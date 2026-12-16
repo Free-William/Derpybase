@@ -183,6 +183,10 @@ def main():
         row = {"event_id": key, "student_id": sid, "school_id": school, "date": day,
                "category": desc(t(a, "AttendanceEvent/AttendanceEventCategory")),
                "reason": t(a, "AttendanceEvent/AttendanceEventReason"), "days": t(a, "AttendanceEvent/EventDuration")}
+        cat, n_days = row["category"], int(row["days"] or 0)
+        row["excused_days"] = n_days if cat == "Excused Absence" else 0
+        row["unexcused_days"] = n_days if cat == "Unexcused Absence" else 0
+        row["tardies"] = int(cat == "Tardy")
         d = dt.date.fromisoformat(day)
         if not lo <= d <= hi:
             row["date"] = H.hold("fact_attendance", key, "date", day, "HOLD-RANGE", "outside the 2021-22 school year")
@@ -215,6 +219,23 @@ def main():
             grades.append(row)
 
     depth_grades(grades, absent, periods)
+
+    # per-student measures on the enrollment row, so a student table has numbers to explore
+    absent_days, gsum, gdep = {}, {}, {}
+    for a in absent:
+        if a["days"] and a["category"] != "Tardy":
+            absent_days[a["student_id"]] = absent_days.get(a["student_id"], 0) + int(a["days"])
+    for g in grades:
+        if g["numeric_grade"]:
+            gsum.setdefault(g["student_id"], []).append(float(g["numeric_grade"]))
+        if g.get("grade_with_depth"):
+            gdep.setdefault(g["student_id"], []).append(float(g["grade_with_depth"]))
+    for r in enrol:
+        sid = r["student_id"]
+        r["days_absent"] = absent_days.get(sid, 0)
+        r["avg_grade"] = "%.1f" % (sum(gsum[sid]) / len(gsum[sid])) if sid in gsum else ""
+        r["avg_grade_with_depth"] = "%.1f" % (sum(gdep[sid]) / len(gdep[sid])) if sid in gdep else ""
+        r["failing_grades"] = sum(1 for v in gdep.get(sid, []) if v < 70)
 
     # programs (bilingual, special education ...), dates only
     prog = []

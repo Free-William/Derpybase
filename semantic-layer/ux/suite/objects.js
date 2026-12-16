@@ -34,18 +34,18 @@
   function chain(e, I) { var out = [], c = container(e, I); while (c && out.indexOf(c) < 0) { out.push(c); c = container(c, I); } return out; }
 
   /* ---- templates and spin-offs: the same rows as objects_lib.py, read both ways ---- */
-  function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   var RX = {};
   function tplRx(t) {
     if (RX[t]) return RX[t];
     var names = [], parts = [], i = 0, toks = [], re = /\{([^}]*)\}|^\*/g, m;
     while ((m = re.exec(t))) toks.push(m);
     toks.forEach(function (m, j) {
-      parts.push(esc(t.slice(i, m.index)));
+      parts.push(reEsc(t.slice(i, m.index)));
       if (m[0] === '*') parts.push('[^:]+'); else { names.push(m[1]); parts.push(j === toks.length - 1 ? '(.*)' : '([^/]*)'); }
       i = m.index + m[0].length;
     });
-    parts.push(esc(t.slice(i)));
+    parts.push(reEsc(t.slice(i)));
     return (RX[t] = { rx: new RegExp('^' + parts.join('') + '$'), names: names });
   }
   function parse(t, e) { var x = tplRx(t), m = x.rx.exec(e); if (!m) return null; var o = {}; x.names.forEach(function (n, i) { o[n] = m[i + 1]; }); return o; }

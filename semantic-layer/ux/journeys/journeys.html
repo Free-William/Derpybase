@@ -9,11 +9,447 @@ html,body{margin:0;background:#f6f5f2}
 .bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5;font:13px Inter,ui-sans-serif,system-ui,sans-serif}
 .bar b{font-weight:700}.bar small{color:#a8a8b8}
 .bar .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+.bar .objs{margin-left:auto;font:inherit;font-size:12px;color:#f2f2f5;background:#2b2b36;border:1px solid #55556a;border-radius:6px;padding:3px 10px;cursor:pointer}
+.bar .objs:hover,.bar .objs:focus-visible{background:#3a3a4a;border-color:#a8a8b8;outline:2px solid #f3c94b;outline-offset:1px}
+.bar .objs small{color:#c9c9d6}
+/* the suite's objects view (objview.css), unchanged; hosted here, so it brings its own dialog look (#objdlg.hosted) */
+/* The objects view (objview.js): every object, its little graph and its named connections. Shared by the suite and
+   by any page that holds objects of the same shape (Groovy's studio). A page that has none of the suite's look sets
+   #objdlg.hosted, which maps its own colours in and brings the dialog basics. */
+#objdlg.hosted{--bg:var(--f-bg,#fff);--ink:var(--f-ink,#1d2330);--sub:var(--f-muted,#5b6474);--card:var(--f-panel,#fff);--line:var(--f-line,#d9dbe1);--acc:var(--f-accent,#2a5bd7);--acc2:var(--f-accent2,#c2410c);--r:10px;
+  position:fixed;inset:0;z-index:900;background:rgba(10,14,30,.35);display:flex;align-items:center;justify-content:center;font:13px system-ui,sans-serif;color:var(--ink)}
+#objdlg.hosted .dbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 60px rgba(0,0,0,.3)}
+#objdlg.hosted .dhd{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}#objdlg.hosted .dhd b{flex:1}
+#objdlg.hosted .fx{border:0;background:none;color:var(--sub);cursor:pointer;width:24px;height:24px;border-radius:50%}#objdlg.hosted .fx:hover,#objdlg.hosted .fx:focus{background:var(--acc);color:var(--bg)}
+#objdlg.hosted .dtable{border-collapse:collapse;width:100%}#objdlg.hosted .dtable td{border-bottom:1px solid var(--line)}
+#objdlg.hosted .omore,#objdlg.hosted .ofind{font:inherit}
+.dbox.objbox{width:96vw;max-width:1500px;height:90vh;display:flex;flex-direction:column}
+.objbox .osub{color:var(--sub);font-weight:400}
+.obody{display:grid;grid-template-columns:190px 1fr 380px;gap:10px;flex:1;min-height:0;padding:8px}
+.okinds{overflow:auto;border-right:1px solid var(--line);padding-right:6px}
+.okind{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:3px 6px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}
+.okind.on,.okind:hover{background:var(--acc);color:#fff}
+.okind small{color:var(--sub)}.okind.on small{color:#fff}
+.omain{display:flex;flex-direction:column;min-height:0}
+.ofind{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:auto;flex:1;align-content:start}
+.ocard{display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px;cursor:pointer;font:inherit;text-align:left}
+.ocard:hover,.ocard:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 2px var(--acc)}
+.otop{display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden}
+.og{display:inline-block;min-width:18px;text-align:center;color:var(--acc)}.og.big{font-size:22px}
+.ochain,.oorig{font-size:10px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otiny .oring{fill:none;stroke:var(--sub);stroke-opacity:.5;stroke-dasharray:2 2}
+.otiny .oringt{font-size:9px;fill:var(--sub)}
+.otiny .oedge{stroke-width:1;opacity:.75}.otiny .oedge.in{stroke-dasharray:1 2}
+.otiny .ome{fill:var(--acc)}.otiny .omeg{font-size:9px;fill:#fff}
+.otiny .odown{fill:var(--acc2)}.otiny .oet{font-size:9px;fill:var(--ink)}
+.odetail{overflow:auto;border-left:1px solid var(--line);padding-left:8px;font-size:12px}
+.odetail .odh{display:flex;gap:8px;align-items:center;font-size:15px}
+.odetail code{font-size:11px;color:var(--sub)}
+.odetail h4{margin:10px 0 4px;font-size:12px}
+.orows td{padding:2px 4px;vertical-align:top}.orows .oo{font-size:10px;color:var(--sub)}.orows .a-proposed{color:var(--acc2)}
+.ogo{cursor:pointer;color:var(--acc);text-decoration:underline dotted}
+.olinks{display:flex;flex-wrap:wrap;gap:4px 10px}
+.oconn{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.oconnb{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}.oconnb:hover{border-color:var(--acc)}.oconnb.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}.otrail{font-size:11px;color:var(--sub);margin:2px 0}.otrail .here{font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.oconnb{transition:none}}
+.omore{margin-top:6px;align-self:center}
+
 </style>
 </head>
 <body>
-<div class="bar"><b>DERPYBase Studio</b><small>flex · patient journeys (a DotFlow viz)</small><span class="draft">SYNTHETIC DATA</span></div>
+<div class="bar"><b>DERPYBase Studio</b><small>flex · patient journeys (a DotFlow viz)</small><span class="draft">SYNTHETIC DATA</span><button class="objs" id="objs" type="button" title="Every object this viz is made of: zones, ways in, fields and their layers, colours, KPIs, clues, captions. One shape (entity, attr, value, origin), through the kernel's gate">Objects <small id="objsn"></small></button></div>
 <div id="flow"></div>
+<script>window.SUITE_OBJECTS={"rows":[["pack:journeys","label","Patient journeys"],["pack:journeys","about","The patient-journeys viz (a DotFlow config) as objects of one shape (entity, attr, value, origin), the same shape as the Studio suite's objects, through the same kernel gate. The patients are SYNTHETIC (make_journeys.py)"],["kind:kind","label","Kind"],["kind:kind","glyph","◇"],["kind:kind","about","What sort of thing an object is. A kind is an object too; its isa rows name its parents"],["kind:term","label","Dictionary entry"],["kind:term","glyph","≡"],["kind:term","about","What an attribute means and its type: every attribute any object uses has one, or the gate refuses it"],["kind:rel","label","Relationship kind"],["kind:rel","glyph","⇢"],["kind:rel","about","An attribute whose value is another object. It names its backward reading too, so either end can follow it"],["kind:spinoff","label","Spin-off"],["kind:spinoff","glyph","⧉"],["kind:spinoff","about","A table drawn from the objects for code that reads tables; read backwards it takes a table in"],["kind:recipe","label","Intake recipe"],["kind:recipe","glyph","⤓"],["kind:recipe","about","A file another thread or module keeps, taken in at every build (through a spin-off, or as tall rows)"],["kind:pack","label","Pack"],["kind:pack","glyph","▣"],["kind:pack","about","A module made of rows"],["kind:mappart","label","Part of the map"],["kind:mappart","glyph","⌗"],["kind:mappart","about","Where the dots go: the bands, the zones inside them and the swim-lane stages"],["kind:recordpart","label","Part of the patient record"],["kind:recordpart","glyph","⚕"],["kind:recordpart","about","What each synthetic patient carries: the fields, their meaning and their semantic layer"],["kind:encpart","label","Part of an encoding"],["kind:encpart","glyph","◑"],["kind:encpart","about","What colour, size and Show can mean: the modes, their values and colours"],["kind:storypart","label","Part of the story"],["kind:storypart","glyph","✎"],["kind:storypart","about","The clocks, captions, KPIs, clues, day-30 outcomes and words on the page"],["kind:band","label","Band"],["kind:band","glyph","▥"],["kind:band","about","A column of the map, left to right: community, ways in, the ER, the hospital, lower care"],["kind:band","isa","kind:mappart"],["kind:zone","label","Zone"],["kind:zone","glyph","◎"],["kind:zone","about","A place a dot can be: home, a way in, a part of the ER or the hospital, elsewhere"],["kind:zone","isa","kind:mappart"],["kind:stage","label","Swim-lane stage"],["kind:stage","glyph","⫼"],["kind:stage","about","A column of the Lanes layout: the zones it holds share one column, one row per way in"],["kind:stage","isa","kind:mappart"],["kind:layer","label","Semantic layer"],["kind:layer","glyph","☰"],["kind:layer","about","Care or Finance, as in Studio: who owns a field, and the colour its rows carry"],["kind:layer","isa","kind:recordpart"],["kind:field","label","Field"],["kind:field","glyph","▪"],["kind:field","about","An attribute or time series each synthetic patient carries"],["kind:field","isa","kind:recordpart"],["kind:cardrow","label","Card row"],["kind:cardrow","glyph","≣"],["kind:cardrow","about","A row of the patient card: its words, its layer and the field it shows"],["kind:cardrow","isa","kind:recordpart"],["kind:colormode","label","Colour mode"],["kind:colormode","glyph","◐"],["kind:colormode","about","A choice under Colour by: the field it reads and the layer it belongs to"],["kind:colormode","isa","kind:encpart"],["kind:cat","label","Value"],["kind:cat","glyph","●"],["kind:cat","about","One value a colour mode shows, with its colour. The ways in are the values of Way in"],["kind:cat","isa","kind:encpart"],["kind:sizemode","label","Size mode"],["kind:sizemode","glyph","⬤"],["kind:sizemode","about","A choice under Size by"],["kind:sizemode","isa","kind:encpart"],["kind:focus","label","Show"],["kind:focus","glyph","◉"],["kind:focus","about","A choice under Show: who stays lit"],["kind:focus","isa","kind:encpart"],["kind:clock","label","Clock"],["kind:clock","glyph","◷"],["kind:clock","about","A way to run time: from each patient's first contact, or the calendar week"],["kind:clock","isa","kind:storypart"],["kind:tick","label","Tick"],["kind:tick","glyph","╷"],["kind:tick","about","A labelled moment on a clock's strip"],["kind:tick","isa","kind:storypart"],["kind:beat","label","Caption"],["kind:beat","glyph","❝"],["kind:beat","about","A caption shown while the clock is between two times"],["kind:beat","isa","kind:storypart"],["kind:kpi","label","KPI tile"],["kind:kpi","glyph","#"],["kind:kpi","about","A number above the map; some open a Show view"],["kind:kpi","isa","kind:storypart"],["kind:clue","label","Clue"],["kind:clue","glyph","?"],["kind:clue","about","A sentence computed from the data under Compare the ways in; the numbers fill its blanks"],["kind:clue","isa","kind:storypart"],["kind:outcome","label","Day-30 outcome"],["kind:outcome","glyph","⚑"],["kind:outcome","about","One outcome per patient on the day-30 card, the most serious first"],["kind:outcome","isa","kind:storypart"],["kind:text","label","Words"],["kind:text","glyph","¶"],["kind:text","about","Words the page shows: headings, notes and templates whose {blanks} the code fills"],["kind:text","isa","kind:storypart"],["kind:setting","label","Setting"],["kind:setting","glyph","⚙"],["kind:setting","about","One setting of the viz: a size, a default, a colour"],["kind:setting","isa","kind:storypart"],["rel:isa","meaning","a parent kind","np"],["rel:isa","target","kind"],["rel:isa","many","1"],["rel:isa","inverse","subkinds"],["rel:in","meaning","the object this one sits inside: a zone in its band, a value in its colour mode, a caption or tick on its clock","np"],["rel:in","target","*"],["rel:in","inverse","contains"],["rel:through","meaning","the spin-off a recipe takes its table in through","np"],["rel:through","target","spinoff"],["rel:through","inverse","recipes"],["rel:at_stage","meaning","the swim-lane stage a zone is drawn in on the Lanes layout","np"],["rel:at_stage","target","stage"],["rel:at_stage","inverse","stage_zones"],["rel:in_layer","meaning","the semantic layer a field, mode, card row or KPI belongs to (payer is in both: a conformed dimension)","np"],["rel:in_layer","target","layer"],["rel:in_layer","many","1"],["rel:in_layer","inverse","layer_members"],["rel:colors_by","meaning","the field a colour mode reads","np"],["rel:colors_by","target","field"],["rel:colors_by","inverse","color_modes"],["rel:sizes_by","meaning","the field a size mode reads","np"],["rel:sizes_by","target","field"],["rel:sizes_by","inverse","size_modes"],["rel:enters_at","meaning","the map zone where patients who first came in this way enter","np"],["rel:enters_at","target","zone"],["rel:enters_at","inverse","ways_in"],["rel:opens","meaning","the Show view a KPI tile opens when clicked","np"],["rel:opens","target","focus"],["rel:opens","inverse","opened_by"],["rel:shows","meaning","the Show view a caption switches to while it plays","np"],["rel:shows","target","focus"],["rel:shows","inverse","shown_in_beats"],["rel:shows_field","meaning","the field a card row shows","np"],["rel:shows_field","target","field"],["rel:shows_field","inverse","card_rows"],["rel:rings_by","meaning","the colour mode whose values the thin ring around every crowd shows","np"],["rel:rings_by","target","colormode"],["rel:rings_by","inverse","ringed_in"],["spinoff:bands","id","band:{band}"],["spinoff:bands","columns","band|label|short|x0|x1|lane_x0|lane_x1|tint|fill"],["spinoff:bands","numbers","x0|x1|lane_x0|lane_x1"],["spinoff:stages","id","stage:{stage}"],["spinoff:stages","columns","stage|label|short|x|ax|ay|gap|fade|shrink|min_r"],["spinoff:stages","numbers","x|ax|ay|gap|fade|shrink|min_r"],["spinoff:zones","id","zone:{zone}"],["spinoff:zones","columns","zone|label|short|band=>in=band:{}|stage=>at_stage=stage:{}|x|y|ax|ay|gap|fade|shrink|min_r|label_below|return_door|p_y|p_ax|p_ay|note"],["spinoff:zones","numbers","x|y|ax|ay|gap|fade|shrink|min_r|p_y|p_ax|p_ay"],["spinoff:layers","id","layer:{layer}"],["spinoff:layers","columns","layer|label|color"],["spinoff:fields","id","field:{field}"],["spinoff:fields","columns","field|label|about|layer=>in_layer=layer:{}|type|role|series|unit|derived|flag|rare|source"],["spinoff:colormodes","id","colormode:{mode}"],["spinoff:colormodes","columns","mode|label|layer=>in_layer=layer:{}|field=>colors_by=field:{}|why|ramp|ramp_max|ramp_labels"],["spinoff:colormodes","numbers","ramp_max"],["spinoff:cats","id","cat:{mode}/{key}"],["spinoff:cats","in_tpl","colormode:{mode}"],["spinoff:cats","columns","mode|key|value|label|short|color|ring|hollow|lane_weight|lane_order|enters_at=>enters_at=zone:{}"],["spinoff:cats","numbers","lane_weight|lane_order"],["spinoff:sizemodes","id","sizemode:{mode}"],["spinoff:sizemodes","columns","mode|label|layer=>in_layer=layer:{}|field=>sizes_by=field:{}|note"],["spinoff:focuses","id","focus:{focus}"],["spinoff:focuses","columns","focus|label|why"],["spinoff:kpis","id","kpi:{kpi}"],["spinoff:kpis","columns","kpi|label|label_wall|title|title_wall|color|layer=>in_layer=layer:{}|focus=>opens=focus:{}"],["spinoff:clues","id","clue:{clue}"],["spinoff:clues","columns","clue|say|about"],["spinoff:outcomes","id","outcome:{outcome}"],["spinoff:outcomes","columns","outcome|label|color|rule"],["spinoff:clocks","id","clock:{clock}"],["spinoff:clocks","columns","clock|label|title|toast|why|loop_seconds|hold_end|pre|pre_minutes|tau|knee_t|knee_u|knee_label|finale_at|strip_height|census_label|census_label_short"],["spinoff:clocks","numbers","loop_seconds|hold_end|pre|pre_minutes|tau|knee_t|knee_u|finale_at|strip_height"],["spinoff:ticks","id","tick:{clock}/{t}"],["spinoff:ticks","in_tpl","clock:{clock}"],["spinoff:ticks","columns","clock|t|label|on_ribbon"],["spinoff:ticks","numbers","t"],["spinoff:beats","id","beat:{clock}/{n}"],["spinoff:beats","in_tpl","clock:{clock}"],["spinoff:beats","columns","clock|n|t0|t1|text|lanes|focus=>shows=focus:{}"],["spinoff:beats","numbers","n|t0|t1"],["spinoff:cardrows","id","cardrow:{card}/{row}"],["spinoff:cardrows","columns","card|row|label|layer=>in_layer=layer:{}|field=>shows_field=field:{}"],["spinoff:texts","id","text:{key}"],["spinoff:texts","columns","key|text"],["spinoff:settings","id","setting:{key}"],["spinoff:settings","columns","key|value|about|mode=>rings_by=colormode:{}"],["recipe:healthcare-fields","file","semantic-layer/ux/journeys/rows/healthcare-fields.csv"],["recipe:healthcare-fields","through","spinoff:fields"],["recipe:healthcare-fields","kept_as","intake"],["recipe:healthcare-fields","gives_origin","inherited"],["recipe:healthcare-fields","about","The healthcare semantic layer's fields (rare fields, biomarkers, derived fields, eligibility flags), one row a field, in the fields spin-off's columns"],["recipe:healthcare-objects","file","semantic-layer/ux/journeys/rows/healthcare-objects.csv"],["recipe:healthcare-objects","kept_as","tall"],["recipe:healthcare-objects","gives_origin","inherited"],["recipe:healthcare-objects","about","Any other healthcare semantic-layer objects (layers, kinds, terms, more fields) as rows of this same shape: entity, attr, value, origin"],["term:label","meaning","the name a person sees","na"],["term:label","type","text","na"],["term:glyph","meaning","a small sign that says what it is at a glance","na"],["term:glyph","type","text","na"],["term:about","meaning","what it is, in a sentence a person reads on hover","na"],["term:about","type","text","na"],["term:meaning","meaning","what an attribute or relationship kind means","na"],["term:meaning","type","text","na"],["term:type","meaning","the type of an attribute's values","na"],["term:type","type","text","na"],["term:many","meaning","1 when the relationship may repeat","na"],["term:many","type","text","na"],["term:target","meaning","the kind a relationship points at (* for any)","na"],["term:target","type","text","na"],["term:inverse","meaning","the name of a relationship read backwards, from its target: a band contains zones, a stage has stage_zones. follow() walks either name","na"],["term:inverse","type","text","na"],["term:id","meaning","a spin-off's id template: how an object's id is made from a table row","na"],["term:id","type","text","na"],["term:in_tpl","meaning","a spin-off's container template","na"],["term:in_tpl","type","text","na"],["term:columns","meaning","a spin-off's columns in order; col=>rel=template for a relationship","na"],["term:columns","type","text","na"],["term:numbers","meaning","a spin-off's columns the page reads as numbers","na"],["term:numbers","type","text","na"],["term:file","meaning","the file a recipe reads, from the repository root","na"],["term:file","type","text","na"],["term:kept_as","meaning","intake: another thread keeps a wide file, taken in through a spin-off; tall: a file of object rows in this same shape, taken in as they are","na"],["term:kept_as","type","text","na"],["term:gives_origin","meaning","the origin a recipe's rows get when taken in","na"],["term:gives_origin","type","text","na"],["term:short","meaning","a shorter name, where room is tight (the phone map, the swim-lanes, the compare table)","na"],["term:short","type","text","na"],["term:x0","meaning","where a band starts on the map, left to right, in map units (1000 wide)","na"],["term:x0","type","text","na"],["term:x1","meaning","where a band ends on the map, in map units","na"],["term:x1","type","text","na"],["term:lane_x0","meaning","where a band starts on the Lanes layout, in map units","na"],["term:lane_x0","type","text","na"],["term:lane_x1","meaning","where a band ends on the Lanes layout, in map units","na"],["term:lane_x1","type","text","na"],["term:tint","meaning","the band's background colour on the map","na"],["term:tint","type","text","na"],["term:fill","meaning","the band's colour in the census strip and the patient ribbon","na"],["term:fill","type","text","na"],["term:x","meaning","the centre of a zone or stage, left to right, in map units","na"],["term:x","type","text","na"],["term:y","meaning","the centre of a zone, top to bottom, in map units (560 high)","na"],["term:y","type","text","na"],["term:ax","meaning","how wide a crowd spreads, as a multiple of a round crowd","na"],["term:ax","type","text","na"],["term:ay","meaning","how tall a crowd spreads, as a multiple of a round crowd","na"],["term:ay","type","text","na"],["term:gap","meaning","the space between dots in a crowd, as a share of a dot","na"],["term:gap","type","text","na"],["term:fade","meaning","how light the dots of a crowd are drawn (1 full, lower lighter)","na"],["term:fade","type","text","na"],["term:shrink","meaning","how small the dots of a crowd are drawn (1 full size)","na"],["term:shrink","type","text","na"],["term:min_r","meaning","the smallest radius a crowd keeps, in map units","na"],["term:min_r","type","text","na"],["term:label_below","meaning","1 when the zone's label sits under its crowd","na"],["term:label_below","type","text","na"],["term:return_door","meaning","1 when arriving here after being home counts as coming back","na"],["term:return_door","type","text","na"],["term:p_y","meaning","the phone (portrait) map: this zone's place top to bottom, where it differs from its map x","na"],["term:p_y","type","text","na"],["term:p_ax","meaning","the phone map: this crowd's width spread, where it differs","na"],["term:p_ax","type","text","na"],["term:p_ay","meaning","the phone map: this crowd's height spread, where it differs","na"],["term:p_ay","type","text","na"],["term:note","meaning","what a person reads about it on hover","na"],["term:note","type","text","na"],["term:color","meaning","its colour on screen","na"],["term:color","type","text","na"],["term:role","meaning","how a chart uses the field: dim, measure, time or label","na"],["term:role","type","text","na"],["term:series","meaning","step or linear when the field is a time series that changes along the patient's path; blank for a fixed attribute","na"],["term:series","type","text","na"],["term:unit","meaning","the unit a value is in","na"],["term:unit","type","text","na"],["term:derived","meaning","how the field is worked out from other fields or the path, when it is not observed directly","na"],["term:derived","type","text","na"],["term:flag","meaning","1 when the field is a yes or no flag","na"],["term:flag","type","text","na"],["term:rare","meaning","1 when only some patients have a value (most are blank)","na"],["term:rare","type","text","na"],["term:source","meaning","where the field's values come from","na"],["term:source","type","text","na"],["term:why","meaning","why a person would pick it, shown on hover","na"],["term:why","type","text","na"],["term:ramp","meaning","colour stops of a continuous colour mode, low to high, as r,g,b","na"],["term:ramp","type","text","na"],["term:ramp_max","meaning","the value the top of the ramp stands for (log scale)","na"],["term:ramp_max","type","text","na"],["term:ramp_labels","meaning","the words at the low and high ends of a ramp's legend","na"],["term:ramp_labels","type","text","na"],["term:value","meaning","the value as the data holds it, or a setting's value","na"],["term:value","type","text","na"],["term:ring","meaning","1 when a dot of this value also gets a ring, so colour is not the only cue","na"],["term:ring","type","text","na"],["term:hollow","meaning","1 when a dot of this value is drawn hollow","na"],["term:hollow","type","text","na"],["term:lane_weight","meaning","how tall this way in's swim-lane is, relative to the others","na"],["term:lane_weight","type","text","na"],["term:lane_order","meaning","where this way in's swim-lane sits, top to bottom","na"],["term:lane_order","type","text","na"],["term:label_wall","meaning","the KPI's words on the calendar clock","na"],["term:label_wall","type","text","na"],["term:title","meaning","the heading or hover words a person sees","na"],["term:title","type","text","na"],["term:title_wall","meaning","the KPI's hover words on the calendar clock","na"],["term:title_wall","type","text","na"],["term:say","meaning","the sentence, with {blanks} the code fills from the data","na"],["term:say","type","text","na"],["term:rule","meaning","which patients get this outcome, in words","na"],["term:rule","type","text","na"],["term:toast","meaning","what the page says when you switch to this clock","na"],["term:toast","type","text","na"],["term:loop_seconds","meaning","how long one loop of the clock plays","na"],["term:loop_seconds","type","text","na"],["term:hold_end","meaning","the share of the loop the last frame holds","na"],["term:hold_end","type","text","na"],["term:pre","meaning","the share of the loop shown before time 0","na"],["term:pre","type","text","na"],["term:pre_minutes","meaning","how many minutes before time 0 the clock starts","na"],["term:pre_minutes","type","text","na"],["term:tau","meaning","the log clock's stretch: larger plays the first minutes slower","na"],["term:tau","type","text","na"],["term:knee_t","meaning","the minute where the clock changes pace","na"],["term:knee_t","type","text","na"],["term:knee_u","meaning","the share of the loop at which the clock changes pace","na"],["term:knee_u","type","text","na"],["term:knee_label","meaning","the words at the pace change on the strip","na"],["term:knee_label","type","text","na"],["term:finale_at","meaning","the share of the loop at which the end card shows","na"],["term:finale_at","type","text","na"],["term:strip_height","meaning","the height of the census strip under the map, in pixels","na"],["term:strip_height","type","text","na"],["term:census_label","meaning","the words over the census strip","na"],["term:census_label","type","text","na"],["term:census_label_short","meaning","the census strip's words where room is tight","na"],["term:census_label_short","type","text","na"],["term:on_ribbon","meaning","1 when the tick is also drawn on the patient card's journey ribbon","na"],["term:on_ribbon","type","text","na"],["term:t0","meaning","when the caption starts, in clock minutes","na"],["term:t0","type","text","na"],["term:t1","meaning","when the caption ends, in clock minutes","na"],["term:t1","type","text","na"],["term:text","meaning","the words","na"],["term:text","type","text","na"],["term:lanes","meaning","the caption's words on the Lanes layout, where they differ","na"],["term:lanes","type","text","na"],["band:community","label","Community"],["band:community","short","Home"],["band:community","x0","12"],["band:community","x1","166"],["band:community","lane_x0","12"],["band:community","lane_x1","120"],["band:community","tint","#f4f3ef"],["band:community","fill","#e2e0d8"],["band:ways","label","Ways in"],["band:ways","short","Ways in"],["band:ways","x0","174"],["band:ways","x1","302"],["band:ways","lane_x0","126"],["band:ways","lane_x1","212"],["band:ways","tint","#f3f2fb"],["band:ways","fill","#cfcaf2"],["band:er","label","Emergency department"],["band:er","short","ER"],["band:er","x0","310"],["band:er","x1","646"],["band:er","lane_x0","218"],["band:er","lane_x1","574"],["band:er","tint","#fdf3ef"],["band:er","fill","#f2b8a6"],["band:hosp","label","Hospital"],["band:hosp","short","Hospital"],["band:hosp","x0","654"],["band:hosp","x1","812"],["band:hosp","lane_x0","580"],["band:hosp","lane_x1","752"],["band:hosp","tint","#f2f1fb"],["band:hosp","fill","#a9a2e8"],["band:lower","label","Lower care and elsewhere"],["band:lower","short","Lower care"],["band:lower","x0","820"],["band:lower","x1","988"],["band:lower","lane_x0","758"],["band:lower","lane_x1","988"],["band:lower","tint","#f6f4ec"],["band:lower","fill","#d9cfae"],["stage:home","label","Home"],["stage:home","x","66"],["stage:home","ax","1.45"],["stage:home","ay",".6"],["stage:home","gap",".2"],["stage:home","fade",".5"],["stage:home","shrink",".36"],["stage:home","min_r","12"],["stage:in","label","Way in"],["stage:in","x","170"],["stage:in","ax",".85"],["stage:in","ay","1.1"],["stage:in","gap",".45"],["stage:in","shrink",".66"],["stage:in","min_r","8"],["stage:door","label","Triage"],["stage:door","x","252"],["stage:door","ax",".85"],["stage:door","ay","1.1"],["stage:door","gap",".45"],["stage:door","shrink",".66"],["stage:door","min_r","8"],["stage:wait","label","Waiting"],["stage:wait","x","330"],["stage:wait","ax",".85"],["stage:wait","ay","1.1"],["stage:wait","gap",".45"],["stage:wait","shrink",".66"],["stage:wait","min_r","8"],["stage:treat","label","Treatment"],["stage:treat","short","Treat"],["stage:treat","x","430"],["stage:treat","ax","1.15"],["stage:treat","ay","1"],["stage:treat","gap",".45"],["stage:treat","shrink",".66"],["stage:treat","min_r","8"],["stage:board","label","Boarding"],["stage:board","short","Board"],["stage:board","x","530"],["stage:board","ax",".85"],["stage:board","ay","1.1"],["stage:board","gap",".45"],["stage:board","shrink",".66"],["stage:board","min_r","8"],["stage:obs","label","Observation"],["stage:obs","short","Obs."],["stage:obs","x","612"],["stage:obs","ax",".85"],["stage:obs","ay","1.1"],["stage:obs","gap",".45"],["stage:obs","shrink",".66"],["stage:obs","min_r","8"],["stage:ward","label","Ward or ICU"],["stage:ward","short","Ward"],["stage:ward","x","700"],["stage:ward","ax","1.2"],["stage:ward","ay","1.1"],["stage:ward","gap",".45"],["stage:ward","shrink",".66"],["stage:ward","min_r","8"],["stage:snf","label","Nursing facility"],["stage:snf","short","Nursing"],["stage:snf","x","815"],["stage:snf","ax","1.2"],["stage:snf","ay","1.1"],["stage:snf","gap",".45"],["stage:snf","shrink",".66"],["stage:snf","min_r","8"],["stage:xfer","label","Other hospital"],["stage:xfer","short","Transfer"],["stage:xfer","x","925"],["stage:xfer","ax",".85"],["stage:xfer","ay","1.1"],["stage:xfer","gap",".45"],["stage:xfer","shrink",".66"],["stage:xfer","min_r","8"],["zone:home","label","Home"],["zone:home","in","band:community"],["zone:home","at_stage","stage:home"],["zone:home","x","88"],["zone:home","y","300"],["zone:home","ax",".6"],["zone:home","ay","1.45"],["zone:home","gap",".2"],["zone:home","fade",".5"],["zone:home","shrink",".45"],["zone:home","min_r","34"],["zone:home","p_y","96"],["zone:home","p_ax","1.75"],["zone:home","p_ay",".48"],["zone:home","note","Back in the community. Dots here are drawn smaller and lighter so the crowd fits."],["zone:amb","label","Ambulance"],["zone:amb","in","band:ways"],["zone:amb","at_stage","stage:in"],["zone:amb","x","238"],["zone:amb","y","108"],["zone:amb","return_door","1"],["zone:amb","note","Arriving by ambulance, from home or from a nursing facility, so it counts more people than the 115 whose first way in was an ambulance from home."],["zone:walk","label","Walk-in"],["zone:walk","in","band:ways"],["zone:walk","at_stage","stage:in"],["zone:walk","x","238"],["zone:walk","y","212"],["zone:walk","return_door","1"],["zone:walk","note","Arriving at the ER on foot or by car, including people sent by urgent care or a clinic."],["zone:uc","label","Urgent care"],["zone:uc","short","Urgent care"],["zone:uc","in","band:ways"],["zone:uc","at_stage","stage:in"],["zone:uc","x","238"],["zone:uc","y","345"],["zone:uc","note","Most are treated here and go home. Some are sent on to the ER."],["zone:clinic","label","Clinic appointment"],["zone:clinic","short","Clinic"],["zone:clinic","in","band:ways"],["zone:clinic","at_stage","stage:in"],["zone:clinic","x","238"],["zone:clinic","y","470"],["zone:clinic","note","Same-day appointments with a primary care doctor. A few are admitted straight to a ward."],["zone:door","label","Door and triage"],["zone:door","short","Triage"],["zone:door","in","band:er"],["zone:door","at_stage","stage:door"],["zone:door","x","362"],["zone:door","y","200"],["zone:door","return_door","1"],["zone:door","note","Through the ER door (ambulances arrive 12-28 minutes after the call). Registered and triaged: an acuity level (ESI 1 most urgent to 5) sets the target time to see a provider."],["zone:wait","label","Waiting room"],["zone:wait","short","Waiting"],["zone:wait","in","band:er"],["zone:wait","at_stage","stage:wait"],["zone:wait","x","420"],["zone:wait","y","405"],["zone:wait","label_below","1"],["zone:wait","note","Waiting for a treatment bay. Timed from the door: amber past the acuity target, red at twice it. ESI 1 is red at once."],["zone:treat","label","Treatment bays"],["zone:treat","short","Treatment"],["zone:treat","in","band:er"],["zone:treat","at_stage","stage:treat"],["zone:treat","x","512"],["zone:treat","y","222"],["zone:treat","note","Seen by the ER team (16 bays and 4 fast-track chairs in the simulation). On the first-contact clock a week of arrivals shares one clock here, so the map shows more dots than bays. On the calendar clock it is the crowd at that hour, which can still pass the bays: returns skip the queue."],["zone:tests","label","Imaging and labs"],["zone:tests","short","Tests"],["zone:tests","in","band:er"],["zone:tests","at_stage","stage:treat"],["zone:tests","x","592"],["zone:tests","y","96"],["zone:tests","note","A side trip during treatment."],["zone:board","label","Boarding"],["zone:board","in","band:er"],["zone:board","at_stage","stage:board"],["zone:board","x","596"],["zone:board","y","410"],["zone:board","label_below","1"],["zone:board","note","Admitted but still in the ER, waiting for a bed. Amber after 2 hours, red after 6."],["zone:icu","label","ICU"],["zone:icu","in","band:hosp"],["zone:icu","at_stage","stage:ward"],["zone:icu","x","732"],["zone:icu","y","124"],["zone:icu","note","Intensive care. Priced at twice the general inpatient day: a synthetic uplift."],["zone:ward","label","Ward"],["zone:ward","in","band:hosp"],["zone:ward","at_stage","stage:ward"],["zone:ward","x","732"],["zone:ward","y","275"],["zone:ward","note","An inpatient bed. Its expected length of stay depends on the condition."],["zone:obs","label","Observation"],["zone:obs","short","Obs."],["zone:obs","in","band:hosp"],["zone:obs","at_stage","stage:obs"],["zone:obs","x","732"],["zone:obs","y","455"],["zone:obs","note","About a day of watching before deciding: home or admit."],["zone:xfer","label","Another hospital"],["zone:xfer","short","Transfer"],["zone:xfer","in","band:lower"],["zone:xfer","at_stage","stage:xfer"],["zone:xfer","x","905"],["zone:xfer","y","118"],["zone:xfer","note","Transferred out, for example for psychiatric care."],["zone:snf","label","Nursing facility"],["zone:snf","short","Nursing"],["zone:snf","in","band:lower"],["zone:snf","at_stage","stage:snf"],["zone:snf","x","905"],["zone:snf","y","330"],["zone:snf","note","A lower level of care after a hospital stay, or where someone lives."],["layer:care","label","Care layer"],["layer:care","color","#e76f51"],["layer:fin","label","Finance layer"],["layer:fin","color","#4b3fd1"],["clock:aligned","label","From first contact"],["clock:aligned","toast","From first contact: every patient’s clock starts at their own first contact"],["clock:aligned","why","Every patient’s clock starts at their own first contact, so their journeys line up"],["clock:aligned","loop_seconds","54"],["clock:aligned","hold_end",".13"],["clock:aligned","pre",".035"],["clock:aligned","pre_minutes","60"],["clock:aligned","tau","30"],["clock:aligned","knee_t","14400"],["clock:aligned","knee_u",".9"],["clock:aligned","knee_label","even pace after day 10 →"],["clock:aligned","finale_at",".9997"],["clock:wall","label","Calendar week"],["clock:wall","title","One week, hour by hour"],["clock:wall","toast","Calendar week: everyone on real time, so the daily tide shows"],["clock:wall","why","Everyone on real time, so the daily peaks and valleys show"],["clock:wall","loop_seconds","66"],["clock:wall","hold_end",".12"],["clock:wall","pre",".02"],["clock:wall","pre_minutes","60"],["clock:wall","finale_at",".9995"],["clock:wall","strip_height","96"],["clock:wall","census_label","People in the ER (line, its own scale, peak at right) · away from home by place (areas)"],["clock:wall","census_label_short","Areas: away from home · line: in the ER"],["focus:all","label","Everyone"],["focus:returns","label","Came back"],["focus:returns","why","Anyone who returns to an ER door within 30 days."],["focus:bounce","label","Stepped down early, then back"],["focus:bounce","why","Discharged well before the expected stay, to a nursing facility or home, then back to the ER."],["focus:waited","label","Waited past target"],["focus:waited","why","Door to provider longer than the acuity target."],["focus:admitted","label","Admitted"],["focus:skipped","label","Not sent to the ER"],["focus:skipped","why","Treated at urgent care or a clinic, or admitted directly from a clinic."],["field:channel","label","Way in"],["field:channel","about","How the patient first came in: walk-in, ambulance, urgent care, clinic appointment or from a nursing facility"],["field:channel","in_layer","layer:care"],["field:channel","type","text"],["field:channel","role","dim"],["field:channel","source","make_journeys.py (synthetic model)"],["field:referred","label","Referred on"],["field:referred","about","Who sent the patient on to the ER, when urgent care or a clinic did"],["field:referred","in_layer","layer:care"],["field:referred","type","text"],["field:referred","role","dim"],["field:referred","rare","1"],["field:referred","source","make_journeys.py (synthetic model)"],["field:esi","label","Acuity (ESI)"],["field:esi","about","Emergency Severity Index from triage, 1 most urgent to 5 least (urgent care and clinic patients get the same scale)"],["field:esi","in_layer","layer:care"],["field:esi","type","integer"],["field:esi","role","dim"],["field:esi","source","make_journeys.py (synthetic model)"],["field:cond","label","Condition"],["field:cond","about","The condition group, from the diagnosis code"],["field:cond","in_layer","layer:care"],["field:cond","type","text"],["field:cond","role","dim"],["field:cond","derived","grouped from dx"],["field:cond","source","make_journeys.py (synthetic model)"],["field:dx","label","Diagnosis code"],["field:dx","about","The ICD-10 diagnosis code"],["field:dx","in_layer","layer:care"],["field:dx","type","code"],["field:dx","role","dim"],["field:dx","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:dx_desc","label","Diagnosis"],["field:dx_desc","about","The diagnosis code's description"],["field:dx_desc","in_layer","layer:care"],["field:dx_desc","type","text"],["field:dx_desc","role","label"],["field:dx_desc","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:age","label","Age"],["field:age","about","Age in years at first contact"],["field:age","in_layer","layer:fin"],["field:age","type","integer"],["field:age","role","measure"],["field:age","unit","years"],["field:age","source","make_journeys.py (synthetic model)"],["field:age_band","label","Age band"],["field:age_band","about","Same bands as Studio's age_band: 0, 1-17, 18-44, 45-64, 65+"],["field:age_band","in_layer","layer:fin"],["field:age_band","type","text"],["field:age_band","role","dim"],["field:age_band","derived","banded from age"],["field:age_band","source","make_journeys.py (synthetic model)"],["field:sex","label","Sex"],["field:sex","about","F or M, as on the eligibility files"],["field:sex","in_layer","layer:fin"],["field:sex","type","text"],["field:sex","role","dim"],["field:sex","source","make_journeys.py (synthetic model)"],["field:payer","label","Payer"],["field:payer","about","BB commercial, HW Medicare Advantage, EC Medicaid, or self-pay. A conformed dimension both layers share, as in Studio"],["field:payer","in_layer","layer:fin"],["field:payer","in_layer","layer:care"],["field:payer","type","text"],["field:payer","role","dim"],["field:payer","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:plan","label","Plan"],["field:plan","about","The payer's plan or aid category"],["field:plan","in_layer","layer:fin"],["field:plan","type","text"],["field:plan","role","dim"],["field:plan","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:weekday","label","Weekday"],["field:weekday","about","The day of the synthetic week of first contact"],["field:weekday","in_layer","layer:care"],["field:weekday","type","text"],["field:weekday","role","time"],["field:weekday","derived","from start"],["field:weekday","source","make_journeys.py (synthetic model)"],["field:hour","label","Hour"],["field:hour","about","The hour of first contact, 0 to 23"],["field:hour","in_layer","layer:care"],["field:hour","type","integer"],["field:hour","role","time"],["field:hour","derived","from start"],["field:hour","source","make_journeys.py (synthetic model)"],["field:facility","label","Facility"],["field:facility","about","The hospital whose ER this is"],["field:facility","in_layer","layer:care"],["field:facility","type","name"],["field:facility","role","dim"],["field:facility","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:ed_doc","label","ER clinician"],["field:ed_doc","about","The ER clinician, for patients seen in the ER"],["field:ed_doc","in_layer","layer:care"],["field:ed_doc","type","name"],["field:ed_doc","role","dim"],["field:ed_doc","rare","1"],["field:ed_doc","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:pcp","label","Clinic doctor"],["field:pcp","about","The primary care doctor, for clinic appointments"],["field:pcp","in_layer","layer:care"],["field:pcp","type","name"],["field:pcp","role","dim"],["field:pcp","rare","1"],["field:pcp","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:attending","label","Attending"],["field:attending","about","The specialist or hospitalist, for patients who stayed in observation, a ward or the ICU"],["field:attending","in_layer","layer:care"],["field:attending","type","name"],["field:attending","role","dim"],["field:attending","rare","1"],["field:attending","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:seen_er","label","Reached the ER"],["field:seen_er","about","1 when the patient came through an ER door"],["field:seen_er","in_layer","layer:care"],["field:seen_er","type","flag"],["field:seen_er","role","dim"],["field:seen_er","derived","from path"],["field:seen_er","flag","1"],["field:seen_er","source","make_journeys.py (synthetic model)"],["field:door_to_provider","label","Door to provider"],["field:door_to_provider","about","Minutes from the ER door to a treatment bay, on the first ER visit"],["field:door_to_provider","in_layer","layer:care"],["field:door_to_provider","type","integer"],["field:door_to_provider","role","measure"],["field:door_to_provider","unit","minutes"],["field:door_to_provider","derived","from path"],["field:door_to_provider","rare","1"],["field:door_to_provider","source","make_journeys.py (synthetic model)"],["field:er_hour","label","ER arrival hour"],["field:er_hour","about","The hour the patient reached the ER door"],["field:er_hour","in_layer","layer:care"],["field:er_hour","type","integer"],["field:er_hour","role","time"],["field:er_hour","derived","from path"],["field:er_hour","rare","1"],["field:er_hour","source","make_journeys.py (synthetic model)"],["field:waited_until_left","label","Waited, then left"],["field:waited_until_left","about","Minutes waited before leaving the ER without being seen"],["field:waited_until_left","in_layer","layer:care"],["field:waited_until_left","type","integer"],["field:waited_until_left","role","measure"],["field:waited_until_left","unit","minutes"],["field:waited_until_left","derived","from path"],["field:waited_until_left","rare","1"],["field:waited_until_left","source","make_journeys.py (synthetic model)"],["field:target","label","Target to a provider"],["field:target","about","The acuity's door-to-provider target (a synthetic rule row)"],["field:target","in_layer","layer:care"],["field:target","type","integer"],["field:target","role","measure"],["field:target","unit","minutes"],["field:target","derived","from esi"],["field:target","source","make_journeys.py (synthetic model)"],["field:outcome","label","30-day outcome"],["field:outcome","about","What the first visit came to"],["field:outcome","in_layer","layer:care"],["field:outcome","type","text"],["field:outcome","role","dim"],["field:outcome","source","make_journeys.py (synthetic model)"],["field:ret","label","Came back?"],["field:ret","about","Whole-journey outcome within 30 days: no return, back within 72 hours, back after a stay, or stepped down early and back"],["field:ret","in_layer","layer:care"],["field:ret","type","text"],["field:ret","role","dim"],["field:ret","derived","from path"],["field:ret","source","make_journeys.py (synthetic model)"],["field:returns","label","Returns"],["field:returns","about","How many times the patient came back to an ER door within 30 days"],["field:returns","in_layer","layer:care"],["field:returns","type","integer"],["field:returns","role","measure"],["field:returns","derived","from path"],["field:returns","source","make_journeys.py (synthetic model)"],["field:early","label","Stepped down early"],["field:early","about","1 when the first ward stay was shorter than 68% of the condition's expected stay. A label for this picture, not a DERPYBase rule"],["field:early","in_layer","layer:care"],["field:early","type","flag"],["field:early","role","dim"],["field:early","derived","actual_days < 0.68 x exp_days"],["field:early","flag","1"],["field:early","source","make_journeys.py (synthetic model)"],["field:exp_days","label","Expected ward days"],["field:exp_days","about","The condition's expected ward stay"],["field:exp_days","in_layer","layer:care"],["field:exp_days","type","decimal"],["field:exp_days","role","measure"],["field:exp_days","unit","days"],["field:exp_days","source","make_journeys.py (synthetic model)"],["field:actual_days","label","Ward days"],["field:actual_days","about","The first ward stay's length, for admitted patients"],["field:actual_days","in_layer","layer:care"],["field:actual_days","type","decimal"],["field:actual_days","role","measure"],["field:actual_days","unit","days"],["field:actual_days","rare","1"],["field:actual_days","source","make_journeys.py (synthetic model)"],["field:snf_name","label","Nursing facility"],["field:snf_name","about","The nursing facility, for patients who stayed in one"],["field:snf_name","in_layer","layer:care"],["field:snf_name","type","name"],["field:snf_name","role","dim"],["field:snf_name","rare","1"],["field:snf_name","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:xfer_name","label","Other hospital"],["field:xfer_name","about","The hospital a patient was transferred to"],["field:xfer_name","in_layer","layer:care"],["field:xfer_name","type","name"],["field:xfer_name","role","dim"],["field:xfer_name","rare","1"],["field:xfer_name","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:allowed_total","label","Allowed by day 30"],["field:allowed_total","about","Allowed amount by day 30, at store reference rates"],["field:allowed_total","in_layer","layer:fin"],["field:allowed_total","type","decimal"],["field:allowed_total","role","measure"],["field:allowed_total","unit","USD"],["field:allowed_total","derived","sum of rates over the path"],["field:allowed_total","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:paid_total","label","Expected paid by day 30"],["field:paid_total","about","Allowed by day 30 times the payer's paid ratio"],["field:paid_total","in_layer","layer:fin"],["field:paid_total","type","decimal"],["field:paid_total","role","measure"],["field:paid_total","unit","USD"],["field:paid_total","derived","allowed_total x ratio"],["field:paid_total","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:ratio","label","Paid ratio"],["field:ratio","about","The payer's median paid-to-allowed ratio on the store's claim lines (0 for self-pay)"],["field:ratio","in_layer","layer:fin"],["field:ratio","type","decimal"],["field:ratio","role","measure"],["field:ratio","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["field:status","label","Status now"],["field:status","about","ok, watch, early or danger, changing as things happen along the path"],["field:status","in_layer","layer:care"],["field:status","type","text"],["field:status","role","dim"],["field:status","series","step"],["field:status","derived","from path and targets"],["field:status","source","make_journeys.py (synthetic model)"],["field:allowed","label","Allowed so far"],["field:allowed","about","Allowed amount accrued so far at store reference rates, changing over time"],["field:allowed","in_layer","layer:fin"],["field:allowed","type","decimal"],["field:allowed","role","measure"],["field:allowed","series","linear"],["field:allowed","unit","USD"],["field:allowed","derived","rates over time in place"],["field:allowed","source","make_journeys.py, borrowed from the Pinwheel stage-A inputs"],["colormode:status","label","Status now"],["colormode:status","in_layer","layer:care"],["colormode:status","colors_by","field:status"],["colormode:status","why","Changes as things happen: green on track, amber delayed, a hollow dot for the week after an early step-down, red danger. Red dots also get a ring, so colour is not the only cue."],["colormode:esi","label","Acuity (ESI)"],["colormode:esi","in_layer","layer:care"],["colormode:esi","colors_by","field:esi"],["colormode:esi","why","Emergency Severity Index from triage (urgent care and clinic patients get the same scale)."],["colormode:channel","label","Way in"],["colormode:channel","in_layer","layer:care"],["colormode:channel","colors_by","field:channel"],["colormode:channel","why","How each patient first came in."],["colormode:cond","label","Condition"],["colormode:cond","in_layer","layer:care"],["colormode:cond","colors_by","field:cond"],["colormode:cond","why","Grouped from the diagnosis code."],["colormode:ret","label","Came back?"],["colormode:ret","in_layer","layer:care"],["colormode:ret","colors_by","field:ret"],["colormode:ret","why","Whole-journey outcome within 30 days."],["colormode:payer","label","Payer"],["colormode:payer","in_layer","layer:fin"],["colormode:payer","in_layer","layer:care"],["colormode:payer","colors_by","field:payer"],["colormode:payer","why","A conformed dimension both layers share, as in Studio."],["colormode:allowed","label","Allowed so far"],["colormode:allowed","in_layer","layer:fin"],["colormode:allowed","colors_by","field:allowed"],["colormode:allowed","why","Allowed amount accrued so far at store reference rates. Changes over time."],["colormode:allowed","ramp","236,235,255|140,128,235|75,63,209|29,22,96"],["colormode:allowed","ramp_max","60000"],["colormode:allowed","ramp_labels","$0|$60k+ (log scale)"],["colormode:age","label","Age band"],["colormode:age","in_layer","layer:fin"],["colormode:age","colors_by","field:age_band"],["colormode:age","why","Same bands as Studio’s age_band."],["cat:status/ok","in","colormode:status"],["cat:status/ok","value","ok"],["cat:status/ok","label","On track"],["cat:status/ok","color","#1f9d55"],["cat:status/watch","in","colormode:status"],["cat:status/watch","value","watch"],["cat:status/watch","label","Delayed: past a target, or left unseen"],["cat:status/watch","color","#e3a008"],["cat:status/early","in","colormode:status"],["cat:status/early","value","early"],["cat:status/early","label","Stepped down early (first week after)"],["cat:status/early","color","#d9822b"],["cat:status/early","hollow","1"],["cat:status/danger","in","colormode:status"],["cat:status/danger","value","danger"],["cat:status/danger","label","Danger: very sick, waiting far too long, or came back"],["cat:status/danger","color","#d42a3c"],["cat:status/danger","ring","1"],["cat:esi/1","in","colormode:esi"],["cat:esi/1","value","1"],["cat:esi/1","label","ESI 1  most urgent"],["cat:esi/1","color","#8e0c25"],["cat:esi/2","in","colormode:esi"],["cat:esi/2","value","2"],["cat:esi/2","label","ESI 2"],["cat:esi/2","color","#d6452f"],["cat:esi/3","in","colormode:esi"],["cat:esi/3","value","3"],["cat:esi/3","label","ESI 3"],["cat:esi/3","color","#f19b4c"],["cat:esi/4","in","colormode:esi"],["cat:esi/4","value","4"],["cat:esi/4","label","ESI 4"],["cat:esi/4","color","#6aa5cf"],["cat:esi/5","in","colormode:esi"],["cat:esi/5","value","5"],["cat:esi/5","label","ESI 5  least urgent"],["cat:esi/5","color","#2f6aa8"],["cat:channel/walk-in","in","colormode:channel"],["cat:channel/walk-in","value","Walk-in"],["cat:channel/walk-in","label","Walk-in"],["cat:channel/walk-in","color","#3a8fd6"],["cat:channel/walk-in","lane_weight","1.5"],["cat:channel/walk-in","lane_order","2"],["cat:channel/walk-in","enters_at","zone:walk"],["cat:channel/ambulance","in","colormode:channel"],["cat:channel/ambulance","value","Ambulance"],["cat:channel/ambulance","label","Ambulance"],["cat:channel/ambulance","color","#d1495b"],["cat:channel/ambulance","lane_weight","1"],["cat:channel/ambulance","lane_order","1"],["cat:channel/ambulance","enters_at","zone:amb"],["cat:channel/urgent-care","in","colormode:channel"],["cat:channel/urgent-care","value","Urgent care"],["cat:channel/urgent-care","label","Urgent care"],["cat:channel/urgent-care","color","#2a9d8f"],["cat:channel/urgent-care","lane_weight","1.1"],["cat:channel/urgent-care","lane_order","3"],["cat:channel/urgent-care","enters_at","zone:uc"],["cat:channel/clinic","in","colormode:channel"],["cat:channel/clinic","value","Clinic appointment"],["cat:channel/clinic","label","Clinic appointment"],["cat:channel/clinic","short","Clinic"],["cat:channel/clinic","color","#8f6bd6"],["cat:channel/clinic","lane_weight","1"],["cat:channel/clinic","lane_order","4"],["cat:channel/clinic","enters_at","zone:clinic"],["cat:channel/nursing","in","colormode:channel"],["cat:channel/nursing","value","Nursing facility"],["cat:channel/nursing","label","Nursing facility"],["cat:channel/nursing","short","Nursing fac."],["cat:channel/nursing","color","#d99a1e"],["cat:channel/nursing","lane_weight",".72"],["cat:channel/nursing","lane_order","5"],["cat:channel/nursing","enters_at","zone:amb"],["cat:cond/heart","in","colormode:cond"],["cat:cond/heart","value","Heart"],["cat:cond/heart","label","Heart"],["cat:cond/heart","color","#b8336a"],["cat:cond/breathing","in","colormode:cond"],["cat:cond/breathing","value","Breathing"],["cat:cond/breathing","label","Breathing"],["cat:cond/breathing","color","#3f88c5"],["cat:cond/injury","in","colormode:cond"],["cat:cond/injury","value","Injury"],["cat:cond/injury","label","Injury"],["cat:cond/injury","color","#e07a1f"],["cat:cond/infection","in","colormode:cond"],["cat:cond/infection","value","Infection"],["cat:cond/infection","label","Infection"],["cat:cond/infection","color","#7a9e3a"],["cat:cond/chest-pain","in","colormode:cond"],["cat:cond/chest-pain","value","Chest pain"],["cat:cond/chest-pain","label","Chest pain"],["cat:cond/chest-pain","color","#d64550"],["cat:cond/chronic","in","colormode:cond"],["cat:cond/chronic","value","Chronic"],["cat:cond/chronic","label","Chronic"],["cat:cond/chronic","color","#6d597a"],["cat:cond/mental-health","in","colormode:cond"],["cat:cond/mental-health","value","Mental health"],["cat:cond/mental-health","label","Mental health"],["cat:cond/mental-health","color","#2a9d8f"],["cat:cond/pain","in","colormode:cond"],["cat:cond/pain","value","Pain"],["cat:cond/pain","label","Pain"],["cat:cond/pain","color","#b58b00"],["cat:cond/minor-illness","in","colormode:cond"],["cat:cond/minor-illness","value","Minor illness"],["cat:cond/minor-illness","label","Minor illness"],["cat:cond/minor-illness","color","#9aa0a8"],["cat:ret/none","in","colormode:ret"],["cat:ret/none","value","No return"],["cat:ret/none","label","No return in 30 days"],["cat:ret/none","color","#c3c3cb"],["cat:ret/r72","in","colormode:ret"],["cat:ret/r72","value","Returned within 72 h"],["cat:ret/r72","label","Back within 72 h of an ER visit"],["cat:ret/r72","color","#f4a261"],["cat:ret/after-stay","in","colormode:ret"],["cat:ret/after-stay","value","Back to the ER after a stay"],["cat:ret/after-stay","label","Back to the ER after a stay"],["cat:ret/after-stay","color","#e76f51"],["cat:ret/bounce","in","colormode:ret"],["cat:ret/bounce","value","Bounced back after early step-down"],["cat:ret/bounce","label","Stepped down early, then back"],["cat:ret/bounce","color","#9b1d20"],["cat:ret/bounce","ring","1"],["cat:payer/bb","in","colormode:payer"],["cat:payer/bb","value","BB"],["cat:payer/bb","label","BB · commercial"],["cat:payer/bb","color","#0072B2"],["cat:payer/hw","in","colormode:payer"],["cat:payer/hw","value","HW"],["cat:payer/hw","label","HW · Medicare Advantage"],["cat:payer/hw","color","#009E73"],["cat:payer/ec","in","colormode:payer"],["cat:payer/ec","value","EC"],["cat:payer/ec","label","EC · Medicaid"],["cat:payer/ec","color","#D08C00"],["cat:payer/none","in","colormode:payer"],["cat:payer/none","value","NONE"],["cat:payer/none","label","Self-pay"],["cat:payer/none","color","#9a9aa3"],["cat:age/u1","in","colormode:age"],["cat:age/u1","value","0"],["cat:age/u1","label","Under 1"],["cat:age/u1","color","#c7e9b4"],["cat:age/1-17","in","colormode:age"],["cat:age/1-17","value","1-17"],["cat:age/1-17","label","1-17"],["cat:age/1-17","color","#7fcdbb"],["cat:age/18-44","in","colormode:age"],["cat:age/18-44","value","18-44"],["cat:age/18-44","label","18-44"],["cat:age/18-44","color","#41b6c4"],["cat:age/45-64","in","colormode:age"],["cat:age/45-64","value","45-64"],["cat:age/45-64","label","45-64"],["cat:age/45-64","color","#2c7fb8"],["cat:age/65+","in","colormode:age"],["cat:age/65+","value","65+"],["cat:age/65+","label","65+"],["cat:age/65+","color","#253494"],["sizemode:none","label","Same size"],["sizemode:cost","label","Allowed so far"],["sizemode:cost","in_layer","layer:fin"],["sizemode:cost","sizes_by","field:allowed"],["sizemode:cost","note","Dots grow as cost accrues: an ER visit, then every inpatient, ICU or nursing day."],["sizemode:paid","label","Expected paid so far"],["sizemode:paid","in_layer","layer:fin"],["sizemode:paid","sizes_by","field:allowed"],["sizemode:paid","note","Allowed × the payer’s paid ratio from the store’s lines. Self-pay stays small: no payer pays."],["sizemode:age","label","Age"],["sizemode:age","in_layer","layer:fin"],["sizemode:age","sizes_by","field:age"],["kpi:er","label","in the ER*"],["kpi:er","label_wall","in the ER now"],["kpi:er","title","*A week of arrivals shares one clock, so this stacks seven days"],["kpi:er","title_wall","On the calendar clock this is the ER as it was at that hour"],["kpi:er","in_layer","layer:care"],["kpi:hosp","label","in a hospital bed"],["kpi:hosp","in_layer","layer:care"],["kpi:back","label","came back"],["kpi:back","label_wall","came back this week"],["kpi:back","color","#e76f51"],["kpi:back","in_layer","layer:care"],["kpi:back","opens","focus:returns"],["kpi:bounce","label","early step-down, back"],["kpi:bounce","color","#9b1d20"],["kpi:bounce","in_layer","layer:care"],["kpi:bounce","opens","focus:bounce"],["kpi:cost","label","allowed so far"],["kpi:cost","label_wall","allowed this week"],["kpi:cost","title","Allowed so far for all {n} synthetic patients (Finance layer)"],["kpi:cost","title_wall","Allowed from Monday 00:00 for everyone in view, including people from the week before (Finance layer)"],["kpi:cost","color","#4b3fd1"],["kpi:cost","in_layer","layer:fin"],["clue:amb_low","say","<b>{pct}%<\/b> of patients who first came by ambulance from home were acuity 4 or 5 ({n} of {of})."],["clue:amb_low","about","Ambulance patients at acuity 4 or 5"],["clue:uc_home","say","Urgent care finished <b>{pct}%<\/b> of its patients without the ER."],["clue:uc_home","about","Urgent care patients who never reached the ER"],["clue:direct","say","<b>{n}<\/b> clinic patients were admitted directly. ER admissions spent a median <b>{board}<\/b> boarding first."],["clue:direct","about","Direct admissions against boarding in the ER"],["clue:early_back","say","Early step-downs came back <b>{pct}%<\/b> of the time ({n} of {of}), against <b>{pct2}%<\/b> after on-time discharges."],["clue:early_back","about","Returns after early and on-time discharges"],["clue:esi3_peak","say","ESI 3 patients reaching the ER 11:00–21:00 waited a median <b>{peak} min<\/b> for a provider, against <b>{off} min<\/b> at other hours (anyone who left unseen counts as waiting until they left)."],["clue:esi3_peak","about","ESI 3 waits at peak and off-peak hours"],["outcome:back","label","Came back to the ER"],["outcome:back","color","#e76f51"],["outcome:back","rule","Came back to an ER door within 30 days"],["outcome:lower","label","Stepped down to a nursing facility, transferred, or still in"],["outcome:lower","color","#d9b860"],["outcome:lower","rule","Not back where they live by day 30, transferred, or stepped down to a nursing facility (a resident going back to their own facility is home)"],["outcome:adm","label","Admitted, then home"],["outcome:adm","color","#a9a2e8"],["outcome:adm","rule","A ward or ICU stay, then home"],["outcome:erhome","label","ER or observation, then home"],["outcome:erhome","color","#f2b8a6"],["outcome:erhome","rule","Seen in the ER (and maybe observation), then home"],["outcome:lwbs","label","Left the ER unseen"],["outcome:lwbs","color","#c9c6bb"],["outcome:lwbs","rule","Left the waiting room without being seen"],["outcome:noer","label","Not sent to the ER"],["outcome:noer","color","#9fcfc6"],["outcome:noer","rule","Treated at urgent care or a clinic, never at an ER door"],["tick:aligned/0","in","clock:aligned"],["tick:aligned/0","label","start"],["tick:aligned/0","on_ribbon","1"],["tick:aligned/60","in","clock:aligned"],["tick:aligned/60","label","1h"],["tick:aligned/60","on_ribbon","1"],["tick:aligned/240","in","clock:aligned"],["tick:aligned/240","label","4h"],["tick:aligned/720","in","clock:aligned"],["tick:aligned/720","label","12h"],["tick:aligned/1440","in","clock:aligned"],["tick:aligned/1440","label","1d"],["tick:aligned/1440","on_ribbon","1"],["tick:aligned/4320","in","clock:aligned"],["tick:aligned/4320","label","3d"],["tick:aligned/10080","in","clock:aligned"],["tick:aligned/10080","label","7d"],["tick:aligned/10080","on_ribbon","1"],["tick:aligned/14400","in","clock:aligned"],["tick:aligned/14400","label","10d"],["tick:aligned/43200","in","clock:aligned"],["tick:aligned/43200","label","30d"],["tick:aligned/43200","on_ribbon","1"],["beat:aligned/1","in","clock:aligned"],["beat:aligned/1","t0","-60"],["beat:aligned/1","t1","4"],["beat:aligned/1","text","Everyone starts at home, or in a nursing facility"],["beat:aligned/2","in","clock:aligned"],["beat:aligned/2","t0","4"],["beat:aligned/2","t1","50"],["beat:aligned/2","text","Five ways in. The ring around each crowd shows its mix of ways in"],["beat:aligned/2","lanes","Five ways in, one row each: compare them stage by stage"],["beat:aligned/3","in","clock:aligned"],["beat:aligned/3","t0","50"],["beat:aligned/3","t1","420"],["beat:aligned/3","text","Triage sorts by acuity. Waits turn amber past target, red at twice it"],["beat:aligned/4","in","clock:aligned"],["beat:aligned/4","t0","420"],["beat:aligned/4","t1","2400"],["beat:aligned/4","text","Admissions board, then go up. Dots grow as cost accrues"],["beat:aligned/5","in","clock:aligned"],["beat:aligned/5","t0","2400"],["beat:aligned/5","t1","4300"],["beat:aligned/5","text","Early step-downs go to nursing facilities or home: hollow dots"],["beat:aligned/6","in","clock:aligned"],["beat:aligned/6","t0","4300"],["beat:aligned/6","t1","14400"],["beat:aligned/6","text","Some come back: coral loops, and a dashed ring that stays"],["beat:aligned/6","shows","focus:returns"],["beat:aligned/7","in","clock:aligned"],["beat:aligned/7","t0","14400"],["beat:aligned/7","t1","43100"],["beat:aligned/7","text","Days 10 to 30 run faster: the last returns, the last discharges"],["beat:aligned/8","in","clock:aligned"],["beat:aligned/8","t0","43100"],["beat:aligned/8","t1","99999"],["beat:aligned/8","text","Day 30: how each way in went"],["beat:wall/9","in","clock:wall"],["beat:wall/9","t0","-60"],["beat:wall/9","t1","330"],["beat:wall/9","text","Monday, small hours. Last week’s patients are still in the ER and the beds"],["beat:wall/10","in","clock:wall"],["beat:wall/10","t0","330"],["beat:wall/10","t1","2040"],["beat:wall/10","text","On an average day arrivals peak around {arr_peak}, and the ER is fullest in {crowd_part} ({crowd_peak})"],["beat:wall/11","in","clock:wall"],["beat:wall/11","t0","2040"],["beat:wall/11","t1","5760"],["beat:wall/11","text","The same tide every day: busiest around {crowd_peak}, quietest around {crowd_low}"],["beat:wall/12","in","clock:wall"],["beat:wall/12","t0","5760"],["beat:wall/12","t1","7200"],["beat:wall/12","text","Each night the map darkens; the line under it is the ER’s own tide"],["beat:wall/13","in","clock:wall"],["beat:wall/13","t0","7200"],["beat:wall/13","t1","10050"],["beat:wall/13","text","The weekend: clinics close and urgent care gets busier"],["beat:wall/14","in","clock:wall"],["beat:wall/14","t0","10050"],["beat:wall/14","t1","20160"],["beat:wall/14","text","The week, hour by hour"],["cardrow:patient/now","label","Now"],["cardrow:patient/now","in_layer","layer:care"],["cardrow:patient/now","shows_field","field:status"],["cardrow:patient/via","label","Came in via"],["cardrow:patient/via","in_layer","layer:care"],["cardrow:patient/via","shows_field","field:channel"],["cardrow:patient/acuity","label","Acuity"],["cardrow:patient/acuity","in_layer","layer:care"],["cardrow:patient/acuity","shows_field","field:esi"],["cardrow:patient/condition","label","Condition"],["cardrow:patient/condition","in_layer","layer:care"],["cardrow:patient/condition","shows_field","field:dx"],["cardrow:patient/d2p","label","Door to provider"],["cardrow:patient/d2p","in_layer","layer:care"],["cardrow:patient/d2p","shows_field","field:door_to_provider"],["cardrow:patient/outcome","label","30-day outcome"],["cardrow:patient/outcome","in_layer","layer:care"],["cardrow:patient/outcome","shows_field","field:outcome"],["cardrow:patient/back","label","Came back by day 30?"],["cardrow:patient/back","in_layer","layer:care"],["cardrow:patient/back","shows_field","field:ret"],["cardrow:patient/clinicians","label","Clinicians"],["cardrow:patient/clinicians","in_layer","layer:care"],["cardrow:patient/clinicians","shows_field","field:attending"],["cardrow:patient/payer","label","Payer"],["cardrow:patient/payer","in_layer","layer:fin"],["cardrow:patient/payer","in_layer","layer:care"],["cardrow:patient/payer","shows_field","field:payer"],["cardrow:patient/allowed","label","Allowed so far"],["cardrow:patient/allowed","in_layer","layer:fin"],["cardrow:patient/allowed","shows_field","field:allowed"],["cardrow:patient/paid","label","Expected paid"],["cardrow:patient/paid","in_layer","layer:fin"],["cardrow:patient/paid","shows_field","field:paid_total"],["cardrow:patient/zone_median","label","Median time here"],["cardrow:patient/zone_median","in_layer","layer:care"],["cardrow:patient/zone_accruing","label","Accruing"],["cardrow:patient/zone_accruing","in_layer","layer:fin"],["cardrow:patient/zone_accruing","shows_field","field:allowed"],["text:side_title","text","Compare the ways in"],["text:side_click","text","Click a row to show only that way in."],["text:side_caveat","text","Clues in this synthetic data. The generator’s assumptions put these differences there: they show the kind of question this answers, not facts about care."],["text:finale_title","text","Day 30: how each way in went"],["text:finale_sub","text","One outcome per patient, the most serious first. Numbers are patients."],["text:finale_note","text","“Home” is where the patient lives: residents of a nursing facility go back to it. A median of {visit} is one ER visit at the store’s reference rates. Allowed by day 30: {total} for {n} synthetic patients. The generator’s assumptions put these differences there."],["text:week_title","text","The week, hour by hour"],["text:week_sub","text","Darker is busier (from zero to each grid’s busiest hour). Each row is a day, each cell an hour; the bars above are an average day."],["text:week_arrivals","text","Arrivals at the ER door, returns included"],["text:week_crowd","text","People in the ER, on the half hour"],["text:week_note","text","Synthetic. The rhythms are the generator’s own: hour-of-day profiles per way in, and weekday factors (Monday walk-ins ×1.15 and clinic appointments ×1.1, clinics closed at the weekend, urgent care ×1.3 then). A lead-in week runs before Monday, so the ER and beds are already in use. This shows what the calendar view can surface, not facts about care."],["text:zone_wayin","text","Everyone who first came in this way, over 30 days"],["text:footnote","text","*In the ER, on the first-contact clock: a week of arrivals shares one clock, so ER counts stack seven days. The calendar clock shows the week as it happened. The thin ring around each crowd is its mix of ways in. A dashed coral ring marks anyone who has come back. Synthetic: {n} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYBase rules (episodes of care are stage C)."],["text:lanes_label","text","Lanes by way in"],["text:lanes_why","text","One row per way in, so the intakes can be compared stage by stage"],["text:search_hint","text","Find a patient, code, payer…"],["setting:width","value","1000"],["setting:width","about","The map's width in map units"],["setting:height","value","560"],["setting:height","about","The map's height in map units"],["setting:transit","value",".013"],["setting:transit","about","The share of the loop a dot takes to travel between zones"],["setting:return_color","value","#e76f51"],["setting:return_color","about","The colour of a return: the dashed loop back to an ER door, and the ring that stays"],["setting:default_color","value","status"],["setting:default_color","about","The colour mode the page opens on"],["setting:default_size","value","cost"],["setting:default_size","about","The size mode the page opens on"],["setting:zone_ring","value","channel"],["setting:zone_ring","about","The thin ring around every crowd shows its mix of ways in, so the intakes stay visible all month"],["setting:zone_ring","rings_by","colormode:channel"],["setting:lane_top","value","66"],["setting:lane_top","about","Where the first swim-lane starts, in map units"],["setting:lane_bottom","value","640"],["setting:lane_bottom","about","Where the last swim-lane ends"],["setting:visit_allowed","value","2060"],["setting:visit_allowed","about","One ER visit at the store's reference rates (00761 plus PX-ED3), quoted on the day-30 card"]],"codes":{"ia":["inherited","approved"],"oa":["observed","approved"],"na":["inferred","approved"],"np":["inferred","proposed"],"sp":["supplied","proposed"]},"receipt":{"dictionary":"176 admitted, 0 held","objects":"1756 admitted, 0 held","gate":[],"readback":"equal","rows":1287,"objects_n":338}};
+/* One object concept (objects-spec fork). Every object of the suite is an entity with rows of one shape,
+   [entity, attr, value, origin/approval], as the kernel holds them (rows.js SUITE_OBJECTS, written by build.py after
+   the kernel's gate). An attribute declared by a rel: object is a relationship: its value is another object (C5).
+   A kind is an object too (kind:calc); its isa rows name its parents; a behaviour's on rows name kinds, so every
+   object gets its kind's behaviours and its parents' (spec 2, standing rules and scoped overrides).
+
+   The tables the rest of the suite reads (SUITE_ROWS.calcs, .fields, .behaviors, .holders, ...) are spin-offs drawn
+   here from spinoff: objects (C4), so no per-feature file is kept. The same spin-off read backwards turns a wide row
+   into object rows: that is how a person's own calculations, sets and groups are stored (semantic.js put/model).
+   Page state (the view, sheets, dashboards, lines on the view, the board) is made into object rows live (ofState),
+   and back (toState), so it can be read like everything else. Load after rows.js, before everything else. */
+(function () {
+  'use strict';
+  var T0 = Date.now(), DRAWN = {}, SRC = window.SUITE_OBJECTS || { rows: [], codes: {} }, R = window.SUITE_ROWS = window.SUITE_ROWS || {};
+  var CODES = SRC.codes || {};
+
+  function Index(rows, base) {   /* base: another index whose relationship kinds this one uses (a person's rows use the pack's) */
+    var by = {}, order = [], rel = base ? base.rel : {}, ins = {}, refsIn = {};
+    rows.forEach(function (r) { if (!by[r[0]]) { by[r[0]] = []; order.push(r[0]); } by[r[0]].push(r); });
+    if (!base) order.forEach(function (e) { if (e.indexOf('rel:') === 0) rel[e.slice(4)] = one(e, 'many') === '1'; });
+    rows.forEach(function (r) { if (r[1] in rel) { (refsIn[r[2]] = refsIn[r[2]] || []).push([r[0], r[1]]); if (r[1] === 'in') (ins[r[2]] = ins[r[2]] || []).push(r[0]); } });
+    function one(e, a) { var rs = by[e] || []; for (var i = 0; i < rs.length; i++) if (rs[i][1] === a) return rs[i][2]; return ''; }
+    function all(e, a) { return (by[e] || []).filter(function (r) { return r[1] === a; }).map(function (r) { return r[2]; }); }
+    /* named connections (Codex PR 404's follow, kept as rows): every rel: object names its backward reading in an
+       inverse row, so 'contains', 'read_by', 'sheets' are walked the same way as 'in', 'reads', 'of_dataset' */
+    var inv = base ? base.inv : {};
+    if (!base) order.forEach(function (e) { if (e.indexOf('rel:') === 0) { var n = one(e, 'inverse'); if (n) (inv[n] = inv[n] || []).push(e.slice(4)); } });
+    function follow(e, name) {
+      if (name in rel) return all(e, name);
+      var out = [];
+      (inv[name] || []).forEach(function (r) { (refsIn[e] || []).forEach(function (x) { if (x[1] === r && out.indexOf(x[0]) < 0) out.push(x[0]); }); });
+      return out;
+    }
+    function names(e) {   /* the connections this object has, forward and backward, with how many each */
+      var o = {};
+      (by[e] || []).forEach(function (r) { if (r[1] in rel) o[r[1]] = (o[r[1]] || 0) + 1; });
+      (refsIn[e] || []).forEach(function (x) { Object.keys(inv).forEach(function (n) { if (inv[n].indexOf(x[1]) >= 0) o[n] = (o[n] || 0) + 1; }); });
+      return o;
+    }
+    return { rows: rows, by: by, order: order, rel: rel, inv: inv, one: one, all: all, follow: follow, names: names,
+      contents: function (e) { return ins[e] || []; }, refsIn: function (e) { return refsIn[e] || []; } };
+  }
+  var X = Index(SRC.rows);
+  function kindOf(e) { return 'kind:' + e.split(':')[0]; }
+  function originOf(r) { var c = r[3] && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: 'supplied', approval: 'approved' }; }
+  function parents(k) { return X.all(k, 'isa'); }
+  function ancestors(k, seen) { seen = seen || []; parents(k).forEach(function (p) { if (seen.indexOf(p) < 0) { seen.push(p); ancestors(p, seen); } }); return seen; }
+  function children(k) { return X.order.filter(function (e) { return e.indexOf('kind:') === 0 && parents(e).indexOf(k) >= 0; }); }
+  function container(e, I) { return (I || X).one(e, 'in'); }
+  function chain(e, I) { var out = [], c = container(e, I); while (c && out.indexOf(c) < 0) { out.push(c); c = container(c, I); } return out; }
+
+  /* ---- templates and spin-offs: the same rows as objects_lib.py, read both ways ---- */
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var RX = {};
+  function tplRx(t) {
+    if (RX[t]) return RX[t];
+    var names = [], parts = [], i = 0, toks = [], re = /\{([^}]*)\}|^\*/g, m;
+    while ((m = re.exec(t))) toks.push(m);
+    toks.forEach(function (m, j) {
+      parts.push(reEsc(t.slice(i, m.index)));
+      if (m[0] === '*') parts.push('[^:]+'); else { names.push(m[1]); parts.push(j === toks.length - 1 ? '(.*)' : '([^/]*)'); }
+      i = m.index + m[0].length;
+    });
+    parts.push(reEsc(t.slice(i)));
+    return (RX[t] = { rx: new RegExp('^' + parts.join('') + '$'), names: names });
+  }
+  function parse(t, e) { var x = tplRx(t), m = x.rx.exec(e); if (!m) return null; var o = {}; x.names.forEach(function (n, i) { o[n] = m[i + 1]; }); return o; }
+  function fill(t, v) { return t.replace(/\{([^}]*)\}/g, function (_, n) { return v[n] == null ? '' : String(v[n]); }); }
+  function cols(spec) {
+    return (spec ? spec.split('|') : []).map(function (c) {
+      var i = c.indexOf('='), name = i < 0 ? c : c.slice(0, i), src = i < 0 ? '' : c.slice(i + 1), d = { col: name, parent: false, first: false, ref: null, attr: name };
+      if (src) {
+        if (src[0] === '^') { d.parent = true; src = src.slice(1); }
+        if (/!first$/.test(src)) { d.first = true; src = src.slice(0, -6); }
+        if (src[0] === '>') { var j = src.indexOf('='); d.attr = j < 0 ? src.slice(1) : src.slice(1, j); d.ref = j < 0 ? '*' : src.slice(j + 1); } else d.attr = src;
+      }
+      return d;
+    });
+  }
+  var FIELDLIKE = ['field', 'calc', 'set', 'bin', 'group', 'param'];
+  function resolver(I) { return function (ds, name) { for (var i = 0; i < FIELDLIKE.length; i++) { var e = FIELDLIKE[i] + ':' + ds + '/' + name; if (I.by[e]) return e; } return 'field:' + ds + '/' + name; }; }
+  function Spinoff(e) {
+    var self = { id: e, name: e.slice(8), tpl: X.one(e, 'id'), inTpl: X.one(e, 'in_tpl'), each: X.one(e, 'each_id'), cols: cols(X.one(e, 'columns')),
+      only: X.one(e, 'only_with').split('|').filter(Boolean), kinds: X.one(e, 'kinds').split('|').filter(Boolean).map(function (k) { return 'kind:' + k; }),
+      ordered: X.one(e, 'ordered') !== '0', numbers: X.one(e, 'numbers').split('|').filter(Boolean) };
+    var vars = {}; (self.tpl + self.each).replace(/\{([^}]*)\}/g, function (_, n) { vars[n] = 1; });
+    function isVar(d) { return vars[d.col] && d.attr === d.col && !d.ref && !d.parent; }
+    function keyOf(t, tpl, ctx) { var p = parse(fill(tpl.replace('{}', '\u0000'), ctx).replace('\u0000', '{key}'), t); return p && 'key' in p ? p.key : t.split(':').slice(1).join(':').split('/').pop(); }
+    function matches(I, e) { if (!parse(self.tpl, e)) return false; if (self.kinds.length && self.kinds.indexOf(kindOf(e)) < 0) return false; return !self.only.length || self.only.some(function (a) { return I.one(e, a); }); }
+    function row(I, e, child, vals, first) {
+      var o = {};
+      self.cols.forEach(function (d) {
+        var src = d.parent || !child ? e : child, v;
+        if (isVar(d)) v = vals[d.col] || '';
+        else if (d.first && !first) v = '';
+        else if (d.ref) v = I.all(src, d.attr).map(function (t) { return keyOf(t, d.ref, vals); }).join('|');
+        else v = I.one(src, d.attr);
+        o[d.col] = self.numbers.indexOf(d.col) >= 0 && v !== '' ? +v : v;
+      });
+      return o;
+    }
+    self.matches = matches;
+    self.project = function (I, only) {
+      var out = [];
+      (only || I.order).forEach(function (e) {
+        if (!matches(I, e)) return;
+        var base = parse(self.tpl, e);
+        if (self.each) {
+          I.contents(e).filter(function (c) { return parse(self.each, c); }).forEach(function (c, i) {
+            var r = row(I, e, c, Object.assign({}, base, parse(self.each, c)), i === 0); Object.defineProperty(r, '_e', { value: e }); out.push(r);
+          });
+        } else { var r = row(I, e, null, base, true); Object.defineProperty(r, '_e', { value: e }); out.push(r); }
+      });
+      return out;
+    };
+    self.entity = function (w, res) { if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); } return fill(self.tpl, w); };
+    /* a wide row -> object rows (the spin-off read backwards) */
+    self.transpose = function (wide, origin, res) {
+      var rows = [], seen = {}, counts = {};
+      wide.forEach(function (w0) {
+        var w = Object.assign({}, w0);
+        if (self.tpl.indexOf('{#}') >= 0) { var k = fill(self.tpl.replace('{#}', ''), w); counts[k] = (counts[k] || 0) + 1; w['#'] = counts[k]; }
+        var ent = self.entity(w, res), child = self.each ? fill(self.each, w) : null, isNew = !seen[ent]; seen[ent] = 1;
+        if (isNew && self.inTpl) rows.push([ent, 'in', self.inTpl.indexOf('*:') === 0 ? (function () { var p = fill(self.inTpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); })() : fill(self.inTpl, w), origin]);
+        if (child) rows.push([child, 'in', ent, origin]);
+        self.cols.forEach(function (d) {
+          if (isVar(d)) return; var v = w[d.col] == null ? '' : String(w[d.col]); if (v === '') return;
+          var toParent = d.parent || !child; if (toParent && child && !isNew) return;
+          var tgt = toParent ? ent : child;
+          if (d.ref) v.split('|').filter(Boolean).forEach(function (x) { rows.push([tgt, d.attr, d.ref.indexOf('*:') === 0 ? res(w.dataset || '', x) : fill(d.ref.replace('{}', '\u0000'), w).replace('\u0000', x), origin]); });
+          else rows.push([tgt, d.attr, v, origin]);
+        });
+      });
+      return rows;
+    };
+    return self;
+  }
+  var SP = {}; X.order.forEach(function (e) { if (e.indexOf('spinoff:') === 0) SP[e.slice(8)] = Spinoff(e); });
+
+  /* ---- behaviours come with the kind ---- */
+  /* every behaviour an object has, and where it comes from: its own kind (supplied) or a parent kind (inherited).
+     A kind's behaviours are its 'behaviors' connection (rel:on read backwards), so this is one follow per kind */
+  function behaviors(e) {
+    var k = e.indexOf('kind:') === 0 ? e : kindOf(e), ks = [k].concat(ancestors(k)), out = [];
+    ks.forEach(function (kk, i) { X.follow(kk, 'behaviors').forEach(function (b) { out.push({ behavior: b, from: kk, origin: i ? 'inherited' : 'supplied' }); }); });
+    return out;
+  }
+  var HAS = {};   /* the behaviours a kind has, its own and its parents' (cached: kinds do not change while the page runs) */
+  function has(k, b) { if (!HAS[k]) { HAS[k] = {}; behaviors(k).forEach(function (x) { HAS[k][x.behavior] = 1; }); } return !!HAS[k][b]; }
+
+  /* ---- an object read directly: the objects of a kind, and one object's rows as a record ---- */
+  function of(kind, I) { I = I || X; var p = kind + ':'; return I.order.filter(function (e) { return e.indexOf(p) === 0; }); }
+  function rec(e, I) { I = I || X; var o = { id: e.slice(e.indexOf(':') + 1), e: e }; (I.by[e] || []).forEach(function (r) { if (!(r[1] in o)) o[r[1]] = r[2]; }); return o; }
+  /* what a click lands on is an object of the kind whose surface row names it (kind:mark has surface mark) */
+  var SURFACE = {}; of('kind').forEach(function (k) { var t = X.one(k, 'surface'); if (t) SURFACE[t] = k; });
+
+  /* ---- page state as objects: the view, its sheets and dashboard, what is drawn on it, the board ---- */
+  var STATE_KIND = { 'ext.dash': 'dashboard', 'ext.dash.sheets': 'sheet', 'ext.ov': 'state', 'ext.ov.list': 'fn', 'ext.board': 'state', 'ext.board.pieces': 'piece' };
+  function ofState(st) {
+    var rows = [], ds = st.ds;
+    function walk(v, id, path) {
+      Object.keys(v).forEach(function (k) {
+        var x = v[k], p = path ? path + '.' + k : k;
+        if (x === undefined) return;
+        if (x !== null && typeof x === 'object') {
+          var kind = (!Array.isArray(x) && STATE_KIND[p]) || 'state', cid = kind + ':' + (id.split(':')[1] || 'view') + '/' + k;
+          if (Array.isArray(x) && STATE_KIND[p]) {   /* a list of objects: each item an object inside, in order */
+            rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'json', '[]', 'supplied']);
+            x.forEach(function (it, i) { var iid = STATE_KIND[p] + ':' + cid.split(':')[1] + '/' + i; rows.push([iid, 'in', cid, 'supplied']); rows.push([iid, 'path', p + '.' + i, 'supplied']); if (it !== null && typeof it === 'object') { rows.push([iid, 'json', Array.isArray(it) ? '[]' : '{}', 'supplied']); item(it, iid, p + '.' + i); } else rows.push([iid, 'value', JSON.stringify(it), 'supplied']); });
+            return;
+          }
+          rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'json', Array.isArray(x) ? '[]' : '{}', 'supplied']); walk(x, cid, p);
+        } else rows.push([id, 'state.' + k, JSON.stringify(x), 'supplied']);
+      });
+    }
+    function item(it, iid, p) { walk(it, iid, p); var sd = it.ds || ds; if (it.enc) uses(iid, sd, it.enc); if (it.ds) rows.push([iid, 'of_dataset', 'dataset:' + it.ds, 'supplied']); if (it.viz) rows.push([iid, 'of_viz', 'viz:' + it.viz, 'supplied']); }
+    function uses(id, sd, enc) { Object.keys(enc || {}).forEach(function (s) { String(enc[s]).split(',').forEach(function (f) { if (f && f !== '-') rows.push([id, 'uses_field', resolver(X)(sd, f), 'supplied']); }); }); }
+    var root = 'canvas:view', top = { ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext };
+    rows.push([root, 'of_dataset', 'dataset:' + st.ds, 'supplied']); rows.push([root, 'of_viz', 'viz:' + st.viz, 'supplied']); uses(root, st.ds, st.enc);
+    walk(top, root, '');
+    return rows;
+  }
+  function toState(rows) {   /* object rows back to the state they came from (only path, json and state.* rows are read) */
+    var I = Index(rows, X), out = {}, at = new Map(); rows.forEach(function (r, i) { at.set(r, i); });
+    function build(e) {
+      var o = I.one(e, 'json') === '[]' ? [] : {};
+      var put = [];   /* keys come back in the order their rows were written */
+      I.by[e].forEach(function (r) { if (r[1].indexOf('state.') === 0) put.push([at.get(r), r[1].slice(6), function () { return JSON.parse(r[2]); }]); });
+      I.contents(e).forEach(function (c) { var p = I.one(c, 'path').split('.'), k = p[p.length - 1]; put.push([at.get(I.by[c][0]), Array.isArray(o) ? +k : k, function () { return I.one(c, 'value') ? JSON.parse(I.one(c, 'value')) : build(c); }]); });
+      put.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x) { o[x[1]] = x[2](); });
+      return o;
+    }
+    out = build('canvas:view');
+    return out;
+  }
+
+  /* ---- what one object's little graph shows: its kind chain, what it sits in, what sits in it, what it points at, what points at it ---- */
+  function graph(e, I) {
+    I = I || X;
+    return { id: e, kind: kindOf(e), kinds: [kindOf(e)].concat(ancestors(kindOf(e))), up: chain(e, I), down: I.contents(e),
+      out: (I.by[e] || []).filter(function (r) { return (r[1] in I.rel) && r[1] !== 'in'; }).map(function (r) { return { rel: r[1], to: r[2], origin: originOf(r).origin, approval: originOf(r).approval }; }),
+      into: I.refsIn(e).filter(function (x) { return x[1] !== 'in'; }).map(function (x) { return { rel: x[1], from: x[0] }; }),
+      behaviors: e.indexOf('kind:') === 0 || X.by[kindOf(e)] ? behaviors(e) : [] };
+  }
+
+  /* the tables the rest of the suite reads, drawn now */
+  /* drawn when first read, so a table no code reads any more is never drawn */
+  Object.keys(SP).forEach(function (n) { var v; Object.defineProperty(R, n, { configurable: true, enumerable: true, get: function () { DRAWN[n] = 1; return v || (v = SP[n].project(X)); }, set: function (x) { v = x; } }); });
+
+  /* one object you can keep walking: SUITE_OBJ.obj('dataset:world').follow('contains')[0].follow('read_by') */
+  function obj(e, I) { I = I || X; return { id: e, kind: kindOf(e), get: function (a) { return I.one(e, a); }, all: function (a) { return I.all(e, a); },
+    names: function () { return I.names(e); }, follow: function (n) { return I.follow(e, n).map(function (t) { return obj(t, I); }); } }; }
+  window.SUITE_OBJ = { obj: obj, follow: function (e, n, I) { return (I || X).follow(e, n); }, X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
+    chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState,
+    graph: graph, label: function (e) { var p = e.split(':').slice(1).join(':').split('/'); return X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
+    glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };
+  window.SUITE_OBJ.ms = Date.now() - T0;   /* what drawing every table from the objects costs at load */
+})();
+</script>
+<script>/* The objects view (objects-spec fork): every object of the suite on one screen, each with its own little graph.
+   One foundation, shown as it is: an object is an entity with rows; the rings around it are what it sits in (the
+   nesting doll), the dot row under it is what sits in it, the lines out are what it points at, the lines in are what
+   points at it, and the strip at the bottom is its kind chain with the behaviours each kind brings (a fractal: click
+   any neighbour, a kind or a relationship and it opens the same way). Everything drawn here is read from rows:
+   SUITE_OBJ.X (what ships, through the kernel's gate), the page's own state (ofState) and a person's own rows.
+   Opened from Data › Every object… and the canvas's right-click list (behavior objects). */
+(function () {
+  'use strict';
+  var O = window.SUITE_OBJ, A = function () { return window.SUITE_APP; }, NS = 'http://www.w3.org/2000/svg';
+  if (!O) return;
+  var REL_COL = { in: '#888', on: '#c2410c', isa: '#7c3aed', reads: '#0f8a5f', mentions: '#0f8a5f', level: '#0e7490', runs: '#be185d', uses_field: '#2a5bd7', of_dataset: '#2a5bd7', of_viz: '#2a5bd7' };
+  function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function s(tag, at, parent, text) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+
+  /* the page's own objects: live state, and the person's rows (semantic.js keeps them under suite.custom.<ds>) */
+  function live() {
+    var rows = [], st = A() && A().st;
+    if (st) rows = rows.concat(O.ofState(st).map(function (r) { return [r[0], r[1], r[2], 'sp']; }));
+    try {
+      var C = JSON.parse(localStorage.getItem('suite.custom.' + (st ? st.ds : '')) || '{}'), M = C.sem || {};
+      Object.keys(M).forEach(function (t) { if (Array.isArray(M[t]) && M[t].length && Array.isArray(M[t][0])) M[t].forEach(function (r) { rows.push([r[0], r[1], r[2], 'sp']); }); });
+    } catch (e) { }
+    return rows;
+  }
+  /* a page can hand over its own live rows (Groovy's studio gives the song as it stands, edits included) */
+  var HOST = null;
+  function index() { return HOST && HOST.rows ? O.Index(HOST.rows(), O.X) : O.Index(O.X.rows.concat(live()), O.X); }
+
+  /* one object's little graph: rings for its containers, dots for its contents, lines out and in, its kind chain */
+  function tiny(I, e, w, hgt, big) {
+    var g = O.graph(e, I), sv = s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, width: w, height: hgt, 'class': 'otiny', role: 'img' });
+    s('title', {}, sv, O.label(e) + ': in ' + (g.up.length ? g.up.map(O.label).join(' › ') : 'nothing') + '; holds ' + g.down.length + '; points at ' + g.out.length + '; pointed at by ' + g.into.length);
+    var cx = w / 2, cy = hgt * 0.44, depth = Math.min(g.up.length, 4);
+    for (var i = depth; i >= 1; i--) {   /* the nesting doll: one ring per container, the outermost biggest */
+      var rw = 26 + i * (big ? 34 : 15), rh = 16 + i * (big ? 22 : 9);
+      s('rect', { x: cx - rw / 2, y: cy - rh / 2, width: rw, height: rh, rx: 6, 'class': 'oring', 'data-up': g.up[i - 1] }, sv);
+      if (big) s('text', { x: cx - rw / 2 + 4, y: cy - rh / 2 + 10, 'class': 'oringt' }, sv, O.label(g.up[i - 1]));
+    }
+    var outs = g.out.slice(0, big ? 14 : 7), ins = g.into.slice(0, big ? 14 : 7);
+    outs.forEach(function (o, i) {
+      var y = 8 + i * ((hgt * 0.8) / Math.max(1, outs.length)), x2 = w - 8;
+      s('line', { x1: cx + 10, y1: cy, x2: x2, y2: y, stroke: REL_COL[o.rel] || '#2a5bd7', 'stroke-dasharray': o.origin === 'inferred' ? '3 2' : '', 'class': 'oedge' }, sv);
+      var d = s('circle', { cx: x2, cy: y, r: big ? 4 : 2.5, fill: REL_COL[o.rel] || '#2a5bd7', 'class': 'onb', 'data-go': o.to }, sv); s('title', {}, d, o.rel + ' → ' + o.to + (o.origin === 'inferred' ? ' (inferred, ' + o.approval + ')' : ''));
+      if (big) s('text', { x: x2 - 6, y: y - 3, 'text-anchor': 'end', 'class': 'oet' }, sv, o.rel + ' ' + O.label(o.to));
+    });
+    ins.forEach(function (o, i) {
+      var y = 8 + i * ((hgt * 0.8) / Math.max(1, ins.length));
+      s('line', { x1: 8, y1: y, x2: cx - 10, y2: cy, stroke: REL_COL[o.rel] || '#999', 'class': 'oedge in' }, sv);
+      var d = s('circle', { cx: 8, cy: y, r: big ? 4 : 2.5, fill: '#999', 'class': 'onb', 'data-go': o.from }, sv); s('title', {}, d, o.from + ' ' + o.rel + ' → this');
+      if (big) s('text', { x: 14, y: y - 3, 'class': 'oet' }, sv, O.label(o.from) + ' ' + o.rel);
+    });
+    var downs = g.down.slice(0, big ? 24 : 12);
+    downs.forEach(function (c, i) { var d = s('circle', { cx: cx - (downs.length - 1) * 3.5 + i * 7, cy: hgt - 10, r: 2.5, 'class': 'odown onb', 'data-go': c }, sv); s('title', {}, d, 'holds ' + c); });
+    if (g.down.length) s('line', { x1: cx, y1: cy + 8, x2: cx, y2: hgt - 14, 'class': 'oedge' }, sv);
+    s('circle', { cx: cx, cy: cy, r: big ? 12 : 8, 'class': 'ome' }, sv);
+    s('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', 'class': 'omeg' }, sv, O.glyph(e));
+    return sv;
+  }
+
+  function open(pick) {
+    var old = document.getElementById('objdlg'); if (old) old.remove();
+    var I = index(), ov = h('div', 'dlg' + (HOST ? ' hosted' : ''), null, document.body); ov.id = 'objdlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Every object');
+    var box = h('div', 'dbox wide objbox', null, ov), hd = h('div', 'dhd', null, box);
+    var rc = O.receipt || {};
+    h('b', null, 'Every object, one foundation', hd);
+    h('small', 'osub', ' ' + I.order.length + ' objects · ' + I.rows.length + ' rows · one shape: entity, attr, value, origin · kernel: ' + (rc.objects || '?') + ', gate refusals ' + ((rc.gate || []).length), hd);
+    var x = h('button', 'fx', '✕', hd); x.setAttribute('aria-label', 'Close');
+    var body = h('div', 'obody', null, box), side = h('div', 'okinds', null, body), main = h('div', 'omain', null, body), detail = h('div', 'odetail', null, body);
+    var find = h('input', 'ofind', null, main); find.placeholder = 'Find an object (name, id or kind)'; find.setAttribute('aria-label', 'Find an object');
+    var grid = h('div', 'ogrid', null, main), more = h('button', 'omore', 'More', main);
+    var state = { kind: null, q: '', n: 60 };
+    function close() { ov.remove(); }
+    x.onclick = close; ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(); }); ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    /* the kinds as a tree by isa, each with how many objects it has (its own and its children's) */
+    var count = {}; I.order.forEach(function (e) { var k = O.kindOf(e); [k].concat(O.ancestors(k)).forEach(function (kk) { count[kk] = (count[kk] || 0) + 1; }); });
+    function kindNode(k, parent, depth) {
+      var b = h('button', 'okind' + (state.kind === k ? ' on' : ''), null, parent); b.style.paddingLeft = (6 + depth * 12) + 'px'; b.dataset.kind = k;
+      h('span', 'og', O.X.one(k, 'glyph') || '·', b); h('span', null, ' ' + (O.X.one(k, 'label') || k.slice(5)), b); h('small', null, ' ' + (count[k] || 0), b);
+      b.title = (O.X.one(k, 'about') || '') + ' · behaviours: ' + O.behaviors(k).length + ' (' + O.behaviors(k).filter(function (x) { return x.origin === 'inherited'; }).length + ' inherited)';
+      b.onclick = function () { state.kind = state.kind === k ? null : k; state.n = 60; side.querySelectorAll('.okind').forEach(function (z) { z.classList.toggle('on', z.dataset.kind === state.kind); }); draw(); };
+      O.children(k).forEach(function (c) { kindNode(c, parent, depth + 1); });
+    }
+    O.X.order.filter(function (k) { return k.indexOf('kind:') === 0 && !O.parents(k).length && (count[k] || O.children(k).length); }).forEach(function (k) { kindNode(k, side, 0); });
+    function list() {
+      var q = state.q.toLowerCase(), ds = A() ? 'dataset:' + A().st.ds : '';
+      var mine = function (e) { return e === ds || O.chain(e, I).indexOf(ds) >= 0 ? 0 : e.indexOf('canvas:') === 0 || O.chain(e, I).indexOf('canvas:view') >= 0 ? 1 : /^(kind|term|rel|spinoff|recipe|pack):/.test(e) ? 3 : 2; };   /* the pack's own machinery (kinds, dictionary, spin-offs) last */   /* this dataset's objects first, then the page's, then the rest */
+      return I.order.slice().sort(function (a, b) { return mine(a) - mine(b); }).filter(function (e) {
+        if (state.kind) { var k = O.kindOf(e); if (k !== state.kind && O.ancestors(k).indexOf(state.kind) < 0) return false; }
+        return !q || e.toLowerCase().indexOf(q) >= 0 || String(O.label(e)).toLowerCase().indexOf(q) >= 0 || O.kindOf(e).indexOf(q) >= 0;
+      });
+    }
+    function draw() {
+      grid.innerHTML = ''; var all = list();
+      all.slice(0, state.n).forEach(function (e) {
+        var c = h('button', 'ocard', null, grid); c.dataset.e = e; c.title = e;
+        var top = h('div', 'otop', null, c); h('span', 'og', O.glyph(e), top); h('b', null, String(O.label(e)).slice(0, 40), top);
+        c.appendChild(tiny(I, e, 150, 74, false));
+        var k = O.kindOf(e), kinds = [k].concat(O.ancestors(k));
+        h('small', 'ochain', kinds.map(function (kk) { return kk.slice(5); }).join(' ⊂ '), c);
+        var oa = {}; (I.by[e] || []).forEach(function (r) { var o = O.originOf(r); oa[o.origin + (o.approval === 'proposed' ? ' (proposed)' : '')] = (oa[o.origin + (o.approval === 'proposed' ? ' (proposed)' : '')] || 0) + 1; });
+        h('small', 'oorig', Object.keys(oa).map(function (k2) { return oa[k2] + ' ' + k2; }).join(' · '), c);
+        c.onclick = function () { show(e); };
+      });
+      more.style.display = all.length > state.n ? '' : 'none'; more.textContent = 'More (' + (all.length - state.n) + ' not shown)';
+    }
+    more.onclick = function () { state.n += 120; draw(); };
+    find.oninput = function () { state.q = find.value; state.n = 60; draw(); };
+    /* named connections (Codex PR 404's follow, as rows): every relationship by its name, both ways, each one a
+       door to the objects behind it; the trail keeps where you walked from, so exploring never loses its way back */
+    var trail = [];
+    function meaningOf(n) {
+      if (I.rel[n] !== undefined) return O.X.one('rel:' + n, 'meaning');
+      return (I.inv[n] || []).map(function (r) { return 'read backwards: ' + O.X.one('rel:' + r, 'meaning') + ' (rel:' + r + ')'; }).join('; ');
+    }
+    function walk(e) {
+      var names = I.names(e), keys = Object.keys(names).sort(function (a, b) { return names[b] - names[a]; });
+      if (trail.length > 1) {
+        var tp = h('p', 'otrail', 'You walked: ', detail);
+        trail.slice(-6).forEach(function (t, i, a) { if (i) h('span', null, ' → ', tp); var x = h('a', 'ogo', O.label(t), tp); x.title = t; if (i === a.length - 1) x.classList.add('here'); else x.onclick = function () { trail = trail.slice(0, trail.lastIndexOf(t)); show(t); }; });
+      }
+      if (!keys.length) return;
+      h('h4', null, 'Its connections by name (' + keys.length + '): open one to follow it', detail);
+      var row = h('div', 'oconn', null, detail), list = h('div', 'olinks oconnlist', null, detail);
+      keys.forEach(function (n) {
+        var b = h('button', 'oconnb', n + ' ' + names[n], row); b.dataset.conn = n; b.title = meaningOf(n);
+        b.onclick = function () {
+          var on = b.classList.toggle('on'); row.querySelectorAll('.oconnb').forEach(function (z) { if (z !== b) z.classList.remove('on'); }); list.innerHTML = '';
+          if (!on) return;
+          var ts = I.follow(e, n); ts.slice(0, 60).forEach(function (t) { var a = h('a', 'ogo', O.glyph(t) + ' ' + O.label(t), list); a.title = t; a.onclick = function () { show(t); }; });
+          if (ts.length > 60) h('small', null, ' and ' + (ts.length - 60) + ' more', list);
+        };
+      });
+    }
+    function show(e) {
+      if (trail[trail.length - 1] !== e) trail.push(e);
+      detail.innerHTML = ''; detail.classList.add('on'); detail.dataset.e = e;
+      var g = O.graph(e, I), hd2 = h('div', 'odh', null, detail); h('span', 'og big', O.glyph(e), hd2); h('b', null, O.label(e), hd2); h('code', null, e, detail);
+      var big = tiny(I, e, 330, 190, true); detail.appendChild(big);
+      big.querySelectorAll('[data-go],[data-up]').forEach(function (n) { n.style.cursor = 'pointer'; n.addEventListener('click', function () { var t = n.getAttribute('data-go') || n.getAttribute('data-up'); if (I.by[t]) show(t); }); });
+      if (g.up.length) { var p = h('p', 'onest', 'Inside: ', detail); g.up.slice().reverse().forEach(function (u, i) { if (i) h('span', null, ' › ', p); var a = h('a', 'ogo', O.label(u), p); a.onclick = function () { show(u); }; }); h('span', null, ' › ' + O.label(e), p); }
+      walk(e);
+      h('h4', null, 'Its rows (one shape: attr, value, origin, approval)', detail);
+      var tb = h('table', 'dtable orows', null, detail);
+      (I.by[e] || []).forEach(function (r) {
+        var tr = h('tr', null, null, tb), o = O.originOf(r); h('td', null, r[1], tr); var td = h('td', null, null, tr);
+        if (r[1] in I.rel && I.by[r[2]]) { var a = h('a', 'ogo', O.label(r[2]) + ' ↗', td); a.title = r[2]; a.onclick = function () { show(r[2]); }; } else td.textContent = String(r[2]).slice(0, 140);
+        h('td', 'oo o-' + o.origin, o.origin, tr); h('td', 'oo a-' + o.approval, o.approval, tr);
+      });
+      if (g.down.length) { h('h4', null, 'Inside it (' + g.down.length + ')', detail); var ul = h('div', 'olinks', null, detail); g.down.slice(0, 40).forEach(function (c) { var a = h('a', 'ogo', O.glyph(c) + ' ' + O.label(c), ul); a.onclick = function () { show(c); }; }); }
+      if (g.into.length) { h('h4', null, 'Pointed at by (' + g.into.length + ')', detail); var ul2 = h('div', 'olinks', null, detail); g.into.slice(0, 40).forEach(function (x2) { var a = h('a', 'ogo', O.label(x2.from) + ' · ' + x2.rel, ul2); a.onclick = function () { show(x2.from); }; }); }
+      var bs = O.behaviors(e);
+      if (bs.length) {
+        h('h4', null, 'What you can do with it (' + bs.length + '): ' + bs.filter(function (b) { return b.origin === 'supplied'; }).length + ' from its own kind, ' + bs.filter(function (b) { return b.origin === 'inherited'; }).length + ' inherited', detail);
+        var by = {}; bs.forEach(function (b) { (by[b.from] = by[b.from] || []).push(b); });
+        Object.keys(by).forEach(function (k) { var p2 = h('p', 'obeh', null, detail); var a = h('a', 'ogo', (by[k][0].origin === 'inherited' ? 'inherited from ' : 'from its kind ') + (O.X.one(k, 'label') || k), p2); a.onclick = function () { show(k); }; h('span', null, ': ' + by[k].map(function (b) { return O.X.one(b.behavior, 'label').replace(/\{f\}/g, O.label(e)).replace(/\{\w+\}/g, '…'); }).join(' · '), p2); });
+      }
+    }
+    draw(); if (pick && I.by[pick]) show(pick); find.focus();
+    return { ov: ov, show: show, close: close };
+  }
+
+  var tries = 0;
+  function wire() {
+    if (!window.SUITE_ACTIONS) return ++tries < 100 && setTimeout(wire, 50);   /* only the suite has actions; elsewhere stop asking after 5 s */
+    SUITE_ACTIONS.DO.objects = function (c) { var f = c && c.field && A() ? O.resolver(O.X)(A().st.ds, c.field) : null; return open(f); };
+  }
+  wire();
+  window.SUITE_OBJVIEW = { open: open, tiny: tiny, index: index, host: function (o) { HOST = o; } };
+})();
+</script>
 <script>// SPDX-License-Identifier: Apache-2.0
 // DotFlow: a reusable viz type for "many individuals moving between places over time".
 // One dot per item. Items carry a path ([[zone, t_enter], ...]), static attributes and time series
@@ -711,83 +1147,68 @@ html,body{margin:0;background:#f6f5f2}
 </script>
 <script>// SPDX-License-Identifier: Apache-2.0
 // Patient journeys: the healthcare config for the DotFlow viz type. SYNTHETIC data from make_journeys.py.
-// Zones, fields, colours and cards live here; dotflow.js knows nothing about healthcare.
-// Field layers follow Studio: Finance indigo, Care coral; payer is a conformed dimension both layers share.
+// The config is objects: rows/objects.csv (entity, attr, value, origin), admitted through the suite's gate and the
+// kernel by build_journeys.py and read here through the suite's objects.js (window.SUITE_OBJ). Zones, bands, stages,
+// ways in, fields and their layers, colour values, Show, KPIs, clues, day-30 outcomes, clocks, captions and the words
+// on the page are drawn from those objects by their spin-offs; what stays here is how things are computed and drawn.
+// dotflow.js knows nothing about healthcare. Layers follow Studio (layer objects); payer is in both: a conformed dimension.
 (function (root) {
   'use strict';
-  const FIN = '#4b3fd1', CARE = '#e76f51', RET = '#e76f51';
-  const LAYERS = { care: { name: 'Care layer', col: CARE }, fin: { name: 'Finance layer', col: FIN } };
-  const ZONES = [
-    { id: 'home', label: 'Home', x: 88, y: 300, group: 'community', ax: .6, ay: 1.45, gap: .2, fade: .5, shrink: .45, minR: 34, note: 'Back in the community. Dots here are drawn smaller and lighter so the crowd fits.' },
-    { id: 'amb', label: 'Ambulance', x: 238, y: 108, group: 'ways', note: 'Arriving by ambulance, from home or from a nursing facility, so it counts more people than the 115 whose first way in was an ambulance from home.' },
-    { id: 'walk', label: 'Walk-in', x: 238, y: 212, group: 'ways', note: 'Arriving at the ER on foot or by car, including people sent by urgent care or a clinic.' },
-    { id: 'uc', short: 'Urgent care', label: 'Urgent care', x: 238, y: 345, group: 'ways', note: 'Most are treated here and go home. Some are sent on to the ER.' },
-    { id: 'clinic', short: 'Clinic', label: 'Clinic appointment', x: 238, y: 470, group: 'ways', note: 'Same-day appointments with a primary care doctor. A few are admitted straight to a ward.' },
-    { id: 'door', short: 'Triage', label: 'Door and triage', x: 362, y: 200, group: 'er', note: 'Through the ER door (ambulances arrive 12-28 minutes after the call). Registered and triaged: an acuity level (ESI 1 most urgent to 5) sets the target time to see a provider.' },
-    { id: 'wait', short: 'Waiting', label: 'Waiting room', x: 420, y: 405, group: 'er', labelBelow: true, note: 'Waiting for a treatment bay. Timed from the door: amber past the acuity target, red at twice it. ESI 1 is red at once.' },
-    { id: 'treat', short: 'Treatment', label: 'Treatment bays', x: 512, y: 222, group: 'er', note: 'Seen by the ER team (16 bays and 4 fast-track chairs in the simulation). On the first-contact clock a week of arrivals shares one clock here, so the map shows more dots than bays. On the calendar clock it is the crowd at that hour, which can still pass the bays: returns skip the queue.' },
-    { id: 'tests', short: 'Tests', label: 'Imaging and labs', x: 592, y: 96, group: 'er', note: 'A side trip during treatment.' },
-    { id: 'board', label: 'Boarding', x: 596, y: 410, group: 'er', labelBelow: true, note: 'Admitted but still in the ER, waiting for a bed. Amber after 2 hours, red after 6.' },
-    { id: 'icu', label: 'ICU', x: 732, y: 124, group: 'hosp', note: 'Intensive care. Priced at twice the general inpatient day: a synthetic uplift.' },
-    { id: 'ward', label: 'Ward', x: 732, y: 275, group: 'hosp', note: 'An inpatient bed. Its expected length of stay depends on the condition.' },
-    { id: 'obs', short: 'Obs.', label: 'Observation', x: 732, y: 455, group: 'hosp', note: 'About a day of watching before deciding: home or admit.' },
-    { id: 'xfer', short: 'Transfer', label: 'Another hospital', x: 905, y: 118, group: 'lower', note: 'Transferred out, for example for psychiatric care.' },
-    { id: 'snf', short: 'Nursing', label: 'Nursing facility', x: 905, y: 330, group: 'lower', note: 'A lower level of care after a hospital stay, or where someone lives.' },
-  ];
+  const O = root.SUITE_OBJ;
+  if (!O || !O.SP || !O.SP.zones) throw new Error('triage.js reads its config from the journeys objects: load window.SUITE_OBJECTS and the suite’s objects.js first (build_journeys.py does)');
+  const T = n => O.SP[n].project(O.X);                 // a table drawn from the objects by its spin-off
+  const num = v => (v === '' || v == null ? undefined : +v);
+  const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
+  const list = v => String(v || '').split('|').filter(Boolean);
+  const SET = Object.fromEntries(T('settings').map(r => [r.key, r.value]));
+  const WORDS = Object.fromEntries(T('texts').map(r => [r.key, r.text]));
+  const fill = (s, v) => String(s || '').replace(/\{(\w+)\}/g, (_, n) => (v && v[n] != null ? v[n] : ''));
+  const say = (k, v) => fill(WORDS[k], v);
+  const LAYERS = Object.fromEntries(T('layers').map(l => [l.layer, { name: l.label, col: l.color }]));
+  const FIN = LAYERS.fin.col, CARE = LAYERS.care.col, RET = SET.return_color;
+  const layerCol = spec => { const ls = list(spec).map(l => LAYERS[l].col); return ls.length > 1 ? `linear-gradient(${ls[0]} 50%,${ls[1]} 50%)` : ls[0]; };
+  const FIELD = Object.fromEntries(T('fields').map(f => [f.field, f]));
+  const CATS = T('cats');
+  const catsOf = m => CATS.filter(c => c.mode === m).map(c => clean({ v: c.value, label: c.label, col: c.color, short: c.short, ring: c.ring === '1' || undefined, hollow: c.hollow === '1' || undefined }));
+  const CH = catsOf('channel');                         // the ways in are the values of the Way in colour mode
+  const CHCOL = Object.fromEntries(CH.map(c => [c.v, c.col]));
+  const ENTERS = {}; CATS.filter(c => c.mode === 'channel' && c.enters_at).forEach(c => (ENTERS[c.enters_at] = ENTERS[c.enters_at] || []).push(c.value));
+  const ZROWS = T('zones');
+  const ZONES = ZROWS.map(z => clean({ id: z.zone, short: z.short, label: z.label, x: z.x, y: z.y, group: z.band, ax: num(z.ax), ay: num(z.ay), gap: num(z.gap), fade: num(z.fade),
+    shrink: num(z.shrink), minR: num(z.min_r), labelBelow: z.label_below === '1' || undefined, note: z.note }));
   const ZL = Object.fromEntries(ZONES.map(z => [z.id, z]));
-  const GROUPS = [
-    { id: 'community', short: 'Home', label: 'Community', x0: 12, x1: 166, tint: '#f4f3ef', fill: '#e2e0d8' },
-    { id: 'ways', short: 'Ways in', label: 'Ways in', x0: 174, x1: 302, tint: '#f3f2fb', fill: '#cfcaf2' },
-    { id: 'er', short: 'ER', label: 'Emergency department', x0: 310, x1: 646, tint: '#fdf3ef', fill: '#f2b8a6' },
-    { id: 'hosp', short: 'Hospital', label: 'Hospital', x0: 654, x1: 812, tint: '#f2f1fb', fill: '#a9a2e8' },
-    { id: 'lower', short: 'Lower care', label: 'Lower care and elsewhere', x0: 820, x1: 988, tint: '#f6f4ec', fill: '#d9cfae' },
-  ];
+  const BANDS = T('bands'), GROUPS = BANDS.map(b => ({ id: b.band, short: b.short, label: b.label, x0: b.x0, x1: b.x1, tint: b.tint, fill: b.fill }));
   const GCOL = Object.fromEntries(GROUPS.map(g => [g.id, g.fill]));
-  const CHCOL = { 'Walk-in': '#3a8fd6', Ambulance: '#d1495b', 'Urgent care': '#2a9d8f', 'Clinic appointment': '#8f6bd6', 'Nursing facility': '#d99a1e' };
 
   // ---------------------------------------------------------------- portrait: the same map turned so it flows top to bottom (phones)
   const PORTRAIT = {
     width: 560, height: 1000, flow: 'y', fitHeight: false, captionAt: [16, 988],
-    zones: ZONES.map(z => ({ ...z, x: z.y, y: z.x, ax: z.ay, ay: z.ax, labelBelow: false, ...(z.id === 'home' ? { y: 96, ax: 1.75, ay: .48 } : {}) })),
+    zones: ZONES.map((z, i) => { const r = ZROWS[i]; return { ...z, x: z.y, y: z.x, ax: z.ay, ay: z.ax, labelBelow: false, ...clean({ y: num(r.p_y), ax: num(r.p_ax), ay: num(r.p_ay) }) }; }),
     groups: GROUPS.map(g => ({ ...g, label: g.short, x0: 12, x1: 548, y0: g.x0, y1: g.x1 })),
   };
 
   // ---------------------------------------------------------------- swim-lanes: one row per way in, the same stages as columns
   // A lane is the way the patient FIRST came in, so a walk-in who later comes back by ambulance stays in the walk-in row.
-  const LANE_W = [['Ambulance', 1], ['Walk-in', 1.5], ['Urgent care', 1.1], ['Clinic appointment', 1], ['Nursing facility', .72]];
-  const COLS = [
-    { id: 'home', x: 66, label: 'Home', of: ['home'], ax: 1.45, ay: .6, shrink: .36, gap: .2, fade: .5, minR: 12 },
-    { id: 'in', x: 170, label: 'Way in', of: ['amb', 'walk', 'uc', 'clinic'] },
-    { id: 'door', x: 252, label: 'Triage', of: ['door'] },
-    { id: 'wait', x: 330, label: 'Waiting', of: ['wait'] },
-    { id: 'treat', x: 430, label: 'Treatment', short: 'Treat', of: ['treat', 'tests'], ax: 1.15, ay: 1 },
-    { id: 'board', x: 530, label: 'Boarding', short: 'Board', of: ['board'] },
-    { id: 'obs', x: 612, label: 'Observation', short: 'Obs.', of: ['obs'] },
-    { id: 'ward', x: 700, label: 'Ward or ICU', short: 'Ward', of: ['ward', 'icu'], ax: 1.2 },
-    { id: 'snf', x: 815, label: 'Nursing facility', short: 'Nursing', of: ['snf'], ax: 1.2 },
-    { id: 'xfer', x: 925, label: 'Other hospital', short: 'Transfer', of: ['xfer'] },
-  ];
+  const COLS = T('stages').map(s => clean({ id: s.stage, x: s.x, label: s.label, short: s.short, ax: s.ax, ay: s.ay, gap: s.gap, fade: num(s.fade), shrink: s.shrink, minR: s.min_r,
+    of: ZROWS.filter(z => z.stage === s.stage).map(z => z.zone) }));
   const COL_OF = {}; COLS.forEach(c => c.of.forEach(z => COL_OF[z] = c));
+  const LANE_W = CATS.filter(c => c.mode === 'channel').sort((a, b) => a.lane_order - b.lane_order).map(c => [c.value, c.lane_weight, c.short || c.value]);
   const LANES = (() => {
-    const top = 66, bot = 640, sum = LANE_W.reduce((a, l) => a + l[1], 0); let y = top;
-    return LANE_W.map(([ch, w]) => { const h = (bot - top) * w / sum, l = { ch, label: ch, short: ch === 'Clinic appointment' ? 'Clinic' : ch === 'Nursing facility' ? 'Nursing fac.' : ch, col: CHCOL[ch], y0: y, y1: y + h }; y += h; return l; });
+    const top = +SET.lane_top, bot = +SET.lane_bottom, sum = LANE_W.reduce((a, l) => a + l[1], 0); let y = top;
+    return LANE_W.map(([ch, w, short]) => { const h = (bot - top) * w / sum, l = { ch, label: ch, short, col: CHCOL[ch], y0: y, y1: y + h }; y += h; return l; });
   })();
   const LANE_ZONES = [];
   LANES.forEach(ln => COLS.forEach(c => {
     const z0 = ZL[c.of[0]];
     LANE_ZONES.push({
       id: c.id + '|' + ln.ch, base: c.id, lane: ln.ch, label: `${c.label} · ${ln.ch}`, x: c.x, y: (ln.y0 + ln.y1) / 2 + (c.id === 'home' ? 8 : 6),
-      group: z0.group, ax: c.ax || .85, ay: c.ay || 1.1, gap: c.gap ?? .45, fade: c.fade, shrink: c.shrink || .66, minR: c.minR || 8, countOnly: true,
+      group: z0.group, ax: c.ax, ay: c.ay, gap: c.gap, fade: c.fade, shrink: c.shrink, minR: c.minR, countOnly: true,
       note: c.of.map(id => ZL[id].note).join(' '),
     });
   }));
-  const LANE_GROUPS = [
-    { id: 'community', short: 'Home', label: 'Community', x0: 12, x1: 120 }, { id: 'ways', short: 'Ways in', label: 'Ways in', x0: 126, x1: 212 },
-    { id: 'er', short: 'ER', label: 'Emergency department', x0: 218, x1: 574 }, { id: 'hosp', short: 'Hospital', label: 'Hospital', x0: 580, x1: 752 },
-    { id: 'lower', short: 'Lower care', label: 'Lower care and elsewhere', x0: 758, x1: 988 },
-  ].map(g => ({ ...g, tint: GROUPS.find(x => x.id === g.id).tint, y0: 14, y1: 644 }));
+  const LANE_GROUPS = BANDS.map(b => ({ id: b.band, short: b.short, label: b.label, x0: b.lane_x0, x1: b.lane_x1, tint: b.tint, y0: 14, y1: 644 }));
   const LANE_LAYOUT = {
-    id: 'lanes', label: 'Lanes by way in', why: 'One row per way in, so the intakes can be compared stage by stage',
+    id: 'lanes', label: WORDS.lanes_label, why: WORDS.lanes_why,
     width: 1000, height: 680, zones: LANE_ZONES, groups: LANE_GROUPS, lanes: LANES, headerY: 50,
     headers: COLS.map(c => ({ x: c.x, label: c.label, short: c.short })),
     zoneOf: (it, zid) => COL_OF[zid].id + '|' + it.a.channel,
@@ -810,7 +1231,7 @@ html,body{margin:0;background:#f6f5f2}
   }
 
   // ---------------------------------------------------------------- per-item helpers (memoised)
-  const RETURN_ZONES = new Set(['amb', 'walk', 'door']);
+  const RETURN_ZONES = new Set(ZROWS.filter(z => z.return_door === '1').map(z => z.zone));
   function retKs(it) {
     if (it._rk) return it._rk;
     const s = new Set(); let left = false;
@@ -828,60 +1249,31 @@ html,body{margin:0;background:#f6f5f2}
   const inZones = (it, t, zs) => zs.includes(it.path[DotFlow.segAt(it.path, t)][0]);
 
   // ---------------------------------------------------------------- colour modes, grouped by layer like Studio's field tree
-  const STATUS = [
-    { v: 'ok', label: 'On track', col: '#1f9d55' },
-    { v: 'watch', label: 'Delayed: past a target, or left unseen', col: '#e3a008' },
-    { v: 'early', label: 'Stepped down early (first week after)', col: '#d9822b', hollow: true },
-    { v: 'danger', label: 'Danger: very sick, waiting far too long, or came back', col: '#d42a3c', ring: true },
-  ];
-  const ESI = [1, 2, 3, 4, 5].map((v, i) => ({ v: String(v), label: 'ESI ' + v + ['  most urgent', '', '', '', '  least urgent'][i], col: ['#8e0c25', '#d6452f', '#f19b4c', '#6aa5cf', '#2f6aa8'][i] }));
-  const CH = [
-    { v: 'Walk-in', col: '#3a8fd6' }, { v: 'Ambulance', col: '#d1495b' }, { v: 'Urgent care', col: '#2a9d8f' },
-    { v: 'Clinic appointment', col: '#8f6bd6' }, { v: 'Nursing facility', col: '#d99a1e' }].map(c => ({ ...c, label: c.v }));
-  const COND = ['Heart', 'Breathing', 'Injury', 'Infection', 'Chest pain', 'Chronic', 'Mental health', 'Pain', 'Minor illness']
-    .map((v, i) => ({ v, label: v, col: ['#b8336a', '#3f88c5', '#e07a1f', '#7a9e3a', '#d64550', '#6d597a', '#2a9d8f', '#b58b00', '#9aa0a8'][i] }));
-  const RETC = [
-    { v: 'No return', label: 'No return in 30 days', col: '#c3c3cb' },
-    { v: 'Returned within 72 h', label: 'Back within 72 h of an ER visit', col: '#f4a261' },
-    { v: 'Back to the ER after a stay', label: 'Back to the ER after a stay', col: '#e76f51' },
-    { v: 'Bounced back after early step-down', label: 'Stepped down early, then back', col: '#9b1d20', ring: true },
-  ];
-  const PAYER = [{ v: 'BB', label: 'BB · commercial', col: '#0072B2' }, { v: 'HW', label: 'HW · Medicare Advantage', col: '#009E73' },
-    { v: 'EC', label: 'EC · Medicaid', col: '#D08C00' }, { v: 'NONE', label: 'Self-pay', col: '#9a9aa3' }];
-  const AGE = ['0', '1-17', '18-44', '45-64', '65+'].map((v, i) => ({ v, label: v === '0' ? 'Under 1' : v, col: ['#c7e9b4', '#7fcdbb', '#41b6c4', '#2c7fb8', '#253494'][i] }));
+  // A mode reads its field (colors_by): a step series as it stands at t, a linear series interpolated, else the patient's attribute.
+  const valueOf = f => FIELD[f].series === 'step' ? (it, t) => DotFlow.stepAt(it.s[f], t) : FIELD[f].series === 'linear' ? (it, t) => DotFlow.linAt(it.s[f], t) : it => String(it.a[f]);
+  const STATUS = catsOf('status');
   const catMode = (id, label, group, layers, cats, value, why) => {
     const idx = Object.fromEntries(cats.map((c, i) => [c.v, i]));
     return { id, label, group, layers, cats, value, why, order: v => idx[v] ?? 99, color: v => (cats[idx[v]] || { col: '#999' }).col, ring: v => !!(cats[idx[v]] || {}).ring, hollow: v => !!(cats[idx[v]] || {}).hollow };
   };
-  function ramp(x) {   // 0..1 -> light lavender to Finance indigo to deep ink
-    const st = [[236, 235, 255], [140, 128, 235], [75, 63, 209], [29, 22, 96]], p = Math.max(0, Math.min(1, x)) * 3, i = Math.min(2, Math.floor(p)), f = p - i;
-    const c = st[i].map((a, j) => Math.round(a + (st[i + 1][j] - a) * f)); return `rgb(${c})`;
-  }
-  const costX = v => Math.log10(1 + v) / Math.log10(1 + 60000);
-  const COLOR = [
-    catMode('status', 'Status now', 'Care layer', ['care'], STATUS, (it, t) => DotFlow.stepAt(it.s.status, t), 'Changes as things happen: green on track, amber delayed, a hollow dot for the week after an early step-down, red danger. Red dots also get a ring, so colour is not the only cue.'),
-    catMode('esi', 'Acuity (ESI)', 'Care layer', ['care'], ESI, it => String(it.a.esi), 'Emergency Severity Index from triage (urgent care and clinic patients get the same scale).'),
-    catMode('channel', 'Way in', 'Care layer', ['care'], CH, it => it.a.channel, 'How each patient first came in.'),
-    catMode('cond', 'Condition', 'Care layer', ['care'], COND, it => it.a.cond, 'Grouped from the diagnosis code.'),
-    catMode('ret', 'Came back?', 'Care layer', ['care'], RETC, it => it.a.ret, 'Whole-journey outcome within 30 days.'),
-    catMode('payer', 'Payer', 'Finance layer', ['fin', 'care'], PAYER, it => it.a.payer, 'A conformed dimension both layers share, as in Studio.'),
-    { id: 'allowed', label: 'Allowed so far', group: 'Finance layer', layers: ['fin'], value: (it, t) => DotFlow.linAt(it.s.allowed, t), color: v => ramp(costX(v)), order: v => v, ramp: [ramp(0), ramp(.33), ramp(.66), ramp(1)], rampLabels: ['$0', '$60k+ (log scale)'], why: 'Allowed amount accrued so far at store reference rates. Changes over time.' },
-    catMode('age', 'Age band', 'Finance layer', ['fin'], AGE, it => it.a.age_band, 'Same bands as Studio’s age_band.'),
-  ];
-  const SIZE = [
-    { id: 'none', label: 'Same size', layers: [], radius: () => 3.1 },
-    { id: 'cost', label: 'Allowed so far', layers: ['fin'], radius: (it, t) => Math.min(12, 2.2 + 0.042 * Math.sqrt(DotFlow.linAt(it.s.allowed, t))), note: 'Dots grow as cost accrues: an ER visit, then every inpatient, ICU or nursing day.' },
-    { id: 'paid', label: 'Expected paid so far', layers: ['fin'], radius: (it, t) => Math.min(12, 2.2 + 0.042 * Math.sqrt(DotFlow.linAt(it.s.allowed, t) * it.a.ratio)), note: 'Allowed × the payer’s paid ratio from the store’s lines. Self-pay stays small: no payer pays.' },
-    { id: 'age', label: 'Age', layers: ['fin'], radius: it => 1.8 + it.a.age / 22 },
-  ];
-  const FOCUS = [
-    { id: 'all', label: 'Everyone' },
-    { id: 'returns', label: 'Came back', why: 'Anyone who returns to an ER door within 30 days.' },
-    { id: 'bounce', label: 'Stepped down early, then back', why: 'Discharged well before the expected stay, to a nursing facility or home, then back to the ER.' },
-    { id: 'waited', label: 'Waited past target', why: 'Door to provider longer than the acuity target.' },
-    { id: 'admitted', label: 'Admitted' },
-    { id: 'skipped', label: 'Not sent to the ER', why: 'Treated at urgent care or a clinic, or admitted directly from a clinic.' },
-  ];
+  const COLOR = T('colormodes').map(m => {
+    const layers = list(m.layer), group = LAYERS[layers[0]].name;
+    if (!m.ramp) return catMode(m.mode, m.label, group, layers, catsOf(m.mode), valueOf(m.field), m.why);
+    // a continuous mode: its ramp's stops (r,g,b, low to high) and the value its top stands for (log scale) are rows too
+    const st = list(m.ramp).map(s => s.split(',').map(Number)), top = m.ramp_max, n = st.length - 1;
+    const ramp = x => { const p = Math.max(0, Math.min(1, x)) * n, i = Math.min(n - 1, Math.floor(p)), f = p - i; return `rgb(${st[i].map((a, j) => Math.round(a + (st[i + 1][j] - a) * f))})`; };
+    const X = v => Math.log10(1 + v) / Math.log10(1 + top);
+    return { id: m.mode, label: m.label, group, layers, value: valueOf(m.field), color: v => ramp(X(v)), order: v => v, ramp: st.map((_, i) => ramp(i / n)), rampLabels: list(m.ramp_labels), why: m.why };
+  });
+  // how each size mode turns its field into a radius (the rows say which modes there are, their words and layers)
+  const RADIUS = {
+    none: () => () => 3.1,
+    cost: () => (it, t) => Math.min(12, 2.2 + 0.042 * Math.sqrt(DotFlow.linAt(it.s.allowed, t))),
+    paid: () => (it, t) => Math.min(12, 2.2 + 0.042 * Math.sqrt(DotFlow.linAt(it.s.allowed, t) * it.a.ratio)),
+    age: () => it => 1.8 + it.a.age / 22,
+  };
+  const SIZE = T('sizemodes').map(m => clean({ id: m.mode, label: m.label, layers: list(m.layer), radius: (RADIUS[m.mode] || RADIUS.none)(), note: m.note }));
+  const FOCUS = T('focuses').map(f => clean({ id: f.focus, label: f.label, why: f.why }));
   function focus(f, it, t) {
     if (f === 'all') return true;
     if (f.startsWith('ch:')) return it.a.channel === f.slice(3);
@@ -894,6 +1286,7 @@ html,body{margin:0;background:#f6f5f2}
   }
 
   // ---------------------------------------------------------------- KPIs
+  const KPIS = T('kpis');
   function kpis(api, t) {
     let er = 0, hosp = 0, back = 0, bounce = 0, cost = 0;
     // t is the shared clock; each patient's own time is api.tOf(it, t) (the same on the aligned clock, wall time minus their start on the calendar)
@@ -906,16 +1299,17 @@ html,body{margin:0;background:#f6f5f2}
       if (returnedIn(it, t0, ti)) { back++; if (it.a.ret === 'Bounced back after early step-down') bounce++; }
       cost += DotFlow.linAt(it.s.allowed, ti) - (wall ? DotFlow.linAt(it.s.allowed, t0) : 0);
     });
-    return [
-      wall ? { v: er, label: 'in the ER now', title: 'On the calendar clock this is the ER as it was at that hour' } : { v: er, label: 'in the ER*', title: '*A week of arrivals shares one clock, so this stacks seven days' }, { v: hosp, label: 'in a hospital bed' },
-      { v: back, label: wall ? 'came back this week' : 'came back', focus: 'returns', col: RET },
-      { v: bounce, label: 'early step-down, back', focus: 'bounce', col: '#9b1d20' },
-      { v: moneyBig(cost), label: wall ? 'allowed this week' : 'allowed so far', col: FIN, title: wall ? 'Allowed from Monday 00:00 for everyone in view, including people from the week before (Finance layer)' : `Allowed so far for all ${api.items.length} synthetic patients (Finance layer)` },
-    ];
+    // the tiles, their words, colours and Show links are kpi objects; the numbers are computed here, by the tile's id
+    const V = { er, hosp, back, bounce, cost: moneyBig(cost) }, n = api.items.length;
+    return KPIS.filter(k => k.kpi in V).map(k => clean({ v: V[k.kpi], label: wall && k.label_wall ? k.label_wall : k.label, title: fill(wall && k.title_wall ? k.title_wall : k.title, { n }) || undefined,
+      focus: k.focus, col: k.color }));
   }
 
   // ---------------------------------------------------------------- cards
-  const row = (layer, k, v) => `<div class="dfv-r"><i style="background:${layer === 'both' ? `linear-gradient(${FIN} 50%,${CARE} 50%)` : LAYERS[layer].col}"><\/i><span>${k}<\/span><b>${v}<\/b><\/div>`;
+  // a card row's words and layer colour come from its cardrow object (payer is in both layers: half and half)
+  const CARD = Object.fromEntries(T('cardrows').map(r => [r.row, r]));
+  const row = (key, v) => `<div class="dfv-r"><i style="background:${layerCol(CARD[key].layer)}"><\/i><span>${CARD[key].label}<\/span><b>${v}<\/b><\/div>`;
+  const TICKS = T('ticks'), RIBBON = TICKS.filter(k => k.on_ribbon === '1').map(k => [k.t, k.label]);
   function ribbon(it, t, clock) {
     const W = 304, H = 30, P = it.path, x = u => 2 + Math.max(0, u) * (W - 4);
     let s = '';
@@ -927,7 +1321,7 @@ html,body{margin:0;background:#f6f5f2}
     }
     const nx = x(clock.u(Math.max(0, t)));
     s += `<line x1="${nx}" x2="${nx}" y1="4" y2="22" stroke="#1c1c21" stroke-width="1.5"/>`;
-    [[0, 'start'], [60, '1h'], [1440, '1d'], [10080, '7d'], [43200, '30d']].forEach(([tt, l]) => { const xx = x(clock.u(tt)); s += `<text x="${Math.min(W - 12, Math.max(8, xx))}" y="29" font-size="8.5" fill="#76767f" text-anchor="middle">${l}<\/text>`; });
+    RIBBON.forEach(([tt, l]) => { const xx = x(clock.u(tt)); s += `<text x="${Math.min(W - 12, Math.max(8, xx))}" y="29" font-size="8.5" fill="#76767f" text-anchor="middle">${l}<\/text>`; });
     return `<svg width="${W}" height="${H}" style="display:block;margin-top:6px">${s}<\/svg>`;
   }
   function itemCard(it, t, api) {
@@ -940,17 +1334,17 @@ html,body{margin:0;background:#f6f5f2}
     return `<h5>${esc(it.id)} <span class="dfv-chip" style="background:${sc.col}">${esc(sc.label.split(':')[0].split(',')[0])}<\/span><\/h5>
       <div class="dfv-small">${a.age === 0 ? 'Under 1' : esc(a.age)} · ${a.sex === 'F' ? 'female' : 'male'} · synthetic patient<\/div>
       <div style="margin-top:6px">
-      ${row('care', 'Now', t < 0 ? `Not here yet <span class="dfv-small">· first contact in ${dur(-t)}<\/span>` : `${esc(z.label)} <span class="dfv-small">for ${dur(Math.max(0, since))}<\/span>`)}
-      ${row('care', 'Came in via', esc(a.channel) + (a.referred ? ` <span class="dfv-small">· ${esc(a.referred.toLowerCase())}<\/span>` : ''))}
-      ${row('care', 'Acuity', `ESI ${esc(a.esi)}` + (a.seen_er ? ` <span class="dfv-small">· ER target ${esc(a.target)} min to a provider<\/span>` : ` <span class="dfv-small">· assessed at ${a.channel === 'Urgent care' ? 'urgent care' : 'the clinic'}<\/span>`))}
-      ${row('care', 'Condition', `${esc(a.dx)} <span class="dfv-small">${esc(a.dx_desc)}<\/span>`)}
-      ${row('care', 'Door to provider', d2p)}
-      ${row('care', '30-day outcome', esc(a.outcome) + `<span class="dfv-small">${esc(early)}<\/span>`)}
-      ${row('care', 'Came back by day 30?', `<span style="color:${a.returns ? '#b4372b' : 'inherit'}">${esc(a.ret)}<\/span>`)}
-      ${row('care', 'Clinicians', esc([a.pcp, a.ed_doc, a.attending].filter(Boolean).filter((v, i, s) => s.indexOf(v) === i).join(', ') || (a.channel === 'Urgent care' ? 'Urgent care team' : '—')))}
-      ${row('both', 'Payer', `${esc(a.payer === 'NONE' ? 'Self-pay' : a.payer)} <span class="dfv-small">· ${esc(a.plan)}<\/span>`)}
-      ${row('fin', 'Allowed so far', `${money(al)} <span class="dfv-small">of ${money(a.allowed_total)} by day 30<\/span>`)}
-      ${row('fin', 'Expected paid', `${money(al * a.ratio)} <span class="dfv-small">· paid ratio ${esc(a.ratio)}<\/span>`)}
+      ${row('now', t < 0 ? `Not here yet <span class="dfv-small">· first contact in ${dur(-t)}<\/span>` : `${esc(z.label)} <span class="dfv-small">for ${dur(Math.max(0, since))}<\/span>`)}
+      ${row('via', esc(a.channel) + (a.referred ? ` <span class="dfv-small">· ${esc(a.referred.toLowerCase())}<\/span>` : ''))}
+      ${row('acuity', `ESI ${esc(a.esi)}` + (a.seen_er ? ` <span class="dfv-small">· ER target ${esc(a.target)} min to a provider<\/span>` : ` <span class="dfv-small">· assessed at ${a.channel === 'Urgent care' ? 'urgent care' : 'the clinic'}<\/span>`))}
+      ${row('condition', `${esc(a.dx)} <span class="dfv-small">${esc(a.dx_desc)}<\/span>`)}
+      ${row('d2p', d2p)}
+      ${row('outcome', esc(a.outcome) + `<span class="dfv-small">${esc(early)}<\/span>`)}
+      ${row('back', `<span style="color:${a.returns ? '#b4372b' : 'inherit'}">${esc(a.ret)}<\/span>`)}
+      ${row('clinicians', esc([a.pcp, a.ed_doc, a.attending].filter(Boolean).filter((v, i, s) => s.indexOf(v) === i).join(', ') || (a.channel === 'Urgent care' ? 'Urgent care team' : '—')))}
+      ${row('payer', `${esc(a.payer === 'NONE' ? 'Self-pay' : a.payer)} <span class="dfv-small">· ${esc(a.plan)}<\/span>`)}
+      ${row('allowed', `${money(al)} <span class="dfv-small">of ${money(a.allowed_total)} by day 30<\/span>`)}
+      ${row('paid', `${money(al * a.ratio)} <span class="dfv-small">· paid ratio ${esc(a.ratio)}<\/span>`)}
       <\/div>${ribbon(it, t, api.clockA || api.clock)}
       <div class="dfv-small" style="margin-top:3px">${api.state.pin != null ? 'Pinned. Click anywhere on the map to let go.' : 'Click to pin this patient and follow the journey.'}<\/div>`;
   }
@@ -961,12 +1355,12 @@ html,body{margin:0;background:#f6f5f2}
       const tOf = api.tOf || ((it, t) => t);
       const st = list.map(it => { const ti = tOf(it, t); return ti - Math.max(0, it.path[DotFlow.segAt(it.path, ti)][1]); });
       const rate = list.reduce((s, it) => { const ti = tOf(it, t), a = DotFlow.linAt(it.s.allowed, ti), b = DotFlow.linAt(it.s.allowed, ti + 60); return s + (b - a) * 24; }, 0);
-      h += `<div style="margin-top:6px">${row('care', 'Median time here', dur(median(st)))}${rate > 0 ? row('fin', 'Accruing', money(rate) + ' a day, all here now') : ''}<\/div>`;
+      h += `<div style="margin-top:6px">${row('zone_median', dur(median(st)))}${rate > 0 ? row('zone_accruing', money(rate) + ' a day, all here now') : ''}<\/div>`;
     }
-    const chMap = z.lane ? (z.base === 'in' ? [z.lane] : null) : { amb: ['Ambulance', 'Nursing facility'], walk: ['Walk-in'], uc: ['Urgent care'], clinic: ['Clinic appointment'] }[z.id];
+    const chMap = z.lane ? (z.base === 'in' ? [z.lane] : null) : ENTERS[z.id];
     if (chMap) {
       const s = channelStats(api).filter(r => chMap.includes(r.ch));
-      h += `<div class="dfv-small" style="margin-top:8px">Everyone who first came in this way, over 30 days<\/div>` + s.map(r =>
+      h += `<div class="dfv-small" style="margin-top:8px">${WORDS.zone_wayin}<\/div>` + s.map(r =>
         `<div style="margin-top:3px"><b>${r.ch}<\/b> · ${r.n} patients · ${r.erPct}% to the ER · ${r.admPct}% admitted · ${r.backPct}% came back · median ${money(r.medAllowed)}<\/div>`).join('');
     }
     return h;
@@ -978,7 +1372,7 @@ html,body{margin:0;background:#f6f5f2}
     api._chStats = CH.map(c => {
       const I = api.items.filter(it => !it.lead && it.a.channel === c.v), n = I.length || 1;
       return {
-        ch: c.v, col: c.col, n: I.length,
+        ch: c.v, short: c.short || c.v, col: c.col, n: I.length,
         erPct: Math.round(100 * I.filter(it => it.a.seen_er).length / n),
         admPct: Math.round(100 * I.filter(it => it.path.some(p => p[0] === 'ward' || p[0] === 'icu')).length / n),
         backPct: Math.round(100 * I.filter(it => it.a.returns > 0).length / n),
@@ -988,37 +1382,39 @@ html,body{margin:0;background:#f6f5f2}
     });
     return api._chStats;
   }
+  // each clue's sentence is a clue object; the numbers that fill its {blanks} are computed here, by the clue's id
+  const CLUES = T('clues');
   function clues(api) {
-    const I = api.items.filter(it => !it.lead), pct = (a, b) => b ? Math.round(100 * a / b) : 0, out = [];
+    const I = api.items.filter(it => !it.lead), pct = (a, b) => b ? Math.round(100 * a / b) : 0, V = {};
     const amb = I.filter(it => it.a.channel === 'Ambulance'), ambLow = amb.filter(it => it.a.esi >= 4);
-    out.push(`<b>${pct(ambLow.length, amb.length)}%<\/b> of patients who first came by ambulance from home were acuity 4 or 5 (${ambLow.length} of ${amb.length}).`);
+    V.amb_low = { pct: pct(ambLow.length, amb.length), n: ambLow.length, of: amb.length };
     const uc = I.filter(it => it.a.channel === 'Urgent care'), ucHome = uc.filter(it => !it.a.seen_er);
-    out.push(`Urgent care finished <b>${pct(ucHome.length, uc.length)}%<\/b> of its patients without the ER.`);
+    V.uc_home = { pct: pct(ucHome.length, uc.length), n: ucHome.length, of: uc.length };
     const boardTimes = []; I.forEach(it => it.path.forEach((p, k) => { if (p[0] === 'board' && it.path[k + 1] && (it.path[k + 1][0] === 'ward' || it.path[k + 1][0] === 'icu')) boardTimes.push(it.path[k + 1][1] - p[1]); }));
     const direct = I.filter(it => it.a.outcome.startsWith('Direct'));
-    out.push(`<b>${direct.length}<\/b> clinic patients were admitted directly. ER admissions spent a median <b>${dur(median(boardTimes) || 0)}<\/b> boarding first.`);
+    V.direct = { n: direct.length, board: dur(median(boardTimes) || 0) };
     const early = I.filter(it => it.a.early), ontime = I.filter(it => it.a.actual_days != null && !it.a.early);
     const eb = early.filter(it => it.a.returns > 0), ob = ontime.filter(it => it.a.returns > 0);
-    out.push(`Early step-downs came back <b>${pct(eb.length, early.length)}%<\/b> of the time (${eb.length} of ${early.length}), against <b>${pct(ob.length, ontime.length)}%<\/b> after on-time discharges.`);
+    V.early_back = { pct: pct(eb.length, early.length), n: eb.length, of: early.length, pct2: pct(ob.length, ontime.length) };
     // first ER visit only, by ER arrival hour; anyone who left unseen counts as waiting until they left
     const wt = it => it.a.door_to_provider != null ? it.a.door_to_provider : it.a.waited_until_left;
     const w3 = I.filter(it => it.a.esi === 3 && it.a.er_hour != null && wt(it) != null);
     const peak = w3.filter(it => it.a.er_hour >= 11 && it.a.er_hour < 21).map(wt), off = w3.filter(it => it.a.er_hour < 11 || it.a.er_hour >= 21).map(wt);
-    out.push(`ESI 3 patients reaching the ER 11:00–21:00 waited a median <b>${median(peak)} min<\/b> for a provider, against <b>${median(off)} min<\/b> at other hours (anyone who left unseen counts as waiting until they left).`);
-    return out;
+    V.esi3_peak = { peak: median(peak), off: median(off) };
+    return CLUES.filter(c => V[c.clue]).map(c => fill(c.say, V[c.clue]));
   }
   function sidePanel(api) {
     const S = channelStats(api), mx = k => Math.max(...S.map(r => r[k])) || 1;
     const cell = (v, m, col) => `<td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:28px;text-align:right;font-variant-numeric:tabular-nums">${v}%<\/span> <i style="display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:${col};width:${Math.max(2, 18 * v / m)}px"><\/i><\/td>`;
-    const short = { 'Clinic appointment': 'Clinic', 'Nursing facility': 'Nursing fac.' };
-    return `<div class="dfv-card"><h4>Compare the ways in<\/h4>
+    const short = Object.fromEntries(CH.map(c => [c.v, c.short || c.v]));
+    return `<div class="dfv-card"><h4>${WORDS.side_title}<\/h4>
       <table style="width:100%;border-collapse:collapse;font-size:11.5px">
       <tr style="color:var(--dfv-muted);font-size:10.5px;text-align:left"><th style="font-weight:600">First way in<\/th><th style="font-weight:600;text-align:right">n<\/th><th style="font-weight:600;padding-left:6px">to ER<\/th><th style="font-weight:600">admitted<\/th><th style="font-weight:600">back<\/th><\/tr>
       ${S.map(r => `<tr class="dfv-chrow" data-ch="${r.ch}" style="cursor:pointer;${api.state.focus === 'ch:' + r.ch ? 'background:#eeecff' : ''}" title="Show only ${r.ch}: ${r.n} patients, median ${money(r.medAllowed)} allowed by day 30">
         <td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"><\/span>${short[r.ch] || r.ch}<\/td><td style="text-align:right;color:var(--dfv-muted)">${r.n}<\/td>
         ${cell(r.erPct, 100, CARE)}${cell(r.admPct, mx('admPct'), CARE)}${cell(r.backPct, mx('backPct'), RET)}<\/tr>`).join('')}
-      <\/table><div class="dfv-note">Click a row to show only that way in.<\/div>
-      <div style="font-size:11px;color:var(--dfv-muted);margin:8px 0 3px">Clues in this synthetic data. The generator’s assumptions put these differences there: they show the kind of question this answers, not facts about care.<\/div>
+      <\/table><div class="dfv-note">${WORDS.side_click}<\/div>
+      <div style="font-size:11px;color:var(--dfv-muted);margin:8px 0 3px">${WORDS.side_caveat}<\/div>
       <ul style="margin:0;padding-left:16px;font-size:11.5px;display:flex;flex-direction:column;gap:3px">${clues(api).map(c => `<li>${c}<\/li>`).join('')}<\/ul><\/div>`;
   }
   // ---------------------------------------------------------------- the calendar week: everyone on wall time, Monday 00:00 to Sunday 24:00
@@ -1058,32 +1454,29 @@ html,body{margin:0;background:#f6f5f2}
   function weekFinale(api) {
     const g = api._week || (api._week = weekGrids(api.items));
     const byDay = DAYN.map((d, i) => api.items.filter(it => !it.lead && Math.floor(it.start / 1440) === i).length);
-    return `<div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#76767f;font-weight:700">The week, hour by hour<\/div>
-      <div style="font-size:12px;color:#45454d;margin:2px 0 2px">Darker is busier (from zero to each grid’s busiest hour). Each row is a day, each cell an hour; the bars above are an average day.<\/div>
-      ${heat(g.arr, RET, 'Arrivals at the ER door, returns included', 'arrivals')}${heat(g.crowd, '#4b3fd1', 'People in the ER, on the half hour', 'in the ER')}
+    return `<div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#76767f;font-weight:700">${WORDS.week_title}<\/div>
+      <div style="font-size:12px;color:#45454d;margin:2px 0 2px">${WORDS.week_sub}<\/div>
+      ${heat(g.arr, RET, WORDS.week_arrivals, 'arrivals')}${heat(g.crowd, FIN, WORDS.week_crowd, 'in the ER')}
       <div style="font-size:11px;color:#45454d;margin-top:7px">First contacts by day: ${byDay.map((n, i) => `${DAYN[i]} <b>${n}<\/b>`).join(' · ')}<\/div>
-      <div style="font-size:11px;color:#76767f;margin-top:5px">Synthetic. The rhythms are the generator’s own: hour-of-day profiles per way in, and weekday factors (Monday walk-ins ×1.15 and clinic appointments ×1.1, clinics closed at the weekend, urgent care ×1.3 then). A lead-in week runs before Monday, so the ER and beds are already in use. This shows what the calendar view can surface, not facts about care.<\/div>`;
+      <div style="font-size:11px;color:#76767f;margin-top:5px">${WORDS.week_note}<\/div>`;
   }
+  // captions are beat objects on their clock; the calendar week's {blanks} are filled from the data
+  const BEATS = T('beats'), beat = (b, v) => clean({ t0: b.t0, t1: b.t1, text: fill(b.text, v), lanes: b.lanes, focus: b.focus });
   // captions from the data: when arrivals peak, when the ER is fullest and emptiest on an average day
   function weekBeats(items) {
     const g = weekGrids(items), avg = G => G[0].map((_, h) => G.reduce((a, r) => a + r[h], 0) / 7);
     const A = avg(g.arr), C = avg(g.crowd), top = v => v.indexOf(Math.max(...v)), low = v => v.indexOf(Math.min(...v));
     const h2 = h => String(h).padStart(2, '0') + ':00', aPk = top(A), cPk = top(C), cLo = low(C);
     const part = h => h < 5 ? 'the small hours' : h < 12 ? 'the morning' : h < 17 ? 'the afternoon' : h < 21 ? 'the evening' : 'late evening';
-    return [
-      { t0: -60, t1: 330, text: 'Monday, small hours. Last week’s patients are still in the ER and the beds' },
-      { t0: 330, t1: 1440 + 600, text: `On an average day arrivals peak around ${h2(aPk)}, and the ER is fullest in ${part(cPk)} (${h2(cPk)})` },
-      { t0: 1440 + 600, t1: 4 * 1440, text: `The same tide every day: busiest around ${h2(cPk)}, quietest around ${h2(cLo)}` },
-      { t0: 4 * 1440, t1: 5 * 1440, text: 'Each night the map darkens; the line under it is the ER’s own tide' },
-      { t0: 5 * 1440, t1: WEEK - 30, text: 'The weekend: clinics close and urgent care gets busier' },
-      { t0: WEEK - 30, t1: WEEK * 2, text: 'The week, hour by hour' },
-    ];
+    const V = { arr_peak: h2(aPk), crowd_part: part(cPk), crowd_peak: h2(cPk), crowd_low: h2(cLo) };
+    return BEATS.filter(b => b.clock === 'wall').map(b => beat(b, V));
   }
+  const CLOCK = Object.fromEntries(T('clocks').map(c => [c.clock, c])), CW = CLOCK.wall, CA = CLOCK.aligned;
   const WALL = {
-    label: 'Calendar week', title: 'One week, hour by hour', toast: 'Calendar week: everyone on real time, so the daily tide shows', stripHeight: 96,
-    censusLabelShort: 'Areas: away from home · line: in the ER', why: 'Everyone on real time, so the daily peaks and valleys show', horizon: WEEK, pre: 0.02, preMinutes: 60,
-    censusExclude: ['community'], censusOrder: ['lower', 'hosp', 'ways', 'er'], censusLine: { group: 'er', col: '#c8452f' }, censusLabel: 'People in the ER (line, its own scale, peak at right) · away from home by place (areas)',
-    offset: it => it.start, format: weekFmt, night, loopSeconds: 66, holdEnd: 0.12, finale: weekFinale, finaleAt: 0.9995,
+    label: CW.label, title: CW.title, toast: CW.toast, stripHeight: CW.strip_height,
+    censusLabelShort: CW.census_label_short, why: CW.why, horizon: WEEK, pre: CW.pre, preMinutes: CW.pre_minutes,
+    censusExclude: ['community'], censusOrder: ['lower', 'hosp', 'ways', 'er'], censusLine: { group: 'er', col: '#c8452f' }, censusLabel: CW.census_label,
+    offset: it => it.start, format: weekFmt, night, loopSeconds: CW.loop_seconds, holdEnd: CW.hold_end, finale: weekFinale, finaleAt: CW.finale_at,
     ticks: [].concat(...DAYN.map((d, i) => [[i * 1440, ''], [i * 1440 + 720, d]]), [[WEEK, '']]),
     shade: Array.from({ length: 8 }, (_, d) => [d * 1440 - 180, d * 1440 + 360]),
     beats: null,   // written from the data in config(): see weekBeats
@@ -1101,14 +1494,7 @@ html,body{margin:0;background:#f6f5f2}
 
   // ---------------------------------------------------------------- the finale: how each way in's month went
   // One outcome per patient, the most serious first, so each row's bar adds up to everyone who came in that way.
-  const END = [
-    { id: 'back', label: 'Came back to the ER', col: RET },
-    { id: 'lower', label: 'Stepped down to a nursing facility, transferred, or still in', col: '#d9b860' },
-    { id: 'adm', label: 'Admitted, then home', col: '#a9a2e8' },
-    { id: 'erhome', label: 'ER or observation, then home', col: '#f2b8a6' },
-    { id: 'lwbs', label: 'Left the ER unseen', col: '#c9c6bb' },
-    { id: 'noer', label: 'Not sent to the ER', col: '#9fcfc6' },
-  ];
+  const END = T('outcomes').map(o => ({ id: o.outcome, label: o.label, col: o.color }));
   // "Home" is where the patient lives: a nursing facility's residents go back to it, and that counts as home.
   function endOf(it) {
     if (it.a.returns > 0) return 'back';
@@ -1127,15 +1513,15 @@ html,body{margin:0;background:#f6f5f2}
     const total = rows.reduce((s, r) => s + r.sum, 0);
     // counts are written in the segments wide enough to hold them (and in each segment's title), so touch screens get them too
     const bar = r => `<div style="display:flex;height:15px;border-radius:5px;overflow:hidden;background:#eee;min-width:90px">${END.filter(e => r.c[e.id]).map(e => `<i title="${e.label}: ${r.c[e.id]} of ${r.n}" style="flex:${r.c[e.id]};background:${e.col};font:600 9.5px/15px Inter,system-ui,sans-serif;font-style:normal;color:#1c1c21cc;text-align:center;overflow:hidden">${r.c[e.id] / r.n >= 0.09 ? r.c[e.id] : ''}<\/i>`).join('')}<\/div>`;
-    return `<div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#76767f;font-weight:700">Day 30: how each way in went<\/div>
-      <div style="font-size:12px;color:#45454d;margin:2px 0 8px">One outcome per patient, the most serious first. Numbers are patients.<\/div>
+    return `<div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#76767f;font-weight:700">${WORDS.finale_title}<\/div>
+      <div style="font-size:12px;color:#45454d;margin:2px 0 8px">${WORDS.finale_sub}<\/div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
       <tr style="color:#76767f;font-size:10.5px;text-align:left"><th style="font-weight:600">First way in<\/th><th style="font-weight:600">30-day journeys<\/th><th style="font-weight:600;text-align:right">median<\/th><th style="font-weight:600;text-align:right">all<\/th><\/tr>
-      ${rows.map(r => `<tr><td style="padding:3px 6px 3px 0;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"><\/span>${r.ch === 'Clinic appointment' ? 'Clinic' : r.ch} <span style="color:#76767f">${r.n}<\/span><\/td>
+      ${rows.map(r => `<tr><td style="padding:3px 6px 3px 0;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"><\/span>${r.short} <span style="color:#76767f">${r.n}<\/span><\/td>
         <td style="width:100%;padding:3px 0">${bar(r)}<\/td><td style="text-align:right;padding-left:6px;white-space:nowrap">${money(r.medAllowed)}<\/td><td style="text-align:right;padding-left:6px;white-space:nowrap;color:${FIN};font-weight:600">${moneyBig(r.sum)}<\/td><\/tr>`).join('')}
       <\/table>
       <div style="display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:#45454d;margin-top:7px">${END.map(e => `<span><s style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${e.col};margin-right:3px;text-decoration:none"><\/s>${e.label}<\/span>`).join('')}<\/div>
-      <div style="font-size:11px;color:#76767f;margin-top:6px">“Home” is where the patient lives: residents of a nursing facility go back to it. A median of ${money(2060)} is one ER visit at the store’s reference rates. Allowed by day 30: ${moneyBig(total)} for ${api.items.filter(it => !it.lead).length} synthetic patients. The generator’s assumptions put these differences there.<\/div>`;
+      <div style="font-size:11px;color:#76767f;margin-top:6px">${say('finale_note', { visit: money(+SET.visit_allowed), total: moneyBig(total), n: api.items.filter(it => !it.lead).length })}<\/div>`;
   }
 
   function onSide(api, side) {
@@ -1147,35 +1533,27 @@ html,body{margin:0;background:#f6f5f2}
     LANES.forEach(l => l.sub = (n[l.ch] || 0) + ' patients');
     return {
       data, title: data.title, subtitle: data.subtitle, zones: ZONES, groups: GROUPS, layers: LAYERS,
-      width: 1000, height: 560, loopSeconds: 54, holdEnd: 0.13, transit: 0.013, returnColor: RET,
+      width: +SET.width, height: +SET.height, loopSeconds: CA.loop_seconds, holdEnd: CA.hold_end, transit: +SET.transit, returnColor: RET,
       narrow: PORTRAIT, layouts: [LANE_LAYOUT], wall: data.items.length && data.items[0].start != null ? { ...WALL, beats: weekBeats(data.items) } : null,
       // the lead-in week's patients are background on the calendar clock only
-      inMode: (it, m) => m === 'wall' || !it.lead, search, searchHint: 'Find a patient, code, payer…',
-      finale, finaleAt: 0.9997,
+      inMode: (it, m) => m === 'wall' || !it.lead, search, searchHint: WORDS.search_hint,
+      finale, finaleAt: CA.finale_at,
       clock: {
-        // log time to day 10 (90% of the loop), then days 10 to 30 run straight through in the last tenth
-        tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, label: 'From first contact', toast: 'From first contact: every patient’s clock starts at their own first contact', why: 'Every patient’s clock starts at their own first contact, so their journeys line up', format: clockFmt, knee: { t: 14400, u: 0.9 }, kneeLabel: 'even pace after day 10 →',
-        ticks: [[0, 'start'], [60, '1h'], [240, '4h'], [720, '12h'], [1440, '1d'], [4320, '3d'], [10080, '7d'], [14400, '10d'], [43200, '30d']],
+        // log time to day 10 (90% of the loop), then days 10 to 30 run straight through in the last tenth (clock:aligned's rows)
+        tau: CA.tau, horizon: data.horizon, pre: CA.pre, preMinutes: CA.pre_minutes, label: CA.label, toast: CA.toast, why: CA.why, format: clockFmt,
+        knee: { t: CA.knee_t, u: CA.knee_u }, kneeLabel: CA.knee_label,
+        ticks: TICKS.filter(k => k.clock === 'aligned').map(k => [k.t, k.label]),
       },
       colorModes: COLOR, sizeModes: SIZE, focusModes: FOCUS, focus, isReturn, kpis, itemCard, zoneExtra, sidePanel, onSide,
       // anyone who has come back keeps a dashed coral ring for the rest of the month
       mark: (it, t) => returnedBy(it, t) ? RET : null,
-      // a thin ring around every crowd shows its mix of ways in, so the intakes stay visible all month
-      zoneRing: { field: 'channel', value: it => it.a.channel, cats: CH },
+      // a thin ring around every crowd shows the mix of one colour mode's values (setting:zone_ring: the ways in), so the intakes stay visible all month
+      zoneRing: (() => { const m = SET.zone_ring, f = (T('colormodes').find(c => c.mode === m) || {}).field; return { field: f, value: it => it.a[f], cats: catsOf(m) }; })(),
       captionAt: [24, 534],
       // beats in clock minutes (the clock decides where they fall); lanes: alternative wording for the swim-lane layout
-      beats: [
-        { t0: -60, t1: 4, text: 'Everyone starts at home, or in a nursing facility' },
-        { t0: 4, t1: 50, text: 'Five ways in. The ring around each crowd shows its mix of ways in', lanes: 'Five ways in, one row each: compare them stage by stage' },
-        { t0: 50, t1: 420, text: 'Triage sorts by acuity. Waits turn amber past target, red at twice it' },
-        { t0: 420, t1: 2400, text: 'Admissions board, then go up. Dots grow as cost accrues' },
-        { t0: 2400, t1: 4300, text: 'Early step-downs go to nursing facilities or home: hollow dots' },
-        { t0: 4300, t1: 14400, text: 'Some come back: coral loops, and a dashed ring that stays', focus: 'returns' },
-        { t0: 14400, t1: 43100, text: 'Days 10 to 30 run faster: the last returns, the last discharges' },
-        { t0: 43100, t1: 99999, text: 'Day 30: how each way in went' },
-      ],
-      defaults: { color: 'status', size: 'cost' },
-      footnote: `*In the ER, on the first-contact clock: a week of arrivals shares one clock, so ER counts stack seven days. The calendar clock shows the week as it happened. The thin ring around each crowd is its mix of ways in. A dashed coral ring marks anyone who has come back. Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYBase rules (episodes of care are stage C).`,
+      beats: BEATS.filter(b => b.clock === 'aligned').map(b => beat(b)),
+      defaults: { color: SET.default_color, size: SET.default_size },
+      footnote: say('footnote', { n: data.items.length }),
     };
   }
   root.TriageJourneys = { config, ZONES, GROUPS, endOf, weekGrids };
@@ -1187,6 +1565,10 @@ html,body{margin:0;background:#f6f5f2}
   window.FLOW = DotFlow.mount(document.getElementById('flow'), TriageJourneys.config(window.JOURNEYS));
   if (q.has('paused')) FLOW.pause();
   if (q.has('u')) FLOW.seek(+q.get('u'));
+  // the Objects button: the suite's own objects view, hosted (the viz's objects as the kernel admitted them)
+  SUITE_OBJVIEW.host({ rows: () => SUITE_OBJ.X.rows });
+  document.getElementById('objsn').textContent = SUITE_OBJ.X.order.length + ' objects';
+  document.getElementById('objs').onclick = () => SUITE_OBJVIEW.open('zone:door');
 </script>
 </body>
 </html>

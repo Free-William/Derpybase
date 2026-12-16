@@ -16,3 +16,4 @@ Ctrl+0,Back to the plain look and layout,anywhere,reset
 Ctrl+S,"Save this view in this browser, no questions asked",anywhere,qsave
 Ctrl+O,"Open your own data (a .csv, .tsv or .json file)",anywhere,owndata
 Double-click,A field chip goes on the shelf it fits best; a mark drills down one level,a field chip or a mark,
+Shift+D,Switch dataset from the list in the top bar,anywhere,dsswitch

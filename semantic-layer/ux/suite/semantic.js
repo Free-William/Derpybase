@@ -752,7 +752,7 @@
       (R.number_formats || []).forEach(function (fr) { var b = h('button', 'dview' + ((f.format || 'auto') === fr.id ? ' on' : ''), null, g); b.dataset.fmt = fr.id; h('b', null, fr.label, b); h('small', null, fmtWith(fr, sample) + ' · ' + fr.about, b); b.onclick = function () { setDefault(c.field, { format: fr.id === 'auto' ? '' : fr.id }, F.label(f) + ' now reads like ' + fmtWith(fr, sample)); }; });
     },
     aggdef: function (c) {
-      var f = fld(c.field), rows = S.D[dsId()], cc = card('Default aggregation of ' + F.label(f), 'How it adds up when rows meet in one mark. Over all ' + rows.length + ' rows:'), g = h('div', 'dviews', null, cc);
+      var f = fld(c.field), rows = S.D[dsId()], cc = card('Default aggregation of ' + F.label(f), 'The model default: how it adds up when rows meet in one mark, in every view that has no choice of its own (a view sets its own with Add up differently in this view). Over all ' + rows.length + ' rows:'), g = h('div', 'dviews', null, cc);
       (R.aggregations || []).forEach(function (a) { var b = h('button', 'dview' + (f.agg === a.id ? ' on' : ''), null, g); b.dataset.agg = a.id; h('b', null, a.label, b); h('small', null, S.fmt(aggFn(a.id)(rows.map(function (r) { return nz(r[c.field]); }))) + ' · ' + a.about, b); b.onclick = function () { setDefault(c.field, { agg: a.id }, F.label(f) + ' now adds up by ' + a.label.toLowerCase()); }; });
     },
     meaning: function (c) {
@@ -844,7 +844,7 @@
     var q = document.createElement('input'); q.className = 'fsearch'; q.placeholder = 'Find a field: name, meaning or synonym'; q.value = SEM.q; q.setAttribute('aria-label', 'Find a field');
     fl.insertBefore(q, fl.children[1] || null);
     function filt() {
-      var s = q.value.trim().toLowerCase(); SEM.q = q.value;
+      var s = q.value.trim().toLowerCase(); SEM.q = q.value; if (window.SUITE_FPANE) SUITE_FPANE.filter(s);   /* fieldspane.js filters over every field, drawn or not; the rest (related tables) is hidden below */
       [].slice.call(fl.querySelectorAll('.chip')).forEach(function (c) { var f = S.fieldOf(d, c.dataset.field) || {}; c.hidden = !!s && (F.label(f) + ' ' + f.field + ' ' + (f.about || '') + ' ' + (f.synonyms || '')).toLowerCase().indexOf(s) < 0; });
       [].slice.call(fl.querySelectorAll(':scope > .fgroup')).forEach(function (g) { var n = g.nextElementSibling, any = false; while (n && n.classList.contains('chip')) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !!s && !any; });
     }

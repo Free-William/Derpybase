@@ -125,3 +125,4 @@ obj_route,needs an editable line path
 obj_bends,needs a path with editable bends
 obj_manual,needs a hand-drawn flow with editable ends
 obj_crossing,needs an editable straight or right-angle line crossing another line
+viewmeasure,needs a measure on the view

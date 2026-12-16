@@ -7,13 +7,31 @@
   var $ = function (q) { return document.querySelector(q); }, NS = 'http://www.w3.org/2000/svg';
   var D = DS.state, on = DS.on;
   function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-  function sync() { var d = D(); if (d.sheets[d.active]) d.sheets[d.active] = { viz: st.viz, enc: JSON.parse(JSON.stringify(st.enc)) }; }
-  function ttl(sh) { var v = S.byId('viz', sh.viz) || {}; return S.byId('datasets', st.ds).title + ' · ' + (v.title || sh.viz); }
-  /* every sheet in order: its title and the svg it is drawn in (the active sheet is the big #view) */
+  var sync = DS.sync;   /* dash.js: the active sheet's record = { ds, viz, enc, agg } */
+  function ttl(sh, i) { var v = S.byId('viz', sh.viz) || {}; return (S.byId('datasets', DS.sdsOf(sh, i)) || {}).title + ' · ' + (v.title || sh.viz); }
+  /* r3: every sheet in order, each drawn fresh at slide shape (16:9, SLIDE_W x SLIDE_H) in a hidden holder with room on the right for end labels, so a
+     picture of a sheet is the same whatever size the screen tile was. Its title and the svg it is drawn in. The holder is cleared on each call. */
+  var SLIDE_W = 1280, SLIDE_H = 720;
+  function holder() { var x = $('#exporthost'); if (!x) { x = h('div', null, null, document.body); x.id = 'exporthost'; x.setAttribute('aria-hidden', 'true'); } x.innerHTML = ''; return x; }
+  function slideSvg(host, sh, i) {
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'still sheet'); host.appendChild(svg);
+    var opt = { W: SLIDE_W, H: SLIDE_H }, tries = 0;
+    for (;;) {   /* draw, measure every text with getBBox, and widen the margin that clips (end labels on the right, axis labels on the left) until none does */
+      DS.drawSheet(svg, sh, i, opt); var worst = { r: 0, l: 0 };
+      [].slice.call(svg.querySelectorAll('text')).forEach(function (t) { var b; try { b = t.getBBox(); } catch (e) { return; } worst.r = Math.max(worst.r, b.x + b.width - SLIDE_W); worst.l = Math.max(worst.l, -b.x); });
+      if ((worst.r <= 0 && worst.l <= 0) || ++tries > 3) break;
+      if (worst.r > 0) opt.Rm = Math.min(170, Math.ceil((opt.Rm != null ? opt.Rm : 28) + worst.r + 10)); if (worst.l > 0) opt.L = Math.min(190, Math.ceil((opt.L != null ? opt.L : 64) + worst.l + 6));
+    }
+    [].slice.call(svg.querySelectorAll('text')).forEach(function (t) {   /* a label too long even for the widest margin is cut with an ellipsis, never clipped by the edge */
+      var b; try { b = t.getBBox(); } catch (e) { return; } if (b.x + b.width <= SLIDE_W) return;
+      var full = t.textContent; t.setAttribute('data-full', full); for (var n = full.length - 1; n > 3; n--) { t.textContent = full.slice(0, n) + '\u2026'; if (t.getBBox().x + t.getBBox().width <= SLIDE_W - 2) break; }
+    });
+    return svg;
+  }
   function sheets() {
-    if (!on()) return [{ i: 0, title: ttl({ viz: st.viz }), svg: $('#view') }];
-    sync(); var d = D();
-    return d.sheets.map(function (sh, i) { return { i: i, title: ttl(sh), svg: i === d.active ? $('#view') : $('#tiles .tile[data-i="' + i + '"] svg') }; }).filter(function (x) { return x.svg; });
+    var host = holder(), list;
+    if (!on()) list = [{ i: 0, sh: DS.cur(), ix: -1 }]; else { sync(); list = D().sheets.map(function (sh, i) { return { i: i, sh: sh, ix: i }; }); }
+    return list.map(function (x) { return { i: x.i, title: ttl(x.sh, x.ix < 0 ? null : x.ix), svg: slideSvg(host, x.sh, x.ix) }; });
   }
 
   /* ---- pictures: a styled clone of an svg (views.js), drawn on a canvas ---- */
@@ -26,7 +44,7 @@
   function svgPng(svg, k) { var c = SUITE_VIEWS.styled(svg), vb = svg.viewBox.baseVal; return raster(new XMLSerializer().serializeToString(c), vb.width, vb.height, k || 2); }
   /* all sheets in one picture: a grid of cells, each sheet scaled to the cell's width, its title above it */
   function composite() {
-    var list = sheets(), n = list.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : 3, CW = 640, PAD = 12, HEAD = 26, ink = getComputedStyle(document.body).color, bg = getComputedStyle(document.body).backgroundColor;
+    var list = sheets(), n = list.length, cols = n <= 1 ? 1 : n <= 4 ? 2 : 3, CW = 960, PAD = 12, HEAD = 26, ink = getComputedStyle(document.body).color, bg = getComputedStyle(document.body).backgroundColor;
     var cells = list.map(function (x) { var vb = x.svg.viewBox.baseVal; return { x: x, h: Math.round(CW * (vb.height || 500) / (vb.width || 800)) }; }), y = PAD, rows = [];
     for (var r = 0; r < cells.length; r += cols) { var row = cells.slice(r, r + cols), rh = Math.max.apply(null, row.map(function (c) { return c.h; })) + HEAD; row.forEach(function (c, j) { c.px = PAD + j * (CW + PAD); c.py = y; }); y += rh + PAD; }
     var W = PAD + cols * (CW + PAD) - (cells.length < cols ? (cols - cells.length) * (CW + PAD) : 0), H = y;
@@ -54,11 +72,16 @@
   function showSlide(i) {
     var d = D(); sync(); var n = d.sheets.length; i = Math.max(0, Math.min(n - 1, i)); pres.i = i;
     var sh = d.sheets[i], svg = pres.svg; svg.removeAttribute('class');
-    var saved = S.D[st.ds]; S.D[st.ds] = FL.apply(saved, st.filters.filter(function (f) { return f.length !== 2; }).concat(DS.extra(i)));
-    try { S.render(svg, st.ds, sh.viz, sh.enc, { look: st.look, year: st.year, filters: st.filters.filter(function (f) { return f.length === 2; }), sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts() }); } finally { S.D[st.ds] = saved; }
-    svg.classList.add('still'); pres.t.textContent = ttl(sh); pres.n.textContent = (i + 1) + ' of ' + n; pres.prev.disabled = i === 0; pres.next.disabled = i === n - 1;
+    DS.drawSheet(svg, sh, i);
+    svg.classList.add('still'); pres.t.textContent = ttl(sh, i); pres.n.textContent = (i + 1) + ' of ' + n; pres.prev.disabled = i === 0; pres.next.disabled = i === n - 1;
   }
-  function endPresent() { if (!pres) return; pres.ov.remove(); pres = null; document.body.classList.remove('presenting'); }
+  /* r3: Present asks the browser for the real full screen (the Fullscreen API) and falls back to filling the window where it is refused or missing; Esc leaves either way */
+  function endPresent() {
+    if (!pres) return; var ov = pres.ov, was = pres.full; pres = null; ov.remove(); document.body.classList.remove('presenting');
+    if (was && document.fullscreenElement && document.exitFullscreen) { try { var q = document.exitFullscreen(); if (q && q.catch) q.catch(function () { }); } catch (e) { } }
+  }
+  document.addEventListener('fullscreenchange', function () { if (!pres) return; if (document.fullscreenElement === pres.ov) { pres.full = true; showSlide(pres.i); } else if (pres.full) endPresent(); });   /* leaving the full screen (Esc, the browser's own exit) ends the show */
+  window.addEventListener('resize', function () { if (pres) showSlide(pres.i); });
   DO.dashpresent = function () {
     if (pres) return; var d = D(); sync();
     var ov = h('div', null, null, document.body); ov.id = 'present'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Presenting the dashboard');
@@ -68,6 +91,7 @@
     pres = { ov: ov, svg: svg, t: t, n: n, prev: prev, next: next, i: d.active }; document.body.classList.add('presenting');
     prev.onclick = function () { showSlide(pres.i - 1); }; next.onclick = function () { showSlide(pres.i + 1); }; x.onclick = endPresent;
     showSlide(d.active); next.focus();
+    try { var rq = ov.requestFullscreen && ov.requestFullscreen(); if (rq && rq.then) rq.then(function () { if (pres) { pres.full = true; showSlide(pres.i); } }, function () { pres && (pres.full = false); }); } catch (e) { }   /* refused: the window-filling overlay stays */
   };
   document.addEventListener('keydown', function (e) {
     if (!pres) return; var k = e.key, hit = true;
@@ -140,5 +164,5 @@
     });
   }
   var prevAfter = DS.afterPaint; DS.afterPaint = function () { prevAfter(); decorate(); };
-  window.SUITE_DASHPLUS = { composite: composite, pptxBytes: pptxBytes, sheets: sheets, move: move, present: function () { return pres; } };
+  window.SUITE_DASHPLUS = { composite: composite, pptxBytes: pptxBytes, sheets: sheets, move: move, present: function () { return pres; }, endPresent: endPresent };
 })();

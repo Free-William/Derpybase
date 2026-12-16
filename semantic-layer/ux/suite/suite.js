@@ -368,14 +368,14 @@
     if (tf) { var ts = times(all, tf); yr = opts.year != null && ts.indexOf(opts.year) >= 0 ? opts.year : ts[ts.length - 1]; rows = rows.filter(function (r) { return r[tf] === yr; }); }
     var mini = !!opts.mini, look = opts.look || 'desk';
     var clean = {}; for (var q in enc) if (enc[q] !== '-') clean[q] = enc[q];
-    var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: pd != null ? pd : mini ? 6 : 64, Rm: pd != null ? pd : mini ? 6 : 28, T: pd != null ? pd : mini ? 6 : 56, B: pd != null ? pd : mini ? 6 : 40,
-      sort: opts.sort, cat: (opts.view && opts.view.cat) || palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { return fieldOf(ds, f) || {}; },
+    var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: opts.L != null ? opts.L : pd != null ? pd : mini ? 6 : 64, Rm: opts.Rm != null ? opts.Rm : pd != null ? pd : mini ? 6 : 28,   /* opts.L and opts.Rm: exports widen the margins until no label clips */ T: pd != null ? pd : mini ? 6 : 56, B: pd != null ? pd : mini ? 6 : 40,
+      sort: opts.sort, cat: (opts.view && opts.view.cat) || palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { var o = fieldOf(ds, f) || {}, a = opts.agg && opts.agg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? Object.assign({}, o, { agg: a }) : o; },   /* r3: opts.agg is this view's own aggregation per measure; the model's default (field.agg) is the fallback */
       ff: function (f) { var own = hooks.fmtOf && f && hooks.fmtOf(ds, f); return own ? function (v) { var q = typeof v === 'number' && window.SUITE_FMT ? window.SUITE_FMT(v) : null; return q != null ? q : own(v); } : fmt; } };   /* a table calculation or the person's chosen format (views.js) wins over the measure's own (semantic.js) */
     c.fy = c.ff(clean.y); c.fxx = (hooks.fmtOf && clean.x && hooks.fmtOf(ds, clean.x)) || fmt0;   /* each measure's own number format (rows/field_meta.csv), else the person's format (views.js); x ticks stay plain */
     if (opts.view) for (var vk in opts.view) if (vk !== 'cat') c[vk] = opts.view[vk];   /* views.js: calc, axis, xt (crosstab options) */
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
-    draw[vizId](g, c);
+    var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
     /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
     var cap = (R.rules.filter(function (x) { return x.rule === 'animate_max_marks'; })[0] || {}).value;
     svg.classList.toggle('still', mini || c.k > (cap ? +cap : 400));
@@ -387,5 +387,7 @@
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; }).concat(fields.map(function (f) { return Object.assign({ dataset: id, about: '', unit: '', synthetic: '0', source_field: '' }, f); }));
     R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.datasets.push({ id: id, title: title, kind: 'view', hidden: '1', best_for: '' }); D[id] = rows;
   }
-  window.SUITE = { draw: draw, kit: { agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  /* how a measure adds up in the view on screen: the view's own choice, else the model's default (r3) */
+  var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
+  window.SUITE = { aggOf: aggOf, draw: draw, kit: { agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

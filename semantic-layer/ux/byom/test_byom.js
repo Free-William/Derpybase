@@ -107,16 +107,16 @@ const GOOD = {title: 'Where the money goes', tiles: [
     {title: 'Unbuilt', rows: ['payer'], vals: [await p.evaluate(() => FIELDS.find(f => f.role === 'measure' && f.status === 'not_built').id)], viz: 'bars', why: 'x'},
     {title: 'Odd chart, no reason', rows: ['payer'], vals: ['paid'], viz: 'radar'},
     {title: 'Avoided pair', rows: ['provider'], vals: ['pmpm'], viz: 'bars', why: 'x'},
-    {title: 'Too many', rows: ['payer'], vals: ['paid', 'pmpm', 'mm_any', 'claim_events', 'happiness'], viz: 'table', why: 'x'},
+    {title: 'Too many, top 3', rows: ['payer'], vals: ['paid', 'pmpm', 'mm_any', 'claim_events', 'happiness'], viz: 'table', why: 'x', topN: 9},
   ]};
   p.reply = r => r.fulfill(oa('Sure! Here is the plan:\n```json\n' + JSON.stringify(BAD) + '\n```'));
   await p.evaluate(() => { state.dash = []; });
   await askFor(p, 'mixed bag');
   const t4 = await titles(p), l4 = await logText(p);
   check('good tile beside bad ones builds', t4.length === 1 && t4[0] === 'Fine one', t4);
-  for (const g of ['reach', 'role', 'built', 'choice', 'size', 'reason', 'pairs']) check('gate ' + g + ' holds its tile', l4.includes(`Held by the ${g} gate`), g);
+  for (const g of ['reach', 'role', 'built', 'choice', 'size', 'reason', 'pairs', 'claims']) check('gate ' + g + ' holds its tile', l4.includes(`Held by the ${g} gate`), g);
   check('fenced JSON with prose read', /Planned by/.test(l4));
-  check('every gate row is exercised', await p.evaluate(() => BYOM.rows.gates.map(g => g.gate).sort().join()) === 'built,choice,pairs,reach,reason,role,shape,size');
+  check('every gate row is exercised', await p.evaluate(() => BYOM.rows.gates.map(g => g.gate).sort().join()) === 'built,choice,claims,pairs,reach,reason,role,shape,size');
   check('pairs gate quotes the dictionary reason', /attribution rule/.test(l4));
   check('prompt carries the avoid pairs', /- pmpm by provider: /.test(sys));
   const unit = await p.evaluate(() => [BYOM.check(null).held[0].gate, BYOM.check({tiles: 'no'}).held[0].gate, BYOM.check([]).held[0].gate, BYOM.check({title: 't', tiles: Array(7).fill({title: 'a', vals: ['paid'], viz: 'table', why: 'w'})}).held[0].gate]);
@@ -328,6 +328,28 @@ const GOOD = {title: 'Where the money goes', tiles: [
   { const req = await p.evaluate(() => window.__wlReq);
     check('ready: system prompt from the contract rows, thinking off', /Reply with ONE JSON object/.test(req.messages[0].content) && req.extra_body.enable_thinking === false && req.temperature === 0); }
   check('ready: nothing is fetched once the model is in the tab', p.calls.length === callsBefore && p.calls.filter(c => /esm\.run/.test(c.url)).length === 1, p.calls.map(c => c.url));
+  await ctx.close();
+
+  // 11c. what the live browser-model run on BEAST found (12-16): plain synonyms, and titles that promise what the tile won't show
+  ({ctx, p} = await fresh());
+  { const r = await p.evaluate(() => {
+      const t = (title, x) => Object.assign({title, rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'A reason.'}, x || {});
+      const one = tile => BYOM.check({title: 'x', tiles: [tile]});
+      const a = one(t('Cost by payer', {viz: 'bar'})), b = one(t('Cost by payer', {viz: 'Column'})), c = one(t('Cost by payer', {viz: 'scatter'}));
+      const d = one(t('Top 5 payers by cost')), e = one(t('Payers, sorted descending')), f = one(t('Top 5 payers by cost', {topN: 12}));
+      const g = one(t('Top 5 payers by cost', {topN: 5})), h = one(t('Cost by payer, sorted ascending', {sort: 'descending'}));
+      return {a: [a.plan.tiles[0] && a.plan.tiles[0].viz, a.plan.moved.join()], b: b.plan.tiles[0] && b.plan.tiles[0].viz, c: c.held.map(x => x.gate),
+              d: [d.plan.tiles[0].topN, d.plan.moved.join()], e: e.plan.tiles[0].sort, f: [f.plan.tiles.length, f.held.map(x => x.gate), f.held.map(x => x.say).join()],
+              g: [g.plan.tiles[0].topN, g.held.length], h: h.held.map(x => x.gate)};
+    });
+    check('alias: "bar" is read as bars, and the log says so', r.a[0] === 'bars' && /read viz “bar” as “bars”/.test(r.a[1]), r.a);
+    check('alias: case-insensitive ("Column" is bars)', r.b === 'bars', r.b);
+    check('alias: an unknown chart is still held', r.c.join() === 'choice', r.c);
+    check('claims: "Top 5" with no topN becomes topN 5, and the log says so', r.d[0] === 5 && /title says “Top 5”/.test(r.d[1]), r.d);
+    check('claims: "sorted descending" with no sort becomes desc', r.e === 'desc', r.e);
+    check('claims: "Top 5" with topN 12 is held by the claims gate', r.f[0] === 0 && r.f[1].join() === 'claims' && /says one thing in its title/.test(r.f[2]), r.f);
+    check('claims: a title that matches its settings passes untouched', r.g[0] === 5 && r.g[1] === 0, r.g);
+    check('claims: "ascending" with sort "descending" (read as desc) is held', r.h.join() === 'claims', r.h); }
   await ctx.close();
 
   // 12. reduced motion: no pop-in, no sweep

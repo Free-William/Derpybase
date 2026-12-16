@@ -23,7 +23,9 @@
     } catch (e) { }
     return rows;
   }
-  function index() { return O.Index(O.X.rows.concat(live()), O.X); }
+  /* a page can hand over its own live rows (Groovy's studio gives the song as it stands, edits included) */
+  var HOST = null;
+  function index() { return HOST && HOST.rows ? O.Index(HOST.rows(), O.X) : O.Index(O.X.rows.concat(live()), O.X); }
 
   /* one object's little graph: rings for its containers, dots for its contents, lines out and in, its kind chain */
   function tiny(I, e, w, hgt, big) {
@@ -58,7 +60,7 @@
 
   function open(pick) {
     var old = document.getElementById('objdlg'); if (old) old.remove();
-    var I = index(), ov = h('div', 'dlg', null, document.body); ov.id = 'objdlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Every object');
+    var I = index(), ov = h('div', 'dlg' + (HOST ? ' hosted' : ''), null, document.body); ov.id = 'objdlg'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Every object');
     var box = h('div', 'dbox wide objbox', null, ov), hd = h('div', 'dhd', null, box);
     var rc = O.receipt || {};
     h('b', null, 'Every object, one foundation', hd);
@@ -82,7 +84,7 @@
     O.X.order.filter(function (k) { return k.indexOf('kind:') === 0 && !O.parents(k).length && (count[k] || O.children(k).length); }).forEach(function (k) { kindNode(k, side, 0); });
     function list() {
       var q = state.q.toLowerCase(), ds = A() ? 'dataset:' + A().st.ds : '';
-      var mine = function (e) { return e === ds || O.chain(e, I).indexOf(ds) >= 0 ? 0 : e.indexOf('canvas:') === 0 || O.chain(e, I).indexOf('canvas:view') >= 0 ? 1 : 2; };   /* this dataset's objects first, then the page's, then the rest */
+      var mine = function (e) { return e === ds || O.chain(e, I).indexOf(ds) >= 0 ? 0 : e.indexOf('canvas:') === 0 || O.chain(e, I).indexOf('canvas:view') >= 0 ? 1 : /^(kind|term|rel|spinoff|recipe|pack):/.test(e) ? 3 : 2; };   /* the pack's own machinery (kinds, dictionary, spin-offs) last */   /* this dataset's objects first, then the page's, then the rest */
       return I.order.slice().sort(function (a, b) { return mine(a) - mine(b); }).filter(function (e) {
         if (state.kind) { var k = O.kindOf(e); if (k !== state.kind && O.ancestors(k).indexOf(state.kind) < 0) return false; }
         return !q || e.toLowerCase().indexOf(q) >= 0 || String(O.label(e)).toLowerCase().indexOf(q) >= 0 || O.kindOf(e).indexOf(q) >= 0;
@@ -158,10 +160,11 @@
     return { ov: ov, show: show, close: close };
   }
 
+  var tries = 0;
   function wire() {
-    if (!window.SUITE_ACTIONS) return setTimeout(wire, 50);
+    if (!window.SUITE_ACTIONS) return ++tries < 100 && setTimeout(wire, 50);   /* only the suite has actions; elsewhere stop asking after 5 s */
     SUITE_ACTIONS.DO.objects = function (c) { var f = c && c.field && A() ? O.resolver(O.X)(A().st.ds, c.field) : null; return open(f); };
   }
   wire();
-  window.SUITE_OBJVIEW = { open: open, tiny: tiny, index: index };
+  window.SUITE_OBJVIEW = { open: open, tiny: tiny, index: index, host: function (o) { HOST = o; } };
 })();

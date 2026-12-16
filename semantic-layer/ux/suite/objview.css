@@ -1,0 +1,40 @@
+/* The objects view (objview.js): every object, its little graph and its named connections. Shared by the suite and
+   by any page that holds objects of the same shape (Groovy's studio). A page that has none of the suite's look sets
+   #objdlg.hosted, which maps its own colours in and brings the dialog basics. */
+#objdlg.hosted{--bg:var(--f-bg,#fff);--ink:var(--f-ink,#1d2330);--sub:var(--f-muted,#5b6474);--card:var(--f-panel,#fff);--line:var(--f-line,#d9dbe1);--acc:var(--f-accent,#2a5bd7);--acc2:var(--f-accent2,#c2410c);--r:10px;
+  position:fixed;inset:0;z-index:900;background:rgba(10,14,30,.35);display:flex;align-items:center;justify-content:center;font:13px system-ui,sans-serif;color:var(--ink)}
+#objdlg.hosted .dbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 60px rgba(0,0,0,.3)}
+#objdlg.hosted .dhd{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}#objdlg.hosted .dhd b{flex:1}
+#objdlg.hosted .fx{border:0;background:none;color:var(--sub);cursor:pointer;width:24px;height:24px;border-radius:50%}#objdlg.hosted .fx:hover,#objdlg.hosted .fx:focus{background:var(--acc);color:var(--bg)}
+#objdlg.hosted .dtable{border-collapse:collapse;width:100%}#objdlg.hosted .dtable td{border-bottom:1px solid var(--line)}
+#objdlg.hosted .omore,#objdlg.hosted .ofind{font:inherit}
+.dbox.objbox{width:96vw;max-width:1500px;height:90vh;display:flex;flex-direction:column}
+.objbox .osub{color:var(--sub);font-weight:400}
+.obody{display:grid;grid-template-columns:190px 1fr 380px;gap:10px;flex:1;min-height:0;padding:8px}
+.okinds{overflow:auto;border-right:1px solid var(--line);padding-right:6px}
+.okind{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:3px 6px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}
+.okind.on,.okind:hover{background:var(--acc);color:#fff}
+.okind small{color:var(--sub)}.okind.on small{color:#fff}
+.omain{display:flex;flex-direction:column;min-height:0}
+.ofind{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:auto;flex:1;align-content:start}
+.ocard{display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px;cursor:pointer;font:inherit;text-align:left}
+.ocard:hover,.ocard:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 2px var(--acc)}
+.otop{display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden}
+.og{display:inline-block;min-width:18px;text-align:center;color:var(--acc)}.og.big{font-size:22px}
+.ochain,.oorig{font-size:10px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otiny .oring{fill:none;stroke:var(--sub);stroke-opacity:.5;stroke-dasharray:2 2}
+.otiny .oringt{font-size:9px;fill:var(--sub)}
+.otiny .oedge{stroke-width:1;opacity:.75}.otiny .oedge.in{stroke-dasharray:1 2}
+.otiny .ome{fill:var(--acc)}.otiny .omeg{font-size:9px;fill:#fff}
+.otiny .odown{fill:var(--acc2)}.otiny .oet{font-size:9px;fill:var(--ink)}
+.odetail{overflow:auto;border-left:1px solid var(--line);padding-left:8px;font-size:12px}
+.odetail .odh{display:flex;gap:8px;align-items:center;font-size:15px}
+.odetail code{font-size:11px;color:var(--sub)}
+.odetail h4{margin:10px 0 4px;font-size:12px}
+.orows td{padding:2px 4px;vertical-align:top}.orows .oo{font-size:10px;color:var(--sub)}.orows .a-proposed{color:var(--acc2)}
+.ogo{cursor:pointer;color:var(--acc);text-decoration:underline dotted}
+.olinks{display:flex;flex-wrap:wrap;gap:4px 10px}
+.oconn{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.oconnb{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}.oconnb:hover{border-color:var(--acc)}.oconnb.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}.otrail{font-size:11px;color:var(--sub);margin:2px 0}.otrail .here{font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.oconnb{transition:none}}
+.omore{margin-top:6px;align-self:center}

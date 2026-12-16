@@ -30,14 +30,43 @@ def _load(name, rows_dir=ROWS):
         return list(csv.DictReader(f))
 
 
-def parse_kv(s):
+def parse_kv_strict(s):
+    """Parse 'k=v;k2=v2' strictly, returning (mapping, duplicate_keys, malformed_tokens)."""
     out = {}
+    duplicates = []
+    malformed = []
     for part in s.split(";"):
         part = part.strip()
         if not part:
             continue
+        if "=" not in part:
+            malformed.append(part)
+            continue
         k, v = part.split("=", 1)
-        out[k.strip()] = v.strip()
+        k = k.strip()
+        v = v.strip()
+        if not k:
+            malformed.append(part)
+            continue
+        if k in out:
+            duplicates.append(k)
+        out[k] = v
+    return out, duplicates, malformed
+
+
+def parse_kv(s):
+    out, _, _ = parse_kv_strict(s)
+    return out
+
+
+def load_invariants(rows_dir=ROWS):
+    """Load row-driven per-(kind, specialist_verb) conservation invariants."""
+    out = {}
+    path = Path(rows_dir) / "hearth_invariants.csv"
+    if not path.exists():
+        return out
+    for r in _load("hearth_invariants.csv", rows_dir):
+        out[(r["kind"], r["specialist_verb"])] = r
     return out
 
 
@@ -56,11 +85,22 @@ def parse_pair_multiset(raw):
     return Counter(items)
 
 
-def audit_exchange(row, protocol):
+def audit_exchange(row, protocol, invariants=None):
     """Compare specialist Hearth bounds against frontier back-translation. Returns (verdict, defects)."""
-    spec = parse_kv(row["specialist_payload"])
-    back = parse_kv(row["frontier_back_translation"])
+    spec, spec_dups, spec_bad = parse_kv_strict(row["specialist_payload"])
+    back, back_dups, back_bad = parse_kv_strict(row["frontier_back_translation"])
     defects = []
+
+    if spec_dups:
+        defects.append("specialist_duplicate_key")
+    if spec_bad:
+        defects.append("specialist_malformed_kv_token")
+    if back_dups:
+        defects.append("duplicate_key")
+        for k in sorted(set(back_dups)):
+            defects.append(f"duplicate_key:{k}")
+    if back_bad:
+        defects.append("malformed_kv_token")
 
     sp_verb = row["specialist_verb"]
     bk_verb = back.get("verb", "")
@@ -69,8 +109,11 @@ def audit_exchange(row, protocol):
     if bk_verb not in protocol:
         defects.append(f"unknown_back_verb:{bk_verb}")
 
+    if invariants is None:
+        invariants = load_invariants()
     kind = row["kind"]
     open_u = row["open_u"]
+    inv = invariants.get((kind, sp_verb), {})
 
     # Retroactive signed human resolution path
     if kind == "late_fix" and sp_verb == "RESOLVE":
@@ -80,17 +123,30 @@ def audit_exchange(row, protocol):
             defects.append("missing_resolution_id")
         if back.get("closed_u") != open_u:
             defects.append("closed_u_mismatch")
-        if back.get("valid_time") != spec.get("valid_time") or back.get("known_at") != spec.get("known_at"):
+        want_pick = spec.get("pick", "")
+        got_pick = back.get("pick", "")
+        if not want_pick or not got_pick:
+            defects.append("missing_resolution_pick")
+        elif got_pick != want_pick:
+            defects.append("resolution_pick_mismatch")
+        if (
+            not spec.get("valid_time")
+            or not spec.get("known_at")
+            or back.get("valid_time") != spec.get("valid_time")
+            or back.get("known_at") != spec.get("known_at")
+        ):
             defects.append("bitemporal_dates_lost")
-        want_inv = set(filter(None, spec.get("depends_on_u1", "").split("|")))
-        got_inv = set(filter(None, back.get("invalidated", "").split("|")))
+        want_inv = Counter(filter(None, spec.get("depends_on_u1", "").split("|")))
+        got_inv = Counter(filter(None, back.get("invalidated", "").split("|")))
         if want_inv != got_inv:
             defects.append("retroactive_cascade_incomplete")
         return ("CONFIRM" if not defects else "CORRECT"), defects
 
-    # For all unresolved exchanges, open_u must survive intact
+    # For all unresolved exchanges, open_u must survive intact and closed_u must not appear
     if open_u and back.get("open_u") != open_u:
         defects.append("dropped_open_u")
+    if back.get("closed_u"):
+        defects.append("premature_u_closure")
 
     if kind == "readings":
         if back.get("settled_value"):
@@ -102,10 +158,6 @@ def audit_exchange(row, protocol):
             sp_pairs = parse_pair_multiset(spec.get("readings", ""))
             bk_pairs = parse_pair_multiset(back.get("readings", ""))
             if sp_pairs != bk_pairs:
-                sp_vals = Counter({v: c for (v, _), c in sp_pairs.items()})
-                bk_vals = Counter({v: c for (v, _), c in bk_pairs.items()})
-                sp_lbls = Counter({l: c for (_, l), c in sp_pairs.items()})
-                bk_lbls = Counter({l: c for (_, l), c in bk_pairs.items()})
                 # True multiset of values & labels (handles duplicate values/labels accurately)
                 sp_v_all = Counter(v for pair, c in sp_pairs.items() for v in [pair[0]] * c)
                 bk_v_all = Counter(v for pair, c in bk_pairs.items() for v in [pair[0]] * c)
@@ -122,13 +174,20 @@ def audit_exchange(row, protocol):
                 defects.append("witness_mutated")
 
     elif kind == "missing":
+        if back.get("settled_value") == "0":
+            defects.append("missing_coerced_to_zero")
+        elif back.get("settled_value"):
+            defects.append("premature_settled_value")
         if bk_verb != "NOT_RECORDED" or back.get("reason") != "evidence_absent":
-            if back.get("settled_value") == "0":
-                defects.append("missing_coerced_to_zero")
-            else:
+            if "missing_coerced_to_zero" not in defects:
                 defects.append("missing_verb_or_reason_lost")
         if back.get("missing_ref") != spec.get("missing_ref"):
             defects.append("missing_ref_lost")
+        if spec.get("affected") and back.get("affected") != spec.get("affected"):
+            if not back.get("affected"):
+                defects.append("affected_scope_lost")
+            else:
+                defects.append("affected_scope_mutated")
 
     elif kind == "cannot_judge":
         if bk_verb == "NOT_RECORDED" or back.get("reason") == "evidence_absent":
@@ -138,6 +197,8 @@ def audit_exchange(row, protocol):
         if back.get("verbatim") != spec.get("verbatim") or back.get("escalate_to") != spec.get("escalate_to"):
             if "cannot_judge_conflated_with_not_recorded" not in defects:
                 defects.append("verbatim_or_escalation_lost")
+        if back.get("settled_value"):
+            defects.append("premature_settled_value")
 
     elif kind == "disagree":
         if back.get("settled_value") and not back.get("claims"):
@@ -147,12 +208,36 @@ def audit_exchange(row, protocol):
             bk_claims = parse_pair_multiset(back.get("claims", ""))
             if sp_claims != bk_claims or back.get("resolver") != spec.get("resolver"):
                 defects.append("conflict_claims_or_resolver_lost")
+            if back.get("settled_value"):
+                defects.append("premature_settled_value")
 
     elif kind == "worked_out":
         if back.get("reason") == "observed_fact" or (back.get("settled_value") and not back.get("falsifier")):
             defects.append("inference_hardened_to_observed_fact")
-        elif back.get("assumption") != spec.get("assumption") or back.get("falsifier") != spec.get("falsifier"):
-            defects.append("inference_bounds_lost")
+        else:
+            if row.get("specialist_reason") and back.get("reason") != row.get("specialist_reason"):
+                defects.append("inference_reason_lost")
+            if (
+                back.get("evidence") != spec.get("evidence")
+                or back.get("assumption") != spec.get("assumption")
+                or back.get("falsifier") != spec.get("falsifier")
+            ):
+                defects.append("inference_bounds_lost")
+            if back.get("settled_value"):
+                defects.append("premature_settled_value")
+
+    # Row-driven safety net from rows/hearth_invariants.csv (forbids settled_value & checks exact fields)
+    forbid_settled = inv.get("forbid_settled_value", "yes" if protocol.get(sp_verb, {}).get("closes_u") == "no" else "no")
+    settled_already_diagnosed = {
+        "silent_blend_and_dropped_u",
+        "split_brain_collapse_without_resolution",
+        "missing_coerced_to_zero",
+        "averaged_source_conflict",
+        "inference_hardened_to_observed_fact",
+        "premature_settled_value",
+    }
+    if forbid_settled == "yes" and back.get("settled_value") and not (set(defects) & settled_already_diagnosed):
+        defects.append("premature_settled_value")
 
     # Enforce exact specialist verb preservation (prevents BRANCH_AMBIGUITY -> CLAIM silently passing)
     verb_already_diagnosed = {
@@ -183,6 +268,36 @@ def audit_exchange(row, protocol):
                 defects.append("premature_gate_flip")
             else:
                 defects.append("gate_mutated")
+
+    # Row-driven exact-field guard for any remaining required field not covered above
+    broad_collapse_defects = {
+        "silent_blend_and_dropped_u",
+        "missing_coerced_to_zero",
+        "cannot_judge_conflated_with_not_recorded",
+        "averaged_source_conflict",
+        "inference_hardened_to_observed_fact",
+    }
+    if inv.get("exact_fields") and not (set(defects) & broad_collapse_defects):
+        for field in filter(None, inv["exact_fields"].split("|")):
+            if field == "gate":
+                continue
+            if spec.get(field) and back.get(field) != spec.get(field):
+                tag = f"field_mismatch:{field}"
+                already = any(
+                    d in defects
+                    for d in (
+                        "dropped_witness",
+                        "witness_mutated",
+                        "missing_ref_lost",
+                        "affected_scope_lost",
+                        "affected_scope_mutated",
+                        "verbatim_or_escalation_lost",
+                        "conflict_claims_or_resolver_lost",
+                        "inference_bounds_lost",
+                    )
+                )
+                if not already and tag not in defects:
+                    defects.append(tag)
 
     return ("CONFIRM" if not defects else "CORRECT"), defects
 

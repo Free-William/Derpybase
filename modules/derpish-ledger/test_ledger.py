@@ -48,7 +48,7 @@ class TestDerpishLedger(unittest.TestCase):
 
     def test_hearth_gate_and_retroactive_cascade(self):
         h = hearth_gate.evaluate_hearth()
-        self.assertEqual(len(h), 16)
+        self.assertEqual(len(h), 26)
         for row in h:
             self.assertTrue(row["ok"], f"Hearth check failed on {row}")
 
@@ -214,6 +214,109 @@ class TestDerpishLedger(unittest.TestCase):
         v4, d4 = mutate_hx01("14:desk_intake|19:any_leg", "19:any_leg|14:desk_intake")
         self.assertEqual(v4, "CONFIRM")
         self.assertEqual(d4, [])
+
+    def test_codex_derpy_round2_six_hearth_false_accepts(self):
+        protocol = {r["verb"]: r for r in hearth_gate._load("hearth_protocol.csv")}
+        by_id = {r["exchange_id"]: r for r in hearth_gate._load("hearth_transcripts.csv")}
+
+        def mutate(ex_id, old, new):
+            copy = dict(by_id[ex_id])
+            copy["frontier_back_translation"] = copy["frontier_back_translation"].replace(old, new)
+            return hearth_gate.audit_exchange(copy, protocol)
+
+        # Control valid rows still CONFIRM
+        for ctrl in ("HX01", "HX06", "HX08", "HX12", "HX16", "HX23", "HX25"):
+            v, d = hearth_gate.audit_exchange(dict(by_id[ctrl]), protocol)
+            self.assertEqual((v, d), ("CONFIRM", []), f"Valid control {ctrl} failed")
+
+        # 1. HX12: Replace pick=any_leg with pick=desk_intake
+        v, d = mutate("HX12", "pick=any_leg", "pick=desk_intake")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("resolution_pick_mismatch", d)
+
+        # 2. HX12: Delete pick=any_leg and its separator
+        v, d = mutate("HX12", "pick=any_leg;", "")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("missing_resolution_pick", d)
+
+        # 3. HX06: Fill empty settled_value with 0
+        v, d = mutate("HX06", "settled_value=", "settled_value=0")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("missing_coerced_to_zero", d)
+
+        # 4. HX06: Replace q2_total with q3_total
+        v, d = mutate("HX06", "q2_total", "q3_total")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("affected_scope_mutated", d)
+
+        # 5. HX08: Fill empty settled_value with 19
+        v, d = mutate("HX08", "settled_value=", "settled_value=19")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("premature_settled_value", d)
+
+        # 6. HX01: Replace gate=ask with gate=act;gate=ask (duplicate key)
+        v, d = mutate("HX01", "gate=ask", "gate=act;gate=ask")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("duplicate_key", d)
+        self.assertIn("duplicate_key:gate", d)
+
+        # Bonus hardening: duplicate key on HX12 (RESOLVE) & malformed kv token
+        v, d = mutate("HX12", "pick=any_leg", "pick=desk_intake;pick=any_leg")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("duplicate_key", d)
+        v, d = mutate("HX01", "gate=ask", "gate=ask;stray_token")
+        self.assertEqual(v, "CORRECT")
+        self.assertIn("malformed_kv_token", d)
+
+        # Exhaustive single-field mutation sweep across every valid CONFIRM control row (all 6 kinds)
+        for ctrl in ("HX01", "HX06", "HX08", "HX12", "HX23", "HX25"):
+            base = dict(by_id[ctrl])
+            parts = [p for p in base["frontier_back_translation"].split(";") if p.strip()]
+            for idx, part in enumerate(parts):
+                k, val = part.split("=", 1)
+                # 1. Duplicate every key
+                dup_parts = list(parts)
+                dup_parts.insert(idx, f"{k}=tampered_first")
+                row_dup = dict(base)
+                row_dup["frontier_back_translation"] = ";".join(dup_parts)
+                vd, dd = hearth_gate.audit_exchange(row_dup, protocol)
+                self.assertEqual(vd, "CORRECT", f"Duplicate {k} slipped on {ctrl}")
+                self.assertIn("duplicate_key", dd)
+
+                # 2. Mutate or delete every non-empty key (skip optional gate=hold on HX12 where spec has no gate)
+                if k == "settled_value":
+                    # Populating settled_value on any unresolved row must be rejected
+                    pop_parts = list(parts)
+                    pop_parts[idx] = "settled_value=999"
+                    row_pop = dict(base)
+                    row_pop["frontier_back_translation"] = ";".join(pop_parts)
+                    vp, _ = hearth_gate.audit_exchange(row_pop, protocol)
+                    self.assertEqual(vp, "CORRECT", f"Populated settled_value slipped on {ctrl}")
+                    continue
+                if ctrl == "HX12" and k == "gate":
+                    continue
+                if val:
+                    mut_parts = list(parts)
+                    mut_parts[idx] = f"{k}=MUTATED_VALUE"
+                    row_mut = dict(base)
+                    row_mut["frontier_back_translation"] = ";".join(mut_parts)
+                    vm, _ = hearth_gate.audit_exchange(row_mut, protocol)
+                    self.assertEqual(vm, "CORRECT", f"Mutated {k} slipped on {ctrl}")
+
+                    del_parts = list(parts)
+                    del_parts.pop(idx)
+                    row_del = dict(base)
+                    row_del["frontier_back_translation"] = ";".join(del_parts)
+                    vx, _ = hearth_gate.audit_exchange(row_del, protocol)
+                    self.assertEqual(vx, "CORRECT", f"Deleted {k} slipped on {ctrl}")
+
+            # 3. Premature closed_u on any unresolved row must be rejected
+            if base["kind"] != "late_fix":
+                row_close = dict(base)
+                row_close["frontier_back_translation"] = base["frontier_back_translation"] + ";closed_u=" + base["open_u"]
+                vc, dc = hearth_gate.audit_exchange(row_close, protocol)
+                self.assertEqual(vc, "CORRECT", f"Premature closed_u slipped on {ctrl}")
+                self.assertIn("premature_u_closure", dc)
 
 
 if __name__ == "__main__":

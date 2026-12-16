@@ -72,3 +72,7 @@ python make_page.py                   # rebuilds blend.html from fresh runs
 ```
 
 Standard library only. Postgres goes through `psycopg` when it's installed, and the `psql` command line otherwise.
+
+### Shared review groups
+
+[review_groups.csv](review_groups.csv) assigns metadata attributes to the groups used by both improvement tools. Each adapter still determines what it can write and checks its own values. For example, Tableau can propose a drill's levels but cannot fill them on a field. Both command lines and the Python functions use the groups in row order, once per group. Hiding a field always requires asking for the hides group. [bi_review.py](bi_review.py) checks the rows, appends fills as proposals and records decisions without replacing earlier rows.

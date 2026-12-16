@@ -1,0 +1,13 @@
+slice,file,fields,say_as
+core-verbs,derpish/rows/words.csv,word|says|why,"{word}: {says}. {why}"
+core-lexicon,derpish/rows/lexicon.csv,word,
+phrases,derpish/rows/phrases.csv,phrase|concept|scope,"In {scope}, '{phrase}' is a {concept}."
+terms,derpish/rows/terms.csv,scope|term|means,"At {scope}, {term} means: {means}"
+scopes,derpish/rows/scopes.csv,scope|says,"{scope}: {says}"
+same,derpish/rows/same.csv,concept|same_as|why,"{concept} is the same as {same_as}: {why}"
+programs,derpish/rows/programs.csv,program|scope|says|about,"The program {program} at {scope} reads '{says}'. {about}"
+steps,derpish/rows/steps.csv,*,
+concepts,derpish/rows/concepts.csv,concept|says,"{concept}: {says}"
+checks,derpish/rows/checks.csv,id|says|why,"Check {id}: {says} {why}"
+examples,derpish/rows/examples.csv,concept_a|concept_b|table,"{concept_a} and {concept_b} differ in {table}."
+context,derpish/rows/context.csv,scope|key|value,"At {scope}, {key} is {value}."

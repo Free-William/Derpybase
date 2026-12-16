@@ -48,7 +48,7 @@ class PipelineBridge(unittest.TestCase):
 
     def test_holds_use_kernel_codes_and_keep_evidence(self):
         codes = {h[6] for h in self.data["holds"]}
-        self.assertTrue(codes <= {"HOLD-UNKNOWN-CODE", "HOLD-BLANK", "HOLD-CONFLICT"}, codes)
+        self.assertTrue(codes <= {"HOLD-UNKNOWN-CODE", "HOLD-BLANK", "HOLD-CONFLICT", "HOLD-REVERSED-SPAN"}, codes)
         self.assertTrue(all(h[2] and h[3] for h in self.data["holds"]), "every hold names its source row and entity")
 
     def test_two_meanings_stay_two_keys(self):
@@ -102,7 +102,9 @@ class PipelineBridge(unittest.TestCase):
     def test_truth_covers_every_choice(self):
         self.assertEqual(set(self.data["truth"]), set(pb.ADJUSTMENTS) | {"all_fixes"})
         allf = self.truth["all_fixes"]
-        self.assertEqual(allf["holds"], {}, "the five fixes release every stage-A hold in the kernel")
+        # the five fixes release every stage-A hold but the planted reversed span (OCC-011): its last valid day comes
+        # before its first, which no curation choice can fix; F-F3 holds it until the source corrects it
+        self.assertEqual(allf["holds"], {"HOLD-REVERSED-SPAN": 3}, "the five fixes release every other stage-A hold")
         self.assertEqual(self.truth["strict_policy"]["approved"], 0, "a strict policy approves no data row")
         refused = [b for b, x in self.truth["no_ec_format"]["batches"].items() if not x[0]]
         self.assertTrue(all("EC" in b for b in refused) and len(refused) > 1, refused)

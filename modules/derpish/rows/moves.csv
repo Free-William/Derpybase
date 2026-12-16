@@ -1,0 +1,10 @@
+scenario,move,allowed,says
+saturday at the pantry,buy boxes,can buy boxes,buy a load of boxes
+saturday at the pantry,open another hour,can open another hour,open the doors another hour
+saturday at the pantry,run a box drive,can run a box drive,send a helper on a box drive
+measure the rain,fill the big jar,,fill the big jar
+measure the rain,fill the small jar,,fill the small jar
+measure the rain,empty the big jar,,empty the big jar
+measure the rain,empty the small jar,,empty the small jar
+measure the rain,pour big into small,,pour the big jar into the small one
+measure the rain,pour small into big,,pour the small jar into the big one

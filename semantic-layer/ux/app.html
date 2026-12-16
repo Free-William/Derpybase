@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DERPYBase Studio</title>
+<meta name="description" content="For People and AI that make mistakes.">
 <style>
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#686871; --line:#e4e2dc; --line2:#efede8;
@@ -699,6 +700,7 @@ td:has(>.stpart){white-space:nowrap}
 /*VIZCSS*/
 /*SNAPCSS*/
 /*DASHCSS*/
+/*DASHMOVECSS*/
 /*FLOWCSS*/
 /*PICKERCSS*/
 /*DOCKCSS*/
@@ -2752,6 +2754,7 @@ function commands(){
   FIELDS.filter(f => inProject(f.id)).forEach(f => out.push({k:'Add', t:f.name, d:`${f.role}${f.status!=='built'?' · '+f.status:''}`, run:() => { addToCanvas(f.id); switchTab('build'); }}));
   FIELDS.filter(f => inProject(f.id)).forEach(f => out.push({k:'Open', t:`${f.name}: field page`, run:() => { state.sel = f.id; renderTree(); renderWiki(); }}));
   if (window.PICKER) out.push(...PICKER.commands()); // the rest of the layer: add a field to the project, or choose pieces
+  (window.CMDS || []).forEach(f => { try { out.push(...f()); } catch (e) {} }); // what other tabs offer to search: forms, parts, facts
   VIZ_ORDER.forEach(v => out.push({k:'View', t:`Show as ${VIZ_META[v][0]}`, d:VIZ_META[v][1], run:() => { state.viz = v; state.vzReplay = true; switchTab('build'); }}));
   [['pct_total','% of total'],['running','Running total'],['pop','Change vs previous period'],['rank','Rank']].forEach(([c,l]) => out.push({k:'Calc', t:l, run:() => { state.vz = Object.assign({}, state.vz, {calc:c}); if (state.viz==='table') state.viz = 'bars'; switchTab('build'); }}));
   Object.keys(M.cutoffs).forEach(c => { out.push({k:'Clock', t:`As of ${c}`, d:M.cutoffs[c].meaning, run:() => { state.cutoff = c; $('#cutoff').value = c; renderAll(); }}); out.push({k:'Clock', t:`Compare with ${c}`, run:() => { state.compare = c; $('#compare').value = c; switchTab('build'); }}); });
@@ -3790,6 +3793,7 @@ function fitSvgLabels(root){
 </script>
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>
+<script>/*DASHMOVEJS*/</script>
 <script>/*FLOWJS*/</script>
 <script>/*LAYERSJS*/</script>
 <script>/*PICKERJS*/</script>

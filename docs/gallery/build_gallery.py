@@ -309,7 +309,7 @@ def read_pages():
 
 def splice(text, block):
     i, j = text.find(START), text.find(END)
-    if i < 0 or j < i: raise ValueError('README.md has no <!-- gallery:start --> ... <!-- gallery:end --> block')
+    if i < 0 or j < i: return text  # the front page has no gallery block right now; nothing to draw there
     return text[:i] + block + text[j + len(END):]
 
 
@@ -365,6 +365,7 @@ def check_no_stills(readme_text, keep=('derpy-tiger.png', 'always-has-been-meme.
         src = src[0] or src[1]
         if os.path.basename(src) in keep: continue
         if src == 'pages/module-map.svg': continue  # animated SVG drawn from pages/rows (pages/build.py)
+        if src.startswith('pages/diagrams/') and src.endswith('.svg'): continue  # diagrams drawn from pages/diagrams/rows
         if not src.endswith('.gif'): out.append(f'README shows a still image: {src}')
     return out
 

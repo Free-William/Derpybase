@@ -2074,7 +2074,7 @@ return {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};
     const cells = rows.map((r, i) => { const kv = {}, v = {}, st = {}, held = {};
       dims.forEach(d => kv[d] = r[d] == null || r[d] === '' ? '(not recorded)' : r[d]);
       meas.forEach(m => { const x = r[m]; v[m] = x == null || x === '' || Number.isNaN(+x) ? null : +x; const s = per(o.stateCol && r[o.stateCol], m); if (s) st[m] = STATE_WORDS[String(s).toLowerCase()] || s; const h = per(o.heldCol && r[o.heldCol], m); if (h) held[m] = +h; });
-      return {k: JSON.stringify(dims.map(d => kv[d])), kv, v, st, held}; });
+      return {k: JSON.stringify(dims.map(d => kv[d])), kv, v, st, held, rowCount: 1}; });
     return DV.frame({fields, dims, meas, cells, maturity: o.maturity || null});
   };
   DV.fromTall = function (rows, o) {
@@ -2088,8 +2088,8 @@ return {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};
       let combos = [[]];
       dims.forEach(d => { const vs = a[d] && a[d].length ? [...new Set(a[d])] : ['(not recorded)']; if (vs.length > 1) multi[d] = true; const nx = []; combos.forEach(c => vs.forEach(v => nx.push([...c, v]))); combos = nx; });
       const w = m.attr ? (a[m.attr] || []).reduce((s, x) => s + (+x || 0), 0) : 1;
-      combos.forEach(kv => { const k = JSON.stringify(kv); if (!cells.has(k)) cells.set(k, {k, kv: Object.fromEntries(dims.map((d, i) => [d, kv[i]])), v: {[m.id]: 0}, n: {[m.id]: 0}, members: new Set()});
-        const c = cells.get(k); c.v[m.id] += w; c.n[m.id] += 1; c.members.add(e); });
+      combos.forEach(kv => { const k = JSON.stringify(kv); if (!cells.has(k)) cells.set(k, {k, kv: Object.fromEntries(dims.map((d, i) => [d, kv[i]])), v: {[m.id]: 0}, n: {[m.id]: 0}, rowCount: 0, members: new Set()});
+        const c = cells.get(k); c.v[m.id] += w; c.n[m.id] += 1; c.rowCount += m.attr ? (a[m.attr] || []).length : 1; c.members.add(e); });
     }
     dims.forEach(d => { if (multi[d]) fields[d].multivalued = true; });
     fields[m.id] = {name: m.name || m.id, kind: 'measure', additive: true, unit: m.unit || (m.attr ? '' : 'entities')};
@@ -2617,7 +2617,25 @@ return {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};
     return `<text x="${r1(x)}" y="${r1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''}${st ? ` style="${st}"` : ''} class="${o.c || 'dv-t'}${o.d != null ? ' dv-in' : ''}">${esc(s)}</text>`; };
   const clip = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
+  // A write needs one identifiable source row. Both edit adapters consume this gate.
+  const editRule = {keys: 1, rows: 1, why: 'Read only. This mark does not identify a single source row.'};
   function markAttrs(ctx, mk) {
+    const edit = mk.edit || mk.rowEdit;
+    if (edit) {
+      if (!ctx.editKeys) {
+        ctx.editKeys = new Map();
+        for (const row of ctx.editCells) ctx.editKeys.set(row.k, (ctx.editKeys.get(row.k) || 0) + 1);
+      }
+      const c = edit.cell, measures = edit.ms || [edit.m];
+      if (c.k == null || ctx.editKeys.get(c.k) !== editRule.keys || c.other || ctx.computed ||
+          (c.members != null && (c.members.size ?? c.members.length) !== editRule.rows) ||
+          (c.rowCount != null && c.rowCount !== editRule.rows) ||
+          !measures.every(m => (c.n[m] ?? c.rowCount) === editRule.rows)) {
+        delete mk.edit; delete mk.rowEdit;
+        mk.lines.push(editRule.why);
+        if (mk.aria) mk.aria += '. ' + editRule.why;
+      }
+    }
     const i = ctx.marks.push(mk) - 1;
     return ` data-dv="${i}" role="graphics-symbol" aria-label="${esc(mk.aria || mk.lines.join(', '))}"${mk.cf ? ` data-cfd="${esc(mk.cf[0])}" data-cfv="${esc(mk.cf[1])}"` : ''}${ctx.anim ? ` class="dv-in ${mk.cls || ''}" style="--d:${Math.round(mk.delay || 0)}ms"` : mk.cls ? ` class="${mk.cls}"` : ''}`;
   }
@@ -3194,6 +3212,9 @@ return {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};
     const ctx = Object.assign({color: (d, v, i) => CATS[i % CATS.length], lab: (d, v) => String(v), cf: () => null, stagger: 0}, ctx0, {uid: 'dv' + (++UID), marks: [], endLabels: []});
     if (ctx.anim && !ctx.stagger) ctx.stagger = ctx.replay ? 140 : 18;
     let F = F0;
+    ctx.computed = !!(S.calc && S.calc.op || F.calcApplied);
+    ctx.editCells = F.cells;
+    ctx.editKeys = null;
     const mark = M[S.mark];
     if (!mark) return {refused: `Unknown view "${S.mark}". The engine refuses unknown shapes rather than drawing a table by accident (K3).`, marks: []};
     // the target setting: in a native mode, only what that tool draws itself (result states are always shown)

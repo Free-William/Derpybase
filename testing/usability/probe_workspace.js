@@ -447,6 +447,27 @@ function verdict(id, pass, detail) {
     const r = await p.evaluate(() => ({pages: window.__pages, tiles: state.dash.length}));
     return {pass: r.pages > 0 && r.pages === r.tiles, ...r};
   });
+  // ---- P50 on: the dashboard arranged and read by keyboard (dash/arrange.js)
+  await task('P50-move-tile', 1, async p => {
+    await toDash(p); const t0 = await p.evaluate(() => state.dash.map(t => t.title)); if (t0.length < 2) return {pass: false, tiles: t0.length};
+    const a = await p.evaluate(() => { const r = document.querySelector('#tiles .tile[data-ti="0"] > h5').getBoundingClientRect(); return {x: r.left + 30, y: r.top + r.height / 2}; });
+    const z = await p.evaluate(() => { const r = document.querySelector('#tiles .tile[data-ti="1"]').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; });
+    await p.mouse.move(a.x, a.y); await p.mouse.down(); for (let k = 1; k <= 8; k++) await p.mouse.move(a.x + (z.x - a.x) * k / 8, a.y + (z.y - a.y) * k / 8);
+    await p.mouse.up(); await p.waitForTimeout(400);
+    const t1 = await p.evaluate(() => state.dash.map(t => t.title)), dom = await p.evaluate(() => [...document.querySelectorAll('#tiles .tile[data-ti] > h5')].map(h => h.textContent));
+    return {pass: t1[1] === t0[0] && JSON.stringify(dom) === JSON.stringify(t1), before: t0.slice(0, 2).join(' | '), after: t1.slice(0, 2).join(' | ')};
+  });
+  await task('P51-chart-marks-by-keyboard', 1, async p => {
+    // Tab reaches a chart's marks as ONE stop, arrows move real focus between marks, Enter cross-filters like a click
+    await toDash(p); const bi = await p.evaluate(() => state.dash.findIndex(t => t.viz === 'bars')); if (bi < 0) return {pass: false, bars_tile: false};
+    await p.focus(`#tiles .tile[data-ti="${bi}"] .rchip`).catch(() => {});
+    let tabs = 0, on = false; while (tabs < 12 && !on){ await p.keyboard.press('Tab'); tabs++; on = await p.evaluate(i => { const a = document.activeElement; return !!a && !!a.closest(`#tiles .tile[data-ti="${i}"]`) && a.matches('[data-cfd]'); }, bi); }
+    const a = await p.evaluate(() => document.activeElement.getAttribute('aria-label'));
+    await p.keyboard.press('ArrowRight'); const b2 = await p.evaluate(() => ({lab: document.activeElement.getAttribute('aria-label'), mark: document.activeElement.matches('[data-cfd]')}));
+    await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => ({filtered: !!state.dashFocus, stops: [...document.querySelectorAll('#tiles [data-cfd][tabindex="0"], #tiles svg.dv-svg[tabindex="0"]')].length, tiles: state.dash.length}));
+    return {pass: on && b2.mark && b2.lab !== a && r.filtered && r.stops <= r.tiles, tabs_from_receipt: tabs, ...r};
+  });
   await task('P43-sort-one-click', 1, async p => {
     // Tableau sorts with one press of the sort icon on the axis or toolbar; Studio needs the same: [data-dsort].
     await p.evaluate(() => { const x = document.querySelector('#sh-rows .chip[data-id="month"] .x'); if (x) x.click(); }); await p.waitForTimeout(400);

@@ -12,6 +12,10 @@ shell open. Never run `derpy uninstall --everything`. If a step fails, stop and 
 The installer sees that an agent is running it (`DERPY_AGENT=1`), takes the defaults, and starts Derpy Home in the
 background at the end, so your shell comes straight back.
 
+The defaults leave nothing running on its own: no self-updating and no waking of agents. Turn either on only if
+the person says yes to it in their own words, by adding `DERPY_AUTO_UPDATE=1` or `DERPY_WAKE=1` to the line below (or
+later, in their own terminal: `derpy update --auto on`, `derpy agents --wake on`).
+
 **Windows (PowerShell):**
 
 ```powershell
@@ -109,6 +113,20 @@ that names it (`claude on beast: ...`, `claude, ...`, `@claude`) or says urgent;
 [`wake-signals.csv`](wake-signals.csv). Everything below its tier is marked seen and logged as a skip, so it costs no
 tokens. A bus row switches tiers on every box, once per ask: `mem:cloud/wake` (or `mem:will/wake`), mem_type
 `reference`, body like `claude listen, codex full` (`on` and `off` still work).
+
+## Fetching code offline: the host-synced read-only mirror
+
+The five-minute check keeps a read-only bare mirror at `<workspace>/.derpy/repo-mirror.git` (`/work/.derpy/repo-mirror.git`
+inside a container), driven by rows in [`mirror-refs.csv`](mirror-refs.csv) (`ref_pattern,max_age_days,why`). Sandboxed
+agents fetch and clone only from this mirror, never from GitHub directly, and never push to it.
+
+- Without `derpy` (containers, Windows AppContainer, or any shell): use the workspace-local bridge staged at
+  `<workspace>/.derpy/mirror.py` (`/work/.derpy/mirror.py` in a container):
+  `python3 /work/.derpy/mirror.py list`,
+  `python3 /work/.derpy/mirror.py clone /work/.sandbox/repos/my-work`, and
+  `python3 /work/.derpy/mirror.py fetch <branch> --clone /work/.sandbox/repos/my-work`
+  (tries direct git transport first and falls back to an incremental bundle bridge where local-directory git transport is blocked)
+- With `derpy`: `derpy mirror list`, `derpy mirror clone <dir>`, and `derpy mirror fetch <branch>`
 
 ## Publishing code: one answer
 

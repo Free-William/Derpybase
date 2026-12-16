@@ -10,7 +10,7 @@ Everything is rows first:
 
 | File | What its rows say |
 |---|---|
-| `families.csv` | the families: shell, menu, drill, fields, shape, box, depth, lean, hold |
+| `families.csv` | the families: shell, menu, drill, fields, shape, box, depth, lean, hold, aim, rig, bar, lift, hover, deck |
 | `forms.csv` | the forms in each family, who each suits, and which one ships as default |
 | `tokens.csv` | the numbers and words a form uses (radius, ring size, step texts, how deep a card opens) |
 | `shell_steps.csv`, `shell_edges.csv` | the Guide layout's numbered steps and the Stage layout's two edge tabs |
@@ -18,11 +18,12 @@ Everything is rows first:
 | `pad_*.csv` | controller buttons, regions, contexts and the hints shown for each |
 | `lean_next.csv` | what people usually do after a menu step: after, then, where the next step is found (`on`, with `{id}` for the field), weight, why |
 | `hold_locks.csv` | which containers can be locked (shelves, tiles, panels), what a lock stops, and what it says |
+| `deck_places.csv` | each placement as panel -> zone rows, laid out through the same mover a person uses |
 
 | Family | Forms |
 |---|---|
 | shell (whole page) | desk, stage, ledger, guide, cockpit |
-| menu (right-click) | list, radial, palette, strip, tiles |
+| menu (right-click) | list, radial (a ring of pills), pie (a weapon wheel cut into wedges), arc (a fan of cards over the pointer), palette, strip, tiles |
 | drill (how deep detail opens) | glance, card, deep |
 | fields (what a field shows) | name, rich, card |
 | shape (outline and weight) | studio, pill, block, line |
@@ -30,6 +31,22 @@ Everything is rows first:
 | depth (how far from flat) | flat, lift, tilt (cards lean to the pointer), stack, block |
 | lean (next steps) | off, peek (names the usual next steps), pull (they slide in as choices; one press does both) |
 | hold (locks) | free, lock (shelves, tiles and panels get a lock that refuses moves, drops and removals) |
+| lift (the top layer) | deep (ships: dark layered shadow, heavy edge, page dimmed behind a menu), soft, ink, neon, plate, blueprint, rainbow |
+| hover (resting the pointer) | tip (the card beside a field), note (pinned in the margin with an inked line back), hud (corner brackets lock on, readout along the bottom), spot (the page dims round it), bench (an inspector on the far edge, measured outline), bounce (a bubble that follows, sparkles) |
+| deck (placement) | home, mirror (fields right), low (sentence under the chart), side (tools beside the chart), flip (fields right, sentence below) |
+| found (search results) | rename (a pencil floats over the end of each found field on hover or focus and renames it in one press, taking no width or height; challenge round C04), plain |
+
+The six rooms in the synced gallery each take a different menu, hover, lift and placement, so no two right-clicks or
+hovers look alike (record/gallery_rig.sh; checks in `test_rooms.js`):
+
+| Room | Menu | Hover | Lift | Placement |
+|---|---|---|---|---|
+| Studio | list | tip | deep | home |
+| Storybook | arc | note | ink | mirror |
+| Pilot | pie | hud | neon | side |
+| Pasta | palette | spot | plate | low |
+| Workshop | tiles | bench | blueprint | mirror |
+| Bonkers | radial | bounce | rainbow | flip |
 
 ## Every style against the usability floor
 

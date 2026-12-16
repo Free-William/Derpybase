@@ -1428,3 +1428,20 @@ at,by,item,attr,value
 2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/ask-in-voice,verdict,chosen
 2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/whole-language,verdict,saved
 2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/big-one-rewrites,verdict,saved
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,ask,How does each tiny agent get more Derpish for its own area?
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,where,branch:claude/tongue-scenarios
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,area,tongue
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,stakes,reversible
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,status,open
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/scopes-per-home,label,An expansion is a list of scopes per home over the shared core
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/scopes-per-home,depth,built
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/scopes-per-home,evidence,branch:claude/tongue-scenarios
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/scopes-per-home,result,T10 green; view shows own programs/terms/settings
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/own-words-per-home,label,Each home gets its own new core words
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/own-words-per-home,depth,named
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/own-words-per-home,result,Splits the core; agents could no longer instruct each other
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,chose,scopes-per-home
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,why,"Same core for everyone, extra areas per agent, and it shows where agents are only alike"
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,status,chosen
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/scopes-per-home,verdict,chosen
+2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/own-words-per-home,verdict,saved

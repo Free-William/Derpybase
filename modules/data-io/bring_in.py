@@ -8,6 +8,15 @@
                      [--blank-meaning B] [--role R] [--by NAME]     TARGET = stream.column, stream, or "declared"
   python bring_in.py reject OUT/mapping.csv TARGET [--by NAME]
   python bring_in.py load SOURCE OUT/mapping.csv STORE [--learned-at T]    stage + admit; OUT/receipt-<stream>.json
+  python bring_in.py view OUT/mapping.csv STREAM [--left-out | --all]      read the recorded delivery, no staging
+  python bring_in.py promote OUT/mapping.csv STREAM.COLUMN STORE [approve options] [--field ROLE]
+                                                  approve a left-out column and admit it from the recorded delivery
+
+Virtual staging (spec C1 companion rule, accepted for merge 6; docs/11-notes-from-the-old-school.md section 3): every
+load records the delivery it read in OUT/deliveries.csv (source, digest, columns, batch). Nothing unapproved is staged:
+a left-out column stays in the delivery, where `view` reads it through the column metadata. `promote` turns "I need
+that" into one approval: the column is approved, admitted from the recorded delivery (checked against its digest, so
+a delivery that changed is refused rather than read), and, with --field, given its field: row in the semantic layer.
 
 SOURCE is anything readers.open_source() reads: a CSV, JSON lines, Parquet, Arrow or Excel file, a folder of them, a
 read-only database URL, a Singer tap's output (singer:file or singer:- for a pipe), an Airbyte source's output
@@ -23,6 +32,7 @@ The pipeline (spec 15.1); each check has a known-bad input in test_data_io.py:
               blanks, conflicts, one meaning per key. Holds are kept with their evidence, never dropped
 """
 import argparse
+import csv
 import hashlib
 import re
 import json
@@ -353,10 +363,185 @@ def load(source, mapping_path, store_path, learned_at=ioc.NOW, out_dir=None):
     out = []
     for s in streams:
         rec = load_stream(conn, s, mapping, used[0] if len(used) == 1 else _connector_for(s, used), learned_at)
+        record_delivery(mapping_path, source, s, rec, learned_at)
         out.append(rec)
         if out_dir:
             ioc.write_json(os.path.join(out_dir, "receipt-%s.json" % s.name), rec)
     return out
+
+
+# ------------------------------------------------------------------------------------------------ virtual staging
+
+DELIVERY_FIELDS = ["stream", "source", "digest", "replay", "columns", "batch", "learned_at"]
+
+
+def deliveries_path(mapping_path):
+    return os.path.join(os.path.dirname(os.path.abspath(mapping_path)), "deliveries.csv")
+
+
+def source_digest(source):
+    """The source's revision as evidence: a file's or a folder's SHA-256. A database, a pipe or a protocol stream can
+    change or vanish under us, so it has none: such a delivery can't be read again virtually (replay unavailable)."""
+    if os.path.isfile(source):
+        return ioc.sha256_file(source)
+    if os.path.isdir(source):
+        h = hashlib.sha256()
+        for root, _dirs, files in sorted(os.walk(source)):
+            for f in sorted(files):
+                full = os.path.join(root, f)
+                h.update(os.path.relpath(full, source).encode() + b"\0" + ioc.sha256_file(full).encode())
+        return h.hexdigest()
+    return ""
+
+
+def record_delivery(mapping_path, source, stream, rec, learned_at):
+    """One row per stream per distinct delivery: what was read, its digest, and every column it had (left out or not)."""
+    path = deliveries_path(mapping_path)
+    src = os.path.abspath(source) if os.path.exists(source) else ioc.redact(source)
+    digest = source_digest(source)
+    row = {"stream": stream.name, "source": src, "digest": digest, "replay": "file" if digest else "unavailable",
+           "columns": "|".join(c["name"] for c in stream.columns), "batch": rec.get("batch") or "", "learned_at": learned_at}
+    have = read_deliveries(mapping_path)
+    if any((d["stream"], d["source"], d["digest"]) == (row["stream"], row["source"], row["digest"]) and d["digest"] for d in have):
+        return
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=DELIVERY_FIELDS, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def read_deliveries(mapping_path):
+    path = deliveries_path(mapping_path)
+    if not os.path.exists(path):
+        return []
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _open_recorded(d):
+    if d["replay"] != "file":
+        raise ioc.IORefused("%s: the delivery from %s can't be read again (replay unavailable); load its next delivery instead"
+                            % (d["stream"], d["learned_at"]))
+    if not os.path.exists(d["source"]) or source_digest(d["source"]) != d["digest"]:
+        raise ioc.IORefused("%s: %s changed or is gone since it was recorded at %s; load it again so a person sees what changed"
+                            % (d["stream"], d["source"], d["learned_at"]))
+    _used, streams = readers.open_source(d["source"])
+    got = [s for s in streams if s.name == d["stream"]]
+    if not got:
+        raise ioc.IORefused("%s: no such stream in %s" % (d["stream"], d["source"]))
+    return _used, got[0]
+
+
+def view(mapping_path, stream, which="approved"):
+    """The virtual staging view: the latest recorded delivery of a stream, read where it sits, with the columns the
+    metadata selects. which: approved (what the store holds), left_out (everything else), or all. Stages nothing."""
+    ds = [d for d in read_deliveries(mapping_path) if d["stream"] == stream]
+    if not ds:
+        raise ioc.IORefused("%s: no recorded delivery; load it once first" % stream)
+    _used, s = _open_recorded(ds[-1])
+    mapping = ioc.read_mapping(mapping_path)
+    def kept(c):
+        r = mapping.get((stream, c)) or {}
+        return r.get("status") == "approved" and r.get("role") != "skip"
+    cols = [c["name"] for c in s.columns if which == "all" or kept(c["name"]) == (which == "approved")]
+    return cols, [{c: rec.get(c) for c in cols} for rec in s.rows]
+
+
+FIELD_ROLES = ("dimension", "attribute", "measure")
+
+
+def promote(mapping_path, target, store_path, by="a person", learned_at=ioc.NOW, field=None, aggregation=None, **changes):
+    """"I need that": approve one left-out column and admit it from every recorded delivery of its stream, alone (the
+    key and valid-time columns come along to place it; nothing already admitted is restated). With field=ROLE, the
+    column also gets its field: row, so the semantic layer can answer with it. One call, one person's approval."""
+    stream, _, column = target.partition(".")
+    if not column:
+        raise ioc.IORefused("promote takes STREAM.COLUMN, not %r" % target)
+    if field and field not in FIELD_ROLES:
+        raise ioc.IORefused("field role %r is not one of %s" % (field, ", ".join(FIELD_ROLES)))
+    if field == "measure" and aggregation not in ("sum", "count_distinct"):
+        raise ioc.IORefused("a measure needs --aggregation sum or count_distinct")
+    ds = [d for d in read_deliveries(mapping_path) if d["stream"] == stream]
+    if not ds:
+        raise ioc.IORefused("%s: no recorded delivery to promote from; load it once first" % stream)
+    opened = [_open_recorded(d) for d in ds]          # every delivery checked before anything is approved or admitted
+    if (stream, column) not in ioc.read_mapping(mapping_path):
+        raise ioc.IORefused("%s isn't in mapping.csv" % target)
+    approve(mapping_path, target, by=by, learned_at=learned_at, **changes)
+    mapping = ioc.read_mapping(mapping_path)
+    mine = mapping[(stream, column)]
+    if mine["role"] != "value":
+        raise ioc.IORefused("%s is approved as %s, not a value column, so there's nothing to promote" % (target, mine["role"]))
+    only = {}
+    for key, r in mapping.items():
+        if key[0] == stream and r["role"] == "value" and key[1] != column:
+            r = dict(r, role="skip")
+        only[key] = r
+    conn = ioc.open_store(store_path)
+    out = []
+    for (used, s), d in zip(opened, ds):
+        rec = load_stream(conn, s, only, used[0] if len(used) == 1 else _connector_for(s, used), learned_at)
+        rec["promoted"], rec["from_delivery"] = column, d["learned_at"]
+        out.append(rec)
+    if field:
+        out.append(_field_row(conn, out[0]["kind"], mine, field, aggregation, learned_at, by))
+    return out
+
+
+def read_levels(path=None):
+    """The priority levels a column can sit at (levels.csv): rows, so a team can add one (a surface, a partition)."""
+    with open(path or os.path.join(HERE, "levels.csv"), newline="") as f:
+        return sorted(csv.DictReader(f), key=lambda r: int(r["order"]))
+
+
+def column_levels(mapping_path, store_path=None):
+    """Each recorded column's current level, read from the data: virtual (in a recorded delivery), loaded (approved and
+    in the store; an approved key or valid-time column places the rows, so it counts as loaded), field (with a field:
+    row). [(stream, column, level)], in delivery order."""
+    mapping = ioc.read_mapping(mapping_path)
+    conn = ioc.open_store(store_path) if store_path else None
+    attrs = {r[0] for r in conn.execute("SELECT DISTINCT attr FROM store")} if conn else set()
+    fields = set()
+    if conn and conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
+        fields = {r[0] for r in conn.execute("SELECT value FROM current WHERE attr = 'local.sem.source_attr'")}
+    out, seen = [], set()
+    for d in read_deliveries(mapping_path):
+        for c in d["columns"].split("|"):
+            if (d["stream"], c) in seen:
+                continue
+            seen.add((d["stream"], c))
+            r = mapping.get((d["stream"], c)) or {}
+            approved = r.get("status") == "approved" and r.get("role") == "value"
+            lvl = "loaded" if r.get("status") == "approved" and r.get("role") in ("key", "valid_from", "valid_to") else "virtual"
+            if approved and r["attr"] in attrs:
+                lvl = "field" if r["attr"] in fields else "loaded"
+            out.append((d["stream"], c, lvl))
+    return out
+
+
+def _field_row(conn, kind, mine, role, aggregation, learned_at, by):
+    """Give a promoted column its field: row (role, entity_kind, source_attr, label[, aggregation]) through the gate."""
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'sem_fields'").fetchone():
+        return {"field": None, "note": "no semantic layer in this store yet; the column is loaded, its field row waits"}
+    name = mine["attr"]
+    ent, p = "field:" + name, "local.sem."
+    rows = [(p + "role", role), (p + "entity_kind", kind), (p + "source_attr", name), (p + "label", mine["column"])]
+    if role == "measure":
+        rows.append((p + "aggregation", aggregation))
+    batch = "field:%s:%s" % (name, hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:12])
+    if not conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch,)).fetchone():
+        conn.execute("BEGIN")
+        try:
+            k.stage(conn, batch, [{"source_row": "%s-%d" % (batch, i), "entity": ent, "attr": at, "value": v,
+                                   "source": "promote by %s" % by, "origin": "supplied"} for i, (at, v) in enumerate(rows)])
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+    result = k.admit(conn, batch, learned_at)
+    return {"field": name, "role": role, "admitted": result["admitted"], "held": result["held"]}
 
 
 def _connector_for(stream, used):
@@ -389,6 +574,26 @@ def main(argv=None):
         if name == "approve":
             for opt in ("attr", "meaning", "type", "allowed", "blank-meaning", "role"):
                 a.add_argument("--" + opt)
+    vw = sub.add_parser("view")
+    vw.add_argument("mapping")
+    vw.add_argument("stream")
+    g = vw.add_mutually_exclusive_group()
+    g.add_argument("--left-out", action="store_true")
+    g.add_argument("--all", action="store_true")
+    vw.add_argument("--limit", type=int, default=20)
+    pr = sub.add_parser("promote")
+    pr.add_argument("mapping")
+    pr.add_argument("target")
+    pr.add_argument("store")
+    pr.add_argument("--by", default="a person")
+    pr.add_argument("--learned-at", default=ioc.NOW)
+    pr.add_argument("--field", choices=FIELD_ROLES)
+    pr.add_argument("--aggregation", choices=("sum", "count_distinct"))
+    for opt in ("attr", "meaning", "type", "allowed", "blank-meaning"):
+        pr.add_argument("--" + opt)
+    lv = sub.add_parser("levels")
+    lv.add_argument("mapping")
+    lv.add_argument("--store")
     lo = sub.add_parser("load")
     lo.add_argument("source")
     lo.add_argument("mapping")
@@ -413,6 +618,24 @@ def main(argv=None):
                                                   "allowed": args.allowed, "blank_meaning": args.blank_meaning, "role": args.role}
             got = approve(args.mapping, args.target, by=args.by, status="approved" if args.cmd == "approve" else "rejected", **ch)
             print("%s %d column(s)" % (args.cmd + "d", len(got)))
+        elif args.cmd == "view":
+            cols, rows = view(args.mapping, args.stream, "all" if args.all else "left_out" if args.left_out else "approved")
+            w = csv.writer(sys.stdout, lineterminator="\n")
+            w.writerow(cols)
+            for r in rows[:args.limit]:
+                w.writerow([r[c] for c in cols])
+        elif args.cmd == "promote":
+            ch = {"attr": args.attr, "meaning": args.meaning, "type": args.type, "allowed": args.allowed,
+                  "blank_meaning": args.blank_meaning}
+            for r in promote(args.mapping, args.target, args.store, by=args.by, learned_at=args.learned_at,
+                             field=args.field, aggregation=args.aggregation, **ch):
+                if "stream" in r:
+                    print("%-24s %6d admitted  %4d held  from the delivery of %s" % (r["stream"], r["admitted"], r["held"], r["from_delivery"]))
+                else:
+                    print("field row: %s" % (r.get("note") or "%s (%s), %d admitted" % (r["field"], r["role"], r["admitted"])))
+        elif args.cmd == "levels":
+            for st, c, lvl in column_levels(args.mapping, args.store):
+                print("%-24s %-28s %s" % (st, c, lvl))
         else:
             out = load(args.source, args.mapping, args.store, args.learned_at, out_dir=os.path.dirname(os.path.abspath(args.mapping)))
             for r in out:

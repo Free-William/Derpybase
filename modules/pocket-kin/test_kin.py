@@ -122,12 +122,12 @@ class Scorer(unittest.TestCase):
             if r["member"] != "chorus-pocket":
                 self.assertGreaterEqual(r["A1_named_right"], 3 * r["A1_chance"], r)
 
-    def test_distinct_areas_show_through(self):
-        # members whose Derpish area is theirs alone are named above chance from area sentences only;
-        # the three healthcare members share one set of programs and are not (README: the known collision)
-        got = {r["member"]: r["A1_named_right"] for r in self.pick("tongue")}
-        self.assertGreaterEqual(got["ember-pocket"], 6)
-        self.assertGreater(got["rivet-pocket"], 2)
+    def test_expansions_help_tell_members_apart(self):
+        # Will 2026-12-16: an expansion per member; score distinctness with and without it
+        got = lambda m: {r["member"]: r["A1_named_right"] for r in self.pick("speaks " + m)}
+        plain, expanded = got("plain"), got("expanded")
+        self.assertGreater(sum(expanded.values()), sum(plain.values()))
+        self.assertTrue(all(n >= 2 * 2 for n in expanded.values()), expanded)  # at least twice chance (2 of 14)
 
     def test_drill_holds_out_what_sft_trains(self):
         held = {(p["task"], p["input"]) for p in kin.drill_set("rivet-pocket")}

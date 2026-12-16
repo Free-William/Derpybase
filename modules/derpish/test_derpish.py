@@ -503,7 +503,8 @@ def t18_expansions():
     def own(n):
         return [x - set().union(*[reached[o][i] for o in ex if o != n]) for i, x in enumerate(reached[n])]
     ok(all(any(own(n)) for n in ex if n != "green"), "every expansion but the Green's has something no other has")
-    ok(reached["green"] == (set(), set(), set()), "the Green keeps only the shared core, so it can hear how the others differ")
+    ok(not reached["green"][0] and not reached["green"][2] and reached["green"][1] <= {t for (s, t) in T.terms if s in ("", "more/green")},
+       "the Green keeps only the shared core and its own few words for voices, so it can hear how the others differ")
     k = lang.knows_of(T, "kite")
     lines = lang.render_steps(T, "back after ambulance", "healthcare/returns/intake", "little", k)
     ok(any("Big one" in l for l in lines), "the Kite's agent asks the big one about Hearth's words instead of guessing")

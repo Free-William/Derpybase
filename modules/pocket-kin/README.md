@@ -10,7 +10,7 @@ This module is the plan as rows, a harness, and a proof that the harness can tel
 |---|---|
 | [tiers.csv](rows/tiers.csv) | five memory tiers (web, phone, laptop, box, big): runtime, context window, the Self tier each carries |
 | [candidates.csv](rows/candidates.csv) | the small base models current on 2026-12-15, with sources and what our benches already showed |
-| [members.csv](rows/members.csv) | one member per home: tier, base, its Derpish area (`tongue_slice`), its home flavour (`training_slice`), the games it plays |
+| [members.csv](rows/members.csv) | one member per home: tier, base, its Derpish expansion (`expansion`, a row in derpish/rows/expansions.csv), its home flavour (`training_slice`), the games it plays |
 | [slices.csv](rows/slices.csv) | how each home-flavour slice reads Derpish rows as plain sentences |
 | [hearth.csv](rows/hearth.csv) | the model Hearth talks to kin with on each tier, pinned by digest: one family (Qwen3.5) at every size, proposed |
 | [exchange.csv](rows/exchange.csv) | the one exchange every member shares with Hearth: Hearth hands back what it said for that home; the member says CONFIRM, CORRECT or NOT RECORDED and names its row |
@@ -86,6 +86,31 @@ The proof uses stand-ins:
 - A guesser fails D1 everywhere.
 
 **The trade-off:** short kaiju lines carry fewer telling words, so attribution (A1) drops a little against the chatty answers (Ember 8 against 11, Wick 8 against 14). The home flavour has to come through in very few words.
+
+## Expansions: more Derpish for each home
+
+Will (2026-12-16): it's fine, even useful, if members sound alike in plain Derpish, because it shows which differences matter. Each member also gets an expansion: more language for its own area of expertise.
+
+- **Each home's expansion** is one row in `derpish/rows/expansions.csv`. The row names the areas it may speak (its programs, terms and settings), plus a `more/<home>` scope: six words of its own, each explained in core words. Some examples:
+  - Rivet: test, bench, repair, part, tool, breaks
+  - Bramble: hunch, guess, try, seed, harvest, maybe
+  - Chorus: voices, gap, both, vote, turn, circle
+
+  Derpish's checks T1, T2 and T10 hold for all of them. The members train on every area their expansion names, and K1 and D1 use the same scopes.
+- **With and without.** The proof has two speakers that keep only the Derpish they're taught. The scorer names members correctly this many times out of 14 (chance is 2):
+
+  | member | plain core | with expansion |
+  |---|---|---|
+  | Ember | 10 | 12 |
+  | Skye | 9 | 11 |
+  | Bramble | 7 | 9 |
+  | Rivet | 7 | 9 |
+  | Chorus | 4 | 11 |
+  | Patch | 4 | 5 |
+  | Wick | 6 | 5 |
+  | total | 47 | 62 |
+
+  Patch and Wick stay low. Their expansions share health-plan programs and differ mostly in settings. The Derpish thread plans programs of their own for them (did-you-mean for Mend, a wrong-number spotter for Lantern), which is the kind of difference that matters.
 
 ## Why Hearth gets a pinned partner
 

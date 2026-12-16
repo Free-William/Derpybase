@@ -86,10 +86,28 @@ def instructions(mid):
 T_HANDOFF = "Hearth says what it said for your home. Say yes, no or not in the rows, then one short line."
 
 
-def outside(mid, text):
-    """Words in text outside Derpish's lexicon and the terms the member's area allows."""
+def knows(mid, expanded=True):
+    """The Derpish scopes a member is taught: its home's expansion (derpish/rows/expansions.csv, knows_of), or with
+    expanded=False only the shared core, which is how we measure what the expansion is worth."""
     d, _, T = language()
-    return d.outside_core(T, text, member(mid).get("tongue_slice") or None)
+    return sorted(d.knows_of(T, member(mid)["expansion"])) if expanded else [""]
+
+
+def expansion_words(mid):
+    """The words the member's expansion adds (terms at its more/<home> scope), each with what it means."""
+    _, _, T = language()
+    sc = "more/" + member(mid)["expansion"]
+    return ["%s: %s" % (t, r["means"]) for (s, t), r in T.terms.items() if s == sc]
+
+
+def outside(mid, text, expanded=True):
+    """Words in text outside Derpish's lexicon and every term the member is taught."""
+    d, _, T = language()
+    bad = None
+    for sc in knows(mid, expanded):
+        got = d.outside_core(T, text, sc)
+        bad = got if bad is None else [w for w in bad if w in got]
+    return bad or []
 
 
 def kaiju(mid, answer, lines=4, words=20):
@@ -105,12 +123,13 @@ def unskinned(mid, text):
     return d.unskin(T, sk, [text.strip()])[0] if sk else text
 
 
-def tongue_pairs(mid):
-    """The exact training pairs Derpish builds (slices.py): the shared core, plus the member's own area slice.
-    Every pair reads back exactly, so a model's answer can be graded without a judge."""
-    m = member(mid)
+def tongue_pairs(mid, expanded=True):
+    """The exact training pairs Derpish builds (slices.py): the shared core, plus the slices of the scopes the
+    member's expansion names. Every pair reads back exactly, so a model's answer can be graded without a judge."""
+    d, _, T = language()
     idx = {r["scope"]: r["file"] for r in rows(os.path.join(TONGUE_SLICES, "slices.csv"))}
-    files = ["core.jsonl"] + ([idx[m["tongue_slice"]]] if m.get("tongue_slice") else [])
+    named = [x for x in d.expansions(T)[member(mid)["expansion"]]["scopes"].split("|") if x] if expanded else []
+    files = ["core.jsonl"] + [idx[sc] for sc in named if sc in idx]
     out = []
     for f in files:
         with open(os.path.join(TONGUE_SLICES, f), encoding="utf-8") as fh:
@@ -205,7 +224,8 @@ def profiles():
         h = homes()[m["home"]]
         text = " ".join([h["question"], h["keeps"]] + [l for s in m["training_slice"].split("|") if s and s != "core-verbs"
                                                         for l in slice_lines(s)]
-                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)])
+                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)]
+                        + expansion_words(m["member"]))
         prof[m["member"]] = collections.Counter(w for w in words(text) if w not in core)
     return prof, core
 

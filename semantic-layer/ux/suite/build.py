@@ -24,12 +24,56 @@ def isnum(v):
     except ValueError:
         return False
 
+def model(rows):
+    """rows/kinds.csv says what each kind of object is; rows/objects.csv holds the objects of every authored kind.
+    The engine reads one table per kind, so they are written out from the one list here (columns exactly as the old files had them).
+    A behavior's `on` names kinds; a kind with no holder stands for every kind under it, so one cell can reach many targets."""
+    kinds = {k['kind']: k for k in rows['kinds']}
+    for k in kinds.values():
+        if k['is'] and k['is'] not in kinds:
+            raise SystemExit('kinds.csv: %s is under %s, which is no kind' % (k['kind'], k['is']))
+        seen, up = [], k
+        while up['is']:
+            if up['kind'] in seen:
+                raise SystemExit('kinds.csv: a loop through ' + k['kind'])
+            seen.append(up['kind']); up = kinds[up['is']]
+    def tokens(kind):   # the holder tokens a kind reaches: its own, or those of every kind under it when it has none
+        if kinds[kind]['holder']:
+            return [kinds[kind]['holder']]
+        return [t for k in kinds.values() if k['is'] == kind for t in tokens(k['kind'])]
+    out = {k['table']: [] for k in kinds.values() if k['table']}
+    for o in rows.pop('objects'):
+        k = kinds.get(o['obj'])
+        if not k or not k['table']:
+            raise SystemExit('objects.csv: %s is not a kind with a table (id %s)' % (o['obj'], o['id']))
+        cols = k['cols'].split('|')
+        named = {k['idcol'] or 'id': 'id', k['labelcol'] or 'label': 'label', k['parentcol']: 'parent'}
+        stray = [c for c, v in o.items() if v and c not in ('obj', 'id', 'parent', 'label') and c not in cols]
+        if stray:
+            raise SystemExit('objects.csv: %s %s sets %s, not in its schema in kinds.csv' % (o['obj'], o['id'], ', '.join(stray)))
+        out[k['table']].append({c: o[named.get(c, c)] for c in cols})
+    rows.update(out)
+    rows['holders'], rows['direct'], rows['selection'] = [], [], []
+    for b in rows['behaviors']:
+        for kind in filter(None, b.pop('on').split('|')):
+            if kind not in kinds:
+                raise SystemExit('behaviors.csv: %s is on %s, which is no kind' % (b['id'], kind))
+            for t in tokens(kind):
+                if {'behavior': b['id'], 'holder': t} not in rows['holders']:
+                    rows['holders'].append({'behavior': b['id'], 'holder': t})
+        if b.get('direct'):
+            rows['direct'].append({'behavior': b['id'], 'why': b['direct']})
+        if b.get('setreplaces'):
+            rows['selection'].append({'member': b['id'], 'why': 'the set version of this behavior replaces it for a multi-selection'})
+        b.pop('direct'), b.pop('setreplaces')
+
 
 def main():
     rows = {}
     for p in sorted(glob.glob(os.path.join(HERE, 'rows', '*.csv'))):
         name = os.path.basename(p)[:-4].split('-')[0]   # datasets-examples.csv adds to datasets (the data thread's exporter writes those)
         rows.setdefault(name, []).extend(table(p))
+    model(rows)
     out_ = {r['dataset'] for r in rows.get('withheld', [])}   # withheld.csv: sets kept out of the chooser, even after a re-export
     rows['datasets'] = [d for d in rows['datasets'] if d['id'] not in out_]
     rows['fields'] = [f for f in rows['fields'] if f['dataset'] not in out_]

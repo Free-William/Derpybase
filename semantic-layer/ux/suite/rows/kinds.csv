@@ -1,0 +1,44 @@
+kind,is,label,holder,table,cols,idcol,labelcol,parentcol,refs,ui,mini,about
+object,,Anything,,,,,,,,"the root every object inherits from: an id, a label, a parent, a dataset",,"One shape for everything: a thing with a use as UI, links to other things, data with a schema, and actions"
+dataset,object,Dataset,,,id|title|grain|kind|licence|credit|source_url|best_for|file,,,,,a card in the chooser; its name in the top bar,rows,A table of rows
+field,object,Field,data,,kind|unit|agg|source_field|synthetic|scale,,,,,"a chip with a little graph and a nub, dragged to shelves",field,"A column of a dataset: dimension, measure, time, label, level, geo"
+derived,field,Derived field,,,,,,,,"a chip like any field, badged by what made it",field,A field the model computes instead of reading
+calc,derived,Calculation,data:calc,calcs,dataset|id|label|kind|expr|format|agg|folder|about,,,,expr:expr|folder:folder,a chip badged calculated,field,"A formula over fields, parameters and totals"
+set,derived,Set,data:set,sets,dataset|id|label|field|members|top|by|condition|combine|about,,,,field:field|by:field,a chip badged set; marks flip in and out,field,"Values in or out, by hand, top N or condition"
+bin,derived,Bin,data:bin,bins,dataset|id|label|field|size|about,,,,field:field,a chip badged bin,field,A measure cut into bands
+group,derived,Group,data:group,groups,dataset|id|label|field|group|values|other,,,,field:field,a chip badged group,field,Values gathered under a name
+model,object,Model object,,,,,,,,a card in the Fields pane or Source tab,,Something a person authors in the semantic layer
+param,model,Parameter,shape:param,params,dataset|id|label|type|value|min|max|step|lov|about,,,,lov:field,a control in the Fields pane,slider,"A value a calculation, set or filter can read"
+hier,model,Hierarchy,shape:hier,hierarchies,dataset|hierarchy|label|levels,hierarchy,,,levels:field*,a header over its levels; drill down and up,steps,Levels inside one another
+mfilter,model,Model filter,shape:mfilter,model_filters,dataset|id|label|expr|scope|on|about,,,,,a switch in the Fields pane,toggle,"A filter the model holds: source, context or predefined"
+relation,model,Relationship,shape:relation,relations,id|left|right|keys|cardinality|about,,,,left:dataset|right:dataset|keys:field*,a line between two tables in the Source tab,pair,"Keys that join two tables, with declared cardinality"
+relfield,model,Related field,shape:relfield,,,,,,,a chip from a related table,field,A field brought in across a relationship
+source,model,Source,,sources,id|title|tables|about,,title,,tables:dataset*,a heading in the Source tab,stack,Several tables that belong together
+context,model,Context,,contexts,id|source|label|relations|about,,,source,relations:relation*,a choice in the Source tab,stack,A loop-free set of a source's relationships
+role,model,Role,,security,role|label|about|dataset|rule|hide,role,,,dataset:dataset,a choice under Data,shield,Row-level rules and hidden fields
+user,model,Person,,users,user|name|role|attrs|about,user,name,,role:role,a choice under Data,dot,Someone to sign in as
+alias,model,Alias,,aliases,dataset|field|value|alias,,alias,,field:field,a value shown under another name,dot,A display name for a value
+qfilter,model,Quick filter kind,,quickfilters,id|label|behavior|filter|kinds|about,,,,,a card beside the view,toggle,How a quick filter looks and which fields take it
+tcalc,model,Table calculation,,tablecalcs,id|behavior|label|kind|k|unit|about,,,,,a button in the Calculation menu,dot,"A rewrite of the marks: percent of total, running total, rank"
+ui,object,UI object,,,,,,,,something you can point at,,"Anything on screen that takes a click, a drag or a key"
+canvas,ui,The view,shape:canvas,,id|title|slots|question,,,,,the empty space of a chart or table,view,What is drawn: a view fitted to a dataset
+mark,ui,A mark,shape:mark,,field|value|measure,,,,,"a bar, dot, line, cell, node",bars,One drawn value
+setmark,mark,A set member mark,sem:setmark,,,,,,,a mark that stands for a value in a set,bars,A mark whose value can flip in or out of a set
+value,ui,A value,shape:value,,,,,,,"a value in a list, filter card or legend",dot,One value of a field outside a chart
+shelf,ui,A shelf,shape:shelf,,slot|kinds|opt|many|fields,,,,,a socket the view reads a field from,slot,A slot of the view's encoding
+selection,ui,A selection,shape:selection,,,,,,,several marks or fields held together,bars,A multi-selection
+link,ui,A connection,shape:link,,,,,,,a line or band between two fields,pair,A found connection: one field sits inside another
+filter,ui,A filter card,shape:filter,,,,,,,a card with a tiny graph of the kept values,bars,A filter on the view
+quick,ui,A quick filter,shape:quick,,,,,,,a control beside the view,toggle,"A filter control: list, range, date, wildcard, top N"
+qobj,ui,A query object,shape:qobj,,,,,,,a row in the Query tab,dot,A result column or filter of the query
+menu,ui,A top menu,shape:menu,,menu,,,,,a word in the top menu,stack,A menu whose items are rows
+menuitem,ui,A menu item,,menu,menu|item|label|key|do|about,item,,menu,,a line in a menu,dot,One item of a menu
+quickbtn,ui,A quick-strip button,,quickbar,id|kind|behavior|glyph|text|when,,,,,a button above the view,dot,"One press: chart type, sort, swap, calculation"
+sheet,ui,A sheet,,,dataset|viz,,,,dataset:dataset,"a tile of a dashboard, with its own view",view,One view of a dashboard
+dashboard,ui,A dashboard,,,sheets,,,,,the sheets side by side,stack,Sheets with filter and highlight actions
+piece,ui,A board piece,,,id,,,,,a box on the diagram board,dot,Anything laid out on the board
+folder,ui,A folder,group,,name,,,,,a folder of fields in the Fields pane,stack,Fields grouped under a name
+fn,object,A drawn function,fn:*,,,,,,,a line or grouping laid over the view,line,A function drawn on the view
+smooth,fn,Moving average,fn:smooth,,,,,,,a smoothed line,line,Each mark averaged with its neighbours
+cluster,fn,Clusters,fn:cluster,,,,,,,dots coloured by group,bars,K-means on what is on screen
+action,object,An action,,,id|mode|group|label|when|do|weight|about|on,,,,on:kind,a line in a right-click menu,dot,"A behavior: what it is called, when it applies, what it does"

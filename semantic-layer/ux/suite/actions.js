@@ -17,10 +17,9 @@
   var used = function () { var o = {}; Object.keys(enc()).forEach(function (k) { String(enc()[k]).split(',').forEach(function (f) { o[f] = k; }); }); return o; };
   function marks(svg) { return [].slice.call((svg || document.getElementById('view')).querySelectorAll('.mk')).filter(function (n) { return n.__info && typeof n.__info.v === 'number'; }); }
   function timeField() { return S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'time'; })[0]; }
-  function nextDim(c) {   /* the query's scope of analysis first, then the dataset's own drill path (drill rows), then any dimension not yet on the view */
+  function nextDim(c) {   /* the query's scope of analysis first, then the dataset's own drill path (its hierarchies), then any dimension not yet on the view */
     var u = used(), sc = window.SUITE_VIEWS && SUITE_VIEWS.scopeNext(u, c.info && c.info.filt && c.info.filt[0]); if (sc) return sc;
-    var dr = (R.drill || []).filter(function (d) { return d.dataset === st.ds && c.info.filt && d.from_field === c.info.filt[0]; })[0];
-    if (dr && S.fieldOf(st.ds, dr.to_field)) return S.fieldOf(st.ds, dr.to_field);
+    var nx = c.info.filt && window.SUITE_SEM && SUITE_SEM.nextLevel(c.info.filt[0]); if (nx) return S.fieldOf(st.ds, nx);   /* a drill path is a hierarchy object */
     return S.fieldsOf(st.ds).filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && !u[f.field] && (!c.info.filt || f.field !== c.info.filt[0]); })[0];
   }
   var F = window.SUITE_FIELDS, fieldLabel = function (f) { return F.label(field(f)); };
@@ -152,7 +151,7 @@
     var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {}, objs = targets(on, c, data);
     BEH.forEach(function (a, order) {
       if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && a.direct_why))) return;   /* a direct_why row: an Edit option one step from Use */
-      var cands = objs.filter(function (o) { return O.has(o[0], a.e); }).map(function (o) { return o[1]; });
+      var cands = objs.filter(function (o) { return O.has(o[0], a.e); }).map(function (o) { return Object.assign({}, o[1]); });   /* a fresh context per behaviour: its run keeps its own bid */
       cands.forEach(function (cc) {
         cc.bid = a.id; var failed = (a.when || '').split('&').filter(function (w) { return !test(w, cc); });
         var sc = score(a, cc), base = { group: a.listed_under, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };

@@ -10,13 +10,13 @@ module.exports = async function (p, ok, go, settle, errs) {
   // OBJS-01: every table the code read from a per-feature file at master c7252f3 is drawn back from the objects
   const cmp = await p.evaluate(B => {
     const R = SUITE.R, SP = SUITE_OBJ.SP, unordered = { field_meta: 1, direct: 1, selection: 1, holders: 1 }, out = { diff: [], tables: 0, rows: 0, known: [] };
-    for (const t of Object.keys(B).filter(t => t !== 'holders')) {   /* level two: no holder table at all; OBJS-05 checks what it said */
+    for (const t of Object.keys(B).filter(t => t !== 'holders' && t !== 'drill')) {   /* level two: no holder table at all (OBJS-05 checks what it said); drill pairs are hierarchies (OBJS2-03) */
       const a = B[t], b = R[t]; out.tables++; if (!b) { out.diff.push(t + ' missing'); continue; }
       const keys = [...new Set(a.flatMap(r => Object.keys(r)))].filter(k => k !== 'null');
       const norm = rows => rows.map(r => JSON.stringify(keys.map(k => [k, r[k] == null ? '' : String(r[k])])));
       // left out: what the page adds at run time (semantic.js's derived fields, the connections dataset fields.js adopts)
       // and the two behaviours and one menu item this fork adds on purpose (Every object; a field as an object)
-      const added = r => r.sem || r.dataset === '_links' || r.id === '_links' || /^(objects|objof)$/.test(r.id || r.behavior || (t === 'menu' ? r.do : '') || '');
+      const added = r => r.sem || r.dataset === '_links' || r.id === '_links' || (t === 'hierarchies' && SUITE_OBJ.originOf(SUITE_OBJ.X.by[r._e][0]).origin === 'inherited') || /^(objects|objof)$/.test(r.id || r.behavior || (t === 'menu' ? r.do : '') || '');
       let x = norm(a), y = norm(b.filter(r => !added(r)));
       if (unordered[t]) { x.sort(); y.sort(); }
       else if (SP[t] && SP[t].each) { const by = (rows, k) => { const g = {}, o = []; rows.forEach((r, i) => { const q = JSON.parse(r)[0][1]; if (!g[q]) { g[q] = []; o.push(q); } g[q].push(r); }); return o.flatMap(q => g[q]); }; x = by(x); y = by(y); }
@@ -26,7 +26,7 @@ module.exports = async function (p, ok, go, settle, errs) {
     }
     return out;
   }, before);
-  ok(cmp.diff.length === 0 && cmp.tables === 49 && cmp.known.length === 1, 'OBJS-01 all ' + cmp.tables + ' tables (besides holders) the code read at master (' + cmp.rows + ' rows) are drawn back from the objects, equal row for row (leaving out the two behaviours and the menu item this fork adds); the one difference is the dsswitch about, which the old file cut at an unquoted comma' + (cmp.diff.length ? ': ' + cmp.diff.slice(0, 6).join(', ') : ''));
+  ok(cmp.diff.length === 0 && cmp.tables === 48 && cmp.known.length === 1, 'OBJS-01 all ' + cmp.tables + ' tables (besides holders and drill) the code read at master (' + cmp.rows + ' rows) are drawn back from the objects, equal row for row (leaving out the two behaviours and the menu item this fork adds, and the drill paths level two takes in as hierarchies); the one difference is the dsswitch about, which the old file cut at an unquoted comma' + (cmp.diff.length ? ': ' + cmp.diff.slice(0, 6).join(', ') : ''));
 
   // OBJS-02: the objects passed the gate and the kernel, and every attribute has a dictionary entry
   const rc = await p.evaluate(() => { const X = SUITE_OBJ.X, rc = SUITE_OBJ.receipt, terms = new Set(X.order.filter(e => e.startsWith('term:')).map(e => e.slice(5)));
@@ -129,12 +129,21 @@ module.exports = async function (p, ok, go, settle, errs) {
   const menuReads = ['actions.js', 'quick.js', 'select.js'].map(f => [f, (SRC(f).match(/\bR\.(behaviors|holders|likely|needs|direct|selection)\b/g) || [])]).filter(x => x[1].length);
   await go('?ds=world&viz=bar');
   const drawn = await p.evaluate(() => { const AC = SUITE_ACTIONS, mk = document.querySelector('#view .mk'); AC.items('canvas', {}, true); AC.items('field', { field: 'region' }, true); if (mk) AC.items('mark', { info: mk.__info, node: mk }, true); return Object.keys(SUITE_OBJ.drawn); });
+  const ownBid = await p.evaluate(() => SUITE_ACTIONS.items('canvas', {}).concat(SUITE_ACTIONS.items('field', { field: 'population' })).every(i => i.c.bid === i.id));   /* each item's context is its own: running it knows which behaviour it is */
   const notDrawn = ['behaviors', 'likely', 'needs', 'direct', 'selection'].filter(t => !drawn.includes(t));
-  ok(menuReads.length === 0 && notDrawn.length === 5, 'OBJS2-01 the menus (actions.js items, quick.js, select.js) read behaviour objects through their kinds: no R.behaviors, R.holders, R.likely, R.needs, R.direct or R.selection read is left, and opening menus draws none of those tables (' + drawn.length + ' tables drawn: ' + drawn.join(', ') + ')' + (menuReads.length ? ' still: ' + JSON.stringify(menuReads) : ''));
+  ok(menuReads.length === 0 && notDrawn.length === 5 && ownBid, 'OBJS2-01 the menus (actions.js items, quick.js, select.js) read behaviour objects through their kinds: no R.behaviors, R.holders, R.likely, R.needs, R.direct or R.selection read is left, and opening menus draws none of those tables (' + drawn.length + ' tables drawn: ' + drawn.join(', ') + ')' + (menuReads.length ? ' still: ' + JSON.stringify(menuReads) : ''));
   // OBJS2-02: every menu of a sample of objects is the same as before the change, item for item (label, group, score, order, greyed with its reason)
   const want = JSON.parse(SRC(path.join('..', '..', '..', 'proposals', 'objects-spec', 'menus_before.json'))), got = MS.digest(await MS.collect(p, settle));
-  const mdiff = Object.keys(want).filter(k => want[k] !== got[k]);
-  ok(mdiff.length === 0 && Object.keys(got).length === Object.keys(want).length, 'OBJS2-02 all ' + Object.keys(want).length + ' menus of the sample (every field, shelf, canvas and top menu in Use and Edit, marks, a live function, on 2 views of each dataset) are the same as before level two, item for item' + (mdiff.length ? ': ' + mdiff.slice(0, 5).join(', ') : ''));
+  /* step 2 took the exporter's drill pairs in as hierarchies: only those datasets' menus may change, and there they gain the hierarchy behaviours */
+  const DRILL = fs.readFileSync(path.join(__dirname, 'rows', 'drill-examples.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')[0]);
+  const mdiff = Object.keys(want).filter(k => want[k] !== got[k]), stray = mdiff.filter(k => !DRILL.includes(k.split('/')[0]));
+  ok(stray.length === 0 && Object.keys(got).length === Object.keys(want).length, 'OBJS2-02 ' + (Object.keys(want).length - mdiff.length) + ' of ' + Object.keys(want).length + ' menus of the sample (every field, shelf, canvas and top menu in Use and Edit, marks, a live function, on 2 views of each dataset) are the same as before level two, item for item; the ' + mdiff.length + ' others are on the datasets whose drill paths are now hierarchies' + (stray.length ? ': ' + stray.slice(0, 5).join(', ') : ''));
+  // OBJS2-03: a drill path is a hierarchy object: no drill table is read or regenerated, and the drill datasets get the hierarchy behaviours
+  await go('?ds=tree-of-life&viz=treemap');
+  const dh = await p.evaluate(() => ({ h: SUITE_SEM.hiers('tree-of-life').map(h => h.levels.join('>')), down: (() => { SUITE_APP.st.mode = 'edit'; const ids = SUITE_ACTIONS.items('field', { field: 'kingdom' }).map(i => i.id); SUITE_APP.st.mode = 'use'; return ids; })(),
+    pane: [...document.querySelectorAll('#pane-fields .fgroup')].map(g => g.textContent), links: SUITE_FIELDS.links('tree-of-life').filter(l => /^hierarchy:/.test(l.how)).length }));
+  const drillReads = ['actions.js', 'fields.js', 'semantic.js'].filter(f => /\bR\.drill\b/.test(SRC(f)));
+  ok(drillReads.length === 0 && dh.h.includes('domain>kingdom>phylum>class>order') && dh.links === 4 && dh.down.includes('hierout'), 'OBJS2-03 the exporter\'s drill pairs are taken in as hierarchy objects (' + dh.h.join(', ') + '): breakdown, the connections (' + dh.links + ' links) and the hierarchy behaviours read them; nothing reads or rebuilds a drill table' + (drillReads.length ? ' still: ' + drillReads : ''));
 
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };

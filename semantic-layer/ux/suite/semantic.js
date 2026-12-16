@@ -439,9 +439,6 @@
       var al = {}; defs.al.forEach(function (a) { (al[a.field] = al[a.field] || {})[a.value] = a.alias; });
       rows.forEach(function (r) { Object.keys(al).forEach(function (f) { var v = al[f][r[f]]; if (v != null && v !== '') r[f] = v; }); });
     }
-    /* hierarchies feed the drill rows the rest of the suite already reads (breakdown, connections) */
-    R.drill = (R.drill || []).filter(function (r) { return !(r.dataset === d && r.sem); });
-    defs.h.forEach(function (hh) { var lv = hh.levels.split('|'); for (var i = 0; i + 1 < lv.length; i++) if (S.fieldOf(d, lv[i]) && S.fieldOf(d, lv[i + 1])) R.drill.push({ dataset: d, hierarchy: hh.label, from_field: lv[i], to_field: lv[i + 1], sem: 1 }); });
     S.D[d] = rows; S.rev = (S.rev || 0) + 1;
     LAST[d] = { sig: sig, rows: rows, raw: raw, X: x };
   }
@@ -495,7 +492,7 @@
   function nodeOf(id) { var L = LAST[dsId()]; return L ? byNode(L.X, id) : null; }
 
   /* ---- hierarchies, and where a field sits on the view ---- */
-  function hiers() { return model('hierarchies').map(function (r) { return { id: r.hierarchy, label: r.label, row: r, levels: r.levels.split('|').filter(function (f) { return S.fieldOf(dsId(), f); }) }; }).filter(function (hh) { return hh.levels.length; }); }
+  function hiers(d) { d = d || dsId(); return model('hierarchies', d).map(function (r) { return { id: r.hierarchy, label: r.label, row: r, levels: r.levels.split('|').filter(function (f) { return S.fieldOf(d, f); }) }; }).filter(function (hh) { return hh.levels.length; }); }
   function hierOf(f) { return hiers().filter(function (hh) { return hh.levels.indexOf(f) >= 0; })[0]; }
   function nextLevel(f) { var hh = hierOf(f); return hh ? hh.levels[hh.levels.indexOf(f) + 1] : null; }
   function upLevel(f) { var hh = hierOf(f); return hh && hh.levels.indexOf(f) > 0 ? hh.levels[hh.levels.indexOf(f) - 1] : null; }
@@ -931,11 +928,10 @@
     Object.keys(fo).sort().forEach(function (g) { out.push(['▹ ' + g, fo[g]]); fo[g].forEach(function (f) { used[f.field] = 1; }); });
     return out;
   }
-  var SEMGLYPH = { calc: ['ƒ', 'calculated'], set: ['◐', 'set'], bin: ['▐', 'bins'], group: ['⊞', 'group'] };
   function badge(chip, f) {
     var w = document.createElement('span'); w.className = 'sbadges';
     function b(cls, t, tip) { var e = document.createElement('span'); e.className = 'sbadge ' + cls; e.textContent = t; e.title = tip; w.appendChild(e); }
-    if (f.sem) b('sem s-' + f.sem, SEMGLYPH[f.sem][0], SEMGLYPH[f.sem][1] + ': ' + (f.expr ? shown(f.expr) : f.source_field) + (f.lv ? ' (' + (f.lv === 'agg' ? 'aggregate' : 'row level') + ')' : ''));
+    if (f.sem) b('sem s-' + f.sem, SO.X.one('kind:' + f.sem, 'glyph'), SO.X.one('kind:' + f.sem, 'label') + ': ' + (f.expr ? shown(f.expr) : f.source_field) + (f.lv ? ' (' + (f.lv === 'agg' ? 'aggregate' : 'row level') + ')' : ''));
     if (f.otype === 'detail') b('otype', 'detail', 'A detail of ' + lbl(f.detail_of) + ': one value for each ' + lbl(f.detail_of).toLowerCase());
     if (f.certified === '1') b('cert', '✓', 'Certified' + (f.owner ? ' by ' + f.owner : ''));
     if (X && X.hide && X.hide.indexOf(f.field) >= 0) b('lock', 'restricted', 'Your role may not see these values');
@@ -1042,6 +1038,6 @@
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
   window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
-    calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
+    calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

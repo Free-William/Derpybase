@@ -20,11 +20,11 @@ healthcare/returns,healthcare--returns.jsonl,180,27,ambulance|care home|claim|cl
 healthcare/returns/any leg,healthcare--returns--any-leg.jsonl,195,15,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
 healthcare/returns/intake,healthcare--returns--intake.jsonl,186,6,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
 more,more.jsonl,0,0,
-more/green,more--green.jsonl,0,0,both|circle|gap|turn|voices|vote
-more/hearth,more--hearth.jsonl,0,0,briefing|errand|handoff|news|reminder|welcome
-more/kite,more--kite.jsonl,0,0,button|chart|colour|look|screen|shape
+more/green,more--green.jsonl,0,0,both|calm|circle|dark|gap|scared|song|story|study|turn|voices|vote
+more/hearth,more--hearth.jsonl,0,0,beans|briefing|errand|handoff|meeting|news|onion|reminder|welcome
+more/kite,more--kite.jsonl,0,0,button|calm|chart|colour|dark|look|scared|screen|shape|song|story|study
 more/lantern,more--lantern.jsonl,0,0,again|counterexample|exact|proof|receipt|source
-more/mend,more--mend.jsonl,0,0,glossary|journey|meaning|mend|mixup|origin
+more/mend,more--mend.jsonl,0,0,carrot|glossary|journey|meaning|mend|mixup|origin|spanish
 more/orchard,more--orchard.jsonl,0,0,guess|harvest|hunch|maybe|seed|try
 more/workshop,more--workshop.jsonl,0,0,bench|breaks|part|repair|test|tool
 music,music.jsonl,0,0,channel|channels|drums|dry|master|room|route|routes|send|sends

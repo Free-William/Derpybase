@@ -15,34 +15,34 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 1,can open another hour,business/food pantry,2,0,1,,hearth|orchard
 1,can run a box drive,business/food pantry,2,0,1,,hearth|orchard
 1,money spent,business/food pantry,2,0,1,,hearth|orchard
+1,days in each month,calendar,3,0,0,,hearth|kite|lantern|mend|orchard
 1,rain measured,games/rain jars,2,0,1,,workshop
 1,middle is covered,healthcare,2,0,1,,hearth|lantern|mend|orchard
 1,came back,healthcare/returns,3,0,0,,hearth
 1,goes to,music/groovy,3,0,0,,kite
 1,sent to room,music/groovy,2,0,1,,kite
+1,first covered day,healthcare,2,0,2,,hearth|lantern|mend|orchard
 1,families served,business/food pantry,4,0,1,,hearth|orchard
 1,counts as cover,healthcare/east calder/eligibility,3,0,2,,orchard
 1,came by ambulance,healthcare/returns/any leg,5,0,0,,hearth
 1,room send,music/groovy,5,0,1,,kite
 1,open another hour,business/food pantry,6,0,1,,hearth|orchard
-1,days in each month,calendar,3,0,0,days from,hearth|kite|lantern|mend|orchard
 1,folder for,door,5,0,2,,workshop
 2,buy boxes,business/food pantry,6,0,2,,hearth|orchard
 2,run a box drive,business/food pantry,6,0,2,,hearth|orchard
-2,first covered day,healthcare,2,0,2,read date,hearth|lantern|mend|orchard
+2,last covered day,healthcare,4,0,4,,hearth|lantern|mend|orchard
 2,pour big into small,games/rain jars,8,0,1,,workshop
 2,pour small into big,games/rain jars,8,0,1,,workshop
+2,last covered day,healthcare/heronwood/eligibility,5,0,4,,mend
 2,every family served,business/food pantry,6,1,2,,hearth|orchard
-2,last covered day,healthcare,4,0,4,read date,hearth|lantern|mend|orchard
 2,main route,music/groovy,9,1,0,,kite
-2,last covered day,healthcare/heronwood/eligibility,5,0,4,read date,mend
 2,back after ambulance,healthcare/returns,9,2,0,,hearth
-3,end both ways,healthcare/heronwood/eligibility,10,1,4,read date,mend
-4,line days and money,healthcare,10,1,4,days from|read date,hearth|lantern|mend|orchard
-4,covered days of,healthcare,11,2,6,days from|read date,hearth|lantern|mend|orchard
+3,line days and money,healthcare,10,1,4,,hearth|lantern|mend|orchard
+3,end both ways,healthcare/heronwood/eligibility,10,1,4,,mend
+3,covered days of,healthcare,11,2,6,,hearth|lantern|mend|orchard
+4,stay money to first month,healthcare,14,2,4,,hearth|lantern|mend|orchard
+4,stay money to last month,healthcare,14,2,4,,hearth|lantern|mend|orchard
 5,drums as one thing,music/groovy,20,4,2,,kite
-5,stay money to first month,healthcare,14,2,4,days from|first group|read date,hearth|lantern|mend|orchard
-5,stay money to last month,healthcare,14,2,4,days from|last group|read date,hearth|lantern|mend|orchard
-5,stay money by month,healthcare,18,2,4,days from|held when|read date|share out,hearth|lantern|mend|orchard
-5,member months,healthcare,21,5,7,days from|read date,hearth|lantern|mend|orchard
-5,adds up,healthcare/east calder/claim lines,23,3,4,days from|held when|read date|share out,lantern
+5,stay money by month,healthcare,18,2,4,held when|share out,hearth|lantern|mend|orchard
+5,member months,healthcare,21,5,7,,hearth|lantern|mend|orchard
+5,adds up,healthcare/east calder/claim lines,23,3,4,held when|share out,lantern

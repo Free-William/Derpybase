@@ -13,8 +13,8 @@ main{position:absolute;inset:0;display:grid;place-items:center;padding-right:340
 body.pad-on main{padding-left:250px}
 .room{width:min(820px,100%);text-align:center}
 #room{width:100%;height:auto;max-height:78vh;overflow:visible}
-.node circle.halo{fill:none;stroke-width:2;opacity:.35}
-.node.on circle.halo{opacity:1;stroke-width:4}
+.node circle.rim{fill:none;stroke-width:2;opacity:.35}
+.node.on circle.rim{opacity:1;stroke-width:4}
 .node text{font-size:15px;font-weight:700;text-anchor:middle;fill:currentColor}
 .node text.place{font-size:11px;font-weight:400;opacity:.7}
 .node text.n{font-size:12px;font-weight:800;fill:#fff}

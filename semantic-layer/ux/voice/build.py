@@ -2,9 +2,10 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Write rows.js: the voice kit's rows plus the homes it can talk to, as one script any page loads (file:// too).
 
-The homes come from the communities' own rows (modules/switchboard/communities/rows/homes.csv and palette.csv);
-this kit only adds how each one sounds (rows/speakers.csv). The build stops, naming the row, when:
-  - a home has no speaker row, or a speaker row names no home;
+Who you can talk to is rows/speakers.csv: one row per home plus 'all'. The kit is part of the core viewer, so it reads
+no module; test_rows.py checks that the names, questions and colours still match the communities' own rows
+(modules/switchboard/communities/rows homes.csv and palette.csv). The build stops, naming the row, when:
+  - a speaker row lacks a name, place, colour, pitch or rate, or there is no 'all' row;
   - a binding, phrase or state uses an action or cue the kit doesn't know;
   - two engines share an order in the same direction, or no engine works without a yes;
   - a setting the kit reads is missing.
@@ -16,11 +17,9 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "pagekit"))
 import pagekit  # noqa: E402
 
-COMMUNITIES = os.path.join(ROOT, "modules", "switchboard", "communities", "rows")
 ACTIONS = {"talk", "wheel", "cancel", "aim", "repeat", "hush", "rate", "target"}
 STATES = {"idle", "listening", "heard", "thinking", "speaking", "missed", "dropped", "blocked"}
 SETTINGS = {"mode", "lang", "speak_replies", "captions", "max_listen_s", "min_chars", "rumble", "wheel_deadzone",
@@ -35,26 +34,17 @@ def rows(path):
 def load():
     r = {name[:-4]: rows(os.path.join(HERE, "rows", name)) for name in sorted(os.listdir(os.path.join(HERE, "rows")))
          if name.endswith(".csv")}
-    homes = rows(os.path.join(COMMUNITIES, "homes.csv"))
-    palette = {p["community"]: p for p in rows(os.path.join(COMMUNITIES, "palette.csv"))}
-    speak = {s["home"]: s for s in r["speakers"]}
-    out = []
-    for h in homes:
-        s = speak.get(h["home"])
-        if not s:
-            raise SystemExit(f"voice: home {h['home']} has no row in rows/speakers.csv")
-        p = palette.get(h["home"], {})
-        out.append({"id": h["home"], "speaker": h["home_name"], "place": s["place"], "question": h["question"],
-                    "light": p.get("light", "#475569"), "dark": p.get("dark", "#94a3b8"),
-                    "pitch": float(s["pitch"]), "rate": float(s["rate"]), "voice_hint": s["voice_hint"],
-                    "earcon": s["earcon"]})
-    allrow = speak.get("all")
-    if not allrow:
-        raise SystemExit("voice: rows/speakers.csv needs an 'all' row for talking to everyone")
-    known = {h["home"] for h in homes} | {"all"}
+    who = []
     for s in r["speakers"]:
-        if s["home"] not in known:
-            raise SystemExit(f"voice: speakers row {s['home']} names no home in homes.csv")
+        for k in ("home", "speaker", "place", "light", "dark", "pitch", "rate"):
+            if not s.get(k):
+                raise SystemExit(f"voice: speakers row {s.get('home')!r} lacks {k}")
+        who.append({"id": s["home"], "speaker": s["speaker"], "place": s["place"], "question": s["question"],
+                    "light": s["light"], "dark": s["dark"], "pitch": float(s["pitch"]), "rate": float(s["rate"]),
+                    "voice_hint": s["voice_hint"], "earcon": s["earcon"]})
+    everyone = [w for w in who if w["id"] == "all"]
+    if not everyone:
+        raise SystemExit("voice: rows/speakers.csv needs an 'all' row for talking to everyone")
     for b in r["bindings"]:
         if b["action"] not in ACTIONS:
             raise SystemExit(f"voice: binding {b['source']} {b['control']} has unknown action {b['action']}")
@@ -77,10 +67,8 @@ def load():
     have = {s["key"] for s in r["settings"]}
     if SETTINGS - have:
         raise SystemExit(f"voice: rows/settings.csv lacks {sorted(SETTINGS - have)}")
-    r["homes"] = out
-    r["everyone"] = {"id": "all", "speaker": "Everyone", "place": allrow["place"], "question": "",
-                     "light": "#334155", "dark": "#e2e8f0", "pitch": float(allrow["pitch"]),
-                     "rate": float(allrow["rate"]), "voice_hint": allrow["voice_hint"], "earcon": allrow["earcon"]}
+    r["homes"] = [w for w in who if w["id"] != "all"]
+    r["everyone"] = everyone[0]
     r["settings"] = {s["key"]: s["value"] for s in r["settings"]}
     return r
 

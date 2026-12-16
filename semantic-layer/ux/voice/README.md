@@ -10,7 +10,7 @@ Hold a button, say it, let go: it goes to the home you picked, and the answer co
 
 You can also say "talk to Rivet …", "say that again", "slower please" or "stop talking" ([phrases.csv](rows/phrases.csv)).
 
-**Try it:** open [`demo.html`](demo.html) from disk. *Practice line* feeds a scripted sentence word by word, so the whole flow runs without a microphone; *Controller* shows the pad on screen. Clips: `voice-halo.mp4` (controller, Halo look), `voice-walkie.mp4` (same script, Walkie look) and `voice-pair.mp4` in the project's `voice/` files.
+**Try it:** open [`demo.html`](demo.html) from disk. *Practice line* feeds a scripted sentence word by word, so the whole flow runs without a microphone; *Controller* shows the pad on screen. Clips: `voice-nova.mp4` (controller, Nova look), `voice-walkie.mp4` (same script, Walkie look) and `voice-pair.mp4` in the project's `voice/` files.
 
 ## Privacy, as rows
 
@@ -33,7 +33,7 @@ Replies are spoken only with voices marked `localService` unless the person tick
 | [bindings.csv](rows/bindings.csv) | controller, keyboard and pointer controls |
 | [phrases.csv](rows/phrases.csv) | things you can say that act instead of being sent |
 | [states.csv](rows/states.csv) | idle, listening, heard, thinking, speaking, missed, dropped, blocked: caption and sound for each |
-| [looks.csv](rows/looks.csv) | **Halo** (console HUD orb, full radial wheel centred on screen, cutscene subtitles) and **Walkie** (paper radio drawer on the right edge that pops out while you talk, a half-fan wheel hugging the edge, speech bubbles) |
+| [looks.csv](rows/looks.csv) | **Nova** (an original sci-fi HUD orb, full radial wheel centred on screen, cutscene subtitles) and **Walkie** (paper radio drawer on the right edge that pops out while you talk, a half-fan wheel hugging the edge, speech bubbles) |
 | [replies.csv](rows/replies.csv) | the stand-in's lines when no agent is connected: it repeats what it heard and never claims work was done |
 | [practice.csv](rows/practice.csv), [clips/script.csv](clips/script.csv) | practice lines and the recorded clip's script |
 
@@ -58,6 +58,6 @@ python tools/mutate/run.py semantic-layer/ux/voice  # 10 deliberate breaks, all 
 python semantic-layer/ux/voice/build.py --check
 ```
 
-**Gamer check** (U4), against console weapon and ping wheels (Halo, Destiny, Apex's ping wheel), Discord and walkie-talkie push-to-talk, and cutscene subtitles: hold-to-talk with press feedback and controller rumble, a wheel that blooms and ticks per wedge, words animating in as heard, karaoke-lit replies, state at a glance in the orb or bar, optional sound through FEEL, reduced motion honoured, keyboard and pointer for everything.
+**Gamer check** (U4), against console radial menus (Apex Legends' ping wheel, Destiny's emote wheel, GTA V's weapon wheel; nothing copied from any of them), Discord and walkie-talkie push-to-talk, and cutscene subtitles: hold-to-talk with press feedback and controller rumble, a wheel that blooms and ticks per wedge, words animating in as heard, karaoke-lit replies, state at a glance in the orb or bar, optional sound through FEEL, reduced motion honoured, keyboard and pointer for everything.
 
 **Not yet:** tried with a real microphone and a real pad on Will's boxes; hooked into Studio's suite (its pad loop is being built), Campfire's relay (PR 335) or the Personal Derpy phone app; Whisper's download size not measured.

@@ -23,6 +23,8 @@ jobs:
         run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: rows.js matches the rows
         run: python semantic-layer/ux/voice/build.py --check
+      - name: Speaker rows match the communities' rows
+        run: python semantic-layer/ux/voice/test_rows.py
       - name: Browser checks
         run: node semantic-layer/ux/voice/test_voice.js
       - name: Deliberate breaks (every one must be caught)

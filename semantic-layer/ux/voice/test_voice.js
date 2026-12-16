@@ -170,7 +170,7 @@ navigator.getGamepads = () => window.__padOn ? [window.__pad] : [];
   ok(!(await p.isVisible('.vx-wheel')), 'and closes on release');
   await p.fill('.vx-type input', 'typed hello'); await p.press('.vx-type input', 'Enter'); await settle(p, 1300);
   ok((await log(p)).some(e => e.text === 'typed hello'), 'typing works the same way');
-  for (const look of ['walkie', 'halo']) {
+  for (const look of ['walkie', 'nova']) {
     await p.evaluate(l => VOICE.setLook(l), look); await settle(p, 300);
     ok(await p.evaluate(l => document.querySelector('#vx').classList.contains('vx-' + l), look), look + ' look applied');
     ok(await p.isVisible('.vx-mic'), look + ': talk button visible');

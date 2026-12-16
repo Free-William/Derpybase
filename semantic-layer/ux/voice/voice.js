@@ -148,7 +148,7 @@ function caption(from, text, live){
   S.capWords = live ? n : 0;
   ui.cap.classList.toggle('vx-live', !!live);
 }
-// the listening HUD: bars around the mic (Halo) or along the talk bar (Walkie) jump with each new word and settle
+// the listening HUD: bars around the mic (Nova) or along the talk bar (Walkie) jump with each new word and settle
 const BARS = 28;
 function kick(v){ S.level = Math.max(S.level || 0, v); if (!S.meter) S.meter = requestAnimationFrame(meter); }
 function meter(t){
@@ -484,7 +484,7 @@ function build(){
   ui.gear.addEventListener('click', () => openPanel(ui.panel.hidden));
   ui.tab.addEventListener('click', () => openDrawer(!root.classList.contains('vx-open')));
   paintWho(); paintHints(); set('idle');
-  if (S.look === 'halo') openDrawer(true);
+  if (S.look === 'nova') openDrawer(true);
 }
 function hint(source, action){ const b = R.bindings.find(x => x.source === source && x.action === action); return b ? b.hint : ''; }
 function openDrawer(on){ ui.root.classList.toggle('vx-open', !!on); ui.tab.setAttribute('aria-expanded', String(!!on)); cue(on ? 'open' : 'close'); }
@@ -550,7 +550,7 @@ function setLook(id){
   S.popped = false;
   ui.root.classList.remove('vx-' + S.look); S.look = id; store.set('look', id); ui.root.classList.add('vx-' + id);
   if (S.wheel) drawWheel();
-  openDrawer(id === 'halo');
+  openDrawer(id === 'nova');
   dispatchEvent(new CustomEvent('derpy-voice-look', {detail: {look: id}}));
   return true;
 }

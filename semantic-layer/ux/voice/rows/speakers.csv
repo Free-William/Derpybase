@@ -1,9 +1,9 @@
-home,place,pitch,rate,voice_hint,earcon,about
-all,All seven homes,1,1,,doobly,"Talks to every home at once; The Green's Chorus answers for the room"
-hearth,Hearth,1.05,0.98,Samantha|Aria|Jenny|Libby|en-GB,boop,"Warm and plain; says the encouraging thing first"
-mend,Mend,0.95,0.95,Daniel|Guy|Ryan|en-AU,doo,"Careful and even; checks meaning survives the trip"
-workshop,Workshop,0.9,1.08,Fred|Alex|Davis|Christopher,bip,"Quick and dry; tries to break it, kindly"
-orchard,Orchard,1.0,1.02,Karen|Moira|Natasha|en-IE,ping,"Unhurried; points the way and plants the next step"
-kite,Kite,1.2,1.12,Tessa|Ava|Emma|Sonia,whee,"Bright and fast; sketches first"
-lantern,Lantern,0.85,0.92,Rishi|Arthur|Thomas|en-IN,doo,"Measured; cites first, concludes second"
-green,The Green,1.0,1.0,Google US English|Microsoft|en-US,doobly,"Everyone's voice at once; Chorus hosts"
+home,speaker,place,question,light,dark,pitch,rate,voice_hint,earcon,about
+all,Everyone,All seven homes,,#334155,#e2e8f0,1,1,,doobly,Talks to every home at once; The Green's Chorus answers for the room
+hearth,Ember,Hearth,Who needs to know or do what?,#9a3412,#c2410c,1.05,0.98,Samantha|Aria|Jenny|Libby|en-GB,boop,Warm and plain; says the encouraging thing first
+mend,Patch,Mend,Does meaning survive the journey?,#3730a3,#c7d2fe,0.95,0.95,Daniel|Guy|Ryan|en-AU,doo,Careful and even; checks meaning survives the trip
+workshop,Rivet,Workshop,"Can we build, test and maintain it simply?",#64748b,#64748b,0.9,1.08,Fred|Alex|Davis|Christopher,bip,"Quick and dry; tries to break it, kindly"
+orchard,Bramble,Orchard,What else might explain this or be worth trying?,#e11d48,#e11d48,1.0,1.02,Karen|Moira|Natasha|en-IE,ping,Unhurried; points the way and plants the next step
+kite,Skye,Kite,"What can people see, understand and do?",#0284c7,#0ea5e9,1.2,1.12,Tessa|Ava|Emma|Sonia,whee,Bright and fast; sketches first
+lantern,Wick,Lantern,"Is it precise, supported and reproducible?",#d97706,#d97706,0.85,0.92,Rishi|Arthur|Thomas|en-IN,doo,"Measured; cites first, concludes second"
+green,Chorus,The Green,"Where do our voices agree, differ or leave gaps?",#a16207,#eab308,1.0,1.0,Google US English|Microsoft|en-US,doobly,Everyone's voice at once; Chorus hosts

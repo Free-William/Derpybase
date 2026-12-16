@@ -622,11 +622,66 @@ def t20_packs_handshake_growth():
     ok(set(lang.tiers(T).values()) <= {"mid", "fancy"} and "share out" in [w for w, t in lang.tiers(T).items() if t == "fancy"], "the Fancy tier holds the hardest words")
 
 
+def t21_compiles_to_python_and_sql():
+    """Derpish written out as Python and SQL (compile.py, templates in rows/targets.csv) gives what the rows give."""
+    import compile as cc
+    rets = list(csv.DictReader(open(os.path.join(HERE, "rows", "returns.csv"), newline="")))
+    files = ["beach-day.jpg", "cat-on-keyboard.png", "notes-garden.txt", "receipt-hardware.pdf", "taxes-2025.xlsx", "README"]
+    ec_lines = [r for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))) for r in csv.DictReader(open(f, newline=""))]
+    ec_elig = list(csv.DictReader(open(os.path.join(INPUTS, "ec_eligibility.csv"), newline="")))
+    hw = list(csv.DictReader(open(os.path.join(INPUTS, "hw_eligibility.csv"), newline="")))
+    days = [dt.date(2024, 1, 1) + dt.timedelta(days=i) for i in range(0, 800, 37)]
+    cases = [("folder for", "door", "file", files),
+             ("came by ambulance", "healthcare/returns/intake", "visit", rets),
+             ("came by ambulance", "healthcare/returns/any leg", "visit", rets),
+             ("counts as cover", "healthcare/east calder/eligibility", "it", ec_elig),
+             ("end both ways", "healthcare/heronwood/eligibility", "it", hw),
+             ("member months", "healthcare/east calder/eligibility", "rows", [ec_elig[:3], ec_elig[3:9]]),
+             ("stay money by month", "healthcare/east calder/claim lines", "line", ec_lines[:600]),
+             ("month level", "calendar", "day", days)]
+    same, ran = 0, 0
+    for prog, scope, take, xs in cases:
+        p = T.program(prog, scope)
+        if not p or p["takes"] != take:
+            ok(False, "t21 case %s @ %s takes %s" % (prog, scope, p and p["takes"]))
+            continue
+        fn = cc.load_python(T, prog, scope)
+        for x in xs:
+            try:
+                want = lang.run(T, prog, scope, {take: x})
+            except ValueError:
+                continue
+            ran += 1
+            same += fn(x) == want
+    ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
+    db = sqlite3.connect(":memory:")
+    for name, rs in (("rets", rets), ("ec", ec_elig)):
+        cols = list(rs[0])
+        db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
+        db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
+    db.execute('CREATE TABLE files ("file")')
+    db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
+    sql_cases = [("folder for", "door", "file", "files", files),
+                 ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
+                 ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),
+                 ("counts as cover", "healthcare/east calder/eligibility", "it", "ec", ec_elig)]
+    agree = []
+    for prog, scope, take, table, xs in sql_cases:
+        got = [r[0] for r in db.execute(cc.to_sql(T, prog, scope, table))]
+        want = [lang.run(T, prog, scope, {take: x}) for x in xs]
+        agree.append(len(got) == len(want) and all((g == w) if isinstance(w, str) else (bool(g) == w) for g, w in zip(got, want)))
+    ok(all(agree), "the SQL written from Derpish, run in SQLite, gives what the rows give for %d programs: %s" % (len(sql_cases), agree))
+    cov = cc.coverage(T)
+    py = sum(1 for r in cov if r[2] == "yes" or r[2].startswith("inside"))
+    ok(py == len(cov), "every program can be written out as Python (%d of %d; SQL so far %d)" % (py, len(cov), sum(r[3] == "yes" for r in cov)))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
+              t21_compiles_to_python_and_sql):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

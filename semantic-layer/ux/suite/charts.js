@@ -79,7 +79,13 @@
     if (o.grand) lines.push({ t: 'grand', n: { name: 'Grand total', field: rf[0], rows: c.rows }, path: ['Grand total'] });
     var rh = c.mini ? 3 : 21, top = c.T + (c.mini ? 0 : 6), avail = Math.max(2, Math.floor((c.H - top - c.B) / rh)), cut = 0;
     if (lines.length > avail) { var gt = o.grand ? lines.pop() : null; cut = lines.length - (avail - 1 - (gt ? 1 : 0)); lines = lines.slice(0, avail - 1 - (gt ? 1 : 0)); if (gt) lines.push(gt); }
-    var lw = c.mini ? (c.W - c.L - c.Rm) * .25 : Math.min(250, (c.W - c.L - c.Rm) * .32), ncol = Math.max(1, cols.length) + (o.grand && cf ? 1 : 0), cw = (c.W - c.L - c.Rm - lw) / ncol;
+    var lw = c.mini ? (c.W - c.L - c.Rm) * .25 : Math.min(250, (c.W - c.L - c.Rm) * .32);
+    if (o.grand && !c.mini) {
+      var label = K.el('text', { class: 'xtb' }, g, 'Grand total');
+      lw = Math.max(lw, Math.min(c.W * .45, Math.ceil(K.tw(label)) + 12));
+      label.remove();
+    }
+    var ncol = Math.max(1, cols.length) + (o.grand && cf ? 1 : 0), cw = (c.W - c.L - c.Rm - lw) / ncol;
     var vals = [];
     lines.forEach(function (ln) { if (ln.t === 'leaf') (cols.length ? cols : [null]).forEach(function (cv) { var v = one(cv == null ? ln.n.rows : ln.n.rows.filter(function (r) { return r[cf] === cv; })); if (v != null) vals.push(v); }); });
     var d = K.ext(vals.length ? vals : [0, 1]);

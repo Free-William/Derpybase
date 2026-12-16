@@ -114,11 +114,13 @@
   }
   function tiles() {
     var host = $('#tiles'); [].slice.call(host.querySelectorAll('.tile')).forEach(function (t) { t.remove(); });
-    host.classList.toggle('dash', on()); document.body.dataset.dash = on() ? '1' : '0'; if (!on()) { $('#view').style.order = ''; return; }
+    host.classList.toggle('dash', on()); document.body.dataset.dash = on() ? '1' : '0'; if (!on()) { delete host.__object; $('#view').style.order = ''; return; }
     var d = D(); sync(); host.classList.toggle('hasmax', d.max != null); $('#view').style.order = d.active;   /* dashplus.js: a maximized sheet fills the area */ $('#view').dataset.sheet = d.active; $('#view').classList.add('sheet');
-    d.sheets.forEach(function (sh, i) {
+    host.__object = S.object('dashboards', d);
+    host.__object.follow('tiles').forEach(function (tile, i) {
+      var sh = tile.value;
       if (i === d.active) return;
-      var t = h('section', 'tile', null, host); t.dataset.i = i; t.style.order = i; if (d.max === i) t.classList.add('max');
+      var t = h('section', 'tile', null, host); t.__object = tile; t.dataset.i = i; t.style.order = i; if (d.max === i) t.classList.add('max');
       var hd = h('header', null, null, t), nm = h('button', 'tt', title(sh), hd); nm.title = 'Make this the sheet you are editing'; nm.onclick = function () { DO.dashactive({ sheet: i }); };
       var x = h('button', 'fx', '✕', hd); x.setAttribute('aria-label', 'Take this sheet off the dashboard'); x.onclick = function () { DO.dashrm({ sheet: i }); };
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', title(sh)); t.appendChild(svg);

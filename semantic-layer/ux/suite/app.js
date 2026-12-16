@@ -63,7 +63,7 @@
       btn.addEventListener('contextmenu', function (e) { e.preventDefault(); if (st.mode === 'edit') SUITE_ACTIONS.open('menu', { menu: gname }, e.clientX, e.clientY + 10); else toast('Press E to edit the menu itself'); });
       btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
       btn.onclick = function () { var open = wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', open); bar.querySelectorAll('.mgroup').forEach(function (w) { if (w !== wrap) w.classList.remove('open'); }); blip('open'); };
-      R.menu.filter(function (m) { return m.menu === gname; }).forEach(function (m) {
+      S.object('menus', { name: gname }).values('items').forEach(function (m) {
         if (m.do === 'nubs') { R.nubs.forEach(function (n) { item(list, (SUITE_FIELDS.scheme().scheme === n.scheme ? '● ' : '○ ') + n.label, '', n.why, function () { SUITE_FIELDS.setScheme(n.scheme); buildMenu(); paint(); toast(n.label); }); }); return; }
         if (m.do === 'mode') { [['use', 'Use: explore the data', 'Right-click follows the data: filters, drill, why, lineage, likely next steps'], ['edit', 'Edit: arrange the suite', 'Right-click a field, shelf, menu or the view to rename, group, hide or give it a key']].forEach(function (x) { item(list, (st.mode === x[0] ? '● ' : '○ ') + x[1], x[0] === 'edit' ? 'E' : '', x[2], function () { setMode(x[0]); }); }); return; }
         if (m.do === 'looks') { R.looks.forEach(function (L) { item(list, (st.look === L.id ? '● ' : '○ ') + L.title, '', L.about, function () { setLook(L.id); }); }); return; }

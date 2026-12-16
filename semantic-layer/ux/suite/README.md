@@ -16,7 +16,7 @@ dragging fields. `gallery.html` holds the demos, outside the tool. Both pages ar
 - **Drag and drop everywhere,** with pointer events, so mouse, pen and touch all work. Fields go onto shelves (a field of the
   wrong kind is refused with the reason), onto the view itself (the suite puts it where it fits, or switches to a view
   that uses it), or back to the panel to take them off. View cards drag onto the canvas.
-- **Deep right-click menus, from rows** (`rows/actions.csv`: 34 actions on marks, fields and the empty canvas, each
+- **Deep right-click menus, from rows** (`behaviors`: 34 actions on marks, fields and the empty canvas, each
   shown only when its `when` holds). Filter (keep, leave out, highlight), explore (drill into a branch, break down by
   the dataset's drill path, back up, show as any fitting view), compare (change since the last period, against the rest,
   the five most alike, outliers), explain (why this number, the rows behind it, lineage from source to mark, held rows
@@ -47,7 +47,7 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
 
 - **A multi-selection is an object.** Ctrl/Shift-click fields, Ctrl-click, rectangle or lasso marks (Alt-drag or the lasso tool): the
   selection opens the same ranked menu, click bar and `/` palette. Its list is `shape:selection` behaviors plus its primary member's
-  list, minus the single-mark versions `rows/selection.csv` says the set replaces. Keep only, Leave out, Group, Show details.
+  list, minus the single-mark versions `selection` says the set replaces. Keep only, Leave out, Group, Show details.
 - **Filters** are cards with a tiny graph of the field's values (kept ones lit); quick filters (list, range slider, date range,
   wildcard, top N) stand beside the view with the same graphs; the filter dialog has General, Condition and Top.
 - **Query tab**: result objects, query filters, scope of analysis, row counts, Run.
@@ -58,8 +58,8 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
 ## Your own data, dashboards further, one press (BEAST round 2)
 
 - **Open your own data** (`owndata.js`; File menu, the chooser's first tile, a file dropped anywhere on the page, or a pasted table): CSV with quotes,
-  TSV, semicolon or JSON. Kinds (time, measure, dimension, level, label, geo) and units are inferred from the values and from `rows/own_hints.csv` and
-  `rows/own_units.csv`; every field gets a label, `about` "from your file" and synthetic 0; the set is registered like any dataset, so every fitting view,
+  TSV, semicolon or JSON. Kinds (time, measure, dimension, level, label, geo) and units are inferred from the values and from `own_hints` and
+  `own_units`; every field gets a label, `about` "from your file" and synthetic 0; the set is registered like any dataset, so every fitting view,
   chip graph, menu and the semantic layer work. It is kept in `localStorage suite.own` up to `rules.csv own_store_max` characters (`own_rows_max` rows
   are read). Nothing leaves the browser.
 - **Speed**: thumbnails and any view with more marks than `rules.csv animate_max_marks` draw still (class `still`), so the Views tab on the
@@ -68,8 +68,8 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
   one PNG or SVG of every sheet, Enter on a focused mark filters the other sheets (Shift+Enter opens the menu), landscape print fits each sheet to the
   page, and **Save as PowerPoint (.pptx)**: a stored zip with CRC-32 written by hand, one slide per sheet with its PNG.
 - **Levels** keep the order you drop them in (the drop position decides; `fit()` keeps an explicit list).
-- **One press** (`quick.js`, `rows/quickbar.csv`): a chart-type strip, Sort, Swap axes, Labels, Average, Calculation and Save above the view; sheet tabs with
-  a + tab; double-click a field chip (best shelf) or a mark (drill); Ctrl+S saves; the dataset name opens the chooser. `rows/direct.csv` lists the Edit
+- **One press** (`quick.js`, `quickbar`): a chart-type strip, Sort, Swap axes, Labels, Average, Calculation and Save above the view; sheet tabs with
+  a + tab; double-click a field chip (best shelf) or a mark (drill); Ctrl+S saves; the dataset name opens the chooser. `direct` lists the Edit
   options (calculation, parameter, tooltip, rename, hide, aggregation, group) that also show in Use and switch to Edit by themselves.
 
 ## Click depth, round 3 (a real-browser test against Tableau and Power BI)
@@ -77,10 +77,10 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
 Checks `R3-01` to `R3-08` are in `test_r3.js` (also `node test_r3.js` alone). Each finding is rows plus a little code:
 
 - **Search to shelf** (`select.js`): a field found with Ctrl+K is draggable onto a shelf or the view; double-click or Enter puts it on its best shelf; Shift+Enter or a click keeps the ranked menu.
-- **Tooltip** and **Add up by** are buttons in the quick strip (`rows/quickbar.csv`); the dataset name in the top bar is a list of every dataset (`dsswitch`, Shift+D), one pick switches; the view's name still opens the chooser.
+- **Tooltip** and **Add up by** are buttons in the quick strip (`quickbar`); the dataset name in the top bar is a list of every dataset (`dsswitch`, Shift+D), one pick switches; the view's name still opens the chooser.
 - **Present** asks the browser for the real full screen (`requestFullscreen`) and falls back to filling the window; Esc leaves either.
 - **Aggregation per view** (`sheetagg.js`, `opts.agg` in `suite.js`): kept in `st.ext.agg` and in each dashboard sheet's `agg`; `S.aggOf(ds, field)` answers the view's own choice, else the model's default (Edit: Default aggregation of ...).
-- **A dataset per sheet** (`dash.js`): a sheet is `{ ds, viz, enc, agg }`. A pick filters sheets of the same dataset, of a related dataset (`rows/relations.csv` keys) or sharing a field of the same name; the dashboard bar says which sheets a pick did not reach.
+- **A dataset per sheet** (`dash.js`): a sheet is `{ ds, viz, enc, agg }`. A pick filters sheets of the same dataset, of a related dataset (`relations` keys) or sharing a field of the same name; the dashboard bar says which sheets a pick did not reach.
 - **Exports** (`dashplus.js`): each sheet is drawn fresh at 1280x720 in a hidden holder, margins widened until no text box leaves the picture, then used for PowerPoint, the whole-dashboard image and Present. Not carried into those pictures: the average and other overlay lines and pinned notes of the live view.
 - **Fields pane at scale** (`fieldspane.js`, `rules.csv fields_open_max, fields_page`): folders with counts, closed when there are many, paged, one find box over every field.
 
@@ -101,30 +101,66 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
   no second filter for the branch you are in. **Top N per group** (VW11) in the filter dialog and quick filter; crosstab rank and
   top N within each group, subtotals still counting the hidden rows.
 - **Relationships** (SL02): change the keys (pairs of fields, checked against the rows before saving), new, take away.
-  **Loops and contexts** (SL08, `rows/contexts.csv`): the Source tab names a loop, counts what one query around it would make,
+  **Loops and contexts** (SL08, `contexts`): the Source tab names a loop, counts what one query around it would make,
   and a context picks the relationships `RELATED` uses (two steps through the middle table, each key counted once).
-- **Row-level security per user** (SL18, `security.js`, `rows/users.csv`): Sign in as a person; kept in this browser; their
+- **Row-level security per user** (SL18, `security.js`, `users`): Sign in as a person; kept in this browser; their
   role's rules (`[region] = USER("region")` per person) run on the page's data before the suite builds anything, so views,
   exports, quick filters, search, lists of values, the query panel and dashboards all see only their rows. What a browser page
   cannot do: this picks a person, it does not authenticate one, and `rows.js` still holds every row for whoever opens the file.
 - **Query a file before it loads** (OS04, `qfile.js`): only the header is read; Run streams the file and keeps only the rows
   that pass the query filters and the columns picked. Bundled datasets are already in the page, and the Query tab says so.
 
+## One object and its connections
+
+Edit `rows/objects.jsonl`. Each line is a pair of kind and values. The first lines are
+objects of kind `schema`. They declare the columns, local edit key and connections for
+each kind, including schema itself. The eight `*-examples.csv` feeds stay with their
+exporter. Run `python3 build.py` after edits. Both pages load the generated projections
+from `rows.js`. The old CSV names in historical notes and test descriptions refer to
+the corresponding kinds in this stream.
+
+Call `SUITE.object(kind, values)` on a shipped row, a saved row or a live object.
+`values(role)` returns the related rows in source order. `follow(role)` gives those
+same rows the same interface, so the next step works at any depth. In a dashboard,
+try this in the browser console.
+
+```js
+const board = document.querySelector('#tiles').__object
+const tile = board.follow('tiles')[0]
+tile.values('fields')
+tile.follow('dataset')[0].values('calculations')
+```
+
+A link names the target kind and a local column. With just those two entries it
+reads embedded objects, as a dashboard reads sheets. A third entry names the
+matching target columns. For example, `["fields","dataset field","dataset field"]`
+joins both names together. A fourth entry can select a pipe list, encoding slots
+or an array. References resolve one step at a time against the current projection.
+Two endpoints can lead back to the same dataset without copying its data. Local
+edit keys may group multiple rows, such as the members of one group. Live tiles
+and marks retain their in-memory identity. The wrappers stay outside saved state.
+
+Run `node test_objects.js` for the connection tests. These include a role change,
+an inverse added through the dictionary, and a round trip through a relationship.
+The compiler validates column and connection declarations. Formula interpretation,
+rendering, permission previews and edit overlays still belong to their existing
+consumers. This prototype provides no new approval or persistence gate.
+
 ## Rows
 
-| File | What its rows say |
+| Object kind or feed | What its rows say |
 |---|---|
-| `rows/datasets.csv`, `rows/datasets-*.csv` | each dataset: title, blurb, grain, kind (real, synthetic or mixed), licence, credit, link, best_for (view ids or chart families) |
-| `rows/fields.csv`, `rows/fields-*.csv` | each field: kind (dim, measure, time, label, level, from, to, geo), label, unit, about, source_field, synthetic, agg, scale |
-| `rows/viz.csv` | each view: the slots it needs and the kinds each slot takes (`?` optional, `+` many), the question it answers |
-| `rows/families.csv` | chart families (the data thread's catalogue) mapped to views |
-| `rows/withheld.csv` | datasets kept out of the chooser, with why |
-| `rows/rules.csv` | `spare_fields`: every dataset keeps at least this many fields beyond its best view's slots, so there is room to play; build.py stops if one is too thin |
-| `rows/agg_rules.csv`, `rows/demote.csv` | how a measure adds up when its row doesn't say, and which fields fit but shouldn't be picked first |
-| `rows/actions.csv` | right-click actions: where they show (mark, field, canvas), group, label, when (named tests), what they do |
+| `datasets`, `rows/datasets-*.csv` | each dataset: title, blurb, grain, kind (real, synthetic or mixed), licence, credit, link, best_for (view ids or chart families) |
+| `fields`, `rows/fields-*.csv` | each field: kind (dim, measure, time, label, level, from, to, geo), label, unit, about, source_field, synthetic, agg, scale |
+| `viz` | each view: the slots it needs and the kinds each slot takes (`?` optional, `+` many), the question it answers |
+| `families` | chart families (the data thread's catalogue) mapped to views |
+| `withheld` | datasets kept out of the chooser, with why |
+| `rules` | `spare_fields`: every dataset keeps at least this many fields beyond its best view's slots, so there is room to play; build.py stops if one is too thin |
+| `agg_rules`, `demote` | how a measure adds up when its row doesn't say, and which fields fit but shouldn't be picked first |
+| `behaviors` | right-click actions: where they show (mark, field, canvas), group, label, when (named tests), what they do |
 | `rows/holds-*.csv`, `rows/drill-*.csv` | held rows with reasons, and drill paths, from the data thread's exporter |
-| `rows/menu.csv`, `rows/looks.csv`, `rows/palettes.csv` | the top menu, the looks (CSS variables, easing, menu shape) and their colours |
-| `rows/gallery.csv` | gallery shelves: each demo with its dataset, view, shelves and the two looks it is shown in |
+| `menu`, `looks`, `palettes` | the top menu, the looks (CSS variables, easing, menu shape) and their colours |
+| `gallery` | gallery shelves: each demo with its dataset, view, shelves and the two looks it is shown in |
 
 A view fits a dataset when each of its required slots finds a field of an allowed kind. So a new dataset brings its views
 with it, and a new view row reaches every dataset that can feed it.
@@ -132,7 +168,7 @@ with it, and a new view row reaches every dataset that can feed it.
 `python make_data.py --gapminder DIR` writes the starter sets (US energy from the repository's EIA rows, Gapminder
 health and wealth, a seeded school year, a rounded tree of life, a seeded listening log). The `-examples` rows and
 their data come from the data thread's exporter (`python data/examples/suite/export.py semantic-layer/ux/suite --name examples`): Grand Bend (Ed-Fi sample), the Mammal Diversity Database tree and Our World in Data CO2.
-Sets listed in `rows/withheld.csv` stay out of the chooser even after a re-export (the Maple Hollow food bank is saved
+Sets listed in `withheld` stay out of the chooser even after a re-export (the Maple Hollow food bank is saved
 for a later follow-up). `python build.py` writes `rows.js`, which both pages load.
 
 ## The semantic layer (`semantic.js`, rows first)
@@ -144,19 +180,19 @@ the behaviors. Each derived object is a field, so it gets a chip with its own li
 the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `data:bin`, `data:group`, `shape:param`,
 `shape:hier`, `shape:mfilter`, `shape:relation`, `shape:relfield`, `sem:setmark`).
 
-| File | What its rows say |
+| Object kind or feed | What its rows say |
 |---|---|
-| `rows/calcs.csv` | calculated fields: a formula with `[fields]`, IF/ELSEIF/CASE, functions, totals (aggregate level) and `{ FIXED / INCLUDE / EXCLUDE [dims] : total }` |
-| `rows/functions.csv` | the formula language's functions: group, level (row or total), how many values, signature, meaning, example. Autocomplete, the function list and the argument checks read it |
-| `rows/hierarchies.csv` | levels to drill down and up on every view (marks, shelves and the hierarchy's own header) |
-| `rows/groups.csv`, `rows/sets.csv`, `rows/bins.csv` | values grouped under a name; sets in or out (by hand, top N by a measure, a condition, or combined); bins of a measure |
-| `rows/params.csv` | parameters with controls in the Fields pane; a list parameter takes its list of values from a field (a prompt) |
-| `rows/aliases.csv` | display names for values |
-| `rows/field_meta.csv`, `rows/number_formats.csv`, `rows/aggregations.csv` | per field: dimension, detail (of another field) or measure; default number format and aggregation; folder; synonyms; certification |
-| `rows/model_filters.csv` | data source filters (always on), context filters (before sets, Top N and FIXED) and predefined conditions |
-| `rows/sources.csv`, `rows/relations.csv` | sources made of several tables, and their relationships with keys and declared cardinality; `RELATED("table", "field")` blends a field across one, added up to the keys first so nothing counts twice |
-| `rows/security.csv`, `rows/users.csv` | roles for row-level security: a rule per table (with `USER("attr")` from the person's row) and the fields a role may not see; people to sign in as, kept in this browser and enforced by `security.js`; View as a role previews |
-| `rows/contexts.csv` | contexts: loop-free sets of a source's relationships; the one picked decides which way `RELATED` goes |
+| `calcs` | calculated fields: a formula with `[fields]`, IF/ELSEIF/CASE, functions, totals (aggregate level) and `{ FIXED / INCLUDE / EXCLUDE [dims] : total }` |
+| `functions` | the formula language's functions: group, level (row or total), how many values, signature, meaning, example. Autocomplete, the function list and the argument checks read it |
+| `hierarchies` | levels to drill down and up on every view (marks, shelves and the hierarchy's own header) |
+| `groups`, `sets`, `bins` | values grouped under a name; sets in or out (by hand, top N by a measure, a condition, or combined); bins of a measure |
+| `params` | parameters with controls in the Fields pane; a list parameter takes its list of values from a field (a prompt) |
+| `aliases` | display names for values |
+| `field_meta`, `number_formats`, `aggregations` | per field: dimension, detail (of another field) or measure; default number format and aggregation; folder; synonyms; certification |
+| `model_filters` | data source filters (always on), context filters (before sets, Top N and FIXED) and predefined conditions |
+| `sources`, `relations` | sources made of several tables, and their relationships with keys and declared cardinality; `RELATED("table", "field")` blends a field across one, added up to the keys first so nothing counts twice |
+| `security`, `users` | roles for row-level security: a rule per table (with `USER("attr")` from the person's row) and the fields a role may not see; people to sign in as, kept in this browser and enforced by `security.js`; View as a role previews |
+| `contexts` | contexts: loop-free sets of a source's relationships; the one picked decides which way `RELATED` goes |
 
 Order of operations: data source filters, the role's rows, context filters, then bins, groups, calculations and sets
 in dependency order, then predefined conditions, then aliases. A loop between calculations is named, not followed.
@@ -186,7 +222,7 @@ and fitting view is also drawn in both looks with no page errors.
 - B3 ranking audit (105 dataset-by-view combinations, 16 findings, row proposals): Antigravity on DERPY (Gemini family), `proposals/b3/`.
 - B1 diagram-tool rows (26 behaviors, 41 holder mappings, 22 reasons): Codex on BEAST, `proposals/b1/`.
 - Judged round: Antigravity on DERPY and Codex on DERPY and BEAST judged eb0c88f hands-on; their findings are the `JD-` checks.
-- Contexts as rows (`rows/contexts.csv`): from Antigravity on DERPY, PR 399. Reading only a file's header before a query runs
+- Contexts as rows (`contexts`): from Antigravity on DERPY, PR 399. Reading only a file's header before a query runs
   (`qfile.js`) and the per-section top N whose totals keep the hidden rows (crosstab): from Codex on BEAST, PR 398.
 
 ## Round 6 (real Chrome + PowerPoint)

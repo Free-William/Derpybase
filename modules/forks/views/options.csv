@@ -217,3 +217,6 @@ studio-example-data,smooth-bluebonnet,Keep Bluebonnet and smooth it with seeded 
 studio-example-data,public-libraries,"IMLS Public Libraries Survey (public domain, civic)",named,,,,,,2026-12-16T07:50:48Z,claude/studio-example-data
 studio-example-data,contoso,"Contoso Data Generator V2 (MIT, BI star schema)",named,,"For the Enterprise BI round trip, where a Tableau/Power BI-shaped star schema helps",,,,2026-12-16T07:50:48Z,claude/studio-example-data
 studio-example-data,invented-from-rows,Invented sets from spec rows tuned per chart family (Maple Hollow food bank),built,,,,pr:387,,2026-12-16T07:50:48Z,claude/studio-example-data
+suite-objects-codex-derpy,tables,Independent tables and bespoke joins,built,saved,An external editor requires the original individual CSV files,Works as a baseline. Edit keys and connections live in separate JS paths.,commit:c7252f3,,2026-12-16T19:59:17Z,codex-derpy
+suite-objects-codex-derpy,copies,Expand nested copies,sketched,data,,Grand Bend loops back to the starting dataset. Expansion needs a stop rule and invalidation.,,,2026-12-16T19:59:17Z,codex-derpy
+suite-objects-codex-derpy,links,One object stream and named links resolved on demand,built,chosen,,A live mark follows visible fields. A new inverse is one dictionary edit.,semantic-layer/ux/suite/test_objects.js,,2026-12-16T19:59:17Z,codex-derpy

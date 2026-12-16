@@ -62,3 +62,4 @@ history,History,modules/history/README.md,"A dated timeline of the project's ide
 get-derpy,Get Derpy,modules/get-derpy/README.md,A page written for an AI to follow in one chat; read it yourself first. It asks for the habits and installs nothing without your yes
 derpish,Derpish,modules/derpish/README.md,"Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"
 ask-anyway,Ask it anyway,modules/ask-anyway/ASK-ANYWAY.md,"The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became"
+carry,Carry,modules/carry/README.md,"Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said"

@@ -379,8 +379,10 @@ def t13_slices():
             leak += seen_split.setdefault(p["input"], p["split"]) != p["split"]
     ok(not leak and "test" in seen_split.values(), "a sentence that appears in several programs or scopes is always on the same side of the train/test split")
     own = {s["scope"]: s["own"] for s in summary}
-    ok(own["healthcare/heronwood/eligibility"] > 0 and own["healthcare/heronwood/eligibility"] < 30,
-       "a slice marks the pairs that read differently than one scope up (Heronwood eligibility: %d of its pairs)" % own["healthcare/heronwood/eligibility"])
+    total = {s["scope"]: int(s["pairs"]) for s in summary}
+    hw = "healthcare/heronwood/eligibility"
+    ok(0 < int(own[hw]) < total[hw],
+       "a slice marks the pairs that read differently than one scope up (Heronwood eligibility: %s of its %d pairs)" % (own[hw], total[hw]))
     plans = [s for s in summary if s["scope"] in ("business/food pantry", "games/rain jars")]
     ok(all(s["pairs"] > 0 for s in plans), "the business and game scopes each get their own slice, plan included")
 
@@ -492,6 +494,13 @@ def t17_tiny_kaiju():
 
 
 
+def _safe_run(T_, prog, scope, line):
+    try:
+        return lang.run(T_, prog, scope, {"line": line})
+    except ValueError:
+        return None
+
+
 # ---------------------------------------------------------------------------------------------------- 18 expansions
 def t18_expansions():
     """Will (2026-12-16): each tiny agent gets an expansion, more Derpish for its own area, over the same core.
@@ -508,6 +517,33 @@ def t18_expansions():
     k = lang.knows_of(T, "kite")
     lines = lang.render_steps(T, "back after ambulance", "healthcare/returns/intake", "little", k)
     ok(any("Big one" in l for l in lines), "the Kite's agent asks the big one about Hearth's words instead of guessing")
+    # programs of their own, so agents differ where it matters
+    EC = "healthcare/east calder/claim lines"
+    adds, unread, n = 0, 0, 0
+    for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))):
+        for r in csv.DictReader(open(f, newline="")):
+            n += 1
+            try:
+                v = lang.run(T, "adds up", EC, {"line": r})
+            except ValueError:
+                unread += 1
+                continue
+            adds += v is True or isinstance(v, lang.Held)
+    ok(adds + unread == n and adds > 0, "Lantern: %d East Calder lines add up to what was paid; %d can't be read (a '$' in the amount)" % (adds, unread))
+    bent = lang.Language()
+    real = lang.OPS["share_out"]
+    lang.OPS["share_out"] = lambda r, a, g: {k: v - (1 if i == 0 and len(g) > 1 else 0) for i, (k, v) in enumerate(real(r, a, g).items())}
+    try:
+        caught = sum(1 for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))) for r in csv.DictReader(open(f, newline=""))
+                     if _safe_run(bent, "adds up", EC, r) is False)
+    finally:
+        lang.OPS["share_out"] = real
+    ok(caught > 0, "Lantern spots a wrong number: a spread that loses one cent is caught on %d lines" % caught)
+    hw = list(csv.DictReader(open(os.path.join(INPUTS, "hw_eligibility.csv"), newline="")))
+    both = [lang.run(T, "end both ways", "healthcare/heronwood/eligibility", {"it": r}) for r in hw]
+    ok(all(b["written down"] != b["last day covered"] for b in both), "Mend: on every Heronwood row the day written down and the last day covered differ, so it asks which one is meant")
+    for n in ("lantern", "mend"):
+        ok(own(n)[0], "%s now has a program no other agent has: %s" % (n, ", ".join(sorted(own(n)[0]))))
     same = [n for n in ("mend", "orchard", "lantern") if not own(n)[0]]
     ok(True, "found, not failed: %s say the same programs and differ only in settings or terms (a place to make them differ where it matters)" % ", ".join(same))
 

@@ -58,3 +58,52 @@ mammal-tree,rows,measure,Records,records,How many source rows each line sums up,
 mammal-tree,threatened,measure,Threatened species,species,"1 if Vulnerable, Endangered or Critically endangered (total of each group)",iucnStatus,0,sum
 mammal-tree,extinct,measure,Extinct species,,1 if recently extinct (total of each group),extinct,0,sum
 mammal-tree,domestic,measure,Domestic species,,1 for a domestic form (total of each group),domestic,0,sum
+cv-pop-health,year,time,Year,,Calendar year,spec/member_year.csv: fact_eligibility  key,0,
+cv-pop-health,product_label,label,Product,,Product name,spec (invented),0,
+cv-pop-health,county_label,label,County,,County name (invented),spec (invented),0,
+cv-pop-health,rural,dim,Rural,,1 if rural,spec (invented),0,
+cv-pop-health,deprivation,dim,Deprivation (1-5),score,"Deprivation score, 1 (least) to 5 (most)",spec (invented),0,
+cv-pop-health,age_band,dim,Age band,,Age band in the last enrolled month,spec/member_year.csv: fact_eligibility  last,0,
+cv-pop-health,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+cv-pop-health,months,measure,Member-months,months,Months enrolled in the year (total of each group),spec/member_year.csv: fact_eligibility  count,0,sum
+cv-pop-health,allowed,measure,Medical allowed ($),$,Medical allowed dollars (reversals net out) (total of each group),spec/member_year.csv: fact_claim status!=denied sum:allowed,0,sum
+cv-pop-health,rx_allowed,measure,Pharmacy allowed ($),$,Pharmacy allowed dollars (total of each group),spec/member_year.csv: fact_rx  sum:allowed,0,sum
+cv-pop-health,pcp_visits,measure,Primary care visits,visits,Primary care and telehealth visits (total of each group),spec/member_year.csv: fact_claim service=pcp|tele;status=paid;adjusts_claim_id= count,0,sum
+cv-pop-health,ed_visits,measure,ED visits,visits,Emergency department visits (total of each group),spec/member_year.csv: fact_claim service=ed;status=paid;adjusts_claim_id= count,0,sum
+cv-pop-health,admits,measure,Hospital stays,stays,Hospital stays (total of each group),spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= count,0,sum
+cv-pop-health,readmits,measure,30-day readmissions,stays,Stays starting within 30 days of the member's previous discharge (total of each group),spec/member_year.csv: fact_claim service=ip;status=paid;adjusts_claim_id= readmit:30,0,sum
+cv-pop-health,wellness_visit,measure,Members with a preventive visit,,1 if the member had a preventive visit in the year (total of each group),spec/member_year.csv: fact_claim service=wellness;status=paid;adjusts_claim_id= any,0,sum
+cv-pop-health,has_diabetes,measure,Members with diabetes,,1 if the member has diabetes (total of each group),spec/member_year.csv: fact_member_condition condition=DM any,0,sum
+cv-pop-health,a1c_tests,measure,HbA1c tests,tests,HbA1c tests (the diabetes care-gap measure counts these) (total of each group),spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count,0,sum
+cv-pop-health,conditions,measure,Chronic conditions,conditions,Chronic conditions on file (total of each group),spec/member_year.csv: fact_member_condition  count,0,sum
+cv-claims,service_month,time,Month,,Month of the first day of service,from_date (built),0,
+cv-claims,label,label,Service,,Service name,spec (invented),0,
+cv-claims,claim_type,dim,Claim type,,Professional or institutional,spec (invented),0,
+cv-claims,pos_label,dim,Place of service,,Place of service,spec (invented),0,
+cv-claims,product,dim,Product,,Product at first enrollment,spec (invented),0,
+cv-claims,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+cv-claims,allowed,measure,Allowed ($),$,Allowed amount (reversals negative) (total of each group),spec (invented),0,sum
+cv-claims,paid,measure,Plan paid ($),$,Paid by the plan (total of each group),spec (invented),0,sum
+cv-claims,member_paid,measure,Member paid ($),$,"Paid by the member (copay, deductible, coinsurance) (total of each group)",spec (invented),0,sum
+cv-claims,los_days,measure,Hospital days,days,Length of stay (hospital stays) (total of each group),spec (invented),0,sum
+ou-students,module,dim,Module,,Module code (anonymised: AAA to GGG),courses.code_module,0,
+ou-students,year,time,Year,year,Year the presentation starts,code_presentation,0,
+ou-students,imd_band,dim,Deprivation band,,Index of Multiple Deprivation band of where they lived (0-10% = most deprived),studentInfo.imd_band,0,
+ou-students,highest_education,dim,Prior education,,Highest education on entry,studentInfo.highest_education,0,
+ou-students,gender,dim,Gender,,Gender as recorded,studentInfo.gender,0,
+ou-students,age_band,dim,Age band,,Age band,studentInfo.age_band,0,
+ou-students,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+ou-students,passed,measure,Pass rate,students,1 if Pass or Distinction (average of each group),studentInfo.final_result,0,mean
+ou-students,withdrew,measure,Withdrawal rate,students,1 if Withdrawn (average of each group),studentInfo.final_result,0,mean
+ou-students,total_clicks,measure,Clicks per student,clicks,Clicks in the online learning environment over the run (average of each group),studentVle.sum_click (summed),0,mean
+ou-students,active_weeks,measure,Active weeks,weeks,Weeks with any activity (average of each group),studentVle (weeks counted),0,mean
+ou-students,avg_score,measure,Average score,points,Average score on tutor- and computer-marked assessments (average of each group),studentAssessment.score (averaged),0,mean
+ou-students,late_submissions,measure,Late hand-ins,assessments,Assessments handed in after the due day (average of each group),studentAssessment.date_submitted vs assessments.date,0,mean
+ou-students,studied_credits,measure,Credits studied,credits,Credits the student was studying at the time (average of each group),studentInfo.studied_credits,0,mean
+ou-weekly,week,time,Week,week,Week from the module start (negative = before),floor(studentVle.date / 7),0,
+ou-weekly,module,dim,Module,,Module code (anonymised: AAA to GGG),courses.code_module,0,
+ou-weekly,start_month,dim,Starts in,,Month it starts,code_presentation (B/J),0,
+ou-weekly,final_result,dim,Final result,,Final result,studentInfo.final_result,0,
+ou-weekly,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+ou-weekly,clicks,measure,Clicks per student,clicks,Clicks that week (average of each group),studentVle.sum_click (summed),0,mean
+ou-weekly,days_active,measure,Days active,days,Days with any clicks that week (average of each group),studentVle.date (counted),0,mean

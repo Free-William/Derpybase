@@ -215,13 +215,15 @@
   function closeMenu() { if (window.SUITE_ACTIONS) SUITE_ACTIONS.close(); }
 
   /* ---- dataset chooser: every dataset as a card with a live preview and its source ---- */
+  /* a dataset's best view that its fields can actually draw (a family's first view may need levels the set lacks) */
+  function bestView(id) { var okv = S.fits(id).map(function (v) { return v.id; }); return ((S.byId('datasets', id) || {}).best_for || '').split('|').filter(function (v) { return okv.indexOf(v) >= 0; })[0] || okv[0] || 'table'; }
   function chooser(on) {
     var c = $('#chooser'); c.hidden = !on; if (!on) return;
     var grid = $('#dsgrid'); grid.innerHTML = '';
     R.datasets.forEach(function (d) {
       if (d.hidden) return;
       var card = h('button', 'dscard' + (d.id === st.ds ? ' cur' : ''), null, grid); card.dataset.ds = d.id;
-      var best = (d.best_for || '').split('|')[0], svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); card.appendChild(svg);
+      var best = bestView(d.id), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); card.appendChild(svg);
       S.render(svg, d.id, best, {}, { mini: true, W: 260, H: 120, look: st.look });
       var t = h('div', 'dst', null, card); h('b', null, d.title, t); h('span', 'badge k-' + d.kind, d.kind, t);
       h('p', null, d.blurb, card);
@@ -233,7 +235,7 @@
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
     blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
-  function pickDataset(id) { push(); st.ds = id; st.enc = {}; st.filters = []; st.year = null; st.viz = (S.byId('datasets', id).best_for || 'table').split('|')[0]; chooser(false); blip('drop'); paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); }
+  function pickDataset(id) { push(); st.ds = id; st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop'); paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); }
   function setViz(id, enc, keepFilters) { push(); st.viz = id; st.enc = enc || {}; if (!keepFilters) st.filters = st.filters; blip('drop'); paint(S.byId('viz', id).title + ': ' + S.byId('viz', id).question); }
 
   /* ---- paint ---- */
@@ -306,7 +308,7 @@
   function boot() {
     applyLook(); buildMenu();
     if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
-    if (!st.viz || !S.byId('viz', st.viz)) st.viz = (S.byId('datasets', st.ds).best_for || 'table').split('|')[0];
+    if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
     $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });

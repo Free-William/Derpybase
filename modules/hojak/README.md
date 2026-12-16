@@ -12,6 +12,13 @@ The Derpy tiger has an older ancestor. Joseon-era Korean folk painters made **ho
 | C pair | <img src="out/pair-banner-light.svg" width="360"> | README banner drop-in (gently animated) and the social preview (`out/png/social-preview.png`, 1280 x 640) |
 | D striped D | <img src="out/d-favicon-light.svg" width="32"> | the simplest favicon: the D as a striped coat with one wide folk eye, built for 16 px |
 
+## Where the marks are in use
+
+Will's pick (16 December): the **seal** is the favicon and the Studio app icon. The film still stays as the README banner for now.
+
+- Favicon: `rows/wired.csv` lists each page that carries a mark (Studio's `app.html`, so the built `studio.html` too, and the site's `index.html`). `build` writes one `<link rel="icon">` line with the auto-theme SVG inline, after the page's `<title>`, marked `<!-- hojak:icon -->`. `test_wired_pages_carry_the_mark` fails if a page is stale.
+- Studio desktop app icon: `modules/desktop/src-tauri/icons/icon.png` (256 px) and `icon.ico` (16 to 256 px), each size rendered from `seal-studio` at its own `px`, so small sizes drop fine detail by row.
+
 ## Made of rows
 
 Nothing is drawn by hand in an editor. [`hojak.py`](hojak.py) (about 250 lines, standard library) turns these rows into SVG and checks them:

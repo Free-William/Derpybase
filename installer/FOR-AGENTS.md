@@ -12,6 +12,10 @@ shell open. Never run `derpy uninstall --everything`. If a step fails, stop and 
 The installer sees that an agent is running it (`DERPY_AGENT=1`), takes the defaults, and starts Derpy Home in the
 background at the end, so your shell comes straight back.
 
+The defaults leave nothing running on its own: no self-updating and no waking of agents. Turn either on only if
+the person says yes to it in their own words, by adding `DERPY_AUTO_UPDATE=1` or `DERPY_WAKE=1` to the line below (or
+later, in their own terminal: `derpy update --auto on`, `derpy agents --wake on`).
+
 **Windows (PowerShell):**
 
 ```powershell

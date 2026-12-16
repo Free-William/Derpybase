@@ -1,0 +1,50 @@
+$ (cd semantic-layer/ux && node forms/test_rooms.js)
+# exit 0
+ok   pie: every choice of the list is on the wheel or under it
+ok   pie: every piece of the wheel is on the screen
+ok   pie: one wedge per choice on the disc
+ok   pie: pointing the way of a choice focuses it
+ok   pie: the wedge you point at lights up
+ok   pie: arrows step round the wheel
+ok   pie: Escape closes it
+ok   arc: every choice of the list is on the wheel or under it
+ok   arc: every piece of the wheel is on the screen
+ok   arc: pointing the way of a choice focuses it
+ok   arc: arrows step round the wheel
+ok   arc: Escape closes it
+ok   radial: every choice of the list is on the wheel or under it
+ok   radial: every piece of the wheel is on the screen
+ok   radial: pointing the way of a choice focuses it
+ok   radial: arrows step round the wheel
+ok   radial: Escape closes it
+ok   arc: pressing a card does what the list item does
+ok   lift soft: the menu as dock.js draws it
+ok   lift deep: a heavier edge and the page dimmed behind
+ok   lift ink: edge at least 2px and a layered shadow
+ok   lift neon: edge at least 2px and a layered shadow
+ok   lift plate: edge at least 2px and a layered shadow
+ok   lift blueprint: edge at least 2px and a layered shadow
+ok   lift rainbow: edge at least 2px and a layered shadow
+ok   hover tip: the card beside the field, no ring
+ok   hover note: the card pinned at the right margin with an inked line back
+ok   hover hud: brackets lock on, the readout runs along the bottom, the card sits low
+ok   hover spot: the page dims round the field and its card comes up under it
+ok   hover bench: the inspector stands at the edge away from the field
+ok   hover bounce: the card follows the pointer
+ok   hover hud: any piece gets the lock and a readout, not only fields
+ok   reduced motion: no sparkle trail
+ok   reduced motion: the pie still opens, unanimated
+ok   deck mirror: the field list stands at the right edge
+ok   deck: a room placing its pieces shows no undo pill
+ok   deck low: the sentence docks under the chart, the field list goes home
+ok   deck home: every panel back home
+ok   studio: a lit wedge's label has 4.5:1 contrast
+ok   storyteller: a lit wedge's label has 4.5:1 contrast
+ok   cockpit: a lit wedge's label has 4.5:1 contrast
+ok   pasta: a lit wedge's label has 4.5:1 contrast
+ok   tinkerer: a lit wedge's label has 4.5:1 contrast
+ok   bonkers: a lit wedge's label has 4.5:1 contrast
+ok   no page errors
+
+rooms: 45/45 passed
+

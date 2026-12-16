@@ -73,7 +73,7 @@ const practice = {
 const pBtn = $('#practice');
 function setPractice(on){ window.VOICE_TEST_ENGINE = on ? practice : null; pBtn.setAttribute('aria-pressed', String(on)); V.pickEngine(); }
 pBtn.onclick = () => setPractice(pBtn.getAttribute('aria-pressed') !== 'true');
-if (/[?&]practice=1/.test(location.search)) setPractice(true);
+if (/[?&]practice=1/.test(location.search) || document.documentElement.dataset.practice === '1') setPractice(true);
 
 // the on-screen controller: mirrors navigator.getGamepads() (a real pad, or the simulated one a recording installs)
 const padBox = $('#pad');

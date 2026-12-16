@@ -104,12 +104,40 @@
     }
     more.onclick = function () { state.n += 120; draw(); };
     find.oninput = function () { state.q = find.value; state.n = 60; draw(); };
+    /* named connections (Codex PR 404's follow, as rows): every relationship by its name, both ways, each one a
+       door to the objects behind it; the trail keeps where you walked from, so exploring never loses its way back */
+    var trail = [];
+    function meaningOf(n) {
+      if (I.rel[n] !== undefined) return O.X.one('rel:' + n, 'meaning');
+      return (I.inv[n] || []).map(function (r) { return 'read backwards: ' + O.X.one('rel:' + r, 'meaning') + ' (rel:' + r + ')'; }).join('; ');
+    }
+    function walk(e) {
+      var names = I.names(e), keys = Object.keys(names).sort(function (a, b) { return names[b] - names[a]; });
+      if (trail.length > 1) {
+        var tp = h('p', 'otrail', 'You walked: ', detail);
+        trail.slice(-6).forEach(function (t, i, a) { if (i) h('span', null, ' → ', tp); var x = h('a', 'ogo', O.label(t), tp); x.title = t; if (i === a.length - 1) x.classList.add('here'); else x.onclick = function () { trail = trail.slice(0, trail.lastIndexOf(t)); show(t); }; });
+      }
+      if (!keys.length) return;
+      h('h4', null, 'Its connections by name (' + keys.length + '): open one to follow it', detail);
+      var row = h('div', 'oconn', null, detail), list = h('div', 'olinks oconnlist', null, detail);
+      keys.forEach(function (n) {
+        var b = h('button', 'oconnb', n + ' ' + names[n], row); b.dataset.conn = n; b.title = meaningOf(n);
+        b.onclick = function () {
+          var on = b.classList.toggle('on'); row.querySelectorAll('.oconnb').forEach(function (z) { if (z !== b) z.classList.remove('on'); }); list.innerHTML = '';
+          if (!on) return;
+          var ts = I.follow(e, n); ts.slice(0, 60).forEach(function (t) { var a = h('a', 'ogo', O.glyph(t) + ' ' + O.label(t), list); a.title = t; a.onclick = function () { show(t); }; });
+          if (ts.length > 60) h('small', null, ' and ' + (ts.length - 60) + ' more', list);
+        };
+      });
+    }
     function show(e) {
+      if (trail[trail.length - 1] !== e) trail.push(e);
       detail.innerHTML = ''; detail.classList.add('on'); detail.dataset.e = e;
       var g = O.graph(e, I), hd2 = h('div', 'odh', null, detail); h('span', 'og big', O.glyph(e), hd2); h('b', null, O.label(e), hd2); h('code', null, e, detail);
       var big = tiny(I, e, 330, 190, true); detail.appendChild(big);
       big.querySelectorAll('[data-go],[data-up]').forEach(function (n) { n.style.cursor = 'pointer'; n.addEventListener('click', function () { var t = n.getAttribute('data-go') || n.getAttribute('data-up'); if (I.by[t]) show(t); }); });
       if (g.up.length) { var p = h('p', 'onest', 'Inside: ', detail); g.up.slice().reverse().forEach(function (u, i) { if (i) h('span', null, ' › ', p); var a = h('a', 'ogo', O.label(u), p); a.onclick = function () { show(u); }; }); h('span', null, ' › ' + O.label(e), p); }
+      walk(e);
       h('h4', null, 'Its rows (one shape: attr, value, origin, approval)', detail);
       var tb = h('table', 'dtable orows', null, detail);
       (I.by[e] || []).forEach(function (r) {

@@ -8,7 +8,13 @@
   var hooks = { aggs: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
   var byId = function (t, id) { return R[t].filter(function (r) { return r.id === id; })[0]; };
   var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };   /* rows/rules.csv: one lookup for every module */
-  var fieldsOf = function (ds) { return R.fields.filter(function (f) { return f.dataset === ds; }); };
+  /* a dataset's fields are what it contains (rel:in read backwards, SUITE_OBJ.follow); fields that are not shipped
+     objects (your own file's, or a person's own calculations) still come by their dataset column */
+  var fieldsOf = function (ds) {
+    var O = window.SUITE_OBJ, has = {};
+    if (O) O.follow('dataset:' + ds, 'contains').forEach(function (e) { has[e] = 1; });
+    return R.fields.filter(function (f) { return f._e ? !!has[f._e] : f.dataset === ds; });
+  };
   var fieldOf = function (ds, name) { return fieldsOf(ds).filter(function (f) { return f.field === name; })[0]; };
   var uniq = function (a) { var s = {}, o = []; a.forEach(function (v) { if (!s[v]) { s[v] = 1; o.push(v); } }); return o; };
   var fmt0 = function (v) {

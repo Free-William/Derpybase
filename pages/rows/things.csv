@@ -63,3 +63,4 @@ get-derpy,Get Derpy,modules/get-derpy/README.md,A page written for an AI to foll
 derpish,Derpish,modules/derpish/README.md,"Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"
 ask-anyway,Ask it anyway,modules/ask-anyway/ASK-ANYWAY.md,"The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became"
 carry,Carry,modules/carry/README.md,"Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said"
+pocket-kin,Pocket kin,modules/pocket-kin/README.md,"One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way"

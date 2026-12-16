@@ -21,6 +21,7 @@ bi-three-ways,Bring your layer and leave three ways,modules/bi-three-ways/README
 bi-your-layer,"Your layer in, a better one out",modules/bi-your-layer/README.md,"Import a Tableau or Power BI layer, enrich it, build a dashboard, save it back"
 library,Dataset library,modules/library/README.md,"Outside datasets as rows: where each lives, its licence, credit and checksum, never the data itself"
 swatch,Swatch,modules/swatch/,"Palette checks: contrast and colour-blind safety"
+hojak,Hojak marks,modules/hojak/README.md,"Logos and icons drawn from rows after the Korean folk tiger-and-magpie paintings, contrast-checked on both grounds"
 usability,The usability floor,testing/usability/README.md,"Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot"
 data-io,Data in and out,docs/20-data-in-and-out.md,"Parquet, Excel, dlt, Singer and Postgres in and out, each copy read back and checked"
 ossie,Apache Ossie,modules/ossie/README.md,"Our semantic layer in the open interchange standard (was OSI), and Ossie models in as rows"

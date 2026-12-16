@@ -1,0 +1,10 @@
+group,part,name,keyframes,duration,timing,origin,note
+tiger,pupil_l,glance,"0%,70%,100%{transform:translate(0,0)}75%,92%{transform:translate(-5px,2px)}",7s,ease-in-out,0px 0px,"the tiger glances back at you now and then, then up at the magpie again"
+tiger,pupil_r,glance,,7s,ease-in-out,0px 0px,
+tiger,gleam_l,glance,,7s,ease-in-out,0px 0px,
+tiger,gleam_r,glance,,7s,ease-in-out,0px 0px,
+magpie,head,bob,"0%,60%,100%{transform:rotate(0)}65%,72%{transform:rotate(-8deg)}68%{transform:rotate(4deg)}",5s,ease-in-out,36px 44px,the magpie calls: a quick head bob
+magpie,beak,bob,,5s,ease-in-out,36px 44px,
+magpie,eye,bob,,5s,ease-in-out,36px 44px,
+magpie,tail,flick,"0%,40%,100%{transform:rotate(0)}45%{transform:rotate(-6deg)}50%{transform:rotate(2deg)}",5s,ease-in-out,58px 58px,tail flick
+magpie,tail_sheen,flick,,5s,ease-in-out,58px 58px,

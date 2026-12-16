@@ -1,0 +1,18 @@
+key,value
+id,hojak
+version,0.1.0
+kind,pack
+title,Hojak marks (tiger and magpie)
+for,"DERPYBase's logos, favicons, app icons, social preview and banner, drawn from rows after Joseon-era hojakdo (tiger-and-magpie) folk painting"
+needs,
+python,
+depends,swatch
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/hojak/hojak.py build
+tests,python -m unittest modules/hojak/test_hojak.py
+status_design,proposed
+status_source,first pass
+status_run,"23 contrast rows pass on both grounds; rendered and looked at in headless Chrome at 16 to 1280 px"
+audience,user

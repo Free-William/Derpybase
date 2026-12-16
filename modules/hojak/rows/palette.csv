@@ -1,0 +1,21 @@
+token,light,dark,role,note
+paper,#efe2c4,#1e1a15,background,aged hanji paper; dark = sumi ink ground
+paper_edge,#d9c7a0,#3a3128,frame,worn edge of the scroll
+ink,#1f1a17,#f1e6cc,line,outline ink; flips to paper-white on the dark ground so lines stay readable
+line,#1f1a17,#1f1a17,line,"inner detail lines drawn on fur or fill (eyes, lips, toes, whiskers): stays dark in both themes"
+coat,#d99a3a,#e0a64a,fill,ochre tiger coat (mineral pigment yellow)
+coat_shade,#b9772a,#c7893a,fill,shadow side of the coat
+stripe,#2a211c,#120f0c,fill,stripe ink; on dark ground stripes sit inside the coat so they keep the coat as backdrop
+cream,#f6ecd6,#f3e7cc,fill,muzzle and chest
+eye,#f6c400,#ffd21f,fill,the wide yellow folk-tiger eye
+cinnabar,#c4392b,#e0523f,accent,cinnabar red rims and mouth (the seal colour)
+pupil,#14100e,#14100e,fill,pupils (always dark: they sit on yellow)
+gleam,#ffffff,#ffffff,fill,eye glint and teeth
+magpie,#16181d,#0e1014,fill,magpie black
+magpie_sheen,#2c4a7a,#5b86c9,fill,the blue-green sheen on magpie wings and tail
+magpie_white,#fbfaf6,#fbfaf6,fill,magpie white belly and shoulder
+pine,#3f6b46,#6fa476,fill,pine needles
+bark,#6b4a2e,#a07a55,fill,pine branch
+pine_dark,#2e5136,#4f7f57,fill,the dark clump under each needle cluster
+rock,#8d9c97,#5d6b67,fill,"blue-grey rock, as folk painters drew stones"
+tongue,#ef8f86,#f29a90,fill,pink tongue

@@ -1,0 +1,87 @@
+group,part,kind,geom,fill,stroke,sw,mirror,min_px,note
+tiger,ear_l,circle,22 22 12,coat,ink,2.4,,0,near ear: bigger and lower (folk tigers are never mirror images)
+tiger,ear_in_l,circle,22 22 6,cinnabar,,,,24,
+tiger,ear_r,circle,79 16 9.5,coat,ink,2.4,,0,"far ear: smaller and higher, the head is turned toward the magpie"
+tiger,ear_in_r,circle,79 16 4.5,cinnabar,,,,24,
+tiger,head,path,M52 12 C76 11 92 27 92 46 C92 66 80 86 54 88 C26 90 7 72 8 50 C9 28 26 13 52 12 Z,coat,ink,2.6,,0,"lopsided head: fuller near cheek, the face turned a little right"
+tiger,muzzle,ellipse,53 69 21 14 -6,cream,,,,20,"pale muzzle, tipped"
+tiger,brow_l,path,M13 31 Q27 13 46 26 Q30 21 16 35 Z,stripe,,,,20,near brow hiked way up
+tiger,brow_r,path,M58 25 Q72 27 86 35 Q72 31 60 29.5 Z,stripe,,,,20,far brow slumped: the quizzical look
+tiger,crown,path,M49 13 L55 13 L51 26 Z,stripe,,,,32,"crown stripe, off centre"
+tiger,ring1,circle,40 20 2.8,coat_shade,stripe,1.6,,48,"ringed spots, scattered unevenly"
+tiger,ring2,circle,47 26 2.2,coat_shade,stripe,1.5,,64,
+tiger,ring3,circle,61 19 2.4,coat_shade,stripe,1.5,,48,
+tiger,ring4,circle,65 25 1.8,coat_shade,stripe,1.3,,96,
+tiger,cheek_l1,path,M7 52 Q18 50 25 59 Q16 56 7.5 58.5 Z,stripe,,,,20,three stripes on the near cheek
+tiger,cheek_l2,path,M8.5 63 Q19 61 26 70 Q17 67 9.5 69 Z,stripe,,,,32,
+tiger,cheek_l3,path,M14 74 Q22 75 28 82 Q20 80 15.5 79 Z,stripe,,,,48,
+tiger,cheek_r1,path,M92 49 Q84 49 80 55 Q85 53 91.5 54.5 Z,stripe,,,,20,two shorter stripes on the far cheek
+tiger,cheek_r2,path,M90 60 Q81 61 77 68 Q83 65 89 66 Z,stripe,,,,32,
+tiger,temple_l,path,M27 15.5 Q34 20 33.5 28.5 Q30.5 22 24 18.5 Z,stripe,,,,48,
+tiger,temple_r,path,M70 13.5 Q66 18 67 25 Q69 19.5 74 16 Z,stripe,,,,48,
+tiger,eye_rim_l,circle,31 47 17,cinnabar,,,,0,big near eye
+tiger,eye_rim_r,circle,70 43 13.5,cinnabar,,,,0,"smaller far eye, set higher"
+tiger,eye_l,circle,31 47 14,eye,line,2.2,,0,
+tiger,eye_r,circle,70 43 11,eye,line,2.2,,0,
+tiger,pupil_l,circle,35 41.5 4.2,pupil,,,,0,near pupil: small and rolled up toward the magpie
+tiger,pupil_r,circle,66.5 46 3.4,pupil,,,,0,far pupil: wandered down and in toward the nose (the derp)
+tiger,gleam_l,circle,36.4 40.2 1.4,gleam,,,,40,eye glint
+tiger,gleam_r,circle,67.6 44.9 1.1,gleam,,,,40,
+tiger,nose,path,M47 58 Q54 54 61 57.5 Q58 64 54 64.5 Q50 64.5 47 58 Z,stripe,,,,16,
+tiger,lip,path,M54 64.5 L54.5 70.5,,line,1.6,,40,
+tiger,mouth,path,M36 70 Q53 75 71 66 Q64 84 53 84.5 Q42 84 36 70 Z,cinnabar,line,1.8,,16,"lopsided grin, wider on the far side"
+tiger,fang_l,path,M41 71.3 L43.2 76.5 L45.6 72.4 Z,gleam,line,0.8,,24,one small fang
+tiger,fang_r,path,M60.5 71.8 L63.5 80.5 L66 70.3 Z,gleam,line,0.8,,24,and one big one
+tiger,tongue,path,M55 79.5 Q57 92 64 91 Q70 89.5 66.5 77.5 Q61 81 55 79.5 Z,tongue,line,1.5,,20,tongue flopped out of the crooked corner
+tiger,tongue_line,path,M61.5 81 L62.2 88,,line,1,,64,tongue crease
+tiger,dot_l1,circle,41 64.5 1.1,stripe,,,,96,"whisker dots, uneven"
+tiger,dot_l2,circle,44 67.5 1.1,stripe,,,,96,
+tiger,dot_r1,circle,64 63 1.1,stripe,,,,96,
+tiger,dot_r2,circle,67.5 65 1.1,stripe,,,,96,
+tiger,dot_r3,circle,65.5 68.5 1.1,stripe,,,,96,
+tiger,whisk_l,path,M27 63 L5 59 M27 67 L6 71,,line,1,,96,whiskers: two on the near side
+tiger,whisk_r,path,M76 62 L95 57 M76 66 L96 68 M75 70 L93 76,,line,1,,96,three on the far side
+magpie,tail,path,M60 54 L95 80 Q98 87 91 86 L56 62 Z,magpie,ink,1.4,,0,long magpie tail
+magpie,tail_sheen,path,M65 59 L91 80,,magpie_sheen,3,,48,blue-green tail sheen
+magpie,leg1,path,M47 61 L45 74 M41 74 L49 74,,magpie,2,,48,legs gripping the branch
+magpie,leg2,path,M54 61 L55 74 M51 74 L59 74,,magpie,2,,48,
+magpie,body,ellipse,50 50 21 13 -18,magpie,ink,1.4,,0,body
+magpie,belly,ellipse,49 56 12 6 -18,magpie_white,,,,0,white belly
+magpie,wing,path,M42 44 Q60 36 76 50 Q60 55 44 52 Z,magpie_sheen,ink,1,,24,wing with sheen
+magpie,shoulder,path,M45 45 Q54 41 61 45 Q54 49.5 46 49 Z,magpie_white,,,,32,white shoulder patch
+magpie,head,circle,29 37 10.5,magpie,ink,1.4,,0,head
+magpie,beak,path,M20 34.5 L8 38.5 L20 41.5 Z,magpie,ink,1.2,,0,beak (the messenger is mid-call)
+magpie,eye,circle,26.5 35 1.8,gleam,,,,32,eye
+pine,branch,path,M0 34 Q28 22 52 34 Q74 45 100 38,,bark,5,,0,pine branch
+pine,twig,path,M34 28 Q36 18 44 12,,bark,3,,32,small twig
+pine,fan1_clump,ellipse,18 20.54 10.14 5.98 0,pine_dark,,,,24,dark clump under the needles
+pine,fan1,fan,18 26 13 15 195 345,,pine,1.5,,24,needle cluster as a brushed fan
+pine,fan2_clump,ellipse,44 6.96 9.36 5.52 0,pine_dark,,,,24,dark clump under the needles
+pine,fan2,fan,44 12 12 15 195 345,,pine,1.5,,24,
+pine,fan3_clump,ellipse,62 32.54 10.14 5.98 0,pine_dark,,,,24,dark clump under the needles
+pine,fan3,fan,62 38 13 15 195 345,,pine,1.5,,24,
+pine,fan4_clump,ellipse,88 32.96 9.36 5.52 0,pine_dark,,,,24,dark clump under the needles
+pine,fan4,fan,88 38 12 15 195 345,,pine,1.5,,24,
+pine,fan5_clump,ellipse,30 38.62 8.58 5.06 0,pine_dark,,,,48,dark clump under the needles
+pine,fan5,fan,30 34 11 11 20 160,,pine,1.5,,48,needles hanging below
+pine,fan6_clump,ellipse,76 48.62 8.58 5.06 0,pine_dark,,,,48,dark clump under the needles
+pine,fan6,fan,76 44 11 11 20 160,,pine,1.5,,48,
+seal,ground,circle,50 50 47,paper,cinnabar,4,,0,round seal on paper
+seal,inner,circle,50 50 41.5,,cinnabar,1.2,,64,inner seal line
+tile,ground,rect,0 0 100 100 22,paper,paper_edge,2,,0,rounded app tile
+dmark,d,path,M18 10 L50 10 Q90 10 90 50 Q90 90 50 90 L18 90 Z,coat,ink,4,,0,the D of DERPYBase as a striped coat
+dmark,s1,path,M89 38 L62 42 L86 30 Z,stripe,,,,0,stripe
+dmark,s2,path,M90 52 L58 52 L90 60 Z,stripe,,,,0,stripe
+dmark,s3,path,M86 70 L62 64 L80 78 Z,stripe,,,,0,stripe
+dmark,s4,path,M50 12 L46 30 L58 13 Z,stripe,,,,20,stripe
+dmark,s5,path,M50 88 L46 72 L58 87 Z,stripe,,,,20,stripe
+dmark,eye_rim,circle,38 47 15,cinnabar,,,,0,one big folk-tiger eye
+dmark,eye,circle,38 47 11.5,eye,line,2.4,,0,
+dmark,pupil,circle,42 43 5,pupil,,,,0,
+dmark,gleam,circle,43.6 41.4 1.6,gleam,,,,32,
+ledge,stone,path,M-5 74 Q50 68 105 74 L105 105 L-5 105 Z,rock,ink,2.4,,0,blue-grey folk rock the tiger peeks over
+ledge,moss,path,M8 80 Q14 77 20 80 M84 81 Q90 78 96 81,,pine,2.4,,64,moss dabs on the rock
+ledge,paw_l,ellipse,30 74 12 7 0,coat,line,2,,0,paw
+ledge,paw_r,ellipse,70 74 12 7 0,coat,line,2,,0,paw
+ledge,toes_l,path,M26 69 L26 75 M31 68.5 L31 75 M36 69 L36 75,,line,1.4,,32,toes
+ledge,toes_r,path,M64 69 L64 75 M69 68.5 L69 75 M74 69 L74 75,,line,1.4,,32,toes

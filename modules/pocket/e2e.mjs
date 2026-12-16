@@ -107,8 +107,9 @@ try {
 
   // talk (not linked in a sandbox: the PC's own words come back), drop a note
   await page.click('#dock button:has-text("Talk")');
-  await page.waitForSelector('.empty', { timeout: 30000 });
-  check('Talk shows the PC\'s own reason when the link isn\'t set up', /isn't linked yet/.test(await page.textContent('#panel')));
+  // wait for the PC's answer itself: a .empty from the screen before can still be on the page for a moment
+  const linked = await page.waitForFunction(() => /isn't linked yet/.test(document.querySelector('#panel').textContent), null, { timeout: 30000 }).then(() => true, () => false);
+  check('Talk shows the PC\'s own reason when the link isn\'t set up', linked, await page.textContent('#panel'));
   await page.click('#dock button:has-text("Drop")');
   await page.fill('textarea', 'Remember to water plot B');
   await page.click('button[data-verb=note]');

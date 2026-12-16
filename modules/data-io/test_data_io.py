@@ -254,6 +254,24 @@ class BringIn(Base):
         attrs = {r[0] for r in ioc.open_store(self.store_path).execute("SELECT DISTINCT attr FROM current WHERE entity LIKE 'fills:%'")}
         self.assertEqual(attrs, {"paid_amt"})
 
+    def test_a_left_out_column_can_be_promoted_later_and_only_it_comes_in(self):
+        # Intake keeps only the columns someone approved; the rest stay named in mapping.csv and the receipt.
+        # When someone later says "I need that", approving it and loading the same delivery again brings in
+        # that column alone: what was already admitted isn't restated.
+        src = self.csv_source()
+        mpath, first = self.bring(src, approvals=[("fills.fill_id", {}), ("fills.paid_amt", {})])
+        self.assertIn("days_supply", first[0]["left_out"])
+        before = self.count()
+        bring_in.approve(mpath, "fills.days_supply", learned_at="2026-12-02T00:00:00Z")
+        later = bring_in.load(src, mpath, self.store_path, "2026-12-02T00:00:00Z")[0]
+        self.assertNotIn("days_supply", later["left_out"])
+        conn = ioc.open_store(self.store_path)
+        attrs = {r[0] for r in conn.execute("SELECT DISTINCT attr FROM current WHERE entity LIKE 'fills:%'")}
+        self.assertEqual(attrs, {"paid_amt", "days_supply"})
+        new = conn.execute("SELECT attr, count(*) FROM store WHERE entity LIKE 'fills:%' AND learned_at >= '2026-12-02' GROUP BY attr").fetchall()
+        self.assertEqual(dict(new), {"days_supply": 5})
+        self.assertGreater(self.count(), before)
+
     def test_unapproved_key_refuses_the_load(self):
         src = self.csv_source()
         with self.assertRaises(ioc.IORefused):

@@ -17,3 +17,5 @@ Ctrl+S,"Save this view in this browser, no questions asked",anywhere,qsave
 Ctrl+O,"Open your own data (a .csv, .tsv or .json file)",anywhere,owndata
 Double-click,A field chip goes on the shelf it fits best; a mark drills down one level,a field chip or a mark,
 Shift+D,Switch dataset from the list in the top bar,anywhere,dsswitch
+Shift+F10 or the menu key,"Open the right-click menu of whatever has focus: a mark, chip, shelf, filter, parameter, relationship or the view itself",anywhere,
+B,"Selection box from the keys: arrows move its corner, Shift+arrows move it, Space drops a corner point (a lasso), Enter picks the marks inside, Esc cancels",the view or a mark,kbox

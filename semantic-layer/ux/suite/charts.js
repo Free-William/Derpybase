@@ -53,7 +53,15 @@
       if (depth >= rf.length) return [];
       var f = rf[depth], by = {}, order = [];
       rs.forEach(function (r) { var k = r[f]; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(r); });
-      return order.sort(cmp).map(function (k) { return { name: k, field: f, depth: depth, rows: by[k], kids: group(by[k], depth + 1) }; });
+      var out = order.sort(cmp).map(function (k) { return { name: k, field: f, depth: depth, rows: by[k], kids: group(by[k], depth + 1) }; });
+      /* JD-VW11: rank and top K inside each group of the field above (Business Objects' ranking on a block; the per-section limit with
+         totals that still count the hidden rows is from Codex on BEAST, PR 398) */
+      if (depth === rf.length - 1 && depth > 0 && (o.rank || o.topk)) {
+        out.forEach(function (n) { n.v = one(n.rows); }); out.sort(function (a, b) { return (b.v == null ? -Infinity : b.v) - (a.v == null ? -Infinity : a.v); });
+        var rk = 0, prev = null; out.forEach(function (n, i) { if (n.v !== prev) rk = i + 1; prev = n.v; n.rank = rk; });
+        if (o.topk && out.length > o.topk) { var hid = out.slice(o.topk); out = out.slice(0, o.topk); out.hidden = hid.length; out.hiddenRows = hid.reduce(function (a, n) { return a + n.rows.length; }, 0); }
+      }
+      return out;
     }
     var tree = group(c.rows, 0), lines = [], sections = o.sec && rf.length > 1;
     (function walk(nodes, path) {
@@ -62,6 +70,7 @@
         if (!n.kids.length) { lines.push({ t: 'leaf', n: n, path: p }); return; }
         lines.push({ t: n.depth === 0 && sections ? 'section' : 'head', n: n, path: p });
         walk(n.kids, p);
+        if (n.kids.hidden) lines.push({ t: 'more', n: { name: n.kids.hidden + ' more in ' + n.name + ' (' + n.kids.hiddenRows + ' rows, still in its subtotal)', field: n.field, rows: [], depth: n.depth + 1 }, path: p });
         if (o.sub) lines.push({ t: 'sub', n: n, path: p });
       });
     })(tree, []);
@@ -78,7 +87,8 @@
       if (o.grand && cf) K.el('text', { x: c.L + lw + cw * ncol - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, 'Total');
     }
     lines.forEach(function (ln, i) {
-      var y = top + i * rh, bold = ln.t !== 'leaf', label = ln.t === 'sub' ? 'Subtotal ' + ln.n.name : ln.n.name;
+      var y = top + i * rh, bold = ln.t !== 'leaf' && ln.t !== 'more', label = ln.t === 'sub' ? 'Subtotal ' + ln.n.name : ln.t === 'leaf' && o.rank && ln.n.rank ? '#' + ln.n.rank + '  ' + ln.n.name : ln.n.name;
+      if (ln.t === 'more') { if (!c.mini) K.el('text', { x: c.L + 6 + 14 * ln.n.depth, y: y + rh * .7, class: 'axl xtmore' }, g, '… ' + label); return; }
       if (ln.t === 'section') { K.el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: 'xtsec' }, g); if (i && !c.mini) K.el('line', { x1: c.L, x2: c.W - c.Rm, y1: y - .5, y2: y - .5, class: 'xtbreak' }, g); }
       else if (bold) K.el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: ln.t === 'grand' ? 'xtgrand' : 'xtsub' }, g);
       else if (i % 2) K.el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: 'zebra' }, g);

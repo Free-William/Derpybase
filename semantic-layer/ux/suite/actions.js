@@ -6,7 +6,10 @@
   'use strict';
   var S = window.SUITE, A = window.SUITE_APP, R = S.R, st = A.st, h = A.h;
   var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  var hlRows = null, drillStack = [];
+  var hlRows = null;
+  /* JD-VW10: the drill trail lives in st.ext.drill (undo, the address and saved views carry it); each step keeps the view it left */
+  function trail() { st.ext = st.ext || {}; return (st.ext.drill = st.ext.drill || []); }
+  function hasFilt(f) { return st.filters.some(function (x) { return JSON.stringify(x) === JSON.stringify(f); }); }
   var fmt = S.fmt, field = function (f) { return S.fieldOf(st.ds, f) || { label: f, kind: '' }; };
   var ds = function () { return S.byId('datasets', st.ds); };
   var viz = function () { return S.byId('viz', st.viz); };
@@ -42,10 +45,11 @@
     filt: function (c) { return !!(c.info && c.info.filt && String(c.info.filt[1]).trim() !== ''); },   /* B3: a blank value has nothing to keep or break down */
     valued: function (c) { return !!(c.info && typeof c.info.v === 'number'); },
     lit: function () { return !!(st.hl || hlRows); },
-    hier: function (c) { return !!(c.info && c.info.hier); },
+    hier: function (c) { return !!(c.info && c.info.hier && !(c.info.filt && hasFilt(c.info.filt))); },   /* JD-VW10: never offered for the branch you are already inside */
     nextdim: function (c) { return !!(WHEN.filt(c) && !c.info.hier && nextDim(c)); },
     derived: function (c) { return !!(c.link && !c.link.manual); },   /* a connection found in the rows, not one drawn on the board */
-    drilled: function () { return drillStack.length > 0; },
+    drilled: function () { return trail().length > 0; },
+    drilled2: function () { return trail().length > 1; },
     numtime: function () { return A.last().year != null; },
     dots: function () { return ['scatter', 'bubble', 'strip', 'dotmap'].indexOf(st.viz) >= 0; },
     holds: function () { return +ds().holds > 0; },
@@ -60,9 +64,11 @@
     axis: function () { return !!axis(); },
     overlays: function () { return ov.list.length > 0 && ov.viz === st.viz; },
     sortable: sortable,
-    notbig: function () { return (st.sort || 'big') !== 'big'; }, notsmall: function () { return st.sort !== 'small'; }, notname: function () { return st.sort !== 'name'; },
+    notbig: function () { return (st.sort || 'big') !== 'big'; }, notsmall: function () { return st.sort !== 'small'; }, notname: function () { return st.sort !== 'name'; }, notnamedesc: function () { return st.sort !== 'namedesc'; }, notbarx: function (c) { return !!c.field && enc().x !== c.field; },
     hasmeasure: function () { return S.fieldsOf(st.ds).some(function (f) { return f.kind === 'measure'; }); },
-    shelffull: function (c) { var v = enc()[c.slot]; return !!v && v !== '-'; },
+    shelffull: function (c) { if (c.slot === 'pages') return !!A.pageOf(); var v = enc()[c.slot]; return !!v && v !== '-'; },
+    pageable: function (c) { var k = field(c.field).kind; return !!c.field && k !== 'measure' && k !== '' && !(A.pageOf() && A.pageOf().f === c.field); },
+    paging: function () { return !!A.pageOf(); },
     synthetic: function (c) { if (ds().kind === 'synthetic') return true; if (c.field) return field(c.field).synthetic === '1'; var e = enc(); return Object.keys(e).some(function (k) { return String(e[k]).split(',').some(function (f) { return field(f).synthetic === '1'; }); }); },
     pinned: function (c) { return cust().top.indexOf(c.field) >= 0; }, notpinned: function (c) { return cust().top.indexOf(c.field) < 0; },
     hidden: function (c) { return cust().hidden.indexOf(c.field) >= 0; }, nothidden: function (c) { return cust().hidden.indexOf(c.field) < 0; },
@@ -317,17 +323,20 @@
   function aggWord(m, cap) { var ag = S.aggOf(st.ds, m), w = { sum: 'added up', mean: 'averaged', median: 'median', min: 'smallest', max: 'biggest', count: 'counted', countd: 'distinct count' }[ag] || String(ag); return cap ? w.charAt(0).toUpperCase() + w.slice(1) : w; }   /* r3 */
   function aggOf(rows, m) { var ag = S.aggOf(st.ds, m), s = 0, n = 0; if (S.hooks.aggs[ag]) return S.hooks.aggs[ag](rows, m); rows.forEach(function (r) { if (typeof r[m] === 'number') { s += r[m]; n++; } }); return ag === 'mean' ? (n ? s / n : 0) : s; }   /* r3: the view's own aggregation, else the model's */
 
+  function sortSay(n) { var b = String(n || 'big').split(':'); return b[0] === 'by' ? 'Sorted by ' + fieldLabel(b[1]) + (b[2] === 'desc' ? ', descending' : ', ascending') : { big: 'Biggest first', small: 'Smallest first', name: 'A to Z', namedesc: 'Z to A' }[n] || n; }
   var DO = {
     keep: function (c) { A.push(); st.filters.push(c.info.filt.slice()); A.paint('Keeping only ' + c.info.filt[1]); },
     leave: function (c) { A.push(); st.filters.push(['!', c.info.filt[0], c.info.filt[1]]); A.paint('Left out ' + c.info.filt[1]); },
     highlight: function (c) { st.hl = c.info.filt.slice(); hlRows = null; paintLit(); A.toast('Highlighting ' + c.info.filt[1]); },
     unhighlight: function () { st.hl = null; hlRows = null; paintLit(); },
-    drill: function (c) { drillStack.push(JSON.stringify({ f: st.filters, e: st.enc })); A.push(); st.filters.push(c.info.filt.slice()); A.paint('Inside ' + c.info.filt[1] + '. Back up a level from any mark.'); },
+    drill: function (c) { if (hasFilt(c.info.filt)) return A.toast('Already inside ' + c.info.filt[1] + '. The trail beside the view name goes back to any level.'); A.push(); trail().push({ f: JSON.stringify(st.filters), e: st.enc, v: st.viz, at: String(c.info.filt[1]) }); st.filters.push(c.info.filt.slice()); A.paint('Inside ' + c.info.filt[1] + '. Back up a level from any mark, or pick a level in the trail.'); },
     breakdown: function (c) {
-      var nd = nextDim(c); drillStack.push(JSON.stringify({ f: st.filters, e: st.enc, v: st.viz })); A.push(); st.filters.push(c.info.filt.slice());
+      var nd = nextDim(c); A.push(); trail().push({ f: JSON.stringify(st.filters), e: st.enc, v: st.viz, at: String(c.info.filt[1]) }); if (!hasFilt(c.info.filt)) st.filters.push(c.info.filt.slice());
       var e = {}; e.x = nd.field; e.y = c.info.m || enc().y; st.viz = 'bar'; st.enc = e; A.paint(c.info.filt[1] + ' by ' + nd.label.toLowerCase());
     },
-    up: function () { var s = JSON.parse(drillStack.pop()); A.push(); st.filters = s.f; st.enc = s.e; if (s.v) st.viz = s.v; A.paint('Back up a level'); },
+    up: function () { DO.crumbto({ k: trail().length - 1 }); },
+    drilltop: function () { DO.crumbto({ k: 0 }); },
+    crumbto: function (c) { var t = trail(), k = Math.max(0, Math.min(c.k, t.length - 1)), s = t[k]; if (!s) return; A.push(); st.ext.drill = t.slice(0, k); st.filters = JSON.parse(s.f); st.enc = s.e; if (s.v) st.viz = s.v; A.paint(k ? 'Back to ' + t[k - 1].at : 'Back to the top: everything'); },
     showas: function (c) {
       var cc = card('Show ' + c.info.filt[1] + ' as…', 'Every view that fits ' + ds().title + ', kept to ' + c.info.filt[1] + '.'), g = h('div', 'dviews', null, cc);
       S.fits(st.ds).filter(function (v) { return v.id !== st.viz; }).forEach(function (v) {
@@ -538,11 +547,19 @@
       A.push(); st.filters.push(['in', c.field, keep.map(function (k) { return raw[k]; })]); A.paint('Top 10 ' + fieldLabel(c.field) + ' by ' + field(m).label.toLowerCase());
     },
     ovtoggle: function (c) { var t = { tglabels: 'labels', tgavg: 'avg' }[c.bid] || c.t; if (ovOn(t)) { ov.list = ov.list.filter(function (o) { return o.t !== t; }); drawOv(); A.toast('Took off the ' + FNAME[t]); } else addOv({ t: t }); },   /* quick bar toggles */
-    sortcycle: function () { var o = ['big', 'small', 'name'], n = o[(o.indexOf(st.sort || 'big') + 1) % 3]; A.push(); st.sort = n; A.paint({ big: 'Biggest first', small: 'Smallest first', name: 'A to Z' }[n]); },
+    sortcycle: function () { var o = ['big', 'small', 'name', 'namedesc'], n = o[(o.indexOf(st.sort || 'big') + 1) % o.length]; A.push(); st.sort = n; A.paint(sortSay(n)); },
     refavg: function () { addOv({ t: 'avg' }); }, refmed: function () { addOv({ t: 'med' }); }, band: function () { addOv({ t: 'band' }); },
     labels: function () { addOv({ t: 'labels' }); }, trend: function () { addOv({ t: 'trend' }); },
     clearov: function () { ov.list = []; drawOv(); A.toast('Added lines and labels taken off'); },
-    sortbig: function () { A.push(); st.sort = 'big'; A.paint('Biggest first'); }, sortsmall: function () { A.push(); st.sort = 'small'; A.paint('Smallest first'); }, sortname: function () { A.push(); st.sort = 'name'; A.paint('A to Z'); },
+    sortbig: function () { A.push(); st.sort = 'big'; A.paint('Biggest first'); }, sortsmall: function () { A.push(); st.sort = 'small'; A.paint('Smallest first'); }, sortname: function () { A.push(); st.sort = 'name'; A.paint('A to Z'); }, sortnamedesc: function () { A.push(); st.sort = 'namedesc'; A.paint('Z to A'); },
+    sortbyf: function (c) { var f = c.field, cur = String(st.sort || '').split(':'), dir = cur[0] === 'by' && cur[1] === f ? (cur[2] === 'asc' ? 'desc' : 'asc') : (field(f).kind === 'measure' ? 'desc' : 'asc'); A.push(); st.sort = 'by:' + f + ':' + dir; A.paint(sortSay(st.sort)); },
+    sortby: function () {   /* JD-VW06: the sort dialog: any field, either direction */
+      var cur = String(st.sort || 'big'), by = cur.split(':'), cc = card('Sort the bars', 'Now: ' + sortSay(cur) + '. A measure orders the bars by its total per bar; any other field by its value.'), r = h('div', 'drow', null, cc), sel = h('select', 'sortf', null, r);
+      [['__v', 'Value (' + fieldLabel(enc().y) + ')'], ['__n', 'Name (' + fieldLabel(enc().x) + ')']].concat(S.fieldsOf(st.ds).filter(function (f) { return f.field !== enc().x && f.field !== enc().y; }).map(function (f) { return [f.field, fieldLabel(f.field)]; })).forEach(function (p) { var o = h('option', null, p[1], sel); o.value = p[0]; });
+      sel.value = by[0] === 'by' ? by[1] : /name/.test(cur) ? '__n' : '__v'; sel.setAttribute('aria-label', 'Sort by');
+      var go = function (dir) { var f = sel.value, n = f === '__v' ? (dir === 'asc' ? 'small' : 'big') : f === '__n' ? (dir === 'asc' ? 'name' : 'namedesc') : 'by:' + f + ':' + dir; A.push(); st.sort = n; A.paint(sortSay(n)); };
+      var ba = h('button', 'dchip sortasc', 'Ascending ↑', r), bd = h('button', 'dchip sortdesc', 'Descending ↓', r); ba.onclick = function () { go('asc'); }; bd.onclick = function () { go('desc'); }; setTimeout(function () { sel.focus(); }, 30);
+    },
     play: function () { document.getElementById('play').click(); },
     copyrow: function (c) { var rows = rowsOf(c.info), cols = Object.keys(rows[0] || {}); copyText([cols.join(',')].concat(rows.map(function (r) { return cols.map(function (k) { var v = String(r[k]); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); })).join('\n'), rows.length + ' rows copied as CSV'); },
     copyf: function (c) { var f = field(c.field); copyText(fieldLabel(c.field) + ' (' + f.kind + (f.unit ? ', ' + f.unit : '') + '): ' + (f.about || '') + ' Source: ' + (f.source_field || c.field) + ' in ' + ds().credit + (f.synthetic === '1' ? '; synthetic' : ''), 'Copied what ' + fieldLabel(c.field) + ' means'); },
@@ -551,6 +568,7 @@
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sv)], { type: 'image/svg+xml' })); a.download = st.ds + '-' + st.viz + '.svg'; a.click(); A.toast('Saved as a picture');
     },
     clrshelf: function (c) { A.removeFrom(c.slot); },
+    pageby: function (c) { A.setPages(c.field); }, pagesoff: function () { A.setPages(null); },
     mode: function () { A.act('mode'); },
     lnkflow: function (c) { var m = (S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'measure'; })[0] || {}).field; A.setViz('sankey', { from: c.link.a, to: c.link.b, y: m }, true); },
     lnkhow: function (c) { var cc = card(fieldLabel(c.link.a) + ' → ' + fieldLabel(c.link.b), 'How the suite knows'); h('p', null, c.link.how.charAt(0).toUpperCase() + c.link.how.slice(1) + '. ' + c.link.n + ' values of ' + fieldLabel(c.link.b).toLowerCase() + ' sit inside ' + fieldLabel(c.link.a).toLowerCase() + '.', cc); next(cc, [['Show it as a flow', function () { DO.lnkflow(c); }]]); },
@@ -659,7 +677,7 @@
     });
   }
   var lastDs = null;
-  function afterPaint() { if (lastDs && lastDs !== st.ds) drillStack = []; lastDs = st.ds; paintLit(); drawNotes(); if (ov.viz !== st.viz) ov.list = []; drawOv(); }
+  function afterPaint() { if (lastDs && lastDs !== st.ds && st.ext) st.ext.drill = []; lastDs = st.ds; paintLit(); drawNotes(); if (ov.viz !== st.viz) ov.list = []; drawOv(); }
   /* ---- the hover card (Use mode): the value, where it stands, what it means, where it comes from, its own little line
      over time, and the likeliest next step, so hovering already answers the first questions (Will, 2026-12-16) ---- */
   function tip(info, node) {

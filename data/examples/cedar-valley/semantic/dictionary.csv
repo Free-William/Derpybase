@@ -98,3 +98,52 @@ fact_member_year,has_diabetes,1 if the member has diabetes,integer,,0|1,measure,
 fact_member_year,a1c_tests,HbA1c tests (the diabetes care-gap measure counts these),integer,tests,,measure,,spec/member_year.csv: fact_claim service=lab_a1c;status=paid;adjusts_claim_id= count
 fact_member_year,fills,Pharmacy fills,integer,fills,,measure,,spec/member_year.csv: fact_rx  count
 fact_member_year,pdc,"Proportion of days covered, across the member's medicine classes (blank with fewer than 2 fills)",decimal,%,,measure,fewer than 2 fills,spec/member_year.csv: fact_rx  pdc
+dim_condition,tier,"How rare: common, less_common or rare",code,,common|less_common|rare,dimension,,spec (invented)
+dim_biomarker,biomarker,One lab or vital sign gathered for some members,code,,,key,,spec/biomarkers.csv
+dim_biomarker,label,Biomarker name,text,,,label,,spec/biomarkers.csv
+dim_biomarker,attr,Layer attribute that carries its readings,code,,,attribute,,spec/biomarkers.csv
+dim_biomarker,unit,Unit the reading should arrive in,text,,,attribute,,spec/biomarkers.csv
+dim_biomarker,source,Where readings come from,text,,,dimension,,spec/biomarkers.csv
+dim_biomarker,ref_lo,Low end of the reference range,decimal,,,attribute,none: no lower bound,spec/biomarkers.csv
+dim_biomarker,ref_hi,High end of the reference range,decimal,,,attribute,none: no upper bound,spec/biomarkers.csv
+dim_biomarker,watch_above,Reading above this needs follow-up,decimal,,,attribute,none: no upper watch line,spec/biomarkers.csv
+dim_biomarker,watch_below,Reading below this needs follow-up,decimal,,,attribute,none: no lower watch line,spec/biomarkers.csv
+dim_biomarker,sensitivity,internal or restricted (restricted readings stay out of open questions),code,,internal|restricted,dimension,,spec/biomarkers.csv
+dim_biomarker,about,Who gets measured and why,text,,,attribute,,spec/biomarkers.csv
+fact_biomarker,reading_id,One reading for one member,text,,,key,,spec (invented)
+fact_biomarker,member_id,Member,code,,,dimension,,spec (invented)
+fact_biomarker,biomarker,Biomarker,code,,,dimension,,spec (invented)
+fact_biomarker,taken_on,Day the reading was taken,date,,,date,,spec (invented)
+fact_biomarker,value,"Reading value: a number, except BRCA which is a category",text,,,measure,held: unit mix (see holds.csv),spec (invented)
+fact_biomarker,unit,Unit as sent,text,,,attribute,,spec (invented)
+fact_biomarker,source,Feed it came from,text,,,dimension,,spec (invented)
+fact_biomarker,claim_id,Lab or visit claim that produced it,code,,,dimension,none: reading came without a claim,spec (invented)
+dim_eligibility_status,status,One eligibility situation that makes coverage complex or unusual,code,,,key,,spec/eligibility.csv
+dim_eligibility_status,label,Status name,text,,,label,,spec/eligibility.csv
+dim_eligibility_status,attr,Layer attribute it sets,code,,,attribute,,spec/eligibility.csv
+dim_eligibility_status,value,Value it sets,code,,,attribute,,spec/eligibility.csv
+dim_eligibility_status,default,Value when the status does not apply,code,,,attribute,,spec/eligibility.csv
+dim_eligibility_status,complex,1 if it makes eligibility complex,integer,,0|1,dimension,,spec/eligibility.csv
+dim_eligibility_status,about,What it means for claims and coverage,text,,,attribute,,spec/eligibility.csv
+fact_eligibility_status,episode_id,One status episode for one member,text,,,key,,spec (invented)
+fact_eligibility_status,member_id,Member,code,,,dimension,,spec (invented)
+fact_eligibility_status,status,Status,code,,,dimension,,spec (invented)
+fact_eligibility_status,attr,Layer attribute it sets,code,,,attribute,,spec (invented)
+fact_eligibility_status,value,Value during the episode,code,,,dimension,,spec (invented)
+fact_eligibility_status,start_month,First month,month,,,time,,spec (invented)
+fact_eligibility_status,end_month,Last month,month,,,time,,spec (invented)
+fact_eligibility_status,learned_on,Day the plan learned of it (later than start for retro coverage),date,,,date,,spec (invented)
+fact_eligibility_status,complex,1 if it makes eligibility complex,integer,,0|1,measure,,spec (invented)
+dim_situation,situation,"A life situation coded on claims (pregnancy, housing, food, transplant...)",code,,,key,,spec/situations.csv
+dim_situation,label,Situation name,text,,,label,,spec/situations.csv
+dim_situation,icd10,ICD-10-CM Z or O code used for it,code,,,dimension,,spec/situations.csv
+dim_situation,dx_label,ICD-10-CM description,text,,,attribute,,spec/situations.csv
+dim_situation,kind,"pregnancy, sdoh or status",code,,pregnancy|sdoh|status,dimension,,spec/situations.csv
+dim_situation,about,How it shows in the data,text,,,attribute,,spec/situations.csv
+fact_member_situation,member_situation,One member in one situation,text,,,key,,spec (invented)
+fact_member_situation,member_id,Member,code,,,dimension,,spec (invented)
+fact_member_situation,situation,Situation,code,,,dimension,,spec (invented)
+fact_member_situation,icd10,ICD-10-CM code,code,,,dimension,,spec (invented)
+fact_member_situation,kind,"pregnancy, sdoh or status",code,,pregnancy|sdoh|status,dimension,,spec (invented)
+fact_member_situation,start_date,First day,date,,,date,,spec (invented)
+fact_member_situation,end_date,Last day,date,,,date,,spec (invented)

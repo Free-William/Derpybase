@@ -1,0 +1,104 @@
+attr,kind,table,column,when,type,unit,allowed,code_set,transform,key_of,approval,level,use,sensitivity,blank_meaning,about
+product,member,segments,product,,code,,COM|MA|MCD,,,,approved,field,everyday,internal,,Product the member holds in this segment
+county_key,member,segments,county,,name,,,,,county,approved,field,everyday,internal,,The member's home county (county: entity)
+pcp_id,member,segments,pcp_id,,name,,,,,,approved,field,everyday,internal,,Assigned primary care practice
+sex,member,segments,sex,,code,,F|M,,,,approved,field,everyday,internal,,Sex as enrolled
+birth_year,member,segments,birth_year,,integer,year,,,,,approved,field,everyday,restricted,,Year of birth
+dual_status,member,segments,dual_status,,code,,not_dual|full_dual|partial_dual,,,,approved,field,rare,internal,,"Medicare members who also have Medicaid, fully or for premiums and cost sharing only"
+other_coverage,member,segments,other_coverage,,code,,none|primary_elsewhere,,,,approved,field,rare,internal,,Another plan pays first (coordination of benefits)
+continuation,member,segments,continuation,,code,,regular|cobra,,,,approved,field,rare,internal,,COBRA continuation after a job ended
+institutional,member,segments,institutional,,code,,community|long_term_care,,,,approved,field,rare,internal,,Lives in a long-term care facility
+hospice,member,segments,hospice,,code,,no|elected,,,,approved,field,rare,internal,,Hospice elected
+esrd,member,segments,esrd,,code,,no|yes,,,,approved,field,rare,internal,,End-stage kidney disease status
+premium_status,member,segments,premium_status,,code,,current|grace,,,,approved,field,rare,internal,,Premium paid or in a grace period
+renewal,member,segments,renewal,,code,,none|pending,,,,approved,field,rare,internal,,Medicaid renewal paperwork pending
+eligibility_basis,member,segments,eligibility_basis,,code,,standard|presumptive,,,,approved,field,rare,internal,,Covered presumptively while the full application is checked
+retro_status,member,segments,retro_status,,code,,current|retro,,,,approved,field,rare,internal,,Coverage granted after the fact for months already past (retroactive eligibility)
+complex_eligibility,member,segments,complex_eligibility,,code,,no|yes,,,,approved,field,everyday,internal,,"Any status in this segment that eligibility.csv marks complex: dual, other coverage, COBRA, long-term care, hospice, ESRD, grace, presumptive or retroactive"
+segment_months,member,segments,months,,integer,months,,,,,approved,field,rare,internal,,Calendar months the segment covers
+claim_member,claim,fact_claim,member_id,,name,,,,,member,approved,field,everyday,internal,,The member on the claim line (member: entity)
+claim_number,claim,fact_claim,claim_id,,name,,,,,,approved,field,everyday,internal,,Claim line number
+provider_key,claim,fact_claim,provider_id,,name,,,,,provider,approved,field,everyday,internal,,Billing provider (provider: entity)
+claim_type,claim,fact_claim,claim_type,,code,,professional|institutional,,,,approved,field,everyday,internal,,Professional or institutional claim
+service,claim,fact_claim,service,,code,,@dim_service.service,,,,approved,field,everyday,internal,,Service line
+pos,claim,fact_claim,pos,,code,,@dim_service.pos,,,,approved,field,rare,internal,,CMS place of service code
+rev_code,claim,fact_claim,rev_code,,code,,@dim_service.rev_code,,,,approved,field,rare,internal,,Revenue code on institutional lines
+from_date,claim,fact_claim,from_date,,date,,,,,,approved,field,everyday,internal,,First day of service
+thru_date,claim,fact_claim,thru_date,,date,,,,,,approved,field,rare,internal,,Last day of service
+paid_date,claim,fact_claim,paid_date,,date,,,,,,approved,field,everyday,internal,,Day the plan paid or denied the line
+dx1,claim,fact_claim,dx1,,code,,@dim_dx.icd10,icd10,left3,,approved,field,everyday,internal,,Primary diagnosis (ICD-10-CM)
+dx2,claim,fact_claim,dx2,,code,,@dim_dx.icd10,icd10,left3,,approved,field,rare,internal,,"Second diagnosis: where social needs, dialysis dependence and palliative care show up"
+allowed,claim,fact_claim,allowed,,decimal,USD,,,,,approved,field,everyday,internal,,Allowed dollars (reversals negative)
+paid,claim,fact_claim,paid,,decimal,USD,,,,,approved,field,everyday,internal,,Paid by the plan
+member_paid,claim,fact_claim,member_paid,,decimal,USD,,,,,approved,field,everyday,internal,,Paid by the member
+status,claim,fact_claim,status,,code,,paid|denied|reversed,,,,approved,field,everyday,internal,,Paid; denied; or reversed (a correction)
+los_days,claim,fact_claim,los_days,,integer,days,,,,,approved,field,rare,internal,,Length of stay (stays only)
+adjusts_key,claim,fact_claim,adjusts_claim_id,,name,,,,,claim,approved,field,rare,internal,,The original line a reversal or replacement corrects (claim: entity)
+fill_member,fill,fact_rx,member_id,,name,,,,,member,approved,field,everyday,internal,,The member who filled it (member: entity)
+drug_class,fill,fact_rx,drug_class,,code,,@spec_drugs.drug_class,,,,approved,field,everyday,internal,,Medicine class (no drug names)
+fill_number,fill,fact_rx,fill_id,,name,,,,,,approved,field,everyday,internal,,Pharmacy fill number
+fill_date,fill,fact_rx,fill_date,,date,,,,,,approved,field,everyday,internal,,Day of the fill
+days_supply,fill,fact_rx,days_supply,,integer,days,,,,,approved,field,rare,internal,,Days the fill covers
+allowed,fill,fact_rx,allowed,,decimal,USD,,,,,approved,field,everyday,internal,,Allowed dollars (reversals negative)
+cond_member,mcond,fact_member_condition,member_id,,name,,,,,member,approved,field,everyday,internal,,The member with the condition (member: entity)
+condition,mcond,fact_member_condition,condition,,code,,@dim_condition.condition,,,,approved,field,everyday,internal,,Condition
+icd10,mcond,fact_member_condition,icd10,,code,,@dim_dx.icd10,icd10,left3,,approved,field,rare,internal,,The condition's ICD-10-CM code
+first_seen,mcond,fact_member_condition,first_seen,,date,,,,,,approved,field,rare,internal,,First day the condition was on file
+situation_member,situation,fact_member_situation,member_id,,name,,,,,member,approved,field,everyday,internal,,The member in the situation (member: entity)
+situation,situation,fact_member_situation,situation,,code,,@dim_situation.situation,,,,approved,field,rare,internal,,Situation code
+situation_kind,situation,fact_member_situation,kind,,code,,pregnancy|sdoh|status,,,,approved,field,rare,internal,,"Pregnancy, a social need (SDOH), or a status code"
+icd10,situation,fact_member_situation,icd10,,code,,@dim_dx.icd10,icd10,left3,,approved,field,rare,internal,,The situation's ICD-10-CM code
+start_date,situation,fact_member_situation,start_date,,date,,,,,,approved,field,rare,internal,,First day of the situation
+end_date,situation,fact_member_situation,end_date,,date,,,,,,approved,field,rare,internal,,Last day of the situation
+episode_member,episode,fact_eligibility_status,member_id,,name,,,,,member,approved,field,rare,internal,,The member the eligibility status is about (member: entity)
+episode_number,episode,fact_eligibility_status,episode_id,,name,,,,,,approved,field,rare,internal,,Eligibility episode id
+elig_status,episode,fact_eligibility_status,status,,code,,@dim_eligibility_status.status,,,,approved,field,rare,internal,,Eligibility status
+start_month,episode,fact_eligibility_status,start_month,,name,,,,,,approved,field,rare,internal,,First month of the status (YYYY-MM)
+end_month,episode,fact_eligibility_status,end_month,,name,,,,,,approved,field,rare,internal,,Last month of the status (YYYY-MM)
+learned_on,episode,fact_eligibility_status,learned_on,,date,,,,,,approved,field,rare,internal,,Day the plan learned of the status: weeks after its first month for retroactive coverage
+reading_member,reading,fact_biomarker,member_id,,name,,,,,member,approved,field,everyday,internal,,The member the result is for (member: entity)
+biomarker,reading,fact_biomarker,biomarker,,code,,@dim_biomarker.biomarker,,,,approved,field,rare,internal,,Which biomarker
+reading_number,reading,fact_biomarker,reading_id,,name,,,,,,approved,field,rare,internal,,Biomarker result number
+taken_on,reading,fact_biomarker,taken_on,,date,,,,,,approved,field,rare,internal,,Day the sample or measurement was taken
+reading_source,reading,fact_biomarker,source,,text,,,,,,approved,loaded,rare,internal,,"Where the value came from: a lab feed, clinic vitals, a screening questionnaire"
+lab_claim_key,reading,fact_biomarker,claim_id,,name,,,,,,approved,field,rare,internal,none,The lab claim line the result belongs to; blank for results from clinic records
+hba1c_pct,reading,fact_biomarker,value,biomarker=hba1c,decimal,%,,,,,approved,field,rare,internal,,HbA1c in percent
+egfr,reading,fact_biomarker,value,biomarker=egfr,decimal,mL/min/1.73m2,,,,,approved,field,rare,internal,,Estimated glomerular filtration rate (kidney function)
+ldl_mg_dl,reading,fact_biomarker,value,biomarker=ldl,decimal,mg/dL,,,,,approved,field,rare,internal,,LDL cholesterol
+bmi,reading,fact_biomarker,value,biomarker=bmi,decimal,kg/m2,,,,,approved,field,rare,internal,,Body mass index at a preventive visit
+systolic_bp,reading,fact_biomarker,value,biomarker=sbp,decimal,mmHg,,,,,approved,field,rare,internal,,Systolic blood pressure at a primary care visit
+phq9_score,reading,fact_biomarker,value,biomarker=phq9,decimal,points,,,,,approved,field,rare,restricted,,PHQ-9 depression score (0 to 27)
+hiv_viral_load,reading,fact_biomarker,value,biomarker=viral,decimal,copies/mL,,,,,approved,field,rare,restricted,,HIV viral load
+cd4_count,reading,fact_biomarker,value,biomarker=cd4,decimal,cells/uL,,,,,approved,field,rare,restricted,,CD4 count
+fev1_pct_pred,reading,fact_biomarker,value,biomarker=fev1,decimal,%,,,,,approved,field,rare,internal,,FEV1 as a percent of predicted
+hemoglobin_g_dl,reading,fact_biomarker,value,biomarker=hgb,decimal,g/dL,,,,,approved,field,rare,internal,,Hemoglobin
+factor8_activity_pct,reading,fact_biomarker,value,biomarker=f8,decimal,%,,,,,approved,field,rare,internal,,Factor VIII activity
+brca_result,reading,fact_biomarker,value,biomarker=brca,code,,no variant found|uncertain significance|pathogenic variant,,,,approved,field,rare,restricted,,BRCA genetic test result
+year_member,my,fact_member_year,member_id,,name,,,,,member,approved,field,everyday,internal,,The member this member-year is about (member: entity)
+year,my,fact_member_year,year,,integer,year,,,,,approved,field,everyday,internal,,Calendar year
+year_end,my,fact_member_year,{year}-12-31,,date,,,,,,approved,loaded,everyday,internal,,Last day of the year: the date a member-year reads its member segment on
+months,my,fact_member_year,months,,integer,months,,,,,approved,field,everyday,internal,,Months enrolled in the year
+year_allowed,my,fact_member_year,allowed,,decimal,USD,,,,,approved,field,everyday,internal,,Medical allowed dollars in the year
+year_paid,my,fact_member_year,paid,,decimal,USD,,,,,approved,field,everyday,internal,,Medical paid dollars in the year
+year_rx_allowed,my,fact_member_year,rx_allowed,,decimal,USD,,,,,approved,field,everyday,internal,,Pharmacy allowed dollars in the year
+pcp_visits,my,fact_member_year,pcp_visits,,integer,visits,,,,,approved,field,everyday,internal,,Primary care and telehealth visits
+ed_visits,my,fact_member_year,ed_visits,,integer,visits,,,,,approved,field,everyday,internal,,Emergency department visits
+admits,my,fact_member_year,admits,,integer,stays,,,,,approved,field,everyday,internal,,Hospital stays
+readmits,my,fact_member_year,readmits,,integer,stays,,,,,approved,field,everyday,internal,,Stays within 30 days of a discharge
+bh_visits,my,fact_member_year,bh_visits,,integer,visits,,,,,approved,field,everyday,restricted,,Behavioral health visits
+wellness_visit,my,fact_member_year,wellness_visit,,integer,,0|1,,,,approved,field,everyday,internal,,1 if a preventive visit in the year
+conditions_on_file,my,fact_member_year,conditions,,integer,conditions,,,,,approved,field,everyday,internal,,Conditions on file
+a1c_tests,my,fact_member_year,a1c_tests,,integer,tests,,,,,approved,field,everyday,internal,,HbA1c test claims
+year_fills,my,fact_member_year,fills,,integer,fills,,,,,approved,field,everyday,internal,,Pharmacy fills
+pdc,my,fact_member_year,pdc,,decimal,ratio,,,,,approved,field,everyday,internal,none,Proportion of days covered (blank: fewer than two fills of any class)
+provider_kind,provider,dim_provider,kind,,code,,hospital|lab|pcp|specialist|urgent,,,,approved,field,everyday,internal,,Kind of provider
+provider_name,provider,dim_provider,name,,text,,,,,,approved,field,everyday,internal,,Invented name
+specialty,provider,dim_provider,specialty,,text,,,,,,approved,field,everyday,internal,,Specialty
+provider_county,provider,dim_provider,county,,code,,@dim_county.county,,,,approved,field,rare,internal,,County the provider sits in
+county_name,county,dim_county,label,,text,,,,,,approved,field,everyday,internal,,County name (invented)
+zip3,county,dim_county,zip3,,code,,,,,,approved,field,rare,internal,,First three ZIP digits (invented)
+rural,county,dim_county,rural,,code,,0|1,,,,approved,field,everyday,internal,,1 if rural
+deprivation,county,dim_county,deprivation,,integer,score,,,,,approved,field,everyday,internal,,"Deprivation, 1 (least) to 5 (most)"
+map_x,county,dim_county,x,,integer,,,,,,approved,loaded,rare,internal,,Map position across (invented map)
+map_y,county,dim_county,y,,integer,,,,,,approved,loaded,rare,internal,,Map position down (invented map)
+county_about,county,dim_county,about,,text,,,,,,approved,virtual,rare,internal,,What the county is like

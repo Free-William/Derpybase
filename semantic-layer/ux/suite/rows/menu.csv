@@ -15,3 +15,15 @@ Panel,toggle,Pop the panel out or in,\,panel,"The panel on the right folds to a 
 Panel,pin,Keep this menu showing,,pinmenu,"Stop the top menu from hiding itself"
 Gallery,open,Open the demo gallery,G,gallery,"Every demo, outside the tool"
 Reset,plain,Plain look and layout,Ctrl+0,reset,"The anchor: back to the plain look, panel open, menu showing, whatever was changed"
+File,save,Save this view…,,savedlg,"Keep the dataset, view, fields, filters, calculations and formats in this browser"
+File,open,Open a saved view…,,opendlg,Every view you saved here
+File,share,Copy a link to this view,,sharelink,The address holds the whole state
+File,png,Export an image (PNG),,png,The view as a picture
+File,svg,Export an image (SVG),,svg,The view as a vector picture
+File,pdf,Print or save as PDF,,pdf,Print the view; choose Save as PDF
+File,nums,Download the numbers as shown,,csvmarks,The values on the view as CSV
+Data,viewdata,View the rows behind this view…,,viewdata,"Every row, sortable, with a download"
+Data,query,Query panel,,qpanel,"Result objects, filters, scope, run"
+View,redo,Redo,Ctrl+Y,redo,One step forward
+View,find,Find…,Ctrl+K,searchbox,"Search fields, values, views, datasets and actions"
+View,keys,Every key…,?,keyshelp,"The keys, from rows"

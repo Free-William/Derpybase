@@ -17,7 +17,10 @@
     <div id="filters"></div>
   </header>
   <div id="shelves" aria-label="Shelves: drop fields here"></div>
-  <svg id="view" role="img" aria-label="The current view"></svg>
+  <div id="vrow">
+    <aside id="qfs" aria-label="Quick filters" hidden></aside>
+    <div id="tiles"><svg id="view" role="img" aria-label="The current view"></svg></div>
+  </div>
   <div id="scrub" hidden>
     <button id="play" aria-label="Play the years">▶</button>
     <input id="yr" type="range" aria-label="Year">
@@ -30,11 +33,15 @@
     <button data-t="fields" role="tab" title="Fields: drag them onto the shelves or the view">▦<span>Fields</span></button>
     <button data-t="views" role="tab" title="Every view that fits this dataset">◔<span>Views</span></button>
     <button data-t="source" role="tab" title="Where the rows come from">ⓘ<span>Source</span></button>
+    <button data-t="query" role="tab" title="Query panel: result objects, filters, scope, run">⌸<span>Query</span></button>
+    <button data-t="format" role="tab" title="Format: numbers, axes, colours, tooltip">Aa<span>Format</span></button>
     <button data-t="detail" role="tab" title="What you asked about: explanations, rows, lineage, notes">✦<span>Detail</span></button>
   </div>
   <section class="pane" data-t="fields" id="pane-fields"></section>
   <section class="pane" data-t="views" id="pane-views" hidden></section>
   <section class="pane" data-t="source" id="pane-source" hidden></section>
+  <section class="pane" data-t="query" id="pane-query" hidden></section>
+  <section class="pane" data-t="format" id="pane-format" hidden></section>
   <section class="pane" data-t="detail" id="pane-detail" hidden><p class="hint">Right-click (or press) any mark, field or empty space. Explanations, the rows behind a number, lineage and notes open here.</p></section>
 </aside>
 <div id="chooser" hidden role="dialog" aria-modal="true" aria-label="Choose a dataset">
@@ -49,9 +56,14 @@
 <script src="../feel/feel.js"></script>
 <script src="../snap/kit.js"></script>
 <script src="suite.js"></script>
+<script src="charts.js"></script>
 <script src="fields.js"></script>
 <script src="semantic.js"></script>
 <script src="app.js"></script>
 <script src="actions.js"></script>
+<script src="select.js"></script>
+<script src="filters.js"></script>
+<script src="views.js"></script>
+<script src="dash.js"></script>
 </body>
 </html>

@@ -33,3 +33,9 @@ rls,viewasoff,25,"While viewing as a role, the way back is close at hand"
 iscalc,calcedit,15,"A calculation is opened to change its formula"
 dimfield,newgroup,5,"Dimensions get grouped"
 measurefield,fmt,8,"A measure first gets its number format"
+viz=bar,tc_pct,10,Bars are read as shares of the whole
+viz=line|area,tc_diff,10,Lines invite the step from the one before
+viz=line,tc_mavg,8,Noisy lines get smoothed
+viz=crosstab,xtgrand,20,A crosstab usually wants its totals
+viz=crosstab,xtsub,14,Nested rows invite subtotals
+viz=combo,dualsync2,6,"Two measures, two axes"

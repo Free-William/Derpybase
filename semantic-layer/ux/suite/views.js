@@ -82,7 +82,7 @@
     function close() { ov.remove(); } x.onclick = close; ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(); }); ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
     A.blip('open'); return { ov: ov, body: body, foot: foot, close: close };
   }
-  function csvOf(rows, cols) { var esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n'); }
+  function csvOf(rows, cols) { var cell = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return [cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return cell(r[c]); }).join(','); })).join('\n'); }
   function download(name, blob) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
   /* view underlying rows: every column, sortable, paged, with the count and a download */
   function rowsDialog(rows, title) {
@@ -152,9 +152,9 @@
   };
   DO.sharelink = function () { var t = location.href; try { navigator.clipboard.writeText(t); } catch (e) { } A.toast('A link to this exact view is on your clipboard (' + t.length + ' characters)'); };
   function restoreFromUrl() {
-    var q = new URLSearchParams(location.search), s = q.get('s');
+    var q = new URLSearchParams(A.search0), s = q.get('s');
     if (s) { try { var o = JSON.parse(s); st.filters = o.filters || []; st.sort = o.sort; if (o.year != null) st.year = o.year; st.ext = o.ext || {}; } catch (e) { } return true; }
-    if (!location.search) { var l = lget('suite.last'); if (l && S.byId('datasets', l.ds) && S.byId('viz', l.viz)) { Object.assign(st, l); st.ext = l.ext || {}; return true; } }
+    if (!A.search0) { var l = lget('suite.last'); if (l && S.byId('datasets', l.ds) && S.byId('viz', l.viz)) { Object.assign(st, l); st.ext = l.ext || {}; return true; } }
     return false;
   }
 
@@ -276,6 +276,7 @@
     FL.afterPaint(); window.SUITE_SELECT && SUITE_SELECT.afterPaint(); buildFormat(); buildQuery(); window.SUITE_DASH && SUITE_DASH.afterPaint();
   }
   window.SUITE_VIEWS = { opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, state: state, restore: restore, formatWith: formatWith, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
+  var dock = h('div', 'qzone qdock', 'Drop here to add to the query', $('#panel')); dock.id = 'qdock';   /* a drop strip on every tab while a field is dragged */
   if (restoreFromUrl()) { /* boot already painted once; paint again with the saved state */ }
   A.paint();
 })();

@@ -146,7 +146,7 @@
   function close() { if (menu) { menu.remove(); menu = null; } }
   function everything() { return store.get('suite.menuview') === 'all'; }
   function open(on, c, x, y) {
-    if (on === 'mark' && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(c); if (rd) { on = 'selection'; c = rd; } }   /* a mark inside a multi-selection opens the selection's menu */
+    if ((on === 'mark' || on === 'field') && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(on, c); if (rd) { on = 'selection'; c = rd; } }   /* a mark or field inside a multi-selection opens the selection's menu */
     if (st.mode === 'edit' && on === 'mark') on = 'canvas';
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
@@ -643,7 +643,7 @@
     h('b', null, (window.SUITE_VIEWS && SUITE_VIEWS.tipText(info)) || info.say, d);   /* VW08: the person's own tooltip text (views.js) */
     if (st.mode === 'edit') { h('small', null, 'Editing: right-click for the view’s own settings', d); return d; }
     var m = info.m || enc().y, f = m ? field(m) : null;
-    if (typeof info.v === 'number') {
+    if (typeof info.v === 'number' && (!node || !node.closest || node.closest('#view'))) {   /* rank is among the marks of the sheet you edit */
       var vs = marks().map(function (n) { return n.__info.v; }), tot = vs.reduce(function (a, b) { return a + b; }, 0), rk = vs.filter(function (v) { return v > info.v; }).length + 1;
       h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (tot && f && f.agg !== 'mean' ? ' · ' + (100 * info.v / tot).toFixed(1) + '% of all' : ''), d);
     }

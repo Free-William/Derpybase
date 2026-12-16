@@ -10,14 +10,16 @@
   var field = function (f) { return S.fieldOf(st.ds, f) || { label: f, kind: '', field: f }; };
   var flabel = function (f) { return F.label(field(f)); };
   var fmt = S.fmt;
-  var marksSel = { list: [], map: {} }, fsel = [], anchor = null, tool = 'rect', clickers = [];
+  var busy = false, marksSel = { list: [], map: {} }, fsel = [], anchor = null, tool = 'rect', clickers = [];
 
   /* ---- marks ---- */
+  function rowKey(info) { var r = info.rows && info.rows.length === 1 && info.rows[0], i = r ? S.D[st.ds].indexOf(r) : -1; return i >= 0 ? 'r' + i : null; }   /* a mark that is one row is that row, not its colour */
   function keyOf(info) {
+    var rk = rowKey(info); if (rk) return rk;
     if (info.filt) return info.filt[0] + '\u0001' + info.filt[1];
-    var r = info.rows && info.rows[0], i = r ? S.D[st.ds].indexOf(r) : -1; return i >= 0 ? 'r' + i : 'say' + info.say;
+    return 'say' + info.say;
   }
-  function member(info) { return { key: keyOf(info), filt: info.filt && info.filt.slice(), say: info.say, v: info.v, m: info.m, rows: info.rows || [] }; }
+  function member(info) { return { key: keyOf(info), filt: rowKey(info) ? null : info.filt && info.filt.slice(), say: info.say, v: info.v, m: info.m, rows: info.rows || [] }; }
   function nodes() { return [].slice.call(document.querySelectorAll('#view .mk, .tile svg .mk')).filter(function (n) { return n.__info; }); }
   function paintSel() {
     var any = marksSel.list.length > 0;
@@ -46,7 +48,10 @@
   function fieldCtx() { if (fsel.length < 2) return null; return { kind: 'fields', fields: fsel.slice(), n: fsel.length, data: fsel.slice(), only: [fsel[fsel.length - 1]], title: fsel.length + ' fields selected · ' + fsel.map(flabel).slice(0, 3).join(', ') + (fsel.length > 3 ? '…' : '') }; }
   function pointer() { var c = selCtx() || fieldCtx(); if (c) AC.point('selection', c); }
   /* called from actions.open for a mark: inside a multi-selection it becomes the selection's menu */
-  function redirect(c) { var L = marksSel.list; if (L.length < 2 || !c.info || !marksSel.map[keyOf(c.info)]) return null; return selCtx(); }
+  function redirect(on, c) {
+    if (on === 'field') return c.field && fsel.length > 1 && fsel.indexOf(c.field) >= 0 ? fieldCtx() : null;
+    var L = marksSel.list; if (L.length < 2 || !c.info || !marksSel.map[keyOf(c.info)]) return null; return selCtx();
+  }
   function click(e, n, info) {
     for (var i = 0; i < clickers.length; i++) if (clickers[i](e, n, info)) return true;
     if (e.ctrlKey || e.metaKey) { toggle(info); return true; }
@@ -65,7 +70,7 @@
       var dx = ev.clientX - pts[0][0], dy = ev.clientY - pts[0][1]; if (!went && Math.hypot(dx, dy) < 6) return; went = true;
       if (lasso) { pts.push([ev.clientX, ev.clientY]); sh.setAttribute('points', pts.map(function (p) { return ((p[0] - box.left) * k).toFixed(1) + ',' + ((p[1] - box.top) * k).toFixed(1); }).join(' ')); }
       else { sh.setAttribute('x', (Math.min(pts[0][0], ev.clientX) - box.left) * k); sh.setAttribute('y', (Math.min(pts[0][1], ev.clientY) - box.top) * k); sh.setAttribute('width', Math.abs(dx) * k); sh.setAttribute('height', Math.abs(dy) * k); }
-      pts[1] = lasso ? pts[pts.length - 1] : [ev.clientX, ev.clientY];
+      if (!lasso) pts[1] = [ev.clientX, ev.clientY];
     }
     function up() {
       document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); g.remove();
@@ -100,7 +105,7 @@
     b.classList.add('has'); var c = selCtx(), cnt = h('span', 'scount', L.length + ' selected', b); cnt.title = c ? c.title : L[0].say;
     var ctx = c || null, on = 'selection';
     if (!ctx) { var nn = nodes().filter(function (n) { return keyOf(n.__info) === L[0].key; })[0]; if (nn) { ctx = { info: nn.__info, node: nn }; on = 'mark'; } }
-    if (ctx) top(on, ctx, 4).forEach(function (it) { var x = h('button', 'sact', it.label, b); x.title = it.about || ''; x.onclick = function () { it.run(); }; });
+    if (ctx) top(on, ctx, 3).forEach(function (it) { var x = h('button', 'sact', it.label, b); x.title = it.about || ''; x.onclick = function () { it.run(); }; });
     var cl = h('button', 'sact ghost', 'Clear', b); cl.onclick = clearMarks;
   }
 
@@ -139,14 +144,15 @@
     var g = $('.ghost'); if (g && p.field && fsel.length > 1 && fsel.indexOf(p.field) >= 0) g.textContent = flabel(p.field) + ' + ' + (fsel.length - 1) + ' more';
   }
   function drop(t, p) {
+    if (busy) return false;
     if (p.field && t.classList && t.classList.contains('qzone')) { SUITE_VIEWS.queryAdd(fsel.indexOf(p.field) >= 0 && fsel.length > 1 ? fsel.slice() : [p.field]); if (fsel.length) clearFields(); return true; }
     if (!p.field || fsel.length < 2 || fsel.indexOf(p.field) < 0 || p.viz) return false;
     var fs = fsel.slice();
     if (t.id === 'panel') return false;
-    A.push(); var n = 0;
+    A.push(); var n = 0; busy = true;
     if (t.classList && t.classList.contains('shelf')) { var f0 = field(p.field); if (t.dataset.kinds.split('|').indexOf(f0.kind) >= 0) { A.dropOn(t, { field: p.field }); n++; fs = fs.filter(function (x) { return x !== p.field; }); } }
     fs.forEach(function (f) { if (st.enc && DO.puton) { var before = JSON.stringify(st.enc); DO.puton({ field: f }); if (before !== JSON.stringify(st.enc)) n++; } });
-    A.toast(n + ' of ' + (fs.length + (n && t.classList && t.classList.contains('shelf') ? 1 : 0)) + ' selected fields placed on the view'); clearFields(); return true;
+    busy = false; A.toast(n + ' of ' + (fs.length + (n && t.classList && t.classList.contains('shelf') ? 1 : 0)) + ' selected fields placed on the view'); clearFields(); return true;
   }
 
   /* ---- Show Me (OS05): the views that fit every selected field ---- */
@@ -304,7 +310,7 @@
     paintSel(); paintFields();
   }
   function boot() {
-    buildSearch(); wireFields(); $('#view').addEventListener('pointerdown', startArea); document.addEventListener('keydown', keys, true);
+    buildSearch(); wireFields(); $('#view').addEventListener('pointerdown', startArea); $('#view').addEventListener('dragstart', function (e) { e.preventDefault(); }); document.addEventListener('keydown', keys, true);
     if (!$('#seltools')) bar();
   }
   window.SUITE_SELECT = { click: click, redirect: redirect, dragging: dragging, drop: drop, afterPaint: afterPaint, clickers: clickers, marks: function () { return marksSel.list; }, fields: function () { return fsel.slice(); }, setMarks: setMarks, toggleField: toggleField, clear: function () { clearMarks(); clearFields(); }, search: search, showMe: showMe, nodes: nodes, keyOf: keyOf, ctx: selCtx, fieldCtx: fieldCtx, setTool: function (t) { tool = t; bar(); } };

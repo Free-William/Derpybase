@@ -1,0 +1,8 @@
+county,label,zip3,rural,deprivation,x,y,about
+C01,Cedar County,801,0,2,48,52,the city
+C02,Willow County,802,0,1,62,40,suburbs
+C03,Ash County,803,0,3,35,60,older suburbs
+C04,Juniper County,804,1,4,20,80,farms and small towns
+C05,Pine Hollow County,805,1,5,80,85,mountains; far from hospitals
+C06,Riverbend County,806,0,4,55,25,river towns; an old mill closed
+C07,Sage Flats County,807,1,3,85,15,ranch land

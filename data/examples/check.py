@@ -136,7 +136,7 @@ def sets(names=None):
 
 def self_test():
     """Each break must fail; a checker that passes them all checks nothing."""
-    src = sets()[0]
+    src = next(d for d in sets() if rd(os.path.join(d, "raw", "MANIFEST.csv")))   # first set with a raw file to break
     fails = 0
 
     def broken(name, mutate):

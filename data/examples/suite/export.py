@@ -53,6 +53,9 @@ def agg_of(x, cut, aggs):
     return next((a["agg"] for a in aggs if a["unit"] == x["unit"]), "sum")
 
 
+FROM = {}   # --from SET=DIR reads that set's tables from DIR (e.g. the full 120,000-member claims run outside git)
+
+
 def export(cut, kinds, out, aggs):
     d = os.path.join(SETS, cut["set"])
     dic = {(x["table"], x["field"]): x for x in rd(os.path.join(d, "semantic", "dictionary.csv"))}
@@ -63,7 +66,7 @@ def export(cut, kinds, out, aggs):
 
     def table(t):
         if t not in tables:
-            rows = rd(os.path.join(d, "tables", t + ".csv"))
+            rows = rd(os.path.join(FROM.get(cut["set"], os.path.join(d, "tables")), t + ".csv"))
             tables[t] = rows
         return tables[t]
 
@@ -89,13 +92,13 @@ def export(cut, kinds, out, aggs):
             for _, ff, tt, tf in paths[t]:
                 cur = index(tt, tf).get(cur.get(ff, ""), {}) if cur else {}
             out_row[c] = cur.get(f, "") if cur else ""
-        rows.append(out_row)
+        rows.append((out_row, r))
 
-    for clause in filter(None, cut.get("where", "").split(";")):   # field>=v, field<=v, field=a/b, field%n=0
+    for clause in filter(None, cut.get("where", "").split(";")):   # field>=v, field<=v, field=a/b, field%n=0 (a cut column, else a fact field)
         import re
         f_, op, v = re.match(r"(\w+)(>=|<=|%\d+=|=)(.*)", clause).groups()
         def keep(r, f_=f_, op=op, v=v):
-            x = r.get(f_, "")
+            x = r[0][f_] if f_ in r[0] else r[1].get(f_, "")
             if x == "":
                 return False
             if op == ">=":
@@ -106,6 +109,7 @@ def export(cut, kinds, out, aggs):
                 return float(x) % int(op[1:-1]) == float(v)
             return x in v.split("/")
         rows = [r for r in rows if keep(r)]
+    rows = [r for r, _ in rows]
 
     kind = {}
     for (t, f), c in zip(fields, cols):
@@ -184,6 +188,11 @@ def main(argv):
     if "--name" in argv:   # --name examples writes rows/datasets-examples.csv and rows/fields-examples.csv
         i = argv.index("--name")
         name, argv = argv[i + 1], argv[:i] + argv[i + 2:]
+    while "--from" in argv:
+        i = argv.index("--from")
+        k, v = argv[i + 1].split("=", 1)
+        FROM[k] = v
+        argv = argv[:i] + argv[i + 2:]
     out, only = argv[0], set(argv[1:])
     aggs = rd(os.path.join(HERE, "agg.csv"))
     kinds = rd(os.path.join(HERE, "kinds.csv"))

@@ -1,0 +1,4 @@
+option,lane,said
+fork:dic-hybrids/card-rows,claude/geometry-rows,chart geometry rows (PR 297) load in Studio
+fork:dic-vocab/one-vocabulary,claude/tongue,the plain-English language thread picks its core vocabulary format
+fork:dic-actions/new-language,claude/tongue,the metadata-driven language thread settles a core vocabulary

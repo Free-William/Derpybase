@@ -1,0 +1,48 @@
+$ (cd semantic-layer/ux && node forms/mutations_move.js)
+# exit 0
+caught   a panel may go to a zone that does not accept it · place() refuses a zone that does not accept the panel 
+caught   nothing is saved · the move is saved in localStorage "derpy-move" as rows 
+caught   ?move=off still reads the saved rows · ?move=off: every panel is home and the page is unmarked, though rows are saved {"mvz":3,"on":true,"attrs":["mv
+caught   ?move=off still lets place() move a panel · ?move=off: no Arrange button, no key, no grips; place() and arrange() refuse 
+caught   a saved row the rows do not allow is obeyed · a saved row for a panel or zone the rows do not allow is dropped, the rest are kept 
+caught   undo does nothing · one press of Undo puts the last move back (the Data panel is at the left again) "Undone: 0 panels are back whe
+caught   Ctrl+Z in Arrange also reaches the page's undo · Ctrl+Z in Arrange did not reach the page's own undo 
+caught   Ctrl+Z is taken from the page outside Arrange · outside Arrange Ctrl+Z is the page's own undo: the piece comes back and no panel moves 
+caught   a run of nudges is many moves · a run of nudges is one move: one Ctrl+Z puts the panel back where it floated first [{"zone":"float","pos":0,"x
+caught   a mark is left on a panel that went home · Reset layout: every box is back within 1 px of where it shipped [["#vizbar",[326,350.875,1098,35.390625],[326,
+caught   the page keeps the room of a dock that is gone · Reset layout: every mark this module made is off the page, and nothing stays saved {"mvz":0,"on":false,"attrs"
+caught   the "no" shakes · the "no" cue is a red outline that fades, and nothing shakes (no transform in it) {"cls":true,"anim":"mvnope",
+caught   a drop outside every zone floats anyway · held outside every zone: the ghost says it is not a place, and no zone or preview is lit {"no":false,"text":"S
+caught   an edge panel dropped anywhere is not refused · dropped outside every zone: it stays where it was 
+caught   floating panels do not snap · within the snap distance of the page's edge the preview snaps to the edge [{"x":328,"y":432,"w":600,"h":222,"r
+caught   floating panels ignore the grid · away from any edge the floating place sits on the grid {"x":661,"y":384,"w":600,"h":35,"r":1261,"b":419}
+caught   floating panels ignore each other · carried within the snap distance of another floating panel it snaps under it and in line with it [{"x":400,"y"
+caught   a floating panel may leave the page · after the window shrinks every floating panel is still wholly on screen [[390,546,1090,659.59375],[1200,470,18
+caught   reduced motion still animates the settle · reduced motion: the move is instant (no animation at all) and marked by a steady outline {"anims":1,"steady":f
+caught   reduced motion still tilts the ghost · reduced motion: held over no dock the ghost does not tilt 
+caught   the ghost can be carried out of the window · at the window's edge the ghost stays inside the window, so what it says can be read {"no":true,"text":"Sentenc
+caught   the settle is not eased · release: the panel settles with a short eased move of the length its row gives {"ms":280,"ease":"linear","shak
+caught   the ghost ignores its opacity row · drag: the ghost has the opacity and the easing its rows give [1,"0.08s, 0.12s, 0.12s"]
+caught   the ghost keeps the ids of the panel it copies · drag: a ghost of the panel follows the pointer (a copy of it, with no second set of ids) {"ghost":true,"op":0.
+caught   the lit zone does not pulse · drag: the zone it would snap to is lit and pulses, the others stay shown {"ghost":true,"op":0.92,"clone":true,
+caught   no landing preview · drag: a preview shows the box the panel would take there null
+caught   nothing is announced · turning Arrange on is said in the aria-live region ""
+caught   the page gives a dock no room · the page gives up the room: it starts where the dock ends {"y":76,"mainTop":75.78125,"b":240.5,"paneTop":75.78
+caught   the Data panel at the right keeps the left column's width · drag the Data panel to the right edge: it stands at the right at its own width, the page at the left {"r":1441
+caught   the Tools bar at the left is given no room · drag the Tools bar and the detail pane to the left edge: Tools, detail, Data, page, in that order {"tool":[0,3
+caught   docks are cut to equal shares, however little each needs · 1280x800 docks all round: the sentence is shown whole in its dock (all three rows, nothing spilling under it) 
+caught   a docked panel spills over the page under it · 1280x800 docks all round: no docked panel spills out of its box (each shows all it holds or scrolls inside its
+caught   a column beside the chart stays when the page has no room for it · with three edge panels open the page is too narrow for a column beside the chart: its panel is shown at home, 
+caught   a second column may squeeze the chart · a second column that would leave the chart too little room is refused, with the reason [[true,true,null],[]]
+caught   panels stay moved on other tabs · on another tab the page is as it ships: no panel is placed, no room is taken, no Arrange button {"mvz":1,"attr
+caught   Escape drops instead of cancelling · Escape cancels: the sentence has not moved, Arrange is still on, and that is said "Sentence: Beside the chart 
+caught   an arrow moves the panel at once, with nothing to cancel · ArrowRight carries the Data panel toward the right edge: the zone is said, lit and previewed, nothing has move
+caught   focus leaving a carried panel leaves it carried · Tab away while carrying puts the panel down where it was 
+caught   a controller's arrows are not given to a carried panel · pad: A on a grip picks the panel up 
+caught   a controller's focus falls under the outlines · pad: Arrange is a region of the controller (its rows are in move_pad.csv) 
+caught   no Undo button after a move outside Arrange · a move outside Arrange leaves an Undo button up, saying what moved 
+caught   grip text keeps white on a light accent (dark themes) · in every theme (21, the dark ones included) the grip, zone labels, compass keys, preview label, ghost title an
+caught   Alt+M does nothing · Alt+M turns Arrange on and puts focus on a grip 
+caught   the grip does not answer a hover · hover: the grip lifts and its outline turns solid {"t":"none","fb":"solid","cur":"grab"}
+44/44 move mutations caught
+

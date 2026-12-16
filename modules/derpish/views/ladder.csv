@@ -15,7 +15,6 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 1,can open another hour,business/food pantry,2,0,1,,hearth|orchard
 1,can run a box drive,business/food pantry,2,0,1,,hearth|orchard
 1,money spent,business/food pantry,2,0,1,,hearth|orchard
-1,days in each month,calendar,3,0,0,,hearth|kite|lantern|mend|orchard
 1,rain measured,games/rain jars,2,0,1,,workshop
 1,middle is covered,healthcare,2,0,1,,hearth|lantern|mend|orchard
 1,came back,healthcare/returns,3,0,0,,hearth
@@ -36,13 +35,14 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 2,last covered day,healthcare/heronwood/eligibility,5,0,4,,mend
 2,every family served,business/food pantry,6,1,2,,hearth|orchard
 2,main route,music/groovy,9,1,0,,kite
-2,back after ambulance,healthcare/returns,9,2,0,,hearth
-3,line days and money,healthcare,10,1,4,,hearth|lantern|mend|orchard
+2,days in each month,calendar,3,0,0,count each|days from|group,hearth|kite|lantern|mend|orchard
 3,end both ways,healthcare/heronwood/eligibility,10,1,4,,mend
-3,covered days of,healthcare,11,2,6,,hearth|lantern|mend|orchard
-4,stay money to first month,healthcare,14,2,4,,hearth|lantern|mend|orchard
-4,stay money to last month,healthcare,14,2,4,,hearth|lantern|mend|orchard
-5,drums as one thing,music/groovy,20,4,2,,kite
-5,stay money by month,healthcare,18,2,4,held when|share out,hearth|lantern|mend|orchard
-5,member months,healthcare,21,5,7,,hearth|lantern|mend|orchard
-5,adds up,healthcare/east calder/claim lines,23,3,4,held when|share out,lantern
+3,back after ambulance,healthcare/returns,9,2,0,each|keep,hearth
+4,covered days of,healthcare,11,2,6,days from,hearth|lantern|mend|orchard
+4,line days and money,healthcare,10,1,4,count each|days from|group,hearth|lantern|mend|orchard
+5,stay money to first month,healthcare,14,2,4,count each|days from|first group|group,hearth|lantern|mend|orchard
+5,stay money to last month,healthcare,14,2,4,count each|days from|group|last group,hearth|lantern|mend|orchard
+5,drums as one thing,music/groovy,20,4,2,each|keep,kite
+5,stay money by month,healthcare,18,2,4,count each|days from|group|held when|share out,hearth|lantern|mend|orchard
+5,adds up,healthcare/east calder/claim lines,23,3,4,count each|days from|group|held when|share out|total of,lantern
+5,member months,healthcare,21,5,7,count each|days from|each|group|keep|keys of,hearth|lantern|mend|orchard

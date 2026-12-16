@@ -1,7 +1,12 @@
 word,tier,why
-share out,fancy,"Cents shared by sizes, rounding and the leftovers in order: many rules in one word."
-held when,fancy,Deciding to hold instead of answer needs judgement about what can't be worked out.
-first group,mid,Gives all of an amount to one group: right only when a rule says so.
-last group,mid,Gives all of an amount to one group: right only when a rule says so.
-read date,mid,Dates are written many ways; reading one needs to know which way.
-days from,mid,Every day between two days: easy to be one off.
+each,high,"Does a program to every item of a list: one thing acting across many."
+keep,high,"Keeps the items a program says yes to: a program choosing among many."
+group,high,"Sorts many items into groups by what a program says: structure from a rule."
+count each,high,Counts inside every group at once.
+keys of,high,"Reads the groups' names back out, so one step can walk another's structure."
+days from,high,"Turns two days into every day between them: one into many, and easy to be one off."
+share out,high,"Spreads an amount across groups by their sizes, with rounding and leftovers in order: many rules in one word."
+first group,high,Moves an amount from many groups into one: right only when a rule says so.
+last group,high,Moves an amount from many groups into one: right only when a rule says so.
+total of,high,Adds up every group into one number.
+held when,high,Choosing to hold instead of answering takes judgement about what can't be worked out.

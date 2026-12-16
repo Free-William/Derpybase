@@ -1605,3 +1605,29 @@ at,by,item,attr,value
 2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,why,"Data first: each word's meaning per language is a row anyone can read and fix, the output keeps the Derpish phrasing, and a shape column lets it meet the code-layer IR instead of being a second one"
 2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,status,chosen
 2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/template-rows,verdict,chosen
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,ask,"How many tiers does Derpish have, and where does a field's vocabulary live?"
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,where,branch:claude/derpish-code
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,area,tongue
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,stakes,reversible
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,status,open
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,label,"Derpish (30 words, every agent) and High Derpish (11 words for how things act on each other); a field's words, senses, processes and verbs live in context packs, never in a tier"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,depth,built
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,evidence,branch:claude/derpish-code
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,result,122/122 checks; door and Groovy need no High words; pack verb cold enough compiles inline to Python and SQL
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,label,"Three tiers by model size (tiny, mid for laptops, fancy), with hard words of any kind placed by difficulty"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,depth,shipped
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,evidence,commit:4e6f10e
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,verdict,saved
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,revisit_if,a mid-sized model class turns out to need its own word list in measured runs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,label,A core Derpish plus one module per community (seven)
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,depth,named
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,verdict,saved
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,revisit_if,never alone: overlapping areas block it; packs cover the need
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,picked_by,will
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLSPPXATXTyywqVVRA6xirsu
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,human_pick,derpish-high-packs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,human_why,"Simply two tiers so very small models have room and bigger ones fill gaps; packs carry field words, processes and verbs; High Derpish is about complex interactions, not vocabulary"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,chose,derpish-high-packs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,why,Our human's call (2026-12-16); built and checked
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,status,chosen
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,verdict,chosen

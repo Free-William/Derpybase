@@ -1,0 +1,19 @@
+from_table,from_field,to_table,to_field,cardinality,meaning
+fact_eligibility,member_id,dim_member,member_id,many-to-one,the member
+fact_eligibility,product,dim_product,product,many-to-one,product that month
+fact_eligibility,county,dim_county,county,many-to-one,county that month
+fact_eligibility,pcp_id,dim_provider,provider_id,many-to-one,assigned practice
+fact_claim,member_id,dim_member,member_id,many-to-one,the member
+fact_claim,provider_id,dim_provider,provider_id,many-to-one,billing provider
+fact_claim,service,dim_service,service,many-to-one,kind of service
+fact_claim,dx1,dim_dx,icd10,many-to-one,primary diagnosis
+fact_rx,member_id,dim_member,member_id,many-to-one,the member
+fact_member_condition,member_id,dim_member,member_id,many-to-one,the member
+fact_member_condition,condition,dim_condition,condition,many-to-one,the condition
+dim_member,product,dim_product,product,many-to-one,first product
+dim_member,county,dim_county,county,many-to-one,home county
+dim_member,pcp_id,dim_provider,provider_id,many-to-one,assigned practice
+dim_provider,county,dim_county,county,many-to-one,where it sits
+fact_member_year,member_id,dim_member,member_id,many-to-one,the member
+fact_member_year,product,dim_product,product,many-to-one,product at year end
+fact_member_year,county,dim_county,county,many-to-one,county at year end

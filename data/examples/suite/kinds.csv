@@ -1,0 +1,18 @@
+role,type,kind,about
+dimension,code,dim,a category to split by
+dimension,text,dim,a category to split by
+dimension,boolean,dim,a yes/no split
+dimension,integer,dim,an ordered category
+dimension,month,time,a month on the time axis
+attribute,text,label,a label shown on hover
+attribute,code,label,a label shown on hover
+measure,decimal,measure,a number to add up or average
+measure,integer,measure,a number to add up or average
+date,date,time,a day on the time axis
+key,date,time,a day on the time axis
+geo,integer,geo,a position on a map
+time,integer,time,a year on the time axis
+geo,decimal,geo,a position on a map
+level,text,level,one level of a tree, in order
+label,text,label,a name shown on hover
+time,month,time

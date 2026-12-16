@@ -1,0 +1,2 @@
+file,url,fetched,sha256,rows,licence,licence_url,publisher,citation,keep
+mdd-fetched-2026-12-16.csv.gz,https://raw.githubusercontent.com/mammaldiversity/mammaldiversity.github.io/749c2de16a949099cfc13ccbd2b86d427641e844/assets/data/mdd.csv,2026-12-16,0d07a7e9409712fa86c1e3afadcf4c67bf4f9e16d5693a878e11ec1bf6860493,6904,CC BY 4.0,https://www.mammaldiversity.org/,American Society of Mammalogists,"Mammal Diversity Database, American Society of Mammalogists (doi:10.5281/zenodo.4139722); commit 749c2de",fetch

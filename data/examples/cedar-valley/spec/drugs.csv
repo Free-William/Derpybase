@@ -1,0 +1,7 @@
+drug_class,label,days_supply,median_allowed,sigma,adherence_mean,adherence_spread
+Diabetes medicines,Diabetes medicines,30,420,0.9,0.88,0.12
+Blood pressure medicines,Blood pressure medicines,30,18,0.5,0.9,0.12
+Asthma inhalers,Asthma inhalers,30,95,0.4,0.66,0.12
+COPD inhalers,COPD inhalers,30,380,0.3,0.76,0.12
+Heart failure medicines,Heart failure medicines,30,260,0.7,0.88,0.12
+Antidepressants,Antidepressants,30,22,0.6,0.74,0.12

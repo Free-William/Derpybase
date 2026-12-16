@@ -32,6 +32,19 @@ def read_raw(path, sha256):
     return list(csv.DictReader(io.StringIO(data.decode("utf-8"))))
 
 
+def fetch_raw(path, url, sha256):
+    """For a raw file too big to commit (MANIFEST keep=fetch): download it once to its raw/ path, gzipped, pinned
+    to a commit URL, and refuse it if the sha256 of the uncompressed bytes isn't the pinned one."""
+    if not os.path.exists(path):
+        import urllib.request
+        data = urllib.request.urlopen(url, timeout=300).read()
+        if hashlib.sha256(data).hexdigest() != sha256:
+            raise SystemExit("%s: what came back isn't the pinned file (sha256 differs)" % url)
+        with gzip.GzipFile(path, "wb", mtime=0) as f:
+            f.write(data)
+    return read_raw(path, sha256)
+
+
 def write(path, cols, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:

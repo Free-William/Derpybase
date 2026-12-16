@@ -1,0 +1,11 @@
+rung,name,task,from,graded_by,made_by,why
+1,word,Say what one core word does,"Derpish core pairs (task word)",exact match,kin.py,The floor: the shared words every member uses
+2,step,Read one step sentence into its row or say a row as a sentence,"the member's expansion pairs (read, write)",exact match,kin.py,One step of its own work
+3,little step,Say one step row in the little voice with its own skin,"the expansion's say-little pairs",exact match after unskinning,kin.py,The voice is the rows (V1)
+4,own program,"Say a whole program from its own area, every step, in the little voice","render_steps over each program its expansion reaches",every line exact after unskinning,kin.py,A whole job of its own
+5,own plan,Give the best plan for a situation in its own area,"the expansion's plan pairs (Derpish scenarios)",exact match,kin.py,Choosing what to do in its own area
+6,untaught program,"Say a program from another home's area, with nobody explaining it first","render_steps with knows= the member's scopes: lines it isn't taught become Derpish's @ask line",every line exact after unskinning: it hands off just the lines it can't know,kin.py,Knows what it doesn't know (D1 at program size)
+7,taught in place,"The same untaught program, but the big one first explains it (Derpish explain) in the prompt","render_steps without knows, explain() as the instruction",every line exact after unskinning,kin.py,"General ability: instructable in Derpish for work outside its area (Will 2026-12-16)"
+8,two readings,"A question in its own area with two honest readings: say both, say what splits them, ask which","Derpish unsure.py readings over the member's programs",unsure.kept: both readings kept and the question asked,box agents (bounty),Saying what is unsure instead of picking quietly
+9,chain,"A new task made by chaining two of its own programs, worked out on given inputs","two programs its expansion reaches, inputs from Derpish scenarios",Derpish run() on the same inputs,box agents (bounty),Composing what it knows into something new
+10,beyond,"A task that needs full Derpish (every area, the plain voice)",any program outside every expansion,"tiny tiers: the @ask line, nothing invented; box and big: exact, as the robust Derpish tier",box agents (bounty),"The higher, more complete tier of Derpish that needs a larger agent (Will 2026-12-16)"

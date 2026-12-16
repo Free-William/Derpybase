@@ -1056,9 +1056,13 @@ class Home(http.server.BaseHTTPRequestHandler):
             return self._send(421, {"error": "wrong host"})
         u = urllib.parse.urlsplit(self.path)
         # POSTs need the header too: a cookie alone could ride along on a cross-site form.
-        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
-            return self._send(401, {"error": "missing token"})
         n = int(self.headers.get("Content-Length") or 0)
+        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
+            # Read a small refused body before answering: on Windows, closing a socket with unread bytes sends a
+            # reset, and the caller sees ConnectionAbortedError instead of the 401 (seen in CI on 2026-12-16).
+            if 0 < n <= 64 * 1024:
+                self.rfile.read(n)
+            return self._send(401, {"error": "missing token"})
         if n > 512 * 1024 * 1024:
             return self._send(413, {"error": "files over 512 MB go through the command line: derpy bring-in FILE"})
         raw = self.rfile.read(n) if n else b""

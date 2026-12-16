@@ -1,0 +1,30 @@
+# Pocket kin (modules/pocket-kin): the plan rows hang together and the blind scorer's stand-in proof still holds.
+name: pocket-kin
+
+on:
+  pull_request:
+    paths: ["modules/pocket-kin/**", "modules/derpish/rows/**", "modules/derpish/views/slices/**", "modules/switchboard/communities/rows/homes.csv", "modules/switchboard/communities/rows/interpreting.csv", ".github/workflows/pocket-kin.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/pocket-kin/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pocket-kin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python modules/pocket-kin/test_kin.py
+      - name: Proof is current
+        run: |
+          python modules/pocket-kin/proof.py > /dev/null
+          python modules/pocket-kin/kin.py fit > /dev/null
+          git diff --exit-code modules/pocket-kin/results-proof.csv modules/pocket-kin/views

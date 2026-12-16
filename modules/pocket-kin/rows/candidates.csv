@@ -1,0 +1,10 @@
+model,params,licence,runtimes,checked,source,note
+qwen3.5:0.8b,0.8B,check the model card before shipping,ollama | gguf | transformers.js webgpu,2026-12-15,https://ai-productivity.pages.dev/news/qwen-35-08b-browser-webgpu-transformers-js/,On BEAST: 38/64 Ask box tiles with rich support and the savant's hint (Habitat 596)
+lfm2.5:1.2b,1.2B,check the model card before shipping,transformers.js v4 webgpu,2026-12-15,https://huggingface.co/collections/webml-community/transformersjs-v4-demos,Not yet run by the team
+qwen3.5:2b,2B,check the model card before shipping,ollama | gguf,2026-12-15,Habitat 596,49/64 with rich support and the hint
+gemma4:e2b,2B effective,Apache-2.0,ollama | litert-lm (android ios desktop) | gguf,2026-12-15,https://developers.google.com/edge/litert-lm/models/gemma-4,55/64 with rich support and the hint at 0.4 s an answer; 24/30 faithful explanations
+gemma4:e4b,4B effective,Apache-2.0,ollama | litert-lm,2026-12-15,https://developers.google.com/edge/litert-lm/models/gemma-4,"3.65 GB file; not yet run by the team"
+qwen3.5:4b,4B,check the model card before shipping,ollama | gguf,2026-12-15,Habitat 596,45/64 with the hint
+phi4-mini,3.8B,MIT,ollama | gguf,2026-12-15,Habitat 596,23/30 faithful explanations; JSON breaks with long prompts
+qwen3.5:9b,9B,check the model card before shipping,ollama | gguf,2026-12-15,Habitat 596,58/64 with the hint
+phi4,14B,MIT,ollama | gguf,2026-12-15,Habitat 596,60/64 with the hint

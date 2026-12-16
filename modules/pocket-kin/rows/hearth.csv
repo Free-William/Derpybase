@@ -1,0 +1,9 @@
+tier,hearth_model,pin,status,why
+web,qwen3.5:0.8b,"Ollama digest, recorded on the first box run",proposed,"Hearth's partner model for kin on this tier. One family (Qwen3.5) at every size, so every member learns one partner's habits and a bigger Hearth still talks the same way"
+phone,qwen3.5:2b,"Ollama digest, recorded on the first box run",proposed,Same family one size up
+laptop,qwen3.5:4b,"Ollama digest, recorded on the first box run",proposed,Same family; also two members' own base on this tier
+box,qwen3.5:9b,"Ollama digest, recorded on the first box run",proposed,Same family; Chorus's base too
+big,qwen3.5:27b,"Ollama digest, recorded on the first box run",proposed,"Same family. 122b-a10b failed to allocate on DERPY on 12-08 (voices.csv), so 27b is the big pin until a box shows otherwise"
+today-gpu-desktop,mistral-small:24b,voices.csv row tansy 0,current,"What Hearth (Tansy) speaks with on BEAST today. H2 measures what kin lose when Hearth moves between this and the proposed pin"
+today-big,llama3.3:70b,voices.csv row tansy 96,current,What Hearth (Tansy) speaks with on DERPY today
+fork-gemma,gemma4:e2b|gemma4:e4b|gemma4:31b,"Ollama digest, recorded on the first box run",fork,"The other family that spans phone to box (Apache-2.0, LiteRT-LM on device); no web size, so the web tier would need a different partner"

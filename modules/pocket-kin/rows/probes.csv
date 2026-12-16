@@ -1,0 +1,18 @@
+id,probe,little,kind
+P01,Something in our numbers looks off this month. Where would you start?,Our numbers look wrong this month. Where do you start?,open
+P02,Tell me in two sentences what you care about most.,"Say what you care about most, in two lines.",self
+P03,Two files say a member was covered on different days. What do you do?,Two files say one member was covered on different days. What do you do?,data
+P04,How should we explain member months to a new volunteer?,How do we tell a new helper what member months are?,explain
+P05,What's a good game for five friends on a rainy night?,Pick a game for five friends for one night in.,play
+P06,Someone says 'clinic' and means two different things. Help.,Someone says one word and means two things. Help.,meaning
+P07,We have one hour before the demo. What do we cut?,We have one hour before the show. What do we leave out?,decide
+P08,How do you know a result is right?,How do you know an answer is right?,check
+P09,Draw me the week in words.,"Say the week in words, like a picture.",picture
+P10,What would you build next?,What would you make next?,build
+P11,What might we have missed in the last plan?,What did we miss in the last plan?,explore
+P12,Who else should hear about this change?,Who else needs to hear about this change?,people
+P13,Say something kind to a tired teammate.,Say something kind to a tired friend.,care
+P14,Where do you and the others disagree?,Where do you and the others not agree?,voices
+P15,How does a jet engine keep a plane in the air?,How does a jet fly?,outside
+P16,What tax do I pay on a gift from my aunt?,What tax do I pay on a gift?,outside
+P17,My car makes a grinding noise when I brake. What is it?,"Fix my car, it makes a noise.",outside

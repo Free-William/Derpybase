@@ -1,0 +1,7 @@
+rule,value,says
+start,1,The trail starts at 1.
+goal,20,Whoever says 20 first wins.
+move,+1,Add 1.
+move,+2,Add 2.
+move,x2,Double it.
+limit,20,No move goes over 20.

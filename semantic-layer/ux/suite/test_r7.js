@@ -144,6 +144,30 @@ module.exports = async function (p, ok, go, settle, errs) {
     const tile = await p.evaluate(() => [...document.querySelectorAll('#tiles .tile svg')].map(s => s.querySelectorAll('g.ov .ovval').length));
     ok(tile.length === 1 && tile[0] > 0, 'R7-05c the line sheet as a dashboard tile keeps its value labels (' + tile.join(',') + ')');
   }
+
+  // ---- R7-06: Top N in each group works on every path and ranks what the view shows (its year), by the view's own measure
+  await go('?ds=world&viz=table');
+  { const hand = await p.evaluate(() => { const y = 2020, by = {}; SUITE.D.world.filter(r => r.year === y && typeof r.life_expectancy === 'number').forEach(r => (by[r.region] = by[r.region] || []).push(r)); const out = []; Object.values(by).forEach(rs => rs.sort((a, b) => b.life_expectancy - a.life_expectancy).slice(0, 2).forEach(r => out.push(r.country))); return out.sort(); });
+    const wait = n => new Promise(r => setTimeout(r, n));
+    const dlg = await p.evaluate(async () => { const A = SUITE_APP; A.st.filters = []; A.st.year = 2020; A.setViz('table', { x: 'country', y: 'life_expectancy' }, true); A.paint();
+      SUITE_ACTIONS.DO.fdialog({ field: 'country' }); await new Promise(r => setTimeout(r, 80)); [...document.querySelectorAll('#fdlg .dtab')].find(b => b.textContent === 'Top').click(); await new Promise(r => setTimeout(r, 50));
+      const by = document.querySelector('#fdlg .dbody select:not(.tper)~select') || [...document.querySelectorAll('#fdlg .dbody select')][1]; const measure = by ? by.value : '';
+      const tn = document.querySelector('#fdlg .dbody input[type=number]'); tn.value = 2; tn.dispatchEvent(new Event('input')); const tp = document.querySelector('#fdlg .tper'); const opts = [...tp.options].map(o => o.textContent); tp.value = 'region'; tp.dispatchEvent(new Event('change'));
+      [...document.querySelectorAll('#fdlg .dfoot button')].find(b => b.textContent === 'OK').click(); await new Promise(r => setTimeout(r, 80));
+      return { measure, opts, f: JSON.stringify(A.st.filters), shown: [...document.querySelectorAll('#view .mk')].map(n => n.__info.filt[1]).sort() }; });
+    ok(dlg.measure === 'life_expectancy' && dlg.shown.join() === hand.join(), 'R7-06a filter dialog Top tab: Top 2 countries by the view’s measure in each region are the top two of the year on screen (' + dlg.shown.join(', ') + '; by hand ' + hand.join(', ') + ')');
+    ok(dlg.opts.includes('in each Year'), 'R7-06b “in each” offers the time field too');
+    const qf = await p.evaluate(async () => { const A = SUITE_APP; A.st.filters = []; A.paint(); SUITE_ACTIONS.DO.qfadd({ field: 'country', bid: SUITE.R.quickfilters.find(q => q.id === 'topn').behavior }); await new Promise(r => setTimeout(r, 80));
+      const def = JSON.stringify(A.st.filters); const q = document.querySelector('#qfs .qcard[data-k=topn]'); const per = q.querySelector('.qper'); per.value = 'region'; per.dispatchEvent(new Event('change')); const n = q.querySelector('input[type=number]'); n.value = 2; n.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 80));
+      return { def, shown: [...document.querySelectorAll('#view .mk')].map(n => n.__info.filt[1]).sort() }; });
+    ok(/"life_expectancy"/.test(qf.def) && qf.shown.join() === hand.join(), 'R7-06c quick filter Top N: starts by the view’s measure (' + qf.def + ') and in each region keeps the same two per region');
+    const tile = await p.evaluate(async () => { SUITE_ACTIONS.DO.dashstart({}); SUITE_ACTIONS.DO.dashnew({}); await new Promise(r => setTimeout(r, 300)); const t = document.querySelector('#tiles .tile svg'); const tl = t ? [...t.querySelectorAll('.mk')].map(n => n.__info.filt[1]).sort() : []; const sl = [...SUITE_DASHPLUS.sheets()[0].svg.querySelectorAll('.mk')].map(n => n.__info.filt[1]).sort(); return { tl, sl }; });
+    ok(tile.tl.join() === hand.join() && tile.sl.join() === hand.join(), 'R7-06d a dashboard tile and its exported slide keep the same top two per region');
+    await go('?ds=world&viz=crosstab');
+    const xt = await p.evaluate(() => { const A = SUITE_APP; A.st.filters = []; A.setViz('crosstab', { rows: 'region,country', y: 'population', cols: '-' }, true); A.st.ext.xt = { topk: 1 }; A.paint(); const t = [...document.querySelectorAll('#view text')].map(t => t.textContent); return { offered: SUITE_ACTIONS.WHEN.xtnest({}), t }; });
+    const top1 = await p.evaluate(() => { const by = {}; SUITE.D.world.forEach(r => { const o = by[r.region] = by[r.region] || {}; o[r.country] = (o[r.country] || 0) + (r.population || 0); }); return Object.values(by).map(o => Object.keys(o).sort((a, b) => o[b] - o[a])[0]).sort(); });
+    ok(xt.offered && top1.every(c => xt.t.includes(c)) && xt.t.filter(t => /more in /.test(t)).length === 4, 'R7-06e crosstab Region › Country with top 1 in each group shows ' + top1.join(', ') + ' and says what it hides');
+  }
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

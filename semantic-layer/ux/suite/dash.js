@@ -49,9 +49,9 @@
     var u = unreached(), d = D(); if (!u.length) return '';
     return ' Not reached: ' + u.map(function (x) { return 'sheet ' + (x.i + 1) + ' (' + (S.byId('datasets', sdsOf(x.sh, x.i)) || {}).title + ')'; }).join(', ') + ' share no field or relationship with ' + (S.byId('datasets', d.sel.ds) || {}).title + '; only sheets of the same dataset, or related ones, filter each other.';
   }
-  function withData(fn, i) {
-    var saved = S.D[st.ds], outs = st.filters.filter(function (f) { return f.length !== 2; }).concat(extra(i));
-    S.D[st.ds] = FL.apply(saved, outs); try { return fn(); } finally { S.D[st.ds] = saved; }
+  function withData(fn, i, sh) {
+    var saved = S.D[st.ds], outs = st.filters.filter(function (f) { return f.length !== 2; }).concat(extra(i)), eq = st.filters.filter(function (f) { return f.length === 2; });
+    S.D[st.ds] = FL.apply(saved, outs, sh && S.scopeOf(st.ds, sh.viz, sh.enc, eq, st.year)); try { return fn(); } finally { S.D[st.ds] = saved; }   /* R7-06: each sheet ranks Top N inside what it shows */
   }
   /* draw sheet sh (index i) into svg, with its own dataset, filters and aggregation: tiles, Present and every export use this one */
   function drawSheet(svg, sh, i, o) {
@@ -60,7 +60,7 @@
         var r = S.render(svg, st.ds, sh.viz, sh.enc, Object.assign({ look: st.look, year: st.year, filters: st.filters.filter(function (f) { return f.length === 2; }), sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(sh), agg: sh.agg }, o || {}));
         AC.paintOv(svg, sh.ov && sh.ov.viz === sh.viz ? sh.ov.list : []);   /* r6: the sheet's labels, lines and clusters, in tiles, Present and every export alike */
         return r;
-      }, i);
+      }, i, sh);
     });
   }
   function sync() { var d = D(); d.fil = d.fil || {}; d.fil[st.ds] = st.filters; if (d.sheets[d.active]) d.sheets[d.active] = cur(); }

@@ -202,9 +202,9 @@ FEEL.play = function(name, p){
   return true;
 };
 // One note of an instrument, outside the cue packs (the music toy's pads). v is a voice, p.f its pitch in Hz, g its level.
-FEEL.note = function(v, p, g, delay){
+FEEL.note = function(v, p, g, delay, name){
   if (!FEEL.sound || !VOICES[v]) return false;
-  const e = {t: FEEL.now() + (delay || 0), name: 'pad', v, m: {k: 1, g: g == null ? 1 : g, d: 1, wave: ''}, p: p || {}};
+  const e = {t: FEEL.now() + (delay || 0), name: name || 'pad', v, m: {k: 1, g: g == null ? 1 : g, d: 1, wave: ''}, p: p || {}};
   FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
   try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
     if (AC.state === 'suspended') AC.resume();
@@ -292,11 +292,11 @@ function tileMenu(btn){
   const t = state.dash[i]; if (!t) return; const m = document.createElement('div'); m.id = 'feeltile'; m.className = 'feel-menu tile'; m.dataset.ti = i; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Feel for this tile');
   const item = (id, name, note) => `<button type="button" role="menuitemradio" aria-checked="${(t.feelTheme || '') === id}" data-feelpick="${escH(id)}"><b>${escH(name)}</b><small>${escH(note)}</small></button>`;
   const pick = x => `<button type="button" role="menuitemradio" aria-checked="${(t.feelTheme || '') === x.theme}" data-feelpick="${escH(x.theme)}" title="${escH(x.description)}">${swatch(x)}<b>${escH(x.name)}</b></button>`;
-  m.innerHTML = `<h4>This tile’s feel</h4>${item('', 'Same as the dashboard', 'Now: ' + THEME[FEEL.theme].name)}<div class="feel-grid">${ROWS.themes.map(pick).join('')}</div><h4>Listen</h4><button type="button" role="menuitem" data-feelhear><b>▶ Hear this chart</b><small>Plays its marks left to right, higher for bigger. Turns sound on for the run.</small></button>`;
+  m.innerHTML = `<h4>This tile’s feel</h4>${item('', 'Same as the dashboard', 'Now: ' + THEME[FEEL.theme].name)}<div class="feel-grid">${ROWS.themes.map(pick).join('')}</div><h4>Listen</h4><button type="button" role="menuitem" data-feelhear><b>▶ Hear this chart</b><small>Plays its marks left to right, higher for bigger; each colour on its own instrument. Turns sound on for the run.</small></button><button type="button" role="menuitem" data-feelhear="each"><b>▶ Hear each series in turn</b><small>One colour at a time, in legend order, each named first.</small></button>`;
   document.body.appendChild(m); const r = btn.getBoundingClientRect(); m.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 8)) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 290, r.right - 280)) + 'px'; btn.setAttribute('aria-expanded', 'true'); FEEL.play('open');
   m.addEventListener('click', e => { const p = e.target.closest('[data-feelpick]');
     if (p){ if (p.dataset.feelpick) t.feelTheme = p.dataset.feelpick; else delete t.feelTheme; closeTileMenu(); renderDash(); const b = $(`#tiles .tile[data-ti="${i}"] [data-feeltile]`); b && b.focus(); FEEL.play('done', {el: b}); announce(`${t.title}: ${t.feelTheme ? THEME[t.feelTheme].name + ' theme' : 'the dashboard’s theme'}.`); }
-    else if (e.target.closest('[data-feelhear]')){ closeTileMenu(); FEEL.hear($(`#tiles .tile[data-ti="${i}"]`)); } });
+    else if (e.target.closest('[data-feelhear]')){ const each = e.target.closest('[data-feelhear]').dataset.feelhear === 'each'; closeTileMenu(); FEEL.hear($(`#tiles .tile[data-ti="${i}"]`), {each}); } });
   m.addEventListener('keydown', e => { const bs = $$('button', m), k = bs.indexOf(document.activeElement); if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)){ e.preventDefault(); bs[(k + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length].focus(); } });
   ($('[aria-checked=true]', m) || $('button', m)).focus();
 }
@@ -311,11 +311,36 @@ let lastMark = null, lastMarkAt = 0;
 document.addEventListener('pointerover', e => { const m = e.target.closest && e.target.closest('svg [data-dv], svg .fl-node, svg .fl-link'); if (!m || m === lastMark || !FEEL.sound) return; lastMark = m;
   const n = performance.now(); if (n - lastMarkAt < 70 || !FEEL.on('mark_tones', m)) return; lastMarkAt = n; FEEL.play('mark', {el: m, i: markLevel(m)}); const keep = lastAt; later(0, () => { lastAt = keep; }); }, true);
 // Play a chart: its marks from left to right, each lit as it sounds.
-FEEL.hear = async function(host){
+// Each series gets its own instrument (series_voices.csv, in legend order), so a chart with several colours plays as a
+// small band: marks that share a column sound together, and o.each plays one series at a time, legend first to last.
+const SV = (ROWS.series_voices || []).map(r => ({voice: r.voice, octave: +r.octave || 1, gain: r.gain === '' ? 1 : +r.gain, name: r.name}));
+function seriesOf(host, marks){
+  const leg = $$('.dv-leg', host).map(b => { const sw = $('.dv-sw', b); return {col: sw ? getComputedStyle(sw).backgroundColor : '', label: b.textContent.trim()}; });
+  const keys = [], by = new Map();
+  for (const m of marks){ const c = getComputedStyle(m).fill || m.getAttribute('fill') || ''; if (!by.has(c)) by.set(c, []); by.get(c).push(m); }
+  for (const l of leg) if (by.has(l.col) && !keys.some(k => k.col === l.col)) keys.push(l);
+  for (const c of by.keys()) if (!keys.some(k => k.col === c)) keys.push({col: c, label: 'series ' + (keys.length + 1)});
+  return keys.map((k, j) => Object.assign({}, k, {marks: by.get(k.col), v: SV.length ? SV[j % SV.length] : null}));
+}
+function voiceName(s){ return s.v ? s.v.name : 'mallet'; }
+function sound(m, s, multi){ const i = markLevel(m);
+  if (!multi || !s.v || s.v.voice === 'note') FEEL.play('note', {el: m, i});
+  else FEEL.note(s.v.voice, {i, f: SCALE[i] * s.v.octave}, s.v.gain, 0, 'series'); }
+FEEL.hear = async function(host, o){ o = o || {};
   if (!host) return 0; const marks = $$('svg [data-dv]', host).filter(m => { const r = m.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !m.classList.contains('dv-hit'); }).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
   if (!marks.length){ announce('This tile has no chart marks to play.'); return 0; }
-  const was = FEEL.sound, gap = Math.max(45, Math.min(160, 3200 / marks.length)); FEEL.sound = true; FEEL.hearing = true; announce(`Playing ${marks.length} marks, left to right.`);
-  for (const m of marks){ if (!m.isConnected || !FEEL.hearing) break; FEEL.play('note', {el: m, i: markLevel(m)}); m.classList.add('feel-play'); later(gap * 1.6, () => m.classList.remove('feel-play')); await new Promise(r => later(gap, r)); }
+  const ser = seriesOf(host, marks), multi = ser.length > 1, of = new Map(); ser.forEach(s => s.marks.forEach(m => of.set(m, s)));
+  // the order: one series after another, or columns left to right (marks within 2px of each other sound as a chord)
+  const steps = [];
+  if (o.each && multi) ser.forEach(s => s.marks.forEach((m, k) => steps.push({ms: [m], say: k ? null : s})));
+  else for (const m of marks){ const x = m.getBoundingClientRect().left, last = steps[steps.length - 1]; if (last && Math.abs(last.x - x) < 2) last.ms.push(m); else steps.push({x, ms: [m]}); }
+  const was = FEEL.sound, gap = Math.max(45, Math.min(160, 3200 / steps.length)); FEEL.sound = true; FEEL.hearing = true;
+  FEEL.lastBand = multi ? ser.map(s => ({label: s.label, voice: voiceName(s), marks: s.marks.length})) : [];
+  announce(multi ? `Playing ${marks.length} marks${o.each ? ', one series at a time' : ''}: ${ser.map(s => `${s.label} on ${voiceName(s)}`).join(', ')}.` : `Playing ${marks.length} marks, left to right.`);
+  for (const st of steps){ if (!FEEL.hearing) break;
+    if (st.say){ announce(`${st.say.label}, on ${voiceName(st.say)}.`); await new Promise(r => later(gap * 3, r)); }
+    for (const m of st.ms){ if (!m.isConnected) continue; sound(m, of.get(m), multi); m.classList.add('feel-play'); later(gap * 1.6, () => m.classList.remove('feel-play')); }
+    await new Promise(r => later(gap, r)); }
   FEEL.hearing = false; FEEL.sound = was; return marks.length;
 };
 

@@ -1,0 +1,7 @@
+order,voice,octave,gain,name,why
+0,note,1,1,mallet,"The first series keeps the chart's own voice, so a one-series chart sounds as it always did"
+1,pluck,0.5,1,plucked string,"An octave down and a triangle wave: the furthest from a mallet in both pitch and colour"
+2,bell,1,1,bell,"Long and bright with clear partials, easy to pick out over the other two"
+3,chime,0.5,1,chime,"A softer bell, an octave down"
+4,boop,1,1,boop,"A falling sine: a voice nobody mistakes for an instrument above"
+5,ping,1,.8,glass,"Rings longest; quieter so a sixth series doesn't drown the rest"

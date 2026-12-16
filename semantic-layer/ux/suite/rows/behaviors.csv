@@ -167,11 +167,11 @@ fsclear,both,Selection,Clear the selection,selhas,fsclear,20,,Unselect every fie
 searchbox,both,Find,"Search fields, values, views and actions…",always,searchbox,14,,One box over every object and value (Ctrl+K)
 keyshelp,both,Find,Show every key,always,keyshelp,6,,"The keys, from rows/keys.csv"
 fdialog,use,Filter,Open the filter dialog for {f}…,isdialog,fdialog,32,,"General, Condition and Top tabs, with a live row count"
-qf_list,use,Quick filter,Quick filter: {f} as a list,qk_list,qfadd,20,,Tick values beside the view
-qf_range,use,Quick filter,Quick filter: {f} as a range slider,qk_range,qfadd,20,,Two sliders beside the view
-qf_date,use,Quick filter,Quick filter: {f} as a date range,qk_date,qfadd,20,,From and until beside the view
-qf_wild,use,Quick filter,Quick filter: {f} as a wildcard,qk_wild,qfadd,20,,Type a pattern beside the view
-qf_topn,use,Quick filter,Quick filter: {f} as a top N,qk_topn,qfadd,20,,"The N biggest by a measure, beside the view"
+qf_list,both,Quick filter,Quick filter: {f} as a list,qk_list,qfadd,20,,Tick values beside the view
+qf_range,both,Quick filter,Quick filter: {f} as a range slider,qk_range,qfadd,20,,Two sliders beside the view
+qf_date,both,Quick filter,Quick filter: {f} as a date range,qk_date,qfadd,20,,From and until beside the view
+qf_wild,both,Quick filter,Quick filter: {f} as a wildcard,qk_wild,qfadd,20,,Type a pattern beside the view
+qf_topn,both,Quick filter,Quick filter: {f} as a top N,qk_topn,qfadd,20,,"The N biggest by a measure, beside the view"
 qfoff,use,Quick filter,Take {f} off the quick filters,isqf,qfoff,35,,Removes the card beside the view and its filter
 qfreset,use,Quick filter,Reset this quick filter,always,qfreset,50,,Keep everything again
 fedit,use,Filter,Edit this filter…,editable,fedit,60,,Reopen it in the filter dialog
@@ -205,32 +205,32 @@ csvmarks,use,Export,Download the numbers as shown (CSV),always,csvmarks,9,,"The 
 mkcombo,use,View,Show as a combined chart with two axes,twomeasures,mkcombo,12,,"Bars and a line, each on its own axis"
 dualsync,use,View,Share one axis for both measures,sync,dualsync,16,,
 dualsync2,use,View,Give each measure its own axis,unsync,dualsync,16,,
-mkcross,use,View,Show as a crosstab with totals,canmakecross,mkcross,12,,"Rows nest; subtotals, grand totals and sections are options"
-xtsub,use,Crosstab,Show subtotals,xtnosub,xtsub,48,,A subtotal row after each group
-xtsub2,use,Crosstab,Hide subtotals,xtsub,xtsub,30,,
-xtgrand,use,Crosstab,Show grand totals,xtnogrand,xtgrand,46,,"A total row, and a total column when there are columns"
-xtgrand2,use,Crosstab,Hide grand totals,xtgrand,xtgrand,28,,
-xtsec,use,Crosstab,Split into sections by the first row field,xtnosec,xtsec,44,,Each group of the first field gets a header band and a page break when printed
-xtsec2,use,Crosstab,Join the sections again,xtsec,xtsec,26,,
+mkcross,both,View,Show as a crosstab with totals,canmakecross,mkcross,12,,"Rows nest; subtotals, grand totals and sections are options"
+xtsub,both,Crosstab,Show subtotals,xtnosub,xtsub,48,,A subtotal row after each group
+xtsub2,both,Crosstab,Hide subtotals,xtsub,xtsub,30,,
+xtgrand,both,Crosstab,Show grand totals,xtnogrand,xtgrand,46,,"A total row, and a total column when there are columns"
+xtgrand2,both,Crosstab,Hide grand totals,xtgrand,xtgrand,28,,
+xtsec,both,Crosstab,Split into sections by the first row field,xtnosec,xtsec,44,,Each group of the first field gets a header band and a page break when printed
+xtsec2,both,Crosstab,Join the sections again,xtsec,xtsec,26,,
 savedlg,both,File,Save this view…,always,savedlg,10,,"Dataset, view, fields, filters and formats, kept in this browser"
 opendlg,both,File,Open a saved view…,always,opendlg,8,,
 sharelink,both,File,Copy a link to this exact view,always,sharelink,8,,"The address holds the filters, calculations and formats too"
-dashstart,use,Dashboard,Make a dashboard of this view,dashoff,dashstart,14,,"Sheets side by side, with actions between them"
-dashnew,use,Dashboard,Add a sheet to the dashboard,always,dashnew,13,,Copies this view as a new sheet; change it and the others stay
-dashact_filter,use,Dashboard,Marks filter the other sheets,dashfilter,dashact,30,,Click a mark and the other sheets keep only that value
-dashact_hl,use,Dashboard,Marks highlight in the other sheets,dashhl,dashact,28,,Click a mark and the other sheets dim everything else
-dashact_none,use,Dashboard,Marks do nothing to the other sheets,dashnone,dashact,10,,
-dashclear,use,Dashboard,Clear the dashboard pick,dashsel,dashclear,55,,
-dashclose,use,Dashboard,Close the dashboard,dashon,dashclose,16,,Back to one view
+dashstart,both,Dashboard,Make a dashboard of this view,dashoff,dashstart,14,,"Sheets side by side, with actions between them"
+dashnew,both,Dashboard,Add a sheet to the dashboard,always,dashnew,13,,Copies this view as a new sheet; change it and the others stay
+dashact_filter,both,Dashboard,Marks filter the other sheets,dashfilter,dashact,30,,Click a mark and the other sheets keep only that value
+dashact_hl,both,Dashboard,Marks highlight in the other sheets,dashhl,dashact,28,,Click a mark and the other sheets dim everything else
+dashact_none,both,Dashboard,Marks do nothing to the other sheets,dashnone,dashact,10,,
+dashclear,both,Dashboard,Clear the dashboard pick,dashsel,dashclear,55,,
+dashclose,both,Dashboard,Close the dashboard,dashon,dashclose,16,,Back to one view
 owndata,both,File,Open your own data…,always,owndata,12,,"A .csv, .tsv or .json file, or a pasted table, read here in your browser and kept here; every fitting view works on it"
 ownforget,both,File,Forget this data of mine,isown,ownforget,6,,Takes your own dataset out of this browser
-dashpresent,use,Dashboard,Present: one sheet at a time,dashon,dashpresent,24,,"Full screen, one sheet at a time; arrows or Space to move on, Esc to leave"
-dashmax,use,Dashboard,Maximize the sheet I am editing,dashnotmax,dashmax,20,,The sheet fills the whole area; the others wait
-dashrestore,use,Dashboard,Back to all the sheets,dashmaxed,dashrestore,60,,Every sheet on the page again
-dashleft,use,Dashboard,Move this sheet earlier,dashleft,dashleft,10,,"Also the left or up arrow on a sheet's grip, or drag it"
-dashright,use,Dashboard,Move this sheet later,dashright,dashright,10,,"Also the right or down arrow on a sheet's grip, or drag it"
-dashpng,use,Dashboard,Image of the whole dashboard (PNG),always,dashpng,12,,"Every sheet in one picture, not only the one you are editing"
-dashsvg,use,Dashboard,Image of the whole dashboard (SVG),always,dashsvg,8,,Every sheet in one vector picture
+dashpresent,both,Dashboard,Present: one sheet at a time,dashon,dashpresent,24,,"Full screen, one sheet at a time; arrows or Space to move on, Esc to leave"
+dashmax,both,Dashboard,Maximize the sheet I am editing,dashnotmax,dashmax,20,,The sheet fills the whole area; the others wait
+dashrestore,both,Dashboard,Back to all the sheets,dashmaxed,dashrestore,60,,Every sheet on the page again
+dashleft,both,Dashboard,Move this sheet earlier,dashleft,dashleft,10,,"Also the left or up arrow on a sheet's grip, or drag it"
+dashright,both,Dashboard,Move this sheet later,dashright,dashright,10,,"Also the right or down arrow on a sheet's grip, or drag it"
+dashpng,both,Dashboard,Image of the whole dashboard (PNG),always,dashpng,12,,"Every sheet in one picture, not only the one you are editing"
+dashsvg,both,Dashboard,Image of the whole dashboard (SVG),always,dashsvg,8,,Every sheet in one vector picture
 pptx,use,Export,Save as PowerPoint (.pptx),always,pptx,10,,"One slide per sheet with its picture; built in your browser, nothing is sent anywhere"
 sortcycle,use,View,Sort: next order,sortable,sortcycle,18,,"Biggest first, then smallest first, then A to Z, then Z to A; one press for the next"
 tglabels,use,View,Value labels on or off,always,ovtoggle,14,,"Writes each mark's value on it, or takes the labels off"
@@ -282,7 +282,7 @@ relctx,both,Relationship,Contexts for the loop…,inloop,relctx,45,,"The relatio
 relkeys,edit,Relationship,Change the keys {r} matches on…,always,relkeys,38,,"Pick the field on each side (or several pairs); the suite counts how many keys find a partner before you save"
 relnew,edit,Relationship,New relationship from this table…,always,relnew,18,,"Relate this table to another: pick the table and the keys; it is checked against the rows"
 reldel,edit,Relationship,Take this relationship away,always,reldel,8,,Questions across it stop working until another relationship or context reaches that table
-xtrank,use,Crosstab,Rank within each group,xtrankoff,xtrank,42,,"Each row of the last row field gets its rank inside its group (1 is the biggest), and the rows are ordered by it"
-xtrank2,use,Crosstab,Stop ranking within groups,xtrankon,xtrank,24,,
-xttopk,use,Crosstab,Keep the top N in each group…,xtnest,xttopk,40,,"Top N of the last row field inside each group of the field above; subtotals still count the hidden rows"
-dashrename,use,Dashboard,Rename this sheet,always,dashrename,9,,"Gives the sheet a name of your own: its tab, its tile, Present and every export use it (double-clicking a sheet tab does the same)"
+xtrank,both,Crosstab,Rank within each group,xtrankoff,xtrank,42,,"Each row of the last row field gets its rank inside its group (1 is the biggest), and the rows are ordered by it"
+xtrank2,both,Crosstab,Stop ranking within groups,xtrankon,xtrank,24,,
+xttopk,both,Crosstab,Keep the top N in each group…,xtnest,xttopk,40,,"Top N of the last row field inside each group of the field above; subtotals still count the hidden rows"
+dashrename,both,Dashboard,Rename this sheet,always,dashrename,9,,"Gives the sheet a name of your own: its tab, its tile, Present and every export use it (double-clicking a sheet tab does the same)"

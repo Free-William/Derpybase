@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Upload the public sandbox to a Hugging Face Docker Space: only the paths the Dockerfile copies, with the Dockerfile
+"""Create (if needed) and upload the public sandbox as a Hugging Face Docker Space: only the paths the Dockerfile copies, with the Dockerfile
 and this folder's README (the Space's card) at the Space's root.
 
     pip install -U huggingface_hub && hf auth login
@@ -54,7 +54,10 @@ def main(argv=None):
         if o.dry_run:
             return 0
         from huggingface_hub import HfApi
-        HfApi().upload_folder(repo_id=o.space, repo_type="space", folder_path=d, commit_message="DERPYBase sandbox")
+        api = HfApi()   # uses the token from `hf auth login` (or HF_TOKEN)
+        # makes the Space if it isn't there yet (public, Docker, free CPU basic); leaves an existing one as it is
+        api.create_repo(o.space, repo_type="space", space_sdk="docker", private=False, exist_ok=True)
+        api.upload_folder(repo_id=o.space, repo_type="space", folder_path=d, commit_message="DERPYBase sandbox")
         print("Uploaded. Watch the build at https://huggingface.co/spaces/" + o.space)
     return 0
 

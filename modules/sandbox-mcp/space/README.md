@@ -24,12 +24,16 @@ Every setting is a row in [`space.csv`](space.csv). Nothing a visitor types is k
 
 ## Put it online (Will's steps, about five minutes)
 
-1. On huggingface.co, **New Space**: name `derpybase-sandbox`, SDK **Docker**, hardware **CPU basic**, public.
-2. From a checkout of this repo, push the files the Dockerfile needs, with this README as the Space's card:
+1. On huggingface.co: your avatar, **Settings**, **Access Tokens**, **Create new token**, type **Write**. Copy it.
+2. On a computer with this repo (BEAST):
    ```
-   pip install -U huggingface_hub && hf auth login
+   pip install -U huggingface_hub
+   hf auth login                       # paste the token
    python modules/sandbox-mcp/space/push.py <your-hf-name>/derpybase-sandbox
    ```
-3. Wait for the build (the first start downloads the 1.8 GB model), then open the Space.
+   `push.py` creates the Space if it doesn't exist (public, Docker, free CPU basic, under your own name, no
+   organization needed), then uploads it. Making it by hand at huggingface.co/new-space first works too.
+3. Wait for the build (the first start downloads the 1.8 GB model), then open
+   `https://huggingface.co/spaces/<your-hf-name>/derpybase-sandbox`.
 
 `push.py` uploads only the paths the Dockerfile copies. Box agents can run steps 2 and 3 with a write token that Will creates for that one Space.

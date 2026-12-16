@@ -1,0 +1,21 @@
+suite,browser,step,script_ms,to_next_frame_ms,note
+837e2764,Chrome 159.0.8154.59 headless,"Open Views tab, motion on, run 1",1,74,0 animations
+837e2764,Chrome 159.0.8154.59 headless,"Click the Heat grid card 8 s later, motion on, run 1",208,232,75 animations
+837e2764,Chrome 159.0.8154.59 headless,"Back to the Fields tab 8 s later, motion on, run 1",0,17,74 animations
+837e2764,Chrome 159.0.8154.59 headless,"Treemap on the strip, motion on, run 1",135,145,1 animations
+837e2764,Chrome 159.0.8154.59 headless,"Heat grid on the strip, motion on, run 1",116,126,74 animations
+837e2764,Chrome 159.0.8154.59 headless,"Open Views tab, motion on, run 2",1,74,0 animations
+837e2764,Chrome 159.0.8154.59 headless,"Click the Heat grid card 8 s later, motion on, run 2",212,235,75 animations
+837e2764,Chrome 159.0.8154.59 headless,"Back to the Fields tab 8 s later, motion on, run 2",1,16,74 animations
+837e2764,Chrome 159.0.8154.59 headless,"Treemap on the strip, motion on, run 2",139,147,1 animations
+837e2764,Chrome 159.0.8154.59 headless,"Heat grid on the strip, motion on, run 2",115,123,74 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Open Views tab, motion on, run 1",1,77,0 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Click the Heat grid card 8 s later, motion on, run 1",211,236,75 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Back to the Fields tab 8 s later, motion on, run 1",1,15,74 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Treemap on the strip, motion on, run 1",137,144,1 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Heat grid on the strip, motion on, run 1",111,117,74 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Open Views tab, motion on, run 2",1,75,0 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Click the Heat grid card 8 s later, motion on, run 2",214,239,75 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Back to the Fields tab 8 s later, motion on, run 2",0,15,74 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Treemap on the strip, motion on, run 2",161,171,1 animations
+837e2764,Chrome 159.0.8154.59 visible window,"Heat grid on the strip, motion on, run 2",115,124,74 animations

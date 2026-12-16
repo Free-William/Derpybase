@@ -1,0 +1,24 @@
+id,mode,group,label,when,do,weight,derpish,about
+nextall,use,Explore,Show the next level for all branches,haschildlevel,nextall,22,,Replace parents with children across the view. Combine matching child values.
+expandall,use,Explore,Show children under every parent,haschildlevel,expandall,23,,Keep the parent beside each child so the same month in different years stays separate.
+detailpage,use,Explore,Open a detail page for {v}…,filt&detailtarget,detailpage,25,,Choose a compatible report page and carry the selection to it. Back restores the first view.
+groupvalues,edit,Group,Group selected values…,peersselected,groupvalues,30,,Create a category from the selected members and keep the original field.
+newgroup,edit,Group,Group values of {f}…,dimfield,newgroup,16,,Pick members from a list to create a grouped field without selecting marks.
+editgroups,edit,Group,Edit groups in {f}…,membergroups,editgroups,25,,Move members between categories or return them to individual values.
+makebins,edit,Group,Divide {f} into intervals…,binnable,makebins,22,,Choose a width and preview interval boundaries before creating a field.
+copycells,use,Keep,Copy selected cells,cellblock,copycells,20,,Copy only the displayed selection in table order. Exclude underlying records.
+setwidth,use,View,Set column width for {f}…,tablecolumn,setwidth,7,,Set this column’s width in pixels for this view.
+resetwidth,use,View,Restore column width for {f},tablecolumn&widthchanged,resetwidth,12,,Discard just this width override.
+quickmeasure,edit,Use,Build a calculation with {f}…,recipefits,quickmeasure,24,,Choose a template and inspect its formula and inputs before saving a derived measure.
+makeset,edit,Group,Create a set from {f}…,dimfield,makeset,21,,Define which members belong and keep both members and nonmembers available.
+makehierarchy,edit,Connection,Start a hierarchy with {f}…,dimfield,makehierarchy,19,,Name an ordered drill path and choose its next field.
+aliases,edit,Arrange,Edit value labels for {f}…,dimfield,aliases,18,,Give individual values readable names while preserving their keys.
+defaultagg,edit,Arrange,Choose how to summarise {f} by default…,measurefield&reaggregate,defaultagg,15,,Preview the new summary on future placements. Preserve explicit choices.
+fieldcomment,edit,Arrange,Edit the description of {f}…,always,fieldcomment,15,,Save an author explanation alongside the source definition.
+defaultformat,edit,Arrange,Set the display format for {f}…,formattable,defaultformat,15,,Preview a date or number format without rounding source values.
+defaultcolour,edit,Arrange,Choose default colours for {f}…,dimfield,defaultcolour,15,,Map category values to colours for future views.
+defaultshape,edit,Arrange,Choose default shapes for {f}…,dimfield,defaultshape,15,,Map values to symbols that remain distinguishable without colour.
+contextfirst,edit,Filter,Apply the {f} filter before ranking,ordinaryfilter,contextfirst,19,,Set the population first so Top 10 is calculated within it.
+contextoff,edit,Filter,Return {f} to normal filter order,contextfilter,contextoff,20,,Keep the filter and remove its priority.
+syncaxes,edit,View,Match the two axis scales,compatibleaxes,syncaxes,16,,Use the same range on both axes so equal heights represent equal values.
+editref,edit,Tune,Edit the {fn}…,always,editref,20,,Change the active line’s scope or label and preview the result.

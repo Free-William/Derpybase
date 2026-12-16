@@ -1,0 +1,25 @@
+behavior,why,source
+nextall,Power BI — A single drill isolates one branch. Compare all children at the same level.,https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-drill
+expandall,Power BI — Retain the parent keys when adding detail across branches.,https://learn.microsoft.com/en-us/power-bi/explore-reports/end-user-drill
+detailpage,Power BI — A prepared destination can answer a different question from a raw row list.,https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-drillthrough
+groupvalues,Power BI — Group values within a field independently of field folders.,https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-grouping-and-binning
+newgroup,Power BI — Start with the field even when the view omits some members.,https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-grouping-and-binning
+editgroups,Power BI — Revise membership while preserving the grouped field identity.,https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-grouping-and-binning
+makebins,Tableau — Explicit intervals can be reused across views unlike a one-time distribution plot.,https://help.tableau.com/current/pro/desktop/en-us/calculations_bins.htm
+makebins,Power BI — Explicit intervals can be reused across views unlike a one-time distribution plot.,https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-grouping-and-binning
+copycells,Power BI — A selected rectangle differs from one labelled value or all source rows.,https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-tables
+setwidth,Power BI — Fit long labels without changing all columns.,https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-tables
+resetwidth,Power BI — Restore the authored width without resetting other edits.,https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-tables
+quickmeasure,Power BI — A reusable measure survives a change of view unlike a temporary comparison.,https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-quick-measures
+makeset,Tableau — Compare inside with outside without excluding either side.,https://help.tableau.com/current/pro/desktop/en-us/sortgroup_sets_create.htm
+makehierarchy,Tableau — Let authors specify levels beyond the links inferred from rows.,https://help.tableau.com/current/pro/desktop/en-us/qs_hierarchies.htm
+aliases,Tableau — Renaming a field leaves its member codes unchanged.,https://help.tableau.com/current/pro/desktop/en-us/datafields_fieldproperties_aliases_ex1editing.htm
+defaultagg,Tableau — A rate can default to an average instead of a sum.,https://help.tableau.com/current/pro/desktop/en-us/datafields_fieldproperties.htm
+fieldcomment,Tableau — Describe reads metadata and a pinned note belongs to one mark.,https://help.tableau.com/current/pro/desktop/en-us/datafields_fieldproperties.htm
+defaultformat,Tableau — Keep units and precision consistent across new views.,https://help.tableau.com/current/pro/desktop/en-us/datafields_fieldproperties.htm
+defaultcolour,Tableau — Colour by chooses a field but does not assign stable colours.,https://help.tableau.com/current/pro/desktop/en-us/datafields_fieldproperties.htm
+defaultshape,Tableau — Maintain a second visual cue across charts.,https://help.tableau.com/current/pro/desktop/en-us/datafields_fieldproperties.htm
+contextfirst,Tableau — Top stores within a region can differ from regional stores in the global top ten.,https://help.tableau.com/current/pro/desktop/en-us/filtering_context.htm
+contextoff,Tableau — Restore the previous order without clearing the filter.,https://help.tableau.com/current/pro/desktop/en-us/filtering_context.htm
+syncaxes,Tableau — Swapping axes cannot correct a misleading difference in scale.,https://help.tableau.com/current/pro/desktop/en-us/multiple_measures.htm
+editref,Tableau — Adjust an existing reference line without removing and rebuilding it.,https://help.tableau.com/current/pro/desktop/en-us/environ_workspace_analytics_pane.htm

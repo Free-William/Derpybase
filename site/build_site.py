@@ -14,14 +14,20 @@ Nothing on the landing page is typed twice:
 The Studio pages themselves are copied as committed (they are rebuilt from the store by their bridges).
 
 Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
+Pages passes --allow-stale to publish a status message without figures when verification fails.
 """
 import csv
+import datetime
 import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+import evidence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
@@ -83,9 +89,37 @@ def native_table(data):
     return "\n".join(rows), total
 
 
+def verified_figures(ev):
+    """Recount only known suites and logs. Never render arbitrary receipt text."""
+    totals = {kind: [0, 0] for kind in ("checks", "mutations", "tests")}
+    if len(ev["runs"]) != len(evidence.SUITES):
+        return False
+    for (kind, cwd, cmd), run in zip(evidence.SUITES, ev["runs"]):
+        rel = os.path.relpath(cwd, evidence.ROOT).replace(os.sep, "/")
+        name = re.sub(r"[^a-z0-9]+", "-", (rel + "-" + cmd[-1]).lower()).strip("-") + ".log"
+        if (run["kind"] != kind or run["cwd"] != rel or run["exit"] != 0
+                or run["log"] != "site/evidence/" + name
+                or run["cmd"] != " ".join([os.path.basename(cmd[0]), *cmd[1:]])):
+            return False
+        log = (Path(ROOT) / "site" / "evidence" / name).read_text(encoding="utf-8")
+        command, status, output = log.split("\n", 2)
+        prefix = f"$ (cd {rel} && "
+        if status != "# exit 0" or not command.startswith(prefix):
+            return False
+        executable, _, args = command[len(prefix):].partition(" ")
+        if os.path.basename(executable) != os.path.basename(cmd[0]) or args != " ".join(cmd[1:]) + ")":
+            return False
+        n = run["passed"]
+        if type(n) is not int or n <= 0 or n != run["of"] or evidence.count(kind, output) != (n, n):
+            return False
+        totals[kind][0] += n
+        totals[kind][1] += n
+    return ev["figures"] == evidence.figures(totals)
+
+
 def evidence_html(ev):
     figs = "".join(f'<div><b>{html.escape(str(f["value"]))}</b><span>{html.escape(f["label"])}</span></div>' for f in ev["figures"])
-    when = html.escape(f'Measured by running the suites at commit {ev["commit"][:7]} on {ev["date"]}.')
+    when = html.escape(f'Current evidence. Measured by running the suites at commit {ev["commit"][:7]} on {ev["date"]}.')
     return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/tree/master/site/evidence">Every suite, its command and its full output</a>.</p>'
 
 
@@ -105,20 +139,46 @@ def scope():
         return [r["path"] for r in csv.DictReader(f)]
 
 
-def stale(ev):
-    """The figures describe the page only if nothing they tested changed since the commit they ran on."""
+def evidence_diff(sha):
     spec = ["semantic-layer", "kernel"] + [":(exclude,glob)" + p for p in scope()]
-    p = subprocess.run(["git", "diff", "--quiet", ev["commit"], "HEAD", "--"] + spec, cwd=ROOT)
-    return p.returncode != 0
+    return subprocess.run(["git", "diff", "--quiet", sha, "HEAD", "--"] + spec, cwd=ROOT).returncode
+
+
+def stale(ev):
+    return evidence_diff(ev["commit"]) != 0
+
+
+def evidence_panel(allow_stale=False):
+    unavailable = '<p class="cap">Evidence unavailable. Verified test results could not be loaded.</p>'
+    try:
+        ev = json.loads((Path(ROOT) / "site" / "evidence.json").read_text(encoding="utf-8"))
+        sha = ev["commit"]
+        date = datetime.date.fromisoformat(ev["date"]).isoformat()
+        if not re.fullmatch("[0-9a-f]{40}", sha) or date != ev["date"] or not verified_figures(ev):
+            raise ValueError("invalid receipt")
+        # Evidence may come from a side branch before a squash merge. Compare trees below.
+        if subprocess.check_output(["git", "cat-file", "-t", sha], cwd=ROOT, stderr=subprocess.DEVNULL).strip() != b"commit":
+            raise ValueError("unknown source commit")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
+        if not allow_stale:
+            raise SystemExit("Evidence unavailable. Re-run python3 site/evidence.py")
+        return unavailable
+    result = evidence_diff(sha)
+    if result == 0:
+        return evidence_html(ev)
+    if not allow_stale:
+        raise SystemExit("Evidence stale or unverifiable. Re-run python3 site/evidence.py")
+    if result != 1:
+        return unavailable
+    return (f'<p class="cap">Evidence stale. The code changed after the last run on {date} '
+            f'at <a href="https://github.com/Free-William/Derpybase/commit/{sha}">{sha[:7]}</a>. '
+            'Updated results are pending.</p>')
 
 
 def main(out):
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
-    ev = json.load(open(os.path.join(ROOT, "site", "evidence.json"), encoding="utf-8"))
-    if stale(ev) and "--allow-stale" not in sys.argv:
-        sys.exit(f"site/evidence.json was measured at {ev['commit'][:7]}, and semantic-layer/ or kernel/ changed since "
-                 "outside site/evidence_scope.csv (or that commit isn't in this checkout): re-run python3 site/evidence.py")
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev)).replace("<!--HERO-->", hero_html()))
+    panel = evidence_panel("--allow-stale" in sys.argv)
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()))
     for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->"):
         assert marker not in page, marker
     if os.path.exists(out):

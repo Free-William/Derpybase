@@ -158,6 +158,18 @@ A quick test of whether bigger models make Derpish less plain as they retell it 
 
 Not yet: the other five kinds have rows but no checker; once a person picks a reading, the pick isn't yet carried back through `did_you_mean` look-back to earlier answers; and no model has been run on it (ChatGPT's runs A and B, a plain model against one given a Derpish context pack, are the next step).
 
+## Voices: a tiny agent that talks simply
+
+Will (2026-12-16): the core should be very simple, childlike and blunt. A person asks a tiny agent something through a big agent, and the tiny agent answers in a sweet critter or naive-alien voice. That voice *is* the direct English reading of the rows.
+
+- **A voice is rows.** [`rows/voices.csv`](rows/voices.csv) gives a sentence for every core word, plus the frame of each line. The first voice is *little*: "*room*: *hours* times *families per hour* (here it is 15)." Where a value comes from, and when this level doesn't know, are said out loud.
+- **A skin is a thin flavour on top of a voice.** [`rows/skins.csv`](rows/skins.csv) holds whole-phrase swaps and a line ending. The first skin is *Pip*, a small critter from the Green, who says "yip if" for "yes if" and ends each line with "~". Each home or critter can have its own skin over the same voice.
+- **Neither one can change meaning.** Check T8 reads every program, at every scope, back into exactly the same step rows: in the little voice, bare and with each skin. A skin that turned "yes if" into "if" is caught.
+- **Doubt is said out loud.** In Pip's voice, the returns twin says: "Ooh. Two answers. 14 if we go by intake. 19 if we go by any leg. 5 people make them different. Which one you mean? Pip waits! ~" `kept()` finds nothing lost. This closes the leak the [register-drift test](findings/register-drift.md) found.
+- **The relay rule.** A big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss. `unsure.relayed()` checks that the quote is whole, so any drift stays visible next to the source.
+- **Training target.** The slices now include *say little* pairs (a step row, then the little-voice line) for small models.
+- **Kind, never mocking.** A voice or skin is playful, never a parody of a real dialect, of children, or of a disability (the Mister Rogers test). A plain grown-up view is always one switch away: it is the core voice in `words.csv`.
+
 ## Try it
 
 ```

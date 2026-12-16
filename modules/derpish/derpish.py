@@ -64,6 +64,8 @@ class Language:
         self.terms = {(r["scope"], r["term"]): r for r in _csv("terms.csv", rows)}
         self.lexicon = {r["word"].lower(): r for r in _csv("lexicon.csv", rows)}
         self.checks = _csv("checks.csv", rows)
+        self.voices = {(r["voice"], r["word"]): r for r in _csv("voices.csv", rows)}
+        self.skins = _csv("skins.csv", rows)
 
     # ---- lookup from a scope upward
     def chain(self, scope):
@@ -361,11 +363,33 @@ def show(v):
     return str(v)
 
 
-def render_arg(T, prog, scope, a, slot):
+CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]"}
+
+
+def mark(T, voice, m):
+    """A piece of a voice's frame (the line, the 'here' and 'lower down' notes, a call), from rows/voices.csv."""
+    if voice is None:
+        return CORE_MARKS[m]
+    return T.voices[(voice, m)]["says"]
+
+
+def voice_says(T, w, scope, voice=None):
+    """The sentence pattern for word or program `w` in `voice` (None: the core voice in words.csv)."""
+    slots, says = T.slots(w, scope)
+    if voice is None:
+        return slots, says
+    kind, _ = T.word(w, scope)
+    if kind == "core":
+        return slots, T.voices[(voice, w)]["says"]
+    args = " and ".join("{%d}" % i for i in range(1, len(slots) + 1))
+    return slots, mark(T, voice, "@call").replace("{p}", w).replace("{args}", args)
+
+
+def render_arg(T, prog, scope, a, slot, voice=None):
     k = arg_kind(a)
     if k == "ctx":
         row = T.ctx(a[1:], scope)
-        return "*%s*" % a[1:] + (" [here: %s]" % show(ctx_value(row)) if row else " [set lower down]")
+        return "*%s* " % a[1:] + (mark(T, voice, "@here").replace("{v}", show(ctx_value(row))) if row else mark(T, voice, "@lower"))
     if k in ("text", "number"):
         return a
     return "*%s*" % a
@@ -375,14 +399,43 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-def render_steps(T, program, scope):
+def render_steps(T, program, scope, voice=None):
     p = T.program(program, scope)
     lines = []
     for i, s in enumerate(T.steps.get((p["program"], p["scope"]), []), 1):
         args = s["args"].split("|") if s["args"] else []
-        slots, says = T.slots(s["word"], scope)
-        lines.append("%d. *%s* is %s." % (i, s["name"], fill(says, [render_arg(T, p, scope, a, sl) for a, sl in zip(args, slots)])))
+        slots, says = voice_says(T, s["word"], scope, voice)
+        body = fill(says, [render_arg(T, p, scope, a, sl, voice) for a, sl in zip(args, slots)])
+        lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace("{body}", body))
     return lines
+
+
+def skin(T, name, lines):
+    """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
+    It never changes the rows; the voices check proves it by reading skinned lines back."""
+    rows = [r for r in T.skins if r["skin"] == name]
+    out = []
+    for line in lines:
+        for r in rows:
+            if r["from"] != "@end":
+                line = line.replace(r["from"], r["to"])
+        end = [r["to"] for r in rows if r["from"] == "@end"]
+        out.append(line + (" " + end[0] if end else ""))
+    return out
+
+
+def unskin(T, name, lines):
+    rows = [r for r in T.skins if r["skin"] == name]
+    out = []
+    for line in lines:
+        end = [r["to"] for r in rows if r["from"] == "@end"]
+        if end and line.endswith(" " + end[0]):
+            line = line[:-len(end[0]) - 1]
+        for r in reversed(rows):
+            if r["from"] != "@end":
+                line = line.replace(r["to"], r["from"])
+        out.append(line)
+    return out
 
 
 def used(T, program, scope, seen=None):
@@ -445,18 +498,27 @@ def explain(T, program, scope=None):
 
 
 # ---------------------------------------------------------------------------------------------------- words back to rows
-ARG = re.compile(r'^(?:\*([^*]+)\*(?: \[(?:here: [^\[\]]*|set lower down)\])?|("[^"]*")|(-?\d+))$')
+def _arg_re(T, voice):
+    here = re.escape(mark(T, voice, "@here")).replace(re.escape("{v}"), r"[^\[\]()]*")
+    lower = re.escape(mark(T, voice, "@lower"))
+    return re.compile(r'^(?:\*([^*]+)\*(?: (%s|%s))?|("[^"]*")|(-?\d+))$' % (here, lower))
 
 
-def parse_step(T, prog, scope, line, names):
+ARG = _arg_re(None, None)
+
+
+def parse_step(T, prog, scope, line, names, voice=None):
     """One numbered sentence back to (name, word, args). Every reading that fits is returned, so a check can insist on
     exactly one."""
-    m = re.match(r"^\d+\. \*([^*]+)\* is (.*)\.$", line)
+    frame = re.escape(mark(T, voice, "@line"))
+    frame = frame.replace(re.escape("{n}"), r"\d+").replace(re.escape("{name}"), r"([^*]+)").replace(re.escape("{body}"), "(.*)")
+    m = re.match("^" + frame + "$", line)
     if not m:
         return []
     name, body = m.groups()
-    cands = [(w, r["says"]) for w, r in T.words.items()]
-    cands += [(n, r["says"]) for (n, s), r in T.programs.items() if T.program(n, scope) is r]
+    arg_re = ARG if voice is None else _arg_re(T, voice)
+    cands = [(w, voice_says(T, w, scope, voice)[1]) for w in T.words]
+    cands += [(n, voice_says(T, n, scope, voice)[1]) for (n, s), r in T.programs.items() if T.program(n, scope) is r]
     found = []
     for w, says in cands:
         order = [int(x) for x in re.findall(r"\{(\d)\}", says)]
@@ -467,31 +529,30 @@ def parse_step(T, prog, scope, line, names):
         groups = [g for _, g in sorted(zip(order, mm.groups()))]
         args, ok = [], True
         for g in groups:
-            am = ARG.match(g)
+            am = arg_re.match(g)
             if not am:
                 ok = False
                 break
             if am.group(1) is not None:
-                n = am.group(1)
-                if "[" in g:
-                    args.append("@" + n)
-                else:
-                    args.append(n)
+                args.append(("@" if am.group(2) else "") + am.group(1))
             else:
-                args.append(am.group(2) or am.group(3))
+                args.append(am.group(3) or am.group(4))
         if ok:
             found.append((name, w, "|".join(args)))
     return found
 
 
-def round_trip(T, program, scope):
+def round_trip(T, program, scope, voice=None, skin_name=None):
     """[(sentence, readings, expected)] for every step whose sentence does not read back as exactly its own row."""
     p = T.program(program, scope)
     rows = T.steps.get((p["program"], p["scope"]), [])
     names = set(p["takes"].split("|")) | {s["name"] for s in rows}
     bad = []
-    for line, s in zip(render_steps(T, program, scope), rows):
-        got = parse_step(T, p, scope, line, names)
+    lines = render_steps(T, program, scope, voice)
+    if skin_name:
+        lines = unskin(T, skin_name, skin(T, skin_name, lines))
+    for line, s in zip(lines, rows):
+        got = parse_step(T, p, scope, line, names, voice)
         want = (s["name"], s["word"], s["args"])
         if got != [want]:
             bad.append((line, got, want))
@@ -691,6 +752,31 @@ def check(T):
                 if key in pats:
                     bad.append("%r and %r say the same thing" % (w, pats[key]))
                 pats[key] = w
+        elif kind == "voices":
+            for (v, w), r in T.voices.items():
+                bad += ["voice %s, %s: %s" % (v, w, x) for x in outside_core(T, re.sub(r"\{\w+\}", " ", r["says"]))]
+            for r in T.skins:
+                bad += ["skin %s: %s" % (r["skin"], x) for x in outside_core(T, r["to"])]
+            for v in sorted({v for v, _ in T.voices}):
+                missing = [w for w in T.words if (v, w) not in T.voices]
+                bad += ["voice %s has no sentence for %r" % (v, w) for w in missing]
+                pats = {}
+                for w in T.words:
+                    if (v, w) in T.voices:
+                        key = re.sub(r"\{\d\}", "{}", T.voices[(v, w)]["says"])
+                        if key in pats:
+                            bad.append("voice %s: %r and %r say the same thing" % (v, w, pats[key]))
+                        pats[key] = w
+                if missing:
+                    continue
+                skins = [None] + sorted({r["skin"] for r in T.skins if r["voice"] == v})
+                for (n, s) in T.programs:
+                    for scope in [s] + [x for x in T.scopes if x.startswith(s + "/") or (s == "" and x)]:
+                        if T.program(n, scope) is not T.programs[(n, s)]:
+                            continue
+                        for sk in skins:
+                            bad += ["%s at %s in %s%s: %r reads back as %r" % (n, scope, v, "+" + sk if sk else "", line, got)
+                                    for line, got, want in round_trip(T, n, scope, v, sk)]
         res.append((cid, not bad, bad))
     return res
 

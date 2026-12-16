@@ -409,11 +409,32 @@ def t14_uncertainty_travels():
        "every kind of uncertainty says what to keep and how it gets lost")
 
 
+
+# ---------------------------------------------------------------------------------------------------- 15 voices
+def t15_voices():
+    """Will (2026-12-16): a tiny agent speaks simply and bluntly, in a sweet critter voice that IS the direct reading
+    of the rows. Voices and skins are rows; each must read back into exactly the same steps."""
+    import unsure
+    res = dict((c, g) for c, g, _ in lang.check(T))
+    ok(res.get("T8"), "T8: every program at every scope reads back in the little voice, bare and with the Pip skin")
+    line = lang.render_steps(T, "families served", "business/food pantry", "little")[2]
+    ok(line == "3. *room*: *hours* times *families per hour* (here it is 15).", "little voice says where 15 comes from: %s" % line)
+    bent = lang.Language()
+    bent.skins = [dict(r) for r in bent.skins] + [{"skin": "pip", "voice": "little", "from": "yes if", "to": "if", "why": ""}]
+    caught = any(lang.round_trip(bent, n, s, "little", "pip") for (n, s) in bent.programs)
+    ok(caught, "a skin that turns 'yes if' into 'if' is caught: it no longer reads back")
+    a = unsure.returns_twin(T)
+    tiny = unsure.say(T, a, "people", "little", "pip")
+    ok(unsure.kept(a, tiny) == [] and "14" in tiny and "19" in tiny and "?" in tiny, "Pip's answer keeps both readings and asks: %s" % tiny)
+    big = 'Pip said: "%s" In short, it depends whether a care-home move counts.' % tiny
+    ok(unsure.relayed(tiny, big) == [] and unsure.relayed(tiny, "Pip says about 16.") != [], "a big agent's relay must quote Pip whole")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -56,6 +56,25 @@ def question(ans, about="the case"):
     return "\n".join(lines)
 
 
+def say(T, ans, about="cases", voice="little", skin_name=None):
+    """The answer in a voice, from that voice's @readings row: both answers, what splits them, and the question.
+    A tiny agent says this; a bigger one quotes it word for word before adding anything of its own."""
+    if ans["settled"]:
+        return "%s." % dl.show(ans["readings"][0]["answer"])
+    a, b = ans["readings"][:2]
+    text = T.voices[(voice, "@readings")]["says"]
+    for k, v in (("{a}", dl.show(a["answer"])), ("{b}", dl.show(b["answer"])), ("{ra}", a["scope"].split("/")[-1]),
+                 ("{rb}", b["scope"].split("/")[-1]), ("{n}", str(len(ans["differ"]))), ("{about}", about)):
+        text = text.replace(k, v)
+    return dl.skin(T, skin_name, [text])[0] if skin_name else text
+
+
+def relayed(tiny, relay):
+    """The relay rule: a big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss.
+    [] if `relay` holds `tiny` whole; otherwise what is missing."""
+    return [] if tiny.strip() in relay else ["the tiny agent's words were not quoted whole"]
+
+
 HEDGE = re.compile(r"\b(about|around|roughly|approximately|some|nearly|almost|~)\s*\d", re.I)
 
 
@@ -88,8 +107,11 @@ def returns_twin(T=None):
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
     if argv[:1] == ["returns"]:
-        ans = returns_twin()
+        T = dl.Language()
+        ans = returns_twin(T)
         print(question(ans, "people"))
+        print()
+        print(say(T, ans, "people", "little", "pip"))
         return 0
     print(__doc__)
     return 1

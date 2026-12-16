@@ -131,6 +131,19 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(r.v === 40 && r.e === r.v && r.same, 'R7-04a the exported tree holds the same ' + r.e + ' rows as the screen (' + r.v + ')');
     ok(/^\+[\d,]+ more not shown/.test(r.vm) && r.em === r.vm && r.inside, 'R7-04b the rows left out are said on screen and in the export: “' + r.em + '”');
   }
+
+  // ---- R7-05: value labels on a line chart are drawn (each line's last point first, then the others where they fit), on screen, tiles and exports
+  await go('?ds=world&viz=line');
+  { await p.evaluate(() => { SUITE_ACTIONS.DO.labels({}); });
+    const lap = `(svg) => { const ts = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim()).map(t => ({ ov: t.classList.contains('ovval'), b: t.getBBox(), s: t.textContent })); const v = ts.filter(t => t.ov); let bad = 0; v.forEach(a => ts.forEach(b => { if (a === b) return; const ox = Math.min(a.b.x + a.b.width, b.b.x + b.b.width) - Math.max(a.b.x, b.b.x), oy = Math.min(a.b.y + a.b.height, b.b.y + b.b.height) - Math.max(a.b.y, b.b.y); if (ox > 1 && oy > 1) bad++; })); return { n: v.length, bad, ends: [...svg.querySelectorAll('path.mk')].filter(n => n.__info && n.__info.pts).map(n => { const P = n.__info.pts[n.__info.pts.length - 1]; return v.some(t => Math.abs(t.b.x + t.b.width / 2 - P.x) < 40 && Math.abs(t.b.y - P.y) < 30); }) }; }`;
+    const scr = await p.evaluate(`(${lap})(document.querySelector('#view'))`);
+    ok(scr.n >= 12 && scr.bad === 0 && scr.ends.filter(Boolean).length >= 3, 'R7-05a on screen a line chart shows its values (' + scr.n + ' labels, ' + scr.ends.filter(Boolean).length + ' of ' + scr.ends.length + ' line ends labelled, ' + scr.bad + ' overlaps)');
+    const ex = await p.evaluate(`(${lap})(SUITE_DASHPLUS.sheets()[0].svg)`);
+    ok(ex.n >= 12 && ex.bad === 0 && ex.ends.filter(Boolean).length >= 3, 'R7-05b the exported picture too, at export text size (' + ex.n + ' labels, ' + ex.bad + ' overlaps)');
+    await p.evaluate(() => { SUITE_ACTIONS.DO.dashstart({}); SUITE_ACTIONS.DO.dashnew({}); }); await settle(400);
+    const tile = await p.evaluate(() => [...document.querySelectorAll('#tiles .tile svg')].map(s => s.querySelectorAll('g.ov .ovval').length));
+    ok(tile.length === 1 && tile[0] > 0, 'R7-05c the line sheet as a dashboard tile keeps its value labels (' + tile.join(',') + ')');
+  }
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

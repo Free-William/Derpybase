@@ -201,7 +201,8 @@
     s.pts.forEach(function (ps, j) {
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.6 : 2.6, class: 'draw', 'stroke-linejoin': 'round' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m });
+        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m,
+          pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v }; }) });   /* R7-05: the points, so value labels can be written on a line */
       if (!c.mini && s.cats.length <= 8) { var et = el('text', { x: x(ps[ps.length - 1].key[0]) + 6, y: y(ps[ps.length - 1].v) + 4, fill: c.cat[j % c.cat.length], class: 'endl' }, g, s.cats[j]); ends.push(et); if (c.big) wrap(et, Math.max(c.Rm - 12, 120), 2, '1em'); }   /* r6: long names wrap in the right margin */
     });
     if (ends.length > 1) spreadY(ends, c.big ? 20 : 14, c.T, c.H - c.B);   /* r6: two lines that finish close together keep their names apart */
@@ -227,7 +228,7 @@
       if (!c.mini) el('text', { x: ox + 10, y: oy + 14, class: 'endl', fill: c.cat[j % c.cat.length] }, g, s.cats[j]);
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.2 : 2.2, class: 'draw' }, g), c,
-        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m });
+        { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m, pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v }; }) });
     });
   };
   draw.heat = function (g, c) {

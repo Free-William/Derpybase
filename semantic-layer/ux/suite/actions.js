@@ -652,6 +652,21 @@
           var bb = n.getBBox(), t = add('text', { x: bb.x + bb.width / 2, y: bb.y - 3, 'text-anchor': 'middle', class: 'ovval' }, fmt(n.__info.v)), tb; try { tb = t.getBBox(); } catch (e) { return; }
           if (boxes.some(function (b) { return tb.x < b.x + b.width && b.x < tb.x + tb.width && tb.y < b.y + b.height && b.y < tb.y + tb.height; })) t.remove(); else boxes.push(tb);
         });
+        /* R7-05: lines are paths: each line's points are labelled, its last point first, then the others from the right, and a label that would
+           sit on another label, a line's name or the plot's edge is left out (collision avoidance), on the view, tiles and exports alike */
+        var lines = ms.filter(function (n) { return n.tagName.toLowerCase() === 'path' && n.__info.pts && n.__info.pts.length; });
+        if (lines.length) {
+          var taken = [].slice.call(sv.querySelectorAll('text')).filter(function (t) { return !g.contains(t) && t.textContent.trim(); }).map(function (t) { try { return t.getBBox(); } catch (e) { return null; } }).filter(Boolean);
+          var hit = function (tb) { return taken.some(function (b) { return tb.x < b.x + b.width && b.x < tb.x + tb.width && tb.y < b.y + b.height && b.y < tb.y + tb.height; }) || tb.x < 0 || tb.y < 0 || tb.x + tb.width > W; };
+          var order = []; lines.forEach(function (n) { var P = n.__info.pts; order.push([n, P[P.length - 1]]); }); var most = Math.max.apply(null, lines.map(function (n) { return n.__info.pts.length; }));
+          for (var pi = 2; pi <= most; pi++) lines.forEach(function (n) { var P = n.__info.pts; if (P.length - pi >= 0) order.push([n, P[P.length - pi]]); });
+          var put = 0; order.forEach(function (q) {
+            if (put >= 80) return; var pt = q[1], t = add('text', { x: pt.x, y: pt.y - 8, 'text-anchor': 'middle', class: 'ovval' }, fmt(pt.v)), tb; try { tb = t.getBBox(); } catch (e) { return; }
+            /* above, below, then ending just left of the point above or below (a line's own name sits to its right) */
+            [[pt.x, pt.y + 18, 'middle'], [pt.x - 4, pt.y - 8, 'end'], [pt.x - 4, pt.y + 18, 'end']].some(function (alt) { if (!hit(tb)) return true; t.setAttribute('x', alt[0]); t.setAttribute('y', alt[1]); t.setAttribute('text-anchor', alt[2]); try { tb = t.getBBox(); } catch (e) { } return false; });
+            if (hit(tb)) t.remove(); else { taken.push(tb); put++; }
+          });
+        }
       }
       if (o.t === 'trend') {
         var P = ms.filter(function (n) { return n.tagName.toLowerCase() === 'circle'; }).map(function (n) { return [+n.getAttribute('cx'), +n.getAttribute('cy')]; }); if (P.length < 3) return;

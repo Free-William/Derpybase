@@ -39,3 +39,4 @@ with,with_,thing|text|thing,thing,{1} with its {2} set to {3},"with(row{a=1}, a,
 new row,new_row,text|thing,thing,a row with only its {1} set to {2},"new row(""from"", ""kick"") -> from: kick","Start a row from nothing, one field at a time (Groovy's studio is made of rows)."
 ending of,ending_of,text,text,the ending of {1} after its last dot,"ending of(""cat.JPG"") -> jpg",File names say what kind of file they are by their ending.
 total of,total_of,groups,number,all the amounts in {1} added up,total of(a:34 b:66) -> 100,A spread of money must add back up to what was paid; checking that catches a wrong number.
+rows of file,rows_of_file,text|text,rows,"the rows in {1}, file {2}","rows of file(inputs, ""returns.csv"") -> [{person: P001, ...}, ...]","Most work starts by reading a table someone saved; the folder is a context row, so one program reads every source the same way."

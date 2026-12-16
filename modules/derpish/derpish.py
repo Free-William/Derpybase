@@ -258,6 +258,7 @@ OPS = {
     "new_row": lambda r, k, v: {k: v},
     "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
     "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
+    "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),
     "first_group": lambda r, g, a: {min(g): a} if g else {},

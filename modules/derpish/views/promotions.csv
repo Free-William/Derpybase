@@ -1,0 +1,4 @@
+pattern,proposed tier,packs,found in
+field > at least,derpish,core|food-safety,can buy boxes @ business/food pantry|can open another hour @ business/food pantry|can run a box drive @ business/food pantry|cold enough @ business/food pantry/food safety
+field > is,derpish,core|studio-suite,rain measured @ games/rain jars|came by ambulance @ healthcare/returns/intake|is the picked one @ studio/suite
+field > is one of,derpish,core|tabletop,sent to room @ music/groovy|is scored @ games/tabletop/in character

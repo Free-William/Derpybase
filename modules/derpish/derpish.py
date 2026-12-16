@@ -509,6 +509,99 @@ def handshake(a, b):
     return {"use": both, "avoid": avoid}
 
 
+def pack_index():
+    """{word: [(pack, version, scope, what)]} over every pack on the shelf, loaded or not: the terms, programs (verbs
+    and processes) and settings each one brings. A model that meets a word it doesn't know looks here first."""
+    out = {}
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if not os.path.isdir(d) or name.startswith("_"):
+            continue
+        info = pack_info(name)
+        for r in _csv("terms.csv", d):
+            out.setdefault(r["term"], []).append((name, info["version"], r["scope"], "term"))
+        for r in _csv("programs.csv", d):
+            out.setdefault(r["program"], []).append((name, info["version"], r["scope"], "verb"))
+        for r in _csv("context.csv", d):
+            out.setdefault(r["key"], []).append((name, info["version"], r["scope"], "setting"))
+        for r in _csv("scopes.csv", d):
+            out.setdefault(r["scope"], []).append((name, info["version"], r["scope"], "area"))
+    return out
+
+
+def knows_word(T, word):
+    """Whether this Language already has `word`: a core word, a lexicon word, or a term, program or setting anywhere."""
+    return (word in T.words or word.lower() in T.lexicon or any(t == word for (_s, t) in T.terms)
+            or any(n == word for (n, _s) in T.programs) or any(k == word for (_s, k) in T.context))
+
+
+def find_packs(T, words, senses=False):
+    """{word: [pack, ...]} for each word (or area) this Language doesn't know but some pack on the shelf does (Will,
+    2026-12-16: models look for context packs on their own when they meet an unfamiliar word or a confusing
+    scenario). With `senses`, also a word it does know that a pack gives its own meaning, as a field does."""
+    idx = pack_index()
+    out = {}
+    for w in words:
+        if w in idx and (not knows_word(T, w) and w not in T.scopes or
+                         senses and any(k == "term" for _p, _v, _s, k in idx[w])):
+            out[w] = sorted({p for p, _v, _s, _k in idx[w] if p not in T.packs})
+    return {w: ps for w, ps in out.items() if ps}
+
+
+def words_in(text):
+    """The pack-shelf words that appear whole in `text`, longest first, so a model can look up what it read."""
+    idx = pack_index()
+    low = text.lower()
+    return sorted((w for w in idx if re.search(r"(?<![\w])%s(?![\w])" % re.escape(w.lower()), low)), key=lambda w: (-len(w), w))
+
+
+def with_packs_for(T, words):
+    """The automatic step: find the packs that know `words`, load them, and keep only packs that pass every check.
+    Returns (the Language with them, the packs added). A pack that fails a check is not loaded."""
+    want = sorted({p for ps in find_packs(T, words).values() for p in ps})
+    added = []
+    for p in want:
+        L = Language(T.rows, packs=list(T.packs) + added + [p])
+        if all(g for _c, g, _d in check(L)):
+            added.append(p)
+    return (Language(T.rows, packs=list(T.packs) + added) if added else T), added
+
+
+SHAPE_MIN_STEPS = 2   # one step is a use of a word, not a concept
+
+
+def shapes(T, packs=None):
+    """{shape: [(pack or 'core', program, scope)]}: each program's steps as a pattern of core words, with any
+    program it calls by name written as 'a verb'. The same pattern in two or more places is a shared concept."""
+    names = sorted(d for d in os.listdir(PACKS) if os.path.isdir(os.path.join(PACKS, d)) and not d.startswith("_")) if packs is None else packs
+    L = Language(T.rows, packs=names)
+    owner = {}
+    for p in names:
+        for r in _csv("programs.csv", os.path.join(PACKS, p)):
+            owner[(r["program"], r["scope"])] = p
+    out = {}
+    for k, rows in L.steps.items():
+        if len(rows) < SHAPE_MIN_STEPS:
+            continue
+        sh = tuple("a verb" if r["word"] not in L.words else r["word"] for r in rows)
+        out.setdefault(sh, []).append((owner.get(k, "core"), k[0], k[1]))
+    return out
+
+
+def propose_core(T, at_least=2):
+    """Will (2026-12-16): the two tiers may grow, in ways that stay Derpy, when a concept (above all a working one,
+    not a word's use or an exception) turns up shared across packs. [(shape, tier, places)] for each step pattern
+    found in at least `at_least` different packs, or in a pack and in the core: proposed as one new word, for High
+    Derpish if it uses a High word, otherwise for Derpish. A person or the challenge round accepts it."""
+    hi = tiers(T)
+    out = []
+    for sh, places in sorted(shapes(T).items()):
+        owners = {o for o, _p, _s in places}
+        if len(owners) >= at_least:
+            out.append((" > ".join(sh), "high" if any(w in hi for w in sh) else "derpish", places))
+    return out
+
+
 ASKED = os.path.join(ROWS, "asked.csv")
 
 
@@ -978,6 +1071,17 @@ def build(T, out=os.path.join(HERE, "views")):
         w.writerow(["rung", "program", "scope", "steps", "programs inside", "settings", "big words", "owners"])
         for r in ladder(T):
             w.writerow([r["rung"], r["program"], r["scope"], r["steps"], r["inside"], r["settings"], "|".join(r["big"]), "|".join(r["owners"])])
+    with open(os.path.join(out, "promotions.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["pattern", "proposed tier", "packs", "found in"])
+        for sh, tier, places in propose_core(T):
+            w.writerow([sh, tier, "|".join(sorted({o for o, _p, _s in places})), "|".join("%s @ %s" % (p, s) for _o, p, s in places)])
+    with open(os.path.join(out, "pack-shelf.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["word", "pack", "version", "scope", "what"])
+        for word, hits in sorted(pack_index().items()):
+            for h in sorted(hits):
+                w.writerow([word] + list(h))
     if out == os.path.join(HERE, "views"):
         import slices
         slices.build(T, os.path.join(out, "slices"))

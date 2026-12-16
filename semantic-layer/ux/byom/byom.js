@@ -58,10 +58,39 @@ function prompt(){
     'Example reply: ' + JSON.stringify(ex)].join('\n');
 }
 
+// ---------------------------------------------------------------- a small model inside this tab (WebLLM on WebGPU)
+// The address is the WebLLM module, the model one of byom/browser_models.csv. Loading never holds up an ask: the first
+// ask starts the download and falls back (Savant, then the rules) until the model is ready; it is cached after that.
+const BM = R.browser_models || [];
+const GPU = {has: () => !!navigator.gpu};
+const ENG = {key: '', promise: null, engine: null, pct: 0, error: ''};
+function load(c){
+  const key = c.base_url + ' ' + c.model;
+  if (ENG.key === key && (ENG.engine || ENG.promise)) return ENG;
+  if (!GPU.has()) throw new Error("This browser has no WebGPU, so it can't run a model in the tab. Chrome or Edge, Safari 26, or Firefox on Windows can");
+  Object.assign(ENG, {key, engine: null, pct: 0, error: ''});
+  ENG.promise = import(/* webpackIgnore: true */ c.base_url)
+    .then(m => m.CreateMLCEngine(c.model, {initProgressCallback: r => { ENG.pct = Math.round((r.progress || 0) * 100); paint(); }}))
+    .then(e => { if (ENG.key === key){ ENG.engine = e; ENG.pct = 100; paint(); window.toast && toast(short(byId(c.provider), c) + ' is ready in this browser'); } return e; })
+    .catch(e => { if (ENG.key === key){ ENG.error = e.message || String(e); ENG.promise = null; paint(); } throw e; });
+  ENG.promise.catch(() => {});
+  return ENG;
+}
+async function inTab(c, system, user, signal, wait){
+  const E = load(c);
+  if (!E.engine){
+    if (!wait) throw new Error(`it's still downloading its model (${E.pct}%). It keeps going in the background, and the next ask uses it once it's ready`);
+    await Promise.race([E.promise, new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('stopped')), {once: true}))]);
+  }
+  const r = await E.engine.chat.completions.create({messages: [{role: 'system', content: system}, {role: 'user', content: user}], temperature: 0, max_tokens: 1200, extra_body: {enable_thinking: false}});
+  return (((r.choices || [])[0] || {}).message || {}).content;
+}
+
 // ---------------------------------------------------------------- one call, OpenAI-compatible or Anthropic
-async function call(c, system, user, signal){
+async function call(c, system, user, signal, wait){
   const p = byId(c.provider), base = (c.base_url || '').replace(/\/+$/, '');
   if (!base) throw new Error('No address set for ' + p.name);
+  if (p.api === 'webllm'){ const t = await inTab(c, system, user, signal, wait); if (typeof t !== 'string') throw new Error('The reply had no text'); return t; }
   let res;
   if (p.api === 'anthropic'){
     res = await fetch(base + '/messages', {method: 'POST', signal, headers: {'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'},
@@ -169,7 +198,8 @@ const NOT_CHAT = (R.not_chat || []).map(r => r.pattern.toLowerCase());
 const chatty = id => !NOT_CHAT.some(x => String(id).toLowerCase().includes(x));
 // the chat models a local server has: GET /models, embedding and other non-chat models left out (byom/not_chat.csv)
 async function installed(c, signal){
-  const p = byId(c.provider); if (p.kind !== 'local' && p.kind !== 'builtin') return [];
+  const p = byId(c.provider); if (p.api === 'webllm') return BM.map(m => m.model);
+  if (p.kind !== 'local' && p.kind !== 'builtin') return [];
   try { const r = await fetch((c.base_url || '').replace(/\/+$/, '') + '/models', {signal}); const j = await r.json(); return (j.data || []).map(m => m.id).filter(chatty); } catch (e) { return []; }
 }
 const closest = (want, have) => { const w = String(want || '').split(':')[0]; return have.find(h => h === want) || have.find(h => h.split(':')[0] === w) || have.find(h => w && h.startsWith(w)) || have[0]; };
@@ -259,7 +289,7 @@ function hook(){
 // ---------------------------------------------------------------- the picker by the ask box
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
-const KIND = {builtin: 'Built in', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
+const KIND = {builtin: 'Built in', browser: 'In this browser (free, private, one download)', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
   const b = $('#askbtn'); if (!b) return;
   if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }
@@ -270,6 +300,10 @@ function paint(){
   const c = cfg(), p = byId(c.provider);
   w.dataset.kind = p.kind; w.querySelector('.who').textContent = p.id === 'rules' ? 'Built-in rules' : p.name.replace(/ \(.*/, '') + (c.model ? ' · ' + c.model : '');
   w.title = 'Which AI plans your dashboards: ' + p.name;
+  if (p.api === 'webllm' && ENG.key === c.base_url + ' ' + c.model && !ENG.engine){
+    w.querySelector('.who').textContent += ENG.error ? ' · failed to load' : ' · ' + ENG.pct + '%';
+    if (ENG.error) w.title += '. It failed to load: ' + ENG.error;
+  }
 }
 function ui(){
   const ask = $('#askbtn'); if (!ask || $('#aiwho')) return;
@@ -294,10 +328,11 @@ function form(c){
     ${p.key !== 'no' ? `<label>Key <input id="ai_k" type="password" value="${esc(c.key)}" placeholder="${p.key === 'maybe' ? 'if your server needs one' : 'your own API key'}" autocomplete="off"></label>
     <label class="chk"><input type="checkbox" id="ai_r" ${c.remember ? 'checked' : ''}> Remember the key on this computer (otherwise it's forgotten when this tab closes)</label>` : ''}
     ${p.origin_note ? `<p class="note">${esc(p.origin_note)}</p>` : ''}
-    <p class="sent"><b>What is sent:</b> your words and the names and meanings of the ${sent().length} fields in your project set, to ${esc((c.base_url || '').replace(/^https?:\/\//, '').split('/')[0] || 'the address above')} only. No data rows. The gates check every tile it proposes, and Studio computes every number.</p>` : `<p class="sent">Nothing leaves the page.</p>`}
+    ${p.kind === 'browser' ? `<p class="sent"><b>Nothing leaves the page:</b> the model runs in this tab. The first use downloads it from Hugging Face (${esc(sizeOf(c.model))}) and the browser keeps it.${GPU.has() ? '' : ' <b>This browser has no WebGPU</b>, so Studio will use its fallbacks.'}</p>` : `<p class="sent"><b>What is sent:</b> your words and the names and meanings of the ${sent().length} fields in your project set, to ${esc((c.base_url || '').replace(/^https?:\/\//, '').split('/')[0] || 'the address above')} only. No data rows. The gates check every tile it proposes, and Studio computes every number.</p>`}` : `<p class="sent">Nothing leaves the page.</p>`}
     <div class="row"><span id="ai_s" role="status" aria-live="polite"></span>${net ? '<button class="btn" id="ai_t">Test</button>' : ''}<button class="btn tiger" id="ai_ok">Done</button></div>
     <p class="more"><a href="https://github.com/Free-William/Derpybase/blob/master/docs/32-bring-your-own-ai.md" target="_blank" rel="noopener">How to set up each one</a></p>`;
 }
+function sizeOf(model){ const m = BM.find(x => x.model === model); return m && m.download_mb ? 'about ' + (m.download_mb >= 1000 ? (m.download_mb / 1000).toFixed(1) + ' GB' : m.download_mb + ' MB') : 'size not measured yet'; }
 function read(){
   const v = id => { const el = $('#' + id); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : undefined; };
   const c = cfg(); return {provider: v('ai_p'), base_url: v('ai_u') ?? c.base_url, model: v('ai_m') ?? c.model, key: v('ai_k') ?? '', remember: v('ai_r') ?? false};
@@ -307,7 +342,8 @@ function open(){
   const draw = c => {
     pop.innerHTML = form(c);
     $('#ai_p').onchange = e => { const p = byId(e.target.value); draw({provider: p.id, base_url: p.base_url, model: p.model, key: '', remember: false}); fx('toggle'); };
-    $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); window.toast && toast('Dashboards are planned by ' + byId(cfg().provider).name); };
+    $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); const c = cfg(), p = byId(c.provider); window.toast && toast('Dashboards are planned by ' + p.name + (p.api === 'webllm' ? ': downloading the model now' : ''));
+      if (p.api === 'webllm') try { load(c); } catch (e) { window.toast && toast(e.message); } };
     const t = $('#ai_t'); if (t) t.onclick = () => test(read());
     const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; const mi = $('#ai_m'); if (mi && !mi.value && ms.length) mi.placeholder = `empty: ${ms[0]} (from /models)`; });
   };
@@ -322,7 +358,8 @@ async function test(c){
   try {
     let use = c;
     if (!use.model && (p.kind === 'local' || p.kind === 'builtin')){ const ms = await installed(use, ac.signal); if (ms.length) use = Object.assign({}, use, {model: ms[0]}); }
-    const out = parse(await call(use, 'Reply with the JSON object {"ok": true} and nothing else.', 'ping', ac.signal));
+    if (p.api === 'webllm'){ clearTimeout(tm); s.textContent = 'Downloading the model into this browser (first time only)…'; }
+    const out = parse(await call(use, 'Reply with the JSON object {"ok": true} and nothing else.', 'ping', ac.signal, true));
     const ms = Math.round(performance.now() - t0);
     s.className = 'good'; s.textContent = `✓ Answered${!c.model && use.model ? ' with ' + use.model : ''} in ${(ms / 1000).toFixed(1)} s` + (out && out.ok === true ? '' : ' (but not as JSON: plans may be held)'); fx('done');
   } catch (e){
@@ -332,6 +369,6 @@ async function test(c){
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, gpu: GPU, engine: ENG, load, cfg, save, prompt, call, parse, check, ask, hook, last: null};
 hook(); ui();
 })();

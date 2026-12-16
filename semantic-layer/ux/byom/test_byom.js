@@ -11,6 +11,8 @@
 //  - an unreadable reply, an unreachable server and a refusal each do the right thing;
 //  - the Anthropic call carries the browser header, and a key is kept only for the tab unless you tick remember;
 //  - Esc stops a slow model and nothing is built; a tile's replay never calls the model;
+//  - a small model in this tab (WebLLM, a stand-in module): never holds up an ask while it downloads, says when the
+//    browser has no WebGPU, and once loaded plans through the same gates with nothing fetched;
 //  - reduced motion drops the animations.
 // Run: node byom/test_byom.js [path/to/studio.html]
 'use strict';
@@ -54,7 +56,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   await p.click('#aiwho');
   check('picker opens', await p.isVisible('#aipop'));
   const groups = await p.$$eval('#ai_p optgroup', gs => gs.map(g => [g.label, [...g.querySelectorAll('option')].map(o => o.value)]));
-  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,On,Cloud,Anything', groups);
+  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,In,On,Cloud,Anything', groups);
   check('every provider row is offered', groups.flatMap(g => g[1]).length === await p.evaluate(() => BYOM.providers.length));
   check('savant is offered as built in', groups[0][1].includes('savant') && await p.$eval('#ai_p option[value=savant]', o => !o.disabled));
   check('rules: nothing leaves the page', (await p.textContent('#aipop')).includes('Nothing leaves the page'));
@@ -274,6 +276,58 @@ const GOOD = {title: 'Where the money goes', tiles: [
   check('remember moves the key', await p.evaluate(() => localStorage.getItem('derpybase.ai.key') === 'sk-test-123' && !sessionStorage.getItem('derpybase.ai.key')));
   await p.evaluate(() => localStorage.setItem('derpybase.ai', JSON.stringify({provider: 'nope'})));
   check('an unknown provider falls back to rules', await p.evaluate(() => BYOM.cfg().provider) === 'rules');
+  await ctx.close();
+
+  // 11b. a small model inside this tab: the WebLLM module is a stand-in served for esm.run, WebGPU is stubbed per context
+  const FAKE_WL = `export async function CreateMLCEngine(model, o){
+    o.initProgressCallback({progress: 0.4}); window.__wlModel = model;
+    await new Promise(r => { window.__wlGo = r; if (window.__wlReady) r(); });
+    o.initProgressCallback({progress: 1});
+    return {chat: {completions: {create: async req => { window.__wlReq = req; return {choices: [{message: {role: 'assistant', content: window.__wlReply}}]}; }}}};
+  }`;
+  const inTab = async gpu => {
+    const r = await fresh();
+    if (!gpu) await r.p.evaluate(() => { BYOM.gpu.has = () => false; });
+    await r.ctx.route(/esm\.run/, rt => { r.p.calls.push({url: rt.request().url()}); return rt.fulfill({status: 200, contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}, body: FAKE_WL}); });
+    await r.p.evaluate(g => { window.__wlReply = g; }, JSON.stringify(GOOD));
+    return r;
+  };
+  ({ctx, p} = await inTab(false));
+  await p.click('#aiwho'); await p.selectOption('#ai_p', 'webllm');
+  { const t = await p.textContent('#aipop');
+    check('browser: nothing leaves the page', t.includes('Nothing leaves the page') && !t.includes('What is sent'));
+    check('browser: size from the model rows', /about 1\.1 GB/.test(t), t.slice(0, 400));
+    check('browser: says when there is no WebGPU', t.includes('no WebGPU')); }
+  check('browser: model list is the browser_models rows', (await p.$$eval('#ai_ml option', os => os.map(o => o.value))).join() === (await p.evaluate(() => BYOM.rows.browser_models.map(m => m.model).join())));
+  await p.click('#ai_ok');
+  check('browser: purple dot kind', await p.getAttribute('#aiwho', 'data-kind') === 'browser');
+  await askFor(p, 'cost overview');
+  { const l = await logText(p); check('no WebGPU: rules plan it and the log says why', /no WebGPU/.test(l) && /rule-based planner/.test(l), l.slice(0, 400)); }
+  check('no WebGPU: the module is never fetched', !p.calls.some(c => /esm\.run/.test(c.url)), p.calls);
+  check('no WebGPU: tiles still built', (await titles(p)).length > 0);
+  await ctx.close();
+
+  ({ctx, p} = await inTab(true));
+  await use(p, {provider: 'webllm', base_url: 'https://esm.run/@mlc-ai/web-llm@0.2.89', model: 'Qwen3.5-2B-q4f16_1-MLC'});
+  { let waited = false; await p.fill('#askq', 'cost overview'); await p.click('#askbtn');
+    try { await p.waitForFunction(() => !AG.running && !document.querySelector('#askbtn.byom-busy'), null, {timeout: 20000}); } catch (e) { waited = true; }
+    check('downloading: the ask does not wait for the download', !waited);
+    if (waited){ await p.evaluate(() => { window.__wlReady = true; window.__wlGo && window.__wlGo(); }); await p.waitForFunction(() => !AG.running && !document.querySelector('#askbtn.byom-busy'), null, {timeout: 60000}); }
+    await p.waitForTimeout(150); }
+  { const l = await logText(p); check('downloading: the ask is not held up, the rules plan it', /still downloading its model \(\d+%\)/.test(l) && /rule-based planner/.test(l), l.slice(0, 400)); }
+  check('downloading: the button shows progress', /40%/.test(await p.textContent('#aiwho')));
+  check('downloading: the right model is loading', await p.evaluate(() => window.__wlModel) === 'Qwen3.5-2B-q4f16_1-MLC');
+  await p.evaluate(() => { window.__wlReady = true; window.__wlGo && window.__wlGo(); });
+  await p.waitForFunction(() => BYOM.engine.engine);
+  check('ready: the progress leaves the button', !/%/.test(await p.textContent('#aiwho')));
+  await p.evaluate(() => { state.dash = []; }); const callsBefore = p.calls.length;
+  await askFor(p, 'where does the money go');
+  { const l = await logText(p), t = await titles(p);
+    check('ready: tiles from the in-tab model', t.includes('PMPM by payer'), t);
+    check('ready: log names the in-tab model', /Planned by A small model in this browser \(Qwen3\.5-2B-q4f16_1-MLC\), the AI you chose/.test(l), l.slice(0, 300)); }
+  { const req = await p.evaluate(() => window.__wlReq);
+    check('ready: system prompt from the contract rows, thinking off', /Reply with ONE JSON object/.test(req.messages[0].content) && req.extra_body.enable_thinking === false && req.temperature === 0); }
+  check('ready: nothing is fetched once the model is in the tab', p.calls.length === callsBefore && p.calls.filter(c => /esm\.run/.test(c.url)).length === 1, p.calls.map(c => c.url));
   await ctx.close();
 
   // 12. reduced motion: no pop-in, no sweep

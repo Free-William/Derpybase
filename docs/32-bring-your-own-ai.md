@@ -23,9 +23,12 @@ The Dashboard tab's ask box ("Build it in front of me") has a picker beside it t
 | Kind | Choices | Cost | What you set |
 |---|---|---|---|
 | Built in | The rules (the default), and Savant, DERPYBase's own small model | Free | Nothing for the rules; start Savant with one command |
+| In this browser | A small model that runs inside the tab through [WebLLM](https://webllm.mlc.ai) on WebGPU | Free, private, nothing to install | Nothing: pick a size from [`browser_models.csv`](../semantic-layer/ux/byom/browser_models.csv) if you want one other than Qwen3.5 2B |
 | On this computer | Ollama, LM Studio, a llama.cpp server | Free, private | The model name, if you want one other than the default |
 | Cloud, with your own key | OpenRouter, Claude (Anthropic API), OpenAI, Gemini | Your provider bills you | Your key and a model name |
 | Anything else | Any server that speaks OpenAI's `/chat/completions` (vLLM, LocalAI, a company gateway) | Yours to say | Its address, and a key if it needs one |
+
+**A model in the tab (nothing to install).** Pick "A small model in this browser" and press Done. The first time, the browser downloads the model (about 1.1 GB for the default Qwen3.5 2B, 335 MB for Qwen3 0.6B) from Hugging Face and keeps it; later visits load it in seconds. It needs WebGPU: Chrome or Edge, Safari 26, or Firefox on Windows. While it downloads, asks don't wait: Savant and the rules plan them, the picker shows the percentage, and a toast says when it's ready. Nothing you type leaves the page. Every model in the list has a 4,096-token window, so Studio sends only your project set's fields. This is the choice for a public Studio: visitors get a real language model with no server and no key.
 
 **Set one up in a minute (Ollama).**
 1. Install [Ollama](https://ollama.com/download), then run `ollama pull llama3.2` (about 2 GB). A bigger model plans better if your computer has the memory.

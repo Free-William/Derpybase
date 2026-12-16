@@ -42,6 +42,7 @@ clips record one script in both looks: `node record_pair.js OUTDIR`.
 | `rows/viz.csv` | each view: the slots it needs and the kinds each slot takes (`?` optional, `+` many), the question it answers |
 | `rows/families.csv` | chart families (the data thread's catalogue) mapped to views |
 | `rows/withheld.csv` | datasets kept out of the chooser, with why |
+| `rows/rules.csv` | `spare_fields`: every dataset keeps at least this many fields beyond its best view's slots, so there is room to play; build.py stops if one is too thin |
 | `rows/agg_rules.csv`, `rows/demote.csv` | how a measure adds up when its row doesn't say, and which fields fit but shouldn't be picked first |
 | `rows/menu.csv`, `rows/looks.csv`, `rows/palettes.csv` | the top menu, the looks (CSS variables, easing, menu shape) and their colours |
 | `rows/gallery.csv` | gallery shelves: each demo with its dataset, view, shelves and the two looks it is shown in |

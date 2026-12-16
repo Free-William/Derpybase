@@ -1,5 +1,7 @@
 # For AI assistants using this repository
 
+**For People and AI that make mistakes.**
+
 **If your person said "get Derpy for me"** (or "set me up with Derpy"), read [`GET-DERPY.md`](GET-DERPY.md) and follow it: it turns DERPYBase's habits on in your session at once, then offers the options their agent, cloud AI plan and computer allow.
 
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.

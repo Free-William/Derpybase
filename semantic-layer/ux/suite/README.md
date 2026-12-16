@@ -16,8 +16,13 @@ dragging fields. `gallery.html` holds the demos, outside the tool. Both pages ar
 - **Drag and drop everywhere,** with pointer events, so mouse, pen and touch all work. Fields go onto shelves (a field of the
   wrong kind is refused with the reason), onto the view itself (the suite puts it where it fits, or switches to a view
   that uses it), or back to the panel to take them off. View cards drag onto the canvas.
-- **Marks describe themselves.** Hover or focus says what a mark is. Pressing one opens a menu to keep only, leave out
-  or show the numbers. Desk opens it as a list, Arcade as a radial ring. Filters show as chips, and Ctrl+Z undoes any step.
+- **Deep right-click menus, from rows** (`rows/actions.csv`: 34 actions on marks, fields and the empty canvas, each
+  shown only when its `when` holds). Filter (keep, leave out, highlight), explore (drill into a branch, break down by
+  the dataset's drill path, back up, show as any fitting view), compare (change since the last period, against the rest,
+  the five most alike, outliers), explain (why this number, the rows behind it, lineage from source to mark, held rows
+  and why), keep (pin a note, copy, copy a question for your own AI). Fields get describe, filter by ticking values,
+  colour by, show as. Answers open in the panel's Detail tab and each offers the next step, so questions chain.
+  Desk shows a grouped list; Arcade a ring of groups that opens into a ring of actions.
 - **Time plays.** Views that don't put time on an axis get a year scrubber with play.
 - **Fields carry their source.** Each field shows its kind, its unit, where it came from (`source_field`) and whether its
   values are synthetic. The Source tab lists the licence, credit and link.
@@ -44,6 +49,8 @@ clips record one script in both looks: `node record_pair.js OUTDIR`.
 | `rows/withheld.csv` | datasets kept out of the chooser, with why |
 | `rows/rules.csv` | `spare_fields`: every dataset keeps at least this many fields beyond its best view's slots, so there is room to play; build.py stops if one is too thin |
 | `rows/agg_rules.csv`, `rows/demote.csv` | how a measure adds up when its row doesn't say, and which fields fit but shouldn't be picked first |
+| `rows/actions.csv` | right-click actions: where they show (mark, field, canvas), group, label, when (named tests), what they do |
+| `rows/holds-*.csv`, `rows/drill-*.csv` | held rows with reasons, and drill paths, from the data thread's exporter |
 | `rows/menu.csv`, `rows/looks.csv`, `rows/palettes.csv` | the top menu, the looks (CSS variables, easing, menu shape) and their colours |
 | `rows/gallery.csv` | gallery shelves: each demo with its dataset, view, shelves and the two looks it is shown in |
 

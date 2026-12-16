@@ -162,3 +162,36 @@ body[data-look=arcade] #vhead h1{text-shadow:0 0 18px rgba(56,225,196,.45)}
 #scrub[hidden]{display:none}
 body.menu-on #stage{top:38px}
 #feelctl,.feel-ctl{display:none!important}
+/* grouped menus, ring groups, Detail cards */
+.ctx.list.grouped{max-height:80vh;overflow:auto;min-width:250px}
+.ctx .cgroup{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--sub);padding:8px 10px 2px}
+.ctx.radial .cgroupb{font-weight:700}
+.ctx.radial .cback{background:var(--acc);color:var(--bg)}
+.mk.dim{opacity:.16!important}
+.mk.lit2{filter:drop-shadow(0 0 5px var(--acc2));opacity:1!important}
+.note line{stroke:var(--acc2);stroke-width:2}.note circle{fill:var(--acc2);stroke:var(--bg);stroke-width:2}
+.note text{fill:var(--ink);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.note{cursor:pointer}
+.dcard h3{margin:2px 0 2px;font-size:16px}.dsub{color:var(--sub);font-size:12px;margin:0 0 10px}
+.dkv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;margin:10px 0}.dkv dt{color:var(--sub)}.dkv dd{margin:0}
+.dcompare{display:grid;gap:5px;margin:8px 0}
+.dbarrow{display:grid;grid-template-columns:90px 1fr 64px;align-items:center;gap:8px;font-size:12px}
+.dbarrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbarrow i{display:block;height:12px;border-radius:3px;background:var(--acc);opacity:.75;transition:width var(--ms) var(--ease)}
+.dbarrow.me i{background:var(--acc2);opacity:1}.dbarrow b{text-align:right;font-variant-numeric:tabular-nums}
+.dnext{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.dchip{border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:3px 10px;font-size:12px}
+.dchip:hover,.dchip:focus{background:var(--acc);color:var(--bg)}
+.dsteps,.dlist{padding-left:20px;font-size:13px}.dsteps li,.dlist li{margin:5px 0}
+.dflow{list-style:none;padding:0;margin:8px 0;position:relative}
+.dflow li{position:relative;padding:6px 8px 10px 22px;font-size:12.5px;display:grid;gap:1px}
+.dflow li::before{content:'';position:absolute;left:6px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.dflow li::after{content:'';position:absolute;left:9.5px;top:20px;bottom:-4px;width:1px;background:var(--acc);opacity:.5}
+.dflow li:last-child::after{display:none}.dflow b{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--sub)}.dflow a{color:var(--acc);font-size:12px}
+.dtablewrap{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:var(--r)}
+.dtable{border-collapse:collapse;font-size:11.5px;width:100%}.dtable th{position:sticky;top:0;background:var(--card);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.dtable td{padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.dtable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dviews{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dview{border:1px solid var(--line);border-radius:var(--r);padding:8px;text-align:left;background:var(--card)}
+.dview:hover,.dview:focus{border-color:var(--acc);box-shadow:var(--glow)}
+.dpick{display:grid;gap:3px;max-height:45vh;overflow:auto;font-size:12.5px}.dpick label{display:flex;gap:6px;align-items:center}
+.dnote{width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-bottom:6px}

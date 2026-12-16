@@ -7,6 +7,9 @@ gb-attendance,level,dim,School level,,"Elementary, middle or high",School/School
 gb-attendance,category,dim,Kind of absence,,"Excused, unexcused, tardy or partial day",AttendanceEvent/AttendanceEventCategory,0,
 gb-attendance,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
 gb-attendance,days,measure,Days missed,days,Days missed (1 for a full-day absence) (total of each group),AttendanceEvent/EventDuration,0,sum
+gb-attendance,excused_days,measure,Excused days,days,"Days missed, excused (total of each group)",(built from category + EventDuration),0,sum
+gb-attendance,unexcused_days,measure,Unexcused days,days,"Days missed, unexcused (total of each group)",(built from category + EventDuration),0,sum
+gb-attendance,tardies,measure,Late arrivals,events,Late arrivals (total of each group),(built from category),0,sum
 gb-grades,period_no,time,Six weeks,,"Order in the year, 1 to 6",GradingPeriod/PeriodSequence,0,
 gb-grades,short_name,dim,School,,Short name,School/ShortNameOfInstitution,0,
 gb-grades,level,dim,School level,,"Elementary, middle or high",School/SchoolCategory,0,
@@ -21,27 +24,12 @@ gb-students,grade_no,dim,Grade number,,Grade as a number (1 to 12) for sorting,E
 gb-students,device_away_from_school,dim,Device at home,,Main learning device away from school,StudentEducationOrganizationAssociation/PrimaryLearningDeviceAwayFromSchool,0,
 gb-students,internet_at_home,dim,Home internet,,1 if the home has internet access,StudentEducationOrganizationAssociation/InternetAccessInResidence,0,
 gb-students,internet_barrier,dim,Why no internet,,Why there is no home internet,StudentEducationOrganizationAssociation/BarrierToInternetAccessInResidence,0,
+gb-students,device_access,dim,Device shared or own,,Whether that device is shared,StudentEducationOrganizationAssociation/PrimaryLearningDeviceAccess,0,
 gb-students,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
-mh-visits,date,time,Day,,One calendar day,(synthetic: spec/*.csv),0,
-mh-visits,month,time,Month,,Year and month,(synthetic: spec/*.csv),0,
-mh-visits,weekday,dim,Weekday,,Day of the week,(synthetic: spec/*.csv),0,
-mh-visits,name,dim,Site,,Site name,(synthetic: spec/*.csv),0,
-mh-visits,neighbourhood,dim,Neighbourhood,,Neighbourhood of the invented town,(synthetic: spec/*.csv),0,
-mh-visits,x,geo,Map x,,"Map position across the town, 0 to 100",(synthetic: spec/*.csv),0,
-mh-visits,y,geo,Map y,,"Map position up the town, 0 to 100",(synthetic: spec/*.csv),0,
-mh-visits,event,label,Event,,"What was going on that day, if anything (from events.csv)",(synthetic: spec/*.csv),0,
-mh-visits,households,measure,Households,households,Households served that day,(synthetic: spec/*.csv),0,sum
-mh-gifts,date,time,Day,,One calendar day,(synthetic: spec/*.csv),0,
-mh-gifts,month,time,Month,,Year and month,(synthetic: spec/*.csv),0,
-mh-gifts,name,dim,Donor type,,Donor type name,(synthetic: spec/*.csv),0,
-mh-gifts,event,label,Giving day,,"Giving day, if any",(synthetic: spec/*.csv),0,
-mh-gifts,amount_usd,measure,Amount,USD,Gift amount,(synthetic: spec/*.csv),0,sum
-mh-food,source_name,dim,Source,,Source name,(synthetic: spec/*.csv),0,
-mh-food,group,dim,Food group,,"Fresh, shelf-stable or non-food",(synthetic: spec/*.csv),0,
-mh-food,food_name,dim,Food,,Category name,(synthetic: spec/*.csv),0,
-mh-food,program_name,dim,Program,,Program name,(synthetic: spec/*.csv),0,
-mh-food,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
-mh-food,pounds,measure,Pounds,pounds,Pounds of food (total of each group),(synthetic: spec/*.csv),0,sum
+gb-students,days_absent,measure,Days absent,days,Full days absent in the year (from fact_attendance) (average of each group),(built from StudentSchoolAttendance),0,mean
+gb-students,avg_grade,measure,Average grade (published),points,Average published grade across all classes and periods (average of each group),(built from StudentGrade),0,mean
+gb-students,avg_grade_with_depth,measure,Average grade (synthetic depth),points,SYNTHETIC DEPTH: average of grade_with_depth (average of each group),(built),1,mean
+gb-students,failing_grades,measure,Grades under 70 (synthetic depth),grades,SYNTHETIC DEPTH: six-week grades under 70 (with depth) (average of each group),(built),1,mean
 co2-map,name,dim,Country,,Country name (OWID spelling),country,0,
 co2-map,region,dim,Region,,World region (Gapminder four regions),gapminder world_4region,0,
 co2-map,income_group,dim,Income group,,"Income group (Gapminder, from the World Bank)",gapminder income_groups,0,
@@ -64,4 +52,9 @@ mammal-tree,order,level,Order,,Order,order,0,
 mammal-tree,family,level,Family,,Family,family,0,
 mammal-tree,genus,level,Genus,,Genus,genus,0,
 mammal-tree,iucn_status,dim,IUCN category,,IUCN Red List category,iucnStatus,0,
+mammal-tree,realm,dim,Realm,,"Biogeographic realm, or Several",biogeographicRealm,0,
+mammal-tree,decade_described,dim,Decade named,,Decade the species was named,authoritySpeciesYear,0,
 mammal-tree,rows,measure,Records,records,How many source rows each line sums up,(count),0,sum
+mammal-tree,threatened,measure,Threatened species,species,"1 if Vulnerable, Endangered or Critically endangered (total of each group)",iucnStatus,0,sum
+mammal-tree,extinct,measure,Extinct species,,1 if recently extinct (total of each group),extinct,0,sum
+mammal-tree,domestic,measure,Domestic species,,1 for a domestic form (total of each group),domestic,0,sum

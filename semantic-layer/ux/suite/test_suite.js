@@ -74,6 +74,58 @@ async function drag(p, from, to) {
   const p2 = await (await b.newContext({ reducedMotion: 'reduce' })).newPage(); await p2.goto(BASE + '/suite.html'); await p2.waitForTimeout(200);
   ok(await p2.evaluate(() => document.body.dataset.calm === '1'), 'system reduced-motion turns motion off');
 
+
+  // ---- right-click menus from rows/actions.csv, answers chained in the Detail tab ----
+  await p.goto(BASE + '/suite.html?ds=world&viz=bubble&look=desk'); await p.waitForTimeout(400);
+  await p.locator('#view circle.mk').nth(5).click({ button: 'right', force: true }); await p.waitForTimeout(200);
+  const groups = await p.locator('.ctx .cgroup').allTextContents();
+  ok(['Filter', 'Compare', 'Explain', 'Keep'].every(g => groups.includes(g)), 'mark menu is grouped: ' + groups.join(', '));
+  ok(await p.locator('.ctx .citem').count() >= 12, 'mark menu offers a dozen or more actions (' + await p.locator('.ctx .citem').count() + ')');
+  await p.locator('.ctx .citem', { hasText: 'Why this number?' }).click(); await p.waitForTimeout(200);
+  ok(await p.locator('#pane-detail:not([hidden]) .dsteps li').count() >= 3, 'Why opens a step-by-step card in the Detail tab');
+  await p.locator('.dchip', { hasText: 'Where it comes from' }).click(); await p.waitForTimeout(150);
+  ok(await p.locator('.dflow li').count() >= 5, 'the card chains into lineage (source, dataset, fields, view, mark)');
+  await p.locator('#view circle.mk').nth(5).click({ button: 'right', force: true }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Change since' }).click(); await p.waitForTimeout(150);
+  ok(await p.locator('.dcompare .dbarrow').count() === 2, 'Change since the last year compares two periods');
+  await p.locator('#view circle.mk').nth(5).click({ button: 'right', force: true }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Find the 5' }).click(); await p.waitForTimeout(200);
+  ok(await p.locator('#view .mk.lit2').count() >= 6, 'Find the 5 most like this lights six marks');
+  await p.locator('#view').click({ button: 'right', position: { x: 30, y: 30 } }); await p.waitForTimeout(150);
+  ok(await p.locator('.ctx .citem', { hasText: 'Stop highlighting' }).count() === 1, 'canvas menu knows something is lit');
+  await p.keyboard.press('Escape');
+  // field menu: describe, filter by ticking
+  await p.click('#tabs button[data-t="fields"]'); await p.waitForTimeout(100);
+  await p.locator('.chip[data-field="region"]').click({ button: 'right' }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Filter Region' }).click(); await p.waitForTimeout(150);
+  await p.locator('.dpick input').first().uncheck(); await p.locator('.dchip', { hasText: 'Keep the ticked' }).click(); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => SUITE_APP.st.filters.some(f => f[0] === 'in' && f[2].length === 3)), 'Filter Region… keeps the ticked values');
+  await p.click('#tabs button[data-t="fields"]'); await p.waitForTimeout(100);
+  await p.locator('.chip[data-field="life_expectancy"]').click({ button: 'right' }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Describe' }).click(); await p.waitForTimeout(150);
+  ok(/Median/.test(await p.locator('#pane-detail').textContent()), 'Describe shows range, median and source');
+  // drill into a branch of the tree, then back up
+  await p.goto(BASE + '/suite.html?ds=tree&viz=sunburst&look=desk'); await p.waitForTimeout(400);
+  await p.locator('#view path.mk').first().dispatchEvent('click'); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Drill into' }).click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => SUITE_APP.st.filters.length === 1), 'Drill into a branch');
+  await p.locator('#view path.mk').first().dispatchEvent('click'); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Back up a level' }).click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => SUITE_APP.st.filters.length === 0), 'Back up a level');
+  // break down a bar by the next field
+  await p.goto(BASE + '/suite.html?ds=school&viz=heat&look=desk'); await p.waitForTimeout(400);
+  await p.locator('#view rect.mk').first().click({ force: true }); await p.waitForTimeout(150);
+  const bd = p.locator('.ctx .citem', { hasText: 'Break' }); ok(await bd.count() === 1, 'Break down by the next field is offered');
+  await bd.click(); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => SUITE_APP.st.viz === 'bar' && SUITE_APP.st.filters.length === 1), 'Break down filters and splits by the next field');
+  // Arcade: a ring of groups opening into a ring of actions
+  await p.evaluate(() => SUITE_APP.setLook('arcade')); await p.waitForTimeout(300);
+  await p.locator('#view rect.mk').first().click({ force: true }); await p.waitForTimeout(400);
+  ok(await p.locator('.ctx.radial .cgroupb').count() >= 4, 'Arcade shows a ring of groups');
+  await p.locator('.ctx.radial .cgroupb', { hasText: 'Explain' }).click(); await p.waitForTimeout(400);
+  ok(await p.locator('.ctx.radial .cback').count() === 1 && await p.locator('.ctx.radial .citem', { hasText: 'Why' }).count() === 1, 'a group opens into its own ring with a way back');
+  await p.keyboard.press('Escape');
+
   // gallery: outside the tool, paired looks, every view
   await p.goto(BASE + '/gallery.html'); await p.waitForTimeout(500);
   ok(await p.locator('.pair').count() >= 10, 'gallery shows each demo in two looks');

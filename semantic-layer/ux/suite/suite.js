@@ -80,7 +80,9 @@
       if (!g[k]) { g[k] = { key: keys.map(function (x) { return r[x]; }), s: 0, n: 0, rows: [] }; order.push(k); }
       if (typeof r[m] === 'number') { g[k].s += r[m]; g[k].n++; } g[k].rows.push(r);
     });
-    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; return o; });
+    /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
+       total, and the line and the table leave it out, as Tableau skips a null */
+    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = !x && fn === 'mean' && !o.n; return o; });
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -196,7 +198,7 @@
     c.catList = col ? cats : null;
     return { t: t, m: m, col: col, ts: s_ts, cats: cats, pts: cats.map(function (ct) {
       var rs = col ? c.rows.filter(function (r) { return r[col] === ct; }) : c.rows;
-      var ps = agg(rs, [t], m, fn).sort(function (a, b) { return s_ts.indexOf(a.key[0]) - s_ts.indexOf(b.key[0]); });
+      var ps = agg(rs, [t], m, fn).filter(function (p) { return !p.empty; }).sort(function (a, b) { return s_ts.indexOf(a.key[0]) - s_ts.indexOf(b.key[0]); });   /* a time with no values is left out, not drawn as 0 */
       if (calc && c.calc) c.calc.run(ps);
       return ps;
     }) };

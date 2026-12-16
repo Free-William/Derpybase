@@ -1484,3 +1484,26 @@ at,by,item,attr,value
 2026-12-16T01:30:12Z,claude/tongue-scenarios,fork:tongue-shape/core-plus-seven,verdict,saved
 2026-12-16T01:30:12Z,claude/tongue-scenarios,fork:tongue-shape/packs-as-training,verdict,saved
 2026-12-16T01:30:12Z,claude/tongue-scenarios,fork:tongue-shape/packs-as-training,revisit_if,a pack is used so often that loading it costs more than training
+2026-12-16T02:24:08Z,claude/tongue-scenarios,fork:tongue-voice-marks,ask,How does the little voice mark where a value comes from: (here it is 15) or [here: 15]?
+2026-12-16T02:24:08Z,claude/tongue-scenarios,fork:tongue-voice-marks,where,branch:claude/tongue-scenarios
+2026-12-16T02:24:08Z,claude/tongue-scenarios,fork:tongue-voice-marks,area,tongue
+2026-12-16T02:24:08Z,claude/tongue-scenarios,fork:tongue-voice-marks,stakes,reversible
+2026-12-16T02:24:08Z,claude/tongue-scenarios,fork:tongue-voice-marks,status,open
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,label,"[here: 15], the core's bracket, with every part said in order"
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,depth,built
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,evidence,branch:claude/tongue-scenarios
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,result,Antigravity: 44/44 read back on flash_lite with this shape
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,label,"(here it is 15), more childlike"
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,depth,shipped
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,evidence,branch:claude/tongue-scenarios
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,result,"flash_lite split it into extra arguments: 38/44, then 26/44"
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,label,"[@key — here: val], Antigravity's form"
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,depth,tried
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,evidence,branch:box/antigravity-derpy/common-tongue
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,result,44/44 on flash_lite; adds a symbol a person reads
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks,chose,brackets
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks,why,"A measured read-back win, and one marker across tiers; the cuteness is in the skins"
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks,status,chosen
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,verdict,chosen
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,verdict,saved
+2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,verdict,saved

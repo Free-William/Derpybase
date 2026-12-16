@@ -12,6 +12,7 @@ import datetime as dt
 import glob
 import io
 import os
+import re
 import sqlite3
 import sys
 import contextlib
@@ -420,7 +421,7 @@ def t15_voices():
     res = dict((c, g) for c, g, _ in lang.check(T))
     ok(res.get("T8"), "T8: every program at every scope reads back in the little voice, bare and with the Pip skin")
     line = lang.render_steps(T, "families served", "business/food pantry", "little")[2]
-    ok(line == "3. *room*: *hours* times *families per hour* (here it is 15).", "little voice says where 15 comes from: %s" % line)
+    ok(line == "3. *room*: *hours* times *families per hour* [here: 15].", "little voice says where 15 comes from: %s" % line)
     bent = lang.Language()
     bent.skins = [dict(r) for r in bent.skins] + [{"skin": "pip", "voice": "little", "from": "yes if", "to": "if", "why": ""}]
     caught = any(lang.round_trip(bent, n, s, "little", "pip") for (n, s) in bent.programs)
@@ -430,6 +431,20 @@ def t15_voices():
     ok(unsure.kept(a, tiny) == [] and "14" in tiny and "19" in tiny and "?" in tiny, "Pip's answer keeps both readings and asks: %s" % tiny)
     big = 'Pip said: "%s" In short, it depends whether a care-home move counts.' % tiny
     ok(unsure.relayed(tiny, big) == [] and unsure.relayed(tiny, "Pip says about 16.") != [], "a big agent's relay must quote Pip whole")
+    # Antigravity's review of PR 362 (2026-12-16): four gaps, each now a check
+    lit = ['1. *x*: yes if *how* is "yip if ~".']
+    ok(lang.unskin(T, "pip", lang.skin(T, "pip", lit)) == lit, "a skin never touches quoted text: a literal 'yip if ~' survives")
+    ok(unsure.kept(a, "\n".join(lang.skin(T, "pip", ["1. *a*: 14 or 19?", "2. *b*: 5 people?"]))) == [], "Pip's '~' at a line end isn't mistaken for a hedge such as '~16'")
+    pats = [r["says"] for (v, w), r in T.voices.items() if v == "little" and not w.startswith("@")]
+    ok(all([int(x) for x in re.findall(r"\{(\d)\}", p)] == sorted(int(x) for x in re.findall(r"\{(\d)\}", p)) for p in pats),
+       "every little-voice sentence says its parts in order ({1} before {2}), so a model writing it can't swap them")
+    ok(lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little")[-1].startswith("8. *answer*: if *backwards*, hold it"),
+       "'held when' says the hold condition first, before the value it would otherwise give")
+    drift = 'Pip said: "%s" Currently it is 16.' % tiny
+    ok(len(unsure.relayed(tiny, drift)) >= 1, "a gloss that adds a number Pip never said (16) is caught")
+    line = lang.render_steps(T, "families served", "business/food pantry", "little")[2]
+    ok(any("place" in x for x in unsure.relayed(line, line + " That is currently 15.")), "a gloss that turns 'here' into 'currently' is caught")
+    ok("P015" in tiny, "Pip names the case that splits the readings (P015)")
 
 
 
@@ -476,7 +491,7 @@ def t17_tiny_kaiju():
     ok(sum("Big one, what is" in l for l in asked) == 3, "a tiny kaiju taught only 'music' asks the big one about the 3 Groovy words it doesn't get")
     after = lang.render_steps(T, "drums as one thing", "music/groovy", "little", knows={"music", "music/groovy"})
     ok(not any("Big one" in l for l in after), "once a bigger agent teaches it music/groovy, it says the whole ask itself")
-    order = lang.unskin(T, "kaiju", ['2. *photo*: yip if *end* is in *photo endings* (here it is jpg, jpeg, png, heic). (stomp)'.replace("yip if", "yes if")])
+    order = lang.unskin(T, "kaiju", ['2. *photo*: yip if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (stomp)'.replace("yip if", "yes if")])
     p = T.program("folder for", "door")
     got = lang.parse_step(T, p, "door", order[0], {"file", "end", "photo"}, "little")
     ok(got == [("photo", "is one of", "end|@photo endings")], "an instruction in the kaiju's voice reads as exactly one step row: %s" % got)

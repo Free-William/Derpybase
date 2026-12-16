@@ -524,15 +524,24 @@ def propose_words(path=ASKED, at_least=3):
     return sorted((a, w, s, c) for (a, w, s), c in n.items() if c >= at_least)
 
 
+_PROTECT = re.compile(r'(\*[^*]+\*|"[^"]*")')
+
+
+def _swap_outside(line, a, b):
+    """Replace a with b only in the words between names and quoted text, never inside them."""
+    parts = _PROTECT.split(line)
+    return "".join(p if i % 2 else p.replace(a, b) for i, p in enumerate(parts))
+
+
 def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
-    It never changes the rows; the voices check proves it by reading skinned lines back."""
+    It never touches names or quoted text, and never changes the rows; the voices check reads skinned lines back."""
     rows = [r for r in T.skins if r["skin"] == name]
     out = []
     for line in lines:
         for r in rows:
             if r["from"] != "@end":
-                line = line.replace(r["from"], r["to"])
+                line = _swap_outside(line, r["from"], r["to"])
         end = [r["to"] for r in rows if r["from"] == "@end"]
         out.append(line + (" " + end[0] if end else ""))
     return out
@@ -547,7 +556,7 @@ def unskin(T, name, lines):
             line = line[:-len(end[0]) - 1]
         for r in reversed(rows):
             if r["from"] != "@end":
-                line = line.replace(r["to"], r["from"])
+                line = _swap_outside(line, r["to"], r["from"])
         out.append(line)
     return out
 

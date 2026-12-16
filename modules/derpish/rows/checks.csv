@@ -6,3 +6,4 @@ T4,resolves,"Every step's word is a core word or a program at its scope, with as
 T5,sourced,"Every context value and program names where it comes from (a rule, a decision or a file).","Context from higher up changes what a program does, so each value must be traceable to the rule that set it."
 T6,examples,"Every core word carries a worked example.","Examples are part of the vocabulary (common tongue research, 2026-12-10): a reader can learn a word by trying it."
 T7,unique_sentences,"No two core words share one sentence pattern.","Two words that read the same would make the English ambiguous."
+T8,voices,"Every voice and skin reads back as exactly the same step rows, for every program at every scope, and uses only core words.","A voice is only a way of saying the rows (Will, 2026-12-16: a tiny agent speaks simply and bluntly); if a voice or a skin could change what a step means, the sweet words would hide a different program."

@@ -1,0 +1,6 @@
+skin,voice,from,to,why
+pip,little,@end,~,"Pip, a small critter from the Green: ends each line with a little wiggle."
+pip,little,yes if,yip if,Pip says yip for yes.
+pip,little,how many in,how many-many in,Pip loves counting.
+pip,little,Which one do you mean?,Which one you mean? Pip waits!,"Pip asks, then waits for a person to choose."
+pip,little,Two answers.,Ooh. Two answers.,Pip is pleased to find two.

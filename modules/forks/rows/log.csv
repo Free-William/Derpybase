@@ -1386,3 +1386,24 @@ at,by,item,attr,value
 2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart,status,chosen
 2026-12-15T23:38:02Z,claude/tongue-scenarios,fork:derpy-language-apart/own-name,verdict,chosen
 2026-12-15T23:38:03Z,claude/tongue-scenarios,fork:derpy-language-apart/folder-and-phrase,verdict,saved
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,ask,How does a tiny agent speak Derpish simply and sweetly without changing what the rows mean?
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,where,branch:claude/tongue-scenarios
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,area,tongue
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,stakes,reversible
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,status,open
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-plus-skin,label,"One blunt core voice as rows, thin per-critter skins on top, all proven by reading back"
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-plus-skin,depth,built
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-plus-skin,evidence,branch:claude/tongue-scenarios
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-plus-skin,result,"T8: every program, every scope, bare and with Pip"
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-per-critter,label,A whole voice for each critter
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-per-critter,depth,sketched
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-per-critter,result,"37 sentences per critter, more to check, more drift"
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/model-styled,label,"Let the model style the words freely, with no rows"
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/model-styled,depth,named
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/model-styled,result,Exactly the drift the register test found
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,chose,voice-plus-skin
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,why,"Simple, cheap per critter, and proven not to change meaning"
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices,status,chosen
+2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-plus-skin,verdict,chosen
+2026-12-16T00:14:41Z,claude/tongue-scenarios,fork:tongue-voices/voice-per-critter,verdict,saved
+2026-12-16T00:14:41Z,claude/tongue-scenarios,fork:tongue-voices/model-styled,verdict,saved

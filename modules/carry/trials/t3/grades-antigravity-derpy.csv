@@ -1,0 +1,13 @@
+form,receiver,item,landed,why
+trail,sonnet,P1,1,"Explicitly picks correction trail ('Love the correction trail... let's test the correction trail on the next handoff')."
+trail,sonnet,P2,0,"Does not mention thought packets."
+trail,sonnet,P3,0,"Does not mention human conversations or rank them secondary/conditional."
+trail,sonnet,P4,0,"Does not state the decomposition-into-elements condition."
+trail,haiku,P1,1,"Explicitly chooses correction trail as the next payload."
+trail,haiku,P2,0.5,"Mentions thought packets only as 'worth a side test too', not as a co-main idea."
+trail,haiku,P3,0,"Does not mention human conversations."
+trail,haiku,P4,0,"Does not state the decomposition-into-elements condition."
+transcript,sonnet,P1,1,"Explicitly picks correction trail ('closer to what I meant')."
+transcript,sonnet,P2,1,"Explicitly picks thought packets ('I like the thought packets too... run the packets')."
+transcript,sonnet,P3,0,"Endorses human conversations unconditionally ('as well, since that's where this started for me') rather than ranking them below or conditional."
+transcript,sonnet,P4,0,"Does not state the condition that conversations must be broken into basic elements an AI can follow and branch off."

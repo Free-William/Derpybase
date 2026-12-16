@@ -289,7 +289,7 @@ function hook(){
 // ---------------------------------------------------------------- the picker by the ask box
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[ch]);
 const fx = n => { try { window.FEEL && FEEL.play(n); } catch (e) {} };
-const KIND = {builtin: 'Built in', browser: 'In this browser (free, private, one download)', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
+const KIND = {builtin: 'Built in', browser: 'In this browser (free, private, one download)', site: 'On this website', local: 'On this computer (free, private)', cloud: 'Cloud, with your own key', custom: 'Anything else'};
 function busy(p){
   const b = $('#askbtn'); if (!b) return;
   if (p){ b.dataset.label = b.dataset.label || b.textContent; b.textContent = `Asking ${p.name.replace(/ \(.*/, '')}… (Esc stops)`; b.classList.add('byom-busy'); }

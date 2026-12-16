@@ -3,6 +3,7 @@
 .byom-who .dot{width:9px;height:9px;border-radius:50%;background:#8a8aa0;box-shadow:0 0 0 2px rgba(255,255,255,.6);flex:none}
 .byom-who[data-kind="local"] .dot{background:#2e9e6a}
 .byom-who[data-kind="browser"] .dot{background:#8a5cd0}
+.byom-who[data-kind="site"] .dot{background:#1f9aa6}
 .byom-who[data-kind="cloud"] .dot,.byom-who[data-kind="custom"] .dot{background:#3b6fd8}
 .byom-who:hover .dot{transform:scale(1.25)}
 .byom-who .dot{transition:transform .15s ease-out}

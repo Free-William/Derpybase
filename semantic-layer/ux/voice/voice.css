@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* DERPYBase voice kit: two heavily different looks over the same controls (rows/looks.csv).
+   Halo: a console-style HUD orb, full radial wheel, cutscene subtitles. Walkie: a paper radio drawer on the right edge,
+   a tall talk bar, a half-fan wheel, speech bubbles. Both: state at a glance, every reply captioned, reduced motion
+   honoured, focus always visible. The target home's colour (--vx-now) tints everything that is "about them". */
+.vx{position:fixed;z-index:9000;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;--vx-level:0}
+.vx button{font:inherit;cursor:pointer}
+.vx :focus-visible{outline:3px solid var(--vx-now);outline-offset:2px}
+.vx [hidden]{display:none!important}
+.vx-mic{position:relative;border:0;padding:0;display:grid;place-items:center;touch-action:none;user-select:none}
+.vx-icon{position:relative;z-index:2;display:grid;place-items:center}
+.vx-hud,.vx-rings{position:absolute;inset:0;pointer-events:none}
+.vx-bar{position:absolute;display:block}
+.vx-who{display:flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px 4px 6px}
+.vx-who small{opacity:.7}
+.vx-dot{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.vx-wheel{position:absolute;width:260px;height:260px;pointer-events:auto}
+.vx-wheel svg{width:100%;height:100%;overflow:visible}
+.vx-wedge path{fill:var(--vx-wedge-bg);stroke:var(--vx-c);stroke-width:1.5;transition:fill .12s,transform .12s;transform-origin:130px 130px;cursor:pointer}
+.vx-wedge text{font-size:12px;font-weight:700;text-anchor:middle;fill:var(--vx-wedge-ink);pointer-events:none}
+.vx-wedge text.vx-sub{font-size:9px;font-weight:400;opacity:.75}
+.vx-wedge.vx-cur path{stroke-width:3}
+.vx-wedge.vx-aim path{fill:var(--vx-c);transform:scale(1.07)}
+.vx-wedge.vx-aim text{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:3px}
+.vx-hub{font-size:13px;font-weight:800;text-anchor:middle;fill:var(--vx-wedge-ink)}
+.vx-panel{position:absolute;width:330px;max-height:70vh;overflow:auto;padding:12px 14px;border-radius:14px}
+.vx-panel h3{margin:0 0 8px;font-size:15px}.vx-panel h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+.vx-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.vx-seg{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--vx-line)}
+.vx-seg button{border:0;padding:4px 8px;background:none;color:inherit}
+.vx-seg button[aria-checked=true]{background:var(--vx-now);color:#fff}
+.vx-engines{list-style:none;margin:0;padding:0}
+.vx-eng{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:6px 8px;margin:4px 0;border-radius:8px;border:1px solid var(--vx-line)}
+.vx-eng small{text-align:right;opacity:.75}.vx-eng span{grid-column:1/-1;font-size:12px;opacity:.85}
+.vx-eng.vx-where-cloud small{color:#d97706}
+.vx-eng button{grid-column:1/-1;justify-self:start;margin-top:4px;border-radius:6px;border:1px solid var(--vx-line);background:none;color:inherit;padding:2px 8px}
+.vx-yes{display:block;font-size:12px;margin:4px 0;grid-column:1/-1}
+.vx-keys{font-size:11px;opacity:.7;margin:10px 0 0}
+.vx-log{list-style:none;margin:0;padding:0;overflow:auto}
+.vx-line b{display:block;font-size:11px;letter-spacing:.03em}
+.vx-type{display:flex;gap:6px}
+.vx-type input{flex:1;min-width:0;border-radius:8px;padding:6px 8px;font:inherit}
+.vx-type button{border-radius:8px;padding:6px 10px}
+.vx-cap span{transition:opacity .2s}
+.vx-cap .vx-new{animation:vx-word .32s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes vx-word{from{opacity:0;transform:translateY(8px) scale(.9);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.vx-cap span{display:inline-block;white-space:pre}
+.vx-state{font-weight:700}
+.vx-hints{display:flex;align-items:center;gap:4px;font-size:11px}
+.vx-k{border-radius:5px;padding:1px 5px;font:600 10px/1.4 ui-monospace,Menlo,Consolas,monospace;transition:transform .08s}
+.vx-k.vx-down{transform:scale(.88);background:var(--vx-now);color:#fff}
+
+/* ===== Halo: console HUD, dark glass ===== */
+.vx-halo{color-scheme:dark;right:22px;bottom:22px;color:#e6f1ff;--vx-wedge-bg:rgba(10,18,32,.86);--vx-wedge-ink:#e6f1ff;--vx-line:rgba(160,200,255,.25)}
+.vx-halo .vx-dock{position:relative;display:grid;grid-template-columns:auto;justify-items:center;gap:6px}
+.vx-halo .vx-mic{width:84px;height:84px;border-radius:50%;color:#fff;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--vx-now) 55%,#fff 10%),color-mix(in srgb,var(--vx-now) 35%,#050a14) 70%);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--vx-now) 70%,#fff),0 0 calc(18px + 40px*var(--vx-level)) color-mix(in srgb,var(--vx-now) 80%,transparent),inset 0 -6px 14px rgba(0,0,0,.45);
+  transition:transform .12s cubic-bezier(.2,.9,.3,1.4)}
+.vx-halo.vx-hot .vx-mic{transform:scale(1.08)}
+.vx-halo .vx-mic:active{transform:scale(.94)}
+.vx-halo .vx-rings i{position:absolute;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--vx-now) 70%,#9ff);opacity:.35}
+.vx-halo .vx-r0{inset:-12px}.vx-halo .vx-r1{inset:-22px;border-style:dotted!important}.vx-halo .vx-r2{inset:-34px;border-width:1px!important;border-style:solid!important;opacity:.18!important;
+  -webkit-mask:conic-gradient(#000 0 20%,transparent 0 25%,#000 0 45%,transparent 0 50%,#000 0 70%,transparent 0 75%,#000 0 95%,transparent 0);mask:conic-gradient(#000 0 20%,transparent 0 25%,#000 0 45%,transparent 0 50%,#000 0 70%,transparent 0 75%,#000 0 95%,transparent 0)}
+.vx-halo.vx-hot .vx-rings i,.vx-halo[data-state=speaking] .vx-rings i{opacity:.9}
+.vx-halo.vx-hot .vx-r0{animation:vx-spin 3s linear infinite}.vx-halo.vx-hot .vx-r1{animation:vx-spin 5s linear infinite reverse}.vx-halo.vx-hot .vx-r2{animation:vx-spin 9s linear infinite}
+.vx-halo[data-state=thinking] .vx-r0{opacity:.9;animation:vx-spin 1.2s linear infinite}
+@keyframes vx-spin{to{transform:rotate(360deg)}}
+.vx-halo .vx-bar{left:50%;top:50%;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(color-mix(in srgb,var(--vx-now) 40%,#fff),var(--vx-now));
+  transform-origin:50% 0;transform:rotate(calc(var(--i)/var(--n)*360deg + 180deg)) translateY(50px) scaleY(var(--h,0));box-shadow:0 0 6px var(--vx-now)}
+.vx-halo .vx-ring{position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--vx-now);opacity:0}
+.vx-halo .vx-ring.vx-pulse{animation:vx-ping .6s ease-out}
+@keyframes vx-ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
+.vx-halo .vx-rec{display:none}
+.vx-halo .vx-state{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 8px var(--vx-now);margin-top:30px}
+.vx-halo .vx-who{position:absolute;right:100px;bottom:30px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--vx-now) 70%,#fff);background:rgba(8,14,26,.82);color:#e6f1ff;backdrop-filter:blur(6px)}
+.vx-halo .vx-gear{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--vx-line);background:rgba(8,14,26,.85);color:#cfe3ff;z-index:3}
+.vx-halo .vx-hints{position:absolute;right:100px;bottom:2px;white-space:nowrap;color:#b8cbe6}
+.vx-halo .vx-k{background:rgba(255,255,255,.1);border:1px solid var(--vx-line)}
+.vx-halo .vx-wheel{position:fixed;left:50%;top:50%;width:400px;height:400px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(4,8,16,.55) 0 55%,transparent 72%);box-shadow:0 0 0 100vmax rgba(2,6,14,.45)}
+.vx-halo .vx-wheel::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--vx-now) 60%,#9ff);opacity:.5;animation:vx-spin 14s linear infinite}
+.vx-halo .vx-wedge.vx-aim path{filter:drop-shadow(0 0 10px var(--vx-c))}
+.vx-halo.vx-wheeling .vx-wheel{animation:vx-bloom .18s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes vx-bloom{from{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-20deg)}}
+.vx-halo .vx-tab{display:none}
+.vx-halo .vx-drawer{position:absolute;right:0;bottom:150px;width:300px;display:flex;flex-direction:column;gap:6px}
+.vx-halo .vx-log{max-height:190px;display:flex;flex-direction:column;gap:4px;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}
+.vx-halo .vx-line{padding:6px 10px;border-radius:10px;background:rgba(8,14,26,.78);border-left:3px solid var(--vx-c,#7dd3fc);backdrop-filter:blur(6px)}
+.vx-halo .vx-me{border-left-color:#e6f1ff;opacity:.85}
+.vx-halo .vx-line b{color:var(--vx-c,#7dd3fc);text-transform:uppercase;font:700 10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.1em}
+.vx-halo .vx-type input{background:rgba(8,14,26,.82);border:1px solid var(--vx-line);color:#e6f1ff}
+.vx-halo .vx-type button{background:var(--vx-now);border:0;color:#fff}
+.vx-halo .vx-panel{right:0;bottom:150px;background:rgba(8,14,26,.94);border:1px solid var(--vx-line);backdrop-filter:blur(8px)}
+.vx-halo .vx-cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:min(760px,60vw);padding:10px 18px;border-radius:12px;
+  background:rgba(4,8,16,.84);color:#fff;font-size:20px;line-height:1.35;text-align:center;box-shadow:0 0 0 1px var(--vx-line),0 10px 30px rgba(0,0,0,.35)}
+.vx-halo .vx-cap.vx-live{box-shadow:0 0 0 2px var(--vx-now),0 0 24px color-mix(in srgb,var(--vx-now) 60%,transparent)}
+.vx-halo .vx-cap .vx-new{text-shadow:0 0 12px var(--vx-now)}
+
+/* ===== Walkie: paper radio drawer on the right edge ===== */
+.vx-walkie{color-scheme:light;right:0;bottom:16px;color:#1f2937;--vx-wedge-bg:#fffdf8;--vx-wedge-ink:#1f2937;--vx-line:#d6d3cc}
+.vx-walkie .vx-tab{position:absolute;right:0;bottom:70px;writing-mode:vertical-rl;transform:rotate(180deg);border:1px solid var(--vx-line);border-left:0;border-radius:10px 0 0 10px;background:#fffdf8;padding:14px 6px;font-weight:700;color:var(--vx-now);box-shadow:2px 2px 8px rgba(0,0,0,.08)}
+.vx-walkie .vx-drawer{position:absolute;right:0;bottom:0;width:0;height:min(560px,76vh);overflow:hidden;transition:width .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;background:#fffdf8;border:1px solid var(--vx-line);border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 6px 24px rgba(0,0,0,.1)}
+.vx-walkie.vx-open .vx-drawer{width:340px}
+.vx-walkie.vx-open .vx-tab{display:none}
+.vx-walkie .vx-log{flex:1;padding:12px 12px 8px;display:flex;flex-direction:column;gap:8px;margin-bottom:330px}
+.vx-walkie .vx-line{max-width:84%;padding:7px 11px;border-radius:14px;background:#f1efe9}
+.vx-walkie .vx-me{align-self:flex-end;background:var(--vx-now);color:#fff;border-bottom-right-radius:4px}
+.vx-walkie .vx-them{border-bottom-left-radius:4px;border:1.5px solid var(--vx-c)}
+.vx-walkie .vx-line b{color:var(--vx-c,inherit)}.vx-walkie .vx-me b{color:#fff;opacity:.85}
+.vx-walkie .vx-type{position:absolute;right:0;bottom:0;width:316px;padding:8px 12px;border-top:1px solid var(--vx-line);background:#fffdf8}
+.vx-walkie .vx-type input{border:1px solid var(--vx-line);background:#fff}
+.vx-walkie .vx-type button{border:1px solid var(--vx-line);background:#fff}
+.vx-walkie .vx-dock{position:absolute;right:12px;bottom:56px;width:316px;display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.vx-walkie .vx-who{grid-row:1;justify-self:start;border:1.5px solid var(--vx-now);background:#fff;color:#1f2937}
+.vx-walkie .vx-gear{grid-row:1;width:30px;height:30px;border-radius:8px;border:1px solid var(--vx-line);background:#fff}
+.vx-walkie .vx-mic{grid-row:2;grid-column:1/-1;height:54px;border-radius:14px;background:#fff;border:2px solid var(--vx-now);color:var(--vx-now);display:flex;align-items:center;gap:10px;padding:0 14px;box-shadow:0 4px 0 color-mix(in srgb,var(--vx-now) 60%,#000);transition:transform .08s,box-shadow .08s}
+.vx-walkie .vx-mic:active,.vx-walkie.vx-hot .vx-mic{transform:translateY(4px);box-shadow:0 0 0 color-mix(in srgb,var(--vx-now) 60%,#000);background:var(--vx-now);color:#fff}
+.vx-walkie .vx-hud{position:static;display:flex;align-items:center;gap:2px;height:30px;flex:1}
+.vx-walkie .vx-bar{position:static;width:3px;height:28px;border-radius:2px;background:currentColor;transform:scaleY(max(.08,var(--h,0)))}
+.vx-walkie .vx-rings,.vx-walkie .vx-ring{display:none}
+.vx-walkie .vx-rec{font:700 10px/1 ui-monospace,monospace;letter-spacing:.1em;opacity:0;display:flex;align-items:center;gap:4px}
+.vx-walkie .vx-rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#ef4444}
+.vx-walkie.vx-hot .vx-rec{opacity:1;animation:vx-blink 1s steps(2) infinite}
+@keyframes vx-blink{50%{opacity:.35}}
+.vx-walkie .vx-state{grid-row:3;font-size:12px;color:#475569}
+.vx-walkie .vx-hints{grid-row:3;color:#475569}.vx-walkie .vx-k{background:#fff;border:1px solid var(--vx-line)}
+.vx-walkie:not(.vx-open) .vx-dock{width:64px;right:0;bottom:0;grid-template-columns:1fr}
+.vx-walkie:not(.vx-open) .vx-mic{width:56px;padding:0;justify-content:center;border-radius:14px 0 0 14px;border-right:0}
+.vx-walkie:not(.vx-open) :is(.vx-who,.vx-gear,.vx-state,.vx-hints){display:none}
+.vx-walkie:not(.vx-open):not(.vx-hot) :is(.vx-hud,.vx-rec){display:none}
+.vx-walkie:not(.vx-open) .vx-mic{transition:width .18s cubic-bezier(.2,.9,.3,1.2),transform .08s}
+.vx-walkie:not(.vx-open).vx-hot .vx-mic{width:210px;justify-content:flex-start;padding:0 12px;margin-left:-150px}
+.vx-walkie .vx-wheel{position:fixed;right:-240px;top:50%;width:480px;height:480px;margin-top:-240px}
+.vx-walkie.vx-wheeling .vx-wheel{animation:vx-fan .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes vx-fan{from{opacity:0;transform:translateX(60px) rotate(12deg)}}
+.vx-walkie .vx-hub{display:none}
+.vx-walkie .vx-wedge text{font-size:9.5px}.vx-walkie .vx-wedge text.vx-sub{font-size:7px}
+.vx-walkie .vx-panel{right:12px;bottom:200px;background:#fffdf8;border:1px solid var(--vx-line);box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.vx-walkie .vx-cap{position:absolute;right:16px;bottom:196px;width:286px;padding:8px 12px;border-radius:14px 14px 4px 14px;background:#fff;border:1.5px dashed var(--vx-now);font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.vx-walkie:not(.vx-open) .vx-cap{right:76px;bottom:6px}
+.vx-walkie .vx-cap.vx-live{border-style:solid}
+.vx-walkie .vx-cap .vx-new{animation-name:vx-type}
+@keyframes vx-type{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.vx[data-state=speaking] .vx-cap span{opacity:.45}.vx .vx-cap span.vx-said{opacity:1}
+
+@media (prefers-reduced-motion:reduce){.vx *,.vx *::before{animation:none!important;transition:none!important}}

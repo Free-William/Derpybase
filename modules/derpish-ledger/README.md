@@ -21,13 +21,24 @@ Competing fork for Will's 2026-12-15 Common Tongue / Derpish challenge (`cloud/1
 4. **PR 359 Carry (`rows/carry_dual_channel.csv`):**
    - Compact **Dual-Channel Carry** format (`locks` with explicit `posture_gate` + `already_considered` split from `open_edges` + minimal `e19->e21->e23` `trail_delta` + short `verbatim_friction` anchor): cuts `c1`/`t4` payload by **>80%** vs transcript and **>70%** vs full trail while targeting both `t1`'s spec-to-builder flip and `t4`'s `open_branches` anchoring.
 
+5. **2026-12-16 Voice Addendum — Critter / Naive-Alien Direct-Row Voices (`voice_engine.py`, `eval_voices.py`, `rows/voice_grammar.csv`, `rows/voice_skins.csv`, `rows/voice_speech_acts.csv`, `rows/voice_hard_cases.csv`, `rows/join_stays.csv`, `rows/join_legs.csv`, `rows/voice_roundtrip_receipts.json`):**
+   - **Four competing voice forks tried and logged (`rows/forks_log.csv`):** conventional `blunt_plain` (V-A, data), `derpling_v1` (V-B, data), `derpling_v2+mochi` (V-C, data), and **`critter_spare+pip_spare` (V-D, kept)**.
+   - **Precision (deterministic + different model `flash_lite`):**
+     - **734/734 (100.0%)** deterministic round-trip across all **178 program-scopes** of PR 362 (`e5fa596a`, incl. healthcare, calendar, business/food pantry, games/rain jars, music/groovy), bare and across all structural skins, with **0% literal-substring corruption** (whereas Claude's `unskin()` corrupts string literals containing `"yip if ~"`).
+     - **Different-model (`flash_lite`) 9-program / 44-step round-trip diff:** Claude `little+pip` scored **38/44 (86.4%) R1** and **26/44 (59.1%) R2** (losing 6/6 R1 and 4/6 R2 `@ctx` steps, colliding `is`/`is one of` 2/2, and swapping 12 `field` args in R2); `blunt_plain` & `derpling_v1` scored **35/44 (79.5%)** (revealing inline scope-gloss splitting); fixing context into a single bracket `[@key — here: val]` + 38/38 monotonic left-to-right args jumped `derpling_v2` to **43/44 (97.7%)** and **`critter_spare` to 44/44 (100.0%, 9/9 programs, 6/6 `@ctx`, 0 losses)**!
+   - **Brilliance (8 executable hard cases incl. Refusal `HC01`, Missing vs Zero `HC02`, Held Value `HC03`, Ambiguous Readings with witness `P015` `HC04`, Executable Tricky Join `HC05` on `join_stays.csv` x `join_legs.csv` preventing fan-out double-count `9500` vs `13500` + keeping lonely `S-102` + holding orphan `L-999`, Late Fix cascade `HC06`, Disagree `HC07`, Worked-Out Inference `HC08`):** **8/8 (100%)** deterministic round-trip; `flash_lite` decoded **8/8 cases / 45/45 fields (100.0%)** on `derpling_v2` and **42/45 fields (93.3%)** on `critter_spare`.
+   - **Gamer Check (UX & restrained juice):** Checked against **Baba Is You** (deadpan exact rule-is-sentence isomorphism), **Portal Turrets & Outer Wilds Hearthians** (earnest blunt naive-alien tone), **Into the Breach & Slay the Spire** (alarm-first danger telegraphing: `STOP! if [backwards], hold...` before the value), and **Animal Crossing / Pikmin** (restrained juice: dropped per-line `*boop*` / `[antenna-wiggle]` clutter from V-C after blind-reader feedback showed it hurts scanability at scale, keeping a single cute opener/closer wrapper in `pip_spare`).
+   - **Relay Integrity Guard (`audit_relay`):** Catches not just altered quotes, but split-brain overrides (`"So the final answer is 19."`), hedge blends (`"about 16"`), and temporal scope drift (`"currently 15"`).
+
 ## Run it
 
 ```bash
 python modules/derpish-ledger/test_ledger.py
 python modules/derpish-ledger/eval_challenge.py
-# Optional: evaluate slice splits directly against a PR 362 checkout:
+python modules/derpish-ledger/eval_voices.py
+# Optional: evaluate slice splits & voices directly against a PR 362 checkout:
 python modules/derpish-ledger/eval_challenge.py --derpish-dir <path/to/pr362/modules/derpish>
+python modules/derpish-ledger/eval_voices.py <path/to/pr362/modules/derpish>
 ```
 
 Dropped forks are kept as data in `rows/forks_log.csv`.

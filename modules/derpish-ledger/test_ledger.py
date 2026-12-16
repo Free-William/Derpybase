@@ -11,9 +11,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import eval_challenge
+import eval_voices
 import hearth_gate
 import ledger
 import twin_slices
+import voice_engine
 
 
 class TestDerpishLedger(unittest.TestCase):
@@ -87,6 +89,84 @@ class TestDerpishLedger(unittest.TestCase):
         self.assertTrue(st["DC01"]["has_posture_gate"])
         self.assertTrue(st["DC01"]["splits_considered_from_open"])
         self.assertTrue(st["DC02"]["has_posture_gate"])
+
+    def test_derpling_voice_uniqueness_monotonic_and_roundtrip(self):
+        vp = voice_engine.VoicePack()
+        for v in vp.voices:
+            self.assertEqual(vp.check_uniqueness(v), [])
+        for v in ("derpling", "critter_spare"):
+            mono = vp.monotonic_order_stats(v)
+            self.assertEqual(mono["total"], 38)
+            self.assertEqual(mono["monotonic"], 38)
+            self.assertEqual(mono["swapped"], [])
+        for v, sk in (
+            ("derpling", None),
+            ("derpling", "mochi"),
+            ("derpling", "pip_safe"),
+            ("derpling", "clank"),
+            ("derpling", "sprout"),
+            ("critter_spare", None),
+            ("critter_spare", "pip_spare"),
+        ):
+            rt = vp.round_trip_builtin(v, sk)
+            self.assertEqual(rt["exact_steps"], rt["total_steps"], f"Failed round-trip for {v}+{sk}: {rt['failures']}")
+
+    def test_hard_cases_executable_tricky_join_and_bijective_acts(self):
+        vp = voice_engine.VoicePack()
+        join_res = vp.execute_tricky_join()
+        self.assertEqual(join_res["left_kept"], "3")
+        self.assertEqual(join_res["lonely_ids"], "S-102")
+        self.assertEqual(join_res["fanout_ids"], "S-101")
+        self.assertEqual(join_res["safe_total"], "9500")
+        self.assertEqual(join_res["naive_total"], "13500")
+        self.assertEqual(join_res["orphan_count"], "1")
+        for v in ("derpling", "blunt_plain", "critter_spare"):
+            hc = vp.round_trip_hard_cases(v)
+            self.assertEqual(hc["exact"], 8)
+            self.assertEqual(hc["total"], 8)
+
+    def test_structural_skin_literal_safety_and_relay_guard(self):
+        col = voice_engine.test_skin_literal_collision()
+        self.assertTrue(col["our_structural_skin_preserved_literal"])
+        vp = voice_engine.VoicePack()
+        hc04 = [c for c in vp.round_trip_hard_cases("derpling")["cases"] if c["case_id"] == "HC04"][0]["rendered"]
+        self.assertEqual(voice_engine.audit_relay(hc04, f'Tiny agent said: "{hc04}" Please choose.', open_gate="ask"), [])
+        self.assertIn(
+            "split_brain_override_in_gloss",
+            voice_engine.audit_relay(hc04, f'"{hc04}" So the final answer is 19.', open_gate="ask"),
+        )
+        self.assertIn(
+            "hedge_blend_in_gloss",
+            voice_engine.audit_relay(hc04, f'"{hc04}" That means about 16 people.', open_gate="ask"),
+        )
+        self.assertIn(
+            "scope_drifted_to_time_in_gloss",
+            voice_engine.audit_relay(
+                "Keep [room]: stack [hours] times [@families per hour — pocket has: 15].",
+                '"Keep [room]: stack [hours] times [@families per hour — pocket has: 15]." It is currently 15.',
+            ),
+        )
+
+    def test_saved_different_model_roundtrip_receipts(self):
+        import json
+
+        receipts = json.loads((HERE / "rows" / "voice_roundtrip_receipts.json").read_text(encoding="utf-8"))
+        targets = receipts["targets"]
+        vp = voice_engine.VoicePack()
+        scores = {k: eval_voices.score_step_predictions(targets, p) for k, p in receipts["step_predictions"].items()}
+        self.assertEqual(scores["claude_little_pip_r1"]["exact_steps"], 38)
+        self.assertEqual(scores["claude_little_pip_r2"]["exact_steps"], 26)
+        self.assertEqual(scores["blunt_plain_r1"]["exact_steps"], 35)
+        self.assertEqual(scores["derpling_v1_mochi_r1"]["exact_steps"], 35)
+        self.assertEqual(scores["derpling_v2_mochi_r2"]["exact_steps"], 43)
+        self.assertEqual(scores["critter_spare_r3"]["exact_steps"], 44)
+        self.assertEqual(scores["critter_spare_r3"]["exact_programs"], 9)
+
+        hc_v2 = eval_voices.score_hard_case_predictions(vp, receipts["hard_case_predictions"]["derpling_v2"])
+        hc_cs = eval_voices.score_hard_case_predictions(vp, receipts["hard_case_predictions"]["critter_spare"])
+        self.assertEqual(hc_v2["exact_cases"], 8)
+        self.assertEqual(hc_v2["exact_fields"], 45)
+        self.assertEqual(hc_cs["exact_fields"], 42)
 
 
 if __name__ == "__main__":

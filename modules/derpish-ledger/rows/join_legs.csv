@@ -1,0 +1,5 @@
+leg_id,stay_id,leg_day,mode
+L-001,S-101,2025-03-01,ambulance
+L-002,S-101,2025-03-03,wheelchair_van
+L-003,S-103,2025-03-03,ambulance
+L-999,S-999,2025-03-04,ambulance

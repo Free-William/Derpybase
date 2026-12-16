@@ -382,3 +382,12 @@ body.dragging .qzone{border-color:var(--acc);background:color-mix(in srgb,var(--
 body.printing #menubar{display:none}
 @media (prefers-reduced-motion:reduce){.fsec.flash,.dlg{animation:none}}
 body[data-calm="1"] .fsec.flash,body[data-calm="1"] .dlg{animation:none}
+.chip .about{pointer-events:none}
+.qdock{display:none!important;position:absolute;bottom:10px;left:10px;right:10px;z-index:6;background:var(--card);align-items:center;justify-content:center;min-height:44px;color:var(--sub)}
+body.dragging .qdock{display:flex!important}
+#view{user-select:none;-webkit-user-select:none}
+#tiles.dash{grid-template-rows:auto}
+#tiles.dash>#dashbar{align-self:start}
+#seltools{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}#seltools::-webkit-scrollbar{display:none}
+.qcard header{flex-wrap:wrap}.qcard header .qk{order:5;width:100%;margin-top:-2px}.qcard .chip .about{display:none!important}
+body[data-dash="1"] #seltools{top:40px}

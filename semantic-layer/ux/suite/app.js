@@ -4,7 +4,7 @@
   'use strict';
   var S = window.SUITE, R = S.R, $ = function (q, r) { return (r || document).querySelector(q); };
   var store = window.localStorage || { getItem: function () { return null; }, setItem: function () {} };
-  var qs = new URLSearchParams(location.search);
+  var search0 = location.search, qs = new URLSearchParams(location.search);   /* search0: what the address held before the first paint rewrote it (views.js restores from it) */
   var st = {
     ds: qs.get('ds') || 'school', viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
     look: qs.get('look') || store.getItem('suite.look') || 'desk', panel: store.getItem('suite.panel') || 'open', tab: 'fields',
@@ -240,7 +240,7 @@
     if (!window.SUITE_FILTERS) st.filters.forEach(function (f, i) { var b = h('button', 'fchip', (f[0] === '!' ? 'not ' + f[2] : f[0] === 'in' ? S.fieldOf(st.ds, f[1]).label + ': ' + f[2].length + ' picked' : f[1]) + ' ✕', fb); b.onclick = function () { push(); st.filters.splice(i, 1); paint(); }; });
     scrubber(); buildShelves(); buildPanel(); setTab(st.tab); crumbs(); wireMarks(); if (window.SUITE_ACTIONS) SUITE_ACTIONS.afterPaint();
     if (window.SUITE_VIEWS) SUITE_VIEWS.afterPaint();
-    var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u);   /* filters, sort, year and the OS/VW state ride in ?s= */
+    var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());
     if (msg) toast(msg);
   }
@@ -322,6 +322,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

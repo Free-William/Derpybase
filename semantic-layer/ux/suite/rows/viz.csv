@@ -14,4 +14,4 @@ tree,Tree list,levels:level+;y:measure,☰,Where does each branch sit?,"An inden
 table,Table,x:dim|time|level|label|from;y:measure,▤,What are the exact numbers?,"The numbers behind any view, always available"
 dotmap,Dot map,x:geo;y:geo;size:measure?;color:dim?,⌖,Where is it?,"Dots placed by their position, sized by the measure"
 combo,Combined,x:dim|time;y:measure;y2:measure,◫,Do these two move together by group?,"Bars on the left axis and a line on its own right axis"
-crosstab,Crosstab,y:measure;cols:time|dim?;rows:dim|label|level|from+,▥,What are the totals by group?,"Rows nest up to three fields, with subtotals, a grand total and sections as options"
+crosstab,Crosstab,y:measure;cols:time|dim?;rows:dim|level|from+,▥,What are the totals by group?,"Rows nest up to three fields, with subtotals, a grand total and sections as options"

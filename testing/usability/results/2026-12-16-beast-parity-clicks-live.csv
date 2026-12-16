@@ -1,0 +1,192 @@
+tool,id,dataset,task,done,actions,documented,floor,vs_floor,feature_missing,steps,note
+suite.html,T01,world,Find a field by part of its name and add it to Rows,yes,3,,,,,Control+k > type child > drag found field onto Rows,"drag works; double-click put it on y; Enter alone took the first hit: y=babies_per_woman; order: babies_per_woman, child_deaths_per_1000. Ctrl+K and typing are counted apart here; the documented 2 counts them as one, so like for like this is 2 Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T02,world,"Build, then swap the category",yes,3,,,,,Lines on the strip > drag population > drag income_band,"swap alone: 1 Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T02,gb-grades,"Build a measure by category (and time), then swap the category",yes,1,,,,,drag subject,"swap alone: 1. Opens on a ready-made view, not an empty board Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T02,mammal-tree,"Build, then swap the category",yes,2,,,,,Heat on the strip > drag decade_described,"swap alone: 1 Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T03,world,"Filter to one value, then remove the filter",yes,6,,,,,right-click region > pick Open the filter dialog for Region… > None > tick Asia > Apply > remove card,"5 to filter, 1 to remove. Dialog buttons: General, Condition, Top, All, None, OK, Cancel Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T03,gb-students,"Filter to one value, then remove the filter",yes,6,,,,,right-click level > pick Open the filter dialog for School level… > None > tick High > Apply > remove card,"5 to filter, 1 to remove. Dialog buttons: General, Condition, Top, All, None, OK, Cancel Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T03,mammal-tree,"Filter to one value, then remove the filter",yes,6,,,,,right-click realm > pick Open the filter dialog for Realm… > None > tick Nearctic > Apply > remove card,"5 to filter, 1 to remove. Dialog buttons: General, Condition, Top, All, None, OK, Cancel Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T03b,world,Filter to one value from a mark,yes,2,,,,,right-click mark > pick Keep only Americas,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T04-rename,world,Rename a field,yes,4,,,,,right-click field > pick Rename Region… > type name > Enter,"Edit mode no longer needed first (2 to the name box, measured as N03) Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T04-hide,world,Hide a field,yes,2,,,,,right-click field > pick Hide,"Edit mode no longer needed first (measured as N04); the field is gone from the list Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T04-calc,world,Start a calculation from a field,yes,1,,,,,Calculation button,"Counted to the formula editor (measured as N05) Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T04-kbd,world,"Rename, hide and calculate by keyboard only",yes,,,,,,e > Tab x258 > Enter > Down > Enter,"All three reachable: Rename reached after 0 Down; Hide reached after 9 Down; Calculated field from reached after 4 Down. 258 Tabs to the field by walking; Ctrl+K, type and 1 Down is the short way Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T05,world,"Make three changes, undo all three, redo one",yes,7,,,,,drag population > drag income_band > drag gdp_per_person > Control+z > Control+z > Control+z > Control+y,"every step matched Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T06,world,"Give the view the whole screen, then bring the panel back",yes,2,,,,,\ > \,"980 to 1232 of 1280 px Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,T07,world,Build a dashboard of 6 tiles from two datasets,yes,11,,,,,+ tab > line > + tab > table > + tab > scatter > + tab > open the dataset list > pick CO2 by country > + tab > another chart type,"Done as a script pausing like a person: six tiles, two datasets, 594 seconds, 63 actions, no page errors (2026-12-16-beast-session-r8.csv). The 11 actions are for building the six tiles only. Would an author put up with it? Yes for building, presenting and exporting; the switch to Edit mode is what would annoy them Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W01,world,Field list is visible at full height while you build,yes,0,,0,MEETS,,,"panel 800 of 800 px Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W02,world,Hide or collapse the field pane to give the view room,yes,1,,1,MEETS,,\,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W03,world,Drop zones sit above or beside the view and stay small,yes,0,,0,MEETS,,,"shelves 72 of 800 px Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W04,world,The whole view is on screen while you edit,yes,0,,0,MEETS,,,"view 944x491 Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W05,world,"Drag a field to a drop zone and see the result, with no other scrolling",yes,1,,1,MEETS,,drag population,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W06,world,Search the field list and see it narrow as you type,yes,1,,1,MEETS,,type in the search box,"counted as 1 like the Power BI row (box then type); Ctrl+K also opens it Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W07,world,Browse fields in folders,yes,0,,0,MEETS,,,"groups shown: ⋔ GEOGRAPHY, ⋔ CALENDAR, ▹ HEALTH, ▹ PEOPLE, ▹ RELATED, ▹ WEALTH, DIMENSIONS, PARAMETERS, FILTERS IN THE MODEL, RELATED TABLES, CO2 by country, every five years · on country=name, year=year · one to o Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,W08,world,Create a folder for fields,yes,3,,3,MEETS,,e > right-click field > pick Put Region in a folder…,"counted to the name box Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,C01,world,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",yes,2,,2,MEETS,,right-click field > pick Describe Population,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,C02,world,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",yes,2,,2,MEETS,,right-click pill > pick Describe Life expectancy,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,C03,world,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",yes,2,,2,MEETS,,right-click mark > pick Keep only Europe,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,C04,world,Add a field to the view without dragging,yes,1,,1,MEETS,,double-click the field,"{""x"":""year"",""y"":""population"",""color"":""region""} Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,C05,world,See the rows behind the view,yes,2,,2,MEETS,,right-click canvas > pick View the rows behind this view,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,N01,world,Undo and redo,yes,1,,1,MEETS,,Control+y,"1 each Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,N02,world,Change the chart type of the view you're on,yes,1,,1,MEETS,,Bars on the strip,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,N05,world,Start a new calculation,yes,1,,1,MEETS,,Calculation button,"switches to Edit mode by itself: edit Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F01,world,Filter the view on a field's values,yes,2,,1,DEEPER,,right-click field > pick Filter Region…,"counted to the open filter card Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F02,world,Put a filter control on the view for the reader,yes,2,,2,MEETS,,right-click field > pick Quick filter: Region as a list,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F03,world,Sort the view,yes,1,,1,MEETS,,Sort button,"each press moves to the next order: biggest, smallest, A to Z Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F04,world,Change a measure's aggregation,yes,2,,2,MEETS,,Add up by button > Biggest,"78.39/73.92/73/64.22 became 85.7/84/81.6/75.8; a second sheet set to median reads 79.6/74.1/72.35/63.6 while the first still reads 85.7/84/81.6/75.8. Choices: sum,mean,median,min,max,count,countd Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F05,world,Swap rows and columns,yes,1,,1,MEETS,,Swap axes button,"scatter. On a bar chart the button is not offered Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F06,world,Colour the marks by a field,yes,1,,1,MEETS,,drag income_band,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F07,world,Show labels on the marks,yes,1,,1,MEETS,,Labels button,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F08,world,Edit the tooltip,yes,1,,1,MEETS,,Tooltip button,"tooltip then reads: Europe, 2020s is 78.39 Editing: right-click for the view’s o Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F09,world,Format an axis or number format,yes,2,,1,DEEPER,,e > format tab,"Edit mode first Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F10,world,Add a reference line (average / median / target),yes,1,,2,MEETS,,Average button,"average only in one press; a median line is in the menu, a target line was not found Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F11,world,Drill down a hierarchy,yes,1,,1,MEETS,,double-click a mark,"{""x"":""country"",""y"":""life_expectancy"",""color"":""region""} filters 1 menus open 0 Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F12,world,"Quick table calculation (percent of total, running total)",yes,2,,3,MEETS,,right-click canvas > pick Show as percent of the total,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F13,world,"Make a group, set or bins from a field",yes,2,,2,MEETS,,right-click field > pick Group Region’s values…,"From Use mode Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,F14,world,Make a parameter the reader can change,yes,2,,3,MEETS,,right-click canvas > pick New parameter…,"From Use mode Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D01,world,Add a new sheet or page,yes,1,,1,MEETS,,+ tab,"every sheet shows on one page at once, as dashboard tiles Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D02,world,Duplicate a sheet or page,yes,1,,2,MEETS,,(2 sheets open) > + tab,"the + tab copies the sheet being edited Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D03,world,Cross-filter between tiles of a dashboard,yes,1,,1,MEETS,,(2 sheets open) > click a mark,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D04,world,See a mark's values on hover,yes,0,,0,MEETS,,,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,V01,world,Give the view the whole screen,yes,1,,1,MEETS,,\,"folds the panel; not true full screen Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,E01,world,Save,yes,1,,1,MEETS,,Control+s,"Saves in this browser without asking for a name Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,E02,world,Export the view's data or image,yes,2,,2,MEETS,,File menu > pick Download the numbers,"file: world-bar-numbers.csv Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,P01,mammal-tree,Reorder pieces on a drop zone by dragging,yes,1,,1,MEETS,,drag Subclass onto Family,"subclass,order,family,genus: 1st onto 3rd order,subclass,family,genus; 4th onto 1st subclass,genus,order,family; 3rd onto 2nd subclass,family,order,genus Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,P02,world,Tell dimensions from measures at a glance,yes,0,,0,MEETS,,,"Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,S01,world,Hundreds of fields from several sources in one workspace,yes,0,,0,MEETS,,,"A 301-column file lists all 301 fields in about 0.4 s. Two such files are open together and browsed one at a time, as the floor says of Tableau, so counted as met. Search covers only the dataset you are on Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,S02,world,Switch which source or layer you are browsing,yes,2,,1,DEEPER,,click the dataset name > pick from the list,"visible at rest after the menu shows: true; 17 in the list; switched to energy Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D13,world,Export the dashboard to PDF,yes,2,,2,MEETS,,(two sheets open) > File menu > pick Print or save as PDF,"Printed from a visible Chrome through its own Save as PDF, landscape Letter: 1 or 2 sheets 1 page, 3 sheets 2 pages, 6 sheets 3 pages. No chart is cut. Page counts from the headless print; the visible print was not repeated Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D14,world,Export the dashboard as images,yes,2,,2,MEETS,,(3 sheets open) > File menu > pick Image of the whole dashboard \(PNG,"Every chart is there, motion on. Labels, average and trend lines and clusters are there too. On the clusters slide the colour key still names the regions Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D15,world,Print the dashboard,yes,1,,1,MEETS,,(two sheets open) > Ctrl+P,"Same print page as D13 Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D10,world,"Present the dashboard one view at a time, full screen",yes,1,,1,MEETS,,(3 sheets open) > Present on the dashboard bar,"full screen true; 3 of 3, ArrowRight 3 of 3, ArrowLeft 2 of 3, ArrowLeft 1 of 3; Esc leaves: true Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,N03,world,Rename a field where it sits,yes,2,,1,DEEPER,,right-click field > pick Rename Region…,"From Use mode Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,N04,world,Hide a field from the list,yes,2,,2,MEETS,,right-click field > pick Hide Income per person,"From Use mode Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D11,world,Make one chart big for a projector,yes,1,,1,MEETS,,(3 sheets open) > Maximize on the tile,"100% of the width Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D12,world,Export the dashboard to PowerPoint,yes,2,,2,MEETS,,(3 sheets open) > File menu > pick PowerPoint,"Opens in PowerPoint 16.0.20625 with no repair message and every chart is there, motion on. Labels, average and trend lines and clusters are there too. On the clusters slide the colour key still names the regions Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D16,world,Move or reorder a tile on the dashboard,yes,1,,1,MEETS,,(3 sheets open) > drag tile by its grip onto another,"bar,line,table became line,table,bar Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,D17,world,"Reach each mark of a dashboard chart by keyboard, and cross-filter with it",yes,2,,9,MEETS,,(2 sheets open) > ArrowRight > Enter,"counted from the first mark, as the floor does not count reaching it: arrow (moved to mark 0), Enter. 8 Tabs from the top of the page Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+suite.html,OWN,own,Open your own CSV and chart it,yes,2,,,,,Control+o > choose the file,"date:time:, store:dim:, amount:measure:$, units:measure:; line, 3 marks Suite row from round 8 (fbc9999), not rerun; floor is now the measured one"
+Power BI Desktop,T01,world,Find a field by part of its name and add it to Rows,yes,2,,,,,type life_exp in Data search > tick the field,"52 fields in five tables, not 300+"
+Power BI Desktop,T02,grand bend,"Build, then swap the category",yes,5,,,,,tick days > tick level > drag month to Legend > drag category onto level > remove level,"Documented 4. Dropping a field on a pill adds it, it does not replace it, so the swap is 2 actions"
+Power BI Desktop,T03,world,"Filter to one value, then remove the filter",yes,3,,,,,expand the region card > tick Africa > untick Africa,"Filter 2, remove 1. The chart redrew in place"
+Power BI Desktop,T04-rename,world,Rename a field,partial,2,,,,,right-click field > Rename,Menu seen. The rename box was opened by double-click (1) and F2 (1); typing the name and Enter would add 2
+Power BI Desktop,T04-hide,world,Hide a field,yes,2,,,,,right-click field > Hide,
+Power BI Desktop,T04-calc,world,Start a calculation from a field,partial,2,,,,,right-click field > New measure,Menu seen; run by keyboard
+Power BI Desktop,T04-kbd,world,"Rename, hide and calculate by keyboard only",yes,7,,,,,F2 > Shift+F10 H Enter > Shift+F10 N Enter,"Rename 1, hide 3 (H jumped to Hide, not confirmed with Enter), measure 3, with the field already focused"
+Power BI Desktop,T05,grand bend,"Make three changes, undo all three, redo one",yes,7,,,,,three changes > Ctrl+Z three times > Ctrl+Y once,Undo is greyed out after hiding a field
+Power BI Desktop,T06,world,"Give the view the whole screen, then bring the panel back",yes,2,,,,,chevron on the Data pane > chevron again,Only that pane closes: Filters and Visualizations stay
+Power BI Desktop,T07,,Build a dashboard of 6 tiles from two datasets,no,,,,,,,Not done: needs ten minutes of real work and a reviewer's verdict. I only built three small pages
+Power BI Desktop,W01,all five tables,Field list is visible at full height while you build,yes,0,0,,,,,Data pane full height at rest
+Power BI Desktop,W02,world,Hide or collapse the field pane to give the view room,yes,1,1,,,,chevron on the Data pane,
+Power BI Desktop,W03,all five tables,Drop zones sit above or beside the view and stay small,yes,0,0,,,,,Wells visible at rest
+Power BI Desktop,W04,all five tables,The whole view is on screen while you edit,yes,0,0,,,,,Whole page on screen at rest
+Power BI Desktop,W05,world,"Drag a field to a drop zone and see the result, with no other scrolling",yes,1,1,,,,drag region to X-axis,
+Power BI Desktop,W06,world,Search the field list and see it narrow as you type,yes,1,1,,,,type in the Data search,
+Power BI Desktop,W07,world,Browse fields in folders,yes,0,0,,,,,Folder shows inside its table once one exists
+Power BI Desktop,W08,world,Create a folder for fields,yes,4,3,,,,Model view > click the field > click the Display folder box > type Money and Enter,Documented 3. The folder box is a separate click
+Power BI Desktop,C01,world,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",yes,2,2,,,,right-click a field > Hide,
+Power BI Desktop,C02,world,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",yes,2,2,,,,arrow on the pill > Average,
+Power BI Desktop,C03,world,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",yes,2,2,,,,right-click a bar > Exclude,
+Power BI Desktop,C04,world,Add a field to the view without dragging,yes,1,1,,,,tick the field,A chart appears by itself
+Power BI Desktop,C05,world,See the rows behind the view,yes,2,2,,,,visual ... > Show as a table,"Shows the summary rows, not the source rows"
+Power BI Desktop,N01,world,Undo and redo,yes,1,1,,,,Ctrl+Z or Ctrl+Y,Not for hiding a field: undo is greyed out after it
+Power BI Desktop,N02,world,Change the chart type of the view you're on,yes,1,1,,,,click a chart type,
+Power BI Desktop,N03,world,Rename a field where it sits,yes,1,2,,,,double-click the field (F2 also works),Documented 2
+Power BI Desktop,N04,world,Hide a field from the list,yes,2,2,,,,right-click > Hide,
+Power BI Desktop,N05,world,Start a new calculation,yes,1,1,,,,Home > New measure,"Round 1 count, plus 2 by right-click"
+Power BI Desktop,F01,world,Filter the view on a field's values,yes,1,2,,,,expand the field's filter card,The card is the filter editor. Ticking one value makes it 2
+Power BI Desktop,F02,world,Put a filter control on the view for the reader,yes,2,2,,,,Slicer > tick the field,
+Power BI Desktop,F03,grand bend,Sort the view,yes,3,2,,,,visual ... > Sort by > Sort ascending,Documented 2
+Power BI Desktop,F04,world,Change a measure's aggregation,yes,2,2,,,,arrow on the pill > Average,
+Power BI Desktop,F05,,Swap rows and columns,no,,-,,,,missing,No swap rows and columns command found
+Power BI Desktop,F06,world,Colour the marks by a field,yes,1,1,,,,drag decade to Legend,
+Power BI Desktop,F07,world,Show labels on the marks,yes,2,2,,,,Format pane > Data labels switch,
+Power BI Desktop,F08,world,Edit the tooltip,yes,1,1,,,,drag population to Tooltips,
+Power BI Desktop,F09,world,Format an axis or number format,yes,2,2,,,,Format pane > Y-axis,
+Power BI Desktop,F10,world,Add a reference line (average / median / target),yes,3,2,,,,Analytics pane > Average line > Add line,Documented 2
+Power BI Desktop,F11,"world, mammal tree",Drill down a hierarchy,yes,1,1,,,,level arrow in the visual's header,"Drilling into one bar is 2: drill mode, then the bar"
+Power BI Desktop,F12,world,"Quick table calculation (percent of total, running total)",yes,3,3,,,,right-click a bar > New visual calculation > Running sum,The template opens with an empty [Field] you must fill in by typing
+Power BI Desktop,F13,world,"Make a group, set or bins from a field",yes,2,2,,,,right-click > New group,
+Power BI Desktop,F14,grand bend,Make a parameter the reader can change,yes,3,2,,,,Modeling > New parameter > Numeric range,Documented 2
+Power BI Desktop,D01,grand bend,Add a new sheet or page,yes,1,1,,,,the + tab,
+Power BI Desktop,D02,world,Duplicate a sheet or page,yes,2,2,,,,right-click the page tab > Duplicate,
+Power BI Desktop,D03,world,Cross-filter between tiles of a dashboard,yes,1,1,,,,click a bar,The other chart highlighted
+Power BI Desktop,D04,world,See a mark's values on hover,yes,0,0,,,,hover,
+Power BI Desktop,V01,world,Give the view the whole screen,yes,1,1,,,,Focus mode on the visual,
+Power BI Desktop,E01,world,Save,yes,1,1,,,,Ctrl+S,
+Power BI Desktop,E02,grand bend,Export the view's data or image,yes,2,2,,,,visual ... > Export data,The save box opened; cancelled
+Power BI Desktop,P01,world,Reorder pieces on a drop zone by dragging,yes,1,1,,,,drag the pill,
+Power BI Desktop,P02,all five tables,Tell dimensions from measures at a glance,partial,0,0,,,,,"Measures carry a sum sign, but they are mixed in with the other fields, not in their own group"
+Power BI Desktop,S01,all five tables,Hundreds of fields from several sources in one workspace,partial,0,0,,,,,"Five tables listed together and collapsible. Only 52 fields loaded, not hundreds"
+Power BI Desktop,S02,grand bend,Switch which source or layer you are browsing,yes,1,1,,,,expand the table,
+Power BI Desktop,D10,,"Present the dashboard one view at a time, full screen",no,,2,,,,missing,"No full-screen command in Desktop: View has only Fit to page, Fit to width and Actual size. The documented one is in the Power BI service, which needs a sign-in"
+Power BI Desktop,D11,world,Make one chart big for a projector,yes,1,1,,,,Focus mode on the visual,
+Power BI Desktop,D12,,Export the dashboard to PowerPoint,no,,3,,,,missing,"Desktop's Export page lists only Power BI template and PDF. PowerPoint is in the service, which needs a sign-in"
+Power BI Desktop,D13,world,Export the dashboard to PDF,yes,3,3,,,,File > Export > Export to PDF,"PDF written, 56 KB, opened in the browser"
+Power BI Desktop,D14,world,Export the dashboard as images,partial,3,3,,,,right-click a bar > Copy > Copy visual,"Menu seen, not run, so as not to overwrite the clipboard. One visual at a time; no image file export found"
+Power BI Desktop,D15,,Print the dashboard,no,,2,,,,missing,"No Print on Desktop's File menu. It is in the service, which needs a sign-in"
+Power BI Desktop,D16,world,Move or reorder a tile on the dashboard,yes,1,1,,,,drag the visual by its body,A first drag at the top edge resized it instead
+Power BI Desktop,D17,world,"Reach each mark of a dashboard chart by keyboard, and cross-filter with it",yes,9,2,,,,Tab > Ctrl+Right > Tab 5 times > Enter > Enter,Documented 2. Every axis label is a tab stop before the categories. Cross-filtering worked
+Tableau Desktop 2026.3,T01,wide (301 columns),Find a field by part of its name and add it to Rows,yes,2,,,,,type 287 in the field search > drag it to Rows,"One source of 301 fields, three more loaded"
+Tableau Desktop 2026.3,T02,world,"Build, then swap the category",yes,4,,,,,drag Region to Columns > double-click Life Expectancy > drag Decade to Color > drop Income Band on Region,"The double-click gave a text table, not bars. Dropping on a pill replaces it"
+Tableau Desktop 2026.3,T02,gb-attendance,"Build, then swap the category",yes,4,,,,,drag Level to Columns > drag Days to Rows > drag Month to Color > drop Category on Level,
+Tableau Desktop 2026.3,T03,world,"Filter to one value, then remove the filter",yes,5,,,,,drag Region to Filters > None > tick Africa > OK > drag the pill off,Every value starts ticked
+Tableau Desktop 2026.3,T03b,world,Filter to one value from a mark,yes,2,,,,,right-click a column header > Keep Only,
+Tableau Desktop 2026.3,T04-rename,world,Rename a field,partial,2,,,,,right-click field > Rename,Menu seen. The rename box was opened with F2 instead; typing the name and Enter would add 2
+Tableau Desktop 2026.3,T04-hide,world,Hide a field,partial,2,,,,,right-click field > Hide,Menu seen; hide was run by keyboard. Greyed out while the field is in use
+Tableau Desktop 2026.3,T04-calc,world,Start a calculation from a field,partial,3,,,,,right-click field > Create > Calculated Field,Menu seen; the editor was opened by keyboard
+Tableau Desktop 2026.3,T04-kbd,world,"Rename, hide and calculate by keyboard only",yes,10,,,,,F2 > Shift+F10 then Down five times and Enter > Alt+A then C,"Rename 1, hide 7, calculation 2, with the field already selected. Letter keys do nothing in the field menu"
+Tableau Desktop 2026.3,T05,world,"Make three changes, undo all three, redo one",yes,7,,,,,three changes > Ctrl+Z three times > Ctrl+Y once,Undo also brings back a hidden field
+Tableau Desktop 2026.3,T06,world,"Give the view the whole screen, then bring the panel back",yes,2,,,,,arrow on the side bar > arrow again,
+Tableau Desktop 2026.3,T07,,Build a dashboard of 6 tiles from two datasets,no,,,,,,,Not done: it needs ten minutes of real work on 6+ tiles and a reviewer's verdict. I built three tiles from two sources
+Tableau Desktop 2026.3,W01,wide (301 columns),Field list is visible at full height while you build,yes,0,0,,,,,
+Tableau Desktop 2026.3,W02,world,Hide or collapse the field pane to give the view room,yes,1,1,,,,arrow on the side bar,
+Tableau Desktop 2026.3,W03,all four sources,Drop zones sit above or beside the view and stay small,yes,0,0,,,,,
+Tableau Desktop 2026.3,W04,world,The whole view is on screen while you edit,yes,0,0,,,,,
+Tableau Desktop 2026.3,W05,world,"Drag a field to a drop zone and see the result, with no other scrolling",yes,1,1,,,,drag Region to Columns,
+Tableau Desktop 2026.3,W06,wide (301 columns),Search the field list and see it narrow as you type,yes,1,2,,,,type in the field search,"The search box is always showing, so there is no magnifier click"
+Tableau Desktop 2026.3,W07,world,Browse fields in folders,yes,0,0,,,,,Once the list is grouped by folder
+Tableau Desktop 2026.3,W08,world,Create a folder for fields,yes,3,3,,,,right-click field > Folders > Create Folder,6 the first time: Folders is greyed out until you pick Group by > Folder
+Tableau Desktop 2026.3,C01,world,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",yes,2,2,,,,right-click field > Show Filter,
+Tableau Desktop 2026.3,C02,world,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",partial,2,2,,,,right-click pill > pick a command,"Menu seen. The commands I ran from it sit in submenus, so they took 3"
+Tableau Desktop 2026.3,C03,world,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",yes,2,2,,,,right-click mark > Exclude,
+Tableau Desktop 2026.3,C04,world,Add a field to the view without dragging,yes,1,1,,,,double-click the field,
+Tableau Desktop 2026.3,C05,world,See the rows behind the view,yes,2,2,,,,right-click mark > View Data,"Opens on the summary; the source rows are one more click, Full Data"
+Tableau Desktop 2026.3,N01,world,Undo and redo,yes,1,1,,,,Ctrl+Z or Ctrl+Y,
+Tableau Desktop 2026.3,N02,world,Change the chart type of the view you're on,partial,2,2,,,,mark type list > pick one,"List opened, type not picked"
+Tableau Desktop 2026.3,N03,world,Rename a field where it sits,partial,2,2,,,,right-click field > Rename,"Menu seen. Clicking the field and pressing F2 is also 2, and was run"
+Tableau Desktop 2026.3,N04,world,Hide a field from the list,partial,2,2,,,,right-click field > Hide,Menu seen; run by keyboard
+Tableau Desktop 2026.3,N05,world,Start a new calculation,yes,2,2,,,,Analysis menu > Create Calculated Field,Run as Alt+A then C
+Tableau Desktop 2026.3,F01,world,Filter the view on a field's values,yes,1,2,,,,drag Region to Filters,"The filter box is open after 1. Seeing one value takes 4 that way, or 2 with Keep Only"
+Tableau Desktop 2026.3,F02,world,Put a filter control on the view for the reader,yes,2,2,,,,right-click field > Show Filter,
+Tableau Desktop 2026.3,F03,world,Sort the view,yes,1,1,,,,Sort button,
+Tableau Desktop 2026.3,F04,world,Change a measure's aggregation,yes,3,3,,,,right-click pill > Measure > Average,
+Tableau Desktop 2026.3,F05,world,Swap rows and columns,yes,1,1,,,,Swap button,
+Tableau Desktop 2026.3,F06,world,Colour the marks by a field,yes,1,1,,,,drag Decade to Color,
+Tableau Desktop 2026.3,F07,world,Show labels on the marks,yes,1,1,,,,Labels button,
+Tableau Desktop 2026.3,F08,world,Edit the tooltip,yes,1,1,,,,drag Population to Tooltip,
+Tableau Desktop 2026.3,F09,world,Format an axis or number format,yes,1,2,,,,double-click the axis,The Edit Axis box opened
+Tableau Desktop 2026.3,F10,world,Add a reference line (average / median / target),yes,2,1,,,,Analytics tab > double-click Average Line,
+Tableau Desktop 2026.3,F11,mammal-tree,Drill down a hierarchy,yes,1,1,,,,+ on the pill,"After making the Order and Family hierarchy, which is a drag and an OK"
+Tableau Desktop 2026.3,F12,world,"Quick table calculation (percent of total, running total)",yes,3,3,,,,right-click pill > Quick Table Calculation > Running Total,"Applied at once, nothing to type"
+Tableau Desktop 2026.3,F13,world,"Make a group, set or bins from a field",yes,3,3,,,,right-click field > Create > Group,
+Tableau Desktop 2026.3,F14,world,Make a parameter the reader can change,yes,3,3,,,,right-click field > Create > Parameter,
+Tableau Desktop 2026.3,D01,mammal-tree,Add a new sheet or page,yes,1,1,,,,new sheet button,
+Tableau Desktop 2026.3,D02,world,Duplicate a sheet or page,yes,2,2,,,,right-click the tab > Duplicate,
+Tableau Desktop 2026.3,D03,world,Cross-filter between tiles of a dashboard,yes,3,2,,,,select the tile > Use as Filter > click a bar,The first two are a one-off; after that it is 1
+Tableau Desktop 2026.3,D04,world,See a mark's values on hover,yes,0,0,,,,hover,
+Tableau Desktop 2026.3,V01,world,Give the view the whole screen,yes,1,1,,,,F7,
+Tableau Desktop 2026.3,E01,world,Save,yes,1,1,,,,Ctrl+S,The save box opened; cancelled
+Tableau Desktop 2026.3,E02,world,Export the view's data or image,partial,3,3,,,,Worksheet > Export > Data or Image,"Menu seen, not run"
+Tableau Desktop 2026.3,P01,mammal-tree,Reorder pieces on a drop zone by dragging,yes,1,1,,,,drag Family in front of Order,
+Tableau Desktop 2026.3,P02,all four sources,Tell dimensions from measures at a glance,yes,0,0,,,,,A line separates dimensions from measures
+Tableau Desktop 2026.3,S01,all four sources,Hundreds of fields from several sources in one workspace,yes,0,0,,,,,"Four sources listed, one browsed at a time"
+Tableau Desktop 2026.3,S02,world,Switch which source or layer you are browsing,yes,1,1,,,,click the source,"The search text stays after the switch, so the new source can look empty"
+Tableau Desktop 2026.3,D10,"world, gb-attendance","Present the dashboard one view at a time, full screen",yes,1,1,,,,F7,"Run on the dashboard. I did not build a story, which is what steps one view at a time"
+Tableau Desktop 2026.3,D11,world,Make one chart big for a projector,yes,2,2,,,,click the sheet's tab > F7,
+Tableau Desktop 2026.3,D12,"world, gb-attendance",Export the dashboard to PowerPoint,yes,2,2,,,,File > Export As PowerPoint,"Box opened, not exported"
+Tableau Desktop 2026.3,D13,"world, gb-attendance",Export the dashboard to PDF,yes,2,2,,,,File > Print to PDF,"Box opened, not exported"
+Tableau Desktop 2026.3,D14,"world, gb-attendance",Export the dashboard as images,yes,2,2,,,,Dashboard > Export Image,Save box opened; cancelled
+Tableau Desktop 2026.3,D15,"world, gb-attendance",Print the dashboard,yes,1,1,,,,Ctrl+P,Print box opened; cancelled
+Tableau Desktop 2026.3,D16,"world, gb-attendance",Move or reorder a tile on the dashboard,yes,1,1,,,,drag the tile by its grip,The grip shows only once the tile is selected
+Tableau Desktop 2026.3,D17,"world, gb-attendance","Reach each mark of a dashboard chart by keyboard, and cross-filter with it",no,,2,,,not found,Tab twice > Right > Enter,"Tab and the arrow keys never reached a mark, in the editor or in presentation mode. The documented route may only work in published views, which need a server"

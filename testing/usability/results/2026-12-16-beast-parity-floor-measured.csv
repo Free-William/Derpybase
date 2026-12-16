@@ -1,0 +1,52 @@
+id,feature,tableau_documented,tableau_measured,powerbi_documented,powerbi_measured,floor_documented,floor_measured,suite_r8,vs_measured_floor
+W01,Field list is visible at full height while you build,0,0,0,0,0,0,0,MEETS
+W02,Hide or collapse the field pane to give the view room,1,1,1,1,1,1,1,MEETS
+W03,Drop zones sit above or beside the view and stay small,0,0,0,0,0,0,0,MEETS
+W04,The whole view is on screen while you edit,0,0,0,0,0,0,0,MEETS
+W05,"Drag a field to a drop zone and see the result, with no other scrolling",1,1,1,1,1,1,1,MEETS
+W06,Search the field list and see it narrow as you type,2,1,1,1,1,1,1,MEETS
+W07,Browse fields in folders,0,0,0,0,0,0,0,MEETS
+W08,Create a folder for fields,3,3,3,4,3,3,3,MEETS
+C01,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",2,2,2,2,2,2,2,MEETS
+C02,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",2,2,2,2,2,2,2,MEETS
+C03,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",2,2,2,2,2,2,2,MEETS
+C04,Add a field to the view without dragging,1,1,1,1,1,1,1,MEETS
+C05,See the rows behind the view,2,2,2,2,2,2,2,MEETS
+N01,Undo and redo,1,1,1,1,1,1,1,MEETS
+N02,Change the chart type of the view you're on,2,2,1,1,1,1,1,MEETS
+N03,Rename a field where it sits,2,2,2,1,2,1,2,DEEPER
+N04,Hide a field from the list,2,2,2,2,2,2,2,MEETS
+N05,Start a new calculation,2,2,1,1,1,1,1,MEETS
+F01,Filter the view on a field's values,2,1,2,1,2,1,2,DEEPER
+F02,Put a filter control on the view for the reader,2,2,2,2,2,2,2,MEETS
+F03,Sort the view,1,1,2,3,1,1,1,MEETS
+F04,Change a measure's aggregation,3,3,2,2,2,2,2,MEETS
+F05,Swap rows and columns,1,1,-,missing,1,1,1,MEETS
+F06,Colour the marks by a field,1,1,1,1,1,1,1,MEETS
+F07,Show labels on the marks,1,1,2,2,1,1,1,MEETS
+F08,Edit the tooltip,1,1,1,1,1,1,1,MEETS
+F09,Format an axis or number format,2,1,2,2,2,1,2,DEEPER
+F10,Add a reference line (average / median / target),1,2,2,3,1,2,1,MEETS
+F11,Drill down a hierarchy,1,1,1,1,1,1,1,MEETS
+F12,"Quick table calculation (percent of total, running total)",3,3,3,3,3,3,2,MEETS
+F13,"Make a group, set or bins from a field",3,3,2,2,2,2,2,MEETS
+F14,Make a parameter the reader can change,3,3,2,3,2,3,2,MEETS
+D01,Add a new sheet or page,1,1,1,1,1,1,1,MEETS
+D02,Duplicate a sheet or page,2,2,2,2,2,2,1,MEETS
+D03,Cross-filter between tiles of a dashboard,2,3,1,1,1,1,1,MEETS
+D04,See a mark's values on hover,0,0,0,0,0,0,0,MEETS
+V01,Give the view the whole screen,1,1,1,1,1,1,1,MEETS
+E01,Save,1,1,1,1,1,1,1,MEETS
+E02,Export the view's data or image,3,3,2,2,2,2,2,MEETS
+P01,Reorder pieces on a drop zone by dragging,1,1,1,1,1,1,1,MEETS
+P02,Tell dimensions from measures at a glance,0,0,0,0,0,0,0,MEETS
+S01,Hundreds of fields from several sources in one workspace,0,0,0,0,0,0,0,MEETS
+S02,Switch which source or layer you are browsing,1,1,1,1,1,1,2,DEEPER
+D10,"Present the dashboard one view at a time, full screen",1,1,2,missing,1,1,1,MEETS
+D11,Make one chart big for a projector,2,2,1,1,1,1,1,MEETS
+D12,Export the dashboard to PowerPoint,2,2,3,missing,2,2,2,MEETS
+D13,Export the dashboard to PDF,2,2,3,3,2,2,2,MEETS
+D14,Export the dashboard as images,2,2,3,3,2,2,2,MEETS
+D15,Print the dashboard,1,1,2,missing,1,1,1,MEETS
+D16,Move or reorder a tile on the dashboard,1,1,1,1,1,1,1,MEETS
+D17,"Reach each mark of a dashboard chart by keyboard, and cross-filter with it",2,missing,2,9,2,9,2,MEETS

@@ -194,8 +194,8 @@
       var fr = FN[n.fn];
       if (!fr || fr.level === 'syntax') { var s2 = near(n.fn, Object.keys(FN)); throw oops(n.at, 'There is no function called ' + n.fn + (s2 ? '. Did you mean ' + s2 + '?' : '')); }
       if (n.args.length < +fr.min || n.args.length > +fr.max) throw oops(n.at, n.fn + ' takes ' + (fr.min === fr.max ? fr.min : fr.min + ' or ' + fr.max) + ' value' + (fr.max === '1' ? '' : 's') + ', like ' + fr.sig + ', but got ' + n.args.length);
-      if (n.fn === 'RELATED') {
-        if (n.args.some(function (a) { return a.t !== 'str'; })) throw oops(n.at, 'RELATED needs the table and the field as text in quotes, like ' + fr.example);
+      if (n.fn === 'RELATED' || n.fn === 'RELATEDATTR') {
+        if (n.args.some(function (a) { return a.t !== 'str'; })) throw oops(n.at, n.fn + ' needs the table and the field as text in quotes, like ' + fr.example);
         var ways = pathTo(d, n.args[0].v), cx = ctxOn(srcOf(d));
         if (!ways.length) throw oops(n.at, 'There is no relationship from this table to “' + n.args[0].v + '”' + (cx ? ' in the context ' + cx.label + ' (pick another context in the Source tab)' : '') + '. Related tables: ' + (related(d).map(function (r) { return r.left === d ? r.right : r.left; }).join(', ') || 'none'));
         if (ways.length > 1) throw oops(n.at, 'There are ' + ways.length + ' ways from this table to “' + n.args[0].v + '” (' + ways.map(function (w) { return w.map(function (r) { return r.id; }).join(' then '); }).join('; or ') + '): the relationships form a loop. Pick a context in the Source tab: ' + contexts(srcOf(d)).map(function (c) { return c.label; }).join(', '));
@@ -301,7 +301,7 @@
       case 'lod': return lod(n, r, x);
       case 'call':
         if (n.lv === 'agg' && AGG[n.fn] && !(n.args.length === 2)) return AGG[n.fn]((G || [r]).map(function (rr) { return ev(n.args[0], rr, x); }));
-        if (n.fn === 'RELATED') return relatedValue(x, n.args[0].v, n.args[1].v, r);
+        if (n.fn === 'RELATED' || n.fn === 'RELATEDATTR') return relatedValue(x, n.args[0].v, n.args[1].v, r, n.fn === 'RELATEDATTR');
         var args = n.args.map(function (k) { return ev(k, r, x, G); });
         if (NULLOK[n.fn]) return NULLOK[n.fn].apply(null, args);
         if (args.some(function (v) { return v == null; })) return null;
@@ -320,20 +320,28 @@
   /* RELATED: the other table added up to the relationship's keys (with that field's own aggregation), then matched: no fan-out */
   function keysOf(rel, d) { var ks = rel.keys.split(';').map(function (k) { return k.split('='); }); return rel.left === d ? { mine: ks.map(function (k) { return k[0]; }), theirs: ks.map(function (k) { return k[1]; }) } : { mine: ks.map(function (k) { return k[1]; }), theirs: ks.map(function (k) { return k[0]; }) }; }
   function baseRows(d) { return LAST[d] ? LAST[d].raw : BASE[d] || S.D[d]; }
-  function relatedValue(x, table, field, r) {
-    var key = 'rel:' + table + ':' + field, c = x.lod[key];
+  // A missing or conflicting value stays unknown at both steps of a relationship.
+  function agreed(values) {
+    return values.length && values.every(function (v) { return v === values[0]; }) ? values[0] : null;
+  }
+  function relatedValue(x, table, field, r, attribute) {
+    var key = (attribute ? 'relattr:' : 'rel:') + table + ':' + field, c = x.lod[key];
     if (!c) {
-      var way = pathTo(x.d, table)[0] || [], rel = way[way.length - 1], fd = S.fieldOf(table, field) || {}, fn = aggFn(fd.agg) || AGG.SUM, g = {};
+      var way = pathTo(x.d, table)[0] || [], rel = way[way.length - 1], fd = S.fieldOf(table, field) || {}, fn = attribute ? agreed : aggFn(fd.agg) || AGG.SUM, g = Object.create(null);
       if (way.length === 2) {   /* two steps: the far table added up to the far keys, carried to the middle table's keys, each far key counted once */
-        var mid = way[0].left === x.d ? way[0].right : way[0].left, kf = keysOf(rel, mid), kn = keysOf(way[0], x.d), far = {}, near = {};
+        var mid = way[0].left === x.d ? way[0].right : way[0].left, kf = keysOf(rel, mid), kn = keysOf(way[0], x.d), far = Object.create(null), near = Object.create(null);
         baseRows(table).forEach(function (rr) { var kk = kf.theirs.map(function (t) { return rr[t]; }).join('\u0001'); (g[kk] = g[kk] || []).push(rr[field]); });
         Object.keys(g).forEach(function (kk) { far[kk] = fn(g[kk].map(nz)); });
-        baseRows(mid).forEach(function (mr) { var a = kn.theirs.map(function (t) { return mr[t]; }).join('\u0001'), b = kf.mine.map(function (t) { return mr[t]; }).join('\u0001'); if (!(b in far)) return; (near[a] = near[a] || {})[b] = far[b]; });
-        c = { k: { mine: kn.mine }, v: {} }; Object.keys(near).forEach(function (a) { c.v[a] = fn(Object.keys(near[a]).map(function (b) { return near[a][b]; })); }); x.lod[key] = c;
+        baseRows(mid).forEach(function (mr) {
+          var a = kn.theirs.map(function (t) { return mr[t]; }).join('\u0001'), b = kf.mine.map(function (t) { return mr[t]; }).join('\u0001');
+          if (!(b in far) && !attribute) return;
+          (near[a] = near[a] || Object.create(null))[b] = b in far ? far[b] : null;
+        });
+        c = { k: { mine: kn.mine }, v: Object.create(null) }; Object.keys(near).forEach(function (a) { c.v[a] = fn(Object.keys(near[a]).map(function (b) { return near[a][b]; })); }); x.lod[key] = c;
       } else {
       var k = keysOf(rel, x.d);
       baseRows(table).forEach(function (rr) { var kk = k.theirs.map(function (t) { return rr[t]; }).join('\u0001'); (g[kk] = g[kk] || []).push(rr[field]); });
-      c = { k: k, v: {} }; Object.keys(g).forEach(function (kk) { c.v[kk] = fn(g[kk].map(nz)); }); x.lod[key] = c;
+      c = { k: k, v: Object.create(null) }; Object.keys(g).forEach(function (kk) { c.v[kk] = fn(g[kk].map(nz)); }); x.lod[key] = c;
       }
     }
     var v = c.v[c.k.mine.map(function (m) { return r[m]; }).join('\u0001')]; return v === undefined ? null : v;
@@ -738,7 +746,7 @@
       (function walk(f, ul) {
         var x = fld(f), li = h('li', null, null, ul); h('b', null, F.label(x), li);
         if (x.certified === '1') h('span', 'scert', '✓ certified' + (x.owner ? ' by ' + x.owner : ''), li);
-        if (x.sem) { h('span', null, ' · ' + x.sem + ': ' + (x.expr ? shown(x.expr) : x.source_field), li); if (seen[f]) return; seen[f] = 1; var sub = h('ul', null, null, li); x.node.deps.forEach(function (dd) { walk(dd, sub); }); if (/RELATED/.test(x.expr || '')) { var m = /RELATED\("([^"]+)",\s*"([^"]+)"\)/.exec(x.expr); if (m) h('li', null, 'From ' + title(m[1]) + ', field ' + m[2] + ', matched on the relationship', sub); } }
+        if (x.sem) { h('span', null, ' · ' + x.sem + ': ' + (x.expr ? shown(x.expr) : x.source_field), li); if (seen[f]) return; seen[f] = 1; var sub = h('ul', null, null, li); x.node.deps.forEach(function (dd) { walk(dd, sub); }); if (/RELATED/.test(x.expr || '')) { var m = /RELATED(?:ATTR)?\("([^"]+)",\s*"([^"]+)"\)/.exec(x.expr); if (m) h('li', null, 'From ' + title(m[1]) + ', field ' + m[2] + ', matched on the relationship', sub); } }
         else h('span', null, ' ← ' + (x.source_field || f) + ' in ' + ((S.byId('datasets', d) || {}).credit || d) + (x.synthetic === '1' ? ' (synthetic)' : ''), li);
       })(c.field, h('ul', 'strace', null, cc));
       UI.next(cc, [['What uses it?', function () { DO.uses(c); }]]);

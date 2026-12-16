@@ -54,3 +54,4 @@ INCLUDE,Syntax,syntax,,,{ INCLUDE [field] : SUM([value]) },"A total at the view'
 EXCLUDE,Syntax,syntax,,,{ EXCLUDE [field] : SUM([value]) },"A total at the view's level without the field you name","{ EXCLUDE [region] : SUM([population]) }"
 USER,Security,row,1,1,USER(attribute),"The signed-in person's value for that attribute, from their row in rows/users.csv (row-level security per user)","USER(""region"")"
 USERNAME,Security,row,0,0,USERNAME(),"The signed-in person (rows/users.csv), owner when nobody has signed in",USERNAME()
+RELATEDATTR,Model,row,2,2,"RELATEDATTR(""table"", ""field"")","Return one value per relationship key only when all matches agree. Missing or conflicting values give a blank.","RELATEDATTR(""gb-attendance"", ""level"")"

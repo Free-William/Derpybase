@@ -1,0 +1,165 @@
+program,scope,step,name,word,args
+week level,calendar,1,answer,week of,day
+month level,calendar,1,answer,month of,day
+quarter level,calendar,1,answer,quarter of,day
+year level,calendar,1,answer,year of,day
+days in each month,calendar,1,days,days from,from|to
+days in each month,calendar,2,days by month,group,days|month of
+days in each month,calendar,3,answer,count each,days by month
+counts as cover,healthcare,1,answer,always,it
+counts as cover,healthcare/east calder/eligibility,1,status,field,it|@status field
+counts as cover,healthcare/east calder/eligibility,2,on hold,is,status|@on hold mark
+counts as cover,healthcare/east calder/eligibility,3,answer,not,on hold
+first covered day,healthcare,1,start text,field,it|@start field
+first covered day,healthcare,2,answer,read date,start text|@date form
+last covered day,healthcare,1,end text,field,it|@end field
+last covered day,healthcare,2,open,is one of,end text|@open ends
+last covered day,healthcare,3,end day,read date,end text|@date form
+last covered day,healthcare,4,answer,either,open|@window end|end day
+last covered day,healthcare/heronwood/eligibility,1,end text,field,it|@end field
+last covered day,healthcare/heronwood/eligibility,2,open,is one of,end text|@open ends
+last covered day,healthcare/heronwood/eligibility,3,first day not covered,read date,end text|@date form
+last covered day,healthcare/heronwood/eligibility,4,end day,day before,first day not covered
+last covered day,healthcare/heronwood/eligibility,5,answer,either,open|@window end|end day
+covered days of,healthcare,1,first day,first covered day,it
+covered days of,healthcare,2,last day,last covered day,it
+covered days of,healthcare,3,start,later of,first day|@window start
+covered days of,healthcare,4,end,earlier of,last day|@window end
+covered days of,healthcare,5,answer,days from,start|end
+middle is covered,healthcare,1,middle,day of month,it|@middle day
+middle is covered,healthcare,2,answer,is one of,middle|covered days
+member months,healthcare,1,cover rows,keep,rows|counts as cover
+member months,healthcare,2,day lists,each,cover rows|covered days of
+member months,healthcare,3,covered days,put together,day lists
+member months,healthcare,4,days by month,group,covered days|month of
+member months,healthcare,5,months touched,keys of,days by month
+member months,healthcare,6,middle months,keep,months touched|middle is covered
+member months,healthcare,7,days per month,count each,days by month
+line days and money,healthcare,1,from text,field,line|@from field
+line days and money,healthcare,2,to text,field,line|@to field
+line days and money,healthcare,3,amount text,field,line|@amount field
+line days and money,healthcare,4,from,read date,from text|@date form
+line days and money,healthcare,5,to,read date,to text|@date form
+line days and money,healthcare,6,amount,read cents,amount text
+line days and money,healthcare,7,days per month,days in each month,from|to
+stay money by month,healthcare,1,parts,line days and money,line
+stay money by month,healthcare,2,amount,field,"parts|""amount"""
+stay money by month,healthcare,3,days per month,field,"parts|""days per month"""
+stay money by month,healthcare,4,shared,share out,amount|days per month
+stay money by month,healthcare,5,to,field,"parts|""to"""
+stay money by month,healthcare,6,from,field,"parts|""from"""
+stay money by month,healthcare,7,backwards,is before,to|from
+stay money by month,healthcare,8,answer,held when,"backwards|shared|""last day before first day"""
+stay money to first month,healthcare,1,parts,line days and money,line
+stay money to first month,healthcare,2,amount,field,"parts|""amount"""
+stay money to first month,healthcare,3,days per month,field,"parts|""days per month"""
+stay money to first month,healthcare,4,answer,first group,days per month|amount
+stay money to last month,healthcare,1,parts,line days and money,line
+stay money to last month,healthcare,2,amount,field,"parts|""amount"""
+stay money to last month,healthcare,3,days per month,field,"parts|""days per month"""
+stay money to last month,healthcare,4,answer,last group,days per month|amount
+buy boxes,business/food pantry,1,money,field,"state|""money"""
+buy boxes,business/food pantry,2,boxes,field,"state|""boxes"""
+buy boxes,business/food pantry,3,money left,minus,money|@box price
+buy boxes,business/food pantry,4,more boxes,plus,boxes|@boxes per buy
+buy boxes,business/food pantry,5,paid,with,"state|""money""|money left"
+buy boxes,business/food pantry,6,answer,with,"paid|""boxes""|more boxes"
+can buy boxes,business/food pantry,1,money,field,"state|""money"""
+can buy boxes,business/food pantry,2,answer,at least,money|@box price
+open another hour,business/food pantry,1,helpers,field,"state|""helpers"""
+open another hour,business/food pantry,2,hours,field,"state|""hours"""
+open another hour,business/food pantry,3,helpers left,minus,helpers|@helpers per hour
+open another hour,business/food pantry,4,more hours,plus,hours|1
+open another hour,business/food pantry,5,busy,with,"state|""helpers""|helpers left"
+open another hour,business/food pantry,6,answer,with,"busy|""hours""|more hours"
+can open another hour,business/food pantry,1,helpers,field,"state|""helpers"""
+can open another hour,business/food pantry,2,answer,at least,helpers|@helpers per hour
+run a box drive,business/food pantry,1,helpers,field,"state|""helpers"""
+run a box drive,business/food pantry,2,boxes,field,"state|""boxes"""
+run a box drive,business/food pantry,3,helpers left,minus,helpers|@helpers per drive
+run a box drive,business/food pantry,4,more boxes,plus,boxes|@boxes per drive
+run a box drive,business/food pantry,5,busy,with,"state|""helpers""|helpers left"
+run a box drive,business/food pantry,6,answer,with,"busy|""boxes""|more boxes"
+can run a box drive,business/food pantry,1,helpers,field,"state|""helpers"""
+can run a box drive,business/food pantry,2,answer,at least,helpers|@helpers per drive
+families served,business/food pantry,1,boxes,field,"state|""boxes"""
+families served,business/food pantry,2,hours,field,"state|""hours"""
+families served,business/food pantry,3,room,times,hours|@families per hour
+families served,business/food pantry,4,answer,smaller of,boxes|room
+every family served,business/food pantry,1,served,families served,state
+every family served,business/food pantry,2,answer,at least,served|@families waiting
+money spent,business/food pantry,1,money,field,"state|""money"""
+money spent,business/food pantry,2,answer,minus,@start money|money
+fill the big jar,games/rain jars,1,answer,with,"state|""big""|@big jar"
+empty the big jar,games/rain jars,1,answer,with,"state|""big""|0"
+fill the small jar,games/rain jars,1,answer,with,"state|""small""|@small jar"
+empty the small jar,games/rain jars,1,answer,with,"state|""small""|0"
+pour big into small,games/rain jars,1,from,field,"state|""big"""
+pour big into small,games/rain jars,2,to,field,"state|""small"""
+pour big into small,games/rain jars,3,room,minus,@small jar|to
+pour big into small,games/rain jars,4,amount,smaller of,from|room
+pour big into small,games/rain jars,5,from left,minus,from|amount
+pour big into small,games/rain jars,6,to now,plus,to|amount
+pour big into small,games/rain jars,7,poured,with,"state|""big""|from left"
+pour big into small,games/rain jars,8,answer,with,"poured|""small""|to now"
+pour small into big,games/rain jars,1,from,field,"state|""small"""
+pour small into big,games/rain jars,2,to,field,"state|""big"""
+pour small into big,games/rain jars,3,room,minus,@big jar|to
+pour small into big,games/rain jars,4,amount,smaller of,from|room
+pour small into big,games/rain jars,5,from left,minus,from|amount
+pour small into big,games/rain jars,6,to now,plus,to|amount
+pour small into big,games/rain jars,7,poured,with,"state|""small""|from left"
+pour small into big,games/rain jars,8,answer,with,"poured|""big""|to now"
+rain measured,games/rain jars,1,big,field,"state|""big"""
+rain measured,games/rain jars,2,answer,is,big|@rain wanted
+came back,healthcare/returns,1,back on,field,"visit|""back on"""
+came back,healthcare/returns,2,none,is empty,back on
+came back,healthcare/returns,3,answer,not,none
+person of,healthcare/returns,1,answer,field,"visit|""person"""
+came by ambulance,healthcare/returns/intake,1,how,field,"visit|""intake"""
+came by ambulance,healthcare/returns/intake,2,answer,is,"how|""ambulance"""
+came by ambulance,healthcare/returns/any leg,1,how,field,"visit|""intake"""
+came by ambulance,healthcare/returns/any leg,2,first leg,field,"visit|""earlier leg"""
+came by ambulance,healthcare/returns/any leg,3,at desk,is,"how|""ambulance"""
+came by ambulance,healthcare/returns/any leg,4,before,is,"first leg|""ambulance"""
+came by ambulance,healthcare/returns/any leg,5,answer,either,at desk|at desk|before
+back after ambulance,healthcare/returns,1,back,keep,visits|came back
+back after ambulance,healthcare/returns,2,by ambulance,keep,back|came by ambulance
+back after ambulance,healthcare/returns,3,people,each,by ambulance|person of
+back after ambulance,healthcare/returns,4,each person,once,people
+back after ambulance,healthcare/returns,5,answer,count,each person
+goes to,music/groovy,1,kind,field,"channel|""kind"""
+goes to,music/groovy,2,drum,is,"kind|""drum"""
+goes to,music/groovy,3,answer,either,"drum|""drums""|""master"""
+main route,music/groovy,1,name,field,"channel|""channel"""
+main route,music/groovy,2,to,goes to,channel
+main route,music/groovy,3,from row,new row,"""from""|name"
+main route,music/groovy,4,to row,with,"from row|""to""|to"
+main route,music/groovy,5,kind row,with,"to row|""kind""|""main"""
+main route,music/groovy,6,answer,with,"kind row|""amount""|""1"""
+sent to room,music/groovy,1,kind,field,"channel|""kind"""
+sent to room,music/groovy,2,answer,is one of,kind|@sent to room
+room send,music/groovy,1,name,field,"channel|""channel"""
+room send,music/groovy,2,from row,new row,"""from""|name"
+room send,music/groovy,3,to row,with,"from row|""to""|""room"""
+room send,music/groovy,4,kind row,with,"to row|""kind""|""send"""
+room send,music/groovy,5,answer,with,"kind row|""amount""|@room amount"
+drums as one thing,music/groovy,1,main routes,each,channels|main route
+drums as one thing,music/groovy,2,ringing,keep,channels|sent to room
+drums as one thing,music/groovy,3,to the room,each,ringing|room send
+drums as one thing,music/groovy,4,answer,plus,main routes|to the room
+folder for,door,1,end,ending of,file
+folder for,door,2,photo,is one of,end|@photo endings
+folder for,door,3,paper,is one of,end|@paper endings
+folder for,door,4,not a photo,either,"paper|""Paperwork""|""stay"""
+folder for,door,5,answer,either,"photo|""Photos""|not a photo"
+adds up,healthcare/east calder/claim lines,1,parts,line days and money,line
+adds up,healthcare/east calder/claim lines,2,amount,field,"parts|""amount"""
+adds up,healthcare/east calder/claim lines,3,spread,stay money by month,line
+adds up,healthcare/east calder/claim lines,4,total,total of,spread
+adds up,healthcare/east calder/claim lines,5,answer,is,total|amount
+end both ways,healthcare/heronwood/eligibility,1,end text,field,it|@end field
+end both ways,healthcare/heronwood/eligibility,2,as written,read date,end text|@date form
+end both ways,healthcare/heronwood/eligibility,3,last,last covered day,it
+end both ways,healthcare/heronwood/eligibility,4,written row,new row,"""written down""|as written"
+end both ways,healthcare/heronwood/eligibility,5,answer,with,"written row|""last day covered""|last"

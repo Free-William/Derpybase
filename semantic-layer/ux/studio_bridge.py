@@ -18,13 +18,14 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "kernel"))
 import derpybase_mini as k  # noqa: E402
 import semantic_layer as sl  # noqa: E402
 
 AT = "2025-10-06T00:00:00Z"
-TYPES = {"code": "code", "integer": "integer", "money": "decimal", "ratio": "decimal", "date": "date", "month": "text",
-         "key": "text", "": "text"}
+TYPES = type_map("studio.to.kernel")
 CARD = {"1:N": "one_to_many", "N:1": "many_to_one", "1:1": "one_to_one", "N:N": "many_to_many"}
 def additivity_code(words):
     """The planner needs a code; the draft wrote words. Keep both: the code for checks, the words for people."""
@@ -236,7 +237,8 @@ def main():
         print("  ", p)
     if problems:
         sys.exit(1)
-    json.dump(model, open("dictionary.json", "w"), indent=1)   # build_store.py now reads the store-generated model
+    with open("dictionary.json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(model, f, indent=1)   # build_store.py now reads the store-generated model
     subprocess.run([sys.executable, "build_store.py", os.path.join(HERE, "..", "..", "data", "stage-a", "inputs"), "store.json"],
                    check=True)
     subprocess.run([sys.executable, "embed.py"], check=True)

@@ -1,0 +1,6 @@
+program,scope,step,name,word,args
+safe to give,business/food pantry/food safety,1,warmth,field,"box|""warmth"""
+safe to give,business/food pantry/food safety,2,cold enough,at least,@warmest allowed|warmth
+safe to give,business/food pantry/food safety,3,days left,field,"box|""days left"""
+safe to give,business/food pantry/food safety,4,fresh,at least,days left|@days needed
+safe to give,business/food pantry/food safety,5,answer,either,cold enough|fresh|cold enough

@@ -22,12 +22,12 @@ model's plan stands in for `agentPlan` only for that one build.
 
 ## Evidence
 
-- `node byom/test_byom.js`: 89 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
-- `node byom/mutations.js`: 25 deliberate breaks, each one caught.
+- `node byom/test_byom.js`: 95 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
+- `node byom/mutations.js`: 29 deliberate breaks, each one caught.
 - `BYOM_PROVIDER=savant node byom/test_byom_live.js`: the same page, served from 127.0.0.1, against a real model server.
   Against Savant (`modules/savant/fallback/serve.py`), 3 of 5 asks built a tile, one was declined, and the pairs gate
   held PMPM by billing provider.
-- Live on BEAST with Ollama (Habitat 588): gemma3:4b built tiles for 4 of 5 asks, phi4-mini 3, llama3.2:3b 2. There were no page errors, and PMPM by provider never got through. Its three findings are in: misplaced fields are moved to their own shelf, an uninstalled model name falls to the closest installed chat model, and embedding models are hidden (`not_chat.csv`).
+- Live on BEAST with Ollama (Habitat 588): gemma3:4b built tiles for 4 of 5 asks, phi4-mini 3, llama3.2:3b 2. There were no page errors, and PMPM by provider never got through. Follow-ups in: `contract.csv` labels `rows` (categories) and `vals` (measures) with row-driven shelf aliases (`categories|dimensions`, `measures|values`), misplaced fields move to their own shelf, an empty or uninstalled local model reads `/v1/models` and skips non-chat models (`not_chat.csv`), prose with stray braces or trailing commas is recovered, empty silent plans (`tiles: []` with no `refusals`) fall back instead of leaving a blank board, and `derpy ai` / `derpy doctor` distinguish servers running with no chat models.
 - `python -m unittest installer.test_installer.LocalAI`: `derpy ai` reads these rows and looks only at loopback addresses.
 
 ## The gamer check

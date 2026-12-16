@@ -1,0 +1,39 @@
+# Reference kernel and the engines on it (blind review run 1, 2026-12-12: the kernel's own suite had no pull-request
+# check). The kernel suite runs first and in under a minute; the slower suites and the deliberate breaks follow.
+# (The row apps and the switchboard need a browser for their page checks; they keep their own runs.)
+name: kernel
+
+on:
+  pull_request:
+    paths: ["kernel/**", "project/**", ".github/workflows/kernel.yml"]
+  push:
+    branches: [master]
+    paths: ["kernel/**", "project/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kernel witness tests (fast)
+        working-directory: kernel
+        run: python test_derpybase_mini.py
+      - name: Kernel deliberate breaks (every mutation must be caught)
+        working-directory: kernel
+        run: python mutations.py
+      - name: Semantic layer
+        working-directory: kernel
+        run: python test_semantic_layer.py
+      - name: BI round trip and flex
+        working-directory: kernel
+        run: python test_bi_roundtrip.py && python test_bi_flex.py
+      - name: Project rows (briefs, leak check)
+        run: python project/test_project.py && python project/build_project.py --check

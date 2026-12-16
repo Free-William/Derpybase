@@ -5,7 +5,8 @@ members.csv (which page shows which part; a part may sit on several pages). Writ
 
 - the top-bar menu between <!-- menu:start --> and <!-- menu:end --> in README.md and every page;
 - each page's parts table between <!-- parts:start --> and <!-- parts:end -->;
-- pages/module-map.svg: the core and the five offerings as columns, every part as a row,
+- pages/diagrams/*.svg: the approach diagrams, from pages/diagrams/rows (see draw.py);
+- pages/module-map.svg: the core and the parts built on it as columns, every part as a row,
   and a line through each part that sits in more than one, so the overlap is the picture.
 
   python pages/build.py           # rewrite the blocks and the map
@@ -19,6 +20,9 @@ import posixpath
 import re
 import sys
 from html import escape
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diagrams'))
+import draw as diagrams  # noqa: E402  the approach diagrams, drawn from pages/diagrams/rows
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROWS = os.path.join(ROOT, 'pages', 'rows')
@@ -98,7 +102,7 @@ def module_map(pages, things, members):
     shared = sum(1 for t in order if len(homes[t['id']]) > 1)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
            f'aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">',
-           '<title id="t">DERPYBase: the core and five offerings, drawn from rows</title>',
+           '<title id="t">DERPYBase: the core, Mind Palace, Studio and Enterprise, drawn from rows</title>',
            f'<desc id="d">{len(order)} parts as rows, {len(cols)} columns. {shared} parts sit in more than one '
            'column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>',
            '<style>',
@@ -113,7 +117,7 @@ def module_map(pages, things, members):
            '</style>',
            f'<rect class="bg" width="{w}" height="{h}" rx="10"/>',
            f'<text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>',
-           f'<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one offering ({shared} of {len(order)}).</text>']
+           f'<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part ({shared} of {len(order)}).</text>']
     for i, c in enumerate(cols):
         x = left + cw * i + cw / 2
         out.append(f'<text class="ink" x="{x}" y="{top - 14}" font-size="12" font-weight="600" text-anchor="middle">{escape(c["label"])}</text>')
@@ -132,7 +136,7 @@ def module_map(pages, things, members):
             names = ', '.join(cols[k]['label'] for k in hs)
             out.append(f'<circle class="col {"sh" if many else "dot"}" cx="{x}" cy="{y}" r="5" '
                        f'style="animation-delay:{i * .2 + j * .015:.2f}s"><title>{escape(t["title"])}: {escape(names)}</title></circle>')
-    out.append(f'<text class="ink2" x="16" y="{h - 18}" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: parts shared across offerings.</text>')
+    out.append(f'<text class="ink2" x="16" y="{h - 18}" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: pieces shared across parts.</text>')
     out.append('</svg>')
     return '\n'.join(out) + '\n'
 
@@ -176,6 +180,7 @@ def render(root=ROOT):
     """Return {path: new text} for every generated file."""
     pages, things, members = load(root)
     files = {}
+    files.update(diagrams.tiles(root)[0])
     for p in pages:
         path = os.path.join(root, p['path'])
         with open(path, encoding='utf-8') as f:
@@ -183,14 +188,18 @@ def render(root=ROOT):
         text = replace_block(text, 'menu', menu(pages, p['path']))
         if p['kind'] != 'home':
             text = replace_block(text, 'parts', parts_table(pages, things, members, p))
+        if '<!-- map:start -->' in text:
+            base = '../' * p['path'].count('/')
+            text = replace_block(text, 'map', diagrams.tiles(root, base=base)[1])
         files[p['path']] = text
     files[MAP] = module_map(pages, things, members)
+    files.update(diagrams.render(root)[0])
     return files
 
 
 def main(argv):
     pages, things, members = load()
-    bad = problems(pages, things, members)
+    bad = problems(pages, things, members) + diagrams.render(ROOT)[1]
     files = render()
     stale = []
     for path, text in files.items():
@@ -199,6 +208,7 @@ def main(argv):
         if old != text:
             stale.append(path)
             if '--check' not in argv:
+                os.makedirs(os.path.dirname(full), exist_ok=True)
                 with open(full, 'w', encoding='utf-8', newline='\n') as f:
                     f.write(text)
     for b in bad:

@@ -1,0 +1,9 @@
+id,lever,what_the_agent_does,lives_in,status
+L1,Fragments welcome,"Takes a half-sentence as a real ask: quotes the words, says which reading it took, and starts on it instead of asking for a spec.",GET-DERPY.md habits N5 and N6,works today
+L2,A bounded try first,"Gives the idea a quick try on its own branch, a couple of levels deep, and folds in what works; what doesn't is kept as data, never as a mark against the idea.",modules/forks (decision forks); the explore-forks rule in modules/handover/rows/playbook.csv,works today
+L3,"The idea, not the person","Public history describes each idea as what it is, with its date, never who raised it, so a long shot that missed costs nobody anything.",modules/history (names and screen rows),works today
+L4,"Held, not dropped","An idea that doesn't fit now is saved with what would make it worth another look, instead of being argued down or forgotten.",modules/forks saved options; the held outcome in rows/asks.csv here,works today
+L5,Offer the long shot,"At a stop, one of the two or three next steps may be a long shot the person would probably not ask for, labelled as one, cheap to say no to.",GET-DERPY.md habit N9 (new); terrain's leap move,new
+L6,Translate for a team,"Turns a fuzzy hunch into a short brief a team could act on (the ask in their words, the reading taken, the draft, what is held), so the person never has to work out how to ask.",rows/brief.csv here,new
+L7,An idea box without names,"In a team, anyone (or their AI) drops an idea with no name on it; agents give the top ones a bounded try as bounties and report what each became.",the bounty pool (playbook P34); rows/asks.csv here,new
+L8,Show the ledger,"Counts the long shots tried and what each became, beside the rigor behind it, so the benefit is shown with receipts rather than claimed.",ASK-ANYWAY.md drawn from these rows,new

@@ -16,10 +16,13 @@ Python 3.9+, standard library only.
 """
 import json
 import os
+import sys
 
 import pipeline_bridge as pb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "pagekit"))
+import pagekit  # noqa: E402
 HERO_ROW = "BBH-000001"          # the first data row of Bluebonnet's first claim file
 EDGE = "edge:ver-BB:BB002400447#v2"
 HELD_SHOW = ("sex", "zip", "bb_line_status")
@@ -112,11 +115,8 @@ def build(conn=None, it=None, log=None):
 
 def main():
     data = build()
-    app = open(os.path.join(HERE, "tall_table_app.html"), encoding="utf-8").read()
-    assert app.count("/*DATA*/null") == 1
-    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    with open(os.path.join(HERE, "tall_table.html"), "w", encoding="utf-8") as f:
-        f.write(app.replace("/*DATA*/null", blob))
+    pagekit.write_data(os.path.join(HERE, "tall_table_app.html"), os.path.join(HERE, "tall_table.html"),
+                       data, ensure_ascii=False)
     print("wrote tall_table.html:", data["intake_rows"], "intake rows,", data["store_rows"], "store rows,",
           len(data["hero"]["cells"]), "hero cells")
     return data

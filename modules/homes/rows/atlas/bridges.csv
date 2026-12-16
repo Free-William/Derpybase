@@ -1,0 +1,9 @@
+bridge_id,from_home,to_home,kind,label,basis,active_when
+BR-01,hearth,mend,interprets,"Hearth interprets Patch (no speaker, 0 members)","interpreting.csv + voice-grid.csv (mend=open)",always
+BR-02,hearth,green,interprets,"Hearth interprets Chorus (no resident receipt yet)","interpreting.csv + voice-grid.csv (green=open)",always
+BR-03,lantern,mend,provenance,"Wren & Knotwise moved from Mend; shared provenance craft","roster.csv (wren) + companions.csv (knotwise)",always
+BR-04,orchard,workshop,workflow,"Forecasts & competing options handed to Rivet to break","workflow.csv (orchard->workshop)",always
+BR-05,workshop,lantern,workflow,"Breaking tests & receipts verified by Wick","workflow.csv (workshop->lantern)",always
+BR-06,kite,green,workflow,"Visuals, emblems & captioned sound enter the square","workflow.csv (kite->green)",always
+BR-07,hearth,kite,workflow,"Warm briefs & handoffs routed into Skye's craft","workflow.csv (hearth->kite)",always
+BR-08,lantern,orchard,workflow,"Reconciled receipts update Bramble's forecast odds","workflow.csv (lantern->orchard)",always

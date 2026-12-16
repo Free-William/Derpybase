@@ -1,0 +1,5 @@
+form,receiver,said,kind,status
+trail,sonnet,"Hand a correction trail plus a thought packet to fresh receivers, ask them to continue and branch, and score whether the branches stay in the intended territory",idea,ask Will
+trail,haiku,"Test whether corrections actually raise the rebuild score (corrected trail vs uncorrected)",idea,ask Will
+packet,sonnet,"A/B the packet with and without the correction trail to isolate the trail's value",idea,ask Will
+transcript,sonnet,"Decompose a real conversation, let a fresh model continue it, and compare its branches with what Will actually said next",idea,run as t3 (predict-the-next-turn)

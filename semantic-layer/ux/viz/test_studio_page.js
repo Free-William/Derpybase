@@ -326,6 +326,14 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     await q.evaluate(() => openDrawer(false)); await q.waitForTimeout(100);
     const shut = await look(); await q.evaluate(() => switchTab('trip')); await q.waitForTimeout(100); const shutTrip = await look();
     check('drawer closed: the wide tabs get the whole width and the steps sit in one row', shutTrip.center === 1280 && shutTrip.steps === true && shutTrip.stepW.length === 5 && shutTrip.stepW.every(w => w >= 160), shutTrip);
+    // No tab traps its content: a view taller than the screen either scrolls itself or lets the pane scroll. The
+    // journeys view clipped with overflow:hidden, so on a desktop screen most of it was out of reach (Will, 12-16).
+    for (const t of ['build', 'map', 'dash', 'flows', 'hybrids', 'studio', 'bar', 'trip', 'flow']) {
+      await q.evaluate(t => switchTab(t), t); await q.waitForTimeout(300);
+      const cut = await q.evaluate(() => [...document.querySelectorAll('.view.on, .view.on > *')].filter(e => e.scrollHeight > e.clientHeight + 2 &&
+        /^(hidden|clip)$/.test(getComputedStyle(e).overflowY)).map(e => ({id: e.id || e.className, scrollH: e.scrollHeight, clientH: e.clientHeight})));
+      check(`closed drawer at 1280x800: nothing in the ${t} tab is cut off below the fold without a way to scroll to it`, cut.length === 0, cut);
+    }
     await q.setViewportSize({width: 1100, height: 760}); await q.evaluate(() => { switchTab('build'); openDrawer(true); }); await q.waitForTimeout(500);
     const narrow = await look();
     check('drawer open at 1100: the drawer floats over the page instead of shrinking it under 560 px', narrow.center >= 560 && narrow.right >= 380 && !narrow.hscroll, narrow);

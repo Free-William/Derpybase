@@ -56,8 +56,8 @@
 .hstudio .hs-teeth{position:absolute;left:14px;width:74px;height:9px;pointer-events:none;overflow:visible}
 .hstudio .hs-piece[data-kind="meas"] .hs-teeth{bottom:-9px}
 .hstudio .hs-piece[data-kind="dim"] .hs-teeth{top:0}
-.hstudio .hs-teeth .t.need{fill:var(--hs-tab);stroke:var(--hs-tooth);stroke-width:1.4}
-.hstudio .hs-teeth .s.reach{fill:var(--hs-notch);stroke:none}
+.hstudio .hs-teeth .t.need{fill:var(--tc,var(--hs-tab));stroke:var(--hs-tooth);stroke-width:1.4}
+.hstudio .hs-teeth .s.reach{fill:var(--tc,var(--hs-notch));fill-opacity:.55;stroke:none}
 .hstudio .hs-teeth .clash{fill:var(--held,#b4372b);stroke:var(--held,#b4372b)}
 .hstudio .hs-teeth .s.reach.clash{stroke:none}
 .hstudio .hs-piece.hs-ghost{border-style:dashed;background:var(--panel,#fff);box-shadow:none;color:var(--muted,#686871)}

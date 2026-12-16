@@ -1,0 +1,22 @@
+name,label,table,expr,unit,meaning,per,scale
+member_months,Member-months,fact_eligibility,count(member_month),member-months,Months of coverage; the denominator of PMPM and rates,,
+members,Members,dim_member,count(member_id),members,Invented members ever enrolled,,
+allowed,Allowed dollars,fact_claim,sum(allowed) where status != 'denied',$,"Medical allowed, reversals netting out",,
+paid,Paid dollars,fact_claim,sum(paid) where status != 'denied',$,Medical paid by the plan,,
+pmpm,Medical cost PMPM,fact_claim,sum(allowed) where status != 'denied',$,Allowed dollars per member per month,member_months,
+rx_pmpm,Pharmacy cost PMPM,fact_rx,sum(allowed),$,Pharmacy allowed per member per month,member_months,
+ed_per_1000,ED visits per 1000,fact_claim,count(claim_id) where service = 'ed' and status = 'paid',visits,Emergency visits per 1000 member-years,member_months,12000
+admits_per_1000,Admissions per 1000,fact_claim,count(claim_id) where service = 'ip' and status = 'paid',stays,Hospital stays per 1000 member-years,member_months,12000
+denial_rate,Denial rate,fact_claim,count(claim_id) where status = 'denied' / count(claim_id),%,Share of claims denied,,
+prevalence,Prevalence,fact_member_condition,count(member_id),%,Share of members with a condition,members,
+fills,Fills,fact_rx,count(fill_id),fills,Pharmacy fills,,
+member_years,Member-years,fact_member_year,count(member_year),member-years,One member in one year (the pop health view),,
+dm_members,Members with diabetes (11+ months),fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11,members,Denominator of the HbA1c care gap,,
+a1c_tested,Diabetes: HbA1c tested,fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests >= 1,%,Care-gap measure (HEDIS-like idea; our own definition),dm_members,
+a1c_gap,Diabetes: no HbA1c test (care gap),fact_member_year,count(member_year) where has_diabetes = 1 and months >= 11 and a1c_tests = 0,members,Members to reach out to,,
+readmit_rate,30-day readmission rate,fact_member_year,sum(readmits),%,Stays starting within 30 days of a discharge per stay,admits_total,
+admits_total,Hospital stays,fact_member_year,sum(admits),stays,Paid stays in the pop health view,,
+pdc_80,Medicine adherence (PDC 80%),fact_member_year,count(member_year) where pdc >= 0.8,%,Members covered 80%+ of days per member with 2+ fills,adherence_members,
+adherence_members,Members with 2+ fills of a class,fact_member_year,count(member_year) where pdc != '',members,Denominator of adherence,,
+wellness_rate,Members with a preventive visit,fact_member_year,count(member_year) where wellness_visit = 1 and months >= 11,%,Preventive visit share among members enrolled 11+ months,member_years_11,
+member_years_11,Member-years with 11+ months,fact_member_year,count(member_year) where months >= 11,member-years,Continuous-enrollment denominator,,

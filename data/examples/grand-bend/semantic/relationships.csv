@@ -1,0 +1,21 @@
+from_table,from_field,to_table,to_field,cardinality,meaning
+fact_enrollment,student_id,dim_student,student_id,many-to-one,the student enrolled
+fact_enrollment,school_id,dim_school,school_id,many-to-one,the school enrolled at
+fact_enrollment,next_year_school_id,dim_school,school_id,many-to-one,next year's school (second role of school)
+fact_enrollment,entry_date,dim_date,date,many-to-one,entry day
+dim_student,school_id,dim_school,school_id,many-to-one,home school
+fact_attendance,student_id,dim_student,student_id,many-to-one,the student
+fact_attendance,school_id,dim_school,school_id,many-to-one,the school
+fact_attendance,date,dim_date,date,many-to-one,the day
+fact_grade,student_id,dim_student,student_id,many-to-one,the student
+fact_grade,section_id,dim_section,section_id,many-to-one,the class
+fact_grade,course_key,dim_course,course_key,many-to-one,the course
+fact_grade,grading_period_key,dim_grading_period,grading_period_key,many-to-one,the six weeks
+fact_grade,school_id,dim_school,school_id,many-to-one,the school
+dim_section,course_key,dim_course,course_key,many-to-one,course taught
+dim_section,school_id,dim_school,school_id,many-to-one,school
+dim_course,school_id,dim_school,school_id,many-to-one,school
+dim_grading_period,school_id,dim_school,school_id,many-to-one,school
+fact_program,student_id,dim_student,student_id,many-to-one,the student
+fact_assessment,student_id,dim_student,student_id,many-to-one,the student
+fact_assessment,date,dim_date,date,many-to-one,test day

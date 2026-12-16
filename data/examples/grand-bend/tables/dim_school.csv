@@ -1,0 +1,4 @@
+school_id,name,short_name,level,lowest_grade,highest_grade
+255901001,Grand Bend High School,GBHS,High,Ninth grade,Twelfth grade
+255901044,Grand Bend Middle School,GBMS,Middle,Sixth grade,Eighth grade
+255901107,Grand Bend Elementary School,GBES,Elementary,First grade,Fifth grade

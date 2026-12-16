@@ -48,6 +48,11 @@ def type_ok(t, v):
 
 def check_set(d, build=True):
     probs = []
+    if build:   # a set whose big raw file is fetched on build (MANIFEST keep=fetch) gets it before the check below
+        r = subprocess.run([sys.executable, os.path.join(d, "build.py")], capture_output=True, text=True)
+        if r.returncode:
+            return probs + ["build.py failed: " + (r.stderr.strip().splitlines() or ["?"])[-1]]
+        build = False
     for m in rd(os.path.join(d, "raw", "MANIFEST.csv")):
         p = os.path.join(d, "raw", m["file"])
         try:
@@ -131,7 +136,7 @@ def sets(names=None):
 
 def self_test():
     """Each break must fail; a checker that passes them all checks nothing."""
-    src = sets()[0]
+    src = next(d for d in sets() if rd(os.path.join(d, "raw", "MANIFEST.csv")))   # first set with a raw file to break
     fails = 0
 
     def broken(name, mutate):
@@ -188,7 +193,21 @@ def main(argv):
         for p in probs:
             print("   " + p)
         bad += bool(probs)
+    if not argv or "--suite" in argv:
+        bad += suite_room()
     return 1 if bad else 0
+
+
+def suite_room():
+    """Every Studio cut must leave room to explore (suite/rules.csv); export.py enforces it."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "suite", "export.py"), tmp],
+                           capture_output=True, text=True)
+    print(("PASS " if r.returncode == 0 else "FAIL ") + "suite cuts leave room to explore (suite/rules.csv)")
+    if r.returncode:
+        print("   " + (r.stderr or r.stdout).strip().replace("\n", "\n   "))
+    return r.returncode != 0
 
 
 if __name__ == "__main__":

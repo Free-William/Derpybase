@@ -1,0 +1,28 @@
+icd10,label
+Z00.00,Encounter for general adult medical examination without abnormal findings
+Z00.129,Encounter for routine child health examination without abnormal findings
+J06.9,"Acute upper respiratory infection, unspecified"
+J02.9,"Acute pharyngitis, unspecified"
+J11.1,Influenza due to unidentified influenza virus with other respiratory manifestations
+J18.9,"Pneumonia, unspecified organism"
+M54.50,"Low back pain, unspecified"
+R10.9,Unspecified abdominal pain
+R07.9,"Chest pain, unspecified"
+S93.401A,"Sprain of unspecified ligament of right ankle, initial encounter"
+N39.0,"Urinary tract infection, site not specified"
+K21.9,Gastro-esophageal reflux disease without esophagitis
+F41.1,Generalized anxiety disorder
+M17.11,"Unilateral primary osteoarthritis, right knee"
+K80.20,Calculus of gallbladder without cholecystitis without obstruction
+Z12.31,Encounter for screening mammogram for malignant neoplasm of breast
+Z01.419,Encounter for gynecological examination (general) (routine) without abnormal findings
+R53.83,Other fatigue
+E78.5,"Hyperlipidemia, unspecified"
+E11.9,Type 2 diabetes mellitus without complications
+I10,Essential (primary) hypertension
+J45.909,"Unspecified asthma, uncomplicated"
+J44.9,"Chronic obstructive pulmonary disease, unspecified"
+I50.9,"Heart failure, unspecified"
+N18.9,"Chronic kidney disease, unspecified"
+F32.A,"Depression, unspecified"
+E66.9,"Obesity, unspecified"

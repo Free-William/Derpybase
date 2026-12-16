@@ -1,0 +1,6 @@
+hierarchy,level,table,field
+Tree of mammals,1,dim_species,subclass
+Tree of mammals,2,dim_species,order
+Tree of mammals,3,dim_species,family
+Tree of mammals,4,dim_species,genus
+Tree of mammals,5,dim_species,scientific_name

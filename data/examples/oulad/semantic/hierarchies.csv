@@ -1,0 +1,6 @@
+hierarchy,level,table,field
+Course,1,dim_module,module
+Course,2,dim_module,presentation
+Calendar,1,dim_module,year
+Calendar,2,dim_module,start_month
+Outcome,1,fact_registration,final_result

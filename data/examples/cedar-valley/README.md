@@ -1,0 +1,46 @@
+# Cedar Valley Health Plan (invented)
+
+An invented health plan for population health examples: members, month-by-month eligibility, medical claims,
+pharmacy fills and chronic conditions, 2024-2025. **Every person, place, provider and dollar is made up.** Cedar
+Valley, its seven counties and its practices don't exist. The codes are real public code sets (ICD-10-CM
+diagnoses, CMS place of service, revenue codes) so the data reads like the real thing. There are no procedure
+codes, no drug names and nothing about prior authorization, on purpose.
+
+Healthcare examples belong to DERPYBase Enterprise; this set is the Studio-sized stand-in.
+
+## How it is made
+
+Everything about the plan is a row in `spec/`: products (Commercial, Medicare Advantage, Medicaid: share, churn,
+re-enrollment, paid ratio, ED use), counties (deprivation, cost index, an invented map), age bands, conditions
+(ICD-10 code, prevalence by age band, how each lifts visits, ED use and admissions, medicine class, test, 30-day
+readmission risk), services, a diagnosis pool, drug classes (cost, adherence), providers per 10,000 members,
+the pop health view's columns (`member_year.csv`), quality measure definitions and plants (bad values put in on
+purpose). `../claims_synth.py` and `memberyear.py` only interpret those rows. Same rows and member count, same
+output, byte for byte.
+
+    python build.py                                  # committed sample: 1,500 members (spec settings)
+    python build.py --members 120000 --out DIR       # the big set: ~2.3M member-months, ~2.2M claims
+
+The big set (120,000 members) is in the team's project files under `cedar-valley/`, gzipped, not in git.
+
+## Tables
+
+| table | one row per |
+|---|---|
+| dim_member, dim_provider, dim_county, dim_product, dim_condition, dim_service, dim_dx | member, practice, county, product, condition, service, diagnosis code |
+| fact_eligibility | member-month (product, county, practice, age band that month) |
+| fact_claim | claim line: dates, service month, diagnoses, allowed/paid/member paid, status paid/denied/reversed, length of stay, adjustments (reverse then replace) |
+| fact_rx | pharmacy fill (medicine class, days supply, allowed, paid) |
+| fact_member_condition | member with a chronic condition |
+| fact_member_year | pop health view: member-year with months, cost, visits, ED, stays, readmissions, care gaps, adherence (PDC) |
+
+`semantic/measures.csv` names the pop health measures (PMPM, ED and admissions per 1,000, readmission rate,
+HbA1c care gap, PDC 80% adherence, preventive visits). A ratio's `per` column names its denominator measure and
+`scale` its multiplier.
+
+## Holds (planted on purpose)
+
+Claims in a month the member wasn't enrolled (member left blank), negative allowed amounts on original claims,
+a diagnosis code that isn't in the code list, paid before the service date, duplicate claims under a new number,
+and birth years that would make a member over 110. Each is in `holds.csv` with its reason; the held value is blank
+in the table.

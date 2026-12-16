@@ -1553,3 +1553,30 @@ at,by,item,attr,value
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,verdict,chosen
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,verdict,saved
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,verdict,saved
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data,ask,What replaces the Bluebonnet health plan as Studio's example data?
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data,where,pr:387
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data,stakes,costly
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data,status,open
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/grand-bend-oulad,label,Grand Bend ISD (Ed-Fi sample district) plus Open University learning data as a pair
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/grand-bend-oulad,depth,built
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/grand-bend-oulad,evidence,pr:387
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/smooth-bluebonnet,label,Keep Bluebonnet and smooth it with seeded extra members
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/smooth-bluebonnet,depth,sketched
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/public-libraries,label,"IMLS Public Libraries Survey (public domain, civic)"
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/public-libraries,depth,named
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/contoso,label,"Contoso Data Generator V2 (MIT, BI star schema)"
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/contoso,depth,named
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/invented-from-rows,label,Invented sets from spec rows tuned per chart family (Maple Hollow food bank)
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/invented-from-rows,depth,built
+2026-12-16T07:50:48Z,claude/studio-example-data,fork:studio-example-data/invented-from-rows,evidence,pr:387
+2026-12-16T07:50:49Z,claude/studio-example-data,fork:studio-example-data/smooth-bluebonnet,verdict,saved
+2026-12-16T07:50:49Z,claude/studio-example-data,fork:studio-example-data/smooth-bluebonnet,revisit_if,"When the Enterprise healthcare demo needs charts that read well: grow members with synth.py-style series rows, keep the planted cases"
+2026-12-16T07:50:49Z,claude/studio-example-data,fork:studio-example-data/contoso,revisit_if,"For the Enterprise BI round trip, where a Tableau/Power BI-shaped star schema helps"
+2026-12-16T07:50:53Z,claude/studio-example-data,fork:studio-example-data,chose,grand-bend-oulad
+2026-12-16T07:50:53Z,claude/studio-example-data,fork:studio-example-data,why,"Will picked it on the thread's decision card (12-16 07:38Z): schools first, Ed-Fi compatibility, real data beside synthetic"
+2026-12-16T07:50:53Z,claude/studio-example-data,fork:studio-example-data,status,chosen
+2026-12-16T07:50:53Z,claude/studio-example-data,fork:studio-example-data/grand-bend-oulad,verdict,chosen
+2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,picked_by,will
+2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
+2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
+2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic

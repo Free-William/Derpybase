@@ -1,0 +1,7 @@
+hierarchy,level,table,field
+Tree of life,1,dim_family,domain
+Tree of life,2,dim_family,kingdom
+Tree of life,3,dim_family,phylum
+Tree of life,4,dim_family,class
+Tree of life,5,dim_family,order
+Tree of life,6,dim_family,family

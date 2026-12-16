@@ -1,0 +1,12 @@
+name,label,table,expr,unit,meaning
+students,Students,dim_student,count(student_id),students,Students on the roll
+absence_days,Days absent,fact_attendance,sum(days) where category != 'Tardy',days,"Full days missed, excused or not"
+unexcused_days,Unexcused days,fact_attendance,sum(days) where category = 'Unexcused Absence',days,Full days missed without an excuse
+tardies,Tardies,fact_attendance,count(event_id) where category = 'Tardy',events,Late arrivals
+avg_grade,Average grade,fact_grade,avg(numeric_grade),points,Mean six-week grade; held grades leave out
+avg_grade_depth,Average grade (with synthetic depth),fact_grade,avg(grade_with_depth),points,"Mean of grade_with_depth; use for trends over the year, say it is synthetic"
+failing_grades,Failing grades,fact_grade,count(grade_id) where numeric_grade < 70,grades,Six-week grades under 70
+fail_rate,Failing share,fact_grade,count(grade_id) where numeric_grade < 70 / count(grade_id),share,Share of six-week grades under 70
+program_students,Students in a program,fact_program,count(distinct student_id),students,Students with any program spell
+no_home_internet,No home internet,dim_student,count(student_id) where internet_at_home = 0,students,Students whose home has no internet
+left_school,Left during the year,fact_enrollment,count(enrollment_id) where exit_type != '',students,Enrollments that ended before the year did

@@ -1,0 +1,961 @@
+student_id,school_id,birth_year,device_away_from_school,device_access,internet_at_home,internet_barrier
+604821,255901107,2014,Desktop Computer,Shared,0,Not Available
+604822,255901001,2008,Tablet,Shared,1,
+604823,255901001,2007,Other,Unknown,0,Not Affordable
+604824,255901044,2010,None,,1,
+604825,255901107,2016,Laptop Computer,Not Shared,0,Other
+604826,255901107,2016,Desktop Computer,Shared,1,
+604827,255901001,2006,Tablet,Shared,0,Not Available
+604828,255901044,2011,Other,Unknown,1,
+604829,255901107,2015,None,,0,Not Affordable
+604830,255901001,2006,Laptop Computer,Not Shared,1,
+604831,255901107,2015,Desktop Computer,Shared,0,Other
+604832,255901107,2014,Tablet,Shared,1,
+604833,255901107,2014,Other,Unknown,0,Not Available
+604834,255901044,2011,None,,1,
+604835,255901107,2016,Laptop Computer,Not Shared,0,Not Affordable
+604836,255901001,2007,Desktop Computer,Shared,1,
+604837,255901107,2012,Tablet,Shared,0,Other
+604838,255901001,2005,Other,Unknown,1,
+604839,255901044,2011,None,,0,Not Available
+604840,255901107,2015,Laptop Computer,Not Shared,1,
+604841,255901044,2010,Desktop Computer,Shared,0,Not Affordable
+604842,255901107,2015,Tablet,Shared,1,
+604843,255901044,2009,Other,Unknown,0,Other
+604844,255901044,2009,None,,1,
+604845,255901107,2014,Laptop Computer,Not Shared,0,Not Available
+604846,255901107,2014,Desktop Computer,Shared,1,
+604847,255901001,2008,Tablet,Shared,0,Not Affordable
+604848,255901001,2005,Other,Unknown,1,
+604849,255901001,2008,None,,0,Other
+604850,255901107,2015,Laptop Computer,Not Shared,1,
+604851,255901044,2009,Desktop Computer,Shared,0,Not Available
+604852,255901044,2011,Tablet,Shared,1,
+604853,255901107,2013,Other,Unknown,0,Not Affordable
+604854,255901107,2015,None,,1,
+604855,255901107,2014,Laptop Computer,Not Shared,0,Other
+604856,255901107,2012,Desktop Computer,Shared,1,
+604857,255901107,2013,Tablet,Shared,0,Not Available
+604858,255901001,2005,Other,Unknown,1,
+604859,255901107,2013,None,,0,Not Affordable
+604860,255901044,2011,Laptop Computer,Not Shared,1,
+604861,255901044,2009,Desktop Computer,Shared,0,Other
+604862,255901001,2005,Tablet,Shared,1,
+604863,255901001,2008,Other,Unknown,0,Not Available
+604864,255901107,2016,None,,1,
+604865,255901107,2015,Laptop Computer,Not Shared,0,Not Affordable
+604866,255901044,2011,Desktop Computer,Shared,1,
+604867,255901001,2005,Tablet,Shared,0,Other
+604868,255901001,2007,Other,Unknown,1,
+604869,255901107,2014,None,,0,Not Available
+604870,255901107,2016,Laptop Computer,Not Shared,1,
+604871,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+604872,255901107,2012,Tablet,Shared,1,
+604873,255901001,2005,Other,Unknown,0,Other
+604874,255901001,2008,None,,1,
+604875,255901107,2012,Laptop Computer,Not Shared,0,Not Available
+604876,255901107,2013,Desktop Computer,Shared,1,
+604877,255901107,2014,Tablet,Shared,0,Not Affordable
+604878,255901107,2015,Other,Unknown,1,
+604879,255901107,2015,None,,0,Other
+604880,255901001,2007,Laptop Computer,Not Shared,1,
+604881,255901001,2008,Desktop Computer,Shared,0,Not Available
+604882,255901044,2010,Tablet,Shared,1,
+604883,255901001,2006,Other,Unknown,0,Not Affordable
+604884,255901044,2011,None,,1,
+604885,255901107,2012,Laptop Computer,Not Shared,0,Other
+604886,255901001,2006,Desktop Computer,Shared,1,
+604887,255901001,2007,Tablet,Shared,0,Not Available
+604888,255901107,2016,Other,Unknown,1,
+604889,255901044,2008,None,,0,Not Affordable
+604890,255901107,2016,Laptop Computer,Not Shared,1,
+604891,255901107,2016,Desktop Computer,Shared,0,Other
+604892,255901001,2007,Tablet,Shared,1,
+604893,255901107,2016,Other,Unknown,0,Not Available
+604894,255901044,2010,None,,1,
+604895,255901044,2011,Laptop Computer,Not Shared,0,Not Affordable
+604896,255901001,2006,Desktop Computer,Shared,1,
+604897,255901001,2007,Tablet,Shared,0,Other
+604898,255901044,2009,Other,Unknown,1,
+604899,255901001,2005,None,,0,Not Available
+604900,255901107,2016,Laptop Computer,Not Shared,1,
+604901,255901001,2006,Desktop Computer,Shared,0,Not Affordable
+604902,255901107,2014,Tablet,Shared,1,
+604903,255901107,2016,Other,Unknown,0,Other
+604904,255901107,2015,None,,1,
+604905,255901001,2008,Laptop Computer,Not Shared,0,Not Available
+604906,255901107,2014,Desktop Computer,Shared,1,
+604907,255901001,2007,Tablet,Shared,0,Not Affordable
+604908,255901044,2011,Other,Unknown,1,
+604909,255901107,2013,None,,0,Other
+604910,255901044,2010,Laptop Computer,Not Shared,1,
+604911,255901107,2014,Desktop Computer,Shared,0,Not Available
+604912,255901044,2009,Tablet,Shared,1,
+604913,255901044,2011,Other,Unknown,0,Not Affordable
+604914,255901044,2011,None,,1,
+604915,255901001,2006,Laptop Computer,Not Shared,0,Other
+604916,255901044,2010,Desktop Computer,Shared,1,
+604917,255901107,2012,Tablet,Shared,0,Not Available
+604918,255901001,2008,Other,Unknown,1,
+604919,255901044,2009,None,,0,Not Affordable
+604920,255901107,2016,Laptop Computer,Not Shared,1,
+604921,255901044,2011,Desktop Computer,Shared,0,Other
+604922,255901107,2016,Tablet,Shared,1,
+604923,255901107,2013,Other,Unknown,0,Not Available
+604924,255901001,2006,None,,1,
+604925,255901044,2010,Laptop Computer,Not Shared,0,Not Affordable
+604926,255901044,2009,Desktop Computer,Shared,1,
+604927,255901001,2008,Tablet,Shared,0,Other
+604928,255901001,2007,Other,Unknown,1,
+604929,255901107,2015,None,,0,Not Available
+604930,255901044,2009,Laptop Computer,Not Shared,1,
+604931,255901107,2014,Desktop Computer,Shared,0,Not Affordable
+604932,255901107,2015,Tablet,Shared,1,
+604933,255901044,2009,Other,Unknown,0,Other
+604934,255901001,2006,None,,1,
+604935,255901001,2006,Laptop Computer,Not Shared,0,Not Available
+604936,255901107,2015,Desktop Computer,Shared,1,
+604937,255901107,2014,Tablet,Shared,0,Not Affordable
+604938,255901001,2008,Other,Unknown,1,
+604939,255901107,2013,None,,0,Other
+604940,255901001,2008,Laptop Computer,Not Shared,1,
+604941,255901044,2010,Desktop Computer,Shared,0,Not Available
+604942,255901107,2013,Tablet,Shared,1,
+604943,255901107,2014,Other,Unknown,0,Not Affordable
+604944,255901107,2015,None,,1,
+604945,255901107,2014,Laptop Computer,Not Shared,0,Other
+604946,255901107,2016,Desktop Computer,Shared,1,
+604947,255901001,2005,Tablet,Shared,0,Not Available
+604948,255901107,2015,Other,Unknown,1,
+604949,255901107,2013,None,,0,Not Affordable
+604950,255901044,2011,Laptop Computer,Not Shared,1,
+604951,255901107,2015,Desktop Computer,Shared,0,Other
+604952,255901107,2014,Tablet,Shared,1,
+604953,255901107,2016,Other,Unknown,0,Not Available
+604954,255901107,2016,None,,1,
+604955,255901001,2005,Laptop Computer,Not Shared,0,Not Affordable
+604956,255901001,2008,Desktop Computer,Shared,1,
+604957,255901001,2006,Tablet,Shared,0,Other
+604958,255901107,2012,Other,Unknown,1,
+604959,255901107,2015,None,,0,Not Available
+604960,255901107,2012,Laptop Computer,Not Shared,1,
+604961,255901044,2010,Desktop Computer,Shared,0,Not Affordable
+604962,255901001,2006,Tablet,Shared,1,
+604963,255901107,2015,Other,Unknown,0,Other
+604964,255901044,2009,None,,1,
+604965,255901107,2013,Laptop Computer,Not Shared,0,Not Available
+604966,255901107,2015,Desktop Computer,Shared,1,
+604967,255901107,2012,Tablet,Shared,0,Not Affordable
+604968,255901001,2007,Other,Unknown,1,
+604969,255901001,2008,None,,0,Other
+604970,255901107,2014,Laptop Computer,Not Shared,1,
+604971,255901107,2012,Desktop Computer,Shared,0,Not Available
+604972,255901044,2009,Tablet,Shared,1,
+604973,255901044,2010,Other,Unknown,0,Not Affordable
+604974,255901001,2008,None,,1,
+604975,255901001,2005,Laptop Computer,Not Shared,0,Other
+604976,255901107,2016,Desktop Computer,Shared,1,
+604977,255901107,2012,Tablet,Shared,0,Not Available
+604978,255901044,2009,Other,Unknown,1,
+604979,255901107,2015,None,,0,Not Affordable
+604980,255901107,2014,Laptop Computer,Not Shared,1,
+604981,255901107,2014,Desktop Computer,Shared,0,Other
+604982,255901107,2012,Tablet,Shared,1,
+604983,255901001,2007,Other,Unknown,0,Not Available
+604984,255901001,2005,None,,1,
+604985,255901044,2011,Laptop Computer,Not Shared,0,Not Affordable
+604986,255901107,2013,Desktop Computer,Shared,1,
+604987,255901001,2006,Tablet,Shared,0,Other
+604988,255901044,2010,Other,Unknown,1,
+604989,255901107,2013,None,,0,Not Available
+604990,255901001,2006,Laptop Computer,Not Shared,1,
+604991,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+604992,255901001,2006,Tablet,Shared,1,
+604993,255901107,2013,Other,Unknown,0,Other
+604994,255901044,2010,None,,1,
+604995,255901107,2015,Laptop Computer,Not Shared,0,Not Available
+604996,255901107,2015,Desktop Computer,Shared,1,
+604997,255901107,2012,Tablet,Shared,0,Not Affordable
+604998,255901001,2005,Other,Unknown,1,
+604999,255901107,2014,None,,0,Other
+605000,255901044,2011,Laptop Computer,Not Shared,1,
+605001,255901107,2012,Desktop Computer,Shared,0,Not Available
+605002,255901044,2011,Tablet,Shared,1,
+605003,255901107,2012,Other,Unknown,0,Not Affordable
+605004,255901107,2016,None,,1,
+605005,255901107,2013,Laptop Computer,Not Shared,0,Other
+605006,255901044,2009,Desktop Computer,Shared,1,
+605007,255901044,2011,Tablet,Shared,0,Not Available
+605008,255901001,2005,Other,Unknown,1,
+605009,255901044,2011,None,,0,Not Affordable
+605010,255901107,2012,Laptop Computer,Not Shared,1,
+605011,255901107,2016,Desktop Computer,Shared,0,Other
+605012,255901107,2013,Tablet,Shared,1,
+605013,255901001,2007,Other,Unknown,0,Not Available
+605014,255901107,2013,None,,1,
+605015,255901001,2008,Laptop Computer,Not Shared,0,Not Affordable
+605016,255901044,2010,Desktop Computer,Shared,1,
+605017,255901107,2014,Tablet,Shared,0,Other
+605018,255901107,2013,Other,Unknown,1,
+605019,255901001,2006,None,,0,Not Available
+605020,255901107,2014,Laptop Computer,Not Shared,1,
+605021,255901107,2013,Desktop Computer,Shared,0,Not Affordable
+605022,255901107,2015,Tablet,Shared,1,
+605023,255901107,2012,Other,Unknown,0,Other
+605024,255901107,2014,None,,1,
+605025,255901107,2016,Laptop Computer,Not Shared,0,Not Available
+605026,255901001,2005,Desktop Computer,Shared,1,
+605027,255901044,2009,Tablet,Shared,0,Not Affordable
+605028,255901107,2016,Other,Unknown,1,
+605029,255901001,2005,None,,0,Other
+605030,255901107,2016,Laptop Computer,Not Shared,1,
+605031,255901001,2008,Desktop Computer,Shared,0,Not Available
+605032,255901107,2014,Tablet,Shared,1,
+605033,255901044,2011,Other,Unknown,0,Not Affordable
+605034,255901044,2009,None,,1,
+605035,255901001,2007,Laptop Computer,Not Shared,0,Other
+605036,255901107,2016,Desktop Computer,Shared,1,
+605037,255901044,2009,Tablet,Shared,0,Not Available
+605038,255901107,2016,Other,Unknown,1,
+605039,255901044,2009,None,,0,Not Affordable
+605040,255901044,2011,Laptop Computer,Not Shared,1,
+605041,255901001,2006,Desktop Computer,Shared,0,Other
+605042,255901001,2008,Tablet,Shared,1,
+605043,255901001,2008,Other,Unknown,0,Not Available
+605044,255901001,2005,None,,1,
+605045,255901001,2007,Laptop Computer,Not Shared,0,Not Affordable
+605046,255901001,2005,Desktop Computer,Shared,1,
+605047,255901001,2008,Tablet,Shared,0,Other
+605048,255901107,2013,Other,Unknown,1,
+605049,255901044,2009,None,,0,Not Available
+605050,255901107,2014,Laptop Computer,Not Shared,1,
+605051,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+605052,255901044,2009,Tablet,Shared,1,
+605053,255901001,2006,Other,Unknown,0,Other
+605054,255901001,2007,None,,1,
+605055,255901107,2016,Laptop Computer,Not Shared,0,Not Available
+605056,255901107,2015,Desktop Computer,Shared,1,
+605057,255901044,2009,Tablet,Shared,0,Not Affordable
+605058,255901001,2007,Other,Unknown,1,
+605059,255901107,2015,None,,0,Other
+605060,255901044,2011,Laptop Computer,Not Shared,1,
+605061,255901044,2010,Desktop Computer,Shared,0,Not Available
+605062,255901001,2006,Tablet,Shared,1,
+605063,255901044,2011,Other,Unknown,0,Not Affordable
+605064,255901107,2012,None,,1,
+605065,255901001,2006,Laptop Computer,Not Shared,0,Other
+605066,255901107,2013,Desktop Computer,Shared,1,
+605067,255901044,2009,Tablet,Shared,0,Not Available
+605068,255901044,2009,Other,Unknown,1,
+605069,255901044,2010,None,,0,Not Affordable
+605070,255901044,2011,Laptop Computer,Not Shared,1,
+605071,255901107,2014,Desktop Computer,Shared,0,Other
+605072,255901001,2005,Tablet,Shared,1,
+605073,255901044,2011,Other,Unknown,0,Not Available
+605074,255901044,2009,None,,1,
+605075,255901107,2014,Laptop Computer,Not Shared,0,Not Affordable
+605076,255901044,2010,Desktop Computer,Shared,1,
+605077,255901044,2009,Tablet,Shared,0,Other
+605078,255901107,2014,Other,Unknown,1,
+605079,255901107,2013,None,,0,Not Available
+605080,255901107,2016,Laptop Computer,Not Shared,1,
+605081,255901044,2010,Desktop Computer,Shared,0,Not Affordable
+605082,255901001,2007,Tablet,Shared,1,
+605083,255901001,2006,Other,Unknown,0,Other
+605084,255901001,2006,None,,1,
+605085,255901044,2010,Laptop Computer,Not Shared,0,Not Available
+605086,255901107,2016,Desktop Computer,Shared,1,
+605087,255901107,2013,Tablet,Shared,0,Not Affordable
+605088,255901001,2008,Other,Unknown,1,
+605089,255901044,2010,None,,0,Other
+605090,255901001,2007,Laptop Computer,Not Shared,1,
+605091,255901107,2012,Desktop Computer,Shared,0,Not Available
+605092,255901001,2007,Tablet,Shared,1,
+605093,255901001,2006,Other,Unknown,0,Not Affordable
+605094,255901107,2014,None,,1,
+605095,255901001,2005,Laptop Computer,Not Shared,0,Other
+605096,255901001,2005,Desktop Computer,Shared,1,
+605097,255901107,2013,Tablet,Shared,0,Not Available
+605098,255901107,2013,Other,Unknown,1,
+605099,255901107,2015,None,,0,Not Affordable
+605100,255901044,2010,Laptop Computer,Not Shared,1,
+605101,255901107,2012,Desktop Computer,Shared,0,Other
+605102,255901107,2015,Tablet,Shared,1,
+605103,255901001,2007,Other,Unknown,0,Not Available
+605104,255901107,2014,None,,1,
+605105,255901001,2005,Laptop Computer,Not Shared,0,Not Affordable
+605106,255901044,2011,Desktop Computer,Shared,1,
+605107,255901107,2014,Tablet,Shared,0,Other
+605108,255901107,2014,Other,Unknown,1,
+605109,255901044,2009,None,,0,Not Available
+605110,255901044,2010,Laptop Computer,Not Shared,1,
+605111,255901044,2010,Desktop Computer,Shared,0,Not Affordable
+605112,255901044,2010,Tablet,Shared,1,
+605113,255901044,2010,Other,Unknown,0,Other
+605114,255901107,2015,None,,1,
+605115,255901001,2006,Laptop Computer,Not Shared,0,Not Available
+605116,255901044,2009,Desktop Computer,Shared,1,
+605117,255901107,2016,Tablet,Shared,0,Not Affordable
+605118,255901044,2009,Other,Unknown,1,
+605119,255901001,2007,None,,0,Other
+605120,255901001,2007,Laptop Computer,Not Shared,1,
+605121,255901001,2005,Desktop Computer,Shared,0,Not Available
+605122,255901001,2005,Tablet,Shared,1,
+605123,255901107,2016,Other,Unknown,0,Not Affordable
+605124,255901001,2008,None,,1,
+605125,255901107,2016,Laptop Computer,Not Shared,0,Other
+605126,255901107,2012,Desktop Computer,Shared,1,
+605127,255901107,2015,Tablet,Shared,0,Not Available
+605128,255901107,2013,Other,Unknown,1,
+605129,255901001,2008,None,,0,Not Affordable
+605130,255901107,2014,Laptop Computer,Not Shared,1,
+605131,255901107,2013,Desktop Computer,Shared,0,Other
+605132,255901107,2012,Tablet,Shared,1,
+605133,255901107,2015,Other,Unknown,0,Not Available
+605134,255901001,2008,None,,1,
+605135,255901001,2008,Laptop Computer,Not Shared,0,Not Affordable
+605136,255901044,2011,Desktop Computer,Shared,1,
+605137,255901107,2016,Tablet,Shared,0,Other
+605138,255901044,2009,Other,Unknown,1,
+605139,255901001,2006,None,,0,Not Available
+605140,255901107,2014,Laptop Computer,Not Shared,1,
+605141,255901001,2007,Desktop Computer,Shared,0,Not Affordable
+605142,255901107,2015,Tablet,Shared,1,
+605143,255901107,2016,Other,Unknown,0,Other
+605144,255901107,2016,None,,1,
+605145,255901107,2013,Laptop Computer,Not Shared,0,Not Available
+605146,255901001,2006,Desktop Computer,Shared,1,
+605147,255901107,2013,Tablet,Shared,0,Not Affordable
+605148,255901001,2008,Other,Unknown,1,
+605149,255901107,2013,None,,0,Other
+605150,255901107,2013,Laptop Computer,Not Shared,1,
+605151,255901001,2005,Desktop Computer,Shared,0,Not Available
+605152,255901044,2009,Tablet,Shared,1,
+605153,255901044,2011,Other,Unknown,0,Not Affordable
+605154,255901107,2013,None,,1,
+605155,255901044,2009,Laptop Computer,Not Shared,0,Other
+605156,255901107,2012,Desktop Computer,Shared,1,
+605157,255901107,2016,Tablet,Shared,0,Not Available
+605158,255901107,2016,Other,Unknown,1,
+605159,255901107,2014,None,,0,Not Affordable
+605160,255901044,2009,Laptop Computer,Not Shared,1,
+605161,255901107,2012,Desktop Computer,Shared,0,Other
+605162,255901001,2005,Tablet,Shared,1,
+605163,255901044,2010,Other,Unknown,0,Not Available
+605164,255901044,2011,None,,1,
+605165,255901107,2013,Laptop Computer,Not Shared,0,Not Affordable
+605166,255901107,2015,Desktop Computer,Shared,1,
+605167,255901044,2011,Tablet,Shared,0,Other
+605168,255901001,2007,Other,Unknown,1,
+605169,255901044,2011,None,,0,Not Available
+605170,255901107,2012,Laptop Computer,Not Shared,1,
+605171,255901044,2009,Desktop Computer,Shared,0,Not Affordable
+605172,255901107,2012,Tablet,Shared,1,
+605173,255901001,2008,Other,Unknown,0,Other
+605174,255901044,2009,None,,1,
+605175,255901001,2005,Laptop Computer,Not Shared,0,Not Available
+605176,255901001,2007,Desktop Computer,Shared,1,
+605177,255901001,2005,Tablet,Shared,0,Not Affordable
+605178,255901107,2016,Other,Unknown,1,
+605179,255901044,2010,None,,0,Other
+605180,255901107,2013,Laptop Computer,Not Shared,1,
+605181,255901107,2015,Desktop Computer,Shared,0,Not Available
+605182,255901107,2012,Tablet,Shared,1,
+605183,255901001,2005,Other,Unknown,0,Not Affordable
+605184,255901044,2011,None,,1,
+605185,255901107,2014,Laptop Computer,Not Shared,0,Other
+605186,255901044,2009,Desktop Computer,Shared,1,
+605187,255901001,2006,Tablet,Shared,0,Not Available
+605188,255901001,2006,Other,Unknown,1,
+605189,255901107,2016,None,,0,Not Affordable
+605190,255901107,2012,Laptop Computer,Not Shared,1,
+605191,255901044,2011,Desktop Computer,Shared,0,Other
+605192,255901107,2016,Tablet,Shared,1,
+605193,255901044,2010,Other,Unknown,0,Not Available
+605194,255901107,2012,None,,1,
+605195,255901001,2007,Laptop Computer,Not Shared,0,Not Affordable
+605196,255901001,2005,Desktop Computer,Shared,1,
+605197,255901044,2010,Tablet,Shared,0,Other
+605198,255901044,2010,Other,Unknown,1,
+605199,255901001,2007,None,,0,Not Available
+605200,255901107,2014,Laptop Computer,Not Shared,1,
+605201,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+605202,255901044,2011,Tablet,Shared,1,
+605203,255901107,2012,Other,Unknown,0,Other
+605204,255901001,2005,None,,1,
+605205,255901044,2009,Laptop Computer,Not Shared,0,Not Available
+605206,255901044,2009,Desktop Computer,Shared,1,
+605207,255901001,2005,Tablet,Shared,0,Not Affordable
+605208,255901001,2007,Other,Unknown,1,
+605209,255901107,2013,None,,0,Other
+605210,255901001,2007,Laptop Computer,Not Shared,1,
+605211,255901107,2012,Desktop Computer,Shared,0,Not Available
+605212,255901001,2005,Tablet,Shared,1,
+605213,255901044,2010,Other,Unknown,0,Not Affordable
+605214,255901001,2006,None,,1,
+605215,255901044,2011,Laptop Computer,Not Shared,0,Other
+605216,255901001,2005,Desktop Computer,Shared,1,
+605217,255901001,2005,Tablet,Shared,0,Not Available
+605218,255901107,2016,Other,Unknown,1,
+605219,255901107,2013,None,,0,Not Affordable
+605220,255901044,2009,Laptop Computer,Not Shared,1,
+605221,255901107,2014,Desktop Computer,Shared,0,Other
+605222,255901044,2009,Tablet,Shared,1,
+605223,255901001,2007,Other,Unknown,0,Not Available
+605224,255901107,2015,None,,1,
+605225,255901001,2006,Laptop Computer,Not Shared,0,Not Affordable
+605226,255901044,2009,Desktop Computer,Shared,1,
+605227,255901001,2007,Tablet,Shared,0,Other
+605228,255901107,2012,Other,Unknown,1,
+605229,255901001,2006,None,,0,Not Available
+605230,255901107,2016,Laptop Computer,Not Shared,1,
+605231,255901107,2013,Desktop Computer,Shared,0,Not Affordable
+605232,255901044,2011,Tablet,Shared,1,
+605233,255901107,2013,Other,Unknown,0,Other
+605234,255901107,2016,None,,1,
+605235,255901001,2005,Laptop Computer,Not Shared,0,Not Available
+605236,255901107,2013,Desktop Computer,Shared,1,
+605237,255901107,2013,Tablet,Shared,0,Not Affordable
+605238,255901044,2010,Other,Unknown,1,
+605239,255901107,2015,None,,0,Other
+605240,255901001,2006,Laptop Computer,Not Shared,1,
+605241,255901001,2008,Desktop Computer,Shared,0,Not Available
+605242,255901107,2014,Tablet,Shared,1,
+605243,255901107,2016,Other,Unknown,0,Not Affordable
+605244,255901044,2010,None,,1,
+605245,255901001,2006,Laptop Computer,Not Shared,0,Other
+605246,255901044,2009,Desktop Computer,Shared,1,
+605247,255901001,2005,Tablet,Shared,0,Not Available
+605248,255901001,2006,Other,Unknown,1,
+605249,255901107,2013,None,,0,Not Affordable
+605250,255901001,2007,Laptop Computer,Not Shared,1,
+605251,255901001,2007,Desktop Computer,Shared,0,Other
+605252,255901044,2009,Tablet,Shared,1,
+605253,255901001,2006,Other,Unknown,0,Not Available
+605254,255901107,2016,None,,1,
+605255,255901001,2007,Laptop Computer,Not Shared,0,Not Affordable
+605256,255901107,2015,Desktop Computer,Shared,1,
+605257,255901001,2008,Tablet,Shared,0,Other
+605258,255901044,2011,Other,Unknown,1,
+605259,255901001,2006,None,,0,Not Available
+605260,255901001,2005,Laptop Computer,Not Shared,1,
+605261,255901001,2007,Desktop Computer,Shared,0,Not Affordable
+605262,255901001,2008,Tablet,Shared,1,
+605263,255901001,2008,Other,Unknown,0,Other
+605264,255901107,2013,None,,1,
+605265,255901001,2007,Laptop Computer,Not Shared,0,Not Available
+605266,255901001,2006,Desktop Computer,Shared,1,
+605267,255901044,2009,Tablet,Shared,0,Not Affordable
+605268,255901044,2010,Other,Unknown,1,
+605269,255901107,2015,None,,0,Other
+605270,255901107,2013,Laptop Computer,Not Shared,1,
+605271,255901107,2015,Desktop Computer,Shared,0,Not Available
+605272,255901001,2007,Tablet,Shared,1,
+605273,255901001,2006,Other,Unknown,0,Not Affordable
+605274,255901001,2007,None,,1,
+605275,255901107,2013,Laptop Computer,Not Shared,0,Other
+605276,255901001,2008,Desktop Computer,Shared,1,
+605277,255901107,2016,Tablet,Shared,0,Not Available
+605278,255901107,2016,Other,Unknown,1,
+605279,255901107,2016,None,,0,Not Affordable
+605280,255901044,2010,Laptop Computer,Not Shared,1,
+605281,255901107,2014,Desktop Computer,Shared,0,Other
+605282,255901044,2011,Tablet,Shared,1,
+605283,255901107,2014,Other,Unknown,0,Not Available
+605284,255901107,2014,None,,1,
+605285,255901044,2010,Laptop Computer,Not Shared,0,Not Affordable
+605286,255901107,2016,Desktop Computer,Shared,1,
+605287,255901001,2005,Tablet,Shared,0,Other
+605288,255901001,2007,Other,Unknown,1,
+605289,255901107,2014,None,,0,Not Available
+605290,255901107,2015,Laptop Computer,Not Shared,1,
+605291,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+605292,255901107,2016,Tablet,Shared,1,
+605293,255901107,2016,Other,Unknown,0,Other
+605294,255901001,2006,None,,1,
+605295,255901107,2015,Laptop Computer,Not Shared,0,Not Available
+605296,255901001,2007,Desktop Computer,Shared,1,
+605297,255901001,2007,Tablet,Shared,0,Not Affordable
+605298,255901107,2016,Other,Unknown,1,
+605299,255901107,2013,None,,0,Other
+605300,255901107,2013,Laptop Computer,Not Shared,1,
+605301,255901001,2007,Desktop Computer,Shared,0,Not Available
+605302,255901001,2006,Tablet,Shared,1,
+605303,255901001,2008,Other,Unknown,0,Not Affordable
+605304,255901107,2013,None,,1,
+605305,255901044,2010,Laptop Computer,Not Shared,0,Other
+605306,255901001,2005,Desktop Computer,Shared,1,
+605307,255901107,2016,Tablet,Shared,0,Not Available
+605308,255901001,2006,Other,Unknown,1,
+605309,255901001,2008,None,,0,Not Affordable
+605310,255901107,2013,Laptop Computer,Not Shared,1,
+605311,255901107,2015,Desktop Computer,Shared,0,Other
+605312,255901107,2015,Tablet,Shared,1,
+605313,255901001,2006,Other,Unknown,0,Not Available
+605314,255901001,2007,None,,1,
+605315,255901044,2009,Laptop Computer,Not Shared,0,Not Affordable
+605316,255901001,2008,Desktop Computer,Shared,1,
+605317,255901001,2008,Tablet,Shared,0,Other
+605318,255901044,2009,Other,Unknown,1,
+605319,255901001,2007,None,,0,Not Available
+605320,255901044,2009,Laptop Computer,Not Shared,1,
+605321,255901107,2014,Desktop Computer,Shared,0,Not Affordable
+605322,255901001,2007,Tablet,Shared,1,
+605323,255901107,2016,Other,Unknown,0,Other
+605324,255901044,2010,None,,1,
+605325,255901044,2010,Laptop Computer,Not Shared,0,Not Available
+605326,255901001,2006,Desktop Computer,Shared,1,
+605327,255901044,2011,Tablet,Shared,0,Not Affordable
+605328,255901001,2008,Other,Unknown,1,
+605329,255901107,2014,None,,0,Other
+605330,255901107,2015,Laptop Computer,Not Shared,1,
+605331,255901107,2013,Desktop Computer,Shared,0,Not Available
+605332,255901001,2008,Tablet,Shared,1,
+605333,255901107,2014,Other,Unknown,0,Not Affordable
+605334,255901001,2008,None,,1,
+605335,255901001,2005,Laptop Computer,Not Shared,0,Other
+605336,255901107,2015,Desktop Computer,Shared,1,
+605337,255901107,2014,Tablet,Shared,0,Not Available
+605338,255901044,2011,Other,Unknown,1,
+605339,255901001,2008,None,,0,Not Affordable
+605340,255901107,2015,Laptop Computer,Not Shared,1,
+605341,255901044,2011,Desktop Computer,Shared,0,Other
+605342,255901044,2009,Tablet,Shared,1,
+605343,255901044,2011,Other,Unknown,0,Not Available
+605344,255901044,2010,None,,1,
+605345,255901044,2010,Laptop Computer,Not Shared,0,Not Affordable
+605346,255901001,2008,Desktop Computer,Shared,1,
+605347,255901107,2013,Tablet,Shared,0,Other
+605348,255901001,2005,Other,Unknown,1,
+605349,255901001,2008,None,,0,Not Available
+605350,255901044,2009,Laptop Computer,Not Shared,1,
+605351,255901001,2008,Desktop Computer,Shared,0,Not Affordable
+605352,255901107,2014,Tablet,Shared,1,
+605353,255901044,2010,Other,Unknown,0,Other
+605354,255901044,2010,None,,1,
+605355,255901044,2009,Laptop Computer,Not Shared,0,Not Available
+605356,255901001,2005,Desktop Computer,Shared,1,
+605357,255901107,2015,Tablet,Shared,0,Not Affordable
+605358,255901107,2014,Other,Unknown,1,
+605359,255901107,2012,None,,0,Other
+605360,255901001,2007,Laptop Computer,Not Shared,1,
+605361,255901107,2012,Desktop Computer,Shared,0,Not Available
+605362,255901001,2005,Tablet,Shared,1,
+605363,255901001,2007,Other,Unknown,0,Not Affordable
+605364,255901107,2016,None,,1,
+605365,255901107,2013,Laptop Computer,Not Shared,0,Other
+605366,255901044,2009,Desktop Computer,Shared,1,
+605367,255901001,2005,Tablet,Shared,0,Not Available
+605368,255901107,2014,Other,Unknown,1,
+605369,255901107,2013,None,,0,Not Affordable
+605370,255901001,2008,Laptop Computer,Not Shared,1,
+605371,255901044,2009,Desktop Computer,Shared,0,Other
+605372,255901107,2016,Tablet,Shared,1,
+605373,255901107,2012,Other,Unknown,0,Not Available
+605374,255901001,2008,None,,1,
+605375,255901107,2012,Laptop Computer,Not Shared,0,Not Affordable
+605376,255901107,2015,Desktop Computer,Shared,1,
+605377,255901107,2016,Tablet,Shared,0,Other
+605378,255901044,2010,Other,Unknown,1,
+605379,255901044,2009,None,,0,Not Available
+605380,255901001,2007,Laptop Computer,Not Shared,1,
+605381,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+605382,255901044,2009,Tablet,Shared,1,
+605383,255901044,2011,Other,Unknown,0,Other
+605384,255901001,2005,None,,1,
+605385,255901044,2011,Laptop Computer,Not Shared,0,Not Available
+605386,255901107,2014,Desktop Computer,Shared,1,
+605387,255901001,2006,Tablet,Shared,0,Not Affordable
+605388,255901107,2015,Other,Unknown,1,
+605389,255901001,2008,None,,0,Other
+605390,255901044,2011,Laptop Computer,Not Shared,1,
+605391,255901001,2008,Desktop Computer,Shared,0,Not Available
+605392,255901044,2010,Tablet,Shared,1,
+605393,255901001,2008,Other,Unknown,0,Not Affordable
+605394,255901001,2005,None,,1,
+605395,255901044,2010,Laptop Computer,Not Shared,0,Other
+605396,255901107,2015,Desktop Computer,Shared,1,
+605397,255901107,2016,Tablet,Shared,0,Not Available
+605398,255901001,2005,Other,Unknown,1,
+605399,255901044,2010,None,,0,Not Affordable
+605400,255901001,2006,Laptop Computer,Not Shared,1,
+605401,255901001,2006,Desktop Computer,Shared,0,Other
+605402,255901107,2015,Tablet,Shared,1,
+605403,255901044,2010,Other,Unknown,0,Not Available
+605404,255901107,2015,None,,1,
+605405,255901044,2011,Laptop Computer,Not Shared,0,Not Affordable
+605406,255901107,2012,Desktop Computer,Shared,1,
+605407,255901001,2007,Tablet,Shared,0,Other
+605408,255901001,2008,Other,Unknown,1,
+605409,255901107,2016,None,,0,Not Available
+605410,255901107,2015,Laptop Computer,Not Shared,1,
+605411,255901001,2007,Desktop Computer,Shared,0,Not Affordable
+605412,255901044,2010,Tablet,Shared,1,
+605413,255901044,2009,Other,Unknown,0,Other
+605414,255901107,2014,None,,1,
+605415,255901044,2010,Laptop Computer,Not Shared,0,Not Available
+605416,255901107,2013,Desktop Computer,Shared,1,
+605417,255901001,2006,Tablet,Shared,0,Not Affordable
+605418,255901044,2011,Other,Unknown,1,
+605419,255901044,2011,None,,0,Other
+605420,255901044,2009,Laptop Computer,Not Shared,1,
+605421,255901001,2007,Desktop Computer,Shared,0,Not Available
+605422,255901001,2006,Tablet,Shared,1,
+605423,255901107,2016,Other,Unknown,0,Not Affordable
+605424,255901044,2010,None,,1,
+605425,255901107,2013,Laptop Computer,Not Shared,0,Other
+605426,255901107,2015,Desktop Computer,Shared,1,
+605427,255901001,2005,Tablet,Shared,0,Not Available
+605428,255901001,2007,Other,Unknown,1,
+605429,255901044,2009,None,,0,Not Affordable
+605430,255901107,2013,Laptop Computer,Not Shared,1,
+605431,255901001,2005,Desktop Computer,Shared,0,Other
+605432,255901001,2005,Tablet,Shared,1,
+605433,255901001,2007,Other,Unknown,0,Not Available
+605434,255901044,2010,None,,1,
+605435,255901001,2006,Laptop Computer,Not Shared,0,Not Affordable
+605436,255901107,2013,Desktop Computer,Shared,1,
+605437,255901044,2010,Tablet,Shared,0,Other
+605438,255901001,2005,Other,Unknown,1,
+605439,255901001,2007,None,,0,Not Available
+605440,255901044,2009,Laptop Computer,Not Shared,1,
+605441,255901107,2015,Desktop Computer,Shared,0,Not Affordable
+605442,255901107,2013,Tablet,Shared,1,
+605443,255901001,2005,Other,Unknown,0,Other
+605444,255901044,2010,None,,1,
+605445,255901001,2006,Laptop Computer,Not Shared,0,Not Available
+605446,255901001,2007,Desktop Computer,Shared,1,
+605447,255901001,2008,Tablet,Shared,0,Not Affordable
+605448,255901044,2010,Other,Unknown,1,
+605449,255901001,2008,None,,0,Other
+605450,255901001,2005,Laptop Computer,Not Shared,1,
+605451,255901001,2006,Desktop Computer,Shared,0,Not Available
+605452,255901044,2011,Tablet,Shared,1,
+605453,255901044,2011,Other,Unknown,0,Not Affordable
+605454,255901107,2012,None,,1,
+605455,255901001,2008,Laptop Computer,Not Shared,0,Other
+605456,255901001,2006,Desktop Computer,Shared,1,
+605457,255901001,2006,Tablet,Shared,0,Not Available
+605458,255901044,2010,Other,Unknown,1,
+605459,255901107,2013,None,,0,Not Affordable
+605460,255901107,2012,Laptop Computer,Not Shared,1,
+605461,255901044,2011,Desktop Computer,Shared,0,Other
+605462,255901001,2008,Tablet,Shared,1,
+605463,255901044,2011,Other,Unknown,0,Not Available
+605464,255901001,2005,None,,1,
+605465,255901107,2015,Laptop Computer,Not Shared,0,Not Affordable
+605466,255901044,2009,Desktop Computer,Shared,1,
+605467,255901001,2006,Tablet,Shared,0,Other
+605468,255901107,2015,Other,Unknown,1,
+605469,255901107,2013,None,,0,Not Available
+605470,255901001,2006,Laptop Computer,Not Shared,1,
+605471,255901044,2009,Desktop Computer,Shared,0,Not Affordable
+605472,255901001,2005,Tablet,Shared,1,
+605473,255901107,2014,Other,Unknown,0,Other
+605474,255901001,2006,None,,1,
+605475,255901107,2014,Laptop Computer,Not Shared,0,Not Available
+605476,255901001,2008,Desktop Computer,Shared,1,
+605477,255901001,2008,Tablet,Shared,0,Not Affordable
+605478,255901107,2016,Other,Unknown,1,
+605479,255901107,2013,None,,0,Other
+605480,255901107,2016,Laptop Computer,Not Shared,1,
+605481,255901001,2008,Desktop Computer,Shared,0,Not Available
+605482,255901107,2015,Tablet,Shared,1,
+605483,255901001,2008,Other,Unknown,0,Not Affordable
+605484,255901107,2014,None,,1,
+605485,255901107,2014,Laptop Computer,Not Shared,0,Other
+605486,255901001,2008,Desktop Computer,Shared,1,
+605487,255901044,2011,Tablet,Shared,0,Not Available
+605488,255901001,2005,Other,Unknown,1,
+605489,255901107,2013,None,,0,Not Affordable
+605490,255901107,2012,Laptop Computer,Not Shared,1,
+605491,255901107,2016,Desktop Computer,Shared,0,Other
+605492,255901107,2016,Tablet,Shared,1,
+605493,255901001,2005,Other,Unknown,0,Not Available
+605494,255901044,2009,None,,1,
+605495,255901107,2015,Laptop Computer,Not Shared,0,Not Affordable
+605496,255901044,2011,Desktop Computer,Shared,1,
+605497,255901107,2015,Tablet,Shared,0,Other
+605498,255901044,2010,Other,Unknown,1,
+605499,255901044,2011,None,,0,Not Available
+605500,255901044,2009,Laptop Computer,Not Shared,1,
+605501,255901001,2005,Desktop Computer,Shared,0,Not Affordable
+605502,255901044,2011,Tablet,Shared,1,
+605503,255901044,2011,Other,Unknown,0,Other
+605504,255901001,2007,None,,1,
+605505,255901044,2011,Laptop Computer,Not Shared,0,Not Available
+605506,255901107,2015,Desktop Computer,Shared,1,
+605507,255901107,2015,Tablet,Shared,0,Not Affordable
+605508,255901001,2005,Other,Unknown,1,
+605509,255901001,2008,None,,0,Other
+605510,255901107,2013,Laptop Computer,Not Shared,1,
+605511,255901001,2006,Desktop Computer,Shared,0,Not Available
+605512,255901001,2008,Tablet,Shared,1,
+605513,255901107,2013,Other,Unknown,0,Not Affordable
+605514,255901107,2013,None,,1,
+605515,255901107,2015,Laptop Computer,Not Shared,0,Other
+605516,255901001,2005,Desktop Computer,Shared,1,
+605517,255901001,2008,Tablet,Shared,0,Not Available
+605518,255901001,2005,Other,Unknown,1,
+605519,255901107,2012,None,,0,Not Affordable
+605520,255901044,2009,Laptop Computer,Not Shared,1,
+605521,255901044,2011,Desktop Computer,Shared,0,Other
+605522,255901001,2005,Tablet,Shared,1,
+605523,255901107,2014,Other,Unknown,0,Not Available
+605524,255901107,2015,None,,1,
+605525,255901107,2013,Laptop Computer,Not Shared,0,Not Affordable
+605526,255901044,2010,Desktop Computer,Shared,1,
+605527,255901001,2005,Tablet,Shared,0,Other
+605528,255901001,2006,Other,Unknown,1,
+605529,255901001,2005,None,,0,Not Available
+605530,255901001,2008,Laptop Computer,Not Shared,1,
+605531,255901001,2006,Desktop Computer,Shared,0,Not Affordable
+605532,255901107,2015,Tablet,Shared,1,
+605533,255901107,2014,Other,Unknown,0,Other
+605534,255901107,2014,None,,1,
+605535,255901001,2005,Laptop Computer,Not Shared,0,Not Available
+605536,255901107,2014,Desktop Computer,Shared,1,
+605537,255901001,2007,Tablet,Shared,0,Not Affordable
+605538,255901044,2011,Other,Unknown,1,
+605539,255901001,2007,None,,0,Other
+605540,255901001,2006,Laptop Computer,Not Shared,1,
+605541,255901044,2011,Desktop Computer,Shared,0,Not Available
+605542,255901107,2012,Tablet,Shared,1,
+605543,255901107,2016,Other,Unknown,0,Not Affordable
+605544,255901044,2009,None,,1,
+605545,255901107,2015,Laptop Computer,Not Shared,0,Other
+605546,255901107,2012,Desktop Computer,Shared,1,
+605547,255901107,2012,Tablet,Shared,0,Not Available
+605548,255901001,2008,Other,Unknown,1,
+605549,255901001,2006,None,,0,Not Affordable
+605550,255901001,2007,Laptop Computer,Not Shared,1,
+605551,255901107,2013,Desktop Computer,Shared,0,Other
+605552,255901107,2012,Tablet,Shared,1,
+605553,255901001,2008,Other,Unknown,0,Not Available
+605554,255901001,2006,None,,1,
+605555,255901107,2015,Laptop Computer,Not Shared,0,Not Affordable
+605556,255901001,2008,Desktop Computer,Shared,1,
+605557,255901044,2010,Tablet,Shared,0,Other
+605558,255901107,2012,Other,Unknown,1,
+605559,255901044,2011,None,,0,Not Available
+605560,255901044,2011,Laptop Computer,Not Shared,1,
+605561,255901044,2010,Desktop Computer,Shared,0,Not Affordable
+605562,255901107,2012,Tablet,Shared,1,
+605563,255901107,2015,Other,Unknown,0,Other
+605564,255901107,2014,None,,1,
+605565,255901107,2012,Laptop Computer,Not Shared,0,Not Available
+605566,255901044,2011,Desktop Computer,Shared,1,
+605567,255901001,2007,Tablet,Shared,0,Not Affordable
+605568,255901001,2005,Other,Unknown,1,
+605569,255901107,2016,None,,0,Other
+605570,255901107,2015,Laptop Computer,Not Shared,1,
+605571,255901107,2016,Desktop Computer,Shared,0,Not Available
+605572,255901107,2013,Tablet,Shared,1,
+605573,255901107,2012,Other,Unknown,0,Not Affordable
+605574,255901107,2016,None,,1,
+605575,255901107,2015,Laptop Computer,Not Shared,0,Other
+605576,255901001,2005,Desktop Computer,Shared,1,
+605577,255901107,2013,Tablet,Shared,0,Not Available
+605578,255901107,2016,Other,Unknown,1,
+605579,255901044,2011,None,,0,Not Affordable
+605580,255901107,2016,Laptop Computer,Not Shared,1,
+605581,255901001,2008,Desktop Computer,Shared,0,Other
+605582,255901044,2010,Tablet,Shared,1,
+605583,255901044,2010,Other,Unknown,0,Not Available
+605584,255901107,2016,None,,1,
+605585,255901044,2010,Laptop Computer,Not Shared,0,Not Affordable
+605586,255901107,2012,Desktop Computer,Shared,1,
+605587,255901001,2006,Tablet,Shared,0,Other
+605588,255901001,2007,Other,Unknown,1,
+605589,255901044,2010,None,,0,Not Available
+605590,255901001,2005,Laptop Computer,Not Shared,1,
+605591,255901107,2014,Desktop Computer,Shared,0,Not Affordable
+605592,255901107,2015,Tablet,Shared,1,
+605593,255901107,2012,Other,Unknown,0,Other
+605594,255901001,2005,None,,1,
+605595,255901107,2016,Laptop Computer,Not Shared,0,Not Available
+605596,255901107,2015,Desktop Computer,Shared,1,
+605597,255901107,2015,Tablet,Shared,0,Not Affordable
+605598,255901044,2011,Other,Unknown,1,
+605599,255901044,2010,None,,0,Other
+605600,255901107,2014,Laptop Computer,Not Shared,1,
+605601,255901001,2007,Desktop Computer,Shared,0,Not Available
+605602,255901044,2010,Tablet,Shared,1,
+605603,255901001,2007,Other,Unknown,0,Not Affordable
+605604,255901044,2009,None,,1,
+605605,255901107,2015,Laptop Computer,Not Shared,0,Other
+605606,255901107,2015,Desktop Computer,Shared,1,
+605607,255901107,2016,Tablet,Shared,0,Not Available
+605608,255901044,2011,Other,Unknown,1,
+605609,255901001,2007,None,,0,Not Affordable
+605610,255901001,2007,Laptop Computer,Not Shared,1,
+605611,255901001,2006,Desktop Computer,Shared,0,Other
+605612,255901001,2005,Tablet,Shared,1,
+605613,255901044,2011,Other,Unknown,0,Not Available
+605614,255901001,2007,None,,1,
+605615,255901044,2010,Laptop Computer,Not Shared,0,Not Affordable
+605616,255901107,2013,Desktop Computer,Shared,1,
+605617,255901107,2014,Tablet,Shared,0,Other
+605618,255901044,2010,Other,Unknown,1,
+605619,255901107,2012,None,,0,Not Available
+605620,255901001,2008,Laptop Computer,Not Shared,1,
+605621,255901001,2005,Desktop Computer,Shared,0,Not Affordable
+605622,255901107,2012,Tablet,Shared,1,
+605623,255901107,2015,Other,Unknown,0,Other
+605624,255901044,2011,None,,1,
+605625,255901001,2008,Laptop Computer,Not Shared,0,Not Available
+605626,255901001,2006,Desktop Computer,Shared,1,
+605627,255901044,2011,Tablet,Shared,0,Not Affordable
+605628,255901001,2007,Other,Unknown,1,
+605629,255901001,2008,None,,0,Other
+605630,255901107,2014,Laptop Computer,Not Shared,1,
+605631,255901044,2009,Desktop Computer,Shared,0,Not Available
+605632,255901044,2010,Tablet,Shared,1,
+605633,255901107,2014,Other,Unknown,0,Not Affordable
+605634,255901107,2012,None,,1,
+605635,255901107,2012,Laptop Computer,Not Shared,0,Other
+605636,255901107,2014,Desktop Computer,Shared,1,
+605637,255901001,2008,Tablet,Shared,0,Not Available
+605638,255901001,2006,Other,Unknown,1,
+605639,255901001,2005,None,,0,Not Affordable
+605640,255901044,2011,Laptop Computer,Not Shared,1,
+605641,255901107,2012,Desktop Computer,Shared,0,Other
+605642,255901107,2012,Tablet,Shared,1,
+605643,255901107,2016,Other,Unknown,0,Not Available
+605644,255901001,2007,None,,1,
+605645,255901107,2015,Laptop Computer,Not Shared,0,Not Affordable
+605646,255901107,2013,Desktop Computer,Shared,1,
+605647,255901044,2009,Tablet,Shared,0,Other
+605648,255901044,2009,Other,Unknown,1,
+605649,255901044,2011,None,,0,Not Available
+605650,255901001,2008,Laptop Computer,Not Shared,1,
+605651,255901001,2006,Desktop Computer,Shared,0,Not Affordable
+605652,255901044,2010,Tablet,Shared,1,
+605653,255901107,2016,Other,Unknown,0,Other
+605654,255901001,2006,None,,1,
+605655,255901107,2013,Laptop Computer,Not Shared,0,Not Available
+605656,255901044,2011,Desktop Computer,Shared,1,
+605657,255901107,2012,Tablet,Shared,0,Not Affordable
+605658,255901107,2012,Other,Unknown,1,
+605659,255901001,2005,None,,0,Other
+605660,255901107,2014,Laptop Computer,Not Shared,1,
+605661,255901001,2008,Desktop Computer,Shared,0,Not Available
+605662,255901107,2013,Tablet,Shared,1,
+605663,255901001,2007,Other,Unknown,0,Not Affordable
+605664,255901044,2010,None,,1,
+605665,255901107,2015,Laptop Computer,Not Shared,0,Other
+605666,255901107,2012,Desktop Computer,Shared,1,
+605667,255901001,2006,Tablet,Shared,0,Not Available
+605668,255901107,2016,Other,Unknown,1,
+605669,255901044,2011,None,,0,Not Affordable
+605670,255901107,2012,Laptop Computer,Not Shared,1,
+605671,255901044,2010,Desktop Computer,Shared,0,Other
+605672,255901107,2012,Tablet,Shared,1,
+605673,255901044,2009,Other,Unknown,0,Not Available
+605674,255901001,2006,None,,1,
+605675,255901107,2012,Laptop Computer,Not Shared,0,Not Affordable
+605676,255901044,2010,Desktop Computer,Shared,1,
+605677,255901107,2012,Tablet,Shared,0,Other
+605678,255901107,2012,Other,Unknown,1,
+605679,255901107,2012,None,,0,Not Available
+605680,255901044,2011,Laptop Computer,Not Shared,1,
+605681,255901107,2013,Desktop Computer,Shared,0,Not Affordable
+605682,255901001,2007,Tablet,Shared,1,
+605683,255901107,2012,Other,Unknown,0,Other
+605684,255901001,2005,None,,1,
+605685,255901107,2013,Laptop Computer,Not Shared,0,Not Available
+605686,255901107,2015,Desktop Computer,Shared,1,
+605687,255901044,2011,Tablet,Shared,0,Not Affordable
+605688,255901107,2013,Other,Unknown,1,
+605689,255901107,2014,None,,0,Other
+605690,255901001,2007,Laptop Computer,Not Shared,1,
+605691,255901001,2006,Desktop Computer,Shared,0,Not Available
+605692,255901107,2013,Tablet,Shared,1,
+605693,255901001,2005,Other,Unknown,0,Not Affordable
+605694,255901001,2007,None,,1,
+605695,255901001,2008,Laptop Computer,Not Shared,0,Other
+605696,255901107,2016,Desktop Computer,Shared,1,
+605697,255901044,2009,Tablet,Shared,0,Not Available
+605698,255901107,2012,Other,Unknown,1,
+605699,255901001,2008,None,,0,Not Affordable
+605700,255901001,2008,Laptop Computer,Not Shared,1,
+605701,255901107,2012,Desktop Computer,Shared,0,Other
+605702,255901044,2010,Tablet,Shared,1,
+605703,255901107,2014,Other,Unknown,0,Not Available
+605704,255901107,2016,None,,1,
+605705,255901107,2014,Laptop Computer,Not Shared,0,Not Affordable
+605706,255901044,2009,Desktop Computer,Shared,1,
+605707,255901001,2005,Tablet,Shared,0,Other
+605708,255901107,2014,Other,Unknown,1,
+605709,255901044,2011,None,,0,Not Available
+605710,255901044,2009,Laptop Computer,Not Shared,1,
+605711,255901107,2014,Desktop Computer,Shared,0,Not Affordable
+605712,255901107,2016,Tablet,Shared,1,
+605713,255901107,2016,Other,Unknown,0,Other
+605714,255901044,2010,None,,1,
+605715,255901001,2006,Laptop Computer,Not Shared,0,Not Available
+605716,255901001,2006,Desktop Computer,Shared,1,
+605717,255901001,2006,Tablet,Shared,0,Not Affordable
+605718,255901001,2007,Other,Unknown,1,
+605719,255901107,2012,None,,0,Other
+605720,255901001,2005,Laptop Computer,Not Shared,1,
+605721,255901001,2006,Desktop Computer,Shared,0,Not Available
+605722,255901044,2010,Tablet,Shared,1,
+605723,255901001,2005,Other,Unknown,0,Not Affordable
+605724,255901044,2009,None,,1,
+605725,255901044,2010,Laptop Computer,Not Shared,0,Other
+605726,255901107,2013,Desktop Computer,Shared,1,
+605727,255901107,2012,Tablet,Shared,0,Not Available
+605728,255901001,2007,Other,Unknown,1,
+605729,255901107,2014,None,,0,Not Affordable
+605730,255901107,2013,Laptop Computer,Not Shared,1,
+605731,255901001,2005,Desktop Computer,Shared,0,Other
+605732,255901001,2006,Tablet,Shared,1,
+605733,255901044,2009,Other,Unknown,0,Not Available
+605734,255901044,2009,None,,1,
+605735,255901107,2015,Laptop Computer,Not Shared,0,Not Affordable
+605736,255901001,2008,Desktop Computer,Shared,1,
+605737,255901044,2009,Tablet,Shared,0,Other
+605738,255901107,2012,Other,Unknown,1,
+605739,255901001,2007,None,,0,Not Available
+605740,255901001,2008,Laptop Computer,Not Shared,1,
+605741,255901107,2014,Desktop Computer,Shared,0,Not Affordable
+605742,255901107,2013,Tablet,Shared,1,
+605743,255901001,2006,Other,Unknown,0,Other
+605744,255901044,2011,None,,1,
+605745,255901044,2009,Laptop Computer,Not Shared,0,Not Available
+605746,255901001,2007,Desktop Computer,Shared,1,
+605747,255901107,2013,Tablet,Shared,0,Not Affordable
+605748,255901044,2011,Other,Unknown,1,
+605749,255901001,2006,None,,0,Other
+605750,255901001,2006,Laptop Computer,Not Shared,1,
+605751,255901107,2014,Desktop Computer,Shared,0,Not Available
+605752,255901001,2007,Tablet,Shared,1,
+605753,255901107,2015,Other,Unknown,0,Not Affordable
+605754,255901001,2007,None,,1,
+605755,255901001,2007,Laptop Computer,Not Shared,0,Other
+605756,255901001,2007,Desktop Computer,Shared,1,
+605757,255901044,2009,Tablet,Shared,0,Not Available
+605758,255901044,2010,Other,Unknown,1,
+605759,255901044,2010,None,,0,Not Affordable
+605760,255901001,2006,Laptop Computer,Not Shared,1,
+605761,255901107,2014,Desktop Computer,Shared,0,Other
+605762,255901107,2014,Tablet,Shared,1,
+605763,255901001,2005,Other,Unknown,0,Not Available
+605764,255901107,2014,None,,1,
+605765,255901044,2009,Laptop Computer,Not Shared,0,Not Affordable
+605766,255901107,2013,Desktop Computer,Shared,1,
+605767,255901044,2010,Tablet,Shared,0,Other
+605768,255901107,2012,Other,Unknown,1,
+605769,255901044,2011,None,,0,Not Available
+605770,255901107,2014,Laptop Computer,Not Shared,1,
+605771,255901107,2012,Desktop Computer,Shared,0,Not Affordable
+605772,255901044,2009,Tablet,Shared,1,
+605773,255901107,2016,Other,Unknown,0,Other
+605774,255901001,2008,None,,1,
+605775,255901001,2008,Laptop Computer,Not Shared,0,Not Available
+605776,255901044,2010,Desktop Computer,Shared,1,
+605777,255901001,2008,Tablet,Shared,0,Not Affordable
+605778,255901044,2011,Other,Unknown,1,
+605779,255901107,2016,None,,0,Other
+605780,255901001,2008,Laptop Computer,Not Shared,1,

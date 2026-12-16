@@ -1,0 +1,19 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+dim_family,uid,Open Tree Taxonomy id of the family,code,,,key,,ott taxonomy.tsv uid
+dim_family,family,Family (scientific name),text,,,level,,ott name
+dim_family,domain,Domain,text,,,level,,lineage walk (parent_uid)
+dim_family,kingdom,"Kingdom, or (nearest ranked ancestor) where the lineage has none",text,,,level,,lineage walk (parent_uid)
+dim_family,phylum,"Phylum, or (nearest ranked ancestor)",text,,,level,,lineage walk (parent_uid)
+dim_family,class,"Class, or (nearest ranked ancestor)",text,,,level,,lineage walk (parent_uid)
+dim_family,order,"Order, or (nearest ranked ancestor)",text,,,level,,lineage walk (parent_uid)
+dim_family,species,Species named under the family in the Open Tree Taxonomy (barren names left out),integer,species,,measure,,descendants of rank species
+dim_family,extinct_species,"Of those, flagged extinct",integer,species,,measure,held: more extinct than species,"flags extinct, extinct_inherited"
+dim_family,living_species,Species not flagged extinct,integer,species,,measure,,species - extinct_species
+dim_family,estimated_living,Catalogue of Life estimate of living species in the family (described or not),integer,species,,measure,no estimate for this family,COL25 SpeciesEstimate.estimate
+dim_family,known_share,Living species named in the taxonomy as a share of the estimate (capped at 1),decimal,%,,measure,no estimate,living_species / estimated_living
+dim_family,vernacular,English common name from the Catalogue of Life,text,,,label,none recorded,COL25 VernacularName (eng)
+dim_family,domain_ranked,"1 if the lineage has a real domain, 0 if the level is filled from its ancestor",boolean,,0|1,attribute,,lineage walk
+dim_family,kingdom_ranked,"1 if the lineage has a real kingdom, 0 if the level is filled from its ancestor",boolean,,0|1,attribute,,lineage walk
+dim_family,phylum_ranked,"1 if the lineage has a real phylum, 0 if the level is filled from its ancestor",boolean,,0|1,attribute,,lineage walk
+dim_family,class_ranked,"1 if the lineage has a real class, 0 if the level is filled from its ancestor",boolean,,0|1,attribute,,lineage walk
+dim_family,order_ranked,"1 if the lineage has a real order, 0 if the level is filled from its ancestor",boolean,,0|1,attribute,,lineage walk

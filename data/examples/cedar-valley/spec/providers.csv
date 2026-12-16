@@ -1,0 +1,6 @@
+kind,label,per_10k_members,specialty,about
+pcp,Primary care practice,6,Family medicine,each member is attributed to one in their county
+specialist,Specialist group,4,Mixed specialties,
+hospital,Hospital,0.4,Acute care hospital,at least one in each non-rural county
+urgent,Urgent care center,0.8,Urgent care,
+lab,Laboratory,0.3,Clinical laboratory,

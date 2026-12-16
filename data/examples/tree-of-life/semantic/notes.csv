@@ -1,0 +1,6 @@
+table,field,value,kind,text
+dim_family,kingdom,,caveat,"Bacteria and Archaea have no kingdom in the Open Tree Taxonomy, and some lineages skip a phylum, class or order; those levels carry the nearest ranked ancestor in brackets, e.g. (Bacteria). The *_ranked fields say which."
+dim_family,species,,how_to_use,"Size a treemap or sunburst by species: flies, beetles, moths and wasps swamp everything, which is the point: in this taxonomy insects hold 70% of named animal species."
+dim_family,species,,caveat,"Counts are names in the taxonomy, not a census: bacterial families are small because most bacteria have never been named."
+dim_family,estimated_living,,how_to_use,"Where the Catalogue of Life has an estimate, compare it to species named: known_share shows how much of a family is still undescribed."
+dim_family,extinct_species,,caveat,"Mostly fossil species. Fossil-only families have all their species extinct."

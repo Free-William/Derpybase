@@ -1,0 +1,30 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+dim_country,iso3,Country (ISO 3166 alpha-3),code,,,key,,iso_code
+dim_country,name,Country name (OWID spelling),text,,,dimension,,country
+dim_country,region,World region (Gapminder four regions),text,,Africa|Americas|Asia|Europe,dimension,held: not in Gapminder list,gapminder world_4region
+dim_country,income_group,"Income group (Gapminder, from the World Bank)",text,,Low income|Lower middle income|Upper middle income|High income,dimension,not given,gapminder income_groups
+dim_country,latitude,Latitude of the country centre,decimal,degrees,,geo,not given,gapminder latitude
+dim_country,longitude,Longitude of the country centre,decimal,degrees,,geo,not given,gapminder longitude
+dim_country,landlocked,1 if the country has no coastline,boolean,,0|1,dimension,not given,gapminder landlocked
+dim_year,year,Year,integer,,,key,,(built)
+dim_year,decade,Decade,text,,,dimension,,(built)
+dim_year,era,"Before 1950, 1950-1999 or 2000 on",text,,before 1950|1950-1999|2000 on,dimension,,(built)
+fact_country_year,country_year,One country in one year (iso3:year),text,,,key,,iso_code + year
+fact_country_year,iso3,Country,code,,,dimension,,iso_code
+fact_country_year,year,Year,integer,,,time,,year
+fact_country_year,population,People,integer,people,,measure,not estimated,population
+fact_country_year,gdp,"GDP, international dollars at 2011 prices",decimal,int-$,,measure,not estimated,gdp
+fact_country_year,co2,Fossil and industry CO2,decimal,Mt,,measure,"not estimated, or held",co2
+fact_country_year,co2_per_capita,CO2 per person,decimal,t,,measure,not estimated,co2_per_capita
+fact_country_year,consumption_co2,CO2 counted where goods are used (trade-adjusted),decimal,Mt,,measure,not estimated (starts 1990),consumption_co2
+fact_country_year,share_global_co2,Share of world CO2,decimal,%,,measure,not estimated,share_global_co2
+fact_country_year,cumulative_co2,CO2 since the start of the record,decimal,Mt,,measure,not estimated,cumulative_co2
+fact_country_year,methane,"Methane, CO2-equivalent",decimal,Mt CO2e,,measure,"not estimated (starts 1850 in OWID, sparse)",methane
+fact_country_year,nitrous_oxide,"Nitrous oxide, CO2-equivalent",decimal,Mt CO2e,,measure,not estimated,nitrous_oxide
+fact_country_year,total_ghg,"All greenhouse gases, CO2-equivalent",decimal,Mt CO2e,,measure,not estimated,total_ghg
+fact_country_year,coal_co2,CO2 from coal,decimal,Mt,,measure,not estimated,coal_co2
+fact_country_year,oil_co2,CO2 from oil,decimal,Mt,,measure,not estimated,oil_co2
+fact_country_year,gas_co2,CO2 from gas,decimal,Mt,,measure,not estimated,gas_co2
+fact_country_year,cement_co2,CO2 from cement,decimal,Mt,,measure,not estimated,cement_co2
+fact_country_year,flaring_co2,CO2 from gas flaring,decimal,Mt,,measure,not estimated,flaring_co2
+fact_country_year,other_industry_co2,CO2 from other industry,decimal,Mt,,measure,not estimated,other_industry_co2

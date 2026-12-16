@@ -1,0 +1,9 @@
+table,field,value,kind,text
+fact_grade,numeric_grade,,caveat,"The Ed-Fi sample repeats each semester grade across all three six-week periods, so this column is flat over time. Use grade_with_depth for a trend."
+fact_grade,grade_with_depth,,how_to_use,"Seeded synthetic depth on top of the published grade: a mid-semester dip and -1.2 points per day absent. Good for trends; not real."
+fact_attendance,category,Tardy,value,A late arrival; it doesn't count toward days missed.
+fact_attendance,days,,how_to_use,Sum for days missed; tardies carry a duration but are left out of absence totals.
+fact_enrollment,avg_grade,,caveat,"Averages every published grade for the student, so it inherits the repeated-period flatness."
+fact_enrollment,failing_grades,,how_to_use,Count of six-week grades under 70 in the synthetic-depth column; a quick way to find students to check on.
+dim_student,internet_at_home,,how_to_use,"1 if the student has internet at home. Pair with internet_barrier for why not, and with days absent or grades for the digital divide story."
+dim_school,short_name,,value,"GBES elementary, GBMS middle, GBHS high school."

@@ -1,0 +1,13 @@
+hierarchy,level,table,field
+School year,1,dim_date,semester
+School year,2,dim_date,month
+School year,3,dim_date,iso_week
+School year,4,dim_date,date
+District,1,dim_school,level
+District,2,dim_school,name
+Curriculum,1,dim_course,subject
+Curriculum,2,dim_course,title
+Grading,1,dim_grading_period,period_no
+Grading,2,dim_grading_period,name
+Grade level,1,fact_enrollment,school_id
+Grade level,2,fact_enrollment,grade_level

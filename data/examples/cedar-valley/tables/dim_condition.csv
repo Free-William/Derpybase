@@ -1,0 +1,9 @@
+condition,label,icd10,dx_label,drug_class
+DM,Diabetes,E11.9,Type 2 diabetes mellitus without complications,Diabetes medicines
+HTN,Hypertension,I10,Essential (primary) hypertension,Blood pressure medicines
+ASTH,Asthma,J45.909,"Unspecified asthma, uncomplicated",Asthma inhalers
+COPD,COPD,J44.9,"Chronic obstructive pulmonary disease, unspecified",COPD inhalers
+CHF,Heart failure,I50.9,"Heart failure, unspecified",Heart failure medicines
+CKD,Chronic kidney disease,N18.9,"Chronic kidney disease, unspecified",
+DEP,Depression,F32.A,"Depression, unspecified",Antidepressants
+OBES,Obesity,E66.9,"Obesity, unspecified",

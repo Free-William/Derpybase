@@ -1,0 +1,5 @@
+name,label,table,expr,unit,meaning,per,scale
+families,Families,dim_family,count(uid),families,Families in the tree,,
+species,Species named,dim_family,sum(species),species,Species named in the Open Tree Taxonomy,,
+extinct,Extinct species,dim_family,sum(extinct_species),species,Species flagged extinct,,
+estimated,Estimated living species,dim_family,sum(estimated_living),species,Catalogue of Life estimates (families that have one),,

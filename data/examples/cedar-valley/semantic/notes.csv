@@ -1,0 +1,20 @@
+table,field,value,kind,text
+fact_member_year,months,,how_to_use,"Sum it for member-months: the denominator of every PMPM and per-1,000 rate. Divide allowed by it for cost per member per month."
+fact_member_year,allowed,,how_to_use,"Divide by member-months for PMPM. Medicare Advantage runs about three times Commercial, so compare within a product or adjust by age band."
+fact_member_year,ed_visits,,how_to_use,"ED visits per 1,000 = ED visits / member-months x 12,000. Medicaid and deprived counties run higher, on purpose."
+fact_member_year,readmits,,how_to_use,Readmission rate = readmissions / hospital stays. A stay counts if it starts within 30 days of the member's previous discharge.
+fact_member_year,readmits,,caveat,Replacement claims from adjustments are left out so one stay isn't counted twice.
+fact_member_year,a1c_tests,,how_to_use,"Care gap: members with diabetes, enrolled 11+ months, and no HbA1c test in the year. Deprived counties test less often, on purpose."
+fact_member_year,pdc,,how_to_use,"Adherence: share of days covered from the first fill to year end (or the end of the last fill). 0.8 or more counts as adherent."
+fact_member_year,pdc,,caveat,"Averaged across the member's medicine classes; blank with fewer than two fills of any class."
+fact_member_year,product,MA,value,Medicare Advantage: older members with the most conditions and the highest cost.
+fact_member_year,product,MCD,value,"Medicaid: younger members, more churn and re-enrollment, more ED use."
+fact_member_year,product,COM,value,Commercial: employer plans under 65; the most members and the lowest ED use.
+fact_member_year,age_band,,caveat,Age band in the member's last enrolled month of the year.
+dim_county,deprivation,,how_to_use,"1 is least deprived, 5 most. It lifts condition prevalence and ED use and lowers test rates and adherence: a built-in equity story."
+dim_county,label,,caveat,"Invented counties on an invented map; zip3 values are made up too."
+fact_claim,allowed,,caveat,"Reversals carry negative amounts and their replacement claims positive ones, so sums net out. Denied claims carry the billed-style allowed but pay 0."
+fact_claim,service_month,,how_to_use,"Month of the first day of service. Claims paid more than 90 days after year end are not in the data (claims runout)."
+fact_claim,los_days,,how_to_use,Days from admission to discharge; only hospital stays have it.
+fact_claim,status,reversed,value,"A correction: the original amount reversed, followed by a replacement claim that names it in adjusts_claim_id."
+fact_claim,dx1,,how_to_use,"ICD-10-CM codes. Visits by members with a chronic condition often carry that condition's code; wellness visits carry Z00.00 or Z00.129."

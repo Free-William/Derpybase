@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 21 tests, 146 checks, about 3 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 24 tests, 188 checks, about 3 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -23,7 +23,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2, v0.3.3 and v0.3.4 await review. The history below is the team's own record; skip it unless you want the detail.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.6 await review. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
@@ -42,9 +42,9 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 21 tests, 146 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 24 tests, 188 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 43 deliberate breaks; each must make the tests fail (about a minute)
+python3 mutations.py              # 66 deliberate breaks; each must make the tests fail (several minutes)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
 ```
@@ -83,6 +83,47 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.6: the hostile hunt (2026-12-13)
+
+Hostile blind readers ("there are at least three bugs in here") from three model families read master 27e61d91.
+Under P37 nothing was fixed until a reader from a different family reproduced the claim. These were reproduced by two
+families each (finder plus checker), and the earlier blind-review fix already closed one more, GEMINI-HH-02 (run 2.1
+below). Each change has a witness in test 24 (or the row-app and switchboard suites) and a mutation the suite kills
+(66 of 66 here).
+
+| Claim | v0.3.6 change | Witness |
+|---|---|---|
+| OPENAI-HH-01: `show --valid-on` without `--at` was ignored and printed an expired row | A usage refusal (exit 2) that names `--at` | test 24 |
+| GEMINI-HH-01: `show --approved --at T` dropped `--approved` and printed a proposal | `believed(..., require_approved=True)`: the approved view at T, read like `values()` now; a proposal with nothing approved beside it refuses | test 24 |
+| GEMINI-HH-03: in one batch, a conflict hold ran before the type check, so a wrong-type value went on hold and the rest committed | The type check comes first: a wrong type refuses the unit, conflict or not | test 24 |
+| GEMINI-HH-04: `believed()` and `as_of()` compared the caller's time as text, so 00:00:30Z on a minutes store read as before 00:00Z, and 30 February was accepted | Reads bring the time to the store's shape (a seconds time reads its minute) and refuse impossible times and valid dates | test 24 |
+| GEMINI-HH-05: `retry_holds()` staged into an already admitted batch before the refusal, which broke that batch's identical replay | A retry into a used batch ID is refused before anything is staged | test 24 |
+| BEAST-DEC13-02: approving a proposed `integer` type left a `12.50` admitted while it waited | Approving a type checks every stored value; a misfit refuses, and the old type and the proposal both stay | test 24 |
+| BEAST-DEC13-03: a replay with changed or missing engine holds was called an identical retry | Engine holds join the retry hash; a batch without them keeps its old hash, so earlier receipts still match | test 24 |
+| GEMINI-HH-08, BEAST-DEC13-01 (row app): `state(at=T, approved=True)` ignored `approved`, and after a rejection the current approved view lost the old value | The approved view, now or at T, is the latest approved row per key; rejecting a proposal leaves the approved value standing | `apps/rowapp/test_rowapp.py` |
+| GEMINI-HH-06, GEMINI-HH-07 (switchboard): one raw file with an impossible `written_at` crashed the fold; a refused file left its scope holds behind | Impossible stamps are skipped before the fold reads its first time; the fold's holds go in through `admit(..., engine_holds=...)` | `modules/switchboard/test_switchboard.py` (HostileHunt) |
+
+## What changed in v0.3.5: the 2026-12-12 blind reviews (2026-12-13)
+
+Two independent tabula rasa reviews of master b9e1754c (run 1: a technical due-diligence read; run 2: a scholarly
+and AI-systems read) found these in the kernel. Each change has a witness in tests 22 and 23 and a mutation in
+`mutations.py` that the suite kills (58 of 58).
+
+| Finding | v0.3.5 change | Witness |
+|---|---|---|
+| Run 2.1: in-batch conflicts compared values only, so an approved row and an AI row with the same value but a different `valid_to` weren't a conflict; the AI row then archived the approved one | Conflicts compare value *and* `valid_to`; both rows are held | test 22 |
+| Run 2.2: an AI proposal in a later batch archived the approved value it disagreed with, so approved-only readers lost the fact; `rejected` was in the schema but nothing wrote it | A proposal waits *beside* the approved value (both current) until `approve()` replaces it or the new `reject()` archives it with a rejected copy bound to a decision. `values(require_approved=True)` reads the approved one | test 22 |
+| Run 2.3: `believed()` read `valid_to` as the last valid day, the semantic layer as the first day *not* valid | One contract everywhere, the spec's (18.6, 19.1): `valid_to` is the last valid day, so `valid_from <= D <= valid_to`, read against calendar rows (the semantic layer's `covers_day` and `covers_month`). Sources with exclusive ends (Heronwood) are converted once at import. A span ending before it starts is held as `HOLD-REVERSED-SPAN` (F-F3), which also closes v0.3.4's open reversed-interval item; a one-day span is `valid_from = valid_to` | test 22; semantic t22 |
+| Run 2.4: `term:` and `edge:` rows skipped the calendar check on their intervals | Every row passes it; links also get conflict holds | test 22 |
+| Run 2.5: a term's type could change under stored values that don't fit it; the dictionary views picked `MAX()` across several current rows | A type change must fit every stored value; the views read one authoritative row per key (approved first, then the latest `valid_from`) | tests 22, 23 |
+| Run 2.8: engines held rows with the private `_hold()` outside the admission unit, so a refused batch left holds and a held-only batch wrote no receipt | `admit(..., engine_holds=[...])` writes them inside the unit; a batch may be holds alone | test 22 |
+| Run 2.12: names that other code splices into SQL were free text | A `name` type (no quotes, spaces, brackets or comment marks), used by the semantic layer for `source_attr`, `entity_kind`, `sql_object` and the like | test 23 |
+| Run 1: no secondary indexes, so admission scanned the whole store per row; `LIKE 'term:%'` can't use an index | Indexes on the current key, recorded time, open holds and outcomes; `GLOB` for prefixes. A v1 file store is upgraded in place on open | test 23 |
+
+Not changed here, and why: signed origins (who staged a row, run 2.14) wait for the approvals work; rules and computed
+fields as store rows (run 2.9) is a row-app design change; incremental view maintenance (run 2.10) is a performance
+project of its own.
 
 ## What changed in v0.3.4: three input checks that took the shape for the thing (2026-12-07)
 
@@ -163,7 +204,7 @@ Three limits the kernel used to list under "Known limits" are now fixed, each wi
 Run it yourself:
 
 ```
-python3 mutations.py    # 43 deliberate breaks, one at a time; exits non-zero if any break survives
+python3 mutations.py    # 58 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
 [`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 43 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 6 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):
@@ -238,29 +279,33 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and equivalence witnesses sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 14 tests, 82 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 23 tests, 164 checks, on stage-A Heronwood rows
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface
 ```
+
+**Multi-level dimensions are dictionary rows (2026-12-13).** A field names its level with `transform` (the date dimension's `day`, `week` starting Monday, `month`, `quarter`, `year`; `left3`; or `parent` for a code's group), says how levels nest with `hierarchy_parent` (pipe-separated when a level rolls up two ways: a day rolls up to its week and to its month), and a code level names the field below it with `group_of`. Each code's parent is a `parent_value` row on its `dimval:` entity, so specialty -> subgroup -> group is three rows per code, not code. The planner refuses a tree whose levels don't really nest (a week inside a month: a week can straddle two months) and a `group_of` chain that loops or switches attribute; a code with no parent row shows as `(ungrouped)`. Ossie exports `day` and `quarter` as portable SQL and reports `week` and `parent` as blocked rather than exporting the raw column.
 
 **Status:** written by the steward and run by it on 2026-11-30 in a Claude Code cloud container, **not in the team's WebAssembly sandbox**. It hasn't been reviewed or run by anyone else. `semantic_model_demo.json` is one generated copy of the model. Never edit it by hand.
 
 ## Known limits (stated, not hidden)
 
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
-- **Edges skip the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind, without a cardinality check, and without conflict holds. Spec C5 asks for all three. Two sources disagreeing about an edge in one batch are settled by the authority order, whose tiebreak is source name, not a declared rule.
+- **Edges skip most of the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind and without a cardinality check; spec C5 asks for both. Since v0.3.5 their intervals are checked and two sources disagreeing about an edge in one batch are held.
 - **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
 - **Recorded time is still supplied by the caller,** but since v0.3.2 it must be a UTC time in the store's one shape and can't be earlier than anything already recorded (admissions, approvals, supersessions, decisions). Nothing checks it against a real clock. Since v0.3.3 the check and the write it guards hold one lock, so two processes sharing a file can't race past it.
 - **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date leaves both rows current.
 - **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
 - **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
+- **"One meaning per key" (C8) guards the `meaning` text only.** Rewording a term's meaning is refused, but its other settings (`period_anchor`, `blank_meaning`, `unit`, `owner`, and narrowing `allowed`) can still change under the same key, and narrowing `allowed` doesn't re-check values already stored. Found by blind reviewers on 2026-12-15; widening C8 is next.
+- **Definitions are text; the demo's counts are code.** `demo_two_meanings.py` computes each team's count in the script. The kernel stores and guards the two definitions, but nothing yet checks that a computation agrees with the definition it claims to follow.
 - **A wrong-type value refuses the whole batch.** The starters hold uncertain values and carry on, and a malformed amount such as "$1,20.00" is held there. In the kernel, a type failure is a refusal.
 
 **Other limits:**
 - **Durability is witnessed for killed processes and concurrent writers on one machine** (v0.3.3, D1: tests 16, 18 to 20 and `durability.py`). An operating-system or power failure isn't witnessed, nor a network filesystem; a unit is one transaction only when the caller has none open; and recovery after an interrupted *external* effect and exactly-once delivery to another system are still untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **The decimal check doesn't enforce precision.** Since v0.3.2, date values and valid intervals must be zero-padded ASCII `YYYY-MM-DD` calendar days; a date that used to pass loosely, such as `2026-6-1`, now refuses its whole batch.
-- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
+- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from (comparing value and valid-to). A later approved batch that disagrees replaces and archives; since v0.3.5 a later *proposed* row waits beside the approved value instead. A fuller cross-batch conflict policy is a spec question.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
 - **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`) and its time; its reasoning isn't checked. A retried row must still pass the gate.
 - **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.

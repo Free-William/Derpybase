@@ -22,11 +22,12 @@ import sys
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.join(HERE, "..", ".."), "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 FIX = os.path.join(HERE, "..", "ossie", "fixtures", "apache")
 FILES = {"flights": "flights.semantic_model.yaml", "people": "people.semantic_model.yaml",
          "sap": "sap_business_partner.semantic_model.yaml", "renamed": "renamed_fields.yaml"}
-TYPES = {"Integer": "integer", "Decimal": "numeric(12,2)", "String": "varchar(40)", "Date": "date",
-         "Boolean": "boolean", None: "varchar(40)"}
+TYPES = type_map("osi.to.postgres.faa")
 # keys a database would know as unique even where the model names no primary key (FAA tables: code, id, tail_nr)
 KEYS = {("CARRIER", "code"), ("AIRPORT", "code"), ("ROUTE", "id"), ("AIRCRAFT", "tail_nr"), ("FLIGHT", "id"),
         ("AIRCRAFT", "serial_nr")}
@@ -120,7 +121,7 @@ def build(model, rnd, decoys=0.0):
                 vals = None
             else:
                 vals = roll(f["name"], f.get("datatype"), n, rnd)
-            cols.append({"name": f["name"], "type": TYPES.get(f.get("datatype"), "varchar(40)"),
+            cols.append({"name": f["name"], "type": TYPES.get(f.get("datatype"), TYPES.fallback),
                          "pk": bool(pk.get(k)), "fk": None, "values": vals})
         tables[ds["name"]] = {"name": ds["name"], "rows": n, "columns": cols}
     for t in tables.values():

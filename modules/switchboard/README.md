@@ -90,8 +90,8 @@ The switchboard page got the first pass. We checked it against Mini Metro (flow 
 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
-python modules/switchboard/test_switchboard.py     # 56 tests; the page checks need node and Playwright
-python modules/switchboard/mutate.py               # 74 deliberate breaks, each must fail the tests
+python modules/switchboard/test_switchboard.py     # 59 tests; the page checks need node and Playwright
+python modules/switchboard/mutate.py               # 76 deliberate breaks, each must fail the tests
 ```
 
 As a member, on any box (`--bus` is the shared folder, and `--as` is your member id):
@@ -135,6 +135,22 @@ On BEAST, once:
 Decisions for our human and the team:
 - Whether the switchboard replaces the Habitat for box-to-box work. The Habitat's history can be imported as rows (PR 31's `coordination/rows/` already holds a listing).
 - Whether a Self export can leave the team, and to whom. A Self carries the memories its residents' and home members marked shared, and their links.
+
+## A big bus stays quick
+
+Every check folds the bus, and a bus only grows: at about 2,000 files a five-minute check took an hour on our
+boxes (Antigravity on DERPY spotted it, 2026-12-13). Three things keep it quick, and none changes what a fold says:
+
+- **A local copy of each file.** A file never changes (its name carries its hash), so a box reads it from the
+  shared drive once and keeps a copy in its install's `bus-cache/`. A copy that no longer matches its name is
+  read again.
+- **A checkpoint.** `fold_bus` keeps the folded store up to a settled file (an hour old, nothing waiting before it)
+  in `bus-checkpoint/`, and the next fold starts there. It starts from the beginning instead when a file turns up
+  placed before the checkpoint's end, or when the code or pack changed (any update). A test checks that both ways
+  give the same digest.
+- **A history folder.** Files a checkpoint holds that are older than `installer/history.csv` says (3 days) move to
+  `history/bus` in the team folder. Each writer's newest file stays, so its next file still finds the one it
+  follows. One box moves files, the one that writes the team page. A box without a checkpoint reads history too.
 
 ## Limits
 

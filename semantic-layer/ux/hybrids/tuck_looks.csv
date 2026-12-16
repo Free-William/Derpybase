@@ -1,0 +1,3 @@
+look,title,icon,dock,pop,shape,glass,depth,default,about
+rail,Right rail,▥,rail,drawer,tab,0.84,3d,1,"Every extra part waits as a tab in a rail on the right edge and slides over the picture as a glassy drawer with a slight 3D swing, so the picture keeps the full width"
+inline,Chips in place,◉,inline,drop,pill,1,flat,,"Each extra part waits as a pill where it belongs (the forms beside the ask, the notes beside the title) and drops down under it as a solid card"

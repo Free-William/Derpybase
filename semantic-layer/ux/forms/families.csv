@@ -11,3 +11,7 @@ hold,Holding,"Whether a panel, a shelf or a tile can be locked so nothing in it 
 aim,Aim,"Whether Studio learns where you usually head from each part of the page, and makes that target bigger, or waits for you with a copy of it"
 rig,Room,"Which extra pieces the page grows around the chart: a codex for the fields, an outline of what is in play, a drawer of what happened, a hand of next steps, an action bar, a workbench, noodles"
 bar,Menu bar,"Whether Build has a File, Data and View menu bar whose items come and go with what is on the canvas"
+lift,Lift,"How whatever opens on top of the page (a menu, a hover card, a codex, a dropdown) is set apart from what is under it: a soft shadow, or a dark one with a heavy edge and the page dimmed behind"
+hover,Hover,"What resting the pointer on something does: a card beside it, a note pinned in the margin, a heads-up readout with a reticle, a spotlight, a bench inspector at the edge, or a bouncing bubble"
+deck,Placement,"Where the big pieces stand: at home, mirrored so the fields are on the right, the sentence docked under the chart, or the tools in a column beside it"
+found,Search results,"What a field found by the Data panel's search offers right where it is listed: a pencil to rename it in one press, or nothing extra"

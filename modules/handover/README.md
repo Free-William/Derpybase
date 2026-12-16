@@ -1,6 +1,6 @@
 # Handover: any premium agent can pick up the work
 
-**Status: a first pass, 4 December 2026.** Built by a cloud DERPY-Claude thread at our human's ask, so it needs a run by another model family before anyone calls it done (the dry run below asks for exactly that). Tests: `python modules/handover/test_handover.py` (29 tests) and `python modules/handover/mutate.py` (22 deliberate breaks, each caught).
+**Status: a first pass, 4 December 2026.** Built by a cloud DERPY-Claude thread at our human's ask, so it needs a run by another model family before anyone calls it done (the dry run below asks for exactly that). Tests: `python modules/handover/test_handover.py` (37 tests) and `python modules/handover/mutate.py` (32 deliberate breaks, each caught).
 
 When one premium agent runs out of allowance, another should carry on as if nothing happened: Claude, Codex or ChatGPT (OpenAI), and Antigravity (Gemini). They need the same memory, the same rules, the same view of the work, and a shared place to claim and report. This module gives them that, as rows:
 

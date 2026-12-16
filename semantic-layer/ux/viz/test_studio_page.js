@@ -291,7 +291,13 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     });
     const res = {};
     for (const t of ['build', 'map', 'dash', 'flows', 'hybrids', 'studio', 'bar', 'trip', 'flow']) {
-      await q.evaluate(t => { switchTab(t); openDrawer(true); }, t); await q.waitForTimeout(500); res[t] = await look();
+      // measure the settled page: wait for the drawer's slide-in (and any other finite animation) to end. On a busy
+      // box the 180 ms slide-in sat at 0 ms for 2.5 s, and its 30 px start offset read as a sideways scroll (BEAST, 12-15)
+      await q.evaluate(t => { switchTab(t); openDrawer(true); }, t); await q.waitForTimeout(500);
+      await q.evaluate(() => Promise.race([Promise.all(document.getAnimations()
+        .filter(a => { const tm = a.effect && a.effect.getComputedTiming(); return tm && isFinite(tm.endTime); })
+        .map(a => a.finished.catch(() => null))), new Promise(r => setTimeout(r, 8000))]));
+      res[t] = await look();
       check(`drawer open at 1280: the ${t} tab keeps 560 px or more beside the field page, with no sideways page scroll`, res[t].center >= 560 && res[t].right >= 380 && !res[t].hscroll, res[t]);
     }
     check('drawer open at 1280: the five Power BI · Tableau step cards are 200 px or wider, or stacked', res.trip.steps === true, res.trip);

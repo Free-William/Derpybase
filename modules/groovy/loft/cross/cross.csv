@@ -1,0 +1,6 @@
+panel,selector,attr,by,says
+arrange,.ar-head[data-track],data-track,track,A track's head dims when the track never plays in the bars the picked track plays
+arrange,.ar-clip[data-clip],data-clip,clip,"A clip dims unless its track plays with the picked one and the clip covers one of those bars"
+arrange,.ar-pt[data-bar],data-bar,bar,An automation point dims outside the picked track's bars
+mixer,.mx-strip[data-kind=channel],data-strip,track,"A channel strip dims when its track never plays with the picked one; buses, sends and the master stay lit"
+routing,.rt-node[data-node],data-node,track,"A channel box dims the same way; groups, sends and the master stay lit"

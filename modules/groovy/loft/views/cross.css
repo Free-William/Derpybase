@@ -1,0 +1,7 @@
+/* Groovy, cross-filter (views/cross.js): what does not play with the picked track steps back; its own clips get a ring */
+.lf-cf-dim{opacity:.3;filter:saturate(.35);transition:opacity .25s ease,filter .25s ease}
+.lf-cf-src{outline:2px solid var(--tc,var(--accent,#4b3fd1));outline-offset:1px}
+.lf-cfchip{display:inline-flex;align-items:center;gap:.4em;margin-left:.6em;padding:.15em .3em .15em .6em;border-radius:999px;background:var(--accent,#4b3fd1);color:#fff;font-size:.82em;white-space:nowrap}
+.lf-cfchip button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;width:1.5em;height:1.5em;line-height:1;cursor:pointer;font:inherit}
+.lf-cfchip button:hover,.lf-cfchip button:focus-visible{background:rgba(255,255,255,.4);outline:2px solid #fff;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.lf-cf-dim{transition:none}}

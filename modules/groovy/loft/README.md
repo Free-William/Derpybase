@@ -358,6 +358,14 @@ Nobody has listened to all 410.
 where picking a piece fetches that one file and opens it. A piece in a format with no reader (ABC today) is listed but
 cannot be opened. With no folder the button stays hidden; nothing from a corpus is in this repository.
 
+## Show what plays with it
+
+Studio's dashboard grammar works in the music panels too. On a dashboard, a click on a mark acts as a passing slicer. Here, **Show what plays with Kick** (on a track head's or a channel strip's right-click menu, or <kbd>X</kbd> on the picked track) lights the tracks that play in the same bars as the kick and the kick's own clips, and puts a ring on the kick. It dims the clips, strips and routing boxes of everything else. Nothing is edited, so the history doesn't move. A chip in the transport says what is showing, and <kbd>Esc</kbd> or its × shows everything again. A clip edit updates the lit set straight away.
+
+What dims in which panel is a row of `cross/cross.csv` (page rows like `wild/wild.csv`, not song tables, so a kit or a saved song never carries them): a selector, the attribute that names the thing, and whether that thing is a track, a clip or a bar. A new panel joins by adding a row. The code is `views/cross.js`, and its checks are `views/test_cross.js` (21, with known-bad cases).
+
+This came from a terrain walk (`modules/terrain`, node g.13). A blind answerer asked to "click the kick and show only what plays with it" declined to fake a step, because the rows had nowhere to put it. Building it turned up a finding: in the shipped song every track shares some bar with every other, so at whole-song scale the filter lights every track. Clips and bars carry the meaning there, and the test leaves one track only its intro clip so that lit and dim both mean something.
+
 ## The gamer check
 
 Every action has feedback: dials lift under the pointer and grow when held, clips and effects snap with a sound,

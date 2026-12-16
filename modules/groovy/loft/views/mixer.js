@@ -67,7 +67,7 @@ LOFT.view('mixer', body => {
   let drawn = '';
 
   function stripMenu(id){ const s = S(id), sends = T('strips').filter(x => x.kind === 'send' && x.strip !== id && !LOFT.find('routes', {from: id, to: x.strip}));
-    return {head: s.name, items: [{t: 'Mute', tick: s.mute === '1', run: () => flip(id, 'mute')}, s.kind === 'channel' ? {t: 'Solo', tick: s.solo === '1', run: () => flip(id, 'solo')} : null, '-']
+    return {head: s.name, items: [{t: 'Mute', tick: s.mute === '1', run: () => flip(id, 'mute')}, s.kind === 'channel' ? {t: 'Solo', tick: s.solo === '1', run: () => flip(id, 'solo')} : null, s.kind === 'channel' && LOFT.cross ? LOFT.cross.item(id) : null, '-']
       .concat(T('units').map(u => ({t: 'Add ' + u.name, hint: 'effect', run: () => { const k = addInsert(id, u.unit); if (k) open(k); }})))
       .concat(s.kind === 'master' || s.kind === 'send' ? [] : ['-'].concat(sends.length ? sends.map(x => ({t: 'Send to ' + x.name, run: () => addSend(id, x.strip)})) : [{t: 'Send to…', off: true, why: s.name + ' already sends to every send strip'}]))}; }
   function slotMenu(key){ const [strip, slot] = key.split('#'), x = LOFT.find('inserts', {strip, slot}), list = insertsOf(strip), i = list.findIndex(r => String(r.slot) === String(slot)); if (!x) return null;

@@ -194,3 +194,18 @@ and fitting view is also drawn in both looks with no page errors.
 Checks `R6-01` to `R6-04` are in `test_r6.js` (also `node test_r6.js` alone). Labels, average/median lines, bands, trend, smooth and clusters are part of each sheet
 (`st.ext.ov`, stored in the sheet as `ov`) and drawn by one `paintOv` for the view, tiles, Present, the whole-dashboard image and the PowerPoint slides. Crosstab
 options (`xt`) are per sheet too. Exports draw with `big` text (18 px) and measure text (`SUITE.kit.clip`, `wrap`, `fitRow`, `spreadY`) so labels do not overlap.
+
+## Round 7 (real Chrome + PowerPoint)
+
+Checks `R7-01` to `R7-07` are in `test_r7.js` (also `node test_r7.js` alone).
+
+- **Aggregate calculations at the view's grain.** A calculation that used another aggregate calculation (`[gpp] * 1` over `SUM([gdp_total]) / SUM([population])`)
+  was read as row level and its per-row column was added up: Africa showed 333k for a GDP per person of 5,577. A reference to an aggregate calculation is now an
+  aggregate itself (`semantic.js check`, `calcLv`), worked out over each mark's rows; mixing it with a row value, or totalling it again, is refused in plain words.
+  The same mistake, a measure added up row by row, was also in the treemap, sunburst and tree (`hier`), filter Top N and conditions (`filters.js totals`), the
+  query panel, tooltip inserts and "share of all", selection totals, and the heat/series/sankey/crosstab rankings. Each is checked against hand totals.
+- **One undo stack** (`app.js`): a snapshot holds the stored model (`suite.custom.<ds>`), the context and who is signed in; every model write pushes once per action.
+- **Renamed fields in formulas** (`semantic.js shown`, `stored`): the new name, the model label and the source name all resolve; formulas read with the new name and keep the model label underneath.
+- **Tree exports** take two columns to show the screen's 40 rows and say "+N more not shown". **Line value labels** are drawn per point with collision avoidance.
+- **Top N per group** ranks inside what the view shows (its year and one-value filters, `S.scopeOf`) and by the view's own measure, in the filter dialog, the quick filter, tiles and slides; "in each" offers the time field.
+- **Legends** on every view with a colour field (screen and exports), click to highlight; **Rename this sheet** (double-click a tab, behavior `dashrename`); **values on hover** in Present.

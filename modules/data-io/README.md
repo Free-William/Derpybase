@@ -35,6 +35,14 @@ Where the table says "our policy", it's stricter than the licence. ELv2 (most Ai
 
 Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or DuckDB when pyarrow is missing), `.xlsx`, a folder of them, `sqlite:///` and `postgresql://` (read-only, through T1's `dbconnect`), `singer:FILE` or `singer:-` for a pipe, `airbyte:FILE?catalog=C`, and anything a dlt pipeline lands through `dlt_bridge.landing(DIR)`.
 
+## Keep the columns you need, promote the rest later
+
+Many sources come with dozens or hundreds of columns nobody wants or understands. `load` reads only the columns `mapping.csv` approves, so which fields reach the store is a setting in the metadata, not in code, and a lever for large feeds. Nothing is lost from view: every other column keeps its row in `mapping.csv` (proposed, rejected, or `skip`), `review.md` lists it, and every load's receipt names it under `left_out`.
+
+When someone says "I need that", `approve` the column and load the same delivery again. Only that column comes in; the columns already admitted aren't restated, and every later delivery of the feed carries the new column with no further approval (`test_a_left_out_column_can_be_promoted_later_and_only_it_comes_in`, beside `test_a_known_feed_keeps_its_decisions`). Once admitted, it is in the tall table and its per-kind copies straight away; a `field:` row ([the semantic layer](../../docs/12-the-semantic-layer.md)) then makes it something the planner can answer with.
+
+**Not built yet:** a left-out column's values aren't kept in the store, so promoting one reads the delivery again (the source file, or the feed's next run). And promotion is two steps, intake then the field row; nothing yet turns one "I need that" into both.
+
 ## Out: `send_out.py`
 
 `send_out.py STORE TARGET [--shape wide|tall|both] [--as-of T] [--approved-only] [--kinds a,b]`
@@ -76,7 +84,7 @@ Then it sends the store to nine targets, all read back and matching. Two refusal
 ## Run it
 
 ```
-python -m unittest test_data_io -v     # 65 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
+python -m unittest test_data_io -v     # 66 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
 python mutate.py                        # 68 deliberate breaks, each must fail the suite
 python demo.py OUT --pg postgresql://USER:PASSWORD@HOST:5432/DB
 python make_page.py --pg postgresql://USER:PASSWORD@HOST:5432/DB     # rebuilds io.html

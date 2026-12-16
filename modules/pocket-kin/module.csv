@@ -14,4 +14,4 @@ command,"python modules/pocket-kin/kin.py --help"
 tests,"python modules/pocket-kin/test_kin.py"
 status_design,proposed
 status_source,"written by one Claude session; no fresh-context review yet"
-status_run,"19 tests and the stand-in proof in a cloud container; no model has answered yet (box runs posted as a bounty)"
+status_run,"24 tests and the stand-in proof in a cloud container; no model has answered yet (box runs posted as a bounty)"

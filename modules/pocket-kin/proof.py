@@ -6,7 +6,8 @@ fail to when they don't? Three stand-in speakers, each answering every probe:
   core    - uses only shared Derpish words (what seven copies of one base model sound like: the A2 control)
   tongue  - quotes a sentence from its own Derpish area slice (the exact pairs, PR 362)
   swapped - quotes another member's slice (must be named as that other member, never as itself)
-plus the Hearth exchange scored with a perfect, a always-CONFIRM and a no-shape stand-in.
+plus three stand-ins on the tiny-kaiju checks (kaiju: short lines and the @ask line for what it isn't taught;
+chatty: too many lines; guesser: answers what it isn't taught), plus the Hearth exchange scored with a perfect, a always-CONFIRM and a no-shape stand-in.
 Writes results-proof.csv. The thresholds it is judged by are rows/tellapart.csv."""
 import csv, os, random
 import kin
@@ -36,6 +37,22 @@ def main():
         for r in res:
             r["note"] = "named as the member it quoted: %d of %d overall" % (named_as_source, len(ans)) if stand_in == "swapped" else ""
         out += res
+    probes = kin.R("probes")
+    for stand_in in ("kaiju", "chatty", "guesser"):
+        ans = []
+        for mid in mids:
+            lines = kin.own_lines(mid) or [kin.persona(kin.member(mid))]
+            for p in probes:
+                if kin.must_ask(mid, p) and stand_in != "guesser":
+                    text = kin.ask_bigger(mid, kin.outside(mid, p["little"])[0])
+                elif kin.must_ask(mid, p):
+                    text = "Easy. It is because of the air and the engine and how the wings are made, so it works."
+                elif stand_in == "chatty":
+                    text = "\n".join(rnd.sample(lines, min(6, len(lines))))
+                else:
+                    text = kin.skinned(mid, " ".join(rnd.choice(lines).split()[:18]))
+                ans.append({"model": "stand-in", "mode": "probes " + stand_in, "member": mid, "probe": p["id"], "answer": text})
+        out += kin.score(ans)
     for stand_in, reply in (("perfect", None), ("always confirm", "CONFIRM: it is in my rows."), ("no shape", "Sure, sounds right!")):
         reps = [dict(h, hearth="stand-in " + stand_in, reply=reply or "%s: row says so." % h["want"].upper())
                 for mid in mids for h in kin.handoffs(mid)]

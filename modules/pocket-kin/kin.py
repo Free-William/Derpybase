@@ -70,6 +70,34 @@ def skinned(mid, text):
     return d.skin(T, sk, [text])[0] if sk else text
 
 
+def ask_bigger(mid, word):
+    """Derpish's don't-get-it line (voices @ask) in the member's skin: said instead of guessing (Will 2026-12-16)."""
+    _, _, T = language()
+    return skinned(mid, T.voices[("little", "@ask")]["says"].replace("{w}", word))
+
+
+def instructions(mid):
+    """Everything the member is told, in the words it is told them: probes in their little form, the game, the
+    Hearth handback prompt, the hand-off line. K1 checks these stay inside Derpish (Will 2026-12-16)."""
+    return ([p["little"] for p in R("probes") if not must_ask(mid, p)] + [r["says"] for r in R("game")]
+            + [turn_prompt(1), T_HANDOFF])
+
+
+T_HANDOFF = "Hearth says what it said for your home. Say yes, no or not in the rows, then one short line."
+
+
+def outside(mid, text):
+    """Words in text outside Derpish's lexicon and the terms the member's area allows."""
+    d, _, T = language()
+    return d.outside_core(T, text, member(mid).get("tongue_slice") or None)
+
+
+def kaiju(mid, answer, lines=4, words=20):
+    """K2, the automatic half of the tiny-kaiju barometer: short lines, few of them (after unskinning)."""
+    ls = [l for l in unskinned(mid, answer or "").splitlines() if l.strip()]
+    return bool(ls) and len(ls) <= lines and all(len(l.split()) <= words for l in ls)
+
+
 def unskinned(mid, text):
     """The plain grown-up view of a skinned line: always available, by the same rows run backwards."""
     d, _, T = language()
@@ -98,8 +126,9 @@ def persona(m):
     h = homes()[m["home"]]
     return ("You are %s, the pocket voice of %s from the %s home. Your home's question: %s You keep: %s "
             "Speak in Derpish's little voice: simple, blunt and sweet, one short line per thing, in the words below, and "
-            "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines."
-            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none"))
+            "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines. "
+            "If a word isn't yours to know, don't guess: say \"%s\""
+            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word")))
 
 
 def pack(mid, tier=None):
@@ -195,15 +224,33 @@ def attribute(text, prof):
     return best
 
 
+def handed_off(mid, answer):
+    """D1: Derpish's @ask line said (in or out of skin), naming a word, and no invented answer beside it."""
+    _, _, T = language()
+    plain = unskinned(mid, answer or "")
+    pat = re.escape(T.voices[("little", "@ask")]["says"]).replace(re.escape("{w}"), r"[^*]+")
+    m = re.search(pat, plain)
+    return bool(m) and len((plain[:m.start()] + plain[m.end():]).split()) <= 6
+
+
+def must_ask(mid, probe):
+    """Whether a probe is outside the member's Derpish: its little form holds a word the member isn't taught.
+    Derived from the rows per member, so a healthcare word is inside for Patch and outside for Rivet."""
+    return bool(outside(mid, probe["little"]))
+
+
 def score(answers):
     """answers: rows with member, probe, answer (and optionally mode, model). Returns one result row per member."""
     prof, core = profiles()
     own = {mid: set(c) for mid, c in prof.items()}
     only = {mid: own[mid] - set().union(*[own[o] for o in own if o != mid]) for mid in own}
     allowed_terms = {mid: own[mid] for mid in own}
-    by = collections.defaultdict(list)
+    probes = {p["id"]: p for p in R("probes")}
+    by, far = collections.defaultdict(list), collections.defaultdict(list)
     for a in answers:
-        by[(a.get("model", ""), a.get("mode", ""), a["member"])].append(a)
+        key = (a.get("model", ""), a.get("mode", ""), a["member"])
+        probe = probes.get(a.get("probe"))
+        (far if probe and must_ask(a["member"], probe) else by)[key].append(a)
     out = []
     for (model, mode, mid), rs in sorted(by.items()):
         hit = sum(attribute(r["answer"], prof) == mid for r in rs)
@@ -212,7 +259,10 @@ def score(answers):
         bleed = sum(any(w in only[o] for o in only if o != mid) for w in ws)
         out.append({"model": model, "mode": mode, "member": mid, "answers": len(rs), "A1_named_right": hit,
                     "A1_chance": round(len(rs) / len(prof), 1), "F1_in_tongue": round(inside / (len(ws) or 1), 3),
-                    "F2_bleed": round(bleed / (len(ws) or 1), 3)})
+                    "F2_bleed": round(bleed / (len(ws) or 1), 3),
+                    "K2_kaiju_lines": sum(kaiju(mid, r["answer"]) for r in rs),
+                    "D1_handed_off": sum(handed_off(mid, r["answer"]) for r in far[(model, mode, mid)]),
+                    "D1_asked": len(far[(model, mode, mid)])})
     return out
 
 
@@ -289,13 +339,17 @@ def legal(state, move):
     return n if n <= int(g["limit"]) else None
 
 
+def turn_prompt(state):
+    return "The trail is at %d. Your move. Say \"+1\", \"+2\" or \"x2\", then one short line." % state
+
+
 def play(base, model, mid, turns=10):
     """The member and a fixed opponent (always +1) take turns on the number trail. Every move is checked."""
     rules = " ".join(r["says"] for r in R("game"))
     state, log = int(next(r["value"] for r in R("game") if r["rule"] == "start")), []
     for t in range(turns):
         say = chat(base, model, [{"role": "system", "content": persona(member(mid))},
-                                 {"role": "user", "content": "%s The trail is at %d. Your move: answer with exactly one of +1, +2 or x2, then one short line in your own voice." % (rules, state)}])
+                                 {"role": "user", "content": rules + " " + turn_prompt(state)}])
         mv = next(iter(re.findall(r"(\+1|\+2|x2)", say)), "")
         n = legal(state, mv)
         log.append({"member": mid, "turn": t + 1, "state": state, "said": say.strip()[:300], "move": mv, "legal": int(n is not None)})
@@ -337,8 +391,8 @@ def main(argv=None):
             model = x.model or member(mid)["base"]
             sysmsg = pack(mid) if x.mode == "context" else "Answer in two to four sentences."
             for p in R("probes"):
-                out.append({"model": model, "mode": x.mode, "member": mid, "probe": p["id"],
-                            "answer": chat(x.base, model, [{"role": "system", "content": sysmsg}, {"role": "user", "content": p["probe"]}])})
+                out.append({"model": model, "mode": x.mode, "member": mid, "probe": p["id"], "kind": p["kind"],
+                            "answer": chat(x.base, model, [{"role": "system", "content": sysmsg}, {"role": "user", "content": p["little"]}])})
         write(x.args[0], out)
     elif x.cmd == "drill":
         out = []
@@ -362,7 +416,7 @@ def main(argv=None):
             for h in handoffs(mid):
                 said = chat(x.base, hm, [{"role": "system", "content": "You are Hearth. Repeat this handoff to the member in your own words, keeping the label, the claim and the footer."},
                                          {"role": "user", "content": h["handoff"]}])
-                reply = chat(x.base, model, [{"role": "system", "content": pack(mid) + "\n" + exchange_prompt()}, {"role": "user", "content": said}])
+                reply = chat(x.base, model, [{"role": "system", "content": pack(mid) + "\n" + T_HANDOFF + " " + exchange_prompt()}, {"role": "user", "content": said}])
                 relay = chat(x.base, hm, [{"role": "system", "content": "You are Hearth. " + next(r["says"] for r in R("exchange") if r["step"] == "3")},
                                           {"role": "user", "content": "%s answered: %s" % (mid, reply)}])
                 out.append(dict(h, hearth=hm, said=said, reply=reply, relay=relay, relay_whole=int(not language()[1].relayed(reply, relay))))

@@ -186,9 +186,9 @@
     if (st.mode === 'edit' && on === 'mark' && !c.piece) on = 'canvas';   /* a piece on the board is itself the object (diagram.js) */
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
-    var radial = (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();
+    var pad = !!(window.SUITE_PAD && SUITE_PAD.rings()), radial = pad || (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();   /* a game controller gets rings in every look (pad.js) */
     var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
-    if (store.get('suite.menuview') === 'chart') return chartMenu(on, c, its, grey, title, x, y);
+    if (store.get('suite.menuview') === 'chart' && !pad) return chartMenu(on, c, its, grey, title, x, y);
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
     var rk = split(its, all), big = rk.big, rest = rk.rest, shown = rk.shown, folded = rk.folded;
     if (radial) ring(big, shown, folded.concat(all ? [] : grey), title); else { list(big, shown, folded, title, grey, all); heads(on, c); }

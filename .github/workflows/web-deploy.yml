@@ -10,7 +10,7 @@ name: web-deploy
 on:
   push:
     branches: [master]
-    paths: ["site/**", "semantic-layer/ux/*.html", "semantic-layer/ux/viz/viz.js", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", ".github/workflows/web-deploy.yml"]
+    paths: ["site/**", "semantic-layer/**", "kernel/**", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", ".github/workflows/web-deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -48,7 +48,7 @@ jobs:
         if: steps.key.outputs.ok == 'yes'
         run: |
           python3 site/test_evidence_scope.py
-          python3 site/build_site.py _site
+          python3 site/build_site.py _site --allow-stale
           touch _site/.nojekyll
           echo preview.derpybase.org > _site/CNAME
       - name: Push to derpybase-web

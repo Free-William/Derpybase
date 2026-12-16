@@ -424,6 +424,27 @@ def render_steps(T, program, scope, voice=None, knows=None):
     return lines
 
 
+def expansions(T):
+    """{name: row} from rows/expansions.csv: the extra Derpish each tiny agent gets for its area (Will, 2026-12-16)."""
+    return {r["expansion"]: r for r in _csv("expansions.csv", T.rows)}
+
+
+def knows_of(T, name):
+    """The scopes an expansion teaches: its own, each scope above them and the scopes those draw on."""
+    out = []
+    for sc in [x for x in expansions(T)[name]["scopes"].split("|") if x]:
+        out += [c for c in T.chain(sc) if c not in out]
+        out += [x for x in T.scopes if x.startswith(sc + "/") and x not in out]
+    return set(out)
+
+
+def reach(T, name):
+    """The programs and terms an expansion's agent can say itself: those set at a scope it knows."""
+    k = knows_of(T, name)
+    return ({n for (n, s) in T.programs if s in k}, {t for (s, t) in T.terms if s in k},
+            {"%s at %s" % (key, s) for (s, key) in T.context if s in k})
+
+
 def skin(T, name, lines):
     """A skin is a thin flavour over a voice: whole-phrase swaps and a line ending, from rows/skins.csv.
     It never changes the rows; the voices check proves it by reading skinned lines back."""
@@ -807,6 +828,17 @@ def check(T):
                     k = len(re.sub(r'[*"()]', " ", line).split())
                     if k > TINY_WORDS:
                         bad.append("%s at %s: %d words in %r" % (n, s, k, line))
+        elif kind == "expansions":
+            for n, r in expansions(T).items():
+                for sc in [x for x in r["scopes"].split("|") if x]:
+                    if sc not in T.scopes:
+                        bad.append("expansion %s names no scope %r" % (n, sc))
+                k = knows_of(T, n)
+                for (p, s) in T.programs:
+                    if s in k:
+                        for sc in [x for x in r["scopes"].split("|") if x and T.program(p, x) is T.programs[(p, s)]]:
+                            lines = render_steps(T, p, sc, "little", k)
+                            bad += ["expansion %s can't say %s at %s by itself: %r" % (n, p, sc, l) for l in lines if "Big one" in l]
         res.append((cid, not bad, bad))
     return res
 
@@ -831,6 +863,15 @@ def build(T, out=os.path.join(HERE, "views")):
         w.writeheader()
         for r in nests(T):
             w.writerow(dict(r, nests="yes" if r["nests"] else "no"))
+    ex = expansions(T)
+    reached = {n: reach(T, n) for n in ex}
+    with open(os.path.join(out, "expansions.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["expansion", "home", "programs", "terms", "own programs", "own terms", "own settings"])
+        for n, r in ex.items():
+            others = [set().union(*[reached[o][i] for o in ex if o != n]) for i in range(3)]
+            p, t, c = reached[n]
+            w.writerow([n, r["home"], len(p), len(t)] + ["|".join(sorted(x - o)) for x, o in zip((p, t, c), others)])
     if out == os.path.join(HERE, "views"):
         import slices
         slices.build(T, os.path.join(out, "slices"))

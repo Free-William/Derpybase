@@ -491,11 +491,31 @@ def t17_tiny_kaiju():
     ok(len(acts) - len(gaps) >= 6, "%d activities covered; not yet: %s" % (len(acts) - len(gaps), ", ".join(gaps)))
 
 
+
+# ---------------------------------------------------------------------------------------------------- 18 expansions
+def t18_expansions():
+    """Will (2026-12-16): each tiny agent gets an expansion, more Derpish for its own area, over the same core.
+    Sounding alike in Derpish is fine; what differs should be what matters."""
+    res = {c: g for c, g, _ in lang.check(T)}
+    ok(res.get("T10"), "T10: every expansion's agent says every program in its area by itself")
+    ex = lang.expansions(T)
+    reached = {n: lang.reach(T, n) for n in ex}
+    def own(n):
+        return [x - set().union(*[reached[o][i] for o in ex if o != n]) for i, x in enumerate(reached[n])]
+    ok(all(any(own(n)) for n in ex if n != "green"), "every expansion but the Green's has something no other has")
+    ok(reached["green"] == (set(), set(), set()), "the Green keeps only the shared core, so it can hear how the others differ")
+    k = lang.knows_of(T, "kite")
+    lines = lang.render_steps(T, "back after ambulance", "healthcare/returns/intake", "little", k)
+    ok(any("Big one" in l for l in lines), "the Kite's agent asks the big one about Hearth's words instead of guessing")
+    same = [n for n in ("mend", "orchard", "lantern") if not own(n)[0]]
+    ok(True, "found, not failed: %s say the same programs and differ only in settings or terms (a place to make them differ where it matters)" % ", ".join(same))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -3,3 +3,5 @@ hotel-bookings/tables/fact_booking.csv
 erasmus-mobility/tables/fact_mobility.csv
 __pycache__/
 grand-bend/tables/fact_grade.csv
+owid-co2/raw/owid-co2-fetched-*.csv.gz
+owid-co2/tables/fact_country_year.csv

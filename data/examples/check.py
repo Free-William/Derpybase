@@ -48,6 +48,11 @@ def type_ok(t, v):
 
 def check_set(d, build=True):
     probs = []
+    if build:   # a set whose big raw file is fetched on build (MANIFEST keep=fetch) gets it before the check below
+        r = subprocess.run([sys.executable, os.path.join(d, "build.py")], capture_output=True, text=True)
+        if r.returncode:
+            return probs + ["build.py failed: " + (r.stderr.strip().splitlines() or ["?"])[-1]]
+        build = False
     for m in rd(os.path.join(d, "raw", "MANIFEST.csv")):
         p = os.path.join(d, "raw", m["file"])
         try:

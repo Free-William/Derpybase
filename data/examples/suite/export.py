@@ -83,6 +83,22 @@ def export(cut, kinds, out):
             out_row[c] = cur.get(f, "") if cur else ""
         rows.append(out_row)
 
+    for clause in filter(None, cut.get("where", "").split(";")):   # field>=v, field<=v, field=a/b, field%n=0
+        import re
+        f_, op, v = re.match(r"(\w+)(>=|<=|%\d+=|=)(.*)", clause).groups()
+        def keep(r, f_=f_, op=op, v=v):
+            x = r.get(f_, "")
+            if x == "":
+                return False
+            if op == ">=":
+                return float(x) >= float(v)
+            if op == "<=":
+                return float(x) <= float(v)
+            if op.startswith("%"):
+                return float(x) % int(op[1:-1]) == float(v)
+            return x in v.split("/")
+        rows = [r for r in rows if keep(r)]
+
     kind = {}
     for (t, f), c in zip(fields, cols):
         x = dic[(t, f)]

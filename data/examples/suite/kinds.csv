@@ -11,3 +11,5 @@ measure,integer,measure,a number to add up or average
 date,date,time,a day on the time axis
 key,date,time,a day on the time axis
 geo,integer,geo,a position on a map
+time,integer,time,a year on the time axis
+geo,decimal,geo,a position on a map

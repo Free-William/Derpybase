@@ -73,6 +73,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await reveal('provider');
   const before = await board();
   await p.dragAndDrop('#tree .obj[data-id="provider"]', '#sh-rows');
+  await p.waitForSelector('.snappop [data-snapswap]', {timeout: 8000}).catch(() => null);   // the refusal can land a frame or two after the drop under load
   s = await board();
   const pop = await p.evaluate(() => { const e = document.querySelector('.snappop'); return e && {text: e.textContent, swap: !!e.querySelector('[data-snapswap]')}; });
   check('Provider is refused while Member months is on the board', JSON.stringify(s) === JSON.stringify(before), s);

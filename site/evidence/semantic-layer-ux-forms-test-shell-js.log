@@ -1,0 +1,193 @@
+$ (cd semantic-layer/ux && node forms/test_shell.js)
+# exit 0
+ok   with no form asked for the shell is desk, and <body> says so
+ok   desk: none of the shell's own marks are on the page (no tab shown, no step numbers, no open edge)
+ok   desk: the result table is hidden while the chart type is bars, as Studio ships
+ok   desk: #buildpane is not a grid (no shell rule reaches it)
+ok   the edges and the steps are rows: two stage edges, five guide steps of which four are numbered
+ok   stage: <body> carries data-fm-shell="stage"
+ok   stage: the chart is on screen, inside the page, with a picture in it
+ok   stage: nothing has left its parent, and #buildpane's children are in the order desk has them
+ok   stage: no sideways page scrollbar at 1440
+ok   stage: the chart is taller than desk's (at least 1.15 times) and wider
+ok   stage: the picture itself is drawn bigger than on desk, not only its box
+ok   stage: a tab on the left edge and one on the top edge are always there and say what they hold
+ok   stage: the top tab also reads the sentence as it stands
+ok   stage: the tabs do not sit on the chart's own controls
+ok   stage at rest: the Data panel is on screen as a rail of the width its row gives
+ok   stage at rest: the field list keeps at least 70% of the window height
+ok   stage at rest: the sentence is on screen as two lines above the chart, with the toolbar and the chart types
+ok   stage at rest: every drop zone is inside that line (none runs down behind the chart)
+ok   stage at rest: the last piece of a long row scrolls into its line and its right-click menu opens there
+ok   stage at rest: a right-click on a field in the rail opens its menu, and the rail stays as it is
+ok   stage at rest: the wheel scrolls an overflowing chip line sideways without moving the chart
+ok   stage: hovering the top tab opens the sentence to its full rows
+ok   stage: the open sentence lies over what is under it, and the chart has not moved or shrunk
+ok   stage: it stays open while the pointer is on it
+ok   stage: it goes back to its two lines once the pointer has left for the chart
+ok   stage: hovering the left tab widens the Data panel to its full width over the chart, which does not move
+ok   stage: and it narrows back to the rail when the pointer leaves
+ok   stage: a press on a tab keeps it open after the pointer leaves, and the tab says it is pressed
+ok   stage: a second press puts it back to its two lines
+ok   stage: a tab shows focus (an outline)
+ok   stage: Enter on the left tab widens the Data panel and puts focus in its search box
+ok   stage: Esc narrows it and gives focus back to the tab
+ok   stage: Ctrl+B tucks the Data panel as on desk and the chart gains the room
+ok   stage: a press on the Data tab brings a tucked panel back as the rail
+ok   stage: the panel's own Hide button tucks it too, and a second Ctrl+B brings it back
+ok   stage: back from tucked, the page is as it was at rest
+ok   stage: Data labels on the chart's bar is taken and the chart is drawn again (nothing throws)
+ok   stage: Download opens its menu inside the page and hands over a file
+ok   stage: Clear, at its home in the toolbar, empties the sentence
+ok   stage: a double-click on a measure, a dimension and a condition puts each on its own drop zone
+ok   stage: and each piece is on screen in its zone
+ok   stage: the chart types are at hand and Bars draws the new sentence as a chart
+ok   stage: a drag from the rail leaves the page as it is (the zones in the two lines are where it lands)
+ok   stage: a field dragged from the Data panel onto "by" lands there
+ok   stage at rest: a piece carried to the start of its line moves the line along to what was out of sight
+ok   stage at rest: a piece dragged onto its neighbour in its line changes their order
+ok   stage: the chart is drawn again from the new sentence, on screen
+ok   stage: one measure by payer and month is drawn to fill the stage (the picture is at least 60% of the box's height)
+ok   stage: a right-click on a field opens its menu, on screen, with its items
+ok   stage: Esc closes the menu and leaves the pressed Data tab open
+ok   stage: a right-click on a piece in a drop zone opens its menu too
+ok   stage: the Tools tab on the right edge still opens the Tools bar
+ok   stage: the strip of copies still takes a tool and shows it on the chart's bar
+ok   stage: and the copy works (Clear from the strip empties the sentence)
+ok   ledger: <body> carries data-fm-shell="ledger"
+ok   ledger: the chart is on screen, inside the page, with a picture in it
+ok   ledger: nothing has left its parent, and #buildpane's children are in the order desk has them
+ok   ledger: no sideways page scrollbar at 1440
+ok   ledger: the table of numbers is on screen while the chart type is bars
+ok   ledger: the table is filled by the page's own renderer (a head, more than three rows, a total)
+ok   ledger: the table leads: it is left of the chart, wider than it, the same height, and they do not overlap
+ok   ledger: the table ends at the bottom of the page, like the chart, and scrolls inside its own box
+ok   ledger: rows are compact (under 26 px) and carry a row number
+ok   ledger: the chart keeps most of desk's height
+ok   ledger: a click on a number still drills (the field pages open)
+ok   ledger: with the chart type set to Table the table takes the full width
+ok   ledger: and back to bars puts the chart beside it again
+ok   ledger: Data labels on the chart's bar is taken and the chart is drawn again (nothing throws)
+ok   ledger: Download opens its menu inside the page and hands over a file
+ok   ledger: Clear, at its home in the toolbar, empties the sentence
+ok   ledger: a double-click on a measure, a dimension and a condition puts each on its own drop zone
+ok   ledger: and each piece is on screen in its zone
+ok   ledger: the chart types are at hand and Bars draws the new sentence as a chart
+ok   ledger: a field dragged from the Data panel onto "by" lands there
+ok   ledger: the chart is drawn again from the new sentence, on screen
+ok   ledger: a right-click on a field opens its menu, on screen, with its items
+ok   ledger: Esc closes the menu
+ok   ledger: a right-click on a piece in a drop zone opens its menu too
+ok   ledger: the Tools tab on the right edge still opens the Tools bar
+ok   ledger: the strip of copies still takes a tool and shows it on the chart's bar
+ok   ledger: and the copy works (Clear from the strip empties the sentence)
+ok   guide: <body> carries data-fm-shell="guide"
+ok   guide: the chart is on screen, inside the page, with a picture in it
+ok   guide: nothing has left its parent, and #buildpane's children are in the order desk has them
+ok   guide: no sideways page scrollbar at 1440
+ok   guide: four numbered steps, 1 to 4 from the top down
+ok   guide: they are the drop zones themselves, in the order Show, by, only, as
+ok   guide: each step says what it is for, in the words of the rows (tokens.csv step-* and shell_steps.csv)
+ok   guide: the steps run down the side (one column, each under the last) and the chart is beside them
+ok   guide: with every step filled, the last one (the picture) is marked as where you are
+ok   guide: with the sentence empty, step 1 is the one marked
+ok   guide: after a measure is added, step 2 is marked and step 1 is shown as done
+ok   guide: Data labels on the chart's bar is taken and the chart is drawn again (nothing throws)
+ok   guide: Download opens its menu inside the page and hands over a file
+ok   guide: Clear, at its home in the toolbar, empties the sentence
+ok   guide: a double-click on a measure, a dimension and a condition puts each on its own drop zone
+ok   guide: and each piece is on screen in its zone
+ok   guide: the chart types are at hand and Bars draws the new sentence as a chart
+ok   guide: a field dragged from the Data panel onto "by" lands there
+ok   guide: the chart is drawn again from the new sentence, on screen
+ok   guide: a right-click on a field opens its menu, on screen, with its items
+ok   guide: Esc closes the menu
+ok   guide: a right-click on a piece in a drop zone opens its menu too
+ok   guide: the Tools tab on the right edge still opens the Tools bar
+ok   guide: the strip of copies still takes a tool and shows it on the chart's bar
+ok   guide: and the copy works (Clear from the strip empties the sentence)
+ok   cockpit: <body> carries data-fm-shell="cockpit"
+ok   cockpit: the chart is on screen, inside the page, with a picture in it
+ok   cockpit: nothing has left its parent, and #buildpane's children are in the order desk has them
+ok   cockpit: no sideways page scrollbar at 1440
+ok   cockpit: Data panel, chart, table, field pages and Tools bar are all on screen together
+ok   cockpit: the table is filled while the chart type is bars and runs along the foot of the chart
+ok   cockpit: the chart's picture starts above the table, not behind it
+ok   cockpit: the field pages and the Tools bar share the right-hand column without overlapping, and neither covers the chart
+ok   cockpit: the Tools bar lists the tools (more than twenty, each a button that runs it)
+ok   cockpit: "only" has its own row and does not run under "as"
+ok   cockpit: a tool run from the list works (Clear empties the sentence)
+ok   cockpit: closing the field pages still works, and the Tools bar takes the column
+ok   cockpit: Data labels on the chart's bar is taken and the chart is drawn again (nothing throws)
+ok   cockpit: Download opens its menu inside the page and hands over a file
+ok   cockpit: Clear, at its home in the toolbar, empties the sentence
+ok   cockpit: a double-click on a measure, a dimension and a condition puts each on its own drop zone
+ok   cockpit: and each piece is on screen in its zone
+ok   cockpit: the chart types are at hand and Bars draws the new sentence as a chart
+ok   cockpit: a field dragged from the Data panel onto "by" lands there
+ok   cockpit: the chart is drawn again from the new sentence, on screen
+ok   cockpit: a right-click on a field opens its menu, on screen, with its items
+ok   cockpit: Esc closes the menu
+ok   cockpit: a right-click on a piece in a drop zone opens its menu too
+ok   cockpit: the strip of copies still takes a tool and shows it on the chart's bar
+ok   cockpit: and the copy works (Clear from the strip empties the sentence)
+ok   measured chart heights at 1440x900: stage over desk, guide over desk
+     chart box (#vizbox) at 1440x900: desk 1098x469, stage 1180x552, ledger 462x484, guide 744x642, cockpit 810x481
+ok   switching in the page to stage changes the layout
+ok   back to desk from stage: #vizbox, the drop zones, the Data panel, the toolbar and the view bar are where they were (within 1 px)
+ok   back to desk from stage: <body> has the classes it had, and the shell left no marks
+ok   switching in the page to ledger changes the layout
+ok   back to desk from ledger: #vizbox, the drop zones, the Data panel, the toolbar and the view bar are where they were (within 1 px)
+ok   back to desk from ledger: <body> has the classes it had, and the shell left no marks
+ok   switching in the page to guide changes the layout
+ok   back to desk from guide: #vizbox, the drop zones, the Data panel, the toolbar and the view bar are where they were (within 1 px)
+ok   back to desk from guide: <body> has the classes it had, and the shell left no marks
+ok   switching in the page to cockpit changes the layout
+ok   cockpit, switched to in the page, opens the field pages and docks the Tools bar
+ok   back to desk from cockpit: #vizbox, the drop zones, the Data panel, the toolbar and the view bar are where they were (within 1 px)
+ok   back to desk from cockpit: <body> has the classes it had, and the shell left no marks
+ok   going round every form changed nothing in the sentence
+ok   form to form to form and then desk: desk is still exactly desk
+ok   cockpit and then the Dashboard tab: the field pages and the Tools bar it opened are put back for the other tab
+ok   stage does not reach another tab: no tabs on the edges of the Dashboard
+ok   and back on Build the form is still stage
+ok   desk after all of that: still exactly desk
+ok   the Form chooser lists the five shells and picking one there switches the page
+ok   picked in the chooser: guide
+ok   stage at 1280x800: no sideways page scrollbar
+ok   stage at 1280x800: the chart is on screen and inside the page
+ok   stage at 1280x800: the chart is at least 1.1 times desk's height
+ok   ledger at 1280x800: no sideways page scrollbar
+ok   ledger at 1280x800: the chart is on screen and inside the page
+ok   ledger at 1280x800: table and chart side by side, neither clipped by the page
+ok   guide at 1280x800: no sideways page scrollbar
+ok   guide at 1280x800: the chart is on screen and inside the page
+ok   guide at 1280x800: four steps, the chart beside them
+ok   cockpit at 1280x800: no sideways page scrollbar
+ok   cockpit at 1280x800: the chart is on screen and inside the page
+ok   cockpit at 1280x800: too narrow for the side lists, so Data panel, chart and table show and the lists wait one press away
+ok   cockpit at 1280x800: at least 150 px of the picture shows above the table
+ok   cockpit at 1280x800: no toolbar control is cut off
+ok   stage at 1920x1080: no sideways page scrollbar
+ok   stage at 1920x1080: the chart is on screen and inside the page
+ok   stage at 1920x1080: the chart is at least 1.1 times desk's height
+ok   ledger at 1920x1080: no sideways page scrollbar
+ok   ledger at 1920x1080: the chart is on screen and inside the page
+ok   ledger at 1920x1080: table and chart side by side, neither clipped by the page
+ok   guide at 1920x1080: no sideways page scrollbar
+ok   guide at 1920x1080: the chart is on screen and inside the page
+ok   guide at 1920x1080: four steps, the chart beside them
+ok   cockpit at 1920x1080: no sideways page scrollbar
+ok   cockpit at 1920x1080: the chart is on screen and inside the page
+ok   cockpit at 1920x1080: Data panel, chart, table, field pages and Tools bar all on screen, none over the chart
+ok   cockpit at 1920x1080: at least 150 px of the picture shows above the table
+ok   cockpit at 1920x1080: no toolbar control is cut off
+ok   reduced motion: the tabs, the Data panel and the sentence do not animate or slide
+ok   reduced motion: a pressed tab's panel is in place at once
+ok   reduced motion: switching form does not fade
+ok   Studio's own "Less motion" does the same
+ok   a dark theme (Night shift): the tabs keep their contrast, at rest and pressed (4.5:1 or more)
+ok   a dark theme: the step numbers keep their contrast (3:1 or more, they are large and bold)
+ok   no page errors
+188 of 188 checks pass
+

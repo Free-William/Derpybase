@@ -1,0 +1,71 @@
+$ (cd semantic-layer/ux && node forms/test_look.js)
+# exit 0
+ok   the sample has a button, a shelf and a tree row
+ok   shape has studio, pill, block and line
+ok   shape pill: the form is on the body and its tokens are set
+ok   shape pill: a button's radius, border, height and case follow the rows
+ok   shape pill: a shelf's radius, border, height and case follow the rows
+ok   shape pill: a tree row's radius, height and case follow the rows
+ok   shape pill: the weight follows the rows
+ok   shape pill: text and fill colours of the sample are the theme's own
+ok   shape pill: no control is under 24px tall
+ok   shape pill: no button's text is clipped
+ok   shape pill: the page does not grow sideways
+ok   shape block: the form is on the body and its tokens are set
+ok   shape block: a button's radius, border, height and case follow the rows
+ok   shape block: a shelf's radius, border, height and case follow the rows
+ok   shape block: a tree row's radius, height and case follow the rows
+ok   shape block: the weight follows the rows
+ok   shape block: text and fill colours of the sample are the theme's own
+ok   shape block: no control is under 24px tall
+ok   shape block: no button's text is clipped
+ok   shape block: the page does not grow sideways
+ok   shape block: reduced motion stops the eases and the lift
+ok   shape line: the form is on the body and its tokens are set
+ok   shape line: a button's radius, border, height and case follow the rows
+ok   shape line: a shelf's radius, border, height and case follow the rows
+ok   shape line: a tree row's radius, height and case follow the rows
+ok   shape line: the weight follows the rows
+ok   shape line: text and fill colours of the sample are the theme's own
+ok   shape line: no control is under 24px tall
+ok   shape line: no button's text is clipped
+ok   shape line: the page does not grow sideways
+ok   the three shapes differ in outline: radius, border and height are not all the same between any two
+ok   studio shape is Studio: no shape rule applies
+ok   fields=name: the marks (stripe, dots, sparklines, usage bars) take no room
+ok   fields=name: the marks stay in the page for tooltips and assistive tech
+ok   fields=name: the values toggle (a command) is still on every row that had one
+ok   fields=name: rows are shorter than the marks form and none is taller
+ok   fields=name: more fields fit in the same pane
+ok   fields=card: every field in view shows its meaning, type, source and status
+ok   fields=card: the meaning is the dictionary's own words
+ok   fields=card: text is written for rows near the screen only (lazy)
+ok   fields=card: the list does not shift under the pointer after a scroll (a card has its full height before its text is written)
+ok   fields=card with the pill shape: a card keeps its corners (a press 12 px in from a corner lands on the card)
+ok   fields=card: rows that scroll into view get their text
+ok   fields=card: a card is the same draggable element a row was
+ok   fields=card: double-clicking a card adds the field to the canvas
+ok   fields=card: dropping a card on a shelf adds the field
+ok   fields=card: right-clicking a card opens the same menu
+ok   drill=glance: its rows say depth 0 and no lock
+ok   drill=glance: hover shows the name and one line
+ok   drill=glance: nothing opens by itself: no chips, no actions, no rule
+ok   drill=glance: an explicit More is there and the card cannot be entered
+ok   drill=glance: pointing at the card does not hold it open
+ok   drill=glance: More opens the whole card
+ok   drill=glance: a row reached by keyboard speaks the same glance
+ok   drill=glance: ? on the row is the keyboard way to More
+ok   drill=glance: a tool shows a small card and the locking card stays shut
+ok   drill=deep: a measure's card opens down to its rule
+ok   drill=deep: and to its rows, as many as the row says
+ok   drill=deep: a dimension's card shows its rule and its most common values
+ok   drill=deep: the card is still the page's card: the actions are all there
+ok   drill=deep: a tool's card opens down the chips named in the row, and no further than they go
+ok   drill=card: a tool's card opens at its first level as before
+ok   every family back at its default restores the sample's boxes and styles within 1px
+ok   after the reset no form leftovers remain: no card text, no drill state
+ok   every family reports its default form
+ok   no page errors
+
+66/66 passed
+

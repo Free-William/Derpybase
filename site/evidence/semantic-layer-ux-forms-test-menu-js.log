@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node forms/test_menu.js)
+# exit 0
+61 of 61 checks pass
+

@@ -1,0 +1,169 @@
+$ (cd semantic-layer/ux && node forms/test_move.js)
+# exit 0
+ok   movables.csv names the Data panel, the sentence, the chart types, the Tools bar, the detail pane and the result table
+ok   every movable row names an element, a title and a home that is a zone that accepts it
+ok   zones.csv has left, right, top, bottom, float and beside the chart, each saying which panels it accepts
+ok   every panel a zone accepts is a row of movables.csv
+ok   the numbers are rows: snap distance, grid step, ghost opacity, settle time
+ok   FORMS.move has place, where, reset, arrange, list (and undo)
+ok   list() gives every row with its zone; as shipped every panel is home
+ok   as shipped nothing on the page is marked and nothing is saved
+ok   the boxes the test compares are all on the page
+ok   as shipped: nothing overlaps, nothing is cut, no sideways scroll
+ok   the header has an Arrange button that says how to reach it by key
+ok   outside Arrange no grip is drawn
+ok   Arrange (header button): a grip on every panel that is on the page
+ok   each grip is a button with a name that says what it moves and where it is, at least 24 px tall
+ok   each outline sits on its panel
+ok   hover: the grip lifts and its outline turns solid
+ok   press: the grip dips (a different transform from hover)
+ok   a click on a panel in Arrange moves nothing and focuses its grip
+ok   Done leaves Arrange and takes the grips away
+ok   Alt+M turns Arrange on and puts focus on a grip
+ok   turning Arrange on is said in the aria-live region
+ok   Escape on a resting grip leaves Arrange
+ok   drag: a ghost of the panel follows the pointer (a copy of it, with no second set of ids)
+ok   drag: the ghost has the opacity and the easing its rows give
+ok   drag: the zone it would snap to is lit and pulses, the others stay shown
+ok   drag: a preview shows the box the panel would take there
+ok   drag: the panel left behind is dimmed, not gone
+ok   release: the panel settles with a short eased move of the length its row gives
+ok   release: the sentence is in the top dock, across the top of the page
+ok   the page gives up the room: it starts where the dock ends
+ok   the move is said in the aria-live region
+ok   the move is saved in localStorage "derpy-move" as rows
+ok   the panel was not taken out of the page: same parent, same place among its siblings
+ok   after the drag nothing is left behind (no ghost, no zones, no dimming)
+ok   a move is not a change to the sentence: the page's own undo history is untouched
+ok   after the drag: nothing overlaps, nothing is cut
+ok   drag to beside the chart: the chart types stand in a column on the chart's right
+ok   drag to a compass key: the build bar docks at the bottom
+ok   three panels docked: nothing overlaps, nothing is cut
+ok   drag the Data panel to the right edge: it stands at the right at its own width, the page at the left
+ok   a field dragged from the moved Data panel onto the moved sentence lands on it
+ok   the sentence is still in its dock after the page redrew
+ok   right-click on a piece in the moved sentence opens its menu, on screen
+ok   the menu's choice works (the piece comes off)
+ok   right-click on a field in the moved Data panel opens its menu, on screen
+ok   a chart type picked from the moved chart-type column draws that chart
+ok   a button in the moved build bar works
+ok   with the Data panel moved: nothing overlaps, nothing is cut
+ok   the Undo button is ready after a move
+ok   one press of Undo puts the last move back (the Data panel is at the left again)
+ok   Ctrl+Z in Arrange undoes the move before that (the build bar is home again)
+ok   Ctrl+Z in Arrange did not reach the page's own undo
+ok   the detail pane and the pinned Tools bar get grips once they are on the page
+ok   drag the Tools bar and the detail pane to the left edge: Tools, detail, Data, page, in that order
+ok   everything at the left: nothing overlaps, nothing is cut
+ok   with three edge panels open the page is too narrow for a column beside the chart: its panel is shown at home, the row is kept
+ok   and when there is room again (the detail pane closed) the column is back
+ok   Reset layout: every row is home again
+ok   Reset layout: every box is back within 1 px of where it shipped
+ok   Reset layout: every mark this module made is off the page, and nothing stays saved
+ok   Reset itself is one move: Undo brings the arrangement back
+ok   FORMS.move.reset() does the same
+ok   held outside every zone: the ghost says it is not a place, and no zone or preview is lit
+ok   at the window's edge the ghost stays inside the window, so what it says can be read
+ok   dropped outside every zone: it stays where it was
+ok   the "no" cue is a red outline that fades, and nothing shakes (no transform in it)
+ok   the refusal is said, with where it can go
+ok   after the "no" the panel is exactly where it shipped
+ok   the Data panel dropped in the middle of the page (not an edge) goes back too
+ok   a refused drop is not a move: there is nothing new to undo
+ok   place() refuses a zone that does not accept the panel
+ok   held over the page, away from every dock: a floating preview shows where it would land
+ok   held over no dock the ghost tilts a little (full motion)
+ok   away from any edge the floating place sits on the grid
+ok   let go: the chart types float exactly where the preview was
+ok   a floating panel takes no room from the page
+ok   within the snap distance of the page's edge the preview snaps to the edge
+ok   further than the snap distance it lets go of the edge
+ok   let go near the edge: the floating panel is snapped to it
+ok   carried within the snap distance of another floating panel it snaps under it and in line with it
+ok   let go: the two floating panels sit one under the other with the gap between them, not overlapping
+ok   FORMS.move.snapFloat is the same rule (edge, neighbour, grid)
+ok   after the window shrinks every floating panel is still wholly on screen
+ok   keyboard: Alt+M lands on the first grip (the Data panel)
+ok   ArrowRight carries the Data panel toward the right edge: the zone is said, lit and previewed, nothing has moved yet
+ok   Enter drops it: the Data panel is at the right edge, and that is said
+ok   focus stays on the grip after the drop
+ok   an arrow with no zone that way moves nothing and says so
+ok   Tab reaches the sentence's grip
+ok   ArrowUp: over the top dock
+ok   ArrowRight from there: over beside the chart (right)
+ok   Escape cancels: the sentence has not moved, Arrange is still on, and that is said
+ok   ArrowDown then Enter: the sentence docks at the bottom
+ok   F floats the panel, over the page
+ok   arrows nudge a floating panel by the step its row gives, and say where it is
+ok   a run of nudges is one move: one Ctrl+Z puts the panel back where it floated first
+ok   Home sends the panel home
+ok   keyboard moves: nothing overlaps, nothing is cut
+ok   Tab away while carrying puts the panel down where it was
+ok   pad: Arrange is a region of the controller (its rows are in move_pad.csv)
+ok   pad: A on a grip picks the panel up
+ok   pad: the D-pad chooses the zone (up: the top dock), said aloud
+ok   pad: B cancels
+ok   pad: A, up, A docks the chart types at the top
+ok   pad: with nothing carried the D-pad moves focus between grips and the bar, never to what lies under them, and moves no panel
+ok   outside Arrange Ctrl+Z is the page's own undo: the piece comes back and no panel moves
+ok   a move outside Arrange leaves an Undo button up, saying what moved
+ok   that Undo button puts the move back with one press, and goes away
+ok   on another tab the page is as it ships: no panel is placed, no room is taken, no Arrange button
+ok   Arrange does not turn on away from Build
+ok   back on Build the arrangement is as it was left
+ok   after a reload every panel is where it was left
+ok   after a reload the boxes are where they were (within 1 px)
+ok   after a reload: nothing overlaps, nothing is cut
+ok   ?move=off: every panel is home and the page is unmarked, though rows are saved
+ok   ?move=off: the boxes are where they shipped
+ok   ?move=off: no Arrange button, no key, no grips; place() and arrange() refuse
+ok   ?move=off: the saved rows are left exactly as they were
+ok   a saved row for a panel or zone the rows do not allow is dropped, the rest are kept
+ok   a saved value that is not rows is ignored
+ok   1280x800 as shipped: the Arrange button is on screen and nothing overlaps
+ok   1280x800 Arrange: every grip and the bar are on screen
+ok   1280x800 docks all round: placed, nothing overlaps, nothing is cut, no sideways scroll
+ok   1280x800 docks all round: the header keeps its height
+ok   1280x800 docks all round: the sentence is shown whole in its dock (all three rows, nothing spilling under it)
+ok   1280x800 docks all round: no docked panel spills out of its box (each shows all it holds or scrolls inside itself)
+ok   1280x800 the result table is a panel once the view is a table
+ok   1280x800 columns both sides and the result table below: nothing overlaps, nothing is cut
+ok   1280x800 detail pane and Tools bar at the left, two panels floating: nothing overlaps, nothing is cut or off screen
+ok   1440x900 as shipped: the Arrange button is on screen and nothing overlaps
+ok   1440x900 Arrange: every grip and the bar are on screen
+ok   1440x900 docks all round: placed, nothing overlaps, nothing is cut, no sideways scroll
+ok   1440x900 docks all round: the header keeps its height
+ok   1440x900 docks all round: the sentence is shown whole in its dock (all three rows, nothing spilling under it)
+ok   1440x900 docks all round: no docked panel spills out of its box (each shows all it holds or scrolls inside itself)
+ok   1440x900 the result table is a panel once the view is a table
+ok   1440x900 columns both sides and the result table below: nothing overlaps, nothing is cut
+ok   1440x900 detail pane and Tools bar at the left, two panels floating: nothing overlaps, nothing is cut or off screen
+ok   1920x1080 as shipped: the Arrange button is on screen and nothing overlaps
+ok   1920x1080 Arrange: every grip and the bar are on screen
+ok   1920x1080 docks all round: placed, nothing overlaps, nothing is cut, no sideways scroll
+ok   1920x1080 docks all round: the header keeps its height
+ok   1920x1080 docks all round: the sentence is shown whole in its dock (all three rows, nothing spilling under it)
+ok   1920x1080 docks all round: no docked panel spills out of its box (each shows all it holds or scrolls inside itself)
+ok   1920x1080 the result table is a panel once the view is a table
+ok   1920x1080 columns both sides and the result table below: nothing overlaps, nothing is cut
+ok   1920x1080 detail pane and Tools bar at the left, two panels floating: nothing overlaps, nothing is cut or off screen
+ok   a second column that would leave the chart too little room is refused, with the reason
+ok   below the narrowest width every panel is shown at home (the rows are kept)
+ok   reduced motion: held over no dock the ghost does not tilt
+ok   reduced motion: the ghost follows without easing or tilt, the zone and preview do not pulse
+ok   reduced motion: the move is instant (no animation at all) and marked by a steady outline
+ok   reduced motion: the "no" is a steady red outline, the ghost is gone at once
+ok   reduced motion: Reset is instant too
+ok   the page's own "Less motion" switch makes moves instant as well
+ok   in every theme (21, the dark ones included) the grip, zone labels, compass keys, preview label, ghost title and bar buttons keep 4.5:1
+ok   the adaptive strip arrives with the layout moved, on screen
+ok   a copy on the strip still reaches its home (Calculation)
+ok   the adaptive module moved no panel: every zone is as the person left it
+ok   with the strip on and the layout moved: nothing overlaps, nothing is cut
+ok   no page errors
+ok   stage: Arrange is refused with a reason, and no outlines are drawn
+ok   stage: the chart keeps the page (a saved move does not squeeze it)
+ok   stage: back on desk the saved move is where it was left
+ok   stage: no page errors
+165 of 165 checks pass
+

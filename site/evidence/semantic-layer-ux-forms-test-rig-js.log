@@ -1,0 +1,37 @@
+$ (cd semantic-layer/ux && node forms/test_rig.js)
+# exit 0
+ok   rig=none mounts no piece
+ok   storybook: mounts exactly the pieces its rows name
+ok   storybook: no extra page row, and the list's toolbar stays one line
+ok   storybook: the sentence's wiring overlay stays see-through
+ok   pilot: mounts exactly the pieces its rows name
+ok   pilot: no extra page row, and the list's toolbar stays one line
+ok   pilot: the sentence's wiring overlay stays see-through
+ok   fieldguide: mounts exactly the pieces its rows name
+ok   fieldguide: no extra page row, and the list's toolbar stays one line
+ok   fieldguide: the sentence's wiring overlay stays see-through
+ok   workshop: mounts exactly the pieces its rows name
+ok   workshop: no extra page row, and the list's toolbar stays one line
+ok   workshop: the sentence's wiring overlay stays see-through
+ok   pasta: mounts exactly the pieces its rows name
+ok   pasta: no extra page row, and the list's toolbar stays one line
+ok   pasta: the sentence's wiring overlay stays see-through
+ok   bonkers: mounts exactly the pieces its rows name
+ok   bonkers: no extra page row, and the list's toolbar stays one line
+ok   bonkers: the sentence's wiring overlay stays see-through
+ok   the outline speaks in the rig's own words
+ok   playing a dealt card adds its field
+ok   a line in the drawer's story goes back to that step
+ok   the codex adds a field from its card
+ok   Esc steps back from the codex to the list
+ok   the action bar's slot 1 presses the page's own Undo
+ok   Alt and a slot's number press it too
+ok   pasta: every bar is a pasta sheet, in more than one shade
+ok   pasta: the legend swatches match the sheets
+ok   pasta: angel hair runs from the list to each chip
+ok   bonkers: googly eyes on every chip
+ok   reduced motion: the wiring holds still
+ok   no page errors
+
+rig: 32/32 passed
+

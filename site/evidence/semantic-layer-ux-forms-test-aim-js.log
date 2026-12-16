@@ -1,0 +1,21 @@
+$ (cd semantic-layer/ux && node forms/test_aim.js)
+# exit 0
+ok   aim=off: nothing is learned
+ok   aim=grow: nothing grows before anything is learned
+ok   aim=grow: after three reaches, Wiring grows when the pointer starts that way
+ok   aim=grow: the grown target has not moved
+ok   aim=grow: moving the other way grows nothing
+ok   aim=grow: no strip copy is proposed
+ok   aim: counts live only in localStorage derpy-aim
+ok   aim=lead: a long reach made three times proposes a strip copy, with a reason and a signal
+ok   aim=lead: the home stays where it was
+ok   aim=lead: one undo takes the copy away
+ok   aim=joker: a tool never tried is offered on the strip
+ok   aim=joker: its reason says it is a joker
+ok   aim=joker: its × sends it away and it is remembered
+ok   aim=joker: a joker sent away is never offered again
+ok   reduced motion: the target still gets its ring, but no scale
+ok   no page errors
+
+16/16 passed
+

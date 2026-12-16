@@ -1,0 +1,20 @@
+$ (cd semantic-layer/ux && node forms/test_menubar.js)
+# exit 0
+ok   off by default: no menu bar
+ok   a blank canvas: File has no Save, Export or Pin
+ok   a view brings Save, Export, Pin and Clear
+ok   one source: no Blend or Relationships
+ok   a second source brings Blend and Relationships, marked new
+ok   the menu says why, naming both sources
+ok   arrow keys move to the next menu
+ok   Escape closes the menu and gives focus back to its title
+ok   view options wait until asked for
+ok   asking in Search and run brings them in and opens View
+ok   Auto-arrange puts the chart beside the sentence
+ok   See it as a phone: Build at a phone's width, framed
+ok   Back to the desktop
+ok   Save presses the workbook's own save
+ok   no page errors
+
+menu bar: 15/15 passed
+

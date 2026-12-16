@@ -28,3 +28,9 @@ synthetic,why,15,"Synthetic values: say where they come from"
 synthetic,lineage,20,"Synthetic values: show where they come from"
 fn:smooth,smoothmore,10,"Right after smoothing, people tune how much"
 fn:cluster,clustmore,10,"Right after clustering, people try another count"
+viz=bar,tc_pct,10,Bars are read as shares of the whole
+viz=line|area,tc_diff,10,Lines invite the step from the one before
+viz=line,tc_mavg,8,Noisy lines get smoothed
+viz=crosstab,xtgrand,20,A crosstab usually wants its totals
+viz=crosstab,xtsub,14,Nested rows invite subtotals
+viz=combo,dualsync2,6,"Two measures, two axes"

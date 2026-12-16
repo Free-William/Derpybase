@@ -1,0 +1,6 @@
+id,label,colors
+okabe,Colour-blind safe (Okabe-Ito),#E69F00|#56B4E9|#009E73|#F0E442|#0072B2|#D55E00|#CC79A7|#999999
+cool,Cool blues and greens,#08519c|#3182bd|#6baed6|#31a354|#74c476|#9ecae1|#006d2c|#bdd7e7
+warm,Warm reds and golds,#7f0000|#b30000|#d7301f|#ef6548|#fc8d59|#fdbb84|#fdd49e|#fee8c8
+mono,"One hue, light to dark",#cfe0f5|#a9c7ee|#80acdf|#5a90cf|#3b74bb|#2a5bd7|#1d43a1|#142f73
+bold,Bold and distinct,#e41a1c|#377eb8|#4daf4a|#984ea3|#ff7f00|#a65628|#f781bf|#999999

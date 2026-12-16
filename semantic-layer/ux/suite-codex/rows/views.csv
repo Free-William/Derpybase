@@ -1,0 +1,7 @@
+id,label,measures,time,positive
+line,Trend,1,1,0
+bar,Columns,1,0,0
+dot,Dots,1,0,0
+area,Area,1,1,1
+scatter,Compare two,2,0,0
+table,Table,1,0,0

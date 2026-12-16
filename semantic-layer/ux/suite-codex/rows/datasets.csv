@@ -1,0 +1,5 @@
+dataset,label,about
+encores,Night trains,Synthetic ticket counts by month and route
+stops,Station poll,Synthetic single-choice poll with one zero
+echo,"Same fields, new units",Synthetic parcel counts for the same routes
+shop,Workshop ledger,Synthetic gross profit by department

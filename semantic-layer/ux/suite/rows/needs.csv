@@ -36,3 +36,4 @@ anyhidden,needs a hidden field
 anyedit,needs an edit first
 menuhidden,needs a hidden menu
 kbig,is already as small as it goes
+istable,needs a table view

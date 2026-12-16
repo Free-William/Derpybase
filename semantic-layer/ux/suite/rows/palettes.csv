@@ -3,3 +3,11 @@ desk,cat,#2a5bd7|#c2410c|#0f8a5f|#8a3ffc|#b7791f|#0e7490|#be185d|#4d7c0f|#6b7280
 desk,seq,#eef2fb|#2a5bd7|#10245c
 arcade,cat,#38e1c4|#ff5fa2|#ffd166|#7aa2ff|#c084fc|#4ade80|#fb923c|#22d3ee|#f472b6|#a3e635
 arcade,seq,#1b1f3d|#38e1c4|#f5fffd
+okabe,cat,#E69F00|#56B4E9|#009E73|#F0E442|#0072B2|#D55E00|#CC79A7|#999999
+okabe,seq,#f7fbff|#56B4E9|#0072B2
+viridis,cat,#440154|#3b528b|#21918c|#5ec962|#fde725|#2c728e|#addc30|#472d7b
+viridis,seq,#440154|#21918c|#fde725
+warm,cat,#7f1d1d|#b91c1c|#ea580c|#f59e0b|#eab308|#65a30d|#0d9488|#475569
+warm,seq,#fff7ed|#ea580c|#7f1d1d
+earth,cat,#264653|#2a9d8f|#e9c46a|#f4a261|#e76f51|#6d597a|#355070|#b56576
+earth,seq,#f4f1de|#2a9d8f|#264653

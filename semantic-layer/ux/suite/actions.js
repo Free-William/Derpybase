@@ -23,12 +23,19 @@
   var ov = { viz: null, list: [] };   /* added lines, labels and clusters: drawn over the view after every paint */
   function cust() { return F.custom(); }
   function menuCustom() { return store.get('suite.menucustom') || { hidden: [], order: [] }; }
-  function axis() {   /* value -> pixel on the view's value axis, fitted from the marks themselves (bars and dots) */
+  function axis() {   /* value -> pixel on the view's value axis, fitted from the marks themselves (linear or log) */
     var pts = marks().map(function (n) { var t = n.tagName.toLowerCase(); if (t === 'rect') return [n.__info.v, n.__info.v >= 0 ? +n.getAttribute('y') : +n.getAttribute('y') + +n.getAttribute('height')]; if (t === 'circle') return [n.__info.v, +n.getAttribute('cy')]; return null; }).filter(Boolean);
-    if (pts.length < 2) return null; var n = pts.length, mx = 0, my = 0; pts.forEach(function (p) { mx += p[0] / n; my += p[1] / n; });
-    var sxx = 0, sxy = 0, syy = 0; pts.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); sxy += (p[0] - mx) * (p[1] - my); syy += (p[1] - my) * (p[1] - my); });
-    if (!sxx || !syy) return null; var b = sxy / sxx, r2 = sxy * sxy / (sxx * syy); if (r2 < .98) return null;
-    return function (v) { return my + b * (v - mx); };
+    if (pts.length < 2) return null;
+    function fitFn(tf) {
+      var tp = pts.map(function (p) { return [tf(p[0]), p[1]]; }).filter(function (p) { return isFinite(p[0]); });
+      if (tp.length < 2) return null;
+      var n = tp.length, mx = 0, my = 0; tp.forEach(function (p) { mx += p[0] / n; my += p[1] / n; });
+      var sxx = 0, sxy = 0, syy = 0; tp.forEach(function (p) { sxx += (p[0] - mx) * (p[0] - mx); sxy += (p[0] - mx) * (p[1] - my); syy += (p[1] - my) * (p[1] - my); });
+      if (!sxx || !syy) return null; var b = sxy / sxx, r2 = sxy * sxy / (sxx * syy);
+      if (r2 < .98) return null;
+      return function (v) { return my + b * (tf(v) - mx); };
+    }
+    return fitFn(function (v) { return v; }) || fitFn(function (v) { return Math.log10(Math.max(v, 1e-9)); });
   }
   function nameOf(n) { return String(n.__info.say).split(':')[0]; }
   function inOrder() { return marks().sort(function (a, b) { return a.getBBox().x - b.getBBox().x; }); }
@@ -69,7 +76,8 @@
     anykey: function () { return Object.keys(cust().keys).length > 0; }, anyhidden: function () { return cust().hidden.length > 0; },
     anyedit: function () { var C = cust(); return Object.keys(C.names).length + Object.keys(C.folders).length + C.hidden.length + C.top.length + Object.keys(C.keys).length + Object.keys(C.titles || {}).length > 0; },
     kbig: function (c) { return !!(c.fn && c.fn.k > (c.fn.t === 'cluster' ? 2 : 3)); },
-    menuhidden: function () { return menuCustom().hidden.length > 0; }
+    menuhidden: function () { return menuCustom().hidden.length > 0; },
+    istable: function () { return st.viz === 'table'; }
   };
   function slotsFor(fname) { var k = field(fname).kind; return S.slotsOf(viz()).filter(function (s) { return s.kinds.indexOf(k) >= 0 && !s.many; }); }
   function fill(t, c) {
@@ -367,7 +375,8 @@
       step('Source', d.credit + ' · ' + d.licence, d.source_url);
       step('Dataset', d.title + ' · ' + d.kind + ' · ' + d.n + ' rows · grain: ' + d.grain + (+d.holds ? ' · ' + d.holds + ' held' : ''));
       Object.keys(e).filter(function (k) { return e[k] && e[k] !== '-'; }).forEach(function (k) { String(e[k]).split(',').forEach(function (fn) { var f = field(fn); step('Field on ' + k, f.label + ' ← ' + (f.source_field || fn) + (f.synthetic === '1' ? ' (synthetic)' : '') + (f.agg ? ' · ' + f.agg : '')); }); });
-      if (st.filters.length || A.last().year != null) step('Filters', st.filters.map(function (x) { return x[0] === '!' ? 'not ' + x[2] : x[0] === 'in' ? field(x[1]).label + ' in ' + x[2].length : x[1]; }).concat(A.last().year != null ? [String(A.last().year)] : []).join(', '));
+      if (st.filters.length || A.last().year != null) step('Filters', st.filters.map(function (x) { return Array.isArray(x) ? (x[0] === '!' ? 'not ' + x[2] : x[0] === 'in' ? field(x[1]).label + ' in ' + x[2].length : x[1]) : (x.field + ' (' + x.type + ')'); }).concat(A.last().year != null ? [String(A.last().year)] : []).join(', '));
+      if (window.SUITE_SEM && SUITE_SEM.activeRLS().id !== 'all') step('Row-Level Security', SUITE_SEM.activeRLS().label + ' (' + (SUITE_SEM.activeRLS().row_predicate || 'object restrictions') + ')');
       step('View', viz().title + ': ' + viz().question);
       if (c.info) step('This mark', c.info.say);
       next(cc, [['Show the rows behind it', function () { if (c.info) DO.rows(c); }], ['About this dataset', function () { A.setTab('source'); }]]);
@@ -418,13 +427,27 @@
     },
     spread: function (c) { var g = S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'dim'; })[0]; A.setViz('strip', g ? { x: c.field, y: g.field } : { x: c.field }, true); },
     pick: function (c) {
-      var f = field(c.field), counts = {}; S.D[st.ds].forEach(function (r) { counts[r[c.field]] = (counts[r[c.field]] || 0) + 1; });
-      var vals = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 60), cc = card('Filter ' + f.label, vals.length + ' most common values; tick the ones to keep');
-      var cur = st.filters.filter(function (x) { return x[0] === 'in' && x[1] === c.field; })[0], box = h('div', 'dpick', null, cc);
-      vals.forEach(function (v) { var l = h('label', null, null, box), i = document.createElement('input'); i.type = 'checkbox'; i.value = v; i.checked = !cur || cur[2].map(String).indexOf(v) >= 0; l.appendChild(i); h('span', null, v + ' · ' + counts[v], l); });
-      var raw = {}; S.D[st.ds].forEach(function (r) { raw[String(r[c.field])] = r[c.field]; });
-      next(cc, [['Keep the ticked', function () { var keep = [].slice.call(box.querySelectorAll('input:checked')).map(function (i) { return raw[i.value]; }); A.push(); st.filters = st.filters.filter(function (x) { return !(x[0] === 'in' && x[1] === c.field); }); st.filters.push(['in', c.field, keep]); A.paint(f.label + ': ' + keep.length + ' kept'); }],
-        ['Tick none', function () { box.querySelectorAll('input').forEach(function (i) { i.checked = false; }); }], ['Tick all', function () { box.querySelectorAll('input').forEach(function (i) { i.checked = true; }); }]]);
+      var f = field(c.field), rows = window.SUITE_SEM ? SUITE_SEM.applyRLS(st.ds, S.D[st.ds]) : S.D[st.ds], counts = {};
+      rows.forEach(function (r) { counts[r[c.field]] = (counts[r[c.field]] || 0) + 1; });
+      var vals = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }), cc = card('Filter ' + f.label, vals.length + ' distinct values; search or tick the ones to keep');
+      var cur = st.filters.filter(function (x) { return Array.isArray(x) && x[0] === 'in' && x[1] === c.field; })[0];
+      var sIn = h('input', 'dinput', null, cc); sIn.placeholder = 'Search ' + vals.length + ' values…'; sIn.className = 'dinput lov-search';
+      var box = h('div', 'dpick', null, cc);
+      var raw = {}; rows.forEach(function (r) { raw[String(r[c.field])] = r[c.field]; });
+      var ticked = {}; vals.forEach(function (v) { ticked[v] = !cur || cur[2].map(String).indexOf(v) >= 0; });
+      function drawList() {
+        var q = sIn.value.trim().toLowerCase(); box.innerHTML = '';
+        vals.filter(function (v) { return !q || String(S.disp(st.ds, c.field, v)).toLowerCase().indexOf(q) >= 0 || v.toLowerCase().indexOf(q) >= 0; }).forEach(function (v) {
+          var l = h('label', null, null, box), i = document.createElement('input'); i.type = 'checkbox'; i.value = v; i.checked = !!ticked[v];
+          i.onchange = function () { ticked[v] = i.checked; };
+          l.appendChild(i); h('span', null, S.disp(st.ds, c.field, v) + ' · ' + counts[v], l);
+        });
+      }
+      sIn.oninput = drawList; drawList();
+      next(cc, [['Keep the ticked', function () { var keep = vals.filter(function (v) { return ticked[v]; }).map(function (v) { return raw[v]; }); A.push(); st.filters = st.filters.filter(function (x) { return !(Array.isArray(x) && x[0] === 'in' && x[1] === c.field); }); st.filters.push(['in', c.field, keep]); A.paint(f.label + ': ' + keep.length + ' kept'); }],
+        ['Tick none', function () { vals.forEach(function (v) { ticked[v] = false; }); drawList(); }],
+        ['Tick all', function () { vals.forEach(function (v) { ticked[v] = true; }); drawList(); }],
+        ['Wildcard / Condition / Top N…', function () { if (window.SUITE_WORK) SUITE_WORK.openFilterDialog(c.field); }]]);
     },
     fnumbers: function (c) { A.setViz('table', { x: c.field }, true); },
     swap: function () { A.push(); var e = Object.assign({}, enc()), t = e.x; e.x = e.y; e.y = t; st.enc = e; A.paint('Axes swapped'); },
@@ -572,7 +595,24 @@
     resetall: function () { F.save({ names: {}, folders: {}, hidden: [], keys: {}, top: [], titles: {} }); A.paint('Every edit in this dataset undone'); },
     menuhide: function (c) { if (c.menu === 'Reset') return A.toast('Reset stays: it is the anchor (Ctrl+0 works anyway)'); var M = menuCustom(); M.hidden.push(c.menu); store.set('suite.menucustom', M); A.buildMenu(); A.toast(c.menu + ' hidden from the menu; Show every hidden menu again brings it back'); },
     menuleft: function (c) { var M = menuCustom(), all = R.menu.map(function (m) { return m.menu; }).filter(function (v, i, a) { return a.indexOf(v) === i; }), ord = M.order.length ? M.order.concat(all.filter(function (g) { return M.order.indexOf(g) < 0; })) : all, i = ord.indexOf(c.menu); if (i > 0) { ord.splice(i, 1); ord.splice(i - 1, 0, c.menu); } M.order = ord; store.set('suite.menucustom', M); A.buildMenu(); },
-    menushow: function () { var M = menuCustom(); M.hidden = []; store.set('suite.menucustom', M); A.buildMenu(); A.toast('Every menu shown again'); }
+    menushow: function () { var M = menuCustom(); M.hidden = []; store.set('suite.menucustom', M); A.buildMenu(); A.toast('Every menu shown again'); },
+    /* ---- Round 3 semantic & view parity actions (delegated to SUITE_WORK) ---- */
+    newcalc: function (c) { SUITE_WORK.openCalcModal(c && c.field); },
+    aliases: function (c) { SUITE_WORK.openAliasModal(c.field); },
+    groupvals: function (c) { SUITE_WORK.openGroupModal(c.field); },
+    createset: function (c) { SUITE_WORK.openSetModal(c.field); },
+    createbins: function (c) { SUITE_WORK.openBinsModal(c.field); },
+    defagg: function (c) { SUITE_WORK.openDefaultAggModal(c.field); },
+    fieldtype: function (c) { SUITE_WORK.openFieldTypeModal(c.field); },
+    mkhier: function (c) { SUITE_WORK.openHierarchyModal(c && c.field ? [c.field] : []); },
+    repref: function (c) { SUITE_WORK.openReplaceRefModal(c.field); },
+    showqf: function (c) { SUITE_WORK.toggleQuickFilter(c.field); },
+    tcalc: function () { SUITE_WORK.openTableCalcModal(); },
+    formatdlg: function () { SUITE_WORK.openFormatModal(); },
+    tooltipdlg: function () { SUITE_WORK.openTooltipModal(); },
+    sortfield: function () { SUITE_WORK.openSortFieldModal(); },
+    tablebreaks: function () { SUITE_WORK.openTableBreaksModal(); },
+    exportdlg: function () { SUITE_WORK.openExportModal(); }
   };
   function pickMarks(c, big) {
     var ms = marks().filter(function (n) { return n.__info.filt; }).sort(function (a, b) { return big ? b.__info.v - a.__info.v : a.__info.v - b.__info.v; }).slice(0, 10); if (!ms.length) return A.toast('Nothing to pick on this view');
@@ -637,7 +677,14 @@
     var m = info.m || enc().y, f = m ? field(m) : null;
     if (typeof info.v === 'number') {
       var vs = marks().map(function (n) { return n.__info.v; }), tot = vs.reduce(function (a, b) { return a + b; }, 0), rk = vs.filter(function (v) { return v > info.v; }).length + 1;
-      h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (tot && f && f.agg !== 'mean' ? ' · ' + (100 * info.v / tot).toFixed(1) + '% of all' : ''), d);
+      var pctS = tot && f && f.agg !== 'mean' ? (100 * info.v / tot).toFixed(1) + '% of all' : '';
+      var customText = window.SUITE_WORK && SUITE_WORK.formatCustomTip(info, rk, vs.length, pctS);
+      if (customText) {
+        d.innerHTML = '';
+        customText.split('\n').forEach(function (ln, li) { h(li === 0 ? 'b' : 'div', li === 0 ? 'custom-tip-h' : 'custom-tip-ln', ln, d); });
+        return d;
+      }
+      h('div', 'tstat', 'Rank ' + rk + ' of ' + vs.length + (pctS ? ' · ' + pctS : ''), d);
     }
     if (f && f.label) { var mm = h('div', 'tmeta', null, d); h('span', null, f.label + (f.unit ? ' (' + f.unit + ')' : '') + ': ' + (f.agg === 'mean' ? 'averaged' : 'added up'), mm); if (f.about) h('small', null, f.about, mm); h('small', f.synthetic === '1' ? 'syn' : 'obs', (f.synthetic === '1' ? 'synthetic, seeded values · ' : 'observed · ') + 'from ' + (f.source_field || m), mm); }
     var tf = timeField();

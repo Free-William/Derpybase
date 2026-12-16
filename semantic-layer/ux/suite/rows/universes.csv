@@ -1,0 +1,4 @@
+id,title,about,tables,primary_table
+grand-bend,Grand Bend ISD Universe,"Multi-table school district universe: students, six-week grades, and daily attendance joined by campus",gb-students|gb-grades|gb-attendance,gb-students
+global-climate,Global Climate & Health Universe,"World health & wealth linked with OWID CO2 emissions by country, region and year",world|co2-map|co2-sources,world
+life-taxonomy,Life & Mammals Universe,"Summary Tree of Life linked with the Mammal Diversity Database taxonomy",tree|mammal-tree,tree

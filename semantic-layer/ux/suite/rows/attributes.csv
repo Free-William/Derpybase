@@ -1,0 +1,10 @@
+dataset,field,parent_dim,about
+school,term,period,Attribute of grading period (Fall or Spring)
+world,decade,year,Attribute of year (calendar decade)
+world,income_band,country,Attribute classifying country income tier
+co2-map,income_group,name,World Bank income attribute of country
+gb-students,grade_no,grade_level,Numeric sort attribute of grade level
+gb-students,internet_barrier,internet_at_home,Detail reason when home internet is absent
+gb-students,device_access,device_away_from_school,Detail showing whether home device is shared or own
+music,mode,track,Major or minor key attribute of track
+tree,backbone,clade,Vertebrate trait attribute of clade

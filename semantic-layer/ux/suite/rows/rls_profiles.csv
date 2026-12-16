@@ -1,0 +1,7 @@
+id,label,role,dataset,row_predicate,hidden_fields,about
+all,All Access (Admin),admin,*,,,Unrestricted view across every dataset and field
+region_americas,Americas Regional Lead,regional,world|co2-map|co2-sources,region=Americas,child_deaths_per_woman|babies_per_woman,Row-level restriction to Americas region; hides fertility metric where present
+region_europe,Europe Regional Lead,regional,world|co2-map|co2-sources,region=Europe,,Row-level restriction to Europe region
+campus_west,West Campus Principal,principal,school|gb-grades|gb-attendance|gb-students,school=West High|short_name=Grand Bend High School,tardies,Row-level restriction to one campus and hides tardies detail
+no_synthetic,Observed Data Only (Officer),officer,*,__no_synthetic__,__synthetic_fields__,Object-level restriction hiding every synthetic/seeded field across datasets
+threatened_only,Conservation Analyst,analyst,mammal-tree,threatened>0,domestic,Row-level restriction to threatened mammals; hides domestic flag

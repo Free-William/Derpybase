@@ -1,0 +1,15 @@
+dataset,hierarchy,label,levels
+world,geo,Geography,region|country
+world,calendar,Calendar,decade|year
+school,campus,Campus,school|grade_level
+school,schoolyear,School year,term|period
+gb-attendance,schools,Schools,level|short_name
+gb-attendance,days,Days,month|date
+gb-grades,schools,Schools,level|short_name
+gb-students,schools,Schools,level|short_name|grade_level
+co2-map,geo,Geography,region|name
+co2-sources,geo,Geography,region|year
+music,catalogue,Catalogue,genre|track
+energy,supply,Supply,source_kind|from
+tree,life,Tree of life,kingdom|group|clade
+mammal-tree,tree,Tree of mammals,subclass|order|family|genus

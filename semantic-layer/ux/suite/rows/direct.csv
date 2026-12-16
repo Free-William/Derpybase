@@ -1,0 +1,10 @@
+behavior,why
+newcalc,"A calculated field is one step from Use: choosing it switches to Edit by itself"
+calcfrom,"A calculation that starts from a field you are pointing at"
+tipedit,"The tooltip text lives in the Format tab, which only edits in Edit mode"
+rename,"Your own name for a field, from where you are"
+hidef,"Hide a field without switching modes first"
+aggdef,"Change how a measure adds up without switching modes first"
+newgroup,"Group values together without switching modes first"
+newparam,"A parameter is one step from Use"
+paramfrom,"A parameter from a field you are pointing at"

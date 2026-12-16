@@ -36,6 +36,48 @@ const sleep = ms => new Promise(r => setTimeout(r, reduced() ? 0 : ms));
 const clone = s => JSON.parse(JSON.stringify(s));
 // the tooth: identical to snap.js keySVG's cup (x = 2 + i*18; 14 wide; 8 deep)
 const cup = x => `M${x},0 V3 Q${x},8 ${x+5},8 H${x+9} Q${x+14},8 ${x+14},3 V0`;
+// Tooth shapes and colours are rows (teeth_schemes.csv, teeth_marks.csv, teeth_grains.csv; make_teeth.py writes them
+// here). A scheme says what the shape shows and what the colour shows (the join, the role or the grain), so colour is a
+// second clue, never a repeat of the shape (Will, 2026-12-16). People pick the scheme that reads best to them.
+const TEETH = /*TEETH*/{"schemes":[{"scheme":"join","label":"Shape is the join","shape_by":"slot","colour_by":"role","default":"1","why":"Will (2026-12-16): nubs shaped like what they join to. Same shape on a tab and a socket means they fit; colour says which side is the measure and which the dimension."},{"scheme":"role","label":"Shape is the role","shape_by":"role","colour_by":"slot","default":"","why":"Will (2026-12-16): triangles could be dimensions. Shape says what kind of piece it is at a glance; colour tells the facts apart."},{"scheme":"grain","label":"Shape is the grain","shape_by":"grain","colour_by":"slot","default":"","why":"Will (2026-12-16): nubs could point to the grain. Facts counted per month look alike, facts counted per event look alike; colour still names the fact."},{"scheme":"plain","label":"Plain cups","shape_by":"none","colour_by":"none","default":"","why":"The first look: one cup for every tooth, told apart only by position. Kept for anyone who finds shapes busy."}],"marks":[{"by":"slot","value":"0","shape":"round","colour":"#E69F00","says":"first fact on the plate"},{"by":"slot","value":"1","shape":"triangle","colour":"#56B4E9","says":"second fact on the plate"},{"by":"slot","value":"2","shape":"square","colour":"#CC79A7","says":"third fact on the plate"},{"by":"slot","value":"3","shape":"dovetail","colour":"#0072B2","says":"fourth fact on the plate"},{"by":"slot","value":"4","shape":"twin","colour":"#D55E00","says":"fifth fact on the plate"},{"by":"slot","value":"5","shape":"round","colour":"#F0E442","says":"sixth fact on the plate (shapes repeat after five; colour still differs)"},{"by":"role","value":"tab","shape":"square","colour":"#009E73","says":"a measure: its tabs hang under it"},{"by":"role","value":"socket","shape":"triangle","colour":"#0072B2","says":"a dimension: its sockets are cut into its top"},{"by":"role","value":"filter","shape":"round","colour":"#E69F00","says":"a filter: what it applies to"},{"by":"grain","value":"month","shape":"square","colour":"#56B4E9","says":"counted once per person per month, such as member months"},{"by":"grain","value":"event","shape":"triangle","colour":"#E69F00","says":"counted once per thing that happened, such as a claim"},{"by":"grain","value":"raw","shape":"round","colour":"#999999","says":"counted once per raw row, before any cleaning"},{"by":"none","value":"","shape":"round","colour":"","says":"the plain cup"}],"grains":[{"fact":"member_month","grain":"month","says":"One row per member per month covered"},{"fact":"claim_event","grain":"event","says":"One row per settled claim"},{"fact":"claim_held","grain":"event","says":"One row per held claim chain"},{"fact":"intake","grain":"raw","says":"One row per raw intake row"}]}/*/TEETH*/;
+const SHAPES = {   // 14 wide, 8 deep, hanging from y=0 like the cup
+  round: cup,
+  triangle: x => `M${x},0 L${x+7},8 L${x+14},0`,
+  square: x => `M${x+1},0 V7 H${x+13} V0`,
+  dovetail: x => `M${x+3},0 L${x},8 H${x+14} L${x+11},0`,
+  twin: x => `M${x},0 L${x+3.5},8 L${x+7},3 L${x+10.5},8 L${x+14},0`
+};
+const teethScheme = () => { let s = null; try { s = localStorage.getItem('derpy.teeth'); } catch (e) {} const all = TEETH.schemes; return all.find(r => r.scheme === s) || all.find(r => r.default === '1') || all[0]; };
+const markOf = (by, v) => TEETH.marks.find(m => m.by === by && m.value === String(v)) || TEETH.marks.find(m => m.by === 'none');
+const grainOf = f => (TEETH.grains.find(g => g.fact === f) || {}).grain;
+// a = {slot: position, role: 'tab'|'socket'|'filter', fact: the fact's id (for its grain)}
+function toothLook(x, a){
+  const sc = teethScheme(), val = by => by === 'slot' ? (a.slot % 6) : by === 'role' ? a.role : by === 'grain' ? (grainOf(a.fact) || '') : '';
+  const sh = markOf(sc.shape_by, val(sc.shape_by)), co = sc.colour_by === 'none' ? null : markOf(sc.colour_by, val(sc.colour_by));
+  return {d: (SHAPES[sh.shape] || cup)(x), colour: co && co.colour, shape: sh.shape, scheme: sc.scheme};
+}
+function toothAttrs(x, a){
+  const t = toothLook(x, a);
+  return ` d="${t.d}" data-tx="${x}" data-sl="${a.slot}" data-ro="${a.role}" data-fa="${esc(a.fact || '')}" data-sh="${t.shape}"${t.colour ? ` style="--tc:${t.colour}"` : ''}`;
+}
+// change the scheme everywhere at once: every tooth on the page carries what it needs to be redrawn
+function setTeeth(scheme){
+  try { localStorage.setItem('derpy.teeth', scheme); } catch (e) {}
+  document.documentElement.dataset.teeth = teethScheme().scheme;
+  document.querySelectorAll('path[data-tx]').forEach(p => {
+    const t = toothLook(+p.dataset.tx, {slot: +p.dataset.sl, role: p.dataset.ro, fact: p.dataset.fa});
+    p.setAttribute('d', t.d); p.dataset.sh = t.shape; if (t.colour) p.style.setProperty('--tc', t.colour); else p.style.removeProperty('--tc');
+  });
+  document.querySelectorAll('.teethpick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.teeth === teethScheme().scheme));
+}
+function teethPicker(){
+  const cur = teethScheme().scheme;
+  return `<span class="teethpick" role="group" aria-label="What the tooth shapes show">` + TEETH.schemes.map(r => `<button type="button" data-teeth="${esc(r.scheme)}" aria-pressed="${r.scheme === cur}" title="${esc(r.why)}">${esc(r.label)}</button>`).join('') + '</span>';
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.teethpick button'); if (b) setTeeth(b.dataset.teeth); });
+  document.documentElement.dataset.teeth = teethScheme().scheme;
+}
 
 function teethSVG(spec, id, st){
   const P = spec.pieces[id], rail = railOf(spec, P.rail), kind = rail ? rail.kind : 'plain';
@@ -43,8 +85,8 @@ function teethSVG(spec, id, st){
   const have = new Set(teethOf(spec, id, st)), w = 2 + spec.slots.length * 18;
   const parts = spec.slots.map((s, i) => {
     const x = 2 + i*18, t = spec.tooth ? (spec.tooth(id, s.id, st) || '') : '';
-    if (kind === 'tab') return have.has(s.id) ? `<path class="t need${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>` : '';
-    return have.has(s.id) ? `<path class="s reach${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>`
+    if (kind === 'tab') return have.has(s.id) ? `<path class="t need${t ? ' ' + t : ''}" data-f="${esc(s.id)}"${toothAttrs(x, {slot: i, role: 'tab', fact: s.id})}><title>${esc(s.label)}</title></path>` : '';
+    return have.has(s.id) ? `<path class="s reach${t ? ' ' + t : ''}" data-f="${esc(s.id)}"${toothAttrs(x, {slot: i, role: 'socket', fact: s.id})}><title>${esc(s.label)}</title></path>`
       : (t === 'clash' ? `<path class="s miss clash" data-f="${esc(s.id)}" d="M${x+2},0 L${x+12},0 L${x+7},7 Z"><title>${esc(s.label)}: missing</title></path>`   // the failed check, loud
       : `<rect class="s miss${t ? ' ' + t : ''}" data-f="${esc(s.id)}" x="${x+3}" y="0" width="8" height="2.5"/>`);
   }).join('');
@@ -84,7 +126,7 @@ function board(root, spec){
     closePop();   // a refusal's words and fixes describe the board it was raised on; any redraw retires it
     $('.skit-sentence').innerHTML = spec.rails.map(r => `<div class="shelf skit-rail" data-rail="${esc(r.id)}"${r.flex ? ` style="flex:${esc(r.flex)}"` : ''}><h4><span class="kw">${esc(r.kw)}</span><span class="what">${esc(r.what || '')}</span></h4><div class="chips">${B.state[r.id].map(id => pieceHTML(id)).join('') || `<span class="skit-empty">${esc(r.empty || 'drop a piece here')}</span>`}</div></div>`).join('');
     const sk = root.querySelector('.skit-key');
-    if (sk) sk.innerHTML = spec.slots.length ? `<span>${esc(spec.keyLabel || 'Tooth positions, left to right')}:</span>` + spec.slots.map((s, i) => `<span><svg width="15" height="9" aria-hidden="true"><path d="${cup(0.5)}" fill="#e4e4ee" stroke="#55556a" stroke-width="1.2"/></svg><b>${i + 1}</b> ${esc(s.label)}</span>`).join('') : '';
+    if (sk) sk.innerHTML = spec.slots.length ? `<span>${esc(spec.keyLabel || 'Tooth positions, left to right')}:</span>` + spec.slots.map((s, i) => `<span><svg class="teeth key" width="15" height="9" aria-hidden="true"><path class="t need"${toothAttrs(0.5, {slot: i, role: 'tab', fact: s.id})}/></svg><b>${i + 1}</b> ${esc(s.label)}</span>`).join('') + teethPicker() : '';
     const tray = (spec.tray || []).filter(id => !onBoard(id));
     $('.skit-tray').innerHTML = tray.length ? `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span>` + tray.map(id => pieceHTML(id, true)).join('') : `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span><span class="skit-empty">every piece is on the board</span>`;
     if (fresh){ const c = $(`.skit-sentence .chip[data-id="${CSS.escape(fresh)}"]`); if (c && !reduced()) c.classList.add('snapin'); }
@@ -284,5 +326,5 @@ function board(root, spec){
   return B;
 }
 
-window.SnapKit = {board, cup, teethSVG, teethOf, esc};
+window.SnapKit = {board, cup, teethSVG, teethOf, esc, tooth: toothAttrs, toothLook, setTeeth, teethPicker, TEETH, shapes: SHAPES};
 })();

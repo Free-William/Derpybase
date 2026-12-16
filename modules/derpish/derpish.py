@@ -434,7 +434,7 @@ def tiers(T):
     return {r["word"]: r["tier"] for r in _csv("tiers.csv", T.rows)}
 
 
-def render_steps(T, program, scope, voice=None, knows=None, tier=None):
+def render_steps(T, program, scope, voice=None, knows=None, tier=None, learned=()):
     """`knows`: the scopes a tiny agent was taught. A step that uses a program set at a scope outside them is said
     with the voice's @ask line instead: it doesn't get that word yet and asks a bigger agent."""
     p = T.program(program, scope)
@@ -447,7 +447,7 @@ def render_steps(T, program, scope, voice=None, knows=None, tier=None):
             strange = [w for w in used_words if knows is not None and T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
             if tier in TIER_ASKS:
                 big = tiers(T)
-                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier]]
+                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier] and w not in learned]
             if strange:
                 body = mark(T, voice, "@ask").replace("{w}", strange[0])
                 lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(
@@ -565,6 +565,65 @@ def with_packs_for(T, words):
         if all(g for _c, g, _d in check(L)):
             added.append(p)
     return (Language(T.rows, packs=list(T.packs) + added) if added else T), added
+
+
+def pack_of_scope(scope):
+    """(pack, version) whose area holds `scope`, from the shelf; None for the shared core."""
+    best = None
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if os.path.isdir(d) and not name.startswith("_"):
+            info = pack_info(name)
+            if scope == info["scope"] or scope.startswith(info["scope"] + "/"):
+                if best is None or len(info["scope"]) > len(best[2]):
+                    best = (name, info["version"], info["scope"])
+    return best[:2] if best else None
+
+
+def advise(T, program, scope, holds):
+    """A bigger agent looks at a task and at what a smaller one holds, and says what it should go and learn first
+    (Will, 2026-12-16: the big one can tell a small one to go learn something when the version it has isn't the best
+    fit). `T` is the big agent's Language, with every pack the task needs; `holds` is the small agent's
+    {"packs": {name: version}, "tier": "derpish" or "high", "words": High words it has been taught}.
+    Returns [(kind, what, detail)]: ("load", pack, version), ("update", pack, "held -> shelf"), ("learn", word, tier)."""
+    out, seen = [], set()
+    u = used(T, program, scope)
+    for (_n, s) in u["programs"]:
+        pv = pack_of_scope(s)
+        if pv and pv[0] not in seen:
+            seen.add(pv[0])
+            held = holds.get("packs", {}).get(pv[0])
+            if held is None:
+                out.append(("load", pv[0], pv[1]))
+            elif held != pv[1]:
+                out.append(("update", pv[0], "%s -> %s" % (held, pv[1])))
+    if holds.get("tier", "derpish") in TIER_ASKS:
+        hi = tiers(T)
+        words = sorted({r["word"] for k in u["programs"] for r in T.steps.get(k, []) if hi.get(r["word"]) in TIER_ASKS[holds.get("tier", "derpish")]})
+        out += [("learn", w, hi[w]) for w in words if w not in holds.get("words", ())]
+    return out
+
+
+def say_advice(T, advice, program, voice="little"):
+    """The big agent tells the small one, in the small one's voice, what to go and learn."""
+    if not advice:
+        return [mark(T, voice, "@ready").replace("{task}", program)]
+    lines = []
+    for kind, what, detail in advice:
+        m = {"load": "@go load", "update": "@go update", "learn": "@go learn"}[kind]
+        lines.append(mark(T, voice, m).replace("{p}", what).replace("{w}", what).replace("{v}", detail.split(" -> ")[-1]).replace("{task}", program))
+    return lines
+
+
+def take_advice(holds, advice):
+    """The small agent does what it was told: the packs and words it holds afterwards."""
+    h = {"packs": dict(holds.get("packs", {})), "tier": holds.get("tier", "derpish"), "words": set(holds.get("words", ()))}
+    for kind, what, detail in advice:
+        if kind in ("load", "update"):
+            h["packs"][what] = detail.split(" -> ")[-1]
+        elif kind == "learn":
+            h["words"].add(what)
+    return h
 
 
 SHAPE_MIN_STEPS = 2   # one step is a use of a word, not a concept

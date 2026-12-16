@@ -783,13 +783,37 @@ def t23_find_packs_and_grow():
     ok(all(t in ("derpish", "high") for _p, t, _x in props), "each proposal names the tier it would join")
 
 
+def t24_big_one_says_go_learn():
+    """Will (2026-12-16): a bigger agent can tell a smaller one to go learn something (a pack, a newer pack, or a High
+    word) when it sees the small one's version isn't the best fit for the problem at hand."""
+    P = lang.Language(packs=["tabletop", "food-safety"])
+    R = "games/tabletop/rules"
+    small = {"packs": {}, "tier": "derpish", "words": set()}
+    adv = lang.advise(P, "action roll", R, small)
+    ok(adv == [("load", "tabletop", "1"), ("learn", "keep", "high")],
+       "the big one sees the small one lacks the tabletop pack and the High word 'keep' for an action roll: %s" % adv)
+    said = lang.say_advice(P, adv, "action roll")
+    ok(all(len(re.sub(r'[*"()]', " ", l).split()) <= 20 for l in said) and said[0].startswith("Little one, go get the tabletop pack"),
+       "it says so in the small one's voice, short enough for a tiny kaiju: %s" % said[0])
+    before = [l for l in lang.render_steps(P, "action roll", R, "little", tier="derpish") if "Big one" in l]
+    after_holds = lang.take_advice(small, adv)
+    S = lang.Language(packs=sorted(after_holds["packs"]))
+    after = [l for l in lang.render_steps(S, "action roll", R, "little", tier="derpish", learned=after_holds["words"]) if "Big one" in l]
+    ok(before and not after and lang.advise(P, "action roll", R, after_holds) == [],
+       "after going to learn, the small one says the whole roll itself and the big one has nothing more to add")
+    old = lang.advise(P, "safe to give", "business/food pantry/food safety", {"packs": {"food-safety": "0"}, "tier": "high"})
+    ok(old == [("update", "food-safety", "0 -> 1")], "an old pack is a worse fit: the big one says which number to get (%s)" % old)
+    ok(lang.say_advice(P, lang.advise(P, "folder for", "door", small), "folder for") == ["Little one, you have all you need for *folder for*. Go!"],
+       "when the small one's own Derpish fits, the big one says so and lets it go")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
-              t23_find_packs_and_grow):
+              t23_find_packs_and_grow, t24_big_one_says_go_learn):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

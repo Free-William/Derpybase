@@ -1,0 +1,183 @@
+tool,id,dataset,task,done,actions,documented,floor,vs_floor,feature_missing,steps,note
+suite.html,T02,world,"Build a measure by category (and time), then swap the category",yes,5,,,,,Views tab > pick line > Fields tab > drag population > drag income_band,"swap alone: 1. The suite opens on a ready-made view, not an empty board; all on screen at 1280x800"
+suite.html,T02,gb-grades,"Build a measure by category (and time), then swap the category",yes,1,,,,,drag subject,"swap alone: 1. The suite opens on a ready-made view, not an empty board; all on screen at 1280x800"
+suite.html,T02,mammal-tree,"Build a measure by category (and time), then swap the category",yes,4,,,,,Views tab > pick heat > Fields tab > drag decade_described onto Rows,"Built as threatened species by conservation status and realm, then realm swapped for decade. 2 to build, 2 to swap (the tab change counts). The view card took about 4.4 s to respond because the tree is still drawing"
+suite.html,T03,world,"Filter to one value, then remove the filter",yes,7,,,,,right-click region > pick Filter Region… > untick > untick > untick > Keep the ticked > remove chip,"4 values; 3 unticks to leave one, because every value starts ticked; 6 to filter, 1 to remove"
+suite.html,T03,gb-students,"Filter to one value, then remove the filter",yes,6,,,,,right-click level > pick Filter School level… > untick > untick > Keep the ticked > remove chip,"3 values; 2 unticks to leave one, because every value starts ticked; 5 to filter, 1 to remove"
+suite.html,T03,mammal-tree,"Filter to one value, then remove the filter",yes,13,,,,,right-click realm > pick Filter Realm… > untick > untick > untick > untick > untick > untick > untick > untick > untick > Keep the ticked > remove chip,"10 values; 9 unticks to leave one, because every value starts ticked; 12 to filter, 1 to remove"
+suite.html,T03b,world,Filter to one value from a mark,yes,2,,,,,right-click mark > pick Keep only Americas,
+suite.html,T01,world,Find a field by part of its name and add it to Rows,partial,1,,,,yes,drag child_deaths_per_1000,"MISSING: field search, so ""by part of its name"" cannot be done. The drag itself is 1 action. The set has 10 fields, not the 300+ in the task setup"
+suite.html,T04-rename,world,Rename a field,yes,5,,,,,e > right-click field > pick Rename Region… > type name > Enter,editor open after 3; must switch to Edit mode first
+suite.html,T04-hide,world,Hide a field,yes,3,,,,,e > right-click field > pick Hide Income per person,must switch to Edit mode first
+suite.html,T04-calc,world,Start a calculation from a field,no,,,,,yes,right-click field,MISSING: no calculation command in the field menu (11 items) or in the 98 behavior rows
+suite.html,T04-kbd,world,"Rename, hide by keyboard only",partial,223,,,,,e > Tab x218 > Enter > Down x0 > Enter > type > Enter,"Rename by keyboard works; 218 Tabs to reach the field, because every mark on the view is its own Tab stop (194 here). Hide by keyboard not tried. Calculation missing"
+suite.html,T05,world,"Make three changes, undo all three, redo one",no,,,,,yes,drag population > drag income_band > drag gdp_per_person > Control+z > Control+z > Control+z > Control+y > Control+Shift+z,Undo covers all three (Ctrl+Z x3). MISSING: redo; Ctrl+Y and Ctrl+Shift+Z did nothing
+suite.html,T06,world,"Give the view the whole screen, then bring the panel back",yes,2,,,,,\ > \,"view 980 to 1232 of 1280 px, back to 980; after reload the panel was rail"
+suite.html,W01,world,Field list visible at full height,yes,0,,0,MEETS,,,panel 800 of 800 px
+suite.html,W04,world,Whole view on screen while you edit,yes,0,,0,MEETS,,,"view 944x591, shelves 32 px high"
+suite.html,W05,world,Drag a field and see the result,yes,1,,1,MEETS,,drag population,
+suite.html,W06,world,Search the field list,no,,,1,MISSING,yes,,"MISSING: no search box over the field list; / opens a search of actions, not fields"
+suite.html,W08,world,Create a folder for fields,yes,3,,3,MEETS,,e > right-click field > pick Put Region in a folder…,counted to the name box; Edit mode first
+suite.html,C01,world,"Right-click a field, run a command",yes,2,,2,MEETS,,right-click field > pick Describe Population,
+suite.html,C02,world,"Right-click a piece on a shelf, run a command",yes,2,,2,MEETS,,right-click pill > pick Describe Life expectancy,
+suite.html,C03,world,"Right-click a mark, run a command",yes,2,,2,MEETS,,right-click mark > pick Keep only Europe,
+suite.html,C04,world,Add a field without dragging,yes,2,,1,DEEPER,,right-click field > pick Put on y,double-click does nothing
+suite.html,C05,world,See the rows behind the view,yes,2,,2,MEETS,,right-click mark > pick Show the rows behind it,
+suite.html,N02,world,Change the chart type,yes,2,,1,DEEPER,,Views tab > Bars,
+suite.html,F03,world,Sort the view,yes,2,,1,DEEPER,,right-click canvas > pick Sort by name,"offered: Sort by name, Sort smallest first"
+suite.html,F05,world,Swap rows and columns,yes,2,,1,DEEPER,,right-click pill > pick Swap the axes,"only where both axes take the same kind (scatter, bubbles)"
+suite.html,F06,world,Colour the marks by a field,yes,1,,1,MEETS,,drag income_band,
+suite.html,F07,world,Show labels on the marks,yes,3,,1,DEEPER,,right-click mark > open More > pick Show value labels,
+suite.html,F10,world,Add a reference line,yes,3,,1,DEEPER,,right-click mark > open More > pick Add an average line,
+suite.html,F11,mammal-tree,Drill down a hierarchy,yes,2,,1,DEEPER,,right-click mark > pick Drill into Primates,
+suite.html,F12,world,Quick table calculation: percent of total,yes,3,,3,MEETS,,right-click canvas > open More > pick Percent of the total for every mark,
+suite.html,D04,world,See values on hover,yes,0,,0,MEETS,,,"Europe, 2020s: 78.39 Rank 1 of 4 Life expectancy (years): averaged Expected years of life at birth observed · from lex E"
+suite.html,E02,world,Export the data or image,yes,3,,2,DEEPER,,right-click canvas > open More > pick Download the rows,file: world-bar.csv
+suite.html,P01,mammal-tree,Reorder pieces by dragging,no,,,1,BROKEN,,drag Subclass onto Family,"BUG: dragging Subclass onto Family inside the Levels shelf wiped Order, Family and Genus and left Subclass alone. Ctrl+Z restores them"
+suite.html,S02,world,Switch dataset,yes,2,,1,DEEPER,,d > pick dataset,
+suite.html,W02,world,Hide or collapse the field pane to give the view room,yes,1,,1,MEETS,,,Same measurement as T06: \ folds the panel to a rail
+suite.html,W03,world,Drop zones sit above or beside the view and stay small,yes,0,,0,MEETS,,,Shelves are one 32 px strip above the view at 1280x800
+suite.html,W07,world,Browse fields in folders,not tested,,,0,NOT TESTED,,,No folders by default; W08 makes them
+suite.html,N01,world,Undo and redo,partial,,,1,MISSING,yes,,Undo is 1 (Ctrl+Z). Redo missing: Ctrl+Y and Ctrl+Shift+Z did nothing
+suite.html,N03,world,Rename a field where it sits,yes,3,,2,DEEPER,,,"Same as T04-rename: E, right-click, Rename; counted to the name box"
+suite.html,N04,world,Hide a field from the list,yes,3,,2,DEEPER,,,"Same as T04-hide: E, right-click, Hide"
+suite.html,N05,world,Start a new calculation,no,,,1,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,F01,world,Filter the view on a field's values,yes,2,,2,MEETS,,,"Counted to the open filter card, as the README counts depth. Finishing needs one untick per value left out, since every value starts ticked"
+suite.html,F02,world,Put a filter control on the view for the reader,no,,,2,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,F04,world,Change a measure's aggregation,no,,,2,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,F08,world,Edit the tooltip,no,,,1,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,F09,world,Format an axis or number format,no,,,2,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,F13,world,"Make a group, set or bins from a field",no,,,2,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,F14,world,Make a parameter the reader can change,no,,,2,MISSING,yes,,"no such command in the 98 behavior rows, the 16 menu rows or the menus opened here"
+suite.html,D01,world,Add a new sheet or page,no,,,1,MISSING,yes,,One view at a time: no sheets
+suite.html,D02,world,Duplicate a sheet or page,no,,,2,MISSING,yes,,No sheets
+suite.html,D03,world,Cross-filter between tiles of a dashboard,no,,,1,MISSING,yes,,No dashboard of tiles
+suite.html,V01,world,Give the view the whole screen,yes,1,,1,MEETS,,,\ gives the view 1232 of 1280 px; the browser chrome stays
+suite.html,E01,world,Save,no,,,1,MISSING,yes,,No save command. State stays in the browser by itself
+suite.html,P02,world,Tell dimensions from measures at a glance,yes,0,,0,MEETS,,,Every field chip and piece carries a kind glyph
+suite.html,S01,world,Hundreds of fields from several sources in one workspace,no,,,0,MISSING,yes,,One dataset at a time
+suite.html,D10,world,"Present the dashboard one view at a time, full screen",no,,,1,MISSING,yes,,No dashboard
+suite.html,D11,world,Make one chart big for a projector,no,,,1,MISSING,yes,,No dashboard
+suite.html,D12,world,Export the dashboard to PowerPoint,no,,,2,MISSING,yes,,No PowerPoint export
+suite.html,D13,world,Export the dashboard to PDF,no,,,2,MISSING,yes,,No PDF export
+suite.html,D14,world,Export the dashboard as images,no,,,2,MISSING,yes,,No dashboard; one view saves as a picture
+suite.html,D15,world,Print the dashboard,not tested,,,1,NOT TESTED,,,Not tried
+suite.html,D16,world,Move or reorder a tile on the dashboard,no,,,1,MISSING,yes,,No dashboard
+suite.html,D17,world,"Reach each mark of a dashboard chart by keyboard, and cross-filter with it",not tested,,,2,NOT TESTED,,,"Marks are Tab stops (194 on the world view), but there is no dashboard and cross-filter was not tried"
+suite.html,T07,,Work for ten minutes on a dashboard of 6+ tiles drawn from two layers,no,,,,,yes,,"Not done: the suite shows one view at a time, so a 6-tile dashboard cannot be made"
+Power BI Desktop,T01,world,"Find a field you don't know the folder of, by part of its name, and add it to Rows",partial,,,,,,type child in Data search,"Search took 1 action and found the field. Ticking it was refused in the background, so the total (documented as 2) is not confirmed"
+Power BI Desktop,T02,,"Build Paid amount by Payer by Month, then swap to Plan, starting from an empty board",no,,,,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,T03,,"Filter to one payer, see the view change, then remove the filter",no,,,,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,T04,,"Rename a field, hide another, and start a calculation from a third, using only right-click menus, then repeat by keyboard only",no,,,,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,T05,,"Make three changes, undo all three with the keyboard, redo one",no,,,,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,T06,,"Give the view the whole screen, then bring the field pane back",no,,,,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,T07,,Work for ten minutes on a dashboard of 6+ tiles drawn from two layers,no,,,,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,W01,all five tables,Field list is visible at full height while you build,yes,0,0,0,,,,"Data pane visible full height at rest, at 2560x1392"
+Power BI Desktop,W02,,Hide or collapse the field pane to give the view room,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,W03,all five tables,Drop zones sit above or beside the view and stay small,yes,0,0,0,,,,Field wells visible in the Visualizations pane at rest
+Power BI Desktop,W04,all five tables,The whole view is on screen while you edit,yes,0,0,0,,,,Canvas fills the space between ribbon and panes at rest
+Power BI Desktop,W05,,"Drag a field to a drop zone and see the result, with no other scrolling",no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,W06,all five tables,Search the field list and see it narrow as you type,yes,1,1,1,,,,"Typed ""child""; the list narrowed to child_deaths_per_1000"
+Power BI Desktop,W07,,Browse fields in folders,no,,0,0,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,W08,,Create a folder for fields,no,,3,3,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,C01,,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,C02,,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,C03,,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,C04,,Add a field to the view without dragging,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,C05,,See the rows behind the view,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,N01,,Undo and redo,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,N02,,Change the chart type of the view you're on,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,N03,,Rename a field where it sits,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,N04,,Hide a field from the list,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,N05,all five tables,Start a new calculation,yes,1,1,1,,,,Home > New measure opened the formula bar
+Power BI Desktop,F01,,Filter the view on a field's values,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F02,,Put a filter control on the view for the reader,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F03,,Sort the view,no,,2,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F04,,Change a measure's aggregation,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F05,,Swap rows and columns,no,,-,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F06,,Colour the marks by a field,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F07,,Show labels on the marks,no,,2,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F08,,Edit the tooltip,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F09,,Format an axis or number format,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F10,,Add a reference line (average / median / target),no,,2,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F11,,Drill down a hierarchy,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F12,,"Quick table calculation (percent of total, running total)",no,,3,3,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F13,,"Make a group, set or bins from a field",no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,F14,,Make a parameter the reader can change,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D01,,Add a new sheet or page,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D02,,Duplicate a sheet or page,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D03,,Cross-filter between tiles of a dashboard,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D04,,See a mark's values on hover,no,,0,0,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,V01,,Give the view the whole screen,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,E01,,Save,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,E02,,Export the view's data or image,no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,P01,,Reorder pieces on a drop zone by dragging,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,P02,,Tell dimensions from measures at a glance,no,,0,0,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,S01,all five tables,Hundreds of fields from several sources in one workspace,yes,0,0,0,,,,"5 tables listed together, each collapsible. Only 52 fields, so not the hundreds the row names"
+Power BI Desktop,S02,,Switch which source or layer you are browsing,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D10,,"Present the dashboard one view at a time, full screen",no,,2,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D11,,Make one chart big for a projector,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D12,,Export the dashboard to PowerPoint,no,,3,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D13,,Export the dashboard to PDF,no,,3,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D14,,Export the dashboard as images,no,,3,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D15,,Print the dashboard,no,,2,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D16,,Move or reorder a tile on the dashboard,no,,1,1,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Power BI Desktop,D17,,"Reach each mark of a dashboard chart by keyboard, and cross-filter with it",no,,2,2,,,,"Not done: ticks, drags and right-clicks need full-screen control; the request timed out with nobody at the PC"
+Tableau Desktop 2026.3,T01,,"Find a field you don't know the folder of, by part of its name, and add it to Rows",no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,T02,,"Build Paid amount by Payer by Month, then swap to Plan, starting from an empty board",no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,T03,,"Filter to one payer, see the view change, then remove the filter",no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,T04,,"Rename a field, hide another, and start a calculation from a third, using only right-click menus, then repeat by keyboard only",no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,T05,,"Make three changes, undo all three with the keyboard, redo one",no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,T06,,"Give the view the whole screen, then bring the field pane back",no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,T07,,Work for ten minutes on a dashboard of 6+ tiles drawn from two layers,no,,,,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W01,,Field list is visible at full height while you build,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W02,,Hide or collapse the field pane to give the view room,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W03,,Drop zones sit above or beside the view and stay small,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W04,,The whole view is on screen while you edit,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W05,,"Drag a field to a drop zone and see the result, with no other scrolling",no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W06,,Search the field list and see it narrow as you type,no,,2,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W07,,Browse fields in folders,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,W08,,Create a folder for fields,no,,3,3,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,C01,,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,C02,,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,C03,,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,C04,,Add a field to the view without dragging,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,C05,,See the rows behind the view,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,N01,,Undo and redo,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,N02,,Change the chart type of the view you're on,no,,2,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,N03,,Rename a field where it sits,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,N04,,Hide a field from the list,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,N05,,Start a new calculation,no,,2,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F01,,Filter the view on a field's values,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F02,,Put a filter control on the view for the reader,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F03,,Sort the view,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F04,,Change a measure's aggregation,no,,3,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F05,,Swap rows and columns,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F06,,Colour the marks by a field,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F07,,Show labels on the marks,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F08,,Edit the tooltip,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F09,,Format an axis or number format,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F10,,Add a reference line (average / median / target),no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F11,,Drill down a hierarchy,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F12,,"Quick table calculation (percent of total, running total)",no,,3,3,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F13,,"Make a group, set or bins from a field",no,,3,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,F14,,Make a parameter the reader can change,no,,3,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D01,,Add a new sheet or page,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D02,,Duplicate a sheet or page,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D03,,Cross-filter between tiles of a dashboard,no,,2,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D04,,See a mark's values on hover,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,V01,,Give the view the whole screen,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,E01,,Save,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,E02,,Export the view's data or image,no,,3,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,P01,,Reorder pieces on a drop zone by dragging,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,P02,,Tell dimensions from measures at a glance,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,S01,,Hundreds of fields from several sources in one workspace,no,,0,0,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,S02,,Switch which source or layer you are browsing,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D10,,"Present the dashboard one view at a time, full screen",no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D11,,Make one chart big for a projector,no,,2,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D12,,Export the dashboard to PowerPoint,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D13,,Export the dashboard to PDF,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D14,,Export the dashboard as images,no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D15,,Print the dashboard,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D16,,Move or reorder a tile on the dashboard,no,,1,1,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time
+Tableau Desktop 2026.3,D17,,"Reach each mark of a dashboard chart by keyboard, and cross-filter with it",no,,2,2,,,,Not done: every click was refused in the background (Tableau takes only real mouse input) and a File Recovery box was open; full-screen control was not granted in time

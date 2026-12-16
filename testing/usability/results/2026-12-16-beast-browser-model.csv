@@ -1,0 +1,19 @@
+model,ready_s,phase,ask,planned_by,built,held,held_by,model_s,total_s,page_errors,console_errors,tiles
+Qwen3.5-2B-q4f16_1-MLC,157.4,while downloading,where does the money go,rules,2,0,,,24.7,0,0,"Cost per member per month (PMPM), by insurer; Money paid and members covered, by insurer"
+Qwen3.5-2B-q4f16_1-MLC,157.4,ready,where does the money go,model,5,1,size,21.9,64.6,0,0,Raw Paid Amount by Payer; Net Revenue by Payer; Claims by Payer; Payer Profitability; Payer Cost Breakdown
+Qwen3.5-2B-q4f16_1-MLC,157.4,ready,cost by payer,model,5,0,,74.3,116.3,0,0,Raw Paid (Unsettled) by Payer; Cost by Payer (Settled) by Payer; Payer Cost Comparison; Claims by Payer; Payer Cost Summary
+Qwen3.5-2B-q4f16_1-MLC,157.4,ready,claims by specialty,model,1,0,,18.4,26.3,0,0,Claims by Specialty (Top 50)
+Qwen3.5-2B-q4f16_1-MLC,157.4,ready,PMPM by month,model,6,0,,101.1,148.2,0,0,"PMPM by Month (Unfiltered); PMPM by Month (Filtered: Mature Months Only); PMPM by Month (Sorted Descending); PMPM by Month (Sorted Ascending); PMPM by Month (Top 5); PMPM by Month (Top 5, Sorted Descending)"
+Qwen3.5-2B-q4f16_1-MLC,157.4,ready,which doctors bill the most,model,1,0,,3.5,11.5,0,1,Top Billing Providers by Claims
+Qwen3-0.6B-q4f16_1-MLC,26.8,while downloading,where does the money go,rules,2,0,,,24.0,0,0,"Cost per member per month (PMPM), by insurer; Money paid and members covered, by insurer"
+Qwen3-0.6B-q4f16_1-MLC,26.8,ready,where does the money go,rules,2,1,shape,,33.5,0,1,"Cost per member per month (PMPM), by insurer; Money paid and members covered, by insurer"
+Qwen3-0.6B-q4f16_1-MLC,26.8,ready,cost by payer,model,0,1,choice,1.7,3.1,0,0,
+Qwen3-0.6B-q4f16_1-MLC,26.8,ready,claims by specialty,model,0,1,choice,1.7,3.1,0,0,
+Qwen3-0.6B-q4f16_1-MLC,26.8,ready,PMPM by month,model,0,1,choice,1.8,3.3,0,0,
+Qwen3-0.6B-q4f16_1-MLC,26.8,ready,which doctors bill the most,model,0,1,choice,1.7,3.1,0,1,
+gemma3-1b-it-q4f16_1-MLC,27.4,while downloading,where does the money go,rules,2,0,,,24.0,0,0,"Cost per member per month (PMPM), by insurer; Money paid and members covered, by insurer"
+gemma3-1b-it-q4f16_1-MLC,27.4,ready,where does the money go,rules,2,1,shape,,37.2,0,1,"Cost per member per month (PMPM), by insurer; Money paid and members covered, by insurer"
+gemma3-1b-it-q4f16_1-MLC,27.4,ready,cost by payer,rules,1,1,shape,,9.1,0,1,Paid amount (settled) by Payer
+gemma3-1b-it-q4f16_1-MLC,27.4,ready,claims by specialty,rules,1,1,shape,,9.1,0,1,Claims (settled) by Specialty
+gemma3-1b-it-q4f16_1-MLC,27.4,ready,PMPM by month,rules,1,1,shape,,11.5,0,1,PMPM (paid per member per month) by Month
+gemma3-1b-it-q4f16_1-MLC,27.4,ready,which doctors bill the most,rules,0,1,shape,,28.0,0,1,

@@ -97,20 +97,20 @@ Will (2026-12-16): it's fine, even useful, if members sound alike in plain Derpi
   - Chorus: voices, gap, both, vote, turn, circle
 
   Derpish's checks T1, T2 and T10 hold for all of them. The members train on every area their expansion names, and K1 and D1 use the same scopes.
-- **With and without.** The proof has two speakers that keep only the Derpish they're taught. The scorer names members correctly this many times out of 14 (chance is 2):
+- **With and without.** The proof has two speakers that keep only the Derpish they're taught. Below is the mean over 30 seeds of how often the scorer names the right member, out of 14 (chance is 2). The one-seed numbers in results-proof.csv swing by about 2 either way.
 
   | member | plain core | with expansion |
   |---|---|---|
-  | Ember | 10 | 12 |
-  | Skye | 9 | 11 |
-  | Bramble | 7 | 9 |
-  | Rivet | 7 | 9 |
-  | Chorus | 4 | 11 |
-  | Patch | 4 | 5 |
-  | Wick | 6 | 5 |
-  | total | 47 | 62 |
+  | Chorus | 5.0 | 10.6 |
+  | Skye | 10.2 | 10.3 |
+  | Ember | 9.8 | 9.8 |
+  | Bramble | 8.7 | 9.4 |
+  | Rivet | 7.2 | 8.4 |
+  | Wick | 6.2 | 6.6 |
+  | Patch | 2.5 | 4.7 |
+  | total | 49.6 | 59.7 |
 
-  Patch and Wick stay low. Their expansions share health-plan programs and differ mostly in settings. The Derpish thread plans programs of their own for them (did-you-mean for Mend, a wrong-number spotter for Lantern), which is the kind of difference that matters.
+  Patch and Wick stay low because their areas are the same health-plan programs with different settings. Derpish then gave each a program of its own: "adds up" for Lantern and "end both ways" for Mend. That moved neither of them (Patch 4.7 to 4.7, Wick 7.0 to 6.6). One program is a small share of the hundreds of health-plan pairs they speak, and its words are mostly core. So a difference that matters has to be a bigger share of what a member says, or come with words of its own.
 
 ## Why Hearth gets a pinned partner
 

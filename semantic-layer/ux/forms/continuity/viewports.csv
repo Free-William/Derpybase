@@ -1,0 +1,4 @@
+id,width,height,role
+laptop,1280,800,compact desktop (usability floor minimum)
+desktop,1440,900,standard desktop
+wide,1920,1080,wide monitor where cockpit auto-opens side drawers

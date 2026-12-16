@@ -1,234 +1,234 @@
-short_name,level,grade_level,grade_no,device_away_from_school,internet_at_home,internet_barrier,rows
-GBES,Elementary,Fifth grade,5,Desktop Computer,0,Not Affordable,7
-GBES,Elementary,Fifth grade,5,Desktop Computer,0,Not Available,5
-GBES,Elementary,Fifth grade,5,Desktop Computer,0,Other,4
-GBES,Elementary,Fifth grade,5,Desktop Computer,1,,7
-GBES,Elementary,Fifth grade,5,Laptop Computer,0,Not Affordable,2
-GBES,Elementary,Fifth grade,5,Laptop Computer,0,Not Available,2
-GBES,Elementary,Fifth grade,5,Laptop Computer,0,Other,2
-GBES,Elementary,Fifth grade,5,Laptop Computer,1,,7
-GBES,Elementary,Fifth grade,5,None,0,Not Affordable,1
-GBES,Elementary,Fifth grade,5,None,0,Not Available,2
-GBES,Elementary,Fifth grade,5,None,0,Other,2
-GBES,Elementary,Fifth grade,5,None,1,,4
-GBES,Elementary,Fifth grade,5,Other,0,Not Affordable,2
-GBES,Elementary,Fifth grade,5,Other,0,Not Available,1
-GBES,Elementary,Fifth grade,5,Other,0,Other,4
-GBES,Elementary,Fifth grade,5,Other,1,,8
-GBES,Elementary,Fifth grade,5,Tablet,0,Not Affordable,3
-GBES,Elementary,Fifth grade,5,Tablet,0,Not Available,4
-GBES,Elementary,Fifth grade,5,Tablet,0,Other,2
-GBES,Elementary,Fifth grade,5,Tablet,1,,11
-GBES,Elementary,First grade,1,Desktop Computer,0,Not Available,1
-GBES,Elementary,First grade,1,Desktop Computer,0,Other,3
-GBES,Elementary,First grade,1,Desktop Computer,1,,7
-GBES,Elementary,First grade,1,Laptop Computer,0,Not Affordable,1
-GBES,Elementary,First grade,1,Laptop Computer,0,Not Available,3
-GBES,Elementary,First grade,1,Laptop Computer,0,Other,2
-GBES,Elementary,First grade,1,Laptop Computer,1,,9
-GBES,Elementary,First grade,1,None,0,Not Affordable,2
-GBES,Elementary,First grade,1,None,0,Not Available,1
-GBES,Elementary,First grade,1,None,0,Other,2
-GBES,Elementary,First grade,1,None,1,,10
-GBES,Elementary,First grade,1,Other,0,Not Affordable,4
-GBES,Elementary,First grade,1,Other,0,Not Available,3
-GBES,Elementary,First grade,1,Other,0,Other,7
-GBES,Elementary,First grade,1,Other,1,,11
-GBES,Elementary,First grade,1,Tablet,0,Not Affordable,1
-GBES,Elementary,First grade,1,Tablet,0,Not Available,5
-GBES,Elementary,First grade,1,Tablet,0,Other,2
-GBES,Elementary,First grade,1,Tablet,1,,6
-GBES,Elementary,Fourth grade,4,Desktop Computer,0,Not Affordable,3
-GBES,Elementary,Fourth grade,4,Desktop Computer,0,Not Available,1
-GBES,Elementary,Fourth grade,4,Desktop Computer,0,Other,2
-GBES,Elementary,Fourth grade,4,Desktop Computer,1,,10
-GBES,Elementary,Fourth grade,4,Laptop Computer,0,Not Affordable,2
-GBES,Elementary,Fourth grade,4,Laptop Computer,0,Not Available,4
-GBES,Elementary,Fourth grade,4,Laptop Computer,0,Other,4
-GBES,Elementary,Fourth grade,4,Laptop Computer,1,,8
-GBES,Elementary,Fourth grade,4,None,0,Not Affordable,7
-GBES,Elementary,Fourth grade,4,None,0,Not Available,3
-GBES,Elementary,Fourth grade,4,None,0,Other,6
-GBES,Elementary,Fourth grade,4,None,1,,5
-GBES,Elementary,Fourth grade,4,Other,0,Not Affordable,2
-GBES,Elementary,Fourth grade,4,Other,0,Not Available,1
-GBES,Elementary,Fourth grade,4,Other,0,Other,2
-GBES,Elementary,Fourth grade,4,Other,1,,5
-GBES,Elementary,Fourth grade,4,Tablet,0,Not Affordable,4
-GBES,Elementary,Fourth grade,4,Tablet,0,Not Available,3
-GBES,Elementary,Fourth grade,4,Tablet,0,Other,1
-GBES,Elementary,Fourth grade,4,Tablet,1,,7
-GBES,Elementary,Second grade,2,Desktop Computer,0,Not Affordable,1
-GBES,Elementary,Second grade,2,Desktop Computer,0,Not Available,2
-GBES,Elementary,Second grade,2,Desktop Computer,0,Other,3
-GBES,Elementary,Second grade,2,Desktop Computer,1,,14
-GBES,Elementary,Second grade,2,Laptop Computer,0,Not Affordable,6
-GBES,Elementary,Second grade,2,Laptop Computer,0,Not Available,2
-GBES,Elementary,Second grade,2,Laptop Computer,0,Other,5
-GBES,Elementary,Second grade,2,Laptop Computer,1,,7
-GBES,Elementary,Second grade,2,None,0,Not Affordable,3
-GBES,Elementary,Second grade,2,None,0,Not Available,2
-GBES,Elementary,Second grade,2,None,0,Other,4
-GBES,Elementary,Second grade,2,None,1,,7
-GBES,Elementary,Second grade,2,Other,0,Not Affordable,1
-GBES,Elementary,Second grade,2,Other,0,Not Available,1
-GBES,Elementary,Second grade,2,Other,0,Other,3
-GBES,Elementary,Second grade,2,Other,1,,4
-GBES,Elementary,Second grade,2,Tablet,0,Not Affordable,3
-GBES,Elementary,Second grade,2,Tablet,0,Not Available,1
-GBES,Elementary,Second grade,2,Tablet,0,Other,1
-GBES,Elementary,Second grade,2,Tablet,1,,10
-GBES,Elementary,Third grade,3,Desktop Computer,0,Not Affordable,5
-GBES,Elementary,Third grade,3,Desktop Computer,0,Not Available,3
-GBES,Elementary,Third grade,3,Desktop Computer,0,Other,5
-GBES,Elementary,Third grade,3,Desktop Computer,1,,5
-GBES,Elementary,Third grade,3,Laptop Computer,0,Not Affordable,2
-GBES,Elementary,Third grade,3,Laptop Computer,0,Not Available,2
-GBES,Elementary,Third grade,3,Laptop Computer,0,Other,4
-GBES,Elementary,Third grade,3,Laptop Computer,1,,11
-GBES,Elementary,Third grade,3,None,0,Not Affordable,2
-GBES,Elementary,Third grade,3,None,0,Not Available,2
-GBES,Elementary,Third grade,3,None,0,Other,3
-GBES,Elementary,Third grade,3,None,1,,9
-GBES,Elementary,Third grade,3,Other,0,Not Affordable,3
-GBES,Elementary,Third grade,3,Other,0,Not Available,4
-GBES,Elementary,Third grade,3,Other,0,Other,2
-GBES,Elementary,Third grade,3,Other,1,,5
-GBES,Elementary,Third grade,3,Tablet,0,Not Affordable,2
-GBES,Elementary,Third grade,3,Tablet,0,Not Available,1
-GBES,Elementary,Third grade,3,Tablet,0,Other,3
-GBES,Elementary,Third grade,3,Tablet,1,,7
-GBHS,High,Eleventh grade,11,Desktop Computer,0,Not Affordable,3
-GBHS,High,Eleventh grade,11,Desktop Computer,0,Not Available,4
-GBHS,High,Eleventh grade,11,Desktop Computer,0,Other,3
-GBHS,High,Eleventh grade,11,Desktop Computer,1,,8
-GBHS,High,Eleventh grade,11,Laptop Computer,0,Not Affordable,2
-GBHS,High,Eleventh grade,11,Laptop Computer,0,Not Available,3
-GBHS,High,Eleventh grade,11,Laptop Computer,0,Other,3
-GBHS,High,Eleventh grade,11,Laptop Computer,1,,8
-GBHS,High,Eleventh grade,11,None,0,Not Affordable,1
-GBHS,High,Eleventh grade,11,None,0,Not Available,4
-GBHS,High,Eleventh grade,11,None,0,Other,1
-GBHS,High,Eleventh grade,11,None,1,,9
-GBHS,High,Eleventh grade,11,Other,0,Not Affordable,3
-GBHS,High,Eleventh grade,11,Other,0,Not Available,2
-GBHS,High,Eleventh grade,11,Other,0,Other,3
-GBHS,High,Eleventh grade,11,Other,1,,5
-GBHS,High,Eleventh grade,11,Tablet,0,Not Affordable,3
-GBHS,High,Eleventh grade,11,Tablet,0,Not Available,4
-GBHS,High,Eleventh grade,11,Tablet,0,Other,4
-GBHS,High,Eleventh grade,11,Tablet,1,,6
-GBHS,High,Ninth grade,9,Desktop Computer,0,Not Affordable,1
-GBHS,High,Ninth grade,9,Desktop Computer,0,Not Available,6
-GBHS,High,Ninth grade,9,Desktop Computer,0,Other,1
-GBHS,High,Ninth grade,9,Desktop Computer,1,,8
-GBHS,High,Ninth grade,9,Laptop Computer,0,Not Affordable,2
-GBHS,High,Ninth grade,9,Laptop Computer,0,Not Available,3
-GBHS,High,Ninth grade,9,Laptop Computer,0,Other,2
-GBHS,High,Ninth grade,9,Laptop Computer,1,,8
-GBHS,High,Ninth grade,9,None,0,Not Affordable,4
-GBHS,High,Ninth grade,9,None,0,Not Available,1
-GBHS,High,Ninth grade,9,None,0,Other,6
-GBHS,High,Ninth grade,9,None,1,,7
-GBHS,High,Ninth grade,9,Other,0,Not Affordable,4
-GBHS,High,Ninth grade,9,Other,0,Not Available,3
-GBHS,High,Ninth grade,9,Other,0,Other,2
-GBHS,High,Ninth grade,9,Other,1,,7
-GBHS,High,Ninth grade,9,Tablet,0,Not Affordable,4
-GBHS,High,Ninth grade,9,Tablet,0,Not Available,2
-GBHS,High,Ninth grade,9,Tablet,0,Other,4
-GBHS,High,Ninth grade,9,Tablet,1,,6
-GBHS,High,Tenth grade,10,Desktop Computer,0,Not Affordable,3
-GBHS,High,Tenth grade,10,Desktop Computer,0,Not Available,3
-GBHS,High,Tenth grade,10,Desktop Computer,0,Other,1
-GBHS,High,Tenth grade,10,Desktop Computer,1,,6
-GBHS,High,Tenth grade,10,Laptop Computer,0,Not Affordable,3
-GBHS,High,Tenth grade,10,Laptop Computer,0,Not Available,2
-GBHS,High,Tenth grade,10,Laptop Computer,0,Other,2
-GBHS,High,Tenth grade,10,Laptop Computer,1,,10
-GBHS,High,Tenth grade,10,None,0,Not Affordable,1
-GBHS,High,Tenth grade,10,None,0,Not Available,4
-GBHS,High,Tenth grade,10,None,0,Other,2
-GBHS,High,Tenth grade,10,None,1,,8
-GBHS,High,Tenth grade,10,Other,0,Not Affordable,3
-GBHS,High,Tenth grade,10,Other,0,Not Available,5
-GBHS,High,Tenth grade,10,Other,1,,12
-GBHS,High,Tenth grade,10,Tablet,0,Not Affordable,4
-GBHS,High,Tenth grade,10,Tablet,0,Not Available,1
-GBHS,High,Tenth grade,10,Tablet,0,Other,3
-GBHS,High,Tenth grade,10,Tablet,1,,7
-GBHS,High,Twelfth grade,12,Desktop Computer,0,Not Affordable,2
-GBHS,High,Twelfth grade,12,Desktop Computer,0,Not Available,2
-GBHS,High,Twelfth grade,12,Desktop Computer,0,Other,2
-GBHS,High,Twelfth grade,12,Desktop Computer,1,,9
-GBHS,High,Twelfth grade,12,Laptop Computer,0,Not Affordable,2
-GBHS,High,Twelfth grade,12,Laptop Computer,0,Not Available,3
-GBHS,High,Twelfth grade,12,Laptop Computer,0,Other,3
-GBHS,High,Twelfth grade,12,Laptop Computer,1,,4
-GBHS,High,Twelfth grade,12,None,0,Not Affordable,1
-GBHS,High,Twelfth grade,12,None,0,Not Available,2
-GBHS,High,Twelfth grade,12,None,0,Other,2
-GBHS,High,Twelfth grade,12,None,1,,8
-GBHS,High,Twelfth grade,12,Other,0,Not Affordable,3
-GBHS,High,Twelfth grade,12,Other,0,Not Available,2
-GBHS,High,Twelfth grade,12,Other,0,Other,2
-GBHS,High,Twelfth grade,12,Other,1,,12
-GBHS,High,Twelfth grade,12,Tablet,0,Not Affordable,2
-GBHS,High,Twelfth grade,12,Tablet,0,Not Available,5
-GBHS,High,Twelfth grade,12,Tablet,0,Other,4
-GBHS,High,Twelfth grade,12,Tablet,1,,10
-GBMS,Middle,Eighth grade,8,Desktop Computer,0,Not Affordable,2
-GBMS,Middle,Eighth grade,8,Desktop Computer,0,Not Available,2
-GBMS,Middle,Eighth grade,8,Desktop Computer,0,Other,2
-GBMS,Middle,Eighth grade,8,Desktop Computer,1,,11
-GBMS,Middle,Eighth grade,8,Laptop Computer,0,Not Affordable,2
-GBMS,Middle,Eighth grade,8,Laptop Computer,0,Not Available,3
-GBMS,Middle,Eighth grade,8,Laptop Computer,0,Other,1
-GBMS,Middle,Eighth grade,8,Laptop Computer,1,,10
-GBMS,Middle,Eighth grade,8,None,0,Not Affordable,3
-GBMS,Middle,Eighth grade,8,None,0,Not Available,3
-GBMS,Middle,Eighth grade,8,None,1,,10
-GBMS,Middle,Eighth grade,8,Other,0,Not Available,2
-GBMS,Middle,Eighth grade,8,Other,0,Other,3
-GBMS,Middle,Eighth grade,8,Other,1,,7
-GBMS,Middle,Eighth grade,8,Tablet,0,Not Affordable,3
-GBMS,Middle,Eighth grade,8,Tablet,0,Not Available,4
-GBMS,Middle,Eighth grade,8,Tablet,0,Other,3
-GBMS,Middle,Eighth grade,8,Tablet,1,,9
-GBMS,Middle,Seventh grade,7,Desktop Computer,0,Not Affordable,5
-GBMS,Middle,Seventh grade,7,Desktop Computer,0,Not Available,2
-GBMS,Middle,Seventh grade,7,Desktop Computer,0,Other,1
-GBMS,Middle,Seventh grade,7,Desktop Computer,1,,5
-GBMS,Middle,Seventh grade,7,Laptop Computer,0,Not Affordable,5
-GBMS,Middle,Seventh grade,7,Laptop Computer,0,Not Available,3
-GBMS,Middle,Seventh grade,7,Laptop Computer,0,Other,3
-GBMS,Middle,Seventh grade,7,Laptop Computer,1,,4
-GBMS,Middle,Seventh grade,7,None,0,Not Affordable,4
-GBMS,Middle,Seventh grade,7,None,0,Not Available,1
-GBMS,Middle,Seventh grade,7,None,0,Other,3
-GBMS,Middle,Seventh grade,7,None,1,,12
-GBMS,Middle,Seventh grade,7,Other,0,Not Affordable,2
-GBMS,Middle,Seventh grade,7,Other,0,Not Available,4
-GBMS,Middle,Seventh grade,7,Other,0,Other,2
-GBMS,Middle,Seventh grade,7,Other,1,,10
-GBMS,Middle,Seventh grade,7,Tablet,0,Other,4
-GBMS,Middle,Seventh grade,7,Tablet,1,,10
-GBMS,Middle,Sixth grade,6,Desktop Computer,0,Not Available,1
-GBMS,Middle,Sixth grade,6,Desktop Computer,0,Other,5
-GBMS,Middle,Sixth grade,6,Desktop Computer,1,,6
-GBMS,Middle,Sixth grade,6,Laptop Computer,0,Not Affordable,3
-GBMS,Middle,Sixth grade,6,Laptop Computer,0,Not Available,2
-GBMS,Middle,Sixth grade,6,Laptop Computer,0,Other,1
-GBMS,Middle,Sixth grade,6,Laptop Computer,1,,10
-GBMS,Middle,Sixth grade,6,None,0,Not Affordable,3
-GBMS,Middle,Sixth grade,6,None,0,Not Available,7
-GBMS,Middle,Sixth grade,6,None,0,Other,1
-GBMS,Middle,Sixth grade,6,None,1,,7
-GBMS,Middle,Sixth grade,6,Other,0,Not Affordable,5
-GBMS,Middle,Sixth grade,6,Other,0,Not Available,4
-GBMS,Middle,Sixth grade,6,Other,0,Other,2
-GBMS,Middle,Sixth grade,6,Other,1,,10
-GBMS,Middle,Sixth grade,6,Tablet,0,Not Affordable,3
-GBMS,Middle,Sixth grade,6,Tablet,0,Not Available,2
-GBMS,Middle,Sixth grade,6,Tablet,0,Other,1
-GBMS,Middle,Sixth grade,6,Tablet,1,,7
+short_name,level,grade_level,grade_no,device_away_from_school,internet_at_home,internet_barrier,device_access,rows,days_absent,avg_grade,avg_grade_with_depth,failing_grades
+GBES,Elementary,Fifth grade,5,Desktop Computer,0,Not Affordable,Shared,7,1.14,71.77,71.44,15.57
+GBES,Elementary,Fifth grade,5,Desktop Computer,0,Not Available,Shared,5,0,77.96,77.64,11.8
+GBES,Elementary,Fifth grade,5,Desktop Computer,0,Other,Shared,4,0,80.22,79.67,10
+GBES,Elementary,Fifth grade,5,Desktop Computer,1,,Shared,7,3.57,74.99,74.14,17.86
+GBES,Elementary,Fifth grade,5,Laptop Computer,0,Not Affordable,Not Shared,2,2,80.55,80.1,10
+GBES,Elementary,Fifth grade,5,Laptop Computer,0,Not Available,Not Shared,2,0,78.9,78.45,12
+GBES,Elementary,Fifth grade,5,Laptop Computer,0,Other,Not Shared,2,9.5,70.5,67.95,17
+GBES,Elementary,Fifth grade,5,Laptop Computer,1,,Not Shared,7,0,76.1,75.7,15.57
+GBES,Elementary,Fifth grade,5,None,0,Not Affordable,,1,0,79.1,79.1,12
+GBES,Elementary,Fifth grade,5,None,0,Not Available,,2,6,75.6,73.75,18.5
+GBES,Elementary,Fifth grade,5,None,0,Other,,2,0,77.4,76.95,12
+GBES,Elementary,Fifth grade,5,None,1,,,4,1,71.7,71.28,17.5
+GBES,Elementary,Fifth grade,5,Other,0,Not Affordable,Unknown,2,0,75.65,75.1,12
+GBES,Elementary,Fifth grade,5,Other,0,Not Available,Unknown,1,0,77.5,77.1,12
+GBES,Elementary,Fifth grade,5,Other,0,Other,Unknown,4,4.25,76.25,75,12.75
+GBES,Elementary,Fifth grade,5,Other,1,,Unknown,8,5.25,73.81,72.6,17.5
+GBES,Elementary,Fifth grade,5,Tablet,0,Not Affordable,Shared,3,1.33,74.33,73.97,16
+GBES,Elementary,Fifth grade,5,Tablet,0,Not Available,Shared,4,0,71.4,71.17,18.25
+GBES,Elementary,Fifth grade,5,Tablet,0,Other,Shared,2,7.5,75.45,73.75,13.5
+GBES,Elementary,Fifth grade,5,Tablet,1,,Shared,11,0.36,75.01,74.61,16.45
+GBES,Elementary,First grade,1,Desktop Computer,0,Not Available,Shared,1,12,67.9,65.7,23
+GBES,Elementary,First grade,1,Desktop Computer,0,Other,Shared,3,0,76.27,75.97,15.33
+GBES,Elementary,First grade,1,Desktop Computer,1,,Shared,7,3.43,75.96,74.83,15.43
+GBES,Elementary,First grade,1,Laptop Computer,0,Not Affordable,Not Shared,1,0,80.1,79.7,14
+GBES,Elementary,First grade,1,Laptop Computer,0,Not Available,Not Shared,3,0,75.7,75.23,14.33
+GBES,Elementary,First grade,1,Laptop Computer,0,Other,Not Shared,2,0,76.85,76.25,16
+GBES,Elementary,First grade,1,Laptop Computer,1,,Not Shared,9,0,73.2,72.99,15.11
+GBES,Elementary,First grade,1,None,0,Not Affordable,,2,9.5,75.25,73.5,15
+GBES,Elementary,First grade,1,None,0,Not Available,,1,0,78.2,78.1,9
+GBES,Elementary,First grade,1,None,0,Other,,2,6,74.15,72.45,16.5
+GBES,Elementary,First grade,1,None,1,,,10,0.8,75.22,74.8,16.6
+GBES,Elementary,First grade,1,Other,0,Not Affordable,Unknown,4,1,72.38,71.9,16.25
+GBES,Elementary,First grade,1,Other,0,Not Available,Unknown,3,1.33,74.4,74.03,15
+GBES,Elementary,First grade,1,Other,0,Other,Unknown,7,3.43,72.41,71.36,16.71
+GBES,Elementary,First grade,1,Other,1,,Unknown,11,2,72.52,71.94,19.18
+GBES,Elementary,First grade,1,Tablet,0,Not Affordable,Shared,1,0,77.3,76.8,12
+GBES,Elementary,First grade,1,Tablet,0,Not Available,Shared,5,0,77.8,77.6,12.2
+GBES,Elementary,First grade,1,Tablet,0,Other,Shared,2,4.5,81.8,80.5,8.5
+GBES,Elementary,First grade,1,Tablet,1,,Shared,6,2.67,74.7,73.95,15
+GBES,Elementary,Fourth grade,4,Desktop Computer,0,Not Affordable,Shared,3,2.67,75.1,74.4,14.67
+GBES,Elementary,Fourth grade,4,Desktop Computer,0,Not Available,Shared,1,0,80.6,80.6,9
+GBES,Elementary,Fourth grade,4,Desktop Computer,0,Other,Shared,2,0,74.85,74.55,17
+GBES,Elementary,Fourth grade,4,Desktop Computer,1,,Shared,10,2.8,73.21,72.3,18.9
+GBES,Elementary,Fourth grade,4,Laptop Computer,0,Not Affordable,Not Shared,2,0,68.75,68.6,21.5
+GBES,Elementary,Fourth grade,4,Laptop Computer,0,Not Available,Not Shared,4,0,74.28,74.15,16
+GBES,Elementary,Fourth grade,4,Laptop Computer,0,Other,Not Shared,4,6,74.88,73.33,15.25
+GBES,Elementary,Fourth grade,4,Laptop Computer,1,,Not Shared,8,2.5,76.41,75.49,16.5
+GBES,Elementary,Fourth grade,4,None,0,Not Affordable,,7,2.86,75.03,74.24,15
+GBES,Elementary,Fourth grade,4,None,0,Not Available,,3,5.33,77.3,75.87,13
+GBES,Elementary,Fourth grade,4,None,0,Other,,6,3.33,73.45,72.4,18.5
+GBES,Elementary,Fourth grade,4,None,1,,,5,0.8,75.16,74.58,16
+GBES,Elementary,Fourth grade,4,Other,0,Not Affordable,Unknown,2,0,76.55,76.35,13
+GBES,Elementary,Fourth grade,4,Other,0,Not Available,Unknown,1,0,77.9,77.8,14
+GBES,Elementary,Fourth grade,4,Other,0,Other,Unknown,2,0,73.35,73.3,12
+GBES,Elementary,Fourth grade,4,Other,1,,Unknown,5,0,74.14,73.94,15
+GBES,Elementary,Fourth grade,4,Tablet,0,Not Affordable,Shared,4,0,78.65,78.35,11.75
+GBES,Elementary,Fourth grade,4,Tablet,0,Not Available,Shared,3,0,76.07,75.77,16.33
+GBES,Elementary,Fourth grade,4,Tablet,0,Other,Shared,1,12,72.5,70.3,20
+GBES,Elementary,Fourth grade,4,Tablet,1,,Shared,7,0.57,76.33,75.94,14.29
+GBES,Elementary,Second grade,2,Desktop Computer,0,Not Affordable,Shared,1,0,75.7,75.4,12
+GBES,Elementary,Second grade,2,Desktop Computer,0,Not Available,Shared,2,0,73.1,72.55,17
+GBES,Elementary,Second grade,2,Desktop Computer,0,Other,Shared,3,4,77.83,76.9,12.33
+GBES,Elementary,Second grade,2,Desktop Computer,1,,Shared,14,1.36,75.83,75.19,13.29
+GBES,Elementary,Second grade,2,Laptop Computer,0,Not Affordable,Not Shared,6,0.67,73.88,73.48,15.33
+GBES,Elementary,Second grade,2,Laptop Computer,0,Not Available,Not Shared,2,9.5,75.8,73.8,15
+GBES,Elementary,Second grade,2,Laptop Computer,0,Other,Not Shared,5,4,72.48,70.98,21
+GBES,Elementary,Second grade,2,Laptop Computer,1,,Not Shared,7,0.57,74.54,74.17,17
+GBES,Elementary,Second grade,2,None,0,Not Affordable,,3,0,76.23,75.7,14.67
+GBES,Elementary,Second grade,2,None,0,Not Available,,2,0,73.75,73.6,20
+GBES,Elementary,Second grade,2,None,0,Other,,4,3,73.3,72.3,17.25
+GBES,Elementary,Second grade,2,None,1,,,7,2.71,73.71,72.96,17.86
+GBES,Elementary,Second grade,2,Other,0,Not Affordable,Unknown,1,0,75.6,74.8,11
+GBES,Elementary,Second grade,2,Other,0,Not Available,Unknown,1,0,70.2,69.6,23
+GBES,Elementary,Second grade,2,Other,0,Other,Unknown,3,6,73.37,71.63,21
+GBES,Elementary,Second grade,2,Other,1,,Unknown,4,0,71.65,71.35,17
+GBES,Elementary,Second grade,2,Tablet,0,Not Affordable,Shared,3,0,74,73.73,16
+GBES,Elementary,Second grade,2,Tablet,0,Not Available,Shared,1,0,70.6,70.6,18
+GBES,Elementary,Second grade,2,Tablet,0,Other,Shared,1,0,74,73.1,17
+GBES,Elementary,Second grade,2,Tablet,1,,Shared,10,2.5,72.66,71.86,18.2
+GBES,Elementary,Third grade,3,Desktop Computer,0,Not Affordable,Shared,5,0.8,78.78,78.36,11
+GBES,Elementary,Third grade,3,Desktop Computer,0,Not Available,Shared,3,0,74.93,74.67,12.33
+GBES,Elementary,Third grade,3,Desktop Computer,0,Other,Shared,5,0,73.08,72.82,15.8
+GBES,Elementary,Third grade,3,Desktop Computer,1,,Shared,5,0,78.72,78.74,11.2
+GBES,Elementary,Third grade,3,Laptop Computer,0,Not Affordable,Not Shared,2,0,74.35,73.8,11.5
+GBES,Elementary,Third grade,3,Laptop Computer,0,Not Available,Not Shared,2,0,75.2,74.3,15.5
+GBES,Elementary,Third grade,3,Laptop Computer,0,Other,Not Shared,4,4,74.98,74,16.25
+GBES,Elementary,Third grade,3,Laptop Computer,1,,Not Shared,11,1.73,73.15,72.61,18.18
+GBES,Elementary,Third grade,3,None,0,Not Affordable,,2,6,77.1,75.75,13
+GBES,Elementary,Third grade,3,None,0,Not Available,,2,0,77.9,77.5,10.5
+GBES,Elementary,Third grade,3,None,0,Other,,3,0,74.3,74.2,14
+GBES,Elementary,Third grade,3,None,1,,,9,4.44,75.53,74.41,16.44
+GBES,Elementary,Third grade,3,Other,0,Not Affordable,Unknown,3,0,78.5,78.3,9
+GBES,Elementary,Third grade,3,Other,0,Not Available,Unknown,4,2,76.4,76.15,12.25
+GBES,Elementary,Third grade,3,Other,0,Other,Unknown,2,10,77.95,76.05,13.5
+GBES,Elementary,Third grade,3,Other,1,,Unknown,5,1.6,74.42,73.62,17.8
+GBES,Elementary,Third grade,3,Tablet,0,Not Affordable,Shared,2,9,75.3,72.65,16
+GBES,Elementary,Third grade,3,Tablet,0,Not Available,Shared,1,0,72.9,72.5,13
+GBES,Elementary,Third grade,3,Tablet,0,Other,Shared,3,0,73.8,73.43,18.33
+GBES,Elementary,Third grade,3,Tablet,1,,Shared,7,0.57,72.94,72.53,16.43
+GBHS,High,Eleventh grade,11,Desktop Computer,0,Not Affordable,Shared,3,0,72.17,71.97,18.33
+GBHS,High,Eleventh grade,11,Desktop Computer,0,Not Available,Shared,4,0,77.8,77.3,14.25
+GBHS,High,Eleventh grade,11,Desktop Computer,0,Other,Shared,3,5,76.47,74.97,14
+GBHS,High,Eleventh grade,11,Desktop Computer,1,,Shared,8,0,72.46,72.25,17.5
+GBHS,High,Eleventh grade,11,Laptop Computer,0,Not Affordable,Not Shared,2,5.5,76.35,75.05,16.5
+GBHS,High,Eleventh grade,11,Laptop Computer,0,Not Available,Not Shared,3,3.67,72.1,71.23,19.67
+GBHS,High,Eleventh grade,11,Laptop Computer,0,Other,Not Shared,3,6.33,70.97,69.37,20.67
+GBHS,High,Eleventh grade,11,Laptop Computer,1,,Not Shared,8,1,73.66,73.29,16.38
+GBHS,High,Eleventh grade,11,None,0,Not Affordable,,1,0,75.9,75.2,13
+GBHS,High,Eleventh grade,11,None,0,Not Available,,4,0,75.1,74.97,16.25
+GBHS,High,Eleventh grade,11,None,0,Other,,1,0,69.9,69.8,22
+GBHS,High,Eleventh grade,11,None,1,,,9,3.11,74.97,73.94,14.67
+GBHS,High,Eleventh grade,11,Other,0,Not Affordable,Unknown,3,0,72.43,71.97,17
+GBHS,High,Eleventh grade,11,Other,0,Not Available,Unknown,2,9.5,76.4,74.25,17
+GBHS,High,Eleventh grade,11,Other,0,Other,Unknown,3,0,74.53,74.37,15.33
+GBHS,High,Eleventh grade,11,Other,1,,Unknown,5,4,74.38,73.28,15.6
+GBHS,High,Eleventh grade,11,Tablet,0,Not Affordable,Shared,3,6.33,73.17,71.47,19
+GBHS,High,Eleventh grade,11,Tablet,0,Not Available,Shared,4,0,75.92,75.7,16.5
+GBHS,High,Eleventh grade,11,Tablet,0,Other,Shared,4,0,74.2,73.83,17
+GBHS,High,Eleventh grade,11,Tablet,1,,Shared,6,0.67,75.9,75.55,14.17
+GBHS,High,Ninth grade,9,Desktop Computer,0,Not Affordable,Shared,1,4,85.1,83.9,9
+GBHS,High,Ninth grade,9,Desktop Computer,0,Not Available,Shared,6,0.67,74.73,74.18,15
+GBHS,High,Ninth grade,9,Desktop Computer,0,Other,Shared,1,0,79,78.8,12
+GBHS,High,Ninth grade,9,Desktop Computer,1,,Shared,8,0.5,77.12,76.62,13.5
+GBHS,High,Ninth grade,9,Laptop Computer,0,Not Affordable,Not Shared,2,0,77.3,77.15,10.5
+GBHS,High,Ninth grade,9,Laptop Computer,0,Not Available,Not Shared,3,6.33,72.43,70.67,21.67
+GBHS,High,Ninth grade,9,Laptop Computer,0,Other,Not Shared,2,0,74.15,73.7,16
+GBHS,High,Ninth grade,9,Laptop Computer,1,,Not Shared,8,2.5,74.76,73.71,15.88
+GBHS,High,Ninth grade,9,None,0,Not Affordable,,4,0,75.08,74.67,16.75
+GBHS,High,Ninth grade,9,None,0,Not Available,,1,0,73.9,73.1,16
+GBHS,High,Ninth grade,9,None,0,Other,,6,3.83,77.87,76.78,15.17
+GBHS,High,Ninth grade,9,None,1,,,7,0.57,74.03,73.6,15.29
+GBHS,High,Ninth grade,9,Other,0,Not Affordable,Unknown,4,0,80.8,80.6,9.75
+GBHS,High,Ninth grade,9,Other,0,Not Available,Unknown,3,4,74.5,73.57,16
+GBHS,High,Ninth grade,9,Other,0,Other,Unknown,2,0,74.35,73.9,16
+GBHS,High,Ninth grade,9,Other,1,,Unknown,7,3.29,77.73,76.73,12.29
+GBHS,High,Ninth grade,9,Tablet,0,Not Affordable,Shared,4,0,73.95,73.5,15
+GBHS,High,Ninth grade,9,Tablet,0,Not Available,Shared,2,0,75.45,75.2,13
+GBHS,High,Ninth grade,9,Tablet,0,Other,Shared,4,2.75,70.55,69.75,18.25
+GBHS,High,Ninth grade,9,Tablet,1,,Shared,6,5,75.17,74,15.33
+GBHS,High,Tenth grade,10,Desktop Computer,0,Not Affordable,Shared,3,0,73.57,73.37,17.67
+GBHS,High,Tenth grade,10,Desktop Computer,0,Not Available,Shared,3,1.33,77.6,77.13,13.67
+GBHS,High,Tenth grade,10,Desktop Computer,0,Other,Shared,1,0,72.3,71.8,18
+GBHS,High,Tenth grade,10,Desktop Computer,1,,Shared,6,3.17,77.27,76.3,14.17
+GBHS,High,Tenth grade,10,Laptop Computer,0,Not Affordable,Not Shared,3,1.33,69.97,69.33,21.67
+GBHS,High,Tenth grade,10,Laptop Computer,0,Not Available,Not Shared,2,0,78.95,78.65,15
+GBHS,High,Tenth grade,10,Laptop Computer,0,Other,Not Shared,2,0,79.5,79.15,12.5
+GBHS,High,Tenth grade,10,Laptop Computer,1,,Not Shared,10,2.9,74.25,73.19,16.8
+GBHS,High,Tenth grade,10,None,0,Not Affordable,,1,0,65,64.2,27
+GBHS,High,Tenth grade,10,None,0,Not Available,,4,9.25,73.67,71.55,19
+GBHS,High,Tenth grade,10,None,0,Other,,2,0,72.75,72.45,17.5
+GBHS,High,Tenth grade,10,None,1,,,8,0.5,75.81,75.28,14.88
+GBHS,High,Tenth grade,10,Other,0,Not Affordable,Unknown,3,1.33,77.73,77.1,15
+GBHS,High,Tenth grade,10,Other,0,Not Available,Unknown,5,0.8,79.5,78.82,13.4
+GBHS,High,Tenth grade,10,Other,1,,Unknown,12,0.33,74.77,74.34,15
+GBHS,High,Tenth grade,10,Tablet,0,Not Affordable,Shared,4,3.25,75.78,74.9,14.5
+GBHS,High,Tenth grade,10,Tablet,0,Not Available,Shared,1,0,76,76.1,14
+GBHS,High,Tenth grade,10,Tablet,0,Other,Shared,3,0,73.9,73.77,14.33
+GBHS,High,Tenth grade,10,Tablet,1,,Shared,7,4.57,74.9,73.89,17.43
+GBHS,High,Twelfth grade,12,Desktop Computer,0,Not Affordable,Shared,2,0,74.85,74.5,16.5
+GBHS,High,Twelfth grade,12,Desktop Computer,0,Not Available,Shared,2,0,68.65,68.65,20.5
+GBHS,High,Twelfth grade,12,Desktop Computer,0,Other,Shared,2,0,73.7,73.3,17
+GBHS,High,Twelfth grade,12,Desktop Computer,1,,Shared,9,1.33,74.73,74.03,15.22
+GBHS,High,Twelfth grade,12,Laptop Computer,0,Not Affordable,Not Shared,2,0,75.75,75.4,16
+GBHS,High,Twelfth grade,12,Laptop Computer,0,Not Available,Not Shared,3,1.33,74.03,73.37,16.33
+GBHS,High,Twelfth grade,12,Laptop Computer,0,Other,Not Shared,3,6.33,74.53,72.8,18
+GBHS,High,Twelfth grade,12,Laptop Computer,1,,Not Shared,4,0,76.4,76.03,13.25
+GBHS,High,Twelfth grade,12,None,0,Not Affordable,,1,0,77.2,76.9,8
+GBHS,High,Twelfth grade,12,None,0,Not Available,,2,2,76.4,75.5,15
+GBHS,High,Twelfth grade,12,None,0,Other,,2,0,73.65,73.45,20
+GBHS,High,Twelfth grade,12,None,1,,,8,5.38,75.58,74.28,16.12
+GBHS,High,Twelfth grade,12,Other,0,Not Affordable,Unknown,3,1.33,76.33,75.9,13
+GBHS,High,Twelfth grade,12,Other,0,Not Available,Unknown,2,0,70.55,70.5,20
+GBHS,High,Twelfth grade,12,Other,0,Other,Unknown,2,2,71.4,70.55,21.5
+GBHS,High,Twelfth grade,12,Other,1,,Unknown,12,4.25,75.42,74.13,16.42
+GBHS,High,Twelfth grade,12,Tablet,0,Not Affordable,Shared,2,0,72.7,72.6,17
+GBHS,High,Twelfth grade,12,Tablet,0,Not Available,Shared,5,0,78.4,77.92,12
+GBHS,High,Twelfth grade,12,Tablet,0,Other,Shared,4,0,74.12,73.8,14.75
+GBHS,High,Twelfth grade,12,Tablet,1,,Shared,10,1.6,74.48,73.82,16.4
+GBMS,Middle,Eighth grade,8,Desktop Computer,0,Not Affordable,Shared,2,6,73.65,72.25,19.5
+GBMS,Middle,Eighth grade,8,Desktop Computer,0,Not Available,Shared,2,0,75.05,74.5,16
+GBMS,Middle,Eighth grade,8,Desktop Computer,0,Other,Shared,2,0,75.15,74.85,14.5
+GBMS,Middle,Eighth grade,8,Desktop Computer,1,,Shared,11,1.09,75.43,74.97,14.55
+GBMS,Middle,Eighth grade,8,Laptop Computer,0,Not Affordable,Not Shared,2,15.5,76.3,72.7,16.5
+GBMS,Middle,Eighth grade,8,Laptop Computer,0,Not Available,Not Shared,3,0,73.03,72.4,15.33
+GBMS,Middle,Eighth grade,8,Laptop Computer,0,Other,Not Shared,1,0,73.2,72.3,12
+GBMS,Middle,Eighth grade,8,Laptop Computer,1,,Not Shared,10,2.3,74.79,73.95,16.1
+GBMS,Middle,Eighth grade,8,None,0,Not Affordable,,3,0,77.13,76.67,13
+GBMS,Middle,Eighth grade,8,None,0,Not Available,,3,1.33,72.5,71.7,19
+GBMS,Middle,Eighth grade,8,None,1,,,10,1.2,74.53,74.03,14.8
+GBMS,Middle,Eighth grade,8,Other,0,Not Available,Unknown,2,0,71.8,71.3,17
+GBMS,Middle,Eighth grade,8,Other,0,Other,Unknown,3,1.33,74.83,74.47,11.33
+GBMS,Middle,Eighth grade,8,Other,1,,Unknown,7,3.43,75.89,75.06,13.43
+GBMS,Middle,Eighth grade,8,Tablet,0,Not Affordable,Shared,3,0,78.57,78.23,12.67
+GBMS,Middle,Eighth grade,8,Tablet,0,Not Available,Shared,4,1,70.45,69.92,17
+GBMS,Middle,Eighth grade,8,Tablet,0,Other,Shared,3,0,72.37,71.97,18.67
+GBMS,Middle,Eighth grade,8,Tablet,1,,Shared,9,3.56,74.29,73.22,16.56
+GBMS,Middle,Seventh grade,7,Desktop Computer,0,Not Affordable,Shared,5,0,71.86,71.44,19.8
+GBMS,Middle,Seventh grade,7,Desktop Computer,0,Not Available,Shared,2,15.5,70,66.35,20
+GBMS,Middle,Seventh grade,7,Desktop Computer,0,Other,Shared,1,0,68.6,68.7,19
+GBMS,Middle,Seventh grade,7,Desktop Computer,1,,Shared,5,0,77.66,77.22,13.6
+GBMS,Middle,Seventh grade,7,Laptop Computer,0,Not Affordable,Not Shared,5,0.8,75.48,74.76,13.4
+GBMS,Middle,Seventh grade,7,Laptop Computer,0,Not Available,Not Shared,3,0,70.87,70.4,20
+GBMS,Middle,Seventh grade,7,Laptop Computer,0,Other,Not Shared,3,0,76.77,76.57,13
+GBMS,Middle,Seventh grade,7,Laptop Computer,1,,Not Shared,4,0,74.2,73.95,14
+GBMS,Middle,Seventh grade,7,None,0,Not Affordable,,4,6,75.45,73.95,15.5
+GBMS,Middle,Seventh grade,7,None,0,Not Available,,1,0,69.7,69,24
+GBMS,Middle,Seventh grade,7,None,0,Other,,3,1.33,73.7,73.07,19.33
+GBMS,Middle,Seventh grade,7,None,1,,,12,0.33,78.49,78.04,12.08
+GBMS,Middle,Seventh grade,7,Other,0,Not Affordable,Unknown,2,0,72.65,72.55,16.5
+GBMS,Middle,Seventh grade,7,Other,0,Not Available,Unknown,4,0,74.5,74,17.75
+GBMS,Middle,Seventh grade,7,Other,0,Other,Unknown,2,6,75.15,73.55,18
+GBMS,Middle,Seventh grade,7,Other,1,,Unknown,10,4.2,75.94,74.74,15.8
+GBMS,Middle,Seventh grade,7,Tablet,0,Other,Shared,4,0,75.45,75.47,12.5
+GBMS,Middle,Seventh grade,7,Tablet,1,,Shared,10,3.4,77,76.03,14.4
+GBMS,Middle,Sixth grade,6,Desktop Computer,0,Not Available,Shared,1,0,71.9,71.5,22
+GBMS,Middle,Sixth grade,6,Desktop Computer,0,Other,Shared,5,0,74.76,74.42,16.4
+GBMS,Middle,Sixth grade,6,Desktop Computer,1,,Shared,6,4.5,74.87,73.85,16.17
+GBMS,Middle,Sixth grade,6,Laptop Computer,0,Not Affordable,Not Shared,3,0,73.8,73.63,18.33
+GBMS,Middle,Sixth grade,6,Laptop Computer,0,Not Available,Not Shared,2,2,78.55,77.45,11
+GBMS,Middle,Sixth grade,6,Laptop Computer,0,Other,Not Shared,1,4,67.1,66.4,25
+GBMS,Middle,Sixth grade,6,Laptop Computer,1,,Not Shared,10,0.4,72.4,72.04,18.9
+GBMS,Middle,Sixth grade,6,None,0,Not Affordable,,3,6.33,74.87,73.37,15
+GBMS,Middle,Sixth grade,6,None,0,Not Available,,7,0,74.86,74.43,15.86
+GBMS,Middle,Sixth grade,6,None,0,Other,,1,11,72.9,70.6,18
+GBMS,Middle,Sixth grade,6,None,1,,,7,3.43,75.64,74.74,15.29
+GBMS,Middle,Sixth grade,6,Other,0,Not Affordable,Unknown,5,0.8,74.46,74.24,15.2
+GBMS,Middle,Sixth grade,6,Other,0,Not Available,Unknown,4,4.5,77.82,76.67,12
+GBMS,Middle,Sixth grade,6,Other,0,Other,Unknown,2,0,74.9,74.45,14.5
+GBMS,Middle,Sixth grade,6,Other,1,,Unknown,10,0,77.37,77.04,12.7
+GBMS,Middle,Sixth grade,6,Tablet,0,Not Affordable,Shared,3,4,73.7,72.6,17.33
+GBMS,Middle,Sixth grade,6,Tablet,0,Not Available,Shared,2,9,77.15,75.05,15.5
+GBMS,Middle,Sixth grade,6,Tablet,0,Other,Shared,1,0,75.8,75.7,15
+GBMS,Middle,Sixth grade,6,Tablet,1,,Shared,7,1.14,76.63,76.11,14.43

@@ -1,0 +1,8 @@
+dataset,table,key,field,source_field,value,code,reason
+gb-attendance,fact_attendance,604891:2022-05-15,,date,2022-05-15,HOLD-CALENDAR,"a Sunday, when school isn't in session"
+gb-attendance,fact_attendance,604906:2022-05-15,,date,2022-05-15,HOLD-CALENDAR,"a Sunday, when school isn't in session"
+gb-attendance,fact_attendance,604923:2022-05-15,,date,2022-05-15,HOLD-CALENDAR,"a Sunday, when school isn't in session"
+co2-map,dim_country,BES,region,region,,HOLD-NO-MATCH,"not in Gapminder's country list, so no region"
+co2-sources,dim_country,BES,region,region,,HOLD-NO-MATCH,"not in Gapminder's country list, so no region"
+mammal-tree,dim_species,1000144,iucn_status,iucn_status,NT,HOLD-CONFLICT,"marked extinct, but its IUCN status is Near threatened"
+mammal-tree,dim_species,1000323,iucn_status,iucn_status,NT,HOLD-CONFLICT,"marked extinct, but its IUCN status is Near threatened"

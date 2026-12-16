@@ -12,7 +12,7 @@
 
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   /* r3: a sheet is { ds, viz, enc, agg }: its own dataset and its own aggregation per measure (the model's default is the fallback) */
-  function cur() { var a = st.ext && st.ext.agg; return { ds: st.ds, viz: st.viz, enc: clone(st.enc), agg: a ? clone(a) : {} }; }
+  function cur() { var a = st.ext && st.ext.agg, o = st.ext && st.ext.ov, sh = { ds: st.ds, viz: st.viz, enc: clone(st.enc), agg: a ? clone(a) : {} }; if (o && o.viz === st.viz && o.list.length) sh.ov = clone(o); if (st.ext && st.ext.xt) sh.xt = clone(st.ext.xt); return sh; }   /* r6: + ov, the sheet's own overlays (actions.js) */
   function sdsOf(sh, i) { var d = st.ext && st.ext.dash; return i != null && d && i === d.active ? st.ds : (sh && sh.ds) || st.ds; }
   function setAgg(a) { st.ext = st.ext || {}; if (a && Object.keys(a).length) st.ext.agg = clone(a); else delete st.ext.agg; }
   /* run fn as if sheet sh were the active one: its dataset (and that dataset's own filters) are st.ds meanwhile, its semantic layer is prepared */
@@ -56,7 +56,11 @@
   /* draw sheet sh (index i) into svg, with its own dataset, filters and aggregation: tiles, Present and every export use this one */
   function drawSheet(svg, sh, i, o) {
     return asSheet(sh, function () {
-      return withData(function () { return S.render(svg, st.ds, sh.viz, sh.enc, Object.assign({ look: st.look, year: st.year, filters: st.filters.filter(function (f) { return f.length === 2; }), sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(), agg: sh.agg }, o || {})); }, i);
+      return withData(function () {
+        var r = S.render(svg, st.ds, sh.viz, sh.enc, Object.assign({ look: st.look, year: st.year, filters: st.filters.filter(function (f) { return f.length === 2; }), sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(sh), agg: sh.agg }, o || {}));
+        AC.paintOv(svg, sh.ov && sh.ov.viz === sh.viz ? sh.ov.list : []);   /* r6: the sheet's labels, lines and clusters, in tiles, Present and every export alike */
+        return r;
+      }, i);
     });
   }
   function sync() { var d = D(); d.fil = d.fil || {}; d.fil[st.ds] = st.filters; if (d.sheets[d.active]) d.sheets[d.active] = cur(); }
@@ -121,11 +125,11 @@
   WHEN.dashmore = function () { return on() && D().sheets.length > 1; };
   WHEN.dashsel = function () { return on() && !!D().sel; };
   WHEN.dashfilter = function () { return on() && D().act !== 'filter'; }; WHEN.dashhl = function () { return on() && D().act !== 'highlight'; }; WHEN.dashnone = function () { return on() && D().act !== 'none'; };
-  DO.dashnew = function () { A.push(); var d = ensure(); sync(); d.sheets.push(cur()); d.active = d.sheets.length - 1; A.paint('Sheet ' + d.sheets.length + ' added. Change this view; the other sheets stay. Click marks to act on them.'); };
+  DO.dashnew = function () { A.push(); var d = ensure(); sync(); d.sheets.push(cur()); d.active = d.sheets.length - 1; delete st.ext.ov;   /* r6: overlays belong to the sheet they were turned on for; the new sheet starts plain */ delete d.sheets[d.active].ov; A.paint('Sheet ' + d.sheets.length + ' added. Change this view; the other sheets stay. Click marks to act on them.'); };
   DO.dashstart = function () { A.push(); ensure(); A.paint('Dashboard started with this view as sheet 1. Add a sheet, then change it.'); };
   DO.dashactive = function (c) {
     A.push(); var d = D(); sync(); var sh = d.sheets[c.sheet]; d.active = c.sheet; if (sh.ds && sh.ds !== st.ds) { st.ds = sh.ds; st.filters = (d.fil && d.fil[sh.ds]) || []; st.year = null; }   /* r3: the sheet's own dataset (and that dataset's filters) come with it */
-    st.viz = sh.viz; st.enc = clone(sh.enc); setAgg(sh.agg); A.paint('Editing sheet ' + (c.sheet + 1) + ': ' + title(sh)); };
+    st.viz = sh.viz; st.enc = clone(sh.enc); setAgg(sh.agg); if (sh.ov) st.ext.ov = clone(sh.ov); else delete st.ext.ov; if (sh.xt) st.ext.xt = clone(sh.xt); else delete st.ext.xt;   /* r6: crosstab options per sheet */ A.paint('Editing sheet ' + (c.sheet + 1) + ': ' + title(sh)); };
   DO.dashrm = function (c) { A.push(); var d = D(); sync(); d.sheets.splice(c.sheet, 1); if (d.sel && d.sel.from === c.sheet) d.sel = null; else if (d.sel && d.sel.from > c.sheet) d.sel.from--; if (d.active > c.sheet) d.active--; if (d.active >= d.sheets.length) d.active = d.sheets.length - 1; if (d.sheets.length < 2) { d.on = 0; d.sel = null; } A.paint('Sheet taken off'); };
   DO.dashact = function (c) { var m = { dashact_filter: 'filter', dashact_hl: 'highlight', dashact_none: 'none' }[c.bid]; A.push(); var d = D(); d.act = m; if (m === 'none') d.sel = null; A.paint({ filter: 'Marks filter the other sheets', highlight: 'Marks highlight in the other sheets', none: 'Marks do nothing to the other sheets' }[m]); };
   DO.dashclear = function () { A.push(); D().sel = null; A.paint('Dashboard action cleared'); };

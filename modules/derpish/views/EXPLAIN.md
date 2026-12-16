@@ -51,6 +51,23 @@ It takes *day* and gives *answer*.
 
 1. *answer* is the year that *day* is in.
 
+### folder for
+
+At **door**: The little door: an agent asks to move a person's files, one careful step at a time. Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.
+
+It takes *file* and gives *answer*.
+
+1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is "Paperwork" when *paper*, and if not, "stay".
+5. *answer* is "Photos" when *photo*, and if not, *not a photo*.
+
+**Set higher up:**
+
+- *photo endings* is jpg, jpeg, png, heic, set at door (modules/door/rows/sort_rules.csv order 1 (pictures)).
+- *paper endings* is pdf, docx, txt, md, set at door (modules/door/rows/sort_rules.csv order 2 (documents)).
+
 ### counts as cover
 
 At **healthcare**: Care paid for by health plans: who was covered, when, and what was paid. A row of a file of who is covered gives cover, unless the file says otherwise.

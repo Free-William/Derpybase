@@ -37,3 +37,4 @@ smaller of,smaller_of,number|number,number,the smaller of {1} and {2},"smaller o
 at least,at_least,number|number,yes or no,whether {1} is at least {2},"at least(60, 60) -> yes",Compare two numbers.
 with,with_,thing|text|thing,thing,{1} with its {2} set to {3},"with(row{a=1}, a, 2) -> row{a=2}","A move makes a new state from the old one; the old one is kept, never changed in place."
 new row,new_row,text|thing,thing,a row with only its {1} set to {2},"new row(""from"", ""kick"") -> from: kick","Start a row from nothing, one field at a time (Groovy's studio is made of rows)."
+ending of,ending_of,text,text,the ending of {1} after its last dot,"ending of(""cat.JPG"") -> jpg",File names say what kind of file they are by their ending.

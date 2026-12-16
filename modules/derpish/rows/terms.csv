@@ -51,3 +51,6 @@ music,master,The last stop: where every sound ends up before you hear it.,HARNES
 music,drums,Here: the group all the drum sounds go through together.,talk ask 3
 music,room,"Here: a place that makes sounds ring as if in a room, not dry.",talk ask 3
 music,dry,With no ring of a room on it.,talk ask 3
+door,folder,A named place on a computer that holds files.,modules/door
+door,photos,Here: the folder for pictures.,modules/door/rows/sort_rules.csv
+door,paperwork,Here: the folder for papers and notes.,modules/door/rows/sort_rules.csv

@@ -43,3 +43,4 @@ main route,music/groovy,channel,answer,the main route of {1},"One row: from the 
 sent to room,music/groovy,channel,answer,whether {1} is sent to the room,Yes for the kinds that should ring in the room.,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
 room send,music/groovy,channel,answer,the room send of {1},"One row: from the channel, to the room, kind send, a little of it.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
 drums as one thing,music/groovy,channels,answer,"the routes that make the drums one thing, for {1}","Every channel's main route, then a room send for each one that rings in the room.","modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted)"
+folder for,door,file,answer,the folder for {1},"Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.",modules/door/rows/sort_rules.csv

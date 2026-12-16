@@ -243,6 +243,7 @@ OPS = {
     "at_least": lambda r, a, b: a >= b,
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
+    "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),
     "first_group": lambda r, g, a: {min(g): a} if g else {},
@@ -364,6 +365,7 @@ def show(v):
     return str(v)
 
 
+TINY_WORDS = 20   # the tiny kaiju barometer: no line a tiny agent says is longer than this
 CORE_MARKS = {"@line": "{n}. *{name}* is {body}.", "@here": "[here: {v}]", "@lower": "[set lower down]"}
 
 
@@ -400,11 +402,22 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-def render_steps(T, program, scope, voice=None):
+def render_steps(T, program, scope, voice=None, knows=None):
+    """`knows`: the scopes a tiny agent was taught. A step that uses a program set at a scope outside them is said
+    with the voice's @ask line instead: it doesn't get that word yet and asks a bigger agent."""
     p = T.program(program, scope)
     lines = []
     for i, s in enumerate(T.steps.get((p["program"], p["scope"]), []), 1):
         args = s["args"].split("|") if s["args"] else []
+        if knows is not None and voice is not None:
+            slots0, _ = T.slots(s["word"], scope)
+            used_words = [s["word"]] + [a for a, sl in zip(args, slots0) if sl == "program"]
+            strange = [w for w in used_words if T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
+            if strange:
+                body = mark(T, voice, "@ask").replace("{w}", strange[0])
+                lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(
+                    "{body}", body.rstrip(".?")).rstrip(".") + "?")
+                continue
         slots, says = voice_says(T, s["word"], scope, voice)
         body = fill(says, [render_arg(T, p, scope, a, sl, voice) for a, sl in zip(args, slots)])
         lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace("{body}", body))
@@ -778,6 +791,22 @@ def check(T):
                         for sk in skins:
                             bad += ["%s at %s in %s%s: %r reads back as %r" % (n, scope, v, "+" + sk if sk else "", line, got)
                                     for line, got, want in round_trip(T, n, scope, v, sk)]
+        elif kind == "tiny_kaiju":
+            for a in _csv("activities.csv", T.rows):
+                if a["status"] != "covered":
+                    continue
+                if T.program(a["program"], a["scope"]) is None:
+                    bad.append("activity %r: no program %r at %s" % (a["activity"], a["program"], a["scope"]))
+                    continue
+                for line in render_steps(T, a["program"], a["scope"], "little"):
+                    n = len(re.sub(r'[*"()]', " ", line).split())
+                    if n > TINY_WORDS:
+                        bad.append("activity %r: %d words in %r" % (a["activity"], n, line))
+            for (n, s) in T.programs:
+                for line in render_steps(T, n, s, "little"):
+                    k = len(re.sub(r'[*"()]', " ", line).split())
+                    if k > TINY_WORDS:
+                        bad.append("%s at %s: %d words in %r" % (n, s, k, line))
         res.append((cid, not bad, bad))
     return res
 

@@ -430,11 +430,33 @@ def t15_voices():
     ok(unsure.relayed(tiny, big) == [] and unsure.relayed(tiny, "Pip says about 16.") != [], "a big agent's relay must quote Pip whole")
 
 
+
+# ---------------------------------------------------------------------------------------------------- 16 outside healthcare: Groovy
+def t16_groovy_talk():
+    """Will (2026-12-16): can Pip speak outside healthcare? Groovy's talk-built ask 3 ("the drums as one thing") as
+    Derpish rows, checked against the routes the accepted step actually wrote."""
+    import json
+    talk = os.path.join(HERE, "..", "groovy", "loft", "receipt", "talk")
+    chans = {r["channel"]: r for r in csv.DictReader(open(os.path.join(talk, "state", "channels.csv")))}
+    s1 = json.load(open(os.path.join(talk, "steps", "01.json")))
+    s3 = json.load(open(os.path.join(talk, "steps", "03.json")))
+    tracked = [chans[r["row"]["track"]] for r in s1["ops"]["add"] if r["table"] == "tracks"]
+    gone = {(w["where"]["from"], w["where"]["to"]) for w in s3["ops"]["remove"]}
+    routes = [r["row"] for r in s1["ops"]["add"] if r["table"] == "routes" and (r["row"]["from"], r["row"]["to"]) not in gone]
+    routes += [r["row"] for r in s3["ops"]["add"] if r["table"] == "routes"]
+    names = {c["channel"] for c in tracked}
+    want = sorted((r for r in routes if r["from"] in names), key=json.dumps)
+    got = sorted(lang.run(T, "drums as one thing", "music/groovy", {"channels": tracked}), key=json.dumps)
+    ok(got == want, "Derpish makes the same %d channel routes as Groovy's accepted ask 3" % len(want))
+    pip = lang.skin(T, "pip", lang.render_steps(T, "goes to", "music/groovy", "little"))
+    ok(pip[-1] == '3. *answer*: if *drum*, then "drums", if not, then "master". ~', "Pip says where a sound goes: %s" % pip[-1])
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

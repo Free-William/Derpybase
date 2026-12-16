@@ -41,3 +41,13 @@ healthcare/returns,visit,One time a person came for care.,"ChatGPT's uncertainty
 healthcare/returns,visits,Times people came for care.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 healthcare/returns,care home,A place where people live and are cared for every day.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
 healthcare/returns,desk,The place where a person is first met and written down.,"ChatGPT's uncertainty notes, 2026-12-15 (synthetic twin)"
+music,channel,"Something that plays notes, such as a drum or a bass.",modules/groovy/loft/receipt/talk/HARNESS.md
+music,channels,Things that play notes.,HARNESS.md
+music,route,"Where a sound goes next: to a group, to a room, or out.",HARNESS.md routes
+music,routes,Where sounds go next.,HARNESS.md routes
+music,send,"A route that gives a little of a sound to a room, and keeps the rest going on.",HARNESS.md routes kind send
+music,sends,Routes that give a little of a sound to a room.,HARNESS.md
+music,master,The last stop: where every sound ends up before you hear it.,HARNESS.md strips kind master
+music,drums,Here: the group all the drum sounds go through together.,talk ask 3
+music,room,"Here: a place that makes sounds ring as if in a room, not dry.",talk ask 3
+music,dry,With no ring of a room on it.,talk ask 3

@@ -1518,6 +1518,133 @@ It takes *visit* and gives *answer*.
 
 - *visit*: One time a person came for care.
 
+### drums as one thing
+
+At **music > groovy**: Groovy, a music studio made of rows, built by people asking for things in plain words. Every channel's main route, then a room send for each one that rings in the room.
+
+It takes *channels* and gives *answer*.
+
+1. *main routes* is *main route* for each of *channels*.
+2. *ringing* is those of *channels* for which *sent to room*.
+3. *to the room* is *room send* for each of *ringing*.
+4. *answer* is *main routes* plus *to the room*.
+
+**The words it uses, as they are here:**
+
+*main route* (set at music/groovy): One row: from the channel, to where it goes, kind main, all of it.
+
+    1. *name* is the "channel" of *channel*.
+    2. *to* is where *channel* goes.
+    3. *from row* is a row with only its "from" set to *name*.
+    4. *to row* is *from row* with its "to" set to *to*.
+    5. *kind row* is *to row* with its "kind" set to "main".
+    6. *answer* is *kind row* with its "amount" set to "1".
+
+*goes to* (set at music/groovy): A drum goes to the drums group; anything else goes straight to the master.
+
+    1. *kind* is the "kind" of *channel*.
+    2. *drum* is whether *kind* is "drum".
+    3. *answer* is "drums" when *drum*, and if not, "master".
+
+*sent to room* (set at music/groovy): Yes for the kinds that should ring in the room.
+
+    1. *kind* is the "kind" of *channel*.
+    2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+
+*room send* (set at music/groovy): One row: from the channel, to the room, kind send, a little of it.
+
+    1. *name* is the "channel" of *channel*.
+    2. *from row* is a row with only its "from" set to *name*.
+    3. *to row* is *from row* with its "to" set to "room".
+    4. *kind row* is *to row* with its "kind" set to "send".
+    5. *answer* is *kind row* with its "amount" set to *room amount* [here: 0.3].
+
+**Set higher up:**
+
+- *sent to room* is chords, lead, set at music/groovy (modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send to the room).
+- *room amount* is 0.3, set at music/groovy (modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send 0.3).
+
+**What the names mean here:**
+
+- *channels*: Things that play notes.
+- *channel*: Something that plays notes, such as a drum or a bass.
+
+### goes to
+
+At **music > groovy**: Groovy, a music studio made of rows, built by people asking for things in plain words. A drum goes to the drums group; anything else goes straight to the master.
+
+It takes *channel* and gives *answer*.
+
+1. *kind* is the "kind" of *channel*.
+2. *drum* is whether *kind* is "drum".
+3. *answer* is "drums" when *drum*, and if not, "master".
+
+**What the names mean here:**
+
+- *channel*: Something that plays notes, such as a drum or a bass.
+
+### main route
+
+At **music > groovy**: Groovy, a music studio made of rows, built by people asking for things in plain words. One row: from the channel, to where it goes, kind main, all of it.
+
+It takes *channel* and gives *answer*.
+
+1. *name* is the "channel" of *channel*.
+2. *to* is where *channel* goes.
+3. *from row* is a row with only its "from" set to *name*.
+4. *to row* is *from row* with its "to" set to *to*.
+5. *kind row* is *to row* with its "kind" set to "main".
+6. *answer* is *kind row* with its "amount" set to "1".
+
+**The words it uses, as they are here:**
+
+*goes to* (set at music/groovy): A drum goes to the drums group; anything else goes straight to the master.
+
+    1. *kind* is the "kind" of *channel*.
+    2. *drum* is whether *kind* is "drum".
+    3. *answer* is "drums" when *drum*, and if not, "master".
+
+**What the names mean here:**
+
+- *channel*: Something that plays notes, such as a drum or a bass.
+
+### room send
+
+At **music > groovy**: Groovy, a music studio made of rows, built by people asking for things in plain words. One row: from the channel, to the room, kind send, a little of it.
+
+It takes *channel* and gives *answer*.
+
+1. *name* is the "channel" of *channel*.
+2. *from row* is a row with only its "from" set to *name*.
+3. *to row* is *from row* with its "to" set to "room".
+4. *kind row* is *to row* with its "kind" set to "send".
+5. *answer* is *kind row* with its "amount" set to *room amount* [here: 0.3].
+
+**Set higher up:**
+
+- *room amount* is 0.3, set at music/groovy (modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send 0.3).
+
+**What the names mean here:**
+
+- *channel*: Something that plays notes, such as a drum or a bass.
+
+### sent to room
+
+At **music > groovy**: Groovy, a music studio made of rows, built by people asking for things in plain words. Yes for the kinds that should ring in the room.
+
+It takes *channel* and gives *answer*.
+
+1. *kind* is the "kind" of *channel*.
+2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+
+**Set higher up:**
+
+- *sent to room* is chords, lead, set at music/groovy (modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send to the room).
+
+**What the names mean here:**
+
+- *channel*: Something that plays notes, such as a drum or a bass.
+
 ### came by ambulance
 
 At **healthcare > returns > any leg**: The other reading: count every part of the trip to the first visit, such as a move from a care home. Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.

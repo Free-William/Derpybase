@@ -168,6 +168,7 @@ Will (2026-12-16): the core should be very simple, childlike and blunt. A person
 - **Doubt is said out loud.** In Pip's voice, the returns twin says: "Ooh. Two answers. 14 if we go by intake. 19 if we go by any leg. 5 people make them different. Which one you mean? Pip waits! ~" `kept()` finds nothing lost. This closes the leak the [register-drift test](findings/register-drift.md) found.
 - **The relay rule.** A big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss. `unsure.relayed()` checks that the quote is whole, so any drift stays visible next to the source.
 - **Training target.** The slices now include *say little* pairs (a step row, then the little-voice line) for small models.
+- **Not just healthcare.** Groovy's talk-built ask 3 ("the drums are kind of in each other's way, can I treat them as one thing?") is five small programs at `music/groovy`. They make the same 11 channel routes the accepted step wrote, and Pip says them: "*answer*: if *drum*, then "drums", if not, then "master". ~". The one-off rows of that step (the drums and room strips, the reverb and its dials) stay plain rows; Derpish says the *rules*, and Groovy's gate still applies the change.
 - **Kind, never mocking.** A voice or skin is playful, never a parody of a real dialect, of children, or of a disability (the Mister Rogers test). A plain grown-up view is always one switch away: it is the core voice in `words.csv`.
 
 ## Try it

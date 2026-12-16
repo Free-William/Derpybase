@@ -22,6 +22,7 @@
 {"input": "later of", "output": "the later of {1} and {2} | example: later of(2024-01-05, 2024-01-01) -> 2024-01-05", "program": "later of", "scope": "", "task": "word"}
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}
+{"input": "new row", "output": "a row with only its {1} set to {2} | example: new row(\"from\", \"kick\") -> from: kick", "program": "new row", "scope": "", "task": "word"}
 {"input": "not", "output": "the opposite of {1} | example: not(yes) -> no", "program": "not", "scope": "", "task": "word"}
 {"input": "once", "output": "{1}, each one only once, earliest first | example: once([b,a,b]) -> [a,b]", "program": "once", "scope": "", "task": "word"}
 {"input": "plus", "output": "{1} plus {2} | example: plus(2, 3) -> 5", "program": "plus", "scope": "", "task": "word"}

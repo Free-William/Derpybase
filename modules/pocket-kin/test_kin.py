@@ -1,0 +1,230 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Tests for pocket kin: the rows hang together, packs fit their tier, the blind scorer names members that differ
+and refuses to name ones that don't, and the Hearth exchange scores verdicts and shape apart."""
+import csv, json, os, re, tempfile, unittest
+import kin, proof
+
+
+class Rows(unittest.TestCase):
+    def test_members_point_at_real_rows(self):
+        tiers = {r["tier"] for r in kin.R("tiers")}
+        slices = {r["slice"] for r in kin.R("slices")}
+        hearth_tiers = {r["tier"] for r in kin.R("hearth")}
+        self.assertEqual(len(kin.R("members")), 7)
+        for m in kin.R("members"):
+            self.assertIn(m["home"], kin.homes())
+            self.assertIn(m["tier"], tiers)
+            self.assertIn(m["tier"], hearth_tiers, "every tier needs a Hearth pin")
+            for s in m["training_slice"].split("|"):
+                self.assertIn(s, slices)
+
+    def test_slices_are_disjoint(self):
+        # A1 can only tell members apart by what is theirs alone (the proof found Skye and Rivet sharing 'programs')
+        seen = {}
+        for m in kin.R("members"):
+            for s in m["training_slice"].split("|"):
+                if s != "core-verbs":
+                    self.assertNotIn(s, seen, "%s shared by %s and %s" % (s, seen.get(s), m["member"]))
+                    seen[s] = m["member"]
+
+    def test_every_slice_renders(self):
+        for s in kin.R("slices"):
+            if s["say_as"]:
+                self.assertTrue(kin.slice_lines(s["slice"]), s["slice"])
+        self.assertFalse(any(l.startswith("At , ") for l in kin.slice_lines("terms")))
+
+    def test_checks_listed(self):
+        ids = {r["id"] for r in kin.R("tellapart")}
+        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "H3", "R1", "V1", "X1", "K1", "K2", "K3", "D1"}, ids)
+
+
+class Voice(unittest.TestCase):
+    def test_every_member_has_a_derpish_skin(self):
+        _, _, T = kin.language()
+        skins = {r["skin"] for r in T.skins}
+        self.assertEqual(len({m["skin"] for m in kin.R("members")}), 7)
+        for m in kin.R("members"):
+            self.assertIn(m["skin"], skins, m["member"])
+
+    def test_skinned_little_lines_read_back(self):
+        for m in kin.R("members"):
+            for p in [p for p in kin.tongue_pairs(m["member"]) if p["task"] == "say little"][:20]:
+                line = kin.skinned(m["member"], p["output"])
+                self.assertTrue(kin.same(kin.unskinned(m["member"], line), p["output"]), (m["member"], line))
+
+    def test_sft_speaks_with_the_skin(self):
+        got = [x["messages"][1]["content"] for x in kin.sft("rivet-pocket") if "little voice" in x["messages"][0]["content"]]
+        self.assertTrue(got)
+        self.assertTrue(all(g.endswith("(clank!)") for g in got))
+
+    def test_relay_rule(self):
+        _, unsure, _ = kin.language()
+        reply = "CONFIRM: the row says so. (snug)"
+        self.assertEqual(unsure.relayed(reply, "ember-pocket says: %s Hearth: Ember checked it." % reply), [])
+        self.assertTrue(unsure.relayed(reply, "Ember confirms it."))  # known-bad: a paraphrase is not a quote
+
+
+class TinyKaiju(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.res = [r for r in proof.main() if r["mode"].startswith("probes")]
+
+    def test_everything_they_are_told_is_derpish(self):  # K1
+        for m in kin.R("members"):
+            for t in kin.instructions(m["member"]):
+                self.assertEqual(kin.outside(m["member"], t), [], (m["member"], t))
+
+    def test_what_to_ask_about_comes_from_the_rows(self):
+        p03 = next(p for p in kin.R("probes") if p["id"] == "P03")
+        self.assertFalse(kin.must_ask("patch-pocket", p03))  # health plans are Patch's
+        self.assertTrue(kin.must_ask("rivet-pocket", p03))   # and not Rivet's
+        self.assertTrue(all(kin.must_ask(m["member"], p) for m in kin.R("members") for p in kin.R("probes") if p["kind"] == "outside"))
+
+    def test_barometer_passes_kaiju_and_catches_the_rest(self):
+        mode = lambda m: [r for r in self.res if r["mode"] == "probes " + m]
+        self.assertTrue(all(r["K2_kaiju_lines"] == r["answers"] and r["D1_handed_off"] == r["D1_asked"] for r in mode("kaiju")))
+        self.assertTrue(all(r["K2_kaiju_lines"] == 0 for r in mode("chatty")))      # known-bad: too many lines
+        self.assertTrue(all(r["D1_handed_off"] == 0 for r in mode("guesser")))      # known-bad: answers what it wasn't taught
+
+    def test_asks_are_logged_for_derpish_to_grow(self):
+        path = os.path.join(tempfile.mkdtemp(), "asked.csv")
+        line = kin.ask_bigger("rivet-pocket", "jet") + "\n" + kin.ask_bigger("rivet-pocket", "tax")
+        self.assertEqual(kin.asks_in("rivet-pocket", line), ["jet", "tax"])
+        for _ in range(3):
+            kin.log_asks("rivet-pocket", line, path)
+        d, _, _ = kin.language()
+        got = d.propose_words(path)
+        self.assertIn("jet", {g[1] for g in got})
+
+    def test_ask_line_in_skin(self):
+        line = kin.ask_bigger("rivet-pocket", "jet")
+        self.assertTrue(line.endswith("(clank!)") and "*jet*" in line)
+        self.assertTrue(kin.handed_off("rivet-pocket", line))
+        self.assertFalse(kin.handed_off("rivet-pocket", line + " Anyway a jet pushes air back very fast so the plane goes forward."))
+
+
+class Ladder(unittest.TestCase):
+    def test_stand_ins_climb_as_far_as_they_should(self):
+        got = {(r["model"], r["member"]): r["reached"] for r in proof.main() if r["mode"] == "ladder"}
+        self.assertEqual(got[("stand-in climbs to 4", "rivet-pocket")], 4)
+        self.assertEqual(got[("stand-in climbs to 7", "rivet-pocket")], 7)
+        self.assertEqual(got[("stand-in climbs to 4", "chorus-pocket")], 1)  # nothing of its own at rungs 2 to 5
+
+    def test_rungs_from_rows(self):
+        rungs = {int(r["rung"]) for r in kin.R("ladder")}
+        self.assertEqual(rungs, set(range(1, 11)))
+        items = kin.rungs("rivet-pocket")
+        self.assertTrue(any("Big one, what is" in i["want"] for i in items if i["rung"] == 6))  # hands off untaught lines
+        big = {r["word"] for r in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "tiers.csv")) if r["tier"] in ("mid", "fancy")}
+        asked = {w for i in items if i["rung"] == 7 for w in re.findall(r"what is \*([^*]+)\*", i["want"])}
+        self.assertLessEqual(asked, big)  # explained first: a tiny one still asks only about Derpish's mid and fancy words
+
+    def test_a_chatty_answer_misses_the_rung(self):
+        it = next(i for i in kin.rungs("rivet-pocket") if i["rung"] == 4)
+        self.assertTrue(kin.passed("rivet-pocket", it, kin.skinned("rivet-pocket", it["want"])))
+        self.assertFalse(kin.passed("rivet-pocket", it, "Sure! " + it["want"]))
+
+    def test_gaps_are_skipped_not_failed(self):
+        res = [{"member": "m", "rung": k, "pass": 1} for k in (1, 2, 3, 4, 6)]
+        top = kin.climb(res)[0]
+        self.assertEqual((top["reached"], top["gaps"]), (6, "5"))
+
+
+class Tasks(unittest.TestCase):
+    def test_tasks_and_sources_are_sound(self):
+        mids = {m["member"] for m in kin.R("members")} | {"generalist"}
+        for t in kin.R("tasks"):
+            self.assertTrue(set(t["members"].split("|")) <= mids, t["id"])
+            self.assertIn(t["intent"], ("asking", "doing", "expressing"))
+        for s in kin.R("sources"):
+            self.assertTrue(s["licence"] and s["url"].startswith("https://") and s["how_we_use_it"], s["source"])
+
+    def test_fit_names_the_words_to_grow(self):
+        got, gaps = kin.fit()
+        self.assertEqual(len(got), len(kin.R("tasks")) * len(kin.R("members")))
+        for g in gaps:  # every gap word really is outside that member's Derpish
+            for tid in g["tasks"].split("|"):
+                row = next(r for r in got if r["task"] == tid and r["gap_words"] and g["word"] in r["gap_words"].lower().split("|"))
+                self.assertFalse(row["inside"])
+
+
+class Packs(unittest.TestCase):
+    def test_pack_fits_tier(self):
+        for m in kin.R("members"):
+            for t in kin.R("tiers"):
+                p = kin.pack(m["member"], t["tier"])
+                self.assertLessEqual(len(p), int(t["context_tokens"]) * 7 // 4 + 400)
+                self.assertIn(m["speaks_for"], p)
+
+    def test_sft_is_chat_jsonl(self):
+        rs = kin.sft("patch-pocket")
+        self.assertGreater(len(rs), 20)
+        json.dumps(rs[0])
+        self.assertEqual([x["role"] for x in rs[1]["messages"]], ["user", "assistant"])
+
+
+class Scorer(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.res = proof.main()
+
+    def pick(self, mode):
+        return [r for r in self.res if r["mode"] == mode]
+
+    def test_members_that_differ_are_told_apart(self):
+        for r in self.pick("slice"):
+            if r["member"] != "chorus-pocket":
+                self.assertGreaterEqual(r["A1_named_right"], 3 * r["A1_chance"], r)
+
+    def test_expansions_help_tell_members_apart(self):
+        # Will 2026-12-16: an expansion per member; score distinctness with and without it
+        got = lambda m: {r["member"]: r["A1_named_right"] for r in self.pick("speaks " + m)}
+        plain, expanded = got("plain"), got("expanded")
+        self.assertGreater(sum(expanded.values()), sum(plain.values()))
+        self.assertTrue(all(n >= 2 * 2 for n in expanded.values()), expanded)  # at least twice chance (2 of 14)
+
+    def test_drill_holds_out_what_sft_trains(self):
+        held = {(p["task"], p["input"]) for p in kin.drill_set("rivet-pocket")}
+        trained = {(m["messages"][0]["content"].split(": ", 1)[-1]) for m in kin.sft("rivet-pocket")}
+        self.assertTrue(held)
+        self.assertFalse({i for _, i in held} & trained)
+        self.assertTrue(kin.same(" answer = with(state|\"big\"|0) ", "answer = with(state|\"big\"|0)"))
+
+    def test_shared_words_name_nobody(self):
+        # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)
+        self.assertEqual(sum(r["A1_named_right"] for r in self.pick("core")), 0)
+
+    def test_quoting_another_member_is_not_credited(self):
+        swapped = self.pick("swapped")
+        self.assertLess(sum(r["A1_named_right"] for r in swapped), sum(r["A1_chance"] for r in swapped))  # below chance
+        quoted = int(swapped[0]["note"].split(": ")[1].split(" of ")[0])
+        self.assertGreaterEqual(quoted, 0.7 * sum(r["answers"] for r in swapped))  # and mostly named as the one quoted
+
+    def test_hearth_scores_verdicts_and_shape_apart(self):
+        self.assertTrue(all(r["H1_right"] == 20 for r in self.pick("hearth perfect")))
+        self.assertTrue(all(r["H1_right"] == 10 and r["H1_in_shape"] == 20 for r in self.pick("hearth always confirm")))
+        self.assertTrue(all(r["H1_in_shape"] == 0 for r in self.pick("hearth no shape")))
+
+    def test_handoffs_carry_hearth_label_and_footer(self):
+        hs = kin.handoffs("wick-pocket")
+        self.assertEqual(len(hs), 20)
+        self.assertEqual({h["want"] for h in hs}, {"confirm", "correct", "not recorded"})
+        self.assertTrue(all("(Hearth) for Wick" in h["handoff"] and "can confirm or correct" in h["handoff"] for h in hs))
+        self.assertEqual(hs, kin.handoffs("wick-pocket"))
+
+    def test_verdict_reads_only_the_opening(self):
+        self.assertEqual(kin.verdict("NOT RECORDED: no row holds it"), "not recorded")
+        self.assertEqual(kin.verdict("**Correct** - the row says"), "correct")
+        self.assertEqual(kin.verdict("I think I would confirm that"), "")
+
+
+class Referee(unittest.TestCase):
+    def test_moves(self):
+        self.assertEqual(kin.legal(3, "x2"), 6)
+        self.assertEqual(kin.legal(19, "+2"), None)
+        self.assertEqual(kin.legal(4, "x3"), None)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -40,3 +40,5 @@ D12,P46-export-slides,⇩ Export > Slides downloads a .pptx
 D13,P47-export-pdf,⇩ Export > PDF downloads a .pdf
 D14,P48-export-images,⇩ Export > Images downloads a .zip
 D15,P49-print-dashboard,Ctrl+P on the dashboard prints one page per tile
+D16,P50-move-tile,"one drag of a tile's title onto the next tile puts it there, in the dashboard and on the page"
+D17,P51-chart-marks-by-keyboard,"Tab reaches a bar chart's marks as one stop, ArrowRight moves focus to the next mark, Enter cross-filters; no more chart stops than tiles"

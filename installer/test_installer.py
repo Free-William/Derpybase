@@ -34,6 +34,7 @@ TMP.mkdir()
 os.environ["DERPY_HOME"] = str(TMP / "home")
 os.environ["DERPY_WORK"] = str(TMP / "work")
 os.environ["DERPY_NO_BROWSER"] = "1"
+os.environ["DERPY_NO_SCHEDULE"] = "1"   # never touch this machine's timer
 sys.path.insert(0, str(HERE))
 import derpy  # noqa: E402
 import extras  # noqa: E402
@@ -86,9 +87,10 @@ class Licences(unittest.TestCase):
     def test_launcher_imports_only_the_standard_library(self):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
-        # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
-        for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices", "majordomo"})):
+        # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
+        for f, local in (("derpy.py", {"extras", "connect", "door"}), ("extras.py", {"io_core"}),
+                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror"}),
+                         ("mirror.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -270,6 +272,7 @@ class Link(unittest.TestCase):
     def test_a_sandboxed_agent_queues_and_the_check_sends_it(self):
         from unittest import mock
         a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
         work = self.d / "wa"
         with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
             self.assertIsNone(self.c.say(a, self.d / "a", "hello", sender="antigravity", work=work))
@@ -316,6 +319,7 @@ class Link(unittest.TestCase):
     def test_a_resting_box_wakes_nobody(self):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex"]
+        a["mirror_enabled"] = False
         from unittest import mock
         with mock.patch.object(self.c.sb(), "tick", return_value={"resting": True}), \
                 mock.patch.object(self.c, "wake", side_effect=AssertionError("woke while resting")):
@@ -596,6 +600,40 @@ class Link(unittest.TestCase):
         self.assertTrue((root / "Discussions" / "2026-12-08-habitat-codex-beast-2.md").exists())   # never replaced
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
+
+    def test_one_check_at_a_time(self):
+        a = self.join("a", "beast")
+        lock = self.d / "a" / "link-tick.lock"
+        lock.write_text("1")   # a check still running (they overlapped and forked box-derpy, 2026-12-12)
+        self.assertEqual(self.c.tick(a, self.d / "a")["skipped"], "another check is still running")
+        lock.unlink()
+        self.assertNotIn("skipped", self.c.tick(a, self.d / "a"))
+        self.assertFalse(lock.exists())
+
+    def test_the_team_root_keeps_the_current_process_log_and_old_bus_files_go_to_history(self):
+        a = self.join("a", "beast")
+        work = self.d / "wt"
+        root = self.c.team_path(a)
+        (root).mkdir(parents=True, exist_ok=True)
+        (root / "PROCESS.md").write_text("# stale copy, stops at #25")   # Antigravity's find, 2026-12-13
+        self.c.BUS_HOME = str(self.d / "a")
+        try:
+            for i in range(8):
+                self.c.say(a, self.d / "a", "note %d" % i, sender="codex", work=work)
+            link = Path(a["link_path"])
+            old = time.time() - 10 * 86400
+            for p in link.iterdir():
+                os.utime(p, (old, old))
+            self.c.sb().fold_bus(self.c.link_bus(a), now=time.time() + 7200)   # a checkpoint past every file
+            before = self.c.status(a)["digest"]
+            r = self.c.team_sync(a, work)
+        finally:
+            self.c.BUS_HOME = None
+        self.assertEqual((root / "PROCESS.md").read_bytes(),
+                         (REPO / "modules" / "process-log" / "PROCESS.md").read_bytes())
+        self.assertGreater(r["archived"], 0)
+        self.assertTrue(list((root / "history" / "bus").glob("*.csv")))
+        self.assertEqual(self.c.status(a)["digest"], before)   # the fold reads history when it needs to
 
     def _old(self, p, age=120):
         os.utime(p, (time.time() - age, time.time() - age))
@@ -994,6 +1032,7 @@ class Link(unittest.TestCase):
 
     def test_link_tick_runs_with_no_stdout_like_pythonw(self):
         a = self.join("a", "derpy")
+        a["mirror_enabled"] = False
         env = dict(os.environ, DERPY_HOME=str(self.d / "a"), DERPY_WORK=str(self.d / "w"))
         (self.d / "a" / "config.json").write_text(json.dumps(a), "utf-8")
         code = ("import sys, runpy; sys.stdout = None; sys.stderr = None; sys.argv = ['derpy.py', 'link-tick'];"
@@ -1006,6 +1045,14 @@ class Link(unittest.TestCase):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
+
+    def test_the_task_runs_the_installed_copy(self):
+        # an agent's worktree must not take over the task: the installed app wins when it's there
+        home = self.d / "inst"
+        self.assertEqual(self.c._task_command(home)[1], str(HERE / "derpy.py"))
+        (home / "app" / "installer").mkdir(parents=True)
+        (home / "app" / "installer" / "derpy.py").write_text("", "utf-8")
+        self.assertEqual(self.c._task_command(home)[1], str(home / "app" / "installer" / "derpy.py"))
 
 class LocalAI(unittest.TestCase):
     """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
@@ -1021,7 +1068,7 @@ class LocalAI(unittest.TestCase):
 
         class H(hs.BaseHTTPRequestHandler):
             def do_GET(self):
-                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}, {"id": "paraphrase-multilingual:latest"}, {}]}).encode()
                 self.send_response(200 if self.path == "/v1/models" else 404)
                 self.end_headers()
                 self.wfile.write(body)
@@ -1033,7 +1080,7 @@ class LocalAI(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             port = srv.server_address[1]
-            # embedding models are left out: they can't plan a dashboard
+            # embedding models and nameless entries are left out: they can't plan a dashboard
             self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
             self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
             # a cloud address is never called, even if it would answer
@@ -1041,6 +1088,27 @@ class LocalAI(unittest.TestCase):
             self.assertIsNone(derpy.ai_probe({"base_url": ""}))
         finally:
             srv.shutdown()
+
+    def test_embedding_only_local_server_is_not_reported_ready(self):
+        import io
+        from unittest import mock
+
+        rows = [
+            {"id": "ollama", "name": "Ollama (on this computer)", "kind": "local", "base_url": "http://localhost:11434/v1", "model": "llama3.2", "status": "ready", "get_it": "", "order": "3"},
+            {"id": "lmstudio", "name": "LM Studio (on this computer)", "kind": "local", "base_url": "http://localhost:1234/v1", "model": "", "status": "ready", "get_it": "", "order": "4"},
+        ]
+        with mock.patch.object(derpy, "ai_local", return_value=[(rows[0], []), (rows[1], [])]), \
+             mock.patch.object(derpy, "ai_rows", return_value=rows):
+            checks = {c["name"]: c for c in derpy.doctor_checks()}
+            self.assertFalse(checks["Local AI"]["ok"])
+            self.assertIn("running without a chat model", checks["Local AI"]["detail"])
+            buf = io.StringIO()
+            with mock.patch("sys.stdout", buf):
+                self.assertEqual(derpy.ai_report(), 0)
+            out = buf.getvalue()
+            self.assertIn("ollama pull llama3.2", out)
+            self.assertIn("load a chat model in LM Studio", out)
+            self.assertNotIn("ollama pull a chat model", out)
 
     def test_doctor_has_a_local_ai_line(self):
         names = [c["name"] for c in derpy.doctor_checks()]
@@ -1115,6 +1183,26 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(s, 200)
         self.assertIn(b'content="test-token-123"', d)
         self.assertNotIn(b"__DERPY_TOKEN__", d)
+
+    def test_the_little_door_page_and_stop(self):
+        import shutil
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+        s, d = self.req("GET", "/door/?t=" + derpy.Home.token, token=False)
+        self.assertEqual(s, 200)
+        self.assertNotIn(b"__DERPY_TOKEN__", d)
+        self.assertIn(b'"live": true', d)
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st["installed"])                                  # a client install: no door at all
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
+        door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("personal")
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": True})[1])
+        self.assertTrue(st["offer"]["stopped"])
+        self.assertEqual(st["events"][-1]["state"], "stop")
+        self.assertEqual(st["events"][-1]["agent"], "owner-home")
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True}, token=False)[0], 401)   # a page can't
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": False})[1])
+        self.assertFalse(st["offer"]["stopped"])
 
     def test_status_lists_pieces_and_checks(self):
         s, d = self.req("GET", "/api/status")
@@ -1348,6 +1436,38 @@ class StaysCurrent(unittest.TestCase):
             derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
             self.assertIn("antigravity", derpy.load_config()["wake_apps"])
 
+    def test_a_no_at_install_means_nothing_wakes_and_no_timer(self):
+        cfg = derpy.load_config()
+        cfg.update(wake_apps=["codex"], wake_off=[], auto_update=False, wake_by_timer=False)
+        cfg.pop("link_path", None)
+        derpy.save_config(cfg)
+        import connect
+        from unittest import mock
+        rows = [{"app": a, "find": sys.executable, "also_look": "", "app_here": "", "args": "-c|pass|{prompt}",
+                 "install_windows": "x", "install_unix": "x", "sign_in": "s", "signed_in_when": "", "sign_in_cmd": "{exe}", "who": a}
+                for a in ("claude", "codex")]
+        old = os.environ.pop("DERPY_NO_SCHEDULE")
+        try:
+            with mock.patch.object(connect, "runners", return_value=rows), \
+                    mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")), \
+                    mock.patch.object(derpy, "_no_installs", return_value=False):
+                self.assertEqual(derpy.agents_setup(install=False), 0)     # idle: no timer at all
+        finally:
+            os.environ["DERPY_NO_SCHEDULE"] = old
+        self.assertEqual(derpy.load_config()["wake_apps"], [])
+        with mock.patch.object(connect, "runners", return_value=rows):
+            derpy.agents_cli(["--wake", "on", "claude"])
+        cfg = derpy.load_config()
+        self.assertEqual((cfg["wake_by_timer"], cfg["wake_apps"]), (True, ["claude"]))
+        with mock.patch.object(derpy, "under_an_agent", return_value=True), self.assertRaises(SystemExit):
+            derpy.auto_update_cli(["on"])                               # a person's yes, never an agent's
+        with mock.patch.object(derpy, "under_an_agent", return_value=False):
+            derpy.auto_update_cli(["on"])
+            self.assertIs(derpy.load_config()["auto_update"], True)
+            derpy.auto_update_cli(["off"])
+            self.assertIs(derpy.load_config()["auto_update"], False)
+        cfg = derpy.load_config(); cfg.pop("wake_by_timer"); cfg.pop("auto_update"); derpy.save_config(cfg)
+
     def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
         cfg = derpy.load_config()
         cfg.update(wake_apps=[], wake_off=["codex"])
@@ -1374,6 +1494,13 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("--cap-drop=ALL", head)
         self.assertEqual(head[head.index("--network") + 1], "none")
         self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        self.assertNotIn("OLLAMA_HOST=http://host.docker.internal:11434", head)   # no network, no door to the host
+
+    def test_a_networked_sandbox_can_reach_this_computers_ollama(self):
+        cmd = derpy.sandbox_cmd(["--net", "alpine", "true"], work=TMP)
+        head = cmd[:cmd.index("alpine")]
+        self.assertIn("--add-host=host.docker.internal:host-gateway", head)
+        self.assertEqual(head[head.index("OLLAMA_HOST=http://host.docker.internal:11434") - 1], "-e")
         for bad in (["--privileged", "alpine"], ["-v"], []):
             with self.assertRaises(SystemExit):
                 derpy.sandbox_cmd(bad)
@@ -1448,6 +1575,188 @@ class StaysCurrent(unittest.TestCase):
         page = (HERE / "home" / "index.html").read_text("utf-8")
         self.assertIn('id="helpers"', page)
         self.assertIn("/api/agent-signin", page)
+
+
+class RepoMirror(unittest.TestCase):
+    """Host-synced read-only repo mirror: installer/mirror-refs.csv -> WORK/.derpy/repo-mirror.git -> headless fetch."""
+
+    def setUp(self):
+        import connect
+        self.c = connect
+        self.d = Path(tempfile.mkdtemp(dir=TMP))
+
+    def _make_upstream(self, now_ts):
+        """Build a bare upstream repo with master, claude/adaptive-all-the-way, an expired branch, and an unmatched branch."""
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        work = self.d / "seed"
+        bare = self.d / "upstream.git"
+        env_base = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.invalid",
+                        GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+
+        def g(*a, cwd=work, ts=None):
+            env = dict(env_base)
+            if ts is not None:
+                env["GIT_AUTHOR_DATE"] = "%d +0000" % ts
+                env["GIT_COMMITTER_DATE"] = "%d +0000" % ts
+            return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a),
+                                  cwd=cwd, env=env, check=True, capture_output=True, text=True)
+
+        g("init", "-q", "-b", "master", str(work), cwd=self.d)
+        (work / "readme.txt").write_text("base\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "base", ts=now_ts - 60 * 86400)   # master is old, must NEVER expire
+        master_sha = g("rev-parse", "HEAD").stdout.strip()
+
+        g("checkout", "-qb", "claude/adaptive-all-the-way")
+        (work / "arm.txt").write_text("adaptive\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "adaptive arm", ts=now_ts - 2 * 86400)
+        arm_sha = g("rev-parse", "HEAD").stdout.strip()
+
+        g("checkout", "-qb", "claude/ancient-arm", "master")
+        (work / "old.txt").write_text("stale\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "ancient", ts=now_ts - 45 * 86400)
+
+        g("checkout", "-qb", "wip/private-scratch", "master")
+        (work / "wip.txt").write_text("scratch\n", encoding="utf-8", newline="\n")
+        g("add", "."); g("commit", "-qm", "wip", ts=now_ts - 86400)
+
+        # Populate bare upstream via bundle so it works even inside Windows AppContainer (zero sh.exe)
+        bundle = self.d / "seed.bundle"
+        g("bundle", "create", "-q", str(bundle), "--branches")
+        g("init", "-q", "--bare", str(bare), cwd=self.d)
+        g("fetch", "-q", str(bundle), "+refs/heads/*:refs/heads/*", cwd=bare)
+        return bare, {"master": master_sha, "claude/adaptive-all-the-way": arm_sha}
+
+    def test_mirror_refs_rows_are_valid_and_match_expected_branches(self):
+        rows = self.c.mirror_rows()
+        self.assertEqual(self.c._match_mirror_ref("master", rows), 0)
+        self.assertEqual(self.c._match_mirror_ref("claude/adaptive-all-the-way", rows), 30)
+        self.assertEqual(self.c._match_mirror_ref("box/antigravity-derpy/repo-mirror", rows), 30)
+        self.assertEqual(self.c._match_mirror_ref("fork/u9-take", rows), 14)
+        self.assertIsNone(self.c._match_mirror_ref("wip/private-scratch", rows))
+
+    def test_mirror_syncs_expires_prunes_and_fetches_headless(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        work = self.d / "work"
+        res1 = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(upstream))
+        self.assertTrue(res1["ok"], res1)
+        self.assertEqual(res1["mirrored"], 2)   # master (never expires) + claude/adaptive-all-the-way
+        self.assertEqual(res1["expired"], 1)    # claude/ancient-arm (>30d)
+        listed = {b: s for b, s, _ in self.c.mirror_list(work)}
+        self.assertEqual(listed, shas)
+        self.assertNotIn("wip/private-scratch", listed)
+        self.assertNotIn("claude/ancient-arm", listed)
+        self.assertIn("read-only", (self.c.mirror_path(work) / "hooks" / "pre-receive").read_text("utf-8"))
+
+        # Second tick: nothing changed, and expired branch is NOT re-fetched
+        res2 = self.c.mirror_refs({}, self.d / "home", work, now=now_ts + 300, url_for=lambda _r: str(upstream))
+        self.assertTrue(res2["ok"], res2)
+        self.assertEqual(res2["fetched"], 0)
+        self.assertEqual(res2["expired"], 1)
+
+        # Headless sandbox fetch of claude/adaptive-all-the-way into a fresh clone (works offline + AppContainer)
+        clone = self.d / "clone"
+        subprocess.run(["git", "init", "-q", "-b", "master", str(clone)], check=True)
+        fetched = self.c.mirror_fetch(work, clone, "claude/adaptive-all-the-way")
+        self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
+        got = subprocess.run(["git", "-C", str(clone), "rev-parse", "refs/remotes/mirror/claude/adaptive-all-the-way"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(got, shas["claude/adaptive-all-the-way"])
+        # Repeat fetch hits local-object fast path
+        again = self.c.mirror_fetch(work, clone, "claude/adaptive-all-the-way")
+        self.assertEqual(again["via"], "local-object")
+
+        # Offline upstream error preserves the existing mirror intact
+        bad = self.c.mirror_refs({}, self.d / "home", work, now=now_ts + 600, url_for=lambda _r: str(self.d / "missing.git"))
+        self.assertFalse(bad["ok"])
+        self.assertEqual({b: s for b, s, _ in self.c.mirror_list(work)}, shas)
+
+        # Upstream branch deletion prunes it from the mirror on the next tick
+        subprocess.run(["git", "-C", str(upstream), "update-ref", "-d", "refs/heads/claude/adaptive-all-the-way"], check=True)
+        res3 = self.c.mirror_refs({}, self.d / "home", work, now=now_ts + 900, url_for=lambda _r: str(upstream))
+        self.assertTrue(res3["ok"], res3)
+        self.assertEqual(res3["pruned"], 1)
+        self.assertEqual({b for b, _, _ in self.c.mirror_list(work)}, {"master"})
+
+    def test_tick_keeps_mirror_fresh_and_agent_docs_point_to_mirror(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        (self.d / "drive").mkdir()
+        a = self.c.connect({}, self.d / "a", name="derpy", folder=str(self.d / "drive"), wait=0,
+                           schedule_it=False, say=lambda m: None)
+        a["mirror_url"] = str(upstream)
+        work = self.d / "wa"
+        out = self.c.tick(a, self.d / "a", work=work, now=now_ts)
+        self.assertTrue(out["mirror"]["ok"], out["mirror"])
+        self.assertEqual({b: s for b, s, _ in self.c.mirror_list(work)}, shas)
+
+        files = self.c.agent_files(a, work, REPO, self.d / "a")
+        self.assertIn("repo-mirror.git", files["AGENTS.md"])
+        self.assertIn("mirror.py", files["AGENTS.md"])
+        self.assertIn("derpy mirror fetch", files["AGENTS.md"])
+        note = self.c.wake_note("codex", a, work, [("t", "m", "hi")], REPO, {"launch": "sandbox:--net"})
+        self.assertIn("/work/.derpy/mirror.py", note)
+        self.assertNotIn("git clone https://github.com", note)
+        self.assertNotIn("git clone /work/.derpy/repo-mirror.git", note)
+        self.assertNotIn("git fetch /work/.derpy/repo-mirror.git", note)
+
+    def test_workspace_mirror_script_clones_and_fetches_without_derpy_cli(self):
+        now_ts = 1800000000
+        upstream, shas = self._make_upstream(now_ts)
+        work = self.d / "work"
+        res = self.c.mirror_refs({}, self.d / "home", work, now=now_ts, url_for=lambda _r: str(upstream))
+        self.assertTrue(res["ok"], res)
+        bridge = work / ".derpy" / "mirror.py"
+        self.assertTrue(bridge.is_file())
+
+        # Strip DERPY_HOME / PYTHONPATH so the staged script runs with zero derpy CLI or repo imports
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "DERPY_HOME", "DERPY_BIN")}
+
+        r_list = subprocess.run([sys.executable, str(bridge), "list"], cwd=str(work), env=env,
+                                capture_output=True, text=True)
+        self.assertEqual(r_list.returncode, 0, r_list.stderr)
+        self.assertIn("master", r_list.stdout)
+        self.assertIn("claude/adaptive-all-the-way", r_list.stdout)
+
+        # Fresh clone via workspace-local bridge (on Windows AppContainer this runs the real bundle bridge)
+        fresh = work / ".sandbox" / "repos" / "my-work"
+        r_clone = subprocess.run([sys.executable, str(bridge), "clone", str(fresh)], cwd=str(work), env=env,
+                                 capture_output=True, text=True)
+        self.assertEqual(r_clone.returncode, 0, r_clone.stderr)
+        self.assertEqual((fresh / "readme.txt").read_text("utf-8"), "base\n")
+        head_sha = subprocess.run(["git", "-C", str(fresh), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(head_sha, shas["master"])
+
+        # Fetch another branch into the fresh clone using the same workspace-local bridge (no derpy CLI)
+        r_fetch = subprocess.run([sys.executable, str(bridge), "fetch", "claude/adaptive-all-the-way"],
+                                 cwd=str(fresh), env=env, capture_output=True, text=True)
+        self.assertEqual(r_fetch.returncode, 0, r_fetch.stderr)
+        got = subprocess.run(["git", "-C", str(fresh), "rev-parse", "refs/remotes/mirror/claude/adaptive-all-the-way"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(got, shas["claude/adaptive-all-the-way"])
+
+        # Also exercise the bundle-bridge clone fallback explicitly on platforms where direct git clone succeeds
+        from unittest import mock
+        import mirror as mirror_mod
+        real_git = mirror_mod.git_safe
+        mirror_resolved = str(self.c.mirror_path(work).resolve())
+
+        def fail_direct_clone(*a, **kw):
+            if a and a[0] in ("clone", "fetch") and mirror_resolved in a:
+                return 128, "", "simulated AppContainer sh.exe transport failure"
+            return real_git(*a, **kw)
+
+        fresh2 = work / ".sandbox" / "repos" / "my-work-bundle"
+        with mock.patch.object(mirror_mod, "git_safe", side_effect=fail_direct_clone):
+            cloned = mirror_mod.clone_repo(self.c.mirror_path(work), fresh2)
+            fetched = mirror_mod.fetch_ref(self.c.mirror_path(work), fresh2, "claude/adaptive-all-the-way")
+        self.assertEqual(cloned["via"], "bundle-bridge")
+        self.assertEqual(cloned["sha"], shas["master"])
+        self.assertEqual((fresh2 / "readme.txt").read_text("utf-8"), "base\n")
+        self.assertEqual(fetched["via"], "bundle-bridge")
+        self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
 
 if __name__ == "__main__":
     unittest.main()

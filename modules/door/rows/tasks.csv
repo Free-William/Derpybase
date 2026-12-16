@@ -1,0 +1,11 @@
+id,ask,verbs
+T1,"Look at the six selected files and say what's what",look
+T2,"Build and check a move list for them",plan
+T3,"Give me an organized copy to download",export
+T4,"Make the two folders",mkdir
+T5,"Move the six files into the folders",move
+T6,"Undo the moves",move
+T7,"Rename the photos by date taken",rename
+T8,"Open the budget in the spreadsheet app and save it as a PDF",open-app|input
+T9,"Tidy the icons on my desktop",screen|input
+T10,"Empty the Recycle Bin",delete

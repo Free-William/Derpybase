@@ -6,7 +6,7 @@ ossie_bridge.py,"        if not docs and (_ours(load(a.file)) or {}).get(""gener
 ossie_bridge.py,"        px = list(zip(x.get(""from_columns"") or [], x.get(""to_columns"") or []))\n        py = list(zip(y.get(""from_columns"") or [], y.get(""to_columns"") or []))","        px = sorted(x.get(""to_columns"") or [])\n        py = sorted(y.get(""to_columns"") or [])",compare key columns as a set
 ossie_bridge.py,"FILTER (WHERE attr = %s AND kind = %s)"" % (sql, _q(src), _q(kind))","FILTER (WHERE kind = %s)"" % (sql, _q(kind))",drop the attribute filter on tall
 ossie_bridge.py,"""COUNT(DISTINCT source.%s)"" % src","""COUNT(source.%s)"" % src","count versions, not claims"
-ossie_bridge.py,"TRANSFORM = {""month"": 7, ""year"": 4, ""left3"": 3}","TRANSFORM = {""year"": 4, ""left3"": 3}",forget the month transform
+ossie_bridge.py,"TRANSFORM = {""day"": 10, ""month"": 7, ""year"": 4, ""left3"": 3}","TRANSFORM = {""day"": 10, ""year"": 4, ""left3"": 3}",forget the month transform
 ossie_bridge.py,"withheld = {f for f, a in fields.items() if a.get(""sensitivity"") not in AUDIENCE or AUDIENCE[a[""sensitivity""]] > lvl}",withheld = set(),ignore the audience
 ossie_bridge.py,"if a.get(""sensitivity"") not in AUDIENCE or AUDIENCE[a[""sensitivity""]] > lvl}","if AUDIENCE.get(a.get(""sensitivity"") or ""internal"", 1) > lvl}",let a field with no sensitivity through
 ossie_bridge.py,"    if not by:\n        return ""1 = 0""\n    return","    return ""1 = 1""\n    return",tall shows every attribute

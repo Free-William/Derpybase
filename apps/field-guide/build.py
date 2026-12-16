@@ -7,9 +7,11 @@ The page is self-contained: the rows are embedded as compact JSON, no network, n
   python3 build.py           write index.html
   python3 build.py --check   fail if index.html is stale
 """
-import csv, json, os, sys
+import csv, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402
 SET = os.path.normpath(os.path.join(HERE, '..', '..', 'data', 'examples', 'pokemon'))
 STATS = ['hp', 'attack', 'defense', 'special_attack', 'special_defense', 'speed']
 
@@ -53,11 +55,9 @@ def data():
 
 
 def main(argv):
-    with open(os.path.join(HERE, 'shell.html'), encoding='utf-8') as f:
-        shell = f.read()
-    blob = json.dumps(data(), separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
-    assert shell.count('/*__DATA__*/null') == 1
-    html = shell.replace('/*__DATA__*/null', blob)
+    model = data()
+    blob = pagekit.js(model, separators=(',', ':'), ensure_ascii=False)
+    html = pagekit.fill(pagekit.read(os.path.join(HERE, 'shell.html')), {'/*__DATA__*/null': blob}, 'shell.html')
     import re
     for bad in ('bulbagarden', 'HybridShivam', 'pokeapi.co/media', 'serebii', 'pokemon.com'):
         assert bad.lower() not in html.lower(), f'image source {bad!r} leaked into the page'
@@ -71,9 +71,8 @@ def main(argv):
         print('index.html is current')
         return 0
     if old != html:
-        with open(path, 'w', encoding='utf-8', newline='') as f:
-            f.write(html)
-    print(f'wrote index.html ({len(html) // 1024} KB, {len(json.loads(blob)["P"])} forms)')
+        pagekit.write(path, html)
+    print(f'wrote index.html ({len(html) // 1024} KB, {len(model["P"])} forms)')
     return 0
 
 

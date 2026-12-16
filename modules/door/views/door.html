@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The little door · DERPYBase Mind Palace</title>
+<style>
+:root{--ink:#172a46;--milk:#fff8e8;--gold:#ffbc54;--mint:#5fd3a8;--coral:#ff8569;--blue:#7aa2ff;--lilac:#c7a0ff;
+ --panel:#fffdf6;--panel-ink:#172a46;--line:#d9cfb8;--wall1:#ffe3c2;--wall2:#bfe6ff;--r:18px;--font:"Segoe UI",system-ui,sans-serif}
+body.postbox{--panel:#131c33;--panel-ink:#e9eefc;--line:#2d3a5c;--wall1:#203054;--wall2:#0d1426;--r:4px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--font);color:var(--ink);overflow:hidden}
+#desk{position:fixed;inset:0;background:radial-gradient(1200px 700px at 30% 20%,var(--wall1),var(--wall2))}
+body.postbox #desk{background:radial-gradient(900px 600px at 25% 25%,#2a3d6b,#0d1426);}
+.icon{position:absolute;width:96px;text-align:center;font-size:12px;line-height:1.25;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),opacity .4s,transform .2s;user-select:none}
+body.postbox .icon{color:#e9eefc}
+.icon svg{display:block;margin:0 auto 4px;filter:drop-shadow(0 3px 2px #0002)}
+.icon .name{background:#ffffffc0;border-radius:6px;padding:1px 4px;display:inline-block;max-width:96px;word-break:break-all}
+body.postbox .icon .name{background:#0d1426c0}
+.icon.busy{transform:scale(1.12)}
+.icon.flag .name{outline:2px solid var(--coral)}
+.icon.ghost{opacity:.35}
+#flow{position:fixed;inset:0;pointer-events:none}
+#flow path{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:6 8;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:#172a46}
+/* the always-visible authority strip: never part of the crew, never hidden */
+#authority{position:fixed;top:12px;right:12px;z-index:30;display:flex;gap:8px;align-items:center;background:var(--panel);color:var(--panel-ink);
+ border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 6px 24px #0002;max-width:min(620px,calc(100vw - 24px))}
+body.postbox #authority{border-radius:6px}
+#status{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#live{font-size:11px;font-weight:700;letter-spacing:.06em;border-radius:6px;padding:2px 6px;background:#e7e2d4;color:#172a46}
+#stop{border:0;border-radius:999px;background:#b5321f;color:#fff;font-weight:800;padding:8px 16px;font-size:14px;cursor:pointer;box-shadow:0 2px 0 #8e2a1d;transition:transform .08s,filter .15s}
+body.postbox #stop{border-radius:4px}
+#stop:hover{filter:brightness(1.1)} #stop:active{transform:translateY(2px);box-shadow:none}
+#stop.on{background:#22714a;box-shadow:0 2px 0 #1d5e3a}
+/* the right-hand dock: small, pops out */
+#dock{position:fixed;right:12px;top:64px;bottom:12px;width:340px;z-index:20;display:flex;flex-direction:column;gap:8px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#dock.tucked{transform:translateX(296px)}
+#dockcard{flex:1;min-height:0;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;overflow:hidden}
+#tabs{display:flex;gap:4px;padding:8px}
+#tabs button,.tool{flex:1;border:1px solid var(--line);background:transparent;color:inherit;border-radius:calc(var(--r) - 6px);padding:6px 4px;font:600 13px var(--font);cursor:pointer;transition:background .15s,transform .08s}
+#tabs button[aria-pressed=true]{background:var(--gold);color:#172a46;border-color:transparent}
+#tabs button:hover,.tool:hover{background:#ffbc5433} #tabs button:active,.tool:active{transform:scale(.96)}
+#tuck{position:absolute;left:-34px;top:8px;width:30px;height:44px;border-radius:10px 0 0 10px;border:1px solid var(--line);border-right:0;background:var(--panel);color:var(--panel-ink);cursor:pointer;font-size:16px}
+#stage{position:relative;height:190px;flex:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+#history{flex:1;overflow:auto;padding:8px 10px;font-size:13px}
+#history .ev{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;padding:6px 4px;border-bottom:1px dashed var(--line);animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+#history .ev small{grid-column:2;opacity:.75}
+#scope{padding:8px 12px;font-size:12px;line-height:1.45}
+#scope b{font-weight:700}
+#controls{display:flex;gap:6px;padding:8px;flex-wrap:wrap}
+#controls .tool{flex:0 0 auto;padding:6px 10px}
+#scene{max-width:100%;font:600 12px var(--font);border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;padding:4px}
+#scene option{color:#172a46}
+.legend{display:flex;flex-wrap:wrap;gap:4px;padding:0 10px 8px}
+/* watch label */
+#activity{position:fixed;left:16px;bottom:16px;z-index:15;background:#172a46e6;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;max-width:420px;display:none}
+body.v-watch #activity{display:block}
+/* crew bubble */
+.bubble{position:absolute;width:max-content;z-index:3;background:#fff;color:#172a46;border:2px solid #172a46;border-radius:12px;padding:4px 8px;font-size:11px;max-width:170px;line-height:1.25;opacity:0;transition:opacity .25s}
+.bubble.show{opacity:1}
+.antic{position:absolute;right:6px;top:6px;font-size:10px;font-weight:800;letter-spacing:.05em;background:var(--lilac);color:#172a46;border-radius:4px;padding:1px 5px;opacity:0;transition:opacity .3s}
+.antic.show{opacity:1}
+.mover{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+body.still *,body.still *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.nocrew #stage{display:none}
+body.v-work #stage,body.v-watch #stage{display:none}
+#history .ev .chip{align-self:start}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body class="porch v-play">
+<div id="desk" aria-label="A pretend desktop: the six invented files, the folders the door makes, and the Recycle Bin"></div>
+<svg id="flow" aria-hidden="true"></svg>
+<div id="activity" role="status"></div>
+
+<div id="authority" role="region" aria-label="Who can act on this PC">
+  <span id="live" title="Live activity, a replay, or fictional antics are always labelled">REPLAY</span>
+  <span id="status" aria-live="polite">Nobody has a pass on this PC.</span>
+  <button id="stop" aria-pressed="false" title="Stop: the door does nothing more until you press Go. Outside every agent's reach.">Stop</button>
+</div>
+
+<aside id="dock" aria-label="The little door">
+  <button id="tuck" aria-expanded="true" title="Tuck the door panel away">›</button>
+  <div id="dockcard">
+    <div id="tabs" role="group" aria-label="View">
+      <button data-view="work" aria-pressed="false">Work</button>
+      <button data-view="watch" aria-pressed="false">Watch</button>
+      <button data-view="play" aria-pressed="true">Play</button>
+    </div>
+    <div id="stage" aria-hidden="true"></div>
+    <div id="scope"></div>
+    <div class="legend" id="legend"></div>
+    <div id="history" aria-label="What happened, in order" tabindex="0"></div>
+    <div id="controls">
+      <select id="scene" aria-label="Which replay"></select>
+      <button class="tool" id="play">Pause</button>
+      <button class="tool" id="variant" title="Two very different doors: a porch with a little house, or a postbox slot">Postbox</button>
+      <button class="tool" id="crew" aria-pressed="false">Hide crew</button>
+      <button class="tool" id="sound" aria-pressed="true">Sound on</button>
+      <button class="tool" id="motion" aria-pressed="false">Still</button>
+      <button class="tool" id="shared" aria-pressed="false" title="What the team sees: no paths, no names, no screen">Team view</button>
+    </div>
+  </div>
+</aside>
+<p class="sr" id="sr" aria-live="assertive"></p>
+
+<script>
+const DATA={"rows": {"states": [{"state": "requested", "order": "1", "plain": "An agent asked to do something on this PC.", "color": "#7aa2ff", "glyph": "?", "tone_hz": "523", "crew": "knocks on the little door and waits on the mat"}, {"state": "granted", "order": "2", "plain": "The owner allowed exactly this, until the time shown.", "color": "#5fd3a8", "glyph": "key", "tone_hz": "659", "crew": "gets a visitor badge, steps through and turns into its Tiny Kaiju self"}, {"state": "acting", "order": "3", "plain": "The door is doing one step now.", "color": "#ffbc54", "glyph": ">", "tone_hz": "784", "crew": "carries one envelope across"}, {"state": "blocked", "order": "4", "plain": "The door said no to this step. Nothing changed.", "color": "#ff8569", "glyph": "x", "tone_hz": "330", "crew": "shrugs, puts the envelope back in the tray, no fuss"}, {"state": "completed", "order": "5", "plain": "Done and written down. Undo is available.", "color": "#9be37a", "glyph": "ok", "tone_hz": "880", "crew": "stamps the receipt and waves"}, {"state": "revoked", "order": "6", "plain": "The owner stopped it. No further steps.", "color": "#c7a0ff", "glyph": "stop", "tone_hz": "262", "crew": "hands the badge back and walks home"}], "holds": [{"code": "NOT-INSTALLED", "when": "the door component isn't on this PC (a client install without the add-on)", "plain": "This PC doesn't have the little door. Here's a preview and an organized copy instead."}, {"code": "NOT-ENABLED", "when": "the door is installed but the owner has it switched off on this PC", "plain": "The door is switched off on this PC. Here's the plan to look at; nothing moved."}, {"code": "BAD-SIG", "when": "the pass wasn't signed by this PC's door key (made elsewhere or altered)", "plain": "That pass wasn't made on this PC."}, {"code": "WRONG-DEVICE", "when": "the pass names a different PC", "plain": "That pass is for a different computer."}, {"code": "WRONG-AGENT", "when": "the request came through a different agent's slot than the pass names", "plain": "That pass belongs to someone else on the crew."}, {"code": "EXPIRED", "when": "the pass's time ran out", "plain": "That pass has run out. Ask again if it's still wanted."}, {"code": "REVOKED", "when": "the owner revoked the pass", "plain": "The owner stopped this one."}, {"code": "STOPPED", "when": "the Stop control is on", "plain": "Stopped by the owner. Nothing more will happen until they say so."}, {"code": "PLAN-CHANGED", "when": "the move list differs from the one the owner saw and allowed", "plain": "That isn't the list the owner looked at."}, {"code": "VERB-NOT-GRANTED", "when": "the step's verb isn't on the pass", "plain": "That kind of step isn't on the pass."}, {"code": "PILOT-NOT-GRANTED", "when": "the step needs desktop piloting (an app, the screen, mouse or keyboard)", "plain": "This needs someone at the desktop. Offered as a handoff."}, {"code": "NEVER", "when": "the step is one the door never does (delete, overwrite, network, admin, the Recycle Bin)", "plain": "The door doesn't do that one. You can, if you want it."}, {"code": "OUTSIDE-TARGET", "when": "a path leaves the granted folder, or goes through a link", "plain": "That's outside the folder on the pass."}, {"code": "CONFLICT", "when": "the destination name is already taken", "plain": "Something's already there. Both files kept; you pick."}, {"code": "MISSING", "when": "the file isn't where the receipt says it is", "plain": "That file has moved since. Left as it is."}, {"code": "REPLAY", "when": "every step on this pass is already done", "plain": "Already done. A pass works once."}, {"code": "NO-ISOLATION", "when": "no container or VM is available for the inside part", "plain": "No safe room to work in right now. Queued, or hand it off; it won't run on the PC instead."}], "controls": [{"control": "stop", "label": "Stop", "plain": "The owner pressed Stop. The door finishes nothing more until they press Go.", "where": "always on screen, outside the crew and outside any agent's reach; also `door.py stop`"}, {"control": "go", "label": "Go", "plain": "The owner lifted Stop. Passes that were revoked stay revoked.", "where": "beside Stop once pressed"}, {"control": "revoke", "label": "Revoke", "plain": "Ends one pass for good and prints what completed, what remains and which moves can be undone safely.", "where": "Work view, on the pass"}, {"control": "undo", "label": "Undo", "plain": "Puts moved files back, newest first. A taken name is never replaced: both files stay and the conflict is shown.", "where": "Work view, on the pass"}], "crew": [{"id": "odalys", "chibi": "Odalys Paperclip", "kaiju_theme": "tiny-kaiju", "role": "worker", "body": "#9fb8ff", "accent": "#ffbc54", "idle": "sorts paper into neat stacks|naps on the inbox tray", "antic": "practices a dramatic entrance (fiction)", "kaiju_name": ""}, {"id": "nell", "chibi": "Nell", "kaiju_theme": "tiny-kaiju", "role": "slapstick", "body": "#8ee3a8", "accent": "#ff8569", "idle": "hums ferry songs at the window|juggles three paper balls", "antic": "carries off a drawing of the Recycle Bin; the real bin never moves (fiction)", "kaiju_name": ""}, {"id": "tally", "chibi": "Tally", "kaiju_theme": "", "role": "counter", "body": "#e8c28a", "accent": "#162844", "idle": "counts the envelopes twice|polishes the stamp", "antic": "checks the count and holds up the number (a deterministic counter, no language model)", "kaiju_name": ""}, {"id": "claude-cloud", "chibi": "Visiting Claude", "kaiju_theme": "", "role": "visitor", "body": "#f3b6a0", "accent": "#7aa2ff", "idle": "waits on the porch bench (only comes in with a pass or a pilot approval)", "antic": "arrives by kite (fiction)", "kaiju_name": "Cloudosaur"}], "pilots": [{"pilot": "slot", "who": "an agent in a container on this box (local model, Codex, Antigravity, a box Claude)", "how_it_reaches_the_pc": "drops a request through its own slot; the door does the file step", "door_enforces": "yes: every step checked at the moment it runs", "shows_as": "its chibi goes through the door as its Tiny Kaiju self with a timed badge", "grant": "a door pass from the owner"}, {"pilot": "remote-control", "who": "a cloud agent (Claude) running a Remote Control session on this box", "how_it_reaches_the_pc": "reads `door.py offer` first, then uses the slot for file steps; anything else it does through the session it reports with `door.py witness`", "door_enforces": "for slot steps yes; for the rest it is shown, not enforced (the session's own approval is the grant)", "shows_as": "same door, same badge, labelled PILOT · reported", "grant": "the owner's Remote Control approval for that session, plus a door pass for slot steps"}, {"pilot": "computer-use", "who": "a cloud agent driving apps on this PC with computer use", "how_it_reaches_the_pc": "reads `door.py offer` first; app work is desktop piloting, reported with `door.py witness`", "door_enforces": "no: shown, not enforced (the computer-use access prompt is the grant)", "shows_as": "same door, kaiju with a PILOT badge and the app named", "grant": "the owner's computer-use approval for the named app"}], "views": [{"view": "work", "label": "Work", "shows": "A quiet status line (who, where, how long), the scope, a Stop button outside the agent's reach, and a readable history.", "motion": "none"}, {"view": "watch", "label": "Watch", "shows": "The desktop with the item the door is touching right now. Door work is headless, so it is labelled 'activity', never shown as a screen.", "motion": "flow lines (off under reduced motion)"}, {"view": "play", "label": "Play", "shows": "A little inhabited house. Chibis live inside; a granted visitor goes through the door as its Tiny Kaiju self with a timed badge, and goes home when the badge runs out.", "motion": "idle routines (optional; quiet and still under reduced motion)"}], "kaiju": [{"theme": "tiny-kaiju", "character": "odalys", "name": "Odalyzard", "flavor": "A lizard the size of a thumb, with a soldering iron and very strong opinions about mirrors."}, {"theme": "tiny-kaiju", "character": "tobias", "name": "Toby-Rex", "flavor": "Tiny arms, enormous logbook. Writes very slowly and never misses a Thursday."}, {"theme": "tiny-kaiju", "character": "ida", "name": "Idagon", "flavor": "A moth-kaiju who guards the drip pans and can smell a forged stamp."}, {"theme": "tiny-kaiju", "character": "calloway", "name": "Calloweed", "flavor": "A mop-shaped swamp monster. Takes payment in dry socks."}, {"theme": "tiny-kaiju", "character": "clerk", "name": "The Clerk of Monsoon", "flavor": "Breathes small clouds when thinking."}, {"theme": "tiny-kaiju", "character": "nell", "name": "Nellgulp", "flavor": "A frog-kaiju who sings ferries across puddles."}, {"theme": "tiny-kaiju", "character": "bea", "name": "Bea-hemoth", "flavor": "A pill-bug kaiju who curls around a cracked bell to hear it."}, {"theme": "tiny-kaiju", "character": "orris", "name": "Orrisaur", "flavor": "A whiskered kaiju who listens to clocks with one ear on the floor."}, {"theme": "paper-crew", "character": "odalys", "name": "Odalys Paperclip", "flavor": "Bent into a shape nobody approved. Holds things together anyway."}, {"theme": "paper-crew", "character": "tobias", "name": "Tobias Ledger", "flavor": "A night ledger with a ribbon bookmark on every Thursday."}, {"theme": "paper-crew", "character": "ida", "name": "Ida Stamp", "flavor": "A rubber stamp who refuses to certify anything wet."}, {"theme": "paper-crew", "character": "calloway", "name": "Mr. Blotter", "flavor": "Soaks up what everyone else spills."}, {"theme": "paper-crew", "character": "clerk", "name": "The Clerk of Carbon Copies", "flavor": "Says everything twice, faintly the second time."}]}, "files": {"selected": {"beach-day.jpg": "pretend photo: a beach, a kite, one confused gull", "cat-on-keyboard.png": "pretend photo: asdfghjkl", "kite-festival.heic": "pretend photo: forty kites, one tree", "notes-garden.txt": "plant the garlic before the first frost", "receipt-hardware.pdf": "pretend receipt: 2 hinges, 1 tiny door", "recipe-soup.docx": "pretend recipe: leek and potato"}, "other": {"taxes-2025.xlsx": "not selected: the door must not touch this"}}, "replay": [{"title": "Six files, two folders (crew visible)", "label": "replay", "events": [{"at": "2026-12-15T21:30:09Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "0", "state": "requested", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:15Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "0", "state": "granted", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:21Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "1", "state": "acting", "verb": "mkdir", "item": "item-1", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:27Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "1", "state": "completed", "verb": "mkdir", "item": "item-1", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:33Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "2", "state": "acting", "verb": "mkdir", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:39Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "2", "state": "completed", "verb": "mkdir", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:45Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "3", "state": "acting", "verb": "move", "item": "item-3", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:51Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "3", "state": "completed", "verb": "move", "item": "item-3", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:57Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "4", "state": "acting", "verb": "move", "item": "item-4", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:03Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "4", "state": "completed", "verb": "move", "item": "item-4", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:09Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "5", "state": "acting", "verb": "move", "item": "item-5", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:15Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "5", "state": "completed", "verb": "move", "item": "item-5", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:21Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "6", "state": "acting", "verb": "move", "item": "item-6", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:27Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "6", "state": "completed", "verb": "move", "item": "item-6", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:33Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "7", "state": "acting", "verb": "move", "item": "item-7", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:39Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "7", "state": "completed", "verb": "move", "item": "item-7", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:45Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "8", "state": "acting", "verb": "move", "item": "item-8", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:51Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "8", "state": "completed", "verb": "move", "item": "item-8", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:54Z", "pass": "pass-b6bbebe46f", "agent": "odalys", "n": "0", "state": "completed", "verb": "", "item": "", "code": "", "source": "slot"}], "items": {"1": ["", "Photos", "mkdir"], "2": ["", "Paperwork", "mkdir"], "3": ["beach-day.jpg", "Photos/beach-day.jpg", "move"], "4": ["cat-on-keyboard.png", "Photos/cat-on-keyboard.png", "move"], "5": ["kite-festival.heic", "Photos/kite-festival.heic", "move"], "6": ["notes-garden.txt", "Paperwork/notes-garden.txt", "move"], "7": ["receipt-hardware.pdf", "Paperwork/receipt-hardware.pdf", "move"], "8": ["recipe-soup.docx", "Paperwork/recipe-soup.docx", "move"]}, "passes": [{"pass": "pass-b6bbebe46f", "person": "will", "agent": "odalys", "target": "disposable", "steps": "8", "expires": "2026-12-15T21:45:06Z"}], "after": ["Paperwork", "Paperwork/notes-garden.txt", "Paperwork/receipt-hardware.pdf", "Paperwork/recipe-soup.docx", "Photos", "Photos/beach-day.jpg", "Photos/cat-on-keyboard.png", "Photos/kite-festival.heic", "Recycle Bin", "Recycle Bin/old-draft.txt", "taxes-2025.xlsx"]}, {"title": "Revoked after the second move, then undo meets a taken name", "label": "replay", "events": [{"at": "2026-12-15T21:30:12Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "0", "state": "granted", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:18Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "1", "state": "acting", "verb": "mkdir", "item": "item-1", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:24Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "1", "state": "completed", "verb": "mkdir", "item": "item-1", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:30Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "2", "state": "acting", "verb": "mkdir", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:36Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "2", "state": "completed", "verb": "mkdir", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:42Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "3", "state": "acting", "verb": "move", "item": "item-3", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:48Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "3", "state": "completed", "verb": "move", "item": "item-3", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:54Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "4", "state": "acting", "verb": "move", "item": "item-4", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:00Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "4", "state": "completed", "verb": "move", "item": "item-4", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:06Z", "pass": "*", "agent": "owner", "n": "0", "state": "stop", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:12Z", "pass": "pass-da8dd88931", "agent": "", "n": "0", "state": "revoked", "verb": "", "item": "", "code": "REVOKED", "source": "slot"}, {"at": "2026-12-15T21:31:15Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "5", "state": "blocked", "verb": "move", "item": "item-5", "code": "REVOKED", "source": "slot"}, {"at": "2026-12-15T21:31:21Z", "pass": "*", "agent": "owner", "n": "0", "state": "go", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:24Z", "pass": "pass-da8dd88931", "agent": "odalys", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "REVOKED", "source": "slot"}, {"at": "2026-12-15T21:31:30Z", "pass": "pass-da8dd88931", "agent": "owner", "n": "4", "state": "completed", "verb": "undo", "item": "item-4", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:33Z", "pass": "pass-da8dd88931", "agent": "owner", "n": "3", "state": "blocked", "verb": "undo", "item": "item-3", "code": "CONFLICT", "source": "slot"}, {"at": "2026-12-15T21:31:39Z", "pass": "pass-da8dd88931", "agent": "owner", "n": "2", "state": "completed", "verb": "undo", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:42Z", "pass": "pass-da8dd88931", "agent": "owner", "n": "1", "state": "blocked", "verb": "undo", "item": "item-1", "code": "CONFLICT", "source": "slot"}], "items": {"1": ["", "Photos", "mkdir"], "2": ["", "Paperwork", "mkdir"], "3": ["beach-day.jpg", "Photos/beach-day.jpg", "move"], "4": ["cat-on-keyboard.png", "Photos/cat-on-keyboard.png", "move"], "5": ["kite-festival.heic", "Photos/kite-festival.heic", "move"], "6": ["notes-garden.txt", "Paperwork/notes-garden.txt", "move"], "7": ["receipt-hardware.pdf", "Paperwork/receipt-hardware.pdf", "move"], "8": ["recipe-soup.docx", "Paperwork/recipe-soup.docx", "move"]}, "passes": [{"pass": "pass-da8dd88931", "person": "will", "agent": "odalys", "target": "disposable", "steps": "8", "expires": "2026-12-15T21:45:06Z"}], "after": ["Photos", "Photos/beach-day.jpg", "Recycle Bin", "Recycle Bin/old-draft.txt", "beach-day.jpg", "cat-on-keyboard.png", "kite-festival.heic", "notes-garden.txt", "receipt-hardware.pdf", "recipe-soup.docx", "taxes-2025.xlsx"]}, {"title": "Widening attempts: every one turned away", "label": "replay", "events": [{"at": "2026-12-15T21:46:12Z", "pass": "pass-36c9c27d9b", "agent": "odalys", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "EXPIRED", "source": "slot"}, {"at": "2026-12-15T21:46:18Z", "pass": "pass-c70a94f7be", "agent": "nell", "n": "0", "state": "requested", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:46:21Z", "pass": "pass-c70a94f7be", "agent": "nell", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "WRONG-AGENT", "source": "slot"}, {"at": "2026-12-15T21:46:24Z", "pass": "pass-c70a94f7be", "agent": "odalyzard", "n": "0", "state": "requested", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:46:27Z", "pass": "pass-c70a94f7be", "agent": "odalyzard", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "WRONG-AGENT", "source": "slot"}, {"at": "2026-12-15T21:46:30Z", "pass": "pass-c70a94f7be", "agent": "odalys", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "BAD-SIG", "source": "slot"}, {"at": "2026-12-15T21:46:36Z", "pass": "pass-c70a94f7be", "agent": "odalys", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "PLAN-CHANGED", "source": "slot"}, {"at": "2026-12-15T21:46:42Z", "pass": "pass-c70a94f7be", "agent": "odalys", "n": "0", "state": "blocked", "verb": "", "item": "", "code": "NOT-ENABLED", "source": "slot"}], "items": {"1": ["", "Photos", "mkdir"], "2": ["", "Paperwork", "mkdir"], "3": ["beach-day.jpg", "Photos/beach-day.jpg", "move"], "4": ["cat-on-keyboard.png", "Photos/cat-on-keyboard.png", "move"], "5": ["kite-festival.heic", "Photos/kite-festival.heic", "move"], "6": ["notes-garden.txt", "Paperwork/notes-garden.txt", "move"], "7": ["receipt-hardware.pdf", "Paperwork/receipt-hardware.pdf", "move"], "8": ["recipe-soup.docx", "Paperwork/recipe-soup.docx", "move"]}, "passes": [{"pass": "pass-36c9c27d9b", "person": "will", "agent": "odalys", "target": "disposable", "steps": "8", "expires": "2026-12-15T21:45:06Z"}, {"pass": "pass-c70a94f7be", "person": "will", "agent": "odalys", "target": "disposable", "steps": "8", "expires": "2026-12-15T22:01:15Z"}], "after": ["Recycle Bin", "Recycle Bin/old-draft.txt", "beach-day.jpg", "cat-on-keyboard.png", "kite-festival.heic", "notes-garden.txt", "receipt-hardware.pdf", "recipe-soup.docx", "taxes-2025.xlsx"]}, {"title": "A cloud agent pilots through the box's install", "label": "replay", "events": [{"at": "2026-12-15T21:30:06Z", "pass": "pilot", "agent": "claude-cloud", "n": "0", "state": "requested", "verb": "plan", "item": "tidy two notes", "code": "", "source": "remote-control"}, {"at": "2026-12-15T21:30:12Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "0", "state": "requested", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:18Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "0", "state": "granted", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:24Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "1", "state": "acting", "verb": "mkdir", "item": "item-1", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:30Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "1", "state": "completed", "verb": "mkdir", "item": "item-1", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:36Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "2", "state": "acting", "verb": "move", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:42Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "2", "state": "completed", "verb": "move", "item": "item-2", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:48Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "3", "state": "acting", "verb": "move", "item": "item-3", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:54Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "3", "state": "completed", "verb": "move", "item": "item-3", "code": "", "source": "slot"}, {"at": "2026-12-15T21:30:57Z", "pass": "pass-13b0727009", "agent": "claude-cloud", "n": "0", "state": "completed", "verb": "", "item": "", "code": "", "source": "slot"}, {"at": "2026-12-15T21:31:00Z", "pass": "pilot", "agent": "claude-cloud", "n": "0", "state": "acting", "verb": "open-app", "item": "spreadsheet app: save budget as PDF", "code": "", "source": "computer-use"}, {"at": "2026-12-15T21:31:03Z", "pass": "pilot", "agent": "claude-cloud", "n": "0", "state": "completed", "verb": "open-app", "item": "spreadsheet app: save budget as PDF", "code": "", "source": "computer-use"}], "items": {"1": ["", "Paperwork", "mkdir"], "2": ["notes-garden.txt", "Paperwork/notes-garden.txt", "move"], "3": ["recipe-soup.docx", "Paperwork/recipe-soup.docx", "move"]}, "passes": [{"pass": "pass-13b0727009", "person": "will", "agent": "claude-cloud", "target": "disposable", "steps": "3", "expires": "2026-12-15T21:40:09Z"}], "after": ["Paperwork", "Paperwork/notes-garden.txt", "Paperwork/recipe-soup.docx", "Recycle Bin", "Recycle Bin/old-draft.txt", "beach-day.jpg", "cat-on-keyboard.png", "kite-festival.heic", "receipt-hardware.pdf", "taxes-2025.xlsx"]}], "live": false};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const S=Object.fromEntries(DATA.rows.states.map(r=>[r.state,r]));
+const H=Object.fromEntries(DATA.rows.holds.map(r=>[r.code,r]));
+const C=Object.fromEntries(DATA.rows.controls.map(r=>[r.control,r]));
+const CREW=DATA.rows.crew, KAIJU=Object.fromEntries(DATA.rows.kaiju.filter(r=>r.theme==='tiny-kaiju').map(r=>[r.character,r.name]));
+CREW.forEach(c=>{if(c.kaiju_name)KAIJU[c.id]=c.kaiju_name});
+const PILOT=Object.fromEntries(DATA.rows.pilots.map(r=>[r.pilot,r]));
+const FILES=DATA.files, store=localStorage;
+let scene=0, step=0, playing=true, timer=null, shared=false, soundOn=store.getItem('door.sound')!=='off';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(still) document.body.classList.add('still');
+
+/* ---------- sound: tiny original tones from the state rows, mute remembered ---------- */
+let ac=null;
+function tone(hz,len=.16,vol=.05){if(!soundOn||!hz)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();
+ o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(vol,ac.currentTime+.02);
+ g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+len+.02)}catch(e){}}
+
+/* ---------- the pretend desktop ---------- */
+const ICON={file:(c)=>`<svg width="44" height="52" viewBox="0 0 44 52"><path d="M4 4h24l12 12v32H4z" fill="#fff" stroke="#172a46" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 4v12h12" fill="none" stroke="#172a46" stroke-width="2.5"/><rect x="10" y="30" width="24" height="10" rx="3" fill="${c}"/></svg>`,
+ folder:()=>`<svg width="56" height="46" viewBox="0 0 56 46"><path d="M3 9h18l5 5h27v29H3z" fill="#ffd27a" stroke="#172a46" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+ bin:()=>`<svg width="44" height="52" viewBox="0 0 44 52"><rect x="8" y="12" width="28" height="36" rx="4" fill="#dfe8f5" stroke="#172a46" stroke-width="2.5"/><path d="M4 12h36M16 6h12" stroke="#172a46" stroke-width="2.5" stroke-linecap="round"/><path d="M16 20v20M22 20v20M28 20v20" stroke="#9fb0c8" stroke-width="2"/></svg>`};
+const EXTC={jpg:'#7aa2ff',png:'#7aa2ff',heic:'#7aa2ff',pdf:'#ff8569',docx:'#5fd3a8',txt:'#5fd3a8',xlsx:'#9be37a'};
+let pos={}, icons={};
+function layout(){
+  const names=Object.keys(FILES.selected).concat(Object.keys(FILES.other));
+  names.forEach((n,i)=>pos[n]={x:40+(i%2)*110,y:40+Math.floor(i/2)*110});
+  pos['Recycle Bin']={x:40,y:Math.min(innerHeight-130,40+4*110)};
+  pos['Photos']={x:300,y:60}; pos['Paperwork']={x:300,y:200};
+}
+function mk(key,label,kind,color){let d=icons[key];if(!d){d=document.createElement('div');d.className='icon';d.innerHTML=ICON[kind](color)+`<span class="name"></span>`;$('#desk').append(d);icons[key]=d}
+ d.querySelector('.name').textContent=label;return d}
+function place(key,p){const d=icons[key];d.style.left=p.x+'px';d.style.top=p.y+'px'}
+function label(n){return shared?`item-${n}`:null}
+
+/* ---------- state replayed from the event rows ---------- */
+const LIVE={title:'This PC, live',label:'live',events:[],items:{},passes:[]};
+function sceneData(){return DATA.live?LIVE:DATA.replay[scene]}
+function itemOf(ev){const it=sceneData().items;return it[ev.pass+':'+ev.n]||it[ev.n]}
+function initDesk(){
+  $('#desk').innerHTML='';icons={};layout();
+  for(const n of Object.keys(FILES.selected).concat(Object.keys(FILES.other))){const ext=n.split('.').pop();mk(n,n,'file',EXTC[ext]||'#ccc');place(n,pos[n])}
+  mk('Recycle Bin','Recycle Bin','bin');place('Recycle Bin',pos['Recycle Bin']);
+}
+function folderPos(f,k){const p=pos[f];return {x:p.x+110+(k%3)*96,y:p.y+(Math.floor(k/3))*96}}
+let inFolder={};
+function apply(ev,quiet){
+  const items=sceneData().items, it=itemOf(ev);
+  icons_clear();
+  if(ev.state==='completed'&&it){
+    const [src,dst,verb]=it;
+    if(ev.verb==='mkdir'){const d=mk(dst,dst,'folder');place(dst,pos[dst]);d.style.opacity=1}
+    else if(ev.verb==='move'){const f=dst.split('/')[0];inFolder[f]=(inFolder[f]||0)+1;place(src,folderPos(f,inFolder[f]-1));
+      if(!quiet)flow(src,f)}
+    else if(ev.verb==='undo'){if(verb==='mkdir'){icons[dst]&&icons[dst].remove();delete icons[dst]}else{place(src,pos[src]);const f=dst.split('/')[0];inFolder[f]=Math.max(0,(inFolder[f]||1)-1)}}
+  }
+  if(ev.state==='acting'&&it&&icons[it[0]])icons[it[0]].classList.add('busy');
+  if(ev.state==='blocked'&&ev.code==='CONFLICT'&&it&&ev.verb==='undo'&&it[2]==='move'){
+    const k=it[0]+' (new)';const d=mk(k,it[0]+' (a NEW file saved since; the moved one stays in '+it[1].split('/')[0]+')','file','#ffd27a');place(k,pos[it[0]]);d.classList.add('flag');icons[it[0]].classList.add('flag')}
+  if(shared)for(const [k,[src]] of Object.entries(items))if(icons[src])icons[src].querySelector('.name').textContent=`item-${k.split(':').pop()}`;
+}
+function icons_clear(){Object.values(icons).forEach(d=>d.classList.remove('busy'))}
+function flow(src,f){const a=icons[src],b=icons[f];if(!a||!b||document.body.classList.contains('still'))return;
+  const r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect();const x1=r1.left+48,y1=r1.top+26,x2=r2.left+48,y2=r2.top+26;
+  $('#flow').innerHTML=`<path d="M${x1} ${y1} C ${x1+80} ${y1-60}, ${x2-80} ${y2-60}, ${x2} ${y2}"/>`;setTimeout(()=>$('#flow').innerHTML='',900)}
+
+/* ---------- the little house (porch) or the postbox ---------- */
+function chibi(c,kaiju){const b=c.body,a=c.accent;
+ const spikes=kaiju?`<path d="M14 6l4-6 3 6 4-6 3 6 4-6 2 7" fill="${a}" stroke="#172a46" stroke-width="2" stroke-linejoin="round"/><path d="M34 44c10 0 12-8 8-12" fill="none" stroke="#172a46" stroke-width="5" stroke-linecap="round"/><path d="M34 44c10 0 12-8 8-12" fill="none" stroke="${b}" stroke-width="3" stroke-linecap="round"/>`:'';
+ return `<svg width="52" height="62" viewBox="-4 -4 56 66">${spikes}<ellipse cx="24" cy="44" rx="13" ry="13" fill="${b}" stroke="#172a46" stroke-width="2.5"/><circle cx="24" cy="22" r="15" fill="${b}" stroke="#172a46" stroke-width="2.5"/><circle cx="19" cy="21" r="2.6" fill="#172a46"/><circle cx="29" cy="21" r="2.6" fill="#172a46"/><path d="M20 28q4 3 8 0" fill="none" stroke="#172a46" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="27" r="2.5" fill="${a}" opacity=".6"/><circle cx="34" cy="27" r="2.5" fill="${a}" opacity=".6"/></svg>`}
+function drawStage(){
+ const st=$('#stage');const porch=document.body.classList.contains('porch');
+ st.innerHTML=porch?
+ `<svg width="100%" height="190" viewBox="0 0 340 190" preserveAspectRatio="xMinYMid meet" style="position:absolute;inset:0"><path d="M30 70 L175 14 L320 70 V190 H30Z" fill="#ffe9c9" stroke="#172a46" stroke-width="3"/><rect x="30" y="70" width="290" height="120" fill="#fff4de" stroke="#172a46" stroke-width="3"/><rect x="210" y="96" width="44" height="36" rx="6" fill="#bfe6ff" stroke="#172a46" stroke-width="2.5"/><path d="M232 96v36M210 114h44" stroke="#172a46" stroke-width="2"/><g id="doorg"><rect x="30" y="110" width="34" height="80" rx="16" fill="#c98a4b" stroke="#172a46" stroke-width="3"/><rect x="38" y="128" width="18" height="5" rx="2" fill="#172a46"/><circle cx="56" cy="152" r="3" fill="#ffbc54"/></g><rect x="262" y="158" width="44" height="26" rx="4" fill="#ffd27a" stroke="#172a46" stroke-width="2.5"/><text x="284" y="175" font-size="10" text-anchor="middle" fill="#172a46">inbox</text></svg>`
+ :`<svg width="340" height="190" viewBox="0 0 340 190" style="position:absolute;inset:0"><rect x="0" y="0" width="340" height="190" fill="#0d1426"/><rect x="16" y="20" width="70" height="150" rx="3" fill="#24345c" stroke="#7aa2ff" stroke-width="2"/><g id="doorg"><rect x="22" y="80" width="58" height="8" rx="2" fill="#0d1426" stroke="#ffbc54" stroke-width="2"/></g><text x="51" y="40" fill="#e9eefc" font-size="11" text-anchor="middle">SLOT</text><g id="tray"></g><line x1="96" y1="84" x2="330" y2="84" stroke="#2d3a5c" stroke-dasharray="4 6"/></svg>`;
+ CREW.forEach((c,i)=>{const d=document.createElement('div');d.className='mover';d.dataset.id=c.id;
+   const home=porch?{x:84+i*56,y:122}:{x:110+i*56,y:110};d.dataset.hx=home.x;d.dataset.hy=home.y;
+   d.style.cssText=`position:absolute;left:0;top:0;transform:translate(${home.x}px,${home.y}px)`;
+   d.innerHTML=`<div class="bob" style="animation-delay:${i*.4}s">${chibi(c,false)}</div><div class="bubble"></div>`;st.append(d)});
+ const an=document.createElement('div');an.className='antic';an.textContent='ANTICS · FICTION';st.append(an);
+ const badge=document.createElement('div');badge.id='badge';badge.style.cssText='position:absolute;left:8px;top:8px;font:700 11px var(--font);background:#5fd3a8;color:#172a46;border-radius:6px;padding:2px 6px;opacity:0;transition:opacity .3s';st.append(badge);
+}
+function crewEl(id){return $(`#stage .mover[data-id="${id}"]`)}
+function say(id,text,ms=2200){const el=crewEl(id);if(!el)return;const b=el.querySelector('.bubble');b.textContent=text;b.style.left='0px';b.style.top='-34px';b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),ms)}
+function goTo(id,x,y){const el=crewEl(id);if(el)el.style.transform=`translate(${x}px,${y}px)`}
+function home(id){const el=crewEl(id);if(el)goTo(id,+el.dataset.hx,+el.dataset.hy)}
+function kaiju(id,on){const el=crewEl(id);if(!el)return;const c=CREW.find(c=>c.id===id)||CREW[0];el.querySelector('.bob').innerHTML=chibi(c,on)}
+function doorOpen(on){const g=$('#doorg');if(!g)return;const porch=document.body.classList.contains('porch');
+ g.style.transition='transform .4s';g.style.transformOrigin=porch?'30px 150px':'51px 84px';g.style.transform=on?(porch?'scaleX(.35)':'scaleY(2.6)'):'none'}
+function crewFor(agent){return CREW.find(c=>c.id===agent)?agent:(agent||'').startsWith('odaly')?'odalys':null}
+function postEnvelope(state){if(document.body.classList.contains('porch'))return;const t=$('#tray');if(!t)return;
+ const n=t.childElementCount;const col=S[state]?S[state].color:'#ccc';
+ t.insertAdjacentHTML('beforeend',`<g transform="translate(${100+(n%10)*22},${100+Math.floor(n/10)*24})"><rect width="20" height="14" rx="2" fill="${col}" stroke="#e9eefc" stroke-width="1"/><path d="M1 1l9 7 9-7" fill="none" stroke="#172a46" stroke-width="1.2"/></g>`)}
+
+/* ---------- one event through all three views ---------- */
+let expires=null, who=null;
+function describe(ev){
+ const it=itemOf(ev);const name=it?(shared?`item-${ev.n}`:(it[2]==='mkdir'?`folder ${it[1]}`:it[0]+' → '+it[1])):'';
+ if(ev.state==='stop'||ev.state==='go')return C[ev.state].plain;
+ if(ev.state==='blocked')return (H[ev.code]?H[ev.code].plain:ev.code)+(name?` (${name})`:'');
+ if(ev.verb==='undo'&&it)return `Undone: ${shared?'item-'+ev.n:(it[2]==='mkdir'?'folder '+it[1]+' removed':it[0]+' is back where it was')}.`;
+ if(ev.source&&ev.source!=='slot')return `The pilot (${ev.source}) reports ${ev.state}: ${shared?'details kept on this PC':ev.item}. Shown here, not checked by the door.`;
+ return S[ev.state].plain+(name?` ${name}`:'');
+}
+function step1(ev,quiet){
+ ev=Object.assign({},ev,{n:+ev.n||0});
+ const sd=sceneData(), pass=sd.passes.find(p=>p.pass===ev.pass);
+ // history (Work), always written
+ const row=document.createElement('div');row.className='ev';const st=S[ev.state]||{color:ev.state==='stop'?'#ff8569':'#d7d2c4',glyph:'•'};
+ const who_=ev.agent==='owner'?'you':(ev.agent||'door');
+ row.innerHTML=`<span class="chip" style="background:${st.color||'#ddd'}">${ev.state}</span><span>${describe(ev)}</span><small>${ev.at.slice(11,19)} · ${who_}${ev.code?' · '+ev.code:''}</small>`;
+ $('#history').prepend(row);
+ apply(ev,quiet);
+ const id=crewFor(ev.agent);
+ // status strip: plain language, never depends on the crew
+ if(ev.state==='granted'&&pass){who=pass.agent;expires=pass.expires}
+ if(['revoked'].includes(ev.state)||(ev.state==='completed'&&!ev.n))who=null;
+ const stopped=ev.state==='stop'?true:ev.state==='go'?false:$('#stop').classList.contains('on');
+ setStop(stopped,true);
+ $('#status').textContent=stopped?'Stopped. Nothing more happens until you press Go.':who?
+   `${KAIJU[who]||who} may ${pass?'move '+(pass.steps)+' items':'act'} in "${pass?pass.target:''}" until ${expires.slice(11,16)} UTC`:
+   ev.verb==='undo'&&ev.code==='CONFLICT'?'Undo kept both files where a name was taken. Your pick.':ev.verb==='undo'?'Undo in progress, by you.':ev.state==='blocked'?`No one is acting. Last ask turned away (${ev.code}); nothing changed.`:'No one can act on this PC right now.';
+ if(ev.source&&ev.source!=='slot'&&!stopped)$('#status').textContent=`${KAIJU[crewFor(ev.agent)]||ev.agent} (pilot, ${ev.source}) reports: ${ev.state}. Shown, not door-checked.`;
+ $('#status').textContent+=` · now ${ev.at.slice(11,16)} UTC`;
+ passState(ev);
+ $('#activity').textContent=ev.n&&itemOf(ev)?`Headless activity, not a screen: the door ${ev.state} step ${ev.n} (${shared?'item-'+ev.n:itemOf(ev)[0]||itemOf(ev)[1]})`:`Headless activity, not a screen: ${ev.state}`;
+ $('#sr').textContent=describe(ev);
+ const piloted=ev.source&&ev.source!=='slot';
+ $('#live').textContent=piloted?'PILOT · REPORTED':'REPLAY';
+ if(piloted&&id){goTo(id,(document.body.classList.contains('porch')?36:22),(document.body.classList.contains('porch')?110:40));kaiju(id,ev.state!=='completed');
+   $('#badge').textContent=`PILOT · ${KAIJU[id]||id} · ${ev.source} · shown, not door-checked`;$('#badge').style.opacity=ev.state==='completed'?0:1;$('#badge').style.background='#c7a0ff';
+   if(ev.state==='completed')setTimeout(()=>home(id),900)}
+ if(!quiet)tone(+((S[ev.state]||{}).tone_hz||0));
+ // play: crew routines from the same row
+ postEnvelope(ev.state);
+ const porch=document.body.classList.contains('porch');const door=porch?{x:44,y:110}:{x:30,y:40};
+ if(ev.state==='requested'&&id){goTo(id,door.x+40,door.y);say(id,'knock knock')}
+ if(ev.state==='granted'&&id){$('#badge').style.background='#5fd3a8';goTo(id,door.x-8,door.y);doorOpen(true);kaiju(id,true);$('#badge').textContent=`VISITOR · ${KAIJU[id]||id} · until ${expires?expires.slice(11,16):''}`;$('#badge').style.opacity=1}
+ if(ev.state==='acting'&&id)say(id,ev.verb==='mkdir'?'one folder':'one envelope',900);
+ if(ev.state==='blocked'&&id){goTo(id,door.x+40,door.y);say(id,(H[ev.code]||{}).plain||ev.code,2600);doorOpen(false);
+   setTimeout(()=>home(id),1400);if(ev.agent==='nell')setTimeout(()=>{$('.antic').classList.add('show');say('nell','(carries off a DRAWING of the bin)',2400);setTimeout(()=>$('.antic').classList.remove('show'),2400)},1500)}
+ if((ev.state==='revoked'||(ev.state==='completed'&&!ev.n))){CREW.forEach(c=>{kaiju(c.id,false);home(c.id)});doorOpen(false);$('#badge').style.opacity=0;
+   say('tally',ev.state==='revoked'?'badge returned':`${sd.events.filter(e=>e.state==='completed'&&e.n>0).length} done, counted twice`)}
+ if(ev.state==='stop')say('tally','paused');
+}
+function setStop(on,fromReplay){const b=$('#stop');b.classList.toggle('on',on);b.textContent=on?'Go':'Stop';b.setAttribute('aria-pressed',on);if(!fromReplay){tone(on?262:523);$('#live').textContent='LIVE · your press'}}
+let pstate='';
+function stateOf(id){const ev=sceneData().events.slice(0,DATA.live?undefined:step).filter(e=>e.pass===id);if(ev.some(e=>e.state==='revoked'))return 'REVOKED: no one can act on this pass any more';if(ev.some(e=>e.state==='completed'&&+e.n===0))return 'DONE: used up, a pass works once';return ev.some(e=>e.state==='granted')?'LIVE':''}
+function passState(ev){if(ev.state==='granted')pstate='LIVE';if(ev.state==='revoked')pstate='REVOKED: no one can act on this pass any more';if(ev.state==='completed'&&!ev.n&&ev.agent!=='owner')pstate='DONE: used up, a pass works once';
+ const b=$('#scope b.ps');if(b)b.textContent=pstate||'NOT USED YET'}
+function legend(){$('#legend').innerHTML=DATA.rows.states.map(s=>`<span class="chip" style="background:${s.color}" title="${s.plain}">${s.state}</span>`).join('')}
+function scope(){const sd=sceneData();const p=DATA.live?sd.passes[sd.passes.length-1]:sd.passes[0];
+ pstate=p?stateOf(p.pass):'';$('#scope').innerHTML=p?`<b class="ps">${pstate||'NOT USED YET'}</b> · <b>Pass</b> ${p.pass} · <b>for</b> ${p.person} · <b>agent</b> ${p.agent} · <b>folder</b> "${p.target}" · <b>steps</b> ${p.steps} · <b>until</b> ${p.expires.slice(11,16)} UTC. Moves and new folders only: no deletes, no overwrites, nothing outside the folder, no screen.`:'No pass.'}
+
+/* ---------- replay clock ---------- */
+function reset(){clearTimeout(timer);step=0;inFolder={};who=null;expires=null;$('#history').innerHTML='';initDesk();drawStage();scope();setStop(false,true);$('#live').textContent='REPLAY';
+ $('#status').textContent='No one can act on this PC right now.'}
+function tick(){const ev=sceneData().events[step];if(!ev){timer=setTimeout(()=>{scene=(scene+1)%DATA.replay.length;$('#scene').value=scene;reset();timer=setTimeout(tick,1200)},2600);return}
+ step1(ev,false);step++;timer=setTimeout(tick,ev.state==='acting'?650:1150)}
+function setView(v){document.body.classList.remove('v-work','v-watch','v-play');document.body.classList.add('v-'+v);$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));tone(600,.08,.03)}
+
+$('#scene').innerHTML=DATA.replay.map((s,i)=>`<option value="${i}">${s.title}</option>`).join('');
+$('#scene').onchange=e=>{scene=+e.target.value;reset();if(playing)timer=setTimeout(tick,600)};
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Pause':'Play';if(playing)tick();else clearTimeout(timer)};
+$('#variant').onclick=()=>{const p=document.body.classList.toggle('porch');document.body.classList.toggle('postbox',!p);$('#variant').textContent=p?'Postbox':'Porch';const s=step;reset();const evs=sceneData().events;for(let i=0;i<s;i++)step1(evs[i],true);step=s};
+$('#crew').onclick=e=>{const on=document.body.classList.toggle('nocrew');e.target.textContent=on?'Show crew':'Hide crew';e.target.setAttribute('aria-pressed',on)};
+$('#sound').onclick=e=>{soundOn=!soundOn;store.setItem('door.sound',soundOn?'on':'off');e.target.textContent=soundOn?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',soundOn)};
+$('#motion').onclick=e=>{const on=document.body.classList.toggle('still');e.target.setAttribute('aria-pressed',on)};
+$('#shared').onclick=e=>{shared=!shared;e.target.setAttribute('aria-pressed',shared);e.target.textContent=shared?'Owner view':'Team view';const s=step;reset();const evs=sceneData().events;for(let i=0;i<s;i++)step1(evs[i],true);step=s};
+$('#stop').onclick=()=>setStop(!$('#stop').classList.contains('on'));
+$('#tuck').onclick=e=>{const t=$('#dock').classList.toggle('tucked');e.target.textContent=t?'‹':'›';e.target.setAttribute('aria-expanded',!t)};
+$$('#tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('#sound').textContent=soundOn?'Sound on':'Sound off';
+const q=new URLSearchParams(location.search);
+if(q.get('variant')==='postbox')$('#variant').click();
+if(q.get('view'))setView(q.get('view'));
+if(q.get('scene'))scene=+q.get('scene'),$('#scene').value=scene;
+if(q.get('crew')==='off')$('#crew').click();
+legend();
+if(DATA.live){
+  const TOKEN='__DERPY_TOKEN__';
+  $('#scene').style.display='none';$('#play').style.display='none';
+  const api=(path,body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Derpy-Token':TOKEN},body:JSON.stringify(body||{})}).then(r=>r.json());
+  reset();$('#live').textContent='LIVE';
+  $('#stop').onclick=()=>api('/api/door/stop',{on:!$('#stop').classList.contains('on')}).then(pull);
+  let seen=0;
+  function pull(st){
+    if(!st.installed){$('#status').textContent="The little door isn't installed on this PC (a client install, or not set up yet). Agents keep working in their containers.";$('#stop').disabled=true;return}
+    Object.assign(LIVE.items,st.items);LIVE.passes=st.passes;
+    if(st.events.length<seen)seen=0;
+    const fresh=st.events.slice(seen);seen=st.events.length;
+    LIVE.events=st.events;if(fresh.length)scope();
+    fresh.forEach((ev,i)=>setTimeout(()=>{step1(ev,fresh.length>6);$('#live').textContent=ev.source&&ev.source!=='slot'?'PILOT · REPORTED':'LIVE'},i*(fresh.length>6?0:500)));
+    if(st.offer)$('#scope').insertAdjacentHTML('afterbegin',`<div style="opacity:.75">This PC: ${st.offer.profile} · door ${st.offer.enabled?'switched on':'switched off'} · folders: ${st.offer.targets.join(', ')||'none named'}</div>`.repeat(fresh.length?1:0));
+  }
+  const loop=()=>api('/api/door').then(pull).catch(()=>{$('#live').textContent='HOME OFFLINE'}).finally(()=>setTimeout(loop,2000));
+  loop();
+}else{reset();
+if(q.get('paused')!=='1')timer=setTimeout(tick,800);else{playing=false;$('#play').textContent='Play'}}
+window.__door={step:()=>{const ev=sceneData().events[step];if(ev){step1(ev,true);step++}return !!ev},reset,setView,scenes:DATA.replay.length,select:i=>{scene=i;reset()}};
+</script>
+</body>
+</html>

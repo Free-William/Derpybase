@@ -53,8 +53,19 @@ async function drag(p, from, to) {
   // mark menu: list in Desk; keep only filters
   await p.locator('#view circle.mk').first().click({ force: true }); await p.waitForTimeout(150);
   ok(await p.locator('.ctx.list').count() === 1, 'Desk opens a list menu on a mark');
-  await p.locator('.ctx .citem').first().click(); await p.waitForTimeout(200);
+  ok(await p.locator('.ctx .citem.big').count() === 3 && await p.locator('.ctx .cmore').count() === 1, 'ranked: three big likely options, the unlikely ones folded under More');
+  const ranked = await p.locator('.ctx .citem').evaluateAll(bs => bs.filter(b => b.offsetParent).length);
+  await p.locator('.ctx .cfoot button', { hasText: 'Everything' }).click(); await p.waitForTimeout(150);
+  const flat = await p.locator('.ctx .citem').count();
+  ok(flat > ranked && await p.locator('.ctx .citem.big').count() === 0, 'Everything shows every option flat, like other tools (' + flat + ' vs ' + ranked + ' showing when ranked)');
+  await p.locator('.ctx .cfoot button', { hasText: 'Ranked' }).click(); await p.waitForTimeout(150);
+  await p.locator('.ctx .cwhy').click(); await p.waitForTimeout(150);
+  ok(await p.locator('.dwhy tr').count() > 10 && /likely\.csv/.test(await p.locator('.dwhy').innerText()), 'Why this order? lists every option with its score and the rows behind it');
+  await p.locator('#view circle.mk').first().click({ force: true }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Keep only' }).click(); await p.waitForTimeout(200);
   ok(await p.evaluate(() => SUITE_APP.st.filters.length === 1), 'Keep only adds a filter chip');
+  ok(await p.locator('.derpish .dsay.tiny').count() >= 2 && await p.locator('.derpish .dsay.bigone').count() >= 1 && /\[here: region\]/.test(await p.locator('.derpish').innerText()), 'Pip says Keep only in Derpish, asks the big one, and the picked field is filled in');
+  ok(await p.evaluate(() => { const u = JSON.parse(localStorage.getItem('suite.used')); return u.keep === 1; }), 'the pick is remembered as a habit');
   // Arcade: radial ring
   await p.evaluate(() => SUITE_APP.setLook('arcade')); await p.waitForTimeout(300);
   await p.locator('#view circle.mk').first().click({ force: true }); await p.waitForTimeout(400);
@@ -123,8 +134,57 @@ async function drag(p, from, to) {
   await p.locator('#view rect.mk').first().click({ force: true }); await p.waitForTimeout(400);
   ok(await p.locator('.ctx.radial .cgroupb').count() >= 4, 'Arcade shows a ring of groups');
   await p.locator('.ctx.radial .cgroupb', { hasText: 'Explain' }).click(); await p.waitForTimeout(400);
-  ok(await p.locator('.ctx.radial .cback').count() === 1 && await p.locator('.ctx.radial .citem', { hasText: 'Why' }).count() === 1, 'a group opens into its own ring with a way back');
+  ok(await p.locator('.ctx.radial .cback').count() === 1 && await p.locator('.ctx.radial .citem:not(.cback)').count() >= 1, 'a group opens into its own ring with a way back');
   await p.keyboard.press('Escape');
+
+  // fields that describe themselves; nubs; hover; overlays
+  await p.evaluate(() => { SUITE_APP.setLook('desk'); SUITE_APP.pickDataset && SUITE_APP.pickDataset('world'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => SUITE_APP.setTab('fields'));
+  ok(await p.locator('#pane-fields .chip .mini').count() === await p.locator('#pane-fields .chip').count(), 'every field chip carries its own little graph');
+  ok(await p.locator('#pane-fields .chip .nub').count() > 3 && await p.locator('.shelf .socks .nub').count() >= 2, 'chips carry nubs and shelves show the sockets they take');
+  await p.evaluate(() => SUITE_APP.setViz('bar', {}, true)); await p.waitForTimeout(300);
+  await p.locator('#view rect.mk').first().hover({ force: true }); await p.waitForTimeout(150);
+  ok(/Rank 1 of/.test(await p.locator('#tip').innerText()) && /likely:/.test(await p.locator('#tip').innerText()), 'the hover card gives rank, meaning, source and the likeliest next step');
+  await p.evaluate(() => SUITE_ACTIONS.DO.refavg({})); await p.waitForTimeout(100);
+  ok(await p.locator('#view .ov .ovline').count() === 1, 'an average line can be added to a bar view');
+  await p.evaluate(() => SUITE_ACTIONS.DO.sortname()); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => SUITE_APP.st.sort === 'name'), 'bars can be sorted by name');
+  // edit mode: its own menus; renames, keys
+  await p.keyboard.press('e'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => SUITE_APP.st.mode === 'edit' && document.body.dataset.mode === 'edit'), 'E switches to edit mode');
+  await p.evaluate(() => { SUITE_APP.openPanel(); SUITE_APP.setTab('fields'); }); await p.waitForTimeout(300);
+  const ch = p.locator('#pane-fields .chip').first(), fname = await ch.getAttribute('data-field');
+  await ch.click({ button: 'right' }); await p.waitForTimeout(150);
+  ok(await p.locator('.ctx .citem', { hasText: 'Rename' }).count() === 1 && await p.locator('.ctx .citem', { hasText: 'Keep only' }).count() === 0, 'edit mode has its own field menu');
+  await p.locator('.ctx .citem', { hasText: 'Give' }).click(); await p.waitForTimeout(100);
+  await p.locator('.dkeycap').press('k'); await p.waitForTimeout(200);
+  await p.locator('.ctx').count();
+  await p.evaluate(() => SUITE_APP.setTab('fields')); await p.waitForTimeout(100);
+  await ch.click({ button: 'right' }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Rename' }).click(); await p.waitForTimeout(100);
+  await p.locator('.dinput').fill('My own name'); await p.locator('.dinput').press('Enter'); await p.waitForTimeout(200);
+  await p.evaluate(() => SUITE_APP.setTab('fields'));
+  ok(await p.locator('#pane-fields .chip .nm', { hasText: 'My own name' }).count() === 1, 'a field can be renamed in edit mode');
+  await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('e'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => SUITE_APP.st.mode === 'use'), 'E goes back to use mode');
+  await p.evaluate(() => SUITE_APP.setViz('table', {}, true)); await p.waitForTimeout(200);
+  await p.keyboard.press('k'); await p.waitForTimeout(250);
+  ok(await p.evaluate(f => JSON.stringify(SUITE_APP.st.enc).includes(f), fname), 'the key given in edit mode puts its field on the view in use mode');
+  // the universal list: functions bring their variables, groups bring group behaviors, / shows the same list
+  await p.evaluate(() => SUITE_APP.setViz('scatter', {}, true)); await p.waitForTimeout(300);
+  await p.evaluate(() => SUITE_ACTIONS.DO.cluster({})); await p.waitForTimeout(100);
+  await p.locator('#view').click({ button: 'right', position: { x: 30, y: 30 } }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'One more cluster (4)' }).click(); await p.waitForTimeout(150);
+  ok(await p.locator('#view .ov .ovcent').count() === 4, 'a function on the view brings its own variable: one more cluster');
+  await p.evaluate(() => { const C = SUITE_FIELDS.custom(); const fs = SUITE.fieldsOf('world').filter(f => f.kind === 'measure').slice(0, 3).map(f => f.field); fs.forEach(f => C.folders[f] = 'Vitals'); SUITE_FIELDS.save(C); SUITE_APP.setMode('edit'); SUITE_APP.setTab('fields'); }); await p.waitForTimeout(200);
+  await p.locator('#pane-fields .chip.kind-measure').first().click({ button: 'right' }); await p.waitForTimeout(150);
+  await p.locator('.ctx .citem', { hasText: 'Make Vitals a keyboard' }).click(); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => Object.keys(SUITE_FIELDS.custom().keys).filter(k => /^[1-3]$/.test(k)).length === 3), 'a group brings group behaviors: its fields become keys 1 to 3, like a keyboard');
+  await p.evaluate(() => SUITE_APP.setMode('use')); await p.waitForTimeout(150);
+  await p.evaluate(() => { document.activeElement.blur(); SUITE_ACTIONS.point('canvas', {}); }); await p.keyboard.press('/'); await p.waitForTimeout(150);
+  ok(await p.locator('#palette .citem').count() > 10 && await p.locator('#palette .citem.grey').count() > 0, 'the / palette shows the same universal list, with what does not apply greyed and why');
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => localStorage.clear());
 
   // gallery: outside the tool, paired looks, every view
   await p.goto(BASE + '/gallery.html'); await p.waitForTimeout(500);

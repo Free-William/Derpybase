@@ -326,5 +326,5 @@ function board(root, spec){
   return B;
 }
 
-window.SnapKit = {board, cup, teethSVG, teethOf, esc, tooth: toothAttrs, toothLook, setTeeth, teethPicker, TEETH};
+window.SnapKit = {board, cup, teethSVG, teethOf, esc, tooth: toothAttrs, toothLook, setTeeth, teethPicker, TEETH, shapes: SHAPES};
 })();

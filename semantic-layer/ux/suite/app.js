@@ -9,11 +9,12 @@
     ds: qs.get('ds') || 'school', viz: qs.get('viz') || '', enc: parseEnc(qs.get('enc')), filters: [], year: null,
     look: qs.get('look') || store.getItem('suite.look') || 'desk', panel: store.getItem('suite.panel') || 'open', tab: 'fields',
     pin: store.getItem('suite.pin') === '1', sound: !!(window.FEEL && window.FEEL.sound),
-    calm: store.getItem('suite.motion') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches
+    calm: store.getItem('suite.motion') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches,
+    mode: qs.get('mode') === 'edit' ? 'edit' : 'use'   /* use: work with the data; edit: arrange the suite itself (Will, 2026-12-16) */
   };
   var undo = [], playing = null, last = null;
   function parseEnc(s) { var o = {}; (s || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) o[kv[0]] = kv[1]; }); return o; }
-  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year }); }
+  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort }); }
   function push() { undo.push(snap()); if (undo.length > 60) undo.shift(); }
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function kindGlyph(k) { return { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤' }[k] || '?'; }
@@ -28,7 +29,7 @@
     L.vars.split(';').forEach(function (kv) { var i = kv.indexOf(':'); if (i > 0) root.style.setProperty(kv.slice(0, i).trim(), kv.slice(i + 1).trim()); });
     root.style.setProperty('--ease', L.ease); root.style.setProperty('--ms', (st.calm ? 0 : +L.ms) + 'ms');
     document.body.dataset.look = L.id; document.body.dataset.calm = st.calm ? '1' : '0';
-    document.body.dataset.panel = st.panel; document.body.dataset.pin = st.pin ? '1' : '0';
+    document.body.dataset.panel = st.panel; document.body.dataset.pin = st.pin ? '1' : '0'; document.body.dataset.mode = st.mode;
     store.setItem('suite.look', st.look);
   }
 
@@ -36,12 +37,18 @@
   function buildMenu() {
     var bar = $('#menubar'); bar.innerHTML = '';
     var brand = h('span', 'brand', 'DERPYBase Studio', bar); brand.title = 'The suite. Demos are in the gallery.';
-    var groups = []; R.menu.forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
+    var mb = h('button', 'modeb m-' + st.mode, st.mode === 'edit' ? '✎ Editing' : '▶ Using', bar); mb.title = st.mode === 'edit' ? 'Editing the suite itself. Press E to go back to using it.' : 'Using the data. Press E to edit the suite itself.'; mb.onclick = function () { act('mode'); };
+    var groups = [], MC = (function () { try { return JSON.parse(store.getItem('suite.menucustom')) || {}; } catch (e) { return {}; } })(); R.menu.forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
+    if (MC.order && MC.order.length) groups.sort(function (a, b) { var i = MC.order.indexOf(a), j = MC.order.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     groups.forEach(function (gname) {
-      var wrap = h('div', 'mgroup', null, bar), btn = h('button', 'mbtn', gname, wrap), list = h('div', 'mlist', null, wrap);
+      if ((MC.hidden || []).indexOf(gname) >= 0 && st.mode !== 'edit') return;
+      var wrap = h('div', 'mgroup' + ((MC.hidden || []).indexOf(gname) >= 0 ? ' hid' : ''), null, bar), btn = h('button', 'mbtn', gname, wrap), list = h('div', 'mlist', null, wrap);
+      btn.addEventListener('contextmenu', function (e) { e.preventDefault(); if (st.mode === 'edit') SUITE_ACTIONS.open('menu', { menu: gname }, e.clientX, e.clientY + 10); else toast('Press E to edit the menu itself'); });
       btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
       btn.onclick = function () { var open = wrap.classList.toggle('open'); btn.setAttribute('aria-expanded', open); bar.querySelectorAll('.mgroup').forEach(function (w) { if (w !== wrap) w.classList.remove('open'); }); blip('open'); };
       R.menu.filter(function (m) { return m.menu === gname; }).forEach(function (m) {
+        if (m.do === 'nubs') { R.nubs.forEach(function (n) { item(list, (SUITE_FIELDS.scheme().scheme === n.scheme ? '● ' : '○ ') + n.label, '', n.why, function () { SUITE_FIELDS.setScheme(n.scheme); buildMenu(); paint(); toast(n.label); }); }); return; }
+        if (m.do === 'mode') { [['use', 'Use: explore the data', 'Right-click follows the data: filters, drill, why, lineage, likely next steps'], ['edit', 'Edit: arrange the suite', 'Right-click a field, shelf, menu or the view to rename, group, hide or give it a key']].forEach(function (x) { item(list, (st.mode === x[0] ? '● ' : '○ ') + x[1], x[0] === 'edit' ? 'E' : '', x[2], function () { setMode(x[0]); }); }); return; }
         if (m.do === 'looks') { R.looks.forEach(function (L) { item(list, (st.look === L.id ? '● ' : '○ ') + L.title, '', L.about, function () { setLook(L.id); }); }); return; }
         var label = m.label + (m.do === 'motion' ? (st.calm ? ' ✓' : '') : m.do === 'sound' ? (st.sound ? ': on' : ': off') : m.do === 'pinmenu' ? (st.pin ? ' ✓' : '') : '');
         item(list, label, m.key, m.about, function () { act(m.do); });
@@ -71,29 +78,36 @@
     if (what === 'sound') { st.sound = !st.sound; if (window.FEEL) window.FEEL.setSound(st.sound); buildMenu(); return toast(st.sound ? 'Sound on (soft clicks)' : 'Sound off'); }
     if (what === 'panel') { st.panel = st.panel === 'open' ? 'rail' : 'open'; store.setItem('suite.panel', st.panel); applyLook(); return setTimeout(paint, st.calm ? 0 : 260); }
     if (what === 'pinmenu') { st.pin = !st.pin; store.setItem('suite.pin', st.pin ? '1' : '0'); applyLook(); buildMenu(); return showMenu(true); }
+    if (what === 'palette') return SUITE_ACTIONS.palette();
+    if (what === 'mode') return setMode(st.mode === 'edit' ? 'use' : 'edit');
     if (what === 'gallery') { location.href = 'gallery.html'; return; }
     if (what === 'reset') { st.look = 'desk'; st.panel = 'open'; st.pin = true; st.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ['suite.look', 'suite.panel', 'suite.motion'].forEach(function (k) { store.setItem(k, ''); }); store.setItem('suite.pin', '1'); applyLook(); buildMenu(); showMenu(true); paint(); return toast('Back to the plain look and layout'); }
   }
+  function setMode(m) { st.mode = m; applyLook(); buildMenu(); paint(); toast(m === 'edit' ? 'Editing the suite: right-click a field, shelf, menu or the view to rename, group, hide or give it a key. E goes back.' : 'Using the suite: right-click follows the data'); blip('open'); }
   function setLook(id) { st.look = id; applyLook(); buildMenu(); paint(); toast(S.byId('looks', id).title + ': ' + S.byId('looks', id).about); }
 
   /* ---- right panel: Fields / Views / Source ---- */
-  function setTab(t) { st.tab = t; document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.t !== t; }); }
+  function setTab(t) { st.tab = t; if (t === 'detail') { var dt = document.querySelector('#tabs [data-t=detail]'); if (dt) dt.classList.remove('news'); } document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.t !== t; }); }
   function openPanel() { if (st.panel !== 'open') act('panel'); }
   function buildPanel() {
     var d = S.byId('datasets', st.ds), fl = $('#pane-fields'); fl.innerHTML = '';
     var head = h('button', 'dshead', null, fl); h('b', null, d.title, head); h('span', 'badge k-' + d.kind, d.kind, head); h('small', null, d.n + ' rows · change ▸', head); head.onclick = function () { chooser(true); };
-    var groups = [['Dimensions', ['dim', 'label', 'level', 'from', 'to']], ['Time', ['time']], ['Measures', ['measure']]];
-    groups.forEach(function (gr) {
-      var fs = S.fieldsOf(st.ds).filter(function (f) { return gr[1].indexOf(f.kind) >= 0; }); if (!fs.length) return;
+    var C = SUITE_FIELDS.custom(), keyOf = {}; Object.keys(C.keys).forEach(function (k) { keyOf[C.keys[k]] = k; });
+    if (st.mode === 'edit') h('p', 'hint edithint', 'Editing: right-click a field to rename it, put it in a folder, pin it, hide it or give it a key. Hidden fields show faded here only.', fl);
+    SUITE_FIELDS.groups(S.fieldsOf(st.ds), st.mode === 'edit').forEach(function (gr) {
+      var fs = gr[1];
       h('div', 'fgroup', gr[0], fl);
       fs.forEach(function (f) {
-        var chip = h('div', 'chip kind-' + f.kind, null, fl); chip.tabIndex = 0; chip.dataset.field = f.field; chip.setAttribute('role', 'button');
-        chip.setAttribute('aria-label', f.label + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-        h('span', 'glyph', kindGlyph(f.kind), chip); h('span', 'nm', f.label, chip);
+        var chip = h('div', 'chip kind-' + f.kind + (C.hidden.indexOf(f.field) >= 0 ? ' hid' : ''), null, fl); chip.tabIndex = 0; chip.dataset.field = f.field; chip.setAttribute('role', 'button');
+        chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
+        h('span', 'glyph', kindGlyph(f.kind), chip); var nm = h('span', 'nm', SUITE_FIELDS.label(f), chip); if (C.names[f.field]) nm.title = 'Renamed from ' + f.label;
+        if (keyOf[f.field]) h('kbd', 'fkey', keyOf[f.field], chip).title = 'Press ' + keyOf[f.field] + ' to put it on the view';
         if (f.unit) h('span', 'unit', f.unit, chip); if (f.synthetic === '1') h('span', 'syn', 'synthetic', chip).title = 'Seeded, invented values';
         var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
         if (used.length) h('span', 'on', used.join(' '), chip);
         h('div', 'about', (f.about || '') + (f.source_field ? ' · from ' + f.source_field : ''), chip);
+        SUITE_FIELDS.decorate(chip, f);
+        chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
         dragSource(chip, { field: f.field });
         chip.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var r = chip.getBoundingClientRect(); SUITE_ACTIONS.open('field', { field: f.field }, r.left - 10, r.top + r.height / 2); } });
         chip.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('field', { field: f.field }, e.clientX, e.clientY); });
@@ -124,9 +138,12 @@
     S.slotsOf(v).forEach(function (s) {
       var name = { x: 'Columns', y: v.id === 'sankey' || v.id === 'treemap' || v.id === 'sunburst' || v.id === 'tree' ? 'Size' : 'Rows', color: 'Colour', size: 'Size', detail: 'Label', from: 'From', to: 'To', levels: 'Levels' }[s.slot] || s.slot;
       var shelf = h('div', 'shelf' + (s.opt ? ' opt' : ''), null, sh); shelf.dataset.slot = s.slot; shelf.dataset.kinds = s.kinds.join('|');
-      h('span', 'sname', name, shelf);
+      h('span', 'sname', name, shelf); SUITE_FIELDS.sockets(shelf, s.kinds);
+      shelf.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf }, e.clientX, e.clientY); });
+      shelf.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
       String(last.enc[s.slot] || '').split(',').filter(function (x) { return x && x !== '-'; }).forEach(function (fname) {
-        var f = S.fieldOf(st.ds, fname), pill = h('span', 'pill kind-' + f.kind, f.label, shelf); pill.tabIndex = 0; pill.title = 'Drag off to remove, or drag to another shelf';
+        var f = S.fieldOf(st.ds, fname), pill = h('span', 'pill kind-' + f.kind, SUITE_FIELDS.label(f), shelf); var pn = SUITE_FIELDS.nub(f); if (pn) pill.appendChild(pn);
+        pill.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf, data: [fname] }, e.clientX, e.clientY); }); pill.tabIndex = 0; pill.title = 'Drag off to remove, or drag to another shelf';
         dragSource(pill, { field: fname, from: s.slot });
         pill.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { removeFrom(s.slot); } });
       });
@@ -211,11 +228,11 @@
     if (!S.fit(st.ds, st.viz)) st.viz = (S.fits(st.ds)[0] || {}).id;
     var svg = $('#view'), filters = st.filters.filter(function (f) { return f[0] !== '!' && f[0] !== 'in'; }), outs = st.filters.filter(function (f) { return f[0] === '!' || f[0] === 'in'; });
     D_filter(outs);
-    last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters });
+    last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort });
     D_unfilter();
     st.enc = last.enc; st.year = last.year;
     var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
-    $('#ttl').textContent = v.question.replace(/\?$/, '') + '?';
+    var myT = (SUITE_FIELDS.custom().titles || {})[st.viz]; $('#ttl').textContent = myT || v.question.replace(/\?$/, '') + '?'; $('#ttl').title = myT ? 'Your title; the view asks: ' + v.question : '';
     $('#sub').textContent = d.title + (d.kind !== 'real' ? ' (' + d.kind + ')' : '') + ' · ' + v.title + (last.year != null ? ' · ' + last.year : '') + ' · ' + d.credit;
     var fb = $('#filters'); fb.innerHTML = '';
     st.filters.forEach(function (f, i) { var b = h('button', 'fchip', (f[0] === '!' ? 'not ' + f[2] : f[0] === 'in' ? S.fieldOf(st.ds, f[1]).label + ': ' + f[2].length + ' picked' : f[1]) + ' ✕', fb); b.onclick = function () { push(); st.filters.splice(i, 1); paint(); }; });
@@ -244,7 +261,7 @@
     var tip = $('#tip');
     document.querySelectorAll('#view .mk').forEach(function (n) {
       var info = n.__info;
-      n.addEventListener('pointerenter', function (e) { tip.hidden = false; tip.textContent = info.say; place(e); n.classList.add('lit'); });
+      n.addEventListener('pointerenter', function (e) { tip.hidden = false; tip.innerHTML = ''; tip.appendChild(SUITE_ACTIONS.tip(info, n)); place(e); n.classList.add('lit'); });
       n.addEventListener('pointermove', place);
       n.addEventListener('pointerleave', function () { tip.hidden = true; n.classList.remove('lit'); });
       n.addEventListener('focus', function () { var r = n.getBoundingClientRect(); tip.hidden = false; tip.textContent = info.say; tip.style.transform = 'translate(' + (r.right + 8) + 'px,' + r.top + 'px)'; });
@@ -253,7 +270,7 @@
       n.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); SUITE_ACTIONS.open('mark', { info: info, node: n }, e.clientX, e.clientY); });
       n.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = n.getBoundingClientRect(); SUITE_ACTIONS.open('mark', { info: info, node: n }, r.left + r.width / 2, r.top + r.height / 2); } });
     });
-    function place(e) { tip.style.transform = 'translate(' + Math.min(e.clientX + 14, innerWidth - 300) + 'px,' + (e.clientY + 14) + 'px)'; }
+    function place(e) { tip.style.transform = 'translate(' + Math.min(e.clientX + 14, innerWidth - 310) + 'px,' + Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px)'; }
   }
   var toastT = null;
   function toast(msg) {
@@ -274,6 +291,7 @@
     if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = (S.byId('datasets', st.ds).best_for || 'table').split('|')[0];
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
+    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });
     $('#rail-toggle').onclick = function () { act('panel'); };
     $('#chooser-close').onclick = function () { chooser(false); };
@@ -289,12 +307,16 @@
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); return doUndo(); }
       if ((e.ctrlKey || e.metaKey) && e.key === '0') { e.preventDefault(); return act('reset'); }
       if (typing || e.ctrlKey || e.metaKey || e.altKey) { if (e.key === 'Alt') { e.preventDefault(); showMenu(true); $('#menubar .mbtn').focus(); } return; }
+      var ck = SUITE_FIELDS.custom().keys[e.key.toLowerCase()];
+      if (ck && S.fieldOf(st.ds, ck)) { e.preventDefault(); return SUITE_ACTIONS.DO.puton({ field: ck }); }
+      if (e.key === 'e' || e.key === 'E') return act('mode');
+      if (e.key === '/') { e.preventDefault(); return SUITE_ACTIONS.palette(); }
       if (e.key === 'd' || e.key === 'D') act('chooser'); if (e.key === 'v' || e.key === 'V') act('views'); if (e.key === 'g' || e.key === 'G') act('gallery'); if (e.key === '\\') act('panel');
     });
     var ro = new ResizeObserver(function () { if (last) paint(); }); ro.observe($('#stage'));
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook };
+  window.SUITE_APP = { h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom };
   boot();
 })();

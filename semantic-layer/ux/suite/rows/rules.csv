@@ -1,2 +1,6 @@
 rule,value,why
 spare_fields,3,"Will (12-16): a chart with exactly the right fields and nothing else leaves people nothing to play with. Every dataset in the chooser keeps at least this many fields beyond what its best view uses."
+menu_big,3,"Will (12-16): give the contextually likely options more real estate. The top few by score show as big buttons with their meaning."
+menu_fold,20,"Will (12-16): start with too many options like everyone, then show we can tuck the unlikely ones away. Below this score an option folds under More."
+menu_learn,6,"Each time you pick an option it gains this much, up to menu_learn_cap, so the menu learns what you reach for (this browser only)."
+menu_learn_cap,30,"The most a habit can add, so a context signal can still beat it."

@@ -1,0 +1,38 @@
+test,says
+filt,needs a mark that stands for one value
+valued,needs a mark with a number
+lit,needs something highlighted first
+hier,needs a level inside a hierarchy
+nextdim,needs a field one level down that isn't on the view yet
+drilled,needs you to be inside a level first
+numtime,needs a view of one year or period
+dots,needs a view of dots
+holds,needs a dataset with held rows
+slotfits,needs a shelf on this view that takes it
+dimfield,needs a dimension
+measurefield,needs a measure
+hascolour,needs a view with a colour shelf
+swappable,needs two axes of the same kind
+filters,needs a filter to clear
+notes,needs a pinned note
+ordered,needs bars or lines in order
+axis,needs a view with a value axis
+overlays,needs an added line or label
+sortable,needs bars by name
+notbig,is already biggest first
+notsmall,is already smallest first
+notname,is already by name
+hasmeasure,needs a measure in the dataset
+shelffull,needs a field on this shelf
+synthetic,needs synthetic values
+pinned,needs it pinned first
+notpinned,is already pinned
+hidden,needs it hidden first
+nothidden,is already hidden
+haskey,needs a key first
+edited,needs an edit first
+anykey,needs a key given first
+anyhidden,needs a hidden field
+anyedit,needs an edit first
+menuhidden,needs a hidden menu
+kbig,is already as small as it goes

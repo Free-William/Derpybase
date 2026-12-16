@@ -105,7 +105,9 @@
   var draw = {};
   draw.bar = function (g, c) {
     var e = c.enc, dim = e.x, m = e.y, fn = c.fx(m).agg, col = e.color;
-    var tot = agg(c.rows, [dim], m, fn).sort(function (a, b) { return c.fx(dim).kind === 'time' ? a.key[0] - b.key[0] : b.v - a.v; }).slice(0, 30);
+    var so = c.sort || 'big', tot = agg(c.rows, [dim], m, fn).sort(function (a, b) { return c.fx(dim).kind === 'time' ? a.key[0] - b.key[0] : b.v - a.v; }).slice(0, 30);
+    if (c.fx(dim).kind !== 'time' && so === 'small') tot.reverse();
+    if (c.fx(dim).kind !== 'time' && so === 'name') tot.sort(function (a, b) { return String(a.key[0]).localeCompare(String(b.key[0])); });
     var keys = tot.map(function (t) { return t.key[0]; }), cats = col ? uniq(c.rows.map(function (r) { return r[col]; })) : [null];
     var gm = col && fn === 'mean' ? agg(c.rows, [dim, col], m, fn).map(function (t) { return t.v; }) : tot.map(function (t) { return t.v; });
     var bw = (c.W - c.L - c.Rm) / keys.length, y = scale(ext(gm, true), [c.H - c.B, c.T]);
@@ -276,6 +278,7 @@
     el('circle', { cx: cx, cy: cy, r: ring - 2, class: 'hub' }, g);
     if (!c.mini) el('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', class: 'hubl' }, g, fmt(root.v));
     (function go(n, a0, a1) {
+      if (!(n.v > 0)) return;   /* a branch that adds up to nothing has no angle to share out */
       var a = a0; n.list.forEach(function (it) {
         var a2 = a + (a1 - a0) * it.v / n.v;
         mark(el('path', { d: arc(a, Math.max(a, a2 - .004), ring * it.depth, ring * (it.depth + 1) - 1.5), fill: tcol(c, tops, it), 'fill-opacity': 1 - .2 * (it.depth - 1), class: 'fade' }, g), c,
@@ -349,7 +352,7 @@
     var mini = !!opts.mini, look = opts.look || 'desk';
     var clean = {}; for (var q in enc) if (enc[q] !== '-') clean[q] = enc[q];
     var c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: mini ? 6 : 64, Rm: mini ? 6 : 28, T: mini ? 6 : 56, B: mini ? 6 : 40,
-      cat: palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { return fieldOf(ds, f) || {}; } };
+      sort: opts.sort, cat: palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { return fieldOf(ds, f) || {}; } };
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
     draw[vizId](g, c);

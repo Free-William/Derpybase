@@ -1,0 +1,96 @@
+id,mode,group,label,when,do,weight,derpish,about
+keep,use,Filter,Keep only {v},filt,keep,55,keep only,Filter every view to this value; the chip above the chart takes it off
+leave,use,Filter,Leave out {v},filt,leave,40,leave out,Drop this value from every view
+hl,use,Filter,Highlight {v},filt,highlight,30,,Dim everything else without filtering anything
+unhl,use,Filter,Stop highlighting,lit,unhighlight,60,,Bring every mark back to full strength
+drill,use,Explore,Drill into {v},hier,drill,55,,"Open this branch as the whole chart, one level down"
+breakdown,use,Explore,Break {v} down by {n},nextdim,breakdown,50,look one level down,Keep only this value and split it by the next field that has room
+up,use,Explore,Back up a level,drilled,up,70,,Return to the chart you drilled from
+showas,use,Explore,Show {v} as…,filt,showas,25,,"Every other view that fits, kept to this value"
+prev,use,Compare,Change since the last {t},numtime&filt,prev,35,,"This value now and one step back in time, with the change"
+avg,use,Compare,Compare with the rest,valued,avg,35,,"Rank, share of the total and distance from the average among the marks on screen"
+similar,use,Compare,Find the 5 most like this,dots,similar,30,,"The nearest five on the same axes, lit up"
+outliers,use,Compare,Light up the outliers,valued,outliers,20,,Marks more than two standard deviations from the mean (or the three most extreme)
+why,use,Explain,Why this number?,valued,why,45,,"How it was computed: which rows, which field, which sum or average, which filters"
+rows,use,Explain,Show the rows behind it,always,rows,35,how many are like it,The source rows that make up this mark
+lineage,use,Explain,Where it comes from,always,lineage,25,,From the source and its licence through every field and filter to this mark
+holds,use,Explain,Held rows and why,holds,holds,10,,Rows the gate held back from this dataset and the reasons
+note,use,Keep,Pin a note here,always,note,15,,"A note on this mark, kept in this browser"
+copy,use,Keep,Copy this value,valued,copy,10,,The value with its label
+ask,use,Keep,Copy a question for your AI,always,ask,12,,"A ready question with the dataset, field sources and this value, for any AI you use"
+puton,use,Use,Put on {slot},slotfits,puton,50,,Place this field on a shelf of the current view
+colour,use,Use,Colour by {f},dimfield&hascolour,colour,30,,Split the current view by this field
+fieldas,use,Use,Show {f} as…,always,fieldas,25,,Every view that uses this field
+describe,use,Explain,Describe {f},always,describe,35,,"Range, average, distinct values, top values, unit, source and whether it is synthetic"
+spread,use,Explain,Show how {f} spreads,measurefield,spread,25,,"Every row as a dot, one line per group"
+pick,use,Filter,Filter {f}…,dimfield,pick,40,,Tick the values to keep
+fnumbers,use,Explain,Show the numbers by {f},dimfield,fnumbers,15,,A table of the main measure by this field
+swap,use,View,Swap the axes,swappable,swap,20,,Columns become rows and rows become columns
+numbers,use,View,Show the numbers,always,numbers,20,,The table behind the current view
+coutliers,use,Compare,Light up the outliers,always,outliers,20,,Marks far from the rest
+clear,use,Filter,Clear filters,filters,clear,60,,Show every row again
+cunhl,use,Filter,Stop highlighting,lit,unhighlight,60,,Bring every mark back
+clearnotes,use,Keep,Clear the notes on this view,notes,clearnotes,15,,Take every pinned note off this view
+csv,use,Keep,Download the rows,always,csv,12,,The rows behind the current view as CSV
+fold,use,View,Give the view the whole screen,always,fold,10,,Fold the panel to a rail
+pct,use,Compare,Percent of the total,valued,pct,30,,"Every mark on screen as a share of the whole, with this one marked"
+rank,use,Compare,Rank among the rest,valued,rank,25,,"Where this mark stands, top to bottom, with its neighbours"
+running,use,Compare,Running total up to here,valued&ordered,running,10,,"Adds the marks up in order, left to right, and says where this one lands"
+diffprev,use,Compare,Difference from the one before,valued&ordered,diffprev,14,,This mark against the mark just before it in order
+movavg,use,Compare,Smooth it: moving average of 3,valued&ordered,movavg,8,,"Each mark averaged with its two neighbours, to see the trend under the noise"
+cluster,use,Compare,Sort the dots into 3 clusters,dots,cluster,12,,Groups the dots that sit together (k-means on what is on screen) and colours them
+explainchg,use,Explain,What moved {v} since the last {t}?,numtime&filt&nextdim,explainchg,18,,Splits the change into the parts one level down and ranks them by how much each moved it
+forecast,use,Explain,Forecast the next {t},numtime&filt,forecast,14,,"A straight-line forecast from every period so far, with how far off the line has been"
+top,use,Filter,Keep the top 10 marks,valued,top,14,,Keeps the ten biggest marks on this view
+bottom,use,Filter,Keep the bottom 10 marks,valued,bottom,6,,Keeps the ten smallest marks on this view
+refavg,use,View,Add an average line,valued&axis,refavg,16,,A line at the average of the marks on screen
+refmed,use,View,Add a median line,valued&axis,refmed,8,,A line at the middle value
+band,use,View,Shade the middle half,valued&axis,band,6,,Shades from the lower quarter to the upper quarter
+labels,use,View,Show value labels,valued,labels,12,,Writes each mark's value on it
+trend,use,View,Add a trend line,dots,trend,14,,"A straight line through the dots, with how well it fits"
+copyrow,use,Keep,Copy its rows as CSV,always,copyrow,5,,"The rows behind this mark, ready to paste"
+svg,use,Keep,Save the view as a picture,always,svg,4,,Downloads the view as an SVG picture
+topf,use,Filter,Top 10 {f} by the measure,dimfield&hasmeasure,topf,12,,Keeps the ten values of this field with the biggest total
+copyf,use,Keep,Copy what {f} means,always,copyf,5,,"The field's name, meaning, source and kind, ready to paste"
+clrshelf,both,Use,Take everything off {slot},shelffull,clrshelf,40,,Empties this shelf; required shelves refill with the next best field
+swapshelf,both,Use,Swap the axes,swappable,swap,25,,Columns and rows trade places
+ctrend,use,View,Add a trend line,dots,trend,12,,A straight line through the dots
+cavg,use,View,Add an average line,axis,refavg,12,,A line at the average of the marks
+clabels,use,View,Show value labels,always,labels,10,,Writes each value on its mark
+csortname,use,View,Sort by name,sortable&notname,sortname,10,,Orders the bars A to Z
+csortsmall,use,View,Sort smallest first,sortable&notsmall,sortsmall,8,,"Orders the bars by value, smallest first"
+csortbig,use,View,Sort biggest first,sortable&notbig,sortbig,14,,"Orders the bars by value, biggest first (the default)"
+cplay,use,View,Play through the {t}s,numtime,play,14,,Steps through every period
+cpct,use,Compare,Percent of the total for every mark,always,pct,10,,Every mark as a share of the whole
+crank,use,Compare,Rank every mark,always,rank,8,,Every mark from top to bottom
+ccluster,use,Compare,Sort the dots into 3 clusters,dots,cluster,10,,Groups dots that sit together
+csvg,use,Keep,Save the view as a picture,always,svg,5,,Downloads the view as an SVG picture
+clearov,use,View,Take off the added lines and labels,overlays,clearov,55,,"Removes reference lines, trend lines, labels and clusters"
+mode2,use,Suite,Edit the suite itself (E),always,mode,3,,"Switch to edit mode: rename, group, hide and give keys to the pieces of the suite"
+rename,edit,Arrange,Rename {f}…,always,rename,50,,"Your own name for it, in this browser; the source name stays in its lineage"
+folder,edit,Arrange,Put {f} in a folder…,always,folder,40,,Folders sit at the top of the Fields pane
+pinf,edit,Arrange,Pin {f} to the top,notpinned,pinf,30,,Keeps it first in the Fields pane
+unpinf,edit,Arrange,Unpin {f},pinned,unpinf,30,,
+hidef,edit,Arrange,Hide {f},nothidden,hidef,25,,Hidden from the Fields pane while you use the suite; still in the data
+showf,edit,Arrange,Show {f} again,hidden,showf,45,,
+keyf,edit,Keys,Give {f} a key…,always,keyf,35,,Press that key while using the suite and it lands on the view
+unkeyf,edit,Keys,Take {f}'s key away,haskey,unkeyf,30,,
+resetf,edit,Arrange,Undo my edits to {f},edited,resetf,20,,
+retitle,edit,Arrange,Rename this view's title…,always,retitle,40,,Your own question at the top of the view
+nubsc,edit,Arrange,What the nubs show…,always,nubsc,30,,Shape and colour are two clues; pick which shows the kind and which the origin
+keys,edit,Keys,Show my keys,anykey,keys,30,,Every key you gave a field
+unhideall,edit,Arrange,Show every hidden field,anyhidden,unhideall,30,,
+resetall,edit,Arrange,Undo every edit in this dataset,anyedit,resetall,10,,
+modeback,edit,Suite,Back to using the data (E),always,mode,45,,
+menuhide,edit,Arrange,Hide {m} from the menu,always,menuhide,40,,"The Reset item (Ctrl+0) always stays, as the anchor"
+menuleft,edit,Arrange,Move {m} left,always,menuleft,30,,
+menushow,edit,Arrange,Show every hidden menu again,menuhidden,menushow,30,,
+smoothmore,use,Tune,Smooth more (window {k+2}),always,fnvar,30,,The moving average reaches further: more marks on each side
+smoothless,use,Tune,Smooth less (window {k-2}),kbig,fnvar,22,,The moving average reaches less far
+clustmore,use,Tune,One more cluster ({k+1}),always,fnvar,30,,Splits the dots into one more group
+clustless,use,Tune,One fewer cluster ({k-1}),kbig,fnvar,22,,Merges the dots into one fewer group
+fnoff,use,Tune,Take off the {fn},always,fnoff,26,,Removes just this added line or grouping
+gkeys,edit,Group,Make {g} a keyboard (keys 1 to {n}),always,gkeys,45,,"Every field in the folder gets a number key, in order, like keys on a keyboard"
+gput,both,Group,Put all of {g} on the view,always,gput,28,,Each field in the folder goes to the shelf that takes it
+gtable,use,Group,Show {g} side by side as numbers,always,gtable,18,,A table with every field in the folder
+gungroup,edit,Group,Ungroup {g},always,gungroup,20,,The fields go back to their usual places

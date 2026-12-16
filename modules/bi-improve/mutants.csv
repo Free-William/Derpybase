@@ -10,19 +10,19 @@ improve.py,"    return bool(re.search(r""/\\s*(?:\\[|\\(|[A-Za-z_]\\w*\\s*\\()""
 improve.py,"                        shutil.copyfileobj(r, w, 1 << 20)",                        w.write(b''),"shutil.copyfileobj(r, w, 1 << 20)"
 improve.py,"        lay.set(""dim-ordering"", ""ordinal"")",        pass,"lay.set(""dim-ordering"", ""ordinal"")"
 improve.py,"            put(b.tableau_folder(w[""folder""]), item, front=True)",            pass,"put(b.tableau_folder(w[""folder""]), item, front=True)"
-improve.py,"            if r[""attr""] not in WRITABLE:\n                skipped",            if False:\n                skipped,"if r[""attr""] not in WRITABLE: skipped"
+../bi-blend/bi_review.py,"            if r[""attr""] not in writable:\n                skipped",            if False:\n                skipped,"if r[""attr""] not in writable: skipped"
 improve.py,and not UNITS.match(s[m.end():]),,and not UNITS.match(s[m.end():])
 improve.py,"if not rep[""changed""]:\n        return None, rep","if False:\n        return None, rep","if not rep[""changed""]: return None, rep"
 improve.py,"touched = touched or (r[""origin""] != ""tableau"" and (kind == ""drill"" or a in (""folder"", ""hidden"", ""position"")))",touched = True,"touched = touched or (r[""origin""] != ""tableau"" and (kind == "
 improve.py,"if o and o.get(""value_labels"") and not f[""value_labels""]:",if False:,"if o and o.get(""value_labels"") and not f[""value_labels""]:"
-improve.py,and KINDS.get(a) in kinds:,:,what the reviewers found: and KINDS.get(a) in kinds:
+../bi-blend/bi_review.py,and groups.get(a) in kinds:,:,what the reviewers found: and groups.get(a) in kinds:
 improve.py,"and byname[x][""remote""] and byname[x][""remote""] == byname[y][""remote""]]",],"what the reviewers found: and byname[x][""remote""] and byname[x][""remote""] == byname[y]"
 improve.py,"        if many[""folder""]:\n            continue",        pass,"what the reviewers found: if many[""folder""]: continue"
 improve.py,"    return tag.split(""}"")[-1].rsplit(""..."", 1)[-1]","    return tag.split(""}"")[-1]","what the reviewers found: return tag.split(""}"")[-1].rsplit(""..."", 1)[-1]"
 improve.py,"""graph"": """".join(_canon(g) for g in _all(ds, ""object-graph"")),","""graph"": _canon(ds.find(""object-graph"")),","what the reviewers found: ""graph"": """".join(_canon(g) for g in _all(ds, ""object-graph"")"
 improve.py,"    return ET.canonicalize(ET.tostring(el, encoding=""unicode""), strip_text=True) if el is not None else """"","    return ET.tostring(el, encoding=""unicode"") if el is not None else """"","what the reviewers found: return ET.canonicalize(ET.tostring(el, encoding=""unicode""), "
 improve.py,"        if labels and labels != f[""value_labels""]:",        if labels:,"what the reviewers found: if labels and labels != f[""value_labels""]:"
-improve.py,"            v, why = check_value(r[""attr""], v)\n            if why:",            why = None\n            if why:,"what the reviewers found: v, why = check_value(r[""attr""], v) if why:"
+../bi-blend/bi_review.py,"            v, why = check_value(r[""attr""], v)\n            if why:",            why = None\n            if why:,"what the reviewers found: v, why = check_value(r[""attr""], v) if why:"
 improve.py,"            v, why = check_value(a, v)\n            if why:",            why = None\n            if why:,"what the reviewers found: v, why = check_value(a, v) if why:"
 improve.py,"r.get(""agg"") not in (""Count"", ""CountD"")",True,"what the reviewers found: r.get(""agg"") not in (""Count"", ""CountD"")"
 improve.py,    for ds in _datasources(ET.fromstring(text)):,    for ds in _datasources(ET.fromstring(text))[:1]:,what the reviewers found: for ds in _datasources(ET.fromstring(text)):

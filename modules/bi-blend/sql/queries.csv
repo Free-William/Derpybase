@@ -1,0 +1,10 @@
+dialect,purpose,file,returns,why
+sqlite,relations,sqlite/relations.sql,"name, comment","Tables and views, system tables left out"
+sqlite,columns,sqlite/columns.sql,"tbl, col, native, nn, comment, pos","Every column in order; SQLite has no column comments"
+sqlite,constraints,sqlite/constraints.sql,"name, kind, tbl, ref_table, cols, ref_cols","Primary keys (kind p) and foreign keys (kind f), columns comma-joined in key order"
+postgres,relations,postgres/relations.sql,"name, comment","Tables, views, materialized views and partitioned tables in the schema"
+postgres,columns,postgres/columns.sql,"tbl, col, native, nn, comment, pos",Every live column in order with its comment
+postgres,constraints,postgres/constraints.sql,"name, kind, tbl, ref_table, cols, ref_cols","Primary and foreign keys, columns comma-joined in key order"
+duckdb,relations,duckdb/relations.sql,"name, comment","Tables and views in the schema, with DuckDB's own COMMENT ON"
+duckdb,columns,duckdb/columns.sql,"tbl, col, native, nn, comment, pos",Every column in order with its comment
+duckdb,constraints,duckdb/constraints.sql,"name, kind, tbl, ref_table, cols, ref_cols","Primary and foreign keys, columns comma-joined in key order"

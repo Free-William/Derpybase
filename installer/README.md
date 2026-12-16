@@ -22,9 +22,13 @@ It asks two questions (both have sensible defaults, so pressing Return all the w
 
 ![Derpy says hello, then members.csv is planned: one proposed meaning per column and nothing loads. The first approve is stopped because five meanings are still first drafts; the second loads the rows and offers Studio and exports.](../docs/images/derpy-home.gif)
 
+**What it leaves running: nothing, unless you say yes.** The install asks two questions, and both default to no. *Keep DERPYBase up to date by itself?* adds a check that runs every five minutes while you're signed in (Task Scheduler, launchd or cron, no administrator needed); every six hours it asks GitHub for the newest commit of the branch you installed from and, if there is one, updates in the background. *Let that check wake your AI helpers?* lets the same check wake the agent command lines it finds on this computer (Claude Code, Codex and the others in [`agent-apps.csv`](agent-apps.csv)) when there's news for them. Say no to both and no timer is added. Change your mind later with `derpy update --auto on|off` and `derpy agents --wake on|off`. For an install with nobody at the keyboard, `DERPY_AUTO_UPDATE=1` and `DERPY_WAKE=1` answer yes; `DERPY_NO_SCHEDULE=1` skips the timer whatever the answers. A copy installed before these questions keeps doing what it did until you reinstall or change it.
+
 ## Rather have your AI agent do it?
 
 Tell Codex (in the ChatGPT app), Antigravity or Claude: *"Read installer/FOR-AGENTS.md from github.com/Free-William/Derpybase and do what it says on this computer."* [That page](FOR-AGENTS.md) is the whole job: the install asks the agent nothing, starts Derpy Home in the background so the agent's shell comes straight back, and ends with three lines for it to tell you. Your agent app will ask you once before it runs the installer, because the installer writes outside the agent's folder. That's the one approval it needs.
+
+Not sure you want an install at all? *"Read GET-DERPY.md from github.com/Free-William/Derpybase and get Derpy for me"* turns the habits on in your chat first and lays out every option, smallest first ([`GET-DERPY.md`](../GET-DERPY.md)).
 
 Not sure which agent app, which folder or which mode? `derpy agents` says, for each one ([`agent-apps.csv`](agent-apps.csv)).
 

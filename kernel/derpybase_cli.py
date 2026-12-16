@@ -33,13 +33,30 @@ def _table(rows, header):
 
 
 def _read_csv(path):
-    with open(path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        missing = [c for c in COLUMNS[:5] if c not in (reader.fieldnames or [])]
-        if missing:
-            raise db.Refusal(["%s is missing column(s) %s" % (path, ", ".join(missing))])
-        return [{c: (r.get(c) or None) if c in ("value", "origin", "valid_from", "valid_to") else r[c] for c in COLUMNS}
-                for r in reader]
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            fields = reader.fieldnames or []
+            missing = [c for c in COLUMNS[:5] if c not in fields]
+            if missing:
+                raise db.Refusal(["%s is missing column(s) %s" % (path, ", ".join(missing))])
+            unknown = [c for c in fields if c not in COLUMNS]
+            if unknown:
+                raise db.Refusal(["%s has unknown column(s) %s" % (path, ", ".join(unknown))])
+            rows = []
+            for r in reader:
+                if None in r or any(r.get(c) is None for c in fields):
+                    raise db.Refusal(["%s line %d: malformed CSV row (expected %d columns)"
+                                      % (path, reader.line_num, len(fields))])
+                blank_req = [c for c in ("source_row", "entity", "attr", "source") if not r[c].strip()]
+                if blank_req:
+                    raise db.Refusal(["%s line %d: blank required column(s) %s"
+                                      % (path, reader.line_num, ", ".join(blank_req))])
+                rows.append({c: (r.get(c) or None) if c in ("value", "origin", "valid_from", "valid_to") else r[c]
+                             for c in COLUMNS})
+            return rows
+    except (csv.Error, UnicodeDecodeError) as e:
+        raise db.Refusal(["%s: malformed CSV (%s)" % (path, e)])
 
 
 def run(argv):
@@ -81,8 +98,10 @@ def run(argv):
             db.approve(conn, a.entity, a.by, a.decision, a.at, a.attr)
             print("approved %s%s under %s" % (a.entity, "." + a.attr if a.attr else "", a.decision))
         elif a.cmd == "show":
-            if a.at:
-                _table(db.believed(conn, a.at, a.valid_on),
+            if a.valid_on and not a.at:   # hostile hunt OPENAI-HH-01: a lone --valid-on was ignored and showed expired rows
+                raise db.Refusal(["--valid-on requires --at (the recorded time to read at)"])
+            if a.at:   # --approved holds at a recorded time too (hostile hunt GEMINI-HH-01; kernel believed())
+                _table(db.believed(conn, a.at, a.valid_on, require_approved=a.approved),
                        ("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"))
             else:
                 _table(db.values(conn, require_approved=a.approved), ("entity", "attr", "value", "approval", "origin"))

@@ -65,7 +65,9 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('letting go without a drop clears the lines', drag.after.lines === 0 && drag.after.ghosts === 0, drag.after);
   await setB({rows: [], vals: ['paid']});
   await p.evaluate(() => addToCanvas('pmpm'));
-  await p.waitForTimeout(150);
+  // the lines are drawn on the next animation frame: wait for them rather than a fixed 150 ms (a busy box drew them
+  // at 540-1037 ms, BEAST 12-15); on a timeout the check below reports what was there
+  await p.waitForFunction(() => PULL.on === 'pmpm' && document.querySelectorAll('#snappull .pl').length > 0 && document.querySelector('.snapghost[data-pull-add="month"]'), null, {timeout: 8000}).catch(() => null);
   const after = await p.evaluate(() => ({on: PULL.on, ghosts: [...document.querySelectorAll('.snapghost')].map(g => g.dataset.pullAdd), lines: document.querySelectorAll('#snappull .pl').length}));
   check('a piece added without a drag gets its lines for a moment', after.on === 'pmpm' && after.lines > 0 && after.ghosts.includes('month'), after);
   await p.click('.snapghost[data-pull-add="month"]');

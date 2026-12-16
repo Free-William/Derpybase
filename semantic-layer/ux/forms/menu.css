@@ -66,3 +66,37 @@
 .ctxmenu.fm-tiles button[role^="menuitem"]:is(:hover,:focus){border-color:var(--accent,#4b3fd1);transform:scale(1.05);box-shadow:0 6px 16px rgba(20,20,40,.2);outline:2px solid var(--accent,#4b3fd1);outline-offset:1px}
 .ctxmenu.fm-tiles.fm-in{animation:fm-drop .14s ease-out both}
 @media (prefers-reduced-motion:reduce){.ctxmenu.fm-tiles button{transition:none}}
+/* ---- pie: a weapon wheel. The disc is drawn (svg wedges); the buttons are the labels sitting in their wedges */
+.ctxmenu.fm-pie .fm-disc{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.ctxmenu.fm-pie .fm-disc .fm-rim{fill:color-mix(in srgb,var(--panel,#fff) 88%,#000);stroke:color-mix(in srgb,var(--accent,#4b3fd1) 70%,var(--ink,#16161c));stroke-width:2.5}
+.ctxmenu.fm-pie .fm-disc .fm-wedge{fill:var(--panel,#fff);stroke:color-mix(in srgb,var(--ink,#16161c) 30%,transparent);stroke-width:1;transition:fill .09s,transform .12s cubic-bezier(.2,.9,.3,1.3)}
+.ctxmenu.fm-pie .fm-disc .fm-wedge.on{fill:var(--accent,#4b3fd1);stroke:var(--panel,#fff);stroke-width:2;transform:scale(1.045)}
+.ctxmenu.fm-pie .fm-disc .fm-tick{fill:color-mix(in srgb,var(--ink,#16161c) 45%,transparent)}
+.ctxmenu.fm-pie .fm-disc .fm-tick.on{fill:var(--accent,#4b3fd1);r:4.5}
+.ctxmenu.fm-pie .fm-hub{width:84px;height:84px;min-height:0;border-radius:50%;padding:6px;z-index:3;border:2px solid var(--accent,#4b3fd1);background:var(--panel,#fff);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--accent,#4b3fd1) 18%,transparent),0 4px 14px rgba(0,0,0,.45)}
+.ctxmenu.fm-pie .fm-hubs{font-size:11.5px;max-width:74px;-webkit-line-clamp:3}
+.ctxmenu.fm-pie .fm-hubt{max-width:72px;font-size:9.5px}
+.ctxmenu.fm-pie button[data-fm-slot]{flex-direction:column;justify-content:center;gap:2px;white-space:normal;text-align:center;line-height:1.12;font-size:10.5px;max-height:64px;overflow:hidden;font-weight:600;background:transparent;border:0;box-shadow:none;border-radius:8px;padding:2px 3px;min-height:0;translate:-50% -50%;z-index:2}
+.ctxmenu.fm-pie button[data-fm-slot] .ic{font-size:17px;width:auto}
+.ctxmenu.fm-pie button[data-fm-slot] > span:not(.ic):not(.kb){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ctxmenu.fm-pie button[data-fm-slot]:focus{background:transparent;color:var(--f-on-accent,#fff);border:0;box-shadow:none;outline:0;scale:1.08}
+.ctxmenu.fm-pie button[data-fm-slot]:focus-visible{outline:2px dashed var(--f-on-accent,#fff);outline-offset:2px}
+.ctxmenu.fm-pie button[data-fm-slot][aria-disabled="true"]{background:transparent;border:0;opacity:.55}
+.ctxmenu.fm-pie button[data-fm-slot][aria-disabled="true"]:focus{background:transparent;color:var(--ink,#16161c)}
+.ctxmenu.fm-pie.fm-in .fm-disc{animation:fm-spin .2s cubic-bezier(.2,.9,.3,1.15) both}
+.ctxmenu.fm-pie.fm-in button[data-fm-slot]{animation:fm-fade .16s ease-out both;animation-delay:calc(60ms + var(--fm-i) * 10ms)}
+@keyframes fm-spin{from{opacity:0;transform:rotate(-40deg) scale(.55)}to{opacity:1;transform:none}}
+/* ---- arc: a fan of cards over the pointer; the card you point at rises out of the hand */
+.ctxmenu.fm-arc .fm-hub{top:calc(50% + 34px);width:auto;min-width:96px;max-width:240px;min-height:0;padding:5px 12px;border-radius:8px;z-index:4}
+.ctxmenu.fm-arc.fm-arcdown .fm-hub{top:calc(50% - 34px)}
+.ctxmenu.fm-arc .fm-hubs{max-width:220px;-webkit-line-clamp:2}
+.ctxmenu.fm-arc .fm-hubt{max-width:220px}
+.ctxmenu.fm-arc button[data-fm-slot]{width:var(--fm-menu-card-w,92px);height:var(--fm-menu-card-h,104px);flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;white-space:normal;text-align:left;font-size:11.5px;line-height:1.2;font-weight:600;border-radius:10px;padding:9px 8px;rotate:var(--fm-rot,0deg);transform-origin:50% 120%;translate:-50% -50%;background:var(--panel,#fff);border:2px solid color-mix(in srgb,var(--ink,#16161c) 70%,var(--panel,#fff));box-shadow:0 10px 22px rgba(0,0,0,.42),0 1px 0 rgba(0,0,0,.4);transition:translate .14s cubic-bezier(.2,.9,.3,1.3),rotate .14s,scale .14s,background .1s}
+.ctxmenu.fm-arc button[data-fm-slot]::after{content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--ink,#16161c) 18%,transparent);border-radius:7px;pointer-events:none}
+.ctxmenu.fm-arc button[data-fm-slot] .ic{font-size:20px;width:auto}
+.ctxmenu.fm-arc button[data-fm-slot] .tx,.ctxmenu.fm-arc button[data-fm-slot] > span:not(.ic):not(.kb){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ctxmenu.fm-arc button[data-fm-slot]:focus{translate:-50% calc(-50% - 22px);rotate:calc(var(--fm-rot,0deg) * .4);scale:1.1;z-index:5}
+.ctxmenu.fm-arc.fm-arcdown button[data-fm-slot]:focus{translate:-50% calc(-50% + 22px)}
+.ctxmenu.fm-arc.fm-in button[data-fm-slot]{animation:fm-deal .22s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--fm-i) * 22ms)}
+@keyframes fm-deal{from{left:50%;top:calc(50% + 120px);opacity:0;rotate:0deg;scale:.7}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ctxmenu.fm-pie .fm-disc .fm-wedge,.ctxmenu.fm-arc button[data-fm-slot]{transition:none}.ctxmenu.fm-pie .fm-disc .fm-wedge.on{transform:none}.ctxmenu.fm-arc button[data-fm-slot]:focus{translate:-50% -50%;rotate:var(--fm-rot,0deg);scale:1;outline:3px solid var(--accent,#4b3fd1);outline-offset:2px}}

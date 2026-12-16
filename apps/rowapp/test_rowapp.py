@@ -277,6 +277,86 @@ def depth():
         check("depth may only add fields" in str(e), "depth: a depth file can't change a field's meaning (unit USD -> EUR)")
 
 
+def blind_review():
+    """Blind review run 2 (2026-12-12): findings 6, 7, 8 and 13 in the row-app engine."""
+    import tempfile, shutil
+    pack = os.path.join(HERE, "packs", "work-tracking")
+    conn, data = rowapp.build(pack)
+    ents = rowapp.state(conn)[0]
+    issue = sorted(e for e in ents if ents[e].get("kind") == "issue")[0]
+    terms = {d["attr"]: d for d in data["dictionary"]}
+    target = next(a.strip() for a in terms["status"]["allowed"].split("|") if a.strip() != ents[issue]["status"])
+    rules = [{"attr": "status", "from": "(new)", "to": "*", "requires": "", "mode": "", "message": ""},
+             {"attr": "status", "from": "*", "to": target, "requires": "count_out('evidence') > 0", "mode": "", "message": ""}]
+    def staged(origin):
+        at = "2099-01-01T00:00Z"
+        return [dict(source_row="s1", entity="edge:t1", attr="from", value=issue, source="ai", origin=origin, valid_from=None, learned_at=at),
+                dict(source_row="s2", entity="edge:t1", attr="kind", value="evidence", source="ai", origin=origin, valid_from=None, learned_at=at),
+                dict(source_row="s3", entity="edge:t1", attr="to", value="doc:x", source="ai", origin=origin, valid_from=None, learned_at=at),
+                dict(source_row="s4", entity=issue, attr="status", value=target, source="crm", origin="observed", valid_from=None, learned_at=at)]
+    _keep, held = rowapp.transition_gate(conn, staged("inferred"), rules, "2099-01-01", terms)
+    check(any(r["source_row"] == "s4" for r, _w in held), "run 2.7: a proposed (inferred) link can't satisfy a rule in its own batch")
+    _keep, held = rowapp.transition_gate(conn, staged("observed"), rules, "2099-01-01", terms)
+    check(not any(r["source_row"] == "s4" for r, _w in held), "run 2.7, positive control: an approved link in the batch does")
+    tmp = tempfile.mkdtemp()
+    shutil.copytree(pack, os.path.join(tmp, "p"))
+    with open(os.path.join(tmp, "p", "docs.csv"), "w", encoding="utf-8") as fh:
+        fh.write("doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text\n"
+                 "d,D,issue,top,,h1,,,,,{title}\nd,D,issue,top,top,p,,,,,again\n")
+    try:
+        rowapp.build(os.path.join(tmp, "p"))
+        check(False, "run 2.6: a cycle in docs.csv is refused")
+    except SystemExit as e:
+        check("under itself" in str(e) or "under" in str(e), "run 2.6: a cycle in docs.csv is refused, not recursed forever")
+    with open(os.path.join(tmp, "p", "docs.csv"), "w", encoding="utf-8") as fh:
+        fh.write("doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text\n"
+                 "d,D,issue,top,,img src=x onerror=alert(1),,,,,{title}\n")
+    try:
+        rowapp.build(os.path.join(tmp, "p"))
+        check(False, "run 2.13: a docs.csv block that isn't a known tag is refused")
+    except SystemExit as e:
+        check("block" in str(e), "run 2.13: a docs.csv block that isn't a known tag is refused")
+    shell = open(os.path.join(HERE, "shell.html"), encoding="utf-8").read()
+    check("rows:PENDING" in shell and "},'*')" not in shell.split("rowapp-save", 1)[1][:400],
+          "run 2.13: the page posts saved rows to its host's origin, not to '*'")
+
+
+def hostile_hunt():
+    """Hostile hunt (P37, 2026-12-13): GEMINI-HH-08 and BEAST-DEC13-01, each reproduced by a second model family."""
+    k = rowapp.k
+    def store():
+        c = k.connect()
+        k.stage(c, "d", [dict(source_row="t1", entity="term:name", attr="meaning", value="a name", source="s", origin="supplied"),
+                         dict(source_row="t2", entity="term:name", attr="type", value="text", source="s", origin="supplied")])
+        k.admit(c, "d", "2026-01-01T00:00Z")
+        k.stage(c, "b1", [dict(source_row="1", entity="acct:1", attr="name", value="Oak", source="crm", origin="observed")])
+        k.admit(c, "b1", "2026-01-02T00:00Z")
+        k.stage(c, "b2", [dict(source_row="1", entity="acct:1", attr="name", value="Pine", source="ai", origin="inferred")])
+        k.admit(c, "b2", "2026-01-03T00:00Z")
+        return c
+    name = lambda c, **kw: rowapp.state(c, approved=True, **kw)[0].get("acct:1", {}).get("name")
+    c = store()
+    check(name(c) == "Oak" and name(c, at="2026-01-03T00:00Z") == "Oak",
+          "GEMINI-HH-08: approved=True holds at a past time too: Oak while Pine waits, now and on day 3")
+    k.reject(c, "acct:1", "owner", "D-R", "2026-01-04T00:00Z")
+    check(name(c) == "Oak" and [r[2] for r in k.values(c, True)] == ["Oak"],
+          "BEAST-DEC13-01: rejecting Pine keeps Oak in the approved Rowapp view, as in the kernel")
+    check(name(c, at="2026-01-03T00:00Z") == "Oak" and name(c, at="2026-01-02T00:00:30Z") == "Oak",
+          "BEAST-DEC13-01: day 3 still reads Oak after the rejection (and a seconds time reads its minute)")
+    c = store()
+    k.approve(c, "acct:1", "owner", "D-A", "2026-01-04T00:00Z")
+    check(name(c) == "Pine" and name(c, at="2026-01-03T00:00Z") == "Oak",
+          "BEAST-DEC13-01, control: approving Pine shows Pine now and Oak on day 3")
+    check(rowapp.state(c, at="2026-01-03T00:00Z")[0]["acct:1"]["name"] == "Pine",
+          "control: without approved=True, day 3 shows the waiting proposal")
+
+
+hostile_hunt()
+
+
+blind_review()
+
+
 depth()
 
 extensions()

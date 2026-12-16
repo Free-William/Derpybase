@@ -188,6 +188,7 @@
   function binop(op, a, b) {
     if (op === 'AND') return truthy(a) && truthy(b);
     if (op === 'OR') return truthy(a) || truthy(b);
+    if (op === '=' || op === '!=') { if (a === '') a = null; if (b === '') b = null; }   /* an empty text and a missing value are the same thing in the data */
     if (a == null || b == null) return op === '=' ? a == null && b == null : op === '!=' ? !(a == null && b == null) : null;
     if (op === '=') return eq(a, b); if (op === '!=') return !eq(a, b);
     if (op === '+' && (typeof a === 'string' && isNaN(+a) || typeof b === 'string' && isNaN(+b))) return String(a) + String(b);
@@ -530,7 +531,7 @@
       var mi = F.mini(S.fieldOf('_calcprev', id)); pv.appendChild(mi); h('small', 'stip', mi.dataset.tip, pv);
       var e = enc(), by = e.x && fld(e.x).kind !== 'measure' ? e.x : e.color && e.color !== '-' ? e.color : (dims()[0] || {}).field;
       if (by) {
-        var g = {}; x2.rows.forEach(function (r) { (g[r[by]] = g[r[by]] || []).push(r); }), ks = Object.keys(g).slice(0, 6), fm = S.hooks.fmtOf(d, '') || S.fmt;
+        var g = {}, fm = S.fmt; x2.rows.forEach(function (r) { (g[r[by]] = g[r[by]] || []).push(r); }); var ks = Object.keys(g).slice(0, 6);
         var tb = h('table', 'dtable', null, pv), tr = h('tr', null, null, tb); h('th', null, lbl(by), tr); h('th', null, a ? 'Per mark' : 'First row', tr);
         ks.forEach(function (kk) { var r2 = h('tr', null, null, tb), v = a ? ev(res.ast, null, x2, g[kk]) : ev(res.ast, g[kk][0], x2); h('td', null, kk, r2); h('td', 'n', v == null ? '(none)' : typeof v === 'number' ? fm(v) : String(v), r2); });
       }
@@ -599,8 +600,8 @@
       ['Tick only the matches', function () { box.querySelectorAll('input').forEach(function (i) { i.checked = !i.parentNode.hidden; }); }], ['Untick all', function () { box.querySelectorAll('input').forEach(function (i) { i.checked = false; }); }]]);
     cc.box = box; cc.q = q; return cc;
   }
-  function refsTo(f) { var re = new RegExp('\\[(' + esc(f) + '|' + esc(fld(f).label) + ')\\]', 'i'); return re; }
-  function esc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function refsTo(f) { var re = new RegExp('\\[(' + reEsc(f) + '|' + reEsc(fld(f).label) + ')\\]', 'i'); return re; }
+  function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function usesOf(f) {
     var out = [], re = refsTo(f), L = LAST[dsId()];
     (L ? L.X.nodes : []).forEach(function (n) { if (n.deps.indexOf(f) >= 0) out.push([n.type === 'calc' ? 'Calculation' : n.type === 'set' ? 'Set' : n.type === 'bin' ? 'Bins' : 'Group', n.label, n.id]); });
@@ -611,7 +612,7 @@
     return out;
   }
   function replaceRefs(from, to) {
-    var re = new RegExp('\\[(' + esc(from) + '|' + esc(fld(from).label) + ')\\]', 'gi'), n = 0, tl = '[' + fld(to).label + ']', d = dsId();
+    var re = new RegExp('\\[(' + reEsc(from) + '|' + reEsc(fld(from).label) + ')\\]', 'gi'), n = 0, tl = '[' + fld(to).label + ']', d = dsId();
     model('calcs').forEach(function (r) { var e = r.expr.replace(re, tl); if (e !== r.expr) { put('calcs', [Object.assign({}, r, { expr: e })]); n++; } });
     model('model_filters').forEach(function (r) { var e = r.expr.replace(re, tl); if (e !== r.expr) { put('model_filters', [Object.assign({}, r, { expr: e })]); n++; } });
     model('sets').forEach(function (r) { var o = Object.assign({}, r, { field: r.field === from ? to : r.field, by: r.by === from ? to : r.by, condition: (r.condition || '').replace(re, tl) }); if (JSON.stringify(o) !== JSON.stringify(r)) { put('sets', [o]); n++; } });
@@ -900,5 +901,5 @@
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
   window.SUITE_SEM = { prepare: prepare, attach: attach, cands: cands, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
-    st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()]; } };
+    st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

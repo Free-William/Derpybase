@@ -61,7 +61,8 @@ def export(cut, kinds, out, aggs):
     dic = {(x["table"], x["field"]): x for x in rd(os.path.join(d, "semantic", "dictionary.csv"))}
     rels = rd(os.path.join(d, "semantic", "relationships.csv"))
     man = rd(os.path.join(d, "raw", "MANIFEST.csv"))
-    holds = rd(os.path.join(d, "holds.csv")) if os.path.exists(os.path.join(d, "holds.csv")) else []
+    hp = os.path.join(FROM[cut["set"]], "holds.csv") if cut["set"] in FROM else os.path.join(d, "holds.csv")
+    holds = rd(hp) if os.path.exists(hp) else []
     tables = {}
 
     def table(t):

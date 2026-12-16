@@ -122,6 +122,15 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(r.stored === 'SUM([GDP (whole country)]) / 1000' && r.shown === 'SUM([Economy size]) / 1000' && r.fieldOk, 'R7-03c a saved formula keeps the model label underneath (' + r.stored + ') and reads with the new name (' + r.shown + ')');
     await p.evaluate(() => { const C = SUITE_FIELDS.custom(); delete C.names.gdp_total; SUITE_FIELDS.save(C); SUITE_SEM.model('calcs').filter(c => c.label === 'Economy in thousands').forEach(c => SUITE_SEM.drop('calcs', c.id)); SUITE_APP.paint(); });
   }
+
+  // ---- R7-04: the tree list exports the rows the screen shows (two columns when 18 px rows don't fit one) and says "+N more" visibly
+  await go('?ds=mammal-tree&viz=tree');
+  { const r = await p.evaluate(() => { const v = [...document.querySelectorAll('#view .mk')].map(n => n.__info.say.split(':')[0]), vm = (document.querySelector('#view .tmore') || {}).textContent || '';
+      const svg = SUITE_DASHPLUS.sheets()[0].svg, e = [...svg.querySelectorAll('.mk')].map(n => n.__info ? n.__info.say.split(':')[0] : ''), em = (svg.querySelector('.tmore') || {}).textContent || '';
+      const vb = svg.viewBox.baseVal, t = svg.querySelector('.tmore'), bb = t && t.getBBox(); return { v: v.length, e: e.length, same: v.join() === e.join(), vm, em, inside: bb && bb.y + bb.height <= vb.y + vb.height && bb.x >= vb.x }; });
+    ok(r.v === 40 && r.e === r.v && r.same, 'R7-04a the exported tree holds the same ' + r.e + ' rows as the screen (' + r.v + ')');
+    ok(/^\+[\d,]+ more not shown/.test(r.vm) && r.em === r.vm && r.inside, 'R7-04b the rows left out are said on screen and in the export: “' + r.em + '”');
+  }
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

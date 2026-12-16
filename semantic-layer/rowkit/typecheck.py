@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Every type that changes on a round trip through two maps, and every pair of maps whose composition disagrees with
+a direct map between the same systems. Known ones are rows in typemap_losses.csv (accepted or open, with why); a new
+one makes this exit 1.   python typecheck.py [--all]"""
+import csv
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def read(name):
+    with open(os.path.join(HERE, name), encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def findings():
+    idx = {r["map"]: r for r in read("typemap_index.csv")}
+    M = {}
+    for r in read("typemaps.csv"):
+        M.setdefault(r["map"], {})[r["from_type"]] = r["to_type"]
+    out = []
+    for a in M:
+        for b in M:
+            A, B = idx[a], idx[b]
+            if A["to_system"] != B["from_system"] or a == b:
+                continue
+            if A["from_system"] == B["to_system"]:
+                for k, v in M[a].items():
+                    if v in M[b] and M[b][v] != k:
+                        out.append(("round_trip", a, b, k, M[b][v]))
+            for c in M:
+                C = idx[c]
+                if c in (a, b) or C["from_system"] != A["from_system"] or C["to_system"] != B["to_system"]:
+                    continue
+                for k, v in M[a].items():
+                    if v in M[b] and k in M[c] and M[b][v] != M[c][k]:
+                        out.append(("disagree", a + "+" + b, c, k, M[b][v]))
+    return out
+
+
+def main(argv):
+    known = {(r["kind"], r["first"], r["second"], r["type"], r["becomes"]): r for r in read("typemap_losses.csv")}
+    new = 0
+    for f in findings():
+        r = known.get(f)
+        if r is None:
+            new += 1
+            print("NEW  %s %s then %s: %s -> %s" % f)
+        elif "--all" in argv:
+            print("%-9s%s %s then %s: %s -> %s (%s)" % ((r["status"],) + f + (r["why"],)))
+    return 1 if new else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

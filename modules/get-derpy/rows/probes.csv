@@ -1,0 +1,7 @@
+id,finds,windows,mac,linux,read_it_as
+P1,memory (GB),"powershell -NoProfile -Command ""[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)""",sysctl -n hw.memsize,grep MemTotal /proc/meminfo,"Mac prints bytes, Linux prints kB; round to GB and find the row in hardware.csv."
+P2,graphics card,"powershell -NoProfile -Command ""(Get-CimInstance Win32_VideoController).Name""",system_profiler SPDisplaysDataType,lspci,"An NVIDIA card with 8 GB or more, or any Apple silicon Mac, runs local models faster; memory still picks the row."
+P3,free disk (GB),"powershell -NoProfile -Command ""[math]::Round((Get-PSDrive C).Free/1GB)""",df -g ~,df -BG ~,"Personal DERPYBase needs a few hundred MB; a local model needs its own size again."
+P4,DERPYBase already here,derpy doctor,derpy doctor,derpy doctor,"Prints all good when it's installed; then skip O5 and offer what builds on it."
+P5,Ollama already here,ollama list,ollama list,ollama list,"Lists the models they already have; prefer one of those over a new download."
+P6,virtualisation for Derpy in a box,wsl --status,which qemu-system-aarch64 qemu-system-x86_64,"grep -cE 'vmx|svm' /proc/cpuinfo","WSL or QEMU present, or a CPU flag count above zero, means O9 can run; otherwise it needs a one-time setup step."

@@ -50,4 +50,4 @@ The patterns are a tripwire, not a grade: a fail pattern beats a pass pattern, a
 
 ## Status
 
-First pass. 26 tests and 20/20 deliberate breaks (`python mutate.py`) caught in a cloud container. The probes are written but haven't been run against any agent yet; the first run is a box job.
+First pass. 30 tests and 21/21 deliberate breaks (`python mutate.py`) caught in a cloud container. The probes are written but haven't been run against any agent yet; the first run is a box job.

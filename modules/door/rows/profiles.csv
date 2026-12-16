@@ -1,0 +1,3 @@
+profile,label,door_installed,enabled_at_install,who_enables,who_authorizes,with_no_grant
+personal,"Personal or team PC (DERPY, BEAST)",yes,yes,"the owner, at install or later (they can leave it off)","the owner, once per job or as a standing pass within named limits","keep working in the container; offer a preview or a handoff"
+client,Client installation,no,no,"a client administrator adds the door component and writes its limits","the local operator, per job, inside the administrator's limits","keep working in the container; offer a preview, an organized export or a handoff. A file opened in Studio gives no desktop access."

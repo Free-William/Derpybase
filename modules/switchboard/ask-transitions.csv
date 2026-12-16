@@ -1,0 +1,9 @@
+from,event,to,next_attempt,needs_ref
+,wait,awaiting-source,1,no
+,ready,staged,1,no
+awaiting-source,ready,staged,0,no
+staged,wait,awaiting-source,0,no
+staged,claim,claimed,0,no
+claimed,finish,done,0,yes
+claimed,fail,failed,0,yes
+failed,retry,awaiting-source,1,no

@@ -1,0 +1,7 @@
+id,label,icon,to,menu,command,cue,words,about
+earlier,Move earlier,↑,-1,1,1,tick,move earlier left before up reorder order arrange,"One place earlier in the dashboard (left, or up at the start of a row)"
+later,Move later,↓,+1,1,1,tick,move later right after down reorder order arrange,"One place later in the dashboard (right, or down at the end of a row)"
+up,Move up a row,⇡,-row,0,0,tick,move up row above,"Straight up into the row above (keyboard while carrying: the grid's own columns)"
+down,Move down a row,⇣,+row,0,0,tick,move down row below,"Straight down into the row below (keyboard while carrying)"
+top,Move to the top,⤒,first,1,1,snap,move top first start front lead,"First on the dashboard, and first in Present and every export"
+end,Move to the end,⤓,last,1,1,snap,move end last bottom back,"Last on the dashboard, and last in Present and every export"

@@ -86,6 +86,8 @@ class ArchitectureBridge(unittest.TestCase):
         try:
             for name in ("architecture_bridge.py", "architecture_app.html", "pipeline.json", "studio.html", "app.html"):
                 shutil.copy(os.path.join(HERE, name), tmp)
+            os.mkdir(os.path.join(tmp, "pagekit"))
+            shutil.copy(os.path.join(HERE, "pagekit", "pagekit.py"), os.path.join(tmp, "pagekit"))
             subprocess.run([sys.executable, "architecture_bridge.py"], cwd=tmp, check=True, capture_output=True)
             with open(os.path.join(tmp, "architecture.html"), encoding="utf-8") as a, \
                     open(os.path.join(HERE, "architecture.html"), encoding="utf-8") as b:

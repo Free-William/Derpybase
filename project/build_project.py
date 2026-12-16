@@ -794,6 +794,18 @@ def check_references(state):
     return bad
 
 
+def _appears(v, text):
+    """Whether withheld text v shows up in an output. Long text (24+ characters) matches anywhere; shorter text from
+    8 characters that is prose (has a space) matches as whole words, so a short withheld note ("fire the vendor") is caught too without flagging
+    every common word (blind review run 2, finding 14: text under 24 characters was never checked)."""
+    forms = {v, json.dumps(v)[1:-1], json.dumps(v)[1:-1].replace("<", "\\u003c")}
+    if len(v) >= 24:
+        return any(f in text for f in forms)
+    if len(v) < 8 or not re.search(r"\s", v.strip()):
+        return False   # a short single token is a pointer (a file name, an id), not withheld prose
+    return any(re.search(r"(?<![\w-])" + re.escape(f) + r"(?![\w-])", text) for f in forms)
+
+
 def check_leaks(state, outs, readers, audiences):
     """No withheld row's text may appear in an output whose audience it is withheld from."""
     leaks = []
@@ -804,8 +816,7 @@ def check_leaks(state, outs, readers, audiences):
             if ok:
                 continue
             for attr, v in attrs.items():
-                if attr in ("says", "note", "title", "reason", "sha256", "what", "msg", "scope") and v and len(v) >= 24 and (
-                        v in text or json.dumps(v)[1:-1] in text or json.dumps(v)[1:-1].replace("<", "\\u003c") in text):
+                if attr in ("says", "note", "title", "reason", "sha256", "what", "msg", "scope") and v and _appears(v, text):
                     leaks.append("%s carries %s.%s, withheld from %s by %s" % (path, eid, attr, audiences[path], rule or "absence"))
     return leaks
 

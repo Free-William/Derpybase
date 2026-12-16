@@ -1,0 +1,3 @@
+scope,key,kind,value,source
+business/food pantry/food safety,warmest allowed,number,5,invented for the test (degrees)
+business/food pantry/food safety,days needed,number,2,invented for the test: a family needs two days to use it

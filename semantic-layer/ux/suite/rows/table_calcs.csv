@@ -1,0 +1,8 @@
+id,label,short,suffix,about
+none,None (raw value),,,Show raw aggregated measure
+pct_total,Percent of Total,% of total,%,Each mark as a percentage of all marks on screen
+running_sum,Running Total,Running Σ,,Cumulative sum in view order
+rank,Rank (1 = highest),Rank,,Dense descending rank of each mark
+diff_prev,Difference from Previous,Δ prev,,Change compared to the previous mark in order
+pct_diff,Percent Difference,% Δ prev,%,Percent change compared to the previous mark
+moving_avg,Moving Average (window 3),MA(3),,Three-point centered moving average

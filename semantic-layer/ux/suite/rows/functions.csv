@@ -1,0 +1,28 @@
+name,category,syntax,example,about
+SUM,Aggregate,SUM([field]),SUM([population]),Sum of values in current grain or LOD
+AVG,Aggregate,AVG([field]),AVG([life_expectancy]),Arithmetic mean of values
+MIN,Aggregate,MIN([field]),MIN([avg_grade]),Minimum value
+MAX,Aggregate,MAX([field]),MAX([avg_grade]),Maximum value
+MEDIAN,Aggregate,MEDIAN([field]),MEDIAN([gdp_per_person]),Middle value
+COUNT,Aggregate,COUNT([field]),COUNT([country]),Count of non-empty rows
+COUNTD,Aggregate,COUNTD([field]),COUNTD([country]),Count of distinct values
+FIXED,LOD,"{FIXED [dim] : AGG([expr])}","{FIXED [region] : AVG([life_expectancy])}",Compute at fixed dimension grain ignoring view filters/grain
+INCLUDE,LOD,"{INCLUDE [dim] : AGG([expr])}","{INCLUDE [country] : AVG([gdp_per_person])}",Compute at view grain plus additional dimension
+EXCLUDE,LOD,"{EXCLUDE [dim] : AGG([expr])}","{EXCLUDE [country] : AVG([life_expectancy])}",Compute at coarser grain excluding a dimension
+IN,BO Context,"AGG([expr]) IN ([dim])","AVG([life_expectancy]) IN ([region])",Business Objects explicit calculation context
+FORALL,BO Context,"AGG([expr]) FORALL ([dim])","SUM([population]) FORALL ([country])",Business Objects remove dimension from context
+FOREACH,BO Context,"AGG([expr]) FOREACH ([dim])","AVG([avg_grade]) FOREACH ([subject])",Business Objects add dimension to context
+IF,Logic,"IF(cond, then_val, else_val)","IF([life_expectancy] >= 75, 'High', 'Other')",Conditional branch returning then_val when true else else_val
+ABS,Math,ABS(x),ABS([avg_grade] - 80),Absolute value
+ROUND,Math,"ROUND(x, digits)","ROUND([life_expectancy], 1)",Round to N decimal places
+LOG,Math,LOG(x),LOG([gdp_per_person]),Base-10 logarithm
+SQRT,Math,SQRT(x),SQRT([population]),Square root
+COALESCE,Logic,"COALESCE(a, b)","COALESCE([gdp_per_person], 0)",First non-null value
+UPPER,Text,UPPER([field]),UPPER([region]),Convert text to uppercase
+LOWER,Text,LOWER([field]),LOWER([region]),Convert text to lowercase
+LEFT,Text,"LEFT([field], n)","LEFT([country], 3)",First n characters of text
+RIGHT,Text,"RIGHT([field], n)","RIGHT([country], 3)",Last n characters of text
+CONCAT,Text,"CONCAT(a, b, ...)","CONCAT([region], ' - ', [country])",Join strings together
+RANK,Table,RANK([measure]),RANK([life_expectancy]),Rank rows descending by measure
+RUNNING_SUM,Table,RUNNING_SUM([measure]),RUNNING_SUM([quads]),Cumulative sum along view order
+PCT_OF_TOTAL,Table,PCT_OF_TOTAL([measure]),PCT_OF_TOTAL([population]),Share of total (0 to 100%)

@@ -1,0 +1,212 @@
+{
+  "runAt": "2026-12-16T10:49:57.513Z",
+  "pass": 41,
+  "total": 41,
+  "results": {
+    "SL01": {
+      "pass": true,
+      "detail": "3 tables, 3 joins in universe; merged universe rendered (true)",
+      "errors": []
+    },
+    "SL02": {
+      "pass": true,
+      "detail": "edited to 1-n (true), auto-detected n-n from rows (true)",
+      "errors": []
+    },
+    "SL03": {
+      "pass": true,
+      "detail": "7 semantic folders, collapse reduced visible chips 10->8, kind toggle=true",
+      "errors": []
+    },
+    "SL04": {
+      "pass": true,
+      "detail": "dims=3, meas=5, detail(ATTR)=2, type-change=true",
+      "errors": []
+    },
+    "SL05": {
+      "pass": true,
+      "detail": "created hierarchy=true, +/- shelf drill=true/true",
+      "errors": []
+    },
+    "SL06": {
+      "pass": true,
+      "detail": "validated=\"✓ Valid formula · preview row 1: 105 (measure)\", chip=true, computed=true",
+      "errors": []
+    },
+    "SL07": {
+      "pass": true,
+      "detail": "Tableau FIXED LOD and BO IN() context match exact regional mean (true)",
+      "errors": []
+    },
+    "SL08": {
+      "pass": true,
+      "detail": "trap warning=\"⚠ 4 join trap(s) detected: LOOP, CHASM, CHASM, CHASM\", chasm-safe totals=true",
+      "errors": []
+    },
+    "SL09": {
+      "pass": true,
+      "detail": "median agg + currency2 format rendered on axis (true)",
+      "errors": []
+    },
+    "SL10": {
+      "pass": true,
+      "detail": "chip metadata: \"Expected years of life at birth · from lex\"",
+      "errors": []
+    },
+    "SL11": {
+      "pass": true,
+      "detail": "alias \"EU Region\" displayed while raw value preserved (true)",
+      "errors": []
+    },
+    "SL12": {
+      "pass": true,
+      "detail": "grouped 4 regions into 2 bars (\"Western\", \"Other Regions\") (true)",
+      "errors": []
+    },
+    "SL13": {
+      "pass": true,
+      "detail": "In/Out set & INTERSECT combined set resolve strictly to Asia (true)",
+      "errors": []
+    },
+    "SL14": {
+      "pass": true,
+      "detail": "life_expectancy bins of size 10 rendered 12 histogram bars",
+      "errors": []
+    },
+    "SL15": {
+      "pass": true,
+      "detail": "parameter slider moved 70->80 changed Above-Target rows 1046->119",
+      "errors": []
+    },
+    "SL16": {
+      "pass": true,
+      "detail": "predefined filter High income narrowed 194->69 rows (all >=20k: true)",
+      "errors": []
+    },
+    "SL17": {
+      "pass": true,
+      "detail": "LOV showed all 195 countries (>60), search \"Jap\"->1, wildcard \"Can\" filtered=true",
+      "errors": []
+    },
+    "SL18": {
+      "pass": true,
+      "detail": "4 regions -> RLS Americas only + restricted babies_per_woman hidden (true)",
+      "errors": []
+    },
+    "SL19": {
+      "pass": true,
+      "detail": "Replace References updated shelf & calc formula without breaking view (true)",
+      "errors": []
+    },
+    "SL20": {
+      "pass": true,
+      "detail": "blended co2-map.co2 into world via country=name (true)",
+      "errors": []
+    },
+    "OS01": {
+      "pass": true,
+      "detail": "field search \"life\" narrowed 10 -> 1 chip",
+      "errors": []
+    },
+    "OS02": {
+      "pass": true,
+      "detail": "Ctrl-selected 2 fields, acted together (true)",
+      "errors": []
+    },
+    "OS03": {
+      "pass": true,
+      "detail": "Ctrl-selected 2 bars -> Keep Only left 2; marquee drag selected 191 scatter dots",
+      "errors": []
+    },
+    "OS04": {
+      "pass": true,
+      "detail": "Query Panel ran with filter region=Europe and scope=2 (true)",
+      "errors": []
+    },
+    "OS05": {
+      "pass": true,
+      "detail": "Show Me highlighted scatter for 2 measures and built exact view (true)",
+      "errors": []
+    },
+    "OS06": {
+      "pass": true,
+      "detail": "dragged 2 selected fields at once onto stage -> scatter (true)",
+      "errors": []
+    },
+    "OS07": {
+      "pass": true,
+      "detail": "keyboard chip nav=true, mark ArrowRight=\"Asia, 2020s: 4.6B\"->\"Africa, 2020s: 1.4B\", F->search=true",
+      "errors": []
+    },
+    "VW01": {
+      "pass": true,
+      "detail": "drag to Filters shelf opened 4-tab dialog, condition pill added, bars narrowed (true)",
+      "errors": []
+    },
+    "VW02": {
+      "pass": true,
+      "detail": "quick filter control on stage filtered to Europe (true)",
+      "errors": []
+    },
+    "VW03": {
+      "pass": true,
+      "detail": "Pages shelf + scrubber stepped 2020 -> 1960",
+      "errors": []
+    },
+    "VW04": {
+      "pass": true,
+      "detail": "in-place Percent of Total table calc sums to 100% with Δ badge (true)",
+      "errors": []
+    },
+    "VW05": {
+      "pass": true,
+      "detail": "average line + trend line + 3 clusters rendered on view (true)",
+      "errors": []
+    },
+    "VW06": {
+      "pass": true,
+      "detail": "sort by population -> Asia; sort by life_expectancy -> Europe",
+      "errors": []
+    },
+    "VW07": {
+      "pass": true,
+      "detail": "custom currency format, Y title \"GDP ($)\", and Okabe-Ito palette applied (true)",
+      "errors": []
+    },
+    "VW08": {
+      "pass": true,
+      "detail": "custom tooltip rendered: \"CUSTOM-TIP Asia, 2020s | 4.6B | 1 of 4\"",
+      "errors": []
+    },
+    "VW09": {
+      "pass": true,
+      "detail": "2 sheets, 2 dashboard tiles, cross-filter badge=true (tile 2 marks 4->1)",
+      "errors": []
+    },
+    "VW10": {
+      "pass": true,
+      "detail": "drill breadcrumb appeared (true) and clicking All returned to root (true)",
+      "errors": []
+    },
+    "VW11": {
+      "pass": true,
+      "detail": "Top 2 countries per region across all 4 regions (true)",
+      "errors": []
+    },
+    "VW12": {
+      "pass": true,
+      "detail": "table rendered 4 section breaks, 4 subtotals, 1 grand total",
+      "errors": []
+    },
+    "VW13": {
+      "pass": true,
+      "detail": "saved workbook + share URL reopened 2 sheets cleanly",
+      "errors": []
+    },
+    "VW14": {
+      "pass": true,
+      "detail": "sizes={\"csv\":12964,\"svg\":1761,\"png\":33543,\"pdf\":30103,\"pptx\":37151}, valid PDF & PPTX magic=true",
+      "errors": []
+    }
+  }
+}

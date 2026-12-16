@@ -1,0 +1,13 @@
+id,dataset,label,expr,about
+pf_world_high_inc,world,High income ($20k+),[gdp_per_person] >= 20000,Countries with GDP per person at least $20,000
+pf_world_modern,world,2000 and later,[year] >= 2000,Observations from year 2000 onward
+pf_world_long_life,world,Longevity 75+ yrs,[life_expectancy] >= 75,Country-years with life expectancy 75 years or higher
+pf_school_honors,school,Honors grades (85+),[avg_grade] >= 85,Rows with average grade 85 or higher
+pf_school_fall,school,Fall term only,[term] = 'Fall',Grading periods 1 to 3
+pf_school_high_att,school,Attendance 95%+,[attendance_pct] >= 95,High attendance records
+pf_energy_renew,energy,Renewables only,[source_kind] = 'Renewable',Renewable energy sources only
+pf_co2_major,co2-map,Major emitters (100+ Mt),[co2] >= 100,Countries emitting at least 100 Mt CO2
+pf_gb_unexcused,gb-attendance,Unexcused absences,[category] = 'Unexcused',Only unexcused absence events
+pf_gb_failing,gb-grades,Below 70 (at risk),[grade_with_depth] < 70,Six-week grades below passing threshold
+pf_mam_threat,mammal-tree,Threatened species,[threatened] > 0,Groups containing at least one threatened mammal species
+pf_music_upbeat,music,High energy (0.7+),[energy] >= 0.7,Tracks with energy score 0.7 or higher

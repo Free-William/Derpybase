@@ -75,29 +75,65 @@
   function custom() { return store.get(key()) || { names: {}, folders: {}, hidden: [], keys: {}, top: [] }; }
   function save(c) { store.set(key(), c); }
   function label(f) { var n = custom().names[f.field]; return n || f.label; }
-  /* groups for the Fields pane: the person's folders first, then the usual ones; hidden fields only in edit mode */
-  function groups(fields, editing) {
-    var c = custom(), out = [], used = {};
-    var tops = fields.filter(function (f) { return c.top.indexOf(f.field) >= 0; }); if (tops.length) { out.push(['Pinned', tops]); tops.forEach(function (f) { used[f.field] = 1; }); }
-    var fo = {}; fields.forEach(function (f) { var g = c.folders[f.field]; if (g && !used[f.field]) { (fo[g] = fo[g] || []).push(f); used[f.field] = 1; } });
-    Object.keys(fo).sort().forEach(function (g) { out.push(['▸ ' + g, fo[g]]); });
+  /* groups for the Fields pane: respects RLS restrictions (SL18), search query (OS01),
+     custom folders + semantic folders.csv (SL03), and Group by Folder vs Group by Kind */
+  function groups(fields, editing, opts) {
+    opts = opts || {};
+    var c = custom(), out = [], used = {}, ds = fields[0] ? fields[0].dataset : (window.SUITE_APP ? SUITE_APP.st.ds : '');
+    var restr = window.SUITE_SEM ? SUITE_SEM.restrictedFields(ds) : {};
+    var q = String(opts.search || '').trim().toLowerCase();
+    var vis = fields.filter(function (f) {
+      if (restr[f.field]) return false;
+      if (!editing && c.hidden.indexOf(f.field) >= 0) return false;
+      if (q) {
+        var fld = window.SUITE_SEM ? SUITE_SEM.folderOf(ds, f.field) : '';
+        var hay = (label(f) + ' ' + f.field + ' ' + (f.about || '') + ' ' + (f.source_field || '') + ' ' + f.kind + ' ' + fld).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    var tops = vis.filter(function (f) { return c.top.indexOf(f.field) >= 0; });
+    if (tops.length) { out.push(['Pinned', tops]); tops.forEach(function (f) { used[f.field] = 1; }); }
+    var cfo = {}, sfo = {};
+    vis.forEach(function (f) {
+      if (used[f.field]) return;
+      var cg = c.folders[f.field];
+      if (cg) { (cfo[cg] = cfo[cg] || []).push(f); used[f.field] = 1; return; }
+      if (opts.groupBy === 'folder' && window.SUITE_SEM) {
+        var sg = SUITE_SEM.folderOf(ds, f.field);
+        if (sg) { (sfo[sg] = sfo[sg] || []).push(f); used[f.field] = 1; }
+      }
+    });
+    Object.keys(cfo).sort().forEach(function (g) { out.push(['▸ ' + g, cfo[g]]); });
+    Object.keys(sfo).sort().forEach(function (g) { out.push(['▸ ' + g, sfo[g]]); });
     [['Dimensions', ['dim', 'label', 'level', 'from', 'to']], ['Time', ['time']], ['Measures', ['measure', 'geo']]].forEach(function (gr) {
-      var fs = fields.filter(function (f) { return !used[f.field] && gr[1].indexOf(f.kind) >= 0 && (editing || c.hidden.indexOf(f.field) < 0); });
+      var fs = vis.filter(function (f) { return !used[f.field] && gr[1].indexOf(f.kind) >= 0; });
       if (fs.length) out.push([gr[0], fs]);
     });
     return out;
   }
   /* ---- one renderer for a field (Will, 2026-12-16: panels and menus are collections of the same objects) ---- */
-  var GLYPH = { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤', geo: '⌖' };
+  var GLYPH = { measure: 'Σ', dim: 'D', time: '◷', label: 'D', level: '⋔', from: '⇥', to: '⇤', geo: '⌖' };
   function chip(f, o) {
     o = o || {}; var C = custom(), d = document.createElement('div');
-    d.className = 'chip kind-' + f.kind + (C.hidden.indexOf(f.field) >= 0 ? ' hid' : '') + (o.compact ? ' compact' : ''); d.dataset.field = f.field;
+    var role = window.SUITE_SEM ? SUITE_SEM.effectiveRole(f.dataset, f) : (f.kind === 'measure' || f.kind === 'geo' ? 'measure' : 'dim');
+    var parentDim = window.SUITE_SEM ? SUITE_SEM.attrParentOf(f.dataset, f.field) : '';
+    d.className = 'chip kind-' + f.kind + ' role-' + role + (f.derivedKind ? ' der-' + f.derivedKind : '') + (C.hidden.indexOf(f.field) >= 0 ? ' hid' : '') + (o.compact ? ' compact' : '') + (o.selected ? ' sel' : '');
+    d.dataset.field = f.field; d.dataset.role = role;
     function add(tag, cls, t) { var e = document.createElement(tag); e.className = cls; e.textContent = t; d.appendChild(e); return e; }
-    add('span', 'glyph', GLYPH[f.kind] || '?'); var nm = add('span', 'nm', label(f)); if (C.names[f.field]) nm.title = 'Renamed from ' + f.label;
+    var gText = role === 'detail' ? 'ATTR' : f.derivedKind === 'calc' ? 'ƒ' : f.derivedKind === 'set' ? '∈' : f.derivedKind === 'group' ? 'G' : f.derivedKind === 'bin' ? '◫' : f.derivedKind === 'blend' ? '🔗' : (GLYPH[f.kind] || '?');
+    var gEl = add('span', 'glyph role-badge-' + role, gText);
+    gEl.title = role === 'detail' ? ('Detail / Attribute' + (parentDim ? ' of ' + parentDim : '')) : role === 'measure' ? ('Measure (' + (f.agg || 'sum') + ')') : 'Dimension';
+    var nm = add('span', 'nm', label(f)); if (C.names[f.field]) nm.title = 'Renamed from ' + f.label;
     if (o.key) add('kbd', 'fkey', o.key).title = 'Press ' + o.key + ' to put it on the view';
+    if (f.kind === 'measure' && f.agg) add('span', 'aggtag', f.agg);
     if (f.unit) add('span', 'unit', f.unit); if (f.synthetic === '1') add('span', 'syn', 'synthetic').title = 'Seeded, invented values';
     if (o.used && o.used.length) add('span', 'on', o.used.join(' '));
-    add('div', 'about', (f.about || '') + (f.source_field ? ' · from ' + f.source_field : ''));
+    var metaParts = [f.about || ''];
+    if (parentDim) metaParts.push('Attribute of ' + parentDim);
+    if (f.formula) metaParts.push('Formula: ' + f.formula);
+    if (f.source_field) metaParts.push('from ' + f.source_field);
+    add('div', 'about', metaParts.filter(Boolean).join(' · '));
     decorate(d, f); return d;
   }
 

@@ -1,0 +1,8 @@
+id,universe,left_table,left_key,right_table,right_key,cardinality,join_type,ref_integrity,context,about
+j_gb_stu_grd,grand-bend,gb-students,short_name,gb-grades,short_name,n-n,left,some,grades_ctx,Students and six-week grades share campus (many-to-many without student key)
+j_gb_stu_att,grand-bend,gb-students,short_name,gb-attendance,short_name,n-n,left,some,attendance_ctx,Students and daily attendance share campus
+j_gb_grd_att,grand-bend,gb-grades,short_name,gb-attendance,short_name,n-n,inner,some,chasm_loop,Direct join between two fact tables (grades and attendance) creates a chasm/loop trap
+j_gc_wld_co2,global-climate,world,country,co2-map,name,1-1,left,some,country_ctx,World health linked to OWID country CO2 on country name and year
+j_gc_wld_src,global-climate,world,region,co2-sources,region,n-n,left,some,region_ctx,World countries linked to regional CO2 fuel breakdown on region
+j_gc_co2_src,global-climate,co2-map,region,co2-sources,region,n-n,left,some,region_loop,Country CO2 linked to regional CO2 fuel totals (fan trap if summed together)
+j_lt_tree_mam,life-taxonomy,tree,clade,mammal-tree,order,1-n,left,some,tax_ctx,Summary tree clades linked to mammal orders

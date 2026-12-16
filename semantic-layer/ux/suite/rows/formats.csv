@@ -1,0 +1,11 @@
+id,label,prefix,suffix,decimals,thousands,scale_mult,about
+auto,Automatic,,,auto,1,1,Smart compact formatting by magnitude
+integer,"Integer (1,234)",,,0,1,1,Whole number with thousands separators
+dec1,One decimal (12.3),,,1,1,1,Fixed one decimal place
+dec2,Two decimals (12.34),,,2,1,1,Fixed two decimal places
+currency,"Currency ($1,234)",$,,0,1,1,US dollars rounded to whole units
+currency2,"Currency ($1,234.56)",$,,2,1,1,US dollars with cents
+percent,Percent (12.3%),,%,1,0,100,Multiplies ratio by 100 and adds %
+percent_raw,Percent already 0-100 (85.0%),,%,1,0,1,Appends % without multiplying by 100
+compact,Compact (1.2M / 45k),,,1,0,1,Abbreviates thousands/millions/billions
+scientific,Scientific (1.23e+4),,,2,0,1,Exponential notation

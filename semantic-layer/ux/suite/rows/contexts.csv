@@ -1,0 +1,7 @@
+id,universe,label,tables,joins,trap_type,why
+grades_ctx,grand-bend,Grades Context,gb-students|gb-grades,j_gb_stu_grd,none,Isolates student-to-grade queries so daily attendance rows do not multiply grades
+attendance_ctx,grand-bend,Attendance Context,gb-students|gb-attendance,j_gb_stu_att,none,Isolates student-to-attendance queries so six-week grade rows do not multiply absences
+gb_merged_ctx,grand-bend,Merged Campus Query (Safe Split),gb-grades|gb-attendance,j_gb_grd_att,chasm,Resolves chasm trap between grades and attendance by aggregating each fact separately by short_name then merging
+country_ctx,global-climate,Country Context,world|co2-map,j_gc_wld_co2,none,Country-grain join on country + year avoids regional fan-out
+region_ctx,global-climate,Region Fuel Context,world|co2-sources,j_gc_wld_src,fan,Resolves fan trap by aggregating world country measures to region grain before blending with fuel totals
+tax_ctx,life-taxonomy,Taxonomy Context,tree|mammal-tree,j_lt_tree_mam,none,Summary clade linked to mammal order breakdown

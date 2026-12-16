@@ -15,12 +15,12 @@
   function holder() { var x = $('#exporthost'); if (!x) { x = h('div', null, null, document.body); x.id = 'exporthost'; x.setAttribute('aria-hidden', 'true'); } x.innerHTML = ''; return x; }
   function slideSvg(host, sh, i) {
     var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'still slidesheet');   /* not 'sheet': that is the dialog class, whose fade-in left exports blank (BEAST r4) */ host.appendChild(svg);
-    var opt = { W: SLIDE_W, H: SLIDE_H }, tries = 0;
+    var opt = { W: SLIDE_W, H: SLIDE_H, big: true, B: 66, T: 72 }, tries = 0;   /* big: the draw code knows its text is 18 px; B and T: room under and over the plot for two-line labels and the legend row */
     for (;;) {   /* draw, measure every text with getBBox, and widen the margin that clips (end labels on the right, axis labels on the left) until none does */
       DS.drawSheet(svg, sh, i, opt); var worst = { r: 0, l: 0 };
       [].slice.call(svg.querySelectorAll('text')).forEach(function (t) { var b; try { b = t.getBBox(); } catch (e) { return; } worst.r = Math.max(worst.r, b.x + b.width - SLIDE_W); worst.l = Math.max(worst.l, -b.x); });
       if ((worst.r <= 0 && worst.l <= 0) || ++tries > 3) break;
-      if (worst.r > 0) opt.Rm = Math.min(170, Math.ceil((opt.Rm != null ? opt.Rm : 28) + worst.r + 10)); if (worst.l > 0) opt.L = Math.min(190, Math.ceil((opt.L != null ? opt.L : 64) + worst.l + 6));
+      if (worst.r > 0) opt.Rm = Math.min(190, Math.ceil((opt.Rm != null ? opt.Rm : 28) + worst.r + 10)); if (worst.l > 0) opt.L = Math.min(190, Math.ceil((opt.L != null ? opt.L : 64) + worst.l + 6));
     }
     [].slice.call(svg.querySelectorAll('text')).forEach(function (t) {   /* a label too long even for the widest margin is cut with an ellipsis, never clipped by the edge */
       var b; try { b = t.getBBox(); } catch (e) { return; } if (b.x + b.width <= SLIDE_W) return;

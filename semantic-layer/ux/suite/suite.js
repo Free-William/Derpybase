@@ -97,13 +97,47 @@
 
   /* ---- marks carry their own description, so hover and keyboard can say what each is ---- */
   function mark(node, ctx, info) { node.setAttribute('class', (node.getAttribute('class') || '') + ' mk'); node.__info = info; node.setAttribute('tabindex', ctx.mini ? -1 : 0); node.setAttribute('aria-label', info.say); node.style.setProperty('--i', Math.min(ctx.k++, 60)); return node; }
+  /* r6 text fitting (exports draw text at 18 px, so the old character-count guesses were too small). A width is measured in the svg's own font; a detached or
+     unlaid-out svg answers 0, and a per-character estimate stands in. clip cuts with an ellipsis, wrap breaks at spaces into tspans (at most `lines`), spreadY pushes
+     labels that sit on one another apart vertically (line ends, flow sources). */
+  function tw(t, est) { var w = 0; try { w = t.getComputedTextLength(); } catch (e) { /* not laid out */ } return w > 0 ? w : String(t.textContent).length * (est || 7); }
+  function clip(t, maxw) { var s0 = String(t.textContent); if (s0.length * 12 < maxw || tw(t) <= maxw) return t; t.setAttribute('data-full', s0); for (var n = s0.length - 1; n > 1; n--) { t.textContent = s0.slice(0, n) + '…'; if (tw(t) <= maxw) break; } return t; }
+  function wrap(t, maxw, lines, lh) {
+    var s0 = String(t.textContent); if (tw(t) <= maxw) return t; var words = s0.split(/\s+/), out = [], cur = '';
+    words.forEach(function (w) { var tryl = cur ? cur + ' ' + w : w; t.textContent = tryl; if (cur && tw(t) > maxw) { out.push(cur); cur = w; } else cur = tryl; }); out.push(cur);
+    if (out.length > lines) { out = out.slice(0, lines - 1).concat([out.slice(lines - 1).join(' ')]); }
+    var x = t.getAttribute('x'); t.textContent = '';
+    out.forEach(function (ln, i) {
+      var ts = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); ts.setAttribute('x', x); if (i) ts.setAttribute('dy', lh || '1.1em'); ts.textContent = ln; t.appendChild(ts);
+      for (var n = ln.length - 1; n > 1 && tw(ts) > maxw; n--) ts.textContent = ln.slice(0, n) + '\u2026';   /* one word too long for the width: cut it */
+    });
+    t.setAttribute('data-full', s0); return t;
+  }
+  function spreadY(ts, lh, lo, hi) {   /* ts: text elements with a y attribute (a wrapped one is several lines tall); pushed apart so no two touch, kept between lo and hi */
+    var a = ts.map(function (t) { return { t: t, y: +t.getAttribute('y'), h: lh * Math.max(1, t.querySelectorAll('tspan').length) }; }).sort(function (p, q) { return p.y - q.y; }), i;
+    for (i = 1; i < a.length; i++) if (a[i].y < a[i - 1].y + a[i - 1].h) a[i].y = a[i - 1].y + a[i - 1].h;
+    if (a.length && a[a.length - 1].y + a[a.length - 1].h - lh > hi) { a[a.length - 1].y = hi - a[a.length - 1].h + lh; for (i = a.length - 2; i >= 0; i--) if (a[i].y + a[i].h > a[i + 1].y) a[i].y = a[i + 1].y - a[i].h; }
+    a.forEach(function (o) { o.t.setAttribute('y', Math.max(lo, o.y)); [].slice.call(o.t.querySelectorAll('tspan')).forEach(function (ts) { ts.removeAttribute('y'); }); });
+  }
+  /* a row of column or tick labels, one per cell `sp` pixels apart: each wraps onto up to two lines inside its cell, and any that still touch a neighbour are thinned
+     (every second, third... one stays) so a header row never prints one label over another */
+  function fitRow(ts, sp) {
+    ts = ts.filter(function (t) { return t.parentNode; }); if (ts.length < 2) return;
+    ts.forEach(function (t) { wrap(t, Math.max(30, sp - 8), 2, '1em'); });
+    var box = function (t) { try { return t.getBBox(); } catch (e) { return { x: 0, width: 0 }; } }, hit = function (a, b) { var p = box(a), q = box(b); return p.x < q.x + q.width + 4 && q.x < p.x + p.width + 4; };
+    for (var step = 1; step < ts.length; step++) {
+      var kept = ts.filter(function (t, i) { return i % step === 0; }), bad = false; for (var i = 1; i < kept.length; i++) if (hit(kept[i - 1], kept[i])) { bad = true; break; }
+      if (!bad) { ts.forEach(function (t) { if (kept.indexOf(t) < 0) t.remove(); }); return; }
+    }
+  }
   function axes(g, ctx, x, y, xl, yl, xs, ys) {
     if (ctx.mini) return;
     var a = el('g', { class: 'ax' }, g);
     (ys || []).forEach(function (t) { el('line', { x1: ctx.L, x2: ctx.W - ctx.Rm, y1: y(t), y2: y(t), class: 'grid' }, a); el('text', { x: ctx.L - 6, y: y(t) + 4, 'text-anchor': 'end' }, a, (ctx.fy || fmt)(t)); });
-    (xs || []).forEach(function (t) { el('text', { x: x(t), y: ctx.H - ctx.B + 16, 'text-anchor': 'middle' }, a, (ctx.fxx || fmt)(t)); });
+    var xts = (xs || []).map(function (t) { return el('text', { x: x(t), y: ctx.H - ctx.B + (ctx.big ? 22 : 16), 'text-anchor': 'middle' }, a, (ctx.fxx || fmt)(t)); });
+    if (ctx.big && xts.length > 1) fitRow(xts, Math.min.apply(null, (xs || []).slice(1).map(function (t, i) { return Math.abs(x(t) - x(xs[i])); })));   /* r6: exports only; the screen's own labels have room */
     el('text', { x: ctx.W - ctx.Rm, y: ctx.H - 6, 'text-anchor': 'end', class: 'axl' }, a, xl);
-    el('text', { x: 8, y: ctx.T - 10, class: 'axl' }, a, yl);
+    el('text', { x: 8, y: ctx.T - (ctx.big ? 18 : 10), class: 'axl' }, a, yl);
   }
   function lab(ds, f) { var d = fieldOf(ds, f); return d ? d.label + (d.unit ? ' (' + d.unit + ')' : '') : f; }
 
@@ -161,13 +195,14 @@
   draw.line = function (g, c) {
     var s = series(c, true), all = [].concat.apply([], s.pts).map(function (p) { return p.v; });
     var x = tscale(s.ts, [c.L, c.W - c.Rm]), y = scale(rng(c, ext(all, c.fx(s.m).agg === 'sum' && !c.calc)), [c.H - c.B, c.T]);
-    axes(g, c, x, y, lab(c.ds, s.t), ylab(c, s.m), tticks(s.ts), y.ticks(5));
+    axes(g, c, x, y, lab(c.ds, s.t), ylab(c, s.m), tticks(s.ts), y.ticks(5)); var ends = [];
     s.pts.forEach(function (ps, j) {
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.6 : 2.6, class: 'draw', 'stroke-linejoin': 'round' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m });
-      if (!c.mini && s.cats.length <= 8) el('text', { x: x(ps[ps.length - 1].key[0]) + 6, y: y(ps[ps.length - 1].v) + 4, fill: c.cat[j % c.cat.length], class: 'endl' }, g, s.cats[j]);
+      if (!c.mini && s.cats.length <= 8) { var et = el('text', { x: x(ps[ps.length - 1].key[0]) + 6, y: y(ps[ps.length - 1].v) + 4, fill: c.cat[j % c.cat.length], class: 'endl' }, g, s.cats[j]); ends.push(et); if (c.big) wrap(et, Math.max(c.Rm - 12, 120), 2, '1em'); }   /* r6: long names wrap in the right margin */
     });
+    if (ends.length > 1) spreadY(ends, c.big ? 20 : 14, c.T, c.H - c.B);   /* r6: two lines that finish close together keep their names apart */
   };
   draw.area = function (g, c) {
     var s = series(c), stack = s.ts.map(function () { return 0; }), tops = [];
@@ -201,7 +236,8 @@
     var L = c.mini ? 4 : c.L + 40, cw = (c.W - L - c.Rm) / xs.length, ch = (c.H - c.T - c.B) / ys.length;
     if (!c.mini) {
       ys.forEach(function (v, i) { el('text', { x: L - 6, y: c.T + ch * (i + .5) + 4, 'text-anchor': 'end', class: 'ax' }, g, v); });
-      xs.forEach(function (v, i) { if (xs.length <= 14 || i % Math.ceil(xs.length / 10) === 0) el('text', { x: L + cw * (i + .5), y: c.H - c.B + 16, 'text-anchor': 'middle', class: 'ax' }, g, v); });
+      var hx = []; xs.forEach(function (v, i) { if (xs.length <= 14 || i % Math.ceil(xs.length / 10) === 0) hx.push(el('text', { x: L + cw * (i + .5), y: c.H - c.B + (c.big ? 22 : 16), 'text-anchor': 'middle', class: 'ax' }, g, v)); });
+      if (c.big) fitRow(hx, cw * Math.max(1, xs.length <= 14 ? 1 : Math.ceil(xs.length / 10)));   /* r6: long category names wrap inside their column in exports */
       el('text', { x: c.W - c.Rm, y: c.H - 6, 'text-anchor': 'end', class: 'axl' }, g, lab(c.ds, e.x) + '  ·  colour: ' + lab(c.ds, e.color));
     }
     cells.forEach(function (q) {
@@ -224,9 +260,13 @@
     c.catList = e.color ? cats : null;
     if (!c.mini && e.color) legend(g, c, cats);
   }
-  function legend(g, c, cats) {
-    var lg = el('g', { class: 'legend' }, g), x = c.L + 4;
-    cats.slice(0, 10).forEach(function (ct, j) { el('circle', { cx: x + 5, cy: c.T - 26, r: 5, fill: c.cat[j % c.cat.length] }, lg); var t = el('text', { x: x + 14, y: c.T - 22 }, lg, ct); x += 24 + String(ct).length * 7; });
+  function legend(g, c, cats) {   /* r6: its own row above the plot (the y-axis title sits below it), each entry as wide as its measured text, and "+N more" when the row is full */
+    var lg = el('g', { class: 'legend' }, g), x = c.L + 4, y = c.T - (c.big ? 44 : 30), lim = c.W - c.Rm - (c.big ? 70 : 0), n = 0, full = false;
+    cats.slice(0, 10).forEach(function (ct, j) {
+      if (full) return; var dot = el('circle', { cx: x + 5, cy: y - 4, r: 5, fill: c.cat[j % c.cat.length] }, lg), t = el('text', { x: x + 14, y: y }, lg, ct), w = tw(t, 7);
+      if (n && x + 14 + w > lim) { dot.remove(); t.remove(); full = true; return; } x += 24 + w; n++;
+    });
+    if (n < cats.length) el('text', { x: x + 4, y: y, class: 'axl' }, lg, '+' + (cats.length - n) + ' more');
   }
   draw.scatter = function (g, c) { dots(g, c, false); };
   draw.bubble = function (g, c) { dots(g, c, true); };
@@ -236,7 +276,7 @@
     axes(g, c, x, scale([0, 1], [0, 0]), lab(c.ds, e.x), '', x.ticks(6), []);
     groups.forEach(function (gr, j) {
       var cy = c.T + bh * (j + .5);
-      if (!c.mini) el('text', { x: c.L + 52, y: cy + 4, 'text-anchor': 'end', class: 'ax' }, g, gr);
+      if (!c.mini && (bh >= (c.big ? 21 : 13) || j % Math.ceil((c.big ? 21 : 13) / bh) === 0)) el('text', { x: c.L + 52, y: cy + 4, 'text-anchor': 'end', class: 'ax' }, g, gr);   /* r6: with more groups than lines of text, every few are named */
       var inG = c.rows.filter(function (r) { return r[e.y] === gr; }), every = Math.ceil(inG.length / (c.mini ? 200 : 1500));
       inG.filter(function (_, i) { return i % every === 0; }).forEach(function (r, i) {
         var jit = ((i * 2654435761) % 1000 / 1000 - .5) * bh * .6;
@@ -252,7 +292,7 @@
     var nodes = Object.keys(col), ncol = Math.max.apply(null, nodes.map(function (n) { return col[n]; })) + 1;
     var size = {}; nodes.forEach(function (n) { var i = 0, o = 0; links.forEach(function (l) { if (l.key[1] === n) i += l.v; if (l.key[0] === n) o += l.v; }); size[n] = Math.max(i, o); });
     var colTot = []; nodes.forEach(function (n) { colTot[col[n]] = (colTot[col[n]] || 0) + size[n]; });
-    var pad = c.mini ? 2 : 8, H = c.H - c.T - c.B, k = Math.min.apply(null, colTot.map(function (t, i) { var cnt = nodes.filter(function (n) { return col[n] === i; }).length; return (H - pad * (cnt - 1)) / t; }));
+    var maxN = Math.max.apply(null, colTot.map(function (t, i) { return nodes.filter(function (n) { return col[n] === i; }).length; })), H = c.H - c.T - c.B, pad = Math.min(c.mini ? 2 : 8, H * .3 / Math.max(1, maxN - 1)), k =   /* r6: a column of hundreds of nodes shrinks its gaps instead of running off the picture */ Math.min.apply(null, colTot.map(function (t, i) { var cnt = nodes.filter(function (n) { return col[n] === i; }).length; return (H - pad * (cnt - 1)) / t; }));
     var nw = c.mini ? 4 : 12, L = c.mini ? 4 : c.L + 30, xs = function (i) { return L + i * (c.W - L - c.Rm - (c.mini ? 4 : 90) - nw) / Math.max(1, ncol - 1); };
     var pos = {}, cy = []; nodes.sort(function (a, b) { return size[b] - size[a]; }).forEach(function (n) { var i = col[n]; cy[i] = cy[i] || c.T; pos[n] = { x: xs(i), y: cy[i], h: size[n] * k, oi: 0, oo: 0 }; cy[i] += size[n] * k + pad; });
     links.sort(function (a, b) { return pos[a.key[1]].y - pos[b.key[1]].y; }).forEach(function (l, j) {
@@ -261,11 +301,13 @@
       mark(el('path', { d: 'M' + x0 + ',' + y0 + 'C' + mx + ',' + y0 + ' ' + mx + ',' + y1 + ' ' + x1 + ',' + y1, fill: 'none', stroke: c.cat[nodes.indexOf(l.key[0]) % c.cat.length], 'stroke-opacity': .45, 'stroke-width': Math.max(1, w), class: 'flowband' }, g), c,
         { say: l.key[0] + ' → ' + l.key[1] + ': ' + c.fy(l.v) + ' ' + (c.fx(e.y).unit || ''), filt: [e.from, l.key[0]], rows: l.rows, v: l.v, m: e.y });
     });
+    var cl = [];
     nodes.forEach(function (n) {
       var p = pos[n];
       mark(el('rect', { x: p.x, y: p.y, width: nw, height: Math.max(1, p.h), rx: c.mini ? 0 : 3, fill: c.cat[nodes.indexOf(n) % c.cat.length], class: 'fade' }, g), c, { say: n + ': ' + fmt(size[n]), filt: null, rows: [] });
-      if (!c.mini) el('text', { x: col[n] === ncol - 1 ? p.x + nw + 6 : p.x + nw + 6, y: p.y + p.h / 2 + 4, class: 'endl' }, g, n);
+      if (!c.mini) { var nt = el('text', { x: p.x + nw + 6, y: p.y + p.h / 2 + 4, class: 'endl' }, g, n); (cl[col[n]] = cl[col[n]] || []).push(nt); }
     });
+    cl.forEach(function (ts) { var lh = c.big ? 21 : 14, k = Math.max(1, Math.floor((c.H - c.T - c.B) / lh)); ts.slice(k).forEach(function (t) { t.remove(); }); ts = ts.slice(0, k); if (ts.length > 1) spreadY(ts, lh, c.T, c.H - c.B); });   /* more nodes than lines: the biggest are named */   /* r6: small nodes sit closer than a line of text: their names are spread apart, one column at a time */
   };
   function hier(c) {
     var lv = c.enc.levels.split(','), m = c.enc.y, root = { name: byId('datasets', c.ds).title, v: 0, kids: {}, depth: 0 };
@@ -279,7 +321,7 @@
   }
   function tcol(c, tops, it) { var i = tops.indexOf(it.top); return i < 0 ? '#8a8fa3' : c.cat[i % c.cat.length]; }   /* trunk above the split stays grey */
   draw.treemap = function (g, c) {
-    var root = hier(c), tops = root.tops;
+    var root = hier(c), tops = root.tops, hb = c.big ? 22 : 14;   /* hb: the band a first-level name takes above its children */
     (function lay(n, x, y, w, h) {
       var items = n.list; if (!items.length) return;
       var tot = n.v, horiz = w >= h, off = 0;
@@ -289,9 +331,9 @@
         if (!it.list.length || rw * rh < 40) {
           mark(el('rect', { x: rx + inset, y: ry + inset, width: Math.max(0, rw - 2 * inset), height: Math.max(0, rh - 2 * inset), fill: col, 'fill-opacity': .45 + .18 * it.depth, rx: c.mini ? 0 : 3, class: 'fade' }, g), c,
             { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
-          if (!c.mini && rw > 30 && rh > 18) { var cap = Math.floor((rw - 10) / 6.6), nm = String(it.name); el('text', { x: rx + 6, y: ry + 15, class: 'tml' }, g, nm.length > cap ? nm.slice(0, Math.max(1, cap - 1)) + '…' : nm); }
-        } else lay(it, rx + inset, ry + (c.mini || it.depth > 1 ? inset : 14), rw - 2 * inset, rh - (c.mini || it.depth > 1 ? 2 * inset : 16));
-        if (!c.mini && it.depth === 1 && rw > 24) { var hcap = Math.floor((rw - 8) / 6.4), hn = it.name + ' · ' + c.fy(it.v); el('text', { x: rx + 6, y: ry + 11, class: 'tmh' }, g, hn.length > hcap ? hn.slice(0, Math.max(1, hcap - 1)) + '…' : hn); }
+          if (!c.mini && rw > 30 && rh > (c.big ? 24 : 18)) clip(el('text', { x: rx + 6, y: ry + (c.big ? 19 : 15), class: 'tml' }, g, String(it.name)), rw - 10);   /* r6: cut by measured width, not a character count */
+        } else lay(it, rx + inset, ry + (c.mini || it.depth > 1 ? inset : hb), rw - 2 * inset, rh - (c.mini || it.depth > 1 ? 2 * inset : hb + 2));
+        if (!c.mini && it.depth === 1 && rw > 24) clip(el('text', { x: rx + 6, y: ry + (c.big ? 17 : 11), class: 'tmh' }, g, it.name + ' · ' + c.fy(it.v)), rw - 8);
       });
     })(root, c.mini ? 2 : c.L, c.T, (c.W - (c.mini ? 4 : c.L + c.Rm)), c.H - c.T - c.B);
   };
@@ -301,7 +343,7 @@
       var big = a1 - a0 > Math.PI ? 1 : 0, p = function (a, r) { return (cx + r * Math.sin(a)).toFixed(1) + ',' + (cy - r * Math.cos(a)).toFixed(1); };
       return 'M' + p(a0, r1) + 'A' + r1 + ',' + r1 + ' 0 ' + big + ' 1 ' + p(a1, r1) + 'L' + p(a1, r0) + 'A' + r0 + ',' + r0 + ' 0 ' + big + ' 0 ' + p(a0, r0) + 'Z';
     }
-    el('circle', { cx: cx, cy: cy, r: ring - 2, class: 'hub' }, g);
+    el('circle', { cx: cx, cy: cy, r: ring - 2, class: 'hub' }, g); var labs = [];
     if (!c.mini) el('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', class: 'hubl' }, g, fmt(root.v));
     (function go(n, a0, a1) {
       if (!(n.v > 0)) return;   /* a branch that adds up to nothing has no angle to share out */
@@ -309,19 +351,21 @@
         var a2 = a + (a1 - a0) * it.v / n.v;
         mark(el('path', { d: arc(a, Math.max(a, a2 - .004), ring * it.depth, ring * (it.depth + 1) - 1.5), fill: tcol(c, tops, it), 'fill-opacity': 1 - .2 * (it.depth - 1), class: 'fade' }, g), c,
           { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '%)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
-        if (!c.mini && (a2 - a) * ring * (it.depth + .5) > 46 && it.depth < 3) { var mid = (a + a2) / 2, rr = ring * (it.depth + .5); el('text', { x: cx + rr * Math.sin(mid), y: cy - rr * Math.cos(mid) + 4, 'text-anchor': 'middle', class: 'tml' }, g, it.name); }
+        if (!c.mini && (a2 - a) * ring * (it.depth + .5) > (c.big ? 60 : 46) && it.depth < 3) labs.push({ it: it, mid: (a + a2) / 2, rr: ring * (it.depth + .5), room: (a2 - a) * ring * (it.depth + .5) - 6 });
         go(it, a, a2); a = a2;
       });
     })(root, 0, Math.PI * 2);
+    /* r6: names are drawn after every arc (a later ring used to paint over the end of an earlier label), dark with a light halo so they read on any ring, and cut to the arc's own width */
+    labs.forEach(function (q) { clip(el('text', { x: cx + q.rr * Math.sin(q.mid), y: cy - q.rr * Math.cos(q.mid) + 4, 'text-anchor': 'middle', class: 'sbl' }, g, q.it.name), q.room); });
   };
   draw.tree = function (g, c) {
     var root = hier(c), rows = []; (function walk(n) { n.list.forEach(function (it) { rows.push(it); walk(it); }); })(root);
-    rows = rows.slice(0, c.mini ? 14 : 40);
+    rows = rows.slice(0, c.mini ? 14 : c.big ? Math.max(8, Math.floor((c.H - c.T - c.B) / 22)) : 40);   /* r6: an export row is as tall as its 18 px text */
     var rh = (c.H - c.T - c.B) / rows.length, x = scale([1, root.v], [c.L + 230, c.W - c.Rm - 60], 'log'), tops = root.tops;
     if (c.mini) x = scale([1, root.v], [c.W * .45, c.W - 4], 'log');
     rows.forEach(function (it, i) {
       var y = c.T + rh * i, col = tcol(c, tops, it), x0 = c.mini ? c.W * .45 : c.L + 230;
-      if (!c.mini) el('text', { x: c.L + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name);
+      if (!c.mini) clip(el('text', { x: c.L + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name), x0 - c.L - 12 * it.depth - 10);
       mark(el('rect', { x: x0, y: y + rh * .18, width: Math.max(1, x(it.v) - x0), height: rh * .64, fill: col, 'fill-opacity': 1 - .22 * (it.depth - 1), rx: c.mini ? 0 : 2, class: 'growx' }, g), c,
         { say: it.name + ': ' + fmt(it.v) + ' (log scale)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
       if (!c.mini) el('text', { x: x(it.v) + 6, y: y + rh * .7, class: 'ax' }, g, fmt(it.v));
@@ -379,7 +423,7 @@
     if (tf) { var ts = times(all, tf); yr = opts.year != null && ts.indexOf(opts.year) >= 0 ? opts.year : ts[ts.length - 1]; rows = rows.filter(function (r) { return r[tf] === yr; }); }
     var mini = !!opts.mini, look = opts.look || 'desk';
     var clean = {}; for (var q in enc) if (enc[q] !== '-') clean[q] = enc[q];
-    var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: opts.L != null ? opts.L : pd != null ? pd : mini ? 6 : 64, Rm: opts.Rm != null ? opts.Rm : pd != null ? pd : mini ? 6 : 28,   /* opts.L and opts.Rm: exports widen the margins until no label clips */ T: pd != null ? pd : mini ? 6 : 56, B: pd != null ? pd : mini ? 6 : 40,
+    var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: opts.L != null ? opts.L : pd != null ? pd : mini ? 6 : 64, Rm: opts.Rm != null ? opts.Rm : pd != null ? pd : mini ? 6 : 28,   /* opts.L and opts.Rm: exports widen the margins until no label clips */ T: opts.T != null ? opts.T : pd != null ? pd : mini ? 6 : 56, B: opts.B != null ? opts.B : pd != null ? pd : mini ? 6 : 40, big: !!opts.big,   /* big: an export, drawn at 18 px text */
       sort: opts.sort, cat: (opts.view && opts.view.cat) || palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { var o = fieldOf(ds, f) || {}, a = opts.agg && opts.agg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? Object.assign({}, o, { agg: a }) : o; },   /* r3: opts.agg is this view's own aggregation per measure; the model's default (field.agg) is the fallback */
       ff: function (f) { var own = hooks.fmtOf && f && hooks.fmtOf(ds, f); return own ? function (v) { var q = typeof v === 'number' && window.SUITE_FMT ? window.SUITE_FMT(v) : null; return q != null ? q : own(v); } : fmt; } };   /* a table calculation or the person's chosen format (views.js) wins over the measure's own (semantic.js) */
     c.fy = c.ff(clean.y); c.fxx = (hooks.fmtOf && clean.x && hooks.fmtOf(ds, clean.x)) || fmt0;   /* each measure's own number format (rows/field_meta.csv), else the person's format (views.js); x ticks stay plain */
@@ -400,5 +444,5 @@
   }
   /* how a measure adds up in the view on screen: the view's own choice, else the model's default (r3) */
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
-  window.SUITE = { aggOf: aggOf, draw: draw, kit: { agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  window.SUITE = { aggOf: aggOf, draw: draw, kit: { fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

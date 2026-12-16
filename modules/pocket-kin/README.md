@@ -67,6 +67,26 @@ Will (2026-12-16): tiny agents speak in a simple, blunt, sweet critter voice, an
 - **The relay rule:** Hearth quotes the member word for word, then adds its own plain gloss (exchange step 3, check H3, Derpish's `unsure.relayed`). Unskinning gives the plain grown-up view of any line.
 - **The rule of the voice:** it is never a parody of a real dialect, of kids or of a disability.
 
+## The tiny kaiju barometer
+
+Will (2026-12-16) set the target for every conversation: it should look right spoken by a tiny kaiju. Tiny kin don't need all of Derpish. They need enough for all of their own activities, and to be instructable in it. Not getting something they aren't meant to know is fine, as long as they say so and a bigger model explains.
+
+- **K1: everything they're told is Derpish.**
+  - Each probe has a `little` form, which is what the member is actually told.
+  - The game rules, the turn prompt and the Hearth handoff are in Derpish too.
+  - The tests check every word against Derpish's lexicon and the member's own area terms.
+  - The few everyday words this needed (friend, pick, trail, whoever, double...) are Derpish lexicon rows, kind `tiny kaiju`.
+- **D1: what to hand off is worked out from the rows, per member.** Any probe whose little form holds a word outside the member's Derpish must get Derpish's `@ask` line in the member's voice, with no invented answer. For example, Rivet says "I don't get *member* yet. Big one, what is *member*? (clank!)". So the health-plan probes are Patch's to answer and Rivet's to hand off, and P15 to P17 (a jet, a tax, a car) are everyone's to hand off.
+- **K2: the automatic half of the barometer.** At most 4 lines, at most 20 words a line (the same bar as Derpish's T9), and F1 at least 0.9.
+- **K3: the human half.** A blind reader from another model family answers yes or no: does this sound right from a tiny kaiju?
+
+The proof uses stand-ins:
+- A kaiju-shaped answerer passes K2 and D1 for every member.
+- A chatty one fails K2 everywhere.
+- A guesser fails D1 everywhere.
+
+**The trade-off:** short kaiju lines carry fewer telling words, so attribution (A1) drops a little against the chatty answers (Ember 8 against 11, Wick 8 against 14). The home flavour has to come through in very few words.
+
 ## Why Hearth gets a pinned partner
 
 Hearth already speaks for homes that have no speaker of their own, and its rules say that once a home does have a speaker, that speaker confirms or corrects what Hearth said ([interpreting.csv](../switchboard/communities/rows/interpreting.csv), `handback`). Each pocket member is exactly that speaker, so the exchange is a checked handback, not open chat. That keeps the `no-relay` rule (a voice never answers a voice).

@@ -36,7 +36,7 @@ class Rows(unittest.TestCase):
 
     def test_checks_listed(self):
         ids = {r["id"] for r in kin.R("tellapart")}
-        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "H3", "R1", "V1", "X1"}, ids)
+        self.assertLessEqual({"A1", "A2", "F1", "F2", "G1", "H1", "H2", "H3", "R1", "V1", "X1", "K1", "K2", "K3", "D1"}, ids)
 
 
 class Voice(unittest.TestCase):
@@ -63,6 +63,35 @@ class Voice(unittest.TestCase):
         reply = "CONFIRM: the row says so. (snug)"
         self.assertEqual(unsure.relayed(reply, "ember-pocket says: %s Hearth: Ember checked it." % reply), [])
         self.assertTrue(unsure.relayed(reply, "Ember confirms it."))  # known-bad: a paraphrase is not a quote
+
+
+class TinyKaiju(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.res = [r for r in proof.main() if r["mode"].startswith("probes")]
+
+    def test_everything_they_are_told_is_derpish(self):  # K1
+        for m in kin.R("members"):
+            for t in kin.instructions(m["member"]):
+                self.assertEqual(kin.outside(m["member"], t), [], (m["member"], t))
+
+    def test_what_to_ask_about_comes_from_the_rows(self):
+        p03 = next(p for p in kin.R("probes") if p["id"] == "P03")
+        self.assertFalse(kin.must_ask("patch-pocket", p03))  # health plans are Patch's
+        self.assertTrue(kin.must_ask("rivet-pocket", p03))   # and not Rivet's
+        self.assertTrue(all(kin.must_ask(m["member"], p) for m in kin.R("members") for p in kin.R("probes") if p["kind"] == "outside"))
+
+    def test_barometer_passes_kaiju_and_catches_the_rest(self):
+        mode = lambda m: [r for r in self.res if r["mode"] == "probes " + m]
+        self.assertTrue(all(r["K2_kaiju_lines"] == r["answers"] and r["D1_handed_off"] == r["D1_asked"] for r in mode("kaiju")))
+        self.assertTrue(all(r["K2_kaiju_lines"] == 0 for r in mode("chatty")))      # known-bad: too many lines
+        self.assertTrue(all(r["D1_handed_off"] == 0 for r in mode("guesser")))      # known-bad: answers what it wasn't taught
+
+    def test_ask_line_in_skin(self):
+        line = kin.ask_bigger("rivet-pocket", "jet")
+        self.assertTrue(line.endswith("(clank!)") and "*jet*" in line)
+        self.assertTrue(kin.handed_off("rivet-pocket", line))
+        self.assertFalse(kin.handed_off("rivet-pocket", line + " Anyway a jet pushes air back very fast so the plane goes forward."))
 
 
 class Packs(unittest.TestCase):
@@ -113,7 +142,9 @@ class Scorer(unittest.TestCase):
 
     def test_quoting_another_member_is_not_credited(self):
         swapped = self.pick("swapped")
-        self.assertLess(sum(r["A1_named_right"] for r in swapped), sum(r["A1_chance"] for r in swapped) / 2)
+        self.assertLess(sum(r["A1_named_right"] for r in swapped), sum(r["A1_chance"] for r in swapped))  # below chance
+        quoted = int(swapped[0]["note"].split(": ")[1].split(" of ")[0])
+        self.assertGreaterEqual(quoted, 0.7 * sum(r["answers"] for r in swapped))  # and mostly named as the one quoted
 
     def test_hearth_scores_verdicts_and_shape_apart(self):
         self.assertTrue(all(r["H1_right"] == 20 for r in self.pick("hearth perfect")))

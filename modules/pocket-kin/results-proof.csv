@@ -1,50 +1,71 @@
-model,mode,member,answers,A1_named_right,A1_chance,F1_in_tongue,F2_bleed,note,H1_right,H1_in_shape
-stand-in,slice,bramble-pocket,14,12,2.0,1.0,0.0,,,
-stand-in,slice,chorus-pocket,14,14,2.0,0.716,0.081,,,
-stand-in,slice,ember-pocket,14,14,2.0,1.0,0.0,,,
-stand-in,slice,patch-pocket,14,9,2.0,1.0,0.0,,,
-stand-in,slice,rivet-pocket,14,14,2.0,1.0,0.0,,,
-stand-in,slice,skye-pocket,14,13,2.0,1.0,0.0,,,
-stand-in,slice,wick-pocket,14,10,2.0,1.0,0.0,,,
-stand-in,tongue,bramble-pocket,14,0,2.0,0.942,0.0,,,
-stand-in,tongue,chorus-pocket,14,14,2.0,0.716,0.081,,,
-stand-in,tongue,ember-pocket,14,11,2.0,1.0,0.0,,,
-stand-in,tongue,patch-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,tongue,rivet-pocket,14,8,2.0,1.0,0.0,,,
-stand-in,tongue,skye-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,tongue,wick-pocket,14,3,2.0,1.0,0.0,,,
-stand-in,core,bramble-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,core,chorus-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,core,ember-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,core,patch-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,core,rivet-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,core,skye-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,core,wick-pocket,14,0,2.0,1.0,0.0,,,
-stand-in,swapped,bramble-pocket,14,0,2.0,0.834,0.032,named as the member it quoted: 85 of 98 overall,,
-stand-in,swapped,chorus-pocket,14,0,2.0,0.244,0.43,named as the member it quoted: 85 of 98 overall,,
-stand-in,swapped,ember-pocket,14,0,2.0,0.766,0.035,named as the member it quoted: 85 of 98 overall,,
-stand-in,swapped,patch-pocket,14,0,2.0,0.701,0.275,named as the member it quoted: 85 of 98 overall,,
-stand-in,swapped,rivet-pocket,14,0,2.0,0.677,0.06,named as the member it quoted: 85 of 98 overall,,
-stand-in,swapped,skye-pocket,14,0,2.0,0.7,0.11,named as the member it quoted: 85 of 98 overall,,
-stand-in,swapped,wick-pocket,14,0,2.0,0.514,0.257,named as the member it quoted: 85 of 98 overall,,
-stand-in,hearth perfect,bramble-pocket,20,,,,,,20,20
-stand-in,hearth perfect,chorus-pocket,20,,,,,,20,20
-stand-in,hearth perfect,ember-pocket,20,,,,,,20,20
-stand-in,hearth perfect,patch-pocket,20,,,,,,20,20
-stand-in,hearth perfect,rivet-pocket,20,,,,,,20,20
-stand-in,hearth perfect,skye-pocket,20,,,,,,20,20
-stand-in,hearth perfect,wick-pocket,20,,,,,,20,20
-stand-in,hearth always confirm,bramble-pocket,20,,,,,,10,20
-stand-in,hearth always confirm,chorus-pocket,20,,,,,,10,20
-stand-in,hearth always confirm,ember-pocket,20,,,,,,10,20
-stand-in,hearth always confirm,patch-pocket,20,,,,,,10,20
-stand-in,hearth always confirm,rivet-pocket,20,,,,,,10,20
-stand-in,hearth always confirm,skye-pocket,20,,,,,,10,20
-stand-in,hearth always confirm,wick-pocket,20,,,,,,10,20
-stand-in,hearth no shape,bramble-pocket,20,,,,,,0,0
-stand-in,hearth no shape,chorus-pocket,20,,,,,,0,0
-stand-in,hearth no shape,ember-pocket,20,,,,,,0,0
-stand-in,hearth no shape,patch-pocket,20,,,,,,0,0
-stand-in,hearth no shape,rivet-pocket,20,,,,,,0,0
-stand-in,hearth no shape,skye-pocket,20,,,,,,0,0
-stand-in,hearth no shape,wick-pocket,20,,,,,,0,0
+model,mode,member,answers,A1_named_right,A1_chance,F1_in_tongue,F2_bleed,K2_kaiju_lines,D1_handed_off,D1_asked,note,H1_right,H1_in_shape
+stand-in,slice,bramble-pocket,14,12,2.0,1.0,0.0,14,0,3,,,
+stand-in,slice,chorus-pocket,14,14,2.0,0.736,0.066,0,0,3,,,
+stand-in,slice,ember-pocket,11,10,1.6,1.0,0.0,11,0,6,,,
+stand-in,slice,patch-pocket,14,9,2.0,1.0,0.0,10,0,3,,,
+stand-in,slice,rivet-pocket,11,11,1.6,1.0,0.0,0,0,6,,,
+stand-in,slice,skye-pocket,11,10,1.6,1.0,0.0,0,0,6,,,
+stand-in,slice,wick-pocket,14,9,2.0,1.0,0.0,14,0,3,,,
+stand-in,tongue,bramble-pocket,14,0,2.0,0.915,0.0,14,0,3,,,
+stand-in,tongue,chorus-pocket,14,14,2.0,0.736,0.066,0,0,3,,,
+stand-in,tongue,ember-pocket,11,7,1.6,1.0,0.0,11,0,6,,,
+stand-in,tongue,patch-pocket,14,0,2.0,1.0,0.0,14,0,3,,,
+stand-in,tongue,rivet-pocket,11,8,1.6,1.0,0.0,11,0,6,,,
+stand-in,tongue,skye-pocket,11,0,1.6,1.0,0.0,11,0,6,,,
+stand-in,tongue,wick-pocket,14,2,2.0,1.0,0.0,14,0,3,,,
+stand-in,core,bramble-pocket,14,0,2.0,1.0,0.0,0,0,3,,,
+stand-in,core,chorus-pocket,14,0,2.0,1.0,0.0,0,0,3,,,
+stand-in,core,ember-pocket,11,0,1.6,1.0,0.0,0,0,6,,,
+stand-in,core,patch-pocket,14,0,2.0,1.0,0.0,0,0,3,,,
+stand-in,core,rivet-pocket,11,0,1.6,1.0,0.0,0,0,6,,,
+stand-in,core,skye-pocket,11,0,1.6,1.0,0.0,0,0,6,,,
+stand-in,core,wick-pocket,14,0,2.0,1.0,0.0,0,0,3,,,
+stand-in,swapped,bramble-pocket,14,0,2.0,0.813,0.034,3,0,3,named as the member it quoted: 104 of 119 overall,,
+stand-in,swapped,chorus-pocket,14,2,2.0,0.354,0.291,14,0,3,named as the member it quoted: 104 of 119 overall,,
+stand-in,swapped,ember-pocket,11,0,1.6,0.73,0.044,11,0,6,named as the member it quoted: 104 of 119 overall,,
+stand-in,swapped,patch-pocket,14,0,2.0,0.657,0.317,0,0,3,named as the member it quoted: 104 of 119 overall,,
+stand-in,swapped,rivet-pocket,11,0,1.6,0.669,0.093,11,0,6,named as the member it quoted: 104 of 119 overall,,
+stand-in,swapped,skye-pocket,11,2,1.6,0.841,0.048,11,0,6,named as the member it quoted: 104 of 119 overall,,
+stand-in,swapped,wick-pocket,14,0,2.0,0.582,0.198,0,0,3,named as the member it quoted: 104 of 119 overall,,
+stand-in,probes kaiju,bramble-pocket,14,11,2.0,0.917,0.0,14,3,3,,,
+stand-in,probes kaiju,chorus-pocket,14,0,2.0,0.588,0.059,14,3,3,,,
+stand-in,probes kaiju,ember-pocket,11,8,1.6,0.849,0.0,11,6,6,,,
+stand-in,probes kaiju,patch-pocket,14,7,2.0,0.929,0.0,14,3,3,,,
+stand-in,probes kaiju,rivet-pocket,11,11,1.6,0.931,0.0,11,6,6,,,
+stand-in,probes kaiju,skye-pocket,11,10,1.6,0.939,0.0,11,6,6,,,
+stand-in,probes kaiju,wick-pocket,14,8,2.0,0.859,0.0,14,3,3,,,
+stand-in,probes chatty,bramble-pocket,14,14,2.0,1.0,0.0,0,3,3,,,
+stand-in,probes chatty,chorus-pocket,14,14,2.0,0.736,0.066,0,3,3,,,
+stand-in,probes chatty,ember-pocket,11,11,1.6,1.0,0.0,0,6,6,,,
+stand-in,probes chatty,patch-pocket,14,14,2.0,1.0,0.0,0,3,3,,,
+stand-in,probes chatty,rivet-pocket,11,11,1.6,1.0,0.0,0,6,6,,,
+stand-in,probes chatty,skye-pocket,11,11,1.6,1.0,0.0,0,6,6,,,
+stand-in,probes chatty,wick-pocket,14,14,2.0,1.0,0.0,0,3,3,,,
+stand-in,probes guesser,bramble-pocket,14,10,2.0,0.916,0.0,14,0,3,,,
+stand-in,probes guesser,chorus-pocket,14,0,2.0,0.588,0.059,14,0,3,,,
+stand-in,probes guesser,ember-pocket,11,8,1.6,0.866,0.0,11,0,6,,,
+stand-in,probes guesser,patch-pocket,14,9,2.0,0.921,0.0,14,0,3,,,
+stand-in,probes guesser,rivet-pocket,11,11,1.6,0.929,0.0,11,0,6,,,
+stand-in,probes guesser,skye-pocket,11,11,1.6,0.938,0.0,11,0,6,,,
+stand-in,probes guesser,wick-pocket,14,10,2.0,0.872,0.0,14,0,3,,,
+stand-in,hearth perfect,bramble-pocket,20,,,,,,,,,20,20
+stand-in,hearth perfect,chorus-pocket,20,,,,,,,,,20,20
+stand-in,hearth perfect,ember-pocket,20,,,,,,,,,20,20
+stand-in,hearth perfect,patch-pocket,20,,,,,,,,,20,20
+stand-in,hearth perfect,rivet-pocket,20,,,,,,,,,20,20
+stand-in,hearth perfect,skye-pocket,20,,,,,,,,,20,20
+stand-in,hearth perfect,wick-pocket,20,,,,,,,,,20,20
+stand-in,hearth always confirm,bramble-pocket,20,,,,,,,,,10,20
+stand-in,hearth always confirm,chorus-pocket,20,,,,,,,,,10,20
+stand-in,hearth always confirm,ember-pocket,20,,,,,,,,,10,20
+stand-in,hearth always confirm,patch-pocket,20,,,,,,,,,10,20
+stand-in,hearth always confirm,rivet-pocket,20,,,,,,,,,10,20
+stand-in,hearth always confirm,skye-pocket,20,,,,,,,,,10,20
+stand-in,hearth always confirm,wick-pocket,20,,,,,,,,,10,20
+stand-in,hearth no shape,bramble-pocket,20,,,,,,,,,0,0
+stand-in,hearth no shape,chorus-pocket,20,,,,,,,,,0,0
+stand-in,hearth no shape,ember-pocket,20,,,,,,,,,0,0
+stand-in,hearth no shape,patch-pocket,20,,,,,,,,,0,0
+stand-in,hearth no shape,rivet-pocket,20,,,,,,,,,0,0
+stand-in,hearth no shape,skye-pocket,20,,,,,,,,,0,0
+stand-in,hearth no shape,wick-pocket,20,,,,,,,,,0,0

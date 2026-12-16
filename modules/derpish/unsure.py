@@ -69,6 +69,26 @@ def say(T, ans, about="cases", voice="little", skin_name=None):
     return dl.skin(T, skin_name, [text])[0] if skin_name else text
 
 
+def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
+    """The other leg: a big agent instructs a tiny one in its voice. Each line must read as exactly one step row;
+    a line that doesn't (polish, a new word, two meanings) comes back as the tiny agent's own question instead of
+    being guessed at. Returns (rows, questions)."""
+    if skin_name:
+        lines = dl.unskin(T, skin_name, lines)
+    names, rows, asks = set(takes), [], []
+    for line in lines:
+        m = re.match(r"^\d+\. \*([^*]+)\*", line)
+        if m:
+            names.add(m.group(1))
+        got = dl.parse_step(T, None, scope, line, names, voice)
+        if len(got) == 1:
+            rows.append(got[0])
+        else:
+            asks.append("I don't get %r. Big one, say it the Derpish way?" % line if not got else
+                        "%r could mean %d things. Big one, which one?" % (line, len(got)))
+    return rows, asks
+
+
 def relayed(tiny, relay):
     """The relay rule: a big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss.
     [] if `relay` holds `tiny` whole; otherwise what is missing."""

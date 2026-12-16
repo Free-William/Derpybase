@@ -1,0 +1,7 @@
+feature,on_screen,single_view_png,other_dashboard_tiles,powerpoint,dashboard_image,how_set
+value labels on bars,yes,yes,no,no,no,Labels button
+average line on bars,yes,yes,no,no,no,Average button
+clusters on scatter,yes,yes,not tested,no,no,action list
+trend line on scatter,yes,not tested,not tested,no,no,command called by the script
+second axis on combined,yes,not tested,not tested,yes,yes,opens with it
+crosstab group rows and subtotals and grand total,yes,not tested,not tested,yes,yes,command called by the script

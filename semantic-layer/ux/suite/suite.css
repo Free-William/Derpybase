@@ -479,3 +479,14 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 .chip:hover .chipfilt,.chip:focus .chipfilt,.chip .chipfilt:focus-visible{opacity:1;border-color:var(--line)}.chip .chipfilt:hover{background:var(--acc);color:var(--bg);opacity:1}
 .chip .nmedit{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--acc);border-radius:var(--r);width:100%;padding:1px 4px;box-sizing:border-box}
 .shelf.filters .sname::before{content:'⏷ '}
+
+/* Objects tab (objects.js): the one object model, each object a row with its own little chart and four layers */
+.otree,.olayers,.olinks,.osub{list-style:none;margin:0;padding-left:0}
+.olayers,.osub{padding-left:14px;border-left:1px solid var(--line,#ccc)}
+.ohead,.olh{display:flex;gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:3px 2px;cursor:pointer;color:inherit;font:inherit}
+.ohead:hover,.olh:hover{background:rgba(127,127,127,.12)}
+.ocaret{width:10px;opacity:.6}.onm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.okind,.orel{font-size:.78em;opacity:.65}.on{font-size:.75em;opacity:.7;padding:0 4px;border:1px solid currentColor;border-radius:8px}
+.omini{fill:currentColor;stroke:none;opacity:.75}.omini .ln,.omini path.ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.olt{font-weight:600}.odata th{text-align:left;padding-right:8px;opacity:.7;font-weight:400}.odata td{word-break:break-word}
+.oact{display:flex;justify-content:space-between;font-size:.85em}.ofocus>.ohead{outline:2px solid var(--accent,#0072B2)}

@@ -167,7 +167,7 @@
   function setLook(id) { st.look = id; applyLook(); buildMenu(); paint(); toast(S.byId('looks', id).title + ': ' + S.byId('looks', id).about); }
 
   /* ---- right panel: Fields / Views / Source ---- */
-  function setTab(t) { st.tab = t; if (t === 'detail') { var dt = document.querySelector('#tabs [data-t=detail]'); if (dt) dt.classList.remove('news'); } document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.t !== t; }); }
+  function setTab(t) { st.tab = t; if (t === 'detail') { var dt = document.querySelector('#tabs [data-t=detail]'); if (dt) dt.classList.remove('news'); } document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === t); }); document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.dataset.t !== t; }); if (t === 'objects' && window.SUITE_OBJ) SUITE_OBJ.paint(); }
   function openPanel() { if (st.panel !== 'open') act('panel'); }
   function buildPanel() {
     var d = S.byId('datasets', st.ds), fl = $('#pane-fields'); fl.innerHTML = '';
@@ -351,6 +351,7 @@
     scrubber(); buildShelves(); buildPanel(); setTab(st.tab); crumbs(); wireMarks(); if (window.SUITE_ACTIONS) SUITE_ACTIONS.afterPaint();
     if (window.SUITE_VIEWS) SUITE_VIEWS.afterPaint();
     if (window.SUITE_BOARD) SUITE_BOARD.afterPaint();   /* diagram.js: the board */
+    if (window.SUITE_OBJ) SUITE_OBJ.afterPaint();   /* objects.js: the Objects tab */
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());

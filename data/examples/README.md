@@ -11,7 +11,6 @@ used twice), it is listed in `holds.csv` and its cell in the table is left blank
 | Set | Rows | Shape | Good for | Licence |
 |---|---|---|---|---|
 | [grand-bend](grand-bend/) | 960 invented students, 3 schools, school year 2021-22 (Ed-Fi sample district) | Five facts on one student key (enrollment, attendance, six-week grades, programs, tests); school in two roles | Studio's school example: attendance by week, grade trends, failing share by subject; Ed-Fi compatibility | Apache 2.0 (Ed-Fi Alliance), synthetic; grade trends add seeded depth, said in the column name |
-| [maple-hollow](maple-hollow/) | An invented food bank, 2023-2025: 5,634 site-days, about 9,850 gifts, 6,480 food-flow rows | Four facts; a three-stage flow; a town map | Showing off charts: calendar, seasonal growth with annotated events, long-tail gifts, Sankey, map | Ours (invented from rows in `spec/` by `synth.py`) |
 | [owid-co2](owid-co2/) | 28,098 country-years, 223 countries, 1900-2025 (Our World in Data) | Fact x country (regions from Gapminder, a second source) x year; raw fetched on build | Maps over time, per person against total, stacked area by fuel | CC BY 4.0 (OWID, Global Carbon Project; Gapminder for regions) |
 | [mammal-tree](mammal-tree/) | 6,904 mammal species (Mammal Diversity Database) | One table whose levels make a tree (subclass > order > family > genus); raw fetched on build | Trees, sunbursts, treemaps; threatened share by order | CC BY 4.0 (American Society of Mammalogists) |
 | [hotel-bookings](hotel-bookings/) | 119,390 bookings, two hotels in Portugal, 2015-07 to 2017-08 | Star: 1 fact, 6 dimensions, date used in two roles | Measures and BI parity, combo charts (ADR against cancellations), cohorts by lead time | CC BY 4.0, verified on the article |
@@ -46,8 +45,6 @@ name only real fields, hierarchies exist, and every hold points at a real row wh
 - **mammal-tree**: 2 holds (marked extinct, but IUCN still says Near threatened). IUCN categories given under an
   older name are kept, with that name in `iucn_assessed_as`.
 - **owid-co2**: 1 hold (a country Gapminder doesn't list, so no region). The sources-add-up check found nothing.
-- **maple-hollow**: 17 holds planted on purpose and labeled so (negative or impossible counts, blank gift amounts,
-  an unknown donor code, negative hours). Every shape is a row: see its README.
 - **grand-bend**: 26 holds, all in the published sample: 3 absences dated on a Sunday (HOLD-CALENDAR), 19 test dates
   from before the 2021-22 year (HOLD-RANGE), 4 results for students not in the district (HOLD-NO-STUDENT). Unlike
   the others it is invented data (Ed-Fi's), and its grade trends carry a labeled synthetic-depth column.
@@ -69,7 +66,8 @@ name only real fields, hierarchies exist, and every hold points at a real row wh
 
 `python synth.py SETDIR` makes a set from `SETDIR/spec/*.csv`: count series with weekday and month shapes, growth and
 labeled events; record draws with skewed amounts; staged flows with tilts; and planted bad values that become holds.
-Use it when a chart needs a clean shape to show off. Real sets stay the default wherever they show the chart well.
+Use it when a chart needs a clean shape to show off. Its first set, an invented food bank, is saved on branch
+`claude/maple-hollow-food-bank` for a later follow-up. Real sets stay the default wherever they show the chart well.
 
 ## Studio suite datasets
 

@@ -1,7 +1,0 @@
-name,label,table,expr,unit,meaning
-households,Households served,fact_visit,sum(households),households,Household visits; held days leave out
-volunteer_hours,Volunteer hours,fact_volunteer,sum(hours),hours,Hours given
-gifts,Gifts,fact_donation,count(gift_id),gifts,Number of gifts
-dollars,Dollars given,fact_donation,sum(amount_usd),USD,Total given; blank amounts leave out
-median_gift,Typical gift,fact_donation,avg(amount_usd),USD,Average gift (the median is lower; the tail is long)
-pounds,Pounds of food,fact_food_flow,sum(pounds),pounds,Food moved

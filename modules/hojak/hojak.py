@@ -17,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
 OUT = os.path.join(HERE, "out")
+ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(HERE, "..", "swatch"))
 import swatch  # noqa: E402  (the existing palette checker; no second contrast maths here)
 
@@ -219,6 +220,42 @@ These are the public works we looked at for the style (shapes only, nothing trac
        "".join(cards), rowsh, src)
 
 
+def icon_link(mark, rel, pal=None, parts=None):
+    """The <link> a page carries for a wired mark: the auto-theme SVG inline, so a single-file page needs nothing beside it."""
+    from urllib.parse import quote
+    m = next(x for x in rows("marks") if x["mark"] == mark)
+    svg = render(m, "auto", pal or palette(), parts or rows("parts"))
+    return '<link rel="%s" type="image/svg+xml" href="data:image/svg+xml,%s">' % (rel, quote(svg, safe=" =:/;,'()-.")
+                                                                             .replace(" ", "%20"))
+
+
+WIRE_MARK = "<!-- hojak:%s -->"
+
+
+def wire(write=True):
+    """Put each wired.csv mark into its page, on one line after <title>, between a marker comment. Returns stale files."""
+    stale = []
+    for w in rows("wired"):
+        path = os.path.join(ROOT, w["file"])
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        line = WIRE_MARK % w["rel"] + icon_link(w["mark"], w["rel"])
+        lines = text.split("\n")
+        at = [i for i, ln in enumerate(lines) if ln.startswith(WIRE_MARK % w["rel"])]
+        if at:
+            if lines[at[0]] == line:
+                continue
+            lines[at[0]] = line
+        else:
+            t = next(i for i, ln in enumerate(lines) if "<title>" in ln)
+            lines.insert(t + 1, line)
+        stale.append(w["file"])
+        if write:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+    return stale
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     pal, parts, marks = palette(), rows("parts"), rows("marks")
@@ -232,7 +269,9 @@ def build():
     lines, _ = check()
     with open(os.path.join(HERE, "preview.html"), "w", encoding="utf-8") as f:
         f.write(preview(marks, lines))
-    print("built %d marks x %d themes + favicon.svg + preview.html" % (len(marks), len(THEMES)))
+    wired = wire()
+    print("built %d marks x %d themes + favicon.svg + preview.html; wired into %d page(s)%s"
+          % (len(marks), len(THEMES), len(rows("wired")), (" (updated: %s)" % ", ".join(wired)) if wired else ""))
 
 
 def main(argv):

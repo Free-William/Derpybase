@@ -1,0 +1,29 @@
+$ (cd semantic-layer/ux && node forms/test_found.js)
+# exit 0
+ok   no search: no pencils
+ok   rich: plain form shows no pencil
+ok   rich: every found field has a pencil
+ok   rich: rows keep their height
+ok   rich: names keep their width
+ok   name: plain form shows no pencil
+ok   name: every found field has a pencil
+ok   name: rows keep their height
+ok   name: names keep their width
+ok   card: plain form shows no pencil
+ok   card: every found field has a pencil
+ok   card: rows keep their height
+ok   card: names keep their width
+ok   age_band is listed twice
+ok   hover shows the pencil
+ok   the pencil says what it renames
+ok   Enter on the pencil opens rename on that row
+ok   Enter on the pencil adds nothing to the chart
+ok   Escape: focus is back on the same (second) row
+ok   click, type, Enter: renamed
+ok   click, type, Enter: adds nothing to the chart
+ok   F2 then Escape: focus is back on the same row
+ok   clearing the search takes the pencils away
+ok   no page errors
+
+24/24 passed
+

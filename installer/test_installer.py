@@ -34,6 +34,7 @@ TMP.mkdir()
 os.environ["DERPY_HOME"] = str(TMP / "home")
 os.environ["DERPY_WORK"] = str(TMP / "work")
 os.environ["DERPY_NO_BROWSER"] = "1"
+os.environ["DERPY_NO_SCHEDULE"] = "1"   # never touch this machine's timer
 sys.path.insert(0, str(HERE))
 import derpy  # noqa: E402
 import extras  # noqa: E402
@@ -87,7 +88,7 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
+        for f, local in (("derpy.py", {"extras", "connect", "door"}), ("extras.py", {"io_core"}),
                          ("connect.py", {"switchboard", "voices", "majordomo", "mirror"}),
                          ("mirror.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
@@ -1067,7 +1068,7 @@ class LocalAI(unittest.TestCase):
 
         class H(hs.BaseHTTPRequestHandler):
             def do_GET(self):
-                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}, {"id": "paraphrase-multilingual:latest"}, {}]}).encode()
                 self.send_response(200 if self.path == "/v1/models" else 404)
                 self.end_headers()
                 self.wfile.write(body)
@@ -1079,7 +1080,7 @@ class LocalAI(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             port = srv.server_address[1]
-            # embedding models are left out: they can't plan a dashboard
+            # embedding models and nameless entries are left out: they can't plan a dashboard
             self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
             self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
             # a cloud address is never called, even if it would answer
@@ -1087,6 +1088,27 @@ class LocalAI(unittest.TestCase):
             self.assertIsNone(derpy.ai_probe({"base_url": ""}))
         finally:
             srv.shutdown()
+
+    def test_embedding_only_local_server_is_not_reported_ready(self):
+        import io
+        from unittest import mock
+
+        rows = [
+            {"id": "ollama", "name": "Ollama (on this computer)", "kind": "local", "base_url": "http://localhost:11434/v1", "model": "llama3.2", "status": "ready", "get_it": "", "order": "3"},
+            {"id": "lmstudio", "name": "LM Studio (on this computer)", "kind": "local", "base_url": "http://localhost:1234/v1", "model": "", "status": "ready", "get_it": "", "order": "4"},
+        ]
+        with mock.patch.object(derpy, "ai_local", return_value=[(rows[0], []), (rows[1], [])]), \
+             mock.patch.object(derpy, "ai_rows", return_value=rows):
+            checks = {c["name"]: c for c in derpy.doctor_checks()}
+            self.assertFalse(checks["Local AI"]["ok"])
+            self.assertIn("running without a chat model", checks["Local AI"]["detail"])
+            buf = io.StringIO()
+            with mock.patch("sys.stdout", buf):
+                self.assertEqual(derpy.ai_report(), 0)
+            out = buf.getvalue()
+            self.assertIn("ollama pull llama3.2", out)
+            self.assertIn("load a chat model in LM Studio", out)
+            self.assertNotIn("ollama pull a chat model", out)
 
     def test_doctor_has_a_local_ai_line(self):
         names = [c["name"] for c in derpy.doctor_checks()]
@@ -1161,6 +1183,26 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(s, 200)
         self.assertIn(b'content="test-token-123"', d)
         self.assertNotIn(b"__DERPY_TOKEN__", d)
+
+    def test_the_little_door_page_and_stop(self):
+        import shutil
+        shutil.rmtree(derpy.DOOR_STATE, ignore_errors=True)
+        s, d = self.req("GET", "/door/?t=" + derpy.Home.token, token=False)
+        self.assertEqual(s, 200)
+        self.assertNotIn(b"__DERPY_TOKEN__", d)
+        self.assertIn(b'"live": true', d)
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st["installed"])                                  # a client install: no door at all
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
+        door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("personal")
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": True})[1])
+        self.assertTrue(st["offer"]["stopped"])
+        self.assertEqual(st["events"][-1]["state"], "stop")
+        self.assertEqual(st["events"][-1]["agent"], "owner-home")
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True}, token=False)[0], 401)   # a page can't
+        st = json.loads(self.req("POST", "/api/door/stop", {"on": False})[1])
+        self.assertFalse(st["offer"]["stopped"])
 
     def test_status_lists_pieces_and_checks(self):
         s, d = self.req("GET", "/api/status")
@@ -1394,6 +1436,38 @@ class StaysCurrent(unittest.TestCase):
             derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
             self.assertIn("antigravity", derpy.load_config()["wake_apps"])
 
+    def test_a_no_at_install_means_nothing_wakes_and_no_timer(self):
+        cfg = derpy.load_config()
+        cfg.update(wake_apps=["codex"], wake_off=[], auto_update=False, wake_by_timer=False)
+        cfg.pop("link_path", None)
+        derpy.save_config(cfg)
+        import connect
+        from unittest import mock
+        rows = [{"app": a, "find": sys.executable, "also_look": "", "app_here": "", "args": "-c|pass|{prompt}",
+                 "install_windows": "x", "install_unix": "x", "sign_in": "s", "signed_in_when": "", "sign_in_cmd": "{exe}", "who": a}
+                for a in ("claude", "codex")]
+        old = os.environ.pop("DERPY_NO_SCHEDULE")
+        try:
+            with mock.patch.object(connect, "runners", return_value=rows), \
+                    mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")), \
+                    mock.patch.object(derpy, "_no_installs", return_value=False):
+                self.assertEqual(derpy.agents_setup(install=False), 0)     # idle: no timer at all
+        finally:
+            os.environ["DERPY_NO_SCHEDULE"] = old
+        self.assertEqual(derpy.load_config()["wake_apps"], [])
+        with mock.patch.object(connect, "runners", return_value=rows):
+            derpy.agents_cli(["--wake", "on", "claude"])
+        cfg = derpy.load_config()
+        self.assertEqual((cfg["wake_by_timer"], cfg["wake_apps"]), (True, ["claude"]))
+        with mock.patch.object(derpy, "under_an_agent", return_value=True), self.assertRaises(SystemExit):
+            derpy.auto_update_cli(["on"])                               # a person's yes, never an agent's
+        with mock.patch.object(derpy, "under_an_agent", return_value=False):
+            derpy.auto_update_cli(["on"])
+            self.assertIs(derpy.load_config()["auto_update"], True)
+            derpy.auto_update_cli(["off"])
+            self.assertIs(derpy.load_config()["auto_update"], False)
+        cfg = derpy.load_config(); cfg.pop("wake_by_timer"); cfg.pop("auto_update"); derpy.save_config(cfg)
+
     def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
         cfg = derpy.load_config()
         cfg.update(wake_apps=[], wake_off=["codex"])
@@ -1420,6 +1494,13 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("--cap-drop=ALL", head)
         self.assertEqual(head[head.index("--network") + 1], "none")
         self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        self.assertNotIn("OLLAMA_HOST=http://host.docker.internal:11434", head)   # no network, no door to the host
+
+    def test_a_networked_sandbox_can_reach_this_computers_ollama(self):
+        cmd = derpy.sandbox_cmd(["--net", "alpine", "true"], work=TMP)
+        head = cmd[:cmd.index("alpine")]
+        self.assertIn("--add-host=host.docker.internal:host-gateway", head)
+        self.assertEqual(head[head.index("OLLAMA_HOST=http://host.docker.internal:11434") - 1], "-e")
         for bad in (["--privileged", "alpine"], ["-v"], []):
             with self.assertRaises(SystemExit):
                 derpy.sandbox_cmd(bad)

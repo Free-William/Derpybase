@@ -169,7 +169,7 @@
     else h('span', 'empty', 'drop to page through', pg);
   }
   function pageOf() { var p = st.ext && st.ext.pages; return p && S.fieldOf(st.ds, p.f) ? p : null; }
-  function pageVals(f) { var u = {}, out = []; S.D[st.ds].forEach(function (r) { var v = r[f]; if (v == null || v === '') return; var k = typeof v + ':' + v; if (!u[k]) { u[k] = 1; out.push(v); } }); return out.sort(function (a, b) { return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }); }); }
+  function pageVals(f) { var u = {}, out = [], eq = st.filters.filter(function (x) { return x.length === 2 && x[0] !== f; }); S.D[st.ds].forEach(function (r) { if (!eq.every(function (x) { return r[x[0]] === x[1]; })) return; var v = r[f]; if (v == null || v === '') return; var k = typeof v + ':' + v; if (!u[k]) { u[k] = 1; out.push(v); } }); return out.sort(function (a, b) { return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true }); }); }
   function setPages(f) { push(); st.ext = st.ext || {}; if (f) st.ext.pages = { f: f, i: 0 }; else delete st.ext.pages; paint(f ? S.fieldOf(st.ds, f).label + ' on Pages: one value at a time, ▶ plays them' : 'Pages cleared'); }
 
   /* ---- drag and drop with pointer events (mouse, pen and touch), with a ghost and live drop hints ---- */

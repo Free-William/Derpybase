@@ -36,7 +36,7 @@ ROWS = os.path.join(HERE, "rows")
 VOICED = ("hearth", "kite", "lantern", "orchard", "workshop")   # the five; the Green is the square they meet in
 FIT = 0.7         # a model fits a computer at 70% of the rung's memory (12-08: 81 GB on DERPY's 120 GB failed on the GPU)
 BIG = 96          # a rung at or over this needs a big computer (our human's 128 GB box); every voice has one
-OLLAMA = "http://127.0.0.1:11434"
+OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")   # a sandboxed run gets host.docker.internal
 FIRST_LOOK = 6 * 3600   # on a computer's first look, older messages are history (as for the agents)
 
 

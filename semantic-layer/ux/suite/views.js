@@ -109,7 +109,7 @@
     a.forEach(function (n, i) { var cs = getComputedStyle(n), t = [], bn = b[i]; STY.forEach(function (p) { var v = cs.getPropertyValue(p); if (v) t.push(p + ':' + v); }); bn.setAttribute('style', t.join(';')); bn.removeAttribute('class'); });
     [].slice.call(c.querySelectorAll('.selarea, title')).forEach(function (n) { n.remove(); });
     var vb = src.viewBox.baseVal, bg = getComputedStyle(document.body).backgroundColor; c.setAttribute('width', vb.width); c.setAttribute('height', vb.height);
-    var r = document.createElementNS(NS, 'rect'); r.setAttribute('width', vb.width); r.setAttribute('height', vb.height); r.setAttribute('fill', bg); c.insertBefore(r, c.firstChild);
+    var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', vb.x); r.setAttribute('y', vb.y); r.setAttribute('width', vb.width); r.setAttribute('height', vb.height); r.setAttribute('fill', bg);   /* covers a widened viewBox too (BEAST r5) */ c.insertBefore(r, c.firstChild);
     return c;
   }
   function svgText() { return new XMLSerializer().serializeToString(styled($('#view'))); }

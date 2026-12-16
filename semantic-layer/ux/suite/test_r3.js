@@ -111,6 +111,10 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(r.anim === 'none' && r.op === '1', 'R3-07d export pictures carry no animation, so they are never captured while fading in (' + r.anim + ', opacity ' + r.op + ')'); }
   { await go('?ds=mammal-tree&viz=sunburst'); const r = await p.evaluate(() => SUITE_DASHPLUS.sheets().map(x => { const vb = x.svg.viewBox.baseVal; let out = 0; x.svg.querySelectorAll('.mk, text').forEach(n => { const b = n.getBBox(); if (b.y < vb.y - 0.5 || b.y + b.height > vb.y + vb.height + 0.5 || b.x < vb.x - 0.5 || b.x + b.width > vb.x + vb.width + 0.5) out++; }); return { out, k: vb.width / vb.height }; }));
     ok(r.length && r.every(s => s.out === 0 && Math.abs(s.k - 16 / 9) < 0.01), 'R3-07e a sunburst export keeps every ring and label inside its 16:9 picture (BEAST r4 saw the top and bottom clipped)'); }
+  { const r = await p.evaluate(() => { const host = document.createElement('div'); document.body.appendChild(host); const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'still slidesheet'); host.appendChild(svg); const out = {};
+      ['xtsec', 'xtsub', 'xtgrand', 'cl1', 'ovband'].forEach(k => { const n = document.createElementNS(NS, 'rect'); n.setAttribute('class', k); svg.appendChild(n); out[k] = getComputedStyle(n).fill; }); host.remove(); return out; });
+    ok(Object.values(r).every(f => f && f !== 'rgb(0, 0, 0)'), 'R3-07f exported sheets keep crosstab group rows, clusters and bands in colour, never black (BEAST r5) ' + JSON.stringify(r)); }
 
   // ---- R3-08: the Fields pane at scale: a 300+ column file and two datasets
   await go('?ds=school&viz=bar');

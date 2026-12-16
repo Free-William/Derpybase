@@ -447,3 +447,17 @@ svg.slidesheet text{font-size:18px!important}
 /* JD-VW03 Pages shelf */
 .shelf.pages{border-style:dashed}#scrub.paging #yrl{font-size:15px;min-width:120px}
 .kbox .kcorner{fill:var(--acc);stroke:none}
+
+/* the same overlay, cluster, crosstab and second-axis looks for exported sheets (BEAST r5: crosstab group rows came out black) */
+svg.slidesheet .ov{pointer-events:none}
+svg.slidesheet .ovline{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
+svg.slidesheet .ovband{fill:var(--acc);opacity:.1}
+svg.slidesheet .ovtrend{stroke:var(--acc2);stroke-width:2.2}
+svg.slidesheet .ovsmooth{fill:none;stroke:var(--acc2);stroke-width:2.5}
+svg.slidesheet .ovlab{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+svg.slidesheet .ovval{font-size:10px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+svg.slidesheet .cl0{fill:#E69F00 !important}svg.slidesheet .cl1{fill:#56B4E9 !important}svg.slidesheet .cl2{fill:#CC79A7 !important}svg.slidesheet .cl3{fill:#009E73 !important}svg.slidesheet .cl4{fill:#D55E00 !important}svg.slidesheet .cl5{fill:#F0E442 !important}
+svg.slidesheet .ovcent{fill-opacity:.25 !important;stroke:var(--ink);stroke-width:1.5}
+svg.slidesheet .xtsec{fill:color-mix(in srgb,var(--acc) 18%,transparent)}svg.slidesheet .xtsub{fill:color-mix(in srgb,var(--acc) 8%,transparent)}svg.slidesheet .xtgrand{fill:color-mix(in srgb,var(--acc2) 16%,transparent)}
+svg.slidesheet .xtb{font-weight:700;fill:var(--ink);font-size:12px}svg.slidesheet .xtbreak{stroke:var(--sub);stroke-dasharray:3 3}
+svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}

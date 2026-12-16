@@ -154,6 +154,8 @@ Will asked (through ChatGPT, 2026-12-15) whether Derpish can carry what a small 
 
 First handoff trial (Carry, PR 359, t5; one reply per cell, so an anecdote): a fresh analyst turned `unsure.py returns` into one slide line. Sonnet kept both readings and the question with or without the *readings* row of `unsure.csv`. Haiku without the row led with a bare "14" and dropped the question; with it, Haiku kept everything. The rows may pay most when a small model receives.
 
+A quick test of whether bigger models make Derpish less plain as they retell it is in [`findings/register-drift.md`](findings/register-drift.md).
+
 Not yet: the other five kinds have rows but no checker; once a person picks a reading, the pick isn't yet carried back through `did_you_mean` look-back to earlier answers; and no model has been run on it (ChatGPT's runs A and B, a plain model against one given a Derpish context pack, are the next step).
 
 ## Try it

@@ -62,6 +62,17 @@ def main():
         d['n'] = len(recs)
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'feel'))
     import feel_rows   # the shared sound cues, so the suite plays feel.js's sounds under its one remembered switch
+    spare = int(next((r['value'] for r in rows.get('rules', []) if r['rule'] == 'spare_fields'), 0))
+    viz = {v['id']: v for v in rows['viz']}
+    thin = []
+    for d in rows['datasets']:   # rules.csv spare_fields: room to play beyond the best view's own slots
+        best = viz.get((d['best_for'] or 'table').split('|')[0])
+        need = len([s for s in best['slots'].split(';') if not s.endswith('?')]) if best else 2
+        extra = len(fields.get(d['id'], [])) - need
+        if extra < spare:
+            thin.append('%s (%d spare)' % (d['id'], extra))
+    if thin:
+        raise SystemExit('Too thin to play with (rules.csv spare_fields=%d): %s' % (spare, ', '.join(thin)))
     out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
     out += 'window.SUITE_ROWS=' + json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + ';\n'
     out += 'window.SUITE_DATA=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n'

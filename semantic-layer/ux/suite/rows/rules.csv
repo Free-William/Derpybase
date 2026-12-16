@@ -1,0 +1,2 @@
+rule,value,why
+spare_fields,3,"Will (12-16): a chart with exactly the right fields and nothing else leaves people nothing to play with. Every dataset in the chooser keeps at least this many fields beyond what its best view uses."

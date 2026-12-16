@@ -1,361 +1,361 @@
-track,genre,mood,year,tempo_bpm,energy,plays
-Track 001,Hip hop,Bright,2015,90,0.81,9950
-Track 002,Hip hop,Bright,2016,82,0.47,5898
-Track 003,Baroque,Calm,2017,106,0.36,29547
-Track 004,Jazz,Calm,2018,109,0.39,21610
-Track 005,Jazz,Driving,2019,126,0.73,26439
-Track 006,Folk,Bright,2020,123,0.32,3685
-Track 007,Jazz,Calm,2021,130,0.39,23169
-Track 008,Electronic,Driving,2022,115,0.8,19908
-Track 009,Hip hop,Bright,2023,113,0.63,11453
-Track 010,Electronic,Driving,2024,113,0.99,69993
-Track 011,Folk,Bright,2025,113,0.22,40345
-Track 012,Rock,Driving,2015,139,0.94,35993
-Track 013,Electronic,Bright,2016,120,0.73,129740
-Track 014,Rock,Driving,2017,139,0.98,114897
-Track 015,Electronic,Driving,2018,119,0.93,29570
-Track 016,Electronic,Bright,2019,133,0.99,108145
-Track 017,Electronic,Driving,2020,132,0.96,121546
-Track 018,Electronic,Driving,2021,125,0.99,30610
-Track 019,Jazz,Bright,2022,122,0.73,28365
-Track 020,Folk,Calm,2023,109,0.37,10190
-Track 021,Rock,Driving,2024,122,0.84,31435
-Track 022,Electronic,Bright,2025,128,0.89,43471
-Track 023,Folk,Bright,2015,104,0.4,54851
-Track 024,Folk,Driving,2016,108,0.64,14141
-Track 025,Hip hop,Calm,2017,87,0.59,23871
-Track 026,Baroque,Driving,2018,106,0.47,18758
-Track 027,Folk,Driving,2019,108,0.69,9786
-Track 028,Baroque,Calm,2020,83,0.36,24842
-Track 029,Hip hop,Bright,2021,88,0.79,49832
-Track 030,Hip hop,Bright,2022,83,0.59,42721
-Track 031,Folk,Calm,2023,105,0.21,28572
-Track 032,Jazz,Moody,2024,94,0.39,99544
-Track 033,Hip hop,Bright,2025,91,0.81,12840
-Track 034,Hip hop,Bright,2015,109,0.75,32978
-Track 035,Rock,Driving,2016,140,0.95,311260
-Track 036,Electronic,Driving,2017,118,0.95,102153
-Track 037,Rock,Bright,2018,126,0.98,75090
-Track 038,Rock,Driving,2019,148,0.94,76611
-Track 039,Folk,Calm,2020,103,0.38,31909
-Track 040,Electronic,Bright,2021,125,0.93,52313
-Track 041,Hip hop,Bright,2022,105,0.69,199695
-Track 042,Folk,Bright,2023,116,0.16,12482
-Track 043,Baroque,Calm,2024,78,0.49,35989
-Track 044,Jazz,Calm,2025,123,0.31,8619
-Track 045,Folk,Calm,2015,106,0.19,6974
-Track 046,Baroque,Calm,2016,91,0.2,9565
-Track 047,Folk,Driving,2017,99,0.34,13583
-Track 048,Electronic,Driving,2018,126,0.76,16122
-Track 049,Electronic,Bright,2019,134,0.94,84919
-Track 050,Jazz,Bright,2020,103,0.4,13626
-Track 051,Jazz,Calm,2021,118,0.58,19132
-Track 052,Rock,Driving,2022,126,0.84,154823
-Track 053,Electronic,Driving,2023,135,0.89,43332
-Track 054,Hip hop,Bright,2024,93,0.6,11140
-Track 055,Jazz,Moody,2025,126,0.49,114642
-Track 056,Hip hop,Moody,2015,102,0.58,36049
-Track 057,Baroque,Calm,2016,85,0.37,7242
-Track 058,Folk,Calm,2017,101,0.43,17105
-Track 059,Folk,Bright,2018,116,0.17,7239
-Track 060,Hip hop,Bright,2019,84,0.6,14006
-Track 061,Jazz,Driving,2020,140,0.47,31009
-Track 062,Folk,Calm,2021,108,0.12,20849
-Track 063,Rock,Moody,2022,133,0.57,72688
-Track 064,Jazz,Bright,2023,119,0.61,21872
-Track 065,Baroque,Driving,2024,90,0.36,14882
-Track 066,Rock,Driving,2025,113,0.93,85781
-Track 067,Baroque,Moody,2015,94,0.28,4267
-Track 068,Hip hop,Bright,2016,92,0.85,25963
-Track 069,Hip hop,Bright,2017,102,0.6,4731
-Track 070,Baroque,Moody,2018,97,0.35,20168
-Track 071,Hip hop,Bright,2019,102,0.67,72989
-Track 072,Folk,Moody,2020,110,0.32,2151
-Track 073,Rock,Driving,2021,148,0.94,361460
-Track 074,Jazz,Bright,2022,110,0.67,103808
-Track 075,Rock,Bright,2023,117,0.72,24385
-Track 076,Baroque,Bright,2024,81,0.23,12701
-Track 077,Baroque,Calm,2025,79,0.35,21168
-Track 078,Rock,Driving,2015,135,0.58,4855
-Track 079,Jazz,Moody,2016,90,0.48,51402
-Track 080,Baroque,Calm,2017,81,0.22,15913
-Track 081,Rock,Bright,2018,123,0.8,13397
-Track 082,Rock,Driving,2019,144,0.83,38325
-Track 083,Baroque,Driving,2020,91,0.5,5573
-Track 084,Folk,Driving,2021,102,0.53,2873
-Track 085,Jazz,Driving,2022,122,0.55,66142
-Track 086,Baroque,Moody,2023,84,0.32,12774
-Track 087,Electronic,Bright,2024,116,0.8,32551
-Track 088,Baroque,Driving,2025,91,0.35,29810
-Track 089,Jazz,Driving,2015,97,0.44,13010
-Track 090,Electronic,Driving,2016,126,0.99,125535
-Track 091,Baroque,Bright,2017,84,0.4,10644
-Track 092,Folk,Moody,2018,121,0.32,157745
-Track 093,Folk,Calm,2019,99,0.22,39006
-Track 094,Folk,Driving,2020,88,0.4,14086
-Track 095,Folk,Driving,2021,113,0.49,13853
-Track 096,Rock,Bright,2022,131,0.89,24091
-Track 097,Electronic,Bright,2023,137,0.98,56713
-Track 098,Hip hop,Bright,2024,94,0.83,47096
-Track 099,Jazz,Bright,2025,124,0.47,7159
-Track 100,Jazz,Driving,2015,108,0.65,14641
-Track 101,Jazz,Calm,2016,127,0.42,18718
-Track 102,Hip hop,Bright,2017,103,0.8,24257
-Track 103,Electronic,Bright,2018,120,0.99,21563
-Track 104,Electronic,Bright,2019,123,0.99,5907
-Track 105,Folk,Bright,2020,81,0.6,47025
-Track 106,Jazz,Moody,2021,118,0.32,17180
-Track 107,Rock,Driving,2022,137,0.78,41601
-Track 108,Baroque,Bright,2023,97,0.43,15397
-Track 109,Folk,Moody,2024,104,0.55,14735
-Track 110,Jazz,Bright,2025,121,0.41,5382
-Track 111,Rock,Driving,2015,134,0.79,212416
-Track 112,Baroque,Driving,2016,108,0.34,10427
-Track 113,Rock,Driving,2017,133,0.79,82741
-Track 114,Jazz,Bright,2018,120,0.42,11000
-Track 115,Hip hop,Bright,2019,104,0.83,139888
-Track 116,Rock,Driving,2020,137,0.95,70011
-Track 117,Rock,Driving,2021,136,0.91,135466
-Track 118,Jazz,Moody,2022,109,0.42,13798
-Track 119,Hip hop,Bright,2023,96,0.65,17465
-Track 120,Baroque,Moody,2024,85,0.16,3242
-Track 121,Electronic,Bright,2025,135,0.99,5107
-Track 122,Jazz,Moody,2015,136,0.41,5402
-Track 123,Rock,Bright,2016,129,0.8,30485
-Track 124,Baroque,Driving,2017,110,0.34,11664
-Track 125,Folk,Driving,2018,109,0.59,67172
-Track 126,Rock,Bright,2019,108,0.81,16860
-Track 127,Electronic,Driving,2020,102,0.92,16399
-Track 128,Baroque,Bright,2021,75,0.41,23714
-Track 129,Hip hop,Calm,2022,99,0.5,22534
-Track 130,Jazz,Calm,2023,124,0.5,20731
-Track 131,Jazz,Bright,2024,117,0.75,24281
-Track 132,Baroque,Moody,2025,108,0.05,5004
-Track 133,Electronic,Bright,2015,115,0.72,62957
-Track 134,Hip hop,Driving,2016,90,0.59,14344
-Track 135,Jazz,Bright,2017,129,0.51,14382
-Track 136,Jazz,Calm,2018,120,0.41,5750
-Track 137,Jazz,Bright,2019,99,0.64,62645
-Track 138,Baroque,Bright,2020,119,0.47,59696
-Track 139,Jazz,Calm,2021,123,0.41,4089
-Track 140,Folk,Driving,2022,106,0.38,8651
-Track 141,Hip hop,Bright,2023,98,0.89,38358
-Track 142,Folk,Moody,2024,111,0.37,18352
-Track 143,Baroque,Bright,2025,76,0.4,22860
-Track 144,Jazz,Driving,2015,125,0.42,29502
-Track 145,Baroque,Driving,2016,105,0.29,12662
-Track 146,Hip hop,Driving,2017,85,0.63,83205
-Track 147,Baroque,Moody,2018,105,0.14,17525
-Track 148,Baroque,Moody,2019,87,0.19,2197
-Track 149,Hip hop,Driving,2020,87,0.69,16146
-Track 150,Baroque,Bright,2021,100,0.46,3082
-Track 151,Baroque,Calm,2022,90,0.49,33839
-Track 152,Baroque,Bright,2023,83,0.49,97350
-Track 153,Folk,Moody,2024,116,0.21,6572
-Track 154,Electronic,Driving,2025,124,0.91,23312
-Track 155,Rock,Bright,2015,125,0.83,62725
-Track 156,Electronic,Driving,2016,118,0.73,48372
-Track 157,Jazz,Moody,2017,127,0.34,16193
-Track 158,Baroque,Bright,2018,83,0.25,10727
-Track 159,Electronic,Driving,2019,109,0.96,49439
-Track 160,Electronic,Bright,2020,126,0.67,39282
-Track 161,Rock,Bright,2021,148,0.73,8633
-Track 162,Electronic,Bright,2022,110,0.73,241751
-Track 163,Jazz,Driving,2023,137,0.67,12019
-Track 164,Jazz,Moody,2024,134,0.43,6287
-Track 165,Electronic,Bright,2025,134,0.87,34839
-Track 166,Jazz,Driving,2015,129,0.36,236093
-Track 167,Jazz,Calm,2016,112,0.52,32142
-Track 168,Electronic,Bright,2017,121,0.7,14444
-Track 169,Electronic,Driving,2018,115,0.84,17425
-Track 170,Electronic,Bright,2019,141,0.87,24144
-Track 171,Hip hop,Driving,2020,70,0.48,87566
-Track 172,Jazz,Moody,2021,132,0.6,21947
-Track 173,Baroque,Calm,2022,98,0.41,14268
-Track 174,Hip hop,Driving,2023,92,0.58,30659
-Track 175,Folk,Calm,2024,98,0.43,47001
-Track 176,Jazz,Bright,2025,121,0.46,16503
-Track 177,Baroque,Driving,2015,99,0.56,35054
-Track 178,Folk,Bright,2016,97,0.58,14516
-Track 179,Baroque,Bright,2017,93,0.5,11078
-Track 180,Folk,Moody,2018,92,0.29,26103
-Track 181,Hip hop,Driving,2019,100,0.85,361107
-Track 182,Electronic,Bright,2020,134,0.99,36573
-Track 183,Jazz,Driving,2021,116,0.46,31863
-Track 184,Folk,Driving,2022,89,0.32,15626
-Track 185,Jazz,Bright,2023,114,0.54,42304
-Track 186,Electronic,Driving,2024,133,0.81,37208
-Track 187,Baroque,Bright,2025,83,0.43,22422
-Track 188,Jazz,Bright,2015,129,0.38,13010
-Track 189,Baroque,Calm,2016,93,0.41,58933
-Track 190,Baroque,Bright,2017,77,0.48,12588
-Track 191,Baroque,Bright,2018,84,0.6,105190
-Track 192,Hip hop,Bright,2019,95,0.64,17943
-Track 193,Hip hop,Driving,2020,95,0.79,53310
-Track 194,Hip hop,Driving,2021,92,0.68,6989
-Track 195,Baroque,Bright,2022,106,0.24,90079
-Track 196,Folk,Calm,2023,98,0.43,20199
-Track 197,Baroque,Moody,2024,92,0.49,121098
-Track 198,Electronic,Driving,2025,111,0.6,30937
-Track 199,Jazz,Bright,2015,117,0.58,4935
-Track 200,Baroque,Calm,2016,94,0.05,12167
-Track 201,Electronic,Bright,2017,116,0.99,41793
-Track 202,Hip hop,Bright,2018,102,0.73,6938
-Track 203,Jazz,Calm,2019,118,0.56,17499
-Track 204,Jazz,Driving,2020,111,0.59,10595
-Track 205,Hip hop,Driving,2021,91,0.65,60877
-Track 206,Folk,Bright,2022,113,0.44,46195
-Track 207,Hip hop,Bright,2023,102,0.76,49843
-Track 208,Jazz,Driving,2024,118,0.71,29732
-Track 209,Rock,Driving,2025,127,0.88,44757
-Track 210,Electronic,Driving,2015,114,0.8,37629
-Track 211,Folk,Bright,2016,103,0.4,54358
-Track 212,Folk,Bright,2017,96,0.25,28295
-Track 213,Rock,Bright,2018,112,0.73,51808
-Track 214,Hip hop,Driving,2019,111,0.69,16547
-Track 215,Rock,Driving,2020,126,0.74,34470
-Track 216,Electronic,Bright,2021,124,0.67,77320
-Track 217,Baroque,Calm,2022,100,0.24,2766
-Track 218,Jazz,Bright,2023,94,0.44,20104
-Track 219,Folk,Moody,2024,106,0.32,16245
-Track 220,Hip hop,Moody,2025,92,0.58,6232
-Track 221,Electronic,Driving,2015,124,0.57,33815
-Track 222,Electronic,Driving,2016,127,0.83,241623
-Track 223,Rock,Bright,2017,139,0.74,21615
-Track 224,Folk,Driving,2018,98,0.78,35893
-Track 225,Baroque,Moody,2019,77,0.41,40560
-Track 226,Jazz,Moody,2020,133,0.4,16705
-Track 227,Folk,Moody,2021,89,0.28,3139
-Track 228,Hip hop,Driving,2022,78,0.65,50446
-Track 229,Rock,Driving,2023,122,0.83,25078
-Track 230,Folk,Driving,2024,92,0.29,6644
-Track 231,Electronic,Driving,2025,133,0.99,97750
-Track 232,Hip hop,Bright,2015,93,0.69,19715
-Track 233,Hip hop,Bright,2016,99,0.7,64311
-Track 234,Electronic,Driving,2017,131,0.81,70440
-Track 235,Rock,Driving,2018,120,0.64,6335
-Track 236,Folk,Bright,2019,114,0.6,30322
-Track 237,Jazz,Calm,2020,109,0.56,19365
-Track 238,Rock,Bright,2021,133,0.66,13997
-Track 239,Rock,Driving,2022,126,0.64,20739
-Track 240,Rock,Bright,2023,139,0.95,92037
-Track 241,Electronic,Calm,2024,128,0.6,12490
-Track 242,Jazz,Driving,2025,139,0.37,5661
-Track 243,Folk,Moody,2015,96,0.41,13296
-Track 244,Baroque,Moody,2016,84,0.4,13268
-Track 245,Hip hop,Bright,2017,87,0.78,120700
-Track 246,Hip hop,Bright,2018,110,0.77,54177
-Track 247,Baroque,Moody,2019,100,0.23,13741
-Track 248,Hip hop,Driving,2020,96,0.73,56847
-Track 249,Folk,Bright,2021,96,0.54,45409
-Track 250,Folk,Calm,2022,101,0.44,31159
-Track 251,Jazz,Calm,2023,124,0.56,21750
-Track 252,Rock,Bright,2024,134,0.99,161184
-Track 253,Hip hop,Bright,2025,89,0.75,22188
-Track 254,Rock,Moody,2015,120,0.57,28003
-Track 255,Baroque,Moody,2016,81,0.37,15576
-Track 256,Electronic,Bright,2017,107,0.54,22159
-Track 257,Baroque,Bright,2018,98,0.47,29063
-Track 258,Baroque,Calm,2019,87,0.33,9466
-Track 259,Electronic,Bright,2020,128,0.99,43603
-Track 260,Baroque,Bright,2021,106,0.22,18443
-Track 261,Rock,Driving,2022,127,0.67,203845
-Track 262,Folk,Bright,2023,109,0.49,27661
-Track 263,Folk,Bright,2024,92,0.38,9584
-Track 264,Rock,Driving,2025,120,0.84,50677
-Track 265,Baroque,Driving,2015,81,0.22,43715
-Track 266,Jazz,Bright,2016,132,0.37,32919
-Track 267,Baroque,Bright,2017,100,0.31,31089
-Track 268,Baroque,Bright,2018,98,0.33,1513
-Track 269,Folk,Driving,2019,82,0.29,16380
-Track 270,Electronic,Bright,2020,119,0.87,34028
-Track 271,Electronic,Driving,2021,128,0.77,43270
-Track 272,Electronic,Driving,2022,127,0.8,69440
-Track 273,Folk,Driving,2023,103,0.31,13732
-Track 274,Jazz,Driving,2024,125,0.51,13880
-Track 275,Electronic,Bright,2025,105,0.89,38951
-Track 276,Rock,Driving,2015,133,0.75,45826
-Track 277,Folk,Bright,2016,101,0.36,15800
-Track 278,Hip hop,Bright,2017,90,0.79,22248
-Track 279,Baroque,Driving,2018,93,0.38,49980
-Track 280,Baroque,Calm,2019,80,0.46,28959
-Track 281,Hip hop,Moody,2020,88,0.54,18469
-Track 282,Rock,Driving,2021,135,0.81,44170
-Track 283,Baroque,Moody,2022,105,0.34,23746
-Track 284,Folk,Moody,2023,110,0.24,9032
-Track 285,Baroque,Moody,2024,100,0.27,8629
-Track 286,Rock,Bright,2025,124,0.91,85594
-Track 287,Jazz,Driving,2015,127,0.65,59391
-Track 288,Electronic,Driving,2016,119,0.99,243266
-Track 289,Electronic,Bright,2017,124,0.95,49778
-Track 290,Jazz,Bright,2018,136,0.4,38020
-Track 291,Jazz,Moody,2019,122,0.44,16515
-Track 292,Hip hop,Bright,2020,90,0.61,18098
-Track 293,Electronic,Bright,2021,123,0.9,126659
-Track 294,Jazz,Calm,2022,112,0.29,9024
-Track 295,Hip hop,Bright,2023,98,0.61,20831
-Track 296,Baroque,Driving,2024,66,0.42,7964
-Track 297,Electronic,Bright,2025,140,0.88,142940
-Track 298,Jazz,Calm,2015,113,0.48,94384
-Track 299,Jazz,Bright,2016,135,0.55,28300
-Track 300,Baroque,Calm,2017,80,0.3,15375
-Track 301,Hip hop,Driving,2018,76,0.83,14629
-Track 302,Electronic,Bright,2019,138,0.97,44022
-Track 303,Hip hop,Driving,2020,84,0.49,22755
-Track 304,Folk,Bright,2021,108,0.5,8485
-Track 305,Electronic,Driving,2022,115,0.62,27680
-Track 306,Folk,Bright,2023,98,0.42,10903
-Track 307,Hip hop,Calm,2024,85,0.42,26896
-Track 308,Folk,Driving,2025,116,0.41,138100
-Track 309,Baroque,Driving,2015,104,0.33,57307
-Track 310,Jazz,Moody,2016,115,0.54,37896
-Track 311,Baroque,Moody,2017,88,0.46,29650
-Track 312,Baroque,Driving,2018,108,0.12,7471
-Track 313,Hip hop,Driving,2019,73,0.65,7133
-Track 314,Rock,Driving,2020,129,0.88,22551
-Track 315,Hip hop,Calm,2021,99,0.57,12192
-Track 316,Electronic,Bright,2022,100,0.9,65611
-Track 317,Rock,Bright,2023,121,0.68,40489
-Track 318,Folk,Calm,2024,105,0.49,13405
-Track 319,Rock,Driving,2025,135,0.82,8746
-Track 320,Jazz,Driving,2015,125,0.37,76958
-Track 321,Hip hop,Driving,2016,99,0.7,126643
-Track 322,Folk,Driving,2017,115,0.42,16456
-Track 323,Folk,Calm,2018,107,0.18,6970
-Track 324,Folk,Moody,2019,96,0.1,3064
-Track 325,Jazz,Driving,2020,129,0.45,5008
-Track 326,Jazz,Driving,2021,115,0.34,14624
-Track 327,Electronic,Bright,2022,117,0.91,1020016
-Track 328,Rock,Driving,2023,126,0.8,53757
-Track 329,Jazz,Calm,2024,106,0.33,65372
-Track 330,Electronic,Bright,2025,141,0.83,36701
-Track 331,Electronic,Driving,2015,111,0.87,18607
-Track 332,Baroque,Moody,2016,100,0.25,8127
-Track 333,Hip hop,Moody,2017,103,0.58,19940
-Track 334,Folk,Moody,2018,110,0.38,19798
-Track 335,Hip hop,Bright,2019,113,0.6,7504
-Track 336,Baroque,Moody,2020,93,0.44,10053
-Track 337,Hip hop,Moody,2021,85,0.28,10951
-Track 338,Folk,Calm,2022,93,0.34,28454
-Track 339,Baroque,Bright,2023,99,0.23,12393
-Track 340,Folk,Calm,2024,95,0.53,11068
-Track 341,Baroque,Calm,2025,80,0.42,26205
-Track 342,Hip hop,Driving,2015,64,0.86,68773
-Track 343,Folk,Moody,2016,126,0.47,5472
-Track 344,Folk,Calm,2017,113,0.52,61661
-Track 345,Electronic,Bright,2018,114,0.94,20779
-Track 346,Folk,Bright,2019,95,0.18,14070
-Track 347,Baroque,Calm,2020,103,0.44,75676
-Track 348,Electronic,Bright,2021,113,0.69,66488
-Track 349,Folk,Driving,2022,120,0.32,62595
-Track 350,Folk,Moody,2023,107,0.47,10549
-Track 351,Baroque,Bright,2024,98,0.19,7192
-Track 352,Folk,Moody,2025,96,0.46,9556
-Track 353,Electronic,Driving,2015,125,0.89,92916
-Track 354,Electronic,Driving,2016,147,0.76,17236
-Track 355,Electronic,Driving,2017,153,0.97,44204
-Track 356,Hip hop,Moody,2018,92,0.58,6562
-Track 357,Folk,Driving,2019,111,0.4,11843
-Track 358,Hip hop,Bright,2020,85,0.64,18570
-Track 359,Jazz,Bright,2021,141,0.47,24418
-Track 360,Jazz,Moody,2022,129,0.56,25098
+track,genre,mood,year,mode,tempo_bpm,energy,plays,length_sec,skip_rate
+Track 001,Hip hop,Bright,2015,Major,90,0.81,9188,255,0.24
+Track 002,Jazz,Bright,2016,Major,126,0.61,48453,184,0.18
+Track 003,Jazz,Bright,2017,Minor,126,0.73,23737,163,0.15
+Track 004,Baroque,Calm,2018,Major,84,0.2,7831,135,0.23
+Track 005,Folk,Driving,2019,Major,108,0.31,19041,237,0.14
+Track 006,Jazz,Moody,2020,Minor,125,0.59,25980,207,0.21
+Track 007,Folk,Calm,2021,Major,113,0.22,4433,224,0.18
+Track 008,Hip hop,Bright,2022,Major,103,0.64,28429,262,0.18
+Track 009,Rock,Driving,2023,Minor,139,0.98,28581,202,0.02
+Track 010,Hip hop,Bright,2024,Major,96,0.83,23954,222,0.13
+Track 011,Jazz,Moody,2025,Minor,135,0.29,14252,275,0.17
+Track 012,Folk,Bright,2015,Major,115,0.38,2625,239,0.3
+Track 013,Rock,Bright,2016,Major,145,0.81,49788,186,0.23
+Track 014,Folk,Moody,2017,Minor,109,0.37,42939,187,0.34
+Track 015,Electronic,Bright,2018,Major,123,0.82,18007,212,0.21
+Track 016,Baroque,Moody,2019,Major,86,0.21,5380,103,0.12
+Track 017,Folk,Calm,2020,Major,108,0.36,15025,249,0.33
+Track 018,Hip hop,Driving,2021,Major,96,0.52,23545,187,0.04
+Track 019,Folk,Driving,2022,Major,119,0.35,22183,151,0.24
+Track 020,Hip hop,Bright,2023,Major,83,0.59,167034,247,0.08
+Track 021,Jazz,Bright,2024,Minor,132,0.54,56122,131,0.32
+Track 022,Hip hop,Bright,2025,Minor,91,0.81,23418,235,0.32
+Track 023,Folk,Calm,2015,Major,93,0.47,67945,278,0.16
+Track 024,Jazz,Moody,2016,Minor,121,0.43,37039,141,0.41
+Track 025,Rock,Driving,2017,Minor,161,0.99,50239,248,0.26
+Track 026,Baroque,Bright,2018,Minor,95,0.67,50205,196,0.21
+Track 027,Jazz,Driving,2019,Minor,121,0.58,26135,147,0.18
+Track 028,Baroque,Moody,2020,Major,86,0.44,16887,122,0.24
+Track 029,Baroque,Bright,2021,Major,78,0.49,46077,205,0.36
+Track 030,Baroque,Calm,2022,Major,89,0.25,14240,170,0.38
+Track 031,Baroque,Bright,2023,Minor,91,0.2,9565,122,0.35
+Track 032,Electronic,Driving,2024,Major,126,0.76,49419,231,0.15
+Track 033,Baroque,Bright,2025,Minor,98,0.27,22007,188,0.09
+Track 034,Jazz,Bright,2015,Minor,114,0.66,23004,238,0.46
+Track 035,Electronic,Driving,2016,Minor,122,0.9,68946,205,0.23
+Track 036,Hip hop,Bright,2017,Minor,100,0.8,25074,192,0.31
+Track 037,Folk,Calm,2018,Major,103,0.46,46703,218,0.29
+Track 038,Jazz,Driving,2019,Minor,126,0.49,5590,273,0.43
+Track 039,Folk,Bright,2020,Minor,104,0.29,2655,245,0.24
+Track 040,Baroque,Moody,2021,Minor,77,0.21,10997,161,0.29
+Track 041,Rock,Driving,2022,Major,137,0.8,20725,208,0.3
+Track 042,Jazz,Bright,2023,Minor,140,0.47,4629,221,0.36
+Track 043,Rock,Driving,2024,Minor,121,0.85,42637,176,0.02
+Track 044,Hip hop,Driving,2025,Major,116,0.78,57993,223,0.18
+Track 045,Rock,Bright,2015,Minor,124,0.79,57305,244,0.21
+Track 046,Hip hop,Driving,2016,Major,97,0.61,30313,218,0.23
+Track 047,Electronic,Bright,2017,Major,130,0.93,72269,218,0.21
+Track 048,Electronic,Bright,2018,Major,120,0.75,15667,185,0.07
+Track 049,Folk,Calm,2019,Minor,110,0.32,40382,212,0.1
+Track 050,Jazz,Bright,2020,Major,110,0.67,54381,230,0.23
+Track 051,Rock,Bright,2021,Major,136,0.76,120820,216,0.2
+Track 052,Baroque,Calm,2022,Minor,79,0.35,19080,169,0.32
+Track 053,Hip hop,Driving,2023,Minor,112,0.72,10414,229,0.17
+Track 054,Rock,Bright,2024,Minor,135,0.79,50944,218,0.36
+Track 055,Hip hop,Bright,2025,Major,90,0.65,28402,205,0.15
+Track 056,Folk,Calm,2015,Minor,116,0.37,18968,264,0.29
+Track 057,Folk,Bright,2016,Major,102,0.53,14837,200,0.22
+Track 058,Folk,Driving,2017,Major,114,0.39,27350,211,0.2
+Track 059,Electronic,Driving,2018,Minor,130,0.79,23239,205,0.23
+Track 060,Hip hop,Bright,2019,Major,94,0.9,88878,246,0.12
+Track 061,Hip hop,Bright,2020,Minor,98,0.81,87501,204,0.15
+Track 062,Hip hop,Driving,2021,Major,98,0.6,193039,241,0.1
+Track 063,Folk,Driving,2022,Minor,99,0.22,9215,307,0.38
+Track 064,Jazz,Driving,2023,Minor,130,0.56,15770,201,0.17
+Track 065,Folk,Moody,2024,Major,99,0.37,21588,185,0.3
+Track 066,Electronic,Bright,2025,Minor,132,0.71,20947,222,0.28
+Track 067,Folk,Bright,2015,Minor,106,0.41,46235,211,0.43
+Track 068,Electronic,Bright,2016,Major,154,0.8,12439,216,0.27
+Track 069,Electronic,Bright,2017,Major,117,0.77,7952,281,0.23
+Track 070,Electronic,Driving,2018,Minor,123,0.99,236354,220,0.2
+Track 071,Jazz,Driving,2019,Major,144,0.69,240904,209,0.2
+Track 072,Jazz,Bright,2020,Minor,145,0.53,32260,177,0.23
+Track 073,Baroque,Calm,2021,Major,97,0.43,3302,39,0.19
+Track 074,Hip hop,Bright,2022,Major,90,0.87,141928,260,0.2
+Track 075,Rock,Driving,2023,Major,134,0.79,39112,217,0.34
+Track 076,Hip hop,Driving,2024,Major,97,0.7,21539,253,0.21
+Track 077,Folk,Bright,2025,Major,109,0.53,3230,189,0.26
+Track 078,Hip hop,Driving,2015,Minor,104,0.83,220106,231,0.17
+Track 079,Folk,Driving,2016,Major,113,0.47,6809,312,0.25
+Track 080,Hip hop,Driving,2017,Minor,109,0.76,40093,281,0.02
+Track 081,Electronic,Bright,2018,Major,127,0.85,26492,170,0.3
+Track 082,Hip hop,Driving,2019,Minor,83,0.76,9798,233,0.29
+Track 083,Electronic,Bright,2020,Minor,128,0.97,444973,234,0.16
+Track 084,Baroque,Driving,2021,Minor,110,0.34,40680,223,0.25
+Track 085,Hip hop,Bright,2022,Major,77,0.7,82788,228,0.17
+Track 086,Rock,Driving,2023,Minor,125,0.99,46446,251,0.24
+Track 087,Baroque,Driving,2024,Minor,75,0.41,23714,124,0.4
+Track 088,Baroque,Calm,2025,Minor,91,0.23,5296,136,0.28
+Track 089,Electronic,Bright,2015,Minor,104,0.99,39484,157,0.15
+Track 090,Electronic,Bright,2016,Major,131,0.88,27028,226,0.09
+Track 091,Hip hop,Bright,2017,Major,90,0.59,42078,220,0.29
+Track 092,Folk,Bright,2018,Major,108,0.42,11211,149,0.02
+Track 093,Baroque,Driving,2019,Major,93,0.6,12635,190,0.18
+Track 094,Baroque,Driving,2020,Major,119,0.47,130428,140,0.28
+Track 095,Rock,Bright,2021,Major,130,0.85,66009,205,0.22
+Track 096,Jazz,Driving,2022,Major,120,0.53,18832,240,0.41
+Track 097,Folk,Bright,2023,Major,105,0.28,54998,196,0.21
+Track 098,Hip hop,Driving,2024,Minor,99,0.62,14277,150,0.33
+Track 099,Hip hop,Driving,2025,Major,85,0.63,2261,154,0.31
+Track 100,Electronic,Bright,2015,Major,121,0.75,58848,164,0.03
+Track 101,Baroque,Driving,2016,Minor,81,0.1,15512,182,0.38
+Track 102,Baroque,Calm,2017,Minor,100,0.46,11861,148,0.38
+Track 103,Rock,Bright,2018,Major,147,0.6,77881,179,0.13
+Track 104,Jazz,Bright,2019,Minor,114,0.54,11473,205,0.29
+Track 105,Rock,Driving,2020,Major,125,0.83,95201,186,0.25
+Track 106,Rock,Driving,2021,Minor,116,0.83,28754,179,0.22
+Track 107,Baroque,Driving,2022,Major,93,0.7,29880,185,0.12
+Track 108,Baroque,Calm,2023,Major,100,0.44,6288,159,0.23
+Track 109,Rock,Bright,2024,Major,148,0.73,200050,303,0.02
+Track 110,Rock,Bright,2025,Major,127,0.78,6811,254,0.23
+Track 111,Hip hop,Bright,2015,Minor,114,0.84,6587,130,0.18
+Track 112,Jazz,Bright,2016,Major,112,0.36,8742,173,0.36
+Track 113,Hip hop,Driving,2017,Minor,73,0.59,7446,170,0.19
+Track 114,Baroque,Driving,2018,Major,106,0.35,11828,126,0.41
+Track 115,Electronic,Driving,2019,Minor,141,0.87,126304,146,0.02
+Track 116,Folk,Bright,2020,Major,94,0.63,118475,205,0.36
+Track 117,Electronic,Calm,2021,Major,124,0.6,12787,268,0.27
+Track 118,Hip hop,Bright,2022,Major,100,0.79,14110,169,0.33
+Track 119,Jazz,Bright,2023,Major,139,0.69,20091,167,0.06
+Track 120,Hip hop,Driving,2024,Minor,99,0.62,32685,220,0.44
+Track 121,Baroque,Calm,2025,Major,93,0.38,9633,125,0.18
+Track 122,Jazz,Moody,2015,Major,126,0.55,34157,205,0.24
+Track 123,Rock,Bright,2016,Minor,139,0.99,272432,256,0.02
+Track 124,Electronic,Bright,2017,Minor,134,0.99,20852,290,0.02
+Track 125,Hip hop,Driving,2018,Minor,86,0.68,36397,154,0.02
+Track 126,Jazz,Bright,2019,Minor,127,0.62,54571,234,0.32
+Track 127,Folk,Moody,2020,Minor,128,0.42,36047,253,0.14
+Track 128,Baroque,Bright,2021,Minor,99,0.17,13373,158,0.29
+Track 129,Jazz,Calm,2022,Major,122,0.52,17246,279,0.29
+Track 130,Rock,Bright,2023,Minor,133,0.84,72512,241,0.22
+Track 131,Baroque,Bright,2024,Major,98,0.64,42758,185,0.08
+Track 132,Hip hop,Driving,2025,Minor,104,0.65,9072,226,0.09
+Track 133,Electronic,Driving,2015,Major,114,0.95,15750,184,0.29
+Track 134,Folk,Driving,2016,Major,97,0.23,41857,175,0.35
+Track 135,Hip hop,Bright,2017,Minor,64,0.73,32401,136,0.07
+Track 136,Folk,Bright,2018,Minor,130,0.38,11345,267,0.48
+Track 137,Baroque,Driving,2019,Minor,94,0.05,9952,245,0.47
+Track 138,Rock,Bright,2020,Minor,144,0.99,58862,257,0.25
+Track 139,Rock,Bright,2021,Minor,116,0.8,28540,185,0.05
+Track 140,Jazz,Driving,2022,Minor,124,0.32,9466,181,0.17
+Track 141,Folk,Bright,2023,Major,113,0.44,144267,283,0.24
+Track 142,Folk,Calm,2024,Major,103,0.33,11291,238,0.27
+Track 143,Electronic,Driving,2025,Major,131,0.89,31082,288,0.31
+Track 144,Hip hop,Driving,2015,Major,105,0.73,10582,163,0.2
+Track 145,Electronic,Driving,2016,Major,127,0.94,113108,191,0.04
+Track 146,Rock,Driving,2017,Minor,112,0.73,75259,198,0.33
+Track 147,Baroque,Bright,2018,Minor,87,0.42,10987,196,0.17
+Track 148,Baroque,Calm,2019,Minor,84,0.26,3313,213,0.11
+Track 149,Baroque,Calm,2020,Minor,95,0.5,89932,108,0.21
+Track 150,Folk,Driving,2021,Major,106,0.61,20289,245,0.22
+Track 151,Folk,Calm,2022,Minor,98,0.4,58123,213,0.37
+Track 152,Baroque,Driving,2023,Major,103,0.59,48319,180,0.39
+Track 153,Folk,Bright,2024,Major,98,0.78,144518,233,0.18
+Track 154,Rock,Bright,2025,Minor,147,0.86,284544,182,0.02
+Track 155,Electronic,Driving,2015,Minor,128,0.75,39687,226,0.13
+Track 156,Rock,Bright,2016,Minor,138,0.73,30611,183,0.32
+Track 157,Hip hop,Driving,2017,Major,95,0.57,47589,290,0.15
+Track 158,Baroque,Calm,2018,Major,99,0.48,22888,173,0.29
+Track 159,Hip hop,Driving,2019,Minor,99,0.7,15997,225,0.14
+Track 160,Electronic,Bright,2020,Minor,120,0.87,215277,239,0.32
+Track 161,Folk,Bright,2021,Minor,114,0.6,36440,154,0.32
+Track 162,Electronic,Driving,2022,Major,126,0.81,38460,170,0.19
+Track 163,Rock,Driving,2023,Minor,133,0.99,52413,190,0.23
+Track 164,Rock,Bright,2024,Minor,139,0.95,67535,226,0.12
+Track 165,Electronic,Driving,2025,Minor,128,0.6,35685,171,0.25
+Track 166,Jazz,Driving,2015,Minor,130,0.48,14021,191,0.35
+Track 167,Hip hop,Driving,2016,Major,94,0.6,40360,202,0.31
+Track 168,Hip hop,Driving,2017,Major,115,0.92,36236,204,0.19
+Track 169,Baroque,Moody,2018,Major,115,0.45,32537,126,0.15
+Track 170,Folk,Bright,2019,Major,101,0.44,24474,203,0.28
+Track 171,Rock,Driving,2020,Minor,134,0.99,26168,224,0.18
+Track 172,Baroque,Calm,2021,Minor,99,0.19,13316,90,0.21
+Track 173,Electronic,Driving,2022,Major,133,0.99,78539,259,0.21
+Track 174,Jazz,Moody,2023,Major,112,0.41,11248,211,0.4
+Track 175,Electronic,Bright,2024,Minor,119,0.84,427525,176,0.07
+Track 176,Electronic,Bright,2025,Minor,106,0.73,229699,195,0.35
+Track 177,Jazz,Driving,2015,Minor,115,0.72,43720,210,0.16
+Track 178,Baroque,Moody,2016,Minor,104,0.24,18370,235,0.24
+Track 179,Folk,Driving,2017,Major,112,0.35,28033,246,0.16
+Track 180,Hip hop,Moody,2018,Major,79,0.42,9838,231,0.19
+Track 181,Baroque,Driving,2019,Major,100,0.31,97928,200,0.1
+Track 182,Folk,Moody,2020,Minor,128,0.6,73784,171,0.2
+Track 183,Electronic,Driving,2021,Minor,119,0.87,16357,196,0.02
+Track 184,Folk,Driving,2022,Major,85,0.4,16896,225,0.4
+Track 185,Hip hop,Bright,2023,Major,85,0.81,37450,228,0.25
+Track 186,Rock,Bright,2024,Major,146,0.76,13812,351,0.29
+Track 187,Hip hop,Driving,2025,Major,86,0.78,36062,192,0.29
+Track 188,Baroque,Bright,2015,Minor,96,0.42,69723,198,0.23
+Track 189,Baroque,Calm,2016,Major,86,0.54,13675,218,0.28
+Track 190,Rock,Calm,2017,Major,139,0.52,29408,217,0.38
+Track 191,Rock,Bright,2018,Minor,145,0.99,59413,340,0.09
+Track 192,Jazz,Bright,2019,Minor,143,0.63,31346,234,0.07
+Track 193,Rock,Bright,2020,Major,119,0.81,16604,205,0.11
+Track 194,Folk,Moody,2021,Major,110,0.24,12119,192,0.37
+Track 195,Electronic,Bright,2022,Major,132,0.85,67938,245,0.15
+Track 196,Folk,Calm,2023,Minor,87,0.57,9232,250,0.12
+Track 197,Electronic,Driving,2024,Major,124,0.95,34338,187,0.3
+Track 198,Jazz,Bright,2025,Major,106,0.47,11136,209,0.45
+Track 199,Hip hop,Driving,2015,Major,86,0.73,11531,247,0.3
+Track 200,Rock,Driving,2016,Major,122,0.94,22659,218,0.23
+Track 201,Hip hop,Driving,2017,Minor,98,0.61,16322,199,0.26
+Track 202,Rock,Driving,2018,Major,131,0.87,67489,153,0.24
+Track 203,Folk,Driving,2019,Major,114,0.37,5158,236,0.32
+Track 204,Jazz,Driving,2020,Major,113,0.48,29562,235,0.39
+Track 205,Rock,Bright,2021,Minor,127,0.75,66793,180,0.37
+Track 206,Electronic,Driving,2022,Major,132,0.95,87221,249,0.33
+Track 207,Hip hop,Driving,2023,Minor,98,0.88,106803,235,0.17
+Track 208,Hip hop,Driving,2024,Major,74,0.65,68424,215,0.27
+Track 209,Rock,Bright,2025,Major,132,0.66,33321,247,0.2
+Track 210,Jazz,Calm,2015,Major,128,0.55,165527,278,0.17
+Track 211,Hip hop,Driving,2016,Major,96,0.86,58112,209,0.21
+Track 212,Jazz,Driving,2017,Major,122,0.56,24300,249,0.31
+Track 213,Jazz,Moody,2018,Minor,118,0.42,5224,258,0.43
+Track 214,Rock,Driving,2019,Major,139,0.7,100086,226,0.12
+Track 215,Jazz,Driving,2020,Minor,105,0.6,90846,227,0.2
+Track 216,Folk,Calm,2021,Minor,117,0.51,3911,239,0.29
+Track 217,Hip hop,Driving,2022,Major,99,0.57,34132,198,0.18
+Track 218,Folk,Calm,2023,Minor,105,0.49,16206,266,0.32
+Track 219,Jazz,Calm,2024,Minor,125,0.37,19878,249,0.16
+Track 220,Folk,Driving,2025,Minor,115,0.42,21174,186,0.28
+Track 221,Jazz,Moody,2015,Major,126,0.46,209929,241,0.23
+Track 222,Jazz,Calm,2016,Minor,129,0.45,25729,238,0.18
+Track 223,Baroque,Bright,2017,Major,88,0.05,6078,111,0.21
+Track 224,Folk,Bright,2018,Minor,116,0.6,10136,222,0.22
+Track 225,Folk,Calm,2019,Minor,97,0.28,7882,256,0.17
+Track 226,Hip hop,Driving,2020,Minor,85,0.68,21736,286,0.22
+Track 227,Electronic,Driving,2021,Minor,132,0.78,51050,205,0.17
+Track 228,Hip hop,Calm,2022,Major,113,0.6,12053,269,0.27
+Track 229,Electronic,Driving,2023,Minor,139,0.8,18886,191,0.25
+Track 230,Folk,Moody,2024,Major,93,0.34,7896,295,0.1
+Track 231,Electronic,Bright,2025,Major,137,0.68,141439,195,0.29
+Track 232,Baroque,Moody,2015,Major,80,0.42,95425,97,0.24
+Track 233,Jazz,Calm,2016,Minor,120,0.42,5011,168,0.21
+Track 234,Rock,Bright,2017,Minor,135,0.92,96666,205,0.19
+Track 235,Baroque,Driving,2018,Major,86,0.31,14979,133,0.24
+Track 236,Baroque,Calm,2019,Major,103,0.44,19779,213,0.22
+Track 237,Electronic,Bright,2020,Minor,113,0.69,59101,218,0.24
+Track 238,Rock,Driving,2021,Minor,146,0.99,71329,247,0.16
+Track 239,Electronic,Bright,2022,Major,112,0.59,20471,308,0.3
+Track 240,Jazz,Driving,2023,Minor,142,0.4,36207,234,0.27
+Track 241,Rock,Driving,2024,Major,143,0.65,16046,227,0.15
+Track 242,Jazz,Driving,2025,Minor,129,0.56,19167,190,0.36
+Track 243,Baroque,Moody,2015,Minor,103,0.12,11699,146,0.42
+Track 244,Hip hop,Bright,2016,Major,85,0.64,4823,210,0.41
+Track 245,Jazz,Driving,2017,Minor,116,0.37,31131,228,0.38
+Track 246,Rock,Bright,2018,Minor,130,0.88,191840,176,0.02
+Track 247,Hip hop,Bright,2019,Major,87,0.59,19631,212,0.19
+Track 248,Hip hop,Bright,2020,Minor,75,0.68,91989,251,0.41
+Track 249,Baroque,Calm,2021,Minor,88,0.24,13233,198,0.34
+Track 250,Rock,Bright,2022,Minor,138,0.71,90359,237,0.29
+Track 251,Rock,Bright,2023,Major,110,0.71,6501,211,0.29
+Track 252,Folk,Driving,2024,Major,87,0.38,9057,211,0.29
+Track 253,Hip hop,Moody,2025,Minor,75,0.5,25237,273,0.18
+Track 254,Folk,Calm,2015,Major,104,0.4,12697,215,0.25
+Track 255,Hip hop,Driving,2016,Major,118,0.77,57152,216,0.24
+Track 256,Electronic,Driving,2017,Major,130,0.75,36696,207,0.14
+Track 257,Rock,Bright,2018,Major,130,0.53,43902,190,0.22
+Track 258,Baroque,Bright,2019,Major,101,0.4,3224,151,0.16
+Track 259,Electronic,Driving,2020,Minor,134,0.86,46928,261,0.3
+Track 260,Folk,Bright,2021,Major,100,0.3,43416,183,0.23
+Track 261,Electronic,Bright,2022,Major,121,0.88,28259,250,0.2
+Track 262,Jazz,Driving,2023,Major,126,0.58,21197,208,0.22
+Track 263,Electronic,Driving,2024,Minor,125,0.99,18002,238,0.27
+Track 264,Baroque,Driving,2025,Major,96,0.32,6495,228,0.36
+Track 265,Baroque,Bright,2015,Major,71,0.39,11896,186,0.09
+Track 266,Rock,Bright,2016,Minor,125,0.71,48012,278,0.38
+Track 267,Hip hop,Driving,2017,Major,97,0.7,43579,263,0.17
+Track 268,Electronic,Bright,2018,Major,90,0.8,61624,242,0.28
+Track 269,Electronic,Driving,2019,Major,128,0.88,41877,273,0.2
+Track 270,Folk,Moody,2020,Minor,108,0.31,25320,224,0.29
+Track 271,Jazz,Driving,2021,Major,116,0.56,14074,170,0.26
+Track 272,Folk,Calm,2022,Minor,111,0.09,25849,194,0.28
+Track 273,Folk,Driving,2023,Major,109,0.3,19485,236,0.23
+Track 274,Rock,Driving,2024,Minor,134,0.75,54109,169,0.18
+Track 275,Electronic,Driving,2025,Major,134,0.84,71924,242,0.32
+Track 276,Rock,Bright,2015,Major,133,0.65,11021,255,0.1
+Track 277,Electronic,Bright,2016,Major,136,0.94,57403,161,0.2
+Track 278,Folk,Bright,2017,Minor,129,0.54,37111,222,0.21
+Track 279,Jazz,Bright,2018,Minor,121,0.53,21944,234,0.22
+Track 280,Jazz,Driving,2019,Major,111,0.25,26724,229,0.25
+Track 281,Hip hop,Driving,2020,Major,93,0.55,15932,198,0.31
+Track 282,Folk,Bright,2021,Minor,120,0.61,39247,338,0.27
+Track 283,Electronic,Driving,2022,Minor,127,0.87,15478,247,0.06
+Track 284,Hip hop,Bright,2023,Minor,90,0.52,7347,138,0.24
+Track 285,Baroque,Moody,2024,Major,99,0.5,38424,154,0.15
+Track 286,Jazz,Bright,2025,Minor,109,0.62,10445,261,0.14
+Track 287,Baroque,Moody,2015,Minor,112,0.4,30681,202,0.24
+Track 288,Hip hop,Bright,2016,Major,89,0.6,6908,216,0.17
+Track 289,Electronic,Bright,2017,Major,139,0.83,18150,294,0.07
+Track 290,Baroque,Driving,2018,Minor,78,0.49,38193,177,0.18
+Track 291,Jazz,Bright,2019,Minor,111,0.46,96327,264,0.14
+Track 292,Hip hop,Bright,2020,Major,98,0.8,38443,242,0.19
+Track 293,Jazz,Driving,2021,Major,121,0.74,31403,200,0.17
+Track 294,Rock,Driving,2022,Major,149,0.73,123777,266,0.14
+Track 295,Baroque,Moody,2023,Major,87,0.26,8945,188,0.22
+Track 296,Jazz,Bright,2024,Major,128,0.49,6364,198,0.29
+Track 297,Folk,Calm,2025,Major,117,0.37,7532,206,0.25
+Track 298,Folk,Calm,2015,Minor,109,0.36,5941,244,0.24
+Track 299,Hip hop,Driving,2016,Major,92,0.72,32331,258,0.24
+Track 300,Baroque,Calm,2017,Major,100,0.49,1615,215,0.19
+Track 301,Hip hop,Bright,2018,Major,99,0.86,75109,232,0.23
+Track 302,Baroque,Bright,2019,Minor,100,0.28,6666,176,0.43
+Track 303,Rock,Driving,2020,Minor,132,0.77,72593,188,0.29
+Track 304,Hip hop,Driving,2021,Major,95,0.71,30130,248,0.2
+Track 305,Baroque,Bright,2022,Major,86,0.5,6203,166,0.39
+Track 306,Rock,Driving,2023,Major,138,0.84,77311,195,0.11
+Track 307,Electronic,Driving,2024,Minor,128,0.75,53097,267,0.25
+Track 308,Electronic,Bright,2025,Minor,120,0.95,305715,282,0.18
+Track 309,Jazz,Driving,2015,Minor,127,0.51,68791,230,0.38
+Track 310,Jazz,Calm,2016,Minor,124,0.22,5678,301,0.31
+Track 311,Jazz,Calm,2017,Major,134,0.6,35146,258,0.1
+Track 312,Baroque,Bright,2018,Minor,70,0.39,26714,162,0.23
+Track 313,Hip hop,Calm,2019,Major,81,0.59,20686,236,0.37
+Track 314,Baroque,Calm,2020,Major,95,0.49,10393,250,0.32
+Track 315,Baroque,Moody,2021,Major,88,0.39,17418,196,0.41
+Track 316,Jazz,Bright,2022,Major,110,0.4,11369,218,0.31
+Track 317,Baroque,Calm,2023,Minor,95,0.36,9816,121,0.24
+Track 318,Rock,Moody,2024,Minor,151,0.48,35427,181,0.23
+Track 319,Jazz,Calm,2025,Major,127,0.41,15648,148,0.12
+Track 320,Hip hop,Bright,2015,Major,77,0.63,37861,177,0.29
+Track 321,Rock,Driving,2016,Major,121,0.71,101752,252,0.05
+Track 322,Electronic,Driving,2017,Major,129,0.82,114467,185,0.09
+Track 323,Jazz,Driving,2018,Minor,111,0.68,3146,80,0.05
+Track 324,Baroque,Driving,2019,Major,86,0.48,22981,159,0.2
+Track 325,Rock,Driving,2020,Major,136,0.63,9655,167,0.31
+Track 326,Electronic,Driving,2021,Major,132,0.94,141220,214,0.24
+Track 327,Electronic,Bright,2022,Major,115,0.81,34386,203,0.1
+Track 328,Folk,Driving,2023,Major,91,0.31,18085,218,0.29
+Track 329,Hip hop,Driving,2024,Minor,96,0.77,60177,223,0.39
+Track 330,Baroque,Driving,2025,Major,90,0.21,33557,162,0.21
+Track 331,Baroque,Driving,2015,Minor,83,0.33,10395,175,0.48
+Track 332,Jazz,Driving,2016,Major,117,0.57,14045,258,0.29
+Track 333,Electronic,Driving,2017,Minor,124,0.71,30180,244,0.21
+Track 334,Baroque,Bright,2018,Major,97,0.22,13967,160,0.32
+Track 335,Rock,Bright,2019,Major,141,0.77,27439,250,0.09
+Track 336,Baroque,Calm,2020,Major,95,0.39,43507,158,0.16
+Track 337,Baroque,Moody,2021,Major,86,0.16,20710,185,0.28
+Track 338,Hip hop,Driving,2022,Major,123,0.82,14749,208,0.26
+Track 339,Hip hop,Driving,2023,Major,89,0.57,22037,268,0.1
+Track 340,Folk,Driving,2024,Minor,111,0.4,4022,185,0.14
+Track 341,Jazz,Driving,2025,Major,135,0.36,18114,179,0.26
+Track 342,Folk,Bright,2015,Major,101,0.41,8578,237,0.14
+Track 343,Electronic,Bright,2016,Minor,136,0.69,18116,232,0.17
+Track 344,Jazz,Bright,2017,Minor,117,0.53,28046,231,0.4
+Track 345,Rock,Bright,2018,Major,139,0.78,70648,193,0.21
+Track 346,Baroque,Moody,2019,Minor,89,0.47,28769,177,0.28
+Track 347,Rock,Driving,2020,Major,137,0.85,31321,208,0.25
+Track 348,Folk,Moody,2021,Major,99,0.44,16342,201,0.21
+Track 349,Folk,Driving,2022,Minor,97,0.37,8786,276,0.4
+Track 350,Baroque,Calm,2023,Minor,86,0.3,24738,162,0.29
+Track 351,Electronic,Driving,2024,Major,110,0.99,30877,233,0.26
+Track 352,Jazz,Calm,2025,Minor,116,0.41,21146,227,0.32
+Track 353,Hip hop,Driving,2015,Major,97,0.8,36391,278,0.31
+Track 354,Baroque,Bright,2016,Minor,80,0.33,24012,159,0.29
+Track 355,Folk,Driving,2017,Major,99,0.29,24373,178,0.4
+Track 356,Jazz,Driving,2018,Major,133,0.39,69201,218,0.32
+Track 357,Jazz,Driving,2019,Major,129,0.6,28891,245,0.34
+Track 358,Folk,Bright,2020,Major,131,0.39,8311,212,0.15
+Track 359,Jazz,Bright,2021,Major,119,0.52,86704,240,0.28
+Track 360,Hip hop,Bright,2022,Major,94,0.83,52444,205,0.12

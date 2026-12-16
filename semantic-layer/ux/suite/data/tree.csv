@@ -1,31 +1,31 @@
-kingdom,group,clade,species
-Animals,Arthropods,Insects,1000000
-Animals,Arthropods,Arachnids,110000
-Animals,Arthropods,Crustaceans,67000
-Animals,Arthropods,Myriapods,16000
-Animals,Molluscs,Snails and slugs,65000
-Animals,Molluscs,Bivalves,9200
-Animals,Molluscs,Cephalopods,800
-Animals,Chordates,Bony fishes,35000
-Animals,Chordates,Birds,11000
-Animals,Chordates,Reptiles,12000
-Animals,Chordates,Amphibians,8700
-Animals,Chordates,Mammals,6600
-Animals,Chordates,Sharks and rays,1300
-Animals,Worms,Roundworms,25000
-Animals,Worms,Flatworms,29000
-Animals,Worms,Segmented worms,22000
-Animals,Cnidarians,Corals and jellies,11000
-Animals,Sponges,Sponges,9500
-Plants,Flowering plants,Eudicots,210000
-Plants,Flowering plants,Monocots,70000
-Plants,Ferns,Ferns,11000
-Plants,Mosses,Mosses,12700
-Plants,Conifers,Conifers,630
-Fungi,Sac fungi,Sac fungi,90000
-Fungi,Club fungi,Mushrooms and kin,50000
-Fungi,Other fungi,Other fungi,8000
-Protists,Chromists,Diatoms and kin,30000
-Protists,Protozoa,Protozoa,8000
-Bacteria,Bacteria,Bacteria,20000
-Archaea,Archaea,Archaea,900
+kingdom,group,clade,domain,backbone,species,share_pct
+Animals,Arthropods,Insects,Eukaryotes,Not vertebrate,1000000,51.273
+Animals,Arthropods,Arachnids,Eukaryotes,Not vertebrate,110000,5.64
+Animals,Arthropods,Crustaceans,Eukaryotes,Not vertebrate,67000,3.435
+Animals,Arthropods,Myriapods,Eukaryotes,Not vertebrate,16000,0.82
+Animals,Molluscs,Snails and slugs,Eukaryotes,Not vertebrate,65000,3.333
+Animals,Molluscs,Bivalves,Eukaryotes,Not vertebrate,9200,0.472
+Animals,Molluscs,Cephalopods,Eukaryotes,Not vertebrate,800,0.041
+Animals,Chordates,Bony fishes,Eukaryotes,Vertebrate,35000,1.795
+Animals,Chordates,Birds,Eukaryotes,Vertebrate,11000,0.564
+Animals,Chordates,Reptiles,Eukaryotes,Vertebrate,12000,0.615
+Animals,Chordates,Amphibians,Eukaryotes,Vertebrate,8700,0.446
+Animals,Chordates,Mammals,Eukaryotes,Vertebrate,6600,0.338
+Animals,Chordates,Sharks and rays,Eukaryotes,Vertebrate,1300,0.067
+Animals,Worms,Roundworms,Eukaryotes,Not vertebrate,25000,1.282
+Animals,Worms,Flatworms,Eukaryotes,Not vertebrate,29000,1.487
+Animals,Worms,Segmented worms,Eukaryotes,Not vertebrate,22000,1.128
+Animals,Cnidarians,Corals and jellies,Eukaryotes,Not vertebrate,11000,0.564
+Animals,Sponges,Sponges,Eukaryotes,Not vertebrate,9500,0.487
+Plants,Flowering plants,Eudicots,Eukaryotes,Not vertebrate,210000,10.767
+Plants,Flowering plants,Monocots,Eukaryotes,Not vertebrate,70000,3.589
+Plants,Ferns,Ferns,Eukaryotes,Not vertebrate,11000,0.564
+Plants,Mosses,Mosses,Eukaryotes,Not vertebrate,12700,0.651
+Plants,Conifers,Conifers,Eukaryotes,Not vertebrate,630,0.032
+Fungi,Sac fungi,Sac fungi,Eukaryotes,Not vertebrate,90000,4.615
+Fungi,Club fungi,Mushrooms and kin,Eukaryotes,Not vertebrate,50000,2.564
+Fungi,Other fungi,Other fungi,Eukaryotes,Not vertebrate,8000,0.41
+Protists,Chromists,Diatoms and kin,Eukaryotes,Not vertebrate,30000,1.538
+Protists,Protozoa,Protozoa,Eukaryotes,Not vertebrate,8000,0.41
+Bacteria,Bacteria,Bacteria,Bacteria,Not vertebrate,20000,1.025
+Archaea,Archaea,Archaea,Archaea,Not vertebrate,900,0.046

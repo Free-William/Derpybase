@@ -126,6 +126,7 @@
     SUITE_FIELDS.connections(sp, st.ds);
     var tb = h('table', 'ftab', null, sp), tr = h('tr', null, null, tb); ['Field', 'Kind', 'From'].forEach(function (x) { h('th', null, x, tr); });
     S.fieldsOf(st.ds).forEach(function (f) { var r = h('tr', null, null, tb); h('td', null, f.label, r); h('td', null, f.kind + (f.synthetic === '1' ? ' · syn' : ''), r); h('td', null, f.source_field || '', r); });
+    if (window.SUITE_SEM) SUITE_SEM.panel(fl, sp);   /* parameters, model filters, related tables, the model map (semantic.js) */
   }
 
   /* ---- shelves on the stage: the current view's slots, each a drop target ---- */
@@ -222,6 +223,7 @@
 
   /* ---- paint ---- */
   function paint(msg) {
+    if (window.SUITE_SEM) SUITE_SEM.prepare(st);   /* the semantic layer turns its rows into columns first (semantic.js) */
     if (!S.fit(st.ds, st.viz)) st.viz = (S.fits(st.ds)[0] || {}).id;
     var svg = $('#view'), filters = st.filters.filter(function (f) { return f[0] !== '!' && f[0] !== 'in'; }), outs = st.filters.filter(function (f) { return f[0] === '!' || f[0] === 'in'; });
     D_filter(outs);

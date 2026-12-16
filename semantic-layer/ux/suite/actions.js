@@ -74,6 +74,7 @@
   function slotsFor(fname) { var k = field(fname).kind; return S.slotsOf(viz()).filter(function (s) { return s.kinds.indexOf(k) >= 0 && !s.many; }); }
   function fill(t, c) {
     var nd = c.info ? nextDim(c) : null, tf = timeField();
+    if (window.SUITE_SEM) t = SUITE_SEM.fill(t, c);   /* {next} {up} {h} {set} {p} {mf} {role} {r} (semantic.js) */
     return t.replace('{v}', c.info && c.info.filt ? String(c.info.filt[1]) : '').replace('{n}', nd ? nd.label.toLowerCase() : '')
       .replace(/\{k([+-]\d)\}/, function (m, d) { return c.fn ? String(c.fn.k + +d) : ''; }).replace('{fn}', c.fn ? FNAME[c.fn.t] || c.fn.t : '').replace('{g}', c.group || '').replace('{n}', c.group ? Math.min(9, groupFields(c.group).length) : '')
       .replace('{f}', c.field ? fieldLabel(c.field) : '').replace('{t}', tf ? tf.label.toLowerCase() : 'period').replace('{m}', c.menu || '').replace('{slot}', c.slot || '{slot}');
@@ -122,6 +123,7 @@
       /* a function drawing on the view brings its own variables (Will, 2026-12-16): one candidate per live function */
       if (on === 'canvas' || on === 'mark') liveFns().forEach(function (o) { if (hs.indexOf('fn:' + o.t) >= 0 || hs.indexOf('fn:*') >= 0) cands.push(Object.assign({}, c, { fn: o })); });
       /* things grouped together carry the group's behaviors: every folder a data element sits in */
+      if (window.SUITE_SEM) SUITE_SEM.cands(hs, on, c, data).forEach(function (x) { cands.push(x); });   /* calcs, sets, bins, groups; sets on a mark (semantic.js) */
       if (hs.indexOf('group') >= 0) { var gs = []; data.forEach(function (f) { var g = cust().folders[f]; if (g && gs.indexOf(g) < 0) gs.push(g); }); gs.forEach(function (g) { cands.push(Object.assign({}, c, { group: g })); }); }
       cands.forEach(function (cc) {
         var failed = a.when.split('&').filter(function (w) { return !test(w, cc); });
@@ -143,7 +145,7 @@
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
     var radial = (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();
-    var title = on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
+    var title = on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : c.title || S.byId('viz', st.viz).title;
     if (store.get('suite.menuview') === 'chart') return chartMenu(on, c, its, grey, title, x, y);
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
     var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
@@ -286,7 +288,7 @@
     if (!info.filt) return A.last().rows || [];
     return (A.last().rows || S.D[st.ds]).filter(function (r) { return r[info.filt[0]] === info.filt[1]; });
   }
-  function aggOf(rows, m) { var f = field(m), s = 0, n = 0; rows.forEach(function (r) { if (typeof r[m] === 'number') { s += r[m]; n++; } }); return f.agg === 'mean' ? (n ? s / n : 0) : s; }
+  function aggOf(rows, m) { var f = field(m), s = 0, n = 0; if (S.hooks.aggs[f.agg]) return S.hooks.aggs[f.agg](rows, m); rows.forEach(function (r) { if (typeof r[m] === 'number') { s += r[m]; n++; } }); return f.agg === 'mean' ? (n ? s / n : 0) : s; }
 
   var DO = {
     keep: function (c) { A.push(); st.filters.push(c.info.filt.slice()); A.paint('Keeping only ' + c.info.filt[1]); },
@@ -681,5 +683,6 @@
     A.blip('open');
   }
   window.SUITE_ACTIONS = { open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, score: score };
+  if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

@@ -1,0 +1,6 @@
+hint,kind,why
+^(year|yr|years)$|(^|_)(year|yr)$,time,A column named year holding whole years is a time axis
+^(lat|latitude)$|(^|_)lat(itude)?$,geo,Latitude places a dot on a map
+^(lon|lng|long|longitude)$|(^|_)(lon|lng|longitude)$,geo,Longitude places a dot on a map
+(^|_)(id|uuid|guid|code|zip|zipcode|postal|phone|ssn|sku|isbn)$|^id_,label,"Identifiers are labels, not amounts: adding them up means nothing"
+grade|rating|class|group|category|type|rank|month|quarter|weekday|day_of_week|season|decade,dim,"A small whole number with a name like this is a group, not an amount"

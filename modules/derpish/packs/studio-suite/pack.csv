@@ -1,0 +1,6 @@
+key,value
+name,studio suite
+version,1
+scope,studio/suite
+needs,
+says,"A Derpish Context Download for the Studio suite: what each right-click answer does to the rows on the screen, so a tiny agent can read it out loud."

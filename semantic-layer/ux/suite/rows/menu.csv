@@ -1,0 +1,36 @@
+menu,item,label,key,do,about
+Mode,mode,,E,mode,"Use the data, or edit the suite itself: each has its own right-click menus"
+Data,pick,Choose a dataset…,D,chooser,"Every dataset with its source, licence and what it is good for"
+Data,source,About this dataset,,source,"Where the rows come from, the licence, and which fields are synthetic"
+Data,csv,Download the rows (CSV),,csv,"The rows behind the current view"
+View,fits,Every fitting view…,V,views,"All views this dataset can make, drawn live"
+View,palette,Everything I can do here…,/,palette,"The universal list for whatever you last pointed at: the same behaviors as right-click, ranked the same way"
+View,undo,Undo,Ctrl+Z,undo,"One step back"
+View,clear,Clear filters,,clear,"Show every row again"
+Look,looks,,,looks,"Pick how the suite looks and moves"
+Look,motion,Reduce motion,,motion,"Turns every slide and spring off (also follows your system setting)"
+Look,sound,Sound,,sound,"Soft clicks on drops and picks; off until you turn it on, and remembered"
+Look,nubs,,,nubs,"What the nubs on fields and shelves show: shape and colour are two separate clues, pick which is which"
+Panel,toggle,Pop the panel out or in,\,panel,"The panel on the right folds to a thin rail so the view gets the room"
+Panel,pin,Keep this menu showing,,pinmenu,"Stop the top menu from hiding itself"
+Gallery,open,Open the demo gallery,G,gallery,"Every demo, outside the tool"
+Reset,plain,Plain look and layout,Ctrl+0,reset,"The anchor: back to the plain look, panel open, menu showing, whatever was changed"
+File,save,Save this view…,,savedlg,"Keep the dataset, view, fields, filters, calculations and formats in this browser"
+File,open,Open a saved view…,,opendlg,Every view you saved here
+File,share,Copy a link to this view,,sharelink,The address holds the whole state
+File,png,Export an image (PNG),,png,The view as a picture
+File,svg,Export an image (SVG),,svg,The view as a vector picture
+File,pdf,Print or save as PDF,,pdf,Print the view; choose Save as PDF
+File,nums,Download the numbers as shown,,csvmarks,The values on the view as CSV
+Data,viewdata,View the rows behind this view…,,viewdata,"Every row, sortable, with a download"
+Data,query,Query panel,,qpanel,"Result objects, filters, scope, run"
+View,redo,Redo,Ctrl+Y,redo,One step forward
+View,find,Find…,Ctrl+K,searchbox,"Search fields, values, views, datasets and actions"
+View,keys,Every key…,?,keyshelp,"The keys, from rows"
+File,own,Open your own data…,Ctrl+O,owndata,"A .csv, .tsv or .json file (or drop one anywhere, or paste a table); it stays in this browser"
+File,dashpng,Image of the whole dashboard (PNG),,dashpng,Every sheet in one picture
+File,dashsvg,Image of the whole dashboard (SVG),,dashsvg,Every sheet in one vector picture
+File,pptx,Save as PowerPoint (.pptx),,pptx,One slide per sheet with its picture; built in this browser
+View,present,Present the dashboard,,dashpresent,"One sheet at a time, full screen"
+Data,signin,Sign in as…,,signinas,"Be one of the people in rows/users.csv: their rows and fields only, everywhere, kept in this browser"
+Data,qfile,Query a CSV before it loads…,,qfile,"Only the header is read; Run loads just the rows that pass your query filters and the columns you pick"

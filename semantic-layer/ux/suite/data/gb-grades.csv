@@ -1,0 +1,127 @@
+period_no,short_name,level,subject,rows,numeric_grade,grade_with_depth
+1,GBES,Elementary,English Language Arts,400,74.71,74.34
+1,GBES,Elementary,Fine and Performing Arts,800,74.5,74.26
+1,GBES,Elementary,Mathematics,400,75.32,75.09
+1,GBES,Elementary,"Physical, Health, and Safety Education",400,75.45,75.38
+1,GBES,Elementary,Science,400,74.75,74.66
+1,GBES,Elementary,Social Studies,400,74.95,74.5
+1,GBHS,High,Career and Technical Education,320,74.98,74.47
+1,GBHS,High,English Language Arts,400,75.64,75.17
+1,GBHS,High,Fine and Performing Arts,80,77.59,76.4
+1,GBHS,High,Foreign Language and Literature,240,74.97,74.55
+1,GBHS,High,Life and Physical Sciences,160,74.66,74.47
+1,GBHS,High,Mathematics,320,75.12,74.39
+1,GBHS,High,Science,240,74.17,73.33
+1,GBHS,High,Social Sciences and History,400,74.48,73.82
+1,GBHS,High,Social Studies,80,74.38,73.62
+1,GBMS,Middle,English Language Arts,240,76.15,75.52
+1,GBMS,Middle,Fine and Performing Arts,320,76.33,75.87
+1,GBMS,Middle,Mathematics,240,74.5,73.86
+1,GBMS,Middle,"Physical, Health, and Safety Education",400,74.36,73.67
+1,GBMS,Middle,Science,240,73.61,73
+1,GBMS,Middle,Social Studies,240,76.6,75.77
+2,GBES,Elementary,English Language Arts,400,74.71,73.95
+2,GBES,Elementary,Fine and Performing Arts,800,74.5,73.82
+2,GBES,Elementary,Mathematics,400,75.32,74.59
+2,GBES,Elementary,"Physical, Health, and Safety Education",400,75.45,74.79
+2,GBES,Elementary,Science,400,74.75,74.17
+2,GBES,Elementary,Social Studies,400,74.95,74.34
+2,GBHS,High,Career and Technical Education,320,74.98,74.07
+2,GBHS,High,English Language Arts,400,75.59,74.71
+2,GBHS,High,Fine and Performing Arts,80,77.59,76.24
+2,GBHS,High,Foreign Language and Literature,240,74.97,74.22
+2,GBHS,High,Life and Physical Sciences,160,74.66,74.02
+2,GBHS,High,Mathematics,320,75.12,74.07
+2,GBHS,High,Science,240,74.05,72.98
+2,GBHS,High,Social Sciences and History,400,74.48,73.26
+2,GBHS,High,Social Studies,80,74.38,73.66
+2,GBMS,Middle,English Language Arts,240,76.15,75.25
+2,GBMS,Middle,Fine and Performing Arts,320,76.33,75.3
+2,GBMS,Middle,Mathematics,240,74.5,73.58
+2,GBMS,Middle,"Physical, Health, and Safety Education",400,74.36,73.48
+2,GBMS,Middle,Science,240,73.61,72.57
+2,GBMS,Middle,Social Studies,240,76.6,75.74
+3,GBES,Elementary,English Language Arts,400,74.71,72.95
+3,GBES,Elementary,Fine and Performing Arts,800,74.5,72.86
+3,GBES,Elementary,Mathematics,400,75.32,73.48
+3,GBES,Elementary,"Physical, Health, and Safety Education",400,75.45,73.56
+3,GBES,Elementary,Science,400,74.75,72.99
+3,GBES,Elementary,Social Studies,400,74.95,73.12
+3,GBHS,High,Career and Technical Education,320,74.98,73.07
+3,GBHS,High,English Language Arts,400,75.64,73.64
+3,GBHS,High,Fine and Performing Arts,80,77.59,74.98
+3,GBHS,High,Foreign Language and Literature,240,74.97,73
+3,GBHS,High,Life and Physical Sciences,160,74.66,72.73
+3,GBHS,High,Mathematics,320,75.12,72.92
+3,GBHS,High,Science,240,74.17,72.36
+3,GBHS,High,Social Sciences and History,400,74.48,72.5
+3,GBHS,High,Social Studies,80,74.38,72.31
+3,GBMS,Middle,English Language Arts,240,76.15,74.01
+3,GBMS,Middle,Fine and Performing Arts,320,76.33,74.43
+3,GBMS,Middle,Mathematics,240,74.5,72.56
+3,GBMS,Middle,"Physical, Health, and Safety Education",400,74.36,72.25
+3,GBMS,Middle,Science,240,73.61,71.53
+3,GBMS,Middle,Social Studies,240,76.6,74.73
+4,GBES,Elementary,English Language Arts,400,75.43,75.65
+4,GBES,Elementary,Fine and Performing Arts,800,74.46,74.47
+4,GBES,Elementary,Mathematics,400,73.91,73.93
+4,GBES,Elementary,"Physical, Health, and Safety Education",400,75.72,75.75
+4,GBES,Elementary,Science,400,74.34,74.37
+4,GBES,Elementary,Social Studies,400,75.22,75.13
+4,GBHS,High,Career and Technical Education,320,74.42,74.6
+4,GBHS,High,English Language Arts,400,75,74.99
+4,GBHS,High,Fine and Performing Arts,80,74.99,74.99
+4,GBHS,High,Foreign Language and Literature,240,75.65,75.74
+4,GBHS,High,Life and Physical Sciences,160,74.09,73.94
+4,GBHS,High,Mathematics,320,75.05,75.23
+4,GBHS,High,Science,240,76.09,76.46
+4,GBHS,High,Social Sciences and History,400,74.97,75.1
+4,GBHS,High,Social Studies,80,75.69,75.7
+4,GBMS,Middle,English Language Arts,240,73.89,74.01
+4,GBMS,Middle,Fine and Performing Arts,320,73.91,73.99
+4,GBMS,Middle,Mathematics,240,77.01,77.13
+4,GBMS,Middle,"Physical, Health, and Safety Education",400,74.53,74.48
+4,GBMS,Middle,Science,240,75.16,75.2
+4,GBMS,Middle,Social Studies,240,75.15,74.97
+5,GBES,Elementary,English Language Arts,400,75.43,73.78
+5,GBES,Elementary,Fine and Performing Arts,800,74.46,73.03
+5,GBES,Elementary,Mathematics,400,73.91,72.24
+5,GBES,Elementary,"Physical, Health, and Safety Education",400,75.72,74.24
+5,GBES,Elementary,Science,400,74.34,72.83
+5,GBES,Elementary,Social Studies,400,75.17,73.55
+5,GBHS,High,Career and Technical Education,320,74.42,72.99
+5,GBHS,High,English Language Arts,400,75.08,73.66
+5,GBHS,High,Fine and Performing Arts,80,74.99,74.06
+5,GBHS,High,Foreign Language and Literature,240,75.65,74.27
+5,GBHS,High,Life and Physical Sciences,160,74.09,72.8
+5,GBHS,High,Mathematics,320,75.05,73.66
+5,GBHS,High,Science,240,76.17,75.05
+5,GBHS,High,Social Sciences and History,400,74.97,73.58
+5,GBHS,High,Social Studies,80,75.69,74.53
+5,GBMS,Middle,English Language Arts,240,73.89,72.6
+5,GBMS,Middle,Fine and Performing Arts,320,73.91,72.3
+5,GBMS,Middle,Mathematics,240,77.01,75.84
+5,GBMS,Middle,"Physical, Health, and Safety Education",400,74.53,73.44
+5,GBMS,Middle,Science,240,75.16,73.7
+5,GBMS,Middle,Social Studies,240,75.15,73.81
+6,GBES,Elementary,English Language Arts,400,75.43,75.8
+6,GBES,Elementary,Fine and Performing Arts,800,74.46,74.71
+6,GBES,Elementary,Mathematics,400,73.91,73.82
+6,GBES,Elementary,"Physical, Health, and Safety Education",400,75.72,75.82
+6,GBES,Elementary,Science,400,74.34,74.39
+6,GBES,Elementary,Social Studies,400,75.17,75.43
+6,GBHS,High,Career and Technical Education,320,74.42,74.83
+6,GBHS,High,English Language Arts,400,75,75.31
+6,GBHS,High,Fine and Performing Arts,80,74.99,75.57
+6,GBHS,High,Foreign Language and Literature,240,75.65,76.07
+6,GBHS,High,Life and Physical Sciences,160,74.09,74.34
+6,GBHS,High,Mathematics,320,75.05,75.58
+6,GBHS,High,Science,240,76.09,77.01
+6,GBHS,High,Social Sciences and History,400,74.97,75.48
+6,GBHS,High,Social Studies,80,75.31,76.23
+6,GBMS,Middle,English Language Arts,240,73.89,74.52
+6,GBMS,Middle,Fine and Performing Arts,320,73.91,74.43
+6,GBMS,Middle,Mathematics,240,77.01,77.74
+6,GBMS,Middle,"Physical, Health, and Safety Education",400,74.53,75.19
+6,GBMS,Middle,Science,240,75.16,75.76
+6,GBMS,Middle,Social Studies,240,75.15,75.86

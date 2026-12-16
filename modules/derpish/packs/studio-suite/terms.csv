@@ -1,0 +1,3 @@
+scope,term,means,source
+studio/suite,picked,"The mark you chose on the chart, by a click or a right click.",suite
+studio/suite,level,"One step in a list of fields where each one sits inside the one before, such as county, then town.",suite rows/drill

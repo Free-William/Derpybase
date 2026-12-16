@@ -1,0 +1,4 @@
+scope,key,kind,value,source
+studio/suite,picked field,text,{f},the field of the mark you picked (filled in when you pick it)
+studio/suite,picked value,text,{v},the value of the mark you picked (filled in when you pick it)
+studio/suite,next field,text,{n},rows/drill-*.csv or the next field in the list (filled in when you pick it)

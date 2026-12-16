@@ -69,7 +69,7 @@
   const kindOf = (v, K) => K.KEYS[v] ? 'dim' : K.MEAS[v] ? 'meas' : 'plain';
   function teeth(v, K, clash) {
     const kind = kindOf(v, K), t = TEETH[v]; if (kind === 'plain' || !t) return '';
-    const parts = [0, 1, 2, 3].map(i => t.includes(i) ? `<path class="${kind === 'meas' ? 't need' : 's reach'}${clash ? ' clash' : ''}" d="${cup(2 + i * 18)}"/>` : '').join('');
+    const parts = [0, 1, 2, 3].map(i => t.includes(i) ? `<path class="${kind === 'meas' ? 't need' : 's reach'}${clash ? ' clash' : ''}"${window.SnapKit ? SnapKit.tooth(2 + i * 18, {slot: i, role: kind === 'meas' ? 'tab' : 'socket'}) : ` d="${cup(2 + i * 18)}"`}/>` : '').join('');
     return `<svg class="hs-teeth" viewBox="0 0 74 9" width="74" height="9" aria-hidden="true" focusable="false">${parts}</svg>`;
   }
   const HUE = {dim: 'var(--accent, #4b3fd1)', meas: '#009E73', plain: '#9c9ca8'};

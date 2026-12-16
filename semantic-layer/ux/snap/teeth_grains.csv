@@ -1,0 +1,5 @@
+fact,grain,says
+member_month,month,One row per member per month covered
+claim_event,event,One row per settled claim
+claim_held,event,One row per held claim chain
+intake,raw,One row per raw intake row

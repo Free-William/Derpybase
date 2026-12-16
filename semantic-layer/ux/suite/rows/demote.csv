@@ -1,0 +1,3 @@
+field,why
+rows,"A count of source lines: useful to check, rarely the question"
+date,"Day-level time is noisy; month or year reads first, day is one drop away"

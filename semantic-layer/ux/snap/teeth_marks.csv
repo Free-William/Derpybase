@@ -1,0 +1,14 @@
+by,value,shape,colour,says
+slot,0,round,#E69F00,first fact on the plate
+slot,1,triangle,#56B4E9,second fact on the plate
+slot,2,square,#CC79A7,third fact on the plate
+slot,3,dovetail,#0072B2,fourth fact on the plate
+slot,4,twin,#D55E00,fifth fact on the plate
+slot,5,round,#F0E442,sixth fact on the plate (shapes repeat after five; colour still differs)
+role,tab,square,#009E73,a measure: its tabs hang under it
+role,socket,triangle,#0072B2,a dimension: its sockets are cut into its top
+role,filter,round,#E69F00,a filter: what it applies to
+grain,month,square,#56B4E9,"counted once per person per month, such as member months"
+grain,event,triangle,#E69F00,"counted once per thing that happened, such as a claim"
+grain,raw,round,#999999,"counted once per raw row, before any cleaning"
+none,,round,,the plain cup

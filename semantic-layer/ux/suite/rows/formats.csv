@@ -1,0 +1,10 @@
+id,label,kind,digits,prefix,suffix
+auto,Automatic,auto,,,
+int,"Whole numbers, 1,235",int,0,,
+dec1,"One decimal, 1,234.6",dec,1,,
+dec2,"Two decimals, 1,234.57",dec,2,,
+plain,"No separators, 1234.57",plain,2,,
+pct,"Percent, 123,457%",pct,0,,%
+usd,"Currency, $1,235",int,0,$,
+compact,"Compact, 1.2k",compact,1,,
+sci,"Scientific, 1.23e+3",sci,2,,

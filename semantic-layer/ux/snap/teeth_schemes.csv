@@ -1,0 +1,5 @@
+scheme,label,shape_by,colour_by,default,why
+join,Shape is the join,slot,role,1,"Will (2026-12-16): nubs shaped like what they join to. Same shape on a tab and a socket means they fit; colour says which side is the measure and which the dimension."
+role,Shape is the role,role,slot,,"Will (2026-12-16): triangles could be dimensions. Shape says what kind of piece it is at a glance; colour tells the facts apart."
+grain,Shape is the grain,grain,slot,,"Will (2026-12-16): nubs could point to the grain. Facts counted per month look alike, facts counted per event look alike; colour still names the fact."
+plain,Plain cups,none,none,,"The first look: one cup for every tooth, told apart only by position. Kept for anyone who finds shapes busy."

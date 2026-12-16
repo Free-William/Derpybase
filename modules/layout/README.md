@@ -29,7 +29,8 @@ python layout.py propose examples/cedar-claims.csv --engine snowflake   # propos
 python layout.py apply STORE.db examples/cedar-claims.csv               # SQLite: run the ready rows
 python layout.py where examples/cedar-claims.csv dx2                    # the group predicate a compiled read adds
 python bench.py CLAIMS.csv.gz --limit 400000                            # four layouts, same answers, timed
-python test_layout.py && python mutate.py                               # 25 checks, then 6 deliberate breaks to the rows
+python test_layout.py                                                   # 26 checks
+python tools/mutate/run.py modules/layout       # from the repo root: 6 deliberate breaks to the rows (mutants.csv)
 ```
 
 ## What it found (cloud container, 4 cores, SQLite 3.53, one run, 2026-12-16)

@@ -25,7 +25,11 @@ def check(cond, what):
     print("ok  " + what)
 
 
-roles = {a: r for a, (r, _) in layout.classify(COLS).items()}
+try:
+    roles = {a: r for a, (r, _) in layout.classify(COLS).items()}
+except ValueError as e:
+    check(False, "every example column gets a role (%s)" % e)
+check(len(roles) == len(COLS), "every example column gets a role")
 check(roles["dx1"] == roles["dx2"] == "grouped_code", "dx1 and dx2 share a code set, so they are one grouped code")
 check(roles["status"] == "code" and roles["pos"] == "code", "plain codes are codes")
 check(roles["allowed"] == "number" and roles["los_days"] == "number", "decimals and integers are numbers")

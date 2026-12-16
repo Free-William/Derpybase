@@ -24,4 +24,4 @@ jobs:
       - name: Checks
         run: python modules/layout/test_layout.py
       - name: Deliberate breaks
-        run: python modules/layout/mutate.py
+        run: python tools/mutate/run.py modules/layout

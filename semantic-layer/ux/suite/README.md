@@ -209,3 +209,12 @@ Checks `R7-01` to `R7-07` are in `test_r7.js` (also `node test_r7.js` alone).
 - **Tree exports** take two columns to show the screen's 40 rows and say "+N more not shown". **Line value labels** are drawn per point with collision avoidance.
 - **Top N per group** ranks inside what the view shows (its year and one-value filters, `S.scopeOf`) and by the view's own measure, in the filter dialog, the quick filter, tiles and slides; "in each" offers the time field.
 - **Legends** on every view with a colour field (screen and exports), click to highlight; **Rename this sheet** (double-click a tab, behavior `dashrename`); **values on hover** in Present.
+
+## One attribute from repeated matches
+
+On Grand Bend grades, create a dimension with `RELATEDATTR("gb-attendance", "level")`.
+GBES has 275 attendance rows that agree on Elementary, so each grade row gets that label once.
+Try `category` instead. GBES has several categories, so its result is blank.
+A missing match or value also gives a blank. Other schools keep their own results.
+The same rule applies through the students context. Use `RELATED` for totals.
+Run `node test_relatedattr.js` to check both paths in Chromium.

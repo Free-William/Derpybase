@@ -2,6 +2,7 @@ scope,file,pairs,own,terms
 business,business.jsonl,0,0,
 business/food pantry,business--food-pantry.jsonl,97,97,box drive|families|neighbours|pantry
 calendar,calendar.jsonl,21,21,
+door,door.jsonl,15,15,folder|paperwork|photos
 games,games.jsonl,0,0,inventors|patent office of impossible weather
 games/rain jars,games--rain-jars.jsonl,67,67,barrel|inventors|jar|patent office of impossible weather|rain
 healthcare,healthcare.jsonl,153,153,claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window

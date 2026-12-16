@@ -8,6 +8,7 @@
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
 {"input": "either", "output": "{2} when {1}, and if not, {3} | example: either(yes, a, b) -> a", "program": "either", "scope": "", "task": "word"}
+{"input": "ending of", "output": "the ending of {1} after its last dot | example: ending of(\"cat.JPG\") -> jpg", "program": "ending of", "scope": "", "task": "word"}
 {"input": "field", "output": "the {2} of {1} | example: field(row{a=x},a) -> x", "program": "field", "scope": "", "task": "word"}
 {"input": "first group", "output": "all {2} cents given to the earliest group of {1} | example: first group({a:1,b:2}, 100) -> {a:100}", "program": "first group", "scope": "", "task": "word"}
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}

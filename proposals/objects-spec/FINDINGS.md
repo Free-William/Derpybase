@@ -136,3 +136,109 @@ Do not merge as is. First move two or three features (fields pane, calc editor, 
 projected tables, then measure again. That is the test of whether code shrinks. If it does not, keep objects.csv as the
 source and spin-offs as the interface, which is still the spec's own shape (C4). Adopt candidate rules 1 to 3 into the
 spec first. They are the ones this fork depended on most.
+
+## Level two: the engine reads objects directly
+
+Commits 30457dd, dbcfd5a, 4a024e7 and b26dddf on this branch (base 758ef8f). The brief set four steps and said to stop
+any direction that doesn't shrink or simplify the code. In this section, "lines" means lines in the suite's app JS
+(tests, recorders and rows.js left out), its Python, and its rows/*.csv. "Reads" counts the projected tables the app
+reads (`R.<table>`, objects.js left out), as distinct tables / places in the code.
+
+| step | commit | JS | Python | rows | reads | per-feature code paths removed |
+|---|---|---|---|---|---|---|
+| level one (start) | 758ef8f | 5784 | 837 | 7156 | 36 / 108 | |
+| 1 menus read behaviour objects | 30457dd | 5769 | 806 | 7146 | 30 / 99 | the holder projection (JS `holders`/`tokens`, Python `holder_tokens`/`holders`); 5 holder-token branches in `items()` and semantic.js `cands` became one list of the objects a click is about, each with a kind; 6 table reads (behaviors, holders, likely, needs, direct, selection); 10 holder tokens dropped from the kinds, 15 kept as `surface` |
+| 2 drill paths are hierarchies | dbcfd5a | 5764 | 809 | 7155 | 29 / 94 | the drill table and its 3 code paths (actions.js breakdown, fields.js connections, semantic.js rebuilding drill rows from hierarchies on every build); the badge glyph map (kinds carry glyph and label) |
+| 3 what uses a field / replace it everywhere | 4a024e7 | 5767 | 809 | 7161 | 29 / 93 | 10 per-kind loops (6 in replaceRefs, 4 in usesOf) became one walk over every model object's field-naming columns |
+| 4 one rules lookup, roles as objects | b26dddf | 5767 | 809 | 7161 | 29 / 87 | 5 copies of the rules.csv lookup became `SUITE.rule`; `roles()` no longer rebuilds roles by deduplicating the flattened security table; a pasted `srcOf` body |
+| total | | **-17** | **-28** | **+5** | **-7 / -21** | |
+
+Against master c7252f3 the suite still has +353 JS and +542 Python. That is the object layer itself: objects.js (200),
+objview.js (139), objects_lib.py (441) and build.py's gate and kernel round trip.
+
+Load cost: at 758ef8f, objects.js drew every spin-off at load in 12 to 22 ms. Spin-offs are now drawn the first time
+code reads them. A page load takes 2 to 3 ms, and once the menus have opened, 23 of the 33 spin-offs have been drawn.
+
+### What got simpler
+
+- **No holder table, no holder tokens (step 1).** A click lands on objects: the surface clicked (the kind whose
+  `surface` row names it), the data elements in it (calc, set, bin and group by their kind), the functions drawn on
+  it, and the sets and folders those sit in. A behaviour applies if the object's kind or any parent kind has an `on`
+  row for it. That is the same rule the objects view and `behaviors()` already used, so the menus, the view and the
+  build no longer each work out holders their own way. OBJS2-02 rebuilds 1263 menus (every field, shelf, canvas and top
+  menu in Use and Edit, marks, and a live function, on 2 views of each dataset) and compares them with the menus from
+  before level two: they match item for item (label, group, score, order, and greyed items with their reason).
+- **One concept for drill levels (step 2).** The exporter wrote drill paths as pairs, and the model wrote hierarchies
+  as level lists. semantic.js turned the second into the first on every build, and three readers read the pairs. The
+  pairs are now taken in as hierarchy objects (a spin-off read backwards, `recipe:drill-examples`), and the readers read
+  hierarchies. A rule turned up on the way: a fact a wide file states twice is one fact. `build.py` now drops repeated
+  (entity, attr, value) rows from intake, because the kernel's round trip refused them.
+- **"What uses it?" is a walk, as spec §9 asks (step 3).** A column names fields if its spin-off says it is a
+  field-like relationship, or if its term says `names_fields` (`formula` for expr, condition and row_filter; `list` for
+  combine). The code walks those columns for every kind. It now also finds what the per-kind code missed: a parameter's
+  list of values, a field that is a detail of another (`detail_of`), and the members of a combined set. Replacing a
+  field moves those too, and a hierarchy never ends up with the same level twice.
+
+### Richer, not only smaller
+
+The four datasets whose drill paths are now hierarchies get the hierarchy behaviours ("Drill down to …", "Take … out of
+its hierarchy"), a hierarchy group in the Fields pane, and named links in the connections. These are the only 36 of the
+1263 sampled menus that changed, and OBJS2-02 allows changes on those datasets only. Asking what uses Region now
+lists 8 things: a group, a calculation, a model filter, two security roles, a hierarchy, a parameter and the view.
+Before it missed the parameter.
+
+### What did not shrink, and why it stopped there
+
+- **The calc editor and evaluation (step 3 as briefed).** `build()` and `compute()` branch by kind (bins work out
+  ranges, groups map values, sets test membership, calcs run formulas). That is evaluation semantics, not structure:
+  rows can't say how a bin rounds without a formula language for it. I wrote out a generic node builder (by kind,
+  dependencies taken from the spin-off's ref columns). It came to the same 5 lines and still needed the set's `combine`
+  as a special case, so I stopped there. The spin-off is the cheaper interface here. Reading the attributes directly
+  would rename every consumer's reads (role for kind, entity ids for local names) and add code.
+- **The Fields pane (step 2 as briefed).** There was already one renderer for a field (`chip()`). The pane groups
+  fields as pinned, the person's folders, the model's folders, hierarchies, and role, and none of those are `in`
+  children: a field is `in` its dataset and nothing else. A folder is still a value, not an object, and there are two
+  folder stores (the person's `C.folders` and the model's `field_meta` folder). Making folders objects (an `in_folder`
+  relationship, which spec 18.1 already names) is the prerequisite for a pane that walks objects, and it means
+  migrating folders people have saved in their browsers. I left it undone. It is the next real one-concept target.
+- **Security and sources** read as objects came to the same number of lines. Consumers read rule, hide and tables
+  under their wide names. Only `roles()` changed, because it was rebuilding something the objects already hold.
+- **Step 4's rules lookup** removed four implementations but no lines (each module keeps a one-line alias).
+
+### Verdict
+
+One concept now shows up as less structure. Behaviours have no holder table, the drill table is gone, the field
+walks are one walk instead of ten, seven fewer projected tables are read in 21 fewer places, and load-time drawing is
+gone. It does not show up as much less code: the four steps cut 17 JS lines and 28 Python lines, against the 1100
+level one added. The code that stays per kind is the code that gives each kind its meaning (how a bin computes, what
+a parameter's control looks like). An object walk can only replace the plumbing around it, and the plumbing was a
+small share of the code. The biggest wins came where the old code held a second copy of a concept the objects already
+had (holders as well as kinds, drill pairs as well as hierarchies, roles rebuilt from rows). The best next targets are
+the remaining second copies: the two folder stores, and `field_meta` as an override table next to the field object.
+
+### Candidate spec rules from level two
+
+9. **A kind binds to the interface by one row** (`surface`: what a click on its objects is called). Behaviours name
+   kinds, never surfaces or holders.
+10. **A column that names other objects says so in the dictionary**, either as a relationship or with `names_fields`
+    on its term (formula or list). "What uses X" and "replace X" are then one walk (§9, the process is data).
+11. **A table that restates another object's shape is taken in as that object** (drill pairs are a hierarchy), not
+    kept as a second table. During intake, a fact stated twice is one fact.
+
+### Checks (level two)
+
+OBJS2-01 to OBJS2-04 are in `test_objs.js`. OBJS-01, 05 and 06 were rewritten because there is no holder table any
+more. `proposals/objects-spec/menus_snapshot.js` makes the menu sample, and `menus_before.json` holds a digest of it
+from before level two.
+
+- OBJS2-01: the menus (actions.js, quick.js, select.js) read no behaviors, holders, likely, needs, direct or selection
+  table. Opening menus draws none of them, and each menu item keeps its own context.
+- OBJS2-02: 1227 of 1263 sampled menus are identical to before. The 36 that differ are all on the drill datasets.
+- OBJS2-03: drill pairs are hierarchy objects. Breakdown, the connections and the hierarchy behaviours read them, and
+  nothing reads or rebuilds a drill table.
+- OBJS2-04: "what uses it" and "replace it everywhere" have no per-kind loop. Replacing a field also moves the
+  hierarchy, the group and the parameter's list.
+
+At b26dddf: `node test_suite.js` gives 572 PASS, all passed (level one: 568). `node smoke_all.js` runs 182 combos with
+no errors. `tools/dup-scan/check.py` reports 0 new. Level one's head reported 1 new: objects.js's regex escaper was
+named `esc`, the name the HTML-escaper pattern looks for.

@@ -1,0 +1,62 @@
+# Publish the built site to Free-William/derpybase-web, the repo the domains will serve (Will, 12-14 and 12-16).
+# The site's rows and builder stay here; nobody edits derpybase-web by hand. Each run replaces it with one fresh
+# commit of generated files, so it never grows a history of old media.
+# Needs the repository secret WEB_DEPLOY_TOKEN: a fine-grained token with Contents read/write on derpybase-web only.
+# Without that secret the job says so and stops green, so forks and new clones aren't red.
+# The custom domain is a CNAME file in that repo; it is added once a host is chosen (T25), not before.
+name: web-deploy
+
+on:
+  push:
+    branches: [master]
+    paths: ["site/**", "semantic-layer/ux/*.html", "semantic-layer/ux/viz/viz.js", "docs/images/**", "modules/groovy/**", "modules/library/**", "pages/diagrams/**", ".github/workflows/web-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-deploy
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WEB_DEPLOY_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
+    steps:
+      - name: Check the deploy key is set
+        id: key
+        run: |
+          if [ -z "$WEB_DEPLOY_TOKEN" ]; then
+            echo "WEB_DEPLOY_TOKEN is not set, so nothing is published. Add it under Settings > Secrets and variables > Actions." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'yes'
+        with:
+          fetch-depth: 0   # build_site.py checks the evidence was measured on what ships
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ok == 'yes'
+        with:
+          node-version: "22"
+      - name: Build the site
+        if: steps.key.outputs.ok == 'yes'
+        run: |
+          python3 site/test_evidence_scope.py
+          python3 site/build_site.py _site
+          touch _site/.nojekyll
+      - name: Push to derpybase-web
+        if: steps.key.outputs.ok == 'yes'
+        working-directory: _site
+        run: |
+          git init -q -b main
+          git config user.name "derpybase-web deploy"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site built from Free-William/Derpybase@${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${WEB_DEPLOY_TOKEN}@github.com/Free-William/derpybase-web.git" main
+          echo "Published $(git ls-files | wc -l) files from ${GITHUB_SHA::8} to derpybase-web." >> "$GITHUB_STEP_SUMMARY"

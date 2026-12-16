@@ -64,3 +64,4 @@ tongue-slices,What do small models learn Common Tongue from?,reversible,tongue,c
 derpy-language-apart,How do we keep Derpy the language apart from Derpy the assistant and the derpy command?,reversible,tongue,chosen,,own-name,Our human renamed the language to Derpish,,,,,,branch:claude/tongue-scenarios,2026-12-15T23:26:04Z,claude/tongue-scenarios
 tongue-unsure,How does an answer read two ways travel to a larger model and back?,reversible,tongue,chosen,,both-answers,Nothing to drop: the retelling is checked against the answers themselves,,,,,,branch:claude/tongue-scenarios,2026-12-15T23:28:08Z,claude/tongue-scenarios
 ct130-derpy,Can the receiver pass by copying an inverse or repeating digits?,reversible,derpish,open,live,,,,,,,,cloud/130,2026-12-15T23:42:26Z,codex-derpy
+ct131-derpy,Can tiny answers keep their meaning in both voices?,reversible,derpish,open,,,,,,,,,cloud/131,2026-12-16T00:31:54Z,codex-derpy

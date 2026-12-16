@@ -1420,3 +1420,20 @@ at,by,item,attr,value
 2026-12-15T23:42:55Z,codex-derpy,fork:ct130-derpy/endpoints,revisit_if,Independent models retain useful coverage after quarantine
 2026-12-15T23:42:55Z,codex-derpy,fork:ct130-derpy/canonical,revisit_if,Receiver accepts a controlled wire format
 2026-12-15T23:42:55Z,codex-derpy,fork:ct130-derpy/paired,revisit_if,Pinned local models are available for blind testing
+2026-12-16T00:31:54Z,codex-derpy,fork:ct131-derpy,ask,Can tiny answers keep their meaning in both voices?
+2026-12-16T00:31:54Z,codex-derpy,fork:ct131-derpy,where,cloud/131
+2026-12-16T00:31:54Z,codex-derpy,fork:ct131-derpy,area,derpish
+2026-12-16T00:31:54Z,codex-derpy,fork:ct131-derpy,stakes,reversible
+2026-12-16T00:31:54Z,codex-derpy,fork:ct131-derpy,status,open
+2026-12-16T00:31:55Z,codex-derpy,fork:ct131-derpy/plain,label,plain answer templates
+2026-12-16T00:31:55Z,codex-derpy,fork:ct131-derpy/plain,depth,built
+2026-12-16T00:31:55Z,codex-derpy,fork:ct131-derpy/plain,evidence,modules/derpish/challenge/voice/patterns.csv
+2026-12-16T00:31:55Z,codex-derpy,fork:ct131-derpy/plain,result,12 cards and 3 hard-case checks. Blind scores pending
+2026-12-16T00:31:55Z,codex-derpy,fork:ct131-derpy/plain,revisit_if,Independent reconstructions and ratings arrive
+2026-12-16T00:31:56Z,codex-derpy,fork:ct131-derpy/plain,verdict,saved
+2026-12-16T00:31:56Z,codex-derpy,fork:ct131-derpy/pip,label,pip answer templates
+2026-12-16T00:31:56Z,codex-derpy,fork:ct131-derpy/pip,depth,built
+2026-12-16T00:31:56Z,codex-derpy,fork:ct131-derpy/pip,evidence,modules/derpish/challenge/voice/patterns.csv
+2026-12-16T00:31:56Z,codex-derpy,fork:ct131-derpy/pip,result,12 cards and 3 hard-case checks. Blind scores pending
+2026-12-16T00:31:57Z,codex-derpy,fork:ct131-derpy/pip,revisit_if,Independent reconstructions and ratings arrive
+2026-12-16T00:31:57Z,codex-derpy,fork:ct131-derpy/pip,verdict,saved

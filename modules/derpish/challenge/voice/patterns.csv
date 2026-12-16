@@ -1,0 +1,10 @@
+op,question,plain,pip
+ask,How many returners came by ambulance?,At intake {desk}. On any leg {any}. Earlier leg only {extra}. Count earlier legs too?,My tally has two tails. {desk} by ambulance at intake. {any} by ambulance on any leg. {extra} rode one earlier only. Do those count too?
+intake,Which ambulance count did we choose?,At intake {desk}. On any leg {any}. Earlier leg only {extra}. Use intake.,My paw is on intake. Use {desk}. Any leg gives {any}. The {extra} who rode earlier only stay out.
+journey,Which ambulance count did we choose?,At intake {desk}. On any leg {any}. Earlier leg only {extra}. Use any leg.,All legs count! Use {any}. Intake saw {desk}. I tucked in the {extra} who rode earlier only.
+same,How many returners came by ambulance?,At intake {desk}. On any leg {any}. Earlier leg only {extra}. Counts agree. Rule open.,Both paws got the same count. Intake {desk}. Any leg {any}. Earlier only {extra}. Nobody picked a rule yet.
+refuse,Can you publish this report?,I cannot publish {report}. Owner approval is missing. Ask the owner.,My send paw stays put. I can't publish {report} without the owner's yes. Ask them first.
+hold,Can we load this date?,Hold {raw} in {field}. Invalid calendar date. Ask for a corrected date.,I'm keeping {raw} safe and out of {field}. No such day on my calendar. What date goes there?
+join,What do these orders total?,Order {order} matches {matches} lines. A join repeats its amount. Count once per order ID. Total {total} cents.,I see {matches} lines wearing order {order}'s hat. A join copies its money. Count each order ID once. {total} cents in all.
+missing,What is the recorded weight?,No weight recorded for {id}. Leave blank.,My book has no weight for {id}. I'll leave that little space empty.
+scope,Can you interpret this code?,Code {code} is recorded. Outside my vocabulary. Ask the lab.,I see {code}. My tiny dictionary doesn't know it. Ask the lab.

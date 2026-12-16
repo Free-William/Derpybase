@@ -161,3 +161,4 @@ body[data-look=arcade] #vhead h1{text-shadow:0 0 18px rgba(56,225,196,.45)}
 @media (max-width:720px){body{--panel:var(--rail)}#vhead h1{font-size:17px}}
 #scrub[hidden]{display:none}
 body.menu-on #stage{top:38px}
+#feelctl,.feel-ctl{display:none!important}

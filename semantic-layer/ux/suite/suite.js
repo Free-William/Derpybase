@@ -243,16 +243,21 @@
     var lv = c.enc.levels.split(','), m = c.enc.y, root = { name: byId('datasets', c.ds).title, v: 0, kids: {}, depth: 0 };
     c.rows.forEach(function (r) { var n = root; n.v += r[m]; lv.forEach(function (f, d) { var k = r[f]; if (d > 0 && k === r[lv[d - 1]]) return; n.kids[k] = n.kids[k] || { name: k, v: 0, kids: {}, depth: d + 1, top: d === 0 ? k : n.top, field: f }; n = n.kids[k]; n.v += r[m]; }); });
     (function arr(n) { n.list = Object.keys(n.kids).map(function (k) { return n.kids[k]; }).sort(function (a, b) { return b.v - a.v; }); n.list.forEach(arr); })(root);
+    /* colour by the first level that splits: while one branch holds over 70%, step into it (Theria is 99.9% of mammals) */
+    var cd = 1, n0 = root; while (n0.list.length && n0.list[0].v > .7 * n0.v && n0.list[0].list.length) { n0 = n0.list[0]; cd++; }
+    (function tag(n, top) { n.list.forEach(function (it) { var t = it.depth === cd ? it.name : top; it.top = t || it.name; tag(it, t); }); })(root, null);
+    root.tops = n0.list.map(function (n) { return n.name; });
     return root;
   }
+  function tcol(c, tops, it) { var i = tops.indexOf(it.top); return i < 0 ? '#8a8fa3' : c.cat[i % c.cat.length]; }   /* trunk above the split stays grey */
   draw.treemap = function (g, c) {
-    var root = hier(c), tops = root.list.map(function (n) { return n.name; });
+    var root = hier(c), tops = root.tops;
     (function lay(n, x, y, w, h) {
       var items = n.list; if (!items.length) return;
       var tot = n.v, horiz = w >= h, off = 0;
       items.forEach(function (it) {   /* slice-and-dice by depth; readable and steady between datasets */
         var f = it.v / tot, rx = horiz ? x + off * w : x, ry = horiz ? y : y + off * h, rw = horiz ? w * f : w, rh = horiz ? h : h * f; off += f;
-        var col = c.cat[tops.indexOf(it.top) % c.cat.length], inset = c.mini ? .5 : (it.list.length ? 2 : 1);
+        var col = tcol(c, tops, it), inset = c.mini ? .5 : (it.list.length ? 2 : 1);
         if (!it.list.length || rw * rh < 40) {
           mark(el('rect', { x: rx + inset, y: ry + inset, width: Math.max(0, rw - 2 * inset), height: Math.max(0, rh - 2 * inset), fill: col, 'fill-opacity': .45 + .18 * it.depth, rx: c.mini ? 0 : 3, class: 'fade' }, g), c,
             { say: it.name + ': ' + fmt(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)', filt: [it.field, it.name], rows: [] });
@@ -263,7 +268,7 @@
     })(root, c.mini ? 2 : c.L, c.T, (c.W - (c.mini ? 4 : c.L + c.Rm)), c.H - c.T - c.B);
   };
   draw.sunburst = function (g, c) {
-    var root = hier(c), tops = root.list.map(function (n) { return n.name; }), cx = c.W / 2, cy = (c.H + c.T - c.B) / 2, R0 = Math.min(c.W, c.H - c.T - c.B) / 2 - (c.mini ? 2 : 10), ring = R0 / 4;
+    var root = hier(c), tops = root.tops, cx = c.W / 2, cy = (c.H + c.T - c.B) / 2, R0 = Math.min(c.W, c.H - c.T - c.B) / 2 - (c.mini ? 2 : 10), ring = R0 / 4;
     function arc(a0, a1, r0, r1) {
       var big = a1 - a0 > Math.PI ? 1 : 0, p = function (a, r) { return (cx + r * Math.sin(a)).toFixed(1) + ',' + (cy - r * Math.cos(a)).toFixed(1); };
       return 'M' + p(a0, r1) + 'A' + r1 + ',' + r1 + ' 0 ' + big + ' 1 ' + p(a1, r1) + 'L' + p(a1, r0) + 'A' + r0 + ',' + r0 + ' 0 ' + big + ' 0 ' + p(a0, r0) + 'Z';
@@ -273,7 +278,7 @@
     (function go(n, a0, a1) {
       var a = a0; n.list.forEach(function (it) {
         var a2 = a + (a1 - a0) * it.v / n.v;
-        mark(el('path', { d: arc(a, Math.max(a, a2 - .004), ring * it.depth, ring * (it.depth + 1) - 1.5), fill: c.cat[tops.indexOf(it.top) % c.cat.length], 'fill-opacity': 1 - .2 * (it.depth - 1), class: 'fade' }, g), c,
+        mark(el('path', { d: arc(a, Math.max(a, a2 - .004), ring * it.depth, ring * (it.depth + 1) - 1.5), fill: tcol(c, tops, it), 'fill-opacity': 1 - .2 * (it.depth - 1), class: 'fade' }, g), c,
           { say: it.name + ': ' + fmt(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '%)', filt: [it.field, it.name], rows: [] });
         if (!c.mini && (a2 - a) * ring * (it.depth + .5) > 46 && it.depth < 3) { var mid = (a + a2) / 2, rr = ring * (it.depth + .5); el('text', { x: cx + rr * Math.sin(mid), y: cy - rr * Math.cos(mid) + 4, 'text-anchor': 'middle', class: 'tml' }, g, it.name); }
         go(it, a, a2); a = a2;
@@ -283,10 +288,10 @@
   draw.tree = function (g, c) {
     var root = hier(c), rows = []; (function walk(n) { n.list.forEach(function (it) { rows.push(it); walk(it); }); })(root);
     rows = rows.slice(0, c.mini ? 14 : 40);
-    var rh = (c.H - c.T - c.B) / rows.length, x = scale([1, root.v], [c.L + 230, c.W - c.Rm - 60], 'log'), tops = root.list.map(function (n) { return n.name; });
+    var rh = (c.H - c.T - c.B) / rows.length, x = scale([1, root.v], [c.L + 230, c.W - c.Rm - 60], 'log'), tops = root.tops;
     if (c.mini) x = scale([1, root.v], [c.W * .45, c.W - 4], 'log');
     rows.forEach(function (it, i) {
-      var y = c.T + rh * i, col = c.cat[tops.indexOf(it.top) % c.cat.length], x0 = c.mini ? c.W * .45 : c.L + 230;
+      var y = c.T + rh * i, col = tcol(c, tops, it), x0 = c.mini ? c.W * .45 : c.L + 230;
       if (!c.mini) el('text', { x: c.L + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name);
       mark(el('rect', { x: x0, y: y + rh * .18, width: Math.max(1, x(it.v) - x0), height: rh * .64, fill: col, 'fill-opacity': 1 - .22 * (it.depth - 1), rx: c.mini ? 0 : 2, class: 'growx' }, g), c,
         { say: it.name + ': ' + fmt(it.v) + ' (log scale)', filt: [it.field, it.name], rows: [] });

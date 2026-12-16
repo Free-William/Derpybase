@@ -1,0 +1,27 @@
+.openbook,#workbook button,#workbook input,#workbook select{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 9px;font:inherit;border-radius:5px;max-width:100%}
+.openbook{width:100%;margin:6px 0;color:var(--acc);font-weight:bold}
+#workbook{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:14px;width:96vw;height:94vh;border-radius:12px}
+#workbook::backdrop{background:#14243c80}
+#workbook[open]{display:flex;flex-direction:column;gap:9px}
+#workbook .line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#workbook .grid{display:grid;grid-template-columns:minmax(240px,24%) 1fr;gap:14px;min-height:0;flex:1}
+#workbook .rail,#workbook .reports{overflow:auto;padding:5px}
+#workbook label{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#workbook input{width:145px}
+#workbook input[type=checkbox],#workbook input[type=color]{width:auto}
+#workbook button:hover,#workbook [aria-pressed=true],#workbook .primary{color:white;background:#205ca4}
+#workbook .objects button{display:block;width:100%;text-align:left;margin:3px 0;overflow-wrap:anywhere}
+#workbook small{display:block;opacity:.85}
+#workbook section,#workbook details{background:var(--card);border:1px solid var(--line);padding:10px;margin-bottom:9px;border-radius:8px}
+#workbook summary{cursor:pointer;font-weight:bold}
+#workbook .values{max-height:145px;overflow:auto}
+#workbook .drop{border:1px dashed var(--acc);padding:8px;margin-bottom:9px}
+#workbook table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#workbook th,#workbook td{padding:5px;border-bottom:1px solid var(--line)}
+#workbook th:first-child,#workbook td:first-child{text-align:left}
+#workbook .meter{display:inline-block;height:9px;margin-right:8px}
+#workbook svg{width:100%;max-height:375px}
+#workbook output{font-weight:bold}
+@media(max-width:760px){#workbook .grid{display:block;overflow:auto}#workbook .rail{max-height:40vh}}
+@media print{body>*:not(#workbook),#workbook .rail,#workbook .line,#workbook .drop,#workbook details{display:none!important}
+html,body,#workbook[open],#workbook .grid,#workbook .reports{position:static;display:block;height:auto;max-height:none;overflow:visible;width:100%;color:black;background:white}#workbook section{break-before:page}}

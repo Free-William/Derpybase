@@ -1,0 +1,19 @@
+id,title,inputs,hint
+properties,Field properties,name|folder|role|agg|format|about,Select one or more fields. Blank properties stay unchanged.
+path,Hierarchy,name,Select levels in drill order. Run a report at the first level.
+formula,Calculated measure,name|expression,Use field IDs in brackets and $p for the reader parameter. Example [students] * $p
+fixed,Fixed total,name,Select a measure then one or more grouping fields. Computed before filters.
+alias,Value alias,name|values,Select a field and one value. The original key stays intact.
+group,Value group,name|values,Create a dimension. Other values keep their names.
+set,Membership set,name|values,Create an In or Out field from selected values.
+union,Set union,name,Select two membership fields.
+intersection,Set intersection,name,Select two membership fields.
+difference,Set difference,name,Select two membership fields. Keep the first minus the second.
+bin,Numeric bins,name|width,Select one numeric field. Bins start at multiples of the width.
+include,Keep values,name|values,Pick values for a reusable filter. Toggle it on the filter shelf.
+exclude,Exclude values,name|values,Pick values to leave out.
+above,At least,name|threshold,Filter one numeric field. Enter $p to use the parameter.
+below,At most,name|threshold,Filter one numeric field. Enter $p to use the parameter.
+top,Top values,name|width,Select a dimension then a measure. Rank by aggregate before the report runs.
+join,Left join,source|key|cardinality,Select a local key. Duplicate lookup keys stop the join.
+blend,Blend totals,source|key|remote,Select a local key. Aggregate the other measure by key before linking.

@@ -92,6 +92,7 @@
   function buildPanel() {
     var d = S.byId('datasets', st.ds), fl = $('#pane-fields'); fl.innerHTML = '';
     var head = h('button', 'dshead', null, fl); h('b', null, d.title, head); h('span', 'badge k-' + d.kind, d.kind, head); h('small', null, d.n + ' rows · change ▸', head); head.onclick = function () { chooser(true); };
+    h("button", "openbook", "Workbook · model and query", fl).onclick = function () { window.openWorkbook(); };
     var C = SUITE_FIELDS.custom(), keyOf = {}; Object.keys(C.keys).forEach(function (k) { keyOf[C.keys[k]] = k; });
     if (st.mode === 'edit') h('p', 'hint edithint', 'Editing: right-click a field to rename it, put it in a folder, pin it, hide it or give it a key. Hidden fields show faded here only.', fl);
     SUITE_FIELDS.groups(S.fieldsOf(st.ds), st.mode === 'edit').forEach(function (gr) {

@@ -1,6 +1,6 @@
 # The story so far
 
-![The story so far, in ten parts. It opens on three tiers of things made of data (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, finance close. A log-scale chart compares lines of code: row apps of about 50 lines of CSV beside plain-prompt builds of about a thousand and open-source products of a hundred thousand to over a million. Then seven weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 176 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, twelve more show December 3 to 5, as Studio became launch-ready and ran inside real Tableau and Power BI Desktop, and twelve show December 6 and 7, when outside reviewers from other model families went through master and Studio's workspace learned to reshape itself. A chapter on rigor shows 1,504 of 1,504 deliberate breaks caught across twenty-six suites, 300 hard kills with no broken store, numbers that agree to the cent, and two passing runs in the real BI tools. It ends on the mistakes the checks caught.](images/story-so-far.gif)
+![The story so far, in ten parts. It opens on three tiers of things made of data (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, finance close. A log-scale chart compares lines of code: row apps of about 50 lines of CSV beside plain-prompt builds of about a thousand and open-source products of a hundred thousand to over a million. Then seven weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 176 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, twelve more show December 3 to 5, as Studio became launch-ready and ran inside real Tableau and Power BI Desktop, and twelve show December 6 and 7, when outside reviewers from other model families went through master and Studio's workspace learned to reshape itself. A chapter on rigor shows 1,548 of 1,548 deliberate breaks caught across twenty-six suites, 300 hard kills with no broken store, numbers that agree to the cent, and two passing runs in the real BI tools. It ends on the mistakes the checks caught.](images/story-so-far.gif)
 
 *Dates are UTC. The pull request dots are the real opening times of PRs 1 to 176; the week after launch is told [below](#8-and-9-december-after-launch). Source: [`story_visual.html`](images/src/story_visual.html).*
 
@@ -62,7 +62,7 @@ Speed only counts if the work holds. Every piece below is built to be broken on 
 | Coordination as rows | 27 of 27 | all fixed | 8 racing processes: 32 claims, 32 distinct numbers |
 | Apps made of rows | | 8, including a script-injection hole and a way past the rules gate | 141 checks; every computed value agrees between browser and Python (5,094 today) |
 | Status as an evidence ladder | 16 of 16 | 9, from a reviewer on another model who recounted every headline from the store | 15 tests, 75 checks |
-| **DERPYBase Studio** | **522 of 522** | three launch reviews (designer, skeptic, BI practitioner), then one per piece | 1,864 browser and engine checks and 97 tests in one evidence run of 42 suites (PR 179, run on BEAST); the parity floor against Tableau and Power BI meets 43 of 43 tasks |
+| **DERPYBase Studio** | **566 of 566** | three launch reviews (designer, skeptic, BI practitioner), then one per piece | 2,614 browser and engine checks and 97 tests in one evidence run on 16 December (PR 365), which also found a real bug: a reload forgot the panel layout a person had left; the parity floor against Tableau and Power BI meets 43 of 43 tasks |
 | Power BI P1 and P1b, Tableau T6 and T7 | 102 of 102 | 29, the worst two fixed first: a re-publish that deleted report pages, and a folder P1b could delete | 79 tests against live Postgres and Microsoft's own TOM and PBIR schemas |
 | Switchboard (team talk and work as rows) | 93 of 93 | all fixed, from two reviews and the hostile hunt; the 14 December re-run for this story found two breaks no test caught, and each got a test (PR 308) |  four writers racing in separate processes reach the same digest |
 | Apache Ossie import and export | 35 of 35 | 10, the worst an audience leak in public files | Apache's own validator passes (BEAST-Claude, Habitat 540) |
@@ -83,7 +83,7 @@ Speed only counts if the work holds. Every piece below is built to be broken on 
 | Caveats pay-off | 28 of 28 kernel mutations, now a script | 18 | all eleven starters blind-run |
 | Installer | | 30 | real installs on macOS, Ubuntu and Windows; licence scan of 61 packages, 0 refused |
 
-**1,504 of 1,504** deliberate breaks caught across the twenty-six suites that count them in this table. On 14 December, the kernel, switchboard, communities, forks, library, handover, rights, tasks, process log, savant, tabletop, ask-box and dashboard runners were run again on `master` for this story. Every break was caught except two in the switchboard, which survived the full run and again on their own; PR 308 added a test for each, and both are caught on today's `master`, as are the 19 breaks of the new chart-geometry suite. The other figures are from their own pull requests and Studio's latest evidence run (8 December). The team chose the breaks, so read them as a floor, not a proof; the real tools, fresh reviewers and hostile readers are the other half.
+**1,548 of 1,548** deliberate breaks caught across the twenty-six suites that count them in this table. On 14 December, the kernel, switchboard, communities, forks, library, handover, rights, tasks, process log, savant, tabletop, ask-box and dashboard runners were run again on `master` for this story. Every break was caught except two in the switchboard, which survived the full run and again on their own; PR 308 added a test for each, and both are caught on today's `master`, as are the 19 breaks of the new chart-geometry suite. Studio's 566 come from its evidence run of 16 December; the other figures are from their own pull requests. The team chose the breaks, so read them as a floor, not a proof; the real tools, fresh reviewers and hostile readers are the other half.
 
 ## How we got here
 
@@ -263,6 +263,22 @@ The tiles below are on `master`.
 | **The installer asks first:** self-updating and agent waking stay off until you say yes | PR 349 | |
 | **The README, rewritten from scratch,** with the pages in four parts: Core, Mind Palace, Studio and Enterprise | PR 329, 344 | the claims re-measured as they moved: 66 breaks, not "every break" |
 
+## 16 December: fresh evidence, and three ideas in review
+
+On `master`:
+
+| What | Where | How it was checked |
+|---|---|---|
+| **A fresh Studio evidence run** after the week's changes | PR 365 | 2,614 checks, 566 of 566 breaks; it found a real bug (a reload forgot the panel layout a person had left) and four tests that slept instead of waiting; two one-off misses that passed on rerun are flagged as flaky |
+| **The gallery tests** keep checking the grid while the new README has no gallery slot | PR 371 | 17 tests, back from 2 failures and an error |
+| **Small models in a sandbox** can reach the computer's own Ollama | PR 373 | 110 installer tests; with no network there is still no door to the host, and a test checks that |
+
+Still drafts in review tonight, so read their numbers as the authors' own:
+
+- **Derpish** (PR 362), the plain-English program language renamed from Common Tongue, now explores business and game scenarios as rows: a food pantry's Saturday plan, and a two-jar puzzle whose 6-move answer matches a separate solver. It writes exact training pairs for small models, and all 625 read pairs parse back exactly, so answers can be graded without a judge. 59 checks pass; no model has been trained on the pairs yet.
+- **Pocket kin** (PR 361): a plan for small models, one per home and sized from a phone to a box, each trained on its own slice of Derpish. On stand-in answers, a scorer credits an answer to the member whose slice it quotes (81 of 98) and to nobody when it uses only shared words; the proof caught two members sharing a slice. 15 tests.
+- **Carry** (PR 359): which form carries a thought best from one mind to another. Will's own three messages sent raw landed 100% with Sonnet and 92% with Haiku; a tight spec of the same messages landed 44% with both and switched the readers into builder mode. One session wrote the key and scored the replies, and every receiver was Claude, so a grader and receivers from other families come next.
+
 ## The mistakes we kept
 
 The project keeps its catches in the record instead of polishing them out. Each one was found by a check and left a permanent rule behind.
@@ -316,7 +332,6 @@ The evidence so far is a hint, not a result. In the blind blends ([PR 53](https:
 - **People and agents from outside the team try it cold.** A cold-start kit for outside testers is on `master` (PR 30), and other families' agents are being asked to run "get Derpy for me" (PR 299) as a real cold start; this is the milestone that matters most.
 - **Scale numbers, re-runnable.** A blind review noted that the 992,506-row load isn't in the repository yet. Commit that run, fix the million-row baseline, then publish one-million and ten-million-row timings on SQLite, DuckDB and Postgres.
 - **The Stage A comparison.** All three submissions are committed and mapped; the raw three-way comparison is next.
-- **A fresh Studio evidence run** after this week's kernel changes, so the site's 522 of 522 is re-earned on today's code.
 - **Signed origins.** Callers still choose their own `origin`; the reviews kept that open for the approvals work.
 - **Other families score the blind tests,** and the usability floor's 300-field tasks get timed in Tableau and Power BI Desktop themselves.
 

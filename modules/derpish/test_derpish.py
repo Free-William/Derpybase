@@ -548,11 +548,30 @@ def t18_expansions():
     ok(True, "found, not failed: %s say the same programs and differ only in settings or terms (a place to make them differ where it matters)" % ", ".join(same))
 
 
+
+# ---------------------------------------------------------------------------------------------------- 19 tiers and the ladder
+def t19_tiers_and_ladder():
+    """Will (2026-12-16): ever harder, more varied challenges in line with each agent's work, special and general;
+    and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
+    big = lang.tiers(T)
+    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "big"}, "every tier row names a real core word")
+    tiny = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="tiny")
+    ok(sum("Big one" in l for l in tiny) == 2, "a tiny-tier agent asks the big one about 'share out' and 'held when', and says the rest itself")
+    full = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines")
+    ok(not lang.round_trip(T, "stay money by month", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
+       "the big tier says the whole rule, share out's rounding included, and still reads back to the same rows")
+    lad = lang.ladder(T)
+    ok(len({r["rung"] for r in lad}) >= 4, "the ladder has %d rungs, simplest first" % len({r["rung"] for r in lad}))
+    ex = [e for e in lang.expansions(T) if e != "green"]
+    spread = {e: sorted({r["rung"] for r in lad if e in r["owners"]}) for e in ex}
+    ok(all(len(v) >= 2 for v in spread.values()), "every agent has challenges on at least two rungs of its own work: %s" % spread)
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

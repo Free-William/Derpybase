@@ -1445,3 +1445,20 @@ at,by,item,attr,value
 2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions,status,chosen
 2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/scopes-per-home,verdict,chosen
 2026-12-16T00:38:34Z,claude/tongue-scenarios,fork:tongue-expansions/own-words-per-home,verdict,saved
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,ask,How do larger agents get a fuller Derpish without the tiny voice growing?
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,where,branch:claude/tongue-scenarios
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,area,tongue
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,stakes,reversible
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,status,open
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/word-tiers,label,Mark core words tiny or big; tiny agents ask about big words; big agents use the full sentences
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/word-tiers,depth,built
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/word-tiers,evidence,branch:claude/tongue-scenarios
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/word-tiers,result,"Same rows, both tiers read back"
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/separate-big-language,label,A separate richer language for big agents
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/separate-big-language,depth,named
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/separate-big-language,result,Two languages to keep in step; translation between them could leak
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,chose,word-tiers
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,why,"One set of rows, so nothing is lost between tiers"
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers,status,chosen
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/word-tiers,verdict,chosen
+2026-12-16T00:58:50Z,claude/tongue-scenarios,fork:tongue-tiers/separate-big-language,verdict,saved

@@ -73,19 +73,8 @@
     });
   }
 
-  /* ---- keeping the board in step with the suite ---- */
-  function wanted() {
-    var o = [], d = st.ext && st.ext.dash, n = d && d.on && d.sheets.length ? d.sheets.length : 1, sv = S.byId('viz', st.viz);
-    for (var i = 0; i < n; i++) { var sh = n > 1 && i !== d.active ? d.sheets[i] : { viz: st.viz }, v = S.byId('viz', sh.viz) || sv; o.push({ id: 'sheet:' + i, kind: 'sheet', title: (v.glyph || '') + ' ' + v.title }); }
-    [].slice.call(document.querySelectorAll('#shelves .shelf')).forEach(function (s) { var nm = s.querySelector('.sname'); o.push({ id: 'shelf:' + s.dataset.slot, kind: 'shelf', title: nm ? nm.textContent : s.dataset.slot }); });
-    [['fields', 'Fields'], ['views', 'Views'], ['source', 'Source'], ['detail', 'Detail']].forEach(function (t) { o.push({ id: 'panel:' + t[0], kind: 'panel', title: t[1] + ' panel' }); });
-    (R().menu || []).map(function (m) { return m.menu; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (m) { o.push({ id: 'menu:' + m, kind: 'menu', title: m }); });
-    var seen = {}, use = function (f) { if (f && f !== '-' && S.fieldOf(st.ds, f) && !seen[f]) { seen[f] = 1; o.push({ id: 'chip:' + f, kind: 'chip', title: F.label(S.fieldOf(st.ds, f)), field: f }); } };
-    Object.keys(A.last().enc || st.enc).forEach(function (k) { String((A.last().enc || st.enc)[k]).split(',').forEach(use); });
-    inferred().forEach(function (l) { use(l.a); use(l.b); });
-    return o;
-  }
-  var R = function () { return S.R; };
+  /* ---- keeping the board in step with the suite (projected directly from SUITE_OBJ.workspace) ---- */
+  function wanted() { return window.SUITE_OBJ.workspace(); }
   function inferred() { try { return F.links(st.ds).slice(0, 5); } catch (e) { return []; } }
   function place(p) {
     var b = peek(), row = ROWS[p.kind] != null ? ROWS[p.kind] : 460, at = 20, taken = ids().filter(function (k) { return b.pieces[k].kind === p.kind && !b.pieces[k].parent; }).length;

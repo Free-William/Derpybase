@@ -107,66 +107,36 @@
      score = the row's weight + every likely.csv signal that holds here + what you have reached for before (this browser).
      Ranked: the top menu_big as big buttons with their meaning, the rest grouped, the unlikely ones folded under More.
      Everything: every option at once, in row order, the way everyone else's menus look. */
-  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? +r.value : d; };
+  var O = window.SUITE_OBJ, rule = O.rule;
   function test(w, c) {
     var m = /^viz=(.+)$/.exec(w); if (m) return m[1].split('|').indexOf(st.viz) >= 0;
     var fm = /^fn:(.+)$/.exec(w); if (fm) return !!(c.fn && c.fn.t === fm[1]);
     var hm = /^holder=(.+)$/.exec(w); if (hm) return hm[1].split('|').indexOf(c._on) >= 0;   /* B3: a signal scoped to what was clicked: field, mark, shelf, link, canvas */
     return !!(WHEN[w] && WHEN[w](c));
   }
+  function score(a, c) { return O.score(a, c, { test: test, habits: habits }); }
   function habits() { return store.get('suite.used') || {}; }
-  function score(a, c) {
-    var why = [['weight in actions.csv', +a.weight || 0]];
-    (R.likely || []).forEach(function (l) { if (l.action === a.id && l.signal.split('&').every(function (w) { return test(w, c); })) why.push([l.why + ' (likely.csv: ' + l.signal + ')', +l.boost]); });
-    var u = habits()[a.id] || 0; if (u) why.push(['you picked it ' + u + ' time' + (u > 1 ? 's' : '') + ' before', Math.min(rule('menu_learn_cap', 30), u * rule('menu_learn', 6))]);
-    return { total: why.reduce(function (s, x) { return s + x[1]; }, 0), why: why };
-  }
-  /* One universal list (Will, 2026-12-16): behaviors.csv holds every behavior once; holders.csv says which shapes and
-     which data carry it. An object's list is its shape's behaviors plus the behaviors of every data element inside it,
-     in the current mode. Right-click, click, hover and the / palette are all views of that same list: the only choice
-     a surface makes is how much to show big, show, fold under "…", or grey out with the reason. */
-  var DIRECT = {}; (R.direct || []).forEach(function (x) { DIRECT[x.behavior] = 1; });
-  var HOLD = {}; (R.holders || []).forEach(function (x) { (HOLD[x.behavior] = HOLD[x.behavior] || []).push(x.holder); });
-  function dataOf(on, c) {
-    if (c.data) return c.data;
-    if (on === 'mark') return [c.info.filt && c.info.filt[0], c.info.m].filter(function (f, i, a) { return f && S.fieldOf(st.ds, f) && a.indexOf(f) === i; });
-    if (on === 'field') return [c.field];
-    if (on === 'shelf') return String(enc()[c.slot] || '').split(',').filter(function (f) { return f && f !== '-'; });
-    return [];
-  }
+  /* One universal recursive resolver (SUITE_OBJ.behaviors): walks any runtime Obj and its nested dolls */
   function liveFns() { return ovGet(); }
   var FNAME = { smooth: 'moving average', cluster: 'clusters', trend: 'trend line', avg: 'average line', med: 'median line', band: 'shaded middle half', labels: 'value labels' };
   function groupFields(g) { var C = cust(); return S.fieldsOf(st.ds).filter(function (f) { return C.folders[f.field] === g; }).map(function (f) { return f.field; }); }
-    function needsSay(w) { var n = (R.needs || []).filter(function (x) { return x.test === w; })[0]; return n ? n.says : 'not here'; }
   function items(on, c, withGrey) {
-    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {};
-    R.behaviors.forEach(function (a, order) {
-      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && DIRECT[a.id]))) return;   /* rows/direct.csv: a few Edit options are one step from Use */
-      var hs = HOLD[a.id] || [], cands = [];
-      if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c, { _on: on }));
-      if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f, _on: on })); });
-      /* a function drawing on the view brings its own variables (Will, 2026-12-16): one candidate per live function */
-      if (on === 'canvas' || on === 'mark') liveFns().forEach(function (o) { if (hs.indexOf('fn:' + o.t) >= 0 || hs.indexOf('fn:*') >= 0) cands.push(Object.assign({}, c, { fn: o })); });
-      /* things grouped together carry the group's behaviors: every folder a data element sits in */
-      if (window.SUITE_SEM) SUITE_SEM.cands(hs, on, c, data).forEach(function (x) { cands.push(x); });   /* calcs, sets, bins, groups; sets on a mark (semantic.js) */
-      if (hs.indexOf('group') >= 0) { var gs = []; data.forEach(function (f) { var g = cust().folders[f]; if (g && gs.indexOf(g) < 0) gs.push(g); }); gs.forEach(function (g) { cands.push(Object.assign({}, c, { group: g })); }); }
-      cands.forEach(function (cc) {
-        cc.bid = a.id; var failed = a.when.split('&').filter(function (w) { return !test(w, cc); });
-        var sc = score(a, cc), base = { group: a.group, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
-        if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
-        if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
-        var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
-      });
+    return O.behaviors(on, c, withGrey, {
+      mode: st.mode || 'use', test: test, fill: fill, habits: habits, liveFns: liveFns,
+      expand: function (b, cc, base, seen, out) {
+        if (b.props.do !== 'puton') return false;
+        slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) {
+          var l = b.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot);
+          if (seen[l]) return; seen[l] = 1;
+          out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } }));
+        });
+        return true;
+      },
+      makeRun: function (b, cc) {
+        var p = b.props;
+        return function () { if (p.mode === 'edit' && p.direct && st.mode !== 'edit') A.tempEdit(function () { DO[p.do](cc); }); else DO[p.do](cc); };
+      }
     });
-    /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
-    if (on === 'selection' && c.primary && !c.inner) {
-      var drop = {}, have = {}; (R.selection || []).forEach(function (x) { drop[x.member] = 1; }); out.forEach(function (i) { have[i.id] = 1; });
-      var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1 }), true);
-      pin.forEach(function (i) { if (!drop[i.id] && !have[i.id]) out.push(i); }); (pin.grey || []).forEach(function (i) { if (!drop[i.id]) grey.push(i); });
-    }
-    if (withGrey) out.grey = grey;
-    return out;
   }
   var menu = null, lastMenu = null;
   function close() { if (menu) { menu.remove(); menu = null; } }
@@ -185,7 +155,7 @@
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
     var radial = (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();
-    var title = c.title ? c.title : on === 'mark' ? c.info.say : on === 'field' ? fieldLabel(c.field) + ' · ' + field(c.field).kind : on === 'shelf' ? 'The ' + c.slot + ' shelf' : on === 'menu' ? 'The ' + c.menu + ' menu' : on === 'link' ? 'A connection' : S.byId('viz', st.viz).title;
+    var title = O.title(on, c);
     if (store.get('suite.menuview') === 'chart') return chartMenu(on, c, its, grey, title, x, y);
     menu = h('div', 'ctx ' + (radial ? 'radial' : 'list grouped') + (all ? ' all' : ' ranked') + (st.mode === 'edit' ? ' editm' : ''), null, document.body); menu.setAttribute('role', 'menu');
     var rk = split(its, all), big = rk.big, rest = rk.rest, shown = rk.shown, folded = rk.folded;
@@ -228,7 +198,7 @@
   }
   /* a menu's header shows the objects it is about, drawn by the same renderer as the Fields pane (little graph, nub, meaning) */
   function heads(on, c) {
-    var ds_ = dataOf(on, c); if (!ds_.length || on === 'field') { if (on === 'field') { var hc = menu.querySelector('.ctitle'); hc.textContent = ''; hc.appendChild(F.chip(field(c.field), { compact: true })); } return; }
+    var ds_ = O.dataIds(on, c); if (!ds_.length || on === 'field') { if (on === 'field') { var hc = menu.querySelector('.ctitle'); hc.textContent = ''; hc.appendChild(F.chip(field(c.field), { compact: true })); } return; }
     var hd = h('div', 'cheads', null, null); ds_.forEach(function (f) { hd.appendChild(F.chip(field(f), { compact: true })); }); menu.insertBefore(hd, menu.querySelector('.ctitle').nextSibling);
   }
   /* the same menu, drawn as a chart by the view engine: one box per option, sized by how likely it is here, grouped */

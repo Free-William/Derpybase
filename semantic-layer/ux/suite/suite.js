@@ -468,9 +468,8 @@
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
     var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); legendFor(g, c, vizId); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
-    /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
-    var cap = (R.rules.filter(function (x) { return x.rule === 'animate_max_marks'; })[0] || {}).value;
-    svg.classList.toggle('still', mini || c.k > (cap ? +cap : 400));
+    /* rules animate_max_marks: thumbnails and big views draw still */
+    svg.classList.toggle('still', mini || c.k > window.SUITE_OBJ.rule('animate_max_marks', 400));
     return { enc: enc, year: yr, timeField: tf, rows: rows, cats: c.catList || null };
   }
 

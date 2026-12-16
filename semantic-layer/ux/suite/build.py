@@ -73,12 +73,56 @@ def main():
             thin.append('%s (%d spare)' % (d['id'], extra))
     if thin:
         raise SystemExit('Too thin to play with (rules.csv spare_fields=%d): %s' % (spare, ', '.join(thin)))
+    rows['derpish'] = derpish(rows, data)
     out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
     out += 'window.SUITE_ROWS=' + json.dumps(rows, separators=(',', ':'), ensure_ascii=False) + ';\n'
     out += 'window.SUITE_DATA=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n'
     with open(os.path.join(HERE, 'rows.js'), 'w', encoding='utf-8') as f:
         f.write(out.replace('</', '<\\/'))
     print('rows.js', len(out), 'bytes;', {k: len(v['rows']) for k, v in data.items()})
+
+
+def derpish(rows, data):
+    """The suite's right-click answers said in Derpish (modules/derpish, pack studio-suite): a tiny agent (Pip, the
+    little voice) reads each program, asks the big one about words it hasn't been taught, and the big one answers in
+    the core voice. Each program is also run on a real dataset here and checked against a plain count, so the words
+    are the program, not a description of it."""
+    sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'modules', 'derpish'))
+    import derpish as L
+    P = L.Language(packs=['studio-suite'])
+    bad = [c for c, ok, _ in L.check(P) if not ok]
+    if bad:
+        raise SystemExit('Derpish pack studio-suite fails checks %s' % bad)
+    pip = {'studio/suite/answers'}   # what Pip has been taught: the answers, not yet how a row is read
+    progs = {}
+    for a in rows['behaviors']:
+        n = a.get('derpish')
+        if not n or n in progs:
+            continue
+        said = L.skin(P, 'pip', L.render_steps(P, n, 'studio/suite/answers', 'little', knows=pip))
+        asks = [w for w in ('is the picked one', 'is not the picked one', 'next level of') if any('*%s*' % w in l and 'Big one' in l for l in said)]
+        progs[n] = {'pip': said, 'big': L.render_steps(P, n, 'studio/suite/answers'), 'asks': asks,
+                    'taught': L.skin(P, 'pip', L.render_steps(P, n, 'studio/suite/answers', 'little', knows=pip | {'studio/suite'})),
+                    'about': P.program(n, 'studio/suite/answers')['about']}
+    helpers = {w: {'big': L.render_steps(P, w, 'studio/suite'), 'pip': L.skin(P, 'pip', L.render_steps(P, w, 'studio/suite', 'little'))}
+               for w in ('is the picked one', 'is not the picked one', 'next level of')}
+    # run each program on a real dataset and check it against a plain count
+    import collections
+    did = 'world' if 'world' in data else rows['datasets'][0]['id']
+    d = data[did]
+    recs = [dict(zip(d['cols'], r)) for r in d['rows']]
+    fs = [f for f in rows['fields'] if f['dataset'] == did and f['kind'] in ('dim', 'level')]
+    f, n_ = fs[0]['field'], fs[1]['field']
+    v = collections.Counter(r[f] for r in recs if r[f] != '').most_common(1)[0][0]
+    for k, val in (('picked field', f), ('picked value', v), ('next field', n_)):
+        P.context[('studio/suite', k)]['value'] = val
+    want = sum(1 for r in recs if r[f] == v)
+    got = L.run(P, 'how many are like it', 'studio/suite/answers', {'rows': recs})
+    kept = L.run(P, 'keep only', 'studio/suite/answers', {'rows': recs})
+    piles = L.run(P, 'look one level down', 'studio/suite/answers', {'rows': recs})
+    if got != {'picked': want, 'all': len(recs)} or len(kept) != want or sum(piles.values()) != want:
+        raise SystemExit('Derpish answers disagree with a plain count: %r vs %d' % (got, want))
+    return {'programs': progs, 'helpers': helpers, 'checked': '%s, %s = %s: %d of %d rows, said and run the same' % (did, f, v, want, len(recs))}
 
 
 if __name__ == '__main__':

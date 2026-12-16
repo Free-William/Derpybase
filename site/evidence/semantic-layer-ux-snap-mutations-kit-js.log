@@ -13,7 +13,7 @@ caught   reshape: the wide table draws only the first column · the wide table f
 caught   shape: lines join on the version alone (fan-out let through) · joining raw lines onto claim versions is refused, naming the repeated total ""
 caught   shape: the star total is the one big table's, not its own · make lines the fact: one big table repeats the version total per line, the totals disagree, and it warns {"las
 caught   gate: a decision releases every hold · a decision releases only its own holds: with U in sex on the record, the ZIP conflict is still held true
-caught   gate: taking a decision out leaves its values in the store · taking the decision out walks the value back to the holds {"store":["v13","v14","v15","v16","v17","v18","v0","
+caught   gate: taking a decision out leaves its values in the store · taking the decision out walks the value back to the holds {"store":["v16","v17","v18","v19","v20","v21","v22",
 caught   clocks: the chart reads the latest cutoff whatever is snapped · each cutoff shows the kernel's own known counts, one bar per known month [[false,false],[false,true],[true,tru
 caught   curate: teeth ignore refused units · a choice's tabs are exactly the kinds of hold the page gate says it releases [["no_ec_format","HOLD-UNKNOWN-CO
 caught   curate: pieces and cards drift apart (snaps don't reach CUR.on) · snapping a choice turns its card on and re-runs the gate 

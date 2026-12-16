@@ -12,6 +12,8 @@
 #   --source DIR          install from a folder you already have (a clone or an unzipped bundle)
 #   --no-open             don't open Derpy Home at the end
 # Environment: DERPY_HOME (default ~/.derpybase), DERPY_WORK (default ~/DERPYBase), DERPY_BIN (default ~/.local/bin)
+#   DERPY_AUTO_UPDATE=1   let it update itself from GitHub (asked at install; default no)
+#   DERPY_WAKE=1          let its five-minute check wake your AI helpers' command lines (asked at install; default no)
 #
 # What it does, step by step (each step says what it checks):
 #   1. uv        uses yours, or downloads Astral's uv (MIT/Apache-2.0) into DERPY_HOME
@@ -117,6 +119,21 @@ for w in $WITH; do case "$w" in postgres|everything) ;; *) die "unknown --with $
   case " $EXTRAS " in *" $w "*) ;; *) EXTRAS="$EXTRAS $w" ;; esac; done
 EXTRAS="$(echo $EXTRAS)"
 
+# Nothing runs on its own unless the person says yes. A fresh install defaults to no; a reinstall keeps what this
+# computer already does (a copy from before this question had both on). DERPY_AUTO_UPDATE / DERPY_WAKE answer
+# for an install with nobody at the keyboard.
+CUR_UPD=n; CUR_WAKE=n
+if [ -f "$DHOME/config.json" ]; then
+  grep -q '"auto_update": false' "$DHOME/config.json" || CUR_UPD=y
+  grep -q '"wake_by_timer": false' "$DHOME/config.json" || CUR_WAKE=y
+fi
+case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
+  if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
+esac
+case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
+  if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
+esac
+
 mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
 echo "DERPYBase home: derpy uninstall may delete this folder" > "$DHOME/.derpybase-home"
 
@@ -200,14 +217,15 @@ exec "$PY" "$DHOME/app/installer/derpy.py" "\$@"
 EOF
 chmod +x "$BIN/derpy"
 EXTRAS_JSON="$(printf '%s\n' $EXTRAS | "$PY" -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')"
-DERPY_HOME="$DHOME" "$PY" - "$REF" "$COMMIT" "$EXTRAS_JSON" "$WORK" <<'EOF'
+DERPY_HOME="$DHOME" "$PY" - "$REF" "$COMMIT" "$EXTRAS_JSON" "$WORK" "$UPD" "$WAKE" <<'EOF'
 import json, os, sys, pathlib
 p = pathlib.Path(os.environ["DERPY_HOME"]) / "config.json"
 try:
     cfg = json.loads(p.read_text("utf-8-sig")) if p.exists() else {}
 except ValueError:
     sys.exit("config.json is unreadable; move it aside and run the installer again")
-cfg.update(ref=sys.argv[1], commit=sys.argv[2], extras=json.loads(sys.argv[3]), work=sys.argv[4])
+cfg.update(ref=sys.argv[1], commit=sys.argv[2], extras=json.loads(sys.argv[3]), work=sys.argv[4],
+           auto_update=sys.argv[5] == "y", wake_by_timer=sys.argv[6] == "y")
 p.write_text(json.dumps(cfg, indent=2, sort_keys=True)); os.chmod(p, 0o600)
 EOF
 if ! out="$("$BIN/derpy" setup 2>&1)"; then printf '%s\n' "$out" | sed 's/^/    /'; die "derpy setup failed"; fi
@@ -229,7 +247,9 @@ EOF
   note "added DERPYBase to your applications menu"
 fi
 
-step "6." "your AI helpers: house rules, their command lines, the five-minute check (check: derpy agents --wake)"
+step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
+if [ "$UPD" = y ] || [ "$WAKE" = y ]; then note "the five-minute check: updates $([ "$UPD" = y ] && echo on || echo off), waking helpers $([ "$WAKE" = y ] && echo on || echo off)"
+else note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)"; fi
 "$BIN/derpy" agents --setup || true   # nothing to answer; only sign-ins are left, on Derpy Home
 
 if [ "$OS" = macOS ]; then

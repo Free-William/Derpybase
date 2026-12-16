@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-16T21:38Z from commit `e55b3c0` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-16T21:41Z from commit `f63455e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 add5ed731b617c0daf4a4f95ac9d035f243d74d1498ebd87b7918fecf22cd4bf  AGENTS.md
-022dab164fe24892ed04c9bf0fa5c4cd2ca15edb5904fc48a383b98ab2084c4e  README.md
+7cda41558e29eb24159b61c0f29818b2ab530c70587554ecc68dec3ae20c8bb9  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -281,7 +281,7 @@ The README can only describe. The parts most worth checking are in the code, and
 
 - **Every generated table has to prove itself before it may answer.** The semantic layer turns the tall rows into stars, a snowflake, one big table, rollups, a member-month time series, a graph and documents. Each one is run against the tall table on the same questions (its witness) and may serve only once its answers match. The planner then picks the cheapest one still eligible and says why it passed over each of the others: built before the cutoff you asked about, missing the rows you need, or the wrong shape. `cd kernel && python3 semantic_demo.py` prints those receipts. Force any surface with `force_surface` and compare it with the tall table yourself.
 - **Meaning is held to the same gate as data.** "Month" matching three date fields is held as ambiguous rather than guessed, and a pairing that would double-count is refused with the reason. The same demo shows both.
-- **Wide sources don't have to come in whole.** Many sources arrive with far more columns than anyone wants or understands. Intake keeps only the columns someone has approved, so which fields go on to the next step is a setting in the metadata, and a lever on how much data moves. Every other column stays named in the feed's mapping and in each load's receipt. When someone says "I need that", approving the column and loading the same delivery again brings in that column alone, and every later delivery carries it automatically. In the store it sits in the tall table at once, and one field row adds it to the semantic layer. [modules/data-io](modules/data-io/README.md#keep-the-columns-you-need-promote-the-rest-later) has the test and says what isn't built yet.
+- **Wide sources don't have to come in whole.** Many sources arrive with far more columns than anyone wants or understands. Intake keeps only the columns someone has approved, so which fields go on to the next step is a setting in the metadata. That gives more ways to handle a big feed, not fewer: take only what a step needs, take everything, or anything between, and the usual tools still work on what comes out. Every other column stays named in the feed's mapping and in each load's receipt. When someone says "I need that", approving the column and loading the same delivery again brings in that column alone, and every later delivery carries it automatically. In the store it sits in the tall table at once, and one field row adds it to the semantic layer. [modules/data-io](modules/data-io/README.md#keep-the-columns-you-need-promote-the-rest-later) has the test and says what isn't built yet.
 - **The kernel's known limits are written down before you find them.** [kernel/README.md](kernel/README.md) lists what the gate doesn't cover yet. Today a definition's stated meaning can't be rewritten in place, but its other settings (such as which date it counts from) can still change under the same name. That's next.
 
 ## The same idea, pointed at AI work
@@ -296,7 +296,7 @@ Other AI, from other model families, and then the running product. When a reader
 
 The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
 
-**Scale is proven locally, not in a warehouse.** The kernel's store loading 992,506 rows in about nine seconds shows the mechanics on one machine, not billion-row query latency, many teams editing at once, or production warehouse throughput.
+**Scale is measured locally, not in a warehouse yet.** The approach adds options rather than taking any away: SQL still runs as SQL on the host engine, and the tall rows add shapes and column choices on top. What we've measured ourselves is the kernel's store loading 992,506 rows in about nine seconds on one machine. Billion-row query latency, many teams editing at once and production warehouse throughput haven't been run here.
 
 **Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small helper model ([Savant](modules/savant/README.md)) drafts metadata rows, so stewards confirm or edit instead of writing from scratch.
 

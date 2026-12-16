@@ -37,7 +37,7 @@ Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or Du
 
 ## Keep the columns you need, promote the rest later
 
-Many sources come with dozens or hundreds of columns nobody wants or understands. `load` reads only the columns `mapping.csv` approves, so which fields reach the store is a setting in the metadata, not in code, and a lever for large feeds. Nothing is lost from view: every other column keeps its row in `mapping.csv` (proposed, rejected, or `skip`), `review.md` lists it, and every load's receipt names it under `left_out`.
+Many sources come with dozens or hundreds of columns nobody wants or understands. `load` reads only the columns `mapping.csv` approves, so which fields reach the store is a setting in the metadata, not in code. For a big feed that is one more option on top of the usual ones: take only what is needed now, or all of it. Nothing is lost from view: every other column keeps its row in `mapping.csv` (proposed, rejected, or `skip`), `review.md` lists it, and every load's receipt names it under `left_out`.
 
 When someone says "I need that", `approve` the column and load the same delivery again. Only that column comes in; the columns already admitted aren't restated, and every later delivery of the feed carries the new column with no further approval (`test_a_left_out_column_can_be_promoted_later_and_only_it_comes_in`, beside `test_a_known_feed_keeps_its_decisions`). Once admitted, it is in the tall table and its per-kind copies straight away; a `field:` row ([the semantic layer](../../docs/12-the-semantic-layer.md)) then makes it something the planner can answer with.
 

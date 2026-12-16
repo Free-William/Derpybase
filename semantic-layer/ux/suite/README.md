@@ -161,6 +161,14 @@ the same ranked right-click and `/` menus (holders `data:calc`, `data:set`, `dat
 Order of operations: data source filters, the role's rows, context filters, then bins, groups, calculations and sets
 in dependency order, then predefined conditions, then aliases. A loop between calculations is named, not followed.
 
+## One object model (`rows/kinds.csv`, `rows/objects.csv`, `objects.js`)
+
+Every object (field, calculation, relationship, mark, menu, sheet) is a row of one kind; kinds nest by `is`, and each carries the same four
+layers: use, connections, data and schema, actions. `objects.csv` holds the authored kinds (replacing calcs, bins, sets, groups, params,
+hierarchies, relations, contexts, sources, model_filters, aliases, security, users, menu, quickbar, quickfilters, tablecalcs);
+`behaviors.csv`'s `on` replaces holders, direct and selection. `build.py` writes the tables the engine reads. The **Objects** tab shows
+the nesting. Checks `OBJP-01` to `OBJP-15` are in `test_objp.js`. Notes and numbers: `proposals/objects-plain/FINDINGS.md`.
+
 ## Checks
 
 `node test_suite.js`: the browser checks (named after their parity ids in testing/usability/suite_parity.csv: SL for the semantic layer, OS and VW for selection and views), covering the menu hiding and returning, every drag (shelf, wrong kind, off, view

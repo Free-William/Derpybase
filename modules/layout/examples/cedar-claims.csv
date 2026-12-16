@@ -1,0 +1,19 @@
+attr,type,code_set,transform,key_of,approval,about
+member_id,name,,,member,approved,Member on the claim
+provider_id,name,,,provider,approved,Billing practice
+claim_type,code,,,,approved,"professional, outpatient, inpatient"
+service,code,,,,approved,Service line
+pos,code,cms_pos,,,approved,CMS place of service
+rev_code,code,nubc_rev,,,approved,Revenue code (facility claims)
+status,code,,,,approved,"paid, denied, reversed"
+service_month,date,,,,approved,Month of service (YYYY-MM)
+from_date,date,,,,approved,First day of service
+thru_date,date,,,,approved,Last day of service
+paid_date,date,,,,approved,Day the claim was paid
+dx1,code,icd10,left3,,approved,Primary diagnosis (ICD-10-CM)
+dx2,code,icd10,left3,,approved,Second diagnosis (ICD-10-CM)
+allowed,decimal,,,,approved,Allowed amount
+paid,decimal,,,,approved,Plan paid
+member_paid,decimal,,,,approved,Member cost share
+los_days,integer,,,,proposed,Length of stay (definition still under review)
+adjusts_claim_id,name,,,claim,proposed,Claim this line reverses or replaces (rule still under review)

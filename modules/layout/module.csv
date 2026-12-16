@@ -1,0 +1,17 @@
+key,value
+id,layout
+version,0.1.0
+kind,pack
+title,Layout from metadata
+for,"Let the column metadata key drive indexing, partitioning, load order and load priority: codes from one code set grouped, numbers handled as numbers, hierarchy parents indexed, every column at least a view, only approved columns indexed or laid out"
+needs,
+python,
+depends,kernel
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/layout/layout.py propose modules/layout/examples/cedar-claims.csv"
+tests,"python modules/layout/test_layout.py && python modules/layout/mutate.py"
+status_design,proposed
+status_source,not reviewed yet
+status_run,"25 checks and 6/6 deliberate breaks in a cloud container; SQLite bench on 5.6M tall rows (400,000 Cedar Valley claim lines), all four layouts witnessed equal; DuckDB load-order fork run once; Postgres and Snowflake DDL generated, not run"

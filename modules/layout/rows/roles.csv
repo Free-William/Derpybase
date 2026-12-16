@@ -1,0 +1,7 @@
+rule,order,when_type,when_flag,role,why
+L1,1,,key,key,"A column that holds another entity's key is walked in reverse (which claims for this member?), so it is indexed on value, then entity"
+L2,2,code,grouped,grouped_code,"Codes from one code set across several columns (dx1, dx2) or with a parent in a hierarchy are asked together and rolled up, so one index covers the whole group and a second covers the parent level"
+L3,3,code,,code,"A short list of allowed codes (status, place of service) is filtered by equality; plain codes share one index"
+L4,4,decimal|integer,,number,"Numbers are compared as numbers: a text index sorts '1000' before '999' and gives wrong range answers, so numbers get a typed expression index and a typed view"
+L5,5,date,,date,"ISO dates sort correctly as text, so a date range reads a plain index in order"
+L6,6,text|name,,text,"Free text and labels are read, not filtered; no index, view only"

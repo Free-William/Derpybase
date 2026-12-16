@@ -5,5 +5,5 @@ model_port,8081,llama-server listens here inside the box only; the gateway is th
 context,8192,Room for Studio's prompt (the contract rows and the project set's fields) plus a plan.
 max_tokens,1200,"A plan is one JSON object; nobody gets a free essay machine."
 asks_per_minute,6,"Per visitor address, for the model only. Studio falls back to Savant and the rules when it's refused."
-studio_provider,custom,The ask box row a first visit starts on: any OpenAI-compatible server.
+studio_provider,site|custom,"The ask box row a first visit starts on: the first of these that the page has (site = ""This site's model"", from PR 384; custom = any OpenAI-compatible server)."
 studio_model,qwen3-1.7b,The name the ask box shows; llama-server answers with the one model it has.

@@ -39,7 +39,8 @@ STUDIO = os.path.join(ROOT, "semantic-layer", "ux", "studio.html")
 def first_visit(page):
     """Studio with one line ahead of its scripts: on a first visit (no choice saved), the ask box starts on this
     Space's model. A visitor's own choice always wins after that."""
-    pick = json.dumps({"provider": S["studio_provider"], "base_url": "", "model": S["studio_model"]})
+    have = [p for p in S["studio_provider"].split("|") if ('"id": "%s"' % p) in page or ('"id":"%s"' % p) in page]
+    pick = json.dumps({"provider": (have or S["studio_provider"].split("|")[-1:])[0], "base_url": "", "model": S["studio_model"]})
     line = ("<script>try{if(!localStorage.getItem('derpybase.ai')){var c=%s;c.base_url=location.origin+'/v1';"
             "localStorage.setItem('derpybase.ai',JSON.stringify(c));}}catch(e){}</script>" % pick)
     i = page.find("<head>")

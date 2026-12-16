@@ -212,7 +212,7 @@
     names: function () { return I.names(e); }, follow: function (n) { return I.follow(e, n).map(function (t) { return obj(t, I); }); } }; }
   window.SUITE_OBJ = { obj: obj, follow: function (e, n, I) { return (I || X).follow(e, n); }, X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
     chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState,
-    graph: graph, label: function (e) { return X.one(e, 'label') || X.one(e, 'text') || e.split(':').slice(1).join(':').split('/').pop(); },
+    graph: graph, label: function (e) { var p = e.split(':').slice(1).join(':').split('/'); return X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
     glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };
   window.SUITE_OBJ.ms = Date.now() - T0;   /* what drawing every table from the objects costs at load */
 })();

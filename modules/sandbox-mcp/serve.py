@@ -125,9 +125,15 @@ def run_tool(conn, name, a):
                          db.believed(conn, a["at"], a.get("valid_on"), require_approved=bool(a.get("approved"))))
         return table(("entity", "attr", "value", "approval", "origin"), db.values(conn, require_approved=bool(a.get("approved"))))
     if k == "holds":
-        return table(("hold_id", "batch", "entity", "attr", "value", "code", "reason"), conn.execute(
+        out = table(("hold_id", "batch", "entity", "attr", "value", "code", "reason"), conn.execute(
             "SELECT hold_id, batch_id, entity, attr, value, code, reason FROM holds"
             " WHERE released_by IS NULL AND carried_to IS NULL ORDER BY hold_id").fetchall())
+        # what the dictionary declares for the held attribute (allowed codes, meaning, type), so the AI reading the
+        # hold needn't guess the domain from other rows
+        for h in out:
+            t = db._term(conn, h["attr"]) if h["attr"] else None   # the kernel's own dictionary read
+            h["declared"] = {a: t[a] for a in ("meaning", "type", "unit", "allowed", "blank_meaning") if t and t[a]}
+        return out
     if k == "receipts":
         return table(("step", "name", "check", "result", "detail"), db.receipts(conn, a["run"]))
     raise Refused("Tool row %r names no kernel call this server knows" % name)

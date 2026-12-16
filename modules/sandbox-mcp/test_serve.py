@@ -95,7 +95,9 @@ class Sandbox(unittest.TestCase):
         self.assertTrue(run)
         err, holds = self.call(sid, "holds")
         self.assertFalse(err)
-        self.assertIsInstance(holds, list)
+        paused = [h for h in holds if h["value"] == "PAUSED"]
+        self.assertEqual(len(paused), 1, holds)
+        self.assertEqual(paused[0]["declared"]["allowed"], "OPEN|CLOSED")   # the domain comes with the hold
 
     def test_stage_admit_approve(self):
         sid, _ = self.start()
@@ -103,10 +105,10 @@ class Sandbox(unittest.TestCase):
         err, out = self.call(sid, "stage_rows", {"batch": "mine", "rows": [
             {"source_row": "m1", "entity": "cust:willow", "attr": "customer_name", "value": "Willow Co", "source": "visitor", "origin": "inferred"}]})
         self.assertFalse(err, out)
-        err, r = self.call(sid, "admit", {"batch": "mine", "at": "2026-12-16T07:00Z"})
+        err, r = self.call(sid, "admit", {"batch": "mine"})
         self.assertFalse(err, r)
         self.assertEqual(r["admitted"], 1)
-        err, a = self.call(sid, "approve", {"entity": "cust:willow", "decision": "D-1", "at": "2026-12-16T07:01Z"})
+        err, a = self.call(sid, "approve", {"entity": "cust:willow", "decision": "D-1"})
         self.assertFalse(err, a)
         vals = self.call(sid, "show")[1]
         self.assertEqual([v["approval"] for v in vals if v["entity"] == "cust:willow"], ["approved"])

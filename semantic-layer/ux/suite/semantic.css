@@ -65,3 +65,5 @@ body[data-look=arcade] .sac,body[data-look=arcade] .smf.on{box-shadow:var(--glow
 body[data-look=arcade] .smap .srelline.mine{filter:drop-shadow(0 0 4px var(--acc))}
 body[data-look=arcade] .sbadge{border-radius:6px}
 .srels{list-style:none;padding:0;margin:6px 0}.srels li{font-size:12.5px;padding:3px 6px;border-radius:var(--r);cursor:context-menu}.srels li:hover,.srels li:focus{background:var(--card)}
+/* JD-SL08 loop and contexts, JD-SL02 keys */
+.smap .srelline.off{stroke-dasharray:4 4;opacity:.45}.sloop{margin-top:8px}.sctx .dview.on{outline:2px solid var(--acc)}.skeyrow select{max-width:44%}

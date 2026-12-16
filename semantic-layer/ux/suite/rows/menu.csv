@@ -32,3 +32,5 @@ File,dashpng,Image of the whole dashboard (PNG),,dashpng,Every sheet in one pict
 File,dashsvg,Image of the whole dashboard (SVG),,dashsvg,Every sheet in one vector picture
 File,pptx,Save as PowerPoint (.pptx),,pptx,One slide per sheet with its picture; built in this browser
 View,present,Present the dashboard,,dashpresent,"One sheet at a time, full screen"
+Data,signin,Sign in as…,,signinas,"Be one of the people in rows/users.csv: their rows and fields only, everywhere, kept in this browser"
+Data,qfile,Query a CSV before it loads…,,qfile,"Only the header is read; Run loads just the rows that pass your query filters and the columns you pick"

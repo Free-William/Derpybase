@@ -133,7 +133,33 @@
     return NM.filter(function (x) { return x.name === name; })[0] || NM.filter(function (x) { return x.kind !== 'param' && String(x.label).toLowerCase() === l; })[0] ||
       NM.filter(function (x) { return x.kind === 'param' && (x.name.toLowerCase() === l || String(x.label).toLowerCase() === l); })[0];
   }
-  function related(d) { return model('relations').filter(function (r) { return r.left === d || r.right === d; }); }
+  function related(d) { return activeRels(d).filter(function (r) { return r.left === d || r.right === d; }); }
+  /* JD-SL08: loops and contexts. A source whose relationships close a loop offers contexts (rows/contexts.csv, an idea from
+     Antigravity on DERPY, PR 399): each is a loop-free set of its relationships. With a context picked, only its relationships
+     are used, and RELATED may go two steps through the middle table, each table added up to its keys first. With none picked,
+     the direct relationship is used and a choice between equal ways is refused with the contexts named. */
+  function srcOf(d) { return (R.sources || []).filter(function (s) { return s.tables.split('|').indexOf(d) >= 0; })[0]; }
+  function srcRels(src) { var ts = src.tables.split('|'); return model('relations').filter(function (r) { return ts.indexOf(r.left) >= 0 && ts.indexOf(r.right) >= 0; }); }
+  function loopOf(src) {   /* the relationships that close a cycle (union-find): empty when the source is a tree */
+    if (!src) return []; var up = {}, find = function (t) { while (up[t] && up[t] !== t) t = up[t]; return t; }, closing = [];
+    srcRels(src).forEach(function (r) { var a = find(r.left), b = find(r.right); if (a === b) closing.push(r); else up[a] = b; });
+    return closing;
+  }
+  function freeRel(a, b) { var base = (a + '_' + b).replace(/[^a-z0-9]+/gi, '_'), id = base, n = 2; while (model('relations').some(function (r) { return r.id === id; })) id = base + '_' + n++; return id; }
+  function contexts(src) { return src ? (R.contexts || []).filter(function (c) { return c.source === src.id; }) : []; }
+  function ctxStore() { try { return JSON.parse(localStorage.getItem('suite.ctx') || '{}'); } catch (e) { return {}; } }
+  function ctxOn(src) { var id = src && ctxStore()[src.id]; return id ? contexts(src).filter(function (c) { return c.id === id; })[0] || null : null; }
+  function setCtx(src, id) { var o = ctxStore(); if (id) o[src.id] = id; else delete o[src.id]; try { localStorage.setItem('suite.ctx', JSON.stringify(o)); } catch (e) { } }
+  function activeRels(d) {
+    var all = model('relations'), src = srcOf(d), c = ctxOn(src); if (!c) return all; var ids = c.relations.split('|'), ts = src.tables.split('|');
+    return all.filter(function (r) { return !(ts.indexOf(r.left) >= 0 && ts.indexOf(r.right) >= 0) || ids.indexOf(r.id) >= 0; });
+  }
+  function pathTo(d, table) {   /* shortest ways from d to table over the relationships in use: [[rel], ...] or [[rel1, rel2], ...] */
+    var rs = activeRels(d), other = function (r, t) { return r.left === t ? r.right : r.right === t ? r.left : null; };
+    var one = rs.filter(function (r) { return other(r, d) === table; }); if (one.length) return one.map(function (r) { return [r]; });
+    var two = []; rs.forEach(function (r1) { var m = other(r1, d); if (!m || m === table) return; rs.forEach(function (r2) { if (r2 !== r1 && other(r2, m) === table) two.push([r1, r2]); }); });
+    return two;
+  }
   /* check: resolve every name, count the arguments, and work out the level: const, row (one value per row) or agg (per mark) */
   function check(n, NM, d, refs) {
     var lv = function (x) { return check(x, NM, d, refs); };
@@ -155,8 +181,9 @@
       if (n.args.length < +fr.min || n.args.length > +fr.max) throw oops(n.at, n.fn + ' takes ' + (fr.min === fr.max ? fr.min : fr.min + ' or ' + fr.max) + ' value' + (fr.max === '1' ? '' : 's') + ', like ' + fr.sig + ', but got ' + n.args.length);
       if (n.fn === 'RELATED') {
         if (n.args.some(function (a) { return a.t !== 'str'; })) throw oops(n.at, 'RELATED needs the table and the field as text in quotes, like ' + fr.example);
-        var rel = related(d).filter(function (r) { return r.left === n.args[0].v || r.right === n.args[0].v; })[0];
-        if (!rel) throw oops(n.at, 'There is no relationship from this table to “' + n.args[0].v + '”. Related tables: ' + (related(d).map(function (r) { return r.left === d ? r.right : r.left; }).join(', ') || 'none'));
+        var ways = pathTo(d, n.args[0].v), cx = ctxOn(srcOf(d));
+        if (!ways.length) throw oops(n.at, 'There is no relationship from this table to “' + n.args[0].v + '”' + (cx ? ' in the context ' + cx.label + ' (pick another context in the Source tab)' : '') + '. Related tables: ' + (related(d).map(function (r) { return r.left === d ? r.right : r.left; }).join(', ') || 'none'));
+        if (ways.length > 1) throw oops(n.at, 'There are ' + ways.length + ' ways from this table to “' + n.args[0].v + '” (' + ways.map(function (w) { return w.map(function (r) { return r.id; }).join(' then '); }).join('; or ') + '): the relationships form a loop. Pick a context in the Source tab: ' + contexts(srcOf(d)).map(function (c) { return c.label; }).join(', '));
         if (!S.fieldOf(n.args[0].v, n.args[1].v)) throw oops(n.args[1].at || n.at, '“' + n.args[0].v + '” has no field called “' + n.args[1].v + '”');
         return (n.lv = 'row');
       }
@@ -232,7 +259,8 @@
     DATEPART: function (p, v) { return part(p, dt(v)); }, DATETRUNC: function (p, v) { return iso(trunc(p, dt(v))); }, DATEDIFF: function (p, a, b) { return diff(p, dt(a), dt(b)); },
     DATEADD: function (p, n, v) { return iso(addTo(p, num(n), dt(v))); }, MAKEDATE: function (y, m, d) { return iso(new Date(Date.UTC(y, m - 1, d))); }, TODAY: function () { return iso(new Date()); },
     DATENAME: function (p, v) { var d = dt(v), x = part(p, d); return x == null ? null : String(p).toLowerCase() === 'month' ? MONTHS[x - 1] : String(p).toLowerCase() === 'weekday' ? DAYS[x - 1] : String(x); },
-    USERROLE: function () { return SEM.role || 'Everyone'; }, ISMEMBEROF: function (r) { return SEM.role === r; }
+    USERROLE: function () { return SEM.role || signedRole() || 'Everyone'; }, ISMEMBEROF: function (r) { return (SEM.role || signedRole()) === r; },
+    USER: function (a) { var v = window.SUITE_SECURITY && SUITE_SECURITY.attr(String(a)); return v == null ? null : v; }, USERNAME: function () { return window.SUITE_SECURITY ? SUITE_SECURITY.me().user : 'owner'; }
   };
   var NULLOK = { ZN: function (v) { return v == null ? 0 : v; }, IFNULL: function (a, b) { return a == null ? b : a; }, ISNULL: function (a) { return a == null; }, IIF: function (c, a, b) { return truthy(c) ? a : b; }, USERROLE: FX.USERROLE, TODAY: FX.TODAY };
   /* ev(node, row, X, group): with a row, one value for that row; with no row, one value over the group (a mark's rows) */
@@ -271,9 +299,18 @@
   function relatedValue(x, table, field, r) {
     var key = 'rel:' + table + ':' + field, c = x.lod[key];
     if (!c) {
-      var rel = related(x.d).filter(function (q) { return q.left === table || q.right === table; })[0], k = keysOf(rel, x.d), fd = S.fieldOf(table, field) || {}, g = {};
+      var way = pathTo(x.d, table)[0] || [], rel = way[way.length - 1], fd = S.fieldOf(table, field) || {}, fn = aggFn(fd.agg) || AGG.SUM, g = {};
+      if (way.length === 2) {   /* two steps: the far table added up to the far keys, carried to the middle table's keys, each far key counted once */
+        var mid = way[0].left === x.d ? way[0].right : way[0].left, kf = keysOf(rel, mid), kn = keysOf(way[0], x.d), far = {}, near = {};
+        baseRows(table).forEach(function (rr) { var kk = kf.theirs.map(function (t) { return rr[t]; }).join('\u0001'); (g[kk] = g[kk] || []).push(rr[field]); });
+        Object.keys(g).forEach(function (kk) { far[kk] = fn(g[kk].map(nz)); });
+        baseRows(mid).forEach(function (mr) { var a = kn.theirs.map(function (t) { return mr[t]; }).join('\u0001'), b = kf.mine.map(function (t) { return mr[t]; }).join('\u0001'); if (!(b in far)) return; (near[a] = near[a] || {})[b] = far[b]; });
+        c = { k: { mine: kn.mine }, v: {} }; Object.keys(near).forEach(function (a) { c.v[a] = fn(Object.keys(near[a]).map(function (b) { return near[a][b]; })); }); x.lod[key] = c;
+      } else {
+      var k = keysOf(rel, x.d);
       baseRows(table).forEach(function (rr) { var kk = k.theirs.map(function (t) { return rr[t]; }).join('\u0001'); (g[kk] = g[kk] || []).push(rr[field]); });
-      c = { k: k, v: {} }; Object.keys(g).forEach(function (kk) { c.v[kk] = (aggFn(fd.agg) || AGG.SUM)(g[kk].map(nz)); }); x.lod[key] = c;
+      c = { k: k, v: {} }; Object.keys(g).forEach(function (kk) { c.v[kk] = fn(g[kk].map(nz)); }); x.lod[key] = c;
+      }
     }
     var v = c.v[c.k.mine.map(function (m) { return r[m]; }).join('\u0001')]; return v === undefined ? null : v;
   }
@@ -313,6 +350,7 @@
   }
   function mfOn(m) { var on = (cust().mfon || {})[m.id]; return m.scope === 'source' || (on == null ? m.on === '1' : !!on); }
   function roleRows(role, d) { return (R.security || []).filter(function (r) { return r.role === role && r.dataset === d; }); }
+  function signedRole() { return window.SUITE_SECURITY ? SUITE_SECURITY.me().role || '' : ''; }
   function roles() { var o = []; (R.security || []).forEach(function (r) { if (!o.some(function (x) { return x.role === r.role; })) o.push(r); }); return o; }
   function keep(rows, src, x, why) {
     if (!src) return rows; var c = compile(src, x.d); if (c.err) { x.errs.push(why + ': ' + c.err); return rows; }
@@ -323,7 +361,7 @@
     if (!BASE[d]) BASE[d] = S.D[d];
     applyMeta(d);
     var C = cust(), defs = { calcs: model('calcs'), bins: model('bins'), groups: model('groups'), sets: model('sets'), params: params(), mf: model('model_filters'), al: model('aliases'), h: model('hierarchies'), rel: model('relations'), meta: model('field_meta') };
-    var dims = viewDims(st, defs.calcs), sig = JSON.stringify([defs, C.pv || {}, C.mfon || {}, SEM.role, dims, semOf(C).flips || {}]);
+    var dims = viewDims(st, defs.calcs), sig = JSON.stringify([defs, C.pv || {}, C.mfon || {}, SEM.role, dims, semOf(C).flips || {}, (ctxOn(srcOf(d)) || {}).id || '']);
     if (LAST[d] && LAST[d].sig === sig) { S.D[d] = LAST[d].rows; X = LAST[d].X; return; }
     build(d, defs, dims, sig);
   }
@@ -446,6 +484,8 @@
     notctx: function (c) { return !!c.mf && c.mf.scope === 'predefined'; }, isctx: function (c) { return !!c.mf && c.mf.scope === 'context'; },
     notsrcship: function (c) { return !(c.mf && c.mf.scope === 'source' && shipped('model_filters', c.mf.id)); },
     rls: function () { return !!SEM.role; },
+    inloop: function () { return loopOf(srcOf(dsId())).length > 0; },
+    signedin: function () { return !!(window.SUITE_SECURITY && SUITE_SECURITY.restricted()); },
     filtmarks: function () { return marksOnView().length > 1; },
     nohier: function (c) { return !hierOf(c.field); }, anyhier: function () { return hiers().length > 0; }, inhier: function (c) { return !!hierOf(c.field); },
     cert: function (c) { return fld(c.field).certified === '1'; }, notcert: function (c) { return fld(c.field).certified !== '1'; },
@@ -649,8 +689,9 @@
     mfctx: function (c) { put('model_filters', [Object.assign({}, c.mf, { scope: 'context' })]); paint(c.mf.label + ' now applies before sets, Top N and FIXED'); },
     mfplain: function (c) { put('model_filters', [Object.assign({}, c.mf, { scope: 'predefined' })]); paint(c.mf.label + ' now applies after sets and FIXED'); },
     viewas: function () {
-      var d = dsId(), cc = card('View as a role', 'Row-level security, previewed from rows/security.csv: the rows and fields each role would see in ' + title(d) + '.'), g = h('div', 'dviews', null, cc);
+      var d = dsId(), cc = card('View as a role', 'A preview, from rows/security.csv, of the rows and fields each role would see in ' + title(d) + (window.SUITE_SECURITY && SUITE_SECURITY.restricted() ? ', within what ' + SUITE_SECURITY.me().name + ' may see' : '') + '. To be someone, use Sign in as…: that is enforced everywhere.'), g = h('div', 'dviews', null, cc);
       roles().forEach(function (r) {
+        if ((R.security || []).some(function (q) { return q.role === r.role && /USER\(/i.test(q.rule || ''); })) { var bu = h('button', 'dview srole', null, g); bu.dataset.role = r.role; h('b', null, r.label, bu); h('small', null, 'Per person (USER() in its rule): sign in as one of them to see their rows', bu); bu.onclick = function () { DO.signinas(); }; return; }
         var rr = roleRows(r.role, d), x = { d: d, rows: null, lod: {}, dims: [], nodes: [], errs: [] }, n = BASE[d] || S.D[d];
         rr.forEach(function (q) { n = keep(n, q.rule, x, r.label); }); var hid = [].concat.apply([], rr.map(function (q) { return (q.hide || '').split('|').filter(Boolean); }));
         var b = h('button', 'dview srole', null, g); b.dataset.role = r.role; h('b', null, r.label, b); h('small', null, (rr.length ? n.length + ' of ' + (BASE[d] || S.D[d]).length + ' rows' : 'no rule for this table: every row') + (hid.length ? ' · ' + hid.length + ' fields restricted' : '') + ' · ' + (r.about || ''), b);
@@ -658,6 +699,15 @@
       });
     },
     viewasoff: function () { SEM.role = null; paint('Back to every row'); },
+    signinas: function () {   /* JD-SL18: who you are, from rows/users.csv; enforced on the page's data (security.js), kept in this browser */
+      var SEC = window.SUITE_SECURITY; if (!SEC) return; var me = SEC.me(), cc = card('Sign in as…', 'Now: ' + me.name + (me.role ? ' (' + SEC.report.label + ')' : ', every row') + '. Picking someone reloads the suite with only the rows and fields their role allows, in every view, export, quick filter, search, list of values, query and dashboard. This picks a person; it is not a password check, and the page file itself holds every row.'), g = h('div', 'dviews', null, cc);
+      SEC.users().forEach(function (u) {
+        var rl = (R.security || []).filter(function (q) { return q.role === u.role; })[0], b = h('button', 'dview suser' + (u.user === me.user ? ' on' : ''), null, g); b.dataset.user = u.user;
+        h('b', null, u.name, b); h('small', null, (u.role ? (rl ? rl.label : u.role) : 'every row') + (u.attrs ? ' · ' + u.attrs : '') + ' · ' + (u.about || ''), b);
+        b.onclick = function () { if (u.user === me.user) return A().toast('Already signed in as ' + u.name); A().toast('Signing in as ' + u.name + '…'); setTimeout(function () { SEC.signIn(u.user); }, 60); };
+      });
+    },
+    signout: function () { if (window.SUITE_SECURITY) SUITE_SECURITY.signIn(null); },
     lov: function (c) { lovCard(c.field); },
     trace: function (c) {
       var d = dsId(), cc = card('Where ' + lbl(c.field) + ' comes from', 'Every field it is made from, down to the source'), seen = {};
@@ -696,6 +746,26 @@
       cc.dataset.times = times; cc.dataset.naive = naive; cc.dataset.right = right;
     },
     relopen: function (c) { A().pickDataset(c.rel.left === dsId() ? c.rel.right : c.rel.left); },
+    ctxset: function (c) { var src = c.src || srcOf(dsId()); if (!src) return; setCtx(src, c.ctx || null); var cx = ctxOn(src); A().push(); paint(cx ? 'Context: ' + cx.label + '. Only its relationships are used now' : 'No context: the direct relationship each time'); A().setTab('source'); },
+    relctx: function (c) { var src = srcOf(dsId()), cc = card('Contexts for the loop', 'Pick which relationships a question uses. From rows/contexts.csv.'); loopSection(cc, src, dsId()); },
+    relkeys: function (c) {   /* JD-SL02: the join keys, edited: pairs of fields, checked against the rows as you pick */
+      var rel = c.rel, pairs = rel.keys.split(';').map(function (k) { return k.split('='); }), cc = card('Match ' + title(rel.left) + ' to ' + title(rel.right) + ' on…', 'Pick the field on each side; add a pair for a key made of two fields. The suite counts how many keys find a partner before you save.'), box = h('div', 'skeys', null, cc), info = h('p', 'hint skeyinfo', '', cc);
+      function opts(sel, t, v) { S.fieldsOf(t).filter(function (f) { return f.kind !== 'measure' || /id|code|year/i.test(f.field); }).forEach(function (f) { var o = h('option', null, F.label(f) + ' (' + f.field + ')', sel); o.value = f.field; }); sel.value = v; }
+      function keysNow() { return [].slice.call(box.querySelectorAll('.skeyrow')).map(function (r) { var s2 = r.querySelectorAll('select'); return s2[0].value + '=' + s2[1].value; }).join(';'); }
+      function check() { var k = cardinality(Object.assign({}, rel, { keys: keysNow() })); info.textContent = k.both.length + ' keys on both sides (' + Object.keys(k.cl).length + ' on the left, ' + Object.keys(k.cr).length + ' on the right); found in the rows: ' + k.found + '. A plain join would make ' + k.both.reduce(function (n, kk) { return n + k.cl[kk] * k.cr[kk]; }, 0).toLocaleString() + ' rows.'; save.disabled = !k.both.length; save.title = k.both.length ? '' : 'No key finds a partner: nothing would match'; }
+      function row(p) { var r = h('div', 'drow skeyrow', null, box), a = h('select', 'skl', null, r); h('span', null, '=', r); var b = h('select', 'skr', null, r); a.setAttribute('aria-label', title(rel.left) + ' field'); b.setAttribute('aria-label', title(rel.right) + ' field'); opts(a, rel.left, p[0]); opts(b, rel.right, p[1]); a.onchange = b.onchange = check; var x = h('button', 'fx', '✕', r); x.setAttribute('aria-label', 'Take this pair away'); x.onclick = function () { if (box.querySelectorAll('.skeyrow').length > 1) { r.remove(); check(); } }; }
+      pairs.forEach(row); var add = h('button', 'dchip', '+ Add a pair', cc); add.onclick = function () { row([S.fieldsOf(rel.left)[0].field, S.fieldsOf(rel.right)[0].field]); check(); };
+      var save = h('button', 'dchip on skeysave', 'Save the keys', cc); save.onclick = function () { var k = keysNow(); put('relations', [Object.assign({}, rel, { keys: k })]); paint('Matched on ' + k.split(';').join(' and ')); DO.relhow({ rel: model('relations').filter(function (r) { return r.id === rel.id; })[0] }); };
+      check();
+    },
+    relnew: function () {   /* JD-SL02: a new relationship between two tables of this source */
+      var d = dsId(), src = srcOf(d), cc = card('New relationship', 'From ' + title(d) + ' to another table' + (src ? ' of ' + src.title : '') + '. Pick the table, then the keys.'), g = h('div', 'dviews', null, cc);
+      Object.keys(S.D).filter(function (t) { return t !== d && t.charAt(0) !== '_' && S.byId('datasets', t) ; }).slice(0, 40).forEach(function (t) {
+        var b = h('button', 'dview', title(t), g); b.dataset.table = t; b.onclick = function () { var id = freeRel(d, t), a = S.fieldsOf(d), z = S.fieldsOf(t), same = a.filter(function (f) { return z.some(function (q) { return q.field === f.field && f.kind !== 'measure'; }); })[0];
+          var rel = { id: id, left: d, right: t, keys: (same ? same.field + '=' + same.field : a[0].field + '=' + z[0].field), cardinality: 'many to many', about: 'Made in Edit mode' }; put('relations', [rel]); paint('New relationship: ' + title(d) + ' ↔ ' + title(t)); DO.relkeys({ rel: rel }); };
+      });
+    },
+    reldel: function (c) { drop('relations', c.rel.id); paint('Relationship taken away'); },
     relcard: function (c) {
       var rel = c.rel, cc = card('How ' + title(rel.left) + ' and ' + title(rel.right) + ' match', 'Declare it; the suite checks it against the rows. Found in the rows: ' + cardinality(rel).found + '.'), g = h('div', 'dviews', null, cc);
       ['one to one', 'one to many', 'many to one', 'many to many'].forEach(function (k) { var b = h('button', 'dview' + (rel.cardinality === k ? ' on' : ''), k, g); b.onclick = function () { put('relations', [Object.assign({}, rel, { cardinality: k })]); paint('Declared ' + k); DO.relhow({ rel: model('relations').filter(function (r) { return r.id === rel.id; })[0] }); }; });
@@ -845,8 +915,14 @@
     fl.insertBefore(q, fl.children[1] || null);
     function filt() {
       var s = q.value.trim().toLowerCase(); SEM.q = q.value; if (window.SUITE_FPANE) SUITE_FPANE.filter(s);   /* fieldspane.js filters over every field, drawn or not; the rest (related tables) is hidden below */
-      [].slice.call(fl.querySelectorAll('.chip')).forEach(function (c) { var f = S.fieldOf(d, c.dataset.field) || {}; c.hidden = !!s && (F.label(f) + ' ' + f.field + ' ' + (f.about || '') + ' ' + (f.synonyms || '')).toLowerCase().indexOf(s) < 0; });
+      var hit = function (t) { return !s || String(t).toLowerCase().indexOf(s) >= 0; };   /* JD-OS01: everything in the pane narrows, not only this table's chips */
+      [].slice.call(fl.querySelectorAll('.chip')).forEach(function (c) { var f = S.fieldOf(c.dataset.ds || d, c.dataset.field) || {}; c.hidden = !hit(F.label(f) + ' ' + f.field + ' ' + (f.about || '') + ' ' + (f.synonyms || '')); });
       [].slice.call(fl.querySelectorAll(':scope > .fgroup')).forEach(function (g) { var n = g.nextElementSibling, any = false; while (n && n.classList.contains('chip')) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !!s && !any; });
+      [].slice.call(fl.querySelectorAll('.sparam')).forEach(function (r) { var pp = params().filter(function (x) { return x.id === r.dataset.param; })[0] || {}; r.hidden = !hit((pp.label || '') + ' ' + (pp.about || '')); });
+      [].slice.call(fl.querySelectorAll('.smf')).forEach(function (b) { var m = model('model_filters').filter(function (x) { return x.id === b.dataset.mf; })[0] || {}; b.hidden = !hit((m.label || '') + ' ' + (m.expr || '')); });
+      [].slice.call(fl.querySelectorAll('details.srel')).forEach(function (dt) { var any = [].some.call(dt.querySelectorAll('.chip'), function (c) { return !c.hidden; }); dt.hidden = !!s && !any; if (s && any) dt.open = true; });
+      [].slice.call(fl.querySelectorAll('.ssec')).forEach(function (sec) { var any = [].some.call(sec.querySelectorAll('.chip, .sparam, .smf'), function (n) { return !n.hidden && !(n.closest('details') && n.closest('details').hidden); }); sec.hidden = !!s && !any; });
+      var none = fl.querySelector('.fnone'), anyAt = [].some.call(fl.querySelectorAll('.chip, .sparam, .smf'), function (n) { return !n.hidden && !n.closest('[hidden]'); }); if (none && s) none.hidden = anyAt;
     }
     q.oninput = filt; q.addEventListener('keydown', function (e) { e.stopPropagation(); }); filt();
     /* hierarchy headers are objects with their own menu */
@@ -868,14 +944,41 @@
     if (rels.length) { var rs = section(fl, 'Related tables', 'Fields from tables this one is related to. Right-click one to bring it across: it is matched on the keys and added up first, so nothing counts twice.');
       rels.forEach(function (rel) { var other = rel.left === d ? rel.right : rel.left; if (!S.D[other]) return; var det = h('details', 'srel', null, rs); h('summary', null, title(other) + ' · on ' + rel.keys.split(';').join(', ') + ' · ' + rel.cardinality, det);
         S.fieldsOf(other).filter(function (f) { return f.kind === 'measure'; }).forEach(function (f) { var ch = F.chip(f, { compact: true }); ch.classList.add('srelf'); det.appendChild(ch); ch.tabIndex = 0;
-          var go = function (x, y) { window.SUITE_ACTIONS.open('relfield', { rf: f, rel: rel, title: f.label + ' in ' + title(other), data: [] }, x, y); };
+          ch.dataset.ds = other; var go = function (x, y) { window.SUITE_ACTIONS.open('relfield', { rf: f, rel: rel, title: f.label + ' in ' + title(other), data: [] }, x, y); };
           ch.addEventListener('contextmenu', function (e) { e.preventDefault(); go(e.clientX, e.clientY); }); ch.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var r = ch.getBoundingClientRect(); go(r.left, r.bottom); } }); }); }); }
     /* who you are viewing as, and which model filters are on, above the view */
     var fb = document.getElementById('filters');
+    if (window.SUITE_SECURITY && SUITE_SECURITY.restricted()) { var SR = SUITE_SECURITY.report, tb = SR.tables[d], ub = h('button', 'fchip suserchip', '🔒 Signed in as ' + SR.name + ' (' + SR.label + ')' + (tb ? ': ' + tb.after + ' of ' + tb.before + ' rows' + (tb.hidden.length ? ', ' + tb.hidden.length + ' fields restricted' : '') : ': no rule for this table, every row') + (SR.errors.length ? ' · ' + SR.errors.join('; ') : '') + ' · switch', fb); ub.title = 'Enforced on the data in this page. Click to sign in as someone else'; ub.onclick = function () { DO.signinas(); }; }
     if (SEM.role) { var rl = roles().filter(function (r) { return r.role === SEM.role; })[0], rb = h('button', 'fchip srolechip', '🔒 Viewing as ' + rl.label + ': ' + S.D[d].length + ' of ' + BASE[d].length + ' rows ✕', fb); rb.onclick = function () { DO.viewasoff(); }; }
     mfs.filter(function (m) { return m.scope !== 'source' && mfOn(m); }).forEach(function (m) { var b = h('button', 'fchip smfchip', m.label + ' ✕', fb); b.onclick = function () { DO.mfoff({ mf: m }); }; });
+    filt();   /* the sections drawn after the find box narrow too */
     if (sp) source(sp, d);
   }
+  /* JD-SL08: the loop, what a query around it would do, and the contexts that break it */
+  function loopJoin(src) {   /* rows a single query joining all three tables around the loop would make (every condition at once) */
+    var lp = srcRels(src); if (lp.length !== 3) return null; var ts = src.tables.split('|');
+    if (ts.length !== 3) return null; var A0 = ts[0], B0 = ts[1], C0 = ts[2], rel = function (x, y) { return lp.filter(function (r) { return (r.left === x && r.right === y) || (r.left === y && r.right === x); })[0]; };
+    var ab = rel(A0, B0), bc = rel(B0, C0), ac = rel(A0, C0); if (!ab || !bc || !ac) return null;
+    var kab = keysOf(ab, A0), kbc = keysOf(bc, B0), kac = keysOf(ac, A0), key = function (r, fs) { return fs.map(function (f) { return r[f]; }).join('\u0001'); };
+    var bIdx = {}; baseRows(B0).forEach(function (r) { (bIdx[key(r, kab.theirs)] = bIdx[key(r, kab.theirs)] || []).push(r); });
+    var cIdx = {}; baseRows(C0).forEach(function (r) { var k = key(r, kbc.theirs) + '\u0002' + key(r, kac.theirs); cIdx[k] = (cIdx[k] || 0) + 1; });
+    var n = 0; baseRows(A0).forEach(function (a) { (bIdx[key(a, kab.mine)] || []).forEach(function (b) { n += cIdx[key(b, kbc.mine) + '\u0002' + key(a, kac.mine)] || 0; }); });
+    return { n: n, tables: ts };
+  }
+  function loopSection(w, src, d) {
+    var lp = loopOf(src); if (!lp.length) return;
+    var cs = contexts(src), on = ctxOn(src), sec = h('section', 'sloop', null, w), lj = loopJoin(src);
+    h('h5', null, 'A loop: ' + src.tables.split('|').map(title).join(' – ') + ' – ' + title(src.tables.split('|')[0]), sec);
+    h('p', 'hint', 'These relationships go round in a circle, so a question across them could travel either way. ' + (lj ? 'One query joining all ' + lj.tables.length + ' tables around the loop would make ' + lj.n.toLocaleString() + ' rows out of ' + lj.tables.map(function (t) { return baseRows(t).length; }).join(' + ') + '. ' : '') + 'A context picks the relationships to use; each table is then added up to its keys on its own, one query per table.', sec);
+    var g = h('div', 'dviews sctx', null, sec);
+    [{ id: '', label: 'No context', about: 'The direct relationship each time; a choice between two equal ways is refused and names the contexts' }].concat(cs).forEach(function (c) {
+      var b = h('button', 'dview sctxb' + ((on ? on.id : '') === c.id ? ' on' : ''), null, g); b.dataset.ctx = c.id; b.setAttribute('aria-pressed', (on ? on.id : '') === c.id);
+      h('b', null, c.label, b); var rs = c.relations ? c.relations.split('|').map(function (id) { var r = model('relations').filter(function (q) { return q.id === id; })[0]; return r ? title(r.left) + '–' + title(r.right) + ' (' + plainRows(r).toLocaleString() + ' joined rows)' : id; }).join(', ') : '';
+      h('small', null, (rs ? 'Uses ' + rs + '. ' : '') + (c.about || ''), b);
+      b.onclick = function () { DO.ctxset({ src: src, ctx: c.id }); };
+    });
+  }
+  function plainRows(rel) { var k = cardinality(rel), n = 0; k.both.forEach(function (kk) { n += k.cl[kk] * k.cr[kk]; }); return n; }
   /* ---- the Source tab: the source this table belongs to, its tables and their relationships, drawn and clickable ---- */
   function source(sp, d) {
     var src = (R.sources || []).filter(function (s) { return s.tables.split('|').indexOf(d) >= 0; })[0], rels = model('relations'), w = h('section', 'smodel', null, sp);
@@ -887,13 +990,15 @@
     function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; sv.appendChild(e); return e; }
     var open = function (rel, x, y) { window.SUITE_ACTIONS.open('relation', { rel: rel, title: 'Relationship: ' + title(rel.left) + ' ↔ ' + title(rel.right), data: [] }, x, y); };
     rels.filter(function (r) { return pos[r.left] && pos[r.right]; }).forEach(function (r) {
-      var a = pos[r.left], b = pos[r.right], ln = el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'srelline' + (r.left === d || r.right === d ? ' mine' : ''), tabindex: 0 }); el('title', {}, r.keys + ' · ' + r.cardinality);
+      var a = pos[r.left], b = pos[r.right], ln = el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'srelline' + (r.left === d || r.right === d ? ' mine' : '') + (activeRels(d).some(function (q) { return q.id === r.id; }) ? '' : ' off'), tabindex: 0 }); ln.dataset.rel = r.id; el('title', {}, r.keys + ' · ' + r.cardinality);
       ln.querySelector || 0; ln.addEventListener('contextmenu', function (e) { e.preventDefault(); open(r, e.clientX, e.clientY); });
       el('text', { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 3, class: 'srellab', 'text-anchor': 'middle' }, r.cardinality.replace(' to ', ':').replace(/many/g, 'n').replace(/one/g, '1'));
     });
     ts.forEach(function (t) { var p = pos[t], g = el('g', { class: 'stable' + (t === d ? ' cur' : ''), tabindex: 0 }); g.dataset.table = t; var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', p[0] - 52); r.setAttribute('y', p[1] - 14); r.setAttribute('width', 104); r.setAttribute('height', 28); r.setAttribute('rx', 6); g.appendChild(r);
       var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', p[0]); tx.setAttribute('y', p[1] + 4); tx.setAttribute('text-anchor', 'middle'); var nm = title(t); tx.textContent = nm.length > 17 ? nm.slice(0, 16) + '…' : nm; g.appendChild(tx); var ti = document.createElementNS(NS, 'title'); ti.textContent = nm + ' · ' + (BASE[t] || S.D[t]).length + ' rows · ' + S.fieldsOf(t).length + ' fields' + (t === d ? ' (open now)' : '. Click to open'); g.appendChild(ti);
       g.addEventListener('click', function () { if (t !== d) A().pickDataset(t); }); });
+    loopSection(w, src, d);
+    if (A().st.mode === 'edit') { var nb = h('button', 'dchip srelnew', 'New relationship…', w); nb.onclick = function () { DO.relnew({}); }; }
     var ul = h('ul', 'srels', null, w);
     rels.filter(function (r) { return r.left === d || r.right === d; }).forEach(function (r) { var li = h('li', 'srelitem', title(r.left) + ' ↔ ' + title(r.right) + ' · ' + r.keys.split(';').join(', ') + ' · ' + r.cardinality, ul); li.tabIndex = 0; li.dataset.rel = r.id; li.addEventListener('contextmenu', function (e) { e.preventDefault(); open(r, e.clientX, e.clientY); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = li.getBoundingClientRect(); open(r, b.left, b.bottom); } }); });
   }

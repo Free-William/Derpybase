@@ -10,3 +10,4 @@ own_rows_max,100000,"The most rows read from your own file; more are left out an
 own_best,line|bar|treemap|scatter|heat|table,"Which view opens first on your own data: the first of these that fits."
 fields_open_max,40,BEAST round 3 (hundreds of fields): a dataset with more fields than this starts with its folders closed (those holding a field on the view stay open) and a count on each folder.
 fields_page,60,"BEAST round 3: an open folder draws this many chips, then a Show more button, so a 300-column file does not draw 300 little graphs."
+qfile_peek,65536,"Judged round (OS04): Query a file reads only this many bytes to learn its columns; the rows load at Run, and only those that pass the query filters"

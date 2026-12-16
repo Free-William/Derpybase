@@ -128,8 +128,19 @@
     var done = function () { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done);
     A.toast('Print opens: choose Save as PDF'); setTimeout(function () { window.print(); setTimeout(done, 300); }, 60);
   };
+  /* R8-05: the numbers as shown are every point on the view: a line, an area or a small multiple gives one row per series per period, a crosstab every cell, a heat map every cell */
+  function numberRows() {
+    var out = [];
+    AC.marks().forEach(function (n) {
+      var i = n.__info, nm = String(i.say).split(':')[0], meas = i.m ? flabel(i.m) : '';
+      if (i.pts && i.pts.length) i.pts.forEach(function (p) { out.push({ mark: i.cat !== undefined ? i.cat : nm, period: p.k, value: p.v, measure: meas }); });
+      else if (i.series && i.series.length) i.series.forEach(function (p) { out.push({ mark: i.cat !== undefined ? i.cat : nm, period: p.k, value: p.v, measure: meas }); });
+      else out.push({ mark: nm, period: '', value: i.v, measure: meas });
+    });
+    return out;
+  }
   DO.csvmarks = function () {
-    var ms = AC.marks(), cols = ['mark', 'value', 'measure']; var rows = ms.map(function (n) { return { mark: String(n.__info.say).split(':')[0], value: n.__info.v, measure: n.__info.m ? flabel(n.__info.m) : '' }; });
+    var cols = ['mark', 'period', 'value', 'measure'], rows = numberRows();
     download(st.ds + '-' + st.viz + '-numbers.csv', new Blob([csvOf(rows, cols)], { type: 'text/csv' })); A.toast(rows.length + ' numbers saved as they are on the view');
   };
   DO.viewdata = function () { rowsDialog(A.last().rows || S.D[st.ds], 'The rows behind this view'); };
@@ -281,7 +292,7 @@
   function afterPaint() {
     FL.afterPaint(); window.SUITE_SELECT && SUITE_SELECT.afterPaint(); buildFormat(); buildQuery(); window.SUITE_DASH && SUITE_DASH.afterPaint();
   }
-  window.SUITE_VIEWS = { opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, styled: styled, state: state, restore: restore, formatWith: formatWith, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
+  window.SUITE_VIEWS = { numberRows: numberRows, opts: opts, url: url, afterPaint: afterPaint, tipText: tipText, scopeNext: scopeNext, rowsDialog: rowsDialog, queryAdd: queryAdd, queryResult: queryResult, pngBlob: pngBlob, svgText: svgText, styled: styled, state: state, restore: restore, formatWith: formatWith, calcOf: calcOf, CALC: CALC, dlg: dlg, csvOf: csvOf, download: download, setNf: setNf, X: X };
   var dock = h('div', 'qzone qdock', 'Drop here to add to the query', $('#panel')); dock.id = 'qdock';   /* a drop strip on every tab while a field is dragged */
   if (restoreFromUrl()) { /* boot already painted once; paint again with the saved state */ }
   A.paint();

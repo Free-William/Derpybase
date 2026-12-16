@@ -1553,3 +1553,23 @@ at,by,item,attr,value
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,verdict,chosen
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,verdict,saved
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,verdict,saved
+2026-12-16T10:36:54Z,codex-derpy,fork:suite-r3-lookup,ask,How can repeated campus keys link safely?
+2026-12-16T10:36:54Z,codex-derpy,fork:suite-r3-lookup,where,branch:explore/r3-workbook
+2026-12-16T10:36:54Z,codex-derpy,fork:suite-r3-lookup,area,studio
+2026-12-16T10:36:54Z,codex-derpy,fork:suite-r3-lookup,stakes,reversible
+2026-12-16T10:36:54Z,codex-derpy,fork:suite-r3-lookup,origin,live
+2026-12-16T10:36:54Z,codex-derpy,fork:suite-r3-lookup,status,open
+2026-12-16T10:36:55Z,codex-derpy,fork:suite-r3-lookup/unique,label,Require a unique remote key
+2026-12-16T10:36:55Z,codex-derpy,fork:suite-r3-lookup/unique,depth,built
+2026-12-16T10:36:55Z,codex-derpy,fork:suite-r3-lookup/unique,evidence,semantic-layer/ux/suite/test_workbook.js#SL02
+2026-12-16T10:36:55Z,codex-derpy,fork:suite-r3-lookup/unique,result,Protects measures but rejects all Grand Bend campus lookups.
+2026-12-16T10:36:55Z,codex-derpy,fork:suite-r3-lookup/unique,verdict,saved
+2026-12-16T10:36:55Z,codex-derpy,fork:suite-r3-lookup/unique,revisit_if,The remote source provides unique keys.
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup/projection,label,Accept an agreed attribute across repeated keys
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup/projection,depth,built
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup/projection,evidence,semantic-layer/ux/suite/test_workbook.js#SL20
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup/projection,result,Campus level resolves without changing row counts. Conflicting category is held.
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup,chose,projection
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup,why,Allows a verified dimension lookup without multiplying facts. Unique keys remain required for measures.
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup,status,chosen
+2026-12-16T10:36:56Z,codex-derpy,fork:suite-r3-lookup/projection,verdict,chosen

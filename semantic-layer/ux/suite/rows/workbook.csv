@@ -1,0 +1,9 @@
+id,options
+aggregation,sum|mean|min|max|count
+format,decimal|integer|currency|percent
+comparison,include|exclude|greater|less|contains
+operation,union|intersection|difference
+cardinality,many to one|one to one|distinct attribute
+calculation,value|percent of total|running total|rank|difference|moving average
+order,value descending|value ascending|name ascending|name descending
+chart,Table|Bars|Dots

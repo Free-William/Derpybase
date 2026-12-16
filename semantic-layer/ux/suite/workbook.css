@@ -1,0 +1,128 @@
+#workbook {
+  float: right;
+  margin: 6px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+#book {
+  width: 95vw;
+  height: 91vh;
+  max-width: 1500px;
+  border: none;
+  border-radius: 12px;
+  background: #f5f7f8;
+  color: #1c3544;
+  font: 14px/1.5 system-ui;
+  padding: 16px;
+}
+#book::backdrop {
+  background: #0b202dbb;
+}
+#book :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #a6b7bb;
+  border-radius: 5px;
+  padding: 4px 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+#book button {
+  cursor: pointer;
+}
+#book button:hover,
+#book button[aria-pressed="true"],
+#book .primary {
+  background: #09665d;
+  color: white;
+}
+#book :focus-visible {
+  outline: 3px solid #c26900;
+}
+#book .row {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+#book label {
+  display: grid;
+  font-size: 13px;
+  max-width: 230px;
+}
+#book .grid {
+  display: grid;
+  grid-template-columns: minmax(205px, 22%) 1fr;
+  gap: 16px;
+}
+#book .objects {
+  max-height: 60vh;
+  overflow: auto;
+}
+#book .objects button {
+  text-align: left;
+  width: 100%;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+#book section {
+  min-width: 0;
+}
+#book article {
+  background: white;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  overflow: auto;
+}
+#book table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#book td,
+#book th {
+  text-align: left;
+  padding: 5px;
+  border-bottom: 1px solid #dbe3e5;
+}
+#book .mark {
+  min-width: 100px;
+  text-align: left;
+  position: relative;
+}
+#book .plot {
+  height: 10px;
+  display: inline-block;
+  border-radius: 5px;
+  margin-right: 6px;
+}
+#book output {
+  display: block;
+  color: #854400;
+  font-weight: 600;
+  min-height: 22px;
+}
+#book summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#book textarea {
+  width: 100%;
+  height: 80px;
+}
+#book .drop {
+  border: 1px dashed #28796a;
+  padding: 8px;
+}
+@media (max-width: 760px) {
+  #book .grid {
+    display: block;
+  }
+  #book .objects {
+    max-height: 22vh;
+  }
+}

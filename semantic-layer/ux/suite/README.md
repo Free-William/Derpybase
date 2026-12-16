@@ -68,3 +68,16 @@ for a later follow-up). `python build.py` writes `rows.js`, which both pages loa
 `node test_suite.js`: 22 browser checks, covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
 card), the chooser, the views that fit, both menu shapes, the rail, the reset anchor and reduced motion. Every dataset
 and fitting view is also drawn in both looks with no page errors.
+
+## Workbook experiment (C-suite round 3)
+
+Open **Workbook** above the chart. The workbook starts from the complete bundled dataset, independently of the chart's current year and filters. Select Subject and Ctrl-select Students, choose **Use selection**, then **Run**. Shift selects a range. Ctrl+Enter adds a focused object or mark. The view buttons below the objects open matching source charts in the main suite. Workbook-only fields stay in the workbook.
+
+* Open **Model** to define or edit rules. New field IDs use letters, digits and underscores. Calculations take two numeric operands. Fixed totals group the full source before filters. A subtotal counts each fixed key once. Non-additive measures can therefore have subtotals different from the sum of the displayed marks.
+* To link Grand Bend grades, use **Left lookup** with short_name on both sides, gb-attendance as source, level as column, distinct attribute as cardinality and campus as name. Try category instead to see a conflicting lookup held. A lookup preserves the left row count. A linked measure contributes once per matched key.
+* Use **Pin sheet** after running a query, change the axis and run again. Click a pinned mark to filter all sheets. Mark selections use the axis value across sections. Top N includes tied ranks. Percent of total uses the section's full aggregate before top N. Moving averages use the current and two preceding visible values.
+* **Save** replaces the browser's one saved workbook for this dataset. **Share workbook** selects JSON to copy into another browser with the same dataset. Definitions include entered values and filter selections. CSV and printable HTML slides include all sheets. SVG exports the current summary table. Choose Save as PDF in the browser print dialog.
+
+The local bundle contains the source data. Filters do not enforce access control. Use approved public or synthetic data only. The experiment does not implement a server query planner or independent join contexts.
+
+Run `python3 build.py`, then `node test_workbook.js` with Playwright and Chromium available. Individual checks accept IDs such as `node test_workbook.js SL06 VW11`. The inventory keeps the baseline descriptions and status. Probe commands run from the repository root. A missing capability returns a failing check. These are scoped behavior samples, not the usability gate.

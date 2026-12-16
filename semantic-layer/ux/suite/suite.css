@@ -54,6 +54,7 @@ body[data-pin="1"] #stage{top:38px}
 .axl{fill:var(--sub);font-size:12px;font-weight:600}
 .endl,.tml{font-size:12px;font-weight:600}.tml{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
 .tmh{fill:var(--ink);font-size:11px;font-weight:700}
+.sbl{fill:var(--ink);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3.5px;stroke-linejoin:round}   /* r6: sunburst names: dark with a light halo, readable on any ring */
 .legend text{fill:var(--ink);font-size:12px}
 .cell{fill:var(--card);stroke:var(--line)}
 .hub{fill:var(--card);stroke:var(--line)}.hubl{fill:var(--ink);font-weight:700;font-size:16px}

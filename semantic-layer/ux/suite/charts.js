@@ -82,9 +82,11 @@
     lines.forEach(function (ln) { if (ln.t === 'leaf') (cols.length ? cols : [null]).forEach(function (cv) { var v = one(cv == null ? ln.n.rows : ln.n.rows.filter(function (r) { return r[cf] === cv; })); if (v != null) vals.push(v); }); });
     var d = K.ext(vals.length ? vals : [0, 1]);
     if (!c.mini) {
-      K.el('text', { x: c.L + 4, y: top - 6, class: 'axl' }, g, rf.map(function (f) { return K.lab(c.ds, f); }).join(' › ') + ' · ' + K.lab(c.ds, m));
-      (cols.length ? cols : [m]).forEach(function (cv, j) { K.el('text', { x: c.L + lw + cw * (j + 1) - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, cols.length ? String(cv) : ''); });
-      if (o.grand && cf) K.el('text', { x: c.L + lw + cw * ncol - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, 'Total');
+      /* r6: the row-field title has its own line above the column headers (it used to run under the first year columns); the headers wrap or thin inside their cells */
+      K.clip(K.el('text', { x: c.L + 4, y: top - (c.big ? 28 : 22), class: 'axl' }, g, rf.map(function (f) { return K.lab(c.ds, f); }).join(' › ') + ' · ' + K.lab(c.ds, m)), c.W - c.L - c.Rm - 8);
+      var hd = (cols.length ? cols : [m]).map(function (cv, j) { return K.el('text', { x: c.L + lw + cw * (j + 1) - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, cols.length ? String(cv) : ''); });
+      if (o.grand && cf) hd.push(K.el('text', { x: c.L + lw + cw * ncol - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, 'Total'));
+      if (c.big && hd.length > 1) K.fitRow(hd, cw);
     }
     lines.forEach(function (ln, i) {
       var y = top + i * rh, bold = ln.t !== 'leaf' && ln.t !== 'more', label = ln.t === 'sub' ? 'Subtotal ' + ln.n.name : ln.t === 'leaf' && o.rank && ln.n.rank ? '#' + ln.n.rank + '  ' + ln.n.name : ln.n.name;
@@ -92,7 +94,7 @@
       if (ln.t === 'section') { K.el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: 'xtsec' }, g); if (i && !c.mini) K.el('line', { x1: c.L, x2: c.W - c.Rm, y1: y - .5, y2: y - .5, class: 'xtbreak' }, g); }
       else if (bold) K.el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: ln.t === 'grand' ? 'xtgrand' : 'xtsub' }, g);
       else if (i % 2) K.el('rect', { x: c.L, y: y, width: c.W - c.L - c.Rm, height: rh - 1, class: 'zebra' }, g);
-      if (!c.mini) K.el('text', { x: c.L + 6 + 14 * (ln.t === 'grand' ? 0 : ln.n.depth - (ln.t === 'sub' ? 0 : 0)), y: y + rh * .7, class: bold ? 'xtb' : 'ax' }, g, String(label).slice(0, 34));
+      if (!c.mini) { var lx = c.L + 6 + 14 * (ln.t === 'grand' ? 0 : ln.n.depth); K.clip(K.el('text', { x: lx, y: y + rh * .7, class: bold ? 'xtb' : 'ax' }, g, String(label)), c.L + lw - lx - 6); }   /* r6: cut to the label column by measured width */
       var cells = (cols.length ? cols : [null]).map(function (cv) { return cv == null ? ln.n.rows : ln.n.rows.filter(function (r) { return r[cf] === cv; }); });
       if (o.grand && cf) cells.push(ln.n.rows);
       if (ln.t === 'head' || ln.t === 'section') { if (ln.t === 'section' && !c.mini) K.el('text', { x: c.W - c.Rm - 6, y: y + rh * .7, 'text-anchor': 'end', class: 'xtb' }, g, fmt(one(ln.n.rows)) + ' · ' + ln.n.rows.length + ' rows'); return; }

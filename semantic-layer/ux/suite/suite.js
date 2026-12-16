@@ -46,7 +46,10 @@
   function fit(ds, vizId, given) {
     var viz = byId('viz', vizId), fs = fieldsOf(ds), used = {}, enc = {};
     given = given || {};
-    for (var k in given) { if (given[k] === '-') enc[k] = '-'; else if (fieldOf(ds, given[k])) { enc[k] = given[k]; used[given[k]] = 1; } }
+    for (var k in given) {
+      if (given[k] === '-') enc[k] = '-';
+      else { var gp = String(given[k]).split(','); if (gp.every(function (x) { return fieldOf(ds, x); })) { enc[k] = given[k]; gp.forEach(function (x) { used[x] = 1; }); } }   /* a list (tree levels) keeps the order it was given in */
+    }
     var ok = true;
     slotsOf(viz).forEach(function (s) {
       if (enc[s.slot]) return;
@@ -373,6 +376,9 @@
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
     draw[vizId](g, c);
+    /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
+    var cap = (R.rules.filter(function (x) { return x.rule === 'animate_max_marks'; })[0] || {}).value;
+    svg.classList.toggle('still', mini || c.k > (cap ? +cap : 400));
     return { enc: enc, year: yr, timeField: tf, rows: rows, cats: c.catList || null };
   }
 

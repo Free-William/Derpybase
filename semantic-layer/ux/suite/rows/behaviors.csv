@@ -222,3 +222,18 @@ dashact_hl,use,Dashboard,Marks highlight in the other sheets,dashhl,dashact,28,,
 dashact_none,use,Dashboard,Marks do nothing to the other sheets,dashnone,dashact,10,,
 dashclear,use,Dashboard,Clear the dashboard pick,dashsel,dashclear,55,,
 dashclose,use,Dashboard,Close the dashboard,dashon,dashclose,16,,Back to one view
+owndata,both,File,Open your own data…,always,owndata,12,,"A .csv, .tsv or .json file, or a pasted table, read here in your browser and kept here; every fitting view works on it"
+ownforget,both,File,Forget this data of mine,isown,ownforget,6,,Takes your own dataset out of this browser
+dashpresent,use,Dashboard,Present: one sheet at a time,dashon,dashpresent,24,,"Full screen, one sheet at a time; arrows or Space to move on, Esc to leave"
+dashmax,use,Dashboard,Maximize the sheet I am editing,dashnotmax,dashmax,20,,The sheet fills the whole area; the others wait
+dashrestore,use,Dashboard,Back to all the sheets,dashmaxed,dashrestore,60,,Every sheet on the page again
+dashleft,use,Dashboard,Move this sheet earlier,dashleft,dashleft,10,,"Also the left or up arrow on a sheet's grip, or drag it"
+dashright,use,Dashboard,Move this sheet later,dashright,dashright,10,,"Also the right or down arrow on a sheet's grip, or drag it"
+dashpng,use,Dashboard,Image of the whole dashboard (PNG),always,dashpng,12,,"Every sheet in one picture, not only the one you are editing"
+dashsvg,use,Dashboard,Image of the whole dashboard (SVG),always,dashsvg,8,,Every sheet in one vector picture
+pptx,use,Export,Save as PowerPoint (.pptx),always,pptx,10,,"One slide per sheet with its picture; built in your browser, nothing is sent anywhere"
+sortcycle,use,View,Sort: next order,sortable,sortcycle,18,,"Biggest first, then smallest first, then A to Z; one press for the next"
+tglabels,use,View,Value labels on or off,always,ovtoggle,14,,"Writes each mark's value on it, or takes the labels off"
+tgavg,use,View,Average line on or off,axis,ovtoggle,14,,"A line at the average of the marks, or takes it off"
+qsave,use,File,Save this view (Ctrl+S),always,qsave,16,,"Keeps the dataset, view, fields, filters, calculations and formats in this browser under its own name; no questions asked"
+tipedit,edit,Format,Edit the tooltip text of this view,always,tipedit,28,,Words and field inserts for what hovering a mark says

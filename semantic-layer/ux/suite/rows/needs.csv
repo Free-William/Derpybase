@@ -95,3 +95,4 @@ tc_rank,"needs a bar, line, small multiples, table or combined view with marks, 
 tc_diff,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
 tc_pctdiff,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
 tc_mavg,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
+isown,needs one of your own datasets

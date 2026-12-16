@@ -21,7 +21,7 @@
     return S.fieldsOf(st.ds).filter(function (f) { return (f.kind === 'dim' || f.kind === 'level') && !u[f.field] && (!c.info.filt || f.field !== c.info.filt[0]); })[0];
   }
   var F = window.SUITE_FIELDS, fieldLabel = function (f) { return F.label(field(f)); };
-  var ov = { viz: null, list: [] };   /* added lines, labels and clusters: drawn over the view after every paint */
+  var ov = { viz: null, list: [] }; function ovOn(t) { return ov.viz === st.viz && ov.list.some(function (o) { return o.t === t; }); }   /* added lines, labels and clusters: drawn over the view after every paint */
   function cust() { return F.custom(); }
   function menuCustom() { return store.get('suite.menucustom') || { hidden: [], order: [] }; }
   function axis() {   /* value -> pixel on the view's value axis, fitted from the marks themselves (bars and dots) */
@@ -102,6 +102,7 @@
      which data carry it. An object's list is its shape's behaviors plus the behaviors of every data element inside it,
      in the current mode. Right-click, click, hover and the / palette are all views of that same list: the only choice
      a surface makes is how much to show big, show, fold under "…", or grey out with the reason. */
+  var DIRECT = {}; (R.direct || []).forEach(function (x) { DIRECT[x.behavior] = 1; });
   var HOLD = {}; (R.holders || []).forEach(function (x) { (HOLD[x.behavior] = HOLD[x.behavior] || []).push(x.holder); });
   function dataOf(on, c) {
     if (c.data) return c.data;
@@ -117,7 +118,7 @@
   function items(on, c, withGrey) {
     var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {};
     R.behaviors.forEach(function (a, order) {
-      if (!(a.mode === mode || a.mode === 'both')) return;
+      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && DIRECT[a.id]))) return;   /* rows/direct.csv: a few Edit options are one step from Use */
       var hs = HOLD[a.id] || [], cands = [];
       if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c));
       if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f })); });
@@ -132,7 +133,7 @@
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { DO[a.do](cc); } }));
+        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.setMode('edit'); DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
     });
     /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
@@ -518,6 +519,8 @@
       var keep = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; }).slice(0, 10), raw = {}; S.D[st.ds].forEach(function (r) { raw[String(r[c.field])] = r[c.field]; });
       A.push(); st.filters.push(['in', c.field, keep.map(function (k) { return raw[k]; })]); A.paint('Top 10 ' + fieldLabel(c.field) + ' by ' + field(m).label.toLowerCase());
     },
+    ovtoggle: function (c) { var t = { tglabels: 'labels', tgavg: 'avg' }[c.bid] || c.t; if (ovOn(t)) { ov.list = ov.list.filter(function (o) { return o.t !== t; }); drawOv(); A.toast('Took off the ' + FNAME[t]); } else addOv({ t: t }); },   /* quick bar toggles */
+    sortcycle: function () { var o = ['big', 'small', 'name'], n = o[(o.indexOf(st.sort || 'big') + 1) % 3]; A.push(); st.sort = n; A.paint({ big: 'Biggest first', small: 'Smallest first', name: 'A to Z' }[n]); },
     refavg: function () { addOv({ t: 'avg' }); }, refmed: function () { addOv({ t: 'med' }); }, band: function () { addOv({ t: 'band' }); },
     labels: function () { addOv({ t: 'labels' }); }, trend: function () { addOv({ t: 'trend' }); },
     clearov: function () { ov.list = []; drawOv(); A.toast('Added lines and labels taken off'); },
@@ -690,7 +693,7 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, score: score };
+  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, score: score, ovOn: ovOn };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

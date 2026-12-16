@@ -120,6 +120,13 @@ class Layer(unittest.TestCase):
         self.assertIn("py:b/pets.py::load_pets,fills,T001", rows)
         self.assertIn("inferred: imported, unique name", rows)
 
+    def test_each_card_carries_its_robustness_rows(self):
+        with open(os.path.join(self.out, "cards.csv")) as f:
+            rows = [l.split(",")[1] for l in f.read().splitlines()[1:]]
+        for attr in ("kind", "members", "rebuilt", "derived", "tests_reaching", "blank:1:kind", "blank:1:distinct"):
+            self.assertIn(attr, rows)
+        self.assertEqual(rows.count("member"), 2)
+
     def test_framer_keeps_fstring_text_fixed(self):
         fn = ast.parse('def f(x):\n    return f"total {x} rows"').body[0]
         fr = layer.frame(fn)

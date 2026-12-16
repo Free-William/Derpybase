@@ -408,6 +408,48 @@ def idioms(fns, s):
     return out
 
 
+def card_rows(fams, fns, links):
+    """The robustness around each card, as tall rows: what it is, each blank's kind, its values and a likely
+    default, who uses it, what tests reach it, and how it was proven. A couple of dozen rows per card; the Python
+    is regenerated from the card only now and then. Hand-written notes (rows/card_notes.csv) join by key."""
+    origin = "derived: tools/code-layer/layer.py"
+    test_fn = {f["id"] for f in fns if f["test"]}
+    callers = defaultdict(set)
+    for a, b, _ in links:
+        if a in test_fn:
+            callers[b].add(a)
+    out = []
+    for f in fams:
+        k = f.get("skey")
+        if not k:
+            continue
+        phrase = f["id"].startswith("P")
+        ids = [(m["fn"]["id"] if phrase else m["id"]) for m in f["members"]]
+        docs = 0 if phrase else sum(1 for m in f["members"] if m["frame"]["doc"])
+        tests = set().union(*(callers[i] for i in ids))
+        out += [(k, "kind", "phrase" if phrase else "function shape", origin), (k, "rank", f["id"], origin),
+                (k, "lang", "python", origin), (k, "members", len(ids), origin), (k, "folders", len(f["groups"]), origin),
+                (k, "lines_each", f["members"][0]["lines"], origin), (k, "fixed_words", f["slots"] - len(f["varying"]), origin),
+                (k, "blanks", len(f["varying"]), origin), (k, "documented_members", docs, origin),
+                (k, "tests_reaching", len(tests), "inferred: test functions that call a member"),
+                (k, "rebuilt", "%d/%d" % (f["rebuilt"], len(ids)), "tested: rebuild equals original tree"),
+                (k, "derived", "%d/%d" % (f.get("derived", 0), len(ids)), "tested: text + fills parse to original tree")]
+        out += [(k, "member", i, origin) for i in ids]
+        for n, i in enumerate(f["varying"], 1):
+            vals = Counter(fl[MARK + str(i + 1)] for fl in f["fills"])
+            top, cnt = vals.most_common(1)[0]
+            out += [(k, "blank:%d:kind" % n, f["kinds"][i], origin), (k, "blank:%d:distinct" % n, len(vals), origin)]
+            if cnt * 2 > len(f["fills"]):
+                out.append((k, "blank:%d:default" % n, top, "inferred: used by %d of %d members" % (cnt, len(f["fills"]))))
+    path = os.path.join(HERE, "rows", "card_notes.csv")
+    if os.path.exists(path):
+        keys = {f.get("skey") for f in fams}
+        for r in rows("card_notes.csv"):
+            if r["key"] in keys:
+                out.append((r["key"], r["attr"], r["value"], "note: " + r["why"]))
+    return out
+
+
 # ---- cuts -------------------------------------------------------------------------------------------------------
 def label_propagation(ids, links, rounds=20):
     nb = defaultdict(list)
@@ -533,8 +575,10 @@ def run(root, out, summary):
                 derived += derive_ok(text, blanks, orig)
         f["derived"] = derived
         key = "py-" + hashlib.sha1((text or f["key"]).encode()).hexdigest()[:12]
+        f["skey"], f["text"] = key, text
         shapes.append((f["id"], key, "python", text if text is not None else "", ";".join(f["kinds"][i] for i in f["varying"]),
                        len(f["members"]), "rebuilt %d/%d; derived from text %d/%d" % (f["rebuilt"], len(f["members"]), derived, len(f["members"]))))
+    write_csv(os.path.join(out, "cards.csv"), ["entity", "attr", "value", "origin"], card_rows(fams + phr, fns, links))
     write_csv(os.path.join(out, "shapes.csv"), ["shape", "key", "lang", "text", "slot_kinds", "members", "tested"], shapes)
     tested = sum(f["rebuilt"] for f in fams + phr)
     total = sum(len(f["members"]) for f in fams + phr)

@@ -1,7 +1,7 @@
 {
  "files": 320,
- "functions": 4909,
- "links": 6117,
+ "functions": 4910,
+ "links": 6119,
  "templates": 68,
  "phrases": 121,
  "phrase_lines_saved_if_shared": 354,
@@ -15,5 +15,5 @@
  "idiom_spellings": 507,
  "cross_folder_templates": 25,
  "parse_errors": 0,
- "object_rows": 44907
+ "object_rows": 44916
 }

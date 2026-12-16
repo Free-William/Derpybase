@@ -87,6 +87,49 @@
     });
     return out;
   }
-  window.SUITE_FIELDS = { decorate: decorate, sockets: sockets, nub: nub, nubLook: nubLook, mini: mini, scheme: scheme, groups: groups, custom: custom, save: save, label: label,
+  /* ---- one renderer for a field (Will, 2026-12-16: panels and menus are collections of the same objects) ---- */
+  var GLYPH = { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤', geo: '⌖' };
+  function chip(f, o) {
+    o = o || {}; var C = custom(), d = document.createElement('div');
+    d.className = 'chip kind-' + f.kind + (C.hidden.indexOf(f.field) >= 0 ? ' hid' : '') + (o.compact ? ' compact' : ''); d.dataset.field = f.field;
+    function add(tag, cls, t) { var e = document.createElement(tag); e.className = cls; e.textContent = t; d.appendChild(e); return e; }
+    add('span', 'glyph', GLYPH[f.kind] || '?'); var nm = add('span', 'nm', label(f)); if (C.names[f.field]) nm.title = 'Renamed from ' + f.label;
+    if (o.key) add('kbd', 'fkey', o.key).title = 'Press ' + o.key + ' to put it on the view';
+    if (f.unit) add('span', 'unit', f.unit); if (f.synthetic === '1') add('span', 'syn', 'synthetic').title = 'Seeded, invented values';
+    if (o.used && o.used.length) add('span', 'on', o.used.join(' '));
+    add('div', 'about', (f.about || '') + (f.source_field ? ' · from ' + f.source_field : ''));
+    decorate(d, f); return d;
+  }
+
+  /* ---- how the fields connect: the semantic layer's links, drawn by the same chart engine as any view.
+     The links already exist in the rows (Will, 2026-12-16): drill rows say them, and a field whose every value sits
+     inside exactly one value of another field rolls up to it. Drawing the lines is only a choice to show them. ---- */
+  function links(ds) {
+    var rows = S.D[ds], fs = S.fieldsOf(ds).filter(function (f) { return ['dim', 'label', 'level', 'from', 'to', 'time'].indexOf(f.kind) >= 0; }), out = [], seen = {};
+    (R.drill || []).filter(function (r) { return r.dataset === ds; }).forEach(function (r) { var k = r.from_field + '>' + r.to_field; if (!seen[k] && S.fieldOf(ds, r.from_field) && S.fieldOf(ds, r.to_field)) { seen[k] = 1; out.push({ a: r.from_field, b: r.to_field, how: 'drill rows: ' + r.hierarchy }); } });
+    var dv = {}; fs.forEach(function (f) { var o = {}; rows.forEach(function (r) { o[r[f.field]] = 1; }); dv[f.field] = Object.keys(o).length; });
+    fs.forEach(function (a) { fs.forEach(function (b) {
+      if (a === b || dv[a.field] >= dv[b.field] || dv[a.field] < 2 || dv[b.field] > 2000 || seen[a.field + '>' + b.field]) return;
+      var up = {}, ok = true; for (var i = 0; i < rows.length && ok; i++) { var bv = rows[i][b.field], av = rows[i][a.field]; if (up[bv] === undefined) up[bv] = av; else if (up[bv] !== av) ok = false; }
+      if (ok) { seen[a.field + '>' + b.field] = 1; out.push({ a: a.field, b: b.field, how: 'every ' + S.fieldOf(ds, b.field).label.toLowerCase() + ' sits in one ' + S.fieldOf(ds, a.field).label.toLowerCase() }); }
+    }); });
+    /* keep the direct links only: drop a→c when a→b→c */
+    return out.filter(function (l) { return !out.some(function (m) { return m.a === l.a && m.b !== l.b && out.some(function (n) { return n.a === m.b && n.b === l.b; }); }); }).map(function (l) { l.n = dv[l.b]; return l; });
+  }
+  function connections(parent, ds) {
+    var L = links(ds); if (!L.length) return;
+    var w = document.createElement('section'); w.className = 'conn'; parent.appendChild(w);
+    var hd = document.createElement('h4'); hd.textContent = 'How the fields connect'; w.appendChild(hd);
+    var p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Found in the rows, drawn by the same engine as the views. Width: how many values sit inside. Right-click a band for its fields.'; w.appendChild(p);
+    S.adopt('_links', 'Connections', [{ field: 'a', kind: 'from', label: 'Rolls up to' }, { field: 'b', kind: 'to', label: 'Field' }, { field: 'n', kind: 'measure', label: 'Values', agg: 'sum' }],
+      L.map(function (l) { return { a: S.fieldOf(ds, l.a).label, b: S.fieldOf(ds, l.b).label, n: l.n }; }));
+    var sv = svg(300, 30 + 34 * Math.min(8, L.length + 1), 'connsvg'); sv.removeAttribute('width'); sv.removeAttribute('height'); w.appendChild(sv);
+    S.render(sv, '_links', 'sankey', { from: 'a', to: 'b', y: 'n' }, { W: 300, H: 30 + 34 * Math.min(8, L.length + 1), pad: 8, look: (window.SUITE_APP || {}).st ? SUITE_APP.st.look : 'desk' });
+    var ol = document.createElement('ul'); ol.className = 'connlist'; w.appendChild(ol);
+    L.forEach(function (l) { var li = document.createElement('li'); li.textContent = S.fieldOf(ds, l.a).label + ' → ' + S.fieldOf(ds, l.b).label; li.title = l.how; li.dataset.a = l.a; li.dataset.b = l.b; ol.appendChild(li);
+      li.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('link', { data: [l.a, l.b], link: l }, e.clientX, e.clientY); }); });
+    [].slice.call(sv.querySelectorAll('.mk')).forEach(function (n) { n.addEventListener('contextmenu', function (e) { e.preventDefault(); var x = n.__info.filt, l = x && L.filter(function (q) { return S.fieldOf(ds, q.a).label === x[1] || S.fieldOf(ds, q.b).label === x[1]; })[0]; SUITE_ACTIONS.open('link', { data: l ? [l.a, l.b] : [], link: l }, e.clientX, e.clientY); }); });
+  }
+  window.SUITE_FIELDS = { chip: chip, links: links, connections: connections, decorate: decorate, sockets: sockets, nub: nub, nubLook: nubLook, mini: mini, scheme: scheme, groups: groups, custom: custom, save: save, label: label,
     setScheme: function (s) { localStorage.setItem('suite.nubs', s); } };
 })();

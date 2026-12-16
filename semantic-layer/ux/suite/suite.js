@@ -263,9 +263,9 @@
         if (!it.list.length || rw * rh < 40) {
           mark(el('rect', { x: rx + inset, y: ry + inset, width: Math.max(0, rw - 2 * inset), height: Math.max(0, rh - 2 * inset), fill: col, 'fill-opacity': .45 + .18 * it.depth, rx: c.mini ? 0 : 3, class: 'fade' }, g), c,
             { say: it.name + ': ' + fmt(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: true });
-          if (!c.mini && rw > 54 && rh > 18) el('text', { x: rx + 6, y: ry + 15, class: 'tml' }, g, it.name);
+          if (!c.mini && rw > 30 && rh > 18) { var cap = Math.floor((rw - 10) / 6.6), nm = String(it.name); el('text', { x: rx + 6, y: ry + 15, class: 'tml' }, g, nm.length > cap ? nm.slice(0, Math.max(1, cap - 1)) + '…' : nm); }
         } else lay(it, rx + inset, ry + (c.mini || it.depth > 1 ? inset : 14), rw - 2 * inset, rh - (c.mini || it.depth > 1 ? 2 * inset : 16));
-        if (!c.mini && it.depth === 1) el('text', { x: rx + 6, y: ry + 11, class: 'tmh' }, g, it.name + ' · ' + fmt(it.v));
+        if (!c.mini && it.depth === 1 && rw > 24) { var hcap = Math.floor((rw - 8) / 6.4), hn = it.name + ' · ' + fmt(it.v); el('text', { x: rx + 6, y: ry + 11, class: 'tmh' }, g, hn.length > hcap ? hn.slice(0, Math.max(1, hcap - 1)) + '…' : hn); }
       });
     })(root, c.mini ? 2 : c.L, c.T, (c.W - (c.mini ? 4 : c.L + c.Rm)), c.H - c.T - c.B);
   };
@@ -351,7 +351,7 @@
     if (tf) { var ts = times(all, tf); yr = opts.year != null && ts.indexOf(opts.year) >= 0 ? opts.year : ts[ts.length - 1]; rows = rows.filter(function (r) { return r[tf] === yr; }); }
     var mini = !!opts.mini, look = opts.look || 'desk';
     var clean = {}; for (var q in enc) if (enc[q] !== '-') clean[q] = enc[q];
-    var c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: mini ? 6 : 64, Rm: mini ? 6 : 28, T: mini ? 6 : 56, B: mini ? 6 : 40,
+    var pd = opts.pad, c = { ds: ds, enc: clean, rows: rows, allRows: all, W: W, H: H, mini: mini, k: 0, L: pd != null ? pd : mini ? 6 : 64, Rm: pd != null ? pd : mini ? 6 : 28, T: pd != null ? pd : mini ? 6 : 56, B: pd != null ? pd : mini ? 6 : 40,
       sort: opts.sort, cat: palette(look, 'cat'), seq: palette(look, 'seq'), fx: function (f) { return fieldOf(ds, f) || {}; } };
     var g = el('g', { class: 'plot v-' + vizId }, svg);
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
@@ -359,5 +359,10 @@
     return { enc: enc, year: yr, timeField: tf, rows: rows };
   }
 
-  window.SUITE = { R: R, D: D, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  /* anything made of rows can be drawn by the same engine: a menu's options, a dataset's connections (Will, 2026-12-16) */
+  function adopt(id, title, fields, rows) {
+    R.fields = R.fields.filter(function (f) { return f.dataset !== id; }).concat(fields.map(function (f) { return Object.assign({ dataset: id, about: '', unit: '', synthetic: '0', source_field: '' }, f); }));
+    R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.datasets.push({ id: id, title: title, kind: 'view', hidden: '1', best_for: '' }); D[id] = rows;
+  }
+  window.SUITE = { R: R, D: D, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

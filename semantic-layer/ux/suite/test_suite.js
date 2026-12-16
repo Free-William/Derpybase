@@ -184,6 +184,19 @@ async function drag(p, from, to) {
   await p.evaluate(() => { document.activeElement.blur(); SUITE_ACTIONS.point('canvas', {}); }); await p.keyboard.press('/'); await p.waitForTimeout(150);
   ok(await p.locator('#palette .citem').count() > 10 && await p.locator('#palette .citem.grey').count() > 0, 'the / palette shows the same universal list, with what does not apply greyed and why');
   await p.keyboard.press('Escape');
+  // one kind of thing: a menu drawn by the chart engine, menu headers drawn by the Fields pane's renderer, connections as objects
+  await p.evaluate(() => SUITE_APP.setViz('bar', {}, true)); await p.waitForTimeout(250);
+  await p.locator('#view rect.mk').first().click({ force: true }); await p.waitForTimeout(150);
+  ok(await p.locator('.ctx .cheads .chip .mini').count() >= 2, 'a mark menu shows its fields with the same chips as the Fields pane, little graphs included');
+  await p.locator('.ctx .cfoot button', { hasText: 'As a chart' }).click(); await p.waitForTimeout(250);
+  ok(await p.locator('.ctx.chart svg .mk.citem').count() > 8, 'the same menu drawn as a treemap by the view engine, one box per option');
+  await p.locator('.ctx.chart svg .mk.citem', { hasText: 'Keep only' }).first().dispatchEvent('click'); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => SUITE_APP.st.filters.length >= 1), 'picking a box in the chart menu runs the option');
+  await p.evaluate(() => { localStorage.setItem('suite.menuview', JSON.stringify('ranked')); SUITE_APP.setTab('source'); SUITE_APP.openPanel(); }); await p.waitForTimeout(200);
+  ok(await p.locator('#pane-source .conn svg .mk').count() >= 2 && /Region → Country/.test(await p.locator('#pane-source .connlist').innerText()), 'the Source tab draws how fields connect, found in the rows (Region → Country), with the view engine');
+  await p.locator('#pane-source .connlist li').first().click({ button: 'right' }); await p.waitForTimeout(150);
+  ok(await p.locator('.ctx .citem', { hasText: 'Show this connection as a flow' }).count() === 1 && await p.locator('.ctx .cheads .chip').count() === 2, 'a connection is an object too: its own menu, plus both fields');
+  await p.keyboard.press('Escape');
   await p.evaluate(() => localStorage.clear());
 
   // gallery: outside the tool, paired looks, every view

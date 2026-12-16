@@ -94,3 +94,6 @@ gkeys,group
 gput,group
 gtable,group
 gungroup,group
+lnkflow,shape:link
+lnkhow,shape:link
+lnkdrill,shape:link

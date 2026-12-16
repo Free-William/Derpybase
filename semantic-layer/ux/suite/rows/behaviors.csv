@@ -94,3 +94,6 @@ gkeys,edit,Group,Make {g} a keyboard (keys 1 to {n}),always,gkeys,45,,"Every fie
 gput,both,Group,Put all of {g} on the view,always,gput,28,,Each field in the folder goes to the shelf that takes it
 gtable,use,Group,Show {g} side by side as numbers,always,gtable,18,,A table with every field in the folder
 gungroup,edit,Group,Ungroup {g},always,gungroup,20,,The fields go back to their usual places
+lnkflow,use,Connection,Show this connection as a flow,always,lnkflow,40,,"From the bigger field to the one inside it, as bands"
+lnkhow,both,Connection,How was this connection found?,always,lnkhow,30,,What in the rows says the one sits inside the other
+lnkdrill,use,Connection,Drill from one into the other here,always,lnkdrill,25,,Bars of the bigger field; picking one opens the field inside it

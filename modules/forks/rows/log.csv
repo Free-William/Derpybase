@@ -1407,3 +1407,24 @@ at,by,item,attr,value
 2026-12-16T00:14:40Z,claude/tongue-scenarios,fork:tongue-voices/voice-plus-skin,verdict,chosen
 2026-12-16T00:14:41Z,claude/tongue-scenarios,fork:tongue-voices/voice-per-critter,verdict,saved
 2026-12-16T00:14:41Z,claude/tongue-scenarios,fork:tongue-voices/model-styled,verdict,saved
+2026-12-16T00:25:11Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,ask,How does a tiny agent cope with parts of Derpish it was never taught?
+2026-12-16T00:25:11Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,where,branch:claude/tongue-scenarios
+2026-12-16T00:25:11Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,area,tongue
+2026-12-16T00:25:11Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,stakes,reversible
+2026-12-16T00:25:11Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,status,open
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/ask-in-voice,label,"It says in its own voice that it doesn't get the word yet, and asks the big one"
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/ask-in-voice,depth,built
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/ask-in-voice,evidence,branch:claude/tongue-scenarios
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/ask-in-voice,result,knows= scopes; the ask lines vanish once it is taught
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/whole-language,label,Teach every tiny agent the whole of Derpish
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/whole-language,depth,named
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/whole-language,result,Too much for the smallest models; Will said they needn't know it all
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/big-one-rewrites,label,The big one quietly rewrites anything the tiny one can't say
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/big-one-rewrites,depth,named
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/big-one-rewrites,result,Hides what the tiny one knew; breaks the relay rule
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,chose,ask-in-voice
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,why,"Honest about what it knows, stays in voice, and the gap is a question"
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju,status,chosen
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/ask-in-voice,verdict,chosen
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/whole-language,verdict,saved
+2026-12-16T00:25:12Z,claude/tongue-scenarios,fork:tongue-tiny-kaiju/big-one-rewrites,verdict,saved

@@ -1,0 +1,8 @@
+key,value,says
+masthead,The Studio Gazette,The paper's name across the top
+motto,"Every number from its own rows, with when it was true",The line under the name
+lead,first,Which tile is the lead story: first is the dashboard's own order (move a tile to the front to change it)
+columns,3,How many columns the other stories share below the lead
+deck,sentence,"Under each headline: the slide's sentence, so the headline's claim is spelled out with its numbers"
+kicker,title,"Above each headline, small: the tile's own title"
+footer,"Invented data · DERPYBase Studio",The last line of the page

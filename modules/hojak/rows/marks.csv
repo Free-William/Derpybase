@@ -1,0 +1,8 @@
+mark,direction,use,w,h,px,ground,title,note,animate
+seal-favicon,A seal,favicon,100,100,32,,DERPYBase favicon (seal),"tiger face inside a cinnabar seal ring; carries its own paper ground, so it reads on light and dark tabs",
+seal-studio,A seal,Studio app icon,100,100,512,,DERPYBase Studio app icon,the curator tiger on an aged-paper tile,
+d-favicon,D striped D,favicon,100,100,16,,DERPYBase favicon (striped D),"the D as a striped coat with one wide folk eye; the simplest shape, built for 16 px",
+peek-desktop,C peek,Derpy Desktop icon,100,100,512,,Derpy Desktop app icon,"the folk tiger peeking over a ledge, paws first (a nod to the banner without copying it)",
+messenger-hearth,B messenger,Hearth / comms icon,100,100,512,,Hearth messenger icon,"the magpie, the folk messenger of good news, on a pine branch",
+pair-social,C pair,social preview,1280,640,1280,paper,DERPYBase social preview,"the whole hojakdo scene: tiger below, magpie on the pine above",
+pair-banner,C pair,README banner drop-in,1280,400,1280,paper,DERPYBase banner,a wide banner that can replace the film still in the README if it ever has to go,yes

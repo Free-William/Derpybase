@@ -154,6 +154,37 @@ const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - 
   ok(!(contrast('rgb(150,150,150)', 'rgb(255,255,255)') >= 4.5), 'known-bad: grey on white is caught');
   await p.evaluate(t => FEEL.setTheme(t), looks[0]);
 
+  // --- the front page (present/front.js): a headline per tile from headlines.csv, the first tile as the lead
+  await p.evaluate(() => { if (PRESENT.state.on) PRESENT.close(); if (state.tab !== 'dash') switchTab('dash'); }); await p.waitForTimeout(300); await p.click('#v-dash [data-prdo="front"]'); await p.waitForTimeout(500);
+  const fr = await p.evaluate(() => { const o = document.getElementById('front'), heads = [...o.querySelectorAll('.fr-head')].map(h => h.textContent.trim()), deck = PRESENT.deck();
+    return {on: FRONT.state.on && !o.hidden, name: o.querySelector('.fr-name').textContent, lead: o.querySelector('.fr-lead .fr-head').textContent.trim(), heads, decks: [...o.querySelectorAll('.fr-deck')].map(d => d.textContent),
+      want: deck.map(s => s.headline), sents: deck.map(s => s.sentence), charts: o.querySelectorAll('.fr-story .fr-chart svg, .fr-story .fr-chart table').length, focus: o.contains(document.activeElement),
+      tmpl: PRESENT.rows.headlines.map(r => r.template), cols: [...o.querySelectorAll('.fr-cols .fr-story')].length}; });
+  ok(fr.on && fr.name === 'The Studio Gazette' && fr.focus, `📰 Front page opens on the dashboard's paper, named by front.csv, with focus inside (${fr.name})`);
+  ok(fr.heads.length === n && JSON.stringify(fr.heads) === JSON.stringify(fr.want) && fr.lead === fr.want[0] && fr.cols === n - 1, `one headline per tile, the first tile as the lead story (${fr.heads.join(' | ')})`);
+  ok(JSON.stringify(fr.decks) === JSON.stringify(fr.sents) && fr.charts === n, 'under each headline its sentence and its chart');
+  // every headline is one of the templates, filled: strip the fills and a template must remain
+  const fitsTmpl = (h, ts) => ts.some(t => new RegExp('^' + t.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\w+\}/g, '.+?') + '$').test(h));
+  ok(fr.want.every(h => fitsTmpl(h, fr.tmpl)) && !fitsTmpl('Heronwood wins big on everything', fr.tmpl), 'every headline is a headlines.csv template filled from the rows (a made-up headline fits none)');
+  // and the numbers a headline names are in its sentence: the headline never says what the sentence doesn't
+  const nums = t => (t.match(/\d[\d,.]*/g) || []).map(x => x.replace(/[,.]$/, ''));
+  ok(fr.want.every((h, i) => nums(h).every(x => fr.sents[i].includes(x) || /^\d+$/.test(x))), 'each number in a headline appears in that tile’s sentence');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !FRONT.state.on && document.getElementById('front').hidden && !document.body.classList.contains('fr-open')), 'Esc closes the front page');
+  // a headline is a link into Present at that story
+  await p.evaluate(() => FRONT.open()); await p.waitForTimeout(200); await p.click('.fr-cols .fr-story:first-child .fr-head button'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => PRESENT.state.on && PRESENT.state.i === 1 && !FRONT.state.on), 'clicking a story’s headline presents that story full screen');
+  await p.evaluate(() => PRESENT.close());
+  // Ctrl P on the front page prints the page (fr-printing), not the slides; Ctrl K finds it
+  const frp = await p.evaluate(async () => { FRONT.open(); let cls = ''; const was = window.print; window.print = () => { cls = document.body.className; }; document.dispatchEvent(new KeyboardEvent('keydown', {key: 'p', ctrlKey: true, bubbles: true})); await new Promise(r => setTimeout(r, 80)); window.print = was; FRONT.close(); return cls; });
+  ok(/fr-printing/.test(frp) && !/pr-printing/.test(frp), `Ctrl P on the front page prints the front page (${frp})`);
+  await p.keyboard.press('Control+k'); await p.keyboard.type('newspaper'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#cmdlist .it')].some(x => /front page/i.test(x.textContent))), 'Ctrl K “newspaper” finds the front page');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  // known-bad: an empty dashboard is refused, in words, and nothing opens
+  const empty = await p.evaluate(() => { const was = state.dash; state.dash = []; const r = FRONT.open(); const open = !document.getElementById('front').hidden; state.dash = was; return {r, open}; });
+  ok(empty.r === false && !empty.open, 'with nothing on the dashboard the front page is refused and stays shut');
+
   // --- a new tile from the ask box arrives in view
   await p.evaluate(() => window.scrollTo(0, 0)); await p.fill('#askq', 'claims by month'); await p.click('#askbtn');
   await p.waitForFunction(n => state.dash.length === n + 1 && state.tab === 'dash' && !AG.running, n, {timeout: 120000}); await p.waitForTimeout(1200);

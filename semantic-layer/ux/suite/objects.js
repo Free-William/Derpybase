@@ -21,7 +21,23 @@
     rows.forEach(function (r) { if (r[1] in rel) { (refsIn[r[2]] = refsIn[r[2]] || []).push([r[0], r[1]]); if (r[1] === 'in') (ins[r[2]] = ins[r[2]] || []).push(r[0]); } });
     function one(e, a) { var rs = by[e] || []; for (var i = 0; i < rs.length; i++) if (rs[i][1] === a) return rs[i][2]; return ''; }
     function all(e, a) { return (by[e] || []).filter(function (r) { return r[1] === a; }).map(function (r) { return r[2]; }); }
-    return { rows: rows, by: by, order: order, rel: rel, one: one, all: all,
+    /* named connections (Codex PR 404's follow, kept as rows): every rel: object names its backward reading in an
+       inverse row, so 'contains', 'read_by', 'sheets' are walked the same way as 'in', 'reads', 'of_dataset' */
+    var inv = base ? base.inv : {};
+    if (!base) order.forEach(function (e) { if (e.indexOf('rel:') === 0) { var n = one(e, 'inverse'); if (n) (inv[n] = inv[n] || []).push(e.slice(4)); } });
+    function follow(e, name) {
+      if (name in rel) return all(e, name);
+      var out = [];
+      (inv[name] || []).forEach(function (r) { (refsIn[e] || []).forEach(function (x) { if (x[1] === r && out.indexOf(x[0]) < 0) out.push(x[0]); }); });
+      return out;
+    }
+    function names(e) {   /* the connections this object has, forward and backward, with how many each */
+      var o = {};
+      (by[e] || []).forEach(function (r) { if (r[1] in rel) o[r[1]] = (o[r[1]] || 0) + 1; });
+      (refsIn[e] || []).forEach(function (x) { Object.keys(inv).forEach(function (n) { if (inv[n].indexOf(x[1]) >= 0) o[n] = (o[n] || 0) + 1; }); });
+      return o;
+    }
+    return { rows: rows, by: by, order: order, rel: rel, inv: inv, one: one, all: all, follow: follow, names: names,
       contents: function (e) { return ins[e] || []; }, refsIn: function (e) { return refsIn[e] || []; } };
   }
   var X = Index(SRC.rows);
@@ -122,12 +138,11 @@
   var SP = {}; X.order.forEach(function (e) { if (e.indexOf('spinoff:') === 0) SP[e.slice(8)] = Spinoff(e); });
 
   /* ---- behaviours come with the kind ---- */
-  var ON = null;
-  function onIndex() { if (ON) return ON; ON = {}; X.order.forEach(function (b) { if (b.indexOf('behavior:') === 0) X.all(b, 'on').forEach(function (k) { (ON[k] = ON[k] || []).push(b); }); }); return ON; }
-  /* every behaviour an object has, and where it comes from: its own kind (supplied) or a parent kind (inherited) */
+  /* every behaviour an object has, and where it comes from: its own kind (supplied) or a parent kind (inherited).
+     A kind's behaviours are its 'behaviors' connection (rel:on read backwards), so this is one follow per kind */
   function behaviors(e) {
-    var k = e.indexOf('kind:') === 0 ? e : kindOf(e), ks = [k].concat(ancestors(k)), on = onIndex(), out = [];
-    ks.forEach(function (kk, i) { (on[kk] || []).forEach(function (b) { out.push({ behavior: b, from: kk, origin: i ? 'inherited' : 'supplied' }); }); });
+    var k = e.indexOf('kind:') === 0 ? e : kindOf(e), ks = [k].concat(ancestors(k)), out = [];
+    ks.forEach(function (kk, i) { X.follow(kk, 'behaviors').forEach(function (b) { out.push({ behavior: b, from: kk, origin: i ? 'inherited' : 'supplied' }); }); });
     return out;
   }
   var HAS = {};   /* the behaviours a kind has, its own and its parents' (cached: kinds do not change while the page runs) */
@@ -192,7 +207,10 @@
   /* drawn when first read, so a table no code reads any more is never drawn */
   Object.keys(SP).forEach(function (n) { var v; Object.defineProperty(R, n, { configurable: true, enumerable: true, get: function () { DRAWN[n] = 1; return v || (v = SP[n].project(X)); }, set: function (x) { v = x; } }); });
 
-  window.SUITE_OBJ = { X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
+  /* one object you can keep walking: SUITE_OBJ.obj('dataset:world').follow('contains')[0].follow('read_by') */
+  function obj(e, I) { I = I || X; return { id: e, kind: kindOf(e), get: function (a) { return I.one(e, a); }, all: function (a) { return I.all(e, a); },
+    names: function () { return I.names(e); }, follow: function (n) { return I.follow(e, n).map(function (t) { return obj(t, I); }); } }; }
+  window.SUITE_OBJ = { obj: obj, follow: function (e, n, I) { return (I || X).follow(e, n); }, X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
     chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState,
     graph: graph, label: function (e) { return X.one(e, 'label') || X.one(e, 'text') || e.split(':').slice(1).join(':').split('/').pop(); },
     glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };

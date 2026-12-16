@@ -314,6 +314,11 @@ def gate(O, allow_dangling=('field:',)):
                 vs = O.all(e, a)
                 if len(vs) > 1:
                     bad.append('%s.%s has %d values but rel:%s allows one' % (e, a, len(vs), a))
+    for e in O.order:   # a backward name (inverse) is walked like a relationship, so it may not be one, or another attribute
+        if e.startswith('rel:'):
+            n = O.one(e, 'inverse')
+            if n and (n in O.rels or n in terms):
+                bad.append('%s.inverse %r is already a relationship or a dictionary entry: follow() could not tell them apart' % (e, n))
     for k in kinds:   # spec 2: refuse cycles before admission
         if k in O.ancestors(k):
             bad.append('%s: isa cycle %s' % (k, ' -> '.join([k] + O.ancestors(k))))

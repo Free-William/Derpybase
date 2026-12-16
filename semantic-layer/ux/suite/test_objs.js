@@ -156,6 +156,33 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(!perKind && rw.before.region.some(x => /^Groups:/.test(x)) && rw.before.region.some(x => /^Parameter:/.test(x)) && rw.before.top.some(x => /^Set:/.test(x)) && rw.before.country.some(x => /^Field:/.test(x)) && rw.moved.hier === 'income_band>country' && rw.moved.group && rw.moved.lov.includes('income_band'),
     'OBJS2-04 what uses a field and replace-everywhere walk every model object\'s relationship and formula columns (no per-kind loop): region is used by ' + rw.before.region.join(', ') + '; replacing it moves the hierarchy (' + rw.moved.hier + '), the group and the parameter\'s list too');
 
+  // OBJS3-01: every relationship names its backward reading as a row, and follow() agrees both ways on every row
+  await go('?ds=world&viz=bar');
+  const fw = await p.evaluate(() => { const X = SUITE_OBJ.X, rels = X.order.filter(e => e.startsWith('rel:')), noInv = rels.filter(e => !X.one(e, 'inverse'));
+    let pairs = 0, bad = [];
+    X.rows.forEach(r => { if (!(r[1] in X.rel) || !X.by[r[2]]) return; pairs++; const n = X.one('rel:' + r[1], 'inverse');
+      if (X.follow(r[0], r[1]).indexOf(r[2]) < 0 || X.follow(r[2], n).indexOf(r[0]) < 0) bad.push(r.slice(0, 3).join(' ')); });
+    const w = SUITE_OBJ.obj('dataset:world'), f = w.follow('contains').find(o => o.kind === 'kind:field' && o.follow('read_by').length);
+    return { rels: rels.length, noInv, pairs, bad: bad.slice(0, 3), nbad: bad.length, walk: f ? [w.id, f.id, f.follow('read_by')[0].id] : null }; });
+  ok(fw.noInv.length === 0 && fw.nbad === 0 && fw.pairs > 500 && fw.walk,
+    'OBJS3-01 all ' + fw.rels + ' relationships have a backward name as a row, and follow() agrees both ways on ' + fw.pairs + ' connections; a walk: ' + (fw.walk || []).join(' → ') + (fw.nbad ? '; disagree: ' + fw.bad.join(' | ') : ''));
+
+  // OBJS3-02: the engine reads through follow(): a dataset's fields are what it contains, a kind's behaviours are its 'behaviors'
+  const en = await p.evaluate(() => { const R = SUITE.R, O = SUITE_OBJ, dss = [...new Set(R.fields.map(f => f.dataset))];
+    const same = dss.every(d => SUITE.fieldsOf(d).map(f => f.field).join() === R.fields.filter(f => f.dataset === d).map(f => f.field).join());
+    return { same, n: dss.length, beh: O.behaviors('kind:mark').length, direct: O.X.follow('kind:mark', 'behaviors').length }; });
+  ok(en.same && en.beh > en.direct && en.direct > 0 && /follow\('dataset:'/.test(SRC('suite.js')) && /follow\(kk, 'behaviors'\)/.test(SRC('objects.js')),
+    'OBJS3-02 fields of all ' + en.n + ' datasets come from follow(contains), and a mark\'s ' + en.beh + ' behaviours from follow(behaviors) up its kind chain (' + en.direct + ' its own)');
+
+  // OBJS3-03: the objects view lists every connection by name, both ways; opening one walks to its objects, and the trail leads back
+  const ow = await p.evaluate(async () => { const v = SUITE_OBJVIEW.open('dataset:world'), d = document.querySelector('#objdlg .odetail');
+    const names = [...d.querySelectorAll('.oconnb')].map(b => b.dataset.conn); const b = d.querySelector('.oconnb[data-conn="contains"]'); b.click();
+    const first = d.querySelector('.oconnlist a'); const t = first && first.title; first && first.click();
+    const trail = [...document.querySelectorAll('#objdlg .otrail a')].map(a => a.title); const back = document.querySelector('#objdlg .otrail a:not(.here)'); back && back.click();
+    const at = document.querySelector('#objdlg .odetail').dataset.e; v.close(); return { names, t, trail, at, tip: b.title }; });
+  ok(ow.names.includes('contains') && ow.t && ow.trail.join() === "dataset:world," + ow.t && ow.at === "dataset:world" && /read backwards/.test(ow.tip),
+    'OBJS3-03 the objects view shows ' + ow.names.length + ' named connections of a dataset (' + ow.names.join(', ') + '); opening contains walks to ' + ow.t + ' and the trail walks back');
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

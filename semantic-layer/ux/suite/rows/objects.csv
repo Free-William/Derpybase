@@ -175,55 +175,77 @@ kind:state,about,"Any other part of the page's state, kept as rows so it can be 
 rel:isa,meaning,a parent kind: this kind has every behaviour of the parent (spec 2: standing rules and scoped overrides; declared to allow several parents),
 rel:isa,many,1,
 rel:isa,target,kind,
+rel:isa,inverse,subkinds,
 rel:in,meaning,"the object this one sits inside (containment: a field in a dataset, a group in a Groups field, a sheet on a dashboard). One container, never a loop",
 rel:in,target,*,
+rel:in,inverse,contains,
 rel:on,meaning,a kind that has this behaviour,
 rel:on,many,1,
 rel:on,target,kind,
+rel:on,inverse,behaviors,
 rel:reads,meaning,a field this one is made from or picks from,
 rel:reads,many,1,
 rel:reads,target,field,
+rel:reads,inverse,read_by,
 rel:level,meaning,"a level of a hierarchy, in order from the top",
 rel:level,many,1,
 rel:level,target,field,
+rel:level,inverse,hierarchies,
 rel:by,meaning,the measure a top-N set ranks by,
 rel:by,target,field,
+rel:by,inverse,ranks,
 rel:lov,meaning,the field a list parameter takes its values from,
 rel:lov,target,field,
+rel:lov,inverse,lists,
 rel:detail_of,meaning,the field this one is a detail of (it has one value per value of that field),
 rel:detail_of,target,field,
+rel:detail_of,inverse,details,
 rel:tables,meaning,a table of this source,
 rel:tables,many,1,
 rel:tables,target,dataset,
+rel:tables,inverse,sources,
 rel:left,meaning,one table of a relationship,
 rel:left,target,dataset,
+rel:left,inverse,relations,
 rel:right,meaning,the other table of a relationship,
 rel:right,target,dataset,
+rel:right,inverse,relations,
 rel:uses,meaning,a relationship this context picks,
 rel:uses,many,1,
 rel:uses,target,relation,
+rel:uses,inverse,contexts,
 rel:applies_to,meaning,the table a row rule filters,
 rel:applies_to,target,dataset,
+rel:applies_to,inverse,row_rules,
 rel:hides,meaning,a field this role may not see,
 rel:hides,many,1,
 rel:hides,target,field,
+rel:hides,inverse,hidden_from,
 rel:signs_in_as,meaning,the security role a person signs in as,
 rel:signs_in_as,target,role,
+rel:signs_in_as,inverse,people,
 rel:runs,meaning,"the behaviour this button, key, quick filter or table calculation runs",
 rel:runs,target,behavior,
+rel:runs,inverse,run_by,
 rel:through,meaning,the spin-off a recipe reads its file through,
 rel:through,target,spinoff,
+rel:through,inverse,recipes,
 rel:shows,meaning,the dataset a demo opens,
 rel:shows,target,dataset,
+rel:shows,inverse,demos,
 rel:shows_view,meaning,the view type a demo opens,
 rel:shows_view,target,viz,
+rel:shows_view,inverse,demos,
 rel:uses_field,meaning,a field a sheet has on one of its shelves,
 rel:uses_field,many,1,
 rel:uses_field,target,field,
+rel:uses_field,inverse,sheets,
 rel:of_dataset,meaning,the dataset a sheet draws,
 rel:of_dataset,target,dataset,
+rel:of_dataset,inverse,sheets,
 rel:of_viz,meaning,the view type a sheet draws,
 rel:of_viz,target,viz,
+rel:of_viz,inverse,sheets,
 spinoff:datasets,id,dataset:{id},
 spinoff:datasets,columns,id|title=label|blurb|grain|kind=provenance|holds|licence|credit|source_url|best_for|file|n,
 spinoff:fields,id,field:{dataset}/{field},
@@ -4132,6 +4154,8 @@ term:many,type,code,inferred
 term:many,allowed,1,inferred
 term:target,meaning,the kind a relationship points at (* for any field-like object),inferred
 term:target,type,text,inferred
+term:inverse,meaning,"the name of a relationship read backwards, from its target: a dataset contains fields, a field is read_by calculations. follow() walks either name; two relationships may share one backward name (left and right are both relations)",inferred
+term:inverse,type,text,inferred
 term:meaning,meaning,what an attribute or relationship kind means,inferred
 term:meaning,type,text,inferred
 term:id,meaning,a spin-off's id template: how an object's id is made from a wide row,inferred
@@ -4258,7 +4282,7 @@ term:cardinality,type,text,inferred
 term:row_filter,meaning,the formula a row must pass for this role in this table (was the column rule in security.csv),inferred
 term:row_filter,type,text,inferred
 term:row_filter,names_fields,formula,
-term:names_fields,meaning,"formula: it names fields as [Field]; list: it is names joined by & | or -. Either way 'what uses this field?' and 'replace it everywhere' read it the way they read a relationship",inferred
+term:names_fields,meaning,formula: it names fields as [Field]; list: it is names joined by & | or -. Either way 'what uses this field?' and 'replace it everywhere' read it the way they read a relationship,inferred
 term:names_fields,type,text,inferred
 term:attrs,meaning,"a person's attributes that rules read with USER(), name=value",inferred
 term:attrs,type,text,inferred
@@ -4361,6 +4385,7 @@ term:numbers,type,text,inferred
 rel:mentions,meaning,"a field a formula mentions, found by reading the formula (origin inferred, so it stays proposed until someone approves it)",
 rel:mentions,many,1,
 rel:mentions,target,field,
+rel:mentions,inverse,mentioned_by,
 term:edited,meaning,"1 on an object a person set in this browser (their own rows, kept under the spin-off they edited it through)",inferred
 term:edited,type,code,inferred
 term:edited,allowed,1,inferred

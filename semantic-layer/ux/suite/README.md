@@ -188,3 +188,9 @@ and fitting view is also drawn in both looks with no page errors.
 - Judged round: Antigravity on DERPY and Codex on DERPY and BEAST judged eb0c88f hands-on; their findings are the `JD-` checks.
 - Contexts as rows (`rows/contexts.csv`): from Antigravity on DERPY, PR 399. Reading only a file's header before a query runs
   (`qfile.js`) and the per-section top N whose totals keep the hidden rows (crosstab): from Codex on BEAST, PR 398.
+
+## Round 6 (real Chrome + PowerPoint)
+
+Checks `R6-01` to `R6-04` are in `test_r6.js` (also `node test_r6.js` alone). Labels, average/median lines, bands, trend, smooth and clusters are part of each sheet
+(`st.ext.ov`, stored in the sheet as `ov`) and drawn by one `paintOv` for the view, tiles, Present, the whole-dashboard image and the PowerPoint slides. Crosstab
+options (`xt`) are per sheet too. Exports draw with `big` text (18 px) and measure text (`SUITE.kit.clip`, `wrap`, `fitRow`, `spreadY`) so labels do not overlap.

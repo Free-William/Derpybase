@@ -1,0 +1,28 @@
+# Keeps the public sandbox Space (space.csv: space_id) in step with master, so nobody has to push it by hand.
+# Needs one repo secret, HF_SPACE_TOKEN: a Hugging Face fine-grained token with write access to that Space only.
+# Without the secret the job says so and stops green.
+name: space-deploy
+on:
+  push:
+    branches: [master]
+    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", "semantic-layer/ux/studio.html", ".github/workflows/space-deploy.yml"]
+  workflow_dispatch:
+concurrency: space-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_SPACE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: checks first
+        run: python -m unittest modules/sandbox-mcp/test_serve.py modules/sandbox-mcp/space/test_gateway.py
+      - name: push to the Space
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "No HF_SPACE_TOKEN secret yet: skipping the Space push."; exit 0; fi
+          pip install -q huggingface_hub
+          SPACE=$(python -c "import csv; print({r['key']: r['value'] for r in csv.DictReader(open('modules/sandbox-mcp/space/space.csv'))}['space_id'])")
+          python modules/sandbox-mcp/space/push.py "$SPACE"

@@ -36,4 +36,11 @@ Every setting is a row in [`space.csv`](space.csv). Nothing a visitor types is k
 3. Wait for the build (the first start downloads the 1.8 GB model), then open
    `https://huggingface.co/spaces/<your-hf-name>/derpybase-sandbox`.
 
+## Keep it in step with master (once)
+
+`.github/workflows/space-deploy.yml` pushes the Space on every merge to master that changes what it ships. It needs one
+repo secret: on huggingface.co/settings/tokens make a **fine-grained** token with **write** access to this Space only,
+then add it on GitHub under the repo's Settings, Secrets and variables, Actions, as `HF_SPACE_TOKEN`. Without it the
+workflow skips the push and stays green.
+
 `push.py` uploads only the paths the Dockerfile copies. Box agents can run steps 2 and 3 with a write token that Will creates for that one Space.

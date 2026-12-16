@@ -42,3 +42,5 @@ games/rain jars,small jar,number,3,invented for the scenarios test
 games/rain jars,rain wanted,number,4,invented for the scenarios test
 music/groovy,sent to room,list,chords|lead,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send to the room"
 music/groovy,room amount,text,0.3,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send 0.3"
+door,photo endings,list,jpg|jpeg|png|heic,modules/door/rows/sort_rules.csv order 1 (pictures)
+door,paper endings,list,pdf|docx|txt|md,modules/door/rows/sort_rules.csv order 2 (documents)

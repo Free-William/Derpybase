@@ -5388,6 +5388,50 @@ body.feel-calm #tiles .tile.pr-arrive{outline:3px solid var(--accent,#4b3fd1);ou
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* The front page (present/front.js): the dashboard as a newspaper. Always on paper, like the exports, so it prints */
+#front{position:fixed;inset:0;z-index:9000;overflow:auto;background:#e9e6df;color:#1f1f2e}
+#front[hidden]{display:none}
+#front.fr-in .fr-page{animation:fr-drop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes fr-drop{from{transform:translateY(14px) rotate(-.4deg);opacity:0}to{transform:none;opacity:1}}
+.fr-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;padding:10px 18px;background:rgba(233,230,223,.94);z-index:1}
+.fr-bar button{font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid #b9b4a8;background:#fff;color:#1f1f2e;cursor:pointer}
+.fr-bar button:hover,.fr-bar button:focus-visible{border-color:#4b3fd1;outline:2px solid #4b3fd1;outline-offset:1px}
+.fr-page{max-width:1240px;margin:8px auto 40px;padding:28px 30px 20px;background:#fffdf8;box-shadow:0 2px 14px rgba(0,0,0,.14);font-family:Georgia,"Times New Roman",serif}
+.fr-page:focus{outline:none}
+.fr-mast{text-align:center;border-bottom:4px double #1f1f2e;margin-bottom:18px;padding-bottom:6px}
+.fr-edition{display:flex;justify-content:space-between;font:12px system-ui,sans-serif;color:#55556a;border-bottom:1px solid #1f1f2e;padding-bottom:4px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.fr-name{font:900 clamp(34px,6vw,64px)/1 Georgia,"Times New Roman",serif;margin:6px 0 4px;letter-spacing:-.01em}
+.fr-motto{font-style:italic;margin:0 0 4px;color:#55556a}
+.fr-story{min-width:0}
+.fr-kicker{font:700 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#4b3fd1;margin:0 0 4px}
+.fr-head{margin:0 0 6px;line-height:1.08}
+.fr-head button{all:unset;cursor:pointer;font:inherit;color:inherit}
+.fr-head button:hover{text-decoration:underline}
+.fr-head button:focus-visible{outline:2px solid #4b3fd1;outline-offset:2px}
+.fr-lead .fr-head{font-size:clamp(26px,3.6vw,42px);font-weight:800}
+.fr-cols .fr-head{font-size:21px;font-weight:700}
+.fr-deck{margin:0 0 8px;font-size:15px;line-height:1.4}
+.fr-lead{display:grid;grid-template-columns:minmax(0,.38fr) minmax(0,.62fr);grid-template-areas:"k c" "h c" "d c" "f c";column-gap:24px;border-bottom:2px solid #1f1f2e;padding-bottom:16px;margin-bottom:16px}
+.fr-lead .fr-kicker{grid-area:k}.fr-lead .fr-head{grid-area:h}.fr-lead .fr-deck{grid-area:d;font-size:17px}.fr-lead .fr-chart{grid-area:c}.fr-lead .fr-foot{grid-area:f;align-self:end}
+.fr-cols{display:grid;grid-template-columns:repeat(var(--fr-cols,3),minmax(0,1fr));gap:0 28px}
+.fr-cols .fr-story{padding:0 0 14px}
+.fr-cols .fr-story+.fr-story{border-left:1px solid #c9c4b8;padding-left:28px;margin-left:-28px}
+.fr-chart{overflow:hidden;max-height:340px}
+.fr-chart svg{max-width:100%;height:auto}
+.fr-table{font:12px system-ui,sans-serif;max-height:220px}
+.fr-foot{font:11px system-ui,sans-serif;color:#55556a;margin:6px 0 0}
+.fr-end{border-top:1px solid #1f1f2e;margin-top:10px;padding-top:6px;text-align:center;font:11px system-ui,sans-serif;color:#55556a}
+@media (max-width:760px){.fr-lead{grid-template-columns:1fr;grid-template-areas:"k" "h" "d" "c" "f"}.fr-cols{grid-template-columns:1fr}.fr-cols .fr-story+.fr-story{border-left:0;padding-left:0;margin-left:0;border-top:1px solid #c9c4b8;padding-top:12px}}
+@media (prefers-reduced-motion:reduce){#front.fr-in .fr-page{animation:none}}
+@media print{
+  body.fr-printing>*:not(#front){display:none !important}
+  body.fr-printing #front{position:static;overflow:visible;background:#fff}
+  body.fr-printing .fr-bar{display:none}
+  body.fr-printing .fr-page{box-shadow:none;margin:0;padding:0;max-width:none}
+  body.fr-printing .fr-chart{max-height:62mm}
+  body.fr-printing .fr-lead .fr-chart{max-height:80mm}
+}
+
 </style>
 </head>
 <body>
@@ -32600,7 +32644,7 @@ const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, cfg, save,
 hook(); ui();
 })();
 </script>
-<script>window.PRESENT_ROWS={"modes": [{"mode": "present", "label": "Present", "start": "▶ Present on the dashboard head; P on the dashboard; Ctrl K “present”", "auto_ms": "0", "scope": "all", "keys": "P", "what": "One tile at a time, full screen, with its title and its sentence. Arrows move; Esc comes back to the dashboard where you left it.", "zoom": "1.3"}, {"mode": "story", "label": "Play as a story", "start": "Ctrl K “story”; A inside Present", "auto_ms": "8000", "scope": "all", "keys": "A", "what": "Present that moves on by itself, with a progress line under the slide. For a class, a lobby screen or a kiosk. Any key or click takes the wheel back.", "zoom": "1.3"}, {"mode": "spotlight", "label": "Make it big", "start": "⛶ on a tile; double-click a tile's title; Ctrl K “big”", "auto_ms": "0", "scope": "one", "keys": "", "what": "One chart as big as the screen allows, for a projector or a screen share. Esc comes back. Arrows still reach the other tiles.", "zoom": "1.15"}, {"mode": "print", "label": "Print", "start": "Ctrl P on the dashboard; Print in Export; Ctrl K “print”", "auto_ms": "0", "scope": "all", "keys": "", "what": "One tile per landscape page, title and sentence above the chart, drawn as vectors so it stays sharp on paper and in Save as PDF.", "zoom": "1.4"}], "exports": [{"id": "pptx", "label": "Slides (PowerPoint)", "ext": ".pptx", "builder": "pptx", "what": "One slide per tile: the chart as a picture, its title, sentence and footer as editable text.", "tableau": "File > Export As PowerPoint (each sheet a picture)", "powerbi": "File > Export > PowerPoint (each page a picture)", "above": "Title, sentence and footer stay editable text; every slide names its cutoff and filters, and the picture carries the chart's description as alt text"}, {"id": "pdf", "label": "PDF", "ext": ".pdf", "builder": "pdf", "what": "One landscape page per tile, the same slides as the PowerPoint.", "tableau": "File > Print to PDF", "powerbi": "File > Export > PDF", "above": "Same sequence as the slides and Present, so what you rehearsed is what you send"}, {"id": "png", "label": "Images (one per tile)", "ext": ".zip", "builder": "pngzip", "what": "A PNG of every slide at 1920 by 1080, in one zip.", "tableau": "Dashboard > Export Image (the whole dashboard)", "powerbi": "Copy visual as image (one visual at a time)", "above": "Every tile at slide size in one step, each with its title, sentence and footer burned in"}, {"id": "slide", "label": "This slide as an image", "ext": ".png", "builder": "png", "what": "The slide on screen as one PNG.", "tableau": "Worksheet > Export > Image", "powerbi": "Copy visual as image", "above": "Comes with its sentence and footer, so a pasted picture still says what it shows and as of when"}, {"id": "copy", "label": "Copy this slide", "ext": "", "builder": "copy", "what": "The slide on screen, copied as a picture to paste into a deck, chat or email.", "tableau": "Worksheet > Copy > Image", "powerbi": "Copy visual as image", "above": "Falls back to a download when the browser won't let a page write pictures to the clipboard, and says so"}, {"id": "print", "label": "Print", "ext": "", "builder": "print", "what": "One tile per landscape page, as vectors (Save as PDF works from here too).", "tableau": "File > Print", "powerbi": "File > Print (service)", "above": "Ctrl P on the dashboard prints the slides rather than the screen"}], "keys": [{"key": "ArrowRight", "action": "next", "label": "Next tile"}, {"key": "ArrowDown", "action": "next", "label": ""}, {"key": "PageDown", "action": "next", "label": ""}, {"key": " ", "action": "next", "label": ""}, {"key": "Enter", "action": "next", "label": ""}, {"key": "ArrowLeft", "action": "prev", "label": "Previous tile"}, {"key": "ArrowUp", "action": "prev", "label": ""}, {"key": "PageUp", "action": "prev", "label": ""}, {"key": "Backspace", "action": "prev", "label": ""}, {"key": "Home", "action": "first", "label": "First tile"}, {"key": "End", "action": "last", "label": "Last tile"}, {"key": "a", "action": "auto", "label": "Play or pause the story"}, {"key": "f", "action": "full", "label": "Full screen on or off"}, {"key": "b", "action": "blank", "label": "Blank the screen (press again to come back)"}, {"key": "e", "action": "export", "label": "Export menu"}, {"key": "?", "action": "help", "label": "These keys"}, {"key": "Escape", "action": "exit", "label": "Back to the dashboard"}], "slide": [{"region": "title", "x": "96", "y": "64", "w": "1728", "h": "84", "size": "60", "min": "40", "weight": "700", "tone": "ink", "align": "left", "lines": "1", "what": "The tile's title", "zoom": ""}, {"region": "sentence", "x": "96", "y": "160", "w": "1728", "h": "104", "size": "36", "min": "28", "weight": "400", "tone": "ink", "align": "left", "lines": "2", "what": "The takeaway, computed from the tile's own rows (never written by a model)", "zoom": ""}, {"region": "chart", "x": "96", "y": "290", "w": "1728", "h": "680", "size": "", "min": "", "weight": "", "tone": "", "align": "", "lines": "", "what": "The chart as the engine draws it at this size", "zoom": "1.5"}, {"region": "footer", "x": "96", "y": "1000", "w": "1440", "h": "36", "size": "22", "min": "18", "weight": "400", "tone": "muted", "align": "left", "lines": "1", "what": "Cutoff, filters, held chains and the source line", "zoom": ""}, {"region": "count", "x": "1560", "y": "1000", "w": "264", "h": "36", "size": "22", "min": "18", "weight": "600", "tone": "muted", "align": "right", "lines": "1", "what": "Tile n of N", "zoom": ""}], "tones": [{"tone": "ink", "hex": "#1f1f2e", "what": "Text on the slide (15:1 on paper)"}, {"tone": "muted", "hex": "#55556a", "what": "Footer text (7:1 on paper)"}, {"tone": "paper", "hex": "#ffffff", "what": "The exported slide's background: exports are always light, so they print and paste into any deck"}, {"tone": "accent", "hex": "#4b3fd1", "what": "The progress line and the rule under the title"}], "actions": [{"k": "Present", "t": "Present the dashboard", "d": "One tile at a time, full screen, with its sentence (P)", "w": "slides slideshow fullscreen full screen show meeting board", "run": "present", "per": ""}, {"k": "Present", "t": "Play the dashboard as a story", "d": "Moves on by itself every 8 seconds, for a class or a lobby screen", "w": "story auto advance autoplay kiosk class teach slideshow", "run": "story", "per": ""}, {"k": "Present", "t": "Make it big: {title}", "d": "This chart as big as the screen allows, for a projector (Esc comes back)", "w": "big large projector enlarge zoom focus fullscreen full screen", "run": "spotlight", "per": "tile"}, {"k": "Export", "t": "Export slides (PowerPoint)", "d": "One slide per tile; title and sentence stay editable", "w": "pptx powerpoint slides deck ppt keynote google slides download save", "run": "export:pptx", "per": ""}, {"k": "Export", "t": "Export PDF", "d": "One landscape page per tile, same slides", "w": "pdf download save document", "run": "export:pdf", "per": ""}, {"k": "Export", "t": "Export images (PNG)", "d": "Every tile as a 1920 by 1080 picture, in one zip", "w": "png image images picture pictures jpg screenshot download save", "run": "export:png", "per": ""}, {"k": "Export", "t": "Print the dashboard", "d": "One tile per landscape page (Ctrl P works too)", "w": "print paper printer save as pdf", "run": "export:print", "per": ""}, {"k": "Do", "t": "Replay how this was built: {title}", "d": "Watch the AI build the tile, step by step", "w": "replay rewatch steps how built", "run": "replay", "per": "tile"}]};
+<script>window.PRESENT_ROWS={"modes": [{"mode": "present", "label": "Present", "start": "▶ Present on the dashboard head; P on the dashboard; Ctrl K “present”", "auto_ms": "0", "scope": "all", "keys": "P", "what": "One tile at a time, full screen, with its title and its sentence. Arrows move; Esc comes back to the dashboard where you left it.", "zoom": "1.3"}, {"mode": "story", "label": "Play as a story", "start": "Ctrl K “story”; A inside Present", "auto_ms": "8000", "scope": "all", "keys": "A", "what": "Present that moves on by itself, with a progress line under the slide. For a class, a lobby screen or a kiosk. Any key or click takes the wheel back.", "zoom": "1.3"}, {"mode": "spotlight", "label": "Make it big", "start": "⛶ on a tile; double-click a tile's title; Ctrl K “big”", "auto_ms": "0", "scope": "one", "keys": "", "what": "One chart as big as the screen allows, for a projector or a screen share. Esc comes back. Arrows still reach the other tiles.", "zoom": "1.15"}, {"mode": "print", "label": "Print", "start": "Ctrl P on the dashboard; Print in Export; Ctrl K “print”", "auto_ms": "0", "scope": "all", "keys": "", "what": "One tile per landscape page, title and sentence above the chart, drawn as vectors so it stays sharp on paper and in Save as PDF.", "zoom": "1.4"}], "exports": [{"id": "pptx", "label": "Slides (PowerPoint)", "ext": ".pptx", "builder": "pptx", "what": "One slide per tile: the chart as a picture, its title, sentence and footer as editable text.", "tableau": "File > Export As PowerPoint (each sheet a picture)", "powerbi": "File > Export > PowerPoint (each page a picture)", "above": "Title, sentence and footer stay editable text; every slide names its cutoff and filters, and the picture carries the chart's description as alt text"}, {"id": "pdf", "label": "PDF", "ext": ".pdf", "builder": "pdf", "what": "One landscape page per tile, the same slides as the PowerPoint.", "tableau": "File > Print to PDF", "powerbi": "File > Export > PDF", "above": "Same sequence as the slides and Present, so what you rehearsed is what you send"}, {"id": "png", "label": "Images (one per tile)", "ext": ".zip", "builder": "pngzip", "what": "A PNG of every slide at 1920 by 1080, in one zip.", "tableau": "Dashboard > Export Image (the whole dashboard)", "powerbi": "Copy visual as image (one visual at a time)", "above": "Every tile at slide size in one step, each with its title, sentence and footer burned in"}, {"id": "slide", "label": "This slide as an image", "ext": ".png", "builder": "png", "what": "The slide on screen as one PNG.", "tableau": "Worksheet > Export > Image", "powerbi": "Copy visual as image", "above": "Comes with its sentence and footer, so a pasted picture still says what it shows and as of when"}, {"id": "copy", "label": "Copy this slide", "ext": "", "builder": "copy", "what": "The slide on screen, copied as a picture to paste into a deck, chat or email.", "tableau": "Worksheet > Copy > Image", "powerbi": "Copy visual as image", "above": "Falls back to a download when the browser won't let a page write pictures to the clipboard, and says so"}, {"id": "print", "label": "Print", "ext": "", "builder": "print", "what": "One tile per landscape page, as vectors (Save as PDF works from here too).", "tableau": "File > Print", "powerbi": "File > Print (service)", "above": "Ctrl P on the dashboard prints the slides rather than the screen"}], "keys": [{"key": "ArrowRight", "action": "next", "label": "Next tile"}, {"key": "ArrowDown", "action": "next", "label": ""}, {"key": "PageDown", "action": "next", "label": ""}, {"key": " ", "action": "next", "label": ""}, {"key": "Enter", "action": "next", "label": ""}, {"key": "ArrowLeft", "action": "prev", "label": "Previous tile"}, {"key": "ArrowUp", "action": "prev", "label": ""}, {"key": "PageUp", "action": "prev", "label": ""}, {"key": "Backspace", "action": "prev", "label": ""}, {"key": "Home", "action": "first", "label": "First tile"}, {"key": "End", "action": "last", "label": "Last tile"}, {"key": "a", "action": "auto", "label": "Play or pause the story"}, {"key": "f", "action": "full", "label": "Full screen on or off"}, {"key": "b", "action": "blank", "label": "Blank the screen (press again to come back)"}, {"key": "e", "action": "export", "label": "Export menu"}, {"key": "?", "action": "help", "label": "These keys"}, {"key": "Escape", "action": "exit", "label": "Back to the dashboard"}], "slide": [{"region": "title", "x": "96", "y": "64", "w": "1728", "h": "84", "size": "60", "min": "40", "weight": "700", "tone": "ink", "align": "left", "lines": "1", "what": "The tile's title", "zoom": ""}, {"region": "sentence", "x": "96", "y": "160", "w": "1728", "h": "104", "size": "36", "min": "28", "weight": "400", "tone": "ink", "align": "left", "lines": "2", "what": "The takeaway, computed from the tile's own rows (never written by a model)", "zoom": ""}, {"region": "chart", "x": "96", "y": "290", "w": "1728", "h": "680", "size": "", "min": "", "weight": "", "tone": "", "align": "", "lines": "", "what": "The chart as the engine draws it at this size", "zoom": "1.5"}, {"region": "footer", "x": "96", "y": "1000", "w": "1440", "h": "36", "size": "22", "min": "18", "weight": "400", "tone": "muted", "align": "left", "lines": "1", "what": "Cutoff, filters, held chains and the source line", "zoom": ""}, {"region": "count", "x": "1560", "y": "1000", "w": "264", "h": "36", "size": "22", "min": "18", "weight": "600", "tone": "muted", "align": "right", "lines": "1", "what": "Tile n of N", "zoom": ""}], "tones": [{"tone": "ink", "hex": "#1f1f2e", "what": "Text on the slide (15:1 on paper)"}, {"tone": "muted", "hex": "#55556a", "what": "Footer text (7:1 on paper)"}, {"tone": "paper", "hex": "#ffffff", "what": "The exported slide's background: exports are always light, so they print and paste into any deck"}, {"tone": "accent", "hex": "#4b3fd1", "what": "The progress line and the rule under the title"}], "actions": [{"k": "Present", "t": "Present the dashboard", "d": "One tile at a time, full screen, with its sentence (P)", "w": "slides slideshow fullscreen full screen show meeting board", "run": "present", "per": ""}, {"k": "Present", "t": "Show the dashboard as a front page", "d": "A newspaper front page: a headline per tile, the first as the lead story; prints on one page", "w": "front page newspaper paper gazette headline headlines print one page news", "run": "front", "per": ""}, {"k": "Present", "t": "Play the dashboard as a story", "d": "Moves on by itself every 8 seconds, for a class or a lobby screen", "w": "story auto advance autoplay kiosk class teach slideshow", "run": "story", "per": ""}, {"k": "Present", "t": "Make it big: {title}", "d": "This chart as big as the screen allows, for a projector (Esc comes back)", "w": "big large projector enlarge zoom focus fullscreen full screen", "run": "spotlight", "per": "tile"}, {"k": "Export", "t": "Export slides (PowerPoint)", "d": "One slide per tile; title and sentence stay editable", "w": "pptx powerpoint slides deck ppt keynote google slides download save", "run": "export:pptx", "per": ""}, {"k": "Export", "t": "Export PDF", "d": "One landscape page per tile, same slides", "w": "pdf download save document", "run": "export:pdf", "per": ""}, {"k": "Export", "t": "Export images (PNG)", "d": "Every tile as a 1920 by 1080 picture, in one zip", "w": "png image images picture pictures jpg screenshot download save", "run": "export:png", "per": ""}, {"k": "Export", "t": "Print the dashboard", "d": "One tile per landscape page (Ctrl P works too)", "w": "print paper printer save as pdf", "run": "export:print", "per": ""}, {"k": "Do", "t": "Replay how this was built: {title}", "d": "Watch the AI build the tile, step by step", "w": "replay rewatch steps how built", "run": "replay", "per": "tile"}], "headlines": [{"kind": "compare", "template": "{hi} leads on {n}", "when": "Two or more categories, the top less than twice the lowest"}, {"kind": "compare_big", "template": "{hi} at {x}× {lo} on {n}", "when": "The top is between twice and twenty times the lowest (past that a ratio says more about the lowest than the top)"}, {"kind": "top_of", "template": "{hi} tops {count} on {n}", "when": "Two or more dimensions together: the top combination, out of how many"}, {"kind": "single", "template": "{hi}: {n} at {v}", "when": "One category"}, {"kind": "trend_up", "template": "{n} up {pct}% since {first}", "when": "A trend that rose by 2% or more, first month to last"}, {"kind": "trend_down", "template": "{n} down {pct}% since {first}", "when": "A trend that fell by 2% or more, first month to last"}, {"kind": "trend_flat", "template": "{n} steady since {first}", "when": "A trend that moved less than 2%, first month to last"}, {"kind": "one", "template": "{n}: {v}", "when": "A single number"}, {"kind": "none", "template": "No result yet for {n}", "when": "Nothing eligible with these filters"}], "front": [{"key": "masthead", "value": "The Studio Gazette", "says": "The paper's name across the top"}, {"key": "motto", "value": "Every number from its own rows, with when it was true", "says": "The line under the name"}, {"key": "lead", "value": "first", "says": "Which tile is the lead story: first is the dashboard's own order (move a tile to the front to change it)"}, {"key": "columns", "value": "3", "says": "How many columns the other stories share below the lead"}, {"key": "deck", "value": "sentence", "says": "Under each headline: the slide's sentence, so the headline's claim is spelled out with its numbers"}, {"key": "kicker", "value": "title", "says": "Above each headline, small: the tile's own title"}, {"key": "footer", "value": "Invented data · DERPYBase Studio", "says": "The last line of the page"}]};
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 // Present and export: the dashboard off the screen. Everything it can do is a row in present/*.csv (window.PRESENT_ROWS):
@@ -32660,6 +32704,30 @@ hook(); ui();
     const more = s.length > 2 ? ` (${s.length} ${Q.dims.length > 1 ? 'combinations' : 'in all'}${zeros && lo !== s[s.length - 1] ? `, ${zeros} at zero` : ''})` : '';
     return `${compare(n, hi, lo, F)}${more}.${held}`;
   }
+  // a headline: the same reading as the sentence, said short, from present/headlines.csv (templates, never a model)
+  const HL = Object.fromEntries((R.headlines || []).map(r => [r.kind, r.template]));
+  const fillHL = (k, o) => (HL[k] || '').replace(/\{(\w+)\}/g, (_, x) => o[x] != null ? o[x] : '');
+  function headline(Q){
+    const m = Q.meas[0]; if (!m) return '';
+    const n = nm(m).replace(/\s*\([^)]*\)/g, '').trim() || nm(m), F = v => fmt(m, v);   // a headline drops the measure's bracketed gloss; the sentence keeps it
+    const rows = Q.rows.map(r => ({kv: r.kv.map((v, i) => show(Q.dims[i], v)), v: val(Q, m, r.k)})).filter(r => r.v != null && isFinite(r.v));
+    if (!rows.length) return fillHL('none', {n});
+    if (!Q.dims.length){ const t = totalOf(Q, m); return fillHL('one', {n, v: F(t != null ? t : rows[0].v)}); }
+    rows.forEach(r => { r.lab = r.kv.filter(x => x != null && x !== '').join(' · '); });
+    const ti = Q.dims.findIndex(d => TIME.has(d)), big = (hi, lo) => { const x = lo.v > 0 ? hi.v / lo.v : null; return x && isFinite(x) && x >= 2 && x < 20 ? (x >= 10 ? String(Math.round(x)) : x.toFixed(1)) : ''; };
+    if (ti >= 0 && Q.dims.length === 1 && rows.length > 1){
+      const s = rows.slice().sort((a, b) => String(a.kv[ti]).localeCompare(String(b.kv[ti]))), a = s[0], b = s[s.length - 1], ch = a.v ? (b.v - a.v) / Math.abs(a.v) : null;
+      const pct = ch != null && isFinite(ch) ? Math.abs(Math.round(ch * 100)) : 0;
+      return fillHL(pct < 2 ? 'trend_flat' : ch > 0 ? 'trend_up' : 'trend_down', {n, pct, first: a.lab, last: b.lab});
+    }
+    let s;
+    if (ti >= 0 && Q.dims.length === 2){ const ci = 1 - ti, g = {}; rows.forEach(r => { (g[r.kv[ci]] = g[r.kv[ci]] || []).push(r.v); }); s = Object.entries(g).map(([k, v]) => ({lab: k, v: median(v)})).sort((a, b) => b.v - a.v); }
+    else s = rows.slice().sort((a, b) => b.v - a.v);
+    if (s.length === 1) return fillHL('single', {hi: s[0].lab, n, v: F(s[0].v)});
+    const pos = s.filter(r => r.v > 0), hi = s[0], lo = pos.length > 1 ? pos[pos.length - 1] : s[s.length - 1], x = big(hi, lo);
+    if (Q.dims.length > 1 && ti < 0) return fillHL('top_of', {hi: hi.lab, n, count: s.length});
+    return fillHL(x ? 'compare_big' : 'compare', {hi: hi.lab, lo: lo.lab, n, x});
+  }
   function footerOf(t, Q){
     const parts = [t.cutoff];
     const sl = (state.slicers || []).filter(x => x && (x.values ? x.values.length : x.lo || x.hi));
@@ -32671,7 +32739,7 @@ hook(); ui();
     return parts.filter(Boolean).join(' · ');
   }
   function slideOf(t, i){
-    return withSpec(t, () => { const Q = runQuery(); return {i, t, title: t.title, sentence: takeaway(Q), footer: footerOf(t, Q)}; });
+    return withSpec(t, () => { const Q = runQuery(); return {i, t, title: t.title, sentence: takeaway(Q), headline: headline(Q), footer: footerOf(t, Q)}; });
   }
   const deck = () => state.dash.map(slideOf);
   // the chart for a slide, drawn by the same engine at the size it will be shown
@@ -32746,6 +32814,7 @@ hook(); ui();
   }
   document.addEventListener('keydown', e => {
     // Ctrl P on the dashboard (or in Present) prints the slides: the browser would print anyway; this makes the shortcut ours, so it can be checked
+    if (window.FRONT && FRONT.state.on && !P.on) return;   // the front page has its own keys (present/front.js)
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p' && (P.on || state.tab === 'dash')){ e.preventDefault(); e.stopPropagation(); window.print(); return; }
     if (!P.on) { // P on the dashboard opens Present, as F7 does in Tableau
       if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !e.altKey && state.tab === 'dash' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !e.target.isContentEditable){ e.preventDefault(); open('present', 0); }
@@ -32964,10 +33033,11 @@ hook(); ui();
   function dashHead(){
     const h = document.querySelector('#v-dash .dashhead'); if (!h || h.querySelector('.pr-head')) return;
     const g = document.createElement('div'); g.className = 'pr-head';
-    g.innerHTML = `<button class="btn pr-go" data-prdo="present" title="One tile at a time, full screen, with its sentence (P)">▶ Present</button><span class="pr-exp"><button class="btn" data-prdo="menu" aria-haspopup="menu" aria-expanded="false" title="Slides, PDF, images or print">⇩ Export</button><span class="pr-menu" role="menu" hidden></span></span>`;
+    g.innerHTML = `<button class="btn pr-go" data-prdo="present" title="One tile at a time, full screen, with its sentence (P)">▶ Present</button><button class="btn" data-prdo="front" title="The dashboard as a newspaper front page: a headline per tile, printable on one page">📰 Front page</button><span class="pr-exp"><button class="btn" data-prdo="menu" aria-haspopup="menu" aria-expanded="false" title="Slides, PDF, images or print">⇩ Export</button><span class="pr-menu" role="menu" hidden></span></span>`;
     h.appendChild(g);
     g.addEventListener('click', e => { const b = e.target.closest('[data-prdo]'), m = g.querySelector('.pr-menu');
       if (b && b.dataset.prdo === 'present') open('present', 0);
+      if (b && b.dataset.prdo === 'front' && window.FRONT) FRONT.open();
       if (b && b.dataset.prdo === 'menu'){ const on = m.hidden; m.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on){ m.innerHTML = (R.exports || []).filter(x => x.builder !== 'copy' && x.builder !== 'png').map(x => `<button role="menuitem" data-prexp="${x.id}" title="${E(x.what)}">${E(x.label)}<small>${E(x.ext || '')}</small></button>`).join(''); m.querySelector('button').focus(); play('open'); } }
       const x = e.target.closest('[data-prexp]'); if (x){ m.hidden = true; g.querySelector('[data-prdo="menu"]').setAttribute('aria-expanded', 'false'); exportAs(x.dataset.prexp); } });
     g.addEventListener('keydown', e => { const m = g.querySelector('.pr-menu'); if (m.hidden) return; const items = [...m.querySelectorAll('button')], k = items.indexOf(document.activeElement);
@@ -32998,7 +33068,7 @@ hook(); ui();
   if (typeof switchTab === 'function'){ const was = switchTab; switchTab = function(t){ const r = was.apply(this, arguments); if (t === 'dash') setTimeout(arrive, 120); return r; }; }
 
   // ------------------------------------------------------------ Ctrl K: the actions, from present/actions.csv
-  const RUN = {present: () => open('present', 0), story: () => open('story', 0), spotlight: i => open('spotlight', i),
+  const RUN = {present: () => open('present', 0), front: () => window.FRONT && FRONT.open(), story: () => open('story', 0), spotlight: i => open('spotlight', i),
     replay: i => { if (typeof switchTab === 'function') switchTab('dash'); setTimeout(() => { const b = document.querySelector(`[data-treplay="${i}"]`); if (b) b.click(); }, 80); }};
   function actions(){
     const out = [];
@@ -33011,8 +33081,81 @@ hook(); ui();
   }
   if (typeof commands === 'function'){ const was = commands; commands = function(){ return [...actions(), ...was.apply(this, arguments)]; }; }
 
-  window.PRESENT = {open, close, go, exportAs, deck, takeaway, actions, zip, pdf, pptx, crc32, state: P, rows: R, buildPrint};
+  window.PRESENT = {open, close, go, exportAs, deck, takeaway, headline, slideOf, chartOf, actions, zip, pdf, pptx, crc32, state: P, rows: R, buildPrint};
   if (document.getElementById('tiles') && state.dash && state.dash.length){ dashHead(); tileButtons(); }
+})();
+
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// The front page: the whole dashboard as a newspaper's front page. A headline per tile, written from the tile's own
+// rows by present/headlines.csv (so every claim in a headline is the slide's sentence said short, and the sentence
+// sits under it with the numbers); the first tile is the lead story across the top, the rest share the columns below.
+// The paper's name, motto, column count and footer are rows of present/front.csv. Ctrl P on the page prints it on
+// one sheet. Found by the terrain crossing dashboard x newspaper (modules/terrain, node s.10): a teacher asked to "turn
+// this dashboard into a front page, with a headline for each chart", and the tabletop gazettes already knew the shape.
+'use strict';
+(function(){
+  if (!window.PRESENT) return;
+  const P = window.PRESENT, R = P.rows || {}, F = Object.fromEntries((R.front || []).map(r => [r.key, r.value]));
+  const E = s => (typeof esc === 'function' ? esc(s) : String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]));
+  const calm = () => (window.FEEL && FEEL.calm) ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const play = c => { try { if (window.FEEL && FEEL.play) FEEL.play(c); } catch (e) { /* sound is optional */ } };
+  const FR = {on: false, back: null, stories: []};
+  function el(){
+    let o = document.getElementById('front'); if (o) return o;
+    o = document.createElement('div'); o.id = 'front'; o.hidden = true; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Front page');
+    o.innerHTML = `<div class="fr-bar" role="toolbar" aria-label="Front page controls"><button data-fr="print" title="Print it on one page (Ctrl P)">🖨 Print</button><button data-fr="present" title="Present these stories one at a time (P)">▶ Present</button><button data-fr="exit" title="Back to the dashboard (Esc)">✕ Esc</button></div><article class="fr-page" tabindex="-1"></article>`;
+    document.body.appendChild(o);
+    o.addEventListener('click', e => { const b = e.target.closest('[data-fr]'); if (b) act(b.dataset.fr); const s = e.target.closest('[data-frgo]'); if (s){ close(); P.open('present', +s.dataset.frgo); } });
+    return o;
+  }
+  // a story: kicker (the tile's title), headline, deck (the sentence) and the chart drawn to the column's width
+  function story(s, w, h, lead){
+    const c = P.chartOf(s.t, w, h, false);
+    return `<section class="fr-story${lead ? ' fr-lead' : ''}" aria-labelledby="fr-h${s.i}">
+      <p class="fr-kicker">${E(F.kicker === 'title' ? s.title : '')}</p>
+      <h${lead ? 2 : 3} class="fr-head" id="fr-h${s.i}"><button type="button" data-frgo="${s.i}" title="Present this story full screen">${E(s.headline || s.title)}</button></h${lead ? 2 : 3}>
+      ${F.deck === 'sentence' ? `<p class="fr-deck">${E(s.sentence)}</p>` : ''}
+      <div class="fr-chart${c.table ? ' fr-table' : ''}">${c.html}</div>
+      <p class="fr-foot">${E(s.footer.replace(/\s*·\s*Invented data · DERPYBase Studio$/, ''))}</p></section>`;
+  }
+  function draw(){
+    const o = el(), page = o.querySelector('.fr-page'), deck = P.deck(), cols = Math.max(1, +F.columns || 3);
+    const leadAt = 0, lead = deck[leadAt], rest = deck.filter((s, i) => i !== leadAt);
+    const W = Math.min(1180, (innerWidth || 1200) - 80), cw = Math.floor((W - (cols - 1) * 28) / cols);
+    const cut = (lead && lead.t && lead.t.cutoff) || (typeof state === 'object' && state.cutoff) || '';
+    const today = new Date().toLocaleDateString(undefined, {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'});
+    page.style.setProperty('--fr-cols', cols);
+    page.innerHTML = `<div class="fr-mast" role="banner"><p class="fr-edition"><span>${E(today)}</span><span>${deck.length} ${deck.length === 1 ? 'story' : 'stories'}</span><span>${E(cut ? 'As of ' + cut : '')}</span></p>
+      <h1 class="fr-name">${E(F.masthead || 'The Front Page')}</h1><p class="fr-motto">${E(F.motto || '')}</p></div>
+      ${lead ? story(lead, Math.round(W * .62), 300, true) : ''}
+      <div class="fr-cols">${rest.map(s => story(s, cw, 170, false)).join('')}</div>
+      <div class="fr-end">${E(F.footer || '')}</div>`;
+    FR.stories = deck.map(s => ({i: s.i, title: s.title, headline: s.headline, sentence: s.sentence}));
+    return deck;
+  }
+  function open(){
+    if (typeof state !== 'object' || !state.dash || !state.dash.length){ if (typeof toast === 'function') toast('Pin a view or ask the AI first: there is nothing on the dashboard to put on the front page.'); play('refuse'); return false; }
+    FR.back = document.activeElement; FR.on = true; const o = el(); o.hidden = false; document.body.classList.add('fr-open'); const deck = draw();
+    if (!calm()){ o.classList.remove('fr-in'); void o.offsetWidth; o.classList.add('fr-in'); }
+    play('open'); const pg = o.querySelector('.fr-page'); pg.focus({preventScroll: true}); o.scrollTop = 0;
+    const live = document.querySelector('.pr-sr'); if (live){ live.textContent = ''; setTimeout(() => { live.textContent = `Front page, ${deck.length} stories. Lead: ${deck[0].headline}.`; }, 30); }
+    return true;
+  }
+  function close(){ if (!FR.on) return; FR.on = false; const o = el(); o.hidden = true; document.body.classList.remove('fr-open', 'fr-printing'); play('close'); if (FR.back && FR.back.focus) FR.back.focus({preventScroll: true}); }
+  function print(){ document.body.classList.add('fr-printing'); const done = () => { document.body.classList.remove('fr-printing'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); play('tap'); setTimeout(() => window.print(), 30); }
+  function act(a){ if (a === 'exit') close(); else if (a === 'print') print(); else if (a === 'present'){ close(); P.open('present', 0); } }
+  // keys while it is open: Esc closes, Ctrl P prints the page (not the slides), P presents; the dashboard's P still means Present
+  document.addEventListener('keydown', e => {
+    if (!FR.on) return;
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'p'){ e.preventDefault(); e.stopPropagation(); print(); return; }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')){ e.preventDefault(); e.stopPropagation(); act('present'); return; }
+    if (e.key === 'Tab'){ const f = [...el().querySelectorAll('button')], i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); } }
+  }, true);
+  addEventListener('resize', () => { if (FR.on) draw(); });
+  window.FRONT = {open, close, draw, print, state: FR, rows: F};
 })();
 </script>
 <script>// SPDX-License-Identifier: Apache-2.0

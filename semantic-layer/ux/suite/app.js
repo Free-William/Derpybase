@@ -254,6 +254,7 @@
     if (!window.SUITE_FILTERS) st.filters.forEach(function (f, i) { var b = h('button', 'fchip', (f[0] === '!' ? 'not ' + f[2] : f[0] === 'in' ? S.fieldOf(st.ds, f[1]).label + ': ' + f[2].length + ' picked' : f[1]) + ' ✕', fb); b.onclick = function () { push(); st.filters.splice(i, 1); paint(); }; });
     scrubber(); buildShelves(); buildPanel(); setTab(st.tab); crumbs(); wireMarks(); if (window.SUITE_ACTIONS) SUITE_ACTIONS.afterPaint();
     if (window.SUITE_VIEWS) SUITE_VIEWS.afterPaint();
+    if (window.SUITE_BOARD) SUITE_BOARD.afterPaint();   /* diagram.js: the board */
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());

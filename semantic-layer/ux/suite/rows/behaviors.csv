@@ -94,9 +94,9 @@ gkeys,edit,Group,Make {g} a keyboard (keys 1 to {n}),always,gkeys,45,,"Every fie
 gput,both,Group,Put all of {g} on the view,always,gput,28,,Each field in the folder goes to the shelf that takes it
 gtable,use,Group,Show {g} side by side as numbers,always,gtable,18,,A table with every field in the folder
 gungroup,edit,Group,Ungroup {g},always,gungroup,20,,The fields go back to their usual places
-lnkflow,use,Connection,Show this connection as a flow,always,lnkflow,40,,"From the bigger field to the one inside it, as bands"
-lnkhow,both,Connection,How was this connection found?,always,lnkhow,30,,What in the rows says the one sits inside the other
-lnkdrill,use,Connection,Drill from one into the other here,always,lnkdrill,25,,Bars of the bigger field; picking one opens the field inside it
+lnkflow,use,Connection,Show this connection as a flow,derived,lnkflow,40,,"From the bigger field to the one inside it, as bands"
+lnkhow,both,Connection,How was this connection found?,derived,lnkhow,30,,What in the rows says the one sits inside the other
+lnkdrill,use,Connection,Drill from one into the other here,derived,lnkdrill,25,,Bars of the bigger field; picking one opens the field inside it
 hdown,use,Explore,Drill down to {next},hdown,hdown,52,,The next level of the hierarchy takes this field’s place on the view (a mark keeps only its own value)
 hup,use,Explore,Drill up to {up},hup,hup,48,,The level above takes this field’s place and its filter comes off
 hputon,both,Hierarchy,Put {h} on the view,always,hputon,30,,The top level of the hierarchy goes on the view
@@ -237,3 +237,31 @@ tglabels,use,View,Value labels on or off,always,ovtoggle,14,,"Writes each mark's
 tgavg,use,View,Average line on or off,axis,ovtoggle,14,,"A line at the average of the marks, or takes it off"
 qsave,use,File,Save this view (Ctrl+S),always,qsave,16,,"Keeps the dataset, view, fields, filters, calculations and formats in this browser under its own name; no questions asked"
 tipedit,edit,Format,Edit the tooltip text of this view,always,tipedit,28,,Words and field inserts for what hovering a mark says
+obj_open,edit,Grid,Arrange the pieces on a board,obj_closed,obj_open,30,,"Lay the sheets, shelves, panels, menus and field chips out as pieces you can align, group and connect."
+obj_close,edit,Grid,Leave the board,obj_board,obj_close,15,,Back to the view. Sheet order follows the board.
+obj_grid,edit,Grid,Show or hide grid (now {grid}),obj_board,obj_grid,20,,Check spacing without changing where pieces land.
+obj_pitch,edit,Grid,Set grid size… (now {pitch}),obj_board,obj_pitch,20,,Match the grid to the scale of the drawing.
+obj_snapgrid,edit,Grid,Toggle snap to grid (now {snapgrid}),obj_board,obj_snapgrid,20,,Land pieces on a regular step even with the grid hidden.
+obj_snapobject,edit,Grid,Toggle snap to objects (now {snapobj}),obj_board,obj_snapobject,20,,Line up edges and centres even between grid lines.
+obj_align,edit,Arrange,Align to this piece…,obj_piece&obj_pair&obj_movable,obj_align,35,,"Choose left, centre, right, top, middle or bottom. Keep this piece still."
+obj_distribute,edit,Arrange,Space evenly…,obj_piece&obj_three&obj_movable,obj_distribute,30,,Choose across or down. Keep the two outer pieces fixed.
+obj_tidy,edit,Arrange,Tidy into rows and columns,obj_piece&obj_pair&obj_movable,obj_tidy,20,,Preview a regular arrangement before moving the selection.
+obj_gap,edit,Arrange,Set gap…,obj_piece&obj_regular&obj_movable,obj_gap,20,,Change the gap along a row or column while keeping its order.
+obj_swap,edit,Arrange,Swap places…,obj_piece&obj_regular&obj_movable,obj_swap,20,,Trade places with another piece in the arrangement. Keep links attached to their pieces.
+obj_lock,edit,Arrange,Lock size and position,obj_piece&obj_unlocked,obj_lock,20,,Keep the piece in place while allowing content edits.
+obj_unlock,edit,Arrange,Unlock size and position,obj_piece&obj_locked,obj_unlock,40,,Allow this piece to move and resize again.
+obj_group,edit,Group,Group selected pieces,obj_drawing&obj_pair&obj_movable,obj_group,32,,Move selected pieces and their selected lines as one unit. Keep field folders intact.
+obj_ungroup,edit,Group,Ungroup layout pieces,obj_piece&obj_bundle&obj_movable,obj_ungroup,32,,Release one level in place. Keep nested groups and field folders.
+obj_dock,edit,Group,Add to container…,obj_piece&obj_free&obj_target,obj_dock,20,,Move with the chosen container. Reject cycles and locked destinations.
+obj_release,edit,Group,Remove from container,obj_piece&obj_member&obj_open,obj_release,20,,Keep the piece in place as it leaves the container.
+obj_seal,edit,Group,Lock container membership,obj_piece&obj_container&obj_open,obj_seal,20,,Block additions and removals while allowing the container to move.
+obj_unseal,edit,Group,Unlock container membership,obj_piece&obj_container&obj_sealed,obj_unseal,20,,Allow additions and removals again.
+obj_next,edit,Connection,Duplicate and connect…,obj_piece&obj_writable,obj_next,20,,Choose a direction and create a linked copy of this piece.
+obj_fixed,edit,Connection,Attach end to a point…,obj_writable&obj_endpoint,obj_fixed,20,,Choose a port that stays fixed on its piece when it moves.
+obj_float,edit,Connection,Attach end to whole piece…,obj_writable&obj_endpoint,obj_float,20,,Let the endpoint find a convenient side as pieces move.
+obj_bend,edit,Connection,Add bend…,obj_writable&obj_route,obj_bend,20,,Place a waypoint without moving either end.
+obj_straighten,edit,Connection,Clear bends,obj_writable&obj_bends,obj_straighten,20,,Remove manual waypoints and route again between the same ends.
+obj_reverse,edit,Connection,Reverse drawn flow,obj_writable&obj_manual,obj_reverse,20,,Swap ends and their end labels together. Leave inferred relationships intact.
+obj_insert,edit,Connection,Insert a step…,obj_writable&obj_manual,obj_insert,20,,Replace the drawn line with two directed lines through a new piece in one undoable change.
+obj_caption,edit,Connection,Label this line…,obj_writable&obj_route,obj_caption,20,,Place a display label along the path. Keep source names intact.
+obj_jump,edit,Connection,Toggle line jumps,obj_writable&obj_crossing,obj_jump,20,,Mark crossings on straight or right-angle paths without joining them.

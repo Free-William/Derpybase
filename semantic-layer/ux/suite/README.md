@@ -127,3 +127,22 @@ in dependency order, then predefined conditions, then aliases. A loop between ca
 `node test_suite.js`: the browser checks (named after their parity ids in testing/usability/suite_parity.csv: SL for the semantic layer, OS and VW for selection and views), covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
 card), the chooser, the views that fit, both menu shapes, the rail, the reset anchor and reduced motion. Every dataset
 and fitting view is also drawn in both looks with no page errors.
+
+## The ranking audit and the board (B3 and B1)
+
+- **Ranking audit (B3).** Antigravity on DERPY judged blind whether the menus put the right things big for a newcomer on every dataset and view
+  (`proposals/b3/`). Its findings are folded in as rows (weights, `holder=` signals in `likely.csv`, new guards and their reasons in
+  `needs.csv`) and small guards in `actions.js` and `suite.js`; checks `B3-01` to `B3-18` are in `test_b3.js`.
+- **The board (B1).** Codex on BEAST mapped 26 diagram-tool behaviors (Visio, Lucidchart, Figma, Miro, draw.io) as rows (`proposals/b1/`). In Edit
+  mode, *Arrange the pieces on a board* lays the dashboard's sheets, the view's shelves, the panel's tabs, the top menus and the field chips out as
+  pieces (`diagram.js`). Align, space evenly, tidy, set gap, swap, lock, group, nest in a container, seal membership, duplicate and connect, attach
+  ends, bend, reverse, insert a step, label and line jumps are all behavior rows with handlers; grid size and the two snaps (grid, objects) apply
+  to dragging. Connections the suite found in the rows are lines whose ends and direction are read-only but whose drawn path and labels are yours;
+  "How was this connection found?" answers the same before and after. Sheet pieces in reading order set the dashboard's sheet order. The board
+  lives in `st.ext.board`, so undo, the address and saved views carry it. Checks `B1-00` to `B1-31` are in `test_diagram.js`.
+
+## Credits
+
+- Base suite, universal ranked menu and the wiring of both rounds: Claude.
+- B3 ranking audit (105 dataset-by-view combinations, 16 findings, row proposals): Antigravity on DERPY (Gemini family), `proposals/b3/`.
+- B1 diagram-tool rows (26 behaviors, 41 holder mappings, 22 reasons): Codex on BEAST, `proposals/b1/`.

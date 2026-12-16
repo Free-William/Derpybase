@@ -417,3 +417,15 @@ body.presenting #qbar{display:none}
 .qb{display:inline-flex;gap:5px;align-items:center;padding:2px 9px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:12.5px;line-height:20px}.qb:hover,.qb:focus-visible{border-color:var(--acc)}.qb.on,.qb[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}.qb.qv{padding:2px 7px}
 #sheettabs{display:flex;gap:2px;align-items:flex-end;overflow-x:auto;padding-top:4px}.stab{padding:3px 12px;border:1px solid var(--line);border-bottom:2px solid transparent;border-radius:var(--r) var(--r) 0 0;background:var(--card);font-size:12.5px;white-space:nowrap}.stab.on{border-bottom-color:var(--acc);font-weight:600}.stab.plus{font-weight:700}
 #crumb{cursor:pointer}#crumb:hover,#crumb:focus-visible{text-decoration:underline}
+/* the board (diagram.js) */
+#board{position:absolute;inset:0;z-index:6;background:var(--bg);overflow:auto;border-radius:var(--r)}
+#board.grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:var(--pitch) var(--pitch)}
+#board .bhead{position:absolute;left:8px;top:2px;font-size:12px;display:flex;gap:10px;z-index:3;pointer-events:none}
+#board .blines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#board .bpiece{position:absolute;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);background:var(--card);border-radius:var(--r);font-size:12px;cursor:grab;user-select:none;z-index:2}
+#board .bpiece.k-group{background:transparent;border-style:dashed;z-index:1;align-items:flex-start}
+#board .bpiece.on{outline:2px solid var(--acc)}#board .bpiece.locked{opacity:.8;border-style:double}
+#board .bline .bpath{fill:none;stroke:var(--ink,#888);stroke-width:1.6}#board .bline.inf .bpath{stroke-dasharray:5 3}#board .bline.on .bpath{stroke:var(--acc);stroke-width:2.6}
+#board .bline .bhit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}
+#board .bhop{fill:none;stroke:var(--acc);stroke-width:2}#board .bbend{fill:var(--acc)}#board .blabel,#board .bend{font-size:11px;fill:var(--ink,#888)}
+#board .barrowh{fill:var(--ink,#888)}.btp{fill:var(--card);stroke:var(--line)}.btt{font-size:10px;fill:currentColor}

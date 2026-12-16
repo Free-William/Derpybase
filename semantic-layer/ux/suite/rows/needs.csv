@@ -101,3 +101,27 @@ hasmarks,needs marks with their own values on screen
 hastime,needs a mark whose dataset has a time field
 notonslot,is already on every shelf it fits
 notoncolour,is already colouring the view
+obj_closed,the board is already open
+derived,"needs a connection found in the rows, not one you drew"
+obj_board,needs an editable layout canvas
+obj_piece,needs a placed layout piece you can edit
+obj_pair,select at least two pieces on the same board
+obj_three,select at least three pieces on the same board
+obj_movable,unlock the pieces that would move or change group first
+obj_regular,select an evenly spaced run of at least two pieces
+obj_unlocked,size and position are already locked
+obj_locked,size and position are already free
+obj_drawing,select editable drawing objects only
+obj_bundle,select a layout group
+obj_free,release this piece from its current container first
+obj_target,needs an open container outside this piece and its descendants
+obj_member,choose a piece inside a container
+obj_open,unlock membership on the relevant container first
+obj_container,select a container
+obj_sealed,membership is already open
+obj_writable,needs an editable drawing layer
+obj_endpoint,choose an editable end and a compatible piece
+obj_route,needs an editable line path
+obj_bends,needs a path with editable bends
+obj_manual,needs a hand-drawn flow with editable ends
+obj_crossing,needs an editable straight or right-angle line crossing another line

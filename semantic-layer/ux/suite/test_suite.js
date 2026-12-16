@@ -811,5 +811,6 @@ async function drag(p, from, to) {
     ok(errs.length === 0, 'no page errors in the one-press checks' + (errs.length ? ': ' + errs.join(' | ') : '')); errs.length = 0;
   }
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_b3.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
+  { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_diagram.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
   await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails);
 })();

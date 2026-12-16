@@ -60,8 +60,16 @@ function load(key) {
   if (data) saved.set(data.dataset, state);
   data = pack.datasets.find((d) => d.dataset === key);
   fields = pack.fields.filter((f) => f.dataset === key);
-  views = pack.views.map(binding).filter(Boolean);
-  state = saved.get(key) || { layers: [views[0]], filters: {} };
+  views = pack.views
+    .map(binding)
+    .filter(Boolean)
+    .filter(
+      (l) =>
+        l.id !== "sankey" || data.records.every((row) => +row[l.weight] >= 0),
+    );
+  const preferred = pack.examples.find((e) => e.dataset === key)?.view;
+  views.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
+  state = saved.get(key) || { layers: [{ ...views[0] }], filters: {} };
   historyStack = [];
   active = 0;
   search = "";
@@ -113,17 +121,24 @@ function chart(l, rows, mini = false) {
       "</tbody></table>"
     );
   }
+  rows = rows.filter((r) => axes(l).every((a) => r[l[a]].trim() !== ""));
+  if (!rows.length) return "<p>No complete values for these fields.</p>";
+  if (field(x).kind === "time") rows.sort((a, b) => a[x].localeCompare(b[x]));
   const all = (f) => unique(rows.map((r) => r[f])),
     X = all(x),
     Y = all(y),
     G = group ? all(group) : [""];
   let svg = "",
     W = 900,
-    H = 330,
+    H = !mini && state.layers.length === 2 && id !== "sankey" ? 190 : 330,
     L = 88,
     R = 870,
     T = 25,
-    B = 282;
+    B = H - 38;
+  if (id === "heatmap" && Y.length > 16) {
+    H = Y.length * 20 + 65;
+    B = H - 38;
+  }
   const dx = (R - L) / X.length,
     dy = (B - T) / Y.length;
   const ticks = (list, pos, base, limit = 8) =>
@@ -131,7 +146,13 @@ function chart(l, rows, mini = false) {
       .map((s, i) =>
         i % Math.ceil(list.length / limit)
           ? ""
-          : txt(pos(i), base, s.replace(/T00:00$/, "").slice(0, 14)),
+          : txt(
+              pos(i),
+              base,
+              s.includes("T") && field(x).kind === "time"
+                ? s.slice(5, 10) + " " + s.slice(11, 16)
+                : s.slice(0, 14),
+            ),
       )
       .join("");
   if (id === "heatmap") {
@@ -255,7 +276,7 @@ function chart(l, rows, mini = false) {
       }
     });
   }
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(view(id).label + " · " + label(x) + " / " + label(y))}">${svg}</svg>`;
+  return `<svg style="min-height:${!mini && H > 330 ? H : 0}px" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(view(id).label + " · " + label(x) + " / " + label(y))}">${svg}</svg>`;
 }
 const button = (op, name, on = false) =>
   `<button data-op="${op}" aria-pressed="${on}">${esc(name)}</button>`;
@@ -271,6 +292,17 @@ const select = (title, op, pairs, current) =>
 const axes = (l) => roles.filter((r) => l[r]);
 const summary = (l, rows) => {
   const k = l.weight || l.y;
+  if (l.id === "sankey") {
+    const incoming = new Set(data.records.map((row) => row[l.y]));
+    const starts = data.records.filter((row) => !incoming.has(row[l.x]));
+    if (starts.length)
+      return (
+        fmt(sum(starts, k)) +
+        " entrants overall · " +
+        fmt(sum(rows, k)) +
+        " transitions shown"
+      );
+  }
   if (!k) return rows.length + " records";
   return esc(
     label(k) + " · " + fmt(sum(rows, k)) + " " + (field(k).unit || ""),
@@ -373,6 +405,10 @@ function target(l, f) {
 }
 function assign(i, r, f) {
   const l = state.layers[i];
+  if (l.id === "table") {
+    $("footer").textContent = "Records already shows every field.";
+    return;
+  }
   if (
     !r ||
     (!f && r !== "group") ||
@@ -392,24 +428,40 @@ function assign(i, r, f) {
     "Layer " + (i + 1) + " → " + r + " · " + (f?.label || "None"),
   );
 }
+function preset(l) {
+  const ex = pack.examples.find(
+    (e) => e.dataset === data.dataset && e.view === l.id,
+  );
+  return ex?.filter &&
+    field(ex.filter) &&
+    data.records.some((row) => row[ex.filter] === ex.value)
+    ? { [ex.filter]: ex.value }
+    : {};
+}
 function render(msg) {
   const rows = filtered();
   $("#routes").innerHTML =
     button("suite", "Suite", !gallery) +
     " " +
     button("gallery", "Demo gallery", gallery);
-  const cards = views.map((l) => {
+  const cards = (gallery ? views : []).map((l) => {
     const ex = pack.examples.find(
       (e) => e.dataset === data.dataset && e.view === l.id,
     );
-    return `<button class="card" data-op="open-${l.id}"><small>${esc(view(l.id).label)} ↗</small><h2>${esc(ex?.question || [label(l.x), label(l.y)].filter(Boolean).join(" × ") || data.label)}</h2>${chart(l, data.records, true)}<span>Open in Suite →</span></button>`;
+    return `<button class="card" data-op="open-${l.id}"><small>${esc(view(l.id).label)} ↗</small><h2>${esc(ex?.question || [label(l.x), label(l.y)].filter(Boolean).join(" × ") || data.label)}</h2>${chart(
+      l,
+      data.records.filter((row) =>
+        Object.entries(preset(l)).every(([k, v]) => row[k] === v),
+      ),
+      true,
+    )}<span>Open in Suite →</span></button>`;
   });
   const main = $("main");
   if (gallery)
     main.innerHTML =
       "<section><small>Demo gallery / " +
       views.length +
-      " studies · full dataset</small><h1>" +
+      " studies · open a study to edit</small><h1>" +
       esc(data.label) +
       "</h1><p>" +
       esc(data.about) +
@@ -558,7 +610,7 @@ document.onclick = (e) => {
         if (cmd === "open") {
           gallery = false;
           active = 0;
-          state = { layers: [l], filters: {} };
+          state = { layers: [l], filters: preset(l) };
           panel = "";
         } else state.layers[active] = l;
       },

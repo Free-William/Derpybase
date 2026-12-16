@@ -27,8 +27,8 @@
       b.onclick = function () { run(q.behavior); };
     });
   }
-  function run(id) {   /* a behavior row's handler, with the same context a canvas menu gives it */
-    var b = beh(id), c = { bid: id }; if (b.mode === 'edit' && st.mode !== 'edit') return A.tempEdit(function () { DO[b.do](c); }); DO[b.do](c);   /* R8-01: a temporary Edit */
+  function run(id, ctx) {   /* a behavior row's handler, with the same context a canvas menu gives it */
+    var b = beh(id), c = Object.assign({ bid: id }, ctx || {}); if (b.mode === 'edit' && st.mode !== 'edit') return A.tempEdit(function () { return DO[b.do](c); }); DO[b.do](c);   /* R8-01: a temporary Edit */
   }
   function tabs() {
     var host = $('#sheettabs'); if (!host) return; host.innerHTML = '';
@@ -48,13 +48,33 @@
   };
   DO.tipedit = function () { A.setTab('format'); A.openPanel(); setTimeout(function () { var t = document.querySelector('#pane-format textarea'); if (t) t.focus(); }, 60); };
   /* r3: open the dataset list in the top bar (the same select a click opens); a pick switches */
-  DO.dsswitch = function () { document.body.classList.add('menu-on'); var s = document.getElementById('dssel'); if (!s) return; s.focus(); try { s.showPicker && s.showPicker(); } catch (e) { } };
+  DO.dsswitch = function () { document.body.classList.add('menu-on'); var l = A.dslist && A.dslist(); if (l) l.open(); };   /* OC-04: the one-click list (app.js dsList) */
+  /* OC-01: rename a field where it stands: the name turns into a box; Enter or leaving it keeps the name, Escape keeps the old one. From Use this is a temporary Edit (A.tempEdit). */
+  DO.renameinline = function (c) {
+    var chip = document.querySelector('#pane-fields .chip[data-field="' + c.field + '"]'), nm = chip && chip.querySelector('.nm'); if (!nm) return DO.rename(c);
+    var F = window.SUITE_FIELDS, f = S.fieldOf(st.ds, c.field), done = function () {}, over = false, cur = F.label(f);
+    var inp = document.createElement('input'); inp.className = 'nmedit'; inp.value = cur; inp.setAttribute('aria-label', 'Rename ' + cur); nm.textContent = ''; nm.appendChild(inp);
+    ['pointerdown', 'dblclick', 'click', 'keyup'].forEach(function (t) { inp.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    function finish(keep) {
+      if (over) return; over = true; var v = inp.value.trim(), C = F.custom();
+      if (keep && v && v !== cur) { A.push(); if (v !== f.label) C.names[c.field] = v; else delete C.names[c.field]; F.save(C); A.paint('Renamed to ' + v); } else if (document.body.contains(nm)) { nm.textContent = cur; if (keep === false) A.paint(); }
+      done();
+    }
+    inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } });
+    inp.addEventListener('blur', function () { setTimeout(function () { finish(true); }, 0); });
+    setTimeout(function () { inp.focus(); inp.select(); }, 0);
+    return { inline: function (cb) { done = cb; } };
+  };
+  DO.chipfilter = function (c) { SUITE_FILTERS.dialog(c.field); };
+  DO.shelffilter = function (c) { SUITE_FILTERS.dialog(c.field); };
+  DO.axisdbl = function () { DO.fmtaxis({}); };
   DO.sortcycle = DO.sortcycle || function () {};
 
   /* double-click: a chip goes on the shelf it fits best; a mark drills one level down */
   document.addEventListener('dblclick', function (e) {
     var chip = e.target.closest && e.target.closest('#pane-fields .chip[data-field]');
-    if (chip) { e.preventDefault(); return DO.puton({ field: chip.dataset.field }); }
+    if (chip) { e.preventDefault(); if (e.target.closest('.nm')) return run('renameinline', { field: chip.dataset.field }); return DO.puton({ field: chip.dataset.field }); }   /* the name renames, the rest of the chip puts it on its best shelf */
+    if (e.target.closest && e.target.closest('#view .ax, #view .axl') && !e.target.closest('#view .mk')) { e.preventDefault(); return run('axisdbl'); }   /* OC-03 */
     var n = e.target.closest && e.target.closest('.mk');
     if (n && n.__info) {
       AC.close(); var its = AC.items('mark', { info: n.__info, node: n }), it = its.filter(function (x) { return x.id === 'drill'; })[0] || its.filter(function (x) { return x.id === 'breakdown'; })[0];

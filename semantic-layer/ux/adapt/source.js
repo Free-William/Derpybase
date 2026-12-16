@@ -48,16 +48,25 @@ const find = id => sources().find(s => s.source === id);
 const sentence = s => s.extra ? (s.about || '') : s.first ? `Starts with ${nm(s.first.m)}${s.first.d ? ' by ' + nm(s.first.d) : ''}` : s.why;
 
 // ------------------------------------------------------------------ starting
+function syncLens(){ $$('#lens button[data-l]').forEach(b => b.classList.toggle('on', b.dataset.l === state.lens)); }
 function start(id){
   const s = find(id); if (!s) return {ok: false, why: 'No such source'};
-  if (s.extra){ let ok = false; try { ok = s.start() !== false; } catch (e) {} if (ok){ S.source = id; S.sourceKinds = s.kinds || []; done(s, null); } return {ok}; }
-  if (!s.first){ try { toast(s.why); } catch (e) {} sound('refuse'); A.say(`Not started. ${s.why}`); return {ok: false, why: s.why}; }
-  const before = {rows: state.rows.slice(), vals: state.vals.slice(), filters: state.filters.slice(), keyset: JSON.parse(JSON.stringify(state.keyset || [])), lens: state.lens, ws: S.ws, source: S.source || null};
+  if (!s.extra && !s.first){ try { toast(s.why); } catch (e) {} sound('refuse'); A.say(`Not started. ${s.why}`); return {ok: false, why: s.why}; }
+  // Registered starts can mutate nested filters and switch workspaces synchronously.
+  const before = {view: structuredClone({rows: state.rows, vals: state.vals, filters: state.filters,
+    keyset: state.keyset, lens: state.lens, sel: state.sel}), ws: S.ws, ledger: S.ledger.length,
+    source: S.source || null, kinds: (S.sourceKinds || []).slice()};
+  if (s.extra){
+    let ok = false;
+    try { ok = s.start() !== false; } catch (e) {}
+    if (ok){ S.source = id; S.sourceKinds = (s.kinds || []).slice(); syncLens(); done(s, before); }
+    return {ok};
+  }
   try { snapshot(); } catch (e) {}
   if (STEP.view){ state.vals = [s.first.m]; state.rows = s.first.d ? [s.first.d] : []; state.filters = []; state.keyset = []; state.sel = s.first.m; }
   if (STEP.fields) state.lens = STEP.fields;
   S.source = id; S.sourceKinds = [];
-  try { $$('#lens button, .lens button').forEach(b => b.classList.toggle('on', b.dataset.l === state.lens)); } catch (e) {}
+  syncLens();
   renderAll(); try { snapshot(); } catch (e) {}
   done(s, before);
   return {ok: true, view: s.first};
@@ -66,10 +75,19 @@ function start(id){
 function done(s, before){
   const from = S.ws, to = !s.extra && STEP.workspace && S.ws === 'classic' ? STEP.workspace : S.ws;
   if (to !== from) A.setWorkspace(to, true);
-  let e = to !== from ? S.ledger[S.ledger.length - 1] : null;
+  // Reuse only a workspace change made by this start, never an earlier ledger entry.
+  let e = S.ledger.slice(before.ledger).find(x => x.ws && x.ws.from === before.ws && x.ws.to === S.ws);
   if (!e){ e = {id: 'S' + S.ledger.length, who: 'you', changes: [], inverse: [], status: 'applied'}; S.ledger.push(e); }
   e.reason = `Started from ${s.title}: ${sentence(s).replace(/^Starts with /, '')}`; e.source = s.source;
-  e.back = () => { S.source = before ? before.source : null; S.sourceKinds = []; if (before){ try { snapshot(); } catch (x) {} Object.assign(state, {rows: before.rows, vals: before.vals, filters: before.filters, keyset: before.keyset, lens: before.lens}); renderAll(); try { snapshot(); } catch (x) {} } paintNext(); };
+  e.back = () => {
+    S.source = before.source;
+    S.sourceKinds = before.kinds;
+    try { snapshot(); } catch (x) {}
+    Object.assign(state, before.view);
+    syncLens(); renderAll();
+    try { snapshot(); } catch (x) {}
+    paintNext();
+  };
   close(); A.paint(); paintNext(); A.rest();
   A.say(`Started from ${s.title}. ${sentence(s)}.${to !== from ? ' The Focus workspace folds the tools this start does not call for.' : ''} Undo is in the Tools bar.`); sound('morph');
   try { document.dispatchEvent(new CustomEvent('adapt:source', {detail: {source: s.source, kinds: s.kinds || []}})); } catch (x) {}

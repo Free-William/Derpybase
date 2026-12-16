@@ -1,0 +1,29 @@
+# Voice (semantic-layer/ux/voice): rows build check, the browser tests with stand-in mic/voices/pad, and deliberate breaks.
+name: voice
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/voice/**", "modules/switchboard/communities/rows/homes.csv", "modules/switchboard/communities/rows/palette.csv", ".github/workflows/voice.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/voice/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Playwright and Chromium
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: rows.js matches the rows
+        run: python semantic-layer/ux/voice/build.py --check
+      - name: Browser checks
+        run: node semantic-layer/ux/voice/test_voice.js
+      - name: Deliberate breaks (every one must be caught)
+        run: python tools/mutate/run.py semantic-layer/ux/voice

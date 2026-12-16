@@ -1,0 +1,12 @@
+key,value,about
+mode,hold,"hold = push to talk (let go to send); toggle = tap once to start and again to send. Open mic is not offered: nothing listens unless you are pressing or have tapped"
+lang,en-US,"Language asked of the speech engine. A page may pass its own"
+speak_replies,on,"Read replies aloud. Captions always show, so replies are never sound-only"
+captions,on,"Live captions of what you say and what the agents say; cannot be turned off while speech is on"
+max_listen_s,45,"A held talk button stops listening after this long, so a stuck button can't leave the mic open"
+min_chars,2,"Shorter than this after trimming counts as not heard"
+rumble,on,"A short controller rumble when listening starts and stops (if the pad can rumble)"
+wheel_deadzone,0.45,"Right stick has to lean at least this far before a wedge lights up"
+stand_in_ms,900,"How long the stand-in waits before answering, so the thinking state is visible"
+default_to,all,"Who you talk to before you pick: a home id or all"
+fold_ms,6000,"A drawer that popped out because you started talking folds away this long after the conversation goes quiet (not while hovered or focused)"

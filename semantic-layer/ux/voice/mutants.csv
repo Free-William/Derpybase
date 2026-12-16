@@ -1,0 +1,11 @@
+file,old,new,why
+voice.js,if (local) rec.processLocally = true;,,on-computer recognizer not told to stay local
+voice.js,if (!local) return S.yes.cloud ? {ok: true},if (!local) return true ? {ok: true},cloud recognizer used without a yes
+voice.js,v => (v.localService || S.yes['cloud-voices']),v => (true || S.yes['cloud-voices']),online voices used without a yes
+voice.js,if (!ev.defaultPrevented) setTimeout,if (true) setTimeout,stand-in talks over the host
+voice.js,  if (!S.hosted) {,  if (true) {,host pad loop and kit both read buttons
+voice.js,if (down && S.talking) { cancel(); S.ltCancel = true; return; },if (false) { cancel(); S.ltCancel = true; return; },LT while talking does not drop
+voice.js,if (said.length < (+SET.min_chars || 2)),if (false),too-short speech is sent
+voice.js,"if (c.action === 'cancel') { caption('you', ''); set('dropped'); return; }",,never mind is sent
+voice.js,"arg: row.arg === '{home}' ? NAMES[m[1].toLowerCase()] : row.arg, rest};","arg: row.arg, rest};",talk to Rivet does not pick Workshop
+voice.js,"if (S.state === 'heard') set('thinking'); }, 220);\n  if (!ev.defaultPrevented)","if (S.state === 'heard') set('thinking'); }, 220);\n  if (false)",nobody answers when no host takes it

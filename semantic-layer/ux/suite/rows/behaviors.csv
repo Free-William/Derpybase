@@ -149,3 +149,76 @@ otype,edit,Arrange,Object type of {f}…,always,otype,18,,"Dimension, detail (of
 certify,edit,Trust,Certify {f},notcert,certify,14,,A badge that says someone checked it
 uncertify,edit,Trust,Take the certification off {f},cert,uncertify,14,,
 replace,edit,Arrange,Replace {f} everywhere with…,always,replace,16,,"Every formula, set, bin, group, hierarchy, shelf and filter that uses it moves to the other field"
+selkeep,use,Selection,Keep only the {sn} selected,selmarks,selkeep,75,,Filter every view to just the selected marks
+selleave,use,Selection,Leave out the {sn} selected,selmarks,selleave,60,,Drop the selected marks from every view
+selgroup,use,Selection,Group the {sn} selected…,selfield1,selgroup,55,,"Make them one value, named by you, in every view"
+seldetails,use,Selection,Show details of the {sn} selected,selmarks,seldetails,65,,"The rows behind the selected marks, in a sortable table you can download"
+selsum,use,Selection,Add up the {sn} selected,selnumeric,selsum,40,,"Total, average, smallest, largest and their share of the view"
+seldim,use,Selection,Dim everything but the selection,selmarks,seldim,25,,Keeps the selection at full strength and fades the rest
+selinvert,use,Selection,Select the others instead,selmarks,selinvert,18,,Swap the selection for every other mark
+selcopy,use,Selection,Copy the selected rows as CSV,selmarks,selcopy,12,,"The rows behind the selection, ready to paste"
+fsput,use,Selection,Put all {sn} selected on the view,selfields,fsput,70,,Each selected field goes to the shelf that takes it
+showme,use,Selection,Show the {sn} selected as…,selfields,showme,72,,"Show Me: every view that takes all of them, best fit first"
+fstable,use,Selection,Show the {sn} selected side by side as numbers,selfields,fstable,30,,A table with the selected fields
+fsquery,use,Selection,Add the {sn} selected to the query,selfields,fsquery,35,,They become result objects in the query panel
+fsquick,use,Selection,Make quick filters of the {sn} selected,selfields,fsquick,30,,"A list, slider or date range beside the view for each"
+fsfolder,edit,Selection,Put the {sn} selected in a folder…,selfields,fsfolder,60,,Folders sit at the top of the Fields pane
+fsclear,both,Selection,Clear the selection,selhas,fsclear,20,,Unselect every field and mark
+searchbox,both,Find,"Search fields, values, views and actions…",always,searchbox,14,,One box over every object and value (Ctrl+K)
+keyshelp,both,Find,Show every key,always,keyshelp,6,,"The keys, from rows/keys.csv"
+fdialog,use,Filter,Open the filter dialog for {f}…,isdialog,fdialog,32,,"General, Condition and Top tabs, with a live row count"
+qf_list,use,Quick filter,Quick filter: {f} as a list,qk_list,qfadd,20,,Tick values beside the view
+qf_range,use,Quick filter,Quick filter: {f} as a range slider,qk_range,qfadd,20,,Two sliders beside the view
+qf_date,use,Quick filter,Quick filter: {f} as a date range,qk_date,qfadd,20,,From and until beside the view
+qf_wild,use,Quick filter,Quick filter: {f} as a wildcard,qk_wild,qfadd,20,,Type a pattern beside the view
+qf_topn,use,Quick filter,Quick filter: {f} as a top N,qk_topn,qfadd,20,,"The N biggest by a measure, beside the view"
+qfoff,use,Quick filter,Take {f} off the quick filters,isqf,qfoff,35,,Removes the card beside the view and its filter
+qfreset,use,Quick filter,Reset this quick filter,always,qfreset,50,,Keep everything again
+fedit,use,Filter,Edit this filter…,editable,fedit,60,,Reopen it in the filter dialog
+fremove,use,Filter,Take this filter off,always,fremove,55,,Show those rows again
+finvert,use,Filter,Turn it around: keep becomes leave out,invertible,finvert,30,,Swap the kept and the dropped values
+fqf,use,Filter,Show it as a quick filter,qfable,fqf,35,,A control beside the view that sets this same filter
+fclearf,use,Filter,Take off every filter on {f},hasfilter,fclearf,20,,
+qpanel,use,Query,Open the query panel,always,qpanel,10,,"Result objects, query filters, scope of analysis, Run"
+qadd,use,Query,Add {f} to the query,qnot,qadd,22,,It becomes a result object
+qfromview,use,Query,Make this view a query,always,qfromview,8,,"Its fields become result objects, its filters query filters"
+qrun,use,Query,Run the query,qhas,qrun,28,,Fills the view with the query’s result and counts the rows
+qdrop,use,Query,Take {f} out of the query,always,qdrop,50,,
+qscope,use,Query,Move {f} to the scope of analysis,always,qscope,30,,Kept ready for drilling without being in the result
+qfilter,use,Query,Filter {f} in the query…,always,qfilter,35,,"A query filter, applied before the data loads"
+tc_pct,use,Calculate,Show as percent of the total,tc_pct,calcset,26,,Every mark becomes its share of the whole; the values themselves change
+tc_running,use,Calculate,Show as a running total,tc_running,calcset,14,,Marks added up in order; the values themselves change
+tc_rank,use,Calculate,Show as a rank,tc_rank,calcset,20,,1 is the biggest; the values themselves change
+tc_diff,use,Calculate,Show as the difference from the one before,tc_diff,calcset,14,,Each mark minus the previous; the values themselves change
+tc_pctdiff,use,Calculate,Show as percent change from the one before,tc_pctdiff,calcset,14,,"Each mark against the previous, in percent"
+tc_mavg,use,Calculate,Show as a moving average of 3,tc_mavg,calcset,12,,Each mark averaged with its neighbours; the values themselves change
+tc_off,use,Calculate,Back to the plain values,tc_on,calcoff,58,,Takes the table calculation off the view
+fmtnum,edit,Format,Number format…,always,fmtnum,45,,"Whole numbers, decimals, percent, currency, compact"
+fmtaxis,edit,Format,Axis range…,always,fmtaxis,40,,Fix the lowest and highest value on the axis
+fmtcolour,edit,Format,Colour legend…,hascolour,fmtcolour,38,,Pick a scheme or recolour each value
+fmttip,edit,Format,Tooltip text…,always,fmttip,34,,Your own hover text with field inserts
+fmtreset,edit,Format,Put every format back,hasformat,fmtreset,15,,
+viewdata,use,Explain,View the rows behind this view,always,viewdata,32,,"Every row that feeds the view, sortable, paged, with a download"
+png,use,Export,Save the view as an image (PNG),always,png,9,,A picture with its styles baked in
+pdf,use,Export,Print or save as PDF,always,pdf,9,,Opens print with only the view and its title; choose Save as PDF
+csvmarks,use,Export,Download the numbers as shown (CSV),always,csvmarks,9,,"The values on the view, after any table calculation"
+mkcombo,use,View,Show as a combined chart with two axes,twomeasures,mkcombo,12,,"Bars and a line, each on its own axis"
+dualsync,use,View,Share one axis for both measures,sync,dualsync,16,,
+dualsync2,use,View,Give each measure its own axis,unsync,dualsync,16,,
+mkcross,use,View,Show as a crosstab with totals,canmakecross,mkcross,12,,"Rows nest; subtotals, grand totals and sections are options"
+xtsub,use,Crosstab,Show subtotals,xtnosub,xtsub,48,,A subtotal row after each group
+xtsub2,use,Crosstab,Hide subtotals,xtsub,xtsub,30,,
+xtgrand,use,Crosstab,Show grand totals,xtnogrand,xtgrand,46,,"A total row, and a total column when there are columns"
+xtgrand2,use,Crosstab,Hide grand totals,xtgrand,xtgrand,28,,
+xtsec,use,Crosstab,Split into sections by the first row field,xtnosec,xtsec,44,,Each group of the first field gets a header band and a page break when printed
+xtsec2,use,Crosstab,Join the sections again,xtsec,xtsec,26,,
+savedlg,both,File,Save this view…,always,savedlg,10,,"Dataset, view, fields, filters and formats, kept in this browser"
+opendlg,both,File,Open a saved view…,always,opendlg,8,,
+sharelink,both,File,Copy a link to this exact view,always,sharelink,8,,"The address holds the filters, calculations and formats too"
+dashstart,use,Dashboard,Make a dashboard of this view,dashoff,dashstart,14,,"Sheets side by side, with actions between them"
+dashnew,use,Dashboard,Add a sheet to the dashboard,always,dashnew,13,,Copies this view as a new sheet; change it and the others stay
+dashact_filter,use,Dashboard,Marks filter the other sheets,dashfilter,dashact,30,,Click a mark and the other sheets keep only that value
+dashact_hl,use,Dashboard,Marks highlight in the other sheets,dashhl,dashact,28,,Click a mark and the other sheets dim everything else
+dashact_none,use,Dashboard,Marks do nothing to the other sheets,dashnone,dashact,10,,
+dashclear,use,Dashboard,Clear the dashboard pick,dashsel,dashclear,55,,
+dashclose,use,Dashboard,Close the dashboard,dashon,dashclose,16,,Back to one view

@@ -53,3 +53,45 @@ anyhier,needs a hierarchy first
 inhier,needs it in a hierarchy
 cert,needs a certification first
 notcert,is already certified
+selmarks,needs two or more marks picked
+selfields,needs two or more fields picked
+selfield1,needs marks that are all values of one field
+selhas,needs something selected
+selnumeric,needs marks with numbers
+isdialog,needs a field you can filter
+isqf,needs a field that is a quick filter
+invertible,needs a filter that keeps or leaves out values
+editable,needs a filter you can edit
+qfable,needs a filter that can be a control
+hasfilter,needs a field with a filter on it
+qhas,needs at least one result object in the query
+qnot,needs a field that is not in the query yet
+tc_on,needs a table calculation on the view
+hasformat,needs a changed format
+twomeasures,needs two measures
+sync,needs a combined chart with separate axes
+unsync,needs a combined chart with one shared axis
+canmakecross,needs a dataset with a field to group by
+xtnosub,needs a crosstab without subtotals
+xtsub,needs a crosstab with subtotals
+xtnogrand,needs a crosstab without grand totals
+xtgrand,needs a crosstab with grand totals
+xtnosec,needs a crosstab without sections
+xtsec,needs a crosstab with sections
+dashon,needs a dashboard
+dashoff,needs no dashboard yet
+dashsel,needs a pick on the dashboard
+dashfilter,needs a dashboard that is not already filtering
+dashhl,needs a dashboard that is not already highlighting
+dashnone,needs a dashboard that acts on clicks
+qk_list,"needs a field this quick filter takes, not already one"
+qk_range,"needs a field this quick filter takes, not already one"
+qk_date,"needs a field this quick filter takes, not already one"
+qk_wild,"needs a field this quick filter takes, not already one"
+qk_topn,"needs a field this quick filter takes, not already one"
+tc_pct,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
+tc_running,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
+tc_rank,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
+tc_diff,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
+tc_pctdiff,"needs a bar, line, small multiples, table or combined view with marks, and a measure"
+tc_mavg,"needs a bar, line, small multiples, table or combined view with marks, and a measure"

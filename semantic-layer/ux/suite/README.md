@@ -38,6 +38,23 @@ dragging fields. `gallery.html` holds the demos, outside the tool. Both pages ar
 Both looks respect reduced motion (the system setting or Look › Reduce motion) and keep text contrast high. The paired
 clips record one script in both looks: `node record_pair.js OUTDIR`.
 
+## Object selection and views (OS01-OS07, VW01-VW14)
+
+Code lives in new files so the semantic-layer work can merge cleanly: `select.js` (selection, search, Show Me, keys), `filters.js`
+(every filter kind, filter cards, quick filters, the filter dialog), `views.js` (table calculations, formats, query panel,
+export, saving), `charts.js` (crosstab, combined chart), `dash.js` (dashboards). Everything they do is a row: behaviors,
+holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`, `keys.csv`, `selection.csv`.
+
+- **A multi-selection is an object.** Ctrl/Shift-click fields, Ctrl-click, rectangle or lasso marks (Alt-drag or the lasso tool): the
+  selection opens the same ranked menu, click bar and `/` palette. Its list is `shape:selection` behaviors plus its primary member's
+  list, minus the single-mark versions `rows/selection.csv` says the set replaces. Keep only, Leave out, Group, Show details.
+- **Filters** are cards with a tiny graph of the field's values (kept ones lit); quick filters (list, range slider, date range,
+  wildcard, top N) stand beside the view with the same graphs; the filter dialog has General, Condition and Top.
+- **Query tab**: result objects, query filters, scope of analysis, row counts, Run.
+- **Table calculations** rewrite the marks themselves; **Format tab** (Edit mode) sets number format, axis range, colour legend and tooltip text.
+- **Crosstab** with subtotals, grand totals and sections; **combined chart** with two axes; **dashboards** with filter or highlight actions.
+- **Export** CSV, SVG, PNG, PDF (print); **save** by address (`?s=`), last state, and named views in the File menu; undo and redo.
+
 ## Rows
 
 | File | What its rows say |
@@ -90,6 +107,6 @@ in dependency order, then predefined conditions, then aliases. A loop between ca
 
 ## Checks
 
-`node test_suite.js`: the browser checks (the semantic layer's are named SL01 to SL20, after `testing/usability/suite_parity.csv`), covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
+`node test_suite.js`: the browser checks (named after their parity ids in testing/usability/suite_parity.csv: SL for the semantic layer, OS and VW for selection and views), covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
 card), the chooser, the views that fit, both menu shapes, the rail, the reset anchor and reduced motion. Every dataset
 and fitting view is also drawn in both looks with no page errors.

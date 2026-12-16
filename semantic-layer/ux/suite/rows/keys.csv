@@ -1,0 +1,15 @@
+key,does,where,do
+Ctrl+K,"Search fields, values, views, datasets and actions",anywhere,searchbox
+/,Everything you can do with whatever you last pointed at (the ranked list),anywhere,palette
+?,This list of keys,anywhere,keyshelp
+Tab / Shift+Tab,"Walk through the panel, filter cards, quick filters, query objects and marks",anywhere,
+Enter,Open the menu on whatever has focus,"a chip, mark, filter card or query object",
+Space,Select or unselect the focused field or mark,a field chip or a mark,
+Arrow keys,Move between marks; Shift adds each one to the selection,a mark,
+Ctrl+A,Select every mark on the view,the view,selectall
+Esc,"Clear the selection, close a menu or dialog",anywhere,fsclear
+Ctrl+Z / Ctrl+Y,Undo and redo,anywhere,
+E,Switch between using the data and editing the suite,anywhere,mode
+"D, V","Choose a dataset, list the fitting views",anywhere,
+Alt,Bring the top menu back,anywhere,
+Ctrl+0,Back to the plain look and layout,anywhere,reset

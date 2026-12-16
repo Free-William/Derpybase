@@ -1,0 +1,6 @@
+id,label,behavior,filter,kinds,about
+list,Multiple values (list),qf_list,in,dim|label|level|from|to|time,Tick the values to keep; the little graph beside shows which are kept
+range,Range slider,qf_range,range,measure|geo,Two sliders between the lowest and highest value
+date,Date range,qf_date,range,time,"From and until, picked from the periods the data has"
+wild,Wildcard match,qf_wild,wild,dim|label|level|from|to,"Type Ch* or *land: * is any run of letters, ? is one letter"
+topn,Top N,qf_topn,topn,dim|label|level|from|to,The N biggest (or smallest) values by a measure

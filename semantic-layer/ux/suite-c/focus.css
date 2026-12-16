@@ -1,0 +1,29 @@
+body.c-focus .app>header{background:#112e39!important;padding:9px 16px;gap:12px}
+body.c-focus header>:is(.logo,#tabs,#deskbtn,.sp),body.c-focus #welcome{display:none!important}
+body.c-focus #buildpane{max-width:none}
+#c-bar{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:white;font:13px system-ui}
+#c-bar strong{font-weight:650;letter-spacing:.02em}
+#c-bar button{font:inherit;padding:6px 11px;border:1px solid #72989d;border-radius:6px;background:#153f49;color:white}
+#c-bar #c-mode{background:#b9f5dd;color:#133b34;border-color:transparent;font-weight:650}
+#c-bar :focus-visible{outline:3px solid #ffce68}
+#c-bar a{color:#ceeceb}
+#c-bar output{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;color:#c6e6e4}
+body:not(.c-focus) #c-bar{flex:0 0 auto}
+body:not(.c-focus) #c-bar>:not(#c-mode){display:none}
+body .ctxmenu{max-height:calc(100vh - 12px);overflow:auto;overscroll-behavior:contain}
+body.c-focus .ctxmenu:has(.c-rank){max-width:min(360px,94vw)}
+body.c-focus .ctxmenu:has(.c-rank) button:nth-of-type(-n+3){padding:11px;font-weight:650;border-left:3px solid #148066}
+body.c-focus .ctxmenu:has(.c-rank) button:focus-visible{outline:2px solid #148066;outline-offset:-2px}
+@media(max-width:1180px){#c-bar output,#c-bar strong,body.c-focus #cmdbtn{display:none}}
+@media(max-width:850px){body.c-focus .app>header{flex-wrap:wrap}#c-bar{flex-basis:100%;flex-wrap:wrap}}
+body.c-focus #buildpane .shelves{margin-bottom:5px}
+body.c-focus #buildpane{padding-top:6px}
+body.c-focus #buildpane .bar{margin-bottom:5px}
+body.c-focus #vizbox .vctl{gap:4px}
+body.c-focus #vizbox .vchart{min-height:300px}
+#c-bar output{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.c-focus #c-bar{flex:1 0 auto}
+body.c-focus .app>header{gap:8px}
+body.c-focus .ctxmenu:not([hidden]):has(.c-rank){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:420px;max-width:96vw}
+body.c-focus .ctxmenu:has(.c-rank) :is(.ch,.sep,button:nth-of-type(-n+4)){grid-column:1/-1}
+body.c-focus .ctxmenu:has(.c-rank) button:nth-of-type(n+5){font-size:12px;overflow-wrap:anywhere;padding:6px}

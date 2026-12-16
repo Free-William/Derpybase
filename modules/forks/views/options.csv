@@ -212,3 +212,6 @@ tongue-shape,packs-as-training,Downloads trained into each model instead of load
 tongue-voice-marks,brackets,"[here: 15], the core's bracket, with every part said in order",built,chosen,,Antigravity: 44/44 read back on flash_lite with this shape,branch:claude/tongue-scenarios,,2026-12-16T02:24:09Z,claude/tongue-scenarios
 tongue-voice-marks,parens,"(here it is 15), more childlike",shipped,saved,,"flash_lite split it into extra arguments: 38/44, then 26/44",branch:claude/tongue-scenarios,,2026-12-16T02:24:09Z,claude/tongue-scenarios
 tongue-voice-marks,key-dash,"[@key — here: val], Antigravity's form",tried,saved,,44/44 on flash_lite; adds a symbol a person reads,branch:box/antigravity-derpy/common-tongue,,2026-12-16T02:24:09Z,claude/tongue-scenarios
+suite-c-marks,flat,All actions in one list,built,saved,A user wants a stable linear scan.,21 actions on the first paid mark with all fields included.,file:semantic-layer/ux/suite-c/compare.cjs,,2026-12-16T08:59:06Z,codex-derpy
+suite-c-marks,nested,Three suggestions and everything else under More,tried,data,,Keep only exceeded two actions.,probe:P18,,2026-12-16T08:59:06Z,codex-derpy
+suite-c-marks,grid,Ranked questions above paired native commands,built,chosen,,Keep only in two actions. Whole-layer plan split and undo replayed.,file:semantic-layer/ux/suite-c/test.cjs,,2026-12-16T08:59:07Z,codex-derpy

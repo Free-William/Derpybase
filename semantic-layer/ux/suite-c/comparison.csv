@@ -1,0 +1,8 @@
+question,Claude Desk at 44ad937c (proxy for A),Codex DERPY C at same base,evidence,decision
+Starting data,11 dataset entries with provenance,Studio model plus a separate link to the chooser,compare.cjs,Prefer Desk for trying another dataset
+Views,14 suite view rows including bubble and sunburst,19 Studio Build choices plus classic tabs,compare.cjs and parity.cjs,Count includes unavailable choices with reasons and is not a superset claim
+Right click,15 commands on a World bubble grouped by intent,21 flat or 19 including More questions on the first whole-layer Paid bar,compare.cjs,Keep Desk grouping and test the first three promotions
+Explain a point,Right click then Why then Where it comes from opens five or more lineage steps,Right click then More questions then Trace source opens the view receipt,compare.cjs,Desk gives more point context for three actions
+Change grain,Dataset drill path then fallback dimension in actions.js,Payer and month constrain a new Plan query in two actions,test.cjs and suite/actions.js,Use the semantic query where a model exists
+Power editing,No classic switch in the tested suite,Alt+M preserves serialized Studio spec across both transitions,test.cjs,Prefer C for continuing work in classic
+Limits,Standalone suite uses a separate renderer,Generated page includes classic and depends on a checked hook,build.py and suite/suite.js,Move hook into the shared source if adopted

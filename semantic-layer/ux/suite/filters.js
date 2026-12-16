@@ -28,9 +28,10 @@
   var kindOf = function (o) { return KINDS[o[0]] ? o[0] : 'eq'; };
 
   /* ---- how a filter reads, and what it lets through ---- */
+  /* R7-01: each value's total of m the way the view adds m up (its own aggregation, or an aggregate calculation worked out over the
+     value's rows), never the row-level column added up */
   function totals(rows, f, m) {
-    var g = {}, n = {}; rows.forEach(function (r) { if (typeof r[m] === 'number') { g[r[f]] = (g[r[f]] || 0) + r[m]; n[r[f]] = (n[r[f]] || 0) + 1; } else if (!(r[f] in g)) g[r[f]] = 0; });
-    if ((S.fieldOf(st.ds, m) || {}).agg === 'mean') Object.keys(g).forEach(function (k) { if (n[k]) g[k] /= n[k]; });
+    var g = {}; S.kit.agg(rows, [f], m, S.aggOf(st.ds, m)).forEach(function (t) { g[t.key[0]] = t.v; });
     return g;
   }
   function wildRe(p) { return new RegExp('^' + String(p).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i'); }

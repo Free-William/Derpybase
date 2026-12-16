@@ -75,6 +75,8 @@
     });
     return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; return o; });
   }
+  /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
+  function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
   function times(rows, t) { return uniq(rows.map(function (r) { return r[t]; })).sort(function (a, b) { return typeof a === 'number' ? a - b : (a < b ? -1 : a > b ? 1 : 0); }); }
   /* a time axis: numbers on a linear scale, text (dates, months) by position */
   function tscale(ts, rng) { if (typeof ts[0] === 'number') return scale(ext(ts), rng); var s = scale([0, Math.max(1, ts.length - 1)], rng), f = function (v) { return s(ts.indexOf(v)); }; f.ticks = function () { return []; }; return f; }
@@ -183,7 +185,7 @@
   function series(c, calc) {
     var e = c.enc, t = e.x, m = e.y, col = e.color, fn = c.fx(m).agg;
     var cats = col ? uniq(c.rows.map(function (r) { return r[col]; })) : ['All'], s_ts = times(c.rows, t);
-    if (cats.length > 12) cats = agg(c.rows, [col], m, 'sum').sort(function (a, b) { return b.v - a.v; }).slice(0, 12).map(function (a) { return a.key[0]; });
+    if (cats.length > 12) cats = agg(c.rows, [col], m, addUp(fn)).sort(function (a, b) { return b.v - a.v; }).slice(0, 12).map(function (a) { return a.key[0]; });
     c.catList = col ? cats : null;
     return { t: t, m: m, col: col, ts: s_ts, cats: cats, pts: cats.map(function (ct) {
       var rs = col ? c.rows.filter(function (r) { return r[col] === ct; }) : c.rows;
@@ -231,7 +233,7 @@
   draw.heat = function (g, c) {
     var e = c.enc, xs = uniq(c.rows.map(function (r) { return r[e.x]; })).sort(function (a, b) { return a < b ? -1 : 1; }), ys = uniq(c.rows.map(function (r) { return r[e.y]; })).sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; });
     if (xs.length > 60) xs = xs.slice(-60);
-    if (ys.length > 30) { var top = agg(c.rows, [e.y], e.color, 'sum').sort(function (a, b) { return b.v - a.v; }).slice(0, 30).map(function (a) { return a.key[0]; }); ys = ys.filter(function (v) { return top.indexOf(v) >= 0; }); }
+    if (ys.length > 30) { var top = agg(c.rows, [e.y], e.color, addUp(c.fx(e.color).agg)).sort(function (a, b) { return b.v - a.v; }).slice(0, 30).map(function (a) { return a.key[0]; }); ys = ys.filter(function (v) { return top.indexOf(v) >= 0; }); }
     var cells = agg(c.rows.filter(function (r) { return xs.indexOf(r[e.x]) >= 0 && ys.indexOf(r[e.y]) >= 0; }), [e.x, e.y], e.color, c.fx(e.color).agg), d = ext(cells.map(function (q) { return q.v; }));
     var L = c.mini ? 4 : c.L + 40, cw = (c.W - L - c.Rm) / xs.length, ch = (c.H - c.T - c.B) / ys.length;
     if (!c.mini) {
@@ -286,7 +288,7 @@
     });
   };
   draw.sankey = function (g, c) {
-    var e = c.enc, links = agg(c.rows, [e.from, e.to], e.y, 'sum').filter(function (l) { return l.v > 0; });
+    var e = c.enc, links = agg(c.rows, [e.from, e.to], e.y, addUp(c.fx(e.y).agg)).filter(function (l) { return l.v > 0; });
     var col = {}, changed = true; links.forEach(function (l) { col[l.key[0]] = col[l.key[0]] || 0; col[l.key[1]] = col[l.key[1]] || 0; });
     for (var it = 0; it < 10 && changed; it++) { changed = false; links.forEach(function (l) { if (col[l.key[1]] <= col[l.key[0]]) { col[l.key[1]] = col[l.key[0]] + 1; changed = true; } }); }
     var nodes = Object.keys(col), ncol = Math.max.apply(null, nodes.map(function (n) { return col[n]; })) + 1;
@@ -309,9 +311,13 @@
     });
     cl.forEach(function (ts) { var lh = c.big ? 21 : 14, k = Math.max(1, Math.floor((c.H - c.T - c.B) / lh)); ts.slice(k).forEach(function (t) { t.remove(); }); ts = ts.slice(0, k); if (ts.length > 1) spreadY(ts, lh, c.T, c.H - c.B); });   /* more nodes than lines: the biggest are named */   /* r6: small nodes sit closer than a line of text: their names are spread apart, one column at a time */
   };
+  /* R7-01: each node keeps its rows; v (the area) is the leaves' totals added up, val is the measure's own total at the node's grain
+     (an aggregate calculation or an average is worked out over the node's rows, never added up row by row) */
   function hier(c) {
-    var lv = c.enc.levels.split(','), m = c.enc.y, root = { name: byId('datasets', c.ds).title, v: 0, kids: {}, depth: 0 };
-    c.rows.forEach(function (r) { var n = root; n.v += r[m]; lv.forEach(function (f, d) { var k = r[f]; if (d > 0 && k === r[lv[d - 1]]) return; n.kids[k] = n.kids[k] || { name: k, v: 0, kids: {}, depth: d + 1, top: d === 0 ? k : n.top, field: f }; n = n.kids[k]; n.v += r[m]; }); });
+    var lv = c.enc.levels.split(','), m = c.enc.y, fn = c.fx(m).agg, root = { name: byId('datasets', c.ds).title, v: 0, kids: {}, depth: 0, rows: [] };
+    c.rows.forEach(function (r) { var n = root; n.rows.push(r); lv.forEach(function (f, d) { var k = r[f]; if (d > 0 && k === r[lv[d - 1]]) return; n.kids[k] = n.kids[k] || { name: k, v: 0, kids: {}, depth: d + 1, top: d === 0 ? k : n.top, field: f, rows: [] }; n = n.kids[k]; n.rows.push(r); }); });
+    (function val(n) { var ks = Object.keys(n.kids); n.val = n.rows.length ? agg(n.rows, [], m, fn)[0].v : 0; ks.forEach(function (k) { val(n.kids[k]); }); n.v = ks.length ? ks.reduce(function (a, k) { return a + n.kids[k].v; }, 0) : n.val; })(root);
+    root.add = fn === 'sum' || fn === 'count';   /* a share of all only for a measure that adds up */
     (function arr(n) { n.list = Object.keys(n.kids).map(function (k) { return n.kids[k]; }).sort(function (a, b) { return b.v - a.v; }); n.list.forEach(arr); })(root);
     /* colour by the first level that splits: while one branch holds over 70%, step into it (Theria is 99.9% of mammals) */
     var cd = 1, n0 = root; while (n0.list.length && n0.list[0].v > .7 * n0.v && n0.list[0].list.length) { n0 = n0.list[0]; cd++; }
@@ -319,6 +325,7 @@
     root.tops = n0.list.map(function (n) { return n.name; });
     return root;
   }
+  function same(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)); }
   function tcol(c, tops, it) { var i = tops.indexOf(it.top); return i < 0 ? '#8a8fa3' : c.cat[i % c.cat.length]; }   /* trunk above the split stays grey */
   draw.treemap = function (g, c) {
     var root = hier(c), tops = root.tops, hb = c.big ? 22 : 14;   /* hb: the band a first-level name takes above its children */
@@ -330,10 +337,10 @@
         var col = tcol(c, tops, it), inset = c.mini ? .5 : (it.list.length ? 2 : 1);
         if (!it.list.length || rw * rh < 40) {
           mark(el('rect', { x: rx + inset, y: ry + inset, width: Math.max(0, rw - 2 * inset), height: Math.max(0, rh - 2 * inset), fill: col, 'fill-opacity': .45 + .18 * it.depth, rx: c.mini ? 0 : 3, class: 'fade' }, g), c,
-            { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
+            { say: it.name + ': ' + c.fy(it.val) + (root.add && same(it.val, it.v) ? ' (' + (100 * it.v / root.v).toFixed(1) + '% of all)' : ''), filt: [it.field, it.name], rows: [], v: it.val, m: c.enc.y, hier: it.list.length > 0 });
           if (!c.mini && rw > 30 && rh > (c.big ? 24 : 18)) clip(el('text', { x: rx + 6, y: ry + (c.big ? 19 : 15), class: 'tml' }, g, String(it.name)), rw - 10);   /* r6: cut by measured width, not a character count */
         } else lay(it, rx + inset, ry + (c.mini || it.depth > 1 ? inset : hb), rw - 2 * inset, rh - (c.mini || it.depth > 1 ? 2 * inset : hb + 2));
-        if (!c.mini && it.depth === 1 && rw > 24) clip(el('text', { x: rx + 6, y: ry + (c.big ? 17 : 11), class: 'tmh' }, g, it.name + ' · ' + c.fy(it.v)), rw - 8);
+        if (!c.mini && it.depth === 1 && rw > 24) clip(el('text', { x: rx + 6, y: ry + (c.big ? 17 : 11), class: 'tmh' }, g, it.name + ' · ' + c.fy(it.val)), rw - 8);
       });
     })(root, c.mini ? 2 : c.L, c.T, (c.W - (c.mini ? 4 : c.L + c.Rm)), c.H - c.T - c.B);
   };
@@ -344,13 +351,13 @@
       return 'M' + p(a0, r1) + 'A' + r1 + ',' + r1 + ' 0 ' + big + ' 1 ' + p(a1, r1) + 'L' + p(a1, r0) + 'A' + r0 + ',' + r0 + ' 0 ' + big + ' 0 ' + p(a0, r0) + 'Z';
     }
     el('circle', { cx: cx, cy: cy, r: ring - 2, class: 'hub' }, g); var labs = [];
-    if (!c.mini) el('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', class: 'hubl' }, g, fmt(root.v));
+    if (!c.mini) el('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', class: 'hubl' }, g, fmt(root.val));
     (function go(n, a0, a1) {
       if (!(n.v > 0)) return;   /* a branch that adds up to nothing has no angle to share out */
       var a = a0; n.list.forEach(function (it) {
         var a2 = a + (a1 - a0) * it.v / n.v;
         mark(el('path', { d: arc(a, Math.max(a, a2 - .004), ring * it.depth, ring * (it.depth + 1) - 1.5), fill: tcol(c, tops, it), 'fill-opacity': 1 - .2 * (it.depth - 1), class: 'fade' }, g), c,
-          { say: it.name + ': ' + c.fy(it.v) + ' (' + (100 * it.v / root.v).toFixed(1) + '%)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
+          { say: it.name + ': ' + c.fy(it.val) + (root.add && same(it.val, it.v) ? ' (' + (100 * it.v / root.v).toFixed(1) + '%)' : ''), filt: [it.field, it.name], rows: [], v: it.val, m: c.enc.y, hier: it.list.length > 0 });
         if (!c.mini && (a2 - a) * ring * (it.depth + .5) > (c.big ? 60 : 46) && it.depth < 3) labs.push({ it: it, mid: (a + a2) / 2, rr: ring * (it.depth + .5), room: (a2 - a) * ring * (it.depth + .5) - 6 });
         go(it, a, a2); a = a2;
       });
@@ -367,8 +374,8 @@
       var y = c.T + rh * i, col = tcol(c, tops, it), x0 = c.mini ? c.W * .45 : c.L + 230;
       if (!c.mini) clip(el('text', { x: c.L + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name), x0 - c.L - 12 * it.depth - 10);
       mark(el('rect', { x: x0, y: y + rh * .18, width: Math.max(1, x(it.v) - x0), height: rh * .64, fill: col, 'fill-opacity': 1 - .22 * (it.depth - 1), rx: c.mini ? 0 : 2, class: 'growx' }, g), c,
-        { say: it.name + ': ' + fmt(it.v) + ' (log scale)', filt: [it.field, it.name], rows: [], v: it.v, m: c.enc.y, hier: it.list.length > 0 });
-      if (!c.mini) el('text', { x: x(it.v) + 6, y: y + rh * .7, class: 'ax' }, g, fmt(it.v));
+        { say: it.name + ': ' + fmt(it.val) + ' (log scale)', filt: [it.field, it.name], rows: [], v: it.val, m: c.enc.y, hier: it.list.length > 0 });
+      if (!c.mini) el('text', { x: x(it.v) + 6, y: y + rh * .7, class: 'ax' }, g, fmt(it.val));
     });
   };
   draw.table = function (g, c) {
@@ -444,5 +451,7 @@
   }
   /* how a measure adds up in the view on screen: the view's own choice, else the model's default (r3) */
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
-  window.SUITE = { aggOf: aggOf, draw: draw, kit: { fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
+  var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
+  window.SUITE = { additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

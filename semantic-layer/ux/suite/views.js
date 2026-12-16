@@ -63,9 +63,10 @@
       if (kk === 'value') return typeof info.v === 'number' ? S.fmt(info.v) : '';
       if (kk === 'name') return String(info.say).split(':')[0];
       if (kk === 'rank') return String(rank);
-      if (kk === 'share') return total ? (100 * info.v / total).toFixed(1) + '%' : '';
+      if (kk === 'share') return total && info.m && S.additive(st.ds, info.m) ? (100 * info.v / total).toFixed(1) + '%' : '';
       var f = S.fieldsOf(st.ds).filter(function (x) { return F.label(x).toLowerCase() === kk || x.label.toLowerCase() === kk; })[0];
       if (!f) return m;
+      if (f.kind === 'measure' && info.rows && info.rows.length) return S.fmt(S.kit.agg(info.rows, [], f.field, S.aggOf(st.ds, f.field))[0].v);   /* R7-01: a measure over the mark's rows, as the view adds it up */
       if (rows && rows[f.field] != null) return typeof rows[f.field] === 'number' ? S.fmt(rows[f.field]) : String(rows[f.field]);
       if (info.filt && info.filt[0] === f.field) return String(info.filt[1]);
       if (info.m === f.field && typeof info.v === 'number') return S.fmt(info.v);
@@ -219,8 +220,8 @@
   function queryRows() { var q = Q(); return FL.apply(S.D[st.ds], q.filters.filter(function (x) { return x.length !== 2; })).filter(function (r) { return q.filters.filter(function (x) { return x.length === 2; }).every(function (x) { return r[x[0]] === x[1]; }); }); }
   function queryResult() {
     var q = Q(), rows = queryRows(), dims = q.objs.filter(function (f) { return DIMS.indexOf(field(f).kind) >= 0 || field(f).kind === 'time'; }), ms = q.objs.filter(function (f) { return field(f).kind === 'measure'; }), g = {}, order = [];
-    rows.forEach(function (r) { var k = dims.map(function (d) { return r[d]; }).join('\u0001'); if (!g[k]) { g[k] = { d: dims.map(function (d) { return r[d]; }), n: 0, s: {}, c: {} }; order.push(k); } var o = g[k]; o.n++; ms.forEach(function (m) { if (typeof r[m] === 'number') { o.s[m] = (o.s[m] || 0) + r[m]; o.c[m] = (o.c[m] || 0) + 1; } }); });
-    var out = order.map(function (k) { var o = g[k]; ms.forEach(function (m) { if (S.aggOf(st.ds, m) === 'mean' && o.c[m]) o.s[m] /= o.c[m]; }); return o; });
+    rows.forEach(function (r) { var k = dims.map(function (d) { return r[d]; }).join('\u0001'); if (!g[k]) { g[k] = { d: dims.map(function (d) { return r[d]; }), n: 0, s: {}, c: {}, rs: [] }; order.push(k); } var o = g[k]; o.n++; o.rs.push(r); ms.forEach(function (m) { if (typeof r[m] === 'number') { o.s[m] = (o.s[m] || 0) + r[m]; o.c[m] = (o.c[m] || 0) + 1; } }); });
+    var out = order.map(function (k) { var o = g[k]; ms.forEach(function (m) { if (o.rs.length) o.s[m] = S.kit.agg(o.rs, [], m, S.aggOf(st.ds, m))[0].v; }); return o; });   /* R7-01: each measure as the view adds it up */
     return { dims: dims, ms: ms, rows: out, source: S.D[st.ds].length, after: rows.length };
   }
   function buildQuery() {

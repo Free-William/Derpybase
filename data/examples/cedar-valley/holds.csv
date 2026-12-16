@@ -41,3 +41,6 @@ fact_claim,CLM000025380,paid_date,2025-01-27,HOLD-ORDER,paid before the service 
 fact_claim,CLM000025639,allowed,-251.82,HOLD-RANGE,a negative allowed amount on an original claim (planted on purpose)
 fact_claim,CLM000026009,dx1,Q99.X9,HOLD-UNKNOWN-CODE,a diagnosis code not in our code list (planted on purpose)
 fact_claim,CLM000026392,dx1,Q99.X9,HOLD-UNKNOWN-CODE,a diagnosis code not in our code list (planted on purpose)
+fact_biomarker,BIO0000207HBA000,value,52,HOLD-UNIT,an HbA1c reading sent in mmol/mol instead of percent (planted on purpose)
+fact_biomarker,BIO0000649HBA005,value,44,HOLD-UNIT,an HbA1c reading sent in mmol/mol instead of percent (planted on purpose)
+fact_biomarker,BIO0000732HBA003,value,56,HOLD-UNIT,an HbA1c reading sent in mmol/mol instead of percent (planted on purpose)

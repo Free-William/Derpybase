@@ -1,0 +1,6 @@
+from_field,kind,to_field,why
+allowed_amount,use_with,service_month,Service month is the period anchor of claim dollars
+claim_lines,avoid_with,paid_month,"Adjusted lines are paid in later months, so lines by paid month mix two months' services"
+a1c_control,needs,year,A1c control is a yearly measure
+member_months,use_with,coverage_month,Coverage month is the member-month's own calendar
+cost_band,avoid_with,service_month,Cost bands are yearly; a monthly split of a yearly band reads as a trend that isn't there

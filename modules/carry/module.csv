@@ -1,0 +1,17 @@
+key,value
+id,carry
+version,0.1.0
+kind,pack
+title,Carry
+for,"Every point where a thought must become something else, scored: the same thought sent in several forms, what lands, what gets lost, and what comes back that was never said"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,views/CARRY.md|Carry|preview
+command,python modules/carry/carry.py build
+tests,python -m unittest modules/carry/test_carry.py
+status_design,proposed
+status_source,first pass
+status_run,"Trial t1: one thought, 3 forms, 2 receivers (Claude Sonnet, Haiku); 22 seams inventoried"

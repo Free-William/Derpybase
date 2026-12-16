@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our code, seen like a semantic layer</title>
+<style>
+:root{--bg:#f6f3ec;--ink:#1f2328;--soft:#5d636b;--line:#d9d3c5;--panel:#fffdf8;--dot:#c9c2b2;--test:#9aa6b2;--acc:#b5482f;--ok:#2f7d4f;--blank:#fde3a7;--blank-ink:#6b4700;--r:10px;--font:"Iowan Old Style","Palatino Linotype",Georgia,serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+body.blueprint{--bg:#0d1b2a;--ink:#e6eef7;--soft:#9fb3c8;--line:#24405e;--panel:rgba(16,34,54,.86);--dot:#2d4b6b;--test:#3e5a78;--acc:#ffb703;--ok:#6ee7a8;--blank:#14324f;--blank-ink:#ffd166;--r:18px;--font:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);overflow:hidden}
+#bar{position:fixed;top:0;left:0;right:0;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:5;transition:transform .25s}
+#bar h1{font-size:15px;margin:0 8px 0 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+#bar>*{flex-shrink:0}#bar h1{flex-shrink:1}
+#feelctl,.feel-ctl{display:none!important}
+#bar .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+#bar button,.btn{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:0;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+#bar button:hover,.btn:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#bar button:active,.btn:active{transform:scale(.96)}
+#bar button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#bar .sp{flex:1}
+#stats{font-size:12px;color:var(--soft);white-space:nowrap}
+#stage{position:fixed;top:44px;left:0;right:0;bottom:0}
+canvas{display:block;width:100%;height:100%}
+#tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;max-width:420px;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transition:opacity .12s;z-index:9}
+#tip code{font-family:var(--mono);font-size:11px}
+/* panel: ledger look docks it on the right; blueprint floats it as a glass card bottom-left */
+#panel{position:fixed;top:56px;right:12px;width:min(440px,38vw);bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;z-index:4}
+#panel.tuck{transform:translateX(calc(100% - 34px))}
+body.blueprint #panel{top:auto;right:auto;left:14px;bottom:14px;height:min(62vh,560px);width:min(480px,44vw);backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+body.blueprint #panel.tuck{transform:translateY(calc(100% - 38px))}
+#ph{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#ph b{flex:1;font-size:14px}
+#tabs{display:flex;gap:2px;padding:6px 8px 0}
+#tabs button{font:inherit;font-size:12.5px;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);padding:4px 8px;cursor:pointer}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+#pb{overflow:auto;padding:10px 12px;flex:1}
+.card{font-family:var(--mono);font-size:12px;white-space:pre-wrap;background:color-mix(in srgb,var(--bg) 60%,var(--panel));border:1px dashed var(--line);border-radius:8px;padding:10px;line-height:1.55}
+.blank{background:var(--blank);color:var(--blank-ink);border-radius:4px;padding:0 4px;font-weight:700;cursor:help}
+.blank.hot{outline:2px solid var(--acc)}
+table{border-collapse:collapse;font-size:12px;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:3px 5px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--soft);position:sticky;top:0;background:var(--panel)}
+td code{font-family:var(--mono);font-size:11.5px}
+tr.pick{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+tr:hover{background:color-mix(in srgb,var(--acc) 7%,transparent);cursor:pointer}
+.k{font-size:11px;color:var(--soft)}
+.ok{color:var(--ok);font-weight:600}
+.lst button{display:flex;width:100%;gap:8px;align-items:center;text-align:left;border:0;background:none;font:inherit;font-size:12.5px;color:var(--ink);padding:5px 4px;border-radius:6px;cursor:pointer;transition:background .12s,transform .12s}
+.lst button:hover{background:color-mix(in srgb,var(--acc) 10%,transparent);transform:translateX(2px)}
+.sw{width:10px;height:10px;border-radius:3px;flex:none}
+.spark{flex:none;height:8px;background:var(--acc);border-radius:2px;opacity:.75}
+.lst .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+p.lead{margin:.2em 0 .7em;color:var(--soft);font-size:13px}
+.cutnote{font-size:12.5px;margin:.4em 0}
+.bars{display:grid;grid-template-columns:88px 1fr 52px;gap:3px 8px;font-size:12px;align-items:center}
+.bars i{display:block;height:9px;background:var(--acc);border-radius:2px;transition:width .4s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="ledger">
+<header id="bar">
+  <h1>Our code, seen like a semantic layer</h1>
+  <span class="k">Cut by</span>
+  <div class="seg" role="group" aria-label="Cut the code by">
+    <button data-cut="repo" aria-pressed="true" title="Folders, as the repository lays them out">Folders</button>
+    <button data-cut="calls" aria-pressed="false" title="Groups of functions that call each other">Who calls whom</button>
+    <button data-cut="templates" aria-pressed="false" title="Folders, with every shared shape lifted into one module">Shared shapes</button>
+  </div>
+  <span class="sp"></span>
+  <span id="stats"></span>
+  <div class="seg" role="group" aria-label="Look">
+    <button data-look="ledger" aria-pressed="true" title="Paper ledger: blocks, panel docked right">Ledger</button>
+    <button data-look="blueprint" aria-pressed="false" title="Blueprint: a ring of folders, chords between shared shapes, floating card">Blueprint</button>
+  </div>
+  <button id="snd" aria-pressed="false" title="Sound (off until you press it)">♪ Sound</button>
+</header>
+<main id="stage"><canvas id="cv" aria-label="Every function in the repository as a dot, grouped by the chosen cut. Coloured dots fill a shared shape."></canvas></main>
+<aside id="panel" aria-label="Details">
+  <div id="ph"><b id="ptitle">Shapes that repeat</b><button class="btn" id="tuck" title="Tuck the panel away (T)">⇥</button></div>
+  <div id="tabs" role="tablist"></div>
+  <div id="pb"></div>
+</aside>
+<div id="tip" role="status"></div>
+<script>/*FEEL*/</script>
+<script>
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s), cv = $('#cv'), ctx = cv.getContext('2d');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const play = c => { try { window.FEEL && FEEL.play(c); } catch (e) {} };
+let cut = 'repo', look = 'ledger', sel = null, pickMember = null, hover = -1, tab = 'card', view = 'pivot';
+const F = D.functions, SH = D.shapes, byShape = {};
+SH.forEach((s, i) => { s.i = i; s.hue = (i * 137.508) % 360; byShape[s.id] = s; });
+// positions per (cut, look); animated between
+let pos = F.map(() => [0, 0]), from = null, t0 = 0, labels = [];
+function groupsOf(c){ const m = new Map(); F.forEach((f, i) => { const g = f.g[c]; if (!m.has(g)) m.set(g, []); m.get(g).push(i); });
+  return [...m.entries()].sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1)); }
+function layout(){
+  const W = cv.clientWidth, H = cv.clientHeight, gs = groupsOf(cut), out = F.map(() => [0, 0]); labels = [];
+  const order = i => { const f = F[i]; return (f.s ? 0 : 1) + (f.t ? 2 : 0); };
+  if (look === 'ledger') {
+    const right = Math.min(470, W * .4) + 24, avail = W - right - 16, n = F.length;
+    let cell = Math.max(4, Math.floor(Math.sqrt(avail * (H - 40) / (n * 1.9))));
+    let x = 16, y = 26, rowH = 0;
+    for (const [g, ids] of gs) {
+      ids.sort((a, b) => order(a) - order(b));
+      const cols = Math.max(2, Math.ceil(Math.sqrt(ids.length * 1.6))), rows = Math.ceil(ids.length / cols), w = cols * cell, h = rows * cell;
+      if (x + w > avail && x > 16) { x = 16; y += rowH + 22; rowH = 0; }
+      ids.forEach((id, k) => { out[id] = [x + (k % cols) * cell + cell / 2, y + Math.floor(k / cols) * cell + cell / 2]; });
+      if (w > 56) labels.push({x, y: y - 5, text: g, w});
+      x += w + 14; rowH = Math.max(rowH, h);
+    }
+    D.cell = cell;
+  } else {
+    const cx = W * .62, cy = H * .5, R0 = Math.min(W, H) * .2, n = F.length; let a = -Math.PI / 2;
+    const gap = .004 * gs.length > .8 ? .8 / gs.length : .004;
+    const span = 2 * Math.PI - gap * gs.length, per = Math.max(3, Math.min(9, (Math.min(W, H) * .27) / Math.sqrt(n / 40)));
+    for (const [g, ids] of gs) {
+      ids.sort((p, q) => order(p) - order(q));
+      const da = span * ids.length / n, layers = Math.max(1, Math.ceil(ids.length / Math.max(1, (da * R0) / per)));
+      let k = 0;
+      for (let L = 0; L < layers && k < ids.length; L++) {
+        const r = R0 + L * per, cap = Math.max(1, Math.floor(da * r / per));
+        for (let j = 0; j < cap && k < ids.length; j++, k++) { const th = a + da * (j + .5) / cap; out[ids[k]] = [cx + r * Math.cos(th), cy + r * Math.sin(th)]; }
+      }
+      if (da > .12) labels.push({x: cx + (R0 - 12) * Math.cos(a + da / 2), y: cy + (R0 - 12) * Math.sin(a + da / 2), text: g, ang: a + da / 2, radial: true});
+      a += da + gap;
+    }
+    D.cell = per; D.center = [cx, cy];
+  }
+  from = pos.map(p => p.slice()); D.to = out; t0 = performance.now();
+  if (calm()) { pos = out; from = null; }
+}
+function size(){ const r = devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); layout(); }
+const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+function draw(now){
+  if (from) { const k = Math.min(1, (now - t0) / 520), e = 1 - Math.pow(1 - k, 3); pos = D.to.map((p, i) => [from[i][0] + (p[0] - from[i][0]) * e, from[i][1] + (p[1] - from[i][1]) * e]); if (k >= 1) from = null; }
+  const W = cv.clientWidth, H = cv.clientHeight; ctx.clearRect(0, 0, W, H);
+  const dot = css('--dot'), test = css('--test'), ink = css('--ink'), soft = css('--soft'), acc = css('--acc');
+  const c = Math.max(2, D.cell - (look === 'ledger' ? 1.5 : 1)), round = look === 'blueprint';
+  ctx.font = (look === 'ledger' ? '11px ' : '10.5px ') + css('--font'); ctx.fillStyle = soft;
+  for (const L of labels) { if (L.radial) { ctx.save(); ctx.translate(L.x, L.y); let an = L.ang; if (Math.cos(an) < 0) an += Math.PI; ctx.rotate(an); ctx.textAlign = Math.cos(L.ang) < 0 ? 'left' : 'right'; ctx.fillText(L.text, 0, 3); ctx.restore(); } else { let t = L.text; while (t.length > 3 && ctx.measureText(t).width > L.w + 8) t = '…' + t.slice(2); ctx.fillText(t, L.x, L.y); } }
+  for (let i = 0; i < F.length; i++) {
+    const f = F[i], [x, y] = pos[i];
+    let col = f.t ? test : dot, a = 1;
+    if (f.s) { const s = byShape[f.s]; col = `hsl(${s.hue} 62% ${look === 'ledger' ? 46 : 62}%)`; }
+    if (sel && f.s !== sel.id) a = .28;
+    ctx.globalAlpha = a; ctx.fillStyle = col;
+    if (round) { ctx.beginPath(); ctx.arc(x, y, c / 2, 0, 7); ctx.fill(); } else ctx.fillRect(x - c / 2, y - c / 2, c, c);
+  }
+  ctx.globalAlpha = 1;
+  if (sel) {   // flow lines: one shape, every member, across the cut
+    const m = sel.members.map(x => x.fi).filter(x => x >= 0); ctx.strokeStyle = `hsl(${sel.hue} 70% ${look === 'ledger' ? 40 : 65}%)`; ctx.lineWidth = 1.6;
+    const dash = calm() ? 0 : (now / 60) % 16; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -dash;
+    for (let k = 1; k < m.length; k++) { const [x1, y1] = pos[m[0]], [x2, y2] = pos[m[k]]; ctx.beginPath(); ctx.moveTo(x1, y1);
+      if (look === 'blueprint') ctx.quadraticCurveTo(D.center[0], D.center[1], x2, y2); else ctx.bezierCurveTo(x1, y1 - 60, x2, y2 - 60, x2, y2); ctx.stroke(); }
+    ctx.setLineDash([]);
+    m.forEach((i, k) => { const [x, y] = pos[i]; ctx.beginPath(); ctx.arc(x, y, c * .9 + (k === 0 ? 2 : 0), 0, 7); ctx.strokeStyle = pickMember === sel.members[k] ? acc : ink; ctx.lineWidth = pickMember === sel.members[k] ? 2.5 : 1.2; ctx.stroke(); });
+  }
+  if (hover >= 0) { const [x, y] = pos[hover]; ctx.beginPath(); ctx.arc(x, y, c + 3, 0, 7); ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.stroke(); }
+  requestAnimationFrame(draw);
+}
+function near(x, y){ let b = -1, bd = (D.cell + 3) ** 2; for (let i = 0; i < F.length; i++) { const dx = pos[i][0] - x, dy = pos[i][1] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; b = i; } } return b; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(), i = near(e.clientX - r.left, e.clientY - r.top); hover = i; const t = $('#tip');
+  if (i < 0) { t.style.opacity = 0; return; } const f = F[i];
+  t.innerHTML = `<code>${esc(f.id)}</code><br>${f.l} lines · ${esc(f.g[cut])}${f.t ? ' · test' : ''}${f.s ? `<br><b>fills shape ${f.s}</b> (${byShape[f.s].members.length} members) · click to open` : ''}`;
+  t.style.left = Math.min(innerWidth - 430, e.clientX + 14) + 'px'; t.style.top = (e.clientY + 14) + 'px'; t.style.opacity = 1; });
+cv.addEventListener('mouseleave', () => { hover = -1; $('#tip').style.opacity = 0; });
+cv.addEventListener('click', () => { if (hover >= 0 && F[hover].s) { const s = byShape[F[hover].s]; choose(s, s.members.find(m => m.fi === hover)); } else if (sel) { sel = null; pickMember = null; render(); play('close'); } });
+function choose(s, m){ sel = s; pickMember = m || s.members[0]; tab = 'card'; render(); play('open'); $('#panel').classList.remove('tuck'); }
+// ---- panel ----
+function cardHTML(s, m){
+  return esc(s.text).replace(/\{(\d+)\}/g, (_, n) => { const v = m ? m.v[n - 1] : '⟨' + n + '⟩'; return `<span class="blank" data-b="${n}" title="blank ${n}: ${esc(s.kinds[n - 1] || '')}">${esc(m ? v : n)}</span>`; });
+}
+function render(){
+  const pb = $('#pb'), tabs = $('#tabs');
+  if (!sel) {
+    $('#ptitle').textContent = 'What repeats, and how to cut it';
+    const T = [['card', 'Shapes'], ['idioms', 'One idea, many spellings'], ['cuts', 'Cuts'], ['about', 'About']];
+    if (!T.some(t => t[0] === tab)) tab = 'card';
+    tabs.innerHTML = T.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('');
+    const top = SH.slice().sort((a, b) => b.saved - a.saved), mx = Math.max(...top.map(s => s.saved));
+    if (tab === 'card') pb.innerHTML = `<p class="lead">Each shape is a <b>Mad Libs card</b>: fixed words plus numbered blanks. Every member is rebuilt as Python from the card and its row of fills, and must give the same syntax tree. ${D.summary.derived_from_text} of ${D.summary.template_members} do.</p>
+      <div class="lst">${top.map(s => `<button data-s="${s.id}"><span class="sw" style="background:hsl(${s.hue} 62% 50%)"></span><span class="nm"><b>${s.id}</b> ${esc(s.first)}</span><span class="k">${s.members.length}×</span><span class="spark" style="width:${Math.max(3, 60 * s.saved / mx)}px" title="${s.saved} lines repeated"></span></button>`).join('')}</div>`;
+    if (tab === 'idioms') pb.innerHTML = `<p class="lead">Looser than a shape: keyword arguments dropped and every word blanked. These are one idea written several ways (the drift a shared row would stop).</p>
+      <table><tr><th>idea</th><th>uses</th><th>spellings</th><th>folders</th></tr>${D.idioms.map(r => `<tr><td><code>${esc(r.first_line)}</code></td><td>${r.members}</td><td>${r.spellings}</td><td>${r.groups}</td></tr>`).join('')}</table>`;
+    if (tab === 'cuts') { const mx2 = Math.max(...D.cuts.map(c => +c.cross_links)), mx3 = Math.max(1, ...D.cuts.map(c => +c.repeated_lines_across_groups));
+      pb.innerHTML = `<p class="lead">Three ways to cut the same objects into modules, each measured. Switch the cut at the top to see the dots regroup.</p>` + D.cuts.map(c => `<div class="cutnote"><b>${({repo: 'Folders', calls: 'Who calls whom', templates: 'Shared shapes'})[c.cut]}</b> · ${c.groups} modules, biggest ${c.biggest}</div>
+        <div class="bars"><span>calls that cross</span><i style="width:${100 * c.cross_links / mx2}%"></i><span>${c.cross_links}</span><span>repeated lines</span><i style="width:${100 * c.repeated_lines_across_groups / mx3}%"></i><span>${c.repeated_lines_across_groups}</span></div>`).join('') + `<p class="k" style="margin-top:1em">${esc(D.cutread)}</p>`; }
+    if (tab === 'about') pb.innerHTML = `<p class="lead">Every folder, file, class and function is an object row (entity, attr, value, origin) with a kind, a container and links, the same shape the semantic layer uses for fields and measures.</p><table>${Object.entries(D.summary).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td>${v}</td></tr>`).join('')}</table><p class="k">Built by tools/code-layer/layer.py from the repository at ${esc(D.commit)}. Python only so far. Hover a dot for its object; coloured dots fill a shared shape; grey-blue dots are tests.</p>`;
+  } else {
+    const s = sel, m = pickMember;
+    $('#ptitle').innerHTML = `<span class="sw" style="display:inline-block;background:hsl(${s.hue} 62% 50%)"></span> ${s.id} · ${s.kind} · ${s.members.length} members`;
+    const T = [['card', 'Card'], ['fills', 'Fills'], ['derive', 'Derive']];
+    tabs.innerHTML = T.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join('') + `<button data-tab="back" title="Back to the list (Esc)">✕</button>`;
+    if (tab === 'card') pb.innerHTML = `<p class="lead">The fixed words are shared by all ${s.members.length}. Only the <span class="blank">blanks</span> change: ${s.kinds.join(', ') || 'none (an exact copy)'}. Tested: <span class="ok">${esc(s.tested)}</span>.</p><div class="card">${cardHTML(s)}</div>
+      <p class="k">Pick a member to fill the card with its words:</p><div class="lst">${s.members.map((x, k) => `<button data-m="${k}" ${x === m ? 'style="font-weight:700"' : ''}><span class="nm">${esc(x.id)}</span></button>`).join('')}</div>`;
+    if (tab === 'fills') { const n = s.kinds.length;
+      pb.innerHTML = `<p class="lead">This is the EAV transpose, run on code. <b>${view === 'pivot' ? 'Pivoted' : 'Tall'}</b>: ${view === 'pivot' ? 'one row per member, one column per blank, like the wide table a dynamic SQL transpose makes' : 'one row per member and blank, the way the rows are stored'}.</p>
+        <div class="seg" style="display:inline-flex;margin-bottom:8px"><button class="btn" data-view="pivot" aria-pressed="${view === 'pivot'}">Pivoted</button><button class="btn" data-view="tall" aria-pressed="${view === 'tall'}">Tall rows</button></div>` +
+        (view === 'pivot' ? `<table><tr><th>member</th>${s.kinds.map((k, i) => `<th>⟨${i + 1}⟩ <span class="k">${k}</span></th>`).join('')}</tr>${s.members.map((x, k) => `<tr data-m="${k}" class="${x === m ? 'pick' : ''}"><td><code>${esc(x.id.split('::').pop())}</code></td>${x.v.map(v => `<td><code>${esc(v)}</code></td>`).join('')}</tr>`).join('')}</table>`
+         : `<table><tr><th>shape</th><th>member</th><th>slot</th><th>kind</th><th>value</th></tr>${s.members.flatMap((x, k) => x.v.map((v, i) => `<tr data-m="${k}"><td>${s.id}</td><td><code>${esc(x.id.split('::').pop())}</code></td><td>${i + 1}</td><td>${s.kinds[i]}</td><td><code>${esc(v)}</code></td></tr>`)).join('')}</table>`) + (n ? '' : '<p class="k">No blanks: every member is the same code. One shared function would do.</p>'); }
+    if (tab === 'derive') pb.innerHTML = `<p class="lead">Python derived from rows: the card with <b>${esc(m.id)}</b>'s fills dropped in. Its syntax tree equals the original's (docstrings travel as their own fill).</p><div class="card">${cardHTML(s, m)}</div><p class="ok">✓ same tree as ${esc(m.id.replace('py:', ''))}</p>`;
+  }
+}
+$('#panel').addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-s],[data-m],[data-view]'); if (!b) return;
+  if (b.dataset.tab === 'back') { sel = null; pickMember = null; tab = 'card'; play('close'); }
+  else if (b.dataset.tab) { tab = b.dataset.tab; play('tab'); }
+  else if (b.dataset.s) { choose(byShape[b.dataset.s]); return; }
+  else if (b.dataset.m) { pickMember = sel.members[+b.dataset.m]; play('snap'); }
+  else if (b.dataset.view) { view = b.dataset.view; play('toggle'); }
+  render(); });
+$('#panel').addEventListener('mouseover', e => { const b = e.target.closest('[data-s]'); if (b) { const s = byShape[b.dataset.s]; hover = s.members[0].fi; } });
+$('#tuck').onclick = () => { $('#panel').classList.toggle('tuck'); play($('#panel').classList.contains('tuck') ? 'close' : 'open'); };
+document.querySelectorAll('[data-cut]').forEach(b => b.onclick = () => { cut = b.dataset.cut; document.querySelectorAll('[data-cut]').forEach(x => x.setAttribute('aria-pressed', x === b)); layout(); stats(); play('wave'); });
+document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { look = b.dataset.look; document.body.className = look; document.querySelectorAll('[data-look]').forEach(x => x.setAttribute('aria-pressed', x === b)); layout(); play('tab'); });
+$('#snd').onclick = () => { const on = $('#snd').getAttribute('aria-pressed') !== 'true'; $('#snd').setAttribute('aria-pressed', on); try { FEEL.setSound(on); } catch (e) {} if (on) play('toggle'); };
+try { $('#snd').setAttribute('aria-pressed', !!(window.FEEL && FEEL.sound)); } catch (e) {}
+addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { sel = null; render(); play('close'); } if (e.key === 't' || e.key === 'T') $('#tuck').click(); });
+function stats(){ const c = D.cuts.find(x => x.cut === cut); $('#stats').textContent = `${F.length.toLocaleString()} functions · ${c.groups} modules · ${c.cross_links} calls cross a line · ${c.repeated_lines_across_groups} lines repeated across modules`; }
+addEventListener('resize', size); size(); pos = D.to.map(p => p.slice()); from = null; stats(); render(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>

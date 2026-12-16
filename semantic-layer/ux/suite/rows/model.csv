@@ -1,0 +1,16 @@
+id,label,inputs,hint,kind
+folder,Folder,fields|name,Select objects then give their folder a name.,
+rename,Rename,field|name,Changes the caption while keeping the field ID.,
+detail,Detail,field|by,Show an attribute beside its dimension. Multiple values show as *.,
+default,Measure defaults,measure|aggregation|format,Applies in every sheet using this measure.,
+path,Hierarchy,fields|name,Select dimensions from broadest to finest. Click a result to drill.,
+alias,Value alias,field|values|name,Give one member a display name. The original key stays intact.,
+group,Group,field|values|name,Use | between members. Other members keep their values.,dim
+set,Set,field|values|name,Use | between members. Returns In or Out.,dim
+combine,Combine sets,field|operation|by|name,Choose two sets.,dim
+bin,Bins,measure|width|name,Positive interval. Labels show the inclusive lower bound.,dim
+parameter,Parameter,name|amount,Use this number by ID in formulas. Adjust it above the results.,measure
+formula,Calculation,name|expression,Use two numbers or field IDs with + - * / e.g. students * 2. Zero divisors return blank.,measure
+fixed,Fixed total,measure|by|name,Sum at one dimension before filtering. Count each key once in totals.,measure
+condition,Saved condition,field|comparison|values|name,Save for reuse on the filter shelf. Separate members with |.,
+link,Left lookup,field|source|foreign|column|cardinality|name,Distinct attribute accepts repeated keys only when all values agree.,lookup

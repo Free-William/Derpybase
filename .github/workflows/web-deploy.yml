@@ -3,7 +3,8 @@
 # commit of generated files, so it never grows a history of old media.
 # Needs the repository secret WEB_DEPLOY_TOKEN: a fine-grained token with Contents read/write on derpybase-web only.
 # Without that secret the job says so and stops green, so forks and new clones aren't red.
-# The custom domain is a CNAME file in that repo; it is added once a host is chosen (T25), not before.
+# The preview domain is a CNAME file written each run (GitHub Pages on derpybase-web; Will added the DNS record 12-16).
+# The main domains move only after the preview runs clean for a few days, and after T25's host pick.
 name: web-deploy
 
 on:
@@ -49,6 +50,7 @@ jobs:
           python3 site/test_evidence_scope.py
           python3 site/build_site.py _site
           touch _site/.nojekyll
+          echo preview.derpybase.org > _site/CNAME
       - name: Push to derpybase-web
         if: steps.key.outputs.ok == 'yes'
         working-directory: _site

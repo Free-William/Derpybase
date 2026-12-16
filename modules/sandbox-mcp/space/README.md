@@ -1,0 +1,35 @@
+---
+title: DERPYBase sandbox
+emoji: 🐯
+colorFrom: yellow
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+license: apache-2.0
+short_description: Try DERPYBase Studio and its sandbox, with a small model or yours
+---
+
+# DERPYBase sandbox (Hugging Face Space)
+
+One public box with three doors behind one port:
+
+| Path | What it is |
+|---|---|
+| `/` | DERPYBase Studio. Its ask box starts on the small model in this Space, and falls back to Savant and the rules. Visitors can still pick their own AI, or the small model inside their own browser. |
+| `/mcp` | The sandbox MCP endpoint ([modules/sandbox-mcp](../README.md)): paste `https://<space>.hf.space/mcp` into Claude (Add custom connector) or ChatGPT (Developer mode, no auth). Each conversation gets its own throwaway store. |
+| `/v1/chat/completions`, `/v1/models` | The small model (llama.cpp's server), rate-limited per visitor and capped at a plan's length. |
+
+Every setting is a row in [`space.csv`](space.csv). Nothing a visitor types is kept: the sandbox stores live in memory for an hour, and the model keeps no history.
+
+## Put it online (Will's steps, about five minutes)
+
+1. On huggingface.co, **New Space**: name `derpybase-sandbox`, SDK **Docker**, hardware **CPU basic**, public.
+2. From a checkout of this repo, push the files the Dockerfile needs, with this README as the Space's card:
+   ```
+   pip install -U huggingface_hub && hf auth login
+   python modules/sandbox-mcp/space/push.py <your-hf-name>/derpybase-sandbox
+   ```
+3. Wait for the build (the first start downloads the 1.8 GB model), then open the Space.
+
+`push.py` uploads only the paths the Dockerfile copies. Box agents can run steps 2 and 3 with a write token that Will creates for that one Space.

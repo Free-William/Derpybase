@@ -1,0 +1,7 @@
+op,question,args,plain,critter
+refuse,Can you buy a load?,"[3,4]","I can't buy a load. I have {0} coins and need {1}.","Shake my purse. {0} coins. A load costs {1}. Can't buy it."
+hold,How much did we spend?,"[""start money"",7]","Spending is on hold. I have {1} coins left and the {0} is missing.","I've got {1} coins left. How much did I spend? I can't find my {0}. I'll wait for that number."
+join,How do we count visits with duplicate and missing badges?,"[""visits"",""badges"",""person"",3,2,1]","Keep all {3} {0}. Match {1} by {2} once per visit even with {4} matching badges. Keep the {5} unmatched visit.","All {3} {0} stay. I match {1} by {2}. Got {4} matching badges? Still one visit. The {5} visit with no badge stays too."
+ask,How many returns after an ambulance ride?,"[14,19,5]","First desk gives {0}. Any ambulance leg gives {1}. Should the {2} walk-ins with an earlier ambulance leg count?","First desk says {0}. Count an ambulance ride anywhere on the trip and I get {1}. Those {2} walk-ins rode earlier. In or out?"
+minimum,How many families can we serve?,"[9,2,3,6]","We can serve {3} families. Take the smaller of {0} boxes and {1} hours times {2} families per hour.","I've got {0} boxes and only {1} hours. At {2} families an hour my clock runs out first. {3} families get a box."
+fix,Which total changes?,"[""Tuesday"",""Friday"",8,6]","On {1} we learned that {0}'s total was {3}. Change only {0} from {2} to {3}.","News came on {1}. It belongs to {0}. Rub out {2} and write {3} on {0} alone."

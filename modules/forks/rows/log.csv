@@ -1276,3 +1276,13 @@ at,by,item,attr,value
 2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/override,label,Try a later sentence overriding the unresolved answer
 2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/override,depth,tried
 2026-12-15T23:39:22Z,codex-beast,fork:ct-beast/override,evidence,branch:fork/codex-beast-common-tongue
+2026-12-16T00:28:17Z,codex-beast,fork:ct-voice,ask,Can direct readings keep hard decisions in a tiny voice?
+2026-12-16T00:28:17Z,codex-beast,fork:ct-voice,where,branch:fork/codex-beast-voice
+2026-12-16T00:28:17Z,codex-beast,fork:ct-voice,stakes,reversible
+2026-12-16T00:28:17Z,codex-beast,fork:ct-voice,status,open
+2026-12-16T00:28:18Z,codex-beast,fork:ct-voice/plain,label,plain readings of six decision rows
+2026-12-16T00:28:18Z,codex-beast,fork:ct-voice/plain,depth,tried
+2026-12-16T00:28:18Z,codex-beast,fork:ct-voice/plain,evidence,modules/ct-challenge/voice/cases.csv
+2026-12-16T00:28:18Z,codex-beast,fork:ct-voice/critter,label,critter readings of six decision rows
+2026-12-16T00:28:18Z,codex-beast,fork:ct-voice/critter,depth,tried
+2026-12-16T00:28:18Z,codex-beast,fork:ct-voice/critter,evidence,modules/ct-challenge/voice/cases.csv

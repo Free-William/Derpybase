@@ -13,6 +13,7 @@ checks. This file only turns rows into packs and data, asks a model, and scores.
   python kin.py score ANSWERS.csv           A1 attribution, F1 fidelity, F2 bleed (rows/tellapart.csv)
   python kin.py handoffs MEMBER OUT.csv     20 handoffs from Hearth for check H1 (half planted wrong), with the right verdicts
   python kin.py drill OUT.csv --base URL [--members a,b]   R1: held-out Derpish pairs, graded exactly
+  python kin.py fit                         views/task-fit.csv and views/gap-words.csv from rows/tasks.csv
   python kin.py ladder OUT.csv              the challenge ladder's rungs 1 to 7 for every member (rows/ladder.csv)
   python kin.py climb OUT.csv [EXTRA.csv] --base URL   each member climbs; EXTRA adds box-made rungs 8 to 10
   python kin.py hearth OUT.csv --base URL [--hearth-tier box] [--members a,b]   H1: members answer Hearth's handoffs
@@ -308,6 +309,27 @@ def climb(results, bar=0.8):
     return out
 
 
+# ------------------------------------------------------------------ everyday tasks (rows/tasks.csv, rows/sources.csv)
+
+def fit():
+    """For every task kind people bring to chat assistants: per member, whether its little form is inside the member's
+    Derpish (answer it) or not (hand off, D1), and the words that keep an assigned task outside. Those gap words are
+    what Derpish should grow next, in the core or in that member's expansion."""
+    rows_, gaps = [], collections.defaultdict(set)
+    for t in R("tasks"):
+        for m in R("members"):
+            mid = m["member"]
+            bad = outside(mid, t["little"])
+            mine = mid in t["members"].split("|")
+            rows_.append({"task": t["id"], "kind": t["kind"], "member": mid, "assigned": int(mine),
+                          "inside": int(not bad), "gap_words": "|".join(bad)})
+            if mine:
+                for w in bad:
+                    gaps[(w.lower(), m["expansion"])].add(t["id"])
+    words_ = [{"word": w, "for": ex, "tasks": "|".join(sorted(ts))} for (w, ex), ts in sorted(gaps.items())]
+    return rows_, words_
+
+
 # ------------------------------------------------------------------ the blind scorer
 
 WORD = re.compile(r"[a-z][a-z']+")
@@ -491,7 +513,7 @@ def write(path, rs):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["pack", "sft", "ask", "play", "score", "handoffs", "hearth", "drill", "ladder", "climb"])
+    ap.add_argument("cmd", choices=["pack", "sft", "ask", "play", "score", "handoffs", "hearth", "drill", "ladder", "climb", "fit"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--base", default="http://127.0.0.1:11434/v1")
     ap.add_argument("--model", default="", help="one model for every member; default: each member's own base")
@@ -515,6 +537,14 @@ def main(argv=None):
                 out.append({"model": model, "mode": x.mode, "member": mid, "probe": p["id"], "kind": p["kind"],
                             "answer": chat(x.base, model, [{"role": "system", "content": sysmsg}, {"role": "user", "content": p["little"]}])})
         write(x.args[0], out)
+    elif x.cmd == "fit":
+        got, gaps = fit()
+        os.makedirs(os.path.join(HERE, "views"), exist_ok=True)
+        write(os.path.join(HERE, "views", "task-fit.csv"), got)
+        write(os.path.join(HERE, "views", "gap-words.csv"), gaps)
+        for m in R("members"):
+            mine = [r for r in got if r["member"] == m["member"] and r["assigned"]]
+            print(m["member"], "assigned", len(mine), "inside", sum(r["inside"] for r in mine))
     elif x.cmd == "ladder":
         write(x.args[0], [it for mid in mids for it in rungs(mid)])
     elif x.cmd == "climb":

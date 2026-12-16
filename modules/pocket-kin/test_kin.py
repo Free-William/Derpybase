@@ -121,6 +121,24 @@ class Ladder(unittest.TestCase):
         self.assertEqual((top["reached"], top["gaps"]), (6, "5"))
 
 
+class Tasks(unittest.TestCase):
+    def test_tasks_and_sources_are_sound(self):
+        mids = {m["member"] for m in kin.R("members")} | {"generalist"}
+        for t in kin.R("tasks"):
+            self.assertTrue(set(t["members"].split("|")) <= mids, t["id"])
+            self.assertIn(t["intent"], ("asking", "doing", "expressing"))
+        for s in kin.R("sources"):
+            self.assertTrue(s["licence"] and s["url"].startswith("https://") and s["how_we_use_it"], s["source"])
+
+    def test_fit_names_the_words_to_grow(self):
+        got, gaps = kin.fit()
+        self.assertEqual(len(got), len(kin.R("tasks")) * len(kin.R("members")))
+        for g in gaps:  # every gap word really is outside that member's Derpish
+            for tid in g["tasks"].split("|"):
+                row = next(r for r in got if r["task"] == tid and r["gap_words"] and g["word"] in r["gap_words"].lower().split("|"))
+                self.assertFalse(row["inside"])
+
+
 class Packs(unittest.TestCase):
     def test_pack_fits_tier(self):
         for m in kin.R("members"):

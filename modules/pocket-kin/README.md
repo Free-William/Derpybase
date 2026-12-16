@@ -137,6 +137,46 @@ Will (2026-12-16) asked for increasingly complex and varied challenges in line w
 
 **The proof:** stand-ins that answer perfectly up to rung 4 or 7 climb exactly that far. One "Sure!" in front of an answer misses the rung.
 
+## Everyday tasks: what people actually ask chat assistants
+
+Will (2026-12-16) asked for task collections built from how people really use LLMs, per member and generalist, with overlap allowed.
+
+**Sources.** [rows/sources.csv](rows/sources.csv) lists each source with its licence, checked 2026-12-16, and how we use it. We take the kinds of ask, never people's words. Every example in [rows/tasks.csv](rows/tasks.csv) is written by us.
+- **OpenAI's [How People Use ChatGPT](https://www.nber.org/papers/w34255):** 24 kinds of ask in 7 groups. Asking is 49%, Doing 40% and Expressing 11%.
+- **[databricks-dolly-15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k)** (CC-BY-SA): its 8 instruction kinds.
+- **[Anthropic Economic Index](https://huggingface.co/datasets/Anthropic/EconomicIndex):** O*NET task mappings, for later rungs. Its README says the data is CC-BY; its card metadata says MIT.
+- **[WildChat](https://huggingface.co/datasets/allenai/WildChat)** (ODC-BY, de-identified): box agents may use it to check that our wording sounds real. Raw user text never enters the repo.
+- **LMSYS-Chat-1M:** not used, because it needs a person to accept its agreement.
+
+**The tasks.** There are 25 kinds of task. Each has how a person would say it and its little Derpish form. Each is assigned to the members whose work it is, or marked generalist:
+- translation goes to Patch;
+- how-to and programming go to Rivet;
+- maths and closed questions go to Wick;
+- pictures go to Skye;
+- chitchat and games go to Chorus.
+
+The tasks run through the same checks as the probes. Anything whose little form is outside a member's Derpish must be handed off (D1).
+
+**What fits today.** `kin.py fit` writes [views/task-fit.csv](views/task-fit.csv) and [views/gap-words.csv](views/gap-words.csv). Of each member's assigned tasks, these are inside its Derpish today:
+
+| member | assigned tasks inside its Derpish |
+|---|---|
+| Wick | 5 of 6 |
+| Rivet | 3 of 4 |
+| Bramble | 2 of 3 |
+| Skye | 2 of 5 |
+| Ember | 1 of 5 |
+| Patch | 1 of 4 |
+| Chorus | 1 of 3 |
+
+The gap words are what Derpish should grow next, each listed with the expansion that needs it:
+- **Everyday words for the core:** me, my, am, hi, hard, fix, ideas.
+- **Hearth:** meeting, beans, onion.
+- **Mend:** Spanish, carrot.
+- **Kite and the Green:** story, scared, dark, song, calm, study.
+
+Words being inside doesn't mean the knowledge is: "when did the first person walk on the moon" needs facts no slice holds. The ladder and the box runs test that part.
+
 ## Why Hearth gets a pinned partner
 
 Hearth already speaks for homes that have no speaker of their own, and its rules say that once a home does have a speaker, that speaker confirms or corrects what Hearth said ([interpreting.csv](../switchboard/communities/rows/interpreting.csv), `handback`). Each pocket member is exactly that speaker, so the exchange is a checked handback, not open chat. That keeps the `no-relay` rule (a voice never answers a voice).

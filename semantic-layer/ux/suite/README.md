@@ -55,6 +55,23 @@ holders, `quickfilters.csv`, `tablecalcs.csv`, `formats.csv`, `colorschemes.csv`
 - **Crosstab** with subtotals, grand totals and sections; **combined chart** with two axes; **dashboards** with filter or highlight actions.
 - **Export** CSV, SVG, PNG, PDF (print); **save** by address (`?s=`), last state, and named views in the File menu; undo and redo.
 
+## Your own data, dashboards further, one press (BEAST round 2)
+
+- **Open your own data** (`owndata.js`; File menu, the chooser's first tile, a file dropped anywhere on the page, or a pasted table): CSV with quotes,
+  TSV, semicolon or JSON. Kinds (time, measure, dimension, level, label, geo) and units are inferred from the values and from `rows/own_hints.csv` and
+  `rows/own_units.csv`; every field gets a label, `about` "from your file" and synthetic 0; the set is registered like any dataset, so every fitting view,
+  chip graph, menu and the semantic layer work. It is kept in `localStorage suite.own` up to `rules.csv own_store_max` characters (`own_rows_max` rows
+  are read). Nothing leaves the browser.
+- **Speed**: thumbnails and any view with more marks than `rules.csv animate_max_marks` draw still (class `still`), so the Views tab on the
+  7,000-species tree no longer runs thousands of animations.
+- **Dashboards** (`dashplus.js`, `pptx.js`): Present (one sheet at a time), Maximize and Back, move a sheet (drag its grip, or an arrow key on it),
+  one PNG or SVG of every sheet, Enter on a focused mark filters the other sheets (Shift+Enter opens the menu), landscape print fits each sheet to the
+  page, and **Save as PowerPoint (.pptx)**: a stored zip with CRC-32 written by hand, one slide per sheet with its PNG.
+- **Levels** keep the order you drop them in (the drop position decides; `fit()` keeps an explicit list).
+- **One press** (`quick.js`, `rows/quickbar.csv`): a chart-type strip, Sort, Swap axes, Labels, Average, Calculation and Save above the view; sheet tabs with
+  a + tab; double-click a field chip (best shelf) or a mark (drill); Ctrl+S saves; the dataset name opens the chooser. `rows/direct.csv` lists the Edit
+  options (calculation, parameter, tooltip, rename, hide, aggregation, group) that also show in Use and switch to Edit by themselves.
+
 ## Rows
 
 | File | What its rows say |

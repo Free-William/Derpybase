@@ -44,6 +44,7 @@
     lit: function () { return !!(st.hl || hlRows); },
     hier: function (c) { return !!(c.info && c.info.hier); },
     nextdim: function (c) { return !!(WHEN.filt(c) && !c.info.hier && nextDim(c)); },
+    derived: function (c) { return !!(c.link && !c.link.manual); },   /* a connection found in the rows, not one drawn on the board */
     drilled: function () { return drillStack.length > 0; },
     numtime: function () { return A.last().year != null; },
     dots: function () { return ['scatter', 'bubble', 'strip', 'dotmap'].indexOf(st.viz) >= 0; },
@@ -80,9 +81,11 @@
   };
   function onSlot(slot, f) { return String(enc()[slot] || '').split(',').indexOf(f) >= 0; }
   function slotsFor(fname) { var k = field(fname).kind; return S.slotsOf(viz()).filter(function (s) { return s.kinds.indexOf(k) >= 0 && !s.many; }); }
+  var fills = [];
   function plural(w) { return /s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's'; }   /* 'six weeks' stays, 'year' becomes 'years' */
   function fill(t, c) {
     var nd = c.info ? nextDim(c) : null, tf = timeField();
+    fills.forEach(function (f) { t = f(t, c); });   /* diagram.js: {grid} {pitch} {snapgrid} {snapobj} */
     if (window.SUITE_SEM) t = SUITE_SEM.fill(t, c);   /* {next} {up} {h} {set} {p} {mf} {role} {r} (semantic.js) */
     return t.replace('{v}', c.info && c.info.filt ? String(c.info.filt[1]) : '').replace('{n}', nd ? nd.label.toLowerCase() : '')
       .replace(/\{k([+-]\d)\}/, function (m, d) { return c.fn ? String(c.fn.k + +d) : ''; }).replace('{fn}', c.fn ? FNAME[c.fn.t] || c.fn.t : '').replace('{g}', c.group || '').replace('{n}', c.group ? Math.min(9, groupFields(c.group).length) : '')
@@ -137,8 +140,8 @@
       if (window.SUITE_SEM) SUITE_SEM.cands(hs, on, c, data).forEach(function (x) { cands.push(x); });   /* calcs, sets, bins, groups; sets on a mark (semantic.js) */
       if (hs.indexOf('group') >= 0) { var gs = []; data.forEach(function (f) { var g = cust().folders[f]; if (g && gs.indexOf(g) < 0) gs.push(g); }); gs.forEach(function (g) { cands.push(Object.assign({}, c, { group: g })); }); }
       cands.forEach(function (cc) {
-        var failed = a.when.split('&').filter(function (w) { return !test(w, cc); });
-        cc.bid = a.id; var sc = score(a, cc), base = { group: a.group, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
+        cc.bid = a.id; var failed = a.when.split('&').filter(function (w) { return !test(w, cc); });
+        var sc = score(a, cc), base = { group: a.group, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
@@ -167,7 +170,7 @@
   }
   function open(on, c, x, y) {
     if ((on === 'mark' || on === 'field') && window.SUITE_SELECT) { var rd = SUITE_SELECT.redirect(on, c); if (rd) { on = 'selection'; c = rd; } }   /* a mark or field inside a multi-selection opens the selection's menu */
-    if (st.mode === 'edit' && on === 'mark') on = 'canvas';
+    if (st.mode === 'edit' && on === 'mark' && !c.piece) on = 'canvas';   /* a piece on the board is itself the object (diagram.js) */
     close(); var its = items(on, c, true), grey = its.grey || []; if (!its.length && !grey.length) return;
     lastMenu = { on: on, c: c, its: its, x: x, y: y };
     var radial = (S.byId('looks', st.look) || {}).menu === 'radial', all = everything();
@@ -688,7 +691,7 @@
   function point(on, c) { here = { on: on, c: c }; }
   function palette() {
     close(); var old = document.getElementById('palette'); if (old) old.remove();
-    var on = st.mode === 'edit' && here.on === 'mark' ? 'canvas' : here.on, its = items(on, here.c, true), grey = its.grey || [];
+    var on = st.mode === 'edit' && here.on === 'mark' && !here.c.piece ? 'canvas' : here.on, its = items(on, here.c, true), grey = its.grey || [];
     var ranked = its.slice().sort(function (a, b) { return b.score - a.score || a.order - b.order; });
     var pv = h('div', 'palette', null, document.body); pv.id = 'palette'; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-label', 'Everything you can do here');
     var who = on === 'mark' ? here.c.info.say : on === 'field' ? fieldLabel(here.c.field) : on === 'shelf' ? 'the ' + here.c.slot + ' shelf' : 'the view';
@@ -708,7 +711,7 @@
     });
     A.blip('open');
   }
-  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn };
+  window.SUITE_ACTIONS = { card: card, next: next, kv: kv, askText: askText, rowsOf: rowsOf, marks: marks, nameOf: nameOf, nextDim: nextDim, fill: fill, fieldLabel: fieldLabel, open: open, point: point, palette: palette, close: close, afterPaint: afterPaint, DO: DO, WHEN: WHEN, tip: tip, items: items, split: split, score: score, ovOn: ovOn, fills: fills };
   if (window.SUITE_SEM) SUITE_SEM.attach(window.SUITE_ACTIONS, { card: card, next: next, kv: kv });   /* the semantic layer's handlers and tests join the one list */
   afterPaint();
 })();

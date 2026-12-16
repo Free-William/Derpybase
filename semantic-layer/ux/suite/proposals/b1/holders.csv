@@ -1,0 +1,42 @@
+behavior,holder,why
+obj_grid,shape:canvas,"Lucidchart — The board owns this setting. Separate grid visibility, grid spacing and the two snap targets."
+obj_pitch,shape:canvas,"Lucidchart — The board owns this setting. Separate grid visibility, grid spacing and the two snap targets."
+obj_snapgrid,shape:canvas,"Lucidchart — The board owns this setting. Separate grid visibility, grid spacing and the two snap targets."
+obj_snapobject,shape:canvas,"Lucidchart — The board owns this setting. Separate grid visibility, grid spacing and the two snap targets."
+obj_align,shape:mark,Lucidchart — The selected piece anchors the operation. Keep a chosen reference steady when sizes differ.
+obj_align,shape:menu,Lucidchart — A placed menu moves like a panel. Keep a chosen reference steady when sizes differ.
+obj_distribute,shape:mark,Lucidchart — The selected piece anchors the operation. Fix irregular gaps without moving the whole run.
+obj_distribute,shape:menu,Lucidchart — A placed menu moves like a panel. Fix irregular gaps without moving the whole run.
+obj_tidy,shape:mark,Figma — The selected piece anchors the operation. Recover a pattern from roughly placed pieces.
+obj_tidy,shape:menu,Figma — A placed menu moves like a panel. Recover a pattern from roughly placed pieces.
+obj_gap,shape:mark,Figma — The selected piece anchors the operation. Tune repeated spacing in one operation.
+obj_gap,shape:menu,Figma — A placed menu moves like a panel. Tune repeated spacing in one operation.
+obj_swap,shape:mark,Figma — The selected piece anchors the operation. Reorder a sequence without rebuilding the spacing.
+obj_swap,shape:menu,Figma — A placed menu moves like a panel. Reorder a sequence without rebuilding the spacing.
+obj_lock,shape:mark,Lucidchart — The selected piece anchors the operation. Prevent layout accidents without freezing text.
+obj_lock,shape:menu,Lucidchart — A placed menu moves like a panel. Prevent layout accidents without freezing text.
+obj_unlock,shape:mark,Lucidchart — The selected piece anchors the operation. Give the owner a direct way back.
+obj_unlock,shape:menu,Lucidchart — A placed menu moves like a panel. Give the owner a direct way back.
+obj_group,shape:mark,draw.io — The selected piece anchors the operation. Keep a diagram fragment together across moves.
+obj_group,shape:menu,draw.io — A placed menu moves like a panel. Keep a diagram fragment together across moves.
+obj_group,shape:link,draw.io — The connection owns its path and ends. Keep a diagram fragment together across moves.
+obj_ungroup,shape:mark,draw.io — The selected piece anchors the operation. Recover individual pieces without redrawing the diagram.
+obj_ungroup,shape:menu,draw.io — A placed menu moves like a panel. Recover individual pieces without redrawing the diagram.
+obj_dock,shape:mark,Visio — The selected piece anchors the operation. Preserve membership when moving a panel.
+obj_dock,shape:menu,Visio — A placed menu moves like a panel. Preserve membership when moving a panel.
+obj_release,shape:mark,Visio — The selected piece anchors the operation. Let a piece leave without deleting it.
+obj_release,shape:menu,Visio — A placed menu moves like a panel. Let a piece leave without deleting it.
+obj_seal,shape:mark,Visio — The selected piece anchors the operation. Protect the set of pieces separately from its position.
+obj_seal,shape:menu,Visio — A placed menu moves like a panel. Protect the set of pieces separately from its position.
+obj_unseal,shape:mark,Visio — The selected piece anchors the operation. Make membership changes reversible.
+obj_unseal,shape:menu,Visio — A placed menu moves like a panel. Make membership changes reversible.
+obj_next,shape:mark,draw.io — The selected piece anchors the operation. Extend a flow in one step without copying source records.
+obj_next,shape:menu,draw.io — A placed menu moves like a panel. Extend a flow in one step without copying source records.
+obj_fixed,shape:link,Visio — The connection owns its path and ends. Keep an input or output on its intended side.
+obj_float,shape:link,Visio — The connection owns its path and ends. Avoid long detours after rearranging pieces.
+obj_bend,shape:link,draw.io — The connection owns its path and ends. Route a line around labels and other obstacles.
+obj_straighten,shape:link,draw.io — The connection owns its path and ends. Recover after a layout change.
+obj_reverse,shape:link,draw.io — The connection owns its path and ends. Keep endpoint descriptions with their pieces.
+obj_insert,shape:link,Miro — The connection owns its path and ends. Make room for a missing step in an existing flow.
+obj_caption,shape:link,Miro — The connection owns its path and ends. Explain what travels along a connection.
+obj_jump,shape:link,Miro — The connection owns its path and ends. Distinguish a crossing from a junction.

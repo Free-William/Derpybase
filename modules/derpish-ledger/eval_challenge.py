@@ -84,6 +84,8 @@ def build_report(derpish_dir=None):
     # 4. Dual-channel Carry packet compression vs t1/t2/t4 baselines
     c_stats = carry_packet_stats()
 
+    readings_total = u_res["fork_b_conservation"]["readings_total"]
+    other5_total = u_res["fork_b_conservation"]["other5_total"]
     lines = [
         "# Derpish Epistemic Conservation Ledger — P35 Measured Benchmark",
         "",
@@ -91,9 +93,9 @@ def build_report(derpish_dir=None):
         "",
         "## 1. Uncertainty Conservation Across All 6 Kinds (`rows/uncertainty_cases.csv`)",
         "",
-        "Includes all 4 archived real Carry `t5` replies (Claude Sonnet & Haiku) plus 22 adversarial and valid cases across all 6 uncertainty kinds (`readings`, `missing`, `cannot_judge`, `disagree`, `late_fix`, `worked_out`).",
+        f"Includes all 4 archived real Carry `t5` replies (Claude Sonnet & Haiku) plus {total_u_cases - 4} adversarial and valid cases across all 6 uncertainty kinds (`readings`, `missing`, `cannot_judge`, `disagree`, `late_fix`, `worked_out`).",
         "",
-        "| Variant | Kinds Covered | Real Carry `t5` | `readings` (15) | Other 5 Kinds (11) | Total (26) | False Accepts | False Rejects |",
+        f"| Variant | Kinds Covered | Real Carry `t5` | `readings` ({readings_total}) | Other 5 Kinds ({other5_total}) | Total ({total_u_cases}) | False Accepts | False Rejects |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     kind_cov = {"baseline_pr362": "1/6", "fork_a_regex_patch": "1/6", "fork_b_conservation": "6/6"}

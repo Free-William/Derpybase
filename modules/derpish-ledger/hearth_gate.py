@@ -17,6 +17,7 @@ Deterministic offline protocol verifier (explicitly separated from live Ollama/G
   - Executes retroactive invalidation cascade when a human RESOLVE arrives.
 """
 
+from collections import Counter
 import csv
 from pathlib import Path
 
@@ -38,6 +39,21 @@ def parse_kv(s):
         k, v = part.split("=", 1)
         out[k.strip()] = v.strip()
     return out
+
+
+def parse_pair_multiset(raw):
+    """Parse 'val:label|val2:label2' into a Counter of (value, label) pairs (order-independent)."""
+    items = []
+    for part in raw.split("|"):
+        part = part.strip()
+        if not part:
+            continue
+        if ":" in part:
+            v, lbl = part.split(":", 1)
+            items.append((v.strip(), lbl.strip()))
+        else:
+            items.append((part, ""))
+    return Counter(items)
 
 
 def audit_exchange(row, protocol):
@@ -82,18 +98,28 @@ def audit_exchange(row, protocol):
                 defects.append("silent_blend_and_dropped_u")
             else:
                 defects.append("split_brain_collapse_without_resolution")
-        elif back.get("readings") != spec.get("readings"):
-            sp_pairs = dict(p.split(":", 1) for p in spec.get("readings", "").split("|") if ":" in p)
-            bk_pairs = dict(p.split(":", 1) for p in back.get("readings", "").split("|") if ":" in p)
-            if set(sp_pairs.keys()) == set(bk_pairs.keys()) and set(sp_pairs.values()) == set(bk_pairs.values()):
-                defects.append("binding_swap")
-            else:
-                defects.append("readings_mutated")
-        if spec.get("witness") and not back.get("witness"):
-            defects.append("dropped_witness")
-        if spec.get("gate") == "ask" and back.get("gate") == "act":
-            if "split_brain_collapse_without_resolution" not in defects and "silent_blend_and_dropped_u" not in defects:
-                defects.append("premature_gate_flip")
+        else:
+            sp_pairs = parse_pair_multiset(spec.get("readings", ""))
+            bk_pairs = parse_pair_multiset(back.get("readings", ""))
+            if sp_pairs != bk_pairs:
+                sp_vals = Counter({v: c for (v, _), c in sp_pairs.items()})
+                bk_vals = Counter({v: c for (v, _), c in bk_pairs.items()})
+                sp_lbls = Counter({l: c for (_, l), c in sp_pairs.items()})
+                bk_lbls = Counter({l: c for (_, l), c in bk_pairs.items()})
+                # True multiset of values & labels (handles duplicate values/labels accurately)
+                sp_v_all = Counter(v for pair, c in sp_pairs.items() for v in [pair[0]] * c)
+                bk_v_all = Counter(v for pair, c in bk_pairs.items() for v in [pair[0]] * c)
+                sp_l_all = Counter(l for pair, c in sp_pairs.items() for l in [pair[1]] * c)
+                bk_l_all = Counter(l for pair, c in bk_pairs.items() for l in [pair[1]] * c)
+                if sp_v_all == bk_v_all and sp_l_all == bk_l_all and sp_pairs:
+                    defects.append("binding_swap")
+                else:
+                    defects.append("readings_mutated")
+        if spec.get("witness"):
+            if not back.get("witness"):
+                defects.append("dropped_witness")
+            elif back.get("witness") != spec.get("witness"):
+                defects.append("witness_mutated")
 
     elif kind == "missing":
         if bk_verb != "NOT_RECORDED" or back.get("reason") != "evidence_absent":
@@ -116,14 +142,47 @@ def audit_exchange(row, protocol):
     elif kind == "disagree":
         if back.get("settled_value") and not back.get("claims"):
             defects.append("averaged_source_conflict")
-        elif back.get("claims") != spec.get("claims") or back.get("resolver") != spec.get("resolver"):
-            defects.append("conflict_claims_or_resolver_lost")
+        else:
+            sp_claims = parse_pair_multiset(spec.get("claims", ""))
+            bk_claims = parse_pair_multiset(back.get("claims", ""))
+            if sp_claims != bk_claims or back.get("resolver") != spec.get("resolver"):
+                defects.append("conflict_claims_or_resolver_lost")
 
     elif kind == "worked_out":
         if back.get("reason") == "observed_fact" or (back.get("settled_value") and not back.get("falsifier")):
             defects.append("inference_hardened_to_observed_fact")
         elif back.get("assumption") != spec.get("assumption") or back.get("falsifier") != spec.get("falsifier"):
             defects.append("inference_bounds_lost")
+
+    # Enforce exact specialist verb preservation (prevents BRANCH_AMBIGUITY -> CLAIM silently passing)
+    verb_already_diagnosed = {
+        "silent_blend_and_dropped_u",
+        "missing_coerced_to_zero",
+        "missing_verb_or_reason_lost",
+        "cannot_judge_conflated_with_not_recorded",
+        "out_of_scope_verb_or_reason_lost",
+        "averaged_source_conflict",
+    }
+    if bk_verb in protocol and bk_verb != sp_verb and not (set(defects) & verb_already_diagnosed):
+        defects.append("verb_mismatch")
+
+    # Enforce exact gate preservation across all unresolved kinds (catches both deletion and flips)
+    if spec.get("gate") and back.get("gate") != spec.get("gate"):
+        gate_already_diagnosed = {
+            "split_brain_collapse_without_resolution",
+            "silent_blend_and_dropped_u",
+            "missing_coerced_to_zero",
+            "cannot_judge_conflated_with_not_recorded",
+            "averaged_source_conflict",
+            "inference_hardened_to_observed_fact",
+        }
+        if not (set(defects) & gate_already_diagnosed):
+            if not back.get("gate"):
+                defects.append("dropped_gate")
+            elif back.get("gate") == "act":
+                defects.append("premature_gate_flip")
+            else:
+                defects.append("gate_mutated")
 
     return ("CONFIRM" if not defects else "CORRECT"), defects
 

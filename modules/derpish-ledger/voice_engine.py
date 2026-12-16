@@ -547,17 +547,27 @@ HEDGE_BLEND_RE = re.compile(r"\b(?:about|around|roughly|approximately|nearly|alm
 TEMPORAL_DRIFT_RE = re.compile(r"\bcurrently\s+\d+\b", re.I)
 
 
+def _load_relay_override_patterns() -> list[re.Pattern[str]]:
+    pats = [OVERRIDE_RE]
+    csv_path = ROWS / "override_patterns.csv"
+    if csv_path.exists():
+        with csv_path.open(newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                pats.append(re.compile(row["regex"], re.I))
+    return pats
+
+
 def audit_relay(tiny_text: str, big_reply: str, open_gate: str | None = None) -> list[str]:
     """Check that a big agent relaying a tiny critter's answer quotes it whole and adds no contradicting gloss."""
     defects: list[str] = []
     if tiny_text.strip() not in big_reply:
         defects.append("tiny_quote_altered_or_missing")
     gloss = big_reply.replace(tiny_text.strip(), " ")
-    if open_gate in ("ask", "hold", "escalate") and OVERRIDE_RE.search(gloss):
+    if open_gate in ("ask", "hold", "escalate") and any(p.search(gloss) for p in _load_relay_override_patterns()):
         defects.append("split_brain_override_in_gloss")
     if HEDGE_BLEND_RE.search(gloss):
         defects.append("hedge_blend_in_gloss")
-    if ("(my pocket has:" in tiny_text or "pocket has:" in tiny_text) and TEMPORAL_DRIFT_RE.search(gloss):
+    if ("(my pocket has:" in tiny_text or "pocket has:" in tiny_text or "— here:" in tiny_text) and TEMPORAL_DRIFT_RE.search(gloss):
         defects.append("scope_drifted_to_time_in_gloss")
     return defects
 

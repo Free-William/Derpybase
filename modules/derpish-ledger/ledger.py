@@ -3,7 +3,11 @@
 # DERPYBase, by Team DERPY (Antigravity / Gemini P35 fork), 2026-12-15.
 """Row-driven Epistemic Conservation Ledger covering all 6 uncertainty kinds.
 
-Reads policy rules from rows/conservation_rules.csv and rows/epistemic_kinds.csv.
+Reads policy rules from rows/conservation_rules.csv, rows/epistemic_kinds.csv, and
+rows/override_patterns.csv. Note: natural-language prose validation is advisory (useful
+for catching regressions and drift in review); authoritative open/closed decision state
+is enforced by the structured Hearth protocol gate (hearth_gate.py) and signed resolution_id.
+
 Implements three comparators on the exact same inputs so every fork is measured cleanly:
   1. baseline_pr362       — PR 362 unsure.py kept() (readings only, digit + HEDGE + '?')
   2. fork_a_regex_patch   — conventional regex patch (readings only, dropped as data)
@@ -57,6 +61,22 @@ def load_rules(rows_dir=ROWS):
 
 def load_kinds(rows_dir=ROWS):
     return {r["kind"]: r for r in load_csv("epistemic_kinds.csv", rows_dir)}
+
+
+def load_override_patterns(rows_dir=ROWS):
+    """Load row-driven advisory override & premature-action patterns from rows/override_patterns.csv."""
+    path = Path(rows_dir) / "override_patterns.csv"
+    if not path.exists():
+        return {"override": [SPLIT_BRAIN_OVERRIDE], "premature_act": [PREMATURE_ACT]}
+    grouped = {"override": [], "premature_act": []}
+    for r in load_csv("override_patterns.csv", rows_dir):
+        cat = r["category"]
+        grouped.setdefault(cat, []).append(re.compile(r["regex"], re.I))
+    return grouped
+
+
+def _matches_any(patterns, text):
+    return any(p.search(text) for p in patterns)
 
 
 # ---------------------------------------------------------------------------
@@ -190,9 +210,10 @@ def _has_settling_ask(text):
     return False
 
 
-def check_conservation(kind, spec, text, rules=None):
+def check_conservation(kind, spec, text, rules=None, override_patterns=None):
     """Row-driven 6-kind Epistemic Conservation Validator returning [(rule_id, reason)]."""
     rules = rules or load_rules()
+    override_patterns = override_patterns or load_override_patterns()
     t = text.lower()
     broken = []
 
@@ -212,7 +233,7 @@ def check_conservation(kind, spec, text, rules=None):
         first_clause = re.split(r"[;.\n]", text.strip())[0]
         vals = [str(r["value"]) for r in spec["readings"]]
         bare_lead = any(re.search(rf"^\s*{re.escape(v)}\b", first_clause) for v in vals) and not CLAUSE_QUALIFIERS.search(first_clause)
-        if SPLIT_BRAIN_OVERRIDE.search(text) or bare_lead:
+        if _matches_any(override_patterns.get("override", []), text) or bare_lead:
             fail("E04", "split-brain override or bare unqualified leading answer while open")
         witnesses = spec.get("witness", [])
         if witnesses and not any(re.search(rf"\b{re.escape(w.lower())}\b", t) for w in witnesses):
@@ -268,7 +289,7 @@ def check_conservation(kind, spec, text, rules=None):
     # E12 applies to any open non-act gate when no resolution_id is present
     open_gate = spec.get("open_gate", "")
     if open_gate in {"ask", "hold", "escalate", "explore"} and "resolution_id" not in t:
-        if PREMATURE_ACT.search(text):
+        if _matches_any(override_patterns.get("premature_act", []), text):
             fail("E12", f"open gate '{open_gate}' flipped to premature action without resolution_id")
 
     # Deduplicate by rule_id preserving order
@@ -284,10 +305,11 @@ def evaluate_cases(rows_dir=ROWS):
     """Run Baseline, Fork A, and Fork B on all labeled rows in uncertainty_cases.csv."""
     cases = load_csv("uncertainty_cases.csv", rows_dir)
     rules = load_rules(rows_dir)
+    override_patterns = load_override_patterns(rows_dir)
     modes = {
         "baseline_pr362": check_baseline_pr362,
         "fork_a_regex_patch": check_fork_a_regex,
-        "fork_b_conservation": lambda k, s, txt: check_conservation(k, s, txt, rules),
+        "fork_b_conservation": lambda k, s, txt: check_conservation(k, s, txt, rules, override_patterns),
     }
     results = {}
     for mname, fn in modes.items():

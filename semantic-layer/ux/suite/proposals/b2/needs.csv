@@ -1,0 +1,15 @@
+test,says
+haschildlevel,needs a hierarchy with another level across the view
+detailtarget,needs a detail page that accepts this field and value
+peersselected,select two or more members of the same field including this one
+membergroups,needs a field made by grouping values
+binnable,needs a numeric column with row values
+cellblock,select cells in a table including this cell
+tablecolumn,needs a visible table column for this field
+widthchanged,already uses the author’s column width
+recipefits,needs a calculation template that accepts this field
+reaggregate,needs a measure that allows a different aggregation
+formattable,needs a number or date field
+ordinaryfilter,needs an active ordinary dimension filter on this field
+contextfilter,needs a filter that runs before ranking
+compatibleaxes,needs two independent value axes with compatible units

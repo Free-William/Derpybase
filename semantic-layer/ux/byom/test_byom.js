@@ -56,7 +56,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   await p.click('#aiwho');
   check('picker opens', await p.isVisible('#aipop'));
   const groups = await p.$$eval('#ai_p optgroup', gs => gs.map(g => [g.label, [...g.querySelectorAll('option')].map(o => o.value)]));
-  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,In,On,Cloud,Anything', groups);
+  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,In,On,On,Cloud,Anything', groups);
   check('every provider row is offered', groups.flatMap(g => g[1]).length === await p.evaluate(() => BYOM.providers.length));
   check('savant is offered as built in', groups[0][1].includes('savant') && await p.$eval('#ai_p option[value=savant]', o => !o.disabled));
   check('rules: nothing leaves the page', (await p.textContent('#aipop')).includes('Nothing leaves the page'));

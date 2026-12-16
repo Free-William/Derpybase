@@ -1,0 +1,452 @@
+year,from,to,quads
+2015,Solar,Residential,0.0873
+2015,Geothermal,Residential,0.0396
+2015,Biomass,Residential,0.5127
+2015,Natural gas,Residential,4.7769
+2015,Petroleum,Residential,1.0072
+2015,Coal,Residential,0.0
+2015,Electric power,Residential,4.7908
+2015,Solar,Commercial,0.0208
+2015,Wind,Commercial,0.0004
+2015,Hydro,Commercial,0.0001
+2015,Geothermal,Commercial,0.0197
+2015,Biomass,Commercial,0.1455
+2015,Natural gas,Commercial,3.3156
+2015,Petroleum,Commercial,0.8643
+2015,Coal,Commercial,0.0311
+2015,Electric power,Commercial,4.6429
+2015,Solar,Industrial,0.005
+2015,Wind,Industrial,0.0002
+2015,Hydro,Industrial,0.0048
+2015,Geothermal,Industrial,0.0042
+2015,Biomass,Industrial,2.4743
+2015,Natural gas,Industrial,9.4257
+2015,Petroleum,Industrial,8.135
+2015,Coal,Industrial,1.362
+2015,Electric power,Industrial,3.366
+2015,Biomass,Transportation,1.351
+2015,Natural gas,Transportation,0.7448
+2015,Petroleum,Transportation,25.0857
+2015,Coal,Transportation,0.0
+2015,Electric power,Transportation,0.0261
+2015,Solar,Electric power,0.0834
+2015,Wind,Electric power,0.6501
+2015,Hydro,Electric power,0.8449
+2015,Geothermal,Electric power,0.0543
+2015,Biomass,Electric power,0.5249
+2015,Nuclear,Electric power,8.3369
+2015,Natural gas,Electric power,9.9265
+2015,Coal,Electric power,14.1382
+2015,Petroleum,Electric power,0.276
+2015,Electricity imports,Electric power,0.2275
+2015,Electric power,Electricity losses,22.2371
+2016,Solar,Residential,0.1014
+2016,Geothermal,Residential,0.0396
+2016,Biomass,Residential,0.4451
+2016,Natural gas,Residential,4.5058
+2016,Petroleum,Residential,0.8783
+2016,Coal,Residential,0.0
+2016,Electric power,Residential,4.8145
+2016,Solar,Commercial,0.0228
+2016,Wind,Commercial,0.0004
+2016,Hydro,Commercial,0.0007
+2016,Geothermal,Commercial,0.0197
+2016,Biomass,Commercial,0.1476
+2016,Natural gas,Commercial,3.2235
+2016,Petroleum,Commercial,0.8319
+2016,Coal,Commercial,0.0237
+2016,Electric power,Commercial,4.6649
+2016,Solar,Industrial,0.0071
+2016,Wind,Industrial,0.0002
+2016,Hydro,Industrial,0.0043
+2016,Geothermal,Industrial,0.0042
+2016,Biomass,Industrial,2.4871
+2016,Natural gas,Industrial,9.6175
+2016,Petroleum,Industrial,8.2425
+2016,Coal,Industrial,1.1862
+2016,Electric power,Industrial,3.3326
+2016,Biomass,Transportation,1.4686
+2016,Natural gas,Transportation,0.7572
+2016,Petroleum,Transportation,25.5153
+2016,Coal,Transportation,0.0
+2016,Electric power,Transportation,0.0256
+2016,Solar,Electric power,0.1211
+2016,Wind,Electric power,0.7738
+2016,Hydro,Electric power,0.9087
+2016,Geothermal,Electric power,0.054
+2016,Biomass,Electric power,0.5051
+2016,Nuclear,Electric power,8.4268
+2016,Natural gas,Electric power,10.3013
+2016,Coal,Electric power,12.9964
+2016,Petroleum,Electric power,0.2439
+2016,Electricity imports,Electric power,0.2269
+2016,Electric power,Electricity losses,21.7204
+2017,Solar,Residential,0.1153
+2017,Geothermal,Residential,0.0396
+2017,Biomass,Residential,0.4304
+2017,Natural gas,Residential,4.5645
+2017,Petroleum,Residential,0.8715
+2017,Coal,Residential,0.0
+2017,Electric power,Residential,4.7039
+2017,Solar,Commercial,0.028
+2017,Wind,Commercial,0.0005
+2017,Hydro,Commercial,0.0008
+2017,Geothermal,Commercial,0.0197
+2017,Biomass,Commercial,0.1463
+2017,Natural gas,Commercial,3.273
+2017,Petroleum,Commercial,0.8195
+2017,Coal,Commercial,0.0207
+2017,Electric power,Commercial,4.6161
+2017,Solar,Industrial,0.0082
+2017,Wind,Industrial,0.0003
+2017,Hydro,Industrial,0.0047
+2017,Geothermal,Industrial,0.0042
+2017,Biomass,Industrial,2.4754
+2017,Natural gas,Industrial,9.8566
+2017,Petroleum,Industrial,8.4273
+2017,Coal,Industrial,1.1662
+2017,Electric power,Industrial,3.3584
+2017,Biomass,Transportation,1.4737
+2017,Natural gas,Transportation,0.7988
+2017,Petroleum,Transportation,25.7072
+2017,Coal,Transportation,0.0
+2017,Electric power,Transportation,0.0257
+2017,Solar,Electric power,0.1799
+2017,Wind,Electric power,0.8669
+2017,Hydro,Electric power,1.0192
+2017,Geothermal,Electric power,0.0543
+2017,Biomass,Electric power,0.5095
+2017,Nuclear,Electric power,8.419
+2017,Natural gas,Electric power,9.5552
+2017,Coal,Electric power,12.6222
+2017,Petroleum,Electric power,0.2177
+2017,Electricity imports,Electric power,0.1921
+2017,Electric power,Electricity losses,20.9321
+2018,Solar,Residential,0.1273
+2018,Geothermal,Residential,0.0396
+2018,Biomass,Residential,0.5264
+2018,Natural gas,Residential,5.1744
+2018,Petroleum,Residential,1.0224
+2018,Coal,Residential,0.0
+2018,Electric power,Residential,5.0125
+2018,Solar,Commercial,0.0352
+2018,Wind,Commercial,0.0006
+2018,Hydro,Commercial,0.0008
+2018,Geothermal,Commercial,0.0198
+2018,Biomass,Commercial,0.1464
+2018,Natural gas,Commercial,3.6383
+2018,Petroleum,Commercial,0.8447
+2018,Coal,Commercial,0.0187
+2018,Electric power,Commercial,4.7145
+2018,Solar,Industrial,0.0092
+2018,Wind,Industrial,0.0003
+2018,Hydro,Industrial,0.0039
+2018,Geothermal,Industrial,0.0042
+2018,Biomass,Industrial,2.4714
+2018,Natural gas,Industrial,10.4738
+2018,Petroleum,Industrial,8.7471
+2018,Coal,Industrial,1.1539
+2018,Electric power,Industrial,3.4143
+2018,Biomass,Transportation,1.4557
+2018,Natural gas,Transportation,0.9622
+2018,Petroleum,Transportation,26.0173
+2018,Coal,Transportation,0.0
+2018,Electric power,Transportation,0.0262
+2018,Solar,Electric power,0.2158
+2018,Wind,Electric power,0.9294
+2018,Hydro,Electric power,0.9934
+2018,Geothermal,Electric power,0.0544
+2018,Biomass,Electric power,0.4961
+2018,Nuclear,Electric power,8.4381
+2018,Natural gas,Electric power,10.9215
+2018,Coal,Electric power,12.053
+2018,Petroleum,Electric power,0.2604
+2018,Electricity imports,Electric power,0.1517
+2018,Electric power,Electricity losses,21.3461
+2019,Solar,Residential,0.1414
+2019,Geothermal,Residential,0.0396
+2019,Biomass,Residential,0.5474
+2019,Natural gas,Residential,5.208
+2019,Petroleum,Residential,1.0447
+2019,Coal,Residential,0.0
+2019,Electric power,Residential,4.9143
+2019,Solar,Commercial,0.0395
+2019,Wind,Commercial,0.0006
+2019,Hydro,Commercial,0.0006
+2019,Geothermal,Commercial,0.0212
+2019,Biomass,Commercial,0.1392
+2019,Natural gas,Commercial,3.6473
+2019,Petroleum,Commercial,0.8568
+2019,Coal,Commercial,0.0167
+2019,Electric power,Commercial,4.6433
+2019,Solar,Industrial,0.0107
+2019,Wind,Industrial,0.0003
+2019,Hydro,Industrial,0.0035
+2019,Geothermal,Industrial,0.0042
+2019,Biomass,Industrial,2.4165
+2019,Natural gas,Industrial,10.6304
+2019,Petroleum,Industrial,8.7842
+2019,Coal,Industrial,1.0961
+2019,Electric power,Industrial,3.42
+2019,Biomass,Transportation,1.4966
+2019,Natural gas,Transportation,1.1141
+2019,Petroleum,Transportation,25.9921
+2019,Coal,Transportation,0.0
+2019,Electric power,Transportation,0.026
+2019,Solar,Electric power,0.2432
+2019,Wind,Electric power,1.0086
+2019,Hydro,Electric power,0.9781
+2019,Geothermal,Electric power,0.0513
+2019,Biomass,Electric power,0.4481
+2019,Nuclear,Electric power,8.4519
+2019,Natural gas,Electric power,11.6584
+2019,Coal,Electric power,10.1813
+2019,Petroleum,Electric power,0.1886
+2019,Electricity imports,Electric power,0.1332
+2019,Electric power,Electricity losses,20.3389
+2020,Solar,Residential,0.1562
+2020,Geothermal,Residential,0.0396
+2020,Biomass,Residential,0.3451
+2020,Natural gas,Residential,4.8457
+2020,Petroleum,Residential,0.9141
+2020,Coal,Residential,0.0
+2020,Electric power,Residential,4.9972
+2020,Solar,Commercial,0.0459
+2020,Wind,Commercial,0.0006
+2020,Hydro,Commercial,0.0007
+2020,Geothermal,Commercial,0.0212
+2020,Biomass,Commercial,0.1369
+2020,Natural gas,Commercial,3.2785
+2020,Petroleum,Commercial,0.8266
+2020,Coal,Commercial,0.0145
+2020,Electric power,Commercial,4.3927
+2020,Solar,Industrial,0.0122
+2020,Wind,Industrial,0.0004
+2020,Hydro,Industrial,0.0034
+2020,Geothermal,Industrial,0.0042
+2020,Biomass,Industrial,2.27
+2020,Natural gas,Industrial,10.4373
+2020,Petroleum,Industrial,8.4759
+2020,Coal,Industrial,0.9251
+2020,Electric power,Industrial,3.2724
+2020,Biomass,Transportation,1.3555
+2020,Natural gas,Transportation,1.1112
+2020,Petroleum,Transportation,21.9302
+2020,Coal,Transportation,0.0
+2020,Electric power,Transportation,0.0223
+2020,Solar,Electric power,0.302
+2020,Wind,Electric power,1.1521
+2020,Hydro,Electric power,0.9692
+2020,Geothermal,Electric power,0.0527
+2020,Biomass,Electric power,0.4276
+2020,Nuclear,Electric power,8.2511
+2020,Natural gas,Electric power,11.9998
+2020,Coal,Electric power,8.2293
+2020,Petroleum,Electric power,0.1844
+2020,Electricity imports,Electric power,0.1614
+2020,Electric power,Electricity losses,19.0448
+2021,Solar,Residential,0.1783
+2021,Geothermal,Residential,0.0396
+2021,Biomass,Residential,0.3564
+2021,Natural gas,Residential,4.8889
+2021,Petroleum,Residential,0.9675
+2021,Coal,Residential,0.0
+2021,Electric power,Residential,5.0173
+2021,Solar,Commercial,0.0536
+2021,Wind,Commercial,0.0006
+2021,Hydro,Commercial,0.0009
+2021,Geothermal,Commercial,0.0214
+2021,Biomass,Commercial,0.1386
+2021,Natural gas,Commercial,3.4092
+2021,Petroleum,Commercial,0.8981
+2021,Coal,Commercial,0.0149
+2021,Electric power,Commercial,4.5326
+2021,Solar,Industrial,0.0136
+2021,Wind,Industrial,0.0004
+2021,Hydro,Industrial,0.0032
+2021,Geothermal,Industrial,0.0042
+2021,Biomass,Industrial,2.3356
+2021,Natural gas,Industrial,10.6034
+2021,Petroleum,Industrial,8.8806
+2021,Coal,Industrial,0.9873
+2021,Electric power,Industrial,3.4141
+2021,Biomass,Transportation,1.496
+2021,Natural gas,Transportation,1.2322
+2021,Petroleum,Transportation,24.2916
+2021,Coal,Transportation,0.0
+2021,Electric power,Transportation,0.0216
+2021,Solar,Electric power,0.3908
+2021,Wind,Electric power,1.2895
+2021,Hydro,Electric power,0.8543
+2021,Geothermal,Electric power,0.0528
+2021,Biomass,Electric power,0.4262
+2021,Nuclear,Electric power,8.1309
+2021,Natural gas,Electric power,11.5826
+2021,Coal,Electric power,9.4977
+2021,Petroleum,Electric power,0.205
+2021,Electricity imports,Electric power,0.1341
+2021,Electric power,Electricity losses,19.5782
+2022,Solar,Residential,0.2191
+2022,Geothermal,Residential,0.0396
+2022,Biomass,Residential,0.449
+2022,Natural gas,Residential,5.1399
+2022,Petroleum,Residential,0.9918
+2022,Coal,Residential,0.0
+2022,Electric power,Residential,5.1495
+2022,Solar,Commercial,0.0628
+2022,Wind,Commercial,0.0006
+2022,Hydro,Commercial,0.0009
+2022,Geothermal,Commercial,0.0197
+2022,Biomass,Commercial,0.1795
+2022,Natural gas,Commercial,3.6349
+2022,Petroleum,Commercial,0.947
+2022,Coal,Commercial,0.0145
+2022,Electric power,Commercial,4.7457
+2022,Solar,Industrial,0.0148
+2022,Wind,Industrial,0.0004
+2022,Hydro,Industrial,0.0031
+2022,Geothermal,Industrial,0.0042
+2022,Biomass,Industrial,2.4038
+2022,Natural gas,Industrial,10.7817
+2022,Petroleum,Industrial,8.4554
+2022,Coal,Industrial,0.931
+2022,Electric power,Industrial,3.4818
+2022,Biomass,Transportation,1.5731
+2022,Natural gas,Transportation,1.3671
+2022,Petroleum,Transportation,24.6806
+2022,Coal,Transportation,0.0
+2022,Electric power,Transportation,0.0225
+2022,Solar,Electric power,0.4874
+2022,Wind,Electric power,1.4808
+2022,Hydro,Electric power,0.8654
+2022,Geothermal,Electric power,0.0549
+2022,Biomass,Electric power,0.3742
+2022,Nuclear,Electric power,8.061
+2022,Natural gas,Electric power,12.4592
+2022,Coal,Electric power,8.8855
+2022,Petroleum,Electric power,0.2439
+2022,Electricity imports,Electric power,0.1406
+2022,Electric power,Electricity losses,19.6533
+2023,Solar,Residential,0.26
+2023,Geothermal,Residential,0.0396
+2023,Biomass,Residential,0.381
+2023,Natural gas,Residential,4.6825
+2023,Petroleum,Residential,0.9553
+2023,Coal,Residential,0.0
+2023,Electric power,Residential,4.9475
+2023,Solar,Commercial,0.0695
+2023,Wind,Commercial,0.0004
+2023,Hydro,Commercial,0.001
+2023,Geothermal,Commercial,0.0197
+2023,Biomass,Commercial,0.1719
+2023,Natural gas,Commercial,3.4474
+2023,Petroleum,Commercial,0.872
+2023,Coal,Commercial,0.0116
+2023,Electric power,Commercial,4.8045
+2023,Solar,Industrial,0.0161
+2023,Wind,Industrial,0.0004
+2023,Hydro,Industrial,0.0029
+2023,Geothermal,Industrial,0.0042
+2023,Biomass,Industrial,2.3336
+2023,Natural gas,Industrial,10.8596
+2023,Petroleum,Industrial,8.5861
+2023,Coal,Industrial,0.8793
+2023,Electric power,Industrial,3.4436
+2023,Biomass,Transportation,1.7921
+2023,Natural gas,Transportation,1.3582
+2023,Petroleum,Transportation,24.8593
+2023,Coal,Transportation,0.0
+2023,Electric power,Transportation,0.0234
+2023,Solar,Electric power,0.5616
+2023,Wind,Electric power,1.4361
+2023,Hydro,Electric power,0.8321
+2023,Geothermal,Electric power,0.0558
+2023,Biomass,Electric power,0.3423
+2023,Nuclear,Electric power,8.099
+2023,Natural gas,Electric power,13.3286
+2023,Coal,Electric power,7.2473
+2023,Petroleum,Electric power,0.1755
+2023,Electricity imports,Electric power,0.0645
+2023,Electric power,Electricity losses,18.9239
+2024,Solar,Residential,0.2979
+2024,Geothermal,Residential,0.0396
+2024,Biomass,Residential,0.3472
+2024,Natural gas,Residential,4.5455
+2024,Petroleum,Residential,0.9251
+2024,Coal,Residential,0.0
+2024,Electric power,Residential,5.0596
+2024,Solar,Commercial,0.0758
+2024,Wind,Commercial,0.0005
+2024,Hydro,Commercial,0.0011
+2024,Geothermal,Commercial,0.0197
+2024,Biomass,Commercial,0.167
+2024,Natural gas,Commercial,3.4362
+2024,Petroleum,Commercial,0.8047
+2024,Coal,Commercial,0.0109
+2024,Electric power,Commercial,4.9506
+2024,Solar,Industrial,0.018
+2024,Wind,Industrial,0.0003
+2024,Hydro,Industrial,0.0028
+2024,Geothermal,Industrial,0.0042
+2024,Biomass,Industrial,2.3578
+2024,Natural gas,Industrial,10.9132
+2024,Petroleum,Industrial,8.7355
+2024,Coal,Industrial,0.8499
+2024,Electric power,Industrial,3.53
+2024,Biomass,Transportation,1.9091
+2024,Natural gas,Transportation,1.3936
+2024,Petroleum,Transportation,24.9589
+2024,Coal,Transportation,0.0
+2024,Electric power,Transportation,0.0238
+2024,Solar,Electric power,0.7463
+2024,Wind,Electric power,1.5411
+2024,Hydro,Electric power,0.8249
+2024,Geothermal,Electric power,0.0526
+2024,Biomass,Electric power,0.3201
+2024,Nuclear,Electric power,8.165
+2024,Natural gas,Electric power,13.8897
+2024,Coal,Electric power,7.0143
+2024,Petroleum,Electric power,0.1657
+2024,Electricity imports,Electric power,0.0471
+2024,Electric power,Electricity losses,19.2029
+2025,Solar,Residential,0.3268
+2025,Geothermal,Residential,0.0396
+2025,Biomass,Residential,0.372
+2025,Natural gas,Residential,5.0059
+2025,Petroleum,Residential,0.9939
+2025,Coal,Residential,0.0
+2025,Electric power,Residential,5.1692
+2025,Solar,Commercial,0.087
+2025,Wind,Commercial,0.0005
+2025,Hydro,Commercial,0.0012
+2025,Geothermal,Commercial,0.0197
+2025,Biomass,Commercial,0.1628
+2025,Natural gas,Commercial,3.7273
+2025,Petroleum,Commercial,0.8324
+2025,Coal,Commercial,0.0113
+2025,Electric power,Commercial,5.0958
+2025,Solar,Industrial,0.0223
+2025,Wind,Industrial,0.0006
+2025,Hydro,Industrial,0.0027
+2025,Geothermal,Industrial,0.0042
+2025,Biomass,Industrial,2.3175
+2025,Natural gas,Industrial,11.031
+2025,Petroleum,Industrial,8.9035
+2025,Coal,Industrial,0.8144
+2025,Electric power,Industrial,3.556
+2025,Biomass,Transportation,1.6828
+2025,Natural gas,Transportation,1.3989
+2025,Petroleum,Transportation,25.1845
+2025,Coal,Transportation,0.0
+2025,Electric power,Transportation,0.0249
+2025,Solar,Electric power,1.0014
+2025,Wind,Electric power,1.5835
+2025,Hydro,Electric power,0.839
+2025,Geothermal,Electric power,0.0535
+2025,Biomass,Electric power,0.3179
+2025,Nuclear,Electric power,8.1955
+2025,Natural gas,Electric power,13.4556
+2025,Coal,Electric power,7.8395
+2025,Petroleum,Electric power,0.2009
+2025,Electricity imports,Electric power,0.0422
+2025,Electric power,Electricity losses,19.683

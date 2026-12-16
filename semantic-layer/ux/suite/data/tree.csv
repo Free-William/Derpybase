@@ -1,0 +1,31 @@
+kingdom,group,clade,species
+Animals,Arthropods,Insects,1000000
+Animals,Arthropods,Arachnids,110000
+Animals,Arthropods,Crustaceans,67000
+Animals,Arthropods,Myriapods,16000
+Animals,Molluscs,Snails and slugs,65000
+Animals,Molluscs,Bivalves,9200
+Animals,Molluscs,Cephalopods,800
+Animals,Chordates,Bony fishes,35000
+Animals,Chordates,Birds,11000
+Animals,Chordates,Reptiles,12000
+Animals,Chordates,Amphibians,8700
+Animals,Chordates,Mammals,6600
+Animals,Chordates,Sharks and rays,1300
+Animals,Worms,Roundworms,25000
+Animals,Worms,Flatworms,29000
+Animals,Worms,Segmented worms,22000
+Animals,Cnidarians,Corals and jellies,11000
+Animals,Sponges,Sponges,9500
+Plants,Flowering plants,Eudicots,210000
+Plants,Flowering plants,Monocots,70000
+Plants,Ferns,Ferns,11000
+Plants,Mosses,Mosses,12700
+Plants,Conifers,Conifers,630
+Fungi,Sac fungi,Sac fungi,90000
+Fungi,Club fungi,Mushrooms and kin,50000
+Fungi,Other fungi,Other fungi,8000
+Protists,Chromists,Diatoms and kin,30000
+Protists,Protozoa,Protozoa,8000
+Bacteria,Bacteria,Bacteria,20000
+Archaea,Archaea,Archaea,900

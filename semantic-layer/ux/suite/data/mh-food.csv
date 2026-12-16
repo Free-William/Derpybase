@@ -1,0 +1,181 @@
+source_name,group,food_name,program_name,rows,pounds
+Community food drives,Fresh,Bread and bakery,Choice pantry,36,132090
+Community food drives,Fresh,Bread and bakery,Mobile market,36,46386
+Community food drives,Fresh,Bread and bakery,Senior boxes,36,26186
+Community food drives,Fresh,Bread and bakery,Weekend backpacks,36,6468
+Community food drives,Fresh,Dairy and eggs,Choice pantry,36,194351
+Community food drives,Fresh,Dairy and eggs,Mobile market,36,67436
+Community food drives,Fresh,Dairy and eggs,Senior boxes,36,39356
+Community food drives,Fresh,Dairy and eggs,Weekend backpacks,36,9754
+Community food drives,Fresh,Meat and protein,Choice pantry,36,164327
+Community food drives,Fresh,Meat and protein,Mobile market,36,57007
+Community food drives,Fresh,Meat and protein,Senior boxes,36,32301
+Community food drives,Fresh,Meat and protein,Weekend backpacks,36,8212
+Community food drives,Fresh,Produce,Choice pantry,36,490341
+Community food drives,Fresh,Produce,Mobile market,36,174933
+Community food drives,Fresh,Produce,Senior boxes,36,97866
+Community food drives,Fresh,Produce,Weekend backpacks,36,24382
+Community food drives,Non-food,Hygiene items,Choice pantry,36,81909
+Community food drives,Non-food,Hygiene items,Mobile market,36,28216
+Community food drives,Non-food,Hygiene items,Senior boxes,36,16677
+Community food drives,Non-food,Hygiene items,Weekend backpacks,36,4064
+Community food drives,Shelf-stable,Baby food and formula,Choice pantry,36,48885
+Community food drives,Shelf-stable,Baby food and formula,Mobile market,36,16973
+Community food drives,Shelf-stable,Baby food and formula,Senior boxes,36,9868
+Community food drives,Shelf-stable,Baby food and formula,Weekend backpacks,36,19593
+Community food drives,Shelf-stable,Canned protein,Choice pantry,36,115481
+Community food drives,Shelf-stable,Canned protein,Mobile market,36,40183
+Community food drives,Shelf-stable,Canned protein,Senior boxes,36,22844
+Community food drives,Shelf-stable,Canned protein,Weekend backpacks,36,45844
+Community food drives,Shelf-stable,Canned vegetables,Choice pantry,36,195898
+Community food drives,Shelf-stable,Canned vegetables,Mobile market,36,68059
+Community food drives,Shelf-stable,Canned vegetables,Senior boxes,36,39211
+Community food drives,Shelf-stable,Canned vegetables,Weekend backpacks,36,77789
+Community food drives,Shelf-stable,Grains and pasta,Choice pantry,36,210919
+Community food drives,Shelf-stable,Grains and pasta,Mobile market,36,73871
+Community food drives,Shelf-stable,Grains and pasta,Senior boxes,36,42692
+Community food drives,Shelf-stable,Grains and pasta,Weekend backpacks,36,84424
+Grocery rescue,Fresh,Bread and bakery,Choice pantry,36,291386
+Grocery rescue,Fresh,Bread and bakery,Mobile market,36,103304
+Grocery rescue,Fresh,Bread and bakery,Senior boxes,36,58481
+Grocery rescue,Fresh,Bread and bakery,Weekend backpacks,36,14541
+Grocery rescue,Fresh,Dairy and eggs,Choice pantry,36,443768
+Grocery rescue,Fresh,Dairy and eggs,Mobile market,36,154032
+Grocery rescue,Fresh,Dairy and eggs,Senior boxes,36,87741
+Grocery rescue,Fresh,Dairy and eggs,Weekend backpacks,36,21905
+Grocery rescue,Fresh,Meat and protein,Choice pantry,36,371695
+Grocery rescue,Fresh,Meat and protein,Mobile market,36,127592
+Grocery rescue,Fresh,Meat and protein,Senior boxes,36,73217
+Grocery rescue,Fresh,Meat and protein,Weekend backpacks,36,18443
+Grocery rescue,Fresh,Produce,Choice pantry,36,1097845
+Grocery rescue,Fresh,Produce,Mobile market,36,380082
+Grocery rescue,Fresh,Produce,Senior boxes,36,215694
+Grocery rescue,Fresh,Produce,Weekend backpacks,36,55041
+Grocery rescue,Non-food,Hygiene items,Choice pantry,36,181579
+Grocery rescue,Non-food,Hygiene items,Mobile market,36,64324
+Grocery rescue,Non-food,Hygiene items,Senior boxes,36,36478
+Grocery rescue,Non-food,Hygiene items,Weekend backpacks,36,9267
+Grocery rescue,Shelf-stable,Baby food and formula,Choice pantry,36,108613
+Grocery rescue,Shelf-stable,Baby food and formula,Mobile market,36,37577
+Grocery rescue,Shelf-stable,Baby food and formula,Senior boxes,36,21770
+Grocery rescue,Shelf-stable,Baby food and formula,Weekend backpacks,36,43406
+Grocery rescue,Shelf-stable,Canned protein,Choice pantry,36,257185
+Grocery rescue,Shelf-stable,Canned protein,Mobile market,36,88806
+Grocery rescue,Shelf-stable,Canned protein,Senior boxes,36,50909
+Grocery rescue,Shelf-stable,Canned protein,Weekend backpacks,36,101392
+Grocery rescue,Shelf-stable,Canned vegetables,Choice pantry,36,437685
+Grocery rescue,Shelf-stable,Canned vegetables,Mobile market,36,153746
+Grocery rescue,Shelf-stable,Canned vegetables,Senior boxes,36,87822
+Grocery rescue,Shelf-stable,Canned vegetables,Weekend backpacks,36,173821
+Grocery rescue,Shelf-stable,Grains and pasta,Choice pantry,36,477874
+Grocery rescue,Shelf-stable,Grains and pasta,Mobile market,36,164215
+Grocery rescue,Shelf-stable,Grains and pasta,Senior boxes,36,94602
+Grocery rescue,Shelf-stable,Grains and pasta,Weekend backpacks,36,192694
+Local farms,Fresh,Bread and bakery,Choice pantry,36,30768
+Local farms,Fresh,Bread and bakery,Mobile market,36,10667
+Local farms,Fresh,Bread and bakery,Senior boxes,36,6160
+Local farms,Fresh,Bread and bakery,Weekend backpacks,36,1533
+Local farms,Fresh,Dairy and eggs,Choice pantry,36,45835
+Local farms,Fresh,Dairy and eggs,Mobile market,36,15948
+Local farms,Fresh,Dairy and eggs,Senior boxes,36,9273
+Local farms,Fresh,Dairy and eggs,Weekend backpacks,36,2328
+Local farms,Fresh,Meat and protein,Choice pantry,36,38140
+Local farms,Fresh,Meat and protein,Mobile market,36,13465
+Local farms,Fresh,Meat and protein,Senior boxes,36,7583
+Local farms,Fresh,Meat and protein,Weekend backpacks,36,1909
+Local farms,Fresh,Produce,Choice pantry,36,862552
+Local farms,Fresh,Produce,Mobile market,36,302843
+Local farms,Fresh,Produce,Senior boxes,36,171619
+Local farms,Fresh,Produce,Weekend backpacks,36,43548
+Local farms,Non-food,Hygiene items,Choice pantry,36,0
+Local farms,Non-food,Hygiene items,Mobile market,36,0
+Local farms,Non-food,Hygiene items,Senior boxes,36,0
+Local farms,Non-food,Hygiene items,Weekend backpacks,36,0
+Local farms,Shelf-stable,Baby food and formula,Choice pantry,36,2887
+Local farms,Shelf-stable,Baby food and formula,Mobile market,36,998
+Local farms,Shelf-stable,Baby food and formula,Senior boxes,36,569
+Local farms,Shelf-stable,Baby food and formula,Weekend backpacks,36,1142
+Local farms,Shelf-stable,Canned protein,Choice pantry,36,6661
+Local farms,Shelf-stable,Canned protein,Mobile market,36,2351
+Local farms,Shelf-stable,Canned protein,Senior boxes,36,1332
+Local farms,Shelf-stable,Canned protein,Weekend backpacks,36,2670
+Local farms,Shelf-stable,Canned vegetables,Choice pantry,36,11472
+Local farms,Shelf-stable,Canned vegetables,Mobile market,36,4066
+Local farms,Shelf-stable,Canned vegetables,Senior boxes,36,2261
+Local farms,Shelf-stable,Canned vegetables,Weekend backpacks,36,4568
+Local farms,Shelf-stable,Grains and pasta,Choice pantry,36,12466
+Local farms,Shelf-stable,Grains and pasta,Mobile market,36,4416
+Local farms,Shelf-stable,Grains and pasta,Senior boxes,36,2483
+Local farms,Shelf-stable,Grains and pasta,Weekend backpacks,36,4949
+Purchased,Fresh,Bread and bakery,Choice pantry,36,38310
+Purchased,Fresh,Bread and bakery,Mobile market,36,13269
+Purchased,Fresh,Bread and bakery,Senior boxes,36,7677
+Purchased,Fresh,Bread and bakery,Weekend backpacks,36,1939
+Purchased,Fresh,Dairy and eggs,Choice pantry,36,56453
+Purchased,Fresh,Dairy and eggs,Mobile market,36,20054
+Purchased,Fresh,Dairy and eggs,Senior boxes,36,11484
+Purchased,Fresh,Dairy and eggs,Weekend backpacks,36,2867
+Purchased,Fresh,Meat and protein,Choice pantry,36,49060
+Purchased,Fresh,Meat and protein,Mobile market,36,16648
+Purchased,Fresh,Meat and protein,Senior boxes,36,9638
+Purchased,Fresh,Meat and protein,Weekend backpacks,36,2412
+Purchased,Fresh,Produce,Choice pantry,36,144614
+Purchased,Fresh,Produce,Mobile market,36,50593
+Purchased,Fresh,Produce,Senior boxes,36,28703
+Purchased,Fresh,Produce,Weekend backpacks,36,7244
+Purchased,Non-food,Hygiene items,Choice pantry,36,23958
+Purchased,Non-food,Hygiene items,Mobile market,36,8376
+Purchased,Non-food,Hygiene items,Senior boxes,36,4783
+Purchased,Non-food,Hygiene items,Weekend backpacks,36,1199
+Purchased,Shelf-stable,Baby food and formula,Choice pantry,36,14415
+Purchased,Shelf-stable,Baby food and formula,Mobile market,36,5022
+Purchased,Shelf-stable,Baby food and formula,Senior boxes,36,2942
+Purchased,Shelf-stable,Baby food and formula,Weekend backpacks,36,5770
+Purchased,Shelf-stable,Canned protein,Choice pantry,36,33330
+Purchased,Shelf-stable,Canned protein,Mobile market,36,11824
+Purchased,Shelf-stable,Canned protein,Senior boxes,36,6738
+Purchased,Shelf-stable,Canned protein,Weekend backpacks,36,13370
+Purchased,Shelf-stable,Canned vegetables,Choice pantry,36,57948
+Purchased,Shelf-stable,Canned vegetables,Mobile market,36,19714
+Purchased,Shelf-stable,Canned vegetables,Senior boxes,36,11624
+Purchased,Shelf-stable,Canned vegetables,Weekend backpacks,36,23215
+Purchased,Shelf-stable,Grains and pasta,Choice pantry,36,61905
+Purchased,Shelf-stable,Grains and pasta,Mobile market,36,22053
+Purchased,Shelf-stable,Grains and pasta,Senior boxes,36,12521
+Purchased,Shelf-stable,Grains and pasta,Weekend backpacks,36,25047
+Regional food network,Fresh,Bread and bakery,Choice pantry,36,233138
+Regional food network,Fresh,Bread and bakery,Mobile market,36,81344
+Regional food network,Fresh,Bread and bakery,Senior boxes,36,45609
+Regional food network,Fresh,Bread and bakery,Weekend backpacks,36,11496
+Regional food network,Fresh,Dairy and eggs,Choice pantry,36,347355
+Regional food network,Fresh,Dairy and eggs,Mobile market,36,122593
+Regional food network,Fresh,Dairy and eggs,Senior boxes,36,69479
+Regional food network,Fresh,Dairy and eggs,Weekend backpacks,36,17442
+Regional food network,Fresh,Meat and protein,Choice pantry,36,285653
+Regional food network,Fresh,Meat and protein,Mobile market,36,101222
+Regional food network,Fresh,Meat and protein,Senior boxes,36,57325
+Regional food network,Fresh,Meat and protein,Weekend backpacks,36,14369
+Regional food network,Fresh,Produce,Choice pantry,36,863757
+Regional food network,Fresh,Produce,Mobile market,36,300668
+Regional food network,Fresh,Produce,Senior boxes,36,172667
+Regional food network,Fresh,Produce,Weekend backpacks,36,43350
+Regional food network,Non-food,Hygiene items,Choice pantry,36,145810
+Regional food network,Non-food,Hygiene items,Mobile market,36,49753
+Regional food network,Non-food,Hygiene items,Senior boxes,36,28688
+Regional food network,Non-food,Hygiene items,Weekend backpacks,36,7264
+Regional food network,Shelf-stable,Baby food and formula,Choice pantry,36,87023
+Regional food network,Shelf-stable,Baby food and formula,Mobile market,36,30164
+Regional food network,Shelf-stable,Baby food and formula,Senior boxes,36,16969
+Regional food network,Shelf-stable,Baby food and formula,Weekend backpacks,36,34632
+Regional food network,Shelf-stable,Canned protein,Choice pantry,36,200584
+Regional food network,Shelf-stable,Canned protein,Mobile market,36,70995
+Regional food network,Shelf-stable,Canned protein,Senior boxes,36,40823
+Regional food network,Shelf-stable,Canned protein,Weekend backpacks,36,80491
+Regional food network,Shelf-stable,Canned vegetables,Choice pantry,36,344760
+Regional food network,Shelf-stable,Canned vegetables,Mobile market,36,119251
+Regional food network,Shelf-stable,Canned vegetables,Senior boxes,36,68610
+Regional food network,Shelf-stable,Canned vegetables,Weekend backpacks,36,136226
+Regional food network,Shelf-stable,Grains and pasta,Choice pantry,36,371808
+Regional food network,Shelf-stable,Grains and pasta,Mobile market,36,130276
+Regional food network,Shelf-stable,Grains and pasta,Senior boxes,36,74239
+Regional food network,Shelf-stable,Grains and pasta,Weekend backpacks,36,149799

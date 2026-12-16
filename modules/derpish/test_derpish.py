@@ -554,7 +554,7 @@ def t19_tiers_and_ladder():
     """Will (2026-12-16): ever harder, more varied challenges in line with each agent's work, special and general;
     and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
     big = lang.tiers(T)
-    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "mid", "big"}, "every tier row names a real core word")
+    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "mid", "fancy"}, "every tier row names a real core word")
     tiny = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="tiny")
     ok(sum("Big one" in l for l in tiny) == 2, "a tiny-tier agent asks the big one about 'share out' and 'held when', and says the rest itself")
     mid = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="mid")
@@ -572,11 +572,46 @@ def t19_tiers_and_ladder():
     ok(all(len(v) >= 2 for v in spread.values()), "every agent has challenges on at least two rungs of its own work: %s" % spread)
 
 
+
+# ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
+def t20_packs_handshake_growth():
+    """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
+    a Fancy tier for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
+    at their own scope, checked by every check before an agent may use them; agents swap pack versions before
+    talking; and words agents keep asking about are proposed for their own areas."""
+    import tempfile
+    names = sorted(d for d in os.listdir(lang.PACKS) if os.path.isdir(os.path.join(lang.PACKS, d)))
+    for name in names:
+        P = lang.Language(packs=[name])
+        info = P.packs[name]
+        bad = [c for c, g, _ in lang.check(P) if not g]
+        ok(not bad, "pack %s v%s passes every check, tiny kaiju and read-back included%s" % (name, info["version"], (": " + str(bad)) if bad else ""))
+        mine = [k for k in list(P.programs) + list(P.context) + list(P.terms) if k not in T.programs and k not in T.context and k not in T.terms]
+        scope_of = lambda k: k[1] if k in P.programs else k[0]
+        ok(mine and all(scope_of(k).startswith(info["scope"]) for k in mine), "pack %s adds rows only at its own scope (%d rows), never changing the shared ones" % (name, len(mine)))
+        ok(all(n in T.scopes for n in info["needs"].split("|") if n), "pack %s needs only areas that exist" % name)
+    P = lang.Language(packs=["food-safety"])
+    fs = "business/food pantry/food safety"
+    got = [lang.run(P, "safe to give", fs, {"box": b}) for b in ({"warmth": 4, "days left": 3}, {"warmth": 7, "days left": 3}, {"warmth": 4, "days left": 1})]
+    ok(got == [True, False, False], "the food-safety pack's program runs: cold and fresh yes; warm no; nearly out of date no")
+    no_pack = lang.render_steps(P, "safe to give", fs, "little", knows=lang.knows_of(P, "hearth"))
+    ok(not any("Big one" in l for l in no_pack), "Hearth knows the pantry, so it can use the pack's words as soon as it has the pack")
+    h = lang.handshake({"food-safety": "1", "music": "2"}, {"food-safety": "1", "music": "3", "garden": "1"})
+    ok(h == {"use": ["food-safety"], "avoid": ["garden", "music"]}, "the handshake: use the packs both hold at one version; avoid the rest (%s)" % h)
+    with tempfile.TemporaryDirectory() as d:
+        log = os.path.join(d, "asked.csv")
+        for i in range(3):
+            lang.log_ask("skye-pocket", "pantry", "business/food pantry", "2026-12-16T01:%02d:00Z" % i, log)
+        lang.log_ask("skye-pocket", "share out", "healthcare", "2026-12-16T01:09:00Z", log)
+        ok(lang.propose_words(log) == [("skye-pocket", "pantry", "business/food pantry", 3)], "a word asked about three times is proposed for that agent's own area; a one-off isn't")
+    ok(set(lang.tiers(T).values()) <= {"mid", "fancy"} and "share out" in [w for w, t in lang.tiers(T).items() if t == "fancy"], "the Fancy tier holds the hardest words")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

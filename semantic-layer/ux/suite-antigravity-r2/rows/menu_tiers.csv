@@ -1,0 +1,5 @@
+tier,min_score,max_items,visual_role,about
+hero,0.70,4,Large spatial card / compass petal with live preview & hotkey,"Highest contextual likelihood — gets generous space and immediate preview"
+promoted,0.42,4,Crisp single-line primary row,"Common next steps — visible without expanding"
+grouped,0.22,12,Collapsed domain chips with item counts (expand on click),"Plausible actions — folded by domain so they never crowd the likely ones"
+pruned,0.00,24,Hidden inside 'Show N less-likely actions' drawer,"Low contextual likelihood right now — pruned out of sight, 1 click away, never deleted"

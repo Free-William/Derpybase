@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase C-suite R2 · Row-Ranked Right-Click Menus & BO Gap Workbench</title>
+<link rel="stylesheet" href="menu.css">
+</head>
+<body data-ux="adaptive_cards" data-mode="adaptive">
+<header class="topbar" role="banner">
+  <div class="brand">
+    <span class="dot" aria-hidden="true"></span>
+    <strong>DERPYBase Studio · R2 Menu Fork</strong>
+    <span class="badge">antigravity-derpy · rows-first</span>
+  </div>
+  <div class="controls" role="toolbar" aria-label="Workbench controls">
+    <div class="seg" role="group" aria-label="Pruning mode">
+      <button id="btn-firehose" data-viewmode="firehose" title="Show every applicable option unpruned (hotkey: F)">Raw Firehose</button>
+      <button id="btn-adaptive" data-viewmode="adaptive" class="on" title="Row-ranked adaptive menu from menu_likelihood.csv (hotkey: F)">Row-Ranked Adaptive</button>
+    </div>
+    <div class="seg" role="group" aria-label="Paired UX choice (P44)">
+      <button id="btn-ux-cards" data-uxbtn="adaptive_cards" class="on" title="Choice A: Adaptive Focus Card (hotkey: M)">A · Focus Card</button>
+      <button id="btn-ux-compass" data-uxbtn="radial_compass" title="Choice B: Radial Compass + Rail (hotkey: M)">B · Radial Compass</button>
+    </div>
+    <button id="btn-newcomer" class="pillbtn" aria-pressed="false" title="Boost Derpish read-aloud via menu_likelihood.csv rule L15">Newcomer Mode</button>
+    <button id="btn-inspector" class="pillbtn" aria-pressed="false" title="Inspect live menu_likelihood.csv weights (hotkey: R)">⚖ Why Ranked?</button>
+    <button id="btn-bo" class="pillbtn" aria-pressed="false" title="Open 25-row Business Objects gap matrix (bo_gap_rows.csv)">BO Gap Table (25)</button>
+    <button id="btn-sound" class="pillbtn" aria-pressed="false" title="Toggle Web Audio foley (remembered)">🔇 Sound</button>
+    <button id="btn-calm" class="pillbtn" aria-pressed="false" title="Reduce motion">Calm</button>
+  </div>
+</header>
+
+<section class="scenario-strip" aria-label="Right-click scenarios">
+  <span class="strip-label">Right-click context:</span>
+  <div id="scenario-tabs" role="tablist"></div>
+  <div id="stat-pill" class="stat-pill" aria-live="polite"></div>
+</section>
+
+<main class="workspace">
+  <section class="canvas-stage" aria-label="Interactive chart & right-click menu canvas">
+    <div class="stage-head">
+      <div>
+        <h1 id="sc-title"></h1>
+        <p id="sc-sub" class="muted"></p>
+      </div>
+      <div id="signal-chips" class="signal-chips" aria-label="Active context signals"></div>
+    </div>
+    <div class="stage-arena" id="stage-arena">
+      <svg id="context-viz" class="context-viz" viewBox="0 0 860 440" role="img" aria-label="Live BI context visual"></svg>
+      <div id="menu-host" class="menu-host" role="menu" aria-label="Contextual right-click menu"></div>
+    </div>
+    <div id="inspector-drawer" class="inspector-drawer" hidden>
+      <div class="drawer-head">
+        <strong>⚖ Live Likelihood Math (<code>rows/menu_likelihood.csv</code>)</strong>
+        <button id="close-inspector" class="mini-x" aria-label="Close inspector">✕</button>
+      </div>
+      <div id="inspector-body"></div>
+    </div>
+  </section>
+
+  <aside class="detail-rail" aria-label="Chained answer, Derpish voice and BO gap details">
+    <div class="rail-tabs" role="tablist">
+      <button class="rtab on" data-rtab="chain" role="tab" aria-selected="true">✦ Chained Answer</button>
+      <button class="rtab" data-rtab="derpish" role="tab" aria-selected="false">🐾 Derpish + Gloss</button>
+      <button class="rtab" data-rtab="bo" role="tab" aria-selected="false">▦ BO Gaps (25)</button>
+    </div>
+    <div id="pane-chain" class="rpane"></div>
+    <div id="pane-derpish" class="rpane" hidden></div>
+    <div id="pane-bo" class="rpane" hidden></div>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="menu_bundle.js"></script>
+<script src="menu_engine.js"></script>
+</body>
+</html>

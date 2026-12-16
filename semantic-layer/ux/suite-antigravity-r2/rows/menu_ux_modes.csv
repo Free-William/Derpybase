@@ -1,0 +1,3 @@
+id,title,tagline,menu_layout,accent,bg,card_bg,ink,muted,border,about
+adaptive_cards,"Adaptive Focus Card","Calm Desk · Hero cards + folded domain chips + pruned drawer",cards,#2563eb,#f6f5f1,#ffffff,#141824,#556070,#d6dbe4,"Top contextually likely actions expand into roomy 2-line preview cards; unlikely options fold cleanly into domain chips and a pruned drawer."
+radial_compass,"Radial Compass + Rail","Kinetic Gamer · 4-petal cursor compass (1–4) + overflow command rail",compass,#14b8a6,#0b1020,#141b33,#eef2ff,#9aa7c7,#29345c,"Top 4 likely actions fan around the cursor as an instant 4-direction compass with 1–4 hotkeys; secondary and pruned actions dock in a filterable side rail."

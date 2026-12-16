@@ -1473,6 +1473,13 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("--cap-drop=ALL", head)
         self.assertEqual(head[head.index("--network") + 1], "none")
         self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        self.assertNotIn("OLLAMA_HOST=http://host.docker.internal:11434", head)   # no network, no door to the host
+
+    def test_a_networked_sandbox_can_reach_this_computers_ollama(self):
+        cmd = derpy.sandbox_cmd(["--net", "alpine", "true"], work=TMP)
+        head = cmd[:cmd.index("alpine")]
+        self.assertIn("--add-host=host.docker.internal:host-gateway", head)
+        self.assertEqual(head[head.index("OLLAMA_HOST=http://host.docker.internal:11434") - 1], "-e")
         for bad in (["--privileged", "alpine"], ["-v"], []):
             with self.assertRaises(SystemExit):
                 derpy.sandbox_cmd(bad)

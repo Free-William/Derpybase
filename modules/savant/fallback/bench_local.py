@@ -58,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("examples")
     ap.add_argument("--out", default="bench-out")
-    ap.add_argument("--base", default="http://127.0.0.1:11434/v1")
+    ap.add_argument("--base", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/") + "/v1")
     ap.add_argument("--tiers", default="small")
     ap.add_argument("--only", default="")
     ap.add_argument("--levels", default="bare,meanings,rich,rich+savant")

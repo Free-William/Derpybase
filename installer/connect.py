@@ -1357,6 +1357,9 @@ def sandbox_cmd(argv, work):
         cmd += ["-v", "%s:%s:ro" % (host, m["container"])]
     if not net:
         cmd += ["--network", "none"]
+    else:                                   # rows: what a networked container needs to reach this computer's own servers
+        for r in _rows("sandbox-net.csv"):
+            cmd += [r["value"]] if r["kind"] == "flag" else ["-e", r["value"]]
     if hasattr(os, "getuid"):
         cmd += ["--user", "%d:%d" % (os.getuid(), os.getgid())]   # files it writes belong to the person
     return cmd + [image] + rest

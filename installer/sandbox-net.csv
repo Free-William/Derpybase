@@ -1,0 +1,3 @@
+kind,value,why
+flag,--add-host=host.docker.internal:host-gateway,"With --net, the name host.docker.internal reaches this computer (Docker Desktop has it already; plain Linux Docker needs this row). Inside a container 127.0.0.1 is the container itself, so a model server on the computer is never there."
+env,OLLAMA_HOST=http://host.docker.internal:11434,"Ollama on this computer, seen from the container. The ollama CLI and our scripts read OLLAMA_HOST; without it they try the container's own 127.0.0.1:11434 and are refused (12-16: every small-model run on both boxes)."

@@ -168,6 +168,37 @@ module.exports = async function (p, ok, go, settle, errs) {
     const top1 = await p.evaluate(() => { const by = {}; SUITE.D.world.forEach(r => { const o = by[r.region] = by[r.region] || {}; o[r.country] = (o[r.country] || 0) + (r.population || 0); }); return Object.values(by).map(o => Object.keys(o).sort((a, b) => o[b] - o[a])[0]).sort(); });
     ok(xt.offered && top1.every(c => xt.t.includes(c)) && xt.t.filter(t => /more in /.test(t)).length === 4, 'R7-06e crosstab Region › Country with top 1 in each group shows ' + top1.join(', ') + ' and says what it hides');
   }
+
+  // ---- R7-07: a colour legend on every view with a colour field (screen and exports), clickable; rename a sheet; values on hover in Present
+  await go('?ds=world&viz=line');
+  { const lg = await p.evaluate(() => { const out = {}; for (const [v, enc] of [['line', { x: 'year', y: 'life_expectancy', color: 'region' }], ['bar', { x: 'income_band', y: 'population', color: 'region' }], ['area', { x: 'year', y: 'population', color: 'region' }], ['heat', { x: 'decade', y: 'region', color: 'life_expectancy' }], ['scatter', { x: 'gdp_per_person', y: 'life_expectancy', color: 'region' }]]) {
+        SUITE_APP.setViz(v, enc, true); SUITE_APP.paint(); const ex = SUITE_DASHPLUS.sheets()[0].svg; out[v] = [document.querySelectorAll('#view g.legend').length, ex.querySelectorAll('g.legend').length, [...document.querySelectorAll('#view g.legend text')].map(t => t.textContent).join('/')]; }
+      return out; });
+    ok(Object.values(lg).every(x => x[0] === 1 && x[1] === 1), 'R7-07a line, bar, area, heat and scatter with a colour field each show one legend on screen and in the export (' + Object.keys(lg).map(k => k + ': ' + lg[k][2]).join('; ') + ')');
+    await p.evaluate(() => { SUITE_APP.setViz('line', { x: 'year', y: 'life_expectancy', color: 'region' }, true); SUITE_APP.paint(); });
+    await p.locator('#view .legit', { hasText: 'Africa' }).click(); await settle(100);
+    const hl = await p.evaluate(() => [...document.querySelectorAll('#view .mk')].map(n => n.__info.cat + ':' + (n.classList.contains('dim') ? 'dim' : 'lit')));
+    await p.locator('#view .legit', { hasText: 'Africa' }).click(); await settle(100);
+    const off = await p.evaluate(() => document.querySelectorAll('#view .mk.dim').length);
+    ok(hl.filter(x => /:lit$/.test(x)).join() === 'Africa:lit' && hl.length === 4 && off === 0, 'R7-07b clicking Africa in the legend highlights its line and dims the others; a second click clears it (' + hl.join(' ') + ')');
+    // rename a sheet by double-clicking its tab
+    await p.evaluate(() => { SUITE_ACTIONS.DO.dashstart({}); SUITE_ACTIONS.DO.dashnew({}); }); await settle(300);
+    await p.locator('#sheettabs .stab').first().dblclick(); await settle(150);
+    await p.keyboard.press('Control+a'); await p.keyboard.type('Life by region'); await p.keyboard.press('Enter'); await settle(250);
+    await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.locator('#sheettabs .stab').nth(1).click(); await settle(250);   /* sheet 2 active: sheet 1 is a tile */
+    const nm = await p.evaluate(() => ({ tab: document.querySelector('#sheettabs .stab').textContent, tile: (document.querySelector('#tiles .tile header .tt') || {}).textContent || '', slide: SUITE_DASHPLUS.sheets()[0].title, offered: SUITE_ACTIONS.items('canvas', {}).some(i => i.id === 'dashrename' || i.bid === 'dashrename' || /Rename this sheet/.test(i.label)) }));
+    ok(/Life by region/.test(nm.tab) && /Life by region/.test(nm.tile) && nm.slide === 'Life by region', 'R7-07c double-clicking a sheet tab renames the sheet: tab, tile and the exported slide title use it (' + nm.tab + ' | ' + nm.tile + ' | ' + nm.slide + ')');
+    ok(nm.offered, 'R7-07d “Rename this sheet” is a behavior in the canvas menu (rows/behaviors.csv dashrename)');
+    await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await settle(200);   /* the switch to sheet 2, then the name */
+    ok(!/Life by region/.test(await p.locator('#sheettabs .stab').first().textContent()), 'R7-07e undo takes the sheet’s name back');
+    // Present: the value of the mark under the pointer
+    await p.evaluate(() => SUITE_ACTIONS.DO.dashpresent()); await settle(400);
+    const box = await p.evaluate(() => { const n = document.querySelector('#present svg .mk'), P = n.__info.pts[3], q = new DOMPoint(P.x, P.y).matrixTransform(n.getScreenCTM()); return { x: q.x, y: q.y, say: n.__info.say }; });   /* a point on the first line */
+    await p.mouse.move(box.x - 3, box.y); await p.mouse.move(box.x, box.y); await settle(100);
+    const tip = await p.evaluate(() => { const t = document.querySelector('#present .ptip'); return t && !t.hidden ? t.textContent : ''; });
+    ok(tip.length > 0 && /\d/.test(tip), 'R7-07f hovering a mark while presenting shows its value (“' + tip + '”)');
+    await p.keyboard.press('Escape'); await settle(200);
+  }
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

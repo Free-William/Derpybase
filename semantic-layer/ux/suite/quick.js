@@ -34,8 +34,9 @@
     var host = $('#sheettabs'); if (!host) return; host.innerHTML = '';
     var d = window.SUITE_DASH && SUITE_DASH.on() ? SUITE_DASH.state() : null, list = d ? d.sheets : [{ viz: st.viz }], multi = d && d.sheets.some(function (x, k) { return (k === d.active ? st.ds : x.ds || st.ds) !== st.ds; });   /* r3: name the dataset on each tab once the sheets differ */
     list.forEach(function (sh, i) {
-      var v = S.byId('viz', i === (d ? d.active : 0) ? st.viz : sh.viz) || {}, b = h('button', 'stab' + (i === (d ? d.active : 0) ? ' on' : ''), (i + 1) + ' · ' + (v.title || sh.viz) + (multi ? ' · ' + ((S.byId('datasets', d.active === i ? st.ds : sh.ds || st.ds) || {}).title || '') : ''), host); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === (d ? d.active : 0));
+      var v = S.byId('viz', i === (d ? d.active : 0) ? st.viz : sh.viz) || {}, b = h('button', 'stab' + (i === (d ? d.active : 0) ? ' on' : ''), (i + 1) + ' · ' + ((window.SUITE_DASH && SUITE_DASH.nameOf(i)) || v.title || sh.viz) + (multi ? ' · ' + ((S.byId('datasets', d.active === i ? st.ds : sh.ds || st.ds) || {}).title || '') : ''), host); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === (d ? d.active : 0));
       b.onclick = function () { if (d && i !== d.active) DO.dashactive({ sheet: i }); };
+      b.ondblclick = function () { DO.dashrename({ sheet: i }); }; b.title = 'Double-click to rename this sheet';   /* R7-07 */
     });
     var p = h('button', 'stab plus', '+', host); p.title = 'New sheet: a copy of this view to change; the sheets together make a dashboard'; p.setAttribute('aria-label', 'New sheet'); p.onclick = function () { DO.dashnew({}); };
   }

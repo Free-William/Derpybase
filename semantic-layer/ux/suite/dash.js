@@ -12,7 +12,7 @@
 
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   /* r3: a sheet is { ds, viz, enc, agg }: its own dataset and its own aggregation per measure (the model's default is the fallback) */
-  function cur() { var a = st.ext && st.ext.agg, o = st.ext && st.ext.ov, sh = { ds: st.ds, viz: st.viz, enc: clone(st.enc), agg: a ? clone(a) : {} }; if (o && o.viz === st.viz && o.list.length) sh.ov = clone(o); if (st.ext && st.ext.xt) sh.xt = clone(st.ext.xt); return sh; }   /* r6: + ov, the sheet's own overlays (actions.js) */
+  function cur() { var a = st.ext && st.ext.agg, o = st.ext && st.ext.ov, sh = { ds: st.ds, viz: st.viz, enc: clone(st.enc), agg: a ? clone(a) : {} }; if (o && o.viz === st.viz && o.list.length) sh.ov = clone(o); if (st.ext && st.ext.sname) sh.name = st.ext.sname;   /* R7-07: the sheet's own name */ if (st.ext && st.ext.xt) sh.xt = clone(st.ext.xt); return sh; }   /* r6: + ov, the sheet's own overlays (actions.js) */
   function sdsOf(sh, i) { var d = st.ext && st.ext.dash; return i != null && d && i === d.active ? st.ds : (sh && sh.ds) || st.ds; }
   function setAgg(a) { st.ext = st.ext || {}; if (a && Object.keys(a).length) st.ext.agg = clone(a); else delete st.ext.agg; }
   /* run fn as if sheet sh were the active one: its dataset (and that dataset's own filters) are st.ds meanwhile, its semantic layer is prepared */
@@ -64,7 +64,16 @@
     });
   }
   function sync() { var d = D(); d.fil = d.fil || {}; d.fil[st.ds] = st.filters; if (d.sheets[d.active]) d.sheets[d.active] = cur(); }
-  function title(sh) { var v = S.byId('viz', sh.viz); return v ? v.glyph + ' ' + v.title : sh.viz; }
+  function title(sh) { var v = S.byId('viz', sh.viz); return sh.name ? (v ? v.glyph + ' ' : '') + sh.name : v ? v.glyph + ' ' + v.title : sh.viz; }
+  /* R7-07: rename a sheet (double-click its tab, or the behavior row dashrename): the tab, its tile, Present and every export use the name */
+  function nameOf(i) { var d = D(); return on() ? (i === d.active ? st.ext.sname : (d.sheets[i] || {}).name) || '' : (st.ext && st.ext.sname) || ''; }
+  DO.dashrename = function (c) {
+    var d = D(), i = c && c.sheet != null ? c.sheet : on() ? d.active : 0, v = S.byId('viz', on() && i !== d.active ? d.sheets[i].viz : st.viz) || {};
+    AC.askText('Name sheet ' + (i + 1), 'Its tab, its tile, Present and every export show this name. Empty puts the view’s own name back.', nameOf(i) || v.title || '', function (t) {
+      t = String(t || '').trim(); A.push(); if (!on() || i === d.active) { if (t) st.ext.sname = t; else delete st.ext.sname; } else { if (t) d.sheets[i].name = t; else delete d.sheets[i].name; }
+      if (on()) sync(); A.paint(t ? 'Sheet ' + (i + 1) + ' is now “' + t + '”' : 'Sheet ' + (i + 1) + ' has its view’s name again');
+    });
+  };
 
   function litAll() {
     var d = D(); [].slice.call(document.querySelectorAll('#tiles .mk')).forEach(function (n) { n.classList.remove('dashdim', 'dashlit'); });
@@ -125,16 +134,16 @@
   WHEN.dashmore = function () { return on() && D().sheets.length > 1; };
   WHEN.dashsel = function () { return on() && !!D().sel; };
   WHEN.dashfilter = function () { return on() && D().act !== 'filter'; }; WHEN.dashhl = function () { return on() && D().act !== 'highlight'; }; WHEN.dashnone = function () { return on() && D().act !== 'none'; };
-  DO.dashnew = function () { A.push(); var d = ensure(); sync(); d.sheets.push(cur()); d.active = d.sheets.length - 1; delete st.ext.ov;   /* r6: overlays belong to the sheet they were turned on for; the new sheet starts plain */ delete d.sheets[d.active].ov; A.paint('Sheet ' + d.sheets.length + ' added. Change this view; the other sheets stay. Click marks to act on them.'); };
+  DO.dashnew = function () { A.push(); var d = ensure(); sync(); d.sheets.push(cur()); d.active = d.sheets.length - 1; delete st.ext.ov; delete st.ext.sname;   /* r6: overlays belong to the sheet they were turned on for; the new sheet starts plain */ delete d.sheets[d.active].ov; delete d.sheets[d.active].name; A.paint('Sheet ' + d.sheets.length + ' added. Change this view; the other sheets stay. Click marks to act on them.'); };
   DO.dashstart = function () { A.push(); ensure(); A.paint('Dashboard started with this view as sheet 1. Add a sheet, then change it.'); };
   DO.dashactive = function (c) {
     A.push(); var d = D(); sync(); var sh = d.sheets[c.sheet]; d.active = c.sheet; if (sh.ds && sh.ds !== st.ds) { st.ds = sh.ds; st.filters = (d.fil && d.fil[sh.ds]) || []; st.year = null; }   /* r3: the sheet's own dataset (and that dataset's filters) come with it */
-    st.viz = sh.viz; st.enc = clone(sh.enc); setAgg(sh.agg); if (sh.ov) st.ext.ov = clone(sh.ov); else delete st.ext.ov; if (sh.xt) st.ext.xt = clone(sh.xt); else delete st.ext.xt;   /* r6: crosstab options per sheet */ A.paint('Editing sheet ' + (c.sheet + 1) + ': ' + title(sh)); };
+    st.viz = sh.viz; st.enc = clone(sh.enc); setAgg(sh.agg); if (sh.ov) st.ext.ov = clone(sh.ov); else delete st.ext.ov; if (sh.xt) st.ext.xt = clone(sh.xt); else delete st.ext.xt; if (sh.name) st.ext.sname = sh.name; else delete st.ext.sname;   /* r6: crosstab options per sheet; R7-07 its name */ A.paint('Editing sheet ' + (c.sheet + 1) + ': ' + title(sh)); };
   DO.dashrm = function (c) { A.push(); var d = D(); sync(); d.sheets.splice(c.sheet, 1); if (d.sel && d.sel.from === c.sheet) d.sel = null; else if (d.sel && d.sel.from > c.sheet) d.sel.from--; if (d.active > c.sheet) d.active--; if (d.active >= d.sheets.length) d.active = d.sheets.length - 1; if (d.sheets.length < 2) { d.on = 0; d.sel = null; } A.paint('Sheet taken off'); };
   DO.dashact = function (c) { var m = { dashact_filter: 'filter', dashact_hl: 'highlight', dashact_none: 'none' }[c.bid]; A.push(); var d = D(); d.act = m; if (m === 'none') d.sel = null; A.paint({ filter: 'Marks filter the other sheets', highlight: 'Marks highlight in the other sheets', none: 'Marks do nothing to the other sheets' }[m]); };
   DO.dashclear = function () { A.push(); D().sel = null; A.paint('Dashboard action cleared'); };
   DO.dashclose = function () { A.push(); var d = D(); d.on = 0; d.sel = null; A.paint('Dashboard closed: back to one view'); };
-  window.SUITE_DASH = { cur: cur, sync: sync, drawSheet: drawSheet, asSheet: asSheet, sdsOf: sdsOf, targetField: targetField, unreached: unreached, extra: extra, afterPaint: afterPaint, on: on, state: D, click: function (e, n, info) { var t = n.closest('.tile'); return pick(e, n, info, t ? +t.dataset.i : D().active); } };
+  window.SUITE_DASH = { nameOf: nameOf, cur: cur, sync: sync, drawSheet: drawSheet, asSheet: asSheet, sdsOf: sdsOf, targetField: targetField, unreached: unreached, extra: extra, afterPaint: afterPaint, on: on, state: D, click: function (e, n, info) { var t = n.closest('.tile'); return pick(e, n, info, t ? +t.dataset.i : D().active); } };
   window.SUITE_SELECT.clickers.push(function (e, n, info) { if (e.ctrlKey || e.metaKey || e.shiftKey) { if (!on()) return false; } return on() && D().act !== 'none' && !!info.filt && SUITE_DASH.click(e, n, info); });
   A.paint();
 })();

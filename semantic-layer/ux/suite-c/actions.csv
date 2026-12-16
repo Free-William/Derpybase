@@ -1,0 +1,9 @@
+id,score,requires,dimension,view,label,program
+trend,95,series,month,line,Follow {anchor} through time,keep only
+split,90,split,plan,bars,Break this point down by plan,keep only
+rows,85,point,,,See the rows behind this number,
+definition,80,measure,,,Read the definition of {measure},
+receipt,70,always,,,Trace source and held counts,
+reverse,110,filtered,,,Undo last view change,
+other,88,split,age_band,bars,Compare age bands here,keep only
+ratio,105,ratio,,,Inspect the ratio definition,

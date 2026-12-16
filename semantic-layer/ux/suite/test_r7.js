@@ -106,6 +106,22 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(inn && out, 'R7-02f signing in as Kofi is undone by Ctrl+Z (' + [inn, out] + ')');
     await p.evaluate(() => localStorage.removeItem('suite.user'));
   }
+
+  // ---- R7-03: after a rename, formulas take the new name (and still the source name), autocomplete offers it, and formulas read with it
+  await go('?ds=world&viz=bar&mode=edit');
+  { const r = await p.evaluate(() => { const C = SUITE_FIELDS.custom(); C.names.gdp_total = 'Economy size'; SUITE_FIELDS.save(C); SUITE_APP.paint();
+      const out = { neu: SUITE_SEM.compile('SUM([Economy size]) / SUM([population])', 'world'), src: SUITE_SEM.compile('SUM([gdp_total])', 'world'), old: SUITE_SEM.compile('SUM([GDP (whole country)])', 'world') };
+      const cc = SUITE_SEM.calcEditor(null), ta = cc.ta; ta.value = '[Econ'; ta.selectionStart = ta.selectionEnd = ta.value.length; ta.dispatchEvent(new Event('input')); out.ac = [...cc.querySelectorAll('.sacit b')].map(b => b.textContent);
+      ta.value = 'SUM([Economy size]) / 1000'; ta.dispatchEvent(new Event('input')); cc.querySelector('input').value = 'Economy in thousands'; cc.save(false);
+      out.stored = SUITE_SEM.model('calcs').find(c => c.label === 'Economy in thousands').expr; out.fieldOk = !!SUITE.fieldOf('world', SUITE_SEM.model('calcs').find(c => c.label === 'Economy in thousands').id).lv;
+      const row = SUITE_SEM.model('calcs').find(c => c.id === 'gdp_total' || c.label === 'GDP (whole country)'); const ed = SUITE_SEM.calcEditor(SUITE_SEM.model('calcs').find(c => c.label === 'Economy in thousands')); out.shown = ed.ta.value;
+      out.chip = (document.querySelector('.chip[data-field="' + SUITE_SEM.model('calcs').find(c => c.label === 'Economy in thousands').id + '"] .sem') || {}).title || '';
+      return { neu: !out.neu.err, src: !out.src.err, old: !out.old.err, ac: out.ac, stored: out.stored, shown: out.shown, fieldOk: out.fieldOk }; });
+    ok(r.neu && r.src && r.old, 'R7-03a formulas accept the new display name [Economy size], the stored source name [gdp_total] and the model label');
+    ok(r.ac.includes('Economy size'), 'R7-03b autocomplete offers the new name (' + r.ac.join(', ') + ')');
+    ok(r.stored === 'SUM([GDP (whole country)]) / 1000' && r.shown === 'SUM([Economy size]) / 1000' && r.fieldOk, 'R7-03c a saved formula keeps the model label underneath (' + r.stored + ') and reads with the new name (' + r.shown + ')');
+    await p.evaluate(() => { const C = SUITE_FIELDS.custom(); delete C.names.gdp_total; SUITE_FIELDS.save(C); SUITE_SEM.model('calcs').filter(c => c.label === 'Economy in thousands').forEach(c => SUITE_SEM.drop('calcs', c.id)); SUITE_APP.paint(); });
+  }
 };
 if (require.main === module) {
   const { chromium } = require('playwright'), path = require('path'); let fails = 0;

@@ -122,17 +122,28 @@
   function dist(a, b) { var m = [], i, j; for (i = 0; i <= a.length; i++) { m[i] = [i]; } for (j = 1; j <= b.length; j++) m[0][j] = j; for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return m[a.length][b.length]; }
 
   /* names a formula can use: the dataset's fields (by name or label), the model's derived fields, the parameters */
+  /* R7-03: label is the name shown now (a rename in this browser), orig the model's own label; formulas accept either and the source name */
   function names(d) {
-    var fs = S.fieldsOf(d).map(function (f) { return { name: f.field, label: f.label, kind: f.kind, f: f }; });
-    (X && X.nodes ? X.nodes : []).forEach(function (n) { if (!fs.some(function (x) { return x.name === n.id; })) fs.push({ name: n.id, label: n.label, kind: n.kind || 'dim', node: n }); });
+    var fs = S.fieldsOf(d).map(function (f) { return { name: f.field, label: F.label(f), orig: f.label, kind: f.kind, f: f }; });
+    (X && X.nodes ? X.nodes : []).forEach(function (n) { if (!fs.some(function (x) { return x.name === n.id; })) fs.push({ name: n.id, label: F.label({ field: n.id, label: n.label }), orig: n.label, kind: n.kind || 'dim', node: n }); });
     params().forEach(function (p) { fs.push({ name: p.id, label: p.label, kind: 'param', p: p }); });
     return fs;
   }
   function resolve(name, NM) {
     var l = name.toLowerCase();
     return NM.filter(function (x) { return x.name === name; })[0] || NM.filter(function (x) { return x.kind !== 'param' && String(x.label).toLowerCase() === l; })[0] ||
+      NM.filter(function (x) { return x.kind !== 'param' && x.orig && String(x.orig).toLowerCase() === l; })[0] ||
       NM.filter(function (x) { return x.kind === 'param' && (x.name.toLowerCase() === l || String(x.label).toLowerCase() === l); })[0];
   }
+  /* R7-03: a formula as shown (each field by the name it has now) and as stored (a renamed field by its model label, so the
+     formula keeps working if the rename is undone or the file is opened elsewhere) */
+  function swapRefs(src, d, pick) {
+    var T; try { T = lex(src); } catch (e) { return src; } var NM = names(d), out = src;
+    T.filter(function (t) { return t.t === 'ref'; }).reverse().forEach(function (t) { var r = resolve(t.v, NM); if (!r || r.p || r.kind === 'param') return; var nm = pick(r, t.v); if (nm && nm !== t.v) out = out.slice(0, t.at) + '[' + nm + ']' + out.slice(t.end); });
+    return out;
+  }
+  function shown(src, d) { return swapRefs(src, d || dsId(), function (r, v) { return v === r.name && r.f ? null : r.label; }); }   /* a stored source name ([gdp_total]) stays as typed */
+  function stored(src, d) { return swapRefs(src, d || dsId(), function (r, v) { return r.label !== r.orig && String(v).toLowerCase() === String(r.label).toLowerCase() ? r.orig : null; }); }
   function related(d) { return activeRels(d).filter(function (r) { return r.left === d || r.right === d; }); }
   /* JD-SL08: loops and contexts. A source whose relationships close a loop offers contexts (rows/contexts.csv, an idea from
      Antigravity on DERPY, PR 399): each is a loop-free set of its relationships. With a context picked, only its relationships
@@ -374,7 +385,7 @@
     if (!BASE[d]) BASE[d] = S.D[d];
     applyMeta(d);
     var C = cust(), defs = { calcs: model('calcs'), bins: model('bins'), groups: model('groups'), sets: model('sets'), params: params(), mf: model('model_filters'), al: model('aliases'), h: model('hierarchies'), rel: model('relations'), meta: model('field_meta') };
-    var dims = viewDims(st, defs.calcs), sig = JSON.stringify([defs, C.pv || {}, C.mfon || {}, SEM.role, dims, semOf(C).flips || {}, (ctxOn(srcOf(d)) || {}).id || '']);
+    var dims = viewDims(st, defs.calcs), sig = JSON.stringify([defs, C.names || {}, C.pv || {}, C.mfon || {}, SEM.role, dims, semOf(C).flips || {}, (ctxOn(srcOf(d)) || {}).id || '']);
     if (LAST[d] && LAST[d].sig === sig) { S.D[d] = LAST[d].rows; X = LAST[d].X; return; }
     build(d, defs, dims, sig);
   }
@@ -445,7 +456,7 @@
       rows.forEach(function (r, i) { var v = vals[i]; r[n.id] = v == null ? (meas ? '' : '(none)') : meas ? num(v) : typeof v === 'boolean' ? (v ? 'True' : 'False') : String(v); if (meas && r[n.id] == null) r[n.id] = ''; });
       var agg = n.row.agg || 'sum';
       if (a) { agg = 'calc:' + d + ':' + n.id; S.hooks.aggs[agg] = function (G) { var v = ev(c.ast, null, x, G); return typeof v === 'number' ? v : 0; }; }
-      register(n, d, { kind: n.kind, agg: meas ? agg : '', format: n.row.format || '', source_field: 'calculated: ' + n.row.expr, expr: n.row.expr, lv: c.lv });
+      register(n, d, { kind: n.kind, agg: meas ? agg : '', format: n.row.format || '', source_field: 'calculated: ' + shown(n.row.expr, d), expr: n.row.expr, lv: c.lv });
     } else if (n.type === 'set') {
       var s = n.row, f = s.field, mem = {};
       if (s.combine) { var mm = /^(\w+)([&|-])(\w+)$/.exec(s.combine.replace(/\s/g, '')), A1 = mm && byNode(x, mm[1]), B1 = mm && byNode(x, mm[3]);
@@ -545,7 +556,7 @@
     var d = dsId(), cc = card(row ? 'Edit ' + row.label : 'New calculated field', 'Type [ for fields and parameters, or a letter for functions. Totals like SUM work per mark; { FIXED [field] : SUM([x]) } fixes the level, whatever the view shows.');
     cc.classList.add('scalc');
     var nm = inp(cc, 'Name', row ? row.label : start ? lbl(start) + ' (calculated)' : 'My calculation');
-    var ta = h('textarea', 'sfx', null, cc); ta.rows = 4; ta.spellcheck = false; ta.setAttribute('aria-label', 'Formula'); ta.value = row ? row.expr : start ? '[' + lbl(start) + ']' : '';
+    var ta = h('textarea', 'sfx', null, cc); ta.rows = 4; ta.spellcheck = false; ta.setAttribute('aria-label', 'Formula'); ta.value = row ? shown(row.expr, d) : start ? '[' + lbl(start) + ']' : '';   /* R7-03: shown with today's names */
     var ac = h('div', 'sac', null, cc); ac.hidden = true; ac.setAttribute('role', 'listbox');
     var stt = h('div', 'sstat', null, cc), pv = h('div', 'sprev', null, cc);
     var kind = sel(cc, 'Treat it as', [['auto', 'Decide from the values'], ['measure', 'A measure: numbers that add up'], ['dim', 'A dimension: values to split by']], row ? row.kind || 'auto' : 'auto');
@@ -560,8 +571,8 @@
       its = [];
       if (ob > cb) {
         q = before.slice(ob + 1).toLowerCase();
-        its = names(d).filter(function (x) { var f = x.f || {}; return (x.label + ' ' + x.name + ' ' + (f.synonyms || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 8)
-          .map(function (x) { return { text: '[' + x.label + ']', say: x.label, sub: x.kind === 'param' ? 'parameter' : x.kind + (x.node ? ' · ' + x.node.type : ''), from: ob, to: pos + (ta.value[pos] === ']' ? 1 : 0) }; });
+        its = names(d).filter(function (x) { var f = x.f || {}; return (x.label + ' ' + (x.orig || '') + ' ' + x.name + ' ' + (f.synonyms || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 8)
+          .map(function (x) { return { text: '[' + x.label + ']', say: x.label, sub: (x.kind === 'param' ? 'parameter' : x.kind + (x.node ? ' · ' + x.node.type : '')) + (x.orig && x.orig !== x.label ? ' · was ' + x.orig : ''), from: ob, to: pos + (ta.value[pos] === ']' ? 1 : 0) }; });
       } else if ((m = /[A-Za-z_]+$/.exec(before)) && !/"[^"]*$/.test(before)) {
         q = m[0].toUpperCase();
         its = (R.functions || []).filter(function (f) { return f.name.indexOf(q) === 0 && f.name !== q; }).slice(0, 8)
@@ -603,7 +614,7 @@
       var L = nm.value.trim() || 'My calculation', clash = S.fieldsOf(d).filter(function (f) { return F.label(f).toLowerCase() === L.toLowerCase() && f.field !== (row && row.id); })[0];
       if (clash) return A().toast('Not saved: ' + L + ' is already a field. Pick another name.');
       var id = row ? row.id : freeId(L);
-      put('calcs', [{ dataset: d, id: id, label: L, kind: kind.value === 'auto' ? '' : kind.value, expr: ta.value, format: row ? row.format : '', agg: row ? row.agg : '', folder: folder.value.trim(), about: about.value.trim() || (row ? '' : 'Your calculation') }]);
+      put('calcs', [{ dataset: d, id: id, label: L, kind: kind.value === 'auto' ? '' : kind.value, expr: stored(ta.value, d), format: row ? row.format : '', agg: row ? row.agg : '', folder: folder.value.trim(), about: about.value.trim() || (row ? '' : 'Your calculation') }]);
       paint('Saved ' + L); if (onto) window.SUITE_ACTIONS.DO.puton({ field: id });
       return id;
     }
@@ -727,7 +738,7 @@
       (function walk(f, ul) {
         var x = fld(f), li = h('li', null, null, ul); h('b', null, F.label(x), li);
         if (x.certified === '1') h('span', 'scert', '✓ certified' + (x.owner ? ' by ' + x.owner : ''), li);
-        if (x.sem) { h('span', null, ' · ' + x.sem + ': ' + (x.expr || x.source_field), li); if (seen[f]) return; seen[f] = 1; var sub = h('ul', null, null, li); x.node.deps.forEach(function (dd) { walk(dd, sub); }); if (/RELATED/.test(x.expr || '')) { var m = /RELATED\("([^"]+)",\s*"([^"]+)"\)/.exec(x.expr); if (m) h('li', null, 'From ' + title(m[1]) + ', field ' + m[2] + ', matched on the relationship', sub); } }
+        if (x.sem) { h('span', null, ' · ' + x.sem + ': ' + (x.expr ? shown(x.expr) : x.source_field), li); if (seen[f]) return; seen[f] = 1; var sub = h('ul', null, null, li); x.node.deps.forEach(function (dd) { walk(dd, sub); }); if (/RELATED/.test(x.expr || '')) { var m = /RELATED\("([^"]+)",\s*"([^"]+)"\)/.exec(x.expr); if (m) h('li', null, 'From ' + title(m[1]) + ', field ' + m[2] + ', matched on the relationship', sub); } }
         else h('span', null, ' ← ' + (x.source_field || f) + ' in ' + ((S.byId('datasets', d) || {}).credit || d) + (x.synthetic === '1' ? ' (synthetic)' : ''), li);
       })(c.field, h('ul', 'strace', null, cc));
       UI.next(cc, [['What uses it?', function () { DO.uses(c); }]]);
@@ -911,7 +922,7 @@
   function badge(chip, f) {
     var w = document.createElement('span'); w.className = 'sbadges';
     function b(cls, t, tip) { var e = document.createElement('span'); e.className = 'sbadge ' + cls; e.textContent = t; e.title = tip; w.appendChild(e); }
-    if (f.sem) b('sem s-' + f.sem, SEMGLYPH[f.sem][0], SEMGLYPH[f.sem][1] + ': ' + (f.expr || f.source_field) + (f.lv ? ' (' + (f.lv === 'agg' ? 'aggregate' : 'row level') + ')' : ''));
+    if (f.sem) b('sem s-' + f.sem, SEMGLYPH[f.sem][0], SEMGLYPH[f.sem][1] + ': ' + (f.expr ? shown(f.expr) : f.source_field) + (f.lv ? ' (' + (f.lv === 'agg' ? 'aggregate' : 'row level') + ')' : ''));
     if (f.otype === 'detail') b('otype', 'detail', 'A detail of ' + lbl(f.detail_of) + ': one value for each ' + lbl(f.detail_of).toLowerCase());
     if (f.certified === '1') b('cert', '✓', 'Certified' + (f.owner ? ' by ' + f.owner : ''));
     if (X && X.hide && X.hide.indexOf(f.field) >= 0) b('lock', 'restricted', 'Your role may not see these values');
@@ -1017,7 +1028,7 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { prepare: prepare, attach: attach, cands: cands, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, cands: cands, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

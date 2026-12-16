@@ -297,3 +297,19 @@ body.signal {
     padding: 4px;
   }
 }
+article.over {
+  background: var(--panel);
+  color: var(--ink);
+  outline: 3px dashed var(--accent);
+}
+@media (max-width: 760px) {
+  article:has(+ article),
+  article + article {
+    gap: 3px;
+    min-height: 137px;
+  }
+  article .row {
+    font-size: 12px;
+    gap: 4px;
+  }
+}

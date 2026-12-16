@@ -177,7 +177,7 @@ function chart(l, rows, mini = false) {
   } else if (id === "sankey") {
     // Bipartite stage totals. Each ribbon has equal thickness at both ends.
     const scale =
-      (B - T - 9 * (Math.max(X.length, Y.length) - 1)) /
+      (B - T - 17 * (Math.max(X.length, Y.length) - 1)) /
       Math.max(1, sum(rows, k));
     if (scale <= 0 || rows.some((r) => +r[k] < 0))
       return "<p>Flow needs fewer stages and nonnegative weights.</p>";
@@ -196,7 +196,7 @@ function chart(l, rows, mini = false) {
             s + " · " + fmt(n),
             i ? "start" : "end",
           );
-          top += n * scale + 9;
+          top += n * scale + 17;
           return [s, start];
         }),
       );

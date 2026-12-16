@@ -31,6 +31,7 @@
 {"input": "quarter of", "output": "the quarter of the year that {1} is in | example: quarter of(2024-05-15) -> 2024-Q2", "program": "quarter of", "scope": "", "task": "word"}
 {"input": "read cents", "output": "{1} read as money in cents | example: read cents(28.05) -> 2805", "program": "read cents", "scope": "", "task": "word"}
 {"input": "read date", "output": "{1} read as a day written {2} | example: read date(03/04/2024, us) -> 2024-03-04", "program": "read date", "scope": "", "task": "word"}
+{"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}
 {"input": "share out", "output": "{1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}

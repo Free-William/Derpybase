@@ -50,11 +50,12 @@ def scope_pairs(T, scope):
     """Pairs for one scope. 'own' says whether the pair reads differently here than at the scope above (a context
     value, a term or a program set here), so a slice can keep only what makes its area distinct."""
     up = parent_of(T, scope)
-    above = set()
+    above, above_little = set(), set()
     if up:
         for (n, s) in T.programs:
             if T.program(n, up) is T.programs[(n, s)] and s in T.chain(up):
                 above |= set(ct.render_steps(T, n, up))
+                above_little |= set(ct.render_steps(T, n, up, "little"))
     pairs = []
     for (n, s) in sorted(T.programs):
         if T.program(n, scope) is not T.programs[(n, s)] or s not in T.chain(scope):
@@ -65,6 +66,10 @@ def scope_pairs(T, scope):
             own = line not in above
             pairs.append({"scope": scope, "program": n, "task": "read", "input": line, "output": r, "own": own, "split": split_of(line)})
             pairs.append({"scope": scope, "program": n, "task": "write", "input": r, "output": line, "own": own, "split": split_of(r)})
+        # the little voice (rows/voices.csv): how a tiny agent says the same step, simply and bluntly
+        for line, row in zip(ct.render_steps(T, n, scope, "little"), T.steps.get((n, s), [])):
+            r = "%s = %s(%s)" % (row["name"], row["word"], row["args"])
+            pairs.append({"scope": scope, "program": n, "task": "say little", "input": r, "output": line, "own": line not in above_little, "split": split_of(r)})
     for name, sc in scn.scenarios(T).items():
         if sc["scope"] != scope:
             continue

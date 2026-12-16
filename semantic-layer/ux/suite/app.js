@@ -189,9 +189,13 @@
     if (t.id === 'panel') { if (p.from) removeFrom(p.from); return; }
     if (t.classList.contains('shelf')) {
       if (t.dataset.kinds.split('|').indexOf(f.kind) < 0) { blip('err'); return toast(f.label + ' is a ' + f.kind + '; ' + t.querySelector('.sname').textContent + ' takes ' + t.dataset.kinds.replace(/\|/g, ' or ')); }
-      push(); var enc = Object.assign({}, last.enc); if (p.from) delete enc[p.from];
+      push(); var enc = Object.assign({}, last.enc); if (p.from) { var fl = String(enc[p.from] || '').split(',').filter(function (x) { return x && x !== p.field; }); if (fl.length && p.from !== t.dataset.slot) enc[p.from] = fl.join(','); else delete enc[p.from]; }   /* moving one level out of a many shelf takes only that one */
       for (var k in enc) if (enc[k] === p.field) delete enc[k];
-      enc[t.dataset.slot] = p.field; st.enc = enc; blip('drop'); return paint(f.label + ' on ' + t.querySelector('.sname').textContent);
+      var sl = S.slotsOf(S.byId('viz', st.viz)).filter(function (x) { return x.slot === t.dataset.slot; })[0], cur = String(last.enc[t.dataset.slot] || '');
+      if (sl && sl.many && cur && cur !== '-') {   /* a shelf that takes many (tree levels): the field joins the list, it never replaces it */
+        var lst = cur.split(',').filter(function (x) { return x && x !== p.field; }); lst.push(p.field); enc[t.dataset.slot] = lst.join(',');
+      } else enc[t.dataset.slot] = p.field;
+      st.enc = enc; blip('drop'); return paint(f.label + ' on ' + t.querySelector('.sname').textContent);
     }
     if (t.id === 'stage') {   /* dropped on the view itself: keep the view if the field fits it, else pick the best view that uses it */
       push(); var v = S.byId('viz', st.viz), slot = S.slotsOf(v).filter(function (s) { return s.kinds.indexOf(f.kind) >= 0 && !s.many; }).sort(function (a, b) { return (last.enc[a.slot] ? 1 : 0) - (last.enc[b.slot] ? 1 : 0); })[0];

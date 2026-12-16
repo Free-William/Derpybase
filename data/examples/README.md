@@ -12,6 +12,7 @@ used twice), it is listed in `holds.csv` and its cell in the table is left blank
 |---|---|---|---|---|
 | [grand-bend](grand-bend/) | 960 invented students, 3 schools, school year 2021-22 (Ed-Fi sample district) | Five facts on one student key (enrollment, attendance, six-week grades, programs, tests); school in two roles | Studio's school example: attendance by week, grade trends, failing share by subject; Ed-Fi compatibility | Apache 2.0 (Ed-Fi Alliance), synthetic; grade trends add seeded depth, said in the column name |
 | [maple-hollow](maple-hollow/) | An invented food bank, 2023-2025: 5,634 site-days, about 9,850 gifts, 6,480 food-flow rows | Four facts; a three-stage flow; a town map | Showing off charts: calendar, seasonal growth with annotated events, long-tail gifts, Sankey, map | Ours (invented from rows in `spec/` by `synth.py`) |
+| [owid-co2](owid-co2/) | 28,098 country-years, 223 countries, 1900-2025 (Our World in Data) | Fact x country (regions from Gapminder, a second source) x year; raw fetched on build | Maps over time, per person against total, stacked area by fuel | CC BY 4.0 (OWID, Global Carbon Project; Gapminder for regions) |
 | [hotel-bookings](hotel-bookings/) | 119,390 bookings, two hotels in Portugal, 2015-07 to 2017-08 | Star: 1 fact, 6 dimensions, date used in two roles | Measures and BI parity, combo charts (ADR against cancellations), cohorts by lead time | CC BY 4.0, verified on the article |
 | [erasmus-mobility](erasmus-mobility/) | 164,635 Erasmus+ youth mobilities, 2014-15 to 2019-20 | Fact plus organisations, projects; one country table in three roles; a country-to-country flow table | Sankey and alluvial flows, networks, relate() hybrids | CC BY 4.0 (European Commission default for its content), verified |
 | [squirrel-census](squirrel-census/) | 3,023 sightings, Central Park, October 2018 | Fact plus a 339-hectare grid and 22 sessions | Holds on real dirty values, small multiples, every-row apps ([row app](../../apps/rowapp/examples/squirrel-census/)) | No restrictions on use (NYC Admin. Code 23-502(d)), verified; name the source and changes |
@@ -41,6 +42,7 @@ name only real fields, hierarchies exist, and every hold points at a real row wh
 
 ## What each set holds
 
+- **owid-co2**: 1 hold (a country Gapminder doesn't list, so no region). The sources-add-up check found nothing.
 - **maple-hollow**: 17 holds planted on purpose and labeled so (negative or impossible counts, blank gift amounts,
   an unknown donor code, negative hours). Every shape is a row: see its README.
 - **grand-bend**: 26 holds, all in the published sample: 3 absences dated on a Sunday (HOLD-CALENDAR), 19 test dates

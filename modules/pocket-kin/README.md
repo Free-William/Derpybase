@@ -48,6 +48,25 @@ The areas, one per member:
 - one health plan each for Patch, Bramble and Wick (Heronwood, East Calder and Bluebonnet claim lines from 2025);
 - core only for Chorus.
 
+## The little voice and the critter skins
+
+Will (2026-12-16): tiny agents speak in a simple, blunt, sweet critter voice, and the voice is the direct reading of the Derpish rows.
+- **The voice** is Derpish's `little` voice (`derpish/rows/voices.csv`): one sentence pattern per core word.
+- **The skin** is a thin layer per home over that same voice (`derpish/rows/skins.csv`): a line ending and a phrase or two. Each member has one:
+  - Ember: hearth, `(snug)`
+  - Patch: mend, `(mended)`
+  - Rivet: workshop, `yep` and `(clank!)`
+  - Bramble: orchard, `(hmm)` and two apples on one branch
+  - Skye: kite, `(whoosh)`
+  - Wick: lantern, `(checked)`
+  - Chorus: Pip, from the Green
+
+  Derpish's check T8 proves every program at every scope reads back to the same rows through every skin.
+- **The training** includes Derpish's "say little" pairs, spoken in the member's own skin.
+- **Check V1** grades them: unskin the member's line with the same rows, and it must equal the bare little line exactly.
+- **The relay rule:** Hearth quotes the member word for word, then adds its own plain gloss (exchange step 3, check H3, Derpish's `unsure.relayed`). Unskinning gives the plain grown-up view of any line.
+- **The rule of the voice:** it is never a parody of a real dialect, of kids or of a disability.
+
 ## Why Hearth gets a pinned partner
 
 Hearth already speaks for homes that have no speaker of their own, and its rules say that once a home does have a speaker, that speaker confirms or corrects what Hearth said ([interpreting.csv](../switchboard/communities/rows/interpreting.csv), `handback`). Each pocket member is exactly that speaker, so the exchange is a checked handback, not open chat. That keeps the `no-relay` rule (a voice never answers a voice).
@@ -96,7 +115,7 @@ python kin.py ask base.csv --mode base           # A2 control: same bases, no pa
 python kin.py score answers.csv results.csv      # A1, F1, F2
 python kin.py hearth hearth.csv --hearth-tier box  # H1; rerun with another tier for H2
 python kin.py play game.csv                      # G1
-python kin.py drill drill.csv                    # R1: held-out tongue pairs, exact match
+python kin.py drill drill.csv                    # R1 and V1: held-out Derpish pairs, exact match (little lines unskinned first)
 python kin.py sft patch-pocket patch.jsonl       # LoRA data for the savant LoRA kit (X1)
 ```
 

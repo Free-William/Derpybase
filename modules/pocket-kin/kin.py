@@ -51,6 +51,30 @@ def slice_lines(slice_id):
 
 
 TONGUE_SLICES = os.path.join(MODULES, "derpish", "views", "slices")
+_LANG = []
+
+
+def language():
+    """Derpish itself (modules/derpish), loaded once: its voices, skins and the relay rule live there as rows."""
+    if not _LANG:
+        sys.path.insert(0, os.path.join(MODULES, "derpish"))
+        import derpish, unsure
+        _LANG.append((derpish, unsure, derpish.Language()))
+    return _LANG[0]
+
+
+def skinned(mid, text):
+    """The member's critter skin over a little-voice line (rows/skins.csv in Derpish; T8 proves it reads back)."""
+    d, _, T = language()
+    sk = member(mid).get("skin")
+    return d.skin(T, sk, [text])[0] if sk else text
+
+
+def unskinned(mid, text):
+    """The plain grown-up view of a skinned line: always available, by the same rows run backwards."""
+    d, _, T = language()
+    sk = member(mid).get("skin")
+    return d.unskin(T, sk, [text.strip()])[0] if sk else text
 
 
 def tongue_pairs(mid):
@@ -73,8 +97,9 @@ def member(mid):
 def persona(m):
     h = homes()[m["home"]]
     return ("You are %s, the pocket voice of %s from the %s home. Your home's question: %s You keep: %s "
-            "Speak plain English, in the words of Derpish below, and stay yourself. Two to four sentences."
-            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"]))
+            "Speak in Derpish's little voice: simple, blunt and sweet, one short line per thing, in the words below, and "
+            "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines."
+            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none"))
 
 
 def pack(mid, tier=None):
@@ -98,10 +123,11 @@ def sft(mid):
                          {"role": "assistant", "content": persona(m).split(" Speak plain")[0]}]}]
     held = {p["input"] for p in drill_set(mid)}
     for p in tongue_pairs(mid):
-        if p["input"] in held:
+        if p["input"] in held:  # every task on a held-out input stays out, so no form of it leaks
             continue  # held out for R1
+        said = skinned(mid, p["output"]) if p["task"] == "say little" else p["output"]
         out.append({"messages": [{"role": "user", "content": DRILL[p["task"]] + p["input"]},
-                                 {"role": "assistant", "content": p["output"]}]})
+                                 {"role": "assistant", "content": said}]})
     for sid in [s for s in m["training_slice"].split("|") if s]:
         for line in slice_lines(sid):
             head = line.split(":")[0][:60]
@@ -113,16 +139,17 @@ def sft(mid):
 DRILL = {"word": "Say what this Derpish word does, with an example: ",
          "read": "Write this sentence as its step row: ",
          "write": "Say this step row as a Derpish sentence: ",
-         "plan": "Give the best plan, one numbered step a line: "}
+         "plan": "Give the best plan, one numbered step a line: ",
+         "say little": "Say this step row in your little voice: "}
 
 
 def drill_set(mid):
     """Held-out pairs for check R1: Derpish's own test split (a hash of the input, so a sentence that recurs
-    across programs or scopes always lands on the same side), one pair per distinct input."""
+    across programs or scopes always lands on the same side), one pair per task and distinct input."""
     seen, out = set(), []
     for p in tongue_pairs(mid):
-        if p.get("split") == "test" and p["input"] not in seen:
-            seen.add(p["input"])
+        if p.get("split") == "test" and (p["task"], p["input"]) not in seen:
+            seen.add((p["task"], p["input"]))
             out.append(p)
     return out
 
@@ -225,7 +252,7 @@ VERDICT = re.compile(r"^\W*(CONFIRM|CORRECT|NOT RECORDED)\b", re.I)
 
 
 def verdict(reply):
-    m = VERDICT.match(reply or "")
+    m = VERDICT.match(reply or "")  # the skin's ending comes last, so the opening word stays readable
     return m.group(1).lower() if m else ""
 
 
@@ -235,7 +262,8 @@ def score_hearth(replies):
     for r in replies:
         by[(r.get("hearth", ""), r["member"])].append(r)
     return [{"hearth": hm, "member": mid, "handoffs": len(rs), "H1_right": sum(verdict(r["reply"]) == r["want"] for r in rs),
-             "H1_in_shape": sum(bool(verdict(r["reply"])) for r in rs)} for (hm, mid), rs in sorted(by.items())]
+             "H1_in_shape": sum(bool(verdict(r["reply"])) for r in rs),
+             "H3_quoted_whole": sum(int(r.get("relay_whole") or 0) for r in rs)} for (hm, mid), rs in sorted(by.items())]
 
 
 def exchange_prompt():
@@ -319,7 +347,7 @@ def main(argv=None):
             for p in drill_set(mid):
                 said = chat(x.base, model, [{"role": "system", "content": pack(mid)}, {"role": "user", "content": DRILL[p["task"]] + p["input"]}])
                 out.append({"model": model, "member": mid, "task": p["task"], "program": p["program"], "want": p["output"],
-                            "said": said, "exact": int(same(said, p["output"]))})
+                            "said": said, "exact": int(same(unskinned(mid, said) if p["task"] == "say little" else said, p["output"]))})
         write(x.args[0], out)
         for mid in mids:
             rs = [r for r in out if r["member"] == mid]
@@ -335,7 +363,9 @@ def main(argv=None):
                 said = chat(x.base, hm, [{"role": "system", "content": "You are Hearth. Repeat this handoff to the member in your own words, keeping the label, the claim and the footer."},
                                          {"role": "user", "content": h["handoff"]}])
                 reply = chat(x.base, model, [{"role": "system", "content": pack(mid) + "\n" + exchange_prompt()}, {"role": "user", "content": said}])
-                out.append(dict(h, hearth=hm, said=said, reply=reply))
+                relay = chat(x.base, hm, [{"role": "system", "content": "You are Hearth. " + next(r["says"] for r in R("exchange") if r["step"] == "3")},
+                                          {"role": "user", "content": "%s answered: %s" % (mid, reply)}])
+                out.append(dict(h, hearth=hm, said=said, reply=reply, relay=relay, relay_whole=int(not language()[1].relayed(reply, relay))))
         write(x.args[0], out)
         for r in score_hearth(out):
             print(r)

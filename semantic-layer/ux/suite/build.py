@@ -53,7 +53,10 @@ def objects():
         s = sp[O.one(r, 'through').split(':', 1)[1]]
         rows += s.transpose(table(os.path.join(HERE, O.one(r, 'file'))), O.one(r, 'gives_origin'), res)
     claimed = {os.path.normpath(os.path.join(HERE, O.one(r, 'file'))) for r in O.order if r.startswith('recipe:')}
-    return rows + own, claimed
+    once = {}   # a fact a wide file states twice (a drill pair's shared level) is one fact
+    for r in rows:
+        once.setdefault(tuple(r[:3]), r)
+    return list(once.values()) + own, claimed
 
 
 def derive(rows, plain):

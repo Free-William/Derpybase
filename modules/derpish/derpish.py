@@ -243,6 +243,7 @@ OPS = {
     "at_least": lambda r, a, b: a >= b,
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
+    "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
     "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),

@@ -34,6 +34,7 @@
 {"input": "share out", "output": "{1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
+{"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}

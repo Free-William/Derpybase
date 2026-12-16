@@ -13,6 +13,7 @@ const R = window.BYOM_ROWS || {providers: [], contract: [], gates: []};
 const PROV = R.providers.slice().sort((a, b) => +a.order - +b.order);
 const byId = id => PROV.find(p => p.id === id);
 const GATE = Object.fromEntries(R.gates.map(g => [g.gate, g]));
+const CHOICE_ALIAS = R.choice_aliases || [], TITLE_CLAIMS = R.title_claims || [];
 const LS = 'derpybase.ai', KS = 'derpybase.ai.key';
 const usable = p => p && p.status === 'ready';
 // Studio's FIELDS and FB are top-level let/const in the main script: shared by name, not on window
@@ -168,7 +169,12 @@ function check(obj){
       const v = t[r.key], lim = range(r.limit), has = v != null && v !== '' && !(Array.isArray(v) && !v.length);
       if (!has){ if (r.required === 'yes') hold(r.type === 'fields' ? 'size' : 'reason', `${name}: ${r.key} is missing, so it`); continue; }
       if (r.type === 'text') out[r.key] = String(v).slice(0, +r.limit || 240);
-      else if (r.type === 'choice'){ if (r.allowed.split('|').includes(v)) out[r.key] = v; else hold('choice', `${name}: ${r.key} “${v}”`); }
+      else if (r.type === 'choice'){
+        // a plain synonym (bar for bars) is read as what it means (byom/choice_aliases.csv), and the log says so
+        const said = String(v).trim().toLowerCase(), al = CHOICE_ALIAS.find(x => x.key === r.key && x.said === said), w = al ? al.means : said;
+        if (r.allowed.split('|').includes(w)){ out[r.key] = w; if (w !== v) moved.push(`${name}: read ${r.key} “${v}” as “${w}”`); }
+        else hold('choice', `${name}: ${r.key} “${v}”`);
+      }
       else if (r.type === 'number'){ const n = Math.round(+v); if (lim && n >= lim[0] && n <= lim[1]) out[r.key] = n; else hold('size', `${name}: ${r.key} ${v}`); }
       else if (r.type === 'fields'){
         const ids = (Array.isArray(v) ? v : [v]).map(String), ok = [];
@@ -182,6 +188,14 @@ function check(obj){
         }
         out[r.key] = ok;
       }
+    }
+    // a title must not promise what the tile won't show (byom/title_claims.csv): a missing setting takes the title's
+    // promise; a setting that contradicts it is held
+    for (const c of TITLE_CLAIMS){
+      const m = new RegExp(c.pattern, 'i').exec(out.title || ''); if (!m) continue;
+      const want = c.value.replace(/\$(\d)/g, (_, n) => m[+n]), row = T.find(r => r.key === c.key) || {}, typed = row.type === 'number' ? +want : want;
+      if (out[c.key] == null){ out[c.key] = typed; moved.push(`${name}: the title says “${m[0]}”, so ${c.key} is ${typed}`); }
+      else if (String(out[c.key]) !== String(typed)) hold('claims', `${name}: the title says “${m[0]}” but ${c.key} is ${out[c.key]}, so it`);
     }
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));

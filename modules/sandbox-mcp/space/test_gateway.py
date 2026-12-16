@@ -87,6 +87,10 @@ class Gateway(unittest.TestCase):
                                headers={"Mcp-Session-Id": sid})
         self.assertFalse(json.loads(body)["result"]["isError"], body)
 
+    def test_first_visit_picks_the_first_provider_row_the_page_has(self):
+        self.assertIn('"provider": "site"', gateway.first_visit('<head></head><script>X={"id": "site"}</script>'))
+        self.assertIn('"provider": "custom"', gateway.first_visit('<head></head><script>X={"id": "custom"}</script>'))
+
     def test_model_is_capped(self):
         SEEN.clear()
         st, body, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}], "max_tokens": 99999, "stream": True})

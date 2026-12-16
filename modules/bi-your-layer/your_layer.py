@@ -32,6 +32,8 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "rowkit"))
+from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 for p in ("bi-three-ways", "bi-improve", "bi-blend", "pbi-improve"):
     sys.path.insert(0, os.path.join(ROOT, "modules", p))
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
@@ -195,7 +197,7 @@ def _embedded(text, rows_by_table, db_path):
     names = [o["props"]["sourceColumn"][1] for o in cols]
     rows = [{n: v for n, v in zip(names, r)} for r in con.execute('SELECT %s FROM "%s"' % (", ".join('"%s"' % n for n in names), top["name"]))]
     con.close()
-    mtype = {"string": "type text", "int64": "Int64.Type", "decimal": "Currency.Type", "double": "type number", "dateTime": "type date"}
+    mtype = type_map("tmdl.to.powerquery.yourlayer")
     types = ", ".join('{"%s", %s}' % (n, mtype[o["props"]["dataType"][1]]) for n, o in zip(names, cols))
     m = b._m_embedded({"rows": rows}, [{"name": n} for n in names], types)
     src_at = next(i for i in range(part["decl"], part["end"]) if lines[i].strip() == "source =")

@@ -1,5 +1,5 @@
 id,title,path,one_line
-kernel,The reference kernel,kernel/README.md,"The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught"
+kernel,The reference kernel,kernel/README.md,"The gate and the store in about 850 lines of Python and SQLite, 188 witness checks, 66 deliberate breaks all caught"
 spec,The spec,spec/DERPYbase-spec-draft-0.1-merge-5.md,"The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs"
 semantic-engine,Semantic layer engine,docs/12-the-semantic-layer.md,"Planner, relationships, transposing and result states: every architecture joined by keys, no cubes"
 viz-kit,The viz kit,semantic-layer/ux/viz/,"The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it"
@@ -40,6 +40,7 @@ almanac,Almanac,modules/almanac/,"A companion: dated predictions with odds, scor
 pinboard,Pinboard,modules/pinboard/,"A companion: signs finished art into the portfolio with its makers and licence"
 installer,Installer and Derpy Home,installer/README.md,"No account, no cloud: drop a file, approve what it means, see it in Studio"
 fleet,Fleet,modules/fleet/README.md,"Linux VMs the boxes make, run and take down, as rows"
+door,The little door,modules/door/README.md,"Agents stay in their container; one owner-signed file step at a time reaches your PC through a mail slot"
 groovy,Groovy,modules/groovy/loft/README.md,"A full music studio made of rows: arrangement, mixer, routing, instruments and effects, played with Studio's own voices"
 rowapp-packs,Six apps made of rows,apps/rowapp/packs/,"CRM, data catalog, equipment loans, finance close, service desk and work tracking, about 50 lines of CSV each"
 campaign,Campaign Studio,docs/25-studio-campaign.md,"A tabletop campaign as a semantic layer"
@@ -58,5 +59,6 @@ dbt-side,Beside your dbt project,modules/dbt-side/README.md,"Reads a dbt project
 desktop,Derpy Desktop,modules/desktop/README.md,"Studio in its own window and your own Derpy in the tray, each face made of rows"
 rights,Rights,modules/rights/README.md,"Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI"
 history,History,modules/history/README.md,"A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed"
-get-derpy,Get Derpy,modules/get-derpy/README.md,"Tell any AI ""read this and get Derpy for me"": the habits switch on in that chat, then it offers the options your AI plan and computer allow"
+get-derpy,Get Derpy,modules/get-derpy/README.md,A page written for an AI to follow in one chat; read it yourself first. It asks for the habits and installs nothing without your yes
 common-tongue,Common Tongue,modules/common-tongue/README.md,"Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"
+ask-anyway,Ask it anyway,modules/ask-anyway/ASK-ANYWAY.md,"The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became"

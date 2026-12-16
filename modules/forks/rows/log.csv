@@ -972,3 +972,291 @@ at,by,item,attr,value
 2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,verdict,chosen
 2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,verdict,saved
 2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,revisit_if,the refine proposals show everyone reads a word the same way: then it joins one shared vocabulary
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,ask,"Where do literal tables written as code (campaign store, switchboard rosters, pipeline dictionary) go?"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,where,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,area,data-first
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,stakes,reversible
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,status,open
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,label,"CSV per table + columns.csv types, read by rowkit"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,depth,built
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,evidence,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,result,"campaign 236, switchboard 107, pipeline 63 code lines out; every output byte-identical; tests and mutants pass"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,label,Move literals to JSON files
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,depth,sketched
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,result,"Fewer lines, but not rows: no common language, no per-cell types, invisible to the store"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/json-files,verdict,data
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,label,"One tall (entity,attr,value) genesis file per module"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,depth,sketched
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,result,"Matches DERPYBase's own shape, but switchboard genesis interleaves rows derived from team-rows.csv, so order would change"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,verdict,saved
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/tall-store,revisit_if,the portable store loads pack rows directly instead of through genesis_rows()
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,label,Leave them as Python literals
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,depth,named
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/keep-code,verdict,dropped
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,chose,typed-rows
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,why,"Same outputs, data a person can read and edit, and a type error names its file, line and column"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals,status,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-literals/typed-rows,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,ask,"How should translations between type systems (SQL, CSVW, OSI, Power BI, Tableau, the store) live?"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,where,branch:claude/data-in-code
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,area,data-first
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,stakes,reversible
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps,status,open
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,label,"One crosswalk of rows (typemaps.csv + index), maps keep their names"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,depth,built
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,evidence,semantic-layer/rowkit/typemaps.csv
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,result,"17 hand-written dicts replaced, 5 kernel maps held equal by a test; typecheck found 4 open lossy round trips"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/crosswalk,verdict,chosen
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,label,Derive every map by composing through one hub type system
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,depth,tried
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,evidence,semantic-layer/rowkit/typecheck.py
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,result,"Composition changes behaviour (code vs text, date vs dateTime): the differences are real distinctions, so it became the loss check instead"
+2026-12-13T21:38:05Z,claude/data-in-code,fork:dic-typemaps/hub,verdict,data
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,label,Leave each module's own dict
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/scattered,verdict,dropped
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,chose,crosswalk
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,why,One place to read every translation; disagreements between maps became visible rows the day it landed
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps,status,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-typemaps/crosswalk,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,ask,How far can SQL itself become data?
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,where,branch:fork/data-in-code/sql-catalog
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,area,data-first
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,stakes,reversible
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,status,open
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,label,"Each dialect's catalog queries as .sql files named by queries.csv, same columns out"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,evidence,branch:fork/data-in-code/sql-catalog
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,result,SQLite and live Postgres 16 catalogs identical; one assembler instead of two
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,label,Add DuckDB from rows alone
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,evidence,modules/bi-blend/sql/duckdb
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,result,3 files + 3 rows + 20-line adapter; matches SQLite except SQLite's nullable-key quirk
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/third-dialect,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,label,"Split SQL into clause rows (select, from, join, where)"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,depth,sketched
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,result,"Fragments a declarative language people already read; no check gains, worse to read"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/clause-rows,verdict,data
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,label,Ad-hoc analytic SQL (three_ways CLAIMS_SQL) as requests to the semantic layer's planner
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,verdict,saved
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/planner-requests,revisit_if,the planner can union held chains with settled facts in one request
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,chose,files-by-rows
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,why,"SQL stays SQL (readable, runnable), while which query runs where is rows"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql,status,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-sql/files-by-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,ask,"Can behaviour (switchboard work actions, seven lambdas) be rows?"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,where,branch:claude/data-in-code
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,area,data-first
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,stakes,reversible
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions,status,open
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,label,pack/actions.csv in the row apps' expression language (rowapp.Expr)
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,depth,built
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,evidence,modules/switchboard/pack/actions.csv
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,result,"16 rows, suite green; a new row mutant exposed an untested branch (disagreeing check), now tested"
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/expr-rows,verdict,chosen
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,label,A new plain-English rule language for actions
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,depth,named
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,verdict,saved
+2026-12-13T21:38:06Z,claude/data-in-code,fork:dic-actions/new-language,revisit_if,the metadata-driven language thread settles a core vocabulary
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,chose,expr-rows
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,why,Reuses the expression language the row apps already check; no new evaluator
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-actions/expr-rows,verdict,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,ask,Should the hybrids gallery's card metadata move to rows?
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,where,semantic-layer/ux/hybrids
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,area,data-first
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,stakes,reversible
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,status,open
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,label,"Card fields (title, prompt, slots, words, needs, recipe) as rows, render stays code"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,depth,sketched
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,result,"511 data lines vs 2,305 render lines across 19 entries; 6 consumers inline entries"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,verdict,saved
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,revisit_if,"chart geometry rows (PR 297) load in Studio, so render and metadata move together"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,label,Move the metadata now
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,depth,named
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/now,verdict,data
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,chose,card-rows
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,why,Wait for the geometry rows: moving 18% of each entry now means touching 6 loaders twice
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-hybrids/card-rows,verdict,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,ask,Should the three planners' word lists become one vocabulary of rows?
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,where,tools/data-in-code/findings/planner-vocabularies.csv
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,area,data-first
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,stakes,reversible
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,status,open
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,label,"One shared phrase -> concept table for the hybrids, Flows and Studio planners"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,depth,sketched
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,evidence,tools/data-in-code/findings/planner-vocabularies.csv
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,result,"318 phrases, 46 in two or more lists, 3 conflicts (plans: payer vs plan; clinic: practice vs provider)"
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,verdict,saved
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,revisit_if,the plain-English language thread picks its core vocabulary format
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,chose,one-vocabulary
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,why,Hand the extraction to the language thread rather than change three planners whose browser suites need a box
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab,status,chosen
+2026-12-13T21:38:07Z,claude/data-in-code,fork:dic-vocab/one-vocabulary,verdict,chosen
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,label,Keep three separate word lists
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,depth,named
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,result,Each planner drifts on its own (the 3 conflicts above)
+2026-12-13T21:38:37Z,claude/data-in-code,fork:dic-vocab/keep-three,verdict,data
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,ask,How should a mark made of rows say where its shapes go?
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,where,branch:claude/geometry-rows
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,stakes,reversible
+2026-12-13T21:05:05Z,claude/geometry-rows,fork:geometry-binding,status,open
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,label,"Channel formulas in rows (x1=x; r=min(9, bw/5)), compiled by a small safe evaluator that refuses unknown names at load"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,depth,built
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,label,"A fixed encoding vocabulary (x: band(dim), y: linear(measure)), Vega-Lite style, no formulas"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,depth,sketched
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,label,"JavaScript snippets in rows, run with eval/new Function"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,depth,named
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,label,SVG path templates with {placeholders}
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,depth,sketched
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,chose,formulas
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,why,"Formulas reach shapes an encoding list can't (a ribbon inset by a node radius, a label on the rim) while staying rows: every name is checked when the rows load and nothing outside the layer's names is reachable; 10 escape attempts are witnesses in test_geometry.js"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding,status,chosen
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/formulas,verdict,chosen
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,verdict,saved
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/encodings,revisit_if,people other than agents write marks often and formulas prove hard to read; an encoding list could compile to formulas
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/js-strings,verdict,dropped
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-binding/path-templates,verdict,data
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,ask,"Where do curves (sigmoid, bezier, splines) come from?"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,where,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,stakes,reversible
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves,status,open
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,label,"Parametric families in code (linear, step, smoothstep, sigmoid, bezier, power) plus an expr family that takes any formula in t"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,depth,built
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,label,Every curve a formula row; no families
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,depth,tried
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/expr-only,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,label,"Splines from control-point lists in rows (Catmull-Rom, monotone)"
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,depth,named
+2026-12-13T21:05:06Z,claude/geometry-rows,fork:geometry-curves/control-points,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,chose,families-plus-expr
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,why,"Families validate their parameters at load and are exact (bezier is solved, sigmoid rescaled to hit 0 and 1); the raw logistic as a formula row misses its ends (0.007, 0.993), kept as logistic_expr to show it; expr keeps the variety open-ended"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves,status,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/families-plus-expr,verdict,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/expr-only,verdict,data
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/control-points,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-curves/control-points,revisit_if,someone wants a hand-drawn curve or a monotone line through data points
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,ask,"Should the code marks (bar, line, treemap...) move into rows now?"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,where,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,stakes,reversible
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,status,open
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,label,Rows marks sit beside the code marks; a rows mark may not take a code mark's name
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,depth,built
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,label,Port each code mark's check() to needs rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,depth,tried
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,label,Replace heatRed/heatBlue/seqP with ramp rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,depth,tried
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,label,Port every mark's drawing to layers
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,depth,sketched
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-all,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,chose,beside
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,why,"Fold in by evidence, not by faith: treemap's check as needs rows agrees with the code on 7 cases and the three ramp rows are byte-identical to the code, so those are the next moves; full drawing ports wait for ghost, reference lines, facets and crosshair to have row forms"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing,status,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/beside,verdict,chosen
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-checks,revisit_if,"after this lands: port all check()s, keep the code check as a parity test for one round"
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,verdict,saved
+2026-12-13T21:05:07Z,claude/geometry-rows,fork:geometry-existing/port-ramps,revisit_if,viz.js can load the rows bundle in Studio (embed.py)
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-existing/port-all,verdict,saved
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-existing/port-all,revisit_if,"ghost, reference lines, facets and crosshair have row forms"
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,ask,How does a rows mark get direct manipulation?
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,where,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,stakes,reversible
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,open
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,label,drag_value interaction row: re-run the cell's layer formulas with the new value and copy the attributes onto the live nodes
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,depth,built
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,label,Extend DV.editable with a placer per primitive
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,depth,sketched
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,evidence,branch:claude/geometry-rows
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,chose,reevaluate
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,why,"Any mark that reads v gets dragging for free (the lollipop's stick follows its head with no drag code of its own); nodes stay, so keyboard focus survives"
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag,status,chosen
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/reevaluate,verdict,chosen
+2026-12-13T21:05:08Z,claude/geometry-rows,fork:geometry-drag/placers,verdict,data
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,ask,"What should the redone process animation show beyond slices, their trees, joins and later steps?"
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,where,pr:348
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,stakes,reversible
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,status,open
+2026-12-15T20:57:28Z,claude/process-forest,fork:process-forest-scope,area,process
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,label,"Slices, decision trees, joins and later steps from the forks log"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,depth,built
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,evidence,branch:claude/process-forest
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,label,"Add the terrain lookahead trees, faint, ahead of the work, linked to the slice a late find started"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,depth,built
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,evidence,branch:fork/process-forest/lookahead
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,label,"Add a kind-of-work piece (routing, enterprise, play) with each kind's tree profile"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,depth,built
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,evidence,branch:fork/process-forest/kinds
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope,chose,core
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope,why,Smallest picture that answers the ask from real rows; the two additions are built on their own branches for our human to compare
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope,status,chosen
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/core,verdict,chosen
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,verdict,saved
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/lookahead,revisit_if,"our human prefers it, or the README wants the lookahead story in the same picture"
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,verdict,saved
+2026-12-15T20:57:29Z,claude/process-forest,fork:process-forest-scope/kinds,revisit_if,"our human prefers it, or rows arrive from a real BEAST-style, enterprise or game workflow"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,ask,How does the little door know a pass is the owner's?
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,where,modules/door
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,stakes,costly
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature,status,open
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,label,HMAC with a key that lives only in the door's host folder
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,depth,built
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,evidence,modules/door/challenge.py
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/host-hmac,result,"50/50 checks; second PC, edited pass and re-imaged PC all refused"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/phone-p256,label,"Owner's passkey signature from the phone (modules/approvals, PR 107)"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/phone-p256,depth,sketched
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/os-acl,label,"Only OS folder permissions, no pass"
+2026-12-15T21:39:04Z,claude/little-door,fork:door-pass-signature/os-acl,depth,sketched
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature,chose,host-hmac
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature,why,"Stdlib, works offline on one box today; the pass's fields are the same ones a phone signature would cover"
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature,status,chosen
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature/host-hmac,verdict,chosen
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature/phone-p256,verdict,saved
+2026-12-15T21:39:05Z,claude/little-door,fork:door-pass-signature/phone-p256,revisit_if,"When PR 107 merges: let the owner's phone sign passes, door keeps the HMAC for local taps"
+2026-12-15T21:39:11Z,claude/little-door,fork:door-pass-signature/os-acl,verdict,data
+2026-12-15T21:39:19Z,claude/little-door,fork:door-pass-signature/os-acl,result,"No binding to agent, plan or time; a folder ACL can't say 'these six moves, for fifteen minutes'"
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,ask,What shape does the Play view's door take?
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,where,modules/door/page.html
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,stakes,reversible
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape,status,open
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,label,"Porch: a cutaway little house, warm, chibis inside, the door on the wall facing the desktop"
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,depth,built
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,evidence,modules/door/views/door.html
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,label,"Postbox: a night-palette slot strip, envelopes stamped by state, no house"
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,depth,built
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,evidence,modules/door/views/door.html
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/tray-pet,label,A single desktop pet in the tray
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/tray-pet,depth,named
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/postbox,verdict,saved
+2026-12-15T21:39:19Z,claude/little-door,fork:door-play-shape/porch,verdict,saved
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,ask,How does the door move a file without ever replacing one?
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,where,modules/door/door.py
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,stakes,costly
+2026-12-15T21:39:19Z,claude/little-door,fork:door-move-primitive,status,open
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,label,os.link then unlink (fails if the name exists); Windows rename refuses too
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,depth,built
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,evidence,mutant M16
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/check-then-rename,label,"Check exists, then rename"
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/check-then-rename,depth,sketched
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/check-then-rename,result,racy: a name taken between check and rename is overwritten on POSIX
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/copy-delete,label,Copy then delete
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/copy-delete,depth,sketched
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive,chose,link-unlink
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive,why,The OS refuses the overwrite itself; the exists check stays as a first layer so no 'acting' shows for a refused step
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive,status,chosen
+2026-12-15T21:39:20Z,claude/little-door,fork:door-move-primitive/link-unlink,verdict,chosen
+2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/porch,revisit_if,Will runs Porch on one box and Postbox on the other; whichever he keeps open (or turns off less) wins there
+2026-12-15T21:39:30Z,claude/little-door,fork:door-play-shape/postbox,revisit_if,Same box experiment; Postbox may suit a client or night-time desk better

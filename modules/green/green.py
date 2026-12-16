@@ -13,7 +13,6 @@ of a provider's servers: providers mostly don't publish one (sources S14, S16), 
 """
 import argparse
 import csv
-import json
 import os
 import statistics
 import sys
@@ -263,12 +262,9 @@ def build(d, out):
     led = ledger(d)
     data = {"ledger": led, "sources": d["sources"], "sites": d["sites"], "factors": d["factors"],
             "gate": d["gate"]}
-    with open(os.path.join(HERE, "page.html"), encoding="utf-8") as fh:
-        page = fh.read()
-    blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    page = page.replace("/*GREEN_DATA*/null", blob)
-    with open(out, "w", encoding="utf-8") as fh:
-        fh.write(page)
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+    import pagekit
+    pagekit.write_data(os.path.join(HERE, "page.html"), out, data, marker="/*GREEN_DATA*/null")
     return out
 
 

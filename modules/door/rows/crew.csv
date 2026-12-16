@@ -1,0 +1,5 @@
+id,chibi,kaiju_theme,role,body,accent,idle,antic,kaiju_name
+odalys,Odalys Paperclip,tiny-kaiju,worker,#9fb8ff,#ffbc54,"sorts paper into neat stacks|naps on the inbox tray","practices a dramatic entrance (fiction)",
+nell,Nell,tiny-kaiju,slapstick,#8ee3a8,#ff8569,"hums ferry songs at the window|juggles three paper balls","carries off a drawing of the Recycle Bin; the real bin never moves (fiction)",
+tally,Tally,,counter,#e8c28a,#162844,"counts the envelopes twice|polishes the stamp","checks the count and holds up the number (a deterministic counter, no language model)",
+claude-cloud,Visiting Claude,,visitor,#f3b6a0,#7aa2ff,"waits on the porch bench (only comes in with a pass or a pilot approval)","arrives by kite (fiction)",Cloudosaur

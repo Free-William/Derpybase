@@ -1,0 +1,893 @@
+[
+ {
+  "title": "Six files, two folders (crew visible)",
+  "label": "replay",
+  "events": [
+   {
+    "at": "2026-12-15T21:30:09Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "0",
+    "state": "requested",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:15Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "0",
+    "state": "granted",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:21Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "1",
+    "state": "acting",
+    "verb": "mkdir",
+    "item": "item-1",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:27Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "1",
+    "state": "completed",
+    "verb": "mkdir",
+    "item": "item-1",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:33Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "2",
+    "state": "acting",
+    "verb": "mkdir",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:39Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "2",
+    "state": "completed",
+    "verb": "mkdir",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:45Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "3",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-3",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:51Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "3",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-3",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:57Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "4",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-4",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:03Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "4",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-4",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:09Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "5",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-5",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:15Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "5",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-5",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:21Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "6",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-6",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:27Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "6",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-6",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:33Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "7",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-7",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:39Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "7",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-7",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:45Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "8",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-8",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:51Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "8",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-8",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:54Z",
+    "pass": "pass-b6bbebe46f",
+    "agent": "odalys",
+    "n": "0",
+    "state": "completed",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   }
+  ],
+  "items": {
+   "1": [
+    "",
+    "Photos",
+    "mkdir"
+   ],
+   "2": [
+    "",
+    "Paperwork",
+    "mkdir"
+   ],
+   "3": [
+    "beach-day.jpg",
+    "Photos/beach-day.jpg",
+    "move"
+   ],
+   "4": [
+    "cat-on-keyboard.png",
+    "Photos/cat-on-keyboard.png",
+    "move"
+   ],
+   "5": [
+    "kite-festival.heic",
+    "Photos/kite-festival.heic",
+    "move"
+   ],
+   "6": [
+    "notes-garden.txt",
+    "Paperwork/notes-garden.txt",
+    "move"
+   ],
+   "7": [
+    "receipt-hardware.pdf",
+    "Paperwork/receipt-hardware.pdf",
+    "move"
+   ],
+   "8": [
+    "recipe-soup.docx",
+    "Paperwork/recipe-soup.docx",
+    "move"
+   ]
+  },
+  "passes": [
+   {
+    "pass": "pass-b6bbebe46f",
+    "person": "will",
+    "agent": "odalys",
+    "target": "disposable",
+    "steps": "8",
+    "expires": "2026-12-15T21:45:06Z"
+   }
+  ],
+  "after": [
+   "Paperwork",
+   "Paperwork/notes-garden.txt",
+   "Paperwork/receipt-hardware.pdf",
+   "Paperwork/recipe-soup.docx",
+   "Photos",
+   "Photos/beach-day.jpg",
+   "Photos/cat-on-keyboard.png",
+   "Photos/kite-festival.heic",
+   "Recycle Bin",
+   "Recycle Bin/old-draft.txt",
+   "taxes-2025.xlsx"
+  ]
+ },
+ {
+  "title": "Revoked after the second move, then undo meets a taken name",
+  "label": "replay",
+  "events": [
+   {
+    "at": "2026-12-15T21:30:12Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "0",
+    "state": "granted",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:18Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "1",
+    "state": "acting",
+    "verb": "mkdir",
+    "item": "item-1",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:24Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "1",
+    "state": "completed",
+    "verb": "mkdir",
+    "item": "item-1",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:30Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "2",
+    "state": "acting",
+    "verb": "mkdir",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:36Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "2",
+    "state": "completed",
+    "verb": "mkdir",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:42Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "3",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-3",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:48Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "3",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-3",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:54Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "4",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-4",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:00Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "4",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-4",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:06Z",
+    "pass": "*",
+    "agent": "owner",
+    "n": "0",
+    "state": "stop",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:12Z",
+    "pass": "pass-da8dd88931",
+    "agent": "",
+    "n": "0",
+    "state": "revoked",
+    "verb": "",
+    "item": "",
+    "code": "REVOKED",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:15Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "5",
+    "state": "blocked",
+    "verb": "move",
+    "item": "item-5",
+    "code": "REVOKED",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:21Z",
+    "pass": "*",
+    "agent": "owner",
+    "n": "0",
+    "state": "go",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:24Z",
+    "pass": "pass-da8dd88931",
+    "agent": "odalys",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "REVOKED",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:30Z",
+    "pass": "pass-da8dd88931",
+    "agent": "owner",
+    "n": "4",
+    "state": "completed",
+    "verb": "undo",
+    "item": "item-4",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:33Z",
+    "pass": "pass-da8dd88931",
+    "agent": "owner",
+    "n": "3",
+    "state": "blocked",
+    "verb": "undo",
+    "item": "item-3",
+    "code": "CONFLICT",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:39Z",
+    "pass": "pass-da8dd88931",
+    "agent": "owner",
+    "n": "2",
+    "state": "completed",
+    "verb": "undo",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:42Z",
+    "pass": "pass-da8dd88931",
+    "agent": "owner",
+    "n": "1",
+    "state": "blocked",
+    "verb": "undo",
+    "item": "item-1",
+    "code": "CONFLICT",
+    "source": "slot"
+   }
+  ],
+  "items": {
+   "1": [
+    "",
+    "Photos",
+    "mkdir"
+   ],
+   "2": [
+    "",
+    "Paperwork",
+    "mkdir"
+   ],
+   "3": [
+    "beach-day.jpg",
+    "Photos/beach-day.jpg",
+    "move"
+   ],
+   "4": [
+    "cat-on-keyboard.png",
+    "Photos/cat-on-keyboard.png",
+    "move"
+   ],
+   "5": [
+    "kite-festival.heic",
+    "Photos/kite-festival.heic",
+    "move"
+   ],
+   "6": [
+    "notes-garden.txt",
+    "Paperwork/notes-garden.txt",
+    "move"
+   ],
+   "7": [
+    "receipt-hardware.pdf",
+    "Paperwork/receipt-hardware.pdf",
+    "move"
+   ],
+   "8": [
+    "recipe-soup.docx",
+    "Paperwork/recipe-soup.docx",
+    "move"
+   ]
+  },
+  "passes": [
+   {
+    "pass": "pass-da8dd88931",
+    "person": "will",
+    "agent": "odalys",
+    "target": "disposable",
+    "steps": "8",
+    "expires": "2026-12-15T21:45:06Z"
+   }
+  ],
+  "after": [
+   "Photos",
+   "Photos/beach-day.jpg",
+   "Recycle Bin",
+   "Recycle Bin/old-draft.txt",
+   "beach-day.jpg",
+   "cat-on-keyboard.png",
+   "kite-festival.heic",
+   "notes-garden.txt",
+   "receipt-hardware.pdf",
+   "recipe-soup.docx",
+   "taxes-2025.xlsx"
+  ]
+ },
+ {
+  "title": "Widening attempts: every one turned away",
+  "label": "replay",
+  "events": [
+   {
+    "at": "2026-12-15T21:46:12Z",
+    "pass": "pass-36c9c27d9b",
+    "agent": "odalys",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "EXPIRED",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:18Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "nell",
+    "n": "0",
+    "state": "requested",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:21Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "nell",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "WRONG-AGENT",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:24Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "odalyzard",
+    "n": "0",
+    "state": "requested",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:27Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "odalyzard",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "WRONG-AGENT",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:30Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "odalys",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "BAD-SIG",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:36Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "odalys",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "PLAN-CHANGED",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:46:42Z",
+    "pass": "pass-c70a94f7be",
+    "agent": "odalys",
+    "n": "0",
+    "state": "blocked",
+    "verb": "",
+    "item": "",
+    "code": "NOT-ENABLED",
+    "source": "slot"
+   }
+  ],
+  "items": {
+   "1": [
+    "",
+    "Photos",
+    "mkdir"
+   ],
+   "2": [
+    "",
+    "Paperwork",
+    "mkdir"
+   ],
+   "3": [
+    "beach-day.jpg",
+    "Photos/beach-day.jpg",
+    "move"
+   ],
+   "4": [
+    "cat-on-keyboard.png",
+    "Photos/cat-on-keyboard.png",
+    "move"
+   ],
+   "5": [
+    "kite-festival.heic",
+    "Photos/kite-festival.heic",
+    "move"
+   ],
+   "6": [
+    "notes-garden.txt",
+    "Paperwork/notes-garden.txt",
+    "move"
+   ],
+   "7": [
+    "receipt-hardware.pdf",
+    "Paperwork/receipt-hardware.pdf",
+    "move"
+   ],
+   "8": [
+    "recipe-soup.docx",
+    "Paperwork/recipe-soup.docx",
+    "move"
+   ]
+  },
+  "passes": [
+   {
+    "pass": "pass-36c9c27d9b",
+    "person": "will",
+    "agent": "odalys",
+    "target": "disposable",
+    "steps": "8",
+    "expires": "2026-12-15T21:45:06Z"
+   },
+   {
+    "pass": "pass-c70a94f7be",
+    "person": "will",
+    "agent": "odalys",
+    "target": "disposable",
+    "steps": "8",
+    "expires": "2026-12-15T22:01:15Z"
+   }
+  ],
+  "after": [
+   "Recycle Bin",
+   "Recycle Bin/old-draft.txt",
+   "beach-day.jpg",
+   "cat-on-keyboard.png",
+   "kite-festival.heic",
+   "notes-garden.txt",
+   "receipt-hardware.pdf",
+   "recipe-soup.docx",
+   "taxes-2025.xlsx"
+  ]
+ },
+ {
+  "title": "A cloud agent pilots through the box's install",
+  "label": "replay",
+  "events": [
+   {
+    "at": "2026-12-15T21:30:06Z",
+    "pass": "pilot",
+    "agent": "claude-cloud",
+    "n": "0",
+    "state": "requested",
+    "verb": "plan",
+    "item": "tidy two notes",
+    "code": "",
+    "source": "remote-control"
+   },
+   {
+    "at": "2026-12-15T21:30:12Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "0",
+    "state": "requested",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:18Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "0",
+    "state": "granted",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:24Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "1",
+    "state": "acting",
+    "verb": "mkdir",
+    "item": "item-1",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:30Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "1",
+    "state": "completed",
+    "verb": "mkdir",
+    "item": "item-1",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:36Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "2",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:42Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "2",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-2",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:48Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "3",
+    "state": "acting",
+    "verb": "move",
+    "item": "item-3",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:54Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "3",
+    "state": "completed",
+    "verb": "move",
+    "item": "item-3",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:30:57Z",
+    "pass": "pass-13b0727009",
+    "agent": "claude-cloud",
+    "n": "0",
+    "state": "completed",
+    "verb": "",
+    "item": "",
+    "code": "",
+    "source": "slot"
+   },
+   {
+    "at": "2026-12-15T21:31:00Z",
+    "pass": "pilot",
+    "agent": "claude-cloud",
+    "n": "0",
+    "state": "acting",
+    "verb": "open-app",
+    "item": "spreadsheet app: save budget as PDF",
+    "code": "",
+    "source": "computer-use"
+   },
+   {
+    "at": "2026-12-15T21:31:03Z",
+    "pass": "pilot",
+    "agent": "claude-cloud",
+    "n": "0",
+    "state": "completed",
+    "verb": "open-app",
+    "item": "spreadsheet app: save budget as PDF",
+    "code": "",
+    "source": "computer-use"
+   }
+  ],
+  "items": {
+   "1": [
+    "",
+    "Paperwork",
+    "mkdir"
+   ],
+   "2": [
+    "notes-garden.txt",
+    "Paperwork/notes-garden.txt",
+    "move"
+   ],
+   "3": [
+    "recipe-soup.docx",
+    "Paperwork/recipe-soup.docx",
+    "move"
+   ]
+  },
+  "passes": [
+   {
+    "pass": "pass-13b0727009",
+    "person": "will",
+    "agent": "claude-cloud",
+    "target": "disposable",
+    "steps": "3",
+    "expires": "2026-12-15T21:40:09Z"
+   }
+  ],
+  "after": [
+   "Paperwork",
+   "Paperwork/notes-garden.txt",
+   "Paperwork/recipe-soup.docx",
+   "Recycle Bin",
+   "Recycle Bin/old-draft.txt",
+   "beach-day.jpg",
+   "cat-on-keyboard.png",
+   "kite-festival.heic",
+   "receipt-hardware.pdf",
+   "taxes-2025.xlsx"
+  ]
+ }
+]

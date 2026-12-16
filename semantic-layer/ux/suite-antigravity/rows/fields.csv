@@ -1,0 +1,378 @@
+dataset,field,kind,label,unit,about
+world_energy,year,time,Year,year,Five-year observation milestone from 2005 to 2025.
+world_energy,region_code,geo,Region Code,code,"Macro-region identifier (NA, EU, AP, LA, AF, ME) for world region cartogram."
+world_energy,region,dim,World Region,,Geographic macro-region grouping power grids.
+world_energy,source,dim,Energy Source,,Primary generation technology family.
+world_energy,generation_twh,measure,Generation,TWh,Annual electricity generated in terawatt-hours.
+world_energy,clean_share_pct,measure,Clean Grid Share,%,Share of regional generation from renewables and nuclear.
+world_energy,carbon_intensity,measure,Carbon Intensity,gCO2/kWh,Lifecycle grams of CO2 equivalent per kilowatt-hour.
+world_energy,lcoe_usd,measure,Levelized Cost,USD/MWh,Estimated utility-scale levelized generation cost.
+world_energy,record_label,label,Observation Label,,"Human-readable region, source, and year identifier."
+tree_of_life,clade,dim,Clade,,Major taxonomic clade or phylum group.
+tree_of_life,kingdom,parent,Parent Kingdom,,"Parent taxonomic kingdom for hierarchical treemap, sunburst, and flow layouts."
+tree_of_life,domain,dim,Superdomain,,Eukaryota vs Prokaryota high-level split.
+tree_of_life,described_species_k,measure,Described Species,k species,Approximate thousands of formally described species.
+tree_of_life,catalogued_pct,measure,Estimated Catalogued,%,Estimated share of true extant species currently described.
+tree_of_life,origin_mya,measure,Clade Origin,Mya,Approximate millions of years ago the clade diverged.
+tree_of_life,threatened_pct,measure,Threatened Share,%,Indicative share of assessed species facing elevated extinction risk.
+tree_of_life,display_name,label,Clade Label,,Clade and parent kingdom display text.
+oulad_cohorts,semester,time,Presentation,term,Academic cohort presentation (2013B–2014J).
+oulad_cohorts,module,dim,Course Module,,Academic course code and discipline.
+oulad_cohorts,final_result,dim,Final Outcome,,"Student final standing: Distinction, Pass, Fail, or Withdrawn."
+oulad_cohorts,students,measure,Students,learners,Count of enrolled learners in the module-outcome cohort.
+oulad_cohorts,avg_vle_clicks,measure,Avg VLE Clicks,clicks,Mean virtual learning environment interactions per student.
+oulad_cohorts,avg_score,measure,Mean Assessment Score,pts,Average weighted assessment score out of 100.
+oulad_cohorts,completion_rate,measure,Pass + Distinction Rate,%,Share of module learners achieving Pass or Distinction.
+oulad_cohorts,cohort_label,label,Cohort Label,,"Combined module, outcome, and presentation string."
+us_climate_hex,state_code,geo,State Code,USPS,Two-letter USPS state abbreviation mapped to equal-area hex tiles.
+us_climate_hex,state_name,dim,State,,Full US state or district name.
+us_climate_hex,census_region,dim,Census Region,,"US Census macro-region (West, Midwest, South, Northeast)."
+us_climate_hex,renewable_pct,measure,Renewable Share,%,Share of in-state electricity generation from renewable sources.
+us_climate_hex,avg_mwh_per_capita,measure,Use per Capita,MWh,Annual electricity consumption per resident.
+us_climate_hex,mean_temp_f,measure,Mean Temp,°F,Annual average ambient temperature.
+us_climate_hex,retail_cents_kwh,measure,Retail Price,¢/kWh,Average residential retail electricity price.
+us_climate_hex,state_label,label,State Label,,State name and abbreviation.
+coffee_flavor_supply,lot_name,dim,Coffee Lot,,Named regional micro-lot.
+coffee_flavor_supply,belt,parent,Growing Belt,,Coffee belt macro-region for hierarchy and color grouping.
+coffee_flavor_supply,origin,dim,Origin Country,,Producing country.
+coffee_flavor_supply,process,dim,Process Method,,"Post-harvest cherry processing style (Washed, Natural, Honey, Wet-Hulled)."
+coffee_flavor_supply,tasting_note,dim,Primary Flavor,,Signature cupping aroma and flavor descriptor.
+coffee_flavor_supply,cupping_score,measure,Cupping Score,pts,Specialty Coffee Association 100-point sensory quality score.
+coffee_flavor_supply,elevation_m,measure,Elevation,m,Farm altitude in meters above sea level.
+coffee_flavor_supply,fob_price_kg,measure,FOB Green Price,USD/kg,Free-on-board green coffee export price per kilogram.
+coffee_flavor_supply,export_tons,measure,Export Volume,tons,Annual specialty export tonnage for the regional lot.
+coffee_flavor_supply,lot_label,label,Lot Label,,Lot name with origin country.
+saas_waterfall,quarter,time,Quarter,Q,Fiscal quarter from 2025-Q1 through 2025-Q4.
+saas_waterfall,driver,dim,ARR Driver,,Named revenue bridge step.
+saas_waterfall,driver_type,dim,Driver Category,,"Baseline, Growth, or Headwind classification."
+saas_waterfall,arr_delta_m,measure,ARR Delta,$M,Signed change in Annual Recurring Revenue in millions USD.
+saas_waterfall,gross_margin_pct,measure,Gross Margin,%,Non-GAAP software gross margin percentage.
+saas_waterfall,net_retention_pct,measure,Net Dollar Retention,%,Trailing twelve-month cohort net revenue retention.
+saas_waterfall,step_label,label,Step Label,,Bridge driver and fiscal quarter.
+transit_rhythms,hour_slot,time,Hour of Day,hr,Two-hour operating window across the transit day.
+transit_rhythms,transit_line,dim,Metro Line,,Named rapid transit corridor.
+transit_rhythms,day_band,dim,Service Window,,"Morning Peak, Midday, Evening Peak, or Night band."
+transit_rhythms,riders_k,measure,Ridership,k riders,Thousands of boardings during the operating window.
+transit_rhythms,on_time_pct,measure,On-Time Rate,%,Share of departures within two minutes of schedule.
+transit_rhythms,headway_min,measure,Avg Headway,min,Average minutes between consecutive trains.
+transit_rhythms,slot_label,label,Window Label,,Corridor and operating hour label.
+wide_telemetry_320,month,time,Month,month,Core Layer · Monthly reporting period.
+wide_telemetry_320,region_code,geo,Region Code,code,"Core Layer · Macro-region geo code (NA, EU, AP, LA, AF, ME)."
+wide_telemetry_320,business_unit,dim,Business Unit,,Core Layer · Enterprise operating division.
+wide_telemetry_320,plan_tier,dim,Plan Tier,,"Core Layer · Subscription tier (Core, Growth, Enterprise)."
+wide_telemetry_320,record_id,label,Record ID,,Core Layer · Row display identifier.
+wide_telemetry_320,paid_amount,measure,Paid Amount,USD,Finance Layer · Settled net invoice amount (U5 T02 canonical field).
+wide_telemetry_320,billed_amount,measure,Billed Amount,USD,Finance Layer · Gross billed charges prior to adjustments.
+wide_telemetry_320,target_amount,measure,Target Amount,USD,Finance Layer · Monthly budget target for Layer 2 comparison.
+wide_telemetry_320,fin_segment_01,dim,Finance Layer: Segment 01,,Finance Layer · Categorical grouping dimension #01.
+wide_telemetry_320,ops_metric_01,measure,Operations Layer: Metric 01,ms,Operations Layer · Telemetry measure #01 in ms.
+wide_telemetry_320,sec_metric_01,measure,Security Layer: Metric 01,events,Security Layer · Telemetry measure #01 in events.
+wide_telemetry_320,cx_metric_01,measure,Customer Layer: Metric 01,pts,Customer Layer · Telemetry measure #01 in pts.
+wide_telemetry_320,ml_metric_01,measure,Model Telemetry Layer: Metric 01,tokens,Model Telemetry Layer · Telemetry measure #01 in tokens.
+wide_telemetry_320,sup_metric_01,measure,Supply Layer: Metric 01,units,Supply Layer · Telemetry measure #01 in units.
+wide_telemetry_320,fin_metric_02,measure,Finance Layer: Metric 02,USD,Finance Layer · Telemetry measure #02 in USD.
+wide_telemetry_320,ops_metric_02,measure,Operations Layer: Metric 02,ms,Operations Layer · Telemetry measure #02 in ms.
+wide_telemetry_320,sec_metric_02,measure,Security Layer: Metric 02,events,Security Layer · Telemetry measure #02 in events.
+wide_telemetry_320,cx_segment_02,dim,Customer Layer: Segment 02,,Customer Layer · Categorical grouping dimension #02.
+wide_telemetry_320,ml_metric_02,measure,Model Telemetry Layer: Metric 02,tokens,Model Telemetry Layer · Telemetry measure #02 in tokens.
+wide_telemetry_320,sup_metric_02,measure,Supply Layer: Metric 02,units,Supply Layer · Telemetry measure #02 in units.
+wide_telemetry_320,fin_metric_03,measure,Finance Layer: Metric 03,USD,Finance Layer · Telemetry measure #03 in USD.
+wide_telemetry_320,ops_metric_03,measure,Operations Layer: Metric 03,ms,Operations Layer · Telemetry measure #03 in ms.
+wide_telemetry_320,sec_metric_03,measure,Security Layer: Metric 03,events,Security Layer · Telemetry measure #03 in events.
+wide_telemetry_320,cx_metric_03,measure,Customer Layer: Metric 03,pts,Customer Layer · Telemetry measure #03 in pts.
+wide_telemetry_320,ml_metric_03,measure,Model Telemetry Layer: Metric 03,tokens,Model Telemetry Layer · Telemetry measure #03 in tokens.
+wide_telemetry_320,sup_metric_03,measure,Supply Layer: Metric 03,units,Supply Layer · Telemetry measure #03 in units.
+wide_telemetry_320,fin_segment_04,dim,Finance Layer: Segment 04,,Finance Layer · Categorical grouping dimension #04.
+wide_telemetry_320,ops_metric_04,measure,Operations Layer: Metric 04,ms,Operations Layer · Telemetry measure #04 in ms.
+wide_telemetry_320,sec_metric_04,measure,Security Layer: Metric 04,events,Security Layer · Telemetry measure #04 in events.
+wide_telemetry_320,cx_metric_04,measure,Customer Layer: Metric 04,pts,Customer Layer · Telemetry measure #04 in pts.
+wide_telemetry_320,ml_metric_04,measure,Model Telemetry Layer: Metric 04,tokens,Model Telemetry Layer · Telemetry measure #04 in tokens.
+wide_telemetry_320,sup_metric_04,measure,Supply Layer: Metric 04,units,Supply Layer · Telemetry measure #04 in units.
+wide_telemetry_320,fin_metric_05,measure,Finance Layer: Metric 05,USD,Finance Layer · Telemetry measure #05 in USD.
+wide_telemetry_320,ops_metric_05,measure,Operations Layer: Metric 05,ms,Operations Layer · Telemetry measure #05 in ms.
+wide_telemetry_320,sec_metric_05,measure,Security Layer: Metric 05,events,Security Layer · Telemetry measure #05 in events.
+wide_telemetry_320,cx_segment_05,dim,Customer Layer: Segment 05,,Customer Layer · Categorical grouping dimension #05.
+wide_telemetry_320,ml_metric_05,measure,Model Telemetry Layer: Metric 05,tokens,Model Telemetry Layer · Telemetry measure #05 in tokens.
+wide_telemetry_320,sup_metric_05,measure,Supply Layer: Metric 05,units,Supply Layer · Telemetry measure #05 in units.
+wide_telemetry_320,fin_metric_06,measure,Finance Layer: Metric 06,USD,Finance Layer · Telemetry measure #06 in USD.
+wide_telemetry_320,ops_metric_06,measure,Operations Layer: Metric 06,ms,Operations Layer · Telemetry measure #06 in ms.
+wide_telemetry_320,sec_metric_06,measure,Security Layer: Metric 06,events,Security Layer · Telemetry measure #06 in events.
+wide_telemetry_320,cx_metric_06,measure,Customer Layer: Metric 06,pts,Customer Layer · Telemetry measure #06 in pts.
+wide_telemetry_320,ml_metric_06,measure,Model Telemetry Layer: Metric 06,tokens,Model Telemetry Layer · Telemetry measure #06 in tokens.
+wide_telemetry_320,sup_metric_06,measure,Supply Layer: Metric 06,units,Supply Layer · Telemetry measure #06 in units.
+wide_telemetry_320,fin_segment_07,dim,Finance Layer: Segment 07,,Finance Layer · Categorical grouping dimension #07.
+wide_telemetry_320,ops_metric_07,measure,Operations Layer: Metric 07,ms,Operations Layer · Telemetry measure #07 in ms.
+wide_telemetry_320,sec_metric_07,measure,Security Layer: Metric 07,events,Security Layer · Telemetry measure #07 in events.
+wide_telemetry_320,cx_metric_07,measure,Customer Layer: Metric 07,pts,Customer Layer · Telemetry measure #07 in pts.
+wide_telemetry_320,ml_metric_07,measure,Model Telemetry Layer: Metric 07,tokens,Model Telemetry Layer · Telemetry measure #07 in tokens.
+wide_telemetry_320,sup_metric_07,measure,Supply Layer: Metric 07,units,Supply Layer · Telemetry measure #07 in units.
+wide_telemetry_320,fin_metric_08,measure,Finance Layer: Metric 08,USD,Finance Layer · Telemetry measure #08 in USD.
+wide_telemetry_320,ops_metric_08,measure,Operations Layer: Metric 08,ms,Operations Layer · Telemetry measure #08 in ms.
+wide_telemetry_320,sec_metric_08,measure,Security Layer: Metric 08,events,Security Layer · Telemetry measure #08 in events.
+wide_telemetry_320,cx_segment_08,dim,Customer Layer: Segment 08,,Customer Layer · Categorical grouping dimension #08.
+wide_telemetry_320,ml_metric_08,measure,Model Telemetry Layer: Metric 08,tokens,Model Telemetry Layer · Telemetry measure #08 in tokens.
+wide_telemetry_320,sup_metric_08,measure,Supply Layer: Metric 08,units,Supply Layer · Telemetry measure #08 in units.
+wide_telemetry_320,fin_metric_09,measure,Finance Layer: Metric 09,USD,Finance Layer · Telemetry measure #09 in USD.
+wide_telemetry_320,ops_metric_09,measure,Operations Layer: Metric 09,ms,Operations Layer · Telemetry measure #09 in ms.
+wide_telemetry_320,sec_metric_09,measure,Security Layer: Metric 09,events,Security Layer · Telemetry measure #09 in events.
+wide_telemetry_320,cx_metric_09,measure,Customer Layer: Metric 09,pts,Customer Layer · Telemetry measure #09 in pts.
+wide_telemetry_320,ml_metric_09,measure,Model Telemetry Layer: Metric 09,tokens,Model Telemetry Layer · Telemetry measure #09 in tokens.
+wide_telemetry_320,sup_metric_09,measure,Supply Layer: Metric 09,units,Supply Layer · Telemetry measure #09 in units.
+wide_telemetry_320,fin_segment_10,dim,Finance Layer: Segment 10,,Finance Layer · Categorical grouping dimension #10.
+wide_telemetry_320,ops_metric_10,measure,Operations Layer: Metric 10,ms,Operations Layer · Telemetry measure #10 in ms.
+wide_telemetry_320,sec_metric_10,measure,Security Layer: Metric 10,events,Security Layer · Telemetry measure #10 in events.
+wide_telemetry_320,cx_metric_10,measure,Customer Layer: Metric 10,pts,Customer Layer · Telemetry measure #10 in pts.
+wide_telemetry_320,ml_metric_10,measure,Model Telemetry Layer: Metric 10,tokens,Model Telemetry Layer · Telemetry measure #10 in tokens.
+wide_telemetry_320,sup_metric_10,measure,Supply Layer: Metric 10,units,Supply Layer · Telemetry measure #10 in units.
+wide_telemetry_320,fin_metric_11,measure,Finance Layer: Metric 11,USD,Finance Layer · Telemetry measure #11 in USD.
+wide_telemetry_320,ops_metric_11,measure,Operations Layer: Metric 11,ms,Operations Layer · Telemetry measure #11 in ms.
+wide_telemetry_320,sec_metric_11,measure,Security Layer: Metric 11,events,Security Layer · Telemetry measure #11 in events.
+wide_telemetry_320,cx_segment_11,dim,Customer Layer: Segment 11,,Customer Layer · Categorical grouping dimension #11.
+wide_telemetry_320,ml_metric_11,measure,Model Telemetry Layer: Metric 11,tokens,Model Telemetry Layer · Telemetry measure #11 in tokens.
+wide_telemetry_320,sup_metric_11,measure,Supply Layer: Metric 11,units,Supply Layer · Telemetry measure #11 in units.
+wide_telemetry_320,fin_metric_12,measure,Finance Layer: Metric 12,USD,Finance Layer · Telemetry measure #12 in USD.
+wide_telemetry_320,ops_metric_12,measure,Operations Layer: Metric 12,ms,Operations Layer · Telemetry measure #12 in ms.
+wide_telemetry_320,sec_metric_12,measure,Security Layer: Metric 12,events,Security Layer · Telemetry measure #12 in events.
+wide_telemetry_320,cx_metric_12,measure,Customer Layer: Metric 12,pts,Customer Layer · Telemetry measure #12 in pts.
+wide_telemetry_320,ml_metric_12,measure,Model Telemetry Layer: Metric 12,tokens,Model Telemetry Layer · Telemetry measure #12 in tokens.
+wide_telemetry_320,sup_metric_12,measure,Supply Layer: Metric 12,units,Supply Layer · Telemetry measure #12 in units.
+wide_telemetry_320,fin_segment_13,dim,Finance Layer: Segment 13,,Finance Layer · Categorical grouping dimension #13.
+wide_telemetry_320,ops_metric_13,measure,Operations Layer: Metric 13,ms,Operations Layer · Telemetry measure #13 in ms.
+wide_telemetry_320,sec_metric_13,measure,Security Layer: Metric 13,events,Security Layer · Telemetry measure #13 in events.
+wide_telemetry_320,cx_metric_13,measure,Customer Layer: Metric 13,pts,Customer Layer · Telemetry measure #13 in pts.
+wide_telemetry_320,ml_metric_13,measure,Model Telemetry Layer: Metric 13,tokens,Model Telemetry Layer · Telemetry measure #13 in tokens.
+wide_telemetry_320,sup_metric_13,measure,Supply Layer: Metric 13,units,Supply Layer · Telemetry measure #13 in units.
+wide_telemetry_320,fin_metric_14,measure,Finance Layer: Metric 14,USD,Finance Layer · Telemetry measure #14 in USD.
+wide_telemetry_320,ops_metric_14,measure,Operations Layer: Metric 14,ms,Operations Layer · Telemetry measure #14 in ms.
+wide_telemetry_320,sec_metric_14,measure,Security Layer: Metric 14,events,Security Layer · Telemetry measure #14 in events.
+wide_telemetry_320,cx_segment_14,dim,Customer Layer: Segment 14,,Customer Layer · Categorical grouping dimension #14.
+wide_telemetry_320,ml_metric_14,measure,Model Telemetry Layer: Metric 14,tokens,Model Telemetry Layer · Telemetry measure #14 in tokens.
+wide_telemetry_320,sup_metric_14,measure,Supply Layer: Metric 14,units,Supply Layer · Telemetry measure #14 in units.
+wide_telemetry_320,fin_metric_15,measure,Finance Layer: Metric 15,USD,Finance Layer · Telemetry measure #15 in USD.
+wide_telemetry_320,ops_metric_15,measure,Operations Layer: Metric 15,ms,Operations Layer · Telemetry measure #15 in ms.
+wide_telemetry_320,sec_metric_15,measure,Security Layer: Metric 15,events,Security Layer · Telemetry measure #15 in events.
+wide_telemetry_320,cx_metric_15,measure,Customer Layer: Metric 15,pts,Customer Layer · Telemetry measure #15 in pts.
+wide_telemetry_320,ml_metric_15,measure,Model Telemetry Layer: Metric 15,tokens,Model Telemetry Layer · Telemetry measure #15 in tokens.
+wide_telemetry_320,sup_metric_15,measure,Supply Layer: Metric 15,units,Supply Layer · Telemetry measure #15 in units.
+wide_telemetry_320,fin_segment_16,dim,Finance Layer: Segment 16,,Finance Layer · Categorical grouping dimension #16.
+wide_telemetry_320,ops_metric_16,measure,Operations Layer: Metric 16,ms,Operations Layer · Telemetry measure #16 in ms.
+wide_telemetry_320,sec_metric_16,measure,Security Layer: Metric 16,events,Security Layer · Telemetry measure #16 in events.
+wide_telemetry_320,cx_metric_16,measure,Customer Layer: Metric 16,pts,Customer Layer · Telemetry measure #16 in pts.
+wide_telemetry_320,ml_metric_16,measure,Model Telemetry Layer: Metric 16,tokens,Model Telemetry Layer · Telemetry measure #16 in tokens.
+wide_telemetry_320,sup_metric_16,measure,Supply Layer: Metric 16,units,Supply Layer · Telemetry measure #16 in units.
+wide_telemetry_320,fin_metric_17,measure,Finance Layer: Metric 17,USD,Finance Layer · Telemetry measure #17 in USD.
+wide_telemetry_320,ops_metric_17,measure,Operations Layer: Metric 17,ms,Operations Layer · Telemetry measure #17 in ms.
+wide_telemetry_320,sec_metric_17,measure,Security Layer: Metric 17,events,Security Layer · Telemetry measure #17 in events.
+wide_telemetry_320,cx_segment_17,dim,Customer Layer: Segment 17,,Customer Layer · Categorical grouping dimension #17.
+wide_telemetry_320,ml_metric_17,measure,Model Telemetry Layer: Metric 17,tokens,Model Telemetry Layer · Telemetry measure #17 in tokens.
+wide_telemetry_320,sup_metric_17,measure,Supply Layer: Metric 17,units,Supply Layer · Telemetry measure #17 in units.
+wide_telemetry_320,fin_metric_18,measure,Finance Layer: Metric 18,USD,Finance Layer · Telemetry measure #18 in USD.
+wide_telemetry_320,ops_metric_18,measure,Operations Layer: Metric 18,ms,Operations Layer · Telemetry measure #18 in ms.
+wide_telemetry_320,sec_metric_18,measure,Security Layer: Metric 18,events,Security Layer · Telemetry measure #18 in events.
+wide_telemetry_320,cx_metric_18,measure,Customer Layer: Metric 18,pts,Customer Layer · Telemetry measure #18 in pts.
+wide_telemetry_320,ml_metric_18,measure,Model Telemetry Layer: Metric 18,tokens,Model Telemetry Layer · Telemetry measure #18 in tokens.
+wide_telemetry_320,sup_metric_18,measure,Supply Layer: Metric 18,units,Supply Layer · Telemetry measure #18 in units.
+wide_telemetry_320,fin_segment_19,dim,Finance Layer: Segment 19,,Finance Layer · Categorical grouping dimension #19.
+wide_telemetry_320,ops_metric_19,measure,Operations Layer: Metric 19,ms,Operations Layer · Telemetry measure #19 in ms.
+wide_telemetry_320,sec_metric_19,measure,Security Layer: Metric 19,events,Security Layer · Telemetry measure #19 in events.
+wide_telemetry_320,cx_metric_19,measure,Customer Layer: Metric 19,pts,Customer Layer · Telemetry measure #19 in pts.
+wide_telemetry_320,ml_metric_19,measure,Model Telemetry Layer: Metric 19,tokens,Model Telemetry Layer · Telemetry measure #19 in tokens.
+wide_telemetry_320,sup_metric_19,measure,Supply Layer: Metric 19,units,Supply Layer · Telemetry measure #19 in units.
+wide_telemetry_320,fin_metric_20,measure,Finance Layer: Metric 20,USD,Finance Layer · Telemetry measure #20 in USD.
+wide_telemetry_320,ops_metric_20,measure,Operations Layer: Metric 20,ms,Operations Layer · Telemetry measure #20 in ms.
+wide_telemetry_320,sec_metric_20,measure,Security Layer: Metric 20,events,Security Layer · Telemetry measure #20 in events.
+wide_telemetry_320,cx_segment_20,dim,Customer Layer: Segment 20,,Customer Layer · Categorical grouping dimension #20.
+wide_telemetry_320,ml_metric_20,measure,Model Telemetry Layer: Metric 20,tokens,Model Telemetry Layer · Telemetry measure #20 in tokens.
+wide_telemetry_320,sup_metric_20,measure,Supply Layer: Metric 20,units,Supply Layer · Telemetry measure #20 in units.
+wide_telemetry_320,fin_metric_21,measure,Finance Layer: Metric 21,USD,Finance Layer · Telemetry measure #21 in USD.
+wide_telemetry_320,ops_metric_21,measure,Operations Layer: Metric 21,ms,Operations Layer · Telemetry measure #21 in ms.
+wide_telemetry_320,sec_metric_21,measure,Security Layer: Metric 21,events,Security Layer · Telemetry measure #21 in events.
+wide_telemetry_320,cx_metric_21,measure,Customer Layer: Metric 21,pts,Customer Layer · Telemetry measure #21 in pts.
+wide_telemetry_320,ml_metric_21,measure,Model Telemetry Layer: Metric 21,tokens,Model Telemetry Layer · Telemetry measure #21 in tokens.
+wide_telemetry_320,sup_metric_21,measure,Supply Layer: Metric 21,units,Supply Layer · Telemetry measure #21 in units.
+wide_telemetry_320,fin_segment_22,dim,Finance Layer: Segment 22,,Finance Layer · Categorical grouping dimension #22.
+wide_telemetry_320,ops_metric_22,measure,Operations Layer: Metric 22,ms,Operations Layer · Telemetry measure #22 in ms.
+wide_telemetry_320,sec_metric_22,measure,Security Layer: Metric 22,events,Security Layer · Telemetry measure #22 in events.
+wide_telemetry_320,cx_metric_22,measure,Customer Layer: Metric 22,pts,Customer Layer · Telemetry measure #22 in pts.
+wide_telemetry_320,ml_metric_22,measure,Model Telemetry Layer: Metric 22,tokens,Model Telemetry Layer · Telemetry measure #22 in tokens.
+wide_telemetry_320,sup_metric_22,measure,Supply Layer: Metric 22,units,Supply Layer · Telemetry measure #22 in units.
+wide_telemetry_320,fin_metric_23,measure,Finance Layer: Metric 23,USD,Finance Layer · Telemetry measure #23 in USD.
+wide_telemetry_320,ops_metric_23,measure,Operations Layer: Metric 23,ms,Operations Layer · Telemetry measure #23 in ms.
+wide_telemetry_320,sec_metric_23,measure,Security Layer: Metric 23,events,Security Layer · Telemetry measure #23 in events.
+wide_telemetry_320,cx_segment_23,dim,Customer Layer: Segment 23,,Customer Layer · Categorical grouping dimension #23.
+wide_telemetry_320,ml_metric_23,measure,Model Telemetry Layer: Metric 23,tokens,Model Telemetry Layer · Telemetry measure #23 in tokens.
+wide_telemetry_320,sup_metric_23,measure,Supply Layer: Metric 23,units,Supply Layer · Telemetry measure #23 in units.
+wide_telemetry_320,fin_metric_24,measure,Finance Layer: Metric 24,USD,Finance Layer · Telemetry measure #24 in USD.
+wide_telemetry_320,ops_metric_24,measure,Operations Layer: Metric 24,ms,Operations Layer · Telemetry measure #24 in ms.
+wide_telemetry_320,sec_metric_24,measure,Security Layer: Metric 24,events,Security Layer · Telemetry measure #24 in events.
+wide_telemetry_320,cx_metric_24,measure,Customer Layer: Metric 24,pts,Customer Layer · Telemetry measure #24 in pts.
+wide_telemetry_320,ml_metric_24,measure,Model Telemetry Layer: Metric 24,tokens,Model Telemetry Layer · Telemetry measure #24 in tokens.
+wide_telemetry_320,sup_metric_24,measure,Supply Layer: Metric 24,units,Supply Layer · Telemetry measure #24 in units.
+wide_telemetry_320,fin_segment_25,dim,Finance Layer: Segment 25,,Finance Layer · Categorical grouping dimension #25.
+wide_telemetry_320,ops_metric_25,measure,Operations Layer: Metric 25,ms,Operations Layer · Telemetry measure #25 in ms.
+wide_telemetry_320,sec_metric_25,measure,Security Layer: Metric 25,events,Security Layer · Telemetry measure #25 in events.
+wide_telemetry_320,cx_metric_25,measure,Customer Layer: Metric 25,pts,Customer Layer · Telemetry measure #25 in pts.
+wide_telemetry_320,ml_metric_25,measure,Model Telemetry Layer: Metric 25,tokens,Model Telemetry Layer · Telemetry measure #25 in tokens.
+wide_telemetry_320,sup_metric_25,measure,Supply Layer: Metric 25,units,Supply Layer · Telemetry measure #25 in units.
+wide_telemetry_320,fin_metric_26,measure,Finance Layer: Metric 26,USD,Finance Layer · Telemetry measure #26 in USD.
+wide_telemetry_320,ops_metric_26,measure,Operations Layer: Metric 26,ms,Operations Layer · Telemetry measure #26 in ms.
+wide_telemetry_320,sec_metric_26,measure,Security Layer: Metric 26,events,Security Layer · Telemetry measure #26 in events.
+wide_telemetry_320,cx_segment_26,dim,Customer Layer: Segment 26,,Customer Layer · Categorical grouping dimension #26.
+wide_telemetry_320,ml_metric_26,measure,Model Telemetry Layer: Metric 26,tokens,Model Telemetry Layer · Telemetry measure #26 in tokens.
+wide_telemetry_320,sup_metric_26,measure,Supply Layer: Metric 26,units,Supply Layer · Telemetry measure #26 in units.
+wide_telemetry_320,fin_metric_27,measure,Finance Layer: Metric 27,USD,Finance Layer · Telemetry measure #27 in USD.
+wide_telemetry_320,ops_metric_27,measure,Operations Layer: Metric 27,ms,Operations Layer · Telemetry measure #27 in ms.
+wide_telemetry_320,sec_metric_27,measure,Security Layer: Metric 27,events,Security Layer · Telemetry measure #27 in events.
+wide_telemetry_320,cx_metric_27,measure,Customer Layer: Metric 27,pts,Customer Layer · Telemetry measure #27 in pts.
+wide_telemetry_320,ml_metric_27,measure,Model Telemetry Layer: Metric 27,tokens,Model Telemetry Layer · Telemetry measure #27 in tokens.
+wide_telemetry_320,sup_metric_27,measure,Supply Layer: Metric 27,units,Supply Layer · Telemetry measure #27 in units.
+wide_telemetry_320,fin_segment_28,dim,Finance Layer: Segment 28,,Finance Layer · Categorical grouping dimension #28.
+wide_telemetry_320,ops_metric_28,measure,Operations Layer: Metric 28,ms,Operations Layer · Telemetry measure #28 in ms.
+wide_telemetry_320,sec_metric_28,measure,Security Layer: Metric 28,events,Security Layer · Telemetry measure #28 in events.
+wide_telemetry_320,cx_metric_28,measure,Customer Layer: Metric 28,pts,Customer Layer · Telemetry measure #28 in pts.
+wide_telemetry_320,ml_metric_28,measure,Model Telemetry Layer: Metric 28,tokens,Model Telemetry Layer · Telemetry measure #28 in tokens.
+wide_telemetry_320,sup_metric_28,measure,Supply Layer: Metric 28,units,Supply Layer · Telemetry measure #28 in units.
+wide_telemetry_320,fin_metric_29,measure,Finance Layer: Metric 29,USD,Finance Layer · Telemetry measure #29 in USD.
+wide_telemetry_320,ops_metric_29,measure,Operations Layer: Metric 29,ms,Operations Layer · Telemetry measure #29 in ms.
+wide_telemetry_320,sec_metric_29,measure,Security Layer: Metric 29,events,Security Layer · Telemetry measure #29 in events.
+wide_telemetry_320,cx_segment_29,dim,Customer Layer: Segment 29,,Customer Layer · Categorical grouping dimension #29.
+wide_telemetry_320,ml_metric_29,measure,Model Telemetry Layer: Metric 29,tokens,Model Telemetry Layer · Telemetry measure #29 in tokens.
+wide_telemetry_320,sup_metric_29,measure,Supply Layer: Metric 29,units,Supply Layer · Telemetry measure #29 in units.
+wide_telemetry_320,fin_metric_30,measure,Finance Layer: Metric 30,USD,Finance Layer · Telemetry measure #30 in USD.
+wide_telemetry_320,ops_metric_30,measure,Operations Layer: Metric 30,ms,Operations Layer · Telemetry measure #30 in ms.
+wide_telemetry_320,sec_metric_30,measure,Security Layer: Metric 30,events,Security Layer · Telemetry measure #30 in events.
+wide_telemetry_320,cx_metric_30,measure,Customer Layer: Metric 30,pts,Customer Layer · Telemetry measure #30 in pts.
+wide_telemetry_320,ml_metric_30,measure,Model Telemetry Layer: Metric 30,tokens,Model Telemetry Layer · Telemetry measure #30 in tokens.
+wide_telemetry_320,sup_metric_30,measure,Supply Layer: Metric 30,units,Supply Layer · Telemetry measure #30 in units.
+wide_telemetry_320,fin_segment_31,dim,Finance Layer: Segment 31,,Finance Layer · Categorical grouping dimension #31.
+wide_telemetry_320,ops_metric_31,measure,Operations Layer: Metric 31,ms,Operations Layer · Telemetry measure #31 in ms.
+wide_telemetry_320,sec_metric_31,measure,Security Layer: Metric 31,events,Security Layer · Telemetry measure #31 in events.
+wide_telemetry_320,cx_metric_31,measure,Customer Layer: Metric 31,pts,Customer Layer · Telemetry measure #31 in pts.
+wide_telemetry_320,ml_metric_31,measure,Model Telemetry Layer: Metric 31,tokens,Model Telemetry Layer · Telemetry measure #31 in tokens.
+wide_telemetry_320,sup_metric_31,measure,Supply Layer: Metric 31,units,Supply Layer · Telemetry measure #31 in units.
+wide_telemetry_320,fin_metric_32,measure,Finance Layer: Metric 32,USD,Finance Layer · Telemetry measure #32 in USD.
+wide_telemetry_320,ops_metric_32,measure,Operations Layer: Metric 32,ms,Operations Layer · Telemetry measure #32 in ms.
+wide_telemetry_320,sec_metric_32,measure,Security Layer: Metric 32,events,Security Layer · Telemetry measure #32 in events.
+wide_telemetry_320,cx_segment_32,dim,Customer Layer: Segment 32,,Customer Layer · Categorical grouping dimension #32.
+wide_telemetry_320,ml_metric_32,measure,Model Telemetry Layer: Metric 32,tokens,Model Telemetry Layer · Telemetry measure #32 in tokens.
+wide_telemetry_320,sup_metric_32,measure,Supply Layer: Metric 32,units,Supply Layer · Telemetry measure #32 in units.
+wide_telemetry_320,fin_metric_33,measure,Finance Layer: Metric 33,USD,Finance Layer · Telemetry measure #33 in USD.
+wide_telemetry_320,ops_metric_33,measure,Operations Layer: Metric 33,ms,Operations Layer · Telemetry measure #33 in ms.
+wide_telemetry_320,sec_metric_33,measure,Security Layer: Metric 33,events,Security Layer · Telemetry measure #33 in events.
+wide_telemetry_320,cx_metric_33,measure,Customer Layer: Metric 33,pts,Customer Layer · Telemetry measure #33 in pts.
+wide_telemetry_320,ml_metric_33,measure,Model Telemetry Layer: Metric 33,tokens,Model Telemetry Layer · Telemetry measure #33 in tokens.
+wide_telemetry_320,sup_metric_33,measure,Supply Layer: Metric 33,units,Supply Layer · Telemetry measure #33 in units.
+wide_telemetry_320,fin_segment_34,dim,Finance Layer: Segment 34,,Finance Layer · Categorical grouping dimension #34.
+wide_telemetry_320,ops_metric_34,measure,Operations Layer: Metric 34,ms,Operations Layer · Telemetry measure #34 in ms.
+wide_telemetry_320,sec_metric_34,measure,Security Layer: Metric 34,events,Security Layer · Telemetry measure #34 in events.
+wide_telemetry_320,cx_metric_34,measure,Customer Layer: Metric 34,pts,Customer Layer · Telemetry measure #34 in pts.
+wide_telemetry_320,ml_metric_34,measure,Model Telemetry Layer: Metric 34,tokens,Model Telemetry Layer · Telemetry measure #34 in tokens.
+wide_telemetry_320,sup_metric_34,measure,Supply Layer: Metric 34,units,Supply Layer · Telemetry measure #34 in units.
+wide_telemetry_320,fin_metric_35,measure,Finance Layer: Metric 35,USD,Finance Layer · Telemetry measure #35 in USD.
+wide_telemetry_320,ops_metric_35,measure,Operations Layer: Metric 35,ms,Operations Layer · Telemetry measure #35 in ms.
+wide_telemetry_320,sec_metric_35,measure,Security Layer: Metric 35,events,Security Layer · Telemetry measure #35 in events.
+wide_telemetry_320,cx_segment_35,dim,Customer Layer: Segment 35,,Customer Layer · Categorical grouping dimension #35.
+wide_telemetry_320,ml_metric_35,measure,Model Telemetry Layer: Metric 35,tokens,Model Telemetry Layer · Telemetry measure #35 in tokens.
+wide_telemetry_320,sup_metric_35,measure,Supply Layer: Metric 35,units,Supply Layer · Telemetry measure #35 in units.
+wide_telemetry_320,fin_metric_36,measure,Finance Layer: Metric 36,USD,Finance Layer · Telemetry measure #36 in USD.
+wide_telemetry_320,ops_metric_36,measure,Operations Layer: Metric 36,ms,Operations Layer · Telemetry measure #36 in ms.
+wide_telemetry_320,sec_metric_36,measure,Security Layer: Metric 36,events,Security Layer · Telemetry measure #36 in events.
+wide_telemetry_320,cx_metric_36,measure,Customer Layer: Metric 36,pts,Customer Layer · Telemetry measure #36 in pts.
+wide_telemetry_320,ml_metric_36,measure,Model Telemetry Layer: Metric 36,tokens,Model Telemetry Layer · Telemetry measure #36 in tokens.
+wide_telemetry_320,sup_metric_36,measure,Supply Layer: Metric 36,units,Supply Layer · Telemetry measure #36 in units.
+wide_telemetry_320,fin_segment_37,dim,Finance Layer: Segment 37,,Finance Layer · Categorical grouping dimension #37.
+wide_telemetry_320,ops_metric_37,measure,Operations Layer: Metric 37,ms,Operations Layer · Telemetry measure #37 in ms.
+wide_telemetry_320,sec_metric_37,measure,Security Layer: Metric 37,events,Security Layer · Telemetry measure #37 in events.
+wide_telemetry_320,cx_metric_37,measure,Customer Layer: Metric 37,pts,Customer Layer · Telemetry measure #37 in pts.
+wide_telemetry_320,ml_metric_37,measure,Model Telemetry Layer: Metric 37,tokens,Model Telemetry Layer · Telemetry measure #37 in tokens.
+wide_telemetry_320,sup_metric_37,measure,Supply Layer: Metric 37,units,Supply Layer · Telemetry measure #37 in units.
+wide_telemetry_320,fin_metric_38,measure,Finance Layer: Metric 38,USD,Finance Layer · Telemetry measure #38 in USD.
+wide_telemetry_320,ops_metric_38,measure,Operations Layer: Metric 38,ms,Operations Layer · Telemetry measure #38 in ms.
+wide_telemetry_320,sec_metric_38,measure,Security Layer: Metric 38,events,Security Layer · Telemetry measure #38 in events.
+wide_telemetry_320,cx_segment_38,dim,Customer Layer: Segment 38,,Customer Layer · Categorical grouping dimension #38.
+wide_telemetry_320,ml_metric_38,measure,Model Telemetry Layer: Metric 38,tokens,Model Telemetry Layer · Telemetry measure #38 in tokens.
+wide_telemetry_320,sup_metric_38,measure,Supply Layer: Metric 38,units,Supply Layer · Telemetry measure #38 in units.
+wide_telemetry_320,fin_metric_39,measure,Finance Layer: Metric 39,USD,Finance Layer · Telemetry measure #39 in USD.
+wide_telemetry_320,ops_metric_39,measure,Operations Layer: Metric 39,ms,Operations Layer · Telemetry measure #39 in ms.
+wide_telemetry_320,sec_metric_39,measure,Security Layer: Metric 39,events,Security Layer · Telemetry measure #39 in events.
+wide_telemetry_320,cx_metric_39,measure,Customer Layer: Metric 39,pts,Customer Layer · Telemetry measure #39 in pts.
+wide_telemetry_320,ml_metric_39,measure,Model Telemetry Layer: Metric 39,tokens,Model Telemetry Layer · Telemetry measure #39 in tokens.
+wide_telemetry_320,sup_metric_39,measure,Supply Layer: Metric 39,units,Supply Layer · Telemetry measure #39 in units.
+wide_telemetry_320,fin_segment_40,dim,Finance Layer: Segment 40,,Finance Layer · Categorical grouping dimension #40.
+wide_telemetry_320,ops_metric_40,measure,Operations Layer: Metric 40,ms,Operations Layer · Telemetry measure #40 in ms.
+wide_telemetry_320,sec_metric_40,measure,Security Layer: Metric 40,events,Security Layer · Telemetry measure #40 in events.
+wide_telemetry_320,cx_metric_40,measure,Customer Layer: Metric 40,pts,Customer Layer · Telemetry measure #40 in pts.
+wide_telemetry_320,ml_metric_40,measure,Model Telemetry Layer: Metric 40,tokens,Model Telemetry Layer · Telemetry measure #40 in tokens.
+wide_telemetry_320,sup_metric_40,measure,Supply Layer: Metric 40,units,Supply Layer · Telemetry measure #40 in units.
+wide_telemetry_320,fin_metric_41,measure,Finance Layer: Metric 41,USD,Finance Layer · Telemetry measure #41 in USD.
+wide_telemetry_320,ops_metric_41,measure,Operations Layer: Metric 41,ms,Operations Layer · Telemetry measure #41 in ms.
+wide_telemetry_320,sec_metric_41,measure,Security Layer: Metric 41,events,Security Layer · Telemetry measure #41 in events.
+wide_telemetry_320,cx_segment_41,dim,Customer Layer: Segment 41,,Customer Layer · Categorical grouping dimension #41.
+wide_telemetry_320,ml_metric_41,measure,Model Telemetry Layer: Metric 41,tokens,Model Telemetry Layer · Telemetry measure #41 in tokens.
+wide_telemetry_320,sup_metric_41,measure,Supply Layer: Metric 41,units,Supply Layer · Telemetry measure #41 in units.
+wide_telemetry_320,fin_metric_42,measure,Finance Layer: Metric 42,USD,Finance Layer · Telemetry measure #42 in USD.
+wide_telemetry_320,ops_metric_42,measure,Operations Layer: Metric 42,ms,Operations Layer · Telemetry measure #42 in ms.
+wide_telemetry_320,sec_metric_42,measure,Security Layer: Metric 42,events,Security Layer · Telemetry measure #42 in events.
+wide_telemetry_320,cx_metric_42,measure,Customer Layer: Metric 42,pts,Customer Layer · Telemetry measure #42 in pts.
+wide_telemetry_320,ml_metric_42,measure,Model Telemetry Layer: Metric 42,tokens,Model Telemetry Layer · Telemetry measure #42 in tokens.
+wide_telemetry_320,sup_metric_42,measure,Supply Layer: Metric 42,units,Supply Layer · Telemetry measure #42 in units.
+wide_telemetry_320,fin_segment_43,dim,Finance Layer: Segment 43,,Finance Layer · Categorical grouping dimension #43.
+wide_telemetry_320,ops_metric_43,measure,Operations Layer: Metric 43,ms,Operations Layer · Telemetry measure #43 in ms.
+wide_telemetry_320,sec_metric_43,measure,Security Layer: Metric 43,events,Security Layer · Telemetry measure #43 in events.
+wide_telemetry_320,cx_metric_43,measure,Customer Layer: Metric 43,pts,Customer Layer · Telemetry measure #43 in pts.
+wide_telemetry_320,ml_metric_43,measure,Model Telemetry Layer: Metric 43,tokens,Model Telemetry Layer · Telemetry measure #43 in tokens.
+wide_telemetry_320,sup_metric_43,measure,Supply Layer: Metric 43,units,Supply Layer · Telemetry measure #43 in units.
+wide_telemetry_320,fin_metric_44,measure,Finance Layer: Metric 44,USD,Finance Layer · Telemetry measure #44 in USD.
+wide_telemetry_320,ops_metric_44,measure,Operations Layer: Metric 44,ms,Operations Layer · Telemetry measure #44 in ms.
+wide_telemetry_320,sec_metric_44,measure,Security Layer: Metric 44,events,Security Layer · Telemetry measure #44 in events.
+wide_telemetry_320,cx_segment_44,dim,Customer Layer: Segment 44,,Customer Layer · Categorical grouping dimension #44.
+wide_telemetry_320,ml_metric_44,measure,Model Telemetry Layer: Metric 44,tokens,Model Telemetry Layer · Telemetry measure #44 in tokens.
+wide_telemetry_320,sup_metric_44,measure,Supply Layer: Metric 44,units,Supply Layer · Telemetry measure #44 in units.
+wide_telemetry_320,fin_metric_45,measure,Finance Layer: Metric 45,USD,Finance Layer · Telemetry measure #45 in USD.
+wide_telemetry_320,ops_metric_45,measure,Operations Layer: Metric 45,ms,Operations Layer · Telemetry measure #45 in ms.
+wide_telemetry_320,sec_metric_45,measure,Security Layer: Metric 45,events,Security Layer · Telemetry measure #45 in events.
+wide_telemetry_320,cx_metric_45,measure,Customer Layer: Metric 45,pts,Customer Layer · Telemetry measure #45 in pts.
+wide_telemetry_320,ml_metric_45,measure,Model Telemetry Layer: Metric 45,tokens,Model Telemetry Layer · Telemetry measure #45 in tokens.
+wide_telemetry_320,sup_metric_45,measure,Supply Layer: Metric 45,units,Supply Layer · Telemetry measure #45 in units.
+wide_telemetry_320,fin_segment_46,dim,Finance Layer: Segment 46,,Finance Layer · Categorical grouping dimension #46.
+wide_telemetry_320,ops_metric_46,measure,Operations Layer: Metric 46,ms,Operations Layer · Telemetry measure #46 in ms.
+wide_telemetry_320,sec_metric_46,measure,Security Layer: Metric 46,events,Security Layer · Telemetry measure #46 in events.
+wide_telemetry_320,cx_metric_46,measure,Customer Layer: Metric 46,pts,Customer Layer · Telemetry measure #46 in pts.
+wide_telemetry_320,ml_metric_46,measure,Model Telemetry Layer: Metric 46,tokens,Model Telemetry Layer · Telemetry measure #46 in tokens.
+wide_telemetry_320,sup_metric_46,measure,Supply Layer: Metric 46,units,Supply Layer · Telemetry measure #46 in units.
+wide_telemetry_320,fin_metric_47,measure,Finance Layer: Metric 47,USD,Finance Layer · Telemetry measure #47 in USD.
+wide_telemetry_320,ops_metric_47,measure,Operations Layer: Metric 47,ms,Operations Layer · Telemetry measure #47 in ms.
+wide_telemetry_320,sec_metric_47,measure,Security Layer: Metric 47,events,Security Layer · Telemetry measure #47 in events.
+wide_telemetry_320,cx_segment_47,dim,Customer Layer: Segment 47,,Customer Layer · Categorical grouping dimension #47.
+wide_telemetry_320,ml_metric_47,measure,Model Telemetry Layer: Metric 47,tokens,Model Telemetry Layer · Telemetry measure #47 in tokens.
+wide_telemetry_320,sup_metric_47,measure,Supply Layer: Metric 47,units,Supply Layer · Telemetry measure #47 in units.
+wide_telemetry_320,fin_metric_48,measure,Finance Layer: Metric 48,USD,Finance Layer · Telemetry measure #48 in USD.
+wide_telemetry_320,ops_metric_48,measure,Operations Layer: Metric 48,ms,Operations Layer · Telemetry measure #48 in ms.
+wide_telemetry_320,sec_metric_48,measure,Security Layer: Metric 48,events,Security Layer · Telemetry measure #48 in events.
+wide_telemetry_320,cx_metric_48,measure,Customer Layer: Metric 48,pts,Customer Layer · Telemetry measure #48 in pts.
+wide_telemetry_320,ml_metric_48,measure,Model Telemetry Layer: Metric 48,tokens,Model Telemetry Layer · Telemetry measure #48 in tokens.
+wide_telemetry_320,sup_metric_48,measure,Supply Layer: Metric 48,units,Supply Layer · Telemetry measure #48 in units.
+wide_telemetry_320,fin_segment_49,dim,Finance Layer: Segment 49,,Finance Layer · Categorical grouping dimension #49.
+wide_telemetry_320,ops_metric_49,measure,Operations Layer: Metric 49,ms,Operations Layer · Telemetry measure #49 in ms.
+wide_telemetry_320,sec_metric_49,measure,Security Layer: Metric 49,events,Security Layer · Telemetry measure #49 in events.
+wide_telemetry_320,cx_metric_49,measure,Customer Layer: Metric 49,pts,Customer Layer · Telemetry measure #49 in pts.
+wide_telemetry_320,ml_metric_49,measure,Model Telemetry Layer: Metric 49,tokens,Model Telemetry Layer · Telemetry measure #49 in tokens.
+wide_telemetry_320,sup_metric_49,measure,Supply Layer: Metric 49,units,Supply Layer · Telemetry measure #49 in units.
+wide_telemetry_320,fin_metric_50,measure,Finance Layer: Metric 50,USD,Finance Layer · Telemetry measure #50 in USD.
+wide_telemetry_320,ops_metric_50,measure,Operations Layer: Metric 50,ms,Operations Layer · Telemetry measure #50 in ms.
+wide_telemetry_320,sec_metric_50,measure,Security Layer: Metric 50,events,Security Layer · Telemetry measure #50 in events.
+wide_telemetry_320,cx_segment_50,dim,Customer Layer: Segment 50,,Customer Layer · Categorical grouping dimension #50.
+wide_telemetry_320,ml_metric_50,measure,Model Telemetry Layer: Metric 50,tokens,Model Telemetry Layer · Telemetry measure #50 in tokens.
+wide_telemetry_320,sup_metric_50,measure,Supply Layer: Metric 50,units,Supply Layer · Telemetry measure #50 in units.
+wide_telemetry_320,fin_metric_51,measure,Finance Layer: Metric 51,USD,Finance Layer · Telemetry measure #51 in USD.
+wide_telemetry_320,ops_metric_51,measure,Operations Layer: Metric 51,ms,Operations Layer · Telemetry measure #51 in ms.
+wide_telemetry_320,sec_metric_51,measure,Security Layer: Metric 51,events,Security Layer · Telemetry measure #51 in events.
+wide_telemetry_320,cx_metric_51,measure,Customer Layer: Metric 51,pts,Customer Layer · Telemetry measure #51 in pts.
+wide_telemetry_320,ml_metric_51,measure,Model Telemetry Layer: Metric 51,tokens,Model Telemetry Layer · Telemetry measure #51 in tokens.
+wide_telemetry_320,sup_metric_51,measure,Supply Layer: Metric 51,units,Supply Layer · Telemetry measure #51 in units.
+wide_telemetry_320,fin_segment_52,dim,Finance Layer: Segment 52,,Finance Layer · Categorical grouping dimension #52.
+wide_telemetry_320,ops_metric_52,measure,Operations Layer: Metric 52,ms,Operations Layer · Telemetry measure #52 in ms.
+wide_telemetry_320,sec_metric_52,measure,Security Layer: Metric 52,events,Security Layer · Telemetry measure #52 in events.
+wide_telemetry_320,cx_metric_52,measure,Customer Layer: Metric 52,pts,Customer Layer · Telemetry measure #52 in pts.
+wide_telemetry_320,ml_metric_52,measure,Model Telemetry Layer: Metric 52,tokens,Model Telemetry Layer · Telemetry measure #52 in tokens.
+wide_telemetry_320,sup_metric_52,measure,Supply Layer: Metric 52,units,Supply Layer · Telemetry measure #52 in units.

@@ -1,0 +1,13 @@
+quarter,driver,driver_type,arr_delta_m,gross_margin_pct,net_retention_pct,step_label
+2025-Q1,Opening ARR,Baseline,18.4,71.0,108.0,Opening ARR (2025-Q1)
+2025-Q1,New Enterprise,Growth,4.6,73.5,112.0,New Enterprise (2025-Q1)
+2025-Q1,Seat Expansion,Growth,3.1,75.2,116.0,Seat Expansion (2025-Q1)
+2025-Q1,Tier Upgrades,Growth,1.8,76.0,118.0,Tier Upgrades (2025-Q1)
+2025-Q1,Contraction,Headwind,-1.4,74.8,114.0,Contraction (2025-Q1)
+2025-Q1,Logo Churn,Headwind,-1.9,73.9,111.0,Logo Churn (2025-Q1)
+2025-Q2,New Self-Serve,Growth,2.9,76.4,115.0,New Self-Serve (2025-Q2)
+2025-Q2,Partner Channel,Growth,2.4,77.8,119.0,Partner Channel (2025-Q2)
+2025-Q2,FX & Discounts,Headwind,-0.8,77.1,117.0,FX & Discounts (2025-Q2)
+2025-Q3,AI Module Upsell,Growth,3.9,79.4,123.0,AI Module Upsell (2025-Q3)
+2025-Q3,Renewal Slippage,Headwind,-1.1,78.9,121.0,Renewal Slippage (2025-Q3)
+2025-Q4,Annual Multi-Year,Growth,4.2,81.2,125.0,Annual Multi-Year (2025-Q4)

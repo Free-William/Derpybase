@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DERPYBase Demo Gallery · 24 Live Data Stories (Antigravity C-suite)</title>
+  <link rel="stylesheet" href="./suite.css" />
+</head>
+<body data-ux="atelier_rail" data-theme="paper_studio" data-wild-theme="false" data-reduced-motion="false">
+  <script>window.DERPY_DEFAULT_VIEW = "gallery";</script>
+  <!-- Redirect-free standalone gallery page reusing the exact same clean DOM & row bundle -->
+  <div id="gallery-bootstrap-note" style="padding:24px;font-family:system-ui,sans-serif">
+    Loading DERPYBase Demo Gallery… If you opened this file directly, <a href="./index.html?view=gallery">open Gallery View</a>.
+  </div>
+  <script>
+    // Seamlessly redirect to index.html?view=gallery while preserving any ?ux= / ?theme= / ?dataset= params
+    (function () {
+      const p = new URLSearchParams(window.location.search);
+      if (!p.has("view")) p.set("view", "gallery");
+      window.location.replace("./index.html?" + p.toString());
+    })();
+  </script>
+</body>
+</html>

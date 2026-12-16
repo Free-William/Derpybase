@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DERPYBase Studio Suite · Clean Tool + Demo Gallery (Antigravity C-suite)</title>
+  <link rel="stylesheet" href="./suite.css" />
+</head>
+<body data-ux="atelier_rail" data-theme="paper_studio" data-wild-theme="false" data-reduced-motion="false">
+
+  <!-- ===================================================================
+       1. THEME-IMMUNE AUTO-HIDING TOP ANCHOR
+       Always reachable via top-edge hover, peek button, or Alt+M.
+       Stays crisp & upright even when a wild theme (Fever Dream) is active.
+       =================================================================== -->
+  <div id="top-anchor-shell" role="region" aria-label="Studio Anchor Menu">
+    <div id="top-anchor-hotzone" aria-hidden="true"></div>
+    <button id="top-anchor-peek" type="button" aria-label="Open Studio Anchor Menu (Alt+M)">
+      <span class="peek-dot" aria-hidden="true"></span>
+      <span id="peek-status-text">Studio Anchor · Hover or Alt+M</span>
+    </button>
+
+    <nav id="top-anchor-bar" aria-label="Studio Anchor Controls">
+      <div class="anchor-brand">
+        <span class="anchor-brand-badge">DERPY</span>
+        <span>Studio Suite</span>
+      </div>
+
+      <div class="anchor-group" role="group" aria-label="Workspace View">
+        <button type="button" class="anchor-btn active" data-view-btn="suite" aria-pressed="true">Suite</button>
+        <button type="button" class="anchor-btn" data-view-btn="constellation" aria-pressed="false" title="See every fitting visualization for this dataset simultaneously">Constellation</button>
+        <button type="button" class="anchor-btn" data-view-btn="gallery" aria-pressed="false">Demo Gallery (24)</button>
+      </div>
+
+      <div class="anchor-group" role="group" aria-label="Dataset Chooser">
+        <label class="anchor-label" for="anchor-dataset-select">Dataset</label>
+        <select id="anchor-dataset-select" class="anchor-select" aria-label="Choose dataset"></select>
+      </div>
+
+      <div class="anchor-group" role="group" aria-label="Paired UX Layout">
+        <span class="anchor-label">UX</span>
+        <button type="button" class="anchor-btn active" data-ux-btn="atelier_rail" aria-pressed="true" title="Minimal right icon rail opening calm slide-over drawers">Atelier Rail</button>
+        <button type="button" class="anchor-btn" data-ux-btn="kinetic_deck" aria-pressed="false" title="Right floating HUD chips + magnetic canvas drop + flow wires">Kinetic Deck</button>
+      </div>
+
+      <div class="anchor-group" role="group" aria-label="Theme Chooser">
+        <label class="anchor-label" for="anchor-theme-select">Theme</label>
+        <select id="anchor-theme-select" class="anchor-select" aria-label="Choose visual theme"></select>
+      </div>
+
+      <button type="button" id="anchor-rescue-btn" class="anchor-rescue-btn" style="display:none" title="Restore clean Paper Studio + Atelier Rail without losing dataset, filters or Layer 2 (Alt+Shift+R)">
+        ✦ Rescue Clean UX (Alt+Shift+R)
+      </button>
+
+      <div class="anchor-spacer"></div>
+
+      <span id="anchor-contrast-pill" class="anchor-contrast-pill" title="Live WCAG ink/surface contrast ratio">Contrast —</span>
+
+      <div class="anchor-group" role="group" aria-label="UX Toggles">
+        <button type="button" id="anchor-undo-btn" class="anchor-btn" title="Undo (Ctrl+Z)">↶ Undo</button>
+        <button type="button" id="anchor-wires-btn" class="anchor-btn" aria-pressed="false" title="Show animated flow wires from shelves to chart axes">∿ Wires</button>
+        <button type="button" id="anchor-sound-btn" class="anchor-btn" aria-pressed="true" title="Toggle Web Audio interaction cues (persisted)">🔊 Sound</button>
+        <button type="button" id="anchor-motion-btn" class="anchor-btn" aria-pressed="false" title="Toggle reduced motion">⏸ Calm</button>
+        <button type="button" id="anchor-pin-btn" class="anchor-btn" aria-pressed="false" title="Pin or auto-hide Top Anchor">📌 Pin</button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Animated Flow-Wire Overlay -->
+  <svg id="flow-wire-svg" aria-hidden="true"></svg>
+
+  <!-- ===================================================================
+       2. MAIN WORKSPACE SHELL
+       =================================================================== -->
+  <main id="app-shell">
+
+    <!-- VIEW A: CLEAN UNCLUTTERED STUDIO SUITE (THE TOOL) -->
+    <section id="suite-view" class="view-panel active" aria-label="Studio Authoring Suite">
+      <div id="viz-stage">
+        <header class="viz-header">
+          <div class="viz-title-wrap">
+            <div class="viz-kicker">
+              <span id="viz-dataset-kicker">Dataset</span>
+              <button type="button" class="viz-kicker-badge" onclick="DERPYSuite.openDrawer('info')" title="Inspect provenance, license, and swap contract CSVs">Source &amp; Contract ⓘ</button>
+              <button type="button" class="viz-kicker-badge" onclick="DERPYSuite.setView('gallery')" title="Jump to the separate 24-card Demo Gallery">Open Demo Gallery →</button>
+            </div>
+            <h1 id="viz-title" class="viz-title">DERPYBase Studio Suite</h1>
+          </div>
+          <div id="viz-meta-pills" class="viz-meta-pills"></div>
+        </header>
+
+        <div id="viz-canvas-card">
+          <div id="viz-svg-host" aria-label="Active data visualization"></div>
+
+          <!-- Magnetic Spatial Canvas Drop Zones (appear immediately on drag) -->
+          <div id="canvas-drop-overlay" aria-hidden="true">
+            <div class="canvas-drop-zone" data-slot="x">Drop here → X / Columns</div>
+            <div class="canvas-drop-zone" data-slot="y">Y / Measure</div>
+            <div class="canvas-drop-zone" data-slot="color">Drop → Color / Legend</div>
+            <div class="canvas-drop-zone" data-slot="layer2">Drop → Layer 2 Overlay ∿</div>
+            <div class="canvas-drop-zone" data-slot="filter">Drop → Filter</div>
+          </div>
+
+          <!-- Every fitting visualization for the active dataset, computed from rows -->
+          <div id="fitting-viz-strip" role="toolbar" aria-label="Fitting visualizations for current dataset"></div>
+        </div>
+
+        <footer id="suite-status-bar">
+          <div id="status-msg" role="status" aria-live="polite">Ready.</div>
+          <div class="status-shortcuts">
+            <span><kbd>Alt+M</kbd> Anchor</span>
+            <span><kbd>Alt+Shift+R</kbd> Rescue UX</span>
+            <span><kbd>Ctrl+Z</kbd> Undo</span>
+            <span><kbd>Shift+F10</kbd> Field Menu</span>
+          </div>
+        </footer>
+      </div>
+
+      <!-- UX MODE A: ATELIER RAIL (Slim 48px floating right icon spine) -->
+      <aside id="right-rail" aria-label="Atelier Tool Rail">
+        <button type="button" class="rail-btn" data-drawer-tab="data" title="Data & Fields (search, filter, pin, drag)">☰</button>
+        <button type="button" class="rail-btn" data-drawer-tab="shelves" title="Encoding Shelves & Layer 2">⊞</button>
+        <button type="button" class="rail-btn" data-drawer-tab="filters" title="Filters">
+          ⧩<span id="rail-filter-badge" class="rail-badge" style="display:none">0</span>
+        </button>
+        <button type="button" class="rail-btn" data-drawer-tab="info" title="Provenance, Compatibility & Swap Contract CSVs">ⓘ</button>
+      </aside>
+
+      <!-- UX MODE B: KINETIC COMMAND DECK (Floating right HUD chips + live drop shelves) -->
+      <aside id="kinetic-hud" aria-label="Kinetic Command Deck">
+        <div class="hud-card">
+          <div class="hud-card-head"><span>Live Drop Shelves</span><span>DnD</span></div>
+          <div id="kinetic-hud-slots" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-card-head"><span>Pop-Out Drawers</span><span>1–4</span></div>
+          <div class="hud-action-row">
+            <button type="button" class="hud-chip-btn" data-hud-drawer="data">☰ Fields</button>
+            <button type="button" class="hud-chip-btn" data-hud-drawer="shelves">⊞ Shelves</button>
+            <button type="button" class="hud-chip-btn" data-hud-drawer="filters">⧩ Filters</button>
+            <button type="button" class="hud-chip-btn" data-hud-drawer="info">ⓘ Source</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- SHARED RIGHT POP-OUT DRAWER (Slide-over beside rail or Kinetic HUD) -->
+      <aside id="right-drawer" aria-label="Studio Tool Drawer">
+        <div class="drawer-header">
+          <h2 class="drawer-title"><span id="drawer-title-text">Data Fields</span></h2>
+          <div class="drawer-actions">
+            <button type="button" id="drawer-pin-btn" class="icon-btn" aria-pressed="false" title="Pin drawer beside canvas">📌</button>
+            <button type="button" id="drawer-close-btn" class="icon-btn" title="Close drawer (Esc)">×</button>
+          </div>
+        </div>
+
+        <div class="drawer-body">
+          <!-- Section 1: Data & Fields (320+ field scale-ready inventory) -->
+          <div class="drawer-section active" data-section="data">
+            <input type="search" id="field-search-input" class="field-search-box" placeholder="Search fields, units, layers…" aria-label="Search dataset fields" />
+            <div class="kind-chip-row" role="group" aria-label="Filter fields by kind">
+              <button type="button" class="kind-chip active" data-kind-filter="all">All</button>
+              <button type="button" class="kind-chip" data-kind-filter="measure">Measure</button>
+              <button type="button" class="kind-chip" data-kind-filter="dim">Dim</button>
+              <button type="button" class="kind-chip" data-kind-filter="time">Time</button>
+              <button type="button" class="kind-chip" data-kind-filter="geo">Geo</button>
+              <button type="button" class="kind-chip" data-kind-filter="parent">Parent</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-muted)">
+              <span id="field-match-count">0 fields</span>
+              <button type="button" id="collapse-all-btn" class="pill-mini-btn" style="width:auto;padding:0 6px;font-size:11px">Collapse / Expand All</button>
+            </div>
+            <div id="field-hotbar-host" class="hotbar-box" style="display:none"></div>
+            <div id="field-groups-host" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <!-- Section 2: Encoding Shelves & Layer 2 -->
+          <div class="drawer-section" data-section="shelves">
+            <div id="shelves-host" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <!-- Section 3: Filters -->
+          <div class="drawer-section" data-section="filters">
+            <div id="filters-host" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <!-- Section 4: Provenance, Compatibility & External Contract Swap -->
+          <div class="drawer-section" data-section="info">
+            <div id="info-host" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW B: CONSTELLATION LENS (All Fitting Views for Active Dataset Simultaneously) -->
+    <section id="constellation-view" class="view-panel" aria-label="Constellation Multi-Chart Lens">
+      <div class="lens-header">
+        <div>
+          <div class="viz-kicker">Constellation Lens · Row-Driven Auto-Matching (U8 Above Floor)</div>
+          <h1 id="lens-title" class="viz-title">All Fitting Visualizations</h1>
+          <p id="lens-subtitle" style="margin:4px 0 0;color:var(--ink-muted);max-width:760px"></p>
+        </div>
+        <button type="button" id="back-to-suite-from-lens" class="btn-primary">← Back to Clean Suite</button>
+      </div>
+      <div id="lens-grid" class="lens-grid"></div>
+    </section>
+
+    <!-- VIEW C: SEPARATE LARGE DEMO GALLERY (24 Live Data Stories) -->
+    <section id="gallery-view" class="view-panel" aria-label="Studio Demo Gallery">
+      <div class="gallery-hero">
+        <div>
+          <div class="viz-kicker">Separate Demo Gallery · Tableau Public, Power BI &amp; r/dataisbeautiful Archetypes</div>
+          <h1>DERPYBase Demo Gallery</h1>
+          <p>24 live interactive data stories across 8 datasets and 14 chart grammars — rendered directly from <code>rows/*.csv</code> + <code>data/*.csv</code>. Open any story into the uncluttered Suite in either paired UX choice.</p>
+        </div>
+        <div class="gallery-controls">
+          <button type="button" id="back-to-suite-from-gallery" class="btn-primary">← Open Clean Suite</button>
+        </div>
+      </div>
+
+      <div class="gallery-controls">
+        <input type="search" id="gallery-search-input" class="field-search-box" style="max-width:260px" placeholder="Search stories, chart types, sources…" aria-label="Search demo gallery" />
+        <select id="gallery-dataset-filter" class="anchor-select" style="background:var(--surface);color:var(--ink);border-color:var(--border)" aria-label="Filter gallery by dataset"></select>
+        <div id="gallery-cat-chips" class="kind-chip-row"></div>
+        <span id="gallery-count-label" style="margin-left:auto;font-size:12px;color:var(--ink-muted);font-weight:700"></span>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating Semantic Tooltip & Context Menu -->
+  <div id="chart-tooltip" role="tooltip"></div>
+  <div id="context-menu" role="menu" aria-label="Field actions"></div>
+
+  <script src="./suite_bundle.js"></script>
+  <script src="./charts.js"></script>
+  <script src="./suite.js"></script>
+</body>
+</html>

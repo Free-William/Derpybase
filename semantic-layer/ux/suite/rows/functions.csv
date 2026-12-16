@@ -52,3 +52,5 @@ CASE,Syntax,syntax,,,CASE value WHEN match THEN result ELSE result END,Picks a r
 FIXED,Syntax,syntax,,,{ FIXED [field] : SUM([value]) },"A total at the level you name, whatever is on the view (level of detail)","{ FIXED [region] : AVG([life_expectancy]) }"
 INCLUDE,Syntax,syntax,,,{ INCLUDE [field] : SUM([value]) },"A total at the view's level plus the field you name","{ INCLUDE [country] : AVG([life_expectancy]) }"
 EXCLUDE,Syntax,syntax,,,{ EXCLUDE [field] : SUM([value]) },"A total at the view's level without the field you name","{ EXCLUDE [region] : SUM([population]) }"
+USER,Security,row,1,1,USER(attribute),"The signed-in person's value for that attribute, from their row in rows/users.csv (row-level security per user)","USER(""region"")"
+USERNAME,Security,row,0,0,USERNAME(),"The signed-in person (rows/users.csv), owner when nobody has signed in",USERNAME()

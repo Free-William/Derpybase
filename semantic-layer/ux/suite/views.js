@@ -177,6 +177,10 @@
   DO.mkcross = function () { A.setViz('crosstab', {}, true); };
   DO.dualsync = function () { A.push(); X().dual = { sync: !(X().dual || {}).sync }; A.paint(X().dual.sync ? 'Both measures share one axis' : 'Each measure has its own axis'); };
   function xt(k, label) { return function () { A.push(); X().xt = Object.assign({}, X().xt || {}); X().xt[k] = X().xt[k] ? 0 : 1; A.paint(label + (X().xt[k] ? ' on' : ' off')); }; }
+  WHEN.xtnest = function () { return st.viz === 'crosstab' && String((A.last().enc || {}).rows || '').split(',').filter(Boolean).length > 1; };
+  WHEN.xtrankon = function () { return WHEN.xtnest() && !!(X().xt || {}).rank; }; WHEN.xtrankoff = function () { return WHEN.xtnest() && !(X().xt || {}).rank; };
+  DO.xtrank = xt('rank', 'Rank within each group');
+  DO.xttopk = function () { AC.askText('Keep the top N in each group', 'The rows of the last row field, ranked inside each group of the one above; subtotals and the grand total still count the hidden rows. 0 shows them all.', String((X().xt || {}).topk || 3), function (t) { var n = Math.max(0, Math.floor(+t || 0)); A.push(); X().xt = Object.assign({}, X().xt || {}, { topk: n || undefined }); A.paint(n ? 'Top ' + n + ' in each group' : 'Every row in each group'); }); };   /* JD-VW11 */
   DO.xtsub = xt('sub', 'Subtotals'); DO.xtgrand = xt('grand', 'Grand totals'); DO.xtsec = xt('sec', 'Sections');
   DO.fmtreset = function () { A.push(); delete X().nf; delete X().colors; delete X().scheme; if (X().axes) delete X().axes[st.viz]; if (X().tip) delete X().tip[st.viz]; A.paint('Formatting taken back to the defaults'); };
   function openFormat(sec) { A.setTab('format'); A.openPanel(); var s = $('#pane-format [data-sec="' + sec + '"]'); if (s) { s.classList.add('flash'); var i = s.querySelector('input,select,textarea'); if (i) setTimeout(function () { i.focus(); }, 40); } }
@@ -221,7 +225,8 @@
   }
   function buildQuery() {
     var p = $('#pane-query'); if (!p) return; var top = p.scrollTop; p.innerHTML = ''; var q = Q();
-    h('p', 'hint', 'Pick what you want back before any data loads: result objects, filters on the query, and the scope of analysis. Run fills the view.', p);
+    h('p', 'hint', 'Pick what you want back: result objects, filters on the query, and the scope of analysis. Run fills the view; until then the view stays as it is. ' + (S.byId('datasets', st.ds).own ? '' : 'This dataset came inside the page, so its rows are already in memory; to query a file before any of its rows load, use Query a file.'), p);
+    var qfb = h('button', 'dchip qfileb', 'Query a file before it loads…', p); qfb.onclick = function () { DO.qfile(); };   /* JD-OS04 */
     var s1 = h('section', 'fsec qres', null, p); s1.dataset.sec = 'objs'; h('h4', null, 'Result objects', s1);
     var zone = h('div', 'qzone', null, s1); zone.setAttribute('aria-label', 'Result objects: drop fields here');
     if (!q.objs.length) h('span', 'empty', 'Drop fields here, or select fields and press “Add to the query”', zone);

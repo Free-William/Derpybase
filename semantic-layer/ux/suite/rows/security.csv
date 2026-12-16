@@ -7,3 +7,6 @@ elementary,Elementary staff,,gb-attendance,"[level] = ""Elementary""",
 elementary,Elementary staff,,gb-grades,"[level] = ""Elementary""",
 elementary,Elementary staff,,school,"[school] = ""Grand Bend Elementary""",
 analyst,Analyst,"Every row, but no household details",gb-students,,internet_at_home|internet_barrier|device_away_from_school
+regional,Regional desk,"Each person sees the region named on their own user row (rows/users.csv attrs), like USERNAME() in a user filter",world,"[region] = USER(""region"")",
+regional,Regional desk,,co2-map,"[region] = USER(""region"")",
+regional,Regional desk,,co2-sources,"[region] = USER(""region"")",

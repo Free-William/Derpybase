@@ -716,12 +716,36 @@ def t21_compiles_to_python_and_sql():
     ok(py == len(cov), "every program can be written out as Python (%d of %d; SQL so far %d)" % (py, len(cov), sum(r[3] == "yes" for r in cov)))
 
 
+def t22_tabletop_pack():
+    """Will (2026-12-16): Derpish for a niche, such as a gaming group: what it takes to talk about the rules, to talk
+    in character, or both. A good test for the community gaming experiments (modules/tabletop)."""
+    import compile as cc
+    P = lang.Language(packs=["tabletop"])
+    R, IC = "games/tabletop/rules", "games/tabletop/in character"
+    # the action roll as the Blades in the Dark SRD reads it (CC BY 3.0): best die decides; more than one 6 is a critical
+    srd = [([6, 6, 2], "critical"), ([6, 3], "full success"), ([5, 1, 2], "partial success"), ([4], "partial success"),
+           ([3, 2, 1], "bad outcome"), ([1], "bad outcome"), ([6, 6, 6], "critical"), ([6, 5, 4], "full success")]
+    fn = cc.load_python(P, "action roll", R)
+    ok(all(lang.run(P, "action roll", R, {"dice": d}) == w == fn(d) for d, w in srd),
+       "rules talk: the pack reads %d action rolls the way the SRD does, and the Python it writes agrees" % len(srd))
+    kinds = list(csv.DictReader(open(os.path.join(REPO, "modules", "tabletop", "rows", "plan_kinds.csv"))))
+    said = {k["kind"]: lang.run(P, "is scored", IC, {"plan": {"kind": k["kind"]}}) for k in kinds}
+    ok(said == {k["kind"]: "never scored" not in k["meaning"].lower() and k["kind"] != "pass" for k in kinds},
+       "in character: a plan is scored, a journal never, a pass costs nothing, as the campaign's own plan kinds say (%s)" % said)
+    clerk = lang.skin(P, "clerk", lang.render_steps(P, "is scored", IC, "little"))
+    ok(clerk[-1].endswith("— so filed.") and "so ruled if" in clerk[-1] and not lang.round_trip(P, "is scored", IC, "little", "clerk"),
+       "the clerk's voice, for talk in character, still reads back to the same rows: %s" % clerk[-1])
+    plain = lang.render_steps(P, "action roll", R, "little", tier="derpish")
+    ok(sum("Big one" in l for l in plain) == 2 and not any("Big one" in l for l in lang.render_steps(P, "is scored", IC, "little", tier="derpish")),
+       "a Derpish-only player agent asks the big one about 'keep' in the roll, and says the in-character rule itself")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t21_compiles_to_python_and_sql):
+              t21_compiles_to_python_and_sql, t22_tabletop_pack):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -139,6 +139,8 @@ def ctx_value(row):
         return int(v)
     if k == "list":
         return v.split("|")
+    if k == "numbers":   # a list of whole numbers, such as the faces of a die
+        return [int(x) for x in v.split("|")]
     return v
 
 
@@ -913,8 +915,8 @@ def check(T):
                                     for line, got, want in round_trip(T, n, scope, v, sk)]
         elif kind == "tiny_kaiju":
             for a in _csv("activities.csv", T.rows):
-                if a["status"] != "covered":
-                    continue
+                if a["status"] != "covered" or (a.get("pack") and a["pack"] not in T.packs):
+                    continue   # an activity a pack covers is checked whenever that pack is loaded
                 if T.program(a["program"], a["scope"]) is None:
                     bad.append("activity %r: no program %r at %s" % (a["activity"], a["program"], a["scope"]))
                     continue

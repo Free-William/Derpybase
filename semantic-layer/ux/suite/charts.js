@@ -44,10 +44,12 @@
   draw.crosstab = function (g, c) {
     var e = c.enc, rf = String(e.rows).split(',').filter(Boolean).slice(0, 3), m = e.y, fn = c.fx(m).agg, cf = e.cols && e.cols !== '-' ? e.cols : null, o = c.xt || {};
     var one = function (rs) { return rs.length ? K.agg(rs, [], m, fn)[0].v : null; };
-    var cols = [];
+    var cols = [], hiddenCols = 0;
     if (cf) {
       cols = K.uniq(c.rows.map(function (r) { return r[cf]; })).sort(cmp);
-      if (cols.length > 10) { cols = c.fx(cf).kind === 'time' ? cols.slice(-10) : K.agg(c.rows, [cf], m, K.addUp(fn)).sort(function (p, q) { return q.v - p.v; }).slice(0, 10).map(function (q) { return q.key[0]; }).sort(cmp); }
+      /* R8-02: every column is shown while each can have a readable width; past that, a note says how many are not shown and the Total column says it counts them */
+      var room = c.mini ? 60 : Math.max(10, Math.floor((c.W - c.L - c.Rm - Math.min(250, (c.W - c.L - c.Rm) * .32)) / 40));
+      if (cols.length > room) { hiddenCols = cols.length - room; cols = c.fx(cf).kind === 'time' ? cols.slice(-room) : K.agg(c.rows, [cf], m, K.addUp(fn)).sort(function (p, q) { return q.v - p.v; }).slice(0, room).map(function (q) { return q.key[0]; }).sort(cmp); }
     }
     function group(rs, depth) {
       if (depth >= rf.length) return [];
@@ -85,7 +87,7 @@
       /* r6: the row-field title has its own line above the column headers (it used to run under the first year columns); the headers wrap or thin inside their cells */
       K.clip(K.el('text', { x: c.L + 4, y: top - (c.big ? 28 : 22), class: 'axl' }, g, rf.map(function (f) { return K.lab(c.ds, f); }).join(' › ') + ' · ' + K.lab(c.ds, m)), c.W - c.L - c.Rm - 8);
       var hd = (cols.length ? cols : [m]).map(function (cv, j) { return K.el('text', { x: c.L + lw + cw * (j + 1) - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, cols.length ? String(cv) : ''); });
-      if (o.grand && cf) hd.push(K.el('text', { x: c.L + lw + cw * ncol - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, 'Total'));
+      if (o.grand && cf) hd.push(K.el('text', { x: c.L + lw + cw * ncol - 6, y: top - 6, 'text-anchor': 'end', class: 'axl' }, g, hiddenCols ? 'Total (all ' + (cols.length + hiddenCols) + ')' : 'Total'));
       if (c.big && hd.length > 1) K.fitRow(hd, cw);
     }
     lines.forEach(function (ln, i) {
@@ -107,6 +109,7 @@
         if (!c.mini) K.el('text', { x: x + cw - 6, y: y + rh * .7, 'text-anchor': 'end', class: 'num' + (bold ? ' xtb' : ''), 'pointer-events': 'none' }, g, fmt(v));
       });
     });
+    if (hiddenCols && !c.mini) K.el('text', { x: c.W - c.Rm - 6, y: c.H - c.B + 16, 'text-anchor': 'end', class: 'axl xtmore' }, g, '+' + hiddenCols + ' columns not shown' + (o.grand ? '; the Total column counts them' : ''));
     if (cut > 0 && !c.mini) K.el('text', { x: c.L + 6, y: c.H - c.B + 16, class: 'axl' }, g, '… ' + cut + ' more rows. Filter, keep a top N, or download the rows for all of them.');
     c.catList = null;
   };

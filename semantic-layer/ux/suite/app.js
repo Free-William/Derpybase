@@ -54,7 +54,7 @@
   function buildMenu() {
     var bar = $('#menubar'); bar.innerHTML = '';
     var brand = h('span', 'brand', 'DERPYBase Studio', bar); brand.title = 'The suite. Demos are in the gallery.';
-    var mb = h('button', 'modeb m-' + st.mode, st.mode === 'edit' ? '✎ Editing' : '▶ Using', bar); mb.title = st.mode === 'edit' ? 'Editing the suite itself. Press E to go back to using it.' : 'Using the data. Press E to edit the suite itself.'; mb.onclick = function () { act('mode'); };
+    var mb = h('button', 'modeb m-' + st.mode + (tmpMode ? ' temp' : ''), st.mode === 'edit' ? (tmpMode ? '✎ Editing · back to Using when you save or cancel' : '✎ Editing · E to leave') : '▶ Using', bar); mb.title = st.mode === 'edit' ? (tmpMode ? 'Editing for one step: the mode you were in comes back when you save or cancel. Press E to go back now.' : 'Editing the suite itself. Press E or click here to go back to using it.') : 'Using the data. Press E to edit the suite itself.';   /* R8-01: the chip says how to leave */ mb.onclick = function () { act('mode'); };
     var groups = [], MC = (function () { try { return JSON.parse(store.getItem('suite.menucustom')) || {}; } catch (e) { return {}; } })(); R.menu.forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
     if (MC.order && MC.order.length) groups.sort(function (a, b) { var i = MC.order.indexOf(a), j = MC.order.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     groups.forEach(function (gname) {
@@ -112,11 +112,27 @@
     if (what === 'panel') { st.panel = st.panel === 'open' ? 'rail' : 'open'; store.setItem('suite.panel', st.panel); applyLook(); return setTimeout(paint, st.calm ? 0 : 260); }
     if (what === 'pinmenu') { st.pin = !st.pin; store.setItem('suite.pin', st.pin ? '1' : '0'); applyLook(); buildMenu(); return showMenu(true); }
     if (what === 'palette') return SUITE_ACTIONS.palette();
-    if (what === 'mode') return setMode(st.mode === 'edit' ? 'use' : 'edit');
+    if (what === 'mode') { tmpMode = null; return setMode(st.mode === 'edit' ? 'use' : 'edit'); }
     if (what === 'gallery') { location.href = 'gallery.html'; return; }
     if (what === 'reset') { st.look = 'desk'; st.panel = 'open'; st.pin = true; st.calm = matchMedia('(prefers-reduced-motion: reduce)').matches; ['suite.look', 'suite.panel', 'suite.motion'].forEach(function (k) { store.setItem(k, ''); }); store.setItem('suite.pin', '1'); applyLook(); buildMenu(); showMenu(true); paint(); return toast('Back to the plain look and layout'); }
   }
-  function setMode(m) { st.mode = m; applyLook(); buildMenu(); paint(); toast(m === 'edit' ? 'Editing the suite: right-click a field, shelf, menu or the view to rename, group, hide or give it a key. E goes back.' : 'Using the suite: right-click follows the data'); blip('open'); }
+  /* R8-01: an authoring step offered in Use (rows/direct.csv, the quick strip) is a temporary Edit: the mode the person was in comes back when the card or editor closes (save, cancel, Escape) */
+  var tmpMode = null;
+  function endTemp() { if (!tmpMode) return; var back = tmpMode.back; if (tmpMode.obs) tmpMode.obs.disconnect(); tmpMode = null; if (st.mode === 'edit') setMode(back, true); else buildMenu(); }
+  function tempEdit(run) {
+    if (st.mode === 'edit') return run();
+    var host = document.getElementById('pane-detail'), before = host && host.querySelector('.dcard'); tmpMode = { back: st.mode }; setMode('edit', true); run();
+    var card = host && host.querySelector('.dcard'), me = tmpMode; if (!me) return;
+    if (card && card !== before) {
+      me.card = card; var bx = document.createElement('button'); bx.className = 'dchip tempx'; bx.textContent = 'Cancel · back to Using'; card.appendChild(bx);
+      var cancel = function () { if (card.parentNode) card.remove(); endTemp(); }; bx.onclick = cancel;
+      card.addEventListener('keydown', function (e) { if (e.key === 'Escape') cancel(); });
+      card.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b || b === bx || !/^Save/.test(b.textContent)) return; setTimeout(function () { var t = document.getElementById('toast'); if (tmpMode === me && !/^Not saved/.test(t ? t.textContent : '')) endTemp(); }, 0); });
+      var inp = card.querySelector('input.dinput'); if (inp && !card.querySelector('textarea, select')) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') setTimeout(function () { if (tmpMode === me) endTemp(); }, 0); });   /* a one-line ask saves on Enter */
+      me.obs = new MutationObserver(function () { if (!card.isConnected && tmpMode === me) endTemp(); }); me.obs.observe(host, { childList: true });
+    } else setTimeout(function () { if (tmpMode !== me) return; var f = document.activeElement; if (f && f.closest && f.closest('#pane-format') && /TEXTAREA|INPUT/.test(f.tagName)) f.addEventListener('blur', function () { setTimeout(function () { if (tmpMode === me) endTemp(); }, 0); }, { once: true }); else endTemp(); }, 120);
+  }
+  function setMode(m, quiet) { st.mode = m; applyLook(); buildMenu(); paint(); (quiet ? toast(m === 'edit' ? 'Editing for one step: you go back to Using when you save or cancel' : 'Back to Using') : toast(m === 'edit' ? 'Editing the suite: right-click a field, shelf, menu or the view to rename, group, hide or give it a key. E goes back.' : 'Using the suite: right-click follows the data')); blip('open'); }
   function setLook(id) { st.look = id; applyLook(); buildMenu(); paint(); toast(S.byId('looks', id).title + ': ' + S.byId('looks', id).about); }
 
   /* ---- right panel: Fields / Views / Source ---- */
@@ -394,6 +410,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

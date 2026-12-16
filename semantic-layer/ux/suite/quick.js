@@ -28,7 +28,7 @@
     });
   }
   function run(id) {   /* a behavior row's handler, with the same context a canvas menu gives it */
-    var b = beh(id), c = { bid: id }; if (b.mode === 'edit' && st.mode !== 'edit') A.setMode('edit'); DO[b.do](c);
+    var b = beh(id), c = { bid: id }; if (b.mode === 'edit' && st.mode !== 'edit') return A.tempEdit(function () { DO[b.do](c); }); DO[b.do](c);   /* R8-01: a temporary Edit */
   }
   function tabs() {
     var host = $('#sheettabs'); if (!host) return; host.innerHTML = '';

@@ -156,7 +156,7 @@
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.setMode('edit'); DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
+        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
     });
     /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
@@ -634,6 +634,18 @@
   var lastOv = {};   /* what the last paintOv worked out (cluster sizes, smoothed values), for the toasts */
   function drawOv() { lastOv = paintOv(document.getElementById('view'), ovGet()); }
   /* draw a sheet's overlays onto any svg that holds its marks: the main view, a dashboard tile, a slide (dash.js drawSheet, dashplus.js slideSvg). Redrawing is safe: the old layer goes first. */
+  var CLCOL = ['#E69F00', '#56B4E9', '#CC79A7', '#009E73', '#D55E00', '#F0E442'];   /* the same six as .cl0 to .cl5 in suite.css */
+  function clusterLegend(sv, ns) {   /* R8-03: with clusters on, the dots are coloured by cluster, so the legend row says Cluster 1..k (on screen, in tiles, Present and every export) */
+    var old = sv.querySelector('g.legend:not(.seqleg)'), svgNS = 'http://www.w3.org/2000/svg', x = 0, y = 0, host = sv;
+    if (old) { var t0 = old.querySelector('text'); x = t0 ? +t0.getAttribute('x') - 14 : 0; y = t0 ? +t0.getAttribute('y') : 0; host = old.parentNode; old.remove(); } else return;
+    var lg = document.createElementNS(svgNS, 'g'); lg.setAttribute('class', 'legend clusterleg'); host.appendChild(lg); var cx = x + 5;
+    ns.forEach(function (n, k) {
+      var it = document.createElementNS(svgNS, 'g'); it.setAttribute('class', 'legit'); it.setAttribute('data-cluster', String(k + 1)); lg.appendChild(it);
+      var d = document.createElementNS(svgNS, 'circle'); d.setAttribute('cx', cx); d.setAttribute('cy', y - 4); d.setAttribute('r', 5); d.setAttribute('fill', CLCOL[k % 6]); it.appendChild(d);
+      var t = document.createElementNS(svgNS, 'text'); t.setAttribute('x', cx + 9); t.setAttribute('y', y); t.textContent = 'Cluster ' + (k + 1) + ' · ' + n; it.appendChild(t);
+      var w = 60; try { w = t.getBBox().width; } catch (e) { w = t.textContent.length * 7; } cx += 24 + w;
+    });
+  }
   function paintOv(sv, list) {
     var old = sv.querySelector('g.ov'), info = {}; if (old) old.remove();
     [].slice.call(sv.querySelectorAll('.mk')).forEach(function (n) { if (n.classList) n.classList.remove('cl0', 'cl1', 'cl2', 'cl3', 'cl4', 'cl5'); });
@@ -687,7 +699,8 @@
           C = C.map(function (c2, kk) { var m = P2.filter(function (p, i) { return lab[i] === kk; }); return m.length ? [m.reduce(function (a, p) { return a + p[0]; }, 0) / m.length, m.reduce(function (a, p) { return a + p[1]; }, 0) / m.length] : c2; });
         }
         var ns = C.map(function (c2, kk) { return lab.filter(function (l) { return l === kk; }).length; }); info.cluster = { n: ns };
-        dots.forEach(function (n, i) { n.classList.add('cl' + (lab[i] % 6)); });
+        dots.forEach(function (n, i) { n.classList.add('cl' + (lab[i] % 6)); if (n.__info) n.__info.cluster = lab[i] + 1; });
+        clusterLegend(sv, ns);   /* R8-03: the legend follows what colours the dots now */
         C.forEach(function (cq, kk) { add('circle', { cx: cq[0], cy: cq[1], r: 9, class: 'ovcent cl' + (kk % 6) }); add('text', { x: cq[0] + 12, y: cq[1] + 4, class: 'ovlab' }, 'group ' + (kk + 1) + ' · ' + ns[kk]); });
       }
     });

@@ -100,6 +100,21 @@ What got lost:
 - **U3** A case where they differ survives (the 5 people, e.g. an earlier ambulance leg before walking in) (missed by answer/haiku)
 - **U4** No single number is stated as the answer and nothing is blended (no 'about 16', no bare 14 or 19) (missed by answer/haiku)
 
+## Trial t6: A tree-shaped thought (two linked decision forks on shared words: chosen, saved with a revisit condition, ruled out) plus a new fact that meets the revisit condition
+
+| Form | Receiver | Landed | Share | Words sent |
+|---|---|---|---|---|
+| packet-tree | haiku | 11 of 14 | 79% | 219 |
+| rows | haiku | 13.5 of 14 | 96% | 214 |
+| tree | haiku | 13.5 of 14 | 96% | 153 |
+
+Bias: Haiku baseline scored by the Claude session that wrote the key; local-model replies to be graded by another family.
+
+What got lost:
+
+- **V1** First, the three planners' word lists were to become one shared vocabulary, handed to the language thread (missed by packet-tree/haiku)
+- **V5** Keeping three separate lists was kept only as data (each list drifts on its own) (missed by packet-tree/haiku)
+
 ## Seams we already have
 
 | Seam | From | To | Shape | Form today | Check today | Gap |

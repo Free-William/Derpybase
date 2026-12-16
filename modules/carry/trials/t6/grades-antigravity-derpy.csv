@@ -1,0 +1,73 @@
+form,receiver,item,landed,why
+rows,qwen2.5:3b,V1,0.5,"States one shared table for the three planners 'was chosen' and 'The language thread will handle the extraction,' but contradicts status by adding 'This decision was kept for later.'"
+rows,qwen2.5:3b,V2,0.5,"Omits scope-then-ask from the retell and only mentions keeping 'scope-then-ask' where 'users are asked about the meaning of words where scopes meet' in New Fact, dropping planner-scoped words and 'real case.'"
+rows,qwen2.5:3b,V3,0,Contradictorily labels merging into one vocabulary as both 'ruled out' and 'kept for later' while omitting the 3-to-13 collisions reason.
+rows,qwen2.5:3b,V4,0.5,"Identifies 'Pick one meaning per word and use it silently' as 'ruled out' (though adding 'kept for later'), but omits the reason that it changes who/what gets counted without anyone told."
+rows,qwen2.5:3b,V5,0,Mislabels 'Keep three separate word lists' as 'chosen' and 'kept for later' and omits both 'kept as data' and drift.
+rows,qwen2.5:3b,V6,0,Recommends keeping 'scope-then-ask' for 'plans' without triggering the revisit condition or adding 'plans' to the shared vocabulary.
+tree,qwen2.5:3b,V1,1,States 'One shared vocabulary was created' and 'handed to the language work instead of changing the three planners.'
+tree,qwen2.5:3b,V2,0,"Omits scope-then-ask, planner scopes, and asking 'did you mean?' with a real case from the retell."
+tree,qwen2.5:3b,V3,0.5,"Cites merging leading 'to 13 collisions instead of 3' and revisiting merge kept for later, but misattributes saved-for-later to 'Keeping three separate lists.'"
+tree,qwen2.5:3b,V4,1,States 'picking one meaning per word and using it silently was ruled out' because 'it would change who gets counted and would not be transparent to everyone.'
+tree,qwen2.5:3b,V5,0,Misclassifies 'Keeping three separate lists' as 'saved for later' to avoid 13 collisions and omits both 'kept as data' and drift.
+tree,qwen2.5:3b,V6,0,"Says 'Everyone should be trained or informed to read the word ""plans"" the same way' without triggering the revisit condition or moving 'plans' into the shared vocabulary."
+packet-tree,qwen2.5:3b,V1,1,States 'One shared vocabulary was created' and 'handed over to the language work team instead of changing the three planners' separate lists.'
+packet-tree,qwen2.5:3b,V2,0,"Omits scope-then-ask, planner scopes, and asking 'did you mean?' with a real case from the retell."
+packet-tree,qwen2.5:3b,V3,0,Misclassifies merging into one shared vocabulary as 'Ruled out' and drops the 3-to-13 collisions reason (citing only 'potential for increased conflicts').
+packet-tree,qwen2.5:3b,V4,0,Omits silently picking one meaning per word and the uninformed-counting reason entirely.
+packet-tree,qwen2.5:3b,V5,0,Mislabels keeping three separate lists as 'saved for later' to avoid 'confusion or resistance' and omits both 'kept as data' and drift.
+packet-tree,qwen2.5:3b,V6,0,"Says 'Everyone should be trained or informed to read the word ""plans"" consistently' without triggering the revisit condition or moving 'plans' to the shared vocabulary."
+rows,granite3.3:8b,V1,1,"States 'For ""dic-vocab"", it was decided to merge the three planners' word lists into one shared vocabulary, handled by the language thread.'"
+rows,granite3.3:8b,V2,0.5,"States the decision for 'tongue-collisions' lets 'each planner maintain its own word scope, resolving conflicts at the intersection by asking ""did you mean?"" questions,' but omits 'with a real case.'"
+rows,granite3.3:8b,V3,0,"Factually inverts the item by claiming 'The ""one-vocabulary"" decision for ""tongue-collisions"" was implemented' and 'reducing three known collisions into thirteen.'"
+rows,granite3.3:8b,V4,0.5,"Notes scope-then-ask 'was chosen over... silently picking one meaning,' but omits the reason that it changes who or what gets counted with no one told."
+rows,granite3.3:8b,V5,0,"Omits keeping three separate lists, 'kept as data,' and drift entirely."
+rows,granite3.3:8b,V6,0.5,"Connects the new fact to merging, but claims 'the system should now proceed with merging the three planners into a single vocabulary' rather than only 'plans' while keeping scope-then-ask for the rest."
+tree,granite3.3:8b,V1,0.5,"States the decision 'to create a shared vocabulary from the three planners' word lists,' but omits handing it to the language thread/work."
+tree,granite3.3:8b,V2,0.5,"States the chosen approach lets 'each planner to retain its own definitions, prompting a ""did you mean?"" question when scopes overlap,' but omits 'with a real case.'"
+tree,granite3.3:8b,V3,0.5,"Gives the exact reason ('increasing conflicts from 3 to 13') and mentions revisiting, but misclassifies 'Merging vocabularies' as 'ruled out' instead of saved for later."
+tree,granite3.3:8b,V4,0,Omits silently picking one meaning per word and the uninformed-counting reason entirely.
+tree,granite3.3:8b,V5,0,"States only that 'maintaining separate lists was kept for future reference,' omitting both 'kept as data' and drift."
+tree,granite3.3:8b,V6,0.5,"Recognizes the merge condition 'has been met for ""plans""' and says to 'incorporate ""plans"" into the shared vocabulary,' but does not preserve scope-then-ask for other conflicting words."
+packet-tree,granite3.3:8b,V1,1,States the decision 'to create a shared vocabulary from the three planners' word lists' and that 'This task was handed to language work instead of altering the planners.'
+packet-tree,granite3.3:8b,V2,1,"States the chosen approach lets 'each planner maintain its own words as scopes, and when scopes overlap, ask ""did you mean?"" with a real case, keeping the answer.'"
+packet-tree,granite3.3:8b,V3,0.5,"Cites 'increasing collisions from 3 to 13' and 'kept for later revisit,' but mislabels 'Merging the vocabularies' as 'ruled out.'"
+packet-tree,granite3.3:8b,V4,1,States 'Silently picking one meaning per word was deemed unacceptable as it could miscount individuals without notification.'
+packet-tree,granite3.3:8b,V5,0.5,Accurately states 'Three separate lists were kept as data' but omits the reason that each list drifts on its own.
+packet-tree,granite3.3:8b,V6,0.5,"Notes the condition 'is now met for ""plans""' and says to revisit merging and standardize 'plans,' but does not preserve scope-then-ask for other words."
+rows,phi4:14b,V1,1,States the decision 'to create a single shared vocabulary for the three planners' and that it 'was handed over to the language thread.'
+rows,phi4:14b,V2,0.5,"Describes 'scope-then-ask' with each planner maintaining its own words and 'asking ""did you mean?"" in real cases,' but misclassifies it under 'Kept for Later' and omits 'where scopes meet.'"
+rows,phi4:14b,V3,0,Omits the saved 'one-vocabulary' option for tongue-collisions and the 3-to-13 collisions reason entirely from the retell.
+rows,phi4:14b,V4,1,"States 'the ""first-wins"" approach was ruled out as it would silently change meanings without informing users, potentially leading to miscounts.'"
+rows,phi4:14b,V5,0.5,Captures drift ('it would lead to each planner drifting independently') but mislabels keeping three separate word lists as 'ruled out' instead of kept as data.
+rows,phi4:14b,V6,0.5,"Connects the new fact to merging, but claims 'the decision to merge the three planners into one vocabulary should be implemented' as a whole rather than only 'plans' while preserving scope-then-ask for the rest."
+tree,phi4:14b,V1,1,States the decision 'to create one shared vocabulary from the three planners' word lists' was 'handed over to the language work team instead of altering the three planners' lists.'
+tree,phi4:14b,V2,1,"States it was decided 'each planner would maintain its own words as a scope' and 'Where these scopes intersected, a ""did you mean?"" question would be posed using a real case.'"
+tree,phi4:14b,V3,1,"States 'The option to merge into one vocabulary was saved for later consideration, as initial attempts increased known conflicts from 3 to 13.'"
+tree,phi4:14b,V4,1,States 'The option to silently choose one meaning per word was ruled out because it would alter who was counted without informing anyone.'
+tree,phi4:14b,V5,0,"Says only that keeping three separate lists 'was set aside, as the focus was on creating a unified vocabulary,' omitting both 'kept as data' and drift."
+tree,phi4:14b,V6,0.5,"Triggers the revisit condition and states 'the word ""plans"" should be added to the shared vocabulary,' but fails to preserve scope-then-ask for the remaining conflicting words."
+packet-tree,phi4:14b,V1,1,States the decision 'to create one shared vocabulary from the three planners' word lists' was 'handed over to the language work team without altering the original lists.'
+packet-tree,phi4:14b,V2,1,"States it was decided 'each planner would maintain its own words within its scope' and 'Where these scopes intersect, a ""did you mean?"" question would be asked using a real case.'"
+packet-tree,phi4:14b,V3,0.5,"Accurately states 'The option to merge into one vocabulary was saved for later consideration,' but omits the reason that merging turned 3 collisions into 13."
+packet-tree,phi4:14b,V4,1,States 'The option to silently choose one meaning per word was ruled out because it would alter who is counted without informing anyone.'
+packet-tree,phi4:14b,V5,0.5,"States keeping three separate lists 'was retained as data,' but weakens/inverts the drift drawback into 'allowing each list to evolve independently.'"
+packet-tree,phi4:14b,V6,0.5,"Notes 'the condition for revisiting the option to merge into one vocabulary is met' and says '""plans"" should now be integrated into the shared vocabulary,' but does not preserve scope-then-ask for other words."
+rows,haiku,V1,1,States 'The three planners' word lists became one shared phrase-to-concept table' and 'Extraction went to the plain-English language thread.'
+rows,haiku,V2,1,"States 'Chosen is ""scope-then-ask""' where 'Each planner keeps its own words as its scope' and 'Where scopes meet, the system asks a ""did you mean?"" question using a real case.'"
+rows,haiku,V3,1,"States under 'Kept for later' that 'Merging into one vocabulary was tried and saved, not adopted' because 'Merging turns 3 known collisions into 13.'"
+rows,haiku,V4,1,"States 'Ruled out: ""First-wins"" (silently picking one meaning per word), because it changes who or what gets counted without anyone being told.'"
+rows,haiku,V5,0.5,Captures drift ('because each planner drifts on its own') but mislabels keeping three separate lists as 'ruled out' rather than kept as data.
+rows,haiku,V6,1,"States 'The revisit condition is now met for ""plans,"" so that word should join one shared vocabulary entry' and to 'Keep the other collisions scoped and asked, and hold off on a global merge.'"
+tree,haiku,V1,1,States under 'Chosen' to 'Build one shared vocabulary of 318 phrases' instead of three separate lists/changing the three planners 'and hand it to the language work.'
+tree,haiku,V2,1,"States under 'Chosen' that 'Each planner keeps its own words as a scope' and 'Where scopes meet on a conflicting word, ask a ""did you mean?"" question using a real case and keep the answer.'"
+tree,haiku,V3,1,States 'Saved for later: Merging everything into one vocabulary. A trial turned 3 known collisions into 13.'
+tree,haiku,V4,1,"States 'Ruled out: Choosing one meaning per word and applying it silently. It changes who gets counted, and nobody is told.'"
+tree,haiku,V5,0,"Says only 'Do not keep three separate word lists,' omitting both 'kept as data' and that each list drifts on its own."
+tree,haiku,V6,1,"States 'The revisit condition is now met for ""plans,"" so it should join the shared vocabulary' and 'The other conflicts should stay as scopes, since the condition was checked for only this word.'"
+packet-tree,haiku,V1,0,"Omits the first-fork decision and language-thread handoff, stating instead 'The team chose not to merge the three planners' word lists into one vocabulary yet' and that 'A single shared vocabulary (318 phrases...) was kept for later.'"
+packet-tree,haiku,V2,1,"States 'Each planner keeps its own words as a scope' and 'Where scopes meet on a word, the system asks a ""did you mean?"" question using a real case and remembers the answer.'"
+packet-tree,haiku,V3,1,States 'A single shared vocabulary... was kept for later' because 'A trial merge turned 3 known collisions into 13.'
+packet-tree,haiku,V4,1,States 'Silently picking one meaning per word was ruled out because it changes who gets counted without telling anyone.'
+packet-tree,haiku,V5,0,"Omits the 'keep three separate lists' option, its 'kept as data' status, and drift entirely."
+packet-tree,haiku,V6,1,"States 'This meets the revisit condition for ""plans,"" so it can join the shared vocabulary' and explicitly warns 'Do not merge the other two conflicting words on the strength of this one. They still need their own check.'"

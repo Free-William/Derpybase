@@ -1,0 +1,262 @@
+"""Qwen translates between a person and Pip, in Derpish; Pip thinks in its rows, does the work, and the rows
+write the code.
+
+Each case has six legs:
+  1. the person's ask, in plain English
+  2. Qwen (the sandbox Space's small model) turns it into one Derpish call for Pip, with the input row
+  3. Pip's thoughts: its program's step rows, read in the little voice with the pip skin
+  4. what Pip does: each step's value on that input, from the interpreter
+  5. Pip's answer in Derpish, then Qwen's reply to the person, which must quote Pip whole (unsure.relayed)
+  6. the code the same rows write: Python and SQL from compile.py
+A teaching case runs the other way: Qwen tells Pip a new rule in Derpish lines, and unsure.instruct()
+either reads each line as one step row or hands back Pip's question.
+
+    python findings/qwen_pip.py --endpoint https://freewilliam-derpybase-sandbox.hf.space/v1 --model qwen3-1.7b
+    python findings/qwen_pip.py --offline        # everything but Qwen's turns, to see the scaffold
+
+Writes findings/qwen-pip.md and findings/qwen-pip.json (every prompt and raw reply kept).
+"""
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import derpish as dl  # noqa: E402
+import unsure  # noqa: E402
+import compile as cc  # noqa: E402
+
+DOOR, GROOVY, RET, FS = "door", "music/groovy", "healthcare/returns", "business/food pantry/food safety"
+CHANNELS = os.path.join(HERE, "..", "..", "groovy", "loft", "receipt", "talk", "state", "channels.csv")
+
+
+def returns_row(visit):
+    with open(os.path.join(HERE, "..", "rows", "returns.csv"), newline="", encoding="utf-8") as f:
+        return next(r for r in csv.DictReader(f) if r["visit"] == visit)
+
+
+def channel(ch):
+    with open(CHANNELS, newline="", encoding="utf-8") as f:
+        return next(r for r in csv.DictReader(f) if r["channel"] == ch)
+
+
+# (ask, program, scope, the input Pip should get, table name for SQL)
+CASES = [
+    ("Where should my file cat-on-keyboard.png go?", "folder for", DOOR, {"file": "cat-on-keyboard.png"}, "files"),
+    ("In my Groovy song, where does the snare channel get sent?", "goes to", GROOVY, {"channel": channel("snare")}, "channels"),
+    ("Can we give out this box? It's at 7 degrees and has 3 days left.", "safe to give", FS,
+     {"box": {"warmth": 7, "days left": 3}}, "boxes"),
+    ("Did visit V015 come back after an ambulance?", "came by ambulance", RET, {"visit": returns_row("V015")}, "visits"),
+]
+TEACH = ("Pip, music files ending in mp3 or wav should go to a folder called Music.", DOOR)
+
+
+def menu(T, scopes):
+    """What Qwen is told: Pip's programs, what each takes, and how to ask for one in Derpish."""
+    out = []
+    for (n, s), p in sorted(T.programs.items()):
+        if s in scopes:
+            out.append('- *%s* takes *%s* (%s). Ask: what *%s* says for <the %s>' % (n, p["takes"], p["about"], n, p["takes"]))
+    return "\n".join(out)
+
+
+UP = """You pass a person's question to Pip, a tiny helper who only understands Derpish.
+Pip knows these programs:
+{menu}
+
+Reply with exactly two lines and nothing else:
+line 1: the Derpish ask, like: what *folder for* says for *file*
+line 2: the input as one JSON object, its key being the thing the program takes, like: {{"file": "notes.txt"}}
+
+The person asks: {ask}"""
+
+DOWN = """Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.
+First copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.
+Do not add any number Pip did not say.
+
+Pip's thinking (its steps):
+{steps}
+
+Pip said: {said}
+
+The person had asked: {ask}"""
+
+TEACH_P = """Pip, a tiny helper, learns rules as short Derpish step lines. Here is how Pip already sorts files:
+{steps}
+
+Write the new rule the person gives as Derpish step lines in exactly that style: numbered, each line
+"N. *name*: ...", using only the words seen above. Reply with the lines only.
+
+The person says: {ask}"""
+
+
+def chat(endpoint, model, prompt, timeout=240):
+    body = json.dumps({"model": model, "temperature": 0, "max_tokens": 400,
+                       "messages": [{"role": "user", "content": prompt + " /no_think"}]}).encode()
+    req = urllib.request.Request(endpoint.rstrip("/") + "/chat/completions", body, {"Content-Type": "application/json"})
+    t = time.time()
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        got = json.load(r)
+    text = got["choices"][0]["message"]["content"]
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip(), round(time.time() - t, 1)
+
+
+def parse_up(text):
+    lines = [l.strip().strip("`") for l in text.splitlines() if l.strip() and not l.strip().startswith("```")]
+    m = re.search(r"what \*([^*]+)\* says for", lines[0]) if lines else None
+    data = None
+    for l in lines[1:]:
+        try:
+            data = json.loads(l[l.index("{"):l.rindex("}") + 1])
+            break
+        except ValueError:
+            continue
+    return (m.group(1) if m else None), data
+
+
+def word(v):
+    """A value the way Pip says it: yes/no for true/false, a quoted word for text."""
+    if v is True or v is False:
+        return "yes" if v else "no"
+    return '"%s"' % v if isinstance(v, str) else dl.show(v)
+
+
+def steps_values(T, program, scope, inputs):
+    trace = []
+    ans = dl.run(T, program, scope, inputs, trace)
+    return ans, [(n, v) for (p, n, v) in trace if p == program]
+
+
+def sql_for(T, program, scope, table):
+    try:
+        return cc.to_sql(T, program, scope, table)
+    except cc.NoSQL as e:
+        return "-- no SQL yet: %s" % e
+
+
+def run(endpoint, model, replies=None):
+    """`replies`: {id: (text, seconds)} from a box that ran prompts.csv; used instead of calling `endpoint`."""
+    live = bool(endpoint or replies)
+
+    def ask_qwen(key, prompt):
+        if replies is not None:
+            return replies[key]
+        return chat(endpoint, model, prompt)
+
+    T = dl.Language(packs=["food-safety"])
+    scopes = {DOOR, GROOVY, FS, RET + "/intake", RET + "/any leg"}
+    log = {"endpoint": endpoint, "model": model, "cases": []}
+    for i, (ask, prog, scope, want_in, table) in enumerate(CASES, 1):
+        run_scope = scope if T.program(prog, scope) else scope + "/any leg"
+        c = {"ask": ask, "program": prog, "scope": run_scope}
+        up = UP.format(menu=menu(T, scopes), ask=ask)
+        c["up_prompt"] = up
+        if live:
+            c["qwen_up"], c["up_seconds"] = ask_qwen("case%d-up" % i, up)
+            c["qwen_program"], c["qwen_input"] = parse_up(c["qwen_up"])
+            c["picked_right"] = c["qwen_program"] == prog
+            take = T.program(prog, run_scope)["takes"]
+            c["input_right"] = isinstance(c["qwen_input"], dict) and take in c["qwen_input"] and (
+                not isinstance(want_in[take], dict) or all(str(c["qwen_input"][take].get(k)) == str(v)
+                                                           for k, v in want_in[take].items() if k in ("warmth", "days left", "kind", "visit")) if isinstance(c["qwen_input"].get(take), dict) else c["qwen_input"].get(take) == want_in[take])
+        steps = dl.skin(T, "pip", dl.render_steps(T, prog, run_scope, "little"))
+        c["pip_thinks"] = steps
+        if prog == "came by ambulance":
+            ans = unsure.readings(T, prog, [RET + "/intake", RET + "/any leg"], want_in)
+            if not ans["settled"]:
+                ans["differ"] = [{"visit": want_in["visit"]["visit"]}]   # this one visit is where they part
+                for r in ans["readings"]:
+                    r["answer"] = word(r["answer"]).strip('"')
+            said = unsure.say(T, ans, about="visit", skin_name="pip") if not ans["settled"] else None
+            c["readings"] = [(r["scope"], r["answer"]) for r in ans["readings"]]
+            _, c["pip_does"] = steps_values(T, prog, run_scope, want_in)
+            if said is None:
+                said = dl.skin(T, "pip", ["*answer* is %s." % word(ans["readings"][0]["answer"])])[0]
+        else:
+            got, c["pip_does"] = steps_values(T, prog, run_scope, want_in)
+            said = dl.skin(T, "pip", ["*answer* is %s." % word(got)])[0]
+        c["pip_does"] = [(n, word(v)) for n, v in c["pip_does"]]
+        c["pip_says"] = said
+        down = DOWN.format(steps="\n".join(steps), said=said, ask=ask)
+        c["down_prompt"] = down
+        if live:
+            c["qwen_down"], c["down_seconds"] = ask_qwen("case%d-down" % i, down)
+            c["relay_problems"] = unsure.relayed(said, c["qwen_down"])
+        c["python"] = cc.to_python(T, prog, run_scope)
+        c["sql"] = sql_for(T, prog, run_scope, table)
+        log["cases"].append(c)
+    ask, scope = TEACH
+    steps = dl.render_steps(T, "folder for", scope, "little")
+    t = {"ask": ask, "prompt": TEACH_P.format(steps="\n".join(steps), ask=ask)}
+    if live:
+        t["qwen_lines"], t["seconds"] = ask_qwen("teach", t["prompt"])
+        lines = [l.strip() for l in t["qwen_lines"].splitlines() if re.match(r"^\s*\d+\.", l)]
+        rows, asks = unsure.instruct(T, scope, lines, skin_name="pip", takes=("file",))
+        t["pip_reads"] = [tuple(r) for r in rows]
+        t["pip_asks"] = asks
+    log["teach"] = t
+    return log
+
+
+def show(v):
+    return "`%s`" % v if v is not None else "(none)"
+
+
+def write_md(log, path):
+    L = ["# Qwen translates for Pip, in Derpish", "",
+         "Model: `%s` at %s (temperature 0, thinking off). Every prompt and raw reply is in `qwen-pip.json`." % (log["model"], log["endpoint"]),
+         "Pip is not a model: Pip's thoughts are its step rows read in the little voice, and what it does is the interpreter running them.", ""]
+    for i, c in enumerate(log["cases"], 1):
+        L += ["## %d. %s" % (i, c["ask"]), ""]
+        if "qwen_up" in c:
+            L += ["**Qwen asks Pip** (%ss):" % c["up_seconds"], "", "```", c["qwen_up"], "```",
+                  "Right program: %s. Right input: %s." % ("yes" if c["picked_right"] else "no (%s)" % c["qwen_program"],
+                                                         "yes" if c["input_right"] else "no"), ""]
+        L += ["**Pip thinks** (`%s` at `%s`):" % (c["program"], c["scope"]), "", "```"] + c["pip_thinks"] + ["```", "",
+              "**Pip does:** " + "; ".join("*%s* = %s" % (n, v) for n, v in c["pip_does"]), ""]
+        if c.get("readings"):
+            L += ["Two readings: " + "; ".join("%s gives %s" % (s.split("/")[-1], a) for s, a in c["readings"]), ""]
+        L += ["**Pip says:** %s" % c["pip_says"], ""]
+        if "qwen_down" in c:
+            L += ["**Qwen tells the person** (%ss):" % c["down_seconds"], "", "> " + c["qwen_down"].replace("\n", "\n> "), "",
+                  "Relay check: %s" % ("passes (Pip quoted whole, nothing added)" if not c["relay_problems"] else "; ".join(c["relay_problems"])), ""]
+        L += ["**The code the words write**", "", "```python", c["python"].split("\n\n\n")[-2] if "\n\n\n" in c["python"] else c["python"], "```", "",
+              "```sql", c["sql"], "```", ""]
+    t = log["teach"]
+    L += ["## Teaching Pip: %s" % t["ask"], ""]
+    if "qwen_lines" in t:
+        L += ["**Qwen tells Pip** (%ss):" % t["seconds"], "", "```", t["qwen_lines"], "```", "",
+              "**Pip reads %d line(s) as steps:** %s" % (len(t["pip_reads"]), "; ".join("*%s* = %s(%s)" % r for r in t["pip_reads"]) or "none"),
+              "", "**Pip asks back:** " + (" / ".join(t["pip_asks"]) or "nothing"), ""]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(L) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--endpoint")
+    ap.add_argument("--model", default="qwen3-1.7b")
+    ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--replies", help="replies.csv from a box that ran the prompts (id, reply, model, where, box, seconds)")
+    a = ap.parse_args()
+    replies = None
+    if a.replies:
+        with open(a.replies, newline="", encoding="utf-8") as f:
+            rs = list(csv.DictReader(f))
+        replies = {r["id"]: (re.sub(r"<think>.*?</think>", "", r["reply"], flags=re.S).strip(), r.get("seconds", "")) for r in rs}
+        a.model, a.endpoint = rs[0].get("model", a.model), "%s on %s" % (rs[0].get("where", "?"), rs[0].get("box", "?"))
+    log = run(None if a.offline else a.endpoint, a.model, replies)
+    name = "qwen-pip-offline" if a.offline else "qwen-pip"
+    with open(os.path.join(HERE, name + ".json"), "w", encoding="utf-8") as f:
+        json.dump(log, f, indent=1, default=str)
+    write_md(log, os.path.join(HERE, name + ".md"))
+    print("wrote findings/%s.md" % name)
+
+
+if __name__ == "__main__":
+    main()

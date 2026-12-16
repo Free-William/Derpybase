@@ -54,7 +54,11 @@ PACKS = os.path.join(HERE, "packs")
 
 def pack_info(name):
     """A Derpish Context Download: packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
-    row files. It adds terms, settings and programs at its own scope, defined in words the agent already has."""
+    row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
+    (programs, which other steps use by name), and its settings, all at its own scope and all said in Derpish.
+    It never adds a core word: a new core word would need code, and the core stays small (Will, 2026-12-16)."""
+    if os.path.exists(os.path.join(PACKS, name, "words.csv")):
+        raise ValueError("pack %s brings core words; a pack's verbs are programs made of Derpish words" % name)
     return {r["key"]: r["value"] for r in _csv("pack.csv", os.path.join(PACKS, name))}
 
 
@@ -417,11 +421,14 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-TIER_ASKS = {"tiny": {"mid", "fancy"}, "mid": {"fancy"}}   # which tiers of word an agent asks a bigger one about
+# Two tiers (Will, 2026-12-16): Derpish for every agent, High Derpish for the words that make things act on each
+# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a context pack.
+TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
 
 
 def tiers(T):
-    """{word: tier} from rows/tiers.csv; a core word not listed is 'tiny' (every agent may say it)."""
+    """{word: tier} from rows/tiers.csv: the High Derpish words. A core word not listed is plain Derpish, which
+    every agent may say."""
     return {r["word"]: r["tier"] for r in _csv("tiers.csv", T.rows)}
 
 
@@ -482,7 +489,7 @@ def ladder(T):
         u = used(T, n, s)
         steps = sum(len(T.steps.get(k, [])) for k in u["programs"])
         words = {r["word"] for k in u["programs"] for r in T.steps.get(k, [])}
-        bigw = sorted(w for w in words if big.get(w) == "fancy")
+        bigw = sorted(w for w in words if big.get(w) == "high")
         out.append({"program": n, "scope": s, "steps": steps, "inside": len(u["programs"]) - 1, "settings": len(u["ctx"]),
                     "big": bigw, "owners": sorted(e for e in ex if s in know[e]),
                     "score": steps + 3 * (len(u["programs"]) - 1) + len(u["ctx"]) + 4 * len(bigw)})

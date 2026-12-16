@@ -569,14 +569,18 @@ def t19_tiers_and_ladder():
     """Will (2026-12-16): ever harder, more varied challenges in line with each agent's work, special and general;
     and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
     big = lang.tiers(T)
-    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "mid", "fancy"}, "every tier row names a real core word")
-    tiny = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="tiny")
-    ok(sum("Big one" in l for l in tiny) == 2, "a tiny-tier agent asks the big one about 'share out' and 'held when', and says the rest itself")
-    mid = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="mid")
-    ok(sum("Big one" in l for l in mid) == 2, "a mid-tier agent (laptop) also asks only about 'share out' and 'held when'")
-    mid2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="mid")
-    tiny2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="tiny")
-    ok(sum("Big one" in l for l in tiny2) > sum("Big one" in l for l in mid2), "a tiny agent asks about more words than a mid one (reading dates, days between)")
+    ok(all(w in T.words for w in big) and set(big.values()) == {"high"}, "two tiers: every tier row names a real core word, and the only tier written down is High Derpish")
+    plain = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="derpish")
+    asked = [l for l in plain if "Big one" in l]
+    ok(len(asked) == 2 and any("share out" in l for l in asked) and any("held when" in l for l in asked),
+       "an agent that speaks only Derpish asks the big one about 'share out' and 'held when', and says the rest itself")
+    door = lang.render_steps(T, "folder for", "door", "little", tier="derpish")
+    groovy = lang.render_steps(T, "goes to", "music/groovy", "little", tier="derpish")
+    ok(not any("Big one" in l for l in door + groovy), "sorting files and routing a sound need no High Derpish: one thing at a time")
+    mm = lang.render_steps(T, "member months", "healthcare/east calder/eligibility", "little", tier="derpish")
+    ok(any("Big one" in l for l in mm), "member months walks lists and groups, so a Derpish-only agent asks about it")
+    field = {w for w in big if any(t == w for (_sc, t) in T.terms)}
+    ok(not field, "no field's vocabulary is a High Derpish word; fields come in packs (%s)" % sorted(field))
     full = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines")
     ok(not lang.round_trip(T, "stay money by month", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
        "the big tier says the whole rule, share out's rounding included, and still reads back to the same rows")
@@ -591,7 +595,7 @@ def t19_tiers_and_ladder():
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
 def t20_packs_handshake_growth():
     """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
-    a Fancy tier for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
+    High Derpish for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
     at their own scope, checked by every check before an agent may use them; agents swap pack versions before
     talking; and words agents keep asking about are proposed for their own areas."""
     import tempfile
@@ -619,7 +623,24 @@ def t20_packs_handshake_growth():
             lang.log_ask("skye-pocket", "pantry", "business/food pantry", "2026-12-16T01:%02d:00Z" % i, log)
         lang.log_ask("skye-pocket", "share out", "healthcare", "2026-12-16T01:09:00Z", log)
         ok(lang.propose_words(log) == [("skye-pocket", "pantry", "business/food pantry", 3)], "a word asked about three times is proposed for that agent's own area; a one-off isn't")
-    ok(set(lang.tiers(T).values()) <= {"mid", "fancy"} and "share out" in [w for w, t in lang.tiers(T).items() if t == "fancy"], "the Fancy tier holds the hardest words")
+    ok("share out" in [w for w, t in lang.tiers(T).items() if t == "high"], "High Derpish holds the words that make things act on each other")
+    ok(lang.run(P, "cold enough", fs, {"box": {"warmth": 4}}) is True and any(r["word"] == "cold enough" for r in P.steps[("safe to give", fs)]),
+       "a pack carries verbs: 'cold enough' is the pack's own program, and 'safe to give' uses it by name")
+    ok(P.terms[(fs, "fresh")]["means"].startswith("Here, fresh means"), "a pack carries the sense its field gives a word ('fresh': days left, not newly made)")
+    import shutil
+    with tempfile.TemporaryDirectory() as d:
+        fake = os.path.join(lang.PACKS, "_bad-pack-test")
+        try:
+            shutil.copytree(os.path.join(lang.PACKS, "food-safety"), fake)
+            open(os.path.join(fake, "words.csv"), "w").write("word,op,takes,gives,says,example,why\n")
+            try:
+                lang.pack_info("_bad-pack-test")
+                refused = False
+            except ValueError:
+                refused = True
+        finally:
+            shutil.rmtree(fake, ignore_errors=True)
+    ok(refused, "a pack that brings new core words is refused: its verbs must be programs made of Derpish words")
 
 
 def t21_compiles_to_python_and_sql():
@@ -675,6 +696,21 @@ def t21_compiles_to_python_and_sql():
                 {"csv": csv, "os": os})
     ok(read == lang.OPS["rows_of_file"](None, os.path.join(HERE, "rows"), "returns.csv") == rets,
        "'rows of file', the first word from the code-as-layer shapes (P002), reads the same rows written out as Python")
+    P = lang.Language(packs=["food-safety"])
+    fs, boxes = "business/food pantry/food safety", [{"warmth": w, "days left": d} for w in (2, 5, 6, 9) for d in (0, 1, 2, 5)]
+    fn = cc.load_python(P, "safe to give", fs)
+    db.execute('CREATE TABLE boxes ("warmth", "days left")')
+    db.executemany("INSERT INTO boxes VALUES (?, ?)", [[b["warmth"], b["days left"]] for b in boxes])
+    want = [lang.run(P, "safe to give", fs, {"box": b}) for b in boxes]
+    got_sql = [bool(r[0]) for r in db.execute(cc.to_sql(P, "safe to give", fs, "boxes"))]
+    ok([fn(b) for b in boxes] == want == got_sql and any(want) and not all(want),
+       "a pack's program, its own verb 'cold enough' inside, writes out as Python and SQL that give what the rows give (%d boxes)" % len(boxes))
+    hi = lang.tiers(T)
+    sq = cc.templates(T, "sql")
+    base = [w for w in T.words if w not in hi]
+    ok(all(w in cc.templates(T, "python") for w in T.words),
+       "every word, Derpish and High Derpish, writes out as Python; SQL so far: %d of %d Derpish words, %d of %d High" % (
+           sum(w in sq for w in base), len(base), sum(w in sq for w in hi), len(hi)))
     cov = cc.coverage(T)
     py = sum(1 for r in cov if r[2] == "yes" or r[2].startswith("inside"))
     ok(py == len(cov), "every program can be written out as Python (%d of %d; SQL so far %d)" % (py, len(cov), sum(r[3] == "yes" for r in cov)))

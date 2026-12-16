@@ -620,7 +620,11 @@ def pair_payload(keys, relay, box_name, app):
     return app.rstrip("/") + "/#pair=" + b64u(json.dumps(p, separators=(",", ":")).encode())
 
 
-def pair(state, courier, relay, app, box_name, confirm=input, wait_s=None, out=print, page=True):
+def say(*a):
+    print(*a, flush=True)          # the pair link must reach a pipe at once (a parent may be waiting for it)
+
+
+def pair(state, courier, relay, app, box_name, confirm=input, wait_s=None, out=say, page=True):
     secret = secrets.token_bytes(32)
     keys = Keys(secret)
     link = pair_payload(keys, relay, box_name, app)

@@ -20,7 +20,7 @@ const shots = shotsArg > 0 ? path.resolve(process.argv[shotsArg + 1]) : null;
 if (shots) mkdirSync(shots, { recursive: true });
 
 const tmp = mkdtempSync(path.join(tmpdir(), 'pocket-e2e-'));
-const env = { ...process.env, DERPY_HOME: path.join(tmp, 'home'), DERPY_WORK: path.join(tmp, 'work'), DERPY_POCKET: path.join(tmp, 'pocket'), NO_PROXY: '127.0.0.1,localhost' };
+const env = { ...process.env, DERPY_HOME: path.join(tmp, 'home'), DERPY_WORK: path.join(tmp, 'work'), DERPY_POCKET: path.join(tmp, 'pocket'), NO_PROXY: '127.0.0.1,localhost', PYTHONUNBUFFERED: '1' };
 mkdirSync(env.DERPY_HOME, { recursive: true }); mkdirSync(path.join(env.DERPY_WORK, 'drop-files-here'), { recursive: true });
 const kids = [];
 function bg(cmd, args, opts = {}) { const p = spawn(cmd, args, { env, stdio: ['pipe', 'pipe', 'pipe'], ...opts }); kids.push(p); return p; }

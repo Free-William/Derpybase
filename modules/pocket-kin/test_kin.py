@@ -106,9 +106,9 @@ class Ladder(unittest.TestCase):
         self.assertEqual(rungs, set(range(1, 11)))
         items = kin.rungs("rivet-pocket")
         self.assertTrue(any("Big one, what is" in i["want"] for i in items if i["rung"] == 6))  # hands off untaught lines
-        big = {r["word"] for r in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "tiers.csv")) if r["tier"] == "big"}
+        big = {r["word"] for r in kin.rows(os.path.join(kin.MODULES, "derpish", "rows", "tiers.csv")) if r["tier"] in ("mid", "big")}
         asked = {w for i in items if i["rung"] == 7 for w in re.findall(r"what is \*([^*]+)\*", i["want"])}
-        self.assertLessEqual(asked, big)  # explained first: a tiny one still asks only about Derpish's big words
+        self.assertLessEqual(asked, big)  # explained first: a tiny one still asks only about Derpish's mid and big words
 
     def test_a_chatty_answer_misses_the_rung(self):
         it = next(i for i in kin.rungs("rivet-pocket") if i["rung"] == 4)

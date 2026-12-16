@@ -129,7 +129,7 @@ Will (2026-12-16) asked for increasingly complex and varied challenges in line w
 | 9 | chain two of its programs on given inputs | box agents |
 | 10 | full Derpish: tiny tiers hand off, box and big answer exactly | box agents |
 
-**How hard each rung gets.** Programs in rungs 4, 6 and 7 are spread across Derpish's complexity levels (`derpish/views/ladder.csv`, 1 to 5), easiest first. A member on a tiny word tier asks the big one about Derpish's six big words, even after an explanation. Which members are tiny is set in [tiers.csv](rows/tiers.csv): web, phone and laptop are tiny; box and big get the full words.
+**How hard each rung gets.** Programs in rungs 4, 6 and 7 are spread across Derpish's complexity levels (`derpish/views/ladder.csv`, 1 to 5), easiest first. A member on a tiny word tier asks the big one about Derpish's six big words, even after an explanation. Which members are tiny is set in [tiers.csv](rows/tiers.csv): web and phone are tiny (they ask about Derpish's mid and big words); laptop is mid (it asks only about the big ones: share out, held when); box and big get the full words.
 
 **Scoring.** `kin.py climb` grades every item exactly and reports how high each member climbs: the last rung of an unbroken run at 80% or better.
 - A rung with nothing in it for that member is skipped and listed as a gap, not counted as a failure.
@@ -157,23 +157,9 @@ Will (2026-12-16) asked for task collections built from how people really use LL
 
 The tasks run through the same checks as the probes. Anything whose little form is outside a member's Derpish must be handed off (D1).
 
-**What fits today.** `kin.py fit` writes [views/task-fit.csv](views/task-fit.csv) and [views/gap-words.csv](views/gap-words.csv). Of each member's assigned tasks, these are inside its Derpish today:
+**What fits today.** `kin.py fit` writes [views/task-fit.csv](views/task-fit.csv) and [views/gap-words.csv](views/gap-words.csv). On the first pass, only 15 of the 30 assigned tasks were inside their member's Derpish (Ember 1 of 5, Patch 1 of 4). The words that kept the rest out went to the Derpish thread, which added them to the core (me, my, am, hi, hard, fix, ideas) and to the homes' expansions (meeting, beans and onion for Hearth; Spanish and carrot for Mend; story, song, calm, study, scared and dark for Kite and the Green).
 
-| member | assigned tasks inside its Derpish |
-|---|---|
-| Wick | 5 of 6 |
-| Rivet | 3 of 4 |
-| Bramble | 2 of 3 |
-| Skye | 2 of 5 |
-| Ember | 1 of 5 |
-| Patch | 1 of 4 |
-| Chorus | 1 of 3 |
-
-The gap words are what Derpish should grow next, each listed with the expansion that needs it:
-- **Everyday words for the core:** me, my, am, hi, hard, fix, ideas.
-- **Hearth:** meeting, beans, onion.
-- **Mend:** Spanish, carrot.
-- **Kite and the Green:** story, scared, dark, song, calm, study.
+Now 29 of 30 are inside. The one left is Skye's pantry fundraiser, because "pantry" belongs to Hearth. That gap is fair: Skye can ask.
 
 Words being inside doesn't mean the knowledge is: "when did the first person walk on the moon" needs facts no slice holds. The ladder and the box runs test that part.
 

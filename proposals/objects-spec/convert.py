@@ -4,7 +4,8 @@ Reads the hand-written head of rows/objects.csv (kinds, relationship kinds, spin
 whose recipe says mode=convert through its spin-off read backwards, turns holders.csv into on rows to kinds
 (collapsing a behaviour listed on every child of an abstract kind into one row on that kind), checks that every
 spin-off read forwards gives back exactly the file it came from, and writes rows/objects.csv grouped by object.
-The converted files are then deleted by hand (git rm). Kept here as the record of how the objects were made.
+The converted files are then deleted by hand (git rm). Kept here as the record of how the objects were made: it ran
+once at c1c4248. Level two later dropped the kinds' holder tokens and objects_lib.holder_tokens, so it no longer reruns.
 
     python proposals/objects-spec/convert.py          (from the repository root)
 """

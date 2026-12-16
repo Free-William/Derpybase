@@ -117,16 +117,26 @@
   function habits() { return store.get('suite.used') || {}; }
   function score(a, c) {
     var why = [['weight in actions.csv', +a.weight || 0]];
-    (R.likely || []).forEach(function (l) { if (l.action === a.id && l.signal.split('&').every(function (w) { return test(w, c); })) why.push([l.why + ' (likely.csv: ' + l.signal + ')', +l.boost]); });
+    likelyOf(a).forEach(function (l) { if (l.signal.split('&').every(function (w) { return test(w, c); })) why.push([l.why + ' (likely.csv: ' + l.signal + ')', +l.boost]); });
     var u = habits()[a.id] || 0; if (u) why.push(['you picked it ' + u + ' time' + (u > 1 ? 's' : '') + ' before', Math.min(rule('menu_learn_cap', 30), u * rule('menu_learn', 6))]);
     return { total: why.reduce(function (s, x) { return s + x[1]; }, 0), why: why };
   }
-  /* One universal list (Will, 2026-12-16): behaviors.csv holds every behavior once; holders.csv says which shapes and
-     which data carry it. An object's list is its shape's behaviors plus the behaviors of every data element inside it,
-     in the current mode. Right-click, click, hover and the / palette are all views of that same list: the only choice
-     a surface makes is how much to show big, show, fold under "…", or grey out with the reason. */
-  var DIRECT = {}; (R.direct || []).forEach(function (x) { DIRECT[x.behavior] = 1; });
-  var HOLD = {}; (R.holders || []).forEach(function (x) { (HOLD[x.behavior] = HOLD[x.behavior] || []).push(x.holder); });
+  /* One universal list (Will, 2026-12-16), read from the objects (level two): a click lands on objects (the surface
+     clicked, the data elements in it, the functions drawn on it, the folders and sets they sit in); each object has
+     the behaviours of its kind and of every kind above it (isa). No holder table: the kind is the holder. Right-click,
+     click, hover and the / palette are all views of that same list. */
+  var O = window.SUITE_OBJ, BEH = O.of('behavior').map(function (b) { return O.rec(b); });
+  function likelyOf(a) { return O.X.contents(a.e).filter(function (l) { return l.indexOf('likely:') === 0; }).map(function (l) { return O.rec(l); }); }
+  function kindOfData(f) { var t = window.SUITE_SEM && SUITE_SEM.typeOf(f); return t && O.X.by['kind:' + t] ? 'kind:' + t : 'kind:field'; }
+  function targets(on, c, data) {   /* [kind, context] for every object this click is about */
+    var t = [], with_ = function (k, x) { t.push([k, Object.assign({}, c, x)]); };
+    if (O.surface[on]) with_(O.surface[on], { _on: on });
+    (c.only || data).forEach(function (f) { with_(kindOfData(f), { field: f, _on: on }); });
+    if (on === 'canvas' || on === 'mark') liveFns().forEach(function (o) { with_(O.X.by['kind:' + o.t] ? 'kind:' + o.t : 'kind:fn', { fn: o }); });
+    if (window.SUITE_SEM) SUITE_SEM.setsOn(on, c).forEach(function (s) { with_('kind:setmark', { set: s }); });
+    data.map(function (f) { return cust().folders[f]; }).filter(function (g, i, a) { return g && a.indexOf(g) === i; }).forEach(function (g) { with_('kind:folder', { group: g }); });
+    return t;
+  }
   function dataOf(on, c) {
     if (c.data) return c.data;
     if (on === 'mark') return [c.info.filt && c.info.filt[0], c.info.m].filter(function (f, i, a) { return f && S.fieldOf(st.ds, f) && a.indexOf(f) === i; });
@@ -137,31 +147,24 @@
   function liveFns() { return ovGet(); }
   var FNAME = { smooth: 'moving average', cluster: 'clusters', trend: 'trend line', avg: 'average line', med: 'median line', band: 'shaded middle half', labels: 'value labels' };
   function groupFields(g) { var C = cust(); return S.fieldsOf(st.ds).filter(function (f) { return C.folders[f.field] === g; }).map(function (f) { return f.field; }); }
-    function needsSay(w) { var n = (R.needs || []).filter(function (x) { return x.test === w; })[0]; return n ? n.says : 'not here'; }
+  function needsSay(w) { return O.X.one('test:' + w, 'says') || 'not here'; }
   function items(on, c, withGrey) {
-    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {};
-    R.behaviors.forEach(function (a, order) {
-      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && DIRECT[a.id]))) return;   /* rows/direct.csv: a few Edit options are one step from Use */
-      var hs = HOLD[a.id] || [], cands = [];
-      if (hs.indexOf('shape:' + on) >= 0) cands.push(Object.assign({}, c, { _on: on }));
-      if (hs.indexOf('data') >= 0) (c.only || data).forEach(function (f) { cands.push(Object.assign({}, c, { field: f, _on: on })); });
-      /* a function drawing on the view brings its own variables (Will, 2026-12-16): one candidate per live function */
-      if (on === 'canvas' || on === 'mark') liveFns().forEach(function (o) { if (hs.indexOf('fn:' + o.t) >= 0 || hs.indexOf('fn:*') >= 0) cands.push(Object.assign({}, c, { fn: o })); });
-      /* things grouped together carry the group's behaviors: every folder a data element sits in */
-      if (window.SUITE_SEM) SUITE_SEM.cands(hs, on, c, data).forEach(function (x) { cands.push(x); });   /* calcs, sets, bins, groups; sets on a mark (semantic.js) */
-      if (hs.indexOf('group') >= 0) { var gs = []; data.forEach(function (f) { var g = cust().folders[f]; if (g && gs.indexOf(g) < 0) gs.push(g); }); gs.forEach(function (g) { cands.push(Object.assign({}, c, { group: g })); }); }
+    var out = [], grey = [], mode = st.mode || 'use', data = dataOf(on, c), seen = {}, objs = targets(on, c, data);
+    BEH.forEach(function (a, order) {
+      if (!(a.mode === mode || a.mode === 'both' || (mode === 'use' && a.direct_why))) return;   /* a direct_why row: an Edit option one step from Use */
+      var cands = objs.filter(function (o) { return O.has(o[0], a.e); }).map(function (o) { return o[1]; });
       cands.forEach(function (cc) {
-        cc.bid = a.id; var failed = a.when.split('&').filter(function (w) { return !test(w, cc); });
-        var sc = score(a, cc), base = { group: a.group, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
+        cc.bid = a.id; var failed = (a.when || '').split('&').filter(function (w) { return !test(w, cc); });
+        var sc = score(a, cc), base = { group: a.listed_under, about: a.about, id: a.id, order: order, score: sc.total, why: sc.why, derpish: a.derpish, c: cc };
         if (failed.length) { var gl = fill(a.label, cc).replace(/\{\w+\}/g, '…'); if (!seen[gl]) { seen[gl] = 1; grey.push(Object.assign(base, { label: gl, grey: needsSay(failed[0]) })); } return; }
         if (a.do === 'puton') { slotsFor(cc.field).filter(function (s) { return !onSlot(s.slot, cc.field); }).forEach(function (s) { var l = a.label.replace('{f}', fieldLabel(cc.field)).replace('{slot}', s.slot); if (seen[l]) return; seen[l] = 1; out.push(Object.assign({}, base, { label: l, run: function () { DO.puton(cc, s.slot); } })); }); return; }
         var l = fill(a.label, cc); if (seen[l]) return; seen[l] = 1;
-        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && DIRECT[a.id] && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
+        out.push(Object.assign(base, { label: l, run: function () { if (a.mode === 'edit' && a.direct_why && st.mode !== 'edit') A.tempEdit(function () { DO[a.do](cc); }); else DO[a.do](cc); } }));   /* chosen from Use: switch to Edit by itself */
       });
     });
     /* OS: a multi-selection is an object too: its list is its own behaviors plus its primary member's, minus the ones the set versions replace (rows/selection.csv) */
     if (on === 'selection' && c.primary && !c.inner) {
-      var drop = {}, have = {}; (R.selection || []).forEach(function (x) { drop[x.member] = 1; }); out.forEach(function (i) { have[i.id] = 1; });
+      var drop = {}, have = {}; BEH.forEach(function (b) { if (b.selection_why) drop[b.id] = 1; }); out.forEach(function (i) { have[i.id] = 1; });
       var pin = items(c.primary.on, Object.assign({}, c.primary.c, { inner: 1 }), true);
       pin.forEach(function (i) { if (!drop[i.id] && !have[i.id]) out.push(i); }); (pin.grey || []).forEach(function (i) { if (!drop[i.id]) grey.push(i); });
     }
@@ -572,7 +575,7 @@
     lnkhow: function (c) { var cc = card(fieldLabel(c.link.a) + ' → ' + fieldLabel(c.link.b), 'How the suite knows'); h('p', null, c.link.how.charAt(0).toUpperCase() + c.link.how.slice(1) + '. ' + c.link.n + ' values of ' + fieldLabel(c.link.b).toLowerCase() + ' sit inside ' + fieldLabel(c.link.a).toLowerCase() + '.', cc); next(cc, [['Show it as a flow', function () { DO.lnkflow(c); }]]); },
     lnkdrill: function (c) { var m = (S.fieldsOf(st.ds).filter(function (f) { return f.kind === 'measure'; })[0] || {}).field; A.setViz('bar', { x: c.link.a, y: m }, true); A.toast('Click a bar, then Break it down: the next level is ' + fieldLabel(c.link.b)); },
     fnvar: function (c) {   /* turn a function's variable: the same function, drawn again with the new value */
-      var d = /\{k([+-]\d)\}/.exec(R.behaviors.filter(function (b) { return b.id === c.bid; })[0].label);
+      var d = /\{k([+-]\d)\}/.exec(O.X.one('behavior:' + c.bid, 'label'));
       var k = c.fn.k + +d[1]; if (c.fn.t === 'smooth') DO.movavg({ k: k }); if (c.fn.t === 'cluster') DO.cluster({ k: k });
     },
     fnoff: function (c) { A.push(); ovSet(ovGet().filter(function (o) { return o.t !== c.fn.t; })); A.toast('Took off the ' + (FNAME[c.fn.t] || c.fn.t)); },

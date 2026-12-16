@@ -543,15 +543,10 @@
       .replace('{r}', rel ? title(rel.left) + ' ↔ ' + title(rel.right) : '').replace('{other}', rel ? title(rel.left === dsId() ? rel.right : rel.left) : '');
   }
   function title(d) { return (S.byId('datasets', d) || { title: d }).title; }
-  /* extra candidates for the one list: data elements that are derived objects (data:calc, data:set, data:bin, data:group)
-     and, on a mark, one candidate per set built on the mark's field (sem:setmark) */
-  function cands(hs, on, c, data) {
-    var out = [];
-    data.forEach(function (f) { var t = typeOf(f); if (t && hs.indexOf('data:' + t) >= 0) out.push(Object.assign({}, c, { field: f })); });
-    if (hs.indexOf('sem:setmark') >= 0 && on === 'mark' && c.info && c.info.filt) {
-      var L = LAST[dsId()]; (L ? L.X.nodes : []).forEach(function (n) { if (n.type === 'set' && n.row.field === c.info.filt[0] && !n.row.combine && n.members) out.push(Object.assign({}, c, { set: n.id })); });
-    }
-    return out;
+  /* on a mark, the sets built on the mark's field: each is an object the mark sits in or out of (kind:setmark) */
+  function setsOn(on, c) {
+    if (on !== 'mark' || !c.info || !c.info.filt) return [];
+    var L = LAST[dsId()]; return (L ? L.X.nodes : []).filter(function (n) { return n.type === 'set' && n.row.field === c.info.filt[0] && !n.row.combine && n.members; }).map(function (n) { return n.id; });
   }
 
   /* ---- small form pieces for the cards (the cards themselves come from actions.js) ---- */
@@ -1046,7 +1041,7 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, cands: cands, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

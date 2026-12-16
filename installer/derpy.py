@@ -38,6 +38,7 @@
   derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
+  derpy update --auto on|off let it update itself from GitHub every six hours (asked at install; default off)
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
 
 Everything runs as a visible pipeline: each step says what it read, what it wrote and its check.
@@ -903,6 +904,28 @@ def doctor_checks(probe_ai=True):
 # --------------------------------------------------------------------------------------------- Home server
 
 HOME_PAGE = HERE / "home" / "index.html"
+DOOR_STATE = HOME / "door"          # the little door's host folder: keys, switches, ledgers; never mounted into a sandbox
+
+
+def door_mod():
+    sys.path.insert(0, str(REPO / "modules" / "door"))
+    import door
+    return door
+
+
+def door_state():
+    """What the door's Work / Watch / Play page reads: the offer, recent events (paths only from this PC's own
+    receipts, for its owner) and the passes. Reading grants nothing."""
+    door = door_mod()
+    d = door.Door(DOOR_STATE)
+    if not (DOOR_STATE / "install.csv").exists():
+        return {"installed": False, "offer": None, "events": [], "passes": [], "items": {}}
+    items = {}
+    for r in d._csv("receipts.csv"):
+        if r["kind"] == "do":
+            items["%s:%s" % (r["pass"], r["n"])] = [r["src"], r["dst"], r["verb"]]
+    return {"installed": True, "offer": d.offer(), "events": d.events()[-300:], "passes": d._csv("passes.csv"),
+            "items": items}
 STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
 color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
@@ -1009,6 +1032,9 @@ class Home(http.server.BaseHTTPRequestHandler):
                               {"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-modals allow-downloads; "
                                                           "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                                           "img-src data:; form-action 'none'"})
+        if u.path in ("/door", "/door/"):
+            page = door_mod().build_page(None, None, live=True).replace("__DERPY_TOKEN__", self.token)
+            return self._send(200, page, "text/html; charset=utf-8", cookie)
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -1188,6 +1214,14 @@ def post(path, raw, headers):
             steps.append(("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on",
                                                 row["app"]], str(HOME)))
         return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
+    if path == "/api/door":
+        return door_state()
+    if path == "/api/door/stop":
+        # The owner's Stop, from Home: Home runs as the owner, outside every agent's sandbox.
+        if not (DOOR_STATE / "install.csv").exists():
+            raise ValueError("the little door isn't installed on this PC")
+        door_mod().Door(DOOR_STATE).stop(bool(body.get("on")), by="owner-home")
+        return door_state()
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
@@ -1559,22 +1593,33 @@ def agents_setup(install=None, schedule_it=None):
     found = [r["app"] for r in link.runners() if link.find_runner(r)]
     off = set(cfg.get("wake_off") or [])
     live = {r["app"] for r in link.runners()}                # a retired runner (its maker stopped it) drops out
-    cfg["wake_apps"] = sorted(((set(cfg.get("wake_apps") or []) | set(found)) - off) & live)
+    # The installer asks once whether the timer may wake agents (default no) and writes wake_by_timer. A copy
+    # installed before that question has no key and keeps waking as it did.
+    may_wake = cfg.get("wake_by_timer") is not False
+    cfg["wake_apps"] = sorted(((set(cfg.get("wake_apps") or []) | set(found)) - off) & live) if may_wake else []
     save_config(cfg)
     on = [a for a in cfg["wake_apps"] if a in found]
     if on:
         ok("the five-minute check wakes %s when there's news for them (derpy agents --wake off stops one)"
            % ", ".join(on))
+    elif not may_wake:
+        note("the timer wakes no agent: you said no at install (derpy agents --wake on switches it on)")
     else:
         note("no agent command line here yet, so nothing wakes by timer")
-    schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs()) if schedule_it is None else schedule_it
+    # Nothing for the check to do (no updates, no waking, no linked computers): no timer at all.
+    idle = cfg.get("auto_update") is False and not may_wake and not cfg.get("link_path")
+    if schedule_it is None:
+        schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs() or idle)
     want = " ".join(link._task_command(HOME))         # a task that runs another copy is rewritten, so a stale one heals
     if schedule_it and (not cfg.get("tick_scheduled") or cfg.get("tick_command") != want):
         try:
             link.schedule(HOME)
             cfg["tick_scheduled"], cfg["tick_command"] = True, want
             save_config(cfg)
-            ok("a check runs every five minutes: it keeps DERPYBase up to date and wakes the agents")
+            does = [w for w, yes in (("keeps DERPYBase up to date", cfg.get("auto_update") is not False),
+                                     ("wakes the agents you allowed", bool(on)),
+                                     ("links your computers", bool(cfg.get("link_path")))) if yes]
+            ok("a check runs every five minutes: it %s" % (" and ".join(does) or "has nothing to do yet"))
         except (RuntimeError, OSError) as e:
             note("couldn't schedule the five-minute check (%s)" % e)
     say("  each agent names itself on the link with exactly:")
@@ -1584,6 +1629,43 @@ def agents_setup(install=None, schedule_it=None):
     if waiting:
         note("one thing left for a person: sign in to %s, once each. Derpy Home has a button for each."
              % ", ".join(waiting))
+    return 0
+
+
+def ensure_timer(cfg):
+    """After a person turns updates or waking on (or both off), keep the five-minute check in step: schedule it
+    when there's something for it to do, take it away when there's nothing."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    busy = cfg.get("auto_update") is not False or cfg.get("wake_by_timer") is not False or cfg.get("link_path")
+    if os.environ.get("DERPY_NO_SCHEDULE") or _no_installs():
+        save_config(cfg)                                 # tests, CI and DERPY_NO_SCHEDULE never touch the host's timer
+        return
+    try:
+        if busy and not cfg.get("tick_scheduled"):
+            link.schedule(HOME)
+            cfg["tick_scheduled"], cfg["tick_command"] = True, " ".join(link._task_command(HOME))
+            ok("a check now runs every five minutes")
+        elif not busy and cfg.get("tick_scheduled"):
+            link.unschedule()
+            cfg["tick_scheduled"] = False
+            ok("the five-minute check is gone: nothing runs on its own")
+    except (RuntimeError, OSError) as e:
+        note("couldn't change the five-minute check (%s)" % e)
+    save_config(cfg)
+
+
+def auto_update_cli(argv):
+    """derpy update --auto on|off: the person's answer to the install question, changed later."""
+    what = argv[0] if argv else "status"
+    cfg = load_config()
+    if what in ("on", "off"):
+        if under_an_agent():
+            raise SystemExit("updating by itself is a person's yes: run derpy update --auto %s in your own terminal" % what)
+        cfg["auto_update"] = what == "on"
+        save_config(cfg)
+        ensure_timer(cfg)
+    say("  updates by itself: %s" % ("on" if cfg.get("auto_update") is not False else "off"))
     return 0
 
 
@@ -1861,12 +1943,17 @@ def agents_cli(argv):
                 pick = paused if paused is not None else [r["app"] for r in link.runners() if link.find_runner(r)]
             cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | set(pick))
             cfg["wake_off"] = [a for a in (cfg.get("wake_off") or []) if a not in pick]
+            cfg["wake_by_timer"] = True                      # the person's yes, after a no at install
         elif what == "off":
             if not argv[2:]:
                 cfg["wake_paused"] = sorted(a for a in (cfg.get("wake_apps") or []) if a not in (cfg.get("wake_off") or []))
             cfg["wake_apps"] = [a for a in (cfg.get("wake_apps") or []) if a not in pick]
             cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | set(pick))   # setup won't turn it back on
+        if what == "off" and not cfg.get("wake_apps"):
+            cfg["wake_by_timer"] = False                     # every helper off: the timer may go if nothing else needs it
         save_config(cfg)
+        if what in ("on", "off"):
+            ensure_timer(cfg)
         for r in link.runners():
             exe = link.find_runner(r)
             say("  %-12s %-4s %s" % (r["app"], "on" if r["app"] in (cfg.get("wake_apps") or []) else "off",
@@ -2327,6 +2414,8 @@ def main(argv=None):
                 worst = max(worst, 0 if c["name"] in optional else 1)
         return worst
     if cmd == "update":
+        if argv and argv[0] == "--auto":
+            return auto_update_cli(argv[1:])
         if under_an_agent() and "--here" not in argv:
             return request_update()
         return update()

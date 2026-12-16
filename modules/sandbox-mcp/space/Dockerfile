@@ -9,7 +9,7 @@ WORKDIR /home/user/app
 COPY --chown=1000:1000 kernel/derpybase_mini.py kernel/
 COPY --chown=1000:1000 kernel/examples/ kernel/examples/
 COPY --chown=1000:1000 modules/sandbox-mcp/ modules/sandbox-mcp/
-COPY --chown=1000:1000 semantic-layer/ux/studio.html semantic-layer/ux/studio.html
+COPY --chown=1000:1000 semantic-layer/ux/studio.html semantic-layer/ux/pipeline.html semantic-layer/ux/explain.html semantic-layer/ux/architecture.html semantic-layer/ux/tall_table.html semantic-layer/ux/
 USER 1000
 ENV HOME=/home/user LLAMA_CACHE=/home/user/.cache/llama
 EXPOSE 7860

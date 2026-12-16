@@ -55,25 +55,30 @@
   }
 
   /* run: stream every chunk, keep the passing rows' picked cells only */
-  function run(file, P, pick, filters) {
+  function run(file, P, pick, filters, countOnly) {
     var idx = pick.map(function (c) { return P.head.indexOf(c); }), fi = filters.map(function (f) { return Object.assign({ i: P.head.indexOf(f.c) }, f); });
-    var kept = [], seen = 0, header = true, bad = 0, max = +rule('own_rows_max', 100000);
+    var kept = [], matched = 0, seen = 0, header = true, bad = 0, max = +rule('own_rows_max', 100000);
     var rd = reader(P.delim, function (row) {
       if (header) { header = false; return; }
       seen++; if (row.length !== P.head.length) { bad++; return; }
       if (!fi.every(function (f) { return test(f, row[f.i]); })) return;
-      if (kept.length < max) kept.push(idx.map(function (i) { return row[i]; }));
+      matched++;
+      if (!countOnly && kept.length < max) kept.push(idx.map(function (i) { return row[i]; }));
     });
     var dec = new TextDecoder(), rdr = file.stream().getReader();
     function step() { return rdr.read().then(function (x) { if (x.done) { rd.push(dec.decode()); rd.done(); return; } rd.push(dec.decode(x.value, { stream: true })); return step(); }); }
-    return step().then(function () { return { grid: [pick].concat(kept), seen: seen, kept: kept.length, bad: bad, cut: Math.max(0, kept.length - max) }; });
+    return step().then(function () { return { grid: [pick].concat(kept), seen: seen, kept: Math.min(matched, max), bad: bad, cut: Math.max(0, matched - max) }; });
   }
 
   DO.qfile = function () {
-    var cc = AC.card('Query a file before it loads', 'Pick a .csv or .tsv file. Only its first ' + Math.round(+rule('qfile_peek', 65536) / 1024) + ' KB are read, to learn the columns; nothing loads until you press Run, and then only the rows that pass your query filters and the columns you pick come in.');
+    var cc = AC.card('Query a file before it loads', 'Pick a .csv or .tsv file. First we read ' + Math.round(+rule('qfile_peek', 65536) / 1024) + ' KB to learn the columns. Check impact scans the file without loading it. Run reads it again and loads the selected columns from matching rows.');
     var inp = h('input', 'qfin', null, cc); inp.type = 'file'; inp.accept = '.csv,.tsv,.txt,text/csv'; inp.setAttribute('aria-label', 'A file to query');
     var host = h('div', 'qfhost', null, cc);
-    inp.onchange = function () { var f = inp.files && inp.files[0]; if (f) open(f, host); };
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      host.innerHTML = '';
+      if (f) open(f, h('div', null, null, host));
+    };
     setTimeout(function () { inp.focus(); }, 30);
   };
   function open(file, host) {
@@ -91,19 +96,40 @@
         var x = h('button', 'fx', '✕', r); x.setAttribute('aria-label', 'Take this filter away'); var it = { c: c, o: o, v: v }; F.push(it); x.onclick = function () { F.splice(F.indexOf(it), 1); r.remove(); };
       }
       var af = h('button', 'dchip qfadd', '+ Add a query filter', s2); af.onclick = addF;
-      var s4 = h('section', 'fsec qrun', null, host), go = h('button', 'dchip on qfrun', 'Run: load only what passes', s4), out = h('p', 'hint qfout', '', s4);
-      go.onclick = function () {
+      var s4 = h('section', 'fsec qrun', null, host), check = h('button', 'dchip qfcheck', 'Check impact', s4), go = h('button', 'dchip on qfrun', 'Run: load only what passes', s4), out = h('p', 'hint qfout', '', s4);
+      out.setAttribute('role', 'status');
+      var revision = 0;
+      function invalidate() { revision++; out.textContent = ''; }
+      list.addEventListener('change', invalidate);
+      s2.addEventListener('input', invalidate);
+      s2.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') invalidate(); });
+      check.onclick = function () { execute(true); };
+      go.onclick = function () { execute(false); };
+      function execute(preview) {
+        var start = revision;
         var pick = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); if (!pick.length) { out.textContent = 'Pick at least one result object.'; return; }
         var fl = F.filter(function (f) { return f.v.value !== ''; }).map(function (f) { return { c: f.c.value, op: f.o.value, v: f.v.value }; });
-        out.textContent = 'Reading ' + file.name + ' in pieces…'; go.disabled = true;
-        run(file, P, pick, fl).then(function (res) {
-          go.disabled = false;
+        out.textContent = 'Reading ' + file.name + ' in pieces…'; check.disabled = go.disabled = true;
+        run(file, P, pick, fl, preview).then(function (res) {
+          check.disabled = go.disabled = false;
+          if (!out.isConnected || start !== revision) {
+            out.textContent = 'Query changed. Run or check again.';
+            return;
+          }
+          if (preview) {
+            out.textContent = 'Preview only · ' + res.seen.toLocaleString() + ' → ' + res.kept.toLocaleString() + ' rows · ' +
+              P.head.length + ' → ' + pick.length + ' columns.' +
+              (res.bad ? ' Wrong cell count in ' + res.bad.toLocaleString() + ' rows.' : '') +
+              (res.cut ? ' Row limit excludes ' + res.cut.toLocaleString() + ' more matches.' : '');
+            return;
+          }
           if (!res.kept) { out.textContent = 'No rows pass: ' + res.seen.toLocaleString() + ' rows read, none kept. Nothing was loaded.'; return; }
           var title = file.name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() + ' (query)', t = SUITE_OWN.build(res.grid, title), id = SUITE_OWN.register(t); SUITE_OWN.keep();
           var msg = 'Loaded ' + res.kept.toLocaleString() + ' of ' + res.seen.toLocaleString() + ' rows and ' + pick.length + ' of ' + P.head.length + ' columns; the other ' + (res.seen - res.kept).toLocaleString() + ' rows and ' + (P.head.length - pick.length) + ' columns never entered the suite' + (res.bad ? ' (' + res.bad + ' rows with the wrong number of cells skipped)' : '') + '.';
           S.byId('datasets', id).qfile = { file: file.name, seen: res.seen, kept: res.kept, cols: pick.length, of: P.head.length, filters: fl };
+          if (res.cut) msg += ' Row limit excludes ' + res.cut.toLocaleString() + ' more matches.';
           A.pickDataset(id); A.toast(msg);
-        }, function (e) { go.disabled = false; out.textContent = 'Could not read ' + file.name + ': ' + e.message; });
+        }, function (e) { check.disabled = go.disabled = false; out.textContent = 'Could not read ' + file.name + ': ' + e.message; });
       };
     }, function (e) { host.innerHTML = ''; h('p', 'hint', 'Could not use ' + file.name + ': ' + e.message, host); });
   }

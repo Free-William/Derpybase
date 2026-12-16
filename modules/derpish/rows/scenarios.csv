@@ -1,0 +1,3 @@
+scenario,scope,kind,start,goal,cost,says,source
+saturday at the pantry,business/food pantry,business,money=@start money|helpers=@start helpers|hours=@start hours|boxes=@start boxes,every family served,money spent,"Serve every family waiting on Saturday, spending as little money as we can.",invented for the scenarios test
+measure the rain,games/rain jars,game,big=0|small=0,rain measured,,"Get exactly the rain wanted into the big jar, in as few moves as we can.","the classic two-jar puzzle, retold"

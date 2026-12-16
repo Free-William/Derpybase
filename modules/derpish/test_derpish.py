@@ -1,0 +1,633 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Tests for Derpish, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
+files (against the Studio store builder), and money for stays that run over more than one month (R-ALLOC-DAY).
+
+  python modules/derpish/test_derpish.py
+"""
+import collections
+import copy
+import csv
+import datetime as dt
+import glob
+import io
+import os
+import re
+import sqlite3
+import sys
+import contextlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, "kernel"))
+import derpish as lang  # noqa: E402
+
+D = dt.date
+INPUTS = os.path.join(REPO, "data", "stage-a", "inputs")
+RESULTS = []
+
+
+def ok(cond, what):
+    RESULTS.append((bool(cond), what))
+    print("%s %s" % ("ok  " if cond else "FAIL", what))
+
+
+def rows(name):
+    with open(os.path.join(INPUTS, name), newline="") as f:
+        return list(csv.DictReader(f))
+
+
+T = lang.Language()
+
+
+# ---------------------------------------------------------------------------------------------------- 1 the rows' own checks
+def t1_checks():
+    for cid, good, bad in lang.check(T):
+        ok(good, "check %s %s" % (cid, "" if good else bad[:3]))
+
+
+# ---------------------------------------------------------------------------------------------------- 2 calendar levels vs the kernel
+def t2_calendar_matches_kernel():
+    import semantic_layer as sl
+    con = sqlite3.connect(":memory:")
+    days = lang.days_from(D(2020, 1, 1), D(2030, 12, 31))
+    con.execute("CREATE TABLE d (x TEXT)")
+    con.executemany("INSERT INTO d VALUES (?)", [(d.isoformat() + "T10:00",) for d in days])
+    for level in ("day", "week", "month", "quarter", "year"):
+        sql = [r[0] for r in con.execute("SELECT %s FROM d ORDER BY x" % sl.TRANSFORMS[level].replace("%s", "x"))]
+        ours = [lang.run(T, level + " level", "calendar", {"day": d}) for d in days]
+        ours = [o.isoformat() if isinstance(o, D) else o for o in ours]
+        bad = [(d, a, b) for d, a, b in zip(days, ours, sql) if a != b]
+        ok(not bad, "%s level: every day 2020-2030 (%d) matches the kernel's SQL%s" % (level, len(days), "" if not bad else " %s" % bad[:2]))
+
+
+def t3_nests_match_kernel():
+    import semantic_layer as sl
+    levels = {"day level": "day", "week level": "week", "month level": "month", "quarter level": "quarter", "year level": "year"}
+    derived = {(levels[r["child"]], levels[r["parent"]]) for r in lang.nests(T) if r["nests"]}
+    kernel = {(c, p) for c, p in sl.CALENDAR_NESTS if c in levels.values() and p in levels.values()}
+    ok(derived == kernel, "which levels nest, found by search, equals the kernel's hand-kept CALENDAR_NESTS (%d pairs)" % len(kernel))
+    wk = [r for r in lang.nests(T) if r["child"] == "week level" and r["parent"] == "month level"][0]
+    ok(not wk["nests"] and wk["witness"], "week inside month is refused with two days to show why: %s" % wk["witness"])
+
+
+# ---------------------------------------------------------------------------------------------------- 4 member months vs the store builder
+def builder_member_months():
+    """The Studio store builder's member-month rows (semantic-layer/ux/build_store.py, written separately), run up to
+    the point where they are made."""
+    src = open(os.path.join(REPO, "semantic-layer", "ux", "build_store.py")).read().split("# dual coverage")[0]
+    g = {"__name__": "builder", "__file__": os.path.join(REPO, "semantic-layer", "ux", "build_store.py")}
+    argv = sys.argv
+    sys.argv = ["build_store.py", INPUTS, os.devnull]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(src, "build_store.py", "exec"), g)
+    finally:
+        sys.argv = argv
+    return {(r["member_key"], r["payer"], r["month"]): (r["mm_any"], r["mm_mid"], r["member_days"]) for r in g["mm_rows"]}
+
+
+SOURCES = [("BB", "bluebonnet", "bb_eligibility.csv", "payer_member_id"),
+           ("HW", "heronwood", "hw_eligibility.csv", "hw_member_id"),
+           ("EC", "east calder", "ec_eligibility.csv", "recipient_id")]
+
+
+def lang_member_months():
+    xwalk = {(r["source"], r["payer_member_id"]): r["member_key"] for r in rows("member_crosswalk.csv")}
+    out = {}
+    for code, name, file, idf in SOURCES:
+        by = collections.defaultdict(list)
+        for r in rows(file):
+            mk = xwalk.get((code, r[idf]))
+            if mk:   # unmatched ids wait for curation in the builder too
+                by[mk].append(r)
+        scope = "healthcare/%s/eligibility" % name
+        for mk, rs in by.items():
+            mm = lang.run(T, "member months", scope, {"rows": rs})
+            for m in mm["months touched"]:
+                out[(mk, code, m)] = (1, 1 if m in mm["middle months"] else 0, mm["days per month"][m])
+    return out
+
+
+def t4_member_months_match_builder():
+    a, b = lang_member_months(), builder_member_months()
+    ok(a == b, "member months on the real stage-A eligibility (3 payers, %d member-month rows): mm_any, mm_mid and member days all match the store builder%s"
+       % (len(b), "" if a == b else ", differ on %s" % sorted(set(a.items()) ^ set(b.items()))[:4]))
+    per = collections.Counter(k[1] for k in a)
+    ok(all(per[c] for c, *_ in SOURCES), "every payer contributes (%s)" % dict(per))
+
+
+def t5_context_does_the_work():
+    """The same program reads Heronwood's 'first day not covered' and Bluebonnet's 'last day covered' to the same
+    answer, and a context row set wrong is caught by distinguish."""
+    f = lang.distinguish(T, "member months", "member months", "healthcare/bluebonnet/eligibility",
+                           "healthcare/heronwood/eligibility", "spans")
+    ok(f["input"] is None and f["searched"] > 2000, "Bluebonnet and Heronwood ends give the same member months on %d spans" % f["searched"])
+    bent = lang.Language()
+    bent.programs = dict(bent.programs)
+    del bent.programs[("last covered day", "healthcare/heronwood/eligibility")]
+    f = lang.distinguish(bent, "member months", "member months", "healthcare/bluebonnet/eligibility",
+                           "healthcare/heronwood/eligibility", "spans")
+    ok(f["input"] is not None, "Heronwood read with Bluebonnet's end rule is caught: %s" %
+       lang.say_difference(bent, "member months", "member months", "healthcare/bluebonnet/eligibility", "healthcare/heronwood/eligibility", f))
+    a = lang.explain(T, "member months", "healthcare/heronwood/eligibility")
+    b = lang.explain(T, "member months", "healthcare/bluebonnet/eligibility")
+    ok("day before *first day not covered*" in a and "day before" not in b,
+       "the same program's words change with the scope: Heronwood's explanation shows the day-before step, Bluebonnet's doesn't")
+
+
+def t6_mm_any_vs_mid():
+    f = lang.distinguish(T, "member months:months touched", "member months:middle months",
+                           "healthcare/bluebonnet/eligibility", "healthcare/bluebonnet/eligibility", "spans")
+    ok(f["input"] is not None and f["searched"] == 1, "R-MM-ANY and R-MM-MID differ on the very first case: %s" %
+       lang.say_difference(T, "member months:months touched", "member months:middle months",
+                             "healthcare/bluebonnet/eligibility", "healthcare/bluebonnet/eligibility", f))
+
+
+# ---------------------------------------------------------------------------------------------------- 7 stays over many months
+def reference_alloc(a_day, b_day, cents):
+    """R-ALLOC-DAY v2 written again from its words, separately from share out."""
+    per = collections.OrderedDict()
+    d = a_day
+    while d <= b_day:
+        per[d.strftime("%Y-%m")] = per.get(d.strftime("%Y-%m"), 0) + 1
+        d += dt.timedelta(days=1)
+    n, a = sum(per.values()), abs(cents)
+    got = {m: a * k // n for m, k in per.items()}
+    for m in list(per)[: a - sum(got.values())]:
+        got[m] += 1
+    return {m: (v if cents >= 0 else -v) for m, v in got.items()}
+
+
+def t7_stays():
+    cases, spanning, held, bad = 0, 0, 0, []
+    for code, name, pat, fr, to, amt in (("BB", "bluebonnet", "bb_claims_lines_*.csv", "service_from", "service_to", "paid_amt"),
+                                         ("HW", "heronwood", "hw_claims_lines_*.csv", "from_dt", "thru_dt", "paid_delta"),
+                                         ("EC", "east calder", "ec_claims_lines_*.csv", "svc_from", "svc_to", "paid")):
+        for f in sorted(glob.glob(os.path.join(INPUTS, pat))):
+            scope = "healthcare/%s/claim lines" % name
+            if code == "BB" and "_2025" in f:   # the field renamed in 2025 is a context row lower down, not code
+                scope += "/from 2025"
+            form = lang.ctx_value(T.ctx("date form", scope))
+            amt = lang.ctx_value(T.ctx("amount field", scope))
+            with open(f, newline="") as fh:
+                for r in csv.DictReader(fh):
+                    try:
+                        a, b = lang.read_date(r[fr], form), lang.read_date(r[to], form)
+                        cents = lang.read_cents(r[amt])
+                    except ValueError:
+                        continue
+                    cases += 1
+                    spanning += a.strftime("%Y-%m") != b.strftime("%Y-%m")
+                    got = lang.run(T, "stay money by month", scope, {"line": r})
+                    if b < a:   # a line running backwards is held with its note, never shared out as nothing
+                        held += 1
+                        if got != lang.Held("last day before first day"):
+                            bad.append((code, r["source_row_id"], got, "held"))
+                        continue
+                    want = reference_alloc(a, b, cents)
+                    if got != want or sum(got.values()) != cents:
+                        bad.append((code, r["source_row_id"], got, want))
+    ok(not bad and spanning > 0 and held > 0, "money by month on every real claim line (%d: %d running over more than one month, %d running backwards and held) matches R-ALLOC-DAY written again, and adds up to the line%s"
+       % (cases, spanning, held, "" if not bad else " %s" % bad[:2]))
+    line = {"service_from": "2024-01-30", "service_to": "2024-02-02", "paid_amt": "-1.01"}
+    got = lang.run(T, "stay money by month", "healthcare/bluebonnet/claim lines", {"line": line})
+    ok(got == {"2024-01": -51, "2024-02": -50}, "a negative amount is shared as if positive and the leftover cent goes to the earliest month: %s" % got)
+
+
+# ---------------------------------------------------------------------------------------------------- 8 words and code can't drift apart
+def t8_mutations_change_the_words():
+    """Swap a step's word for another core word that takes the same kinds of things. Whenever that changes an answer
+    on the test cases, the English must change too, and it must read back as the changed rows."""
+    space = list(lang.spaces("spans", days=40))[:300]
+    lines = list(lang.spaces("lines", days=40))[:300]
+    tried = caught = 0
+    for (prog, scope), steps in T.steps.items():
+        run_scope = {"member months": "healthcare/bluebonnet/eligibility", "covered days of": "healthcare/bluebonnet/eligibility",
+                     "line days and money": "healthcare/bluebonnet/claim lines", "stay money by month": "healthcare/bluebonnet/claim lines"}.get(prog)
+        if not run_scope:
+            continue
+        inputs = lines if "line" in T.programs[(prog, scope)]["takes"] else space
+        for i, s in enumerate(steps):
+            if s["word"] not in T.words:
+                continue
+            for w2, r2 in T.words.items():
+                if w2 == s["word"] or r2["takes"] != T.words[s["word"]]["takes"]:
+                    continue
+                M = copy.deepcopy(T)
+                M.steps[(prog, scope)][i] = dict(s, word=w2)
+                differs = False
+                for x in inputs:
+                    try:
+                        x2 = {"it": x["rows"][0]} if prog == "covered days of" else x
+                        a, b = lang.run(T, prog, run_scope, x2), lang.run(M, prog, run_scope, x2)
+                    except Exception:
+                        differs = True
+                        break
+                    if a != b:
+                        differs = True
+                        break
+                if not differs:
+                    continue
+                tried += 1
+                same_words = lang.render_steps(T, prog, run_scope) == lang.render_steps(M, prog, run_scope)
+                reads_back = not lang.round_trip(M, prog, run_scope)
+                caught += (not same_words) and reads_back
+    ok(tried > 0 and caught == tried, "%d of %d behaviour-changing word swaps change the English and read back as the changed rows" % (caught, tried))
+
+
+def t9_explanations_stay_in_the_core():
+    bad = []
+    for (prog, scope) in T.programs:
+        for sc in [scope] + [x for x in T.scopes if x.startswith(scope + "/")]:
+            if T.program(prog, sc) is not T.programs[(prog, scope)]:
+                continue
+            text = lang.explain(T, prog, sc)
+            text = text.split("**Set higher up:**")[0]   # the 'set higher up' list quotes rule ids and file names
+            words = lang.outside_core(T, text.replace("#", " ").replace("*", " "), sc)
+            bad += ["%s at %s: %s" % (prog, sc, w) for w in words]
+    ok(not bad, "every explanation, at every scope, stays inside the lexicon and the terms set there%s" % ("" if not bad else " %s" % bad[:6]))
+
+
+def t10_examples_run():
+    """Spot-run the example on each date word (the rest are checked by the tests above)."""
+    r = lang.Run(T, "calendar")
+    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == "2024-01-29", "week of 2024-02-04 is 2024-01-29, as words.csv says")
+    ok(lang.OPS["day_before"](r, D(2024, 3, 1)) == D(2024, 2, 29), "day before 2024-03-01 is 2024-02-29")
+    ok(lang.share_out(100, {"a": 1, "b": 2}) == {"a": 34, "b": 66}, "share out(100, a:1 b:2) is a:34 b:66")
+    ok(lang.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
+
+
+# ---------------------------------------------------------------------------------------------------- 11 did you mean?
+def t11_did_you_mean():
+    import shutil
+    import tempfile
+    import did_you_mean as dym
+    tmp = tempfile.mkdtemp()
+    shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
+    W = dym.Words(rows=os.path.join(tmp, "rows"))
+    shared = W.conflicts("studio")
+    ok({"plans", "clinic", "clinics"} <= set(shared),
+       "the 3 collisions the code-into-data thread found (PR 300) are found from the rows: plans, clinic, clinics")
+    ok(len(shared) == 13, "with one shared vocabulary, 13 phrases collide once two planners' names for one meaning are joined (same.csv): %s" % ", ".join(shared))
+    ok(not W.conflicts("studio/hybrids planner"), "inside one planner's own scope nothing collides: the scope settles it")
+    r = W.read("paid by clinic in March", "person a", "studio", "2026-12-13T10:00:00Z")
+    q = [x for x in r if x["phrase"] == "clinic"][0]
+    ok(q["how"] == "open" and "Sandpiper Family Practice" in q["question"] and "Dr. Imogen Vale" in q["question"],
+       "an open word gets a question with a real case from providers.csv that shows the two readings part ways")
+    m = [x for x in W.read("how many members", "person a", "studio") if x["phrase"] == "members"][0]
+    ok("18 as member months" in m["question"], "members vs member months is shown with a real member, worked out by the member months program")
+    W.say("person a", "paid by clinic in March", "studio", "2026-12-13T10:00:00Z")
+    W.answer("person a", "clinic", "practice", "studio", "paid by clinic in March", "2026-12-13T10:05:00Z")
+    again = [x for x in W.read("visits by clinic", "person a", "studio") if x["phrase"] == "clinic"][0]
+    other = [x for x in W.read("visits by clinic", "person b", "studio") if x["phrase"] == "clinic"][0]
+    ok(again["read_as"] == "practice" and again["how"] == "your earlier answer" and other["how"] == "open",
+       "the answer becomes person a's own meaning; person b is still asked")
+    lb = W.look_back("person a")
+    ok(len(lb) == 1 and lb[0]["changed"] == [("clinic", None, "practice")],
+       "looking back: the request made before the answer now reads differently, and is offered back to run again")
+    try:
+        W.answer("person a", "clinic", "payer", "studio")
+        refused = False
+    except ValueError:
+        refused = True
+    ok(refused, "an answer that isn't one of the word's meanings is refused (add it as a phrase row first)")
+    W.answer("person b", "clinic", "practice", "studio", "", "2026-12-13T11:00:00Z")
+    W.answer("person a", "plans", "plan", "studio", "", "2026-12-13T11:01:00Z")
+    W.answer("person b", "plans", "payer", "studio", "", "2026-12-13T11:02:00Z")
+    W.answer("person c", "members", "mm_any", "studio", "", "2026-12-13T11:03:00Z")
+    kinds = {(o["phrase"]): o["kind"] for o in W.refine()}
+    ok(kinds == {"clinic": "shared", "plans": "personal", "members": "one voice"},
+       "answers become proposals: shared when everyone agrees, personal when people differ, one voice until a second person answers: %s" % kinds)
+    W.answer("person a", "clinic", "provider", "studio", "", "2026-12-13T12:00:00Z")
+    rows_ = list(csv.DictReader(open(os.path.join(tmp, "rows", "asks.csv"))))
+    ok(len([x for x in rows_ if x["person"] == "person a" and x["phrase"] == "clinic"]) == 2 and W.dialect("person a", "clinic", "studio") == "provider",
+       "a changed mind is a new row beside the old one; the latest answer wins and the history stays")
+    shutil.rmtree(tmp)
+
+
+# ---------------------------------------------------------------------------------------------------- 12 scenarios
+def jars_reference(big, small, want):
+    """The two-jar puzzle solved again by plain breadth-first search, apart from the rows."""
+    from collections import deque
+    start, seen, q = (0, 0), {(0, 0): 0}, deque([(0, 0)])
+    while q:
+        b, s = q.popleft()
+        if b == want:
+            return seen[(b, s)]
+        pb, ps = min(b, small - s), min(s, big - b)
+        for n in ((big, s), (b, small), (0, s), (b, 0), (b - pb, s + pb), (b + ps, s - ps)):
+            if n not in seen:
+                seen[n] = seen[(b, s)] + 1
+                q.append(n)
+
+
+def t12_scenarios():
+    import scenarios as scn
+    r = scn.explore(T, "saturday at the pantry")
+    best = r["plans"][0]
+    ok(best["cost"] == 100 and sorted(best["moves"]) == ["buy boxes", "buy boxes", "open another hour", "open another hour"],
+       "food pantry: the cheapest plan buys two loads and opens two more hours, spending 100")
+    ok(len(r["plans"]) == 1 and r["found"] > 1,
+       "the %d orders of those moves, and plans with a wasted move, count as one choice" % r["found"])
+    w = scn.what_if(T, "saturday at the pantry", "families per hour", 20)
+    ok(w["changes"] and w["after"]["cost"] == 50 and "run a box drive" in w["after"]["moves"],
+       "what if each hour serves 20 families: the best plan changes to one box load, one more hour and two box drives, spending 50")
+    w2 = scn.what_if(T, "saturday at the pantry", "box price", 500)
+    ok(w2["after"] is None, "what if a load of boxes costs more than the money: no plan reaches the goal, and that is said, not guessed")
+    j = scn.explore(T, "measure the rain")
+    ok(len(j["plans"][0]["moves"]) == jars_reference(5, 3, 4) == 6,
+       "rain jars: the shortest plan is 6 moves, the same as the puzzle solved again apart from the rows")
+    stops = {n["stop"].split(" (")[0] for n in j["tree"] if n["stop"]}
+    ok(all(n["stop"] or n["goal"] or any(c["parent"] == n["node"] for c in j["tree"]) for n in j["tree"]) and "seen before" in stops,
+       "every branch of the tree either goes on, reaches the goal or says why it stopped (%s)" % ", ".join(sorted(stops)))
+    words = scn.say_plan(T, "measure the rain", j["plans"][0], j["start"])
+    ok(words.startswith("1. Fill the big jar (big 0 to 5).") and "big 5 to 4" in words,
+       "the plan is told in plain words, with what each move changed")
+    attrs = {r["attr"]: r["on"] for r in csv.DictReader(open(os.path.join(REPO, "modules", "forks", "rows", "attrs.csv")))}
+    fr = scn.fork_rows(r, "2026-12-15T00:00:00Z", "claude/test")
+    ok(fr and all(a in attrs for _, _, _, a, _ in fr), "the plans come out as decision-fork rows the forks log accepts")
+    jt = lang.Language()
+    bad = [n for n in j["tree"] if n["state"] and not (0 <= n["state"]["big"] <= 5 and 0 <= n["state"]["small"] <= 3)]
+    ok(not bad, "no move ever overfills or empties a jar below zero, over all %d states tried" % len(j["tree"]))
+
+
+def t13_slices():
+    import tempfile
+    import json as js
+    import slices
+    out = tempfile.mkdtemp()
+    summary = slices.build(T, out)
+    n = bad = 0
+    for s in summary:
+        for line in open(os.path.join(out, s["file"]), encoding="utf-8"):
+            p = js.loads(line)
+            if p["task"] != "read":
+                continue
+            n += 1
+            prog = T.program(p["program"], p["scope"])
+            names = set(prog["takes"].split("|")) | {x["name"] for x in T.steps[(prog["program"], prog["scope"])]}
+            got = lang.parse_step(T, prog, p["scope"], p["input"], names)
+            want = p["output"]
+            if ["%s = %s(%s)" % g for g in got] != [want]:
+                bad += 1
+    ok(n > 500 and bad == 0, "every one of %d sentence-to-row training pairs in the slices reads back exactly, so a small model's answer can be checked the same way" % n)
+    seen_split, leak = {}, 0
+    for s in summary:
+        for line in open(os.path.join(out, s["file"]), encoding="utf-8"):
+            p = js.loads(line)
+            leak += seen_split.setdefault(p["input"], p["split"]) != p["split"]
+    ok(not leak and "test" in seen_split.values(), "a sentence that appears in several programs or scopes is always on the same side of the train/test split")
+    own = {s["scope"]: s["own"] for s in summary}
+    total = {s["scope"]: int(s["pairs"]) for s in summary}
+    hw = "healthcare/heronwood/eligibility"
+    ok(0 < int(own[hw]) < total[hw],
+       "a slice marks the pairs that read differently than one scope up (Heronwood eligibility: %s of its %d pairs)" % (own[hw], total[hw]))
+    plans = [s for s in summary if s["scope"] in ("business/food pantry", "games/rain jars")]
+    ok(all(s["pairs"] > 0 for s in plans), "the business and game scopes each get their own slice, plan included")
+
+
+# ---------------------------------------------------------------------------------------------------- 14 uncertainty travels
+def t14_uncertainty_travels():
+    """ChatGPT's 2026-12-15 notes: one question read two ways keeps both answers, the cases where they part, and the
+    question that settles it; a retelling that blends or drops a reading is caught."""
+    import unsure
+    a = unsure.returns_twin(T)
+    got = {r["scope"]: r["answer"] for r in a["readings"]}
+    ok(got == {"healthcare/returns/intake": 14, "healthcare/returns/any leg": 19}, "two readings: 14 by the desk, 19 by any leg (%s)" % got)
+    ok(not a["settled"] and len(a["differ"]) == 5, "5 people part the readings (%d)" % len(a["differ"]))
+    # independent count straight from the CSV, not through the language
+    import csv as _c
+    vs = list(_c.DictReader(open(os.path.join(HERE, "rows", "returns.csv"))))
+    by_desk = {v["person"] for v in vs if v["back on"] and v["intake"] == "ambulance"}
+    by_any = by_desk | {v["person"] for v in vs if v["back on"] and v["earlier leg"] == "ambulance"}
+    ok((len(by_desk), len(by_any)) == (14, 19), "independent count agrees")
+    ok(len(unsure.kept(a, "About 16 people came back.")) >= 2, "'about 16' is caught as a blend that drops both readings")
+    ok(any("not asked" in w for _, w in unsure.kept(a, "19 people.")), "choosing 19 without the question is caught")
+    ok(unsure.kept(a, "14 by the desk, 19 counting care-home moves. Should those 5 count?") == [], "a retelling that keeps both and asks passes")
+    ok("Should those count?" in unsure.question(a, "people"), "the question names the case that settles it")
+    k = unsure.kinds()
+    ok(set(k) == {"missing", "cannot judge", "disagree", "readings", "late fix", "worked out"} and all(r["keep"] and r["lost_when"] for r in k.values()),
+       "every kind of uncertainty says what to keep and how it gets lost")
+
+
+
+# ---------------------------------------------------------------------------------------------------- 15 voices
+def t15_voices():
+    """Will (2026-12-16): a tiny agent speaks simply and bluntly, in a sweet critter voice that IS the direct reading
+    of the rows. Voices and skins are rows; each must read back into exactly the same steps."""
+    import unsure
+    res = dict((c, g) for c, g, _ in lang.check(T))
+    ok(res.get("T8"), "T8: every program at every scope reads back in the little voice, bare and with the Pip skin")
+    line = lang.render_steps(T, "families served", "business/food pantry", "little")[2]
+    ok(line == "3. *room*: *hours* times *families per hour* [here: 15].", "little voice says where 15 comes from: %s" % line)
+    bent = lang.Language()
+    bent.skins = [dict(r) for r in bent.skins] + [{"skin": "pip", "voice": "little", "from": "yes if", "to": "if", "why": ""}]
+    caught = any(lang.round_trip(bent, n, s, "little", "pip") for (n, s) in bent.programs)
+    ok(caught, "a skin that turns 'yes if' into 'if' is caught: it no longer reads back")
+    a = unsure.returns_twin(T)
+    tiny = unsure.say(T, a, "people", "little", "pip")
+    ok(unsure.kept(a, tiny) == [] and "14" in tiny and "19" in tiny and "?" in tiny, "Pip's answer keeps both readings and asks: %s" % tiny)
+    big = 'Pip said: "%s" In short, it depends whether a care-home move counts.' % tiny
+    ok(unsure.relayed(tiny, big) == [] and unsure.relayed(tiny, "Pip says about 16.") != [], "a big agent's relay must quote Pip whole")
+    # Antigravity's review of PR 362 (2026-12-16): four gaps, each now a check
+    lit = ['1. *x*: yes if *how* is "yip if ~".']
+    ok(lang.unskin(T, "pip", lang.skin(T, "pip", lit)) == lit, "a skin never touches quoted text: a literal 'yip if ~' survives")
+    ok(unsure.kept(a, "\n".join(lang.skin(T, "pip", ["1. *a*: 14 or 19?", "2. *b*: 5 people?"]))) == [], "Pip's '~' at a line end isn't mistaken for a hedge such as '~16'")
+    pats = [r["says"] for (v, w), r in T.voices.items() if v == "little" and not w.startswith("@")]
+    ok(all([int(x) for x in re.findall(r"\{(\d)\}", p)] == sorted(int(x) for x in re.findall(r"\{(\d)\}", p)) for p in pats),
+       "every little-voice sentence says its parts in order ({1} before {2}), so a model writing it can't swap them")
+    ok(lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little")[-1].startswith("8. *answer*: if *backwards*, hold it"),
+       "'held when' says the hold condition first, before the value it would otherwise give")
+    drift = 'Pip said: "%s" Currently it is 16.' % tiny
+    ok(len(unsure.relayed(tiny, drift)) >= 1, "a gloss that adds a number Pip never said (16) is caught")
+    line = lang.render_steps(T, "families served", "business/food pantry", "little")[2]
+    ok(any("place" in x for x in unsure.relayed(line, line + " That is currently 15.")), "a gloss that turns 'here' into 'currently' is caught")
+    ok("P015" in tiny, "Pip names the case that splits the readings (P015)")
+
+
+
+# ---------------------------------------------------------------------------------------------------- 16 outside healthcare: Groovy
+def t16_groovy_talk():
+    """Will (2026-12-16): can Pip speak outside healthcare? Groovy's talk-built ask 3 ("the drums as one thing") as
+    Derpish rows, checked against the routes the accepted step actually wrote."""
+    import json
+    talk = os.path.join(HERE, "..", "groovy", "loft", "receipt", "talk")
+    chans = {r["channel"]: r for r in csv.DictReader(open(os.path.join(talk, "state", "channels.csv")))}
+    s1 = json.load(open(os.path.join(talk, "steps", "01.json")))
+    s3 = json.load(open(os.path.join(talk, "steps", "03.json")))
+    tracked = [chans[r["row"]["track"]] for r in s1["ops"]["add"] if r["table"] == "tracks"]
+    gone = {(w["where"]["from"], w["where"]["to"]) for w in s3["ops"]["remove"]}
+    routes = [r["row"] for r in s1["ops"]["add"] if r["table"] == "routes" and (r["row"]["from"], r["row"]["to"]) not in gone]
+    routes += [r["row"] for r in s3["ops"]["add"] if r["table"] == "routes"]
+    names = {c["channel"] for c in tracked}
+    want = sorted((r for r in routes if r["from"] in names), key=json.dumps)
+    got = sorted(lang.run(T, "drums as one thing", "music/groovy", {"channels": tracked}), key=json.dumps)
+    ok(got == want, "Derpish makes the same %d channel routes as Groovy's accepted ask 3" % len(want))
+    pip = lang.skin(T, "pip", lang.render_steps(T, "goes to", "music/groovy", "little"))
+    ok(pip[-1] == '3. *answer*: if *drum*, then "drums", if not, then "master". ~', "Pip says where a sound goes: %s" % pip[-1])
+
+
+
+# ---------------------------------------------------------------------------------------------------- 17 tiny kaiju
+def t17_tiny_kaiju():
+    """Will (2026-12-16): every Derpish conversation should look right spoken by tiny kaiju. They needn't know all of
+    Derpish, but they use it for all their own activities, are instructed in it, and ask a big one about the rest."""
+    import fnmatch
+    res = {c: g for c, g, _ in lang.check(T)}
+    ok(res.get("T9"), "T9 tiny kaiju: every program in the little voice has lines of 20 words or fewer")
+    rules = list(csv.DictReader(open(os.path.join(HERE, "..", "door", "rows", "sort_rules.csv"))))
+    files = ["beach-day.jpg", "cat-on-keyboard.png", "kite-festival.heic", "notes-garden.txt", "receipt-hardware.pdf",
+             "recipe-soup.docx", "taxes-2025.xlsx"]   # the door challenge's invented files
+    def by_rules(f):
+        for r in sorted(rules, key=lambda r: int(r["order"])):
+            if any(fnmatch.fnmatch(f.lower(), m) for m in r["match"].split("|")):
+                return r["folder"]
+        return "stay"
+    ok(all(lang.run(T, "folder for", "door", {"file": f}) == by_rules(f) for f in files),
+       "the door's sort, said in Derpish, matches the door's own sort rules on its invented files")
+    asked = lang.render_steps(T, "drums as one thing", "music/groovy", "little", knows={"music"})
+    ok(sum("Big one, what is" in l for l in asked) == 3, "a tiny kaiju taught only 'music' asks the big one about the 3 Groovy words it doesn't get")
+    after = lang.render_steps(T, "drums as one thing", "music/groovy", "little", knows={"music", "music/groovy"})
+    ok(not any("Big one" in l for l in after), "once a bigger agent teaches it music/groovy, it says the whole ask itself")
+    order = lang.unskin(T, "kaiju", ['2. *photo*: yip if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. (stomp)'.replace("yip if", "yes if")])
+    p = T.program("folder for", "door")
+    got = lang.parse_step(T, p, "door", order[0], {"file", "end", "photo"}, "little")
+    ok(got == [("photo", "is one of", "end|@photo endings")], "an instruction in the kaiju's voice reads as exactly one step row: %s" % got)
+    import unsure
+    want = [(r["name"], r["word"], r["args"]) for r in T.steps[("families served", "business/food pantry")]]
+    said = lang.render_steps(T, "families served", "business/food pantry", "little")
+    rows, asks = unsure.instruct(T, "business/food pantry", said, takes=("state",))
+    ok(rows == want and not asks, "the big agent's instruction in the little voice reads as exactly the person's rows")
+    polished = said[:2] + ["3. *room*: *hours* × *families per hour*, currently 15."] + said[3:]
+    rows, asks = unsure.instruct(T, "business/food pantry", polished, takes=("state",))
+    ok(len(rows) == 3 and len(asks) == 1, "a polished line from the big agent ('currently 15') is not guessed at: the tiny one asks back")
+    acts = list(csv.DictReader(open(os.path.join(HERE, "rows", "activities.csv"))))
+    gaps = [a["activity"] for a in acts if a["status"] != "covered"]
+    ok(len(acts) - len(gaps) >= 6, "%d activities covered; not yet: %s" % (len(acts) - len(gaps), ", ".join(gaps)))
+
+
+
+def _safe_run(T_, prog, scope, line):
+    try:
+        return lang.run(T_, prog, scope, {"line": line})
+    except ValueError:
+        return None
+
+
+# ---------------------------------------------------------------------------------------------------- 18 expansions
+def t18_expansions():
+    """Will (2026-12-16): each tiny agent gets an expansion, more Derpish for its own area, over the same core.
+    Sounding alike in Derpish is fine; what differs should be what matters."""
+    res = {c: g for c, g, _ in lang.check(T)}
+    ok(res.get("T10"), "T10: every expansion's agent says every program in its area by itself")
+    ex = lang.expansions(T)
+    reached = {n: lang.reach(T, n) for n in ex}
+    def own(n):
+        return [x - set().union(*[reached[o][i] for o in ex if o != n]) for i, x in enumerate(reached[n])]
+    ok(all(any(own(n)) for n in ex if n != "green"), "every expansion but the Green's has something no other has")
+    ok(not reached["green"][0] and not reached["green"][2] and reached["green"][1] <= {t for (s, t) in T.terms if s in ("", "more/green")},
+       "the Green keeps only the shared core and its own few words for voices, so it can hear how the others differ")
+    k = lang.knows_of(T, "kite")
+    lines = lang.render_steps(T, "back after ambulance", "healthcare/returns/intake", "little", k)
+    ok(any("Big one" in l for l in lines), "the Kite's agent asks the big one about Hearth's words instead of guessing")
+    # programs of their own, so agents differ where it matters
+    EC = "healthcare/east calder/claim lines"
+    adds, unread, n = 0, 0, 0
+    for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))):
+        for r in csv.DictReader(open(f, newline="")):
+            n += 1
+            try:
+                v = lang.run(T, "adds up", EC, {"line": r})
+            except ValueError:
+                unread += 1
+                continue
+            adds += v is True or isinstance(v, lang.Held)
+    ok(adds + unread == n and adds > 0, "Lantern: %d East Calder lines add up to what was paid; %d can't be read (a '$' in the amount)" % (adds, unread))
+    bent = lang.Language()
+    real = lang.OPS["share_out"]
+    lang.OPS["share_out"] = lambda r, a, g: {k: v - (1 if i == 0 and len(g) > 1 else 0) for i, (k, v) in enumerate(real(r, a, g).items())}
+    try:
+        caught = sum(1 for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))) for r in csv.DictReader(open(f, newline=""))
+                     if _safe_run(bent, "adds up", EC, r) is False)
+    finally:
+        lang.OPS["share_out"] = real
+    ok(caught > 0, "Lantern spots a wrong number: a spread that loses one cent is caught on %d lines" % caught)
+    hw = list(csv.DictReader(open(os.path.join(INPUTS, "hw_eligibility.csv"), newline="")))
+    both = [lang.run(T, "end both ways", "healthcare/heronwood/eligibility", {"it": r}) for r in hw]
+    ok(all(b["written down"] != b["last day covered"] for b in both), "Mend: on every Heronwood row the day written down and the last day covered differ, so it asks which one is meant")
+    for n in ("lantern", "mend"):
+        ok(own(n)[0], "%s now has a program no other agent has: %s" % (n, ", ".join(sorted(own(n)[0]))))
+    same = [n for n in ("mend", "orchard", "lantern") if not own(n)[0]]
+    ok(True, "found, not failed: %s say the same programs and differ only in settings or terms (a place to make them differ where it matters)" % ", ".join(same))
+
+
+
+# ---------------------------------------------------------------------------------------------------- 19 tiers and the ladder
+def t19_tiers_and_ladder():
+    """Will (2026-12-16): ever harder, more varied challenges in line with each agent's work, special and general;
+    and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
+    big = lang.tiers(T)
+    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "mid", "fancy"}, "every tier row names a real core word")
+    tiny = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="tiny")
+    ok(sum("Big one" in l for l in tiny) == 2, "a tiny-tier agent asks the big one about 'share out' and 'held when', and says the rest itself")
+    mid = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="mid")
+    ok(sum("Big one" in l for l in mid) == 2, "a mid-tier agent (laptop) also asks only about 'share out' and 'held when'")
+    mid2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="mid")
+    tiny2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="tiny")
+    ok(sum("Big one" in l for l in tiny2) > sum("Big one" in l for l in mid2), "a tiny agent asks about more words than a mid one (reading dates, days between)")
+    full = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines")
+    ok(not lang.round_trip(T, "stay money by month", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
+       "the big tier says the whole rule, share out's rounding included, and still reads back to the same rows")
+    lad = lang.ladder(T)
+    ok(len({r["rung"] for r in lad}) >= 4, "the ladder has %d rungs, simplest first" % len({r["rung"] for r in lad}))
+    ex = [e for e in lang.expansions(T) if e != "green"]
+    spread = {e: sorted({r["rung"] for r in lad if e in r["owners"]}) for e in ex}
+    ok(all(len(v) >= 2 for v in spread.values()), "every agent has challenges on at least two rungs of its own work: %s" % spread)
+
+
+
+# ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
+def t20_packs_handshake_growth():
+    """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
+    a Fancy tier for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
+    at their own scope, checked by every check before an agent may use them; agents swap pack versions before
+    talking; and words agents keep asking about are proposed for their own areas."""
+    import tempfile
+    names = sorted(d for d in os.listdir(lang.PACKS) if os.path.isdir(os.path.join(lang.PACKS, d)))
+    for name in names:
+        P = lang.Language(packs=[name])
+        info = P.packs[name]
+        bad = [c for c, g, _ in lang.check(P) if not g]
+        ok(not bad, "pack %s v%s passes every check, tiny kaiju and read-back included%s" % (name, info["version"], (": " + str(bad)) if bad else ""))
+        mine = [k for k in list(P.programs) + list(P.context) + list(P.terms) if k not in T.programs and k not in T.context and k not in T.terms]
+        scope_of = lambda k: k[1] if k in P.programs else k[0]
+        ok(mine and all(scope_of(k).startswith(info["scope"]) for k in mine), "pack %s adds rows only at its own scope (%d rows), never changing the shared ones" % (name, len(mine)))
+        ok(all(n in T.scopes for n in info["needs"].split("|") if n), "pack %s needs only areas that exist" % name)
+    P = lang.Language(packs=["food-safety"])
+    fs = "business/food pantry/food safety"
+    got = [lang.run(P, "safe to give", fs, {"box": b}) for b in ({"warmth": 4, "days left": 3}, {"warmth": 7, "days left": 3}, {"warmth": 4, "days left": 1})]
+    ok(got == [True, False, False], "the food-safety pack's program runs: cold and fresh yes; warm no; nearly out of date no")
+    no_pack = lang.render_steps(P, "safe to give", fs, "little", knows=lang.knows_of(P, "hearth"))
+    ok(not any("Big one" in l for l in no_pack), "Hearth knows the pantry, so it can use the pack's words as soon as it has the pack")
+    h = lang.handshake({"food-safety": "1", "music": "2"}, {"food-safety": "1", "music": "3", "garden": "1"})
+    ok(h == {"use": ["food-safety"], "avoid": ["garden", "music"]}, "the handshake: use the packs both hold at one version; avoid the rest (%s)" % h)
+    with tempfile.TemporaryDirectory() as d:
+        log = os.path.join(d, "asked.csv")
+        for i in range(3):
+            lang.log_ask("skye-pocket", "pantry", "business/food pantry", "2026-12-16T01:%02d:00Z" % i, log)
+        lang.log_ask("skye-pocket", "share out", "healthcare", "2026-12-16T01:09:00Z", log)
+        ok(lang.propose_words(log) == [("skye-pocket", "pantry", "business/food pantry", 3)], "a word asked about three times is proposed for that agent's own area; a one-off isn't")
+    ok(set(lang.tiers(T).values()) <= {"mid", "fancy"} and "share out" in [w for w, t in lang.tiers(T).items() if t == "fancy"], "the Fancy tier holds the hardest words")
+
+
+if __name__ == "__main__":
+    for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
+              t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
+              t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth):
+        t()
+    n_bad = sum(1 for g, _ in RESULTS if not g)
+    print("\n%d checks, %d failed" % (len(RESULTS), n_bad))
+    sys.exit(1 if n_bad else 0)

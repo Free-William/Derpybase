@@ -10,7 +10,7 @@ The page behind one sentence a person can say to any AI: *"Read https://github.c
 4. **Offer the options that fit**, from Derpy in every chat and Studio in the browser to personal DERPYBase, a local model chosen by memory, their own AI in Studio's ask box, Derpy in a box and connected computers, each with what it's good for, what it asks of them and its honest status.
 5. **Do the one they pick,** asking once before anything that installs, downloads or writes outside its folder.
 
-6. **Explore, and help make it better:** Groovy, Studio's rooms, apps made of rows, tabletop campaigns, Common Tongue or a starter of their own, each with what to try and how their idea can improve it (the agent drafts the issue; the person submits it).
+6. **Explore, and help make it better:** Groovy, Studio's rooms, apps made of rows, tabletop campaigns, Derpish or a starter of their own, each with what to try and how their idea can improve it (the agent drafts the issue; the person submits it).
 
 All of it is rows. The code folds them into the page and runs the probes; it holds no advice of its own.
 

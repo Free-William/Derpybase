@@ -1,4 +1,0 @@
-concept_a,concept_b,table,field_a,field_b,program,scope,source
-payer,plan,bb_eligibility.csv,"""Bluebonnet""",plan_code,,,data/stage-a/inputs/bb_eligibility.csv
-practice,provider,providers.csv,practice,name,,,data/stage-a/inputs/providers.csv
-member,mm_any,bb_eligibility.csv,payer_member_id,,member months,healthcare/bluebonnet/eligibility,Common Tongue program member months (R-MM-ANY)

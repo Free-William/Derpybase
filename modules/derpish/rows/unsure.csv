@@ -1,0 +1,7 @@
+kind,keep,lost_when,test,source
+missing,"The missing item, what depends on it, and that it is missing, not zero.","An answer that was held turns into 0, nothing, or a guess.",held answers stay held,ChatGPT's uncertainty notes 2026-12-15
+cannot judge,"The item itself, the part that can't be judged here, and who could judge it.","'I can't judge this' is told as 'this isn't here', or the other way round.",a separate reason for each,ChatGPT's uncertainty notes 2026-12-15
+disagree,"Both claims, where each came from, and any rule that could settle it.",One claim is dropped or the two are averaged.,both sources named,ChatGPT's uncertainty notes 2026-12-15
+readings,"Each reading, its answer, a case where they differ, and the question that settles it.","One answer is chosen without the question being asked, or the answers are blended, such as 'about 16'.",kept() in unsure.py,ChatGPT's uncertainty notes 2026-12-15
+late fix,"When the fact held and when it was learned, and the answers it changes.",A fix is applied with no date or the earlier answers are left as they were.,look back in did_you_mean.py,ChatGPT's uncertainty notes 2026-12-15
+worked out,"The evidence, what was taken as given, and a way to test it.",A worked-out answer is told as if it was written down.,named steps in the explanation,ChatGPT's uncertainty notes 2026-12-15

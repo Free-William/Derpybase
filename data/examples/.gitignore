@@ -2,3 +2,4 @@
 hotel-bookings/tables/fact_booking.csv
 erasmus-mobility/tables/fact_mobility.csv
 __pycache__/
+grand-bend/tables/fact_grade.csv

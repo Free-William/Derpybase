@@ -1,0 +1,75 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+dim_school,school_id,One school in the district (Ed-Fi SchoolId),code,,255901001|255901044|255901107,key,,School/SchoolId
+dim_school,name,School name,text,,,attribute,,School/NameOfInstitution
+dim_school,short_name,Short name,text,,,attribute,,School/ShortNameOfInstitution
+dim_school,level,"Elementary, middle or high",code,,Elementary|Middle|High,dimension,,School/SchoolCategory
+dim_school,lowest_grade,Lowest grade the school serves,code,,First grade|Second grade|Third grade|Fourth grade|Fifth grade|Sixth grade|Seventh grade|Eighth grade|Ninth grade|Tenth grade|Eleventh grade|Twelfth grade,attribute,,School/GradeLevel
+dim_school,highest_grade,Highest grade the school serves,code,,First grade|Second grade|Third grade|Fourth grade|Fifth grade|Sixth grade|Seventh grade|Eighth grade|Ninth grade|Tenth grade|Eleventh grade|Twelfth grade,attribute,,School/GradeLevel
+dim_course,course_key,One course as one school offers it (school:course code),text,,,key,,Course
+dim_course,school_id,School that defines the course,code,,255901001|255901044|255901107,dimension,,Course/EducationOrganizationReference
+dim_course,course_code,Local course code,text,,,attribute,,Course/CourseCode
+dim_course,title,Course title,text,,,attribute,,Course/CourseTitle
+dim_course,subject,Academic subject,text,,,dimension,,Course/AcademicSubject
+dim_course,core,1 for a core subject course,boolean,,0|1,dimension,,Course/CourseLevelCharacteristic
+dim_section,section_id,"One class section (a course in one session, one teacher, one period)",text,,,key,,Section/SectionIdentifier
+dim_section,school_id,School,code,,255901001|255901044|255901107,dimension,,Section/CourseOfferingReference
+dim_section,course_key,The course this section teaches,text,,,dimension,not in the course catalogue,Section/CourseOfferingReference/LocalCourseCode
+dim_section,session,Semester,code,,2021-2022 Fall Semester|2021-2022 Spring Semester,dimension,,Section/CourseOfferingReference/SessionReference
+dim_grading_period,grading_period_key,One six-week grading period at one school (school:number),text,,,key,,GradingPeriod
+dim_grading_period,school_id,School,code,,255901001|255901044|255901107,dimension,,GradingPeriod/SchoolReference
+dim_grading_period,period_no,"Order in the year, 1 to 6",integer,,1|2|3|4|5|6,dimension,,GradingPeriod/PeriodSequence
+dim_grading_period,name,Period name,text,,,attribute,,GradingPeriod/GradingPeriod
+dim_grading_period,begin_date,First day,date,,,date,,GradingPeriod/BeginDate
+dim_grading_period,end_date,Last day,date,,,date,,GradingPeriod/EndDate
+dim_grading_period,instructional_days,School days in the period,integer,days,,measure,,GradingPeriod/TotalInstructionalDays
+dim_student,student_id,One student (Ed-Fi StudentUniqueId; invented),code,,,key,,Student/StudentUniqueId
+dim_student,school_id,School the student is enrolled at,code,,255901001|255901044|255901107,dimension,,StudentSchoolAssociation/SchoolReference
+dim_student,birth_year,Year of birth (the full date is left out),integer,,,dimension,,Student/BirthData/BirthDate
+dim_student,device_away_from_school,Main learning device away from school,text,,Desktop Computer|Laptop Computer|Tablet|Other|None,dimension,,StudentEducationOrganizationAssociation/PrimaryLearningDeviceAwayFromSchool
+dim_student,device_access,Whether that device is shared,text,,Not Shared|Shared|Unknown,dimension,not asked,StudentEducationOrganizationAssociation/PrimaryLearningDeviceAccess
+dim_student,internet_at_home,1 if the home has internet access,boolean,,0|1,dimension,,StudentEducationOrganizationAssociation/InternetAccessInResidence
+dim_student,internet_barrier,Why there is no home internet,text,,Not Affordable|Not Available|Other,dimension,home has internet or not asked,StudentEducationOrganizationAssociation/BarrierToInternetAccessInResidence
+dim_date,date,One calendar day of the 2021-22 school year,date,,,key,,(built)
+dim_date,month,Year and month,month,,,dimension,,(built)
+dim_date,iso_week,ISO week,text,,,dimension,,(built)
+dim_date,weekday,Day of the week,text,,Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday,dimension,,(built)
+dim_date,is_weekend,1 on Saturday and Sunday,boolean,,0|1,dimension,,(built)
+dim_date,semester,Fall (Aug-Dec) or Spring (Jan-May),text,,Fall|Spring,dimension,,(built)
+fact_enrollment,enrollment_id,One student enrolled at one school (student:school),text,,,key,,StudentSchoolAssociation
+fact_enrollment,student_id,Student,code,,,dimension,,StudentReference
+fact_enrollment,school_id,School,code,,255901001|255901044|255901107,dimension,,SchoolReference
+fact_enrollment,entry_date,First day enrolled,date,,,date,,EntryDate
+fact_enrollment,grade_level,Grade the student entered,code,,First grade|Second grade|Third grade|Fourth grade|Fifth grade|Sixth grade|Seventh grade|Eighth grade|Ninth grade|Tenth grade|Eleventh grade|Twelfth grade,dimension,,EntryGradeLevel
+fact_enrollment,grade_no,Grade as a number (1 to 12) for sorting,integer,,,dimension,,EntryGradeLevel
+fact_enrollment,exit_date,Day the student left,date,,,date,"still enrolled, or held",ExitWithdrawDate
+fact_enrollment,exit_type,Why the student left,text,,Dropout|Involuntarily Removed,dimension,still enrolled,ExitWithdrawType
+fact_enrollment,next_year_school_id,School the student moves to next year,code,,255901001|255901044|255901107,dimension,stays at the same school or not planned,NextYearSchoolReference
+fact_attendance,event_id,One attendance event (student:date),text,,,key,,StudentSchoolAttendanceEvent
+fact_attendance,student_id,Student,code,,,dimension,,StudentReference
+fact_attendance,school_id,School,code,,255901001|255901044|255901107,dimension,held: no enrollment there,SchoolReference
+fact_attendance,date,Day of the event,date,,,date,held: not a school day,AttendanceEvent/EventDate
+fact_attendance,category,"Excused, unexcused, tardy or partial day",text,,Excused Absence|Unexcused Absence|Tardy|Partial,dimension,,AttendanceEvent/AttendanceEventCategory
+fact_attendance,reason,Reason as recorded,text,,Absent excused|Absent unexcused|Tardy,attribute,,AttendanceEvent/AttendanceEventReason
+fact_attendance,days,Days missed (1 for a full-day absence),integer,days,,measure,not a full-day count (tardy or partial),AttendanceEvent/EventDuration
+fact_grade,grade_id,One student's grade in one section for one six-week period,text,,,key,,Grade
+fact_grade,student_id,Student,code,,,dimension,,StudentSectionAssociationReference
+fact_grade,section_id,Class section,text,,,dimension,held: not in the master schedule,SectionReference/SectionIdentifier
+fact_grade,grading_period_key,Six-week period,text,,,dimension,,GradingPeriodReference
+fact_grade,course_key,Course (through the section),text,,,dimension,section not in the schedule,(joined from MasterSchedule)
+fact_grade,school_id,School,code,,255901001|255901044|255901107,dimension,,GradingPeriodReference/SchoolReference
+fact_grade,numeric_grade,"Grade earned, 0 to 100",decimal,points,,measure,held: out of range,NumericGradeEarned
+fact_grade,grade_with_depth,"SYNTHETIC DEPTH (not Ed-Fi): the published grade plus a seeded per-student trend, period wobble, seasonal dip and 1.2 points per day absent in the period, so grades move over the year",decimal,points,,measure,published grade held or no period,"(built by depth_grades, seed 1216)"
+fact_program,participation_id,One spell in a program (student:program:begin),text,,,key,,StudentProgramAssociation
+fact_program,student_id,Student,code,,,dimension,,StudentReference
+fact_program,program,Program,text,,Bilingual|Gifted and Talented|Special Education,dimension,,ProgramReference/ProgramName
+fact_program,begin_date,First day in the program,date,,,date,,BeginDate
+fact_program,end_date,Last day in the program,date,,,date,still in the program,EndDate / SpecialEducationExitDate
+fact_program,exit_reason,Why the spell ended,text,,,attribute,still in the program,ReasonExited / SpecialEducationExitReason
+fact_assessment,assessment_result_id,One student's result on one test,text,,,key,,StudentAssessmentIdentifier
+fact_assessment,student_id,Student,code,,,dimension,held: no such student,StudentReference
+fact_assessment,assessment,Which test,text,,,dimension,,AssessmentReference/AssessmentIdentifier
+fact_assessment,date,Day the test was given,date,,,date,"not recorded, or held: outside the year",AdministrationDate
+fact_assessment,score,First score reported,text,,,attribute,not tested,ScoreResult/Result
+fact_assessment,score_method,What kind of score it is,text,,,attribute,not tested,ScoreResult/AssessmentReportingMethod
+fact_assessment,performance_level,"Performance level, where given",text,,,dimension,not given,PerformanceLevel/PerformanceLevel
+fact_assessment,not_tested_reason,Why the student wasn't tested,text,,,attribute,tested,ReasonNotTested

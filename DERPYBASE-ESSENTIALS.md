@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-16T22:07Z from commit `384d257` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-16T23:28Z from commit `1abf99e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 add5ed731b617c0daf4a4f95ac9d035f243d74d1498ebd87b7918fecf22cd4bf  AGENTS.md
-1949390d5ac544ed0177b863d6a38c528bfd93164b8d38273edfa3f6ffb8d3b0  README.md
+0c2c3cd49963c0960bc1fbed98e5b40c364868f97c86a64da6adc1ef320e1fb2  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -279,7 +279,7 @@ The healthcare flagship's first three-way comparison hasn't run, so there's no f
 
 **Scale is measured locally, not in a warehouse yet.** The approach adds options rather than taking any away: SQL still runs as SQL on the host engine, and the tall rows add shapes and column choices on top. What we've measured ourselves is the kernel's store loading 992,506 rows in about nine seconds on one machine. Billion-row query latency, many teams editing at once and production warehouse throughput haven't been run here.
 
-**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small helper model ([Savant](modules/savant/README.md)) drafts metadata rows, so stewards confirm or edit instead of writing from scratch.
+**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
 
 ## Licence
 

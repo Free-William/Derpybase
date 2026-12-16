@@ -671,6 +671,10 @@ def t21_compiles_to_python_and_sql():
         want = [lang.run(T, prog, scope, {take: x}) for x in xs]
         agree.append(len(got) == len(want) and all((g == w) if isinstance(w, str) else (bool(g) == w) for g, w in zip(got, want)))
     ok(all(agree), "the SQL written from Derpish, run in SQLite, gives what the rows give for %d programs: %s" % (len(sql_cases), agree))
+    read = eval(cc.fill(cc.templates(T, "python")["rows of file"], [repr(os.path.join(HERE, "rows")), repr("returns.csv")]),
+                {"csv": csv, "os": os})
+    ok(read == lang.OPS["rows_of_file"](None, os.path.join(HERE, "rows"), "returns.csv") == rets,
+       "'rows of file', the first word from the code-as-layer shapes (P002), reads the same rows written out as Python")
     cov = cc.coverage(T)
     py = sum(1 for r in cov if r[2] == "yes" or r[2].startswith("inside"))
     ok(py == len(cov), "every program can be written out as Python (%d of %d; SQL so far %d)" % (py, len(cov), sum(r[3] == "yes" for r in cov)))

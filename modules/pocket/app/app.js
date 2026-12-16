@@ -109,14 +109,19 @@
   Link.prototype.nextSeq = function () { this.box.seq = Math.max((this.box.seq || 0) + 1, Date.now()); return this.box.seq; };
   Link.prototype.send = async function (verb, args, pin, opts) {
     opts = opts || {};
-    var seq = this.nextSeq(), req = { seq: seq, at: Date.now(), verb: verb, args: args || {} };
-    await saveBox(this.box);
-    flight(verb, 'seal');
-    if (pin != null) req.pin = await S.pinProof(await S.pinKeyBytes(this.box.k, pin, R.limits.pin_rounds), seq, verb);
-    var env = await S.seal(this.box.k, 'p2b', req);
-    await this.c.put(this.box.k.toBox, env);
-    flight(verb, 'postbox');
-    var self = this;
+    // One envelope at a time, in sequence order: if a later request (no PIN to stretch) overtook an earlier one
+    // on its way to the postbox, the PC would open the later first and refuse the earlier as a replay.
+    var self = this, seq;
+    var sent = this.chain = (this.chain || Promise.resolve()).catch(function () {}).then(async function () {
+      seq = self.nextSeq();
+      var req = { seq: seq, at: Date.now(), verb: verb, args: args || {} };
+      await saveBox(self.box);
+      flight(verb, 'seal');
+      if (pin != null) req.pin = await S.pinProof(await S.pinKeyBytes(self.box.k, pin, R.limits.pin_rounds), seq, verb);
+      await self.c.put(self.box.k.toBox, await S.seal(self.box.k, 'p2b', req));
+      flight(verb, 'postbox');
+    });
+    try { await sent; } catch (e) { return { ok: false, verb: verb, error: 'The postbox is out of reach: ' + e.message }; }
     var p = new Promise(function (ok) {
       self.pending[seq] = ok;
       setTimeout(function () {
@@ -455,7 +460,7 @@
     door: function (m) {
       var d = state.data.door;
       if (!d && state.err.door) return m.appendChild(h('div', { class: 'empty', text: 'Your PC says: ' + state.err.door }));
-      if (!d) { refresh('door'); return m.appendChild(h('div', { class: 'empty', text: 'Asking your PC…' })); }
+      if (!d) { if (!state.askingDoor) { state.askingDoor = true; refresh('door').then(function () { state.askingDoor = false; }); } return m.appendChild(h('div', { class: 'empty', text: 'Asking your PC…' })); }
       if (!d.installed) return m.appendChild(h('div', { class: 'empty', text: scr('door').empty }));
       var o = d.offer || {};
       m.appendChild(h('div', { class: 'card' }, [
@@ -510,8 +515,11 @@
   function scr(id) { return SCREENS.filter(function (s) { return s.screen === id; })[0]; }
 
   // ------------------------------------------------------------------ navigation in two looks
-  function go(id) { prefs.screen = id; savePrefs(); $('#orbit').classList.remove('open'); $('#wheel').setAttribute('aria-expanded', 'false'); tone('tap'); render();
-    if (id === 'talk') { delete state.err.inbox; refresh('inbox'); } if (id === 'door') { delete state.err.door; refresh('door'); } if (id === 'needs' || id === 'home') refresh('glance'); }
+  function go(id) { prefs.screen = id; savePrefs(); $('#orbit').classList.remove('open'); $('#wheel').setAttribute('aria-expanded', 'false'); tone('tap');
+    // Talk and Door ask the PC as they draw (once); clearing what they showed makes them ask afresh.
+    if (id === 'talk') { delete state.err.inbox; delete state.data.inbox; } if (id === 'door') { delete state.err.door; delete state.data.door; }
+    if (id === 'needs' || id === 'home') refresh('glance');
+    render(); }
   function nav() {
     var dock = $('#dock'), fan = $('#fan'), n = needsCount();
     dock.innerHTML = ''; fan.innerHTML = '';

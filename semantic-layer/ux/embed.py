@@ -116,8 +116,8 @@ def byom_js(page):
 def present_js(page):
     """Present and export: the modes, export targets, keys, slide regions, tones and Ctrl K actions are rows
     (present/*.csv); present.js reads them, draws slides with Studio's engine and writes the files."""
-    rows = {n: csv_rows(os.path.join('present', n + '.csv')) for n in ('modes', 'exports', 'keys', 'slide', 'tones', 'actions')}
-    return 'window.PRESENT_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('present', 'present.js')))
+    rows = {n: csv_rows(os.path.join('present', n + '.csv')) for n in ('modes', 'exports', 'keys', 'slide', 'tones', 'actions', 'headlines', 'front')}
+    return 'window.PRESENT_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('present', 'present.js'))) + '\n' + script(read(os.path.join('present', 'front.js')))
 
 
 def dash_move_js(page):

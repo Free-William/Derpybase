@@ -86,3 +86,47 @@ body.feel-calm #tiles .tile.pr-arrive{outline:3px solid var(--accent,#4b3fd1);ou
   @page{size:landscape;margin:12mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* The front page (present/front.js): the dashboard as a newspaper. Always on paper, like the exports, so it prints */
+#front{position:fixed;inset:0;z-index:9000;overflow:auto;background:#e9e6df;color:#1f1f2e}
+#front[hidden]{display:none}
+#front.fr-in .fr-page{animation:fr-drop .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes fr-drop{from{transform:translateY(14px) rotate(-.4deg);opacity:0}to{transform:none;opacity:1}}
+.fr-bar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;padding:10px 18px;background:rgba(233,230,223,.94);z-index:1}
+.fr-bar button{font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:6px;border:1px solid #b9b4a8;background:#fff;color:#1f1f2e;cursor:pointer}
+.fr-bar button:hover,.fr-bar button:focus-visible{border-color:#4b3fd1;outline:2px solid #4b3fd1;outline-offset:1px}
+.fr-page{max-width:1240px;margin:8px auto 40px;padding:28px 30px 20px;background:#fffdf8;box-shadow:0 2px 14px rgba(0,0,0,.14);font-family:Georgia,"Times New Roman",serif}
+.fr-page:focus{outline:none}
+.fr-mast{text-align:center;border-bottom:4px double #1f1f2e;margin-bottom:18px;padding-bottom:6px}
+.fr-edition{display:flex;justify-content:space-between;font:12px system-ui,sans-serif;color:#55556a;border-bottom:1px solid #1f1f2e;padding-bottom:4px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.fr-name{font:900 clamp(34px,6vw,64px)/1 Georgia,"Times New Roman",serif;margin:6px 0 4px;letter-spacing:-.01em}
+.fr-motto{font-style:italic;margin:0 0 4px;color:#55556a}
+.fr-story{min-width:0}
+.fr-kicker{font:700 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#4b3fd1;margin:0 0 4px}
+.fr-head{margin:0 0 6px;line-height:1.08}
+.fr-head button{all:unset;cursor:pointer;font:inherit;color:inherit}
+.fr-head button:hover{text-decoration:underline}
+.fr-head button:focus-visible{outline:2px solid #4b3fd1;outline-offset:2px}
+.fr-lead .fr-head{font-size:clamp(26px,3.6vw,42px);font-weight:800}
+.fr-cols .fr-head{font-size:21px;font-weight:700}
+.fr-deck{margin:0 0 8px;font-size:15px;line-height:1.4}
+.fr-lead{display:grid;grid-template-columns:minmax(0,.38fr) minmax(0,.62fr);grid-template-areas:"k c" "h c" "d c" "f c";column-gap:24px;border-bottom:2px solid #1f1f2e;padding-bottom:16px;margin-bottom:16px}
+.fr-lead .fr-kicker{grid-area:k}.fr-lead .fr-head{grid-area:h}.fr-lead .fr-deck{grid-area:d;font-size:17px}.fr-lead .fr-chart{grid-area:c}.fr-lead .fr-foot{grid-area:f;align-self:end}
+.fr-cols{display:grid;grid-template-columns:repeat(var(--fr-cols,3),minmax(0,1fr));gap:0 28px}
+.fr-cols .fr-story{padding:0 0 14px}
+.fr-cols .fr-story+.fr-story{border-left:1px solid #c9c4b8;padding-left:28px;margin-left:-28px}
+.fr-chart{overflow:hidden;max-height:340px}
+.fr-chart svg{max-width:100%;height:auto}
+.fr-table{font:12px system-ui,sans-serif;max-height:220px}
+.fr-foot{font:11px system-ui,sans-serif;color:#55556a;margin:6px 0 0}
+.fr-end{border-top:1px solid #1f1f2e;margin-top:10px;padding-top:6px;text-align:center;font:11px system-ui,sans-serif;color:#55556a}
+@media (max-width:760px){.fr-lead{grid-template-columns:1fr;grid-template-areas:"k" "h" "d" "c" "f"}.fr-cols{grid-template-columns:1fr}.fr-cols .fr-story+.fr-story{border-left:0;padding-left:0;margin-left:0;border-top:1px solid #c9c4b8;padding-top:12px}}
+@media (prefers-reduced-motion:reduce){#front.fr-in .fr-page{animation:none}}
+@media print{
+  body.fr-printing>*:not(#front){display:none !important}
+  body.fr-printing #front{position:static;overflow:visible;background:#fff}
+  body.fr-printing .fr-bar{display:none}
+  body.fr-printing .fr-page{box-shadow:none;margin:0;padding:0;max-width:none}
+  body.fr-printing .fr-chart{max-height:62mm}
+  body.fr-printing .fr-lead .fr-chart{max-height:80mm}
+}

@@ -19,6 +19,20 @@ Everything Present and export can do is a row. `present.js` reads the rows, draw
 
 To add an export target, add a row to `exports.csv` with an existing `builder` (pptx, pdf, pngzip, png, copy, print). A new builder is the one thing that needs code.
 
+## The front page
+
+**📰 Front page** on the dashboard head (or Ctrl K "front page", "newspaper") lays the whole dashboard out as a newspaper's front page:
+- The first tile is the lead story across the top, and the rest share the columns below.
+- Each story gets a **headline**, with the tile's title above it as a kicker and the slide's sentence under it, then its chart.
+- Clicking a headline presents that story full screen. Ctrl P prints the page on one sheet, and Esc comes back.
+
+| File | What its rows are |
+|---|---|
+| [`headlines.csv`](headlines.csv) | The headline templates by kind (compare, compare_big, top_of, single, trend_up, trend_down, trend_flat, one, none), each with when it applies. A headline reads the same rows the same way as the sentence, only shorter, so every number in it is also in the sentence under it. No model writes one. |
+| [`front.csv`](front.csv) | The paper's name, motto, how many columns, which tile leads, what sits under a headline, and the last line |
+
+The idea came from a terrain crossing (`modules/terrain`, node s.10, dashboard × newspaper). A teacher asked to "turn this dashboard into a front page, like a newspaper, with a headline for each chart". The nearest the page had was a restyle (the Storyteller work style plus the Paper theme), and the tabletop module's world gazettes already had the shape.
+
 ## The sentence
 
 Each slide's sentence is computed from the tile's own rows. It is never written by a model, so every number in it can be checked against the tile.

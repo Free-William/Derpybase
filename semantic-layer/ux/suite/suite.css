@@ -479,3 +479,32 @@ svg.slidesheet .axr2{fill:var(--acc2);font-size:11.5px}
 .chip:hover .chipfilt,.chip:focus .chipfilt,.chip .chipfilt:focus-visible{opacity:1;border-color:var(--line)}.chip .chipfilt:hover{background:var(--acc);color:var(--bg);opacity:1}
 .chip .nmedit{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--acc);border-radius:var(--r);width:100%;padding:1px 4px;box-sizing:border-box}
 .shelf.filters .sname::before{content:'⏷ '}
+/* objects-spec: the objects view (objview.js) */
+.dbox.objbox{width:96vw;max-width:1500px;height:90vh;display:flex;flex-direction:column}
+.objbox .osub{color:var(--sub);font-weight:400}
+.obody{display:grid;grid-template-columns:190px 1fr 380px;gap:10px;flex:1;min-height:0;padding:8px}
+.okinds{overflow:auto;border-right:1px solid var(--line);padding-right:6px}
+.okind{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:3px 6px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}
+.okind.on,.okind:hover{background:var(--acc);color:#fff}
+.okind small{color:var(--sub)}.okind.on small{color:#fff}
+.omain{display:flex;flex-direction:column;min-height:0}
+.ofind{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:8px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;overflow:auto;flex:1;align-content:start}
+.ocard{display:flex;flex-direction:column;align-items:stretch;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px;cursor:pointer;font:inherit;text-align:left}
+.ocard:hover,.ocard:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 2px var(--acc)}
+.otop{display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;overflow:hidden}
+.og{display:inline-block;min-width:18px;text-align:center;color:var(--acc)}.og.big{font-size:22px}
+.ochain,.oorig{font-size:10px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otiny .oring{fill:none;stroke:var(--sub);stroke-opacity:.5;stroke-dasharray:2 2}
+.otiny .oringt{font-size:9px;fill:var(--sub)}
+.otiny .oedge{stroke-width:1;opacity:.75}.otiny .oedge.in{stroke-dasharray:1 2}
+.otiny .ome{fill:var(--acc)}.otiny .omeg{font-size:9px;fill:#fff}
+.otiny .odown{fill:var(--acc2)}.otiny .oet{font-size:9px;fill:var(--ink)}
+.odetail{overflow:auto;border-left:1px solid var(--line);padding-left:8px;font-size:12px}
+.odetail .odh{display:flex;gap:8px;align-items:center;font-size:15px}
+.odetail code{font-size:11px;color:var(--sub)}
+.odetail h4{margin:10px 0 4px;font-size:12px}
+.orows td{padding:2px 4px;vertical-align:top}.orows .oo{font-size:10px;color:var(--sub)}.orows .a-proposed{color:var(--acc2)}
+.ogo{cursor:pointer;color:var(--acc);text-decoration:underline dotted}
+.olinks{display:flex;flex-wrap:wrap;gap:4px 10px}
+.omore{margin-top:6px;align-self:center}

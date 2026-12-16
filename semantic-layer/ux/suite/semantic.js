@@ -21,18 +21,36 @@
   function cust() { return F.custom(); }
   function semOf(C) { C.sem = C.sem || {}; return C.sem; }
   function keyOf(t, r) { return t === 'aliases' ? r.field + '\u0001' + r.value : r[KEY[t]]; }
+  /* objects-spec: what ships is drawn from the objects (objects.js); what a person makes is kept as object rows too,
+     [entity, attr, value, origin], under the name of the spin-off it was edited through, and drawn the same way.
+     A row from before (a wide row) is taken in through the same spin-off read backwards the first time it is read. */
+  var SO = window.SUITE_OBJ, RES = SO.resolver(SO.X);
+  function tall(M, t) { var a = M[t] || []; if (a.length && !Array.isArray(a[0])) { a = SO.SP[t].transpose(a, 'supplied', RES); M[t] = a; } return a; }
+  function mineOf(M, t) { var rows = tall(M, t); return rows.length ? SO.SP[t].project(SO.Index(rows, SO.X)) : []; }
   function model(t, d) {
-    d = d || dsId(); var M = semOf(cust()), mine = (M[t] || []).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
-    mine.forEach(function (r) { ids[keyOf(t, r)] = 1; });
-    var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[keyOf(t, r)]; });
+    d = d || dsId(); var M = semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
+    mine.forEach(function (r) { ids[r._e] = 1; });
+    var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[r._e]; });
     return ship.concat(mine).filter(function (r) { return gone.indexOf(t + ':' + keyOf(t, r)) < 0; });
   }
-  function put(t, rows, id) {   /* the person's rows replace every row with the same key */
-    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]);
-    M[t] = (M[t] || []).filter(function (r) { return keyOf(t, r) !== k; }).concat(rows);
+  function put(t, rows, id) {   /* the person's rows replace every row of the objects with the same key */
+    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]), cur = tall(M, t), off = {}, kids = {};
+    mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
+    cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
+    var add = SO.SP[t].transpose(rows, 'supplied', RES), made = {}, top = [];
+    add.forEach(function (r) { made[r[0]] = 1; });
+    add.forEach(function (r) { if (top.indexOf(r[0]) < 0 && !add.some(function (q) { return q[0] === r[0] && q[1] === 'in' && made[q[2]]; })) top.push(r[0]); });
+    if (!add.length) top.push(SO.SP[t].entity(rows[0], RES));   /* a row of blanks still says "the person set this": it overrides what ships */
+    M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }).concat(add, top.map(function (e) { return [e, 'edited', '1', 'supplied']; }));
     M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C);
   }
-  function drop(t, k) { var C = cust(), M = semOf(C); M[t] = (M[t] || []).filter(function (r) { return keyOf(t, r) !== k; }); if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C); }
+  function drop(t, k) {
+    var C = cust(), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
+    mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
+    cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
+    M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; });
+    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C);
+  }
   function shipped(t, k) { return (R[t] || []).some(function (r) { return r.dataset === dsId() && keyOf(t, r) === k; }); }
   function meta(f) { return model('field_meta').filter(function (m) { return m.field === f; })[0]; }
   function putMeta(f, patch) { var m = Object.assign({ dataset: dsId(), field: f, type: '', detail_of: '', format: '', agg: '', folder: '', synonyms: '', certified: '', owner: '', about: '' }, meta(f) || {}, patch); put('field_meta', [m]); }

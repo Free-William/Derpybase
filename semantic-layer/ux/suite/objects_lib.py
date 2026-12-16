@@ -1,0 +1,472 @@
+"""One object concept for the suite (objects-spec fork). Every object is an entity with rows of one shape,
+entity,attr,value,origin (spec merge 5, section 1: header, values, relationships and dictionary are views of one tall
+table). An attribute is a relationship when the pack declares it with a rel: object (C5); its value is another
+entity's id. A kind is an entity too (kind:calc), with isa rows to its parents, and behaviours attach to kinds with on
+rows, so an object gets its kind's behaviours by inheritance (spec 2, standing rules and scoped overrides).
+
+Wide tables are spin-offs (C4): a spinoff: object says how to draw one from the objects and, read backwards, how to
+take one in (an intake recipe). The same rows run both ways, here and in objects.js, so the old per-feature tables the
+suite's code reads are generated, never kept.
+
+    python objects_lib.py --selftest     known-bad inputs the gate must refuse (spec 13.3: a check that can't fail is decoration)
+"""
+import csv
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+COLS = ('entity', 'attr', 'value', 'origin')
+ORIGINS = ('observed', 'inferred', 'inherited', 'supplied')
+SEED = ('meaning', 'type', 'unit', 'allowed', 'blank_meaning', 'owner', 'grain', 'period_anchor')   # the kernel's fixed meta-keys (spec 4.1)
+
+
+def read_csv(path):
+    with open(path, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def read_tall(path):
+    return [[r['entity'], r['attr'], r['value'], r.get('origin') or ''] for r in read_csv(path)]
+
+
+def write_tall(path, rows):
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f, lineterminator='\n')
+        w.writerow(COLS)
+        for r in rows:
+            w.writerow([r[0], r[1], r[2], r[3] if len(r) > 3 else ''])
+
+
+def kind_of(e):
+    """Keys are namespaced by entity kind (spec 3), like the kernel's own term: and edge: entities."""
+    return 'kind:' + e.split(':', 1)[0]
+
+
+class Objects:
+    """An index over tall rows. Order is kept: an entity's place is where it first appears."""
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.by = {}
+        self.order = []
+        for r in rows:
+            if r[0] not in self.by:
+                self.by[r[0]] = []
+                self.order.append(r[0])
+            self.by[r[0]].append(r)
+        self.rels = {e[4:]: self.one(e, 'many') == '1' for e in self.order if e.startswith('rel:')}
+
+    def one(self, e, a):
+        for r in self.by.get(e, ()):
+            if r[1] == a:
+                return r[2]
+        return ''
+
+    def all(self, e, a):
+        return [r[2] for r in self.by.get(e, ()) if r[1] == a]
+
+    def parents(self, k):
+        return self.all(k, 'isa')
+
+    def ancestors(self, k, seen=None):
+        seen = seen if seen is not None else []
+        for p in self.parents(k):
+            if p not in seen:
+                seen.append(p)
+                self.ancestors(p, seen)
+        return seen
+
+    def children(self, k):
+        return [e for e in self.order if e.startswith('kind:') and k in self.parents(e)]
+
+    def container(self, e):
+        return self.one(e, 'in')
+
+    def up(self, e, kind):
+        seen = set()
+        c = self.container(e)
+        while c and c not in seen:
+            if kind_of(c) == 'kind:' + kind:
+                return c
+            seen.add(c)
+            c = self.container(c)
+        return ''
+
+
+# ---- spin-offs: one spec, read both ways ----------------------------------------------------------------------
+def tpl_vars(t):
+    return re.findall(r'\{([^}]*)\}', t)
+
+
+def tpl_regex(t):
+    """calc:{dataset}/{id} -> (regex, names). A leading * is any kind; the last variable takes the rest of the id."""
+    parts, names, i = [], [], 0
+    toks = list(re.finditer(r'\{([^}]*)\}|^\*', t))
+    for j, m in enumerate(toks):
+        parts.append(re.escape(t[i:m.start()]))
+        if m.group(0) == '*':
+            parts.append(r'[^:]+')
+        else:
+            names.append(m.group(1))
+            parts.append('(%s)' % ('.*' if j == len(toks) - 1 else '[^/]*'))
+        i = m.end()
+    parts.append(re.escape(t[i:]))
+    return re.compile('^' + ''.join(parts) + '$'), names
+
+
+def tpl_parse(t, e):
+    rx, names = tpl_regex(t)
+    m = rx.match(e)
+    return dict(zip(names, m.groups())) if m else None
+
+
+def tpl_fill(t, vals):
+    return re.sub(r'\{([^}]*)\}', lambda m: str(vals.get(m.group(1), '')), t)
+
+
+def parse_cols(spec):
+    """'dataset|id|kind=role|levels=>level=*:{dataset}/{}|about=^about!first' -> column descriptors."""
+    out = []
+    for c in spec.split('|') if spec else []:
+        name, _, src = c.partition('=')
+        d = {'col': name, 'parent': False, 'first': False, 'ref': None, 'attr': name}
+        if src:
+            if src.startswith('^'):
+                d['parent'], src = True, src[1:]
+            if src.endswith('!first'):
+                d['first'], src = True, src[:-6]
+            if src.startswith('>'):
+                attr, _, tpl = src[1:].partition('=')
+                d['attr'], d['ref'] = attr, tpl or '*'
+            else:
+                d['attr'] = src
+        out.append(d)
+    return out
+
+
+class Spinoff:
+    def __init__(self, O, e):
+        self.id = e
+        self.name = e.split(':', 1)[1]
+        self.tpl = O.one(e, 'id')
+        self.in_tpl = O.one(e, 'in_tpl')
+        self.each = O.one(e, 'each_id')
+        self.cols = parse_cols(O.one(e, 'columns'))
+        self.only = [a for a in O.one(e, 'only_with').split('|') if a]
+        self.kinds = ['kind:' + k for k in O.one(e, 'kinds').split('|') if k]
+        self.ordered = O.one(e, 'ordered') != '0'
+        self.vars = set(tpl_vars(self.tpl)) | set(tpl_vars(self.each))
+
+    def is_var(self, d):
+        return d['col'] in self.vars and d['attr'] == d['col'] and not d['ref'] and not d['parent']
+
+    def key_of(self, target, tpl, ctx):
+        """A target's local key, read through the column's own template ({} is the key)."""
+        t = tpl_fill(tpl.replace('{}', '\x00'), ctx).replace('\x00', '{key}')
+        got = tpl_parse(t, target)
+        return got['key'] if got and 'key' in got else target.split(':', 1)[-1].split('/')[-1]
+
+    def matches(self, O, e):
+        if tpl_parse(self.tpl, e) is None:
+            return False
+        if self.kinds and kind_of(e) not in self.kinds:
+            return False
+        return not self.only or any(O.one(e, a) for a in self.only)
+
+    def project(self, O):
+        """Objects -> the wide table the old code reads."""
+        out = []
+        for e in O.order:
+            if not self.matches(O, e):
+                continue
+            base = tpl_parse(self.tpl, e)
+            if self.each:
+                kids = [c for c in O.order if O.container(c) == e and tpl_parse(self.each, c) is not None]
+                for i, c in enumerate(kids):
+                    vals = dict(base)
+                    vals.update(tpl_parse(self.each, c))
+                    out.append(self._row(O, e, c, vals, i == 0))
+            else:
+                out.append(self._row(O, e, None, base, True))
+        return out
+
+    def _row(self, O, e, child, vals, first):
+        row = {}
+        for d in self.cols:
+            src = e if (d['parent'] or not child) else child
+            if self.is_var(d):
+                row[d['col']] = vals.get(d['col'], '')
+            elif d['first'] and not first:
+                row[d['col']] = ''
+            elif d['ref']:
+                row[d['col']] = '|'.join(self.key_of(t, d['ref'], vals) for t in O.all(src, d['attr']))
+            else:
+                row[d['col']] = O.one(src, d['attr'])
+        return row
+
+    def entity(self, w, resolve):
+        if self.tpl.startswith('*:'):
+            ds, _, key = tpl_fill(self.tpl[2:], w).partition('/')
+            return resolve(ds, key)
+        return tpl_fill(self.tpl, w)
+
+    def transpose(self, wide, origin, resolve):
+        """A wide table -> tall rows (an intake recipe is a spin-off read backwards)."""
+        rows, seen, counts = [], set(), {}
+        for w0 in wide:
+            w = dict(w0)
+            if '{#}' in self.tpl:
+                k = tpl_fill(self.tpl.replace('{#}', ''), w)
+                counts[k] = counts.get(k, 0) + 1
+                w['#'] = counts[k]
+            ent = self.entity(w, resolve)
+            child = tpl_fill(self.each, w) if self.each else None
+            new_parent = ent not in seen
+            seen.add(ent)
+            if new_parent and self.in_tpl:
+                rows.append([ent, 'in', self._in(w, resolve), origin])
+            if child:
+                rows.append([child, 'in', ent, origin])
+            for d in self.cols:
+                if self.is_var(d):
+                    continue
+                v = w.get(d['col']) or ''
+                if v == '':
+                    continue
+                to_parent = d['parent'] or not child
+                if to_parent and child and not new_parent:
+                    continue   # a parent's own rows come from its first wide row
+                tgt = ent if to_parent else child
+                if d['ref']:
+                    for x in v.split('|'):
+                        if x:
+                            rows.append([tgt, d['attr'], self._target(d['ref'], w, x, resolve), origin])
+                else:
+                    rows.append([tgt, d['attr'], v, origin])
+        return rows
+
+    def _in(self, w, resolve):
+        if self.in_tpl.startswith('*:'):
+            ds, _, key = tpl_fill(self.in_tpl[2:], w).partition('/')
+            return resolve(ds, key)
+        return tpl_fill(self.in_tpl, w)
+
+    def _target(self, tpl, w, x, resolve):
+        if tpl.startswith('*:'):
+            return resolve(w.get('dataset', ''), x)
+        return tpl_fill(tpl.replace('{}', '\x00'), w).replace('\x00', x)
+
+
+FIELDLIKE = ('field', 'calc', 'set', 'bin', 'group', 'param')
+
+
+def resolver(known):
+    """A name in a dataset means whichever field-like object of that dataset has it (fields first)."""
+    def r(ds, name):
+        for k in FIELDLIKE:
+            e = '%s:%s/%s' % (k, ds, name)
+            if e in known:
+                return e
+        return 'field:%s/%s' % (ds, name)
+    return r
+
+
+def spinoffs(O):
+    return {e.split(':', 1)[1]: Spinoff(O, e) for e in O.order if e.startswith('spinoff:')}
+
+
+# ---- holders: behaviours reach the old holder tokens through kinds ------------------------------------------
+def holder_tokens(O, k, seen=None):
+    """A kind with its own holder token is a holder; an abstract kind reaches its children's tokens (inheritance)."""
+    seen = seen if seen is not None else set()
+    if k in seen:
+        return []
+    seen.add(k)
+    t = O.one(k, 'holder')
+    if t:
+        return [t]
+    out = []
+    for c in O.children(k):
+        for x in holder_tokens(O, c, seen):
+            if x not in out:
+                out.append(x)
+    return out
+
+
+def holders(O):
+    out = []
+    for e in O.order:
+        if e.startswith('behavior:'):
+            got = []
+            for k in O.all(e, 'on'):
+                for t in holder_tokens(O, k):
+                    if t not in got:
+                        got.append(t)
+            out += [{'behavior': e[9:], 'holder': t} for t in got]
+    return out
+
+
+def effective_behaviors(O, e):
+    """Every behaviour an object (or a kind) has, and where it comes from: its own kind, or a parent kind."""
+    k = e if e.startswith('kind:') else kind_of(e)
+    chain = [k] + O.ancestors(k)
+    on = {}
+    for b in O.order:
+        if b.startswith('behavior:'):
+            for kk in O.all(b, 'on'):
+                on.setdefault(kk, []).append(b)
+    out = []
+    for i, kk in enumerate(chain):
+        for b in on.get(kk, []):
+            out.append((b, kk, 'supplied' if i == 0 else 'inherited'))
+    return out
+
+
+# ---- the gate ---------------------------------------------------------------------------------------------------
+def gate(O, allow_dangling=('field:',)):
+    """C3 and C5 checks on the objects, before the kernel sees them. Returns a list of refusals (empty = pass)."""
+    bad = []
+    terms = {e[5:] for e in O.order if e.startswith('term:')}
+    kinds = {e for e in O.order if e.startswith('kind:')}
+    for r in O.rows:
+        e, a, v, o = r
+        if kind_of(e) not in kinds:
+            bad.append('%s: its kind %s is not declared' % (e, kind_of(e)))
+        if a not in terms and a not in O.rels and not (e.startswith('term:') and a in SEED):
+            bad.append('%s.%s: no dictionary entry (term:%s or rel:%s) (C3)' % (e, a, a, a))
+        if o and o not in ORIGINS:
+            bad.append('%s.%s: origin %r is not one of %s' % (e, a, o, ORIGINS))
+        if a in O.rels and v not in O.by and not any(v.startswith(p) for p in allow_dangling):
+            bad.append('%s.%s -> %s: the target is not an object (C5)' % (e, a, v))
+    for a, many in O.rels.items():
+        if not many:
+            for e in O.order:
+                vs = O.all(e, a)
+                if len(vs) > 1:
+                    bad.append('%s.%s has %d values but rel:%s allows one' % (e, a, len(vs), a))
+    for k in kinds:   # spec 2: refuse cycles before admission
+        if k in O.ancestors(k):
+            bad.append('%s: isa cycle %s' % (k, ' -> '.join([k] + O.ancestors(k))))
+    for e in O.order:   # containment is a tree: no object inside itself
+        seen, c = set(), O.container(e)
+        while c:
+            if c == e or c in seen:
+                bad.append('%s: containment loop' % e)
+                break
+            seen.add(c)
+            c = O.container(c)
+    return sorted(set(bad))
+
+
+# ---- the kernel: the objects cross the real gate --------------------------------------------------------------
+TYPE_FOR = {'text': 'text', 'integer': 'integer', 'decimal': 'decimal', 'code': 'code', 'name': 'name'}
+
+
+def kernel_admit(O, at='2026-12-16T00:00Z'):
+    """Stage every object row through kernel/derpybase_mini.py: dictionary rows (term:) as one admission unit, then
+    every other row as another, relationships as edge: entities (C5) with a seq qualifier. Returns (conn, receipt)."""
+    sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'kernel'))
+    import derpybase_mini as k
+    conn = k.connect()
+    terms, data = [], []
+    n = 0
+    for e in O.order:
+        if not e.startswith('term:'):
+            continue
+        for a, v in (('meaning', O.one(e, 'meaning')), ('type', O.one(e, 'type') or 'text'), ('allowed', O.one(e, 'allowed'))):
+            if v:
+                n += 1
+                terms.append({'source_row': 't%d' % n, 'entity': e, 'attr': a, 'value': v, 'source': 'suite objects.csv dictionary',
+                              'origin': O.one(e, 'meaning') and next((r[3] for r in O.by[e] if r[1] == a), '') or 'inferred'})
+    for a in O.rels:   # a relationship kind has its own dictionary entry (C5); the kernel holds it as a term too
+        if 'term:' + a not in O.by:
+            n += 1
+            terms.append({'source_row': 't%d' % n, 'entity': 'term:' + a, 'attr': 'meaning', 'value': O.one('rel:' + a, 'meaning') or a,
+                          'source': 'suite objects.csv rel:' + a, 'origin': 'inferred'})
+            n += 1
+            terms.append({'source_row': 't%d' % n, 'entity': 'term:' + a, 'attr': 'type', 'value': 'text', 'source': 'suite objects.csv rel:' + a, 'origin': 'inferred'})
+    for t in terms:
+        t['origin'] = t['origin'] or 'inferred'
+    k.stage(conn, 'suite-dictionary', terms)
+    r1 = k.admit(conn, 'suite-dictionary', at, policy={'name': 'suite-objects-draft-v1 (an AI drafted these meanings; a person still needs to review them)',
+                                                        'auto_approve': ('inferred', 'supplied', 'inherited', 'observed')})
+    seq = {}
+    for i, (e, a, v, o) in enumerate(O.rows):
+        if e.startswith('term:'):
+            continue
+        src = 'r%d' % i
+        if a in O.rels:
+            s = seq[(e, a)] = seq.get((e, a), 0) + 1
+            g = 'edge:%s|%s|%d' % (e, a, s)
+            for aa, vv in (('from', e), ('kind', a), ('to', v), ('seq', str(s))):
+                data.append({'source_row': src, 'entity': g, 'attr': aa, 'value': vv, 'source': 'suite objects', 'origin': o or 'supplied'})
+        else:
+            data.append({'source_row': src, 'entity': e, 'attr': a, 'value': v, 'source': 'suite objects', 'origin': o or 'supplied'})
+    if not any(t['entity'] == 'term:seq' for t in terms):
+        k.stage(conn, 'suite-seq', [{'source_row': 's1', 'entity': 'term:seq', 'attr': 'meaning', 'value': 'the order of a repeatable relationship among its siblings (C5 qualifier)', 'source': 'objects_lib', 'origin': 'inferred'},
+                                    {'source_row': 's2', 'entity': 'term:seq', 'attr': 'type', 'value': 'integer', 'source': 'objects_lib', 'origin': 'inferred'}])
+        k.admit(conn, 'suite-seq', at, policy={'name': 'suite-objects-draft-v1', 'auto_approve': ('inferred',)})
+    k.stage(conn, 'suite-objects', data)
+    r2 = k.admit(conn, 'suite-objects', at, policy={'name': 'suite-pack-v1 (the pack\'s own and inherited rows; inferred ones stay proposed)',
+                                                     'auto_approve': ('supplied', 'inherited', 'observed')})
+    return conn, {'dictionary': r1, 'objects': r2}
+
+
+def readback(conn, O):
+    """The objects as the kernel holds them, in the source's order: [entity, attr, value, origin, approval]."""
+    vals = {}
+    for e, a, v, ap, o in conn.execute("SELECT entity, attr, value, approval, origin FROM current WHERE NOT entity GLOB 'edge:*'"):
+        vals.setdefault((e, a), []).append((v if v is not None else '', o, ap))
+    edges = {}
+    for g, frm, kd, to, _rule, ap, o in conn.execute("SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM relationships"):
+        s = int(g.rsplit('|', 1)[1])
+        edges.setdefault((frm, kd), []).append((s, to, o, ap))
+    out, used = [], {}
+    for e, a, v, o in O.rows:
+        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed'):
+            out.append([e, a, v, o or 'supplied', 'approved'])
+            continue
+        if a in O.rels and not e.startswith('term:'):
+            i = used[(e, a)] = used.get((e, a), 0) + 1
+            got = sorted(edges.get((e, a), []))
+            s, to, oo, ap = got[i - 1] if i - 1 < len(got) else (0, None, None, None)
+            out.append([e, a, to, oo, ap])
+        else:
+            got = vals.get((e, a), [])
+            i = used[(e, a)] = used.get((e, a), 0) + 1
+            v2, oo, ap = got[i - 1] if i - 1 < len(got) else (None, None, None)
+            out.append([e, a, v2, oo, ap])
+    return out
+
+
+# ---- known-bad inputs the gate must refuse --------------------------------------------------------------------
+def selftest():
+    base = [['kind:kind', 'label', 'Kind', ''], ['kind:term', 'label', 'Term', ''], ['kind:rel', 'label', 'Relationship', ''],
+            ['kind:thing', 'label', 'Thing', ''], ['term:label', 'meaning', 'the name a person sees', ''], ['term:meaning', 'meaning', 'what it means', ''],
+            ['rel:isa', 'meaning', 'a parent kind', ''], ['rel:isa', 'many', '1', ''], ['term:many', 'meaning', 'may repeat', ''],
+            ['rel:in', 'meaning', 'the container', ''], ['thing:a', 'label', 'A', '']]
+    cases = [
+        ('an attribute with no dictionary entry', base + [['thing:a', 'colour', 'red', '']], 'no dictionary entry'),
+        ('a kind nobody declared', base + [['gadget:x', 'label', 'X', '']], 'is not declared'),
+        ('a relationship to nothing', base + [['thing:a', 'in', 'thing:nowhere', '']], 'target is not an object'),
+        ('an isa cycle', base + [['kind:thing', 'isa', 'kind:kind', ''], ['kind:kind', 'isa', 'kind:thing', '']], 'isa cycle'),
+        ('two containers where one is allowed', base + [['thing:b', 'label', 'B', ''], ['thing:c', 'label', 'C', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:a', 'in', 'thing:c', '']], 'allows one'),
+        ('a containment loop', base + [['thing:b', 'label', 'B', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:b', 'in', 'thing:a', '']], 'containment loop'),
+        ('an origin outside the spec', base + [['thing:a', 'label', 'A2', 'guessed']], 'origin'),
+    ]
+    fails = 0
+    ok_base = gate(Objects(base), allow_dangling=())
+    print(('PASS' if not ok_base else 'FAIL') + ' the clean base passes the gate %s' % (ok_base or ''))
+    fails += bool(ok_base)
+    for name, rows, want in cases:
+        got = gate(Objects(rows), allow_dangling=())
+        hit = any(want in g for g in got)
+        print(('PASS' if hit else 'FAIL') + ' refuses %s (%s)' % (name, got[0] if got else 'nothing refused'))
+        fails += not hit
+    return fails
+
+
+if __name__ == '__main__':
+    if '--selftest' in sys.argv:
+        sys.exit(selftest())

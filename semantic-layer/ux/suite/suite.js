@@ -366,17 +366,22 @@
     labs.forEach(function (q) { clip(el('text', { x: cx + q.rr * Math.sin(q.mid), y: cy - q.rr * Math.cos(q.mid) + 4, 'text-anchor': 'middle', class: 'sbl' }, g, q.it.name), q.room); });
   };
   draw.tree = function (g, c) {
-    var root = hier(c), rows = []; (function walk(n) { n.list.forEach(function (it) { rows.push(it); walk(it); }); })(root);
-    rows = rows.slice(0, c.mini ? 14 : c.big ? Math.max(8, Math.floor((c.H - c.T - c.B) / 22)) : 40);   /* r6: an export row is as tall as its 18 px text */
-    var rh = (c.H - c.T - c.B) / rows.length, x = scale([1, root.v], [c.L + 230, c.W - c.Rm - 60], 'log'), tops = root.tops;
-    if (c.mini) x = scale([1, root.v], [c.W * .45, c.W - 4], 'log');
+    var root = hier(c), all = []; (function walk(n) { n.list.forEach(function (it) { all.push(it); walk(it); }); })(root);
+    /* R7-04: an export shows the same rows as the screen (40): when 18 px rows do not fit one column they take two, and whatever is
+       left out is said in a visible "+N more" line, on screen and in every export */
+    var want = c.mini ? 14 : 40, lh = c.big ? 22 : 16, avail = c.H - c.T - c.B, foot = !c.mini && all.length > want ? lh : 0;
+    var perCol = c.big ? Math.max(8, Math.floor((avail - foot) / lh)) : want, ncol = c.big && Math.min(want, all.length) > perCol ? 2 : 1;
+    var rows = all.slice(0, Math.min(want, perCol * ncol)), more = all.length - rows.length; foot = !c.mini && more > 0 ? lh : 0;
+    var per = Math.ceil(rows.length / ncol), rh = (avail - foot) / per, cw = (c.W - c.L - c.Rm) / ncol, tops = root.tops;
     rows.forEach(function (it, i) {
-      var y = c.T + rh * i, col = tcol(c, tops, it), x0 = c.mini ? c.W * .45 : c.L + 230;
-      if (!c.mini) clip(el('text', { x: c.L + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name), x0 - c.L - 12 * it.depth - 10);
-      mark(el('rect', { x: x0, y: y + rh * .18, width: Math.max(1, x(it.v) - x0), height: rh * .64, fill: col, 'fill-opacity': 1 - .22 * (it.depth - 1), rx: c.mini ? 0 : 2, class: 'growx' }, g), c,
+      var k = Math.floor(i / per), cx0 = c.L + k * cw, y = c.T + rh * (i % per), col = tcol(c, tops, it), x0 = c.mini ? c.W * .45 : cx0 + (ncol > 1 ? cw * .48 : 230);
+      var x = c.mini ? scale([1, root.v], [c.W * .45, c.W - 4], 'log') : scale([1, root.v], [x0, cx0 + cw - (ncol > 1 ? 80 : 60)], 'log');
+      if (!c.mini) clip(el('text', { x: cx0 + 12 * it.depth, y: y + rh * .7, class: it.depth === 1 ? 'tmh' : 'ax' }, g, (it.list.length ? '▾ ' : '· ') + it.name), x0 - cx0 - 12 * it.depth - 10);
+      mark(el('rect', { x: x0, y: y + rh * .18, width: Math.max(1, Math.max(x0, x(it.v)) - x0), height: rh * .64, fill: col, 'fill-opacity': 1 - .22 * (it.depth - 1), rx: c.mini ? 0 : 2, class: 'growx' }, g), c,
         { say: it.name + ': ' + fmt(it.val) + ' (log scale)', filt: [it.field, it.name], rows: [], v: it.val, m: c.enc.y, hier: it.list.length > 0 });
-      if (!c.mini) el('text', { x: x(it.v) + 6, y: y + rh * .7, class: 'ax' }, g, fmt(it.val));
+      if (!c.mini) el('text', { x: Math.max(x0, x(it.v)) + 6, y: y + rh * .7, class: 'ax' }, g, fmt(it.val));   /* a zero sits at the start of its bar, not off to the left */
     });
+    if (foot) el('text', { x: c.L + 12, y: c.T + avail - lh * .3, class: 'axl tmore' }, g, '+' + more.toLocaleString() + ' more not shown (' + rows.length + ' of ' + all.length.toLocaleString() + ')');
   };
   draw.table = function (g, c) {
     var e = c.enc, a = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).sort(function (p, q) { return q.v - p.v; }).slice(0, c.mini ? 8 : 24);

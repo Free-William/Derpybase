@@ -68,3 +68,24 @@ for a later follow-up). `python build.py` writes `rows.js`, which both pages loa
 `node test_suite.js`: 22 browser checks, covering the menu hiding and returning, every drag (shelf, wrong kind, off, view
 card), the chooser, the views that fit, both menu shapes, the rail, the reset anchor and reduced motion. Every dataset
 and fitting view is also drawn in both looks with no page errors.
+
+## Workbook
+
+Open **Fields → Workbook · model and query** in suite.html. Try the synthetic School year sample. Select School, expand Model and filters, then choose Left join. Use the Grand Bend campus directory and Campus key. **Check impact** runs the operation on a trial model and reports the row count, field count and an example. Apply adds the step to this workbook. A repeated lookup key stops the join. Blend totals aggregates the remote measure by key first.
+
+Clear the selection, then choose School code and Students. Run sheet. Select Subject and Students instead and run another sheet. Click a subject to filter the other sheet. Ctrl-click multiple names to keep or exclude values. The first dimension defines the section and the selection key. Ranking, percent, running total, previous difference and trailing three-item mean use the first metric within each section. Totals include rows hidden by the per-section limit.
+
+For formulas use field IDs, parentheses, + - * / and $p. Try `[students] * $p`. Invalid arithmetic yields a blank. Fixed sums and linked aggregates are repeated at the local grain with mean as their default aggregation. Use them at their defined key. A mean across different keys weights each key by its local row count. An alias only changes display. Select hierarchy levels in order and run a sheet with the first level to drill.
+
+**Query CSV** reads a header preview of up to 64 KiB. Choose returned columns, explicitly mark numeric fields and optionally require one exact value before running. The browser reads the file into memory on Run. Results stay in the tab and never enter the store. Save and Share JSON are disabled for these temporary sources. For bundled data, Save writes the recipe under its workbook name in browser storage. Type that name to reopen. Open JSON reads a shared recipe against the same source catalog. Recipes can contain filter values and labels. Treat exported files accordingly.
+
+This offline page has no access-control boundary. Never distribute sensitive rows on the assumption that filters protect them. The workbook is separate from the original canvas and its undo history. Chart previews use the existing renderer and its aggregation and year conventions. Report formatting and calculations apply to sheets.
+
+Run from the repository root with Node, Playwright and Chromium available.
+
+    node semantic-layer/ux/suite/parity.js
+    node semantic-layer/ux/suite/parity.js SL08 VW09
+    node semantic-layer/ux/suite/scale_workbook.js
+    node semantic-layer/ux/suite/test_suite.js
+
+Each inventory command exercises a representative case. The full run exits nonzero while SL18 is open. The scale fixture adds 320 measures to the school sample in memory, joins a second table, locates the last measure by search and checks the resulting report. These checks do not establish the comparative usability floor.

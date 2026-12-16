@@ -1553,3 +1553,21 @@ at,by,item,attr,value
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/brackets,verdict,chosen
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/parens,verdict,saved
 2026-12-16T02:24:09Z,claude/tongue-scenarios,fork:tongue-voice-marks/key-dash,verdict,saved
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,ask,How can an author check the effect of a workbook step?
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,where,branch:challenge/C-suite-r3/codex-beast
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,area,studio
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,stakes,reversible
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,status,open
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/undo,label,Apply and inspect with undo
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/undo,depth,built
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/undo,evidence,commit:e512a201
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/undo,result,Reversible but changes active sheets before inspection
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/preview,label,Compile the step on trial rows first
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/preview,depth,built
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/preview,evidence,commit:f3c404dc
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/preview,result,SL17 checks predicted cardinality and unchanged shelf before Apply
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,chose,preview
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,why,Exposes row loss and invalid joins while preserving the active report
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast,status,chosen
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/preview,verdict,chosen
+2026-12-16T10:41:32Z,codex-beast,fork:suite-impact-beast/undo,verdict,data

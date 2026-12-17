@@ -1,6 +1,11 @@
 key,value,why
 port,7860,Hugging Face Spaces sends traffic to this port.
 model,Qwen/Qwen3-1.7B-GGUF:Q8_0,"Qwen's own GGUF build (1.8 GB). Small enough for the free CPU Basic box (2 vCPU, 16 GB); answers take tens of seconds there, faster on paid hardware."
+model_file,Qwen3-1.7B-Q8_0.gguf,"Baked into the image at build time (Dockerfile), so a restart never waits on a 1.8 GB download. If it is missing, llama-server downloads the model row instead."
+model_sha256,061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a,The build refuses a file that doesn't match (Hugging Face's own LFS hash for that file).
+model_dir,~/models,Where the build puts model_file.
+model_restarts,5,"If llama-server stops, start it again this many times (pausing 5, 10, 15... seconds) before /v1 says it has stopped for good."
+model_log_lines,200,llama-server's last lines kept in memory; /health shows the newest few.
 model_port,8081,llama-server listens here inside the box only; the gateway is the one door.
 context,8192,Room for Studio's prompt (the contract rows and the project set's fields) plus a plan.
 max_tokens,1200,"A plan is one JSON object; nobody gets a free essay machine."

@@ -148,8 +148,8 @@ spinoff:stages,id,stage:{stage},
 spinoff:stages,columns,stage|label|short|x|ax|ay|gap|fade|shrink|min_r,
 spinoff:stages,numbers,x|ax|ay|gap|fade|shrink|min_r,
 spinoff:zones,id,zone:{zone},
-spinoff:zones,columns,zone|label|short|band=>in=band:{}|stage=>at_stage=stage:{}|x|y|ax|ay|gap|fade|shrink|min_r|label_below|return_door|p_y|p_ax|p_ay|note,
-spinoff:zones,numbers,x|y|ax|ay|gap|fade|shrink|min_r|p_y|p_ax|p_ay,
+spinoff:zones,columns,zone|label|short|band=>in=band:{}|stage=>at_stage=stage:{}|stage_order|x|y|ax|ay|gap|fade|shrink|min_r|label_below|return_door|p_y|p_ax|p_ay|note,
+spinoff:zones,numbers,stage_order|x|y|ax|ay|gap|fade|shrink|min_r|p_y|p_ax|p_ay,
 spinoff:layers,id,layer:{layer},
 spinoff:layers,columns,layer|label|color,
 spinoff:fields,id,field:{field},
@@ -159,7 +159,7 @@ spinoff:colormodes,columns,mode|label|layer=>in_layer=layer:{}|field=>colors_by=
 spinoff:colormodes,numbers,ramp_max,
 spinoff:cats,id,cat:{mode}/{key},
 spinoff:cats,in_tpl,colormode:{mode},
-spinoff:cats,columns,mode|key|value|label|short|color|ring|hollow|lane_weight|lane_order|enters_at=>enters_at=zone:{},
+spinoff:cats,columns,mode|key|value|label|short|finale_label|color|ring|hollow|lane_weight|lane_order|enters_at=>enters_at=zone:{},
 spinoff:cats,numbers,lane_weight|lane_order,
 spinoff:sizemodes,id,sizemode:{mode},
 spinoff:sizemodes,columns,mode|label|layer=>in_layer=layer:{}|field=>sizes_by=field:{}|note,
@@ -303,6 +303,10 @@ term:lane_weight,meaning,"how tall this way in's swim-lane is, relative to the o
 term:lane_weight,type,text,inferred
 term:lane_order,meaning,"where this way in's swim-lane sits, top to bottom",inferred
 term:lane_order,type,text,inferred
+term:stage_order,meaning,"order of a zone inside its swim-lane stage when more than one shares it",inferred
+term:stage_order,type,text,inferred
+term:finale_label,meaning,"shorter label on the day-30 summary card when the full name is too wide",inferred
+term:finale_label,type,text,inferred
 term:label_wall,meaning,the KPI's words on the calendar clock,inferred
 term:label_wall,type,text,inferred
 term:title,meaning,the heading or hover words a person sees,inferred
@@ -549,12 +553,14 @@ zone:board,note,"Admitted but still in the ER, waiting for a bed. Amber after 2 
 zone:icu,label,ICU,
 zone:icu,in,band:hosp,
 zone:icu,at_stage,stage:ward,
+zone:icu,stage_order,2,
 zone:icu,x,732,
 zone:icu,y,124,
 zone:icu,note,Intensive care. Priced at twice the general inpatient day: a synthetic uplift.,
 zone:ward,label,Ward,
 zone:ward,in,band:hosp,
 zone:ward,at_stage,stage:ward,
+zone:ward,stage_order,1,
 zone:ward,x,732,
 zone:ward,y,275,
 zone:ward,note,An inpatient bed. Its expected length of stay depends on the condition.,
@@ -966,6 +972,7 @@ cat:channel/clinic,in,colormode:channel,
 cat:channel/clinic,value,Clinic appointment,
 cat:channel/clinic,label,Clinic appointment,
 cat:channel/clinic,short,Clinic,
+cat:channel/clinic,finale_label,Clinic,
 cat:channel/clinic,color,#8f6bd6,
 cat:channel/clinic,lane_weight,1,
 cat:channel/clinic,lane_order,4,

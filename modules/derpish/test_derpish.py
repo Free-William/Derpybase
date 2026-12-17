@@ -973,6 +973,20 @@ def t30_unsure_tries_and_intent():
        "trying, being unsure and handing over are core Derpish, for every agent")
 
 
+def t31_pieces_of_an_ask():
+    """Will (2026-12-17): work breaks where sentences break; tie every step to the piece of the ask it serves."""
+    import sys as _s
+    _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "findings"))
+    import clauses
+    ok(clauses.pieces("Can we give out this box? It's at 7 degrees and has 3 days left.") == ["Can we give out this box", "It's at 7 degrees", "has 3 days left"],
+       "an ask splits at its punctuation and joining words")
+    ok(clauses.pieces("Where should my file cat-on-keyboard.png go?") == ["Where should my file cat-on-keyboard.png go"], "a dot inside a file name is not a break")
+    P = lang.Language(packs=["food-safety"])
+    ps, rows, unserved = clauses.tie(P, "Can we give out this box? It's at 7 degrees and has 3 days left.", "safe to give", "business/food pantry/food safety")
+    ok(unserved == [1] and any(r["serves"] == "piece 3" for r in rows),
+       "the tie says which piece no step serves ('7 degrees': nothing says warmth is in degrees), the gap run 3 found too")
+
+
 def t26_personal_derpy_grows():
     """Will (2026-12-16): Personal Derpy has a way to grow both the language and the toolkit when its person names a gap."""
     import shutil
@@ -1008,7 +1022,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

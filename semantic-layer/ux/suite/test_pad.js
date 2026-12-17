@@ -129,12 +129,23 @@ module.exports = async function (p0, ok, go0, settle0, errs0) {
   ok(fc.inC && fc.near && !ds.open && (!fc.ds || ds.ds === fc.ds), 'PAD-19 inside the chooser the D-pad steps between its cards (the pointer glides to each) and A picks one (' + ds.ds + ')');
 
   // ---- 8. LB and LT go to the voice module, and do nothing else
+  // Only the default context advertises LB. The chooser can leave the pointer over a mark.
+  await p.evaluate(() => SUITE_PAD.moveTo(8, innerHeight - 8));
+  await p.waitForFunction(() => SUITE_PAD.context() === 'default');
   await p.evaluate(() => { window.VOICE = { calls: [], padButton(n, d) { this.calls.push(n + (d ? '+' : '-')); } }; });
   const before = await p.evaluate(() => JSON.stringify([SUITE_APP.st.mode, SUITE_APP.st.tab, SUITE_APP.st.enc, !!document.querySelector('.ctx')]));
   await tap(p, LB); await tap(p, LT); await W(p, 200);
   const vc = await p.evaluate(() => ({ calls: VOICE.calls.join(' '), lit: document.querySelector('#padpad [data-i="4"]') !== null, hint: [...document.querySelectorAll('#padhints .ph')].some(h => h.dataset.b === 'LB') }));
   const after = await p.evaluate(() => JSON.stringify([SUITE_APP.st.mode, SUITE_APP.st.tab, SUITE_APP.st.enc, !!document.querySelector('.ctx')]));
   ok(vc.calls === 'LB+ LB- LT+ LT-' && before === after && vc.hint, 'PAD-20 with window.VOICE on the page, LB and LT go to VOICE.padButton (' + vc.calls + ') and change nothing else; the hints show the voice button');
+
+  await set(p, LB, 1); await set(p, LT, 1);
+  await p.waitForFunction(() => VOICE.calls.length === 6);
+  await p.evaluate(() => { __padOn = false; dispatchEvent(new Event('gamepaddisconnected')); });
+  await p.waitForFunction(() => !document.body.classList.contains('pad-on'));
+  const unplug = await p.evaluate(() => VOICE.calls.slice(4).join(' '));
+  ok(unplug === 'LB+ LT+ LB- LT-', 'PAD-25 unplug releases held voice inputs exactly once (' + unplug + ')');
+  await set(p, LB, 0); await set(p, LT, 0); await connect(p);
 
   // ---- 9. the mouse takes over; contrast; the Arcade look
   await p.mouse.move(600, 300); await p.mouse.move(640, 330); await W(p, 80);

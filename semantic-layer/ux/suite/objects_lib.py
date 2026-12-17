@@ -47,7 +47,7 @@ class Objects:
     """An index over tall rows. Order is kept: an entity's place is where it first appears."""
 
     def __init__(self, rows):
-        self.rows = rows
+        self.rows = rows = [list(r) + [''] if len(r) == 3 else r for r in rows]   # [e, a, v] reads as origin unstated (Antigravity AG3-07a)
         self.by = {}
         self.order = []
         for r in rows:
@@ -370,6 +370,8 @@ def gate(O, allow_dangling=()):
             if k in seen_ea and seen_ea[k] != v:
                 bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
             seen_ea.setdefault(k, v)
+    for t in sorted(terms & set(O.rels)):   # one name, two meanings: a word and a relationship (Antigravity AG3-07b)
+        bad.append('term:%s and rel:%s both exist: %s is either a word or a relationship' % (t, t, t))
     for e in O.order:   # every relationship names a meaning and a backward reading (inverse), and inverse cannot collide with an attribute
         if e.startswith('rel:'):
             if not O.one(e, 'meaning').strip():
@@ -391,7 +393,16 @@ def gate(O, allow_dangling=()):
             seen.add(c)
             c = O.container(c)
     for s in spinoffs(O).values():   # a spin-off's column names the kind of object its slot takes (band=>in=band:{}): a zone in a zone is refused; 12-17 B157-04
-        if s.each or not s.tpl:
+        if not s.tpl:
+            continue
+        if s.in_tpl and not s.in_tpl.startswith('*'):   # the container template names where a spin-off object sits (Antigravity AG3-03d)
+            for e in O.order:
+                if s.matches(O, e):
+                    want = tpl_fill(s.in_tpl, tpl_parse(s.tpl, e) or {})
+                    for v in O.all(e, 'in'):
+                        if v != want and tpl_parse(s.in_tpl, v) is None:
+                            bad.append('%s.in -> %s: spinoff:%s puts it in %s' % (e, v, s.name, s.in_tpl))
+        if s.each:
             continue
         for d in s.cols:
             if not d['ref'] or d['ref'] == '*' or d['ref'].startswith('*') or d['parent']:
@@ -515,6 +526,7 @@ def selftest():
         ('a non-kind using isa (Antigravity AG-09, PR 419)', base + [['thing:a', 'isa', 'kind:thing', '']], 'isa only connects kind:'),
         ('a relationship missing meaning (Antigravity AG-10)', base + [['rel:nomean', 'inverse', 'rev_nomean', '']], 'missing meaning'),
         ('a relationship missing inverse (Antigravity AG-10)', base + [['rel:oneway', 'meaning', 'one way', '']], 'missing inverse'),
+        ('one name as both a word and a relationship (Antigravity AG3-07b)', base + [['term:in', 'meaning', 'a word called in', '']], 'either a word or a relationship'),
         ('a duplicate relationship row (Antigravity AG-10)', base + [['kind:thing', 'isa', 'kind:kind', ''], ['kind:thing', 'isa', 'kind:kind', '']], 'written twice'),
         ('a user edge: namespace collision (Antigravity AG-10)', base + [['kind:edge', 'label', 'Edge', ''], ['edge:fake', 'label', 'Fake', '']], 'reserved'),
         ('a dangling field: target under default gate() args (Antigravity AG-10)', base + [['thing:a', 'in', 'field:ghost/x', '']], 'target is not an object'),

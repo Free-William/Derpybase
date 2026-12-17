@@ -1,10 +1,10 @@
 key,value
 id,cloud-trials
 version,0.1.0
-kind,check
+kind,adapter
 title,"Cloud trials: our tools' tests, taken by cloud agents"
 for,"Hand Savant's, Derpish's and other tools' local-model tests to cloud agents as one paste-in packet per chat, and score the replies with each suite's own scorer"
-needs,
+needs,"a cloud AI agent: any chat app, no key or install"
 python,
 depends,savant derpish
 core_contract,

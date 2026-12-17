@@ -158,6 +158,26 @@ for (const [table, edit, says, name] of [
   await p.close(); p = await open({viewport: {width: 390, height: 800}}); await p.waitForTimeout(300);
   const phone = []; for (const tab of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'findings', 'prompts', 'balls']){ await p.evaluate(t => LOFT.openPanel(t), tab); await p.waitForTimeout(200); const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > 392) phone.push([tab, w]); }
   ok(!phone.length, 'at phone width no panel makes the page scroll sideways', phone);
+  // AG-21 / B157-08. Keep the panel mounted across both directions of an edit.
+  await p.close(); p = await open();
+  const counts = await E(() => {
+    LOFT.openPanel('objects');
+    const hint = document.querySelector('#lf-objects .lf-hint');
+    const read = () => [parseInt(hint.textContent), Number(document.querySelector('#lf-objects [data-kind="kind:note"] small').textContent),
+      hint.textContent.includes('Nothing changed since the gate.')];
+    const before = read();
+    LOFT.edit('Remove note', r => r.notes.pop());
+    const removed = read();
+    LOFT.undo();
+    const restored = read();
+    LOFT.edit('Add note', r => r.notes.push({...r.notes.at(-1), step: '15'}));
+    const added = read();
+    LOFT.undo();
+    return [before, removed, restored, added, read()];
+  });
+  const [total, notes] = counts[0];
+  ok(JSON.stringify(counts) === JSON.stringify([[total, notes, true], [total-1, notes-1, false], [total, notes, true],
+    [total+1, notes+1, false], [total, notes, true]]), 'Objects tracks live totals, notes and proposed deletions through undo', counts);
   ok(errs.length === 0, 'no page errors anywhere', errs.slice(0, 5));
   await browser.close();
 

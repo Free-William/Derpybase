@@ -10,6 +10,20 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(await p.evaluate(() => SUITE.hooks.aggs.countd([1, '1', 1, null].map(v => ({ v })), 'v') === 2),
     'COUNTD keeps numbers distinct from text and skips nulls');
 
+  const intake = await p.evaluate(() => {
+    const { SP, X, Index, resolver, gate } = SUITE_OBJ, res = resolver(X);
+    const groups = SP.groups.project(X).slice(0, 2), label = groups[1].label;
+    groups[0].label = '';
+    const back = SP.groups.project(Index(SP.groups.transpose(groups, 'supplied', res), X));
+    groups[0].label = 'different';
+    const errors = gate(SP.groups.transpose(groups, 'supplied', res));
+    const clear = { dataset: 'world', field: 'region' };
+    const meta = SP.field_meta.project(Index(SP.field_meta.transpose([clear], 'supplied', res), X));
+    return [back.length === 2 && back.every(r => r.label === label && r.field === groups[1].field),
+      errors.some(e => e.includes('two values for label')), meta.length === 1 && meta[0].field === clear.field && !meta[0].type];
+  });
+  ok(intake.every(Boolean), 'AG-13 late parent facts, conflicting labels and explicit metadata clears ' + intake);
+
   // OBJS-01: every table the code read from a per-feature file at master c7252f3 is drawn back from the objects
   const LATER = ['groovy-song', 'journeys-steps'];   /* datasets added after master by other modules' intake recipes (recipe:datasets-groovy, recipe:datasets-journeys) */
   const cmp = await p.evaluate(([B, LATER]) => {
@@ -44,7 +58,7 @@ module.exports = async function (p, ok, go, settle, errs) {
 
   // OBJS-03: the gate is a check that can fail: each known-bad input is refused (spec 13.3)
   let st = ''; try { st = execFileSync('python3', [path.join(__dirname, 'objects_lib.py'), '--selftest'], { encoding: 'utf8' }); } catch (e) { st = 'FAILED ' + (e.stdout || '') + e.message; }
-  ok(/^PASS the clean base/m.test(st) && (st.match(/^PASS refuses/mg) || []).length === 14 && !/FAIL/.test(st), 'OBJS-03 the objects gate refuses all 14 known-bad inputs (no term, undeclared kind, dangling relationship, isa cycle, two containers, containment loop, an origin outside the spec, two values for a one-value word, an empty name, a repeated fact, two types on one word, a wrong-kind target, a bare id, a non-kind using isa) and passes the clean base');
+  ok(/^PASS the clean base/m.test(st) && (st.match(/^PASS refuses/mg) || []).length === 21 && !/FAIL/.test(st), 'OBJS-03 the objects gate refuses all 19 known-bad inputs (no term, undeclared kind, dangling relationship, isa cycle, two containers, containment loop, an origin outside the spec, two values for a one-value word, an empty name, a repeated fact, two types on one word, a wrong-kind target, a bare id, a non-kind using isa, rel missing meaning, rel missing inverse, duplicate rel row, user edge: namespace collision, dangling field: under default args) and passes the clean base');
 
   // OBJS-04: the per-feature files are gone; rows/ keeps objects.csv, vocabularies kept wide on purpose and the data thread's exports
   const gone = ['calcs', 'hierarchies', 'groups', 'sets', 'bins', 'params', 'aliases', 'field_meta', 'model_filters', 'sources', 'relations', 'contexts', 'security', 'users', 'behaviors', 'holders', 'selection', 'direct', 'needs', 'likely', 'quickbar', 'keys', 'quickfilters', 'tablecalcs', 'datasets', 'fields', 'viz'];
@@ -275,6 +289,40 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(!ov.evil && ov.good && ov.after, 'OBJS6-04 the Objects view reads a person\'s rows through the same gate: set-aside rows never show, and one bad row does not hide the next table ' + JSON.stringify(ov));
     const vx = await p.evaluate(() => { const b = SUITE_VOICE.best('every'), k = SUITE_VOICE.best('every key'); return { one: b && b.label, two: k && k.label }; });
     ok(!vx.one && /every key/i.test(vx.two || ''), 'OBJS6-05 voice: one word that is half of a two-word menu item runs nothing; both words still run it ' + JSON.stringify(vx));
+    const g2 = await p.evaluate(() => { const G = SUITE_OBJ.gate; return [
+      G([['kind:a', 'isa', 'kind:kind'], ['kind:a', 'isa', 'kind:b'], ['kind:b', 'isa', 'kind:kind'], ['kind:b', 'isa', 'kind:a']]), G([['kind:x', 'isa', 'kind:field'], ['kind:x', 'isa', 'kind:x']]),
+      G([['calc:world/a', 'in', 'constructor']]), G([['calc:world/a', 'label', 'X', 'toString']]), G([['calc:world/a', 'label', 'X', 'supplied'], ['calc:world/a', 'label', 'X', 'supplied']])].map(r => r.length); });
+    ok(g2.every(n => n > 0), 'OBJS6-07 (second break round on PR 426: Codex BEAST B158-01..03, Codex DERPY 1-4) the browser gate finds a cycle through a second parent, refuses "constructor" as a target and "toString" as an origin, and refuses the same fact twice ' + JSON.stringify(g2));
+    const g3 = await p.evaluate(() => { const G = SUITE_OBJ.gate, n = r => (Array.isArray(r) ? r.length : 'THREW');
+      const loops = [G([['field:world/country', 'label', 'Nation', 'supplied'], ['dataset:world', 'in', 'field:world/country', 'supplied']]), G([['kind:derived', 'label', 'D', 'supplied'], ['kind:field', 'isa', 'kind:calc', 'supplied']]),
+        G([['calc:world/x', 'isa', 'kind:calc', 'supplied']]), G([['calc:world/c', 'in', 'calc:world/a', 'supplied']], [['calc:world/a', 'in', 'calc:world/b', 'supplied'], ['calc:world/b', 'in', 'calc:world/a', 'supplied']]),
+        G([['calc:world/x', 'reads', 'field:world/region', 'supplied']], [['calc:world/x', 'reads', 'field:world/region', 'supplied']]), G([['calc:world/x', 'label', 'x', { toString: 0 }]])].map(n);
+      const seed = n(G([['term:label', 'type', 'text', 'supplied']]));
+      const out = { loops, seed };
+      localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { __checked: true, calcs: [['calc:world/x', 'label', 'x', 'bogus'], ['calc:world/x', 'in', 'dataset:world', 'supplied'], ['calc:world/x', 'expr', '1', 'supplied']] } }));
+      window.SUITE_SEM_SETASIDE = 0; out.flag = { shown: SUITE_SEM.model('calcs', 'world').some(r => r.id === 'x'), aside: window.SUITE_SEM_SETASIDE };
+      localStorage.clear();
+      const S = SUITE_SEM; S.put('calcs', [{ dataset: 'world', id: 'my_calc', label: 'My Calc', kind: 'measure', expr: '[population] * 2', format: '', agg: 'sum', folder: '', about: 'Mine' }]);
+      out.bin = S.put('bins', [{ dataset: 'world', id: 'my_bin', label: 'My Bin', field: 'my_calc', size: '1000', about: '' }]);
+      out.meta = S.put('field_meta', [{ dataset: 'world', field: 'my_calc', type: '', detail_of: '', format: '', agg: '', folder: '', synonyms: '', certified: '1', owner: '', about: '' }]); const I = SUITE_OBJVIEW.index(); out.phantom = !!I.by['field:world/my_calc'];
+      try { out.empty = S.put('calcs', []); } catch (e) { out.empty = 'threw'; }
+      localStorage.clear(); return out; });
+    ok(g3.loops.every(x => x > 0) && g3.seed === 0 && !g3.flag.shown && g3.flag.aside > 0 && g3.bin === true && !g3.phantom && g3.empty === false,
+      'OBJS6-08 (third break round on PR 433: Antigravity AG3-01..04/06, Codex BEAST B159-01/02, Codex DERPY 1-3) shipped parents stay in the loop check, isa only from kinds, a loop above a new row and a repeated kept fact are refused, a non-text origin is a reason not a crash, a term may carry the kernel\'s own words, a saved __checked flag no longer skips the gate, and a bin and a meaning on the person\'s own calc land on it with no phantom field ' + JSON.stringify(g3));
+    const g4 = await p.evaluate(() => { const G = SUITE_OBJ.gate, out = {};
+      out.isa = [G([['kind:derived', 'isa', 'kind:view', 'supplied'], ['kind:field', 'isa', 'kind:calc', 'supplied']]), G([['kind:c', 'isa', 'kind:a', 'supplied']], [['kind:a', 'isa', 'kind:b', 'supplied'], ['kind:b', 'isa', 'kind:a', 'supplied']])].map(r => r.length);
+      out.origin = ['toString', 'constructor', { toString: 0 }].map(o => { try { return SUITE_OBJ.originOf(['calc:world/x', 'label', 'X', o]).origin; } catch (e) { return 'threw'; } });
+      localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { bins: [['bin:world/orphan_bin', 'in', 'dataset:world', 'supplied'], ['bin:world/orphan_bin', 'label', 'Orphan Bin', 'supplied'], ['bin:world/orphan_bin', 'reads', 'calc:world/bad_calc', 'supplied'], ['bin:world/orphan_bin', 'size', '10', 'supplied']],
+        calcs: [['calc:world/bad_calc', 'in', 'dataset:world', 'bogus'], ['calc:world/bad_calc', 'label', 'Bad Calc', 'bogus'], ['calc:world/bad_calc', 'expr', '1', 'bogus']] } }));
+      const M = SUITE_SEM.saved(); out.orphan = (M.bins || []).length;
+      localStorage.clear(); const S = SUITE_SEM;
+      S.put('calcs', [{ dataset: 'world', id: 'my_calc', label: 'My Calc', kind: 'measure', expr: '[population] * 2', format: '', agg: 'sum', folder: '', about: 'Mine' }]);
+      out.res = SUITE_SEM.resolve('world', 'my_calc');
+      S.put('field_meta', [{ dataset: 'world', field: 'my_calc', type: '', detail_of: '', format: '', agg: '', folder: '', synonyms: '', certified: '1', owner: '', about: '' }]);
+      S.drop('calcs', 'my_calc'); out.ghost = (SUITE_SEM.saved().field_meta || []).filter(r => r[0] === 'calc:world/my_calc').length;
+      localStorage.clear(); return out; });
+    ok(g4.isa.every(n => n > 0) && g4.origin.every(o => o === 'supplied') && g4.orphan === 0 && g4.res === 'calc:world/my_calc' && g4.ghost === 0,
+      'OBJS6-09 (fourth break round, Antigravity AG4-01..04) a new isa parent adds to the shipped ones and a cycle above is found; inherited names and objects are never origins; a bin on a set-aside calc goes too, whatever the table order; names resolve to the person\'s own calc; dropping a calc takes its meaning rows ' + JSON.stringify(g4));
     await go('?ds=journeys-steps&viz=sankey');
     const sk = await p.evaluate(() => ({ nan: [...document.querySelectorAll('#view *')].filter(e => [...e.attributes].some(a => /NaN/.test(a.value))).length, bands: document.querySelectorAll('#view .flowband').length }));
     ok(sk.nan === 0 && sk.bands > 0, 'OBJS6-06 a sankey whose from and to loop back (journeys stage to way in) draws ' + sk.bands + ' bands with no NaN geometry (Antigravity AG-06; was 72 NaN attributes)');
@@ -308,6 +356,22 @@ module.exports = async function (p, ok, go, settle, errs) {
     await p.evaluate(() => localStorage.clear());
     ok(!secLazy.pre && secLazy.n === 702 && secLazy.raw === 702 && secLazy.allAf,
       'OBJS5-04 lazy-loaded chunks cross SUITE_SECURITY.apply before entering SUITE_DATA or SUITE.D (Kofi switching from school to world gets 702 Africa rows only)');
+  }
+
+  // AG-11: spinoff:drill projects adjacent (from_field, to_field) pairs matching before_tables.json['drill'] and round-trips cleanly
+  { const dr = await p.evaluate(B => {
+      const O = SUITE_OBJ, sp = O.SP.drill, wide1 = sp.project(O.X);
+      const inh = wide1.filter(r => O.originOf(O.X.by[r._e][0]).origin === 'inherited').map(({ dataset, hierarchy, from_field, to_field }) => ({ dataset, hierarchy, from_field, to_field }));
+      const tall = sp.transpose(wide1, 'supplied', O.resolver(O.X));
+      const wide2 = sp.project(O.Index(tall, O.X));
+      const clean = rows => rows.map(({ dataset, hierarchy, from_field, to_field }) => ({ dataset, hierarchy, from_field, to_field }));
+      const gate = O.gate(tall);
+      return { n1: wide1.length, n2: wide2.length, same: JSON.stringify(clean(wide1)) === JSON.stringify(clean(wide2)),
+        matchesBefore: JSON.stringify(inh) === JSON.stringify(B.drill), gate,
+        noPipe: wide1.every(r => !r.from_field.includes('|') && !r.to_field.includes('|') && r.from_field !== r.to_field) };
+    }, before);
+    ok(dr.same && dr.matchesBefore && dr.noPipe && dr.gate.length === 0 && dr.n1 === 28,
+      'OBJS6-07 spinoff:drill draws ' + dr.n1 + ' adjacent (from_field, to_field) pairs, matches before_tables drill row for row, passes gate, and round-trips idempotently (AG-11) ' + JSON.stringify(dr));
   }
 
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;

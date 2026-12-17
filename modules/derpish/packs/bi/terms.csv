@@ -1,3 +1,5 @@
 scope,term,means,source
-business/reporting,slice,"All the rows that share one value of the field you picked, such as every row for one county.","Tableau: a dimension's members; Power BI: a slicer value"
-business/reporting,range,"The first and last day a report looks at, both counted in.","Tableau: a date filter; Power BI: a date slicer"
+business/reporting,dimension,"A field you put rows in piles by: each of its values is a slice.",Tableau dimension; Power BI category field
+business/reporting,measure,"A field whose amount is added up or counted in each pile.",Tableau measure; Power BI value field
+business/reporting,filter,"What keeps only the rows you want, such as a range of days.",Tableau filters shelf; Power BI slicer and filter pane
+business/reporting,calculated field,"A new field worked out from other fields, such as an amount divided by a count.",Tableau calculated field; Power BI measure in DAX

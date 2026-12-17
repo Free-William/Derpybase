@@ -163,3 +163,43 @@ end both ways,healthcare/heronwood/eligibility,2,as written,read date,end text|@
 end both ways,healthcare/heronwood/eligibility,3,last,last covered day,it
 end both ways,healthcare/heronwood/eligibility,4,written row,new row,"""written down""|as written"
 end both ways,healthcare/heronwood/eligibility,5,answer,with,"written row|""last day covered""|last"
+slice of,tables,1,answer,field,row|@slice field
+day of row,tables,1,day text,field,row|@date field
+day of row,tables,2,answer,read date,day text|@date form
+day of row,tables/months written,1,month text,field,row|@month field
+day of row,tables/months written,2,answer,day of month,month text|@first day
+month of row,tables,1,day,day of row,row
+month of row,tables,2,answer,month of,day
+in the range,tables,1,day,day of row,row
+in the range,tables,2,too early,is before,day|@range start
+in the range,tables,3,too late,is before,@range end|day
+in the range,tables,4,not too early,not,too early
+in the range,tables,5,not too late,not,too late
+in the range,tables,6,answer,either,not too early|not too late|not too early
+amount of row,tables,1,amount text,field,row|@amount field
+amount of row,tables,2,answer,read cents,amount text
+count by slice,tables,1,in range,keep,rows|in the range
+count by slice,tables,2,piles,group,in range|slice of
+count by slice,tables,3,counts,count each,piles
+count by month,tables,1,in range,keep,rows|in the range
+count by month,tables,2,piles,group,in range|month of row
+count by month,tables,3,counts,count each,piles
+amount by month,tables,1,in range,keep,rows|in the range
+amount by month,tables,2,piles,group,in range|month of row
+amount by month,tables,3,amounts,add up each,piles|amount of row
+amount by slice,tables,1,in range,keep,rows|in the range
+amount by slice,tables,2,piles,group,in range|slice of
+amount by slice,tables,3,amounts,add up each,piles|amount of row
+amount per row by month,tables,1,amounts,amount by month,rows
+amount per row by month,tables,2,how many,count by month,rows
+amount per row by month,tables,3,rate,divide each,amounts|how many
+amount per row by slice,tables,1,amounts,amount by slice,rows
+amount per row by slice,tables,2,how many,count by slice,rows
+amount per row by slice,tables,3,rate,divide each,amounts|how many
+within days,calendar,1,first text,field,pair|@first day field
+within days,calendar,2,second text,field,pair|@second day field
+within days,calendar,3,first day,read date,first text|@date form
+within days,calendar,4,second day,read date,second text|@date form
+within days,calendar,5,days between,days from,first day|second day
+within days,calendar,6,how many days,count,days between
+within days,calendar,7,answer,at least,@days allowed|how many days

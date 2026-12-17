@@ -45,3 +45,6 @@ little,new row,"a new row, its {1} is {2}",
 little,ending of,the end bit of {1} after the last dot,
 little,@ask,"I don't get *{w}* yet. Big one, what is *{w}*?","A tiny agent that meets a word outside what it knows says so in its own voice and asks a bigger one, never guesses."
 little,total of,all of {1} added up,
+little,divided by,"{1} split into {2} parts, one part",
+little,add up each,"each pile of {1}, its {2} all added up",
+little,divide each,each pile of {1} split by the same pile of {2},

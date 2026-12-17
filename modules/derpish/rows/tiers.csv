@@ -5,3 +5,4 @@ first group,mid,Gives all of an amount to one group: right only when a rule says
 last group,mid,Gives all of an amount to one group: right only when a rule says so.
 read date,mid,Dates are written many ways; reading one needs to know which way.
 days from,mid,Every day between two days: easy to be one off.
+divide each,mid,"Two sets of groups must line up, and a group with nothing to divide by must be held: easy to get quietly wrong."

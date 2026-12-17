@@ -1,6 +1,6 @@
 key,value
 name,bi
-version,1
+version,2
 scope,business/reporting
-needs,business
-says,"A Derpish Context Download for reports and dashboards: the moves a Tableau or Power BI person makes every day (keep a date range, slice by a field, count each slice, count by month), said in plain words. The settings point at Gearwell's hospital stays; change the field rows to point it at any table."
+needs,business|tables
+says,"A Derpish Context Download for Tableau and Power BI people: their words for the moves core Derpish already makes on any table (a date filter is a range, a dimension's member is a slice, SUM over COUNT is a rate). It brings no logic of its own, only words and the settings that point a report at a table; here, Gearwell's hospital stays."

@@ -1,6 +1,9 @@
 # DERPYBase public sandbox for a Hugging Face Docker Space: Studio, the sandbox MCP endpoint, and a small model.
 # One door (port 7860, gateway.py); llama-server is only reachable from inside the box. Settings are rows: space.csv.
-FROM ghcr.io/ggml-org/llama.cpp:server
+# Pinned: the floating :server tag moved on 2026-12-16 14:30Z to a build whose llama-server can't find its own
+# libllama-server-impl.so (exit 127; /health showed it). b13360 is the build the Space ran fine on that morning.
+# To move up: pick a newer server-bNNNNN tag, deploy, and check /health says "ready".
+FROM ghcr.io/ggml-org/llama.cpp:server-b13360@sha256:7a29ee87450829dc927eca94657029b1a62c951acadc4587c91a786b6e7a2c5a
 RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
 # Spaces run as uid 1000. Ubuntu 24.04 images (this one) already have uid 1000 ("ubuntu"), so reuse it rather
 # than add a second user with the same id, which fails the build.

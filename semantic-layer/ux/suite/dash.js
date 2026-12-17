@@ -28,7 +28,7 @@
   function targetField(from, f, to) {
     if (!from || from === to) return S.fieldOf(to, f) ? f : null;
     var hit = null;
-    (R.relations || []).forEach(function (rel) {
+    ((window.SUITE_SEM ? SUITE_SEM.model('relations') : R.relations) || []).forEach(function (rel) {
       var fwd = rel.left === from && rel.right === to, back = rel.left === to && rel.right === from; if (!fwd && !back) return;
       String(rel.keys || '').split(';').forEach(function (kv) { var p = kv.split('='); if (p.length === 2 && S.fieldOf(to, fwd ? p[1] : p[0]) && (fwd ? p[0] : p[1]) === f && !hit) hit = fwd ? p[1] : p[0]; });
     });

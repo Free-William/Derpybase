@@ -33,6 +33,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
 GROOVY = "groovy.html"
+# Apps that are folders of files rather than one page (site/apps.csv): copied whole, minus tests, recorders and
+# build scripts, so their relative links (../feel/, ../voice/) keep working. Rows with a title get a landing link.
+APPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps.csv")
+SKIP = shutil.ignore_patterns("test_*", "record_*", "smoke_*", "*.py", "*.sh", "__pycache__", "proposals", "clips",
+                              "mutants.csv", "mutate.csv", "*.mp4", "*.gif")
+
+
+def apps():
+    with open(APPS, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def apps_html():
+    links = " · ".join('<a href="%s" title="%s">%s</a>' % (html.escape(a["link"]), html.escape(a["what"]), html.escape(a["title"]))
+                       for a in apps() if a["title"])
+    return '<p class="codelink">Also running here: %s</p>' % links
+
+
+def copy_apps(out):
+    for a in apps():
+        if a["dir"]:
+            shutil.copytree(os.path.join(ROOT, a["dir"]), os.path.join(out, os.path.basename(a["dir"])), ignore=SKIP)
+        if a["link"]:
+            assert os.path.exists(os.path.join(out, a["link"].split("?")[0])), "app page missing: " + a["link"]
 IMAGES = ["card-snap.png", "card-states.png", "card-export.png", "tall-table-tower.gif"]
 GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
 LEVEL_WORD = {"native": "built in", "extension": "add-on or extra file", "drawn": "drawn by us"}
@@ -178,8 +202,8 @@ def evidence_panel(allow_stale=False):
 def main(out):
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
     panel = evidence_panel("--allow-stale" in sys.argv)
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()))
-    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->"):
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", panel).replace("<!--HERO-->", hero_html()).replace("<!--APPS-->", apps_html()))
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->", "<!--APPS-->"):
         assert marker not in page, marker
     if os.path.exists(out):
         shutil.rmtree(out)
@@ -187,6 +211,7 @@ def main(out):
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
     for p in PAGES:
         shutil.copy(os.path.join(UX, p), os.path.join(out, p))
+    copy_apps(out)
     # Groovy inside Studio: the same Studio page with the Groovy workspace added, built here so it is never stale.
     # It sits beside studio.html, so Studio's own relative links keep working. groovy.html?groovy opens on the workspace.
     subprocess.run([sys.executable, os.path.join(ROOT, "modules", "groovy", "loft", "build.py"), "--studio"], cwd=ROOT, check=True,

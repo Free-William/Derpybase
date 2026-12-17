@@ -1,0 +1,7 @@
+key,dir,link,title,what
+suite,semantic-layer/ux/suite,suite/suite.html,Studio suite,"The tool on its own: pick a dataset (Cedar Valley health plan, Groovy, patient journeys and more), every view that fits, drag fields."
+gallery,,suite/gallery.html,Demo gallery,The demos outside the tool.
+journeys,semantic-layer/ux/journeys,journeys/journeys.html,Patient journeys,Invented members moving through care as flows.
+voice,semantic-layer/ux/voice,voice/demo.html?practice=1,Talk by voice,"Hold to talk to a home, or press Practice line: no microphone needed, nothing leaves the page."
+feel,semantic-layer/ux/feel,,,"Shared sound and feel the pages above load (../feel/)."
+snap,semantic-layer/ux/snap,,,"Shared view kit the suite loads (../snap/)."

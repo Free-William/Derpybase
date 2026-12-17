@@ -1,0 +1,8 @@
+id,say,action,arg,about
+cancel,never mind|cancel that|scratch that,cancel,,"Said on its own, drops the message"
+again,say that again|repeat that|what was that,repeat,,"Reads the last reply again"
+hush,stop talking|quiet please|hush,hush,,"Stops a reply mid-sentence"
+slower,slower please|talk slower,rate,-0.15,"Slows every voice a step (remembered)"
+faster,faster please|talk faster,rate,0.15,"Speeds every voice a step (remembered)"
+to,talk to {home}|ask {home}|hey {home},target,{home},"Said first, picks who hears the rest (by place or speaker name); said alone, just switches"
+everyone,talk to everyone|everyone,target,all,"Back to the whole room"

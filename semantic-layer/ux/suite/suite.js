@@ -27,18 +27,11 @@
       var ts = String(s.tables || '').split('|').filter(Boolean);
       if (ts.indexOf(id) >= 0) ts.forEach(add);
     });
-    (R.relations || []).forEach(function (rel) {
+    var rels = window.SUITE_SEM ? SUITE_SEM.model('relations', id) : R.relations || [];
+    rels.forEach(function (rel) {
       if (rel.left === id) add(rel.right);
       else if (rel.right === id) add(rel.left);
     });
-    try {
-      var custom = JSON.parse(localStorage.getItem('suite.custom.' + id) || 'null');
-      var crels = custom && custom.sem && custom.sem.relations;
-      if (Array.isArray(crels)) crels.forEach(function (r) {
-        if (Array.isArray(r) && (r[1] === 'left' || r[1] === 'right') && typeof r[2] === 'string' && r[2].indexOf('dataset:') === 0) add(r[2].slice(8));
-        else if (r && typeof r === 'object') { if (r.left === id) add(r.right); if (r.right === id) add(r.left); }
-      });
-    } catch (e) { }
     return out;
   }
   function expandIds(ids, only) {

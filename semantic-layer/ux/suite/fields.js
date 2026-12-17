@@ -79,7 +79,12 @@
     Object.keys(d).forEach(function (k) { if (Array.isArray(d[k]) ? !Array.isArray(c[k]) : (!c[k] || typeof c[k] !== 'object' || Array.isArray(c[k]))) c[k] = d[k]; });
     return c;
   }
-  function save(c) { var was = null; try { was = localStorage.getItem(key()); } catch (e) { } if (was !== JSON.stringify(c) && window.SUITE_APP && SUITE_APP.semEdit) SUITE_APP.semEdit(); store.set(key(), c); }   /* R7-02: every model edit is one undo step */
+  function save(c, dataset) {
+    var k = typeof dataset === 'string' ? 'suite.custom.' + dataset : key(), was = null;
+    try { was = localStorage.getItem(k); } catch (e) { }
+    if (was !== JSON.stringify(c) && window.SUITE_APP && SUITE_APP.semEdit) SUITE_APP.semEdit(k);
+    store.set(k, c);
+  }
   function label(f) { var n = custom().names[f.field]; return n || f.label; }
   /* groups for the Fields pane: the person's folders first, then the usual ones; hidden fields only in edit mode */
   function groups(fields, editing) {

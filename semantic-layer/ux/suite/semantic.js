@@ -23,25 +23,30 @@
      store) is set aside, not drawn, and the page says how many; a broken store never stops the page */
   function semOf(C) {
     if (!C.sem || typeof C.sem !== 'object' || Array.isArray(C.sem)) C.sem = {};
-    var M = C.sem; if (M.__checked) return M;
+    var M = C.sem; if (CHECKED.has(M)) return M;   /* the 'already checked' mark lives here, never in what is saved (Codex BEAST B159-01, Codex DERPY 1) */
+    delete M.__checked;
     var off = 0; if (!Array.isArray(M.gone)) M.gone = []; M.gone = M.gone.filter(function (g) { return typeof g === 'string'; });
-    Object.keys(M).forEach(function (t) { if (!(t in KEY)) return;   /* only the spin-off tables are rows; flips and the rest keep their own shapes */ var a = M[t];
+    var T = Object.keys(KEY).filter(function (t) { return t in M; });
+    /* 1. every table to tall rows first (older wide rows read backwards), so no table is judged against another's unread rows (Antigravity AG4-01b) */
+    T.forEach(function (t) { var a = M[t];
       if (!Array.isArray(a)) { delete M[t]; off++; return; }
-      if (a.length && !a.some(Array.isArray)) {   /* a wide row from before is read backwards through its spin-off, then gated like the rest (AG2-03c) */
+      if (a.length && !a.some(Array.isArray)) {
         var wide = a.filter(function (r) { return r && typeof r === 'object'; }); off += a.length - wide.length;
         try { a = wide.length ? SO.SP[t].transpose(wide, 'supplied', RES) : []; } catch (err) { off += wide.length; a = []; } }
       var broken = {}, ok = a.filter(function (r) { var fine = Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string'; if (!fine && Array.isArray(r) && typeof r[0] === 'string') broken[r[0]] = 1; return fine; });
       ok = ok.filter(function (r) { return !broken[r[0]]; });   /* an object with a damaged row goes aside whole, not as a stub (AG2-03d) */
-      off += a.length - ok.length; M[t] = ok = ok.concat([]);
-      if (!window.SUITE_OBJ || !SUITE_OBJ.gate(ok, ok).length) return;
-      /* set aside whole objects, never single rows: two labels on one object go together (Codex DERPY, Antigravity AG2-02),
-         and an object that pointed at one set aside goes next (AG2-03a), until what stays passes */
-      var ents = [], drop = {}, changed = true; ok.forEach(function (r) { if (ents.indexOf(r[0]) < 0) ents.push(r[0]); });
-      while (changed) { changed = false; var keep = ok.filter(function (r) { return !drop[r[0]]; });
-        ents.forEach(function (e) { if (drop[e]) return; var its = keep.filter(function (r) { return r[0] === e; }), rest = keep.filter(function (r) { return r[0] !== e && !drop[r[0]]; });
-          if (SUITE_OBJ.gate(its, rest).length) { drop[e] = 1; changed = true; } }); }
-      M[t] = ok.filter(function (r) { return !drop[r[0]]; }); off += ok.length - M[t].length; });
-    Object.defineProperty(M, '__checked', { value: true, enumerable: false, configurable: true });
+      off += a.length - ok.length; M[t] = ok; });
+    T = T.filter(function (t) { return t in M; });
+    /* 2. set aside whole objects, never single rows, across every table until nothing more goes: two labels on one object go
+       together (Codex DERPY, AG2-02); an object that pointed at one set aside goes next, in any table (AG2-03a, AG4-01a) */
+    if (window.SUITE_OBJ) { var changed = true;
+      while (changed) { changed = false;
+        T.forEach(function (t) { var ok = M[t], other = others(M, t); if (!SUITE_OBJ.gate(ok, ok, other).length) return;
+          var ents = [], drop = {}; ok.forEach(function (r) { if (ents.indexOf(r[0]) < 0) ents.push(r[0]); });
+          ents.forEach(function (e) { var its = ok.filter(function (r) { return r[0] === e; }), rest = ok.filter(function (r) { return r[0] !== e && !drop[r[0]]; });
+            if (SUITE_OBJ.gate(its, rest, other).length) drop[e] = 1; });
+          var kept = ok.filter(function (r) { return !drop[r[0]]; }); if (kept.length < ok.length) { off += ok.length - kept.length; M[t] = kept; changed = true; } }); } }
+    CHECKED.add(M);
     if (off && !window.SUITE_SEM_SETASIDE) { window.SUITE_SEM_SETASIDE = off; setTimeout(function () { if (A() && A().toast) A().toast(off + ' saved edit row' + (off > 1 ? 's' : '') + ' did not pass the gate and were set aside'); }, 600); }
     return M;
   }
@@ -49,34 +54,61 @@
   /* objects-spec: what ships is drawn from the objects (objects.js); what a person makes is kept as object rows too,
      [entity, attr, value, origin], under the name of the spin-off it was edited through, and drawn the same way.
      A row from before (a wide row) is taken in through the same spin-off read backwards the first time it is read. */
-  var SO = window.SUITE_OBJ, RES = SO.resolver(SO.X);
+  var SO = window.SUITE_OBJ, RES = SO.resolver(SO.X), CHECKED = typeof WeakSet === 'function' ? new WeakSet() : { has: function () { return false; }, add: function () { } };
+  /* the person's rows in their other tables: what exists for this edit (a bin on their own calc, AG3-02) */
+  function others(M, t) { var out = []; Object.keys(KEY).forEach(function (u) { if (u !== t && Array.isArray(M[u])) M[u].forEach(function (r) { if (Array.isArray(r) && typeof r[0] === 'string') out.push(r); }); }); return out; }
+  /* names resolve to the person's own calcs too, so a bin or a meaning on 'my_calc' lands on calc:…/my_calc, not a phantom field (AG3-02) */
+  function resOf(M) { var mine = SO.Index(others(M, ''), SO.X), r0 = SO.resolver(mine); return function (ds, n) { var e = r0(ds, n); return mine.by[e] ? e : RES(ds, n); }; }
   function tall(M, t) { var a = M[t] || []; if (a.length && !Array.isArray(a[0])) { a = SO.SP[t].transpose(a, 'supplied', RES); M[t] = a; } return a; }
   function mineOf(M, t) { var rows = tall(M, t); return rows.length ? SO.SP[t].project(SO.Index(rows, SO.X)) : []; }
+  /* Relationships form one graph, like the shipped rows (including two-hop paths). Keep each
+     edit in its original store so either end can change it without leaving a second copy. */
+  function relationGraph() {
+    var rows = new Map(), owners = new Map();
+    (R.relations || []).forEach(function (r) { rows.set(r.id, r); });
+    R.datasets.forEach(function (d) {
+      var C = F.custom(d.id);
+      if (!C.sem || (!C.sem.relations && !C.sem.gone)) return;
+      var M = semOf(C);
+      mineOf(M, 'relations').forEach(function (r) { rows.set(r.id, r); owners.set(r.id, d.id); });
+      M.gone.forEach(function (g) {
+        if (g.indexOf('relations:') === 0) { var id = g.slice(10); rows.delete(id); owners.set(id, d.id); }
+      });
+    });
+    return { rows: Array.from(rows.values()), owners: owners };
+  }
+  function editOwner(t, k) { return t === 'relations' && relationGraph().owners.get(k) || dsId(); }
   function model(t, d, edits) {
+    if (t === 'relations' && !edits) return relationGraph().rows;
     d = d || dsId(); var M = edits || semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
     mine.forEach(function (r) { ids[r._e] = 1; });
     var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[r._e]; });
     return ship.concat(mine).filter(function (r) { return gone.indexOf(t + ':' + keyOf(t, r)) < 0; });
   }
   function put(t, rows, id) {   /* the person's rows replace every row of the objects with the same key */
-    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]), cur = tall(M, t), off = {}, kids = {};
+    if (!Array.isArray(rows) || !rows.length || !rows[0] || typeof rows[0] !== 'object') return false;   /* nothing to keep (AG3-06c) */
+    var k = id != null ? id : keyOf(t, rows[0]), owner = editOwner(t, k), C = F.custom(owner), M = semOf(C), cur = tall(M, t), off = {}, kids = {}, R2 = resOf(M);
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
-    var add = SO.SP[t].transpose(rows, 'supplied', RES), made = {}, top = [];
+    var add = SO.SP[t].transpose(rows, 'supplied', R2), made = {}, top = [];
     add.forEach(function (r) { made[r[0]] = 1; });
     add.forEach(function (r) { if (top.indexOf(r[0]) < 0 && !add.some(function (q) { return q[0] === r[0] && q[1] === 'in' && made[q[2]]; })) top.push(r[0]); });
-    if (!add.length) top.push(SO.SP[t].entity(rows[0], RES));   /* a row of blanks still says "the person set this": it overrides what ships */
-    var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add.concat(top.map(function (e) { return [e, 'edited', '1', 'supplied']; })), keep);
-    if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }   /* a person's rows cross the gate before they are kept */
-    M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }).concat(add, top.map(function (e) { return [e, 'edited', '1', 'supplied']; }));
-    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C); return true;
+    if (!add.length) top.push(SO.SP[t].entity(rows[0], R2));   /* preserve an explicit clear for other tables */
+    top.forEach(function (e) {
+      if (!add.some(function (r) { return r[0] === e && r[1] === 'edited'; })) add.push([e, 'edited', '1', 'supplied']);
+    });
+    var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add, keep, others(M, t));
+    if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }
+    M[t] = keep.concat(add);
+    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C, owner); return true;
   }
   function drop(t, k) {
-    var C = cust(), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
+    var owner = editOwner(t, k), C = F.custom(owner), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
     M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; });
-    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C);
+    if (t !== 'field_meta') Object.keys(KEY).forEach(function (u) { if (u !== t && Array.isArray(M[u])) M[u] = M[u].filter(function (r) { return !(Array.isArray(r) && off[r[0]]); }); });   /* its meaning and format rows go with it: no ghost keeps a bin alive (AG4-04c) */
+    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C, owner);
   }
   function shipped(t, k) { return (R[t] || []).some(function (r) { return r.dataset === dsId() && keyOf(t, r) === k; }); }
   function meta(f) { return model('field_meta').filter(function (m) { return m.field === f; })[0]; }
@@ -766,7 +798,7 @@
     }
     NAMERS.filter(function (t) { return t !== 'security'; }).forEach(function (t) { var cs = namerCols(t); byObject(t).forEach(function (rs) {
       var o = rs.map(function (r) { var x = Object.assign({}, r); cs.forEach(function (c) { if (r[c.col] == null || r[c.col] === '') return; x[c.col] = c.how === 'refs' ? r[c.col].split('|').map(function (v) { return v === from ? to : v; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('|') : c.how === 'list' ? r[c.col].replace(/[^&|-]+/g, function (v) { return v === from ? to : v; }) : replaceFormula(r[c.col]); }); return x; });
-      if (JSON.stringify(o) !== JSON.stringify(rs)) { put(t, o, keyOf(t, rs[0])); n++; }
+      if (JSON.stringify(o) !== JSON.stringify(rs)) { if (t === 'hierarchies' && String(o[0].levels || '').split('|').filter(Boolean).length < 2) drop(t, keyOf(t, rs[0])); else put(t, o, keyOf(t, rs[0])); n++; }   /* a hierarchy left with one level is no hierarchy (AG3-06a) */
     }); });
     var st = A().st, e = Object.assign({}, enc()), moved = 0; Object.keys(e).forEach(function (k) { var v = String(e[k]).split(',').map(function (x) { if (x === from) { moved++; return to; } return x; }).join(','); e[k] = v; }); st.enc = e;
     st.filters = st.filters.map(function (x) { return x[0] === from ? [to, x[1]] : (x[0] === 'in' || x[0] === '!') && x[1] === from ? [x[0], to, x[2]] : x; });
@@ -1119,7 +1151,7 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, resolve: function (ds, n) { try { return resOf(semOf(cust()))(ds, n); } catch (e) { return RES(ds, n); } }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

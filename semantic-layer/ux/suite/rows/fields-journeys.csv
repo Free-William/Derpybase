@@ -18,5 +18,5 @@ journeys-steps,hour,time,Hour,,"The calendar hour the step began, 00:00 to 23:00
 journeys-steps,patient,label,Patient,,The synthetic patient's id (SYN-...),id,1,
 journeys-steps,step,measure,Step number,,"Where the step falls in the patient's path, from 1",(built from the path),1,mean
 journeys-steps,minutes,measure,Minutes,min,"How long the step lasted, up to day 30",(built from the path),1,mean
-journeys-steps,door_to_provider,measure,Door to provider,min,"Minutes from the ER door to a treatment bay, on the first ER visit",door_to_provider,1,mean
+journeys-steps,door_to_provider,measure,Door to provider,min,"Minutes from the ER door to a treatment bay, on the first ER visit (recorded once on the first ER door step so averages stay per patient)",door_to_provider,1,mean
 journeys-steps,steps,measure,Steps,,One per step: adds up to a count of steps,(built),1,sum

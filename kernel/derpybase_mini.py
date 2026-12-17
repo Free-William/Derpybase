@@ -103,7 +103,8 @@ CREATE VIEW dictionary AS
     MAX(CASE WHEN attr='period_anchor' THEN value END) AS period_anchor,
     CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'
          WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval
-  FROM authoritative WHERE entity GLOB 'term:*' GROUP BY entity;
+  FROM authoritative WHERE entity GLOB 'term:*'
+    AND attr IN ('meaning','type','unit','allowed','blank_meaning','owner','grain','period_anchor') GROUP BY entity;
 CREATE VIEW relationships AS
   SELECT entity AS edge,
     MAX(CASE WHEN attr='from' THEN value END) AS from_entity,
@@ -237,8 +238,8 @@ def _stage_rows(conn, batch_id, rows):
 def _term(conn, attr):
     """One dictionary entry, read through the index (the dictionary view groups every term, so filtering it is a
     scan). Same answer as SELECT * FROM dictionary WHERE attr = ?: per term attribute, the authoritative row."""
-    rows = conn.execute("SELECT attr, value, approval, valid_from, stmt_id FROM current WHERE entity = ?",
-                        ("term:" + attr,)).fetchall()
+    rows = conn.execute("SELECT attr, value, approval, valid_from, stmt_id FROM current WHERE entity = ? AND attr IN (%s)"
+                        % ",".join("?" * len(SEED_TERM_ATTRS)), ("term:" + attr,) + SEED_TERM_ATTRS).fetchall()
     if not rows:
         return None
     best = {}
@@ -405,9 +406,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
     try:
         refusals, admitted, held = [], 0, 0
         ordered = sorted(rows, key=_authority(policy))
-        term_rows = [r for r in ordered if r[2].startswith("term:")]
-        data_rows = [r for r in ordered if not r[2].startswith("term:")]
-        # 1. Dictionary rows first, so data in the same unit can use them (C3 still applies to them).
+        term_rows = [r for r in ordered if r[2].startswith("term:") and r[3] in SEED_TERM_ATTRS]
+        data_rows = [r for r in ordered if not (r[2].startswith("term:") and r[3] in SEED_TERM_ATTRS)]
+        # 1. Seed dictionary rows first, so data (and extended term metadata) in the same unit can use them (C3).
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in term_rows:
             problem = _interval_problem(vf, vt) or ("valid interval [%s, %s] is reversed" % (vf, vt)
                                                     if _empty_span(vf, vt) else None)
@@ -424,7 +425,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                 existing = _term(conn, ent[5:])
                 if existing and existing["type"] and existing["type"] != value:
                     misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
-                                                         " AND entity NOT GLOB 'term:*'", (ent[5:],)) if not _type_ok(value, v)]
+                                                         " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
+                                                         % ",".join("?" * len(SEED_TERM_ATTRS)),
+                                                         (ent[5:],) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
                     if misfits:
                         refusals.append("%s: '%s' can't become %s: %d stored value(s) don't fit, such as %r"
                                         % (srow, ent[5:], value, len(misfits), misfits[0]))
@@ -623,7 +626,9 @@ def _approve(conn, entity, decided_by, decision_id, at, attr=None):
         for (_sid, a, value, _s, _o, _vf, _vt) in rows:
             if entity.startswith("term:") and a == "type":   # values admitted while the type waited must fit it now
                 misfits = [v for (v,) in conn.execute("SELECT value FROM current WHERE attr = ? AND value IS NOT NULL"
-                                                     " AND entity NOT GLOB 'term:*'", (entity[5:],)) if not _type_ok(value, v)]
+                                                     " AND NOT (entity GLOB 'term:*' AND attr IN (%s))"
+                                                     % ",".join("?" * len(SEED_TERM_ATTRS)),
+                                                     (entity[5:],) + SEED_TERM_ATTRS) if not _type_ok(value, v)]
                 if misfits:   # hostile hunt BEAST-DEC13-02: approval left a stored 12.50 under an integer type
                     raise Refusal(["'%s' can't become %s: %d stored value(s) don't fit, such as %r; the old type and the"
                                    " proposal both stay" % (entity[5:], value, len(misfits), misfits[0])])

@@ -881,6 +881,49 @@ def test_hostile_hunt_findings():
                            " WHERE batch_id='plain' ORDER BY row_id").fetchall(), db.DEFAULT_POLICY))
 
 
+# 25. Extended metadata on term:* entities crosses the C3 data gate (spec 4.1; AG-08/CD154-1).
+def test_term_extended_metadata_gate():
+    conn = db.connect()
+    dictionary_batch(conn, extra=[
+        ("t20", "term:names_fields", "meaning", "how an attribute names fields"),
+        ("t21", "term:names_fields", "type", "code"),
+        ("t22", "term:names_fields", "allowed", "formula|list"),
+        ("t23", "term:rank", "meaning", "display order"),
+        ("t24", "term:rank", "type", "integer"),
+    ])
+    # Undefined non-seed attribute on term:* is still refused by C3
+    db.stage(conn, "bad-undef", [row("1", "term:customer_name", "bogus_meta", "x")])
+    check("undefined non-seed attribute on term:* is refused (C3)",
+          bool(refused(db.admit, conn, "bad-undef", "2026-01-02T00:00Z")))
+    # Wrong type on term:* extended attribute is refused
+    db.stage(conn, "bad-type", [row("1", "term:customer_name", "rank", "not-an-integer")])
+    err = refused(db.admit, conn, "bad-type", "2026-01-02T00:00Z")
+    check("wrong-typed non-seed attribute on term:* is refused", err and "integer" in err, str(err))
+    # Defined approved attribute is admitted, respects code domain, and keeps inferred as proposed without unapproving the term
+    db.stage(conn, "good-ext", [
+        row("1", "term:customer_name", "names_fields", "formula", "steward", "supplied"),
+        row("2", "term:status", "names_fields", "list", "ai", "inferred"),
+        row("3", "term:amount", "names_fields", "badcode", "steward", "supplied"),
+    ])
+    rec = db.admit(conn, "good-ext", "2026-01-03T00:00Z")
+    got = {(e, a): (v, o, ap) for e, a, v, o, ap in conn.execute(
+        "SELECT entity, attr, value, origin, approval FROM current WHERE attr='names_fields'")}
+    check("approved non-seed term attr admitted, inferred stays proposed, bad code held",
+          rec["admitted"] == 2 and rec["held"] == 1
+          and got.get(("term:customer_name", "names_fields")) == ("formula", "supplied", "approved")
+          and got.get(("term:status", "names_fields")) == ("list", "inferred", "proposed"),
+          str((rec, got)))
+    check("proposed non-seed attr on term:status does not unapprove term:status in dictionary",
+          db._term(conn, "status")["approval"] == "approved"
+          and conn.execute("SELECT approval FROM dictionary WHERE attr='status'").fetchone()[0] == "approved")
+    # Type change check also covers stored non-seed rows on term:* entities
+    db.stage(conn, "bad-retype", [row("1", "term:names_fields", "type", "integer")])
+    err2 = refused(db.admit, conn, "bad-retype", "2026-01-04T00:00Z")
+    check("narrowing an extension term's type checks values stored on term:* entities",
+          err2 and "formula" in err2, str(err2))
+
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

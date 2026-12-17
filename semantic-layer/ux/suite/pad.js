@@ -212,6 +212,7 @@
   function closeRings() { var t = document.querySelector('.padtop'); if (t) t.remove(); if (ACT()) ACT().close(); S.armed = null; cue('close'); }
   function placeWedges(bs, r) { bs.forEach(function (b, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / bs.length; b.style.setProperty('--dx', (Math.cos(a) * r).toFixed(1) + 'px'); b.style.setProperty('--dy', (Math.sin(a) * r).toFixed(1) + 'px'); }); }
   function topMenu() {   /* Start: the top menu (rows menu) as a ring of its menus, each opening into a ring of its items */
+    if (scope() !== document) return cue("refuse");   /* Start respects the same dialog boundary as D-pad focus (AG-19). */
     if (ring()) closeRings();
     var R = window.SUITE_ROWS || {}, A = APP(), st = A.st, groups = [];
     (R.menu || []).forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
@@ -314,6 +315,7 @@
     if (act === 'voice') { if (window.VOICE && typeof VOICE.padButton === 'function') try { VOICE.padButton(b.name, down); } catch (e) { } return; }
     if (act === 'use') return DO.use(down);
     if (!down) return;
+    if (scope() !== document && !/^(focus|use|back|voice|overlay)$/.test(act)) { cue('refuse'); return; }   /* behind an open dialog only the dialog moves (Antigravity AG4-05) */
     var beh = X.one('padaction:' + act, 'runs');   /* an action that is also a suite behaviour runs that behaviour's handler */
     if (beh && ACT() && ACT().DO[X.one(beh, 'do')]) { if (ring()) closeRings(); return ACT().DO[X.one(beh, 'do')]({}); }
     if (act === 'focus' && b.dir) return step(b.dir[0], b.dir[1]);

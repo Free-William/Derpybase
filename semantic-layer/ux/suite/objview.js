@@ -25,7 +25,7 @@
   }
   /* a page can hand over its own live rows (Groovy's studio gives the song as it stands, edits included) */
   var HOST = null;
-  function index() { return HOST && HOST.rows ? O.Index(HOST.rows(), O.X) : O.Index(O.X.rows.concat(live()), O.X); }
+  function index() { return HOST && HOST.rows ? O.Index(HOST.rows(), O.X) : O.Index(live().concat(O.X.rows), O.X); }
 
   /* one object's little graph: rings for its containers, dots for its contents, lines out and in, its kind chain */
   function tiny(I, e, w, hgt, big) {
@@ -176,7 +176,7 @@
   var tries = 0;
   function wire() {
     if (!window.SUITE_ACTIONS) return ++tries < 100 && setTimeout(wire, 50);   /* only the suite has actions; elsewhere stop asking after 5 s */
-    SUITE_ACTIONS.DO.objects = function (c) { var f = c && c.field && A() ? O.resolver(O.X)(A().st.ds, c.field) : null; return open(f); };
+    SUITE_ACTIONS.DO.objects = function (c) { var f = c && c.field && A() ? (window.SUITE_SEM && SUITE_SEM.resolve ? SUITE_SEM.resolve : O.resolver(O.X))(A().st.ds, c.field) : null; return open(f); };
   }
   wire();
   window.SUITE_OBJVIEW = { open: open, tiny: tiny, index: index, host: function (o) { HOST = o; } };

@@ -262,7 +262,8 @@ spinoff:hierarchies,in_tpl,dataset:{dataset},
 spinoff:hierarchies,columns,dataset|hierarchy|label|levels=>level=*:{dataset}/{},
 spinoff:drill,id,hierarchy:{dataset}/{hierarchy},
 spinoff:drill,in_tpl,dataset:{dataset},
-spinoff:drill,columns,dataset|hierarchy=label|from_field=>level=*:{dataset}/{}|to_field=>level=*:{dataset}/{},
+spinoff:drill,pairs,level,
+spinoff:drill,columns,dataset|hierarchy=label!id|from_field=>level=*:{dataset}/{}|to_field=>level=*:{dataset}/{},
 spinoff:drill,about,"A drill path written as pairs (from, to) by the data thread's exporter. Read backwards it is a hierarchy: each pair adds its two levels, and a level already there is the same fact, not a second one",
 spinoff:groups,id,group:{dataset}/{id},
 spinoff:groups,in_tpl,dataset:{dataset},
@@ -4181,6 +4182,8 @@ term:in_tpl,meaning,a spin-off's container template,inferred
 term:in_tpl,type,text,inferred
 term:each_id,meaning,a spin-off with one wide row per child: the child's id template,inferred
 term:each_id,type,text,inferred
+term:pairs,meaning,"a repeatable relationship this spin-off draws one wide row per adjacent pair of, into its two columns for that relationship (from, to)",inferred
+term:pairs,type,text,inferred
 term:columns,meaning,"a spin-off's columns in order: col, col=attr, col=>rel=template, ^ for the parent, !first for the first row only",inferred
 term:columns,type,text,inferred
 term:only_with,meaning,a spin-off draws only objects that have one of these attributes,inferred

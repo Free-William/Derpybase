@@ -138,6 +138,12 @@ for (const [table, edit, says, name] of [
   ok(ch.stat, 'the notes-played tile is the count the engine would play');
   await p.evaluate(() => LOFT.openPanel('findings')); const fd = await p.evaluate(() => ({rows: document.querySelectorAll('.lf-find tbody tr').length, want: LOFT.R.findings.length, live: (document.querySelector('.lf-livefind') || {}).textContent || ''}));
   ok(fd.rows === fd.want && fd.want >= 20 && /hist/.test(fd.live), 'the Findings tab lists the findings rows and what the engine refused just now', fd);
+  { const ob = await E(() => { LOFT.openPanel('objects'); const read = () => ({ say: document.querySelector('#lf-objects .lf-hint').textContent, notes: document.querySelector('#lf-objects .ob-kind[data-kind="kind:note"] small').textContent.trim(), diff: LOFT.objects.diff() });
+    const a = read(); LOFT.edit('delete', r => r.notes.pop()); const b = read();
+    LOFT.undo(); const c = read();
+    LOFT.edit('add', r => { const base = r.notes.find(n => n.pitch); const used = new Set(r.notes.filter(n => n.pattern === base.pattern && n.channel === base.channel).map(n => String(n.step))); const step = [...Array(16).keys()].map(String).find(s => !used.has(s)); r.notes.push(Object.assign({}, base, {step})); }); const d = read(); LOFT.undo();
+    return {a, b, c, d}; });
+    ok(/Nothing changed/.test(ob.a.say) && +ob.b.notes === +ob.a.notes - 1 && /removed since the gate/.test(ob.b.say) && ob.b.diff.removed > 0 && /Nothing changed/.test(ob.c.say) && +ob.c.notes === +ob.a.notes && +ob.d.notes === +ob.a.notes + 1 && /proposed/.test(ob.d.say) && ob.d.diff.added > 0, 'Objects panel updates counts and reports both added and deleted rows live (AG-21/B157-08)', ob); }
   await p.evaluate(() => LOFT.openPanel('insight')); await p.click('.in-card:last-child button'); await p.waitForFunction(() => /Measured/.test(document.querySelector('.lf-toast').textContent), null, {timeout: 120000});
   ok(await p.evaluate(() => !!document.querySelector('.in-card:last-child svg') && !document.querySelector('.in-card:last-child .lf-refused')), 'the song is rendered from the rows, measured bar by bar, and drawn as a line');
 

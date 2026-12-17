@@ -344,9 +344,17 @@ class Objects(unittest.TestCase):
         self.assertTrue(all(f['synthetic'] == '1' for f in csv.DictReader(open(names[2], encoding='utf-8'))))
         rows = list(csv.DictReader(open(names[0], encoding='utf-8')))
         tot = {}
-        for r in rows: tot[r['patient']] = tot.get(r['patient'], 0) + float(r['allowed'])
+        d2p = {}
+        for r in rows:
+            tot[r['patient']] = tot.get(r['patient'], 0) + float(r['allowed'])
+            if r['door_to_provider'] != '':
+                self.assertEqual(r['stage'], 'Door and triage', r['patient'])
+                self.assertNotIn(r['patient'], d2p, r['patient'])
+                d2p[r['patient']] = float(r['door_to_provider'])
         for it in DATA['items']:
             if not it['lead']: self.assertAlmostEqual(tot.get(it['id'], 0), it['a']['allowed_total'], delta=1.5, msg=it['id'])
+        want_d2p = {it['id']: float(it['a']['door_to_provider']) for it in DATA['items'] if not it['lead'] and it['a']['door_to_provider'] is not None}
+        self.assertEqual(d2p, want_d2p)
         out = self._node_end()
         self.assertEqual(out, {it['id']: TS.end_of(it) for it in DATA['items'] if not it['lead']})
 

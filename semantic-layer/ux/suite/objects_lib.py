@@ -321,7 +321,7 @@ def effective_behaviors(O, e):
 
 
 # ---- the gate ---------------------------------------------------------------------------------------------------
-def gate(O, allow_dangling=('field:',)):
+def gate(O, allow_dangling=()):
     """C3 and C5 checks on the objects, before the kernel sees them. Returns a list of refusals (empty = pass)."""
     bad = []
     terms = {e[5:] for e in O.order if e.startswith('term:')}
@@ -335,6 +335,8 @@ def gate(O, allow_dangling=('field:',)):
         if ':' not in e or not e.split(':', 1)[0] or not e.split(':', 1)[1]:
             bad.append('%r is not an object id (kind:name, both parts filled)' % e)
             continue
+        if e == 'kind:edge' or e.startswith('edge:'):
+            bad.append('%s: the edge: namespace is reserved for kernel relationship records' % e)
         if (e, a, v) in seen_row:   # the same fact twice would be held twice (a duplicate edge, a None in readback); 12-17 break-it AG2-07
             bad.append('%s.%s = %r is written twice' % (e, a, v))
         seen_row.add((e, a, v))
@@ -368,10 +370,14 @@ def gate(O, allow_dangling=('field:',)):
             if k in seen_ea and seen_ea[k] != v:
                 bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
             seen_ea.setdefault(k, v)
-    for e in O.order:   # a backward name (inverse) is walked like a relationship, so it may not be one, or another attribute
+    for e in O.order:   # every relationship names a meaning and a backward reading (inverse), and inverse cannot collide with an attribute
         if e.startswith('rel:'):
-            n = O.one(e, 'inverse')
-            if n and (n in O.rels or n in terms):
+            if not O.one(e, 'meaning').strip():
+                bad.append('%s: missing meaning (every relationship needs a dictionary meaning)' % e)
+            n = O.one(e, 'inverse').strip()
+            if not n:
+                bad.append('%s: missing inverse (every relationship is named both ways)' % e)
+            elif n in O.rels or n in terms:
                 bad.append('%s.inverse %r is already a relationship or a dictionary entry: follow() could not tell them apart' % (e, n))
     for k in kinds:   # spec 2: refuse cycles before admission
         if k in O.ancestors(k):
@@ -430,7 +436,7 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
     for a in O.rels:   # a relationship kind has its own dictionary entry (C5); the kernel holds it as a term too
         if 'term:' + a not in O.by:
             n += 1
-            terms.append({'source_row': 't%d' % n, 'entity': 'term:' + a, 'attr': 'meaning', 'value': O.one('rel:' + a, 'meaning') or a,
+            terms.append({'source_row': 't%d' % n, 'entity': 'term:' + a, 'attr': 'meaning', 'value': O.one('rel:' + a, 'meaning'),
                           'source': 'suite objects.csv rel:' + a, 'origin': 'inferred'})
             n += 1
             terms.append({'source_row': 't%d' % n, 'entity': 'term:' + a, 'attr': 'type', 'value': 'text', 'source': 'suite objects.csv rel:' + a, 'origin': 'inferred'})
@@ -489,8 +495,9 @@ def readback(conn, O):
 def selftest():
     base = [['kind:kind', 'label', 'Kind', ''], ['kind:term', 'label', 'Term', ''], ['kind:rel', 'label', 'Relationship', ''],
             ['kind:thing', 'label', 'Thing', ''], ['term:label', 'meaning', 'the name a person sees', ''], ['term:meaning', 'meaning', 'what it means', ''],
-            ['rel:isa', 'meaning', 'a parent kind', ''], ['rel:isa', 'many', '1', ''], ['term:many', 'meaning', 'may repeat', ''],
-            ['rel:in', 'meaning', 'the container', ''], ['thing:a', 'label', 'A', '']]
+            ['term:inverse', 'meaning', 'the backward name of a relationship', ''],
+            ['rel:isa', 'meaning', 'a parent kind', ''], ['rel:isa', 'inverse', 'subkinds', ''], ['rel:isa', 'many', '1', ''], ['term:many', 'meaning', 'may repeat', ''],
+            ['rel:in', 'meaning', 'the container', ''], ['rel:in', 'inverse', 'contains', ''], ['thing:a', 'label', 'A', '']]
     cases = [
         ('an attribute with no dictionary entry', base + [['thing:a', 'colour', 'red', '']], 'no dictionary entry'),
         ('a kind nobody declared', base + [['gadget:x', 'label', 'X', '']], 'is not declared'),
@@ -506,13 +513,18 @@ def selftest():
         ('a relationship to the wrong kind (Codex BEAST B157-04, Antigravity AG-09)', base + [['rel:isa', 'target', 'kind', ''], ['term:target', 'meaning', 'the kind a value must be', ''], ['kind:thing', 'isa', 'thing:a', '']], 'takes a kind'),
         ('an un-namespaced entity id (Antigravity AG-07, PR 419)', base + [['thing', 'label', 'Bare', '']], 'not an object id'),
         ('a non-kind using isa (Antigravity AG-09, PR 419)', base + [['thing:a', 'isa', 'kind:thing', '']], 'isa only connects kind:'),
+        ('a relationship missing meaning (Antigravity AG-10)', base + [['rel:nomean', 'inverse', 'rev_nomean', '']], 'missing meaning'),
+        ('a relationship missing inverse (Antigravity AG-10)', base + [['rel:oneway', 'meaning', 'one way', '']], 'missing inverse'),
+        ('a duplicate relationship row (Antigravity AG-10)', base + [['kind:thing', 'isa', 'kind:kind', ''], ['kind:thing', 'isa', 'kind:kind', '']], 'written twice'),
+        ('a user edge: namespace collision (Antigravity AG-10)', base + [['kind:edge', 'label', 'Edge', ''], ['edge:fake', 'label', 'Fake', '']], 'reserved'),
+        ('a dangling field: target under default gate() args (Antigravity AG-10)', base + [['thing:a', 'in', 'field:ghost/x', '']], 'target is not an object'),
     ]
     fails = 0
-    ok_base = gate(Objects(base), allow_dangling=())
+    ok_base = gate(Objects(base))
     print(('PASS' if not ok_base else 'FAIL') + ' the clean base passes the gate %s' % (ok_base or ''))
     fails += bool(ok_base)
     for name, rows, want in cases:
-        got = gate(Objects(rows), allow_dangling=())
+        got = gate(Objects(rows))
         hit = any(want in g for g in got)
         print(('PASS' if hit else 'FAIL') + ' refuses %s (%s)' % (name, got[0] if got else 'nothing refused'))
         fails += not hit

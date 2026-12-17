@@ -2210,6 +2210,35 @@ It takes *visit* and gives *answer*.
 
 - *visit*: One time a person came for care.
 
+### wrong number
+
+At **more > lantern**: Words for Wick: is it exact, backed up and the same each time. Lantern's game: keep a tally, recount from the start, and find the mismatch.
+
+It takes *line* and gives *answer*.
+
+1. *tally* is the "tally" of *line*.
+2. *recount* is the "recount" of *line*.
+3. *answer* is whether *tally* is *recount*.
+
+**What the names mean here:**
+
+- *tally*: A count kept as you go, so you can check it at the end.
+- *recount*: Count again from the start to check the first count.
+
+### did you mean
+
+At **more > mend**: Words for Patch: does meaning come through the trip whole. Mend's game: a typo or a lookalike name, mended back to the glossary name it meant.
+
+It takes *line* and gives *answer*.
+
+1. *spelling* is the "spelling" of *line*.
+2. *glossary name* is the "glossary name" of *line*.
+3. *answer* is whether *spelling* is *glossary name*.
+
+**What the names mean here:**
+
+- *spelling*: How a word is written, from start to end.
+
 ### drums as one thing
 
 At **music > groovy**: Groovy, a music studio made of rows, built by people asking for things in plain words. Every channel's main route, then a room send for each one that rings in the room.

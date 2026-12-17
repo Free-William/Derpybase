@@ -22,8 +22,9 @@
   const layerCol = spec => { const ls = list(spec).map(l => LAYERS[l].col); return ls.length > 1 ? `linear-gradient(${ls[0]} 50%,${ls[1]} 50%)` : ls[0]; };
   const FIELD = Object.fromEntries(T('fields').map(f => [f.field, f]));
   const CATS = T('cats');
-  const catsOf = m => CATS.filter(c => c.mode === m).map(c => clean({ v: c.value, label: c.label, col: c.color, short: c.short, ring: c.ring === '1' || undefined, hollow: c.hollow === '1' || undefined }));
+  const catsOf = m => CATS.filter(c => c.mode === m).map(c => clean({ v: c.value, label: c.label, col: c.color, ring: c.ring === '1' || undefined, hollow: c.hollow === '1' || undefined }));
   const CH = catsOf('channel');                         // the ways in are the values of the Way in colour mode
+  const CH_META = Object.fromEntries(CATS.filter(c => c.mode === 'channel').map(c => [c.value, c]));
   const CHCOL = Object.fromEntries(CH.map(c => [c.v, c.col]));
   const ENTERS = {}; CATS.filter(c => c.mode === 'channel' && c.enters_at).forEach(c => (ENTERS[c.enters_at] = ENTERS[c.enters_at] || []).push(c.value));
   const ZROWS = T('zones');
@@ -43,7 +44,7 @@
   // ---------------------------------------------------------------- swim-lanes: one row per way in, the same stages as columns
   // A lane is the way the patient FIRST came in, so a walk-in who later comes back by ambulance stays in the walk-in row.
   const COLS = T('stages').map(s => clean({ id: s.stage, x: s.x, label: s.label, short: s.short, ax: s.ax, ay: s.ay, gap: s.gap, fade: num(s.fade), shrink: s.shrink, minR: s.min_r,
-    of: ZROWS.filter(z => z.stage === s.stage).map(z => z.zone) }));
+    of: ZROWS.filter(z => z.stage === s.stage).sort((a, b) => (a.stage_order ?? 99) - (b.stage_order ?? 99)).map(z => z.zone) }));
   const COL_OF = {}; COLS.forEach(c => c.of.forEach(z => COL_OF[z] = c));
   const LANE_W = CATS.filter(c => c.mode === 'channel').sort((a, b) => a.lane_order - b.lane_order).map(c => [c.value, c.lane_weight, c.short || c.value]);
   const LANES = (() => {
@@ -225,7 +226,7 @@
     api._chStats = CH.map(c => {
       const I = api.items.filter(it => !it.lead && it.a.channel === c.v), n = I.length || 1;
       return {
-        ch: c.v, short: c.short || c.v, col: c.col, n: I.length,
+        ch: c.v, short: (CH_META[c.v] && CH_META[c.v].short) || c.v, finaleLabel: (CH_META[c.v] && CH_META[c.v].finale_label) || c.v, col: c.col, n: I.length,
         erPct: Math.round(100 * I.filter(it => it.a.seen_er).length / n),
         admPct: Math.round(100 * I.filter(it => it.path.some(p => p[0] === 'ward' || p[0] === 'icu')).length / n),
         backPct: Math.round(100 * I.filter(it => it.a.returns > 0).length / n),
@@ -259,7 +260,7 @@
   function sidePanel(api) {
     const S = channelStats(api), mx = k => Math.max(...S.map(r => r[k])) || 1;
     const cell = (v, m, col) => `<td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:28px;text-align:right;font-variant-numeric:tabular-nums">${v}%</span> <i style="display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:${col};width:${Math.max(2, 18 * v / m)}px"></i></td>`;
-    const short = Object.fromEntries(CH.map(c => [c.v, c.short || c.v]));
+    const short = Object.fromEntries(CH.map(c => [c.v, (CH_META[c.v] && CH_META[c.v].short) || c.v]));
     return `<div class="dfv-card"><h4>${WORDS.side_title}</h4>
       <table style="width:100%;border-collapse:collapse;font-size:11.5px">
       <tr style="color:var(--dfv-muted);font-size:10.5px;text-align:left"><th style="font-weight:600">First way in</th><th style="font-weight:600;text-align:right">n</th><th style="font-weight:600;padding-left:6px">to ER</th><th style="font-weight:600">admitted</th><th style="font-weight:600">back</th></tr>
@@ -370,7 +371,7 @@
       <div style="font-size:12px;color:#45454d;margin:2px 0 8px">${WORDS.finale_sub}</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
       <tr style="color:#76767f;font-size:10.5px;text-align:left"><th style="font-weight:600">First way in</th><th style="font-weight:600">30-day journeys</th><th style="font-weight:600;text-align:right">median</th><th style="font-weight:600;text-align:right">all</th></tr>
-      ${rows.map(r => `<tr><td style="padding:3px 6px 3px 0;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"></span>${r.short} <span style="color:#76767f">${r.n}</span></td>
+      ${rows.map(r => `<tr><td style="padding:3px 6px 3px 0;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"></span>${r.finaleLabel} <span style="color:#76767f">${r.n}</span></td>
         <td style="width:100%;padding:3px 0">${bar(r)}</td><td style="text-align:right;padding-left:6px;white-space:nowrap">${money(r.medAllowed)}</td><td style="text-align:right;padding-left:6px;white-space:nowrap;color:${FIN};font-weight:600">${moneyBig(r.sum)}</td></tr>`).join('')}
       </table>
       <div style="display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:#45454d;margin-top:7px">${END.map(e => `<span><s style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${e.col};margin-right:3px;text-decoration:none"></s>${e.label}</span>`).join('')}</div>

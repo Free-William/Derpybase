@@ -159,20 +159,28 @@
     self.entity = function (w, res) { if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); } return fill(self.tpl, w); };
     /* a wide row -> object rows (the spin-off read backwards) */
     self.transpose = function (wide, origin, res) {
-      var rows = [], seen = {}, counts = {};
+      var rows = [], seen = {}, counts = {}, parentFacts = new Set();
       wide.forEach(function (w0) {
-        var w = Object.assign({}, w0);
+        var start = rows.length, w = Object.assign({}, w0);
         if (self.tpl.indexOf('{#}') >= 0) { var k = fill(self.tpl.replace('{#}', ''), w); counts[k] = (counts[k] || 0) + 1; w['#'] = counts[k]; }
         var ent = self.entity(w, res), child = self.each ? fill(self.each, w) : null, isNew = !seen[ent]; seen[ent] = 1;
         if (isNew && self.inTpl) rows.push([ent, 'in', self.inTpl.indexOf('*:') === 0 ? (function () { var p = fill(self.inTpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); })() : fill(self.inTpl, w), origin]);
         if (child) rows.push([child, 'in', ent, origin]);
         self.cols.forEach(function (d) {
           if (isVar(d)) return; var v = w[d.col] == null ? '' : String(w[d.col]); if (v === '') return;
-          var toParent = d.parent || !child; if (toParent && child && !isNew) return;
-          var tgt = toParent ? ent : child;
-          if (d.ref) v.split('|').filter(Boolean).forEach(function (x) { rows.push([tgt, d.attr, d.ref.indexOf('*:') === 0 ? res(w.dataset || '', x) : fill(d.ref.replace('{}', '\u0000'), w).replace('\u0000', x), origin]); });
-          else rows.push([tgt, d.attr, v, origin]);
+          var tgt = d.parent || !child ? ent : child;
+          function emit(value) {
+            if (child && d.parent) {   /* distinct values must reach the gate */
+              var fact = JSON.stringify([ent, d.attr, value]);
+              if (parentFacts.has(fact)) return;
+              parentFacts.add(fact);
+            }
+            rows.push([tgt, d.attr, value, origin]);
+          }
+          if (d.ref) v.split('|').filter(Boolean).forEach(function (x) { emit(d.ref.indexOf('*:') === 0 ? res(w.dataset || '', x) : fill(d.ref.replace('{}', '\u0000'), w).replace('\u0000', x)); });
+          else emit(v);
         });
+        if (rows.length === start && self.only.indexOf('edited') >= 0) rows.push([ent, 'edited', '1', origin]);
       });
       return rows;
     };

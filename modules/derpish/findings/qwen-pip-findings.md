@@ -21,3 +21,12 @@ The relay check first marked all four "not quoted whole" because Qwen wrapped th
 Every run is kept as rows in `trials.csv` (run, model, where, prompt version, leg, case, ok, kind of failure). Failures are the point: each one becomes a check or a change, and the next run is scored against the same cases. Run 1 led to prompt v2 (a pick list with placeholders, not a worked example), the looser relay check and the unused-step check. Next: run v2 (`/mnt/project-files/derpish/qwen-pip/prompts-v2.csv`), then widen the cases with real human requests and requirement-gathering talk from openly licensed sets.
 
 Re-score a run: `python findings/qwen_pip.py --replies <replies.csv> --prompt v1|v2 --run <new name>` (trials.csv is append-only: a run name can't be reused).
+
+## Run 2 (2026-12-17 01:20Z): prompt v2, the Hugging Face sandbox Space (qwen3-1.7b, llama.cpp b13360)
+
+Same cases. Walk-through: `qwen-pip.md` (run 1's is kept as `qwen-pip-run1.md`). Rows: `trials.csv`, run `run2-space-qwen3-1.7b-v2`.
+
+- **Up leg: right program 3 of 4 (run 1: 2 of 4), right input 0 of 4 (run 1: 1 of 4).** The pick list stopped the copying: it chose *folder for*, *safe to give* and *came by ambulance* correctly, and *sent to room* for the snare, a near miss next to *goes to*. But it dropped the JSON line and echoed the placeholder ("says for <the file>"). Next change (prompt v3): only ask it to choose the program, and let Pip ask for each value it takes, in Derpish, one at a time.
+- **Pip: 4 of 4 again.**
+- **Down leg: 1 of 4 passes.** Case 4 quoted Pip whole and added nothing. Case 3 is a real catch: the explanation said the box was "cold enough" and that 3 days weren't enough for 2, both wrong, and the check flagged its numbers. Cases 1 and 2 swapped Pip's marks for single quotes ('answer' is 'Photos'), so they fail the word-for-word rule. That's left as a failure, since an apostrophe can be part of a word.
+- **Teaching: the new check caught a real slip.** Qwen added *music* and *folder*, but *answer* never uses *folder*, so music would still not move. Pip now asks: "*folder* goes nowhere. Big one, where does it go?" In run 1 Pip would have said yes.

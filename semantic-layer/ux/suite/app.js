@@ -19,11 +19,19 @@
      groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
      signed in; every write to them goes through semEdit, which pushes once per action (an action that already pushed is not pushed twice). */
   function semKeys() { return ['suite.custom.' + st.ds, 'suite.ctx', 'suite.user']; }
-  function semSnap() { var o = {}; semKeys().forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
-  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap() }); }
+  function semSnap(extra) { var o = {}; semKeys().concat(extra || []).forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
+  function snap(inverse) { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap(inverse && Object.keys(JSON.parse(inverse).sem || {})) }); }
   var pushedNow = false, semNow = false;   /* in this tick: something pushed; a model write pushed (a push right after it is the same step) */
   function push() { if (semNow) return; redo.length = 0; undo.push(snap()); if (undo.length > 60) undo.shift(); if (!pushedNow) { pushedNow = true; setTimeout(function () { pushedNow = semNow = false; }, 0); } }
-  function semEdit() { if (!pushedNow) { push(); semNow = true; } }
+  function semEdit(key) {
+    if (!pushedNow) { push(); semNow = true; }
+    /* A relationship may live on the other table. Capture that store before its first
+       write in this action, and carry the same keys into the inverse snapshot. */
+    if (key && semKeys().indexOf(key) < 0 && undo.length) {
+      var i = undo.length - 1, s = JSON.parse(undo[i]);
+      if (!(key in s.sem)) { s.sem[key] = semSnap([key])[key]; undo[i] = JSON.stringify(s); }
+    }
+  }
   function restore(json) {   /* the view state, then the stored model; a change of who is signed in reloads the page with the stacks kept */
     var s = JSON.parse(json), sem = s.sem || {}, who = null; delete s.sem;
     try { who = localStorage.getItem('suite.user'); Object.keys(sem).forEach(function (k) { if (sem[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sem[k]); }); } catch (e) { }
@@ -468,8 +476,8 @@
     if (undo.length) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
     t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
   }
-  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap()); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
-  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap()); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
+  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap(redo[redo.length - 1])); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
+  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap(undo[undo.length - 1])); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
   function downloadCsv() {
     var rows = last.rows || S.D[st.ds], cols = Object.keys(rows[0] || {}), esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n')], { type: 'text/csv' }));

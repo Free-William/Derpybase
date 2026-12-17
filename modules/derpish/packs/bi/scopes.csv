@@ -1,0 +1,2 @@
+scope,uses,says,source
+business/reporting,,"Reports and dashboards: keep a date range, slice the rows by one field, and count each slice or each month.",Tableau and Power BI everyday moves (filters shelf / slicer; dimension on rows; COUNT; month of a date)

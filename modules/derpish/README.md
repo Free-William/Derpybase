@@ -195,6 +195,8 @@ Will's shape (2026-12-16) is one Derpish for most tasks. Each community knows mo
 | Handshake | Before talking, two agents swap the pack versions they hold. `handshake()` returns the packs to use and the ones to avoid. | t20 |
 | Growing from use | Every "I don't get X yet" goes into append-only [`rows/asked.csv`](rows/asked.csv). `propose_words()` proposes a word for an agent's own area once it has been asked about three times. | t20 |
 
+**Packs for a health plan** (Will, 2026-12-17). [`packs/healthcare`](packs/healthcare/pack.csv), [`packs/population-health`](packs/population-health/pack.csv) and [`packs/bi`](packs/bi/pack.csv) speak the Gearwell example ([`data/examples/gearwell`](../../data/examples/gearwell/README.md)), a made-up plan whose members are robots. The healthcare pack runs the shared `member months` on Gearwell's state roster by adding only context rows (field names, the open end, the date form), and adds stay words read from Medicare's stay file. Population health says 30-day returns, preventable stays, risk and frailty tiers; BI says the everyday Tableau and Power BI moves (a date range, slice by a field, count each slice or month). Two words they still lack are the first to propose: *divided by* (rates such as per thousand or per member per month) and a sum within each group.
+
 The first pack found a real bug. The parser split "*warmest allowed* (here it is 5) is *warmth* or more" at the "is" inside the note, so the line didn't read back. Arguments are now matched whole.
 
 ## Try it

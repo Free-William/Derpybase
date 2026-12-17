@@ -1,0 +1,18 @@
+scope,key,kind,value,source
+healthcare/gearwell,date form,text,iso,data/examples/gearwell/spec/layouts.csv (days written year-month-day)
+healthcare/gearwell,window start,day,2022-01-01,data/examples/gearwell/spec/settings.csv first_month
+healthcare/gearwell,window end,day,2026-11-30,data/examples/gearwell/spec/settings.csv last_month
+healthcare/gearwell/roster,start field,text,eligibility_start,GWIC_834_FULL header
+healthcare/gearwell/roster,end field,text,eligibility_end,GWIC_834_FULL header (last covered day)
+healthcare/gearwell/roster,open ends,list,9999-12-31,GWIC_834_FULL: an open end is written 9999-12-31
+healthcare/gearwell/roster,status field,text,maintenance_type,GWIC_834_FULL header
+healthcare/gearwell/roster,ended mark,text,024,"834 maintenance type 024: cover ended, and the end day is written in"
+healthcare/gearwell/stays,from field,text,clm_from_dt,CCLF1 header
+healthcare/gearwell/stays,to field,text,clm_thru_dt,CCLF1 header
+healthcare/gearwell/stays,amount field,text,clm_pmt_amt,CCLF1 header
+healthcare/gearwell/stays,kind field,text,clm_type_cd,CCLF1 header
+healthcare/gearwell/stays,hospital kind,text,60,CCLF claim type 60: a hospital stay
+healthcare/gearwell/stays,nursing home kinds,list,20|30,CCLF claim types 20 and 30: a stay in a nursing home (skilled care)
+healthcare/gearwell/stays,going out field,text,bene_ptnt_stus_cd,CCLF1 header (how the patient left)
+healthcare/gearwell/stays,moved mark,text,02,Discharge status 02: moved to another hospital
+healthcare/gearwell/stays,nursing home marks,list,03|61|64,"Discharge status 03, 61 and 64: went on to a nursing home"

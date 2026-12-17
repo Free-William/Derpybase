@@ -1,0 +1,5 @@
+scope,term,means,source
+healthcare/gearwell,robot,"A member of Gearwell. Every name in its files is a robot's name; the care and the money are like a plan for people.",data/examples/gearwell/README.md
+healthcare/gearwell,roster,"The list of who is covered, sent again each month.",GWIC_834_FULL
+healthcare/gearwell,stay,"A time when a robot is kept in a hospital or a nursing home, from the day it comes in to the day it goes out.",CCLF1
+healthcare/gearwell,nursing home,"A place a robot stays after a hospital, with care every day.",CCLF claim types 20 and 30

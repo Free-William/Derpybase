@@ -26,23 +26,26 @@
     var M = C.sem; if (CHECKED.has(M)) return M;   /* the 'already checked' mark lives here, never in what is saved (Codex BEAST B159-01, Codex DERPY 1) */
     delete M.__checked;
     var off = 0; if (!Array.isArray(M.gone)) M.gone = []; M.gone = M.gone.filter(function (g) { return typeof g === 'string'; });
-    Object.keys(M).forEach(function (t) { if (!(t in KEY)) return;   /* only the spin-off tables are rows; flips and the rest keep their own shapes */ var a = M[t];
+    var T = Object.keys(KEY).filter(function (t) { return t in M; });
+    /* 1. every table to tall rows first (older wide rows read backwards), so no table is judged against another's unread rows (Antigravity AG4-01b) */
+    T.forEach(function (t) { var a = M[t];
       if (!Array.isArray(a)) { delete M[t]; off++; return; }
-      if (a.length && !a.some(Array.isArray)) {   /* a wide row from before is read backwards through its spin-off, then gated like the rest (AG2-03c) */
+      if (a.length && !a.some(Array.isArray)) {
         var wide = a.filter(function (r) { return r && typeof r === 'object'; }); off += a.length - wide.length;
         try { a = wide.length ? SO.SP[t].transpose(wide, 'supplied', RES) : []; } catch (err) { off += wide.length; a = []; } }
       var broken = {}, ok = a.filter(function (r) { var fine = Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string'; if (!fine && Array.isArray(r) && typeof r[0] === 'string') broken[r[0]] = 1; return fine; });
       ok = ok.filter(function (r) { return !broken[r[0]]; });   /* an object with a damaged row goes aside whole, not as a stub (AG2-03d) */
-      off += a.length - ok.length; M[t] = ok = ok.concat([]);
-      var other = others(M, t);
-      if (!window.SUITE_OBJ || !SUITE_OBJ.gate(ok, ok, other).length) return;
-      /* set aside whole objects, never single rows: two labels on one object go together (Codex DERPY, Antigravity AG2-02),
-         and an object that pointed at one set aside goes next (AG2-03a), until what stays passes */
-      var ents = [], drop = {}, changed = true; ok.forEach(function (r) { if (ents.indexOf(r[0]) < 0) ents.push(r[0]); });
-      while (changed) { changed = false; var keep = ok.filter(function (r) { return !drop[r[0]]; });
-        ents.forEach(function (e) { if (drop[e]) return; var its = keep.filter(function (r) { return r[0] === e; }), rest = keep.filter(function (r) { return r[0] !== e && !drop[r[0]]; });
-          if (SUITE_OBJ.gate(its, rest, other).length) { drop[e] = 1; changed = true; } }); }
-      M[t] = ok.filter(function (r) { return !drop[r[0]]; }); off += ok.length - M[t].length; });
+      off += a.length - ok.length; M[t] = ok; });
+    T = T.filter(function (t) { return t in M; });
+    /* 2. set aside whole objects, never single rows, across every table until nothing more goes: two labels on one object go
+       together (Codex DERPY, AG2-02); an object that pointed at one set aside goes next, in any table (AG2-03a, AG4-01a) */
+    if (window.SUITE_OBJ) { var changed = true;
+      while (changed) { changed = false;
+        T.forEach(function (t) { var ok = M[t], other = others(M, t); if (!SUITE_OBJ.gate(ok, ok, other).length) return;
+          var ents = [], drop = {}; ok.forEach(function (r) { if (ents.indexOf(r[0]) < 0) ents.push(r[0]); });
+          ents.forEach(function (e) { var its = ok.filter(function (r) { return r[0] === e; }), rest = ok.filter(function (r) { return r[0] !== e && !drop[r[0]]; });
+            if (SUITE_OBJ.gate(its, rest, other).length) drop[e] = 1; });
+          var kept = ok.filter(function (r) { return !drop[r[0]]; }); if (kept.length < ok.length) { off += ok.length - kept.length; M[t] = kept; changed = true; } }); } }
     CHECKED.add(M);
     if (off && !window.SUITE_SEM_SETASIDE) { window.SUITE_SEM_SETASIDE = off; setTimeout(function () { if (A() && A().toast) A().toast(off + ' saved edit row' + (off > 1 ? 's' : '') + ' did not pass the gate and were set aside'); }, 600); }
     return M;
@@ -104,6 +107,7 @@
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
     M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; });
+    if (t !== 'field_meta') Object.keys(KEY).forEach(function (u) { if (u !== t && Array.isArray(M[u])) M[u] = M[u].filter(function (r) { return !(Array.isArray(r) && off[r[0]]); }); });   /* its meaning and format rows go with it: no ghost keeps a bin alive (AG4-04c) */
     if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C, owner);
   }
   function shipped(t, k) { return (R[t] || []).some(function (r) { return r.dataset === dsId() && keyOf(t, r) === k; }); }
@@ -1147,7 +1151,7 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, resolve: function (ds, n) { try { return resOf(semOf(cust()))(ds, n); } catch (e) { return RES(ds, n); } }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

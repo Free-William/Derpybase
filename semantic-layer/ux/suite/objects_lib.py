@@ -47,7 +47,9 @@ class Objects:
     """An index over tall rows. Order is kept: an entity's place is where it first appears."""
 
     def __init__(self, rows):
-        self.rows = rows = [list(r) + [''] if len(r) == 3 else r for r in rows]   # [e, a, v] reads as origin unstated (Antigravity AG3-07a)
+        rows = [list(r) + [''] if len(r) == 3 else r for r in rows]   # [e, a, v] reads as origin unstated (Antigravity AG3-07a)
+        self.malformed = [r for r in rows if len(r) not in (4, 5)]   # a row of any other length is a reason at the gate, never a crash (AG4-07a); 5 is readback's shape (+ approval)
+        self.rows = rows = [r for r in rows if len(r) in (4, 5)]
         self.by = {}
         self.order = []
         for r in rows:
@@ -230,7 +232,7 @@ class Spinoff:
             ds, _, key = tpl_fill(self.tpl[2:], w).partition('/')
             return resolve(ds, key)
         if self.in_tpl == '*:{dataset}/{field}' and self.tpl.endswith('/{value}'):
-            w = dict(w, field=w['field'].replace('%', '%25').replace('/', '%2F'))
+            w = dict(w, field=str(w.get('field') or '').replace('%', '%25').replace('/', '%2F'))   # a missing field is blank, not a crash (AG4-07b)
         return tpl_fill(self.tpl, w)
 
     def transpose(self, wide, origin, resolve):
@@ -342,7 +344,7 @@ def gate(O, allow_dangling=()):
     kinds = {e for e in O.order if e.startswith('kind:')}
     seen_row = set()
     for r in O.rows:
-        e, a, v, o = r
+        e, a, v, o = r[:4]
         if not all(isinstance(x, str) for x in (e, a, v)):
             bad.append('%r: entity, attribute and value must all be text' % (r,))
             continue
@@ -378,12 +380,14 @@ def gate(O, allow_dangling=()):
                     bad.append('%s.%s has %d values but rel:%s allows one' % (e, a, len(vs), a))
     many_terms = {t for t in terms if O.one('term:' + t, 'many') == '1'}
     seen_ea = {}
-    for e, a, v, o in O.rows:   # a word (term) holds one value on an object unless its term says many: two labels would be read as whichever came first
+    for e, a, v, o in (r[:4] for r in O.rows):   # a word (term) holds one value on an object unless its term says many: two labels would be read as whichever came first
         if (a in terms and a not in O.rels and a not in many_terms) or (e.startswith('term:') and a in SEED):
             k = (e, a)
             if k in seen_ea and seen_ea[k] != v:
                 bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
             seen_ea.setdefault(k, v)
+    for r in getattr(O, 'malformed', []):
+        bad.append('%r is not [entity, attribute, value, origin]' % (r,))
     for t in sorted(terms & set(O.rels)):   # one name, two meanings: a word and a relationship (Antigravity AG3-07b)
         bad.append('term:%s and rel:%s both exist: %s is either a word or a relationship' % (t, t, t))
     for e in O.order:   # every relationship names a meaning and a backward reading (inverse), and inverse cannot collide with an attribute
@@ -414,7 +418,7 @@ def gate(O, allow_dangling=()):
                 if s.matches(O, e):
                     want = tpl_fill(s.in_tpl, tpl_parse(s.tpl, e) or {})
                     for v in O.all(e, 'in'):
-                        if v != want and tpl_parse(s.in_tpl, v) is None:
+                        if v != want and ('{' in want or tpl_parse(s.in_tpl, v) is None):   # filled from the object's own id: calc:world/x sits in dataset:world, not dataset:school (AG4-06a)
                             bad.append('%s.in -> %s: spinoff:%s puts it in %s' % (e, v, s.name, s.in_tpl))
         if s.each:
             continue
@@ -471,7 +475,7 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
     r1 = k.admit(conn, 'suite-dictionary', at, policy={'name': 'suite-objects-draft-v1 (an AI drafted these meanings; a person still needs to review them)',
                                                         'auto_approve': ('inferred', 'supplied', 'inherited', 'observed')})
     seq = {}
-    for i, (e, a, v, o) in enumerate(O.rows):
+    for i, (e, a, v, o) in enumerate(r[:4] for r in O.rows):
         if e.startswith('term:') and a in SEED and a not in O.rels:
             continue
         src = 'r%d' % i
@@ -502,7 +506,7 @@ def readback(conn, O):
         s = int(g.rsplit('|', 1)[1])
         edges.setdefault((frm, kd), []).append((s, to, o, ap))
     out, used = [], {}
-    for e, a, v, o in O.rows:
+    for e, a, v, o in (r[:4] for r in O.rows):
         if a in O.rels:
             i = used[(e, a)] = used.get((e, a), 0) + 1
             got = sorted(edges.get((e, a), []))
@@ -540,6 +544,7 @@ def selftest():
         ('a non-kind using isa (Antigravity AG-09, PR 419)', base + [['thing:a', 'isa', 'kind:thing', '']], 'isa only connects kind:'),
         ('a relationship missing meaning (Antigravity AG-10)', base + [['rel:nomean', 'inverse', 'rev_nomean', '']], 'missing meaning'),
         ('a relationship missing inverse (Antigravity AG-10)', base + [['rel:oneway', 'meaning', 'one way', '']], 'missing inverse'),
+        ('a row with two values only (Antigravity AG4-07a)', base + [['thing:a', 'label']], 'is not [entity, attribute, value, origin]'),
         ('one name as both a word and a relationship (Antigravity AG3-07b)', base + [['term:in', 'meaning', 'a word called in', '']], 'either a word or a relationship'),
         ('a duplicate relationship row (Antigravity AG-10)', base + [['kind:thing', 'isa', 'kind:kind', ''], ['kind:thing', 'isa', 'kind:kind', '']], 'written twice'),
         ('a user edge: namespace collision (Antigravity AG-10)', base + [['kind:edge', 'label', 'Edge', ''], ['edge:fake', 'label', 'Fake', '']], 'reserved'),

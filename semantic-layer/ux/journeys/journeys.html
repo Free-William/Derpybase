@@ -114,7 +114,7 @@ html,body{margin:0;background:#f6f5f2}
   }
   var X = Index(SRC.rows);
   function kindOf(e) { return 'kind:' + e.split(':')[0]; }
-  function originOf(r) { var c = typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call(CODES, r[3]) && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: { observed: 1, inferred: 1, inherited: 1 }[r[3]] ? r[3] : 'supplied', approval: 'approved' }; }   /* a literal origin is kept (Codex DERPY 12-17 r3) */
+  function originOf(r) { var c = typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call(CODES, r[3]) && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call({ observed: 1, inferred: 1, inherited: 1 }, r[3]) ? r[3] : 'supplied', approval: 'approved' }; }   /* a literal origin is kept (Codex DERPY 12-17 r3) */
   /* the gate a person's own rows cross before they are kept (the same rules as objects_lib.gate, C3 and C5): every object's
      kind is declared, every attribute is a term or a relationship, and a relationship points at an object that exists
      (shipped, already the person's, or made in the same edit). Returns the reasons, none when the rows may be kept. */
@@ -160,8 +160,15 @@ html,body{margin:0;background:#f6f5f2}
     /* containment is a tree and isa has no cycles, counting the shipped objects these rows sit in */
     /* every parent, not the first: isa may repeat, so a cycle can run through a second parent (Codex BEAST B158-01, Codex DERPY) */
     /* an edit that touches a shipped object but names no parent keeps its shipped parents (Antigravity AG3-01, Codex DERPY 5) */
-    function up(e, a) { var ps = all.filter(function (r) { return r[0] === e && r[1] === a; }).map(function (r) { return r[2]; }); return ps.length ? ps : X.all(e, a); }
-    Object.keys(mine).forEach(function (e) { ['in', 'isa'].forEach(function (a) {
+    function up(e, a) { var ps = all.filter(function (r) { return r[0] === e && r[1] === a; }).map(function (r) { return r[2]; });
+      if (a === 'isa') X.all(e, a).forEach(function (p) { if (ps.indexOf(p) < 0) ps.push(p); });   /* isa repeats: a new parent adds to the shipped ones (Antigravity AG4-02a) */
+      return ps.length ? ps : X.all(e, a); }
+    /* isa: a cycle anywhere above an edited kind, found by a depth-first walk that tells a cycle from a diamond (AG4-02b) */
+    function isaCycle(e) { var state = Object.create(null), hit = null;
+      (function walk(k) { if (hit) return; state[k] = 1; up(k, 'isa').forEach(function (p) { if (hit) return; if (state[p] === 1) hit = p; else if (!state[p]) walk(p); }); state[k] = 2; })(e);
+      return hit; }
+    Object.keys(mine).forEach(function (e) { var cy = isaCycle(e); if (cy) no(e + ': isa cycle' + (cy !== e ? ' above it (' + cy + ')' : '')); });
+    Object.keys(mine).forEach(function (e) { ['in'].forEach(function (a) {
       var todo = up(e, a).slice(), seenUp = Object.create(null);
       while (todo.length) { var p = todo.shift(); if (p === e) { no(e + ': ' + (a === 'in' ? 'containment loop (it would sit inside itself)' : 'isa cycle')); break; }
         if (seenUp[p]) { if (a === 'in') { no(e + ': containment loop above it (' + p + ')'); break; } continue; }   /* one container: meeting one twice is a loop (AG3-03b) */ seenUp[p] = 1; todo = todo.concat(up(p, a)); } }); });
@@ -255,7 +262,7 @@ html,body{margin:0;background:#f6f5f2}
       return out;
     };
     self.entity = function (w, res) {
-      if (fieldValue) w = Object.assign({}, w, { field: w.field.replace(/%/g, '%25').replace(/\//g, '%2F') });
+      if (fieldValue) w = Object.assign({}, w, { field: String(w.field == null ? '' : w.field).replace(/%/g, '%25').replace(/\//g, '%2F') });
       if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); }
       return fill(self.tpl, w);
     };
@@ -263,10 +270,26 @@ html,body{margin:0;background:#f6f5f2}
     self.transpose = function (wide, origin, res) {
       var rows = [], seen = {}, seenRow = {}, counts = {};
       function add(r) { var k = r[0] + '\u0001' + r[1] + '\u0001' + r[2]; if (!seenRow[k]) { seenRow[k] = 1; rows.push(r); } }
+      var paths = self.pairs && new Map();
+      var pairCols = self.pairs && self.cols.filter(function (d) { return d.ref && d.attr === self.pairs; });
       wide.forEach(function (w0) {
         var start = rows.length, w = Object.assign({}, w0);
         if (self.tpl.indexOf('{#}') >= 0) { var k = fill(self.tpl.replace('{#}', ''), w); counts[k] = (counts[k] || 0) + 1; w['#'] = counts[k]; }
         var ent = self.entity(w, res), child = self.each ? fill(self.each, w) : null, isNew = !seen[ent]; seen[ent] = 1;
+        if (self.pairs) {
+          // A flat list projects every neighbour as an edge. Never invent one.
+          var pair = pairCols.map(function (d) { return w[d.col]; }), path = paths.get(ent) || [];
+          if (!pair.every(function (x) { return typeof x === 'string' && x && x.indexOf('|') < 0; }))
+            throw new Error(ent + ': expected two single ' + self.pairs + ' references');
+          var a = pair[0], b = pair[1];
+          if (!path.some(function (x, i) { return x === a && path[i + 1] === b; })) {
+            if ((path.length && path[path.length - 1] !== a) || a === b || path.indexOf(b) >= 0)
+              throw new Error(ent + ': expected one continuous ' + self.pairs + ' path in order');
+            if (!path.length) path.push(a);
+            path.push(b);
+            paths.set(ent, path);
+          }
+        }
         if (isNew && self.inTpl) add([ent, 'in', self.inTpl.indexOf('*:') === 0 ? (function () { var p = fill(self.inTpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); })() : fill(self.inTpl, w), origin]);
         if (child) add([child, 'in', ent, origin]);
         self.cols.forEach(function (d) {
@@ -320,7 +343,7 @@ html,body{margin:0;background:#f6f5f2}
       });
     }
     function item(it, iid, p) { walk(it, iid, p); var sd = it.ds || ds; if (it.enc) uses(iid, sd, it.enc); if (it.ds) rows.push([iid, 'of_dataset', 'dataset:' + it.ds, 'supplied']); if (it.viz) rows.push([iid, 'of_viz', 'viz:' + it.viz, 'supplied']); }
-    function uses(id, sd, enc) { Object.keys(enc || {}).forEach(function (s) { String(enc[s]).split(',').forEach(function (f) { if (f && f !== '-') rows.push([id, 'uses_field', resolver(X)(sd, f), 'supplied']); }); }); }
+    function uses(id, sd, enc) { Object.keys(enc || {}).forEach(function (s) { String(enc[s]).split(',').forEach(function (f) { if (f && f !== '-') rows.push([id, 'uses_field', (window.SUITE_SEM && SUITE_SEM.resolve ? SUITE_SEM.resolve : resolver(X))(sd, f), 'supplied']); }); }); }
     var root = 'canvas:view', top = { ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext };
     rows.push([root, 'of_dataset', 'dataset:' + st.ds, 'supplied']); rows.push([root, 'of_viz', 'viz:' + st.viz, 'supplied']); uses(root, st.ds, st.enc);
     walk(top, root, '');
@@ -390,7 +413,7 @@ html,body{margin:0;background:#f6f5f2}
   }
   /* a page can hand over its own live rows (Groovy's studio gives the song as it stands, edits included) */
   var HOST = null;
-  function index() { return HOST && HOST.rows ? O.Index(HOST.rows(), O.X) : O.Index(O.X.rows.concat(live()), O.X); }
+  function index() { return HOST && HOST.rows ? O.Index(HOST.rows(), O.X) : O.Index(live().concat(O.X.rows), O.X); }
 
   /* one object's little graph: rings for its containers, dots for its contents, lines out and in, its kind chain */
   function tiny(I, e, w, hgt, big) {
@@ -541,7 +564,7 @@ html,body{margin:0;background:#f6f5f2}
   var tries = 0;
   function wire() {
     if (!window.SUITE_ACTIONS) return ++tries < 100 && setTimeout(wire, 50);   /* only the suite has actions; elsewhere stop asking after 5 s */
-    SUITE_ACTIONS.DO.objects = function (c) { var f = c && c.field && A() ? O.resolver(O.X)(A().st.ds, c.field) : null; return open(f); };
+    SUITE_ACTIONS.DO.objects = function (c) { var f = c && c.field && A() ? (window.SUITE_SEM && SUITE_SEM.resolve ? SUITE_SEM.resolve : O.resolver(O.X))(A().st.ds, c.field) : null; return open(f); };
   }
   wire();
   window.SUITE_OBJVIEW = { open: open, tiny: tiny, index: index, host: function (o) { HOST = o; } };

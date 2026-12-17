@@ -272,7 +272,7 @@
     MAX: function (v) { var n = v.filter(function (x) { return x != null; }); return n.length ? n.reduce(function (a, b) { return binop('>', b, a) ? b : a; }) : null; },
     MEDIAN: function (v) { var n = v.map(num).filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; }); return n.length ? (n.length % 2 ? n[(n.length - 1) / 2] : (n[n.length / 2 - 1] + n[n.length / 2]) / 2) : null; },
     COUNT: function (v) { return v.filter(function (x) { return x != null; }).length; },
-    COUNTD: function (v) { var o = {}; v.forEach(function (x) { if (x != null) o[x] = 1; }); return Object.keys(o).length; },
+    COUNTD: function (v) { var values = new Set(); v.forEach(function (x) { if (x != null) values.add(x); }); return values.size; },
     ATTR: function (v) { var n = v.filter(function (x) { return x != null; }); return n.length && n.every(function (x) { return eq(x, n[0]); }) ? n[0] : null; }
   };
   /* dates: a year number, "YYYY-MM" or "YYYY-MM-DD"; out as "YYYY-MM-DD" */

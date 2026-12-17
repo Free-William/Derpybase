@@ -159,6 +159,26 @@ def check(T):
     return bad
 
 
+def derpish():
+    """Basic Derpish's words and the packs an agent can go and learn (modules/derpish): the music pack brings its words
+    and its kits, the UX collections (piano keyboard, step grid, mixer...) that come in when it is learned."""
+    D = os.path.join(REPO, 'modules', 'derpish')
+    out = {'core': [r['word'] for r in table(os.path.join(D, 'rows', 'lexicon.csv'))[1]], 'packs': {}}
+    for d in sorted(glob.glob(os.path.join(D, 'packs', '*'))):
+        if not os.path.exists(os.path.join(d, 'kits.csv')):
+            continue
+        meta = {r['key']: r['value'] for r in table(os.path.join(d, 'pack.csv'))[1]}
+        out['packs'][os.path.basename(d)] = {'name': meta.get('name'), 'about': meta.get('about', ''), 'words': table(os.path.join(d, 'lexicon.csv'))[1], 'kits': table(os.path.join(d, 'kits.csv'))[1]}
+    return out
+
+
+def derpish_hook():
+    """The Derpish module's own understand/learn (PR 407: modules/derpish/views/derpish-learn.js, generated from its rows);
+    while it is absent, views/learn.js reads LOFT_DERPISH with a stand-in of the same shape."""
+    p = os.path.join(REPO, 'modules', 'derpish', 'views', 'derpish-learn.js')
+    return open(p, encoding='utf-8').read().replace('</script', '<\\/script') if os.path.exists(p) else ''
+
+
 def main():
     T, COLS = load()
     bad = check(T)
@@ -237,7 +257,7 @@ def main():
         '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_CROSS=' + js(table(os.path.join(HERE, 'cross', 'cross.csv'))[1] if os.path.exists(os.path.join(HERE, 'cross', 'cross.csv')) else []) + ';\nwindow.SUITE_OBJECTS=' + (json.dumps(objs, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') if objs else 'null') + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
+        '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_DERPISH=' + js(derpish()) + ';\n' + derpish_hook() + '\nwindow.LOFT_CROSS=' + js(table(os.path.join(HERE, 'cross', 'cross.csv'))[1] if os.path.exists(os.path.join(HERE, 'cross', 'cross.csv')) else []) + ';\nwindow.SUITE_OBJECTS=' + (json.dumps(objs, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') if objs else 'null') + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + ([os.path.join(UX, 'suite', 'objects.js'), os.path.join(UX, 'suite', 'objview.js')] if objs else []) + views),   # the suite's objects and its objects view, unchanged
     }
     page = groovy.pagekit.fill(page, parts, 'page.html')

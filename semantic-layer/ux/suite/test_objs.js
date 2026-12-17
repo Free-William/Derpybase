@@ -10,6 +10,20 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(await p.evaluate(() => SUITE.hooks.aggs.countd([1, '1', 1, null].map(v => ({ v })), 'v') === 2),
     'COUNTD keeps numbers distinct from text and skips nulls');
 
+  const intake = await p.evaluate(() => {
+    const { SP, X, Index, resolver, gate } = SUITE_OBJ, res = resolver(X);
+    const groups = SP.groups.project(X).slice(0, 2), label = groups[1].label;
+    groups[0].label = '';
+    const back = SP.groups.project(Index(SP.groups.transpose(groups, 'supplied', res), X));
+    groups[0].label = 'different';
+    const errors = gate(SP.groups.transpose(groups, 'supplied', res));
+    const clear = { dataset: 'world', field: 'region' };
+    const meta = SP.field_meta.project(Index(SP.field_meta.transpose([clear], 'supplied', res), X));
+    return [back.length === 2 && back.every(r => r.label === label && r.field === groups[1].field),
+      errors.some(e => e.includes('two values for label')), meta.length === 1 && meta[0].field === clear.field && !meta[0].type];
+  });
+  ok(intake.every(Boolean), 'AG-13 late parent facts, conflicting labels and explicit metadata clears ' + intake);
+
   // OBJS-01: every table the code read from a per-feature file at master c7252f3 is drawn back from the objects
   const LATER = ['groovy-song', 'journeys-steps'];   /* datasets added after master by other modules' intake recipes (recipe:datasets-groovy, recipe:datasets-journeys) */
   const cmp = await p.evaluate(([B, LATER]) => {

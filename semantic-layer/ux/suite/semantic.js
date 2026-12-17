@@ -19,7 +19,22 @@
   var KEY = { calcs: 'id', hierarchies: 'hierarchy', groups: 'id', sets: 'id', bins: 'id', params: 'id', model_filters: 'id', field_meta: 'field', aliases: 'value', relations: 'id' };
   function dsId() { return A() ? A().st.ds : ''; }
   function cust() { return F.custom(); }
-  function semOf(C) { C.sem = C.sem || {}; return C.sem; }
+  /* what a person saved is read back through the same gate: a row that fails it (a hand edit, an older build, a damaged
+     store) is set aside, not drawn, and the page says how many; a broken store never stops the page */
+  function semOf(C) {
+    if (!C.sem || typeof C.sem !== 'object' || Array.isArray(C.sem)) C.sem = {};
+    var M = C.sem; if (M.__checked) return M;
+    var off = 0; if (!Array.isArray(M.gone)) M.gone = []; M.gone = M.gone.filter(function (g) { return typeof g === 'string'; });
+    Object.keys(M).forEach(function (t) { if (t === 'gone' || t === '__checked') return; var a = M[t];
+      if (!Array.isArray(a)) { delete M[t]; off++; return; }
+      if (a.length && Array.isArray(a[0])) { var ok = a.filter(function (r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string'; }), held = window.SUITE_OBJ ? SUITE_OBJ.gate(ok, ok) : [];
+        if (held.length) ok = ok.filter(function (r) { return !SUITE_OBJ.gate([r], ok).length; });
+        off += a.length - ok.length; M[t] = ok; }
+      else if (a.length && a.some(function (r) { return !r || typeof r !== 'object'; })) { M[t] = a.filter(function (r) { return r && typeof r === 'object'; }); off++; } });
+    Object.defineProperty(M, '__checked', { value: true, enumerable: false, configurable: true });
+    if (off && !window.SUITE_SEM_SETASIDE) { window.SUITE_SEM_SETASIDE = off; setTimeout(function () { if (A() && A().toast) A().toast(off + ' saved edit row' + (off > 1 ? 's' : '') + ' did not pass the gate and were set aside'); }, 600); }
+    return M;
+  }
   function keyOf(t, r) { return t === 'aliases' ? r.field + '\u0001' + r.value : r[KEY[t]]; }
   /* objects-spec: what ships is drawn from the objects (objects.js); what a person makes is kept as object rows too,
      [entity, attr, value, origin], under the name of the spin-off it was edited through, and drawn the same way.

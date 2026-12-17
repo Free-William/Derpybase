@@ -199,6 +199,15 @@ module.exports = async function (p, ok, go, settle, errs) {
     'OBJS4-01 a person\'s rows cross the gate: a level naming no field and a relationship to no dataset are refused in words and nothing is saved; a good edit is kept; an undeclared kind and an unknown attribute are refused ' + JSON.stringify(pg));
   await p.evaluate(() => localStorage.clear());
 
+  // OBJS4-02 (break-it round, 12-17): a damaged browser store never stops the page; saved edit rows that fail the gate are set aside
+  { const before = errs.length, bad = [];
+    for (const [k, v] of [['suite.custom.world', JSON.stringify({ sem: { calcs: [['calc:world/evil', 'reads', 'field:world/nope', 'supplied'], ['spaceship:1', 'flavour', 'x', 'zz'], [null, null]], hierarchies: 'notarray', gone: 5 } })],
+      ['suite.custom.world', '{not json'], ['suite.custom.world', JSON.stringify({ names: [], hidden: 'x', keys: 5, top: {}, folders: null })], ['suite.own', '"str"'], ['suite.own', '12'], ['suite.saved', '[1,2]'], ['suite.undo', '{"a":{"b":5}}']]) {
+      await p.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }, [k, v]); const n = errs.length; await go('?ds=world'); if (errs.length > n) bad.push(k + ' ' + v.slice(0, 20) + ': ' + errs[n]); }
+    const aside = await p.evaluate(() => { localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { calcs: [['calc:world/evil', 'reads', 'field:world/nope', 'supplied']] } })); window.SUITE_SEM_SETASIDE = 0; SUITE_SEM.model('calcs'); return window.SUITE_SEM_SETASIDE; });
+    errs.length = before; await p.evaluate(() => localStorage.clear());
+    ok(!bad.length && aside === 1, 'OBJS4-02 a damaged browser store never stops the page, and a saved row that fails the gate is set aside (' + aside + ')' + (bad.length ? ': ' + bad.join(' | ') : '')); }
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

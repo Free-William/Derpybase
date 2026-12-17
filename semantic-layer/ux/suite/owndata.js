@@ -140,6 +140,7 @@
   }
   function load() {
     var all; try { all = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { all = []; }
+    if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
     all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
   }
   function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(); }

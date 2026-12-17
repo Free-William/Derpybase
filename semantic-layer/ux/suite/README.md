@@ -121,6 +121,14 @@ for nesting and other declared `rel:` rows for links, a `term:` row for every at
 The old tables are `spinoff:` rows that read the objects one way and a wide file (or a person's edit) the other way.
 `build.py` derives (origin inherited or inferred), runs the gate and the kernel (`objects_lib.py`) and fails on any refusal or
 held row; `objects.js` draws the tables at load; `objview.js` is Data > Every object (each object with its small graph).
+Each shipped CSV in `data/` enters its own in-memory kernel with its dataset and dictionary. For example,
+`record:world/1` sits `in` `dataset:world` and has a `cell.world.region` value. Source record numbers start at one
+and preserve duplicate observations. They can change when the source is sorted. Fields supply the column order
+and types. A blank means the source supplied no value. Duplicate headers, short or long records, invalid measures,
+holds and readback differences stop the build. Only the compact projection of the admitted records ships in
+`SUITE_DATA`. See `SUITE_OBJECTS.receipt.datasets` for each kernel's admission counts. The browser object
+index covers the catalog. Run `python3 test_datasets.py` to check the intake and its refusals.
+
 Checks OBJS-01 to OBJS-14 (`test_objs.js`). The rows below that are still files are vocabularies kept wide on purpose.
 
 

@@ -7,6 +7,9 @@ module.exports = async function (p, ok, go, settle, errs) {
   const before = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'proposals', 'objects-spec', 'before_tables.json'), 'utf8'));
   await go('?ds=world&viz=bar');
 
+  ok(await p.evaluate(() => SUITE.hooks.aggs.countd([1, '1', 1, null].map(v => ({ v })), 'v') === 2),
+    'COUNTD keeps numbers distinct from text and skips nulls');
+
   // OBJS-01: every table the code read from a per-feature file at master c7252f3 is drawn back from the objects
   const LATER = ['groovy-song', 'journeys-steps'];   /* datasets added after master by other modules' intake recipes (recipe:datasets-groovy, recipe:datasets-journeys) */
   const cmp = await p.evaluate(([B, LATER]) => {

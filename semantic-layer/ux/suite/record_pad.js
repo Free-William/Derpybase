@@ -1,25 +1,27 @@
-// Record a scripted game-controller session in the Arcade look, with the drawn controller showing what is pressed:
-//   node record_pad.js [OUT.mp4]     (default /mnt/project-files/studio-suite/pad-demo.mp4; needs playwright and ffmpeg)
+// Record a scripted game-controller session, with the drawn controller showing what is pressed, in either look:
+//   node record_pad.js [OUT.mp4] [arcade|desk]   (default /mnt/project-files/studio-suite/pad-demo-<look>.mp4; needs playwright and ffmpeg)
+// LB holds to talk (the voice kit, ../voice): what is said runs the suite object it names (voicehost.js).
 // No real controller: navigator.getGamepads is a fake whose buttons and sticks this script moves over time, the way
 // hands would (the sticks are steered toward their targets, never teleported). Frames are made by screenshot stepping:
 // the page's clock (timers, requestAnimationFrame, performance.now) is Playwright's fake clock, moved on 1/30 s per frame,
 // and CSS transitions are slowed to match how long a screenshot takes, so the video runs at true speed at 30 fps.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
-const OUT = process.argv[2] || '/mnt/project-files/studio-suite/pad-demo.mp4';
-const TMP = '/tmp/pad-demo-frames';
-const FAKE = () => {
+const LOOK = process.argv[3] || 'arcade';
+const OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : '/mnt/project-files/studio-suite/pad-demo-' + LOOK + '.mp4';
+const TMP = '/tmp/pad-demo-frames-' + LOOK;
+const FAKE = (look) => {
   window.__pad = { connected: true, mapping: 'standard', id: 'demo pad', index: 0, timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
   window.__padOn = false; navigator.getGamepads = () => window.__padOn ? [window.__pad] : [null, null, null, null];
-  localStorage.setItem('suite.look', 'arcade'); localStorage.setItem('suite.pin', '0');
+  localStorage.setItem('suite.look', look); localStorage.setItem('suite.pin', '0');
 };
-const A = 0, B = 1, X = 2, Y = 3, RB = 5, RT = 7, VIEW = 8, START = 9;
+const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, RT = 7, VIEW = 8, START = 9;
 
 (async () => {
   fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP, { recursive: true });
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), p = await ctx.newPage();
-  await p.addInitScript(FAKE); await p.clock.install(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + path.resolve(__dirname, 'suite.html') + '?ds=school&viz=line&look=arcade'); await p.waitForTimeout(900);
+  await p.addInitScript(FAKE, LOOK); await p.clock.install(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('file://' + path.resolve(__dirname, 'suite.html') + '?ds=school&viz=line&look=' + LOOK); await p.waitForTimeout(900);
   await p.evaluate(() => { document.body.classList.remove('menu-on');
     const c = document.createElement('div'); c.id = 'demosay'; c.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:130;pointer-events:none;background:rgba(13,15,30,.86);color:#eef0ff;border:1px solid #38e1c4;box-shadow:0 0 14px rgba(56,225,196,.45);padding:6px 16px;border-radius:99px;font:600 15px "Trebuchet MS",system-ui,sans-serif;transition:opacity .25s;opacity:0';
     document.body.appendChild(c); });
@@ -69,6 +71,10 @@ const A = 0, B = 1, X = 2, Y = 3, RB = 5, RT = 7, VIEW = 8, START = 9;
   await say('X on a mark: its ranked menu, as a ring'); await steer(await centre('#view .mk >> nth=1')); await W(300); await tap(X); await W(700);
   await wedge('keep', 'A'); await W(700);
   await say('View/Back undoes'); await tap(VIEW); await W(800);
+  // 3b. LB: hold to talk; what is said runs the suite object it names, and the reply says what ran
+  await say('Hold LB to talk: say what you want, the suite runs it and says what it did'); await set(LB, 1); await W(900);
+  await p.evaluate(() => VOICE.say('show me the bubbles')); await W(400); await set(LB, 0); await W(2600);
+  await say('Or a dataset, a field, a menu item'); await set(LB, 1); await W(700); await p.evaluate(() => VOICE.say('undo')); await W(300); await set(LB, 0); await W(2200);
   // 4. a second sheet, swap its view, RB between sheets
   await say('A new sheet, then swap its view from the Views panel (RT)'); await steer(await centre('#sheettabs .plus')); await tap(A); await W(700);
   await tap(RT); await W(600);
@@ -82,7 +88,7 @@ const A = 0, B = 1, X = 2, Y = 3, RB = 5, RT = 7, VIEW = 8, START = 9;
   await say('B closes, the mouse takes over whenever it moves'); await steer([640, 420]); await W(900); await say(''); await W(400);
 
   await b.close();
-  const tmpOut = path.join(TMP, 'pad-demo.mp4');
+  const tmpOut = path.join(TMP, 'pad-demo-' + LOOK + '.mp4');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(TMP, 'f%05d.png'), '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', tmpOut]);
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.copyFileSync(tmpOut, OUT);
   console.log(n + ' frames, ' + (n / FPS).toFixed(1) + ' s at ' + FPS + ' fps (made in ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s) -> ' + OUT + (errs.length ? '; page errors: ' + errs.join(' | ') : '; no page errors'));

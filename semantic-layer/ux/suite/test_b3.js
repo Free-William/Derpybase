@@ -2,6 +2,7 @@
 // Each sweep walks every dataset x every fitting view in one page, using the same split() the menus use.
 module.exports = async function (p, ok, go, settle, errs) {
   await go('?ds=school&viz=bar&look=desk');
+  await p.evaluate(() => SUITE.loadAll());
   const sweep = await p.evaluate(() => {
     const AC = SUITE_ACTIONS, A = SUITE_APP, S = SUITE, st = A.st, R = [];
     const ids = (its) => its.map(i => i.id), lab = (its) => its.map(i => i.label);
@@ -112,16 +113,16 @@ module.exports = async function (p, ok, go, settle, errs) {
 
   // the drill stack does not follow you to another dataset
   await go('?ds=mammal-tree&viz=treemap&look=desk'); await settle(300);
-  const dr = await p.evaluate(() => {
+  const dr = await p.evaluate(async () => {
     const AC = SUITE_ACTIONS, A = SUITE_APP, mk = [...document.querySelectorAll('#view .mk')].filter(n => n.__info && n.__info.hier)[0]; if (!mk) return null;
     AC.items('mark', { info: mk.__info, node: mk }).filter(i => i.id === 'drill')[0].run(); const inside = AC.WHEN.drilled();
-    A.st.ds = 'world'; A.st.viz = 'bar'; A.st.enc = {}; A.st.filters = []; A.paint();
+    A.st.ds = 'world'; A.st.viz = 'bar'; A.st.enc = {}; A.st.filters = []; await A.paint();
     return [inside, AC.WHEN.drilled(), AC.items('canvas', {}).some(i => i.id === 'up')];
   });
   ok(dr && dr[0] === true && dr[1] === false && dr[2] === false, 'B3-16 Back up a level does not leak to another dataset: ' + JSON.stringify(dr));
 
   // dataset-level synthetic provenance fires on a synthetic set whose fields are not flagged
-  const sy = await p.evaluate(() => { SUITE_APP.st.ds = 'gb-attendance'; SUITE_APP.st.viz = 'bar'; SUITE_APP.st.enc = {}; SUITE_APP.paint(); return SUITE_ACTIONS.WHEN.synthetic({}); });
+  const sy = await p.evaluate(async () => { SUITE_APP.st.ds = 'gb-attendance'; SUITE_APP.st.viz = 'bar'; SUITE_APP.st.enc = {}; await SUITE_APP.paint(); return SUITE_ACTIONS.WHEN.synthetic({}); });
   ok(sy === true, 'B3-18 a synthetic dataset counts as synthetic for the provenance boost');
   ok(errs.length === 0, 'no page errors in the B3 checks' + (errs.length ? ': ' + errs.join(' | ') : '')); errs.length = 0;
 };

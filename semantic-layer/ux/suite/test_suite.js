@@ -272,7 +272,7 @@ async function drag(p, from, to) {
   await pick('.chip[data-field="income_band"]', 'Start a hierarchy'); await p.locator('#pane-detail .sticks label', { hasText: 'Life expectancy (bins' }).locator('input').check(); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(250);
   ok(await p.evaluate(() => SUITE_SEM.hiers().some(h => h.levels.join() === 'income_band,life_bins')) && await p.locator('#pane-fields .fgroup.shier', { hasText: 'Income band hierarchy' }).count() === 1, 'SL05 a hierarchy is built in Edit mode and shows in the Fields pane as an object with its own menu');
   // SL11, SL12, SL14: aliases, groups (from marks too), bins
-  ok(await p.evaluate(() => SUITE_APP.setMode('use') || true) && await p.evaluate(() => { SUITE_APP.pickDataset('school'); return SUITE.D.school.some(r => r.term === 'Autumn term') && !SUITE.D.school.some(r => r.term === 'Fall'); }), 'SL11 aliases from rows rename values on every view (Fall reads Autumn term)');
+  ok(await p.evaluate(() => SUITE_APP.setMode('use') || true) && await p.evaluate(async () => { await SUITE_APP.pickDataset('school'); return SUITE.D.school.some(r => r.term === 'Autumn term') && !SUITE.D.school.some(r => r.term === 'Fall'); }), 'SL11 aliases from rows rename values on every view (Fall reads Autumn term)');
   await p.evaluate(() => SUITE_APP.pickDataset('world')); await p.waitForTimeout(300);
   await p.evaluate(() => { SUITE_APP.setMode('edit'); SUITE_ACTIONS.DO.alias({ field: 'region' }); }); await p.waitForTimeout(150);
   await p.locator('#pane-detail input.dinput[data-v="Asia"]').fill('Asia and the Pacific'); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(250);
@@ -643,6 +643,8 @@ async function drag(p, from, to) {
   await p.goto(BASE + '/gallery.html'); await p.waitForTimeout(500);
   ok(await p.locator('.pair').count() >= 10, 'gallery shows each demo in two looks');
   ok(await p.locator('.every a').count() >= 30, 'gallery lists every dataset x view');
+  const gLazy = await p.evaluate(() => ({ marks: document.querySelectorAll('.pair svg .mk').length, stats: SUITE.lazyStats() }));
+  ok(gLazy.marks > 0 && gLazy.stats.loaded.length > 0 && gLazy.stats.loaded.length < gLazy.stats.total, 'gallery lazy-loads visible demo cards (' + gLazy.marks + ' marks, ' + gLazy.stats.loaded.length + ' of ' + gLazy.stats.total + ' datasets loaded above the fold)');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   { // BEAST GUI test 12-16: dropping a level onto the tree's levels shelf must not wipe the other levels
     await p.goto(BASE + '/suite.html?ds=mammal-tree&viz=treemap'); await p.waitForTimeout(400);

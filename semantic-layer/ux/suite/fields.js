@@ -40,11 +40,12 @@
   function mini(f) {
     var key = (S.rev || 0) + ':' + S.R.datasets.length + ':' + f.dataset + ':' + f.field,   /* S.rev: the semantic layer rebuilt the columns */ ds = f.dataset, rows = S.D[ds], W = 64, H = 18;
     var s = svg(W, H, 'mini'), d = cache[key];
+    if (!rows) return s;
     if (!d) {
       var vals = rows.map(function (r) { return r[f.field]; });
       if (f.kind === 'measure' || f.kind === 'geo') {
         var ns = vals.filter(function (v) { return typeof v === 'number'; }).sort(function (a, b) { return a - b; });
-        var med = ns[Math.floor(ns.length / 2)], lg = ns[0] > 0 && ns[ns.length - 1] / (med || 1) > 20, tf = lg ? Math.log : function (v) { return v; };   /* long-tailed and positive: bin on a log scale so the shape shows */
+        var med = ns.length % 2 ? ns[ns.length >> 1] : (ns[ns.length / 2 - 1] + ns[ns.length / 2]) / 2, lg = ns[0] > 0 && ns[ns.length - 1] / (med || 1) > 20, tf = lg ? Math.log : function (v) { return v; };   /* long-tailed and positive: bin on a log scale so the shape shows */
         var lo = tf(ns[Math.floor(ns.length * .01)] || 0), hi = tf(ns[Math.ceil(ns.length * .99) - 1] || 1), bins = new Array(16).fill(0);
         ns.forEach(function (v) { var i = Math.floor(16 * (tf(v) - lo) / ((hi - lo) || 1)); bins[Math.max(0, Math.min(15, i))]++; });
         d = { kind: 'hist', bins: bins, tip: 'Spread' + (lg ? ' (log scale)' : '') + ': ' + S.fmt(ns[0]) + ' to ' + S.fmt(ns[ns.length - 1]) + ', middle ' + S.fmt(med) };
@@ -72,8 +73,8 @@
 
   /* ---- edit mode: the person's own names, folders, hidden fields and keys (this browser only) ---- */
   function key() { return 'suite.custom.' + (window.SUITE_APP ? SUITE_APP.st.ds : ''); }
-  function custom() {   /* a damaged or older store still gives every part its shape, so nothing reads into undefined */
-    var c = store.get(key()), d = { names: {}, folders: {}, hidden: [], keys: {}, top: [] };
+  function custom(dataset) {   /* a damaged or older store still gives every part its shape, so nothing reads into undefined */
+    var c = store.get(typeof dataset === 'string' ? 'suite.custom.' + dataset : key()), d = { names: {}, folders: {}, hidden: [], keys: {}, top: [] };
     if (!c || typeof c !== 'object' || Array.isArray(c)) return d;
     Object.keys(d).forEach(function (k) { if (Array.isArray(d[k]) ? !Array.isArray(c[k]) : (!c[k] || typeof c[k] !== 'object' || Array.isArray(c[k]))) c[k] = d[k]; });
     return c;
@@ -112,7 +113,8 @@
      The links already exist in the rows (Will, 2026-12-16): hierarchies say them, and a field whose every value sits
      inside exactly one value of another field rolls up to it. Drawing the lines is only a choice to show them. ---- */
   function links(ds) {
-    var rows = S.D[ds], fs = S.fieldsOf(ds).filter(function (f) { return ['dim', 'label', 'level', 'from', 'to', 'time'].indexOf(f.kind) >= 0; }), out = [], seen = {};
+    var rows = S.D[ds]; if (!rows) return [];
+    var fs = S.fieldsOf(ds).filter(function (f) { return ['dim', 'label', 'level', 'from', 'to', 'time'].indexOf(f.kind) >= 0; }), out = [], seen = {};
     (window.SUITE_SEM ? SUITE_SEM.hiers(ds) : []).forEach(function (hh) { hh.levels.forEach(function (b, i) { var a = hh.levels[i - 1], k = a + '>' + b; if (i && !seen[k]) { seen[k] = 1; out.push({ a: a, b: b, how: 'hierarchy: ' + hh.label }); } }); });
     var dv = {}; fs.forEach(function (f) { var o = {}; rows.forEach(function (r) { o[r[f.field]] = 1; }); dv[f.field] = Object.keys(o).length; });
     fs.forEach(function (a) { fs.forEach(function (b) {

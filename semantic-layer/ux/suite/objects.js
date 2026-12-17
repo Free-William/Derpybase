@@ -46,18 +46,44 @@
   /* the gate a person's own rows cross before they are kept (the same rules as objects_lib.gate, C3 and C5): every object's
      kind is declared, every attribute is a term or a relationship, and a relationship points at an object that exists
      (shipped, already the person's, or made in the same edit). Returns the reasons, none when the rows may be kept. */
+  /* Since the 12-17 break-it round (Antigravity AG2-01, Codex DERPY and Codex BEAST B157-01) it also checks what
+     objects_lib.gate checks: a malformed row is a reason, never a crash; the name after kind: is filled; values are text; the
+     origin is one of the spec's; a relationship has a target of the kind its rel: object names; a one-value relationship
+     (one container) and a one-value word hold one value across the edit AND the rows already kept; no containment loop and
+     no isa cycle, counting what ships. What ships may be overridden: a person's row for a shipped object replaces it. */
+  var ORIGINS = { observed: 1, inferred: 1, inherited: 1, supplied: 1 };
   function gate(rows, have) {
-    var made = {}, bad = []; rows.forEach(function (r) { made[r[0]] = 1; }); (have || []).forEach(function (r) { made[r[0]] = 1; });
-    rows.forEach(function (r) {
-      var e = r[0], a = r[1], v = r[2], why = null;
-      if (!e || e.indexOf(':') < 1) why = '"' + e + '" is not an object id (kind:name)';
+    var made = {}, bad = [], all = [], seen = [];
+    function no(w) { if (bad.indexOf(w) < 0) bad.push(w); }
+    function good(r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string'; }
+    rows = Array.isArray(rows) ? rows : []; have = Array.isArray(have) ? have : [];
+    rows.forEach(function (r) { if (good(r)) { made[r[0]] = 1; all.push(r); seen.push(r); } });
+    have.forEach(function (r) { if (good(r)) { made[r[0]] = 1; if (seen.indexOf(r) < 0) all.push(r); } });
+    rows.forEach(function (r, i) {
+      if (!good(r)) { no('row ' + (i + 1) + ' is not [entity, attribute, value, origin] in text'); return; }
+      var e = r[0], a = r[1], v = r[2], o = r[3], c = e.indexOf(':'), why = null;
+      if (c < 1 || c === e.length - 1) why = '"' + e + '" is not an object id (kind:name)';
       else if (!X.by[kindOf(e)]) why = e + ': its kind ' + kindOf(e) + ' is not declared';
       else if (!X.by['term:' + a] && !X.by['rel:' + a]) why = e + ': "' + a + '" is neither a term nor a relationship';
-      else if (a in X.rel && v && !X.by[v] && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
-      if (why && bad.indexOf(why) < 0) bad.push(why);
+      else if (o != null && o !== '' && !ORIGINS[o] && !CODES[o]) why = e + ' ' + a + ': origin "' + o + '" is not observed, inferred, inherited or supplied';
+      else if (a in X.rel && !v) why = e + ' ' + a + ': a relationship needs an object to point at';
+      else if (a in X.rel && !X.by[v] && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
+      else if (a in X.rel) { var want = X.one('rel:' + a, 'target'), k = kindOf(v);
+        if (want && want !== '*' && k !== 'kind:' + want && ancestors(k).indexOf('kind:' + want) < 0) why = e + ' ' + a + ' ' + v + ': ' + a + ' takes a ' + want + ', not a ' + k.slice(5); }
+      if (why) no(why);
     });
-    var one = {}; rows.forEach(function (r) { var a = r[1]; if (!X.by['term:' + a] || a in X.rel || X.one('term:' + a, 'many') === '1') return; var k = r[0] + '\u0001' + a;
-      if (k in one && one[k] !== r[2]) { var w = r[0] + ': two values for ' + a + ' (' + one[k] + ', ' + r[2] + ')'; if (bad.indexOf(w) < 0) bad.push(w); } else one[k] = r[2]; });
+    /* one value: a one-value word, or a relationship whose rel: says nothing about many, across this edit and what is kept */
+    var one = {}, mine = {}; rows.forEach(function (r) { if (good(r)) mine[r[0]] = 1; });
+    all.forEach(function (r) { var a = r[1]; if (!mine[r[0]]) return;
+      var single = a in X.rel ? !X.rel[a] : (X.by['term:' + a] && X.one('term:' + a, 'many') !== '1'); if (!single) return;
+      var k = r[0] + '\u0001' + a;
+      if (k in one && one[k] !== r[2]) no(r[0] + ': two values for ' + a + ' (' + one[k] + ', ' + r[2] + ')' + (a === 'in' ? ': one container only' : '')); else if (!(k in one)) one[k] = r[2]; });
+    /* containment is a tree and isa has no cycles, counting the shipped objects these rows sit in */
+    function up(e, a) { for (var i = 0; i < all.length; i++) if (all[i][0] === e && all[i][1] === a) return [all[i][2]]; return made[e] ? [] : X.all(e, a); }
+    Object.keys(mine).forEach(function (e) { ['in', 'isa'].forEach(function (a) {
+      var todo = up(e, a).slice(), seenUp = {};
+      while (todo.length) { var p = todo.shift(); if (p === e) { no(e + ': ' + (a === 'in' ? 'containment loop (it would sit inside itself)' : 'isa cycle')); break; }
+        if (seenUp[p]) continue; seenUp[p] = 1; todo = todo.concat(up(p, a)); } }); });
     return bad;
   }
   function parents(k) { return X.all(k, 'isa'); }
@@ -180,13 +206,13 @@
         var x = v[k], p = path ? path + '.' + k : k;
         if (x === undefined) return;
         if (x !== null && typeof x === 'object') {
-          var kind = (!Array.isArray(x) && STATE_KIND[p]) || 'state', cid = kind + ':' + (id.split(':')[1] || 'view') + '/' + k;
+          var kind = (!Array.isArray(x) && STATE_KIND[p]) || 'state', ek = encodeURIComponent(k), cid = kind + ':' + (id.split(':')[1] || 'view') + '/' + ek;
           if (Array.isArray(x) && STATE_KIND[p]) {   /* a list of objects: each item an object inside, in order */
-            rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'json', '[]', 'supplied']);
-            x.forEach(function (it, i) { var iid = STATE_KIND[p] + ':' + cid.split(':')[1] + '/' + i; rows.push([iid, 'in', cid, 'supplied']); rows.push([iid, 'path', p + '.' + i, 'supplied']); if (it !== null && typeof it === 'object') { rows.push([iid, 'json', Array.isArray(it) ? '[]' : '{}', 'supplied']); item(it, iid, p + '.' + i); } else rows.push([iid, 'value', JSON.stringify(it), 'supplied']); });
+            rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'key', k, 'supplied']); rows.push([cid, 'json', '[]', 'supplied']);
+            x.forEach(function (it, i) { var iid = STATE_KIND[p] + ':' + cid.split(':')[1] + '/' + i; rows.push([iid, 'in', cid, 'supplied']); rows.push([iid, 'path', p + '.' + i, 'supplied']); rows.push([iid, 'key', String(i), 'supplied']); if (it !== null && typeof it === 'object') { rows.push([iid, 'json', Array.isArray(it) ? '[]' : '{}', 'supplied']); item(it, iid, p + '.' + i); } else rows.push([iid, 'value', JSON.stringify(it), 'supplied']); });
             return;
           }
-          rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'json', Array.isArray(x) ? '[]' : '{}', 'supplied']); walk(x, cid, p);
+          rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'key', k, 'supplied']); rows.push([cid, 'json', Array.isArray(x) ? '[]' : '{}', 'supplied']); walk(x, cid, p);
         } else rows.push([id, 'state.' + k, JSON.stringify(x), 'supplied']);
       });
     }
@@ -203,7 +229,7 @@
       var o = I.one(e, 'json') === '[]' ? [] : {};
       var put = [];   /* keys come back in the order their rows were written */
       I.by[e].forEach(function (r) { if (r[1].indexOf('state.') === 0) put.push([at.get(r), r[1].slice(6), function () { return JSON.parse(r[2]); }]); });
-      I.contents(e).forEach(function (c) { var p = I.one(c, 'path').split('.'), k = p[p.length - 1]; put.push([at.get(I.by[c][0]), Array.isArray(o) ? +k : k, function () { return I.one(c, 'value') ? JSON.parse(I.one(c, 'value')) : build(c); }]); });
+      I.contents(e).forEach(function (c) { var k = I.one(c, 'key'); if (k === '') { var p = I.one(c, 'path').split('.'); k = p[p.length - 1]; } put.push([at.get(I.by[c][0]), Array.isArray(o) ? +k : k, function () { return I.one(c, 'value') ? JSON.parse(I.one(c, 'value')) : build(c); }]); });
       put.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x) { o[x[1]] = x[2](); });
       return o;
     }
@@ -229,7 +255,7 @@
     names: function () { return I.names(e); }, follow: function (n) { return I.follow(e, n).map(function (t) { return obj(t, I); }); } }; }
   window.SUITE_OBJ = { obj: obj, follow: function (e, n, I) { return (I || X).follow(e, n); }, X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
     chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState, gate: gate,
-    graph: graph, label: function (e) { var p = e.split(':').slice(1).join(':').split('/'); return X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
+    graph: graph, label: function (e, I) { I = I || X; var p = e.split(':').slice(1).join(':').split('/'); return I.one(e, 'label') || I.one(e, 'name') || I.one(e, 'title') || I.one(e, 'text') || X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
     glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };
   window.SUITE_OBJ.ms = Date.now() - T0;   /* what drawing every table from the objects costs at load */
 })();

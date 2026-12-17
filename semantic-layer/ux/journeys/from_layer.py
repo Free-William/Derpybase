@@ -30,22 +30,28 @@ def take(cv):
     out = []
     for b in rows(os.path.join(cv, 'spec', 'biomarkers.csv')):
         sens = (b.get('sensitivity') or b.get('sensi') or '').strip()
-        if sens != 'internal' or b['biomarker'] in RESTRICTED or b['attr'] in RESTRICTED:
+        if sens != 'internal' or restricted(b['biomarker']) or restricted(b['attr']):
             continue
         ref = ('; usual range %s to %s %s' % (b['ref_lo'], b['ref_hi'], b['unit'])) if b['ref_lo'] and b['ref_hi'] else (('; usual at least %s %s' % (b['ref_lo'], b['unit'])) if b['ref_lo'] else '')
         about = '%s, from the %s%s' % (b['label'], b['source'], ref)
         out.append({'field': b['attr'], 'label': b['label'], 'about': about.strip(), 'layer': 'care', 'type': 'decimal', 'role': 'measure',
                     'series': '', 'unit': b['unit'], 'derived': '', 'flag': '', 'rare': '1', 'source': 'cedar-valley spec/biomarkers.csv'})
     for f in rows(os.path.join(cv, 'layer', 'fields.csv')):
-        if f.get('sensitivity') != 'internal' or f['field'] in RESTRICTED or not f.get('folder', '').startswith('Claims/Dollars'):
+        if f.get('sensitivity') != 'internal' or restricted(f['field']) or not f.get('folder', '').startswith('Claims/Dollars'):
             continue
         out.append({'field': f['field'], 'label': f['label'], 'about': f['meaning'], 'layer': 'fin', 'type': f['type'], 'role': f['role'],
                     'series': '', 'unit': f['unit'], 'derived': '', 'flag': '', 'rare': '1' if f.get('use') == 'rare' else '', 'source': 'cedar-valley layer/fields.csv'})
     return out
 
 
+def restricted(name):
+    """Letter case and spacing never make a restricted field public (PHQ9_score, HIV_Viral_Load: Antigravity's 12-17 break-it AG2-09)."""
+    n = (name or '').strip().lower()
+    return n in RESTRICTED or any(w in n.replace('-', '').replace(' ', '') for w in ('phq', 'viral', 'cd4', 'brca'))
+
+
 def check(path=OUT):
-    bad = [r['field'] for r in rows(path) if r['field'] in RESTRICTED or any(w in r['field'] for w in ('phq', 'viral', 'cd4', 'brca'))] if os.path.exists(path) else []
+    bad = [r['field'] for r in rows(path) if restricted(r['field'])] if os.path.exists(path) else []
     return ['%s is restricted and may not be in a public demo' % b for b in bad]
 
 

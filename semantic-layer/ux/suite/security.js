@@ -10,9 +10,9 @@
    result, list of values, query panel count, dashboard sheet and related table works from the same reduced rows. Signing in
    as someone else reloads the page, so the removed rows are never held by the running page.
 
-   What a browser-only tool cannot do, said plainly: this is not authentication (anyone can pick any name), and the page's
-   file (rows.js) contains every row, so a person who opens the file itself can read them. Real enforcement needs a server
-   that sends each person only their rows. A rule the code cannot read shows no rows (it fails closed). */
+   What a browser-only tool cannot do, said plainly: this is not authentication (anyone can pick any name), and the dataset
+   chunk files (data-js/*.js) still contain every row on disk, so a person who opens them directly can read them. Real
+   enforcement needs a server that sends each person only their rows. A rule the code cannot read shows no rows (it fails closed). */
 (function () {
   'use strict';
   var R = window.SUITE_ROWS, DATA = window.SUITE_DATA, KEY = 'suite.user';
@@ -44,24 +44,38 @@
   var report = { user: me.user, name: me.name, role: me.role || '', label: '', tables: {}, errors: [] };
   var mine = rules.filter(function (r) { return me.role && r.role === me.role; });
   report.label = (mine[0] || {}).label || (me.role ? me.role : 'every row');
-  Object.keys(DATA).forEach(function (d) {
-    var rr = mine.filter(function (r) { return r.dataset === d; }); if (!rr.length) return;
-    var t = DATA[d], before = t.rows.length, hide = [], tests = [];
+  var hiddenBy = {};
+  mine.forEach(function (r) {
+    var h = hiddenBy[r.dataset] = hiddenBy[r.dataset] || [];
+    (r.hide || '').split('|').filter(Boolean).forEach(function (f) { if (h.indexOf(f) < 0) h.push(f); });
+  });
+  /* drop restricted fields up front so fits(), field lists and views never see them, even before a dataset's chunk loads */
+  Object.keys(hiddenBy).forEach(function (d) {
+    var hide = hiddenBy[d];
+    if (hide.length) R.fields = R.fields.filter(function (f) { return !(f.dataset === d && hide.indexOf(f.field) >= 0); });
+  });
+
+  function apply(d, t) {
+    if (!t || t._secApplied) return t;
+    var rr = mine.filter(function (r) { return r.dataset === d; }); if (!rr.length) return t;
+    var before = t.rows.length, hide = hiddenBy[d] || [], tests = [];
     rr.forEach(function (r) {
-      (r.hide || '').split('|').filter(Boolean).forEach(function (f) { if (hide.indexOf(f) < 0) hide.push(f); });
       if (r.rule) { try { tests.push(compile(r.rule)); } catch (e) { report.errors.push(d + ': ' + e.message + ' (no rows shown)'); tests.push(function () { return false; }); } }
     });
     var cols = t.cols, keepCol = cols.map(function (c) { return hide.indexOf(c) < 0; });
     var rows = t.rows.filter(function (row) { var o = {}; cols.forEach(function (c, i) { o[c] = row[i]; }); return tests.every(function (tt) { return tt(o); }); });
     t.rows = rows.map(function (row) { return row.filter(function (v, i) { return keepCol[i]; }); });   /* the page's data now holds only what this person may see */
     t.cols = cols.filter(function (c, i) { return keepCol[i]; });
-    if (hide.length) R.fields = R.fields.filter(function (f) { return !(f.dataset === d && hide.indexOf(f.field) >= 0); });
+    t._secApplied = true;
     R.datasets.forEach(function (x) { if (x.id === d) x.n = t.rows.length; });
     report.tables[d] = { before: before, after: t.rows.length, hidden: hide };
-  });
+    return t;
+  }
+  Object.keys(DATA || {}).forEach(function (d) { apply(d, DATA[d]); });
 
   window.SUITE_SECURITY = {
     me: function () { return me; }, users: function () { return users.slice(); }, report: report, attr: function (a) { return attrs[a]; },
+    apply: apply,
     signIn: function (id) { if (window.SUITE_APP && SUITE_APP.semEdit) { SUITE_APP.semEdit(); SUITE_APP.keepStacks(); }   /* R7-02: signing in is one undo step, kept over the reload */ try { if (id && id !== (users[0] || {}).user) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY); } catch (e) { } location.reload(); },
     restricted: function () { return !!me.role; }
   };

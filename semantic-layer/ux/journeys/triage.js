@@ -201,7 +201,7 @@
       </div>${ribbon(it, t, api.clockA || api.clock)}
       <div class="dfv-small" style="margin-top:3px">${api.state.pin != null ? 'Pinned. Click anywhere on the map to let go.' : 'Click to pin this patient and follow the journey.'}</div>`;
   }
-  function median(xs) { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+  function median(xs) { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }   /* both middle values when n is even, as pandas and Python do (AG2-08) */
   function zoneExtra(z, list, t, api) {
     let h = '';
     if (list.length) {

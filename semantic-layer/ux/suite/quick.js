@@ -42,6 +42,7 @@
   }
   DO.qsave = function () {   /* Save without a question: the same record File > Save this view… keeps, named after the view */
     var all; try { all = JSON.parse(localStorage.getItem('suite.saved') || '[]') || []; } catch (e) { all = []; }
+    all = Array.isArray(all) ? all.filter(function (x) { return x && typeof x === 'object' && typeof x.name === 'string'; }) : [];   /* a damaged store keeps what still reads (AG2-05) */
     var name = S.byId('datasets', st.ds).title + ' · ' + S.byId('viz', st.viz).title; all = all.filter(function (x) { return x.name !== name; });
     all.unshift({ name: name, at: new Date().toISOString().slice(0, 16).replace('T', ' '), s: SUITE_VIEWS.state() });
     try { localStorage.setItem('suite.saved', JSON.stringify(all)); A.toast('Saved: ' + name + '. File › Open a saved view brings it back.'); } catch (e) { A.toast('This browser would not keep it (storage is full)'); }

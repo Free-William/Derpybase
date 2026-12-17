@@ -167,7 +167,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   for (const v of views) { await p.evaluate(v => { SUITE_APP.st.viz = v; SUITE_APP.st.enc = {}; SUITE_APP.paint(); }, v); if (await p.evaluate(() => document.querySelectorAll('#view .mk').length) > 0) drew++; }
   ok(drew === views.length, 'JD-SL18-10 every fitting view still draws for Lee (' + drew + ' of ' + views.length + ')');
   await p.evaluate(() => SUITE_ACTIONS.DO.signout()); await p.waitForLoadState(); await settle(800);
-  ok(await p.evaluate(() => SUITE_SECURITY.me().user === 'owner' && SUITE.D.world.length === 2534), 'JD-SL18-11 signing out is the owner with every row again');
+  ok(await p.evaluate(async () => { await SUITE.load('world'); return SUITE_SECURITY.me().user === 'owner' && SUITE.D.world.length === 2534; }), 'JD-SL18-11 signing out is the owner with every row again');
   await p.evaluate(() => localStorage.clear());
 
   // ---- OS04: query a file before it loads: header only, then just the rows that pass

@@ -261,7 +261,8 @@ class Objects(unittest.TestCase):
         drop = lambda pre: (lambda s: '\n'.join(l for l in s.split('\n') if not l.startswith(pre)))
         for name, edit in (('no term', lambda s: s + 'zone:door,colour_hint,red,\n'), ('dangling', lambda s: s.replace('zone:wait,in,band:er,', 'zone:wait,in,band:nowhere,')),
                            ('a zone the paths visit is gone', drop('zone:tests,')), ('a way in with no value object', drop('cat:channel/clinic,')),
-                           ('an acuity with no value object', drop('cat:esi/5,'))):
+                           ('an acuity with no value object', drop('cat:esi/5,')),
+                           ('a zone in a zone where a band goes (Codex BEAST B157-04)', lambda s: s.replace('zone:home,in,band:community', 'zone:home,in,zone:amb'))):
             with tempfile.TemporaryDirectory() as d:
                 self._rows(d, edit)
                 r, out = self._build(d)
@@ -312,6 +313,10 @@ class Objects(unittest.TestCase):
             with open(p, 'w', encoding='utf-8') as f:
                 f.write(','.join(FL.COLS) + '\nhiv_viral_load,HIV viral load,x,care,decimal,measure,,,,,1,x\n')
             self.assertTrue(FL.check(p))
+            for name in ('PHQ9_score', 'BRCA_result', 'HIV_Viral_Load', 'CD4_count'):   # Antigravity AG2-09: letter case never hides one
+                with open(p, 'w', encoding='utf-8') as f:
+                    f.write(','.join(FL.COLS) + '\n' + name + ',x,x,care,decimal,measure,,,,,1,x\n')
+                self.assertTrue(FL.check(p), name)
 
     def test_studio_bundle_carries_its_objects(self):
         """Studio's embed.py takes bundle(): the config piece brings the admitted objects and objects.js with it, so the tab works on its own."""

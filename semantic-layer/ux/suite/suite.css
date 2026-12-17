@@ -4,6 +4,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 body{--panel:300px;--rail:48px;transition:background var(--ms) var(--ease)}
 body[data-panel=rail]{--panel:var(--rail)}
+body.loading #view{opacity:.45;transition:opacity 120ms var(--ease)}
 
 /* top menu: hides to a lip, always reachable (top edge, Alt, or the lip) */
 #lip{position:fixed;top:0;left:50%;width:120px;margin-left:-60px;height:6px;border-radius:0 0 6px 6px;background:var(--acc);opacity:.55;z-index:30;cursor:pointer;transition:opacity var(--ms)}

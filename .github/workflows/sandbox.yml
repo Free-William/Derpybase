@@ -2,9 +2,9 @@
 name: sandbox
 on:
   push:
-    paths: ["modules/sandbox-mcp/**", ""kernel/derpybase_mini.py", "kernel/examples/**", ".github/workflows/sandbox.yml"]
+    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", ".github/workflows/sandbox.yml"]
   pull_request:
-    paths: ["modules/sandbox-mcp/**", ""kernel/derpybase_mini.py", "kernel/examples/**", ".github/workflows/sandbox.yml"]
+    paths: ["modules/sandbox-mcp/**", "kernel/derpybase_mini.py", "kernel/examples/**", ".github/workflows/sandbox.yml"]
 jobs:
   sandbox:
     runs-on: ubuntu-latest

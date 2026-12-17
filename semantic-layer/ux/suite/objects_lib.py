@@ -130,12 +130,14 @@ def parse_cols(spec):
     out = []
     for c in spec.split('|') if spec else []:
         name, _, src = c.partition('=')
-        d = {'col': name, 'parent': False, 'first': False, 'ref': None, 'attr': name}
+        d = {'col': name, 'parent': False, 'first': False, 'id_var': False, 'ref': None, 'attr': name}
         if src:
             if src.startswith('^'):
                 d['parent'], src = True, src[1:]
             if src.endswith('!first'):
                 d['first'], src = True, src[:-6]
+            if src.endswith('!id'):
+                d['id_var'], src = True, src[:-3]
             if src.startswith('>'):
                 attr, _, tpl = src[1:].partition('=')
                 d['attr'], d['ref'] = attr, tpl or '*'
@@ -152,6 +154,7 @@ class Spinoff:
         self.tpl = O.one(e, 'id')
         self.in_tpl = O.one(e, 'in_tpl')
         self.each = O.one(e, 'each_id')
+        self.pairs = O.one(e, 'pairs')
         self.cols = parse_cols(O.one(e, 'columns'))
         self.only = [a for a in O.one(e, 'only_with').split('|') if a]
         self.kinds = ['kind:' + k for k in O.one(e, 'kinds').split('|') if k]
@@ -187,18 +190,26 @@ class Spinoff:
                     vals = dict(base)
                     vals.update(tpl_parse(self.each, c))
                     out.append(self._row(O, e, c, vals, i == 0))
+            elif self.pairs:
+                xs = O.all(e, self.pairs)
+                for i in range(len(xs) - 1):
+                    out.append(self._row(O, e, None, base, i == 0, (xs[i], xs[i + 1])))
             else:
                 out.append(self._row(O, e, None, base, True))
         return out
 
-    def _row(self, O, e, child, vals, first):
+    def _row(self, O, e, child, vals, first, pair=None):
         row = {}
+        pair_i = 0
         for d in self.cols:
             src = e if (d['parent'] or not child) else child
-            if self.is_var(d):
+            if self.is_var(d) or d['id_var']:
                 row[d['col']] = vals.get(d['col'], '')
             elif d['first'] and not first:
                 row[d['col']] = ''
+            elif pair is not None and d['ref'] and d['attr'] == self.pairs:
+                row[d['col']] = self.key_of(pair[pair_i], d['ref'], vals) if pair_i < len(pair) else ''
+                pair_i += 1
             elif d['ref']:
                 row[d['col']] = '|'.join(self.key_of(t, d['ref'], vals) for t in O.all(src, d['attr']))
             else:
@@ -213,7 +224,12 @@ class Spinoff:
 
     def transpose(self, wide, origin, resolve):
         """A wide table -> tall rows (an intake recipe is a spin-off read backwards)."""
-        rows, seen, counts = [], set(), {}
+        rows, seen, seen_row, counts = [], set(), set(), {}
+        def add(r):
+            k = tuple(r[:3])
+            if k not in seen_row:
+                seen_row.add(k)
+                rows.append(r)
         for w0 in wide:
             w = dict(w0)
             if '{#}' in self.tpl:
@@ -225,9 +241,9 @@ class Spinoff:
             new_parent = ent not in seen
             seen.add(ent)
             if new_parent and self.in_tpl:
-                rows.append([ent, 'in', self._in(w, resolve), origin])
+                add([ent, 'in', self._in(w, resolve), origin])
             if child:
-                rows.append([child, 'in', ent, origin])
+                add([child, 'in', ent, origin])
             for d in self.cols:
                 if self.is_var(d):
                     continue
@@ -241,9 +257,9 @@ class Spinoff:
                 if d['ref']:
                     for x in v.split('|'):
                         if x:
-                            rows.append([tgt, d['attr'], self._target(d['ref'], w, x, resolve), origin])
+                            add([tgt, d['attr'], self._target(d['ref'], w, x, resolve), origin])
                 else:
-                    rows.append([tgt, d['attr'], v, origin])
+                    add([tgt, d['attr'], v, origin])
         return rows
 
     def _in(self, w, resolve):

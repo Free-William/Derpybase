@@ -1,0 +1,6 @@
+builder,args,why
+surfaces,fact=claim;dims=member|provider|county;rollup=allowed_by_month_service:allowed_amount:service_month|service,"tall partitions, a wide view and table, and a rollup for the most asked question"
+star,fact=claim;dim=member;anchor=from_date;join=claim_member,"the star the tall side's key sets semi-join into: each claim line keyed to the member segment valid on its first day of service"
+timeseries,kind=member,member-months from the segments: the PMPM denominator
+graph,,"every key as an edge, so via() paths in flags walk an index instead of the store"
+value_index,kinds=claim|member|mcond|reading|situation|my|fill,equality atoms in key sets

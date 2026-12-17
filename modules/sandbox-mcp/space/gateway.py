@@ -73,7 +73,7 @@ class Model:
     def start(self):
         with self.lock:
             self.starts, self.ready, self.since = self.starts + 1, False, self.clock()
-            self.proc = self.popen(self.args(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+            self.proc = self.popen(self.args(), cwd=os.path.dirname(self.exe) or None, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         threading.Thread(target=self._watch, args=(self.proc,), daemon=True).start()
 
     def _watch(self, proc):

@@ -142,12 +142,22 @@
       });
       return o;
     }
+    var fieldValue = self.inTpl === '*:{dataset}/{field}' && self.tpl.endsWith('/{value}');
     self.matches = matches;
     self.project = function (I, only) {
       var out = [];
       (only || I.order).forEach(function (e) {
         if (!matches(I, e)) return;
         var base = parse(self.tpl, e);
+        if (fieldValue) {
+          /* The container preserves the field boundary even in legacy unescaped ids. */
+          var parent = parse(self.inTpl, container(e, I));
+          if (parent) {
+            var prefix = fill(self.tpl, parent);
+            if (!e.startsWith(prefix)) prefix = self.entity(parent);
+            if (e.startsWith(prefix)) base = Object.assign(parent, { value: e.slice(prefix.length) });
+          }
+        }
         if (self.each) {
           I.contents(e).filter(function (c) { return parse(self.each, c); }).forEach(function (c, i) {
             var r = row(I, e, c, Object.assign({}, base, parse(self.each, c)), i === 0); Object.defineProperty(r, '_e', { value: e }); out.push(r);
@@ -156,7 +166,11 @@
       });
       return out;
     };
-    self.entity = function (w, res) { if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); } return fill(self.tpl, w); };
+    self.entity = function (w, res) {
+      if (fieldValue) w = Object.assign({}, w, { field: w.field.replace(/%/g, '%25').replace(/\//g, '%2F') });
+      if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); }
+      return fill(self.tpl, w);
+    };
     /* a wide row -> object rows (the spin-off read backwards) */
     self.transpose = function (wide, origin, res) {
       var rows = [], seen = {}, counts = {};

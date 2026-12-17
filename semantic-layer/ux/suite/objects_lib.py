@@ -181,6 +181,15 @@ class Spinoff:
             if not self.matches(O, e):
                 continue
             base = tpl_parse(self.tpl, e)
+            if self.in_tpl == '*:{dataset}/{field}' and self.tpl.endswith('/{value}'):
+                # The container preserves the field boundary even in legacy unescaped ids.
+                parent = tpl_parse(self.in_tpl, O.container(e) or '')
+                if parent:
+                    for prefix in (tpl_fill(self.tpl, dict(parent, value='')),
+                                   self.entity(dict(parent, value=''), None)):
+                        if e.startswith(prefix):
+                            base = dict(parent, value=e[len(prefix):])
+                            break
             if self.each:
                 kids = [c for c in O.order if O.container(c) == e and tpl_parse(self.each, c) is not None]
                 for i, c in enumerate(kids):
@@ -209,6 +218,8 @@ class Spinoff:
         if self.tpl.startswith('*:'):
             ds, _, key = tpl_fill(self.tpl[2:], w).partition('/')
             return resolve(ds, key)
+        if self.in_tpl == '*:{dataset}/{field}' and self.tpl.endswith('/{value}'):
+            w = dict(w, field=w['field'].replace('%', '%25').replace('/', '%2F'))
         return tpl_fill(self.tpl, w)
 
     def transpose(self, wide, origin, resolve):

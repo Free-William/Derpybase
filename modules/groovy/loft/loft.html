@@ -1369,6 +1369,17 @@ body.feel-calm .lf-panel .wd-go{transition:none}
 .oconn{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.oconnb{font:inherit;font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}.oconnb:hover{border-color:var(--acc)}.oconnb.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}.otrail{font-size:11px;color:var(--sub);margin:2px 0}.otrail .here{font-weight:600;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.oconnb{transition:none}}
 .omore{margin-top:6px;align-self:center}
+
+/* the voice kit (../voice) in the suite: the talk orb sits at the canvas's bottom left, small and folded, so the panel on the
+   right stays clear (the view is always visible; a controller's LB or the orb opens it) */
+.vx.vx-nova{right:auto;left:14px;bottom:70px;transform:scale(.62);transform-origin:left bottom}
+.vx.vx-nova.vx-hot,.vx.vx-nova:focus-within{transform:none}
+.vx.vx-nova:not(.vx-open):not(.vx-hot) :is(.vx-hints,.vx-drawer,.vx-who,.vx-tab){display:none}
+.vx.vx-nova.vx-open{transform:none}
+@media (prefers-reduced-motion:no-preference){.vx.vx-nova{transition:transform .18s cubic-bezier(.2,.9,.3,1.2)}}
+.vx.vx-nova :is(.vx-who,.vx-hints){right:auto;left:100px}
+.vx.vx-nova :is(.vx-drawer,.vx-panel){right:auto;left:0}
+.vx .vx-ring{pointer-events:none}
 </style>
 </head>
 <body>
@@ -4792,6 +4803,21 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var X = Index(SRC.rows);
   function kindOf(e) { return 'kind:' + e.split(':')[0]; }
   function originOf(r) { var c = r[3] && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: 'supplied', approval: 'approved' }; }
+  /* the gate a person's own rows cross before they are kept (the same rules as objects_lib.gate, C3 and C5): every object's
+     kind is declared, every attribute is a term or a relationship, and a relationship points at an object that exists
+     (shipped, already the person's, or made in the same edit). Returns the reasons, none when the rows may be kept. */
+  function gate(rows, have) {
+    var made = {}, bad = []; rows.forEach(function (r) { made[r[0]] = 1; }); (have || []).forEach(function (r) { made[r[0]] = 1; });
+    rows.forEach(function (r) {
+      var e = r[0], a = r[1], v = r[2], why = null;
+      if (!e || e.indexOf(':') < 1) why = '"' + e + '" is not an object id (kind:name)';
+      else if (!X.by[kindOf(e)]) why = e + ': its kind ' + kindOf(e) + ' is not declared';
+      else if (!X.by['term:' + a] && !X.by['rel:' + a]) why = e + ': "' + a + '" is neither a term nor a relationship';
+      else if (a in X.rel && v && !X.by[v] && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
+      if (why && bad.indexOf(why) < 0) bad.push(why);
+    });
+    return bad;
+  }
   function parents(k) { return X.all(k, 'isa'); }
   function ancestors(k, seen) { seen = seen || []; parents(k).forEach(function (p) { if (seen.indexOf(p) < 0) { seen.push(p); ancestors(p, seen); } }); return seen; }
   function children(k) { return X.order.filter(function (e) { return e.indexOf('kind:') === 0 && parents(e).indexOf(k) >= 0; }); }
@@ -4960,7 +4986,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   function obj(e, I) { I = I || X; return { id: e, kind: kindOf(e), get: function (a) { return I.one(e, a); }, all: function (a) { return I.all(e, a); },
     names: function () { return I.names(e); }, follow: function (n) { return I.follow(e, n).map(function (t) { return obj(t, I); }); } }; }
   window.SUITE_OBJ = { obj: obj, follow: function (e, n, I) { return (I || X).follow(e, n); }, X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
-    chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState,
+    chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState, gate: gate,
     graph: graph, label: function (e) { var p = e.split(':').slice(1).join(':').split('/'); return X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
     glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };
   window.SUITE_OBJ.ms = Date.now() - T0;   /* what drawing every table from the objects costs at load */
@@ -5177,7 +5203,7 @@ const toN = (c, v) => clamp(c.curve === 'log' ? Math.log(v / c.lo) / Math.log(c.
 function fromN(c, n){ n = clamp(n, 0, 1); let v = c.curve === 'log' ? c.lo * Math.pow(c.hi / c.lo, n) : +c.lo + n * (c.hi - c.lo); v = c.curve === 'log' ? +v.toPrecision(3) : Math.round(v / c.step) * c.step; return clamp(+v.toFixed(4), +c.lo, +c.hi); }
 
 LOFT.view('arrange', body => {
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};   // a damaged store reads as nothing kept
   const S = {ppb: clamp(+saved.ppb || 36, 12, 120), follow: saved.follow !== false, open: saved.open || {}, target: saved.target || {}, focus: null, drag: null, ghost: null};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ppb: S.ppb, follow: S.follow, open: S.open, target: S.target})); } catch (e) {} };
   body.classList.add('ar-body');
@@ -5695,7 +5721,7 @@ const selKind = {pattern: 'pattern', sample: 'sample', instrument: 'instrument'}
 
 LOFT.view('browser', body => {
   const panel = LOFT.find('panels', {panel: 'browser'}) || {}, tables = (panel.tables || 'patterns').split('|').filter(t => KIND[t] && LOFT.R[t]);
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};   // a damaged store reads as nothing kept
   const S = {open: Object.assign({patterns: true, instruments: true}, saved.open || {}), q: '', focus: null, typed: '', typedAt: 0};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({open: S.open})); } catch (e) {} };
   body.classList.add('br-body');

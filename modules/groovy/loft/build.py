@@ -160,15 +160,15 @@ def check(T):
 
 
 def derpish():
-    """Basic Derpish's words and the packs an agent can go and learn (modules/derpish): the music pack brings its words
+    """Basic Derpish's words (modules/derpish/rows/lexicon.csv) and Groovy's stand-in music pack (learn/): the music pack brings its words
     and its kits, the UX collections (piano keyboard, step grid, mixer...) that come in when it is learned."""
     D = os.path.join(REPO, 'modules', 'derpish')
     out = {'core': [r['word'] for r in table(os.path.join(D, 'rows', 'lexicon.csv'))[1]], 'packs': {}}
-    for d in sorted(glob.glob(os.path.join(D, 'packs', '*'))):
+    for d in sorted(glob.glob(os.path.join(HERE, 'learn'))):   # Groovy's stand-in pack (learn/: pack.csv, lexicon.csv, kits.csv); the Derpish module's own packs come through derpish-learn.js
         if not os.path.exists(os.path.join(d, 'kits.csv')):
             continue
         meta = {r['key']: r['value'] for r in table(os.path.join(d, 'pack.csv'))[1]}
-        out['packs'][os.path.basename(d)] = {'name': meta.get('name'), 'about': meta.get('about', ''), 'words': table(os.path.join(d, 'lexicon.csv'))[1], 'kits': table(os.path.join(d, 'kits.csv'))[1]}
+        out['packs'][meta.get('name') or 'music'] = {'name': meta.get('name'), 'about': meta.get('about', ''), 'words': table(os.path.join(d, 'lexicon.csv'))[1], 'kits': table(os.path.join(d, 'kits.csv'))[1]}
     return out
 
 

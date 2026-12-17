@@ -5,7 +5,7 @@
 // against basic Derpish's own word list; the words it doesn't have are looked up in the packs it could learn. When a
 // pack covers them, it goes and learns that pack, and the pack's whole kit comes in at that moment: its rows (sounds,
 // rules, dials) and its UX collections (piano keyboard, step grid, mixer, routing...), each a panel row. Nothing music
-// is loaded before that. Words come from modules/derpish (rows/lexicon.csv and packs/<pack>/lexicon.csv, kits.csv).
+// is loaded before that. Words come from modules/derpish/rows/lexicon.csv; the stand-in music pack is learn/ (pack.csv, lexicon.csv, kits.csv).
 // If the Derpish module puts window.DERPISH.understand/learn in the page, those are used instead of the stand-in here.
 'use strict';
 (function(){

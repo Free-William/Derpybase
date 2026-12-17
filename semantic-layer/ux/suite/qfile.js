@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var S = window.SUITE, A = window.SUITE_APP, AC = window.SUITE_ACTIONS, R = S.R, h = A.h, DO = AC.DO;
-  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };
+  var rule = S.rule;
   var OPS = [['=', 'is'], ['!=', 'is not'], ['~', 'contains'], ['>=', 'at least'], ['<=', 'at most']];
 
   /* a CSV reader that takes the text in pieces: cells and rows come out as they complete, quotes may span pieces */

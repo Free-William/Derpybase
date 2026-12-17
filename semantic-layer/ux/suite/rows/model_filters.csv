@@ -1,7 +1,0 @@
-dataset,id,label,expr,scope,on,about
-world,since1990,Since 1990,[year] >= 1990,predefined,0,A predefined condition: switch it on from the Fields pane
-world,million,Countries of a million people or more,[population] >= 1000000,context,0,"A context filter: applied before sets and Top N, so Most populous is ranked among what is left"
-world,onlyregion,Only the region I pick,[region] = [Region to show],predefined,0,A prompt: it asks for the Region to show parameter
-co2-sources,noworld,Leave out the world totals,"[region] != """"",source,1,"A data source filter: rows with no region are the world totals, and keeping them would count every tonne twice"
-co2-map,noworld,Leave out the world totals,"[region] != """"",source,1,A data source filter: rows with no region are totals
-school,spring,Spring term only,"[term] = ""Spring""",predefined,0,A predefined condition

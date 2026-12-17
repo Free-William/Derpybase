@@ -270,7 +270,7 @@
     out.Values = out.Values.slice(0, 10);
     S.fits(st.ds).forEach(function (v) { if (has(v.title) || has(v.question) || has(v.about)) out.Views.push(v); });
     R.datasets.forEach(function (d) { if (!d.hidden && (has(d.title) || has(d.blurb))) out.Datasets.push(d); });
-    R.behaviors.forEach(function (b) { if ((b.mode === st.mode || b.mode === 'both') && (has(b.label) || has(b.about) || has(b.group)) && out.Actions.map(function (x) { return x.label; }).indexOf(b.label) < 0) out.Actions.push(b); });
+    SUITE_OBJ.of('behavior').map(function (e) { return SUITE_OBJ.rec(e); }).forEach(function (b) { if ((b.mode === st.mode || b.mode === 'both') && (has(b.label) || has(b.about) || has(b.listed_under)) && out.Actions.map(function (x) { return x.label; }).indexOf(b.label) < 0) out.Actions.push(b); });
     out.Actions = out.Actions.slice(0, 8); return out;
   }
   function buildSearch() {
@@ -293,7 +293,7 @@
           if (g === 'Values') { h('span', 'sv', String(o.v), b); h('small', null, 'in ' + F.label(o.f) + ' · ' + o.n + ' rows', b); b.onclick = function () { done(); var rc = b.getBoundingClientRect(); AC.open('value', { info: { filt: [o.f.field, o.v], say: o.v + ' (' + F.label(o.f) + ')', rows: [] }, data: [o.f.field], title: o.v + ' · a value of ' + F.label(o.f) }, rc.left - 6, rc.top); }; }
           if (g === 'Views') { h('span', 'sv', o.glyph + ' ' + o.title, b); h('small', null, o.question, b); b.onclick = function () { done(); A.setViz(o.id, {}, true); }; }
           if (g === 'Datasets') { h('span', 'sv', o.title, b); h('small', null, o.n + ' rows', b); b.onclick = function () { done(); A.pickDataset(o.id); }; }
-          if (g === 'Actions') { h('span', 'sv', o.label.replace(/\{\w+\}/g, '…'), b); h('small', null, o.group, b); b.onclick = function () { var q = i.value; done(); AC.palette(); var pi = $('#palette input'); if (pi) { pi.value = q; pi.dispatchEvent(new Event('input')); } }; }
+          if (g === 'Actions') { h('span', 'sv', o.label.replace(/\{\w+\}/g, '…'), b); h('small', null, o.listed_under, b); b.onclick = function () { var q = i.value; done(); AC.palette(); var pi = $('#palette input'); if (pi) { pi.value = q; pi.dispatchEvent(new Event('input')); } }; }
         });
       });
       if (!n && i.value.trim()) h('div', 'sgroup', 'Nothing matches “' + i.value + '” in fields, values, views, datasets or actions', res);

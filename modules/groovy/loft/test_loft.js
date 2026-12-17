@@ -19,8 +19,9 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
 // ---- 0. the build: good rows make the page; each kind of bad row stops it and is named
 const built = spawnSync('python3', [BUILD], {encoding: 'utf-8'});
 ok(built.status === 0 && fs.existsSync(PAGE), 'the build writes loft.html from the rows', built.stdout + built.stderr);
+function tableCsv(t){ return spawnSync('python3', [BUILD, '--table', t], {encoding: 'utf-8'}).stdout; }
 function badBuild(table, edit){ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'loft-')); fs.cpSync(path.join(HERE, 'rows'), dir, {recursive: true});
-  const f = path.join(dir, table + '.csv'); fs.writeFileSync(f, edit(fs.readFileSync(f, 'utf-8'))); const out = path.join(dir, 'out.html');
+  const f = path.join(dir, table + '.csv'); fs.writeFileSync(f, edit(tableCsv(table)));   /* the table drawn from the objects, edited, dropped in beside them */ const out = path.join(dir, 'out.html');
   const r = spawnSync('python3', [BUILD], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: dir, LOFT_OUT: out})}); const res = {code: r.status, text: r.stdout + r.stderr, wrote: fs.existsSync(out)}; fs.rmSync(dir, {recursive: true, force: true}); return res; }
 for (const [table, edit, says, name] of [
   ['clips', s => s + 'c99,cowbell,drop,1,2,0\n', /cowbell/, 'a clip on a track that does not exist'],

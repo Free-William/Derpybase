@@ -1,7 +1,0 @@
-user,name,role,attrs,about
-owner,Owner of this file,,,"Whoever opened the file: every row. The file itself holds every row, so this is who you are until you sign in as someone else"
-ana,Ana Petrova,europe,region=Europe,Europe desk: Europe only in every table that has a region
-kofi,Kofi Mensah,regional,region=Africa,"Regional desk: the rows of the region on his user row, through USER(""region"")"
-mei,Mei Tanaka,regional,region=Asia,"Regional desk: the rows of the region on her user row, through USER(""region"")"
-lee,Lee Ortiz,elementary,,Elementary staff: the elementary school only; household details restricted
-sam,Sam Okafor,analyst,,"Analyst: every row, no household details"

@@ -1,0 +1,58 @@
+/* The suite with a game controller (pad.js): its pointer, the focus ring, the drawing of the controller and the hint strip.
+   None of it takes clicks (pointer-events:none), all of it follows the look's colours, and reduced motion stills it. */
+#padptr,#padfocus,#padpad,#padhints{pointer-events:none}
+#padptr{position:fixed;left:0;top:0;z-index:120;width:0;height:0;display:none}
+body.pad-on.pad-using #padptr{display:block}
+#padptr i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 22%,transparent);
+  box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(0,0,0,.35),var(--glow);transition:transform 140ms cubic-bezier(.34,1.56,.64,1),background 140ms}
+#padptr i::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--ink)}
+#padptr.hot i{transform:scale(1.35);background:color-mix(in srgb,var(--acc) 38%,transparent)}
+#padptr.press i{transform:scale(.78)}
+body.pad-carry #padptr i{border-color:var(--acc2);transform:scale(1.15)}
+#padfocus{position:fixed;z-index:119;border:2px solid var(--acc);border-radius:calc(var(--r) + 4px);box-shadow:0 0 0 2px var(--bg),var(--glow);opacity:0;
+  transition-property:left,top,width,height,opacity;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+#padfocus.on{opacity:1}
+body:not(.pad-on) #padfocus{display:none}
+.padhover{outline:2px solid color-mix(in srgb,var(--acc) 70%,transparent);outline-offset:2px}
+body:not(.pad-using) .padhover{outline:none}
+
+/* the drawing: bottom right, over the foot of the panel (which gets room to scroll past it), faded when the pointer comes near */
+#padpad{position:fixed;right:14px;bottom:8px;z-index:84;width:220px;display:none;opacity:.96;transition:opacity 200ms}
+body.pad-on #padpad:not([hidden]){display:block}
+#padpad.dodge{opacity:.22}
+#padpad svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28))}
+#padpad .shell{fill:var(--card);stroke:var(--line);stroke-width:2}
+#padpad .well{fill:color-mix(in srgb,var(--ink) 8%,var(--card));stroke:var(--line)}
+#padpad .knob,#padpad .fb,#padpad .dp,#padpad .bump,#padpad .tr,#padpad .mid,#padpad .home{fill:color-mix(in srgb,var(--ink) 16%,var(--card));stroke:color-mix(in srgb,var(--ink) 40%,transparent);stroke-width:1.2;
+  transition:fill 90ms,transform 120ms cubic-bezier(.34,1.56,.64,1)}
+#padpad .homering{fill:none;stroke:var(--sub);stroke-width:1.5}
+#padpad .tf{fill:var(--acc);opacity:.85;transform-box:fill-box;transform-origin:left center;transform:scaleX(0)}
+#padpad text{font:700 11px var(--font);fill:var(--ink);text-anchor:middle}
+#padpad .trig text,#padpad .bt{font-size:9.5px}
+#padpad .on{fill:var(--acc);stroke:var(--ink)}
+#padpad .fb.on,#padpad .dp.on,#padpad .mid.on,#padpad .home.on,#padpad .bump.on{transform-box:fill-box;transform-origin:center;transform:scale(.9);filter:drop-shadow(0 0 6px var(--acc))}
+#padpad .stick .knob{transform-box:fill-box;transform-origin:center}
+#padpad .stick.lean .knob{fill:var(--acc)}
+#padpad .stick.lean .well{stroke:var(--acc);stroke-width:2}
+#padpad .stick text{pointer-events:none}
+
+/* the hint strip: what each button does here, from rows */
+#padhints{position:fixed;right:10px;bottom:162px;z-index:84;display:none;flex-wrap:wrap;justify-content:flex-end;gap:5px;width:280px;align-items:center;transition:opacity 200ms}
+#padhints.dodge{opacity:.22}
+body.pad-on .pane{padding-bottom:300px}
+body.pad-on #padhints:not([hidden]){display:flex}
+#padhints .ph{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:99px;background:var(--panelbg);backdrop-filter:blur(var(--blur));border:1px solid var(--line);color:var(--ink);font-size:12px;
+  transition:transform 120ms cubic-bezier(.34,1.56,.64,1),background 120ms,border-color 120ms}
+#padhints .ph b{font-weight:600}
+#padhints .pg{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:99px;font:700 11px var(--font);font-style:normal;background:var(--ink);color:var(--bg)}
+#padhints .pg-face{width:20px;padding:0}
+#padhints .ph.on{background:var(--acc);border-color:var(--acc);color:var(--bg);transform:translateY(-2px)}
+#padhints .ph.on .pg{background:var(--bg);color:var(--ink)}
+
+/* a picked wedge of a ring */
+.ctx.radial .citem.padpick{background:var(--acc);color:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent),var(--glow);z-index:3}
+.ctx.radial .citem.padpress{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.92)!important}
+.ctx.radial.padtop .citem{font-weight:600}
+
+body[data-calm="1"] #padptr i,body[data-calm="1"] #padfocus,body[data-calm="1"] #padpad *,body[data-calm="1"] #padhints .ph{transition:none!important}
+@media (prefers-reduced-motion:reduce){#padptr i,#padfocus,#padpad *,#padhints .ph{transition:none!important}}

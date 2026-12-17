@@ -6,7 +6,7 @@
   'use strict';
   var S = window.SUITE, A = window.SUITE_APP, AC = window.SUITE_ACTIONS, R = S.R, DO = AC.DO, WHEN = AC.WHEN, st = A.st, h = A.h;
   var $ = function (q) { return document.querySelector(q); };
-  var beh = function (id) { return R.behaviors.filter(function (b) { return b.id === id; })[0] || {}; };
+  var beh = function (id) { return SUITE_OBJ.rec('behavior:' + id); };
   var ok = function (w) { return String(w || 'always').split('&').every(function (x) { return WHEN[x] && WHEN[x]({}); }); };
   var TOG = { tglabels: 'labels', tgavg: 'avg' };
 

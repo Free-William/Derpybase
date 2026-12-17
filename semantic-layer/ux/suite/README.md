@@ -112,6 +112,18 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
 
 ## Rows
 
+**Objects (fork `fork/suite-objects-spec`).** The 27 per-feature files this section and the semantic layer's table name (datasets, fields,
+viz, calcs, groups, sets, bins, params, aliases, field_meta, model_filters, sources, relations, contexts, security, users, behaviors,
+holders, direct, selection, needs, likely, quickbar, keys, quickfilters, tablecalcs, hierarchies) are now one file,
+`rows/objects.csv`: rows `entity,attr,value,origin`, an object's kind from its id (`calc:world/gdp_total` is a `kind:calc`), `in` rows
+for nesting and other declared `rel:` rows for links, a `term:` row for every attribute. Kinds `isa` other kinds, and a behaviour's
+`on` rows name kinds, so a calculation has its kind's behaviours and inherits the field's (`holders` is worked out, not listed).
+The old tables are `spinoff:` rows that read the objects one way and a wide file (or a person's edit) the other way.
+`build.py` derives (origin inherited or inferred), runs the gate and the kernel (`objects_lib.py`) and fails on any refusal or
+held row; `objects.js` draws the tables at load; `objview.js` is Data > Every object (each object with its small graph).
+Checks OBJS-01 to OBJS-14 (`test_objs.js`). The rows below that are still files are vocabularies kept wide on purpose.
+
+
 | File | What its rows say |
 |---|---|
 | `rows/datasets.csv`, `rows/datasets-*.csv` | each dataset: title, blurb, grain, kind (real, synthetic or mixed), licence, credit, link, best_for (view ids or chart families) |
@@ -179,6 +191,21 @@ and fitting view is also drawn in both looks with no page errors.
   to dragging. Connections the suite found in the rows are lines whose ends and direction are read-only but whose drawn path and labels are yours;
   "How was this connection found?" answers the same before and after. Sheet pieces in reading order set the dashboard's sheet order. The board
   lives in `st.ext.board`, so undo, the address and saved views carry it. Checks `B1-00` to `B1-31` are in `test_diagram.js`.
+
+## With a game controller (`pad.js`, `pad.css`)
+
+Plug in a controller (standard layout) and the suite is driven from it, with a drawing of a generic controller (our own
+SVG, no maker's marks) in the bottom right that lights each button and leans each stick as it is used, and a hint strip
+above it saying what each button does where the pointer is. The left stick moves a pointer of its own (dead zone,
+response curve, speed that builds); the D-pad steps focus between controls, fields, shelves and marks; A clicks, and on a
+field, shelf pill or view card picks it up, carry it with the stick, A again drops it (or hold A and let go); B backs
+out; X opens the ranked right-click list of whatever is under the pointer as a ring in every look, the right stick picks
+a wedge and letting go (or A) runs it; Y switches Use and Edit; RB next sheet, RT next panel tab; Start the top menu as a
+ring; View/Back undo; Guide shows or hides the drawing. LB and LT are left free for the voice module (`VOICE.padButton`).
+The controller sends the same pointer and context-menu events a mouse does, so drag and drop and every menu are the
+suite's own. The map is objects in `rows/objects.csv`: `padbinding:` (button, index, `fires` a `padaction:`), `padaction:`
+(Y's `runs` the suite behaviour `mode2`), `padcontext:` with `padhint:` inside, and `padtune:` numbers. Checks:
+`node test_pad.js` (PAD-01..24, also run by `test_suite.js`); a recorded session: `node record_pad.js [out.mp4]`.
 
 ## Credits
 

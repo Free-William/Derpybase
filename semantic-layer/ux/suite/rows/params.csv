@@ -1,5 +1,0 @@
-dataset,id,label,type,value,min,max,step,lov,about
-world,top_n,Top N,number,10,1,40,1,,How many countries count as Most populous
-world,life_line,Life expectancy line,number,70,40,85,1,,Where Side of the life expectancy line splits
-world,region_pick,Region to show,list,Europe,,,,region,A prompt with a list of values: the Only the region I pick filter uses it
-school,pass_mark,Passing grade,number,70,50,90,1,,Where Passing? splits

@@ -34,7 +34,71 @@ def table(path):
         return list(r.fieldnames or []), [{c: (row.get(c) or '').strip() for c in r.fieldnames} for row in r]
 
 
+sys.path.insert(0, os.path.join(UX, 'suite'))
+import objects_lib as OL  # the suite's one object concept: the same row shape, spin-offs and kernel gate
+
+
+def objects_of(ROWS):
+    """rows/objects.csv (the studio's own objects) plus the toy's tables taken in through their recipes. A table CSV
+    beside objects.csv replaces that table's objects: it is taken in through the same spin-off (how the tests feed a
+    bad row, and how a person can drop in a whole table)."""
+    own = OL.read_tall(os.path.join(ROWS, 'objects.csv'))
+    O0 = OL.Objects(own)
+    sp = OL.spinoffs(O0)
+    res = OL.resolver(set())
+    loose = {os.path.basename(p)[:-4]: table(p)[1] for p in sorted(glob.glob(os.path.join(ROWS, '*.csv'))) if not p.endswith('objects.csv')}
+    unknown = [n for n in loose if n not in sp]
+    if unknown:
+        raise SystemExit('rows: %s is not a table the studio knows (no spinoff:%s in objects.csv)' % (', '.join(unknown), unknown[0]))
+    if loose:   # drop the replaced tables' own objects, then take the files in
+        drop = {e for e in O0.order for n in loose if sp[n].matches(O0, e)}
+        own = [r for r in own if r[0] not in drop] + [r for n in loose for r in sp[n].transpose(loose[n], '', res)]
+    base = []
+    for e in O0.order:
+        if e.startswith('recipe:'):
+            s = sp[O0.one(e, 'through').split(':', 1)[1]]
+            if s.name in loose:   # a dropped-in table is the whole table: the toy's rows are in it already
+                continue
+            base += s.transpose(table(os.path.join(REPO, O0.one(e, 'file')))[1], 'observed', res)
+    return OL.Objects(own[:0] + [r for r in own if r[0].split(':')[0] in ('pack', 'kind', 'rel', 'spinoff', 'recipe', 'term')] + base
+                      + [r for r in own if r[0].split(':')[0] not in ('pack', 'kind', 'rel', 'spinoff', 'recipe', 'term')]), sp, loose
+
+
 def load(ROWS=ROWS):
+    if not os.path.exists(os.path.join(ROWS, 'objects.csv')):   # a folder of whole tables (the receipts keep theirs as they were run)
+        return load_tables(ROWS)
+    O, sp, loose = objects_of(ROWS)
+    order = BASE + sorted(n for n in sp if n not in BASE)   # the order the tables always had: the toy's, then the studio's by name
+    T = {n: sp[n].project(O) for n in order}
+    for n, rows in loose.items():   # a dropped-in table is read as it is, so its own key and rule problems are named before objects merge them
+        T[n] = rows
+    COLS = {n: [d['col'] for d in sp[n].cols] for n in order}
+    return T, COLS
+
+
+def admit(ROWS=ROWS):
+    """The objects through the suite's gate (every attribute in the dictionary, every relationship to an object that
+    exists, no containment loops) and then the kernel: everything admitted, nothing held, read back equal."""
+    O, sp, _ = objects_of(ROWS)
+    O = OL.Objects([r for e in O.order for r in O.by[e]])
+    bad = OL.gate(O, allow_dangling=())
+    if bad:
+        return None, bad
+    conn, rec = OL.kernel_admit(O)
+    back = OL.readback(conn, O)
+    diff = [(a, b) for a, b in zip(O.rows, back) if [a[0], a[1], a[2], a[3] or 'supplied'] != b[:4]]
+    held = rec['dictionary']['held'] + rec['objects']['held']
+    if diff or held or len(back) != len(O.rows):
+        return None, ['the kernel does not hold what was admitted (%d held): %r' % (held, diff[:3])]
+    ENC = {('supplied', 'approved'): None, ('inherited', 'approved'): 'ia', ('observed', 'approved'): 'oa', ('inferred', 'approved'): 'na', ('inferred', 'proposed'): 'np', ('supplied', 'proposed'): 'sp'}
+    rows = [r[:3] + ([ENC[(r[3], r[4])]] if ENC.get((r[3], r[4])) else []) for r in back]
+    return {'rows': rows, 'codes': {v: list(k) for k, v in ENC.items() if v},
+            'receipt': {'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']),
+                        'objects': '%d admitted, %d held' % (rec['objects']['admitted'], rec['objects']['held']), 'gate': [], 'readback': 'equal',
+                        'rows': len(rows), 'objects_n': len(O.order)}}, []
+
+
+def load_tables(ROWS):
     T, COLS = {}, {}
     for name in BASE:
         COLS[name], T[name] = table(os.path.join(GROOVY, 'rows', name + '.csv'))
@@ -95,9 +159,32 @@ def check(T):
     return bad
 
 
+def derpish():
+    """Basic Derpish's words (modules/derpish/rows/lexicon.csv) and Groovy's stand-in music pack (learn/): the music pack brings its words
+    and its kits, the UX collections (piano keyboard, step grid, mixer...) that come in when it is learned."""
+    D = os.path.join(REPO, 'modules', 'derpish')
+    out = {'core': [r['word'] for r in table(os.path.join(D, 'rows', 'lexicon.csv'))[1]], 'packs': {}}
+    for d in sorted(glob.glob(os.path.join(HERE, 'learn'))):   # Groovy's stand-in pack (learn/: pack.csv, lexicon.csv, kits.csv); the Derpish module's own packs come through derpish-learn.js
+        if not os.path.exists(os.path.join(d, 'kits.csv')):
+            continue
+        meta = {r['key']: r['value'] for r in table(os.path.join(d, 'pack.csv'))[1]}
+        out['packs'][meta.get('name') or 'music'] = {'name': meta.get('name'), 'about': meta.get('about', ''), 'words': table(os.path.join(d, 'lexicon.csv'))[1], 'kits': table(os.path.join(d, 'kits.csv'))[1]}
+    return out
+
+
+def derpish_hook():
+    """The Derpish module's own understand/learn (PR 407: modules/derpish/views/derpish-learn.js, generated from its rows);
+    while it is absent, views/learn.js reads LOFT_DERPISH with a stand-in of the same shape."""
+    p = os.path.join(REPO, 'modules', 'derpish', 'views', 'derpish-learn.js')
+    return open(p, encoding='utf-8').read().replace('</script', '<\\/script') if os.path.exists(p) else ''
+
+
 def main():
     T, COLS = load()
     bad = check(T)
+    objs = None
+    if not bad and os.path.exists(os.path.join(ROWS, 'objects.csv')):
+        objs, bad = admit()
     if bad:
         print('Groovy: the rows have %d problem(s); nothing was written.' % len(bad))
         for b in bad:
@@ -162,7 +249,7 @@ def main():
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
         '/*VIZCSS*/': rd(os.path.join(UX, 'viz', 'viz.css')) + '\n' + extra_css,
-        '/*LOFTCSS*/': '\n'.join(rd(p) for p in [os.path.join(HERE, 'loft.css')] + sheets),
+        '/*LOFTCSS*/': '\n'.join(rd(p) for p in [os.path.join(HERE, 'loft.css')] + sheets + ([os.path.join(UX, 'suite', 'objview.css')] if objs else [])),
         '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.GROOVY_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
@@ -170,8 +257,8 @@ def main():
         '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_CROSS=' + js(table(os.path.join(HERE, 'cross', 'cross.csv'))[1] if os.path.exists(os.path.join(HERE, 'cross', 'cross.csv')) else []) + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
-        '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
+        '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_DERPISH=' + js(derpish()) + ';\n' + derpish_hook() + '\nwindow.LOFT_CROSS=' + js(table(os.path.join(HERE, 'cross', 'cross.csv'))[1] if os.path.exists(os.path.join(HERE, 'cross', 'cross.csv')) else []) + ';\nwindow.SUITE_OBJECTS=' + (json.dumps(objs, separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/') if objs else 'null') + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
+        '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + ([os.path.join(UX, 'suite', 'objects.js'), os.path.join(UX, 'suite', 'objview.js')] if objs else []) + views),   # the suite's objects and its objects view, unchanged
     }
     page = groovy.pagekit.fill(page, parts, 'page.html')
     with open(OUT, 'w', encoding='utf-8') as f:
@@ -203,6 +290,11 @@ def studio_page():
 
 
 if __name__ == '__main__':
+    if '--table' in sys.argv:   # one table as CSV, drawn from the objects (tests and people who want a table)
+        n = sys.argv[sys.argv.index('--table') + 1]
+        T, COLS = load()
+        w = csv.DictWriter(sys.stdout, COLS[n], lineterminator='\n')
+        w.writeheader(); w.writerows(T[n]); sys.exit(0)
     main()
     if '--studio' in sys.argv:
         studio_page()

@@ -1,0 +1,17 @@
+.ln-ask{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--f-panel);border:1px solid var(--f-line);border-radius:999px;box-shadow:0 10px 40px rgba(0,0,0,.18);z-index:60;min-width:min(560px,92vw)}
+.ln-ask .ln-in{flex:1;border:0;background:none;font:inherit;font-size:15px;color:var(--f-ink);outline:none}
+.ln-ask button{font:inherit;border:0;border-radius:999px;padding:6px 14px;background:var(--f-accent);color:#fff;cursor:pointer}
+.ln-pip{color:var(--f-accent);font-size:18px}
+.ln-card{position:fixed;right:16px;top:104px;width:min(440px,92vw);background:var(--f-panel);color:var(--f-ink);border:1px solid var(--f-line);border-radius:16px;box-shadow:0 20px 70px rgba(0,0,0,.28);padding:16px 18px;z-index:70;animation:lnIn .25s ease-out}
+.ln-card h3{margin:0 0 8px;font-size:16px}.ln-x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--f-muted);cursor:pointer;font-size:14px}
+.ln-words{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.ln-w{padding:2px 8px;border-radius:999px;font-size:13px;border:1px solid var(--f-line);animation:lnPop .2s ease-out}
+.ln-known{background:rgba(42,91,215,.08)}.ln-pack{background:#f6c445;border-color:#d9a514;color:#3a2a00;font-weight:600}.ln-skip{opacity:.5;border-style:dashed}
+.ln-say{margin:0 0 10px;font-size:14px}
+.ln-bar{height:4px;border-radius:4px;background:var(--f-line);overflow:hidden;opacity:0;transition:opacity .2s}.ln-bar i{display:block;height:100%;width:0;background:var(--f-accent)}
+.ln-going .ln-bar{opacity:1}.ln-going .ln-bar i{animation:lnFill 1.4s ease-in-out forwards}
+.ln-kits{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ln-kit{font:inherit;font-size:13px;padding:5px 10px;border-radius:10px;border:1px solid var(--f-accent);background:var(--f-accent-soft,rgba(42,91,215,.12));color:var(--f-ink);cursor:pointer;animation:lnPop .3s ease-out both;animation-delay:calc(var(--i) * 90ms)}
+.ln-kit:hover,.ln-kit:focus-visible{background:var(--f-accent);color:#fff;outline:none}
+@keyframes lnIn{from{opacity:0;transform:translateX(16px)}}@keyframes lnPop{from{opacity:0;transform:scale(.85)}}@keyframes lnFill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.ln-card,.ln-w,.ln-kit{animation:none}.ln-going .ln-bar i{animation:none;width:100%}}

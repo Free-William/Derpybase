@@ -1,0 +1,12 @@
+field,label,about,layer,type,role,series,unit,derived,flag,rare,source
+hba1c_pct,HbA1c,"HbA1c, from the lab results feed; usual range 4 to 5.6 %",care,decimal,measure,,%,,,1,cedar-valley spec/biomarkers.csv
+egfr,eGFR,"eGFR, from the lab results feed; usual at least 60 mL/min/1.73m2",care,decimal,measure,,mL/min/1.73m2,,,1,cedar-valley spec/biomarkers.csv
+ldl_mg_dl,LDL cholesterol,"LDL cholesterol, from the lab results feed; usual range 0 to 99 mg/dL",care,decimal,measure,,mg/dL,,,1,cedar-valley spec/biomarkers.csv
+bmi,Body mass index,"Body mass index, from the clinic vitals (EHR); usual range 18.5 to 24.9 kg/m2",care,decimal,measure,,kg/m2,,,1,cedar-valley spec/biomarkers.csv
+systolic_bp,Systolic blood pressure,"Systolic blood pressure, from the clinic vitals (EHR); usual range 90 to 119 mmHg",care,decimal,measure,,mmHg,,,1,cedar-valley spec/biomarkers.csv
+fev1_pct_pred,FEV1 % predicted,"FEV1 % predicted, from the pulmonary function test; usual range 80 to 120 %",care,decimal,measure,,%,,,1,cedar-valley spec/biomarkers.csv
+hemoglobin_g_dl,Hemoglobin,"Hemoglobin, from the lab results feed; usual range 12 to 17 g/dL",care,decimal,measure,,g/dL,,,1,cedar-valley spec/biomarkers.csv
+factor8_activity_pct,Factor VIII activity,"Factor VIII activity, from the specialty lab; usual range 50 to 150 %",care,decimal,measure,,%,,,1,cedar-valley spec/biomarkers.csv
+allowed_amount,Allowed dollars,"Medical allowed dollars: reversals net out, denied lines carry the billed-style amount and pay nothing",fin,decimal,measure,,USD,,,,cedar-valley layer/fields.csv
+paid_amount,Paid dollars,Medical dollars paid by the plan,fin,decimal,measure,,USD,,,,cedar-valley layer/fields.csv
+member_paid_amount,Member paid dollars,Dollars the member paid,fin,decimal,measure,,USD,,,,cedar-valley layer/fields.csv

@@ -1,0 +1,8 @@
+kit,label,panel,brings,about
+piano-keyboard,Piano keyboard,instrument,ask:6,"Keys to play notes on, lit when the song plays them; the sampler dials beside it"
+step-grid,Arrangement and step grid,arrange,ask:1|ask:4,Tracks down the side and bars across; clips; a step grid per pattern
+mixer,Mixer,mixer,,"A strip per channel and bus: level, pan, tone, effects, meters"
+routing,Routing,routing,,"Where the sound goes, as ribbons that light while it plays"
+song-charts,Song charts,insight,,The song read as data with Studio's chart engine
+balls,Balls in motion,balls,,The song as balls travelling a timeline
+browser,Browser,browser,,"Patterns, samples, instruments, effects and sounds to drag in"

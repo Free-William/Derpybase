@@ -1,5 +1,0 @@
-dataset,id,label,field,group,values,other
-world,old_new,Old and New World,region,Old World,Africa|Asia|Europe,
-world,old_new,Old and New World,region,New World,Americas,
-music,sound,Acoustic or amplified,genre,Acoustic,Baroque|Jazz|Folk,
-music,sound,Acoustic or amplified,genre,Amplified,Hip hop|Electronic|Rock,

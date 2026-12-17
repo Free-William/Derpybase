@@ -1,0 +1,2 @@
+id,title,blurb,grain,licence,credit,source_url,best_for,file,kind,holds
+groovy-song,"Groovy: the first song, note by note","Every note the Groovy studio's arrangement plays, read from its objects: 1744 notes over 32 bars","one line per note played (bar, step, track, pitch)",Apache-2.0,Team DERPY. The Groovy studio's own song (modules/groovy/loft/rows/objects.csv),,change-over-time|part-to-whole|distribution|ranking|small-multiples,data/groovy-song.csv,synthetic,0

@@ -34,3 +34,4 @@ File,pptx,Save as PowerPoint (.pptx),,pptx,One slide per sheet with its picture;
 View,present,Present the dashboard,,dashpresent,"One sheet at a time, full screen"
 Data,signin,Sign in as…,,signinas,"Be one of the people in rows/users.csv: their rows and fields only, everywhere, kept in this browser"
 Data,qfile,Query a CSV before it loads…,,qfile,"Only the header is read; Run loads just the rows that pass your query filters and the columns you pick"
+Data,objects,Every object and how it connects…,,objects,"Each object of the suite as rows of one shape, with its own little graph: what it sits in, what sits in it, what it points at, and what its kind lets you do"

@@ -46,6 +46,24 @@ build with a bad row, naming each one. Then it writes `loft.html`.
 - **Everywhere.** Undo and redo for every gesture. Right-click, the menu key or Shift+F10 for a menu on anything.
   Files: every table as CSV, your edits as CSV, the song as WAV.
 
+## One kind of object (2026-12-16)
+
+The studio's twenty tables are now one file, `rows/objects.csv`, in the same shape as the Studio suite's objects:
+entity, attr, value, origin. A clip is `clip:c01` with rows saying it is `in` track `track:kick` and `plays` pattern
+`pattern:intro`; a note sits `in` its pattern and is played `on_channel` a channel. Every relationship names its
+backward reading as a row too (a pattern `contains` notes and has `clips`; a strip has `routes_out` and `routes_in`), so
+you can walk the song from any end. Kinds, the dictionary (what every attribute means) and a spin-off per table are
+objects in the same file. The toy's own tables (`../rows`) are taken in through intake recipes at every build.
+
+The build sends every object through the suite's gate and then the kernel (`kernel/derpybase_mini.py`): all 7,453 rows
+admitted, none held, read back equal, or nothing is written. Each table the studio's code reads is drawn back from the
+objects by its spin-off, identical to the old CSV. `python3 build.py --table clips` prints one as CSV, and a table CSV
+dropped beside `objects.csv` replaces that table (that is how the tests feed the build a bad row).
+
+The **Objects** panel opens the suite's own objects view, unchanged: every object with its little graph, its
+connections by name both ways, and a trail back. It reads the song as it stands, so a row you changed shows as
+proposed: it has not been through the gate. The conversion is kept in `proposals/groovy-objects/convert.py`.
+
 ## What is rows and what is code
 
 | | |

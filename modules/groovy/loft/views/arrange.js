@@ -38,7 +38,7 @@ const toN = (c, v) => clamp(c.curve === 'log' ? Math.log(v / c.lo) / Math.log(c.
 function fromN(c, n){ n = clamp(n, 0, 1); let v = c.curve === 'log' ? c.lo * Math.pow(c.hi / c.lo, n) : +c.lo + n * (c.hi - c.lo); v = c.curve === 'log' ? +v.toPrecision(3) : Math.round(v / c.step) * c.step; return clamp(+v.toFixed(4), +c.lo, +c.hi); }
 
 LOFT.view('arrange', body => {
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};   // a damaged store reads as nothing kept
   const S = {ppb: clamp(+saved.ppb || 36, 12, 120), follow: saved.follow !== false, open: saved.open || {}, target: saved.target || {}, focus: null, drag: null, ghost: null};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ppb: S.ppb, follow: S.follow, open: S.open, target: S.target})); } catch (e) {} };
   body.classList.add('ar-body');

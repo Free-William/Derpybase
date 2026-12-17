@@ -19,11 +19,19 @@
      groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
      signed in; every write to them goes through semEdit, which pushes once per action (an action that already pushed is not pushed twice). */
   function semKeys() { return ['suite.custom.' + st.ds, 'suite.ctx', 'suite.user']; }
-  function semSnap() { var o = {}; semKeys().forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
-  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap() }); }
+  function semSnap(extra) { var o = {}; semKeys().concat(extra || []).forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
+  function snap(inverse) { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap(inverse && Object.keys(JSON.parse(inverse).sem || {})) }); }
   var pushedNow = false, semNow = false;   /* in this tick: something pushed; a model write pushed (a push right after it is the same step) */
   function push() { if (semNow) return; redo.length = 0; undo.push(snap()); if (undo.length > 60) undo.shift(); if (!pushedNow) { pushedNow = true; setTimeout(function () { pushedNow = semNow = false; }, 0); } }
-  function semEdit() { if (!pushedNow) { push(); semNow = true; } }
+  function semEdit(key) {
+    if (!pushedNow) { push(); semNow = true; }
+    /* A relationship may live on the other table. Capture that store before its first
+       write in this action, and carry the same keys into the inverse snapshot. */
+    if (key && semKeys().indexOf(key) < 0 && undo.length) {
+      var i = undo.length - 1, s = JSON.parse(undo[i]);
+      if (!(key in s.sem)) { s.sem[key] = semSnap([key])[key]; undo[i] = JSON.stringify(s); }
+    }
+  }
   function restore(json) {   /* the view state, then the stored model; a change of who is signed in reloads the page with the stacks kept */
     var s = JSON.parse(json), sem = s.sem || {}, who = null; delete s.sem;
     try { who = localStorage.getItem('suite.user'); Object.keys(sem).forEach(function (k) { if (sem[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sem[k]); }); } catch (e) { }
@@ -181,7 +189,7 @@
       var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
       var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); host.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-      chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
+      chip.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); });
       dragSource(chip, { field: f.field });
       if (window.SUITE_ACTIONS && SUITE_ACTIONS.WHEN.isdialog({ field: f.field })) {   /* OC-02: one click on the funnel opens the filter dialog */
         var fb = h('button', 'chipfilt', '⏷', chip); fb.type = 'button'; fb.title = 'Filter by ' + SUITE_FIELDS.label(f) + ': one click'; fb.setAttribute('aria-label', 'Filter by ' + SUITE_FIELDS.label(f));
@@ -221,7 +229,7 @@
       var shelf = h('div', 'shelf' + (s.opt ? ' opt' : ''), null, sh); shelf.dataset.slot = s.slot; shelf.dataset.kinds = s.kinds.join('|');
       h('span', 'sname', name, shelf); SUITE_FIELDS.sockets(shelf, s.kinds);
       shelf.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf }, e.clientX, e.clientY); });
-      shelf.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
+      shelf.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
       String(last.enc[s.slot] || '').split(',').filter(function (x) { return x && x !== '-'; }).forEach(function (fname) {
         var f = S.fieldOf(st.ds, fname), pill = h('span', 'pill kind-' + f.kind, SUITE_FIELDS.label(f), shelf); pill.dataset.field = fname; var pn = SUITE_FIELDS.nub(f); if (pn) pill.appendChild(pn);
         pill.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf, data: [fname] }, e.clientX, e.clientY); }); pill.tabIndex = 0; pill.title = 'Drag off to remove, or drag to another shelf';
@@ -468,8 +476,8 @@
     if (undo.length) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
     t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
   }
-  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap()); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
-  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap()); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
+  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap(redo[redo.length - 1])); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
+  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap(undo[undo.length - 1])); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
   function downloadCsv() {
     var rows = last.rows || S.D[st.ds], cols = Object.keys(rows[0] || {}), esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n')], { type: 'text/csv' }));
@@ -482,7 +490,7 @@
     if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
-    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) SUITE_ACTIONS.point('canvas', {}); });
+    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) window.SUITE_ACTIONS && SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });
     $('#rail-toggle').onclick = function () { act('panel'); };
     $('#chooser-close').onclick = function () { chooser(false); };

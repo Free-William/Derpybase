@@ -32,8 +32,7 @@ def table(path):
 
 def isnum(v):
     try:
-        float(v)
-        return True
+        return math.isfinite(float(v))   # 'nan' and 'inf' are words, not numbers (Antigravity AG3-07d)
     except ValueError:
         return False
 

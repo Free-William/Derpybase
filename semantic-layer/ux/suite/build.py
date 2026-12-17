@@ -10,13 +10,16 @@ admits every row through kernel/derpybase_mini.py, and writes what the kernel ho
 import csv
 import glob
 import json
+import math
 import os
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'pagekit'))
 import objects_lib as L  # noqa: E402
+import pagekit  # noqa: E402
 
 ENC = {('supplied', 'approved'): None, ('inherited', 'approved'): 'ia', ('observed', 'approved'): 'oa',
        ('inferred', 'approved'): 'na', ('inferred', 'proposed'): 'np', ('supplied', 'proposed'): 'sp'}
@@ -59,6 +62,23 @@ def objects():
     return list(once.values()) + own, claimed
 
 
+# Same token boundaries as semantic.js lex. The offline build proposes edges only.
+_TOKEN = re.compile(r"""//[^\n]*|\[[^\]]*\]|"[^"]*"|'[^']*'|[A-Za-z_][A-Za-z_0-9]*|\S""")
+
+
+def formula_refs(src, dataset):
+    tokens = [m[0] for m in _TOKEN.finditer(src) if not m[0].startswith('//')]
+    if any(t in ('[', '"', "'") for t in tokens):
+        return  # unfinished field or string
+    for i, token in enumerate(tokens):
+        if token.startswith('['):
+            yield dataset, token[1:-1].strip(), False
+        elif token.upper() == 'RELATED' and i + 5 < len(tokens):
+            left, table, comma, field, right = tokens[i + 1:i + 6]
+            if (left, comma, right) == ('(', ',', ')') and table[0] in "'\"" and field[0] in "'\"":
+                yield table[1:-1], field[1:-1], True
+
+
 def derive(rows, plain):
     """What the build works out, each with its origin (spec 2): withheld datasets leave with everything inside them,
     best_for names views (families expanded: inherited), a measure without an aggregation inherits one from
@@ -87,16 +107,25 @@ def derive(rows, plain):
             name = e.split('/', 1)[1].lower()
             out.append([e, 'agg', next((a['agg'] for a in agg_rules if a['pattern'] in name), 'sum'), 'inherited'])
     O2 = L.Objects(out)
-    for e in O2.order:   # formulas mention fields by [name]: a proposal, never a fact (origin inferred)
-        if e.split(':', 1)[0] in ('calc', 'mfilter', 'set', 'rowrule'):
-            ds = O2.one(e, 'in').split(':', 1)[-1] if e.split(':', 1)[0] != 'rowrule' else O2.one(e, 'applies_to').split(':', 1)[-1]
-            text = ' '.join(O2.all(e, 'expr') + O2.all(e, 'condition') + O2.all(e, 'row_filter'))
-            seen = []
-            for name in re.findall(r'\[([^\]]+)\]', text):
-                t = L.resolver(set(O2.order))(ds, name)
-                if t in O2.by and t != e and t not in seen:
-                    seen.append(t)
-                    out.append([e, 'mentions', t, 'inferred'])
+    resolve = L.resolver(O2.by)
+    labels = {}
+    for e in O2.order:
+        kind, _, key = e.partition(':')
+        if kind in L.FIELDLIKE and kind != 'param' and O2.one(e, 'label'):
+            labels.setdefault((key.partition('/')[0], O2.one(e, 'label').lower()), e)
+    formulas = {e[5:] for e in O2.order if e.startswith('term:') and O2.one(e, 'names_fields') == 'formula'}
+    seen = set()
+    for e, attr, src, _ in O2.rows:
+        if attr not in formulas:
+            continue
+        ds = (O2.one(e, 'applies_to') or O2.one(e, 'in')).partition(':')[2]
+        for table_id, name, related in formula_refs(src, ds):
+            target = resolve(table_id, name)
+            if target not in O2.by and not related:
+                target = labels.get((table_id, name.lower()))
+            if target in O2.by and not target.startswith('param:') and target != e and (e, target) not in seen:
+                seen.add((e, target))
+                out.append([e, 'mentions', target, 'inferred'])
     demote = [r['field'] for r in plain.get('demote', [])]
     O3 = L.Objects(out)
     order = sorted(range(len(O3.order)), key=lambda i: (O3.order[i].startswith('field:') and O3.order[i].split('/', 1)[-1] in demote, i))
@@ -111,6 +140,68 @@ def chain(O, e):
     return seen
 
 
+def dataset_objects(path, did, fields, catalog):
+    """One admission unit per table. Carry its parent and the shared vocabulary into this kernel."""
+    with open(path, newline='', encoding='utf-8') as src:
+        reader = csv.DictReader(src, strict=True)
+        cols = [f['field'] for f in fields]
+        if not cols or len(set(cols)) != len(cols) or sorted(reader.fieldnames or []) != sorted(cols):
+            raise ValueError('%s: expected exactly these columns once each: %s' % (path, cols))
+        records = list(reader)
+    for i, record in enumerate(records, 1):
+        if None in record or None in record.values():
+            raise ValueError('%s record %d: wrong cell count' % (path, i))
+    parent = 'dataset:' + did
+    rows = [r for e in ('kind:kind', 'kind:term', 'kind:rel', 'kind:dataset', 'kind:record',
+                        'term:label', 'term:inverse', 'term:target', 'term:meaning', 'rel:in')
+            for r in catalog.by[e] if e == 'rel:in' or r[1] in ('label', 'meaning', 'type')]
+    rows.extend(r for r in catalog.by[parent] if r[1] == 'label')
+    attrs = {}
+    for f in fields:
+        col = f['field']
+        numeric = f['kind'] in ('measure', 'geo') or (
+            f['kind'] == 'time' and all(isnum(r[col]) for r in records))
+        attr = attrs[col] = 'cell.' + did + '.' + col
+        term = 'term:' + attr
+        rows.extend([[term, 'meaning', 'field:%s/%s (%s)' % (did, col, f['label']), 'inherited'],
+                     [term, 'type', 'decimal' if numeric else 'text', 'inherited'],
+                     [term, 'blank_meaning', 'No value supplied in the source cell', 'inferred']])
+    for i, record in enumerate(records, 1):
+        entity = 'record:%s/%d' % (did, i)
+        rows.append([entity, 'in', parent, 'observed'])
+        rows.extend([entity, attrs[k], record[k], 'supplied'] for k in cols)
+    return L.Objects(rows), attrs
+
+
+def admit_dataset(objects, attrs):
+    bad = L.gate(objects, allow_dangling=())
+    if bad:
+        raise ValueError(bad[:10])
+    conn, receipt = L.kernel_admit(objects)
+    try:
+        back = L.readback(conn, objects)
+        if any(unit['held'] for unit in receipt.values()) or len(back) != len(objects.rows):
+            raise ValueError('Dataset held or incomplete')
+        for row, got in zip(objects.rows, back):
+            if row[:3] + [row[3] or 'supplied'] != got[:4]:
+                raise ValueError('Dataset readback mismatch at %s.%s' % tuple(row[:2]))
+    finally:
+        conn.close()
+    admitted = L.Objects(back)
+
+    def cell(entity, attr):
+        value = admitted.one(entity, attr)
+        if value == '' or admitted.one('term:' + attr, 'type') != 'decimal':
+            return value
+        n = float(value)
+        if not math.isfinite(n):
+            raise ValueError('%s.%s exceeds numeric range' % (entity, attr))
+        return int(n) if n.is_integer() else n
+
+    records = [[cell(e, a) for a in attrs.values()] for e in admitted.order if e.startswith('record:')]
+    return {'cols': list(attrs), 'rows': records}, {k: v['admitted'] for k, v in receipt.items()}
+
+
 def main():
     rows0, claimed = objects()
     plain = {}
@@ -123,20 +214,45 @@ def main():
     O = L.Objects(rows)
     sp = L.spinoffs(O)
     R = {n: s.project(O) for n, s in sp.items()}
-    data = {}
+    data, admissions = {}, {}
     fields = {}
     for f in R['fields']:
         fields.setdefault(f['dataset'], []).append(f)
+    chunks_dir = os.path.join(HERE, 'data-js')
+    os.makedirs(chunks_dir, exist_ok=True)
+    holds_by = {}
+    for hr in plain.get('holds', []):
+        holds_by.setdefault(hr.get('dataset', ''), []).append(hr)
+    wrote_chunks = set()
+    lazy_bytes = 0
     for d in R['datasets']:
-        recs = table(os.path.join(HERE, 'data', os.path.basename(d['file']).replace('.csv', '') + '.csv'))
-        nums = {f['field'] for f in fields.get(d['id'], []) if f['kind'] in ('measure', 'geo')}
-        for f in fields.get(d['id'], []):   # a time field is numeric only if every value is a number (years, periods); dates stay text and sort as text
-            if f['kind'] == 'time' and all(isnum(r[f['field']]) for r in recs):
-                nums.add(f['field'])
-        cols = [f['field'] for f in fields.get(d['id'], [])]   # columnar: names once, then plain lists
-        num = lambda k, v: (int(float(v)) if float(v).is_integer() else float(v)) if k in nums and v != '' else v
-        data[d['id']] = {'cols': cols, 'rows': [[num(k, r[k]) for k in cols] for r in recs]}
-        rows.append(['dataset:' + d['id'], 'n', str(len(recs)), 'observed'])   # counted by the build
+        path = os.path.join(HERE, 'data', os.path.basename(d['file']).removesuffix('.csv') + '.csv')
+        did = d['id']
+        data[did], admissions[did] = admit_dataset(*dataset_objects(path, did, fields[did], O))
+        rows.append(['dataset:' + did, 'n', str(len(data[did]['rows'])), 'observed'])
+        cname = did + '.js'
+        ctext = ('window.SUITE_LOAD_DATA(' + pagekit.js(did, ensure_ascii=False) + ',' +
+                 pagekit.js(data[did], separators=(',', ':'), ensure_ascii=False) + ');\n')
+        cpath = os.path.join(chunks_dir, cname)
+        pagekit.write(cpath, ctext)
+        cbytes = len(ctext.encode('utf-8'))
+        lazy_bytes += cbytes
+        wrote_chunks.add(cname)
+        rows.append(['dataset:' + did, 'data_chunk', 'data-js/' + cname, 'observed'])
+        rows.append(['dataset:' + did, 'data_bytes', str(cbytes), 'observed'])
+        if holds_by.get(did):
+            hname = 'holds-' + did + '.js'
+            htext = ('window.SUITE_LOAD_HOLDS(' + pagekit.js(did, ensure_ascii=False) + ',' +
+                     pagekit.js(holds_by[did], separators=(',', ':'), ensure_ascii=False) + ');\n')
+            pagekit.write(os.path.join(chunks_dir, hname), htext)
+            lazy_bytes += len(htext.encode('utf-8'))
+            wrote_chunks.add(hname)
+            rows.append(['dataset:' + did, 'holds_chunk', 'data-js/' + hname, 'observed'])
+    for old in os.listdir(chunks_dir):
+        if old.endswith('.js') and old not in wrote_chunks:
+            os.remove(os.path.join(chunks_dir, old))
+    if 'holds' in plain:
+        plain['holds'] = []   # held-row reasons live in data-js/holds-<id>.js, loaded on demand
     O = L.Objects(L.Objects(rows).rows)
     O = L.Objects([r for e in O.order for r in O.by[e]])
     rows = O.rows
@@ -171,16 +287,15 @@ def main():
         c = ENC.get((r[3], r[4]), '%s%s' % (r[3][:2], r[4][:1]))
         enc.append(r[:3] + ([c] if c else []))
     objs = {'rows': enc, 'codes': {v: list(k) for k, v in ENC.items() if v},
-            'receipt': {'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']),
+            'receipt': {'datasets': admissions, 'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']),
                         'objects': '%d admitted, %d held' % (rec['objects']['admitted'], rec['objects']['held']),
                         'refused': 0, 'gate': bad, 'readback': 'equal', 'rows': len(rows), 'objects_n': len(O.order)}}
-    out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
-    out += 'window.SUITE_ROWS=' + json.dumps(plain, separators=(',', ':'), ensure_ascii=False) + ';\n'
-    out += 'window.SUITE_OBJECTS=' + json.dumps(objs, separators=(',', ':'), ensure_ascii=False) + ';\n'
-    out += 'window.SUITE_DATA=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n'
-    with open(os.path.join(HERE, 'rows.js'), 'w', encoding='utf-8') as f:
-        f.write(out.replace('</', '<\\/'))
-    print('rows.js', len(out), 'bytes;', len(rows), 'object rows,', len(O.order), 'objects; kernel:', objs['receipt']['objects'])
+    out = 'window.FEEL_ROWS=' + pagekit.js(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_ROWS=' + pagekit.js(plain, separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_OBJECTS=' + pagekit.js(objs, separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_DATA={};\n'
+    pagekit.write(os.path.join(HERE, 'rows.js'), out)
+    print('rows.js', len(out), 'bytes (lazy:', len(wrote_chunks), 'chunks,', lazy_bytes, 'bytes);', len(rows), 'object rows,', len(O.order), 'objects; kernel:', objs['receipt']['objects'])
 
 
 def derpish(rows, data):

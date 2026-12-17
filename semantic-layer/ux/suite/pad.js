@@ -266,6 +266,7 @@
         var rg = ring();
         if (rg) { var b = rg.contains(document.activeElement) && document.activeElement.classList.contains('citem') ? document.activeElement : (under() && under().closest('.citem')); runWedge(b); S.swallowUp = true; return; }
         if (S.carry) { drop(); S.swallowUp = true; return; }
+        if (S.glide) { var g = S.glide; S.glide = null; setPointer(g.x1, g.y1); }
         var el = under(); if (!el) return;
         var dr = el.closest(tune('draggable'));
         if (ptr) ptr.classList.add('press');
@@ -399,7 +400,10 @@
     light(p, t);
   }
   function start() { if (!S.raf) { S.on = true; S.lastT = 0; using(true); show(); paintHints(); S.raf = requestAnimationFrame(tick); } }
-  function stop() { if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; S.prev = {}; S.held = {}; if (S.carry) putBack(); if (S.on && !readPad()) { S.on = false; using(false); hide(); } }
+  function stop() { if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
+    // Unplugging ends a held voice input without a final button-up frame.
+    BUTTONS.forEach(function (b) { if (b.act === 'voice' && S.prev[b.name]) run(b.act, false, b); });
+    S.prev = {}; S.held = {}; if (S.carry) putBack(); if (S.on && !readPad()) { S.on = false; using(false); hide(); } }
   addEventListener('gamepadconnected', function () { start(); say('Controller connected: the left stick moves the pointer, X opens the ring'); });
   addEventListener('gamepaddisconnected', function () { setTimeout(function () { if (!readPad()) stop(); }, 0); });
   if (readPad()) setTimeout(start, 0);   /* a controller already awake when the page loads */

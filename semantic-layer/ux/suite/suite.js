@@ -3,7 +3,109 @@
 (function () {
   'use strict';
   var R = window.SUITE_ROWS, D = {};
-  Object.keys(window.SUITE_DATA).forEach(function (k) { var t = window.SUITE_DATA[k]; D[k] = t.rows.map(function (r) { var o = {}; t.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }); });
+  window.SUITE_DATA = window.SUITE_DATA || {};
+  function hydrate(k, t) {
+    if (window.SUITE_SECURITY && SUITE_SECURITY.apply) SUITE_SECURITY.apply(k, t);
+    window.SUITE_DATA[k] = t;
+    D[k] = t.rows.map(function (r) { var o = {}; t.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; });
+    return D[k];
+  }
+  Object.keys(window.SUITE_DATA).forEach(function (k) { hydrate(k, window.SUITE_DATA[k]); });
+
+  /* ---- lazy data & holds loader: paths come from each dataset object's observed data_chunk / holds_chunk rows ---- */
+  var pending = {}, resolvers = {}, pendingHolds = {}, holdsResolvers = {}, holdsLoaded = {};
+  function objAttr(id, attr) { var O = window.SUITE_OBJ; return O && O.X ? O.X.one('dataset:' + id, attr) : ''; }
+  function chunkOf(id) { return objAttr(id, 'data_chunk'); }
+  function holdsChunkOf(id) { return objAttr(id, 'holds_chunk'); }
+  function chunkBytesOf(id) { return +objAttr(id, 'data_bytes') || 0; }
+  function isLoaded(id) { return !id || !!D[id] || !chunkOf(id); }
+  function relatedOf(id) {
+    var out = [], seen = {};
+    function add(x) { if (!x || seen[x]) return; if (byId('datasets', x) || D[x]) { seen[x] = 1; out.push(x); } }
+    add(id);
+    (R.sources || []).forEach(function (s) {
+      var ts = String(s.tables || '').split('|').filter(Boolean);
+      if (ts.indexOf(id) >= 0) ts.forEach(add);
+    });
+    (R.relations || []).forEach(function (rel) {
+      if (rel.left === id) add(rel.right);
+      else if (rel.right === id) add(rel.left);
+    });
+    try {
+      var custom = JSON.parse(localStorage.getItem('suite.custom.' + id) || 'null');
+      var crels = custom && custom.sem && custom.sem.relations;
+      if (Array.isArray(crels)) crels.forEach(function (r) {
+        if (Array.isArray(r) && (r[1] === 'left' || r[1] === 'right') && typeof r[2] === 'string' && r[2].indexOf('dataset:') === 0) add(r[2].slice(8));
+        else if (r && typeof r === 'object') { if (r.left === id) add(r.right); if (r.right === id) add(r.left); }
+      });
+    } catch (e) { }
+    return out;
+  }
+  function expandIds(ids, only) {
+    var list = Array.isArray(ids) ? ids : [ids], out = [], seen = {};
+    list.forEach(function (id) {
+      if (!id) return;
+      (only ? [id] : relatedOf(id)).forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
+    });
+    return out;
+  }
+  function ready(ids, only) { return expandIds(ids, only).every(isLoaded); }
+  function loadScript(src, onError) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = function () { if (s.parentNode) s.parentNode.removeChild(s); };
+    s.onerror = function () { if (s.parentNode) s.parentNode.removeChild(s); onError(new Error('failed to load ' + src)); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  window.SUITE_LOAD_DATA = function (id, table) {
+    var rows = hydrate(id, table);
+    var res = resolvers[id]; delete resolvers[id]; delete pending[id];
+    if (res) res.resolve(rows);
+  };
+  window.SUITE_LOAD_HOLDS = function (id, list) {
+    R.holds = (R.holds || []).filter(function (x) { return x.dataset !== id; }).concat(list || []);
+    holdsLoaded[id] = true;
+    var res = holdsResolvers[id]; delete holdsResolvers[id]; delete pendingHolds[id];
+    if (res) res.resolve(list || []);
+  };
+  function loadOne(id) {
+    if (isLoaded(id)) return Promise.resolve(D[id] || []);
+    if (pending[id]) return pending[id];
+    var src = chunkOf(id);
+    if (!src) return Promise.resolve(D[id] || []);
+    pending[id] = new Promise(function (resolve, reject) {
+      resolvers[id] = { resolve: resolve, reject: reject };
+      loadScript(src, function (err) { delete resolvers[id]; delete pending[id]; reject(err); });
+    });
+    return pending[id];
+  }
+  function load(ids, opts) {
+    var list = expandIds(ids, opts && opts.only);
+    if (list.every(isLoaded)) return Promise.resolve(list);
+    return Promise.all(list.map(loadOne)).then(function () { return list; });
+  }
+  function prefetch(id) { if (id && !ready(id)) load(id).catch(function () { }); }
+  function loadAll() { return Promise.all(R.datasets.map(function (d) { return loadOne(d.id); })); }
+  function loadHolds(id) {
+    if (!id || holdsLoaded[id]) return Promise.resolve((R.holds || []).filter(function (x) { return x.dataset === id; }));
+    var src = holdsChunkOf(id);
+    if (!src) { holdsLoaded[id] = true; return Promise.resolve((R.holds || []).filter(function (x) { return x.dataset === id; })); }
+    if (pendingHolds[id]) return pendingHolds[id];
+    pendingHolds[id] = new Promise(function (resolve, reject) {
+      holdsResolvers[id] = { resolve: resolve, reject: reject };
+      loadScript(src, function (err) { delete holdsResolvers[id]; delete pendingHolds[id]; reject(err); });
+    });
+    return pendingHolds[id];
+  }
+  function loaded() { return R.datasets.filter(function (d) { return !!D[d.id] && !!chunkOf(d.id); }).map(function (d) { return d.id; }); }
+  function lazyStats() {
+    var ship = R.datasets.filter(function (d) { return !!chunkOf(d.id); });
+    var on = ship.filter(function (d) { return !!D[d.id]; });
+    return { loaded: on.map(function (d) { return d.id; }), total: ship.length,
+      loadedBytes: on.reduce(function (s, d) { return s + chunkBytesOf(d.id); }, 0),
+      totalBytes: ship.reduce(function (s, d) { return s + chunkBytesOf(d.id); }, 0),
+      holdsLoaded: Object.keys(holdsLoaded).filter(function (k) { return !!holdsChunkOf(k); }) };
+  }
   var NS = 'http://www.w3.org/2000/svg';
   var hooks = { aggs: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
   var byId = function (t, id) { return R[t].filter(function (r) { return r.id === id; })[0]; };
@@ -82,7 +184,7 @@
     });
     /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
        total, and the line and the table leave it out, as Tableau skips a null */
-    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = !x && fn === 'mean' && !o.n; return o; });
+    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -205,9 +307,11 @@
   }
   draw.line = function (g, c) {
     var s = series(c, true), all = [].concat.apply([], s.pts).map(function (p) { return p.v; });
+    if (!all.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, s.m)); return; }
     var x = tscale(s.ts, [c.L, c.W - c.Rm]), y = scale(rng(c, ext(all, c.fx(s.m).agg === 'sum' && !c.calc)), [c.H - c.B, c.T]);
     axes(g, c, x, y, lab(c.ds, s.t), ylab(c, s.m), tticks(s.ts), y.ticks(5)); var ends = [];
     s.pts.forEach(function (ps, j) {
+      if (!ps.length) return;
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.6 : 2.6, class: 'draw', 'stroke-linejoin': 'round' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m, cat: s.col ? s.cats[j] : undefined,
@@ -229,12 +333,15 @@
   };
   draw.small = function (g, c) {
     var s = series(c, true), n = s.cats.length, cols = Math.ceil(Math.sqrt(n * (c.W / c.H))), rowsN = Math.ceil(n / cols);
-    var cw = (c.W - c.L / 2) / cols, ch = (c.H - c.T) / rowsN, all = [].concat.apply([], s.pts).map(function (p) { return p.v; }), yd = ext(all, false);
+    var cw = (c.W - c.L / 2) / cols, ch = (c.H - c.T) / rowsN, all = [].concat.apply([], s.pts).map(function (p) { return p.v; });
+    if (!all.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, s.m)); return; }
+    var yd = ext(all, false);
     s.pts.forEach(function (ps, j) {
       var ox = c.L / 2 + (j % cols) * cw, oy = c.T + Math.floor(j / cols) * ch;
       var x = tscale(s.ts, [ox + 8, ox + cw - 10]), y = scale(yd, [oy + ch - 18, oy + 16]);
       el('rect', { x: ox + 2, y: oy + 2, width: cw - 6, height: ch - 6, class: 'cell' }, g);
       if (!c.mini) el('text', { x: ox + 10, y: oy + 14, class: 'endl', fill: c.cat[j % c.cat.length] }, g, s.cats[j]);
+      if (!ps.length) return;
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.2 : 2.2, class: 'draw' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m, cat: s.cats[j], pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v, k: p.key[0] }; }) });
@@ -299,13 +406,15 @@
   draw.scatter = function (g, c) { dots(g, c, false); };
   draw.bubble = function (g, c) { dots(g, c, true); };
   draw.strip = function (g, c) {
-    var e = c.enc, groups = uniq(c.rows.map(function (r) { return r[e.y]; })), x = scale(ext(c.rows.map(function (r) { return r[e.x]; })), [c.L + 60, c.W - c.Rm], c.fx(e.x).scale);
+    var e = c.enc, rows = c.rows.filter(function (r) { return typeof r[e.x] === 'number'; });
+    if (!rows.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, e.x)); return; }
+    var groups = uniq(rows.map(function (r) { return r[e.y]; })), x = scale(ext(rows.map(function (r) { return r[e.x]; })), [c.L + 60, c.W - c.Rm], c.fx(e.x).scale);
     var bh = (c.H - c.T - c.B) / groups.length;
     axes(g, c, x, scale([0, 1], [0, 0]), lab(c.ds, e.x), '', x.ticks(6), []);
     groups.forEach(function (gr, j) {
       var cy = c.T + bh * (j + .5);
       if (!c.mini && (bh >= (c.big ? 21 : 13) || j % Math.ceil((c.big ? 21 : 13) / bh) === 0)) el('text', { x: c.L + 52, y: cy + 4, 'text-anchor': 'end', class: 'ax' }, g, gr);   /* r6: with more groups than lines of text, every few are named */
-      var inG = c.rows.filter(function (r) { return r[e.y] === gr; }), every = Math.ceil(inG.length / (c.mini ? 200 : 1500));
+      var inG = rows.filter(function (r) { return r[e.y] === gr; }), every = Math.ceil(inG.length / (c.mini ? 200 : 1500));
       inG.filter(function (_, i) { return i % every === 0; }).forEach(function (r, i) {
         var jit = ((i * 2654435761) % 1000 / 1000 - .5) * bh * .6;
         mark(el('circle', { cx: x(r[e.x]), cy: cy + jit, r: c.mini ? 1.3 : 3.6, fill: c.cat[j % c.cat.length], 'fill-opacity': .7, class: 'pop' }, g), c,
@@ -319,8 +428,8 @@
     for (var it = 0; it < 10 && changed; it++) { changed = false; links.forEach(function (l) { if (col[l.key[1]] <= col[l.key[0]]) { col[l.key[1]] = col[l.key[0]] + 1; changed = true; } }); }
     var nodes = Object.keys(col), ncol = Math.max.apply(null, nodes.map(function (n) { return col[n]; })) + 1;
     var size = {}; nodes.forEach(function (n) { var i = 0, o = 0; links.forEach(function (l) { if (l.key[1] === n) i += l.v; if (l.key[0] === n) o += l.v; }); size[n] = Math.max(i, o); });
-    var colTot = []; nodes.forEach(function (n) { colTot[col[n]] = (colTot[col[n]] || 0) + size[n]; });
-    var maxN = Math.max.apply(null, colTot.map(function (t, i) { return nodes.filter(function (n) { return col[n] === i; }).length; })), H = c.H - c.T - c.B, pad = Math.min(c.mini ? 2 : 8, H * .3 / Math.max(1, maxN - 1)), k =   /* r6: a column of hundreds of nodes shrinks its gaps instead of running off the picture */ Math.min.apply(null, colTot.map(function (t, i) { var cnt = nodes.filter(function (n) { return col[n] === i; }).length; return (H - pad * (cnt - 1)) / t; }));
+    var colTot = []; for (var ci = 0; ci < ncol; ci++) colTot[ci] = 0; nodes.forEach(function (n) { colTot[col[n]] += size[n]; });   /* every column counted, even one a loop between from and to left empty (AG-06: holes made NaN) */
+    var maxN = Math.max.apply(null, colTot.map(function (t, i) { return nodes.filter(function (n) { return col[n] === i; }).length; })), H = c.H - c.T - c.B, pad = Math.min(c.mini ? 2 : 8, H * .3 / Math.max(1, maxN - 1)), k =   /* r6: a column of hundreds of nodes shrinks its gaps instead of running off the picture */ Math.min.apply(null, colTot.map(function (t, i) { var cnt = nodes.filter(function (n) { return col[n] === i; }).length; return t > 0 ? (H - pad * (Math.max(1, cnt) - 1)) / t : Infinity; }).concat([H]));
     var nw = c.mini ? 4 : 12, L = c.mini ? 4 : c.L + 30, xs = function (i) { return L + i * (c.W - L - c.Rm - (c.mini ? 4 : 90) - nw) / Math.max(1, ncol - 1); };
     var pos = {}, cy = []; nodes.sort(function (a, b) { return size[b] - size[a]; }).forEach(function (n) { var i = col[n]; cy[i] = cy[i] || c.T; pos[n] = { x: xs(i), y: cy[i], h: size[n] * k, oi: 0, oo: 0 }; cy[i] += size[n] * k + pad; });
     links.sort(function (a, b) { return pos[a.key[1]].y - pos[b.key[1]].y; }).forEach(function (l, j) {
@@ -410,9 +519,9 @@
     if (foot) el('text', { x: c.L + 12, y: c.T + avail - lh * .3, class: 'axl tmore' }, g, '+' + more.toLocaleString() + ' more not shown (' + rows.length + ' of ' + all.length.toLocaleString() + ')');
   };
   draw.table = function (g, c) {
-    var e = c.enc, a = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).sort(function (p, q) { return q.v - p.v; }).slice(0, c.mini ? 8 : 24);
+    var e = c.enc, a = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).filter(function (q) { return !q.empty; }).sort(function (p, q) { return q.v - p.v; }).slice(0, c.mini ? 8 : 24);
     if (c.calc) c.calc.run(a);
-    var rh = (c.H - c.T - c.B) / Math.max(a.length, 1), mx = Math.max.apply(null, a.map(function (q) { return q.v; }));
+    var rh = (c.H - c.T - c.B) / Math.max(a.length, 1), mx = Math.max.apply(null, a.map(function (q) { return Math.abs(q.v); })) || 1;
     if (!c.mini) { el('text', { x: c.L, y: c.T - 8, class: 'axl' }, g, lab(c.ds, e.x)); el('text', { x: c.W - c.Rm, y: c.T - 8, 'text-anchor': 'end', class: 'axl' }, g, ylab(c, e.y)); }
     a.forEach(function (q, i) {
       var y = c.T + i * rh;
@@ -447,12 +556,13 @@
     if (!t) return null;
     for (var k in enc) if (enc[k] === t.field) return null;
     if (vizId === 'tree' || vizId === 'treemap' || vizId === 'sunburst') return null;
-    if (typeof (D[ds][0] || {})[t.field] !== 'number') return null;   /* dates: show them all, no scrubber */
+    if (!D[ds] || typeof (D[ds][0] || {})[t.field] !== 'number') return null;   /* dates: show them all, no scrubber */
     return t.field;
   }
 
   /* R7-06: the rows a view shows before it groups them (its one-value filters and its year): filters.js ranks Top N inside them */
   function scopeOf(ds, vizId, enc, filters, year) {
+    if (!D[ds]) return null;
     var e = fit(ds, vizId, enc) || fit(ds, 'table') || {}, tf = needsYear(ds, vizId, e), yr = null;
     if (tf) { var ts = times(D[ds], tf); yr = year != null && ts.indexOf(year) >= 0 ? year : ts[ts.length - 1]; }
     var fs = filters || []; if (!fs.length && !tf) return null;
@@ -464,7 +574,9 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = opts.W || svg.clientWidth || 800, H = opts.H || svg.clientHeight || 500;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var all = D[ds], rows = all, tf = needsYear(ds, vizId, enc), yr = null;
+    var all = D[ds];
+    if (!all) { var lg = el('g', { class: 'plot v-loading' }, svg); el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, lg, opts.mini ? '…' : 'Loading ' + ((byId('datasets', ds) || {}).title || ds) + '…'); return { enc: enc || {}, year: null, timeField: null, rows: [], loading: true }; }
+    var rows = all, tf = needsYear(ds, vizId, enc), yr = null;
     (opts.filters || []).forEach(function (f) { rows = rows.filter(function (r) { return r[f[0]] === f[1]; }); });
     if (tf) { var ts = times(all, tf); yr = opts.year != null && ts.indexOf(opts.year) >= 0 ? opts.year : ts[ts.length - 1]; rows = rows.filter(function (r) { return r[tf] === yr; }); }
     var mini = !!opts.mini, look = opts.look || 'desk';
@@ -491,5 +603,5 @@
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
   /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
   var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf, load: load, loadAll: loadAll, loadHolds: loadHolds, prefetch: prefetch, isLoaded: isLoaded, ready: ready, relatedOf: relatedOf, loaded: loaded, lazyStats: lazyStats };
 })();

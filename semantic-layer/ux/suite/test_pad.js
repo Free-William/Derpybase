@@ -129,7 +129,7 @@ module.exports = async function (p0, ok, go0, settle0, errs0) {
   ok(fc.inC && fc.near && !ds.open && (!fc.ds || ds.ds === fc.ds), 'PAD-19 inside the chooser the D-pad steps between its cards (the pointer glides to each) and A picks one (' + ds.ds + ')');
 
   // ---- 8. LB and LT go to the voice module, and do nothing else
-  await p.evaluate(() => { window.VOICE = { calls: [], padButton(n, d) { this.calls.push(n + (d ? '+' : '-')); } }; });
+  await p.evaluate(() => { SUITE_PAD.moveTo(innerWidth * 0.35, 70); window.VOICE = { calls: [], padButton(n, d) { this.calls.push(n + (d ? '+' : '-')); } }; });   /* off any mark: the voice hint is a default-context hint */
   const before = await p.evaluate(() => JSON.stringify([SUITE_APP.st.mode, SUITE_APP.st.tab, SUITE_APP.st.enc, !!document.querySelector('.ctx')]));
   await tap(p, LB); await tap(p, LT); await W(p, 200);
   const vc = await p.evaluate(() => ({ calls: VOICE.calls.join(' '), lit: document.querySelector('#padpad [data-i="4"]') !== null, hint: [...document.querySelectorAll('#padhints .ph')].some(h => h.dataset.b === 'LB') }));

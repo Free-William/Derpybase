@@ -39,6 +39,8 @@
     try { t.run(); } catch (e) { return { ok: false, say: t.label + ' did not run: ' + e.message }; }
     return { ok: true, kind: t.kind, label: t.said || t.label, say: SAY[t.kind] + (t.said || t.label) + '.' };
   }
+  // folded at the start in the suite (the kit opens its drawer while in use, and folds it again when quiet)
+  setTimeout(function () { try { if (VOICE.look() !== 'nova') VOICE.setLook('nova'); VOICE.openDrawer(false); if (window.SUITE_PAD || document.querySelector('script[src$="pad.js"]')) VOICE.padButton('host', false); /* pad.js owns the controller and hands LB/LT over */ } catch (e) { } }, 0);
   addEventListener('derpy-voice-say', function (e) { e.preventDefault(); var d = e.detail || {}; var r = hear(d.text); setTimeout(function () { VOICE.answer(r.say, d.to); }, 250); });
   window.SUITE_VOICE = { hear: hear, best: best, things: things };
 })();

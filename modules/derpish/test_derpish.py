@@ -807,13 +807,78 @@ def t24_big_one_says_go_learn():
        "when the small one's own Derpish fits, the big one says so and lets it go")
 
 
+def t25_electronic_music_pack():
+    """Will (2026-12-16): the music pack opens when an agent realizes a task touches something outside basic Derpish,
+    and then the whole music kit comes in, screen pieces such as a piano keyboard included."""
+    P = lang.Language(packs=["electronic-music"])
+    E = "music/electronic"
+    loft = os.path.join(REPO, "modules", "groovy", "loft")
+    kicks = collections.defaultdict(list)
+    for r in csv.DictReader(open(os.path.join(loft, "rows", "notes.csv"))):
+        if r["channel"] == "kick":
+            kicks[r["pattern"]].append(int(r["step"]))
+    said = {p: lang.run(P, "four on the floor", E, {"hits": h}) for p, h in kicks.items()}
+    ok(said.get("drop") is True and said.get("outro") is False,
+       "the pack hears four on the floor in Groovy's own song: the drop has it, the outro (kick on 1 and 3) doesn't (%s)" % said)
+    L0, added0, ux0 = lang.pull_in(T, "Where should my file cat-on-keyboard.png go?")
+    ok(added0 == [] and ux0 == [], "a plain ask stays in basic Derpish: no pack is pulled in")
+    L, added, ux = lang.pull_in(T, "Can you put four on the floor on the kick for the drop?")
+    ok(added == ["electronic-music"] and L.program("four on the floor", E),
+       "an ask that touches music outside basic Derpish pulls in the electronic music pack, and only then")
+    panels = {r["panel"] for r in csv.DictReader(open(os.path.join(loft, "rows", "panels.csv")))}
+    page = open(os.path.join(loft, "loft.html"), encoding="utf-8").read()
+    real = [u for u in ux if u["where"].split("#")[1].split()[0] in panels and (".in-keys" not in u["where"] or "in-keys" in page)]
+    ok({u["collection"] for u in ux} >= {"piano keyboard", "step grid", "mixer"} and len(real) == len(ux),
+       "the whole kit comes in with it: the pack's screen pieces, and each names a real Groovy panel (the piano keyboard is the instrument panel's keys)")
+    ok(lang.pull_in(L, "four on the floor again")[1] == [], "once the kit is in, the same words don't pull it in twice")
+    import shutil
+    import json
+    import subprocess
+    if shutil.which("node"):
+        js = os.path.join(HERE, "views", "derpish-learn.js")
+        out = subprocess.run(["node", "-e", "const D=require(%r);const u=D.understand('put four on the floor on the kick');"
+                              "const p=D.understand('where should cat.png go');console.log(JSON.stringify([u.packs,p.packs,D.learn(u.packs[0]).kits.map(k=>k.id)]))" % js],
+                             capture_output=True, text=True).stdout
+        ok(json.loads(out or "null") == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
+           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits (%s)" % out.strip())
+
+
+def t26_personal_derpy_grows():
+    """Will (2026-12-16): Personal Derpy has a way to grow both the language and the toolkit when its person names a gap."""
+    import shutil
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        gaps = os.path.join(d, "gaps.csv")
+        lang.note_gap("sam", "word", "hook", "personal/sam", "The catchy part of a song that comes back again.", "2026-12-16T23:58:00Z", gaps)
+        lang.note_gap("sam", "tool", "drum pads", "personal/sam", "Big squares to tap the drums in by hand.", "2026-12-16T23:59:00Z", gaps)
+        lang.note_gap("sam", "word", "zorp", "personal/sam", "not approved", "2026-12-17T00:00:00Z", gaps)
+        name = "zz-personal-sam-test"
+        pack = os.path.join(lang.PACKS, name)
+        try:
+            os.makedirs(pack)
+            with open(os.path.join(pack, "pack.csv"), "w") as f:
+                f.write("key,value\nname,sam's own\nversion,1\nscope,personal/sam\nneeds,\nsays,What Sam has taught their Derpy.\n")
+            with open(os.path.join(pack, "scopes.csv"), "w") as f:
+                f.write("scope,uses,says,source\npersonal/sam,,The words one person gave it.,the person\n")
+            wrote = lang.grow_personal(pack, gaps, approved=[("word", "hook"), ("tool", "drum pads")])
+            P = lang.Language(packs=[name])
+            bad = [c for c, g, _ in lang.check(P) if not g]
+            ux = lang.pack_ux(name)
+        finally:
+            shutil.rmtree(pack, ignore_errors=True)
+    ok(len(wrote) == 2 and ("personal/sam", "hook") in P.terms and ("personal/sam", "zorp") not in P.terms,
+       "the gaps the person approved go into their own pack, a word to its terms and a tool to its toolkit; the rest wait")
+    ok(not bad and [u["collection"] for u in ux] == ["drum pads"], "the grown pack passes every check before it is used, and carries the new tool (%s)" % bad)
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
-              t23_find_packs_and_grow, t24_big_one_says_go_learn):
+              t23_find_packs_and_grow, t24_big_one_says_go_learn,
+              t25_electronic_music_pack, t26_personal_derpy_grows):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

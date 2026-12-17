@@ -4,7 +4,7 @@ name: derpish
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", ".github/workflows/derpish.yml"]
+    paths: ["modules/derpish/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", "modules/groovy/loft/receipt/talk/**", "modules/tabletop/rows/**", "modules/door/rows/**", "modules/groovy/loft/rows/**", "modules/groovy/loft/loft.html", ".github/workflows/derpish.yml"]
   push:
     branches: [master]
     paths: ["modules/derpish/**"]

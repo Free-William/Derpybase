@@ -1,5 +1,8 @@
 word,pack,version,scope,what
 action roll,tabletop,1,games/tabletop/rules,verb
+beat,electronic-music,1,music/electronic,term
+beat steps,electronic-music,1,music/electronic,setting
+beats in a bar,electronic-music,1,music/electronic,setting
 best face,tabletop,1,games/tabletop/rules,setting
 box,food-safety,1,business/food pantry/food safety,term
 business/food pantry/food safety,food-safety,1,business/food pantry/food safety,area
@@ -11,10 +14,14 @@ critical,tabletop,1,games/tabletop/rules,term
 days needed,food-safety,1,business/food pantry/food safety,setting
 dice,tabletop,1,games/tabletop,term
 die,tabletop,1,games/tabletop,term
+drop,electronic-music,1,music/electronic,term
+floor,electronic-music,1,music/electronic,term
+four on the floor,electronic-music,1,music/electronic,verb
 fresh,food-safety,1,business/food pantry/food safety,term
 games/tabletop,tabletop,1,games/tabletop,area
 games/tabletop/in character,tabletop,1,games/tabletop/in character,area
 games/tabletop/rules,tabletop,1,games/tabletop/rules,area
+hits,electronic-music,1,music/electronic,term
 how many are like it,studio-suite,1,studio/suite/answers,verb
 is a six,tabletop,1,games/tabletop/rules,verb
 is middling,tabletop,1,games/tabletop/rules,verb
@@ -22,12 +29,15 @@ is not the picked one,studio-suite,1,studio/suite,verb
 is scored,tabletop,1,games/tabletop/in character,verb
 is the picked one,studio-suite,1,studio/suite,verb
 keep only,studio-suite,1,studio/suite/answers,verb
+kick,electronic-music,1,music/electronic,term
 leave out,studio-suite,1,studio/suite/answers,verb
 level,studio-suite,1,studio/suite,term
 look one level down,studio-suite,1,studio/suite/answers,verb
 middling faces,tabletop,1,games/tabletop/rules,setting
+music/electronic,electronic-music,1,music/electronic,area
 next field,studio-suite,1,studio/suite,setting
 next level of,studio-suite,1,studio/suite,verb
+on the beat,electronic-music,1,music/electronic,verb
 picked,studio-suite,1,studio/suite,term
 picked field,studio-suite,1,studio/suite,setting
 picked value,studio-suite,1,studio/suite,setting

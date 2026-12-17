@@ -604,14 +604,80 @@ def advise(T, program, scope, holds):
     return out
 
 
-def say_advice(T, advice, program, voice="little"):
+def pack_ux(name):
+    """The screen pieces a pack brings with it (packs/<name>/ux.csv: collection, piece, where, why): loading the
+    electronic music pack also brings the piano keyboard, the step grid and the mixer (Will, 2026-12-16)."""
+    return _csv("ux.csv", os.path.join(PACKS, name))
+
+
+def pull_in(T, text):
+    """Will (2026-12-16): a pack isn't loaded up front. It comes in when an agent realizes what it was asked touches
+    something outside basic Derpish, and then the whole kit comes with it: the pack's words, verbs and settings, and
+    the screen pieces it names (ux.csv), such as the piano keyboard for music. Returns (Language, packs, ux rows)."""
+    L, added = with_packs_for(T, words_in(text))
+    return L, added, [dict(u, pack=p) for p in added for u in pack_ux(p)]
+
+
+GAPS = os.path.join(ROWS, "gaps.csv")
+
+
+def note_gap(who, kind, what, area, means, at, path=GAPS):
+    """A person names a gap (Will, 2026-12-16: Personal Derpy grows both the language and the toolkit when its person
+    finds one). kind is 'word' (a word or a sense they use) or 'tool' (a screen piece they miss). Append-only."""
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(["at", "who", "kind", "what", "area", "means", "status"])
+        w.writerow([at, who, kind, what, area, means, "proposed"])
+
+
+def grow_personal(pack_dir, gaps_path=GAPS, approved=()):
+    """Write the person's approved gaps into their own pack (a folder like any pack, at personal/<who>): words go to
+    terms.csv, tools to ux.csv. Nothing goes in until the person approves it, and the pack must then pass every check
+    before it is loaded. Returns the rows written."""
+    rows = [r for r in _csv(os.path.basename(gaps_path), os.path.dirname(gaps_path)) if (r["kind"], r["what"]) in set(approved)]
+    wrote = []
+    for name, cols, kind, make in (("terms.csv", ["scope", "term", "means", "source"], "word",
+                                     lambda r: [r["area"], r["what"], r["means"], "named by %s %s" % (r["who"], r["at"])]),
+                                    ("ux.csv", ["collection", "piece", "where", "why"], "tool",
+                                     lambda r: [r["what"], r["what"], "asked for", r["means"]])):
+        mine = [make(r) for r in rows if r["kind"] == kind]
+        if not mine:
+            continue
+        path = os.path.join(pack_dir, name)
+        new = not os.path.exists(path)
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            if new:
+                w.writerow(cols)
+            w.writerows(mine)
+        wrote += mine
+    if rows:   # the person's own words join the pack's lexicon, so the checks can read what they said
+        core = {r["word"].lower() for r in _csv("lexicon.csv", ROWS)}
+        have = {r["word"].lower() for r in _csv("lexicon.csv", pack_dir)}
+        said = sorted({w for r in rows for w in re.findall(r"[a-z][a-z'-]*", " ".join((r["area"], r["what"], r["means"])).lower())} - core - have)
+        if said:
+            path = os.path.join(pack_dir, "lexicon.csv")
+            new = not os.path.exists(path)
+            with open(path, "a", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                if new:
+                    w.writerow(["word", "why"])
+                w.writerows([[x, "said by the person"] for x in said])
+    return wrote
+
+
+def say_advice(T, advice, program, voice="little", voice_rows=None):
     """The big agent tells the small one, in the small one's voice, what to go and learn."""
+    get = (lambda m: next(r["says"] for r in voice_rows if r["voice"] == voice and r["word"] == m)) if voice_rows else (lambda m: mark(T, voice, m))
     if not advice:
-        return [mark(T, voice, "@ready").replace("{task}", program)]
+        return [get("@ready").replace("{task}", program)]
     lines = []
     for kind, what, detail in advice:
         m = {"load": "@go load", "update": "@go update", "learn": "@go learn"}[kind]
-        lines.append(mark(T, voice, m).replace("{p}", what).replace("{w}", what).replace("{v}", detail.split(" -> ")[-1]).replace("{task}", program))
+        shown = pack_info(what).get("name", what) if kind in ("load", "update") and os.path.isdir(os.path.join(PACKS, what)) else what
+        lines.append(get(m).replace("{p}", shown).replace("{w}", what).replace("{v}", detail.split(" -> ")[-1]).replace("{task}", program))
     return lines
 
 
@@ -1141,9 +1207,53 @@ def build(T, out=os.path.join(HERE, "views")):
         for word, hits in sorted(pack_index().items()):
             for h in sorted(hits):
                 w.writerow([word] + list(h))
+    write_learn_js(T, os.path.join(out, "derpish-learn.js"))
     if out == os.path.join(HERE, "views"):
         import slices
         slices.build(T, os.path.join(out, "slices"))
+
+
+def _slug(x):
+    return re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
+
+
+def write_learn_js(T, path):
+    """A small browser file, generated from the rows: window.DERPISH.understand(text) says which words of an ask are
+    basic Derpish, which are not, and which packs cover those; window.DERPISH.learn(pack) gives that pack's rows and
+    the kits (screen pieces) it brings, as kit:<name>. The Groovy studio calls these (thread: Studio suite)."""
+    known = sorted({w.lower() for w in T.lexicon} | set(T.words) | {t for (_s, t) in T.terms} | {n for (n, _s) in T.programs})
+    packs = {}
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if not os.path.isdir(d) or name.startswith(("_", "zz")):
+            continue
+        rows = [{"table": t[:-4], "row": r} for t in ("terms.csv", "programs.csv", "steps.csv", "context.csv", "scopes.csv")
+                for r in _csv(t, d)]
+        kits = [dict(u, id="kit:" + _slug(u["collection"])) for u in pack_ux(name)]
+        packs[name] = {"info": pack_info(name), "rows": rows, "kits": kits}
+    shelf = {w: sorted({h[0] for h in hits}) for w, hits in pack_index().items()}
+    js = r"""// Generated by modules/derpish/derpish.py build from the rows. Change the rows, not this file.
+(function (root) {
+  var KNOWN = new Set(%s), SHELF = %s, PACKS = %s;
+  function has(text, w) { return new RegExp("(^|[^\\w])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w])", "i").test(text); }
+  function understand(text, holding) {
+    holding = holding || [];
+    var low = String(text).toLowerCase(), words = low.match(/[a-z][a-z'-]*/g) || [];
+    var hits = Object.keys(SHELF).filter(function (w) { return !KNOWN.has(w) && has(low, w.toLowerCase()); })
+      .sort(function (a, b) { return b.length - a.length; });
+    var packs = [];
+    hits.forEach(function (w) { SHELF[w].forEach(function (p) { if (packs.indexOf(p) < 0 && holding.indexOf(p) < 0) packs.push(p); }); });
+    return { known: words.filter(function (w) { return KNOWN.has(w); }),
+             unknown: hits.concat(words.filter(function (w) { return !KNOWN.has(w) && !hits.some(function (h) { return h.indexOf(w) >= 0; }); })),
+             packs: packs };
+  }
+  function learn(pack) { var p = PACKS[pack]; return p ? { pack: pack, info: p.info, rows: p.rows, kits: p.kits } : null; }
+  root.DERPISH = { understand: understand, learn: learn, packs: function () { return Object.keys(PACKS); } };
+  if (typeof module !== "undefined") module.exports = root.DERPISH;
+})(typeof window !== "undefined" ? window : globalThis);
+""" % (json.dumps(known), json.dumps(shelf, sort_keys=True), json.dumps(packs, sort_keys=True))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(js)
 
 
 # ---------------------------------------------------------------------------------------------------- command line

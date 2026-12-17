@@ -1,0 +1,11 @@
+kind,label,table,key,builder,dated,series_on,series_window,grain,layer,about,folder
+member,Member coverage segments,segments,member_id,segments,yes,product,2024-01|2025-12,one member over a run of months whose coverage and statuses don't change,store,"The star's dimension: a dated row per segment. A segment ends where any status changes or coverage stops, so every attribute of a member shares its spans and the star picks exactly one row per claim",Members/Coverage
+claim,Claim lines,fact_claim,claim_id,,no,,,one claim line (originals and their adjustments),store,"The star's fact: medical claim lines with diagnoses, dollars and status",Claims
+fill,Pharmacy fills,fact_rx,fill_id,,no,,,one pharmacy fill,store,,Pharmacy
+mcond,Member conditions,fact_member_condition,member_condition,,no,,,one member with one chronic or rare condition,store,"Common, less common and rare conditions on file",Clinical/Conditions
+situation,Member situations,fact_member_situation,member_situation,,no,,,"one member in one situation (pregnancy, a social need, a status code)",store,"Social needs and status codes: coded rarely, so a blank never means 'no need'",Clinical/Situations and social needs
+episode,Eligibility episodes,fact_eligibility_status,episode_id,,no,,,one eligibility status over a run of months,store,"Where each member segment's status came from, with the date the plan learned it",Members/Eligibility history
+reading,Biomarker readings,fact_biomarker,reading_id,,no,,,one result for one member on one day,store,"Values gathered for only some members: each biomarker is its own attribute, so a member with no test simply has no row",Clinical/Biomarkers
+my,Member-years,fact_member_year,member_year,,no,,,one member in one calendar year,derived,The pop health view (spec/member_year.csv) plus the derived fields in derived.csv,Population health
+provider,Providers,dim_provider,provider_id,,no,,,one practice or facility,reference,,Providers
+county,Counties,dim_county,county,,no,,,one county,reference,,Places

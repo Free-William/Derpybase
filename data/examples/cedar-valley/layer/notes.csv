@@ -1,0 +1,31 @@
+field,kind,text,link
+allowed_amount,how_to_use,"Ask by service month (its period anchor). Reversals carry negative amounts and their replacements positive ones, so sums net out.",
+allowed_amount,caveat,"Denied lines carry the billed-style allowed but pay nothing. For dollars actually spent, use paid_amount.",
+claim_lines,caveat,"Lines, not visits: one visit can have several lines, and an adjustment adds two (a reversal and a replacement).",
+pmpm,how_to_use,"Ask it by month, product or both. Dollars are answered by service month on the claims side, member-months by coverage month on the segment side, and joined on the shared values.",
+member_months,how_to_use,"A member counts once in each calendar month any coverage segment touches. Retroactive months count once the plan knows of them.",
+complex_eligibility,how_to_use,"A dimension on the star (each claim reads the segment valid on its first day of service) and a key flag on the tall side. Both read the same segment rows.",flags.csv
+complex_eligibility,caveat,"Complex is a rule in spec/eligibility.csv (the complex column), not a judgement: change the row, rebuild, and every surface follows.",../spec/eligibility.csv
+retro_status,how_to_use,"Claims in retro months were denied first (no coverage on file) and paid weeks later. Use in_retro_period to set them apart in lag, denial and visit counts.",
+retro_status,breaks,"Visit counts in the pop health view count original lines only, so reprocessed retro visits are missing from pcp_visits and ed_visits. reprocessed_denial finds them.",../memberyear.py
+dual_status,how_to_use,"Duals have two payers: Medicaid pays after Medicare. Cost per dual looks low on one plan's books because the other pays part.",
+hospice,caveat,"After a hospice election most medical claims go to the hospice, so cost and visits drop: not a sign of better health.",
+esrd,caveat,"ESRD members are a fraction of a percent and a large share of cost (dialysis three times a week).",
+hba1c_pct,how_to_use,"One result per paid HbA1c test claim. A diabetic who skipped the test has no row at all, so 'not measured' is a value of a1c_control, never a blank.",
+hba1c_pct,caveat,"Some HbA1c results arrive in mmol/mol (IFCC) instead of percent; they are held (HOLD-UNIT), not converted by guess.",../holds.csv
+bmi,caveat,"Recorded at preventive visits only: members who skip checkups have no BMI, so averages over measured members lean healthier-engaged.",
+egfr,how_to_use,"Use egfr_stage on member-years for staging (the year's lowest value). A single low result is a flag, not a diagnosis.",
+phq9_score,caveat,"Restricted, like the rest of mental health detail. A key set that reads it is refused for the internal audience before anything runs.",
+hiv_viral_load,caveat,"Restricted: HIV status is protected with extra rules in many states.",
+brca_result,caveat,"Restricted: a genetic result is about the member's family too.",
+condition_tier,how_to_use,"Rare and less common conditions are few members and a large share of cost and specialty medicine. Compare rates, not counts.",
+rare_conditions,how_to_use,"Counts rare and less common conditions on file by the end of the year. Rare rates here are raised for show; never read real prevalence from them.",../spec/rare_conditions.csv
+dx1,caveat,"Multiple sclerosis is G35 until 2025-09-30 and G35.A from 2025-10-01 (FY2026 split). Group by condition, or by dx1_category (G35 for both), to keep one series.",../spec/code_changes.csv
+social_need,caveat,"Social needs are coded rarely. 'no' means none was coded, not that none exists.",
+situation_kind,caveat,"A status code (dialysis dependence, wheelchair, ventilator) lives here too: they shape cost but aren't diagnoses.",
+a1c_control,how_to_use,"Members with diabetes only. Pair it with a1c_tests: the care gap is the process, this is the outcome.",
+cost_band,how_to_use,"Bands are per year: a top_1 member in 2024 may be rest in 2025. Use rising_cost to see who is climbing.",
+total_cost_sum,how_to_use,"Medical plus pharmacy. Specialty medicine (specialty_rx_sum) can be most of a rare-condition member's cost.",
+age,caveat,"Derived from birth_year, which is restricted; age at year grain was approved for internal use.",
+lag_days,how_to_use,"The last three months of claims are incomplete: look at lag before reading a recent month as a drop.",
+out_of_county,how_to_use,"Rural counties without a hospital send members elsewhere; out_of_county = yes on stays shows it.",

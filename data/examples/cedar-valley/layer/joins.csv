@@ -1,0 +1,11 @@
+name,from_kind,to_kind,key,cardinality,rule
+claim-member,claim,member,claim_member,many_to_one,a claim line's claim_member names its member
+claim-provider,claim,provider,provider_key,many_to_one,a claim line's provider_key names its billing provider
+claim-adjusts,claim,claim,adjusts_key,many_to_one,a reversal or replacement names the line it corrects
+member-county,member,county,county_key,many_to_one,a member segment's county_key names the home county
+fill-member,fill,member,fill_member,many_to_one,a fill's fill_member names its member
+mcond-member,mcond,member,cond_member,many_to_one,a member condition names its member
+situation-member,situation,member,situation_member,many_to_one,a situation names its member
+episode-member,episode,member,episode_member,many_to_one,an eligibility episode names its member
+reading-member,reading,member,reading_member,many_to_one,a biomarker result names its member
+my-member,my,member,year_member,many_to_one,a member-year names its member

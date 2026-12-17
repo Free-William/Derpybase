@@ -1,0 +1,23 @@
+condition,label,icd10,dx_label,tier,sex,age_lo,age_hi,per_10k,product_lift,deprivation_lift,specialist_per_year,ed_per_year,admit_per_year,service,service_per_year,drug_class,biomarkers,about
+CF,Cystic fibrosis,E84.9,"Cystic fibrosis, unspecified",rare,,0,60,8,MCD:1.3,0,6,0.6,0.5,pulmonary_test,2,CF modulators,fev1,"lung clinic every few months, very costly modulator fills"
+SCD,Sickle cell disease,D57.1,Sickle-cell disease without crisis,rare,,0,64,15,MCD:2.5,0.15,4,2.2,1.1,lab_specialty,2,Sickle cell medicines,hemoglobin,pain crises bring frequent ED visits and stays
+HEMA,Hemophilia A,D66,Hereditary factor VIII deficiency,rare,M,0,99,6,,0,3,0.4,0.2,infusion,4,Hemophilia factor,factor8,"factor fills are among the costliest in the plan"
+ALS,Amyotrophic lateral sclerosis,G12.21,Amyotrophic lateral sclerosis,rare,,40,99,4,MA:1.5,0,6,0.8,1.0,home_health,8,ALS medicines,,often ends in hospice
+HD,Huntington's disease,G10,Huntington's disease,rare,,25,99,4,,0,4,0.5,0.4,home_health,4,Huntington's medicines,,
+PKU,Phenylketonuria,E70.0,Classical phenylketonuria,rare,,0,40,5,,0,2,0.1,0.05,lab_specialty,4,PKU medicines,,lifelong diet and monitoring; caught by the newborn screen
+GAU,Gaucher disease,E75.22,Gaucher disease,rare,,0,99,3,,0,4,0.2,0.1,infusion,24,Enzyme replacement,hemoglobin,infusions every two weeks
+DMD,Duchenne muscular dystrophy,G71.01,Duchenne or Becker muscular dystrophy,rare,M,0,30,5,MCD:1.4,0,6,0.5,0.6,pulmonary_test,1,Muscular dystrophy medicines,fev1,
+SLE,Lupus,M32.9,"Systemic lupus erythematosus, unspecified",less_common,F,15,99,25,MCD:1.3,0.05,4,0.6,0.3,lab_specialty,3,Lupus medicines,egfr,
+MS,Multiple sclerosis,G35,Multiple sclerosis,less_common,,18,99,30,,0,4,0.3,0.2,infusion,2,MS disease-modifying medicines,,"G35 splits into subtypes from 2025-10-01 (code_changes.csv)"
+T1D,Type 1 diabetes,E10.9,Type 1 diabetes mellitus without complications,less_common,,0,99,40,,0,3,0.7,0.3,lab_a1c,3,Insulin,hba1c,
+ESRD,End-stage kidney disease,N18.6,End stage renal disease,rare,,30,99,20,MA:2|MCD:1.5,0.1,4,1.5,1.6,dialysis,150,,egfr|hemoglobin,"dialysis three times a week; Medicare usually covers ESRD whatever the age"
+HIV,HIV disease,B20,Human immunodeficiency virus [HIV] disease,less_common,,13,99,30,MCD:2,0.1,4,0.4,0.2,lab_specialty,3,HIV antiretrovirals,hiv_viral_load|cd4,
+DS,Down syndrome,Q90.9,"Down syndrome, unspecified",rare,,0,70,12,MCD:2,0,3,0.3,0.2,,,,,
+SB,Spina bifida,Q05.9,"Spina bifida, unspecified",rare,,0,64,8,MCD:1.5,0,5,0.5,0.4,home_health,4,,,
+OUD,Opioid use disorder,F11.20,"Opioid dependence, uncomplicated",less_common,,15,74,80,MCD:2.5,0.25,0,1.4,0.4,bh,12,Opioid use disorder medicines,,"behavioral health visits and monthly fills; stigma means it is often under-coded"
+AUT,Autism,F84.0,Autistic disorder,less_common,,2,34,60,MCD:1.5,0,2,0.1,0.02,bh,10,,,
+CD,Crohn's disease,K50.90,"Crohn's disease, unspecified, without complications",less_common,,12,99,35,,0,4,0.5,0.4,infusion,4,Crohn's biologics,,
+HCV,Chronic hepatitis C,B18.2,Chronic viral hepatitis C,less_common,,18,99,40,MCD:2.5,0.2,2,0.3,0.1,lab_specialty,2,Hepatitis C antivirals,,a twelve-week cure: three fills and then done
+PAH,Pulmonary arterial hypertension,I27.0,Primary pulmonary hypertension,rare,,18,99,5,,0,6,0.6,0.7,pulmonary_test,2,PAH medicines,,
+MG,Myasthenia gravis,G70.00,Myasthenia gravis without (acute) exacerbation,rare,,18,99,6,,0,4,0.4,0.3,infusion,2,Myasthenia medicines,,
+NARC,Narcolepsy,G47.419,Narcolepsy without cataplexy,rare,,10,74,10,,0,2,0.1,0.02,,,Narcolepsy medicines,,

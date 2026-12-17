@@ -1,0 +1,13 @@
+biomarker,label,attr,unit,source,ref_lo,ref_hi,watch_above,watch_below,sensitivity,about
+hba1c,HbA1c,hba1c_pct,%,lab results feed,4,5.6,9,,internal,one reading per paid HbA1c test claim: diabetics who skip the test have no reading at all
+egfr,eGFR,egfr,mL/min/1.73m2,lab results feed,60,,,30,internal,kidney function; below 15 means kidney failure; HTN and DM members are measured now and then
+ldl,LDL cholesterol,ldl_mg_dl,mg/dL,lab results feed,0,99,190,,internal,cholesterol panels for some adults over 40
+bmi,Body mass index,bmi,kg/m2,clinic vitals (EHR),18.5,24.9,40,18.5,internal,"recorded at preventive visits only, so people who skip checkups have none"
+sbp,Systolic blood pressure,systolic_bp,mmHg,clinic vitals (EHR),90,119,160,90,internal,recorded at primary care visits for members with hypertension
+phq9,PHQ-9 depression score,phq9_score,points,screening questionnaire,0,4,20,,restricted,behavioral health screening; restricted like the rest of mental health detail
+viral,HIV viral load,hiv_viral_load,copies/mL,lab results feed,0,200,200,,restricted,most members are suppressed (under 200); restricted: HIV status is protected health information with extra rules
+cd4,CD4 count,cd4_count,cells/uL,lab results feed,500,1500,,200,restricted,
+fev1,FEV1 % predicted,fev1_pct_pred,%,pulmonary function test,80,120,,50,internal,breathing test; COPD and asthma members are tested now and then
+hgb,Hemoglobin,hemoglobin_g_dl,g/dL,lab results feed,12,17,,8,internal,
+f8,Factor VIII activity,factor8_activity_pct,%,specialty lab,50,150,,1,internal,under 1% is severe hemophilia
+brca,BRCA genetic test,brca_result,,genetic testing lab,,,,,restricted,one test in a lifetime for some women; genetic results are restricted

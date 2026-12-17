@@ -1,0 +1,8 @@
+situation,label,icd10,dx_label,kind,about
+PREG,Pregnancy,Z34.90,"Encounter for supervision of normal pregnancy, unspecified, unspecified trimester",pregnancy,"prenatal visits, then a delivery stay"
+HOME,Homelessness,Z59.00,"Homelessness, unspecified",sdoh,coded only when someone asks; the real rate is far higher than coded
+FOOD,Food insecurity,Z59.41,Food insecurity,sdoh,from a screening question at a visit
+FOST,Child in foster care,Z62.21,Child in welfare custody,sdoh,"Medicaid covers children in foster care; their records follow them between homes, often badly"
+TXP,Kidney transplant status,Z94.0,Kidney transplant status,status,lifelong anti-rejection care; usually after years of dialysis
+WCH,Dependence on wheelchair,Z99.3,Dependence on wheelchair,status,
+VENT,Dependence on ventilator,Z99.11,Dependence on respirator [ventilator] status,status,rare and very costly home care

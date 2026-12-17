@@ -1,0 +1,7 @@
+surface,verdict,mismatches
+surface:tall_by_kind,passed,0
+surface:wide_view,passed,0
+surface:wide_table,passed,0
+surface:allowed_by_month_service,passed,0
+surface:star,passed,0
+surface:timeseries_member,passed,0

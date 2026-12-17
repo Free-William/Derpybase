@@ -1,0 +1,22 @@
+first,last,chapter
+A00,B99,Infectious and parasitic diseases
+C00,D49,Neoplasms
+D50,D89,Blood and immune disorders
+E00,E89,"Endocrine, nutritional and metabolic"
+F01,F99,Mental and behavioral
+G00,G99,Nervous system
+H00,H59,Eye
+H60,H95,Ear
+I00,I99,Circulatory system
+J00,J99,Respiratory system
+K00,K95,Digestive system
+L00,L99,Skin
+M00,M99,Musculoskeletal
+N00,N99,Genitourinary
+O00,O9A,Pregnancy and childbirth
+P00,P96,Perinatal
+Q00,Q99,Congenital
+R00,R99,Symptoms and signs
+S00,T88,Injury and poisoning
+V00,Y99,External causes
+Z00,Z99,Factors influencing health status

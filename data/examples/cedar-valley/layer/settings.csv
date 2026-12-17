@@ -1,0 +1,12 @@
+name,value,about
+tables,../tables,where the Cedar Valley tables are (build.py writes them); --tables overrides
+aux_tables,dim_service|dim_product|dim_condition|dim_biomarker|dim_eligibility_status|dim_situation|dim_dx,"reference tables the derived rules and value pages read, loaded as t_<name> beside the store"
+aux_spec,drugs,"spec rows the derived rules read, loaded as t_spec_<name>"
+aux_layer,code_lists,"layer rows the derived rules read, loaded as t_<name>"
+data_learned_at,2026-03-31T00:00:00Z,when the warehouse load happened (after the 90-day runout)
+model_at,2026-04-01T00:00:00Z,when the semantic model rows were admitted
+derived_at,2026-04-01T06:00:00Z,when the derived rows were admitted
+surfaces_at,2026-04-02T00:00:00Z,when the surfaces were generated
+derive_policy,cedar-valley-derive-v1,"inferred rows from an approved rule in derived.csv are approved under this named policy; nothing else is"
+owner,Cedar Valley analytics (invented),owner on every dictionary entry
+source_family,Cedar Valley Health Plan (invented),source family on every field

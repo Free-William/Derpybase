@@ -514,6 +514,25 @@ def t23_multi_level_dimensions_are_rows():
         sl.export_model(conn, "2099-01-01T00:00:00Z")["operators"]["transforms"]))
 
 
+def t24_last_valid_day_counts_on_every_surface():
+    """The interval contract (covers_day): a span's last day is valid. A claim on a member's last covered day must find
+    that member's plan on the wide surfaces too, not '(none on anchor date)'. Found by the Cedar Valley layer's star
+    witness (2026-12-16): the wide surfaces read the end as exclusive."""
+    conn, _ = fresh()
+    m, last = conn.execute("SELECT entity, valid_to FROM current WHERE entity LIKE 'member:%' AND attr = 'plan_code'"
+                           " AND valid_to IS NOT NULL AND valid_to <> '9999-12-31' ORDER BY entity LIMIT 1").fetchone()
+    e = "hwclm:HW-LASTDAY-1#1"
+    sl.admit_rows(conn, "LAST-DAY", [(e, "hw_claim_id", "HW-LASTDAY-1"), (e, "adj_type", "ORIG"), (e, "member_key", m),
+                                     (e, "claim_form", "PROF"), (e, "bill_kind", "OFFICE"), (e, "encounter_flag", "FFS"),
+                                     (e, "service_from", last), (e, "paid_date", last), (e, "paid_delta", "12.34")],
+                  "2099-02-01T00:00:00Z", origin="observed", source="test: a claim on the span's last day")
+    q = {"measures": ["paid_amount"], "dimensions": ["plan_code"], "filters": {"service_month": last[:7]}}
+    s0 = sl.plan(conn, dict(q, force_surface="surface:tall"), record=False)
+    wide = sl.plan(conn, dict(q, force_surface="surface:wide_view"), record=False, _witness=True)
+    check("S0 files the last-day claim under a plan", all(r["plan_code"] != "(none on anchor date)" for r in s0["rows"]))
+    check("the wide view agrees with S0 on the last valid day", wide["rows"] == s0["rows"])
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

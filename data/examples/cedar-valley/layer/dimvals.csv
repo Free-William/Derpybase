@@ -1,0 +1,9 @@
+field,table,value_col,label_col,meaning_col,parent_col
+service,dim_service,service,label,about,claim_type
+product,dim_product,product,label,about,
+condition,dim_condition,condition,label,dx_label,tier
+drug_class,spec_drugs,drug_class,label,,tier
+elig_status,dim_eligibility_status,status,label,about,
+situation,dim_situation,situation,label,about,kind
+biomarker,dim_biomarker,biomarker,label,about,
+dx1_category,dim_dx,icd10|left3,,,@icd10_chapters

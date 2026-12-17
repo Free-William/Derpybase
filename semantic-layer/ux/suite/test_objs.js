@@ -186,6 +186,19 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(ow.names.includes('contains') && ow.t && ow.trail.join() === "dataset:world," + ow.t && ow.at === "dataset:world" && /read backwards/.test(ow.tip),
     'OBJS3-03 the objects view shows ' + ow.names.length + ' named connections of a dataset (' + ow.names.join(', ') + '); opening contains walks to ' + ow.t + ' and the trail walks back');
 
+  // OBJS4-01: a person's own rows cross the gate before they are kept: a level that names no field, or a relationship to a
+  // dataset that does not exist, is refused in words and nothing is saved; a good edit is kept
+  await go('?ds=world'); await p.evaluate(() => localStorage.clear());
+  const pg = await p.evaluate(() => { const R = SUITE.R, h = R.hierarchies[0], rel = R.relations[0], before = JSON.stringify(SUITE_FIELDS.custom().sem || {});
+    const lvl = SUITE_SEM.put('hierarchies', [Object.assign({}, h, { hierarchy: 'hx', levels: 'month|no_such_field' })]), w1 = (window.SUITE_SEM_REFUSED || [])[0];
+    const dsr = SUITE_SEM.put('relations', [Object.assign({}, rel, { id: 'rx', right: 'nowhere' })]), w2 = (window.SUITE_SEM_REFUSED || [])[0];
+    const same = JSON.stringify(SUITE_FIELDS.custom().sem || {}) === before, good = SUITE_SEM.put('hierarchies', [Object.assign({}, h, { hierarchy: 'hy' })]);
+    const kinds = SUITE_OBJ.gate([['spaceship:1', 'label', 'x', 'supplied'], ['calc:world/x', 'flavour', 'spicy', 'supplied']]);
+    return { lvl, dsr, w1, w2, same, good, kinds }; });
+  ok(pg.lvl === false && pg.dsr === false && /no_such_field/.test(pg.w1) && /dataset:nowhere/.test(pg.w2) && pg.same && pg.good === true && pg.kinds.length === 2,
+    'OBJS4-01 a person\'s rows cross the gate: a level naming no field and a relationship to no dataset are refused in words and nothing is saved; a good edit is kept; an undeclared kind and an unknown attribute are refused ' + JSON.stringify(pg));
+  await p.evaluate(() => localStorage.clear());
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

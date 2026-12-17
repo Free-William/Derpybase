@@ -132,6 +132,24 @@ class Gateway(unittest.TestCase):
         self.assertIn("fall", body)
 
 
+class AppFolders(unittest.TestCase):
+    """The folder apps from site/apps.csv: served by name inside their folder, never a test or anything outside it."""
+
+    def test_serves_the_suite_and_not_its_tests_or_outside(self):
+        self.assertTrue(gateway.app_file("/suite/suite.html"))
+        self.assertTrue(gateway.app_file("/voice/demo.html"))
+        for bad in ("/suite/test_suite.js", "/suite/../../../kernel/derpybase_mini.py", "/suite/make_data.py",
+                    "/nowhere/x.html", "/suite/", "/suite"):
+            self.assertIsNone(gateway.app_file(bad), bad)
+
+    def test_apps_page_lists_every_titled_row_and_studio_links_it(self):
+        page = gateway.apps_page()
+        for a in gateway.APPS:
+            if a["title"]:
+                self.assertIn('href="/%s"' % a["link"], page)
+        self.assertIn("/apps", gateway.first_visit("<html><head></head><body></body></html>"))
+
+
 class FakeProc:
     """A stand-in llama-server: prints its lines, then exits with code (or keeps running when code is None)."""
     def __init__(self, lines, code):

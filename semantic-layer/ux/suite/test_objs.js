@@ -159,6 +159,36 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(!perKind && rw.before.region.some(x => /^Groups:/.test(x)) && rw.before.region.some(x => /^Parameter:/.test(x)) && rw.before.top.some(x => /^Set:/.test(x)) && rw.before.country.some(x => /^Field:/.test(x)) && rw.moved.hier === 'income_band>country' && rw.moved.group && rw.moved.lov.includes('income_band'),
     'OBJS2-04 what uses a field and replace-everywhere walk every model object\'s relationship and formula columns (no per-kind loop): region is used by ' + rw.before.region.join(', ') + '; replacing it moves the hierarchy (' + rw.moved.hier + '), the group and the parameter\'s list too');
 
+  // Formula uses follow resolved references, including edits that supersede the shipped graph.
+  await go('?ds=world');
+  const refs = await p.evaluate(() => {
+    const S = SUITE_SEM, F = SUITE_FIELDS, custom = F.custom();
+    custom.names.gdp_per_person = 'Income today'; F.save(custom);
+    const expr = 'IF [ Income today ] > [Income per person] THEN "[region]" ELSE "[country]" END // [year]';
+    S.put('calcs', [{ dataset: 'world', id: 'use_probe', label: 'Probe', kind: 'dim', expr }]);
+    const hits = f => S.usesOf(f).filter(x => x[2] === 'use_probe').length;
+    const counts = ['gdp_per_person', 'region', 'country', 'year'].map(hits);
+    S.replaceRefs('region', 'income_band');
+    const unchanged = S.model('calcs').find(c => c.id === 'use_probe').expr === expr;
+    S.replaceRefs('gdp_per_person', 'population');
+    const moved = S.model('calcs').find(c => c.id === 'use_probe').expr;
+    localStorage.clear();
+    return { counts, unchanged, moved };
+  });
+  ok(refs.counts.join() === '1,0,0,0' && refs.unchanged && refs.moved.startsWith('IF [Population] > [Population] THEN'),
+    'USES-01 renamed and original labels resolve once, literal and commented brackets stay untouched ' + JSON.stringify(refs));
+  await go('?ds=co2-map');
+  const related = await p.evaluate(() => {
+    const read = () => SUITE_SEM.usesOf('co2_per_capita').filter(x => x[2] === 'co2_pp').length;
+    const links = SUITE_OBJ.follow('field:co2-map/co2_per_capita', 'mentioned_by');
+    const before = read();
+    localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { gone: ['calcs:co2_pp'] } }));
+    const after = read(); localStorage.clear();
+    return { links, before, after };
+  });
+  ok(related.links.includes('calc:world/co2_pp') && related.before === 1 && related.after === 0,
+    'USES-02 RELATED links across datasets and respects a saved deletion ' + JSON.stringify(related));
+
   // OBJS3-01: every relationship names its backward reading as a row, and follow() agrees both ways on every row
   await go('?ds=world&viz=bar');
   const fw = await p.evaluate(() => { const X = SUITE_OBJ.X, rels = X.order.filter(e => e.startsWith('rel:')), noInv = rels.filter(e => !X.one(e, 'inverse'));

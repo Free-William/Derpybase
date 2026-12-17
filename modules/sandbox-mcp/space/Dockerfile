@@ -14,7 +14,9 @@ COPY --chown=1000:1000 kernel/examples/ kernel/examples/
 COPY --chown=1000:1000 modules/sandbox-mcp/ modules/sandbox-mcp/
 COPY --chown=1000:1000 semantic-layer/ux/studio.html semantic-layer/ux/pipeline.html semantic-layer/ux/explain.html semantic-layer/ux/architecture.html semantic-layer/ux/tall_table.html semantic-layer/ux/
 USER 1000
-ENV HOME=/home/user LLAMA_CACHE=/home/user/.cache/llama
+# llama-server's own libraries (libllama-server-impl.so and friends) sit beside it in /app; the base image found them only
+# because it ran from /app. /health showed exit 127 "cannot open shared object file" without this.
+ENV HOME=/home/user LLAMA_CACHE=/home/user/.cache/llama LD_LIBRARY_PATH=/app
 # The model goes into the image (space.csv model, model_file, model_sha256), so the box never starts without it.
 RUN python3 modules/sandbox-mcp/space/fetch_model.py
 EXPOSE 7860

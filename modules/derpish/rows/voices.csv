@@ -51,3 +51,6 @@ little,@go load,"Little one, go get the {p} pack, number {v}. Then try *{task}* 
 little,@go update,"Little one, your {p} pack is old. Go get number {v}, then try *{task}* again.","An old pack is a worse fit: the big one says which number to get."
 little,@go learn,"Little one, learn *{w}* from me first. Then try *{task}* again.","A High Derpish word the task needs: the big one teaches it before the small one starts."
 little,@ready,"Little one, you have all you need for *{task}*. Go!","Nothing to learn: the small one's own Derpish fits the task."
+little,divided by,"{1} split into {2} parts, one part",
+little,add up each,"each pile of {1}, its {2} all added up",
+little,divide each,each pile of {1} split by the same pile of {2},

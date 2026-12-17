@@ -60,3 +60,7 @@ ending of,sql,"(CASE WHEN INSTR({1}, '.') = 0 THEN '' ELSE LOWER(REPLACE({1}, RT
 month of,sql,"SUBSTR({1}, 1, 7)",,
 year of,sql,"SUBSTR({1}, 1, 4)",,
 rows of file,python,"list(csv.DictReader(open(os.path.join({1}, {2}), newline="""", encoding=""utf-8"")))",py-367fa9b38584,code-as-layer P002 (PR 408): the same read; its encoding and newline are slots there
+divided by,python,"divided_by({1}, {2})",,
+divided by,sql,(CASE WHEN {2} = 0 THEN NULL ELSE CAST({1} AS REAL) / {2} END),,SQL: NULL stands for held (divided by zero)
+add up each,python,"{k: sum({2}(x) for x in v) for k, v in {1}.items()}",,
+divide each,python,"{k: (divided_by(v, {2}[k]) if k in {2} else Held('no %s to divide by' % k)) for k, v in {1}.items()}",,

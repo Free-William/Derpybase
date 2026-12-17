@@ -43,6 +43,27 @@ It takes *day* and gives *answer*.
 
 1. *answer* is the Monday on or before *day*.
 
+### within days
+
+At **calendar**: Days, weeks, months, quarters and years, the same for everyone. Count the days from the first day to the second, both counted; no more than the days allowed means yes.
+
+It takes *pair* and gives *answer*.
+
+1. *first text* is the *first day field* [here: first] of *pair*.
+2. *second text* is the *second day field* [here: second] of *pair*.
+3. *first day* is *first text* read as a day written *date form* [here: iso].
+4. *second day* is *second text* read as a day written *date form* [here: iso].
+5. *days between* is every day from *first day* to *second day*, both of them counted.
+6. *how many days* is how many there are in *days between*.
+7. *answer* is whether *days allowed* [here: 31] is at least *how many days*.
+
+**Set higher up:**
+
+- *first day field* is first, set at calendar (a plain default name for a pair's first day (a pack sets its own)).
+- *second day field* is second, set at calendar (a plain default name for a pair's second day (a pack sets its own)).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
+- *days allowed* is 31, set at calendar (a plain default: a day and the 30 after it (a pack sets its own)).
+
 ### year level
 
 At **calendar**: Days, weeks, months, quarters and years, the same for everyone. The year a day is in.
@@ -97,19 +118,19 @@ It takes *it* and gives *answer*.
 *first covered day* (set at healthcare): The day cover starts.
 
     1. *start text* is the *start field* [set lower down] of *it*.
-    2. *answer* is *start text* read as a day written *date form* [set lower down].
+    2. *answer* is *start text* read as a day written *date form* [here: iso].
 
 *last covered day* (set at healthcare): The last day of cover, counted in. An open end means the end of the window.
 
     1. *end text* is the *end field* [set lower down] of *it*.
     2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [set lower down].
+    3. *end day* is *end text* read as a day written *date form* [here: iso].
     4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 **Set higher up:**
 
 - *start field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 - *end field* is not set here, set at - (-).
 - *open ends* is not set here, set at - (-).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
@@ -127,12 +148,12 @@ At **healthcare**: Care paid for by health plans: who was covered, when, and wha
 It takes *it* and gives *answer*.
 
 1. *start text* is the *start field* [set lower down] of *it*.
-2. *answer* is *start text* read as a day written *date form* [set lower down].
+2. *answer* is *start text* read as a day written *date form* [here: iso].
 
 **Set higher up:**
 
 - *start field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
@@ -146,14 +167,14 @@ It takes *it* and gives *answer*.
 
 1. *end text* is the *end field* [set lower down] of *it*.
 2. *open* is whether *end text* is one of *open ends* [set lower down].
-3. *end day* is *end text* read as a day written *date form* [set lower down].
+3. *end day* is *end text* read as a day written *date form* [here: iso].
 4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 **Set higher up:**
 
 - *end field* is not set here, set at - (-).
 - *open ends* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
 
 **What the names mean here:**
@@ -170,8 +191,8 @@ It takes *line* and gives *amount* and *days per month* and *from* and *to*.
 1. *from text* is the *from field* [set lower down] of *line*.
 2. *to text* is the *to field* [set lower down] of *line*.
 3. *amount text* is the *amount field* [set lower down] of *line*.
-4. *from* is *from text* read as a day written *date form* [set lower down].
-5. *to* is *to text* read as a day written *date form* [set lower down].
+4. *from* is *from text* read as a day written *date form* [here: iso].
+5. *to* is *to text* read as a day written *date form* [here: iso].
 6. *amount* is *amount text* read as money in cents.
 7. *days per month* is the days in each month from *from* to *to*.
 
@@ -188,7 +209,7 @@ It takes *line* and gives *amount* and *days per month* and *from* and *to*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
@@ -225,13 +246,13 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 *first covered day* (set at healthcare): The day cover starts.
 
     1. *start text* is the *start field* [set lower down] of *it*.
-    2. *answer* is *start text* read as a day written *date form* [set lower down].
+    2. *answer* is *start text* read as a day written *date form* [here: iso].
 
 *last covered day* (set at healthcare): The last day of cover, counted in. An open end means the end of the window.
 
     1. *end text* is the *end field* [set lower down] of *it*.
     2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [set lower down].
+    3. *end day* is *end text* read as a day written *date form* [here: iso].
     4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at healthcare): The middle day of a month (day 15, set higher up) is one of the covered days.
@@ -242,7 +263,7 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 **Set higher up:**
 
 - *start field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 - *end field* is not set here, set at - (-).
 - *open ends* is not set here, set at - (-).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
@@ -662,13 +683,13 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 *first covered day* (set at healthcare): The day cover starts.
 
     1. *start text* is the *start field* [set lower down] of *it*.
-    2. *answer* is *start text* read as a day written *date form* [set lower down].
+    2. *answer* is *start text* read as a day written *date form* [here: iso].
 
 *last covered day* (set at healthcare): The last day of cover, counted in. An open end means the end of the window.
 
     1. *end text* is the *end field* [set lower down] of *it*.
     2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [set lower down].
+    3. *end day* is *end text* read as a day written *date form* [here: iso].
     4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at healthcare): The middle day of a month (day 15, set higher up) is one of the covered days.
@@ -679,7 +700,7 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 **Set higher up:**
 
 - *start field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 - *end field* is not set here, set at - (-).
 - *open ends* is not set here, set at - (-).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
@@ -723,13 +744,13 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 *first covered day* (set at healthcare): The day cover starts.
 
     1. *start text* is the *start field* [set lower down] of *it*.
-    2. *answer* is *start text* read as a day written *date form* [set lower down].
+    2. *answer* is *start text* read as a day written *date form* [here: iso].
 
 *last covered day* (set at healthcare): The last day of cover, counted in. An open end means the end of the window.
 
     1. *end text* is the *end field* [set lower down] of *it*.
     2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [set lower down].
+    3. *end day* is *end text* read as a day written *date form* [here: iso].
     4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at healthcare): The middle day of a month (day 15, set higher up) is one of the covered days.
@@ -740,7 +761,7 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 **Set higher up:**
 
 - *start field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 - *end field* is not set here, set at - (-).
 - *open ends* is not set here, set at - (-).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
@@ -792,8 +813,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [set lower down] of *line*.
     2. *to text* is the *to field* [set lower down] of *line*.
     3. *amount text* is the *amount field* [set lower down] of *line*.
-    4. *from* is *from text* read as a day written *date form* [set lower down].
-    5. *to* is *to text* read as a day written *date form* [set lower down].
+    4. *from* is *from text* read as a day written *date form* [here: iso].
+    5. *to* is *to text* read as a day written *date form* [here: iso].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -808,7 +829,7 @@ It takes *line* and gives *answer*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
@@ -1100,8 +1121,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [set lower down] of *line*.
     2. *to text* is the *to field* [set lower down] of *line*.
     3. *amount text* is the *amount field* [set lower down] of *line*.
-    4. *from* is *from text* read as a day written *date form* [set lower down].
-    5. *to* is *to text* read as a day written *date form* [set lower down].
+    4. *from* is *from text* read as a day written *date form* [here: iso].
+    5. *to* is *to text* read as a day written *date form* [here: iso].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -1116,7 +1137,7 @@ It takes *line* and gives *answer*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
@@ -1144,8 +1165,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [set lower down] of *line*.
     2. *to text* is the *to field* [set lower down] of *line*.
     3. *amount text* is the *amount field* [set lower down] of *line*.
-    4. *from* is *from text* read as a day written *date form* [set lower down].
-    5. *to* is *to text* read as a day written *date form* [set lower down].
+    4. *from* is *from text* read as a day written *date form* [here: iso].
+    5. *to* is *to text* read as a day written *date form* [here: iso].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -1160,7 +1181,7 @@ It takes *line* and gives *answer*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
@@ -1184,8 +1205,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [set lower down] of *line*.
     2. *to text* is the *to field* [set lower down] of *line*.
     3. *amount text* is the *amount field* [set lower down] of *line*.
-    4. *from* is *from text* read as a day written *date form* [set lower down].
-    5. *to* is *to text* read as a day written *date form* [set lower down].
+    4. *from* is *from text* read as a day written *date form* [here: iso].
+    5. *to* is *to text* read as a day written *date form* [here: iso].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -1200,7 +1221,7 @@ It takes *line* and gives *answer*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
@@ -1224,8 +1245,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [set lower down] of *line*.
     2. *to text* is the *to field* [set lower down] of *line*.
     3. *amount text* is the *amount field* [set lower down] of *line*.
-    4. *from* is *from text* read as a day written *date form* [set lower down].
-    5. *to* is *to text* read as a day written *date form* [set lower down].
+    4. *from* is *from text* read as a day written *date form* [here: iso].
+    5. *to* is *to text* read as a day written *date form* [here: iso].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -1240,11 +1261,420 @@ It takes *line* and gives *answer*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is not set here, set at - (-).
+- *date form* is iso, set at calendar (a plain default: days written year-month-day).
 
 **What the names mean here:**
 
 - *line*: Here: one of the claim lines.
+
+### amount by month
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. Keep the rows in the range, put them in piles by month, and add up the amount in each pile.
+
+It takes *rows* and gives *amounts*.
+
+1. *in range* is those of *rows* for which *in the range*.
+2. *piles* is *in range* put into groups by *month of row*, earliest group first.
+3. *amounts* is the *amount of row* of each group in *piles*, added up.
+
+**The words it uses, as they are here:**
+
+*in the range* (set at tables): Yes when the row's day is not before the range start and not after the range end.
+
+    1. *day* is the day of *row*.
+    2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    4. *not too early* is the opposite of *too early*.
+    5. *not too late* is the opposite of *too late*.
+    6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+*month of row* (set at tables): The month the row's day is in.
+
+    1. *day* is the day of *row*.
+    2. *answer* is the month that *day* is in.
+
+*amount of row* (set at tables): The row's amount field read as cents, so adding up is exact.
+
+    1. *amount text* is the *amount field* [here: amount] of *row*.
+    2. *answer* is *amount text* read as money in cents.
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+- *amount field* is amount, set at tables (a plain default name for a row's amount field (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### amount by slice
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. Keep the rows in the range, put them in piles by the slice, and add up the amount in each pile.
+
+It takes *rows* and gives *amounts*.
+
+1. *in range* is those of *rows* for which *in the range*.
+2. *piles* is *in range* put into groups by *slice of*, earliest group first.
+3. *amounts* is the *amount of row* of each group in *piles*, added up.
+
+**The words it uses, as they are here:**
+
+*in the range* (set at tables): Yes when the row's day is not before the range start and not after the range end.
+
+    1. *day* is the day of *row*.
+    2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    4. *not too early* is the opposite of *too early*.
+    5. *not too late* is the opposite of *too late*.
+    6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+*slice of* (set at tables): The value of the field you picked to slice by.
+
+    1. *answer* is the *slice field* [here: kind] of *row*.
+
+*amount of row* (set at tables): The row's amount field read as cents, so adding up is exact.
+
+    1. *amount text* is the *amount field* [here: amount] of *row*.
+    2. *answer* is *amount text* read as money in cents.
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+- *slice field* is kind, set at tables (a plain default name for the field to slice by (a pack or table sets its own)).
+- *amount field* is amount, set at tables (a plain default name for a row's amount field (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### amount of row
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. The row's amount field read as cents, so adding up is exact.
+
+It takes *row* and gives *answer*.
+
+1. *amount text* is the *amount field* [here: amount] of *row*.
+2. *answer* is *amount text* read as money in cents.
+
+**Set higher up:**
+
+- *amount field* is amount, set at tables (a plain default name for a row's amount field (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### amount per row by month
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. The amount in each month divided by how many rows are in that month.
+
+It takes *rows* and gives *rate*.
+
+1. *amounts* is the amount of *rows* by month.
+2. *how many* is how many of *rows* are in each month.
+3. *rate* is each group of *amounts* divided by the same group of *how many*.
+
+**The words it uses, as they are here:**
+
+*amount by month* (set at tables): Keep the rows in the range, put them in piles by month, and add up the amount in each pile.
+
+    1. *in range* is those of *rows* for which *in the range*.
+    2. *piles* is *in range* put into groups by *month of row*, earliest group first.
+    3. *amounts* is the *amount of row* of each group in *piles*, added up.
+
+*in the range* (set at tables): Yes when the row's day is not before the range start and not after the range end.
+
+    1. *day* is the day of *row*.
+    2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    4. *not too early* is the opposite of *too early*.
+    5. *not too late* is the opposite of *too late*.
+    6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+*month of row* (set at tables): The month the row's day is in.
+
+    1. *day* is the day of *row*.
+    2. *answer* is the month that *day* is in.
+
+*amount of row* (set at tables): The row's amount field read as cents, so adding up is exact.
+
+    1. *amount text* is the *amount field* [here: amount] of *row*.
+    2. *answer* is *amount text* read as money in cents.
+
+*count by month* (set at tables): Keep the rows in the range, put them in piles by month, and count each pile.
+
+    1. *in range* is those of *rows* for which *in the range*.
+    2. *piles* is *in range* put into groups by *month of row*, earliest group first.
+    3. *counts* is how many there are in each group of *piles*.
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+- *amount field* is amount, set at tables (a plain default name for a row's amount field (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+- *rate*: "An amount for each one of something: the amount divided by how many there are."
+
+### amount per row by slice
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. The amount in each slice divided by how many rows are in that slice.
+
+It takes *rows* and gives *rate*.
+
+1. *amounts* is the amount of *rows* by slice.
+2. *how many* is how many of *rows* are in each slice.
+3. *rate* is each group of *amounts* divided by the same group of *how many*.
+
+**The words it uses, as they are here:**
+
+*amount by slice* (set at tables): Keep the rows in the range, put them in piles by the slice, and add up the amount in each pile.
+
+    1. *in range* is those of *rows* for which *in the range*.
+    2. *piles* is *in range* put into groups by *slice of*, earliest group first.
+    3. *amounts* is the *amount of row* of each group in *piles*, added up.
+
+*in the range* (set at tables): Yes when the row's day is not before the range start and not after the range end.
+
+    1. *day* is the day of *row*.
+    2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    4. *not too early* is the opposite of *too early*.
+    5. *not too late* is the opposite of *too late*.
+    6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+*slice of* (set at tables): The value of the field you picked to slice by.
+
+    1. *answer* is the *slice field* [here: kind] of *row*.
+
+*amount of row* (set at tables): The row's amount field read as cents, so adding up is exact.
+
+    1. *amount text* is the *amount field* [here: amount] of *row*.
+    2. *answer* is *amount text* read as money in cents.
+
+*count by slice* (set at tables): Keep the rows in the range, put them in piles by the slice, and count each pile.
+
+    1. *in range* is those of *rows* for which *in the range*.
+    2. *piles* is *in range* put into groups by *slice of*, earliest group first.
+    3. *counts* is how many there are in each group of *piles*.
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+- *slice field* is kind, set at tables (a plain default name for the field to slice by (a pack or table sets its own)).
+- *amount field* is amount, set at tables (a plain default name for a row's amount field (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+- *rate*: "An amount for each one of something: the amount divided by how many there are."
+
+### count by month
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. Keep the rows in the range, put them in piles by month, and count each pile.
+
+It takes *rows* and gives *counts*.
+
+1. *in range* is those of *rows* for which *in the range*.
+2. *piles* is *in range* put into groups by *month of row*, earliest group first.
+3. *counts* is how many there are in each group of *piles*.
+
+**The words it uses, as they are here:**
+
+*in the range* (set at tables): Yes when the row's day is not before the range start and not after the range end.
+
+    1. *day* is the day of *row*.
+    2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    4. *not too early* is the opposite of *too early*.
+    5. *not too late* is the opposite of *too late*.
+    6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+*month of row* (set at tables): The month the row's day is in.
+
+    1. *day* is the day of *row*.
+    2. *answer* is the month that *day* is in.
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### count by slice
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. Keep the rows in the range, put them in piles by the slice, and count each pile.
+
+It takes *rows* and gives *counts*.
+
+1. *in range* is those of *rows* for which *in the range*.
+2. *piles* is *in range* put into groups by *slice of*, earliest group first.
+3. *counts* is how many there are in each group of *piles*.
+
+**The words it uses, as they are here:**
+
+*in the range* (set at tables): Yes when the row's day is not before the range start and not after the range end.
+
+    1. *day* is the day of *row*.
+    2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    4. *not too early* is the opposite of *too early*.
+    5. *not too late* is the opposite of *too late*.
+    6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+*slice of* (set at tables): The value of the field you picked to slice by.
+
+    1. *answer* is the *slice field* [here: kind] of *row*.
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+- *slice field* is kind, set at tables (a plain default name for the field to slice by (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### day of row
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. The row's day field read as a day.
+
+It takes *row* and gives *answer*.
+
+1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### in the range
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. Yes when the row's day is not before the range start and not after the range end.
+
+It takes *row* and gives *answer*.
+
+1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.
+
+**The words it uses, as they are here:**
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+- *range start* is 2026-01-01, set at tables (a plain default range (a person or pack sets their own)).
+- *range end* is 2026-12-31, set at tables (a plain default range (a person or pack sets their own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### month of row
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. The month the row's day is in.
+
+It takes *row* and gives *answer*.
+
+1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.
+
+**The words it uses, as they are here:**
+
+*day of row* (set at tables): The row's day field read as a day.
+
+    1. *day text* is the *date field* [here: day] of *row*.
+    2. *answer* is *day text* read as a day written *date form* [here: iso].
+
+**Set higher up:**
+
+- *date field* is day, set at tables (a plain default name for a row's day field (a pack or table sets its own)).
+- *date form* is iso, set at tables (a plain default: days written year-month-day (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
+
+### slice of
+
+At **tables**: Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other. The value of the field you picked to slice by.
+
+It takes *row* and gives *answer*.
+
+1. *answer* is the *slice field* [here: kind] of *row*.
+
+**Set higher up:**
+
+- *slice field* is kind, set at tables (a plain default name for the field to slice by (a pack or table sets its own)).
+
+**What the names mean here:**
+
+- *row*: One line of a table: one thing, with a value for each field.
 
 ### buy boxes
 

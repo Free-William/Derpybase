@@ -1,0 +1,16 @@
+reason,label,dx,share,nyu_hint
+CHEST,Chest pain,R0789,0.08,emergent
+FALL_ED,Fall with minor injury,S0990XA|W19XXXA,0.12,injury
+UTI_ED,Urinary symptoms,N390|R300,0.07,emergent_pc_treatable
+BACK,Back pain,M545|M5450,0.06,non_emergent
+ABD,Abdominal pain,R1030|R109,0.08,emergent_pc_treatable
+SOB,Shortness of breath,R0602|J441,0.09,emergent
+SYNC,Fainting,R55,0.04,emergent
+URI,Cold or sore throat,J069|J029,0.06,non_emergent
+PSY_ED,Behavioural health crisis,F209|R45851|F332,0.10,psych
+SUD_ED,Intoxication or withdrawal,F10129|F1120|F11129,0.05,alcohol_drug
+REFILL,Medicine refill or supplies,Z760,0.04,non_emergent
+SKIN_ED,Skin infection,L03115,0.05,emergent_pc_treatable
+DIZZY,Dizziness,R42,0.05,emergent_pc_treatable
+TUBE,Feeding tube or catheter problem,T83098A|K9423,0.06,emergent
+HYPO,Low blood sugar,E11649,0.05,emergent

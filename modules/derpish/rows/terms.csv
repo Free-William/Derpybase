@@ -113,3 +113,7 @@ more/green,dark,With little or no light.,pocket-kin views/gap-words.csv (asks pe
 more/green,song,Words and notes to sing.,pocket-kin views/gap-words.csv (asks people really make)
 more/green,calm,Quiet and not worried.,pocket-kin views/gap-words.csv (asks people really make)
 more/green,study,Time spent learning something.,pocket-kin views/gap-words.csv (asks people really make)
+tables,slice,"""All the rows that share one value of the field you picked, such as every row for one county.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,range,"""The first and last day you look at, both counted in.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,amount,"""A number in a row that can be added up, such as money.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,rate,"""An amount for each one of something: the amount divided by how many there are.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"

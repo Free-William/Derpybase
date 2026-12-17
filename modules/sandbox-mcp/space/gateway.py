@@ -37,6 +37,42 @@ with open(os.path.join(HERE, "space.csv"), newline="", encoding="utf-8") as f:
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 STUDIO = os.path.join(UX, "studio.html")
 PAGES = set(filter(None, S.get("pages", "").split("|")))
+# The apps that are folders (site/apps.csv, the same rows the preview site uses): served under /<folder>/ by name only
+APPS_CSV = os.path.join(ROOT, "site", "apps.csv")
+APPS = []
+if os.path.exists(APPS_CSV):
+    with open(APPS_CSV, newline="", encoding="utf-8") as f:
+        APPS = list(csv.DictReader(f))
+DIRS = {os.path.basename(a["dir"]): os.path.join(ROOT, a["dir"]) for a in APPS if a["dir"]}
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+         ".csv": "text/csv; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
+         ".md": "text/plain; charset=utf-8"}
+
+
+def app_file(path):
+    """The file a /<folder>/... path names inside one of the app folders, or None. Never outside the folder,
+    never a test, recorder or build script."""
+    parts = path.lstrip("/").split("/", 1)
+    if len(parts) != 2 or parts[0] not in DIRS:
+        return None
+    base = os.path.realpath(DIRS[parts[0]])
+    f = os.path.realpath(os.path.join(base, parts[1]))
+    name = os.path.basename(f)
+    if not f.startswith(base + os.sep) or not os.path.isfile(f) or os.path.splitext(f)[1] not in TYPES:
+        return None
+    if name.startswith(("test_", "record_", "smoke_")):
+        return None
+    return f
+
+
+def apps_page():
+    rows = "".join('<li><a href="/%s">%s</a>: %s</li>' % (a["link"], a["title"], a["what"]) for a in APPS if a["title"])
+    return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            "<title>DERPYBase sandbox: everything here</title><body style='font:16px/1.5 system-ui;margin:3em;max-width:760px'>"
+            "<h1>Everything running in this sandbox</h1><ul><li><a href='/'>DERPYBase Studio</a>: the full Studio, with an AI ask box "
+            "on this Space's small model.</li>%s<li><code>/mcp</code>: the sandbox MCP endpoint for your own AI. <code>/v1</code>: the "
+            "small model. <a href='/health'>/health</a>: what the model is doing.</li></ul><p>All data here is invented or openly "
+            "licensed; each dataset shows its licence.</p>" % rows)
 LOST = ("<!doctype html><meta charset=utf-8><title>Not here</title><body style='font:16px system-ui;margin:3em'>"
         "<h1>Nothing at this address</h1><p>This sandbox serves <a href='/'>DERPYBase Studio</a> and its pages, the MCP "
         "endpoint at <code>/mcp</code> for your own AI, and a small model at <code>/v1</code>.</p>")
@@ -49,8 +85,14 @@ def first_visit(page):
     pick = json.dumps({"provider": (have or S["studio_provider"].split("|")[-1:])[0], "base_url": "", "model": S["studio_model"]})
     line = ("<script>try{if(!localStorage.getItem('derpybase.ai')){var c=%s;c.base_url=location.origin+'/v1';"
             "localStorage.setItem('derpybase.ai',JSON.stringify(c));}}catch(e){}</script>" % pick)
+    more = ""
+    if APPS:   # one small corner link to everything else here; it never covers the view
+        more = ("<a href='/apps' style='position:fixed;left:10px;bottom:10px;z-index:50;font:12px system-ui;padding:4px 10px;"
+                 "border-radius:12px;background:rgba(30,30,30,.72);color:#fff;text-decoration:none'>More in this sandbox ▸</a>")
     i = page.find("<head>")
-    return page[:i + 6] + line + page[i + 6:] if i >= 0 else line + page
+    page = page[:i + 6] + line + page[i + 6:] if i >= 0 else line + page
+    j = page.rfind("</body>")
+    return page[:j] + more + page[j:] if j >= 0 else page + more
 
 
 class Model:
@@ -184,6 +226,18 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
                 with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
                     return self.html(f.read())
+            if p == "/apps":
+                return self.html(apps_page())
+            f = app_file(p)
+            if f:
+                with open(f, "rb") as fh:
+                    data = fh.read()
+                self.send_response(200)
+                self.send_header("Content-Type", TYPES[os.path.splitext(f)[1]])
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "public, max-age=300")
+                self.end_headers()
+                return self.wfile.write(data)
             if p == "/mcp":
                 return Base.do_GET(self)
             return self.html(LOST, 404)

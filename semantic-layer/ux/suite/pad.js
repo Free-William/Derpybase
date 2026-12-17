@@ -266,6 +266,7 @@
         var rg = ring();
         if (rg) { var b = rg.contains(document.activeElement) && document.activeElement.classList.contains('citem') ? document.activeElement : (under() && under().closest('.citem')); runWedge(b); S.swallowUp = true; return; }
         if (S.carry) { drop(); S.swallowUp = true; return; }
+        if (S.glide) { var g = S.glide; S.glide = null; setPointer(g.x1, g.y1); }
         var el = under(); if (!el) return;
         var dr = el.closest(tune('draggable'));
         if (ptr) ptr.classList.add('press');

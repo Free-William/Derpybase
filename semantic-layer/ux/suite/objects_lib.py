@@ -324,6 +324,8 @@ def gate(O, allow_dangling=('field:',)):
                 k = kind_of(v)
                 if k != 'kind:' + want and 'kind:' + want not in O.ancestors(k):
                     bad.append('%s.%s -> %s: rel:%s takes a %s, not a %s' % (e, a, v, a, want, k[5:]))
+        if a == 'isa' and (not e.startswith('kind:') or not v.startswith('kind:')):
+            bad.append('%s.isa -> %s: isa only connects kind: objects' % (e, v))
     for a, many in O.rels.items():
         if not many:
             for e in O.order:
@@ -471,6 +473,8 @@ def selftest():
         ('the same fact written twice (Antigravity AG2-07)', base + [['thing:a', 'label', 'A', '']], 'written twice'),
         ('two types on one word (Antigravity AG2-07)', base + [['term:label', 'type', 'text', ''], ['term:label', 'type', 'integer', '']], 'holds one'),
         ('a relationship to the wrong kind (Codex BEAST B157-04, Antigravity AG-09)', base + [['rel:isa', 'target', 'kind', ''], ['term:target', 'meaning', 'the kind a value must be', ''], ['kind:thing', 'isa', 'thing:a', '']], 'takes a kind'),
+        ('an un-namespaced entity id (Antigravity AG-07, PR 419)', base + [['thing', 'label', 'Bare', '']], 'not an object id'),
+        ('a non-kind using isa (Antigravity AG-09, PR 419)', base + [['thing:a', 'isa', 'kind:thing', '']], 'isa only connects kind:'),
     ]
     fails = 0
     ok_base = gate(Objects(base), allow_dangling=())

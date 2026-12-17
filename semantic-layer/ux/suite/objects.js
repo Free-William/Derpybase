@@ -111,10 +111,11 @@
   function fill(t, v) { return t.replace(/\{([^}]*)\}/g, function (_, n) { return v[n] == null ? '' : String(v[n]); }); }
   function cols(spec) {
     return (spec ? spec.split('|') : []).map(function (c) {
-      var i = c.indexOf('='), name = i < 0 ? c : c.slice(0, i), src = i < 0 ? '' : c.slice(i + 1), d = { col: name, parent: false, first: false, ref: null, attr: name };
+      var i = c.indexOf('='), name = i < 0 ? c : c.slice(0, i), src = i < 0 ? '' : c.slice(i + 1), d = { col: name, parent: false, first: false, idVar: false, ref: null, attr: name };
       if (src) {
         if (src[0] === '^') { d.parent = true; src = src.slice(1); }
         if (/!first$/.test(src)) { d.first = true; src = src.slice(0, -6); }
+        if (/!id$/.test(src)) { d.idVar = true; src = src.slice(0, -3); }
         if (src[0] === '>') { var j = src.indexOf('='); d.attr = j < 0 ? src.slice(1) : src.slice(1, j); d.ref = j < 0 ? '*' : src.slice(j + 1); } else d.attr = src;
       }
       return d;
@@ -123,19 +124,20 @@
   var FIELDLIKE = ['field', 'calc', 'set', 'bin', 'group', 'param'];
   function resolver(I) { return function (ds, name) { for (var i = 0; i < FIELDLIKE.length; i++) { var e = FIELDLIKE[i] + ':' + ds + '/' + name; if (I.by[e]) return e; } return 'field:' + ds + '/' + name; }; }
   function Spinoff(e) {
-    var self = { id: e, name: e.slice(8), tpl: X.one(e, 'id'), inTpl: X.one(e, 'in_tpl'), each: X.one(e, 'each_id'), cols: cols(X.one(e, 'columns')),
+    var self = { id: e, name: e.slice(8), tpl: X.one(e, 'id'), inTpl: X.one(e, 'in_tpl'), each: X.one(e, 'each_id'), pairs: X.one(e, 'pairs'), cols: cols(X.one(e, 'columns')),
       only: X.one(e, 'only_with').split('|').filter(Boolean), kinds: X.one(e, 'kinds').split('|').filter(Boolean).map(function (k) { return 'kind:' + k; }),
       ordered: X.one(e, 'ordered') !== '0', numbers: X.one(e, 'numbers').split('|').filter(Boolean) };
     var vars = {}; (self.tpl + self.each).replace(/\{([^}]*)\}/g, function (_, n) { vars[n] = 1; });
     function isVar(d) { return vars[d.col] && d.attr === d.col && !d.ref && !d.parent; }
     function keyOf(t, tpl, ctx) { var p = parse(fill(tpl.replace('{}', '\u0000'), ctx).replace('\u0000', '{key}'), t); return p && 'key' in p ? p.key : t.split(':').slice(1).join(':').split('/').pop(); }
     function matches(I, e) { if (!parse(self.tpl, e)) return false; if (self.kinds.length && self.kinds.indexOf(kindOf(e)) < 0) return false; return !self.only.length || self.only.some(function (a) { return I.one(e, a); }); }
-    function row(I, e, child, vals, first) {
-      var o = {};
+    function row(I, e, child, vals, first, pair) {
+      var o = {}, pi = 0;
       self.cols.forEach(function (d) {
         var src = d.parent || !child ? e : child, v;
-        if (isVar(d)) v = vals[d.col] || '';
+        if (isVar(d) || d.idVar) v = vals[d.col] || '';
         else if (d.first && !first) v = '';
+        else if (pair && d.ref && d.attr === self.pairs) v = pi < pair.length ? keyOf(pair[pi++], d.ref, vals) : '';
         else if (d.ref) v = I.all(src, d.attr).map(function (t) { return keyOf(t, d.ref, vals); }).join('|');
         else v = I.one(src, d.attr);
         o[d.col] = self.numbers.indexOf(d.col) >= 0 && v !== '' ? +v : v;
@@ -152,6 +154,11 @@
           I.contents(e).filter(function (c) { return parse(self.each, c); }).forEach(function (c, i) {
             var r = row(I, e, c, Object.assign({}, base, parse(self.each, c)), i === 0); Object.defineProperty(r, '_e', { value: e }); out.push(r);
           });
+        } else if (self.pairs) {
+          var xs = I.all(e, self.pairs);
+          for (var i = 0; i + 1 < xs.length; i++) {
+            var r = row(I, e, null, base, i === 0, [xs[i], xs[i + 1]]); Object.defineProperty(r, '_e', { value: e }); out.push(r);
+          }
         } else { var r = row(I, e, null, base, true); Object.defineProperty(r, '_e', { value: e }); out.push(r); }
       });
       return out;
@@ -159,19 +166,20 @@
     self.entity = function (w, res) { if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); } return fill(self.tpl, w); };
     /* a wide row -> object rows (the spin-off read backwards) */
     self.transpose = function (wide, origin, res) {
-      var rows = [], seen = {}, counts = {};
+      var rows = [], seen = {}, seenRow = {}, counts = {};
+      function add(r) { var k = r[0] + '\u0001' + r[1] + '\u0001' + r[2]; if (!seenRow[k]) { seenRow[k] = 1; rows.push(r); } }
       wide.forEach(function (w0) {
         var w = Object.assign({}, w0);
         if (self.tpl.indexOf('{#}') >= 0) { var k = fill(self.tpl.replace('{#}', ''), w); counts[k] = (counts[k] || 0) + 1; w['#'] = counts[k]; }
         var ent = self.entity(w, res), child = self.each ? fill(self.each, w) : null, isNew = !seen[ent]; seen[ent] = 1;
-        if (isNew && self.inTpl) rows.push([ent, 'in', self.inTpl.indexOf('*:') === 0 ? (function () { var p = fill(self.inTpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); })() : fill(self.inTpl, w), origin]);
-        if (child) rows.push([child, 'in', ent, origin]);
+        if (isNew && self.inTpl) add([ent, 'in', self.inTpl.indexOf('*:') === 0 ? (function () { var p = fill(self.inTpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); })() : fill(self.inTpl, w), origin]);
+        if (child) add([child, 'in', ent, origin]);
         self.cols.forEach(function (d) {
           if (isVar(d)) return; var v = w[d.col] == null ? '' : String(w[d.col]); if (v === '') return;
           var toParent = d.parent || !child; if (toParent && child && !isNew) return;
           var tgt = toParent ? ent : child;
-          if (d.ref) v.split('|').filter(Boolean).forEach(function (x) { rows.push([tgt, d.attr, d.ref.indexOf('*:') === 0 ? res(w.dataset || '', x) : fill(d.ref.replace('{}', '\u0000'), w).replace('\u0000', x), origin]); });
-          else rows.push([tgt, d.attr, v, origin]);
+          if (d.ref) v.split('|').filter(Boolean).forEach(function (x) { add([tgt, d.attr, d.ref.indexOf('*:') === 0 ? res(w.dataset || '', x) : fill(d.ref.replace('{}', '\u0000'), w).replace('\u0000', x), origin]); });
+          else add([tgt, d.attr, v, origin]);
         });
       });
       return rows;

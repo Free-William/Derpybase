@@ -310,6 +310,22 @@ module.exports = async function (p, ok, go, settle, errs) {
       'OBJS5-04 lazy-loaded chunks cross SUITE_SECURITY.apply before entering SUITE_DATA or SUITE.D (Kofi switching from school to world gets 702 Africa rows only)');
   }
 
+  // AG-11: spinoff:drill projects adjacent (from_field, to_field) pairs matching before_tables.json['drill'] and round-trips cleanly
+  { const dr = await p.evaluate(B => {
+      const O = SUITE_OBJ, sp = O.SP.drill, wide1 = sp.project(O.X);
+      const inh = wide1.filter(r => O.originOf(O.X.by[r._e][0]).origin === 'inherited').map(({ dataset, hierarchy, from_field, to_field }) => ({ dataset, hierarchy, from_field, to_field }));
+      const tall = sp.transpose(wide1, 'supplied', O.resolver(O.X));
+      const wide2 = sp.project(O.Index(tall, O.X));
+      const clean = rows => rows.map(({ dataset, hierarchy, from_field, to_field }) => ({ dataset, hierarchy, from_field, to_field }));
+      const gate = O.gate(tall);
+      return { n1: wide1.length, n2: wide2.length, same: JSON.stringify(clean(wide1)) === JSON.stringify(clean(wide2)),
+        matchesBefore: JSON.stringify(inh) === JSON.stringify(B.drill), gate,
+        noPipe: wide1.every(r => !r.from_field.includes('|') && !r.to_field.includes('|') && r.from_field !== r.to_field) };
+    }, before);
+    ok(dr.same && dr.matchesBefore && dr.noPipe && dr.gate.length === 0 && dr.n1 === 28,
+      'OBJS6-07 spinoff:drill draws ' + dr.n1 + ' adjacent (from_field, to_field) pairs, matches before_tables drill row for row, passes gate, and round-trips idempotently (AG-11) ' + JSON.stringify(dr));
+  }
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

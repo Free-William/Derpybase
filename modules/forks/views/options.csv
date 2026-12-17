@@ -227,3 +227,5 @@ tongue-tiers-two,core-plus-seven,A core Derpish plus one module per community (s
 tongue-lookahead,model-tree,"A small model guesses the next asks, 2 at a time, 2 deep, from real conversation openings; gaps read against core, High, terms and every pack",tried,,,,branch:claude/derpish-code,,2026-12-17T21:28:43Z,claude/derpish-code
 tongue-lookahead,real-only,Read only what people really asked later in real conversations (no guessing),sketched,,,,branch:claude/derpish-code,,2026-12-17T21:28:44Z,claude/derpish-code
 tongue-lookahead,big-model-tree,"A larger model builds the tree (better guesses, more cost)",named,,,,branch:claude/derpish-code,,2026-12-17T21:28:44Z,claude/derpish-code
+tongue-clauses,punctuation-and-joins,Split at punctuation and joining words; 79% of steps tie to their sentence's pieces vs 16% on a shuffled control,tried,,,,branch:claude/derpish-code,,2026-12-17T21:46:46Z,claude/derpish-code
+tongue-clauses,model-splits,Let a model split the ask into pieces,named,,,,branch:claude/derpish-code,,2026-12-17T21:46:46Z,claude/derpish-code

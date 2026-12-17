@@ -1644,3 +1644,13 @@ at,by,item,attr,value
 2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,label,"A larger model builds the tree (better guesses, more cost)"
 2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,depth,named
 2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,evidence,branch:claude/derpish-code
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,ask,Do the places a sentence breaks match where work breaks into steps? (Will 2026-12-17)
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,where,pr:407
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,stakes,reversible
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,status,open
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,label,Split at punctuation and joining words; 79% of steps tie to their sentence's pieces vs 16% on a shuffled control
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,depth,tried
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,evidence,branch:claude/derpish-code
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,label,Let a model split the ask into pieces
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,depth,named
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,evidence,branch:claude/derpish-code

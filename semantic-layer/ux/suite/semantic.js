@@ -25,7 +25,7 @@
     if (!C.sem || typeof C.sem !== 'object' || Array.isArray(C.sem)) C.sem = {};
     var M = C.sem; if (M.__checked) return M;
     var off = 0; if (!Array.isArray(M.gone)) M.gone = []; M.gone = M.gone.filter(function (g) { return typeof g === 'string'; });
-    Object.keys(M).forEach(function (t) { if (t === 'gone' || t === '__checked') return; var a = M[t];
+    Object.keys(M).forEach(function (t) { if (!(t in KEY)) return;   /* only the spin-off tables are rows; flips and the rest keep their own shapes */ var a = M[t];
       if (!Array.isArray(a)) { delete M[t]; off++; return; }
       if (a.length && Array.isArray(a[0])) { var ok = a.filter(function (r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string'; }), held = window.SUITE_OBJ ? SUITE_OBJ.gate(ok, ok) : [];
         if (held.length) ok = ok.filter(function (r) { return !SUITE_OBJ.gate([r], ok).length; });

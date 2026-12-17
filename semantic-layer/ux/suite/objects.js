@@ -42,7 +42,7 @@
   }
   var X = Index(SRC.rows);
   function kindOf(e) { return 'kind:' + e.split(':')[0]; }
-  function originOf(r) { var c = r[3] && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: 'supplied', approval: 'approved' }; }
+  function originOf(r) { var c = typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call(CODES, r[3]) && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: { observed: 1, inferred: 1, inherited: 1 }[r[3]] ? r[3] : 'supplied', approval: 'approved' }; }   /* a literal origin is kept (Codex DERPY 12-17 r3) */
   /* the gate a person's own rows cross before they are kept (the same rules as objects_lib.gate, C3 and C5): every object's
      kind is declared, every attribute is a term or a relationship, and a relationship points at an object that exists
      (shipped, already the person's, or made in the same edit). Returns the reasons, none when the rows may be kept. */
@@ -53,13 +53,16 @@
      no isa cycle, counting what ships. What ships may be overridden: a person's row for a shipped object replaces it. */
   var ORIGINS = { observed: 1, inferred: 1, inherited: 1, supplied: 1 };
   function own(o, k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k); }   /* "constructor" or "toString" is never an object or an origin (Codex DERPY, Codex BEAST B158-03) */
-  function gate(rows, have) {
+  var SEED = { meaning: 1, type: 1, unit: 1, allowed: 1, blank_meaning: 1, owner: 1, grain: 1, period_anchor: 1 };   /* the kernel's own dictionary words: a term: object may carry them (Antigravity AG3-04) */
+  /* known: rows that only say what exists (a person's other tables: a bin on their own calc, AG3-02); never counted for one value */
+  function gate(rows, have, known) {
     var made = Object.create(null), bad = [], all = [], seen = [], facts = Object.create(null);
     function no(w) { if (bad.indexOf(w) < 0) bad.push(w); }
-    function good(r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string'; }
+    function good(r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string' && (r[3] == null || typeof r[3] === 'string'); }   /* a non-text origin is a malformed row, not a crash (Codex BEAST B159-02) */
     rows = Array.isArray(rows) ? rows : []; have = Array.isArray(have) ? have : [];
     rows.forEach(function (r) { if (good(r)) { made[r[0]] = 1; all.push(r); seen.push(r); } });
-    have.forEach(function (r) { if (good(r)) { made[r[0]] = 1; if (seen.indexOf(r) < 0) all.push(r); } });
+    have.forEach(function (r) { if (good(r)) { made[r[0]] = 1; if (seen.indexOf(r) < 0) { all.push(r); facts[r[0] + '\u0001' + r[1] + '\u0001' + r[2]] = 1; } } });   /* a fact already kept, written again, is a repeat (AG3-03c) */
+    (Array.isArray(known) ? known : []).forEach(function (r) { if (good(r)) made[r[0]] = 1; });
     rows.forEach(function (r, i) {
       if (!good(r)) { no('row ' + (i + 1) + ' is not [entity, attribute, value, origin] in text'); return; }
       var e = r[0], a = r[1], v = r[2], o = r[3], c = e.indexOf(':'), why = null;
@@ -67,8 +70,9 @@
       if (c < 1 || c === e.length - 1) why = '"' + e + '" is not an object id (kind:name)';
       else if (f in facts) why = e + ' ' + a + ' ' + v + ': the same fact is written twice';   /* as objects_lib.gate (Codex BEAST B158-02, Codex DERPY) */
       else if (!own(X.by, kindOf(e))) why = e + ': its kind ' + kindOf(e) + ' is not declared';
-      else if (!own(X.by, 'term:' + a) && !own(X.by, 'rel:' + a)) why = e + ': "' + a + '" is neither a term nor a relationship';
+      else if (!own(X.by, 'term:' + a) && !own(X.by, 'rel:' + a) && !(e.indexOf('term:') === 0 && own(SEED, a))) why = e + ': "' + a + '" is neither a term nor a relationship';
       else if (o != null && o !== '' && !own(ORIGINS, o) && !own(CODES, o)) why = e + ' ' + a + ': origin "' + o + '" is not observed, inferred, inherited or supplied';
+      else if (a === 'isa' && e.indexOf('kind:') !== 0) why = e + ' isa ' + v + ': isa only connects kind: objects';   /* as objects_lib (Codex DERPY, AG3-03a) */
       else if (own(X.rel, a) && !v) why = e + ' ' + a + ': a relationship needs an object to point at';
       else if (own(X.rel, a) && !own(X.by, v) && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
       else if (own(X.rel, a)) { var want = X.one('rel:' + a, 'target'), k = kindOf(v);
@@ -78,16 +82,17 @@
     /* one value: a one-value word, or a relationship whose rel: says nothing about many, across this edit and what is kept */
     var one = {}, mine = {}; rows.forEach(function (r) { if (good(r)) mine[r[0]] = 1; });
     all.forEach(function (r) { var a = r[1]; if (!mine[r[0]]) return;
-      var single = own(X.rel, a) ? !X.rel[a] : (X.by['term:' + a] && X.one('term:' + a, 'many') !== '1'); if (!single) return;
+      var single = own(X.rel, a) ? !X.rel[a] : ((own(X.by, 'term:' + a) && X.one('term:' + a, 'many') !== '1') || (r[0].indexOf('term:') === 0 && own(SEED, a))); if (!single) return;
       var k = r[0] + '\u0001' + a;
       if (k in one && one[k] !== r[2]) no(r[0] + ': two values for ' + a + ' (' + one[k] + ', ' + r[2] + ')' + (a === 'in' ? ': one container only' : '')); else if (!(k in one)) one[k] = r[2]; });
     /* containment is a tree and isa has no cycles, counting the shipped objects these rows sit in */
     /* every parent, not the first: isa may repeat, so a cycle can run through a second parent (Codex BEAST B158-01, Codex DERPY) */
-    function up(e, a) { var ps = all.filter(function (r) { return r[0] === e && r[1] === a; }).map(function (r) { return r[2]; }); return ps.length || made[e] ? ps : X.all(e, a); }
+    /* an edit that touches a shipped object but names no parent keeps its shipped parents (Antigravity AG3-01, Codex DERPY 5) */
+    function up(e, a) { var ps = all.filter(function (r) { return r[0] === e && r[1] === a; }).map(function (r) { return r[2]; }); return ps.length ? ps : X.all(e, a); }
     Object.keys(mine).forEach(function (e) { ['in', 'isa'].forEach(function (a) {
       var todo = up(e, a).slice(), seenUp = Object.create(null);
       while (todo.length) { var p = todo.shift(); if (p === e) { no(e + ': ' + (a === 'in' ? 'containment loop (it would sit inside itself)' : 'isa cycle')); break; }
-        if (seenUp[p]) continue; seenUp[p] = 1; todo = todo.concat(up(p, a)); } }); });
+        if (seenUp[p]) { if (a === 'in') { no(e + ': containment loop above it (' + p + ')'); break; } continue; }   /* one container: meeting one twice is a loop (AG3-03b) */ seenUp[p] = 1; todo = todo.concat(up(p, a)); } }); });
     return bad;
   }
   function parents(k) { return X.all(k, 'isa'); }

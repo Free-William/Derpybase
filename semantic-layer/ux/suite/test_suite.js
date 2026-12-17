@@ -115,6 +115,17 @@ async function drag(p, from, to) {
   await p.locator('.chip[data-field="life_expectancy"]').click({ button: 'right' }); await p.waitForTimeout(150);
   await p.locator('.ctx .citem', { hasText: 'Describe' }).click(); await p.waitForTimeout(150);
   ok(/Median/.test(await p.locator('#pane-detail').textContent()), 'Describe shows range, median and source');
+  await p.goto(BASE + '/suite.html?ds=world&viz=bar&look=desk'); await p.waitForTimeout(400);
+  const medians = await p.evaluate(() => {
+    const a = SUITE_ACTIONS, f = 'gdp_per_person';
+    a.DO.describe({ field: f });
+    const detail = document.querySelector('#pane-detail').innerText;
+    a.paintOv(document.getElementById('view'), [{ t: 'med' }]);
+    const v = a.marks().map(n => n.__info.v).sort((x, y) => x - y), i = Math.floor(v.length / 2);
+    return [detail.includes('Median\n' + SUITE.fmt(7455)), v.length, document.querySelector('#view .ovlab')?.textContent, SUITE.fmt((v[i - 1] + v[i]) / 2)];
+  });
+  ok(medians[0], 'Describe uses both middle incomes for the 2,534 World rows');
+  ok(medians[1] === 4 && medians[2]?.includes(medians[3]), 'The median line bisects the two middle regional values');
   // drill into a branch of the tree, then back up
   await p.goto(BASE + '/suite.html?ds=tree&viz=sunburst&look=desk'); await p.waitForTimeout(400);
   await p.locator('#view path.mk').first().dispatchEvent('click'); await p.waitForTimeout(150);

@@ -10,6 +10,10 @@
   /* JD-VW10: the drill trail lives in st.ext.drill (undo, the address and saved views carry it); each step keeps the view it left */
   function trail() { st.ext = st.ext || {}; return (st.ext.drill = st.ext.drill || []); }
   function hasFilt(f) { return st.filters.some(function (x) { return JSON.stringify(x) === JSON.stringify(f); }); }
+  function sortedMedian(a) {
+    var i = Math.floor(a.length / 2);
+    return a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2;
+  }
   var fmt = S.fmt, field = function (f) { return S.fieldOf(st.ds, f) || { label: f, kind: '' }; };
   var ds = function () { return S.byId('datasets', st.ds); };
   var viz = function () { return S.byId('viz', st.viz); };
@@ -453,7 +457,7 @@
       var nums = vals.filter(function (v) { return typeof v === 'number'; }).sort(function (a, b) { return a - b; });
       var counts = {}; vals.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; }); var distinct = Object.keys(counts);
       kv(cc, [['Kind', f.kind], ['Unit', f.unit], ['How it adds up', S.aggOf(st.ds, f.field) + (S.aggOf(st.ds, f.field) !== f.agg ? ' in this view (the model says ' + f.agg + ')' : '')], ['From', f.source_field], ['Values', f.synthetic === '1' ? 'synthetic (seeded, invented)' : 'from the source'], ['Distinct', distinct.length],
-        ['Lowest', nums.length ? fmt(nums[0]) : ''], ['Median', nums.length ? fmt(nums[Math.floor(nums.length / 2)]) : ''], ['Highest', nums.length ? fmt(nums[nums.length - 1]) : ''],
+        ['Lowest', nums.length ? fmt(nums[0]) : ''], ['Median', nums.length ? fmt(sortedMedian(nums)) : ''], ['Highest', nums.length ? fmt(nums[nums.length - 1]) : ''],
         ['Average', nums.length ? fmt(nums.reduce(function (a, b) { return a + b; }, 0) / nums.length) : '']]);
       if (!nums.length || distinct.length <= 40) {
         var top = distinct.sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 8), bar = h('div', 'dcompare', null, cc), mx = counts[top[0]];
@@ -658,7 +662,7 @@
     var x0m = Math.max(0, Math.min.apply(null, ms.map(function (n) { return n.getBBox().x; }).concat([60])) - 6);   /* lines start at the plot's left edge, not over the axis labels */
     function add(n, a, t) { var e = document.createElementNS('http://www.w3.org/2000/svg', n); for (var k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; g.appendChild(e); return e; }
     list.forEach(function (o) {
-      if ((o.t === 'avg' || o.t === 'med') && ax) { var v = o.t === 'avg' ? mean : q(.5), y = ax(v); add('line', { x1: x0m, x2: W - 20, y1: y, y2: y, class: 'ovline' }); add('text', { x: W - 22, y: y - 5, 'text-anchor': 'end', class: 'ovlab' }, (o.t === 'avg' ? 'average ' : 'median ') + fmt(v)); }
+      if ((o.t === 'avg' || o.t === 'med') && ax) { var v = o.t === 'avg' ? mean : sortedMedian(vs), y = ax(v); add('line', { x1: x0m, x2: W - 20, y1: y, y2: y, class: 'ovline' }); add('text', { x: W - 22, y: y - 5, 'text-anchor': 'end', class: 'ovlab' }, (o.t === 'avg' ? 'average ' : 'median ') + fmt(v)); }
       if (o.t === 'band' && ax) { var y1 = ax(q(.75)), y0 = ax(q(.25)); add('rect', { x: x0m, width: W - 20 - x0m, y: Math.min(y0, y1), height: Math.abs(y0 - y1), class: 'ovband' }); add('text', { x: W - 22, y: Math.min(y0, y1) - 4, 'text-anchor': 'end', class: 'ovlab' }, 'middle half ' + fmt(q(.25)) + ' to ' + fmt(q(.75))); }
       if (o.t === 'labels') {
         var boxes = [];   /* a value that would sit on its neighbour's is left out (the mark still has it in its tooltip), so a crowded slide stays readable */

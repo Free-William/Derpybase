@@ -42,7 +42,7 @@
   }
   var X = Index(SRC.rows);
   function kindOf(e) { return 'kind:' + e.split(':')[0]; }
-  function originOf(r) { var c = typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call(CODES, r[3]) && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: { observed: 1, inferred: 1, inherited: 1 }[r[3]] ? r[3] : 'supplied', approval: 'approved' }; }   /* a literal origin is kept (Codex DERPY 12-17 r3) */
+  function originOf(r) { var c = typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call(CODES, r[3]) && CODES[r[3]]; return c ? { origin: c[0], approval: c[1] } : { origin: typeof r[3] === 'string' && Object.prototype.hasOwnProperty.call({ observed: 1, inferred: 1, inherited: 1 }, r[3]) ? r[3] : 'supplied', approval: 'approved' }; }   /* a literal origin is kept (Codex DERPY 12-17 r3) */
   /* the gate a person's own rows cross before they are kept (the same rules as objects_lib.gate, C3 and C5): every object's
      kind is declared, every attribute is a term or a relationship, and a relationship points at an object that exists
      (shipped, already the person's, or made in the same edit). Returns the reasons, none when the rows may be kept. */
@@ -88,8 +88,15 @@
     /* containment is a tree and isa has no cycles, counting the shipped objects these rows sit in */
     /* every parent, not the first: isa may repeat, so a cycle can run through a second parent (Codex BEAST B158-01, Codex DERPY) */
     /* an edit that touches a shipped object but names no parent keeps its shipped parents (Antigravity AG3-01, Codex DERPY 5) */
-    function up(e, a) { var ps = all.filter(function (r) { return r[0] === e && r[1] === a; }).map(function (r) { return r[2]; }); return ps.length ? ps : X.all(e, a); }
-    Object.keys(mine).forEach(function (e) { ['in', 'isa'].forEach(function (a) {
+    function up(e, a) { var ps = all.filter(function (r) { return r[0] === e && r[1] === a; }).map(function (r) { return r[2]; });
+      if (a === 'isa') X.all(e, a).forEach(function (p) { if (ps.indexOf(p) < 0) ps.push(p); });   /* isa repeats: a new parent adds to the shipped ones (Antigravity AG4-02a) */
+      return ps.length ? ps : X.all(e, a); }
+    /* isa: a cycle anywhere above an edited kind, found by a depth-first walk that tells a cycle from a diamond (AG4-02b) */
+    function isaCycle(e) { var state = Object.create(null), hit = null;
+      (function walk(k) { if (hit) return; state[k] = 1; up(k, 'isa').forEach(function (p) { if (hit) return; if (state[p] === 1) hit = p; else if (!state[p]) walk(p); }); state[k] = 2; })(e);
+      return hit; }
+    Object.keys(mine).forEach(function (e) { var cy = isaCycle(e); if (cy) no(e + ': isa cycle' + (cy !== e ? ' above it (' + cy + ')' : '')); });
+    Object.keys(mine).forEach(function (e) { ['in'].forEach(function (a) {
       var todo = up(e, a).slice(), seenUp = Object.create(null);
       while (todo.length) { var p = todo.shift(); if (p === e) { no(e + ': ' + (a === 'in' ? 'containment loop (it would sit inside itself)' : 'isa cycle')); break; }
         if (seenUp[p]) { if (a === 'in') { no(e + ': containment loop above it (' + p + ')'); break; } continue; }   /* one container: meeting one twice is a loop (AG3-03b) */ seenUp[p] = 1; todo = todo.concat(up(p, a)); } }); });
@@ -183,7 +190,7 @@
       return out;
     };
     self.entity = function (w, res) {
-      if (fieldValue) w = Object.assign({}, w, { field: w.field.replace(/%/g, '%25').replace(/\//g, '%2F') });
+      if (fieldValue) w = Object.assign({}, w, { field: String(w.field == null ? '' : w.field).replace(/%/g, '%25').replace(/\//g, '%2F') });
       if (self.tpl.indexOf('*:') === 0) { var p = fill(self.tpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); }
       return fill(self.tpl, w);
     };
@@ -264,7 +271,7 @@
       });
     }
     function item(it, iid, p) { walk(it, iid, p); var sd = it.ds || ds; if (it.enc) uses(iid, sd, it.enc); if (it.ds) rows.push([iid, 'of_dataset', 'dataset:' + it.ds, 'supplied']); if (it.viz) rows.push([iid, 'of_viz', 'viz:' + it.viz, 'supplied']); }
-    function uses(id, sd, enc) { Object.keys(enc || {}).forEach(function (s) { String(enc[s]).split(',').forEach(function (f) { if (f && f !== '-') rows.push([id, 'uses_field', resolver(X)(sd, f), 'supplied']); }); }); }
+    function uses(id, sd, enc) { Object.keys(enc || {}).forEach(function (s) { String(enc[s]).split(',').forEach(function (f) { if (f && f !== '-') rows.push([id, 'uses_field', (window.SUITE_SEM && SUITE_SEM.resolve ? SUITE_SEM.resolve : resolver(X))(sd, f), 'supplied']); }); }); }
     var root = 'canvas:view', top = { ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext };
     rows.push([root, 'of_dataset', 'dataset:' + st.ds, 'supplied']); rows.push([root, 'of_viz', 'viz:' + st.viz, 'supplied']); uses(root, st.ds, st.enc);
     walk(top, root, '');

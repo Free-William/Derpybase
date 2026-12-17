@@ -315,6 +315,7 @@
     if (act === 'voice') { if (window.VOICE && typeof VOICE.padButton === 'function') try { VOICE.padButton(b.name, down); } catch (e) { } return; }
     if (act === 'use') return DO.use(down);
     if (!down) return;
+    if (scope() !== document && !/^(focus|use|back|voice|overlay)$/.test(act)) { cue('refuse'); return; }   /* behind an open dialog only the dialog moves (Antigravity AG4-05) */
     var beh = X.one('padaction:' + act, 'runs');   /* an action that is also a suite behaviour runs that behaviour's handler */
     if (beh && ACT() && ACT().DO[X.one(beh, 'do')]) { if (ring()) closeRings(); return ACT().DO[X.one(beh, 'do')]({}); }
     if (act === 'focus' && b.dir) return step(b.dir[0], b.dir[1]);

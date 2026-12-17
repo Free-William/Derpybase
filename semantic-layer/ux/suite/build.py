@@ -60,6 +60,23 @@ def objects():
     return list(once.values()) + own, claimed
 
 
+# Same token boundaries as semantic.js lex. The offline build proposes edges only.
+_TOKEN = re.compile(r"""//[^\n]*|\[[^\]]*\]|"[^"]*"|'[^']*'|[A-Za-z_][A-Za-z_0-9]*|\S""")
+
+
+def formula_refs(src, dataset):
+    tokens = [m[0] for m in _TOKEN.finditer(src) if not m[0].startswith('//')]
+    if any(t in ('[', '"', "'") for t in tokens):
+        return  # unfinished field or string
+    for i, token in enumerate(tokens):
+        if token.startswith('['):
+            yield dataset, token[1:-1].strip(), False
+        elif token.upper() == 'RELATED' and i + 5 < len(tokens):
+            left, table, comma, field, right = tokens[i + 1:i + 6]
+            if (left, comma, right) == ('(', ',', ')') and table[0] in "'\"" and field[0] in "'\"":
+                yield table[1:-1], field[1:-1], True
+
+
 def derive(rows, plain):
     """What the build works out, each with its origin (spec 2): withheld datasets leave with everything inside them,
     best_for names views (families expanded: inherited), a measure without an aggregation inherits one from
@@ -88,16 +105,25 @@ def derive(rows, plain):
             name = e.split('/', 1)[1].lower()
             out.append([e, 'agg', next((a['agg'] for a in agg_rules if a['pattern'] in name), 'sum'), 'inherited'])
     O2 = L.Objects(out)
-    for e in O2.order:   # formulas mention fields by [name]: a proposal, never a fact (origin inferred)
-        if e.split(':', 1)[0] in ('calc', 'mfilter', 'set', 'rowrule'):
-            ds = O2.one(e, 'in').split(':', 1)[-1] if e.split(':', 1)[0] != 'rowrule' else O2.one(e, 'applies_to').split(':', 1)[-1]
-            text = ' '.join(O2.all(e, 'expr') + O2.all(e, 'condition') + O2.all(e, 'row_filter'))
-            seen = []
-            for name in re.findall(r'\[([^\]]+)\]', text):
-                t = L.resolver(set(O2.order))(ds, name)
-                if t in O2.by and t != e and t not in seen:
-                    seen.append(t)
-                    out.append([e, 'mentions', t, 'inferred'])
+    resolve = L.resolver(O2.by)
+    labels = {}
+    for e in O2.order:
+        kind, _, key = e.partition(':')
+        if kind in L.FIELDLIKE and kind != 'param' and O2.one(e, 'label'):
+            labels.setdefault((key.partition('/')[0], O2.one(e, 'label').lower()), e)
+    formulas = {e[5:] for e in O2.order if e.startswith('term:') and O2.one(e, 'names_fields') == 'formula'}
+    seen = set()
+    for e, attr, src, _ in O2.rows:
+        if attr not in formulas:
+            continue
+        ds = (O2.one(e, 'applies_to') or O2.one(e, 'in')).partition(':')[2]
+        for table_id, name, related in formula_refs(src, ds):
+            target = resolve(table_id, name)
+            if target not in O2.by and not related:
+                target = labels.get((table_id, name.lower()))
+            if target in O2.by and not target.startswith('param:') and target != e and (e, target) not in seen:
+                seen.add((e, target))
+                out.append([e, 'mentions', target, 'inferred'])
     demote = [r['field'] for r in plain.get('demote', [])]
     O3 = L.Objects(out)
     order = sorted(range(len(O3.order)), key=lambda i: (O3.order[i].startswith('field:') and O3.order[i].split('/', 1)[-1] in demote, i))

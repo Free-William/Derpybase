@@ -308,6 +308,16 @@ class Objects(unittest.TestCase):
             objs, bad = BJ.admit(d)
             self.assertIsNone(objs); self.assertTrue(any('layer:renal' in b for b in bad), bad)
 
+    def test_no_restricted_field_in_the_intake(self):
+        """PHQ-9, HIV viral load, CD4 and BRCA are restricted in the Cedar Valley layer: the intake never carries them, and the check fails a hand edit that adds one."""
+        import from_layer as FL
+        self.assertEqual(FL.check(), [])
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'h.csv')
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(','.join(FL.COLS) + '\nhiv_viral_load,HIV viral load,x,care,decimal,measure,,,,,1,x\n')
+            self.assertTrue(FL.check(p))
+
     def test_studio_bundle_carries_its_objects(self):
         """Studio's embed.py takes bundle(): the config piece brings the admitted objects and objects.js with it, so the tab works on its own."""
         eng, cfg, data = BJ.bundle()

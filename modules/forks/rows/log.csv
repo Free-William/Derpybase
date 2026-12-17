@@ -1631,3 +1631,16 @@ at,by,item,attr,value
 2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,why,Our human's call (2026-12-16); built and checked
 2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,status,chosen
 2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,verdict,chosen
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,ask,How do we find the words Derpish will need before anyone asks? (Will 2026-12-17: simulate likely conversations with our trees)
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,where,pr:407
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,stakes,reversible
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,status,open
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,label,"A small model guesses the next asks, 2 at a time, 2 deep, from real conversation openings; gaps read against core, High, terms and every pack"
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,depth,tried
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,evidence,branch:claude/derpish-code
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,label,Read only what people really asked later in real conversations (no guessing)
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,depth,sketched
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,evidence,branch:claude/derpish-code
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,label,"A larger model builds the tree (better guesses, more cost)"
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,depth,named
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,evidence,branch:claude/derpish-code

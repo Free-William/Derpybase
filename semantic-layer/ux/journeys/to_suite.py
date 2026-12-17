@@ -69,7 +69,7 @@ def main():
         if it['lead']:
             continue   # the lead-in week is background on the calendar clock only
         a, P = it['a'], it['path']
-        left, visit = False, 0
+        left, visit, d2p_done = False, 0, False
         for k, (z, t) in enumerate(P):
             if k and t >= 0 and z in ('home', 'snf'):
                 left = True
@@ -80,6 +80,10 @@ def main():
             t1 = min(P[k + 1][1] if k + 1 < len(P) else H, H)
             al = lin_at(it['s']['allowed'], t1) - lin_at(it['s']['allowed'], max(t, 0))
             T0 = it['start'] + t
+            d2p = ''
+            if z == 'door' and not d2p_done and a['door_to_provider'] is not None:
+                d2p = a['door_to_provider']
+                d2p_done = True
             out.append({
                 'stage': zone[z]['label'], 'allowed': round(al, 2), 'way_in': a['channel'], 'band': band[zone[z]['band']],
                 'acuity': cat[('esi', str(a['esi']))].split('  ')[0], 'condition': a['cond'], 'payer': cat[('payer', a['payer'])], 'age_band': a['age_band'],
@@ -87,7 +91,7 @@ def main():
                 'came_back': yes(a['returns'] > 0), 'stepped_down_early': yes(a['early']), 'outcome_30': end[end_of(it)],
                 'weekday': names[int(T0 // 1440) % 7], 'day': 'Day %02d' % (int(t // 1440) + 1), 'hour': '%02d:00' % int(T0 % 1440 // 60),
                 'patient': it['id'], 'step': k, 'minutes': round(t1 - max(t, 0), 1),
-                'door_to_provider': a['door_to_provider'] if a['door_to_provider'] is not None else '', 'steps': 1})
+                'door_to_provider': d2p, 'steps': 1})
     cols = list(out[0].keys())
     with open(os.path.join(SUITE, 'data', 'journeys-steps.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, cols, lineterminator='\n'); w.writeheader(); w.writerows(out)
@@ -118,7 +122,7 @@ def main():
         ('patient', 'label', 'Patient', '', 'The synthetic patient\'s id (SYN-...)', 'id', ''),
         ('step', 'measure', 'Step number', '', 'Where the step falls in the patient\'s path, from 1', '(built from the path)', 'mean'),
         ('minutes', 'measure', 'Minutes', 'min', 'How long the step lasted, up to day 30', '(built from the path)', 'mean'),
-        ('door_to_provider', 'measure', 'Door to provider', 'min', about('door_to_provider'), 'door_to_provider', 'mean'),
+        ('door_to_provider', 'measure', 'Door to provider', 'min', about('door_to_provider') + ' (recorded once on the first ER door step so averages stay per patient)', 'door_to_provider', 'mean'),
         ('steps', 'measure', 'Steps', '', 'One per step: adds up to a count of steps', '(built)', 'sum'),
     ]
     assert [f[0] for f in FL] == cols, 'fields and columns must agree'

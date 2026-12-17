@@ -1,17 +1,16 @@
 # Qwen translates for Pip, in Derpish
 
-Model: `qwen3:1.7b` at local llama.cpp b6500 on beast (temperature 0, thinking off). Every prompt and raw reply is in `qwen-pip.json`.
+Model: `qwen3-1.7b` at https://freewilliam-derpybase-sandbox.hf.space/v1 (temperature 0, thinking off). Every prompt and raw reply is in `qwen-pip.json`.
 Pip is not a model: Pip's thoughts are its step rows read in the little voice, and what it does is the interpreter running them.
 
 ## 1. Where should my file cat-on-keyboard.png go?
 
-**Qwen asks Pip** (6.078s):
+**Qwen asks Pip** (18.2s):
 
 ```
-line 1: what folder for says for file  
-line 2: {"file": "cat-on-keyboard.png"}
+what folder for says for <the file>
 ```
-Right program: yes. Right input: yes.
+Right program: yes. Right input: no.
 
 **Pip thinks** (`folder for` at `door`):
 
@@ -27,15 +26,12 @@ Right program: yes. Right input: yes.
 
 **Pip says:** *answer* is "Photos". ~
 
-**Qwen tells the person** (4.033s):
+**Qwen tells the person** (15.1s):
 
-> "answer" is "Photos".
-> 
-> The person had asked: Where should my file cat-on-keyboard.png go?
-> 
-> Pip determined that the file ends with "png", which is a photo ending. Therefore, the file should go in the "Photos" folder.
+> "Pip said: 'answer' is 'Photos'."  
+> This means that the file cat-on-keyboard.png is a photo file, so it should go in the "Photos" folder.
 
-Relay check: passes (Pip quoted whole, nothing added)
+Relay check: the tiny agent's words were not quoted whole
 
 **The code the words write**
 
@@ -71,13 +67,12 @@ SELECT (CASE WHEN ((CASE WHEN INSTR("file", '.') = 0 THEN '' ELSE LOWER(REPLACE(
 
 ## 2. In my Groovy song, where does the snare channel get sent?
 
-**Qwen asks Pip** (5.876s):
+**Qwen asks Pip** (4.3s):
 
 ```
-line 1: what folder for says for file  
-line 2: {"channel": "snare"}
+what *sent to room* says for *the channel*
 ```
-Right program: no (folder for). Right input: no.
+Right program: no (sent to room). Right input: no.
 
 **Pip thinks** (`goes to` at `music/groovy`):
 
@@ -91,13 +86,12 @@ Right program: no (folder for). Right input: no.
 
 **Pip says:** *answer* is "drums". ~
 
-**Qwen tells the person** (2.594s):
+**Qwen tells the person** (13.4s):
 
-> "\"answer\" is \"drums\"."
-> 
-> Pip was asking where the snare channel gets sent in his Groovy song, and the answer is drums.
+> "Pip said: "answer is 'drums'."  
+> Pip was answering the question: "In my Groovy song, where does the snare channel get sent?" by saying "drums."
 
-Relay check: passes (Pip quoted whole, nothing added)
+Relay check: the tiny agent's words were not quoted whole
 
 **The code the words write**
 
@@ -125,12 +119,11 @@ SELECT (CASE WHEN ("kind" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FR
 
 ## 3. Can we give out this box? It's at 7 degrees and has 3 days left.
 
-**Qwen asks Pip** (6.353s):
+**Qwen asks Pip** (6.3s):
 
 ```
-{"file": "notes.txt"}
-
-What *safe to give* says for <the box>
+what *safe to give* says for *<the box>*  
+7 degrees and has 3 days left
 ```
 Right program: yes. Right input: no.
 
@@ -147,12 +140,12 @@ Right program: yes. Right input: no.
 
 **Pip says:** *answer* is no. ~
 
-**Qwen tells the person** (3.441s):
+**Qwen tells the person** (15.8s):
 
-> "Can we give out this box? It's at 7 degrees and has 3 days left."  
-> Pip determined that the box was too warm and not fresh, so the answer was no.
+> "Pip said: 'answer is no.'  
+> Pip was trying to determine if the box could be given out. It was cold enough (7 degrees) and had 3 days left, but the answer was no because the days left (3) were not enough for the days needed (2).
 
-Relay check: the tiny agent's words were not quoted whole
+Relay check: the gloss says 7, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 2, which the tiny agent never said
 
 **The code the words write**
 
@@ -195,13 +188,12 @@ SELECT (CASE WHEN (5 >= "warmth") THEN ("days left" >= 2) ELSE (5 >= "warmth") E
 
 ## 4. Did visit V015 come back after an ambulance?
 
-**Qwen asks Pip** (5.872s):
+**Qwen asks Pip** (4.4s):
 
 ```
-Line 1: what folder for says for file  
-Line 2: {"file": "notes.txt"}
+what *came by ambulance* says for <the visit>
 ```
-Right program: no (folder for). Right input: no.
+Right program: yes. Right input: no.
 
 **Pip thinks** (`came by ambulance` at `healthcare/returns/any leg`):
 
@@ -219,13 +211,12 @@ Two readings: intake gives no; any leg gives yes
 
 **Pip says:** Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~
 
-**Qwen tells the person** (6.111s):
+**Qwen tells the person** (30.4s):
 
-> "Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!"
-> 
-> Pip said that if you check by intake, there's only one answer, but if you check by any leg, there are two answers. The difference between them is whether the visit was the first leg (like V015) or the later leg (like V016), and Pip is waiting to find out which one was meant.
+> "Pip said: "Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!"  
+> Pip is explaining that there are two possible answers depending on how you interpret the question. If you look at the "intake" (the full record), there are two different visits (V015), but if you consider any leg (like a visit or an ambulance), there's only one answer. Pip is asking which one the person is referring to, and they're waiting for clarification.
 
-Relay check: the gloss says 016, which the tiny agent never said
+Relay check: passes (Pip quoted whole, nothing added)
 
 **The code the words write**
 
@@ -261,7 +252,7 @@ SELECT (CASE WHEN ("intake" = 'ambulance') THEN ("intake" = 'ambulance') ELSE ("
 
 ## Teaching Pip: Pip, music files ending in mp3 or wav should go to a folder called Music.
 
-**Qwen tells Pip** (7.854s):
+**Qwen tells Pip** (40.6s):
 
 ```
 1. *end*: the end bit of *file* after the last dot.  
@@ -271,10 +262,10 @@ SELECT (CASE WHEN ("intake" = 'ambulance') THEN ("intake" = 'ambulance') ELSE ("
 5. *answer*: if *photo*, then "Photos", if not, then *not a photo*.  
 
 6. *music*: yes if *end* is one of *music endings* [here: mp3, wav].  
-7. *move to*: if *music*, then "Music", if not, then "stay".
+7. *folder*: if *music*, then "Music", if not, then *not a photo*.
 ```
 
-**Pip reads 7 line(s) as steps:** *end* = ending of(file); *photo* = is one of(end|@photo endings); *paper* = is one of(end|@paper endings); *not a photo* = either(paper|"Paperwork"|"stay"); *answer* = either(photo|"Photos"|not a photo); *music* = is one of(end|@music endings); *move to* = either(music|"Music"|"stay")
+**Pip reads 7 line(s) as steps:** *end* = ending of(file); *photo* = is one of(end|@photo endings); *paper* = is one of(end|@paper endings); *not a photo* = either(paper|"Paperwork"|"stay"); *answer* = either(photo|"Photos"|not a photo); *music* = is one of(end|@music endings); *folder* = either(music|"Music"|not a photo)
 
-**Pip asks back:** *move to* goes nowhere. Big one, where does it go?
+**Pip asks back:** *folder* goes nowhere. Big one, where does it go?
 

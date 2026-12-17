@@ -191,10 +191,26 @@
     self.transpose = function (wide, origin, res) {
       var rows = [], seen = {}, seenRow = {}, counts = {};
       function add(r) { var k = r[0] + '\u0001' + r[1] + '\u0001' + r[2]; if (!seenRow[k]) { seenRow[k] = 1; rows.push(r); } }
+      var paths = self.pairs && new Map();
+      var pairCols = self.pairs && self.cols.filter(function (d) { return d.ref && d.attr === self.pairs; });
       wide.forEach(function (w0) {
         var start = rows.length, w = Object.assign({}, w0);
         if (self.tpl.indexOf('{#}') >= 0) { var k = fill(self.tpl.replace('{#}', ''), w); counts[k] = (counts[k] || 0) + 1; w['#'] = counts[k]; }
         var ent = self.entity(w, res), child = self.each ? fill(self.each, w) : null, isNew = !seen[ent]; seen[ent] = 1;
+        if (self.pairs) {
+          // A flat list projects every neighbour as an edge. Never invent one.
+          var pair = pairCols.map(function (d) { return w[d.col]; }), path = paths.get(ent) || [];
+          if (!pair.every(function (x) { return typeof x === 'string' && x && x.indexOf('|') < 0; }))
+            throw new Error(ent + ': expected two single ' + self.pairs + ' references');
+          var a = pair[0], b = pair[1];
+          if (!path.some(function (x, i) { return x === a && path[i + 1] === b; })) {
+            if ((path.length && path[path.length - 1] !== a) || a === b || path.indexOf(b) >= 0)
+              throw new Error(ent + ': expected one continuous ' + self.pairs + ' path in order');
+            if (!path.length) path.push(a);
+            path.push(b);
+            paths.set(ent, path);
+          }
+        }
         if (isNew && self.inTpl) add([ent, 'in', self.inTpl.indexOf('*:') === 0 ? (function () { var p = fill(self.inTpl.slice(2), w).split('/'); return res(p[0], p.slice(1).join('/')); })() : fill(self.inTpl, w), origin]);
         if (child) add([child, 'in', ent, origin]);
         self.cols.forEach(function (d) {

@@ -241,6 +241,8 @@ class Spinoff:
             if k not in seen_row:
                 seen_row.add(k)
                 rows.append(r)
+        paths = {}
+        pair_cols = [d['col'] for d in self.cols if self.pairs and d['ref'] and d['attr'] == self.pairs]
         for w0 in wide:
             start = len(rows)
             w = dict(w0)
@@ -250,6 +252,18 @@ class Spinoff:
                 w['#'] = counts[k]
             ent = self.entity(w, resolve)
             child = tpl_fill(self.each, w) if self.each else None
+            if self.pairs:
+                # A flat list projects every neighbour as an edge. Never invent one.
+                a, b = (w.get(col) for col in pair_cols)
+                path = paths.setdefault(ent, [])
+                if not all(isinstance(x, str) and x and '|' not in x for x in (a, b)):
+                    raise ValueError(f'{ent}: expected two single {self.pairs} references')
+                if (a, b) not in zip(path, path[1:]):
+                    if (path and path[-1] != a) or a == b or b in path:
+                        raise ValueError(f'{ent}: expected one continuous {self.pairs} path in order')
+                    if not path:
+                        path.append(a)
+                    path.append(b)
             new_parent = ent not in seen
             seen.add(ent)
             if new_parent and self.in_tpl:

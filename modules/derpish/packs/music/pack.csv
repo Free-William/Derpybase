@@ -1,0 +1,5 @@
+key,value
+name,music
+version,1
+about,"The words a music studio needs that basic Derpish does not have, and the UX collections (kits) that come with them. An agent goes to learn this pack when an ask uses its words; the whole kit comes in at that moment."
+when,an ask uses a word below that basic Derpish (modules/derpish/rows/lexicon.csv) does not have

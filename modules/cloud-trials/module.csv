@@ -1,0 +1,17 @@
+key,value
+id,cloud-trials
+version,0.1.0
+kind,check
+title,"Cloud trials: our tools' tests, taken by cloud agents"
+for,"Hand Savant's, Derpish's and other tools' local-model tests to cloud agents as one paste-in packet per chat, and score the replies with each suite's own scorer"
+needs,
+python,
+depends,savant derpish
+core_contract,
+licence,Apache-2.0
+panel,
+command,"python modules/cloud-trials/trials.py --help"
+tests,"python modules/cloud-trials/test_trials.py"
+status_design,experiment
+status_source,"written by one Claude session; no fresh-context review yet"
+status_run,"7 tests in a cloud container; round R1 (Claude Haiku, Sonnet, Opus as subagents, savant floor) scored and stored"

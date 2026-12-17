@@ -298,8 +298,18 @@ def gate(O, allow_dangling=('field:',)):
     bad = []
     terms = {e[5:] for e in O.order if e.startswith('term:')}
     kinds = {e for e in O.order if e.startswith('kind:')}
+    seen_row = set()
     for r in O.rows:
         e, a, v, o = r
+        if not all(isinstance(x, str) for x in (e, a, v)):
+            bad.append('%r: entity, attribute and value must all be text' % (r,))
+            continue
+        if ':' not in e or not e.split(':', 1)[0] or not e.split(':', 1)[1]:
+            bad.append('%r is not an object id (kind:name, both parts filled)' % e)
+            continue
+        if (e, a, v) in seen_row:   # the same fact twice would be held twice (a duplicate edge, a None in readback); 12-17 break-it AG2-07
+            bad.append('%s.%s = %r is written twice' % (e, a, v))
+        seen_row.add((e, a, v))
         if kind_of(e) not in kinds:
             bad.append('%s: its kind %s is not declared' % (e, kind_of(e)))
         if a not in terms and a not in O.rels and not (e.startswith('term:') and a in SEED):
@@ -308,6 +318,14 @@ def gate(O, allow_dangling=('field:',)):
             bad.append('%s.%s: origin %r is not one of %s' % (e, a, o, ORIGINS))
         if a in O.rels and v not in O.by and not any(v.startswith(p) for p in allow_dangling):
             bad.append('%s.%s -> %s: the target is not an object (C5)' % (e, a, v))
+        if a in O.rels and v:   # a relationship's target row names the kind its value must be (rel:isa target kind); 12-17 B157-04
+            want = O.one('rel:' + a, 'target')
+            if want and want != '*':
+                k = kind_of(v)
+                if k != 'kind:' + want and 'kind:' + want not in O.ancestors(k):
+                    bad.append('%s.%s -> %s: rel:%s takes a %s, not a %s' % (e, a, v, a, want, k[5:]))
+        if a == 'isa' and (not e.startswith('kind:') or not v.startswith('kind:')):
+            bad.append('%s.isa -> %s: isa only connects kind: objects' % (e, v))
     for a, many in O.rels.items():
         if not many:
             for e in O.order:
@@ -317,7 +335,7 @@ def gate(O, allow_dangling=('field:',)):
     many_terms = {t for t in terms if O.one('term:' + t, 'many') == '1'}
     seen_ea = {}
     for e, a, v, o in O.rows:   # a word (term) holds one value on an object unless its term says many: two labels would be read as whichever came first
-        if a in terms and a not in O.rels and a not in many_terms:
+        if (a in terms and a not in O.rels and a not in many_terms) or (e.startswith('term:') and a in ('meaning', 'type', 'allowed', 'unit', 'blank_meaning')):
             k = (e, a)
             if k in seen_ea and seen_ea[k] != v:
                 bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
@@ -338,6 +356,19 @@ def gate(O, allow_dangling=('field:',)):
                 break
             seen.add(c)
             c = O.container(c)
+    for s in spinoffs(O).values():   # a spin-off's column names the kind of object its slot takes (band=>in=band:{}): a zone in a zone is refused; 12-17 B157-04
+        if s.each or not s.tpl:
+            continue
+        for d in s.cols:
+            if not d['ref'] or d['ref'] == '*' or d['ref'].startswith('*') or d['parent']:
+                continue
+            for e in O.order:
+                if not s.matches(O, e):
+                    continue
+                t = tpl_fill(d['ref'].replace('{}', '\x00'), tpl_parse(s.tpl, e)).replace('\x00', '{key}')
+                for v in O.all(e, d['attr']):
+                    if tpl_parse(t, v) is None:
+                        bad.append('%s.%s -> %s: the %s column of spinoff:%s takes %s' % (e, d['attr'], v, d['col'], s.name, d['ref']))
     return sorted(set(bad))
 
 
@@ -356,7 +387,8 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
     for e in O.order:
         if not e.startswith('term:'):
             continue
-        for a, v in (('meaning', O.one(e, 'meaning')), ('type', O.one(e, 'type') or 'text'), ('allowed', O.one(e, 'allowed'))):
+        for a, v in (('meaning', O.one(e, 'meaning')), ('type', O.one(e, 'type') or 'text'), ('allowed', O.one(e, 'allowed')),
+                     ('blank_meaning', O.one(e, 'blank_meaning'))):
             if v:
                 n += 1
                 terms.append({'source_row': 't%d' % n, 'entity': e, 'attr': a, 'value': v, 'source': 'suite objects.csv dictionary',
@@ -406,7 +438,7 @@ def readback(conn, O):
         edges.setdefault((frm, kd), []).append((s, to, o, ap))
     out, used = [], {}
     for e, a, v, o in O.rows:
-        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed'):
+        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed', 'blank_meaning'):
             out.append([e, a, v, o or 'supplied', 'approved'])
             continue
         if a in O.rels and not e.startswith('term:'):
@@ -437,6 +469,12 @@ def selftest():
         ('a containment loop', base + [['thing:b', 'label', 'B', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:b', 'in', 'thing:a', '']], 'containment loop'),
         ('an origin outside the spec', base + [['thing:b', 'label', 'B', 'guessed']], 'origin'),
         ('two values for a word that holds one (found in the 12-17 break-it round)', base + [['thing:a', 'label', 'A again', '']], 'holds one'),
+        ('an object id with no name after the colon (Antigravity AG-07)', base + [['thing:', 'label', 'Empty', '']], 'not an object id'),
+        ('the same fact written twice (Antigravity AG2-07)', base + [['thing:a', 'label', 'A', '']], 'written twice'),
+        ('two types on one word (Antigravity AG2-07)', base + [['term:label', 'type', 'text', ''], ['term:label', 'type', 'integer', '']], 'holds one'),
+        ('a relationship to the wrong kind (Codex BEAST B157-04, Antigravity AG-09)', base + [['rel:isa', 'target', 'kind', ''], ['term:target', 'meaning', 'the kind a value must be', ''], ['kind:thing', 'isa', 'thing:a', '']], 'takes a kind'),
+        ('an un-namespaced entity id (Antigravity AG-07, PR 419)', base + [['thing', 'label', 'Bare', '']], 'not an object id'),
+        ('a non-kind using isa (Antigravity AG-09, PR 419)', base + [['thing:a', 'isa', 'kind:thing', '']], 'isa only connects kind:'),
     ]
     fails = 0
     ok_base = gate(Objects(base), allow_dangling=())

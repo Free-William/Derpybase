@@ -937,6 +937,42 @@ def t29_three_layers():
        "spreading over days and months is core (calendar); 'member months' and 'stay money' are healthcare's words for it, one step each")
 
 
+def t30_unsure_tries_and_intent():
+    """Will (2026-12-17): agents need the full ability to turn uncertainty into ideas they can pass on; 'try stuff and
+    see how it goes' is a branch point said exactly; and workflow rows clarify intent, they don't command."""
+    H, O = lang.Held, lang.OPS
+    ok(lang.unsure_kinds() == ["missing", "cannot judge", "disagree", "readings", "late fix", "worked out"],
+       "the six kinds of unsure are rows every agent shares")
+    ok(O["unsure_as"](None, "missing", "no end day") == H("no end day", "missing") and H("x", "missing") != H("x"),
+       "unsure as says which kind, and the kind travels with the held answer")
+    try:
+        O["unsure_as"](None, "kinda", "x")
+        bad = False
+    except ValueError:
+        bad = True
+    ok(bad, "an unsure kind that isn't in the rows is refused, so nobody invents a new shade of maybe")
+
+    class R:
+        def one(self, p, x):
+            return p(x)
+    fast, careful = (lambda b: b["warmth"] <= 8), (lambda b: b["warmth"] <= 5)
+    tried = O["try_each"](R(), [fast, careful], {"warmth": 7}, lambda got: "kept" if got else "turned away")
+    ok([v["how it went"] for v in tried.values()] == ["kept", "turned away"] and all("result" in v for v in tried.values()),
+       "try each keeps every way it tried, each with how it went; nothing is chosen")
+    named = {"fast": tried[fast], "careful": tried[careful]}
+    rows = lang.branch_rows(named, "fork:box-rule", "claude/derpish", "branch:claude/derpish-code")
+    ok([(r["option"], r["depth"]) for r in rows] == [("careful", "tried"), ("fast", "tried")] and all("how it went" in r["label"] for r in rows),
+       "the ways tried become decision-fork option rows (depth: tried), so the ones not chosen stay saved")
+    boom = O["try_each"](R(), [lambda b: H("too hot to tell", "cannot judge")], {}, lambda g: "x")
+    ok(list(boom.values())[0]["how it went"] == H("too hot to tell", "cannot judge"), "a way that couldn't be worked out stays held, not judged")
+    w = O["your_way"](None, "make it cheerful", "the picture")
+    ok(w == H("your way: make it cheerful", "cannot judge"),
+       "your way says the intent and hands over: held until an agent's own skill does it and says what it did")
+    T2 = lang.Language()
+    ok(all(x in T2.words for x in ("try each", "unsure as", "your way")) and not set(lang.tiers(T2)) & {"try each", "unsure as", "your way"},
+       "trying, being unsure and handing over are core Derpish, for every agent")
+
+
 def t26_personal_derpy_grows():
     """Will (2026-12-16): Personal Derpy has a way to grow both the language and the toolkit when its person names a gap."""
     import shutil
@@ -972,7 +1008,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

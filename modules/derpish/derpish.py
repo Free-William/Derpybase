@@ -209,14 +209,33 @@ def divided_by(a, b):
 class Held:
     """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
 
-    def __init__(self, note):
-        self.note = note
+    def __init__(self, note, kind=None):
+        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
 
     def __eq__(self, other):
-        return isinstance(other, Held) and other.note == self.note
+        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
 
     def __repr__(self):
-        return "held: %s" % self.note
+        return "held%s: %s" % (" (%s)" % self.kind if self.kind else "", self.note)
+
+
+def unsure_kinds():
+    return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
+
+
+def unsure_as(kind, note):
+    """Uncertainty said out loud, as a core idea (Will, 2026-12-17: agents need the full ability to turn uncertainty
+    into concepts they can pass on). The kind is one of rows/unsure.csv, so every agent means the same thing by it."""
+    if kind not in unsure_kinds():
+        raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind, ", ".join(unsure_kinds())))
+    return Held(note, kind)
+
+
+def your_way(intent, x):
+    """A step said as what is wanted, not how (Will, 2026-12-17: workflow rows clarify the person's intent, they are
+    not commands; nobody tells a picture model how pictures work). The rows stop here and hand over, held with the
+    intent, until an agent's own skill fills it in and says what it did."""
+    return Held("your way: %s" % intent, "cannot judge")
 
 
 def _field(x, name):
@@ -261,6 +280,10 @@ OPS = {
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
     "values_of": lambda r, g: [g[k] for k in sorted(g)],
     "add_up": lambda r, xs: sum(xs),
+    # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
+    "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
+    "unsure_as": lambda r, kind, note: unsure_as(kind, note),
+    "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
     "is_same": lambda r, a, b: a == b,
@@ -383,6 +406,13 @@ class Run:
     def one(self, prog, x):
         # a program handed to each/keep/group also sees the names of the program that handed it on
         return self.call(prog, [x], self.cur)
+
+
+def branch_rows(tried, decision, by, evidence):
+    """A 'try each' answer as decision-fork option rows (modules/forks): each option tried, with how it went. Nothing
+    is chosen here: choosing is a later step, by a rule or a person, and the options not chosen stay saved."""
+    return [{"decision": decision, "option": o, "depth": "tried", "evidence": evidence, "by": by,
+             "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
 
 
 def run(T, program, scope, inputs, trace=None):

@@ -5,3 +5,4 @@ fact_claim,4,bad_dx,HOLD-UNKNOWN-CODE,a diagnosis code not in our code list
 fact_claim,3,paid_before_service,HOLD-ORDER,paid before the service happened
 fact_claim,5,duplicate,HOLD-DUPLICATE,the same member/service/day/amount sent twice under a new claim number
 dim_member,2,old_birth,HOLD-RANGE,a birth year that makes the member over 110
+fact_biomarker,100,unit_mix,HOLD-UNIT,an HbA1c reading sent in mmol/mol instead of percent (per 10k HbA1c readings)

@@ -1,0 +1,7 @@
+list,code,label,why
+ed_could_be_primary_care,J06.9,"Acute upper respiratory infection, unspecified",a cold: primary care or telehealth
+ed_could_be_primary_care,J02.9,"Acute pharyngitis, unspecified",sore throat
+ed_could_be_primary_care,N39.0,"Urinary tract infection, site not specified",usually an office or urgent care visit
+ed_could_be_primary_care,M54.50,"Low back pain, unspecified",without red flags
+ed_could_be_primary_care,R53.83,Other fatigue,
+ed_could_be_primary_care,F41.1,Generalized anxiety disorder,a behavioral health visit fits better

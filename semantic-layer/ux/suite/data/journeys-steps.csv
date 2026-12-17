@@ -200,7 +200,6 @@ Imaging and labs,687.38,Walk-in,Emergency department,ESI 3,Chronic,BB · commerc
 Treatment bays,687.37,Walk-in,Emergency department,ESI 3,Chronic,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,12:00,SYN-0050,5,64.9,13,1
 Boarding,653.36,Walk-in,Emergency department,ESI 3,Chronic,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,13:00,SYN-0050,6,366.8,13,1
 Ward,7851.93,Walk-in,Hospital,ESI 3,Chronic,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,19:00,SYN-0050,7,4408.1,13,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 1,Heart,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 00,09:00,SYN-0051,0,0.0,1,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 1,Heart,BB · commercial,45-64,First visit,Danger,No,No,"Admitted, then home",Mon,Day 01,10:00,SYN-0051,1,26.1,1,1
 Door and triage,9.03,Nursing facility,Emergency department,ESI 1,Heart,BB · commercial,45-64,First visit,Danger,No,No,"Admitted, then home",Mon,Day 01,11:00,SYN-0051,2,1.0,1,1
 Treatment bays,623.15,Nursing facility,Emergency department,ESI 1,Heart,BB · commercial,45-64,First visit,Danger,No,No,"Admitted, then home",Mon,Day 01,11:00,SYN-0051,3,69.0,1,1
@@ -413,7 +412,6 @@ Waiting room,519.08,Ambulance,Emergency department,ESI 3,Chronic,BB · commercia
 Treatment bays,243.64,Ambulance,Emergency department,ESI 3,Chronic,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,15:00,SYN-0106,4,29.9,78,1
 Imaging and labs,299.06,Ambulance,Emergency department,ESI 3,Chronic,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,15:00,SYN-0106,5,36.7,78,1
 Treatment bays,879.25,Ambulance,Emergency department,ESI 3,Chronic,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,16:00,SYN-0106,6,107.9,78,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 00,12:00,SYN-0107,0,0.0,13,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,13:00,SYN-0107,1,23.4,13,1
 Door and triage,53.75,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,14:00,SYN-0107,2,12.1,13,1
 Waiting room,4.45,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,Delayed,No,No,"Admitted, then home",Mon,Day 01,14:00,SYN-0107,3,1.0,13,1
@@ -439,7 +437,6 @@ Door and triage,157.75,Walk-in,Emergency department,ESI 5,Pain,BB · commercial,
 Waiting room,1109.53,Walk-in,Emergency department,ESI 5,Pain,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,14:00,SYN-0109,3,83.7,96,1
 Treatment bays,792.72,Walk-in,Emergency department,ESI 5,Pain,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,15:00,SYN-0109,4,59.8,96,1
 Clinic appointment,135.0,Clinic appointment,Ways in,ESI 4,Minor illness,EC · Medicaid,1-17,First visit,On track,No,No,Not sent to the ER,Mon,Day 01,14:00,SYN-0110,1,22.7,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 00,13:00,SYN-0111,0,0.0,24,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,14:00,SYN-0111,1,18.1,24,1
 Door and triage,39.87,Nursing facility,Emergency department,ESI 2,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,14:00,SYN-0111,2,8.9,24,1
 Waiting room,69.0,Nursing facility,Emergency department,ESI 2,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,14:00,SYN-0111,3,15.4,24,1
@@ -544,7 +541,6 @@ Imaging and labs,381.63,Walk-in,Emergency department,ESI 2,Injury,BB · commerci
 Treatment bays,1186.25,Walk-in,Emergency department,ESI 2,Injury,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,18:00,SYN-0136,6,175.0,24,1
 Boarding,302.1,Walk-in,Emergency department,ESI 2,Injury,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,21:00,SYN-0136,7,169.6,24,1
 Ward,10476.6,Walk-in,Hospital,ESI 2,Injury,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,23:00,SYN-0136,8,5881.6,24,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 00,15:00,SYN-0137,0,0.0,15,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,16:00,SYN-0137,1,15.7,15,1
 Door and triage,202.89,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,16:00,SYN-0137,2,15.0,15,1
 Treatment bays,1857.11,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,16:00,SYN-0137,3,137.3,15,1
@@ -587,7 +583,6 @@ Clinic appointment,135.0,Clinic appointment,Ways in,ESI 3,Chronic,HW · Medicare
 Ambulance,0.0,Ambulance,Ways in,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,16:00,SYN-0144,1,12.5,13,1
 Door and triage,307.36,Ambulance,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,16:00,SYN-0144,2,13.1,13,1
 Treatment bays,1752.64,Ambulance,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,17:00,SYN-0144,3,74.7,13,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 00,15:00,SYN-0145,0,0.0,25,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,16:00,SYN-0145,1,18.7,25,1
 Door and triage,174.31,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Mon,Day 01,16:00,SYN-0145,2,14.3,25,1
 Waiting room,124.33,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,Delayed,No,No,"Admitted, then home",Mon,Day 01,17:00,SYN-0145,3,10.2,25,1
@@ -616,7 +611,6 @@ Walk-in,0.0,Walk-in,Ways in,ESI 4,Injury,BB · commercial,18-44,First visit,On t
 Door and triage,107.14,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,17:00,SYN-0150,2,10.6,11,1
 Treatment bays,1952.86,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,17:00,SYN-0150,3,193.2,11,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Infection,EC · Medicaid,0,First visit,On track,No,No,Not sent to the ER,Mon,Day 01,17:00,SYN-0151,1,54.9,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 00,16:00,SYN-0152,0,0.0,24,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,17:00,SYN-0152,1,26.7,24,1
 Door and triage,146.9,Nursing facility,Emergency department,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,17:00,SYN-0152,2,17.0,24,1
 Waiting room,57.89,Nursing facility,Emergency department,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,Delayed,No,No,"ER or observation, then home",Mon,Day 01,18:00,SYN-0152,3,6.7,24,1
@@ -902,7 +896,6 @@ Treatment bays,438.25,Walk-in,Emergency department,ESI 3,Injury,BB · commercial
 Imaging and labs,430.71,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,1-17,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,03:00,SYN-0212,4,68.6,12,1
 Treatment bays,1115.07,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,1-17,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,04:00,SYN-0212,5,177.6,12,1
 Observation,1225.33,Walk-in,Hospital,ESI 3,Injury,BB · commercial,1-17,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0212,6,1102.8,12,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,01:00,SYN-0213,0,0.0,16,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,02:00,SYN-0213,1,21.0,16,1
 Door and triage,344.81,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,03:00,SYN-0213,2,15.6,16,1
 Treatment bays,1715.19,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,03:00,SYN-0213,3,77.6,16,1
@@ -927,7 +920,6 @@ Door and triage,81.66,Ambulance,Emergency department,ESI 2,Injury,HW · Medicare
 Treatment bays,356.62,Ambulance,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,05:00,SYN-0218,3,55.9,13,1
 Imaging and labs,232.22,Ambulance,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,06:00,SYN-0218,4,36.4,13,1
 Treatment bays,1389.5,Ambulance,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0218,5,217.8,13,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 00,04:00,SYN-0219,0,0.0,8,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,05:00,SYN-0219,1,27.5,8,1
 Door and triage,222.55,Nursing facility,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,05:00,SYN-0219,2,7.8,8,1
 Treatment bays,1837.45,Nursing facility,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,05:00,SYN-0219,3,64.4,8,1
@@ -969,7 +961,6 @@ Ward,3458.3,Ambulance,Hospital,ESI 2,Chronic,EC · Medicaid,45-64,First visit,On
 Walk-in,0.0,Walk-in,Ways in,ESI 3,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0228,1,4.3,9,1
 Door and triage,83.1,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0228,2,8.6,9,1
 Treatment bays,1976.9,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0228,3,204.6,9,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,06:00,SYN-0229,0,0.0,8,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0229,1,20.2,8,1
 Door and triage,123.83,Nursing facility,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0229,2,8.5,8,1
 Treatment bays,630.82,Nursing facility,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,07:00,SYN-0229,3,43.3,8,1
@@ -1085,7 +1076,6 @@ Treatment bays,1366.69,Urgent care,Emergency department,ESI 4,Injury,BB · comme
 Walk-in,0.0,Walk-in,Ways in,ESI 4,Infection,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,10:00,SYN-0262,1,4.0,10,1
 Door and triage,303.98,Walk-in,Emergency department,ESI 4,Infection,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,10:00,SYN-0262,2,10.3,10,1
 Treatment bays,1756.02,Walk-in,Emergency department,ESI 4,Infection,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,10:00,SYN-0262,3,59.5,10,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,09:00,SYN-0263,0,0.0,10,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,10:00,SYN-0263,1,24.1,10,1
 Door and triage,161.57,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,10:00,SYN-0263,2,10.4,10,1
 Treatment bays,1898.43,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,10:00,SYN-0263,3,122.2,10,1
@@ -1129,13 +1119,11 @@ Walk-in,0.0,Walk-in,Ways in,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,
 Door and triage,218.38,Walk-in,Emergency department,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0273,2,9.7,16,1
 Waiting room,139.59,Walk-in,Emergency department,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0273,3,6.2,16,1
 Treatment bays,1702.03,Walk-in,Emergency department,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0273,4,75.6,16,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,10:00,SYN-0274,0,0.0,26,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0274,1,13.4,26,1
 Door and triage,209.29,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0274,2,10.8,26,1
 Waiting room,286.82,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0274,3,14.8,26,1
 Treatment bays,1563.89,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0274,4,80.7,26,1
 Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,12:00,SYN-0274,5,43080.3,26,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,10:00,SYN-0275,0,0.0,53,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0275,1,20.6,53,1
 Door and triage,139.0,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0275,2,10.0,53,1
 Waiting room,594.93,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,11:00,SYN-0275,3,42.8,53,1
@@ -1206,7 +1194,6 @@ Clinic appointment,135.0,Clinic appointment,Ways in,ESI 3,Chronic,HW · Medicare
 Urgent care,260.0,Urgent care,Ways in,ESI 5,Minor illness,Self-pay,45-64,First visit,On track,No,No,Not sent to the ER,Tue,Day 01,12:00,SYN-0292,1,45.9,,1
 Urgent care,260.0,Urgent care,Ways in,ESI 3,Breathing,BB · commercial,18-44,First visit,On track,No,No,Not sent to the ER,Tue,Day 01,12:00,SYN-0293,1,53.7,,1
 Clinic appointment,135.0,Clinic appointment,Ways in,ESI 5,Minor illness,BB · commercial,1-17,First visit,On track,No,No,Not sent to the ER,Tue,Day 01,12:00,SYN-0294,1,35.1,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 00,11:00,SYN-0295,0,0.0,25,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,12:00,SYN-0295,1,26.2,25,1
 Door and triage,175.52,Nursing facility,Emergency department,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,12:00,SYN-0295,2,9.5,25,1
 Waiting room,280.82,Nursing facility,Emergency department,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,13:00,SYN-0295,3,15.2,25,1
@@ -1258,7 +1245,6 @@ Treatment bays,402.26,Walk-in,Emergency department,ESI 3,Infection,EC · Medicai
 Boarding,261.49,Walk-in,Emergency department,ESI 3,Infection,EC · Medicaid,18-44,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,16:00,SYN-0304,7,146.8,50,1
 Ward,14668.77,Walk-in,Hospital,ESI 3,Infection,EC · Medicaid,18-44,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,18:00,SYN-0304,8,8235.1,50,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,Not sent to the ER,Tue,Day 01,13:00,SYN-0305,1,20.4,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,12:00,SYN-0306,0,0.0,128,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,13:00,SYN-0306,1,20.5,128,1
 Door and triage,148.52,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,13:00,SYN-0306,2,12.3,128,1
 Waiting room,1393.46,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,13:00,SYN-0306,3,115.4,128,1
@@ -1311,7 +1297,6 @@ Treatment bays,1044.52,Walk-in,Emergency department,ESI 4,Injury,BB · commercia
 Clinic appointment,135.0,Clinic appointment,Ways in,ESI 2,Chronic,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,14:00,SYN-0317,1,182.4,,1
 Ward,6700.17,Clinic appointment,Hospital,ESI 2,Chronic,BB · commercial,45-64,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,17:00,SYN-0317,2,3761.5,,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Minor illness,EC · Medicaid,18-44,First visit,On track,No,No,Not sent to the ER,Tue,Day 01,14:00,SYN-0318,1,44.5,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,13:00,SYN-0319,0,0.0,109,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,14:00,SYN-0319,1,12.2,109,1
 Door and triage,130.65,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,14:00,SYN-0319,2,11.2,109,1
 Waiting room,1136.15,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,14:00,SYN-0319,3,97.4,109,1
@@ -1359,7 +1344,6 @@ Treatment bays,457.34,Ambulance,Emergency department,ESI 2,Breathing,BB · comme
 Imaging and labs,1165.21,Ambulance,Emergency department,ESI 2,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,16:00,SYN-0331,4,58.6,13,1
 Treatment bays,186.91,Ambulance,Emergency department,ESI 2,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,17:00,SYN-0331,5,9.4,13,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Minor illness,BB · commercial,1-17,First visit,On track,No,No,Not sent to the ER,Tue,Day 01,15:00,SYN-0332,1,50.2,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Infection,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,14:00,SYN-0333,0,0.0,7,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Infection,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,15:00,SYN-0333,1,26.0,7,1
 Door and triage,95.52,Nursing facility,Emergency department,ESI 2,Infection,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,15:00,SYN-0333,2,6.7,7,1
 Treatment bays,469.02,Nursing facility,Emergency department,ESI 2,Infection,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,15:00,SYN-0333,3,32.9,7,1
@@ -1469,7 +1453,6 @@ Treatment bays,732.94,Walk-in,Emergency department,ESI 3,Injury,BB · commercial
 Boarding,351.26,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,65+,First visit,On track,No,Yes,"Stepped down to a nursing facility, transferred, or still in",Tue,Day 01,20:00,SYN-0360,7,197.2,27,1
 Ward,5820.77,Walk-in,Hospital,ESI 3,Injury,BB · commercial,65+,First visit,On track,No,Yes,"Stepped down to a nursing facility, transferred, or still in",Tue,Day 01,23:00,SYN-0360,8,3267.8,27,1
 Nursing facility,6342.43,Walk-in,Lower care and elsewhere,ESI 3,Injury,BB · commercial,65+,First visit,Stepped down early,No,Yes,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 03,05:00,SYN-0360,9,14730.8,27,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Tue,Day 00,16:00,SYN-0361,0,0.0,154,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Tue,Day 01,17:00,SYN-0361,1,20.7,154,1
 Door and triage,37.28,Nursing facility,Emergency department,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Tue,Day 01,17:00,SYN-0361,2,6.1,154,1
 Waiting room,906.86,Nursing facility,Emergency department,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Tue,Day 01,17:00,SYN-0361,3,148.4,154,1
@@ -1555,7 +1538,6 @@ Imaging and labs,301.71,Walk-in,Emergency department,ESI 2,Breathing,BB · comme
 Treatment bays,1166.58,Walk-in,Emergency department,ESI 2,Breathing,BB · commercial,1-17,First visit,On track,No,Yes,"Admitted, then home",Tue,Day 01,20:00,SYN-0373,6,159.3,24,1
 Observation,1362.22,Walk-in,Hospital,ESI 2,Breathing,BB · commercial,1-17,First visit,On track,No,Yes,"Admitted, then home",Tue,Day 01,22:00,SYN-0373,7,1226.0,24,1
 Ward,2814.2,Walk-in,Hospital,ESI 2,Breathing,BB · commercial,1-17,First visit,On track,No,Yes,"Admitted, then home",Wed,Day 02,19:00,SYN-0373,8,1579.9,24,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 00,17:00,SYN-0374,0,0.0,149,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,18:00,SYN-0374,1,24.1,149,1
 Door and triage,106.57,Nursing facility,Emergency department,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,18:00,SYN-0374,2,10.6,149,1
 Waiting room,1387.41,Nursing facility,Emergency department,ESI 3,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,18:00,SYN-0374,3,138.0,149,1
@@ -1677,7 +1659,6 @@ Walk-in,0.0,Walk-in,Ways in,ESI 4,Injury,BB · commercial,45-64,First visit,On t
 Door and triage,102.05,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,21:00,SYN-0402,2,15.5,169,1
 Waiting room,1012.55,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Tue,Day 01,21:00,SYN-0402,3,153.8,169,1
 Treatment bays,945.4,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,00:00,SYN-0402,4,143.6,169,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,Yes,Came back to the ER,Tue,Day 00,20:00,SYN-0403,0,0.0,18,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,Yes,Came back to the ER,Tue,Day 01,21:00,SYN-0403,1,18.7,18,1
 Door and triage,42.77,Nursing facility,Emergency department,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,Yes,Yes,Came back to the ER,Tue,Day 01,21:00,SYN-0403,2,10.8,18,1
 Waiting room,26.93,Nursing facility,Emergency department,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,Delayed,Yes,Yes,Came back to the ER,Tue,Day 01,21:00,SYN-0403,3,6.8,18,1
@@ -1717,7 +1698,6 @@ Walk-in,0.0,Walk-in,Ways in,ESI 3,Chest pain,BB · commercial,45-64,Return 1,Dan
 Door and triage,85.16,Walk-in,Emergency department,ESI 3,Chest pain,BB · commercial,45-64,Return 1,Danger,Yes,No,Came back to the ER,Thu,Day 02,20:00,SYN-0406,9,8.4,24,1
 Waiting room,130.78,Walk-in,Emergency department,ESI 3,Chest pain,BB · commercial,45-64,Return 1,Danger,Yes,No,Came back to the ER,Thu,Day 02,20:00,SYN-0406,10,12.9,24,1
 Treatment bays,1844.06,Walk-in,Emergency department,ESI 3,Chest pain,BB · commercial,45-64,Return 1,Danger,Yes,No,Came back to the ER,Thu,Day 02,20:00,SYN-0406,11,181.9,24,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 00,21:00,SYN-0407,0,0.0,13,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,22:00,SYN-0407,1,27.6,13,1
 Door and triage,65.96,Nursing facility,Emergency department,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,22:00,SYN-0407,2,12.9,13,1
 Treatment bays,337.96,Nursing facility,Emergency department,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Tue,Day 01,22:00,SYN-0407,3,66.1,13,1
@@ -1816,7 +1796,6 @@ Treatment bays,1854.5,Walk-in,Emergency department,ESI 4,Injury,HW · Medicare A
 Walk-in,0.0,Walk-in,Ways in,ESI 5,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,03:00,SYN-0425,1,4.7,14,1
 Door and triage,734.57,Walk-in,Emergency department,ESI 5,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,03:00,SYN-0425,2,13.8,14,1
 Treatment bays,1325.43,Walk-in,Emergency department,ESI 5,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,03:00,SYN-0425,3,24.9,14,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Wed,Day 00,02:00,SYN-0426,0,0.0,6,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Wed,Day 01,03:00,SYN-0426,1,24.7,6,1
 Door and triage,39.69,Nursing facility,Emergency department,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Wed,Day 01,03:00,SYN-0426,2,6.2,6,1
 Treatment bays,403.29,Nursing facility,Emergency department,ESI 2,Breathing,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Wed,Day 01,04:00,SYN-0426,3,63.0,6,1
@@ -2336,7 +2315,6 @@ Waiting room,19.44,Ambulance,Emergency department,ESI 2,Injury,EC · Medicaid,1-
 Treatment bays,423.32,Ambulance,Emergency department,ESI 2,Injury,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,15:00,SYN-0557,4,50.1,17,1
 Imaging and labs,345.59,Ambulance,Emergency department,ESI 2,Injury,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,16:00,SYN-0557,5,40.9,17,1
 Treatment bays,1148.29,Ambulance,Emergency department,ESI 2,Injury,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,17:00,SYN-0557,6,135.9,17,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 00,14:00,SYN-0558,0,0.0,,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 01,15:00,SYN-0558,1,21.7,,1
 Door and triage,0.0,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 01,15:00,SYN-0558,2,8.1,,1
 Waiting room,0.0,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 01,15:00,SYN-0558,3,313.8,,1
@@ -2431,7 +2409,6 @@ Door and triage,232.38,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,
 Waiting room,417.65,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,18-44,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,17:00,SYN-0578,3,26.6,41,1
 Treatment bays,1409.97,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,18-44,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,17:00,SYN-0578,4,89.8,41,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Minor illness,BB · commercial,18-44,First visit,On track,No,No,Not sent to the ER,Wed,Day 01,17:00,SYN-0579,1,18.8,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 1,Heart,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Wed,Day 00,16:00,SYN-0580,0,0.0,33,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 1,Heart,HW · Medicare Advantage,65+,First visit,Danger,Yes,No,Came back to the ER,Wed,Day 01,17:00,SYN-0580,1,19.1,33,1
 Door and triage,8.6,Nursing facility,Emergency department,ESI 1,Heart,HW · Medicare Advantage,65+,First visit,Danger,Yes,No,Came back to the ER,Wed,Day 01,17:00,SYN-0580,2,1.0,33,1
 Waiting room,277.94,Nursing facility,Emergency department,ESI 1,Heart,HW · Medicare Advantage,65+,First visit,Danger,Yes,No,Came back to the ER,Wed,Day 01,17:00,SYN-0580,3,32.3,33,1
@@ -2510,7 +2487,6 @@ Treatment bays,194.51,Walk-in,Emergency department,ESI 3,Injury,BB · commercial
 Imaging and labs,234.92,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,1-17,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,22:00,SYN-0592,5,37.2,194,1
 Treatment bays,407.33,Walk-in,Emergency department,ESI 3,Injury,BB · commercial,1-17,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,22:00,SYN-0592,6,64.5,194,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Minor illness,BB · commercial,1-17,First visit,On track,No,No,Not sent to the ER,Wed,Day 01,18:00,SYN-0593,1,28.7,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 00,17:00,SYN-0594,0,0.0,193,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,18:00,SYN-0594,1,23.8,193,1
 Door and triage,50.23,Nursing facility,Emergency department,ESI 3,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,19:00,SYN-0594,2,8.5,193,1
 Waiting room,1090.27,Nursing facility,Emergency department,ESI 3,Chronic,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Wed,Day 01,19:00,SYN-0594,3,184.5,193,1
@@ -2642,7 +2618,6 @@ Imaging and labs,163.35,Walk-in,Emergency department,ESI 3,Infection,EC · Medic
 Treatment bays,668.75,Walk-in,Emergency department,ESI 3,Infection,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Thu,Day 01,03:00,SYN-0616,6,191.6,274,1
 Boarding,511.04,Walk-in,Emergency department,ESI 3,Infection,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Thu,Day 01,06:00,SYN-0616,7,286.9,274,1
 Ward,4566.23,Walk-in,Hospital,ESI 3,Infection,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Thu,Day 01,11:00,SYN-0616,8,2563.5,274,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 00,19:00,SYN-0617,0,0.0,,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 01,20:00,SYN-0617,1,20.4,,1
 Door and triage,0.0,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 01,21:00,SYN-0617,2,13.0,,1
 Waiting room,0.0,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,Left the ER unseen,Wed,Day 01,21:00,SYN-0617,3,223.9,,1
@@ -2773,7 +2748,6 @@ Treatment bays,1566.81,Walk-in,Emergency department,ESI 5,Minor illness,EC · Me
 Ambulance,0.0,Ambulance,Ways in,ESI 4,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,02:00,SYN-0641,1,23.0,12,1
 Door and triage,241.39,Ambulance,Emergency department,ESI 4,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,03:00,SYN-0641,2,11.8,12,1
 Treatment bays,1818.61,Ambulance,Emergency department,ESI 4,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,03:00,SYN-0641,3,88.9,12,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Pain,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 00,01:00,SYN-0642,0,0.0,12,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Pain,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,02:00,SYN-0642,1,16.9,12,1
 Door and triage,177.03,Nursing facility,Emergency department,ESI 3,Pain,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,03:00,SYN-0642,2,12.1,12,1
 Treatment bays,580.84,Nursing facility,Emergency department,ESI 3,Pain,BB · commercial,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,03:00,SYN-0642,3,39.7,12,1
@@ -2799,7 +2773,6 @@ Treatment bays,1815.01,Walk-in,Emergency department,ESI 4,Injury,Self-pay,18-44,
 Walk-in,0.0,Walk-in,Ways in,ESI 4,Minor illness,EC · Medicaid,0,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,06:00,SYN-0647,1,4.7,7,1
 Door and triage,187.52,Walk-in,Emergency department,ESI 4,Minor illness,EC · Medicaid,0,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,06:00,SYN-0647,2,6.8,7,1
 Treatment bays,1872.48,Walk-in,Emergency department,ESI 4,Minor illness,EC · Medicaid,0,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,06:00,SYN-0647,3,67.9,7,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Thu,Day 00,05:00,SYN-0648,0,0.0,13,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Thu,Day 01,06:00,SYN-0648,1,23.3,13,1
 Door and triage,100.37,Nursing facility,Emergency department,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Thu,Day 01,07:00,SYN-0648,2,13.0,13,1
 Treatment bays,587.58,Nursing facility,Emergency department,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,Yes,No,Came back to the ER,Thu,Day 01,07:00,SYN-0648,3,76.1,13,1
@@ -2979,7 +2952,6 @@ Imaging and labs,306.25,Urgent care,Emergency department,ESI 3,Infection,HW · M
 Treatment bays,515.49,Urgent care,Emergency department,ESI 3,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,17:00,SYN-0690,7,104.7,169,1
 Clinic appointment,135.0,Clinic appointment,Ways in,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Thu,Day 01,10:00,SYN-0691,1,253.8,,1
 Ward,3462.75,Clinic appointment,Hospital,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Thu,Day 01,14:00,SYN-0691,2,1944.0,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 00,09:00,SYN-0692,0,0.0,13,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,10:00,SYN-0692,1,26.2,13,1
 Door and triage,153.3,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,11:00,SYN-0692,2,12.8,13,1
 Treatment bays,395.23,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,11:00,SYN-0692,3,33.0,13,1
@@ -3191,7 +3163,6 @@ Waiting room,57.14,Ambulance,Emergency department,ESI 2,Mental health,EC · Medi
 Treatment bays,559.8,Ambulance,Emergency department,ESI 2,Mental health,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,13:00,SYN-0738,4,57.8,16,1
 Imaging and labs,652.77,Ambulance,Emergency department,ESI 2,Mental health,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,14:00,SYN-0738,5,67.4,16,1
 Treatment bays,694.41,Ambulance,Emergency department,ESI 2,Mental health,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,16:00,SYN-0738,6,71.7,16,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 1,Chronic,HW · Medicare Advantage,65+,First visit,On track,Yes,Yes,Came back to the ER,Thu,Day 00,12:00,SYN-0739,0,0.0,9,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 1,Chronic,HW · Medicare Advantage,65+,First visit,Danger,Yes,Yes,Came back to the ER,Thu,Day 01,13:00,SYN-0739,1,14.2,9,1
 Door and triage,12.59,Nursing facility,Emergency department,ESI 1,Chronic,HW · Medicare Advantage,65+,First visit,Danger,Yes,Yes,Came back to the ER,Thu,Day 01,13:00,SYN-0739,2,1.0,9,1
 Waiting room,95.7,Nursing facility,Emergency department,ESI 1,Chronic,HW · Medicare Advantage,65+,First visit,Danger,Yes,Yes,Came back to the ER,Thu,Day 01,13:00,SYN-0739,3,7.6,9,1
@@ -3416,7 +3387,6 @@ Treatment bays,546.79,Walk-in,Emergency department,ESI 2,Chest pain,BB · commer
 Imaging and labs,528.62,Walk-in,Emergency department,ESI 2,Chest pain,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,17:00,SYN-0782,5,55.3,40,1
 Treatment bays,604.14,Walk-in,Emergency department,ESI 2,Chest pain,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,18:00,SYN-0782,6,63.2,40,1
 Observation,1308.78,Walk-in,Hospital,ESI 2,Chest pain,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,19:00,SYN-0782,7,1177.9,40,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 00,15:00,SYN-0783,0,0.0,279,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,16:00,SYN-0783,1,25.2,279,1
 Door and triage,40.45,Nursing facility,Emergency department,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,16:00,SYN-0783,2,8.7,279,1
 Waiting room,1255.24,Nursing facility,Emergency department,ESI 3,Pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,16:00,SYN-0783,3,270.0,279,1
@@ -3560,7 +3530,6 @@ Waiting room,35.41,Ambulance,Emergency department,ESI 2,Breathing,BB · commerci
 Treatment bays,372.51,Ambulance,Emergency department,ESI 2,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,20:00,SYN-0827,4,54.7,15,1
 Imaging and labs,183.18,Ambulance,Emergency department,ESI 2,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,21:00,SYN-0827,5,26.9,15,1
 Treatment bays,1404.89,Ambulance,Emergency department,ESI 2,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,21:00,SYN-0827,6,206.3,15,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Heart,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 00,18:00,SYN-0828,0,0.0,252,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Heart,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,19:00,SYN-0828,1,20.9,252,1
 Door and triage,29.45,Nursing facility,Emergency department,ESI 3,Heart,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,19:00,SYN-0828,2,7.3,252,1
 Waiting room,987.64,Nursing facility,Emergency department,ESI 3,Heart,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Thu,Day 01,19:00,SYN-0828,3,244.8,252,1
@@ -3728,7 +3697,6 @@ Imaging and labs,379.63,Ambulance,Emergency department,ESI 3,Mental health,BB ·
 Treatment bays,725.55,Ambulance,Emergency department,ESI 3,Mental health,BB · commercial,45-64,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 01,05:00,SYN-0859,6,126.9,74,1
 Boarding,204.67,Ambulance,Emergency department,ESI 3,Mental health,BB · commercial,45-64,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 01,07:00,SYN-0859,7,114.9,74,1
 Another hospital,0.0,Ambulance,Lower care and elsewhere,ESI 3,Mental health,BB · commercial,45-64,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 01,09:00,SYN-0859,8,3282.8,74,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 00,00:00,SYN-0860,0,0.0,133,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 01,01:00,SYN-0860,1,18.2,133,1
 Door and triage,102.64,Nursing facility,Emergency department,ESI 3,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 01,01:00,SYN-0860,2,11.3,133,1
 Waiting room,1109.02,Nursing facility,Emergency department,ESI 3,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 01,01:00,SYN-0860,3,122.1,133,1
@@ -3771,7 +3739,6 @@ Nursing facility,5802.94,Walk-in,Lower care and elsewhere,ESI 3,Heart,HW · Medi
 Walk-in,0.0,Walk-in,Ways in,ESI 4,Injury,EC · Medicaid,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,02:00,SYN-0866,1,2.6,8,1
 Door and triage,320.72,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,02:00,SYN-0866,2,7.8,8,1
 Treatment bays,1739.28,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,02:00,SYN-0866,3,42.3,8,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 00,01:00,SYN-0867,0,0.0,99,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,02:00,SYN-0867,1,15.7,99,1
 Door and triage,77.75,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,02:00,SYN-0867,2,8.1,99,1
 Waiting room,871.62,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,02:00,SYN-0867,3,90.8,99,1
@@ -3867,7 +3834,6 @@ Door and triage,39.11,Walk-in,Emergency department,ESI 3,Injury,EC · Medicaid,1
 Treatment bays,703.26,Walk-in,Emergency department,ESI 3,Injury,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,08:00,SYN-0880,3,98.9,5,1
 Imaging and labs,312.16,Walk-in,Emergency department,ESI 3,Injury,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,09:00,SYN-0880,4,43.9,5,1
 Treatment bays,1005.47,Walk-in,Emergency department,ESI 3,Injury,EC · Medicaid,1-17,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,10:00,SYN-0880,5,141.4,5,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 00,06:00,SYN-0881,0,0.0,10,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,07:00,SYN-0881,1,19.5,10,1
 Door and triage,90.31,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,08:00,SYN-0881,2,10.5,10,1
 Treatment bays,436.09,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,08:00,SYN-0881,3,50.7,10,1
@@ -4319,7 +4285,6 @@ Walk-in,0.0,Walk-in,Ways in,ESI 4,Pain,BB · commercial,18-44,First visit,On tra
 Door and triage,182.31,Walk-in,Emergency department,ESI 4,Pain,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,15:00,SYN-0990,2,13.7,24,1
 Waiting room,138.4,Walk-in,Emergency department,ESI 4,Pain,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,15:00,SYN-0990,3,10.4,24,1
 Treatment bays,1739.29,Walk-in,Emergency department,ESI 4,Pain,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,16:00,SYN-0990,4,130.7,24,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Fri,Day 00,14:00,SYN-0991,0,0.0,29,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Fri,Day 01,15:00,SYN-0991,1,23.8,29,1
 Door and triage,213.58,Nursing facility,Emergency department,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Fri,Day 01,16:00,SYN-0991,2,12.4,29,1
 Waiting room,279.03,Nursing facility,Emergency department,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,Delayed,No,No,"Admitted, then home",Fri,Day 01,16:00,SYN-0991,3,16.2,29,1
@@ -4435,7 +4400,6 @@ Urgent care,260.0,Urgent care,Ways in,ESI 4,Injury,BB · commercial,1-17,First v
 Walk-in,0.0,Walk-in,Ways in,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,18:00,SYN-1026,1,4.2,15,1
 Door and triage,257.06,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,18:00,SYN-1026,2,14.7,15,1
 Treatment bays,1802.94,Walk-in,Emergency department,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,18:00,SYN-1026,3,103.1,15,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 00,17:00,SYN-1027,0,0.0,110,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,18:00,SYN-1027,1,12.7,110,1
 Door and triage,75.72,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,18:00,SYN-1027,2,7.8,110,1
 Waiting room,987.29,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,18:00,SYN-1027,3,101.7,110,1
@@ -4544,7 +4508,6 @@ Walk-in,0.0,Walk-in,Ways in,ESI 4,Injury,BB · commercial,18-44,First visit,On t
 Door and triage,465.89,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,21:00,SYN-1052,2,16.6,39,1
 Waiting room,639.89,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,21:00,SYN-1052,3,22.8,39,1
 Treatment bays,954.22,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,18-44,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,21:00,SYN-1052,4,34.0,39,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 00,20:00,SYN-1053,0,0.0,24,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,21:00,SYN-1053,1,26.0,24,1
 Door and triage,44.08,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,21:00,SYN-1053,2,7.0,24,1
 Waiting room,108.33,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Fri,Day 01,21:00,SYN-1053,3,17.2,24,1
@@ -4793,7 +4756,6 @@ Door and triage,165.65,Urgent care,Emergency department,ESI 3,Breathing,BB · co
 Treatment bays,452.35,Urgent care,Emergency department,ESI 3,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,12:00,SYN-1112,4,42.6,16,1
 Imaging and labs,535.18,Urgent care,Emergency department,ESI 3,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,12:00,SYN-1112,5,50.4,16,1
 Treatment bays,906.82,Urgent care,Emergency department,ESI 3,Breathing,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,13:00,SYN-1112,6,85.4,16,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Sat,Day 00,09:00,SYN-1113,0,0.0,10,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Sat,Day 01,10:00,SYN-1113,1,19.6,10,1
 Door and triage,156.52,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Sat,Day 01,11:00,SYN-1113,2,9.9,10,1
 Treatment bays,629.22,Nursing facility,Emergency department,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Admitted, then home",Sat,Day 01,11:00,SYN-1113,3,39.8,10,1
@@ -4994,7 +4956,6 @@ Boarding,203.42,Ambulance,Emergency department,ESI 2,Injury,HW · Medicare Advan
 Ward,13180.18,Ambulance,Hospital,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Sat,Day 01,22:00,SYN-1166,8,7399.4,29,1
 Nursing facility,6959.67,Ambulance,Lower care and elsewhere,ESI 2,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Fri,Day 06,01:00,SYN-1166,9,16164.4,29,1
 Urgent care,260.0,Urgent care,Ways in,ESI 4,Injury,BB · commercial,1-17,First visit,On track,No,No,Not sent to the ER,Sat,Day 01,15:00,SYN-1167,1,41.1,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,EC · Medicaid,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 00,14:00,SYN-1168,0,0.0,40,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,EC · Medicaid,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,15:00,SYN-1168,1,12.4,40,1
 Door and triage,212.0,Nursing facility,Emergency department,ESI 4,Injury,EC · Medicaid,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,15:00,SYN-1168,2,9.9,40,1
 Waiting room,646.69,Nursing facility,Emergency department,ESI 4,Injury,EC · Medicaid,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,15:00,SYN-1168,3,30.2,40,1
@@ -5019,7 +4980,6 @@ Door and triage,242.08,Walk-in,Emergency department,ESI 4,Injury,BB · commercia
 Waiting room,310.79,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,16:00,SYN-1173,3,19.9,35,1
 Treatment bays,1507.13,Walk-in,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,16:00,SYN-1173,4,96.5,35,1
 Urgent care,260.0,Urgent care,Ways in,ESI 3,Breathing,BB · commercial,18-44,First visit,On track,No,No,Not sent to the ER,Sat,Day 01,15:00,SYN-1174,1,50.7,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 00,14:00,SYN-1175,0,0.0,30,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,15:00,SYN-1175,1,14.3,30,1
 Door and triage,100.3,Nursing facility,Emergency department,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,15:00,SYN-1175,2,13.0,30,1
 Waiting room,129.62,Nursing facility,Emergency department,ESI 2,Infection,HW · Medicare Advantage,65+,First visit,Delayed,No,No,"ER or observation, then home",Sat,Day 01,16:00,SYN-1175,3,16.8,30,1
@@ -5179,7 +5139,6 @@ Imaging and labs,816.35,Ambulance,Emergency department,ESI 1,Breathing,Self-pay,
 Treatment bays,631.39,Ambulance,Emergency department,ESI 1,Breathing,Self-pay,45-64,First visit,Danger,No,No,"Admitted, then home",Sat,Day 01,21:00,SYN-1210,6,49.5,6,1
 Boarding,216.6,Ambulance,Emergency department,ESI 1,Breathing,Self-pay,45-64,First visit,On track,No,No,"Admitted, then home",Sat,Day 01,21:00,SYN-1210,7,121.6,6,1
 Ward,8024.17,Ambulance,Hospital,ESI 1,Breathing,Self-pay,45-64,First visit,On track,No,No,"Admitted, then home",Sat,Day 01,23:00,SYN-1210,8,4504.8,6,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 00,17:00,SYN-1211,0,0.0,64,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,18:00,SYN-1211,1,26.2,64,1
 Door and triage,191.99,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,19:00,SYN-1211,2,13.7,64,1
 Waiting room,697.87,Nursing facility,Emergency department,ESI 4,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sat,Day 01,19:00,SYN-1211,3,49.8,64,1
@@ -5339,7 +5298,6 @@ Treatment bays,991.77,Walk-in,Emergency department,ESI 3,Injury,HW · Medicare A
 Boarding,421.62,Walk-in,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Sun,Day 01,03:00,SYN-1241,6,236.7,9,1
 Ward,16061.18,Walk-in,Hospital,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Sun,Day 01,07:00,SYN-1241,7,9016.8,9,1
 Nursing facility,9293.84,Walk-in,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"Stepped down to a nursing facility, transferred, or still in",Sat,Day 07,13:00,SYN-1241,8,21585.7,9,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sat,Day 00,23:00,SYN-1242,0,0.0,9,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,00:00,SYN-1242,1,15.5,9,1
 Door and triage,250.12,Nursing facility,Emergency department,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,01:00,SYN-1242,2,8.9,9,1
 Treatment bays,1809.88,Nursing facility,Emergency department,ESI 4,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,01:00,SYN-1242,3,64.4,9,1
@@ -5396,7 +5354,6 @@ Treatment bays,1981.11,Ambulance,Emergency department,ESI 4,Minor illness,EC · 
 Walk-in,0.0,Walk-in,Ways in,ESI 4,Infection,Self-pay,18-44,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,06:00,SYN-1254,1,5.3,8,1
 Door and triage,163.34,Walk-in,Emergency department,ESI 4,Infection,Self-pay,18-44,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,07:00,SYN-1254,2,8.5,8,1
 Treatment bays,1896.66,Walk-in,Emergency department,ESI 4,Infection,Self-pay,18-44,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,07:00,SYN-1254,3,98.7,8,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Pain,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 00,06:00,SYN-1255,0,0.0,16,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Pain,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,07:00,SYN-1255,1,22.2,16,1
 Door and triage,137.39,Nursing facility,Emergency department,ESI 2,Pain,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,07:00,SYN-1255,2,16.3,16,1
 Treatment bays,494.77,Nursing facility,Emergency department,ESI 2,Pain,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,07:00,SYN-1255,3,58.7,16,1
@@ -5459,7 +5416,6 @@ Ambulance,0.0,Ambulance,Ways in,ESI 3,Injury,EC · Medicaid,45-64,First visit,On
 Door and triage,105.56,Ambulance,Emergency department,ESI 3,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,09:00,SYN-1269,2,12.6,13,1
 Treatment bays,1954.44,Ambulance,Emergency department,ESI 3,Injury,EC · Medicaid,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,09:00,SYN-1269,3,233.3,13,1
 Urgent care,260.0,Urgent care,Ways in,ESI 5,Minor illness,BB · commercial,18-44,First visit,On track,No,No,Not sent to the ER,Sun,Day 01,09:00,SYN-1270,1,36.6,,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Breathing,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Sun,Day 00,08:00,SYN-1271,0,0.0,5,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Breathing,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Sun,Day 01,09:00,SYN-1271,1,20.3,5,1
 Door and triage,96.81,Nursing facility,Emergency department,ESI 3,Breathing,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Sun,Day 01,09:00,SYN-1271,2,5.4,5,1
 Treatment bays,457.18,Nursing facility,Emergency department,ESI 3,Breathing,EC · Medicaid,45-64,First visit,On track,No,Yes,"Admitted, then home",Sun,Day 01,09:00,SYN-1271,3,25.5,5,1
@@ -5667,7 +5623,6 @@ Waiting room,17.79,Walk-in,Emergency department,ESI 2,Chest pain,HW · Medicare 
 Treatment bays,402.93,Walk-in,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,13:00,SYN-1314,4,45.3,16,1
 Imaging and labs,376.24,Walk-in,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,13:00,SYN-1314,5,42.3,16,1
 Treatment bays,1134.96,Walk-in,Emergency department,ESI 2,Chest pain,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,14:00,SYN-1314,6,127.6,16,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 00,11:00,SYN-1315,0,0.0,204,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,12:00,SYN-1315,1,27.8,204,1
 Door and triage,22.01,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,13:00,SYN-1315,2,7.0,204,1
 Waiting room,619.6,Nursing facility,Emergency department,ESI 3,Injury,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,13:00,SYN-1315,3,197.1,204,1
@@ -6088,7 +6043,6 @@ Nursing facility,11665.17,Walk-in,Lower care and elsewhere,ESI 3,Infection,HW ·
 Ambulance,0.0,Ambulance,Ways in,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,23:00,SYN-1412,1,14.5,10,1
 Door and triage,181.82,Ambulance,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,00:00,SYN-1412,2,10.3,10,1
 Treatment bays,1878.18,Ambulance,Emergency department,ESI 4,Injury,BB · commercial,45-64,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,00:00,SYN-1412,3,106.4,10,1
-Nursing facility,0.0,Nursing facility,Lower care and elsewhere,ESI 2,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 00,22:00,SYN-1413,0,0.0,16,1
 Ambulance,0.0,Nursing facility,Ways in,ESI 2,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Sun,Day 01,23:00,SYN-1413,1,20.7,16,1
 Door and triage,214.3,Nursing facility,Emergency department,ESI 2,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,00:00,SYN-1413,2,16.0,16,1
 Treatment bays,1845.7,Nursing facility,Emergency department,ESI 2,Mental health,HW · Medicare Advantage,65+,First visit,On track,No,No,"ER or observation, then home",Mon,Day 01,00:00,SYN-1413,3,137.8,16,1

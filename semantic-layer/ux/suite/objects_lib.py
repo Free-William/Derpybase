@@ -300,6 +300,8 @@ def gate(O, allow_dangling=('field:',)):
     kinds = {e for e in O.order if e.startswith('kind:')}
     for r in O.rows:
         e, a, v, o = r
+        if ':' not in e or not e.split(':', 1)[1]:
+            bad.append('%s: entity id must be <kind>:<id> (spec 3)' % e)
         if kind_of(e) not in kinds:
             bad.append('%s: its kind %s is not declared' % (e, kind_of(e)))
         if a not in terms and a not in O.rels and not (e.startswith('term:') and a in SEED):
@@ -308,6 +310,8 @@ def gate(O, allow_dangling=('field:',)):
             bad.append('%s.%s: origin %r is not one of %s' % (e, a, o, ORIGINS))
         if a in O.rels and v not in O.by and not any(v.startswith(p) for p in allow_dangling):
             bad.append('%s.%s -> %s: the target is not an object (C5)' % (e, a, v))
+        if a == 'isa' and (not e.startswith('kind:') or not v.startswith('kind:')):
+            bad.append('%s.isa -> %s: isa only connects kind: objects' % (e, v))
     for a, many in O.rels.items():
         if not many:
             for e in O.order:
@@ -428,6 +432,10 @@ def selftest():
         ('two containers where one is allowed', base + [['thing:b', 'label', 'B', ''], ['thing:c', 'label', 'C', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:a', 'in', 'thing:c', '']], 'allows one'),
         ('a containment loop', base + [['thing:b', 'label', 'B', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:b', 'in', 'thing:a', '']], 'containment loop'),
         ('an origin outside the spec', base + [['thing:a', 'label', 'A2', 'guessed']], 'origin'),
+        ('an un-namespaced entity id', base + [['thing', 'label', 'Bare', '']], 'entity id must be <kind>:<id>'),
+        ('an empty local entity id', base + [['thing:', 'label', 'Nameless', '']], 'entity id must be <kind>:<id>'),
+        ('isa pointing to a non-kind', base + [['kind:thing', 'isa', 'thing:a', '']], 'isa only connects kind:'),
+        ('non-kind using isa', base + [['thing:a', 'isa', 'kind:thing', '']], 'isa only connects kind:'),
     ]
     fails = 0
     ok_base = gate(Objects(base), allow_dangling=())

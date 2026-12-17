@@ -163,13 +163,13 @@
         var x = v[k], p = path ? path + '.' + k : k;
         if (x === undefined) return;
         if (x !== null && typeof x === 'object') {
-          var kind = (!Array.isArray(x) && STATE_KIND[p]) || 'state', cid = kind + ':' + (id.split(':')[1] || 'view') + '/' + k;
+          var kind = (!Array.isArray(x) && STATE_KIND[p]) || 'state', ek = encodeURIComponent(k), cid = kind + ':' + (id.split(':')[1] || 'view') + '/' + ek;
           if (Array.isArray(x) && STATE_KIND[p]) {   /* a list of objects: each item an object inside, in order */
-            rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'json', '[]', 'supplied']);
-            x.forEach(function (it, i) { var iid = STATE_KIND[p] + ':' + cid.split(':')[1] + '/' + i; rows.push([iid, 'in', cid, 'supplied']); rows.push([iid, 'path', p + '.' + i, 'supplied']); if (it !== null && typeof it === 'object') { rows.push([iid, 'json', Array.isArray(it) ? '[]' : '{}', 'supplied']); item(it, iid, p + '.' + i); } else rows.push([iid, 'value', JSON.stringify(it), 'supplied']); });
+            rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'key', k, 'supplied']); rows.push([cid, 'json', '[]', 'supplied']);
+            x.forEach(function (it, i) { var iid = STATE_KIND[p] + ':' + cid.split(':')[1] + '/' + i; rows.push([iid, 'in', cid, 'supplied']); rows.push([iid, 'path', p + '.' + i, 'supplied']); rows.push([iid, 'key', String(i), 'supplied']); if (it !== null && typeof it === 'object') { rows.push([iid, 'json', Array.isArray(it) ? '[]' : '{}', 'supplied']); item(it, iid, p + '.' + i); } else rows.push([iid, 'value', JSON.stringify(it), 'supplied']); });
             return;
           }
-          rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'json', Array.isArray(x) ? '[]' : '{}', 'supplied']); walk(x, cid, p);
+          rows.push([cid, 'in', id, 'supplied']); rows.push([cid, 'path', p, 'supplied']); rows.push([cid, 'key', k, 'supplied']); rows.push([cid, 'json', Array.isArray(x) ? '[]' : '{}', 'supplied']); walk(x, cid, p);
         } else rows.push([id, 'state.' + k, JSON.stringify(x), 'supplied']);
       });
     }
@@ -186,7 +186,7 @@
       var o = I.one(e, 'json') === '[]' ? [] : {};
       var put = [];   /* keys come back in the order their rows were written */
       I.by[e].forEach(function (r) { if (r[1].indexOf('state.') === 0) put.push([at.get(r), r[1].slice(6), function () { return JSON.parse(r[2]); }]); });
-      I.contents(e).forEach(function (c) { var p = I.one(c, 'path').split('.'), k = p[p.length - 1]; put.push([at.get(I.by[c][0]), Array.isArray(o) ? +k : k, function () { return I.one(c, 'value') ? JSON.parse(I.one(c, 'value')) : build(c); }]); });
+      I.contents(e).forEach(function (c) { var k = I.one(c, 'key'); if (k === '') { var p = I.one(c, 'path').split('.'); k = p[p.length - 1]; } put.push([at.get(I.by[c][0]), Array.isArray(o) ? +k : k, function () { return I.one(c, 'value') ? JSON.parse(I.one(c, 'value')) : build(c); }]); });
       put.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (x) { o[x[1]] = x[2](); });
       return o;
     }
@@ -212,7 +212,7 @@
     names: function () { return I.names(e); }, follow: function (n) { return I.follow(e, n).map(function (t) { return obj(t, I); }); } }; }
   window.SUITE_OBJ = { obj: obj, follow: function (e, n, I) { return (I || X).follow(e, n); }, X: X, Index: Index, kindOf: kindOf, originOf: originOf, parents: parents, ancestors: ancestors, children: children,
     chain: chain, SP: SP, resolver: resolver, behaviors: behaviors, has: has, of: of, rec: rec, surface: SURFACE, drawn: DRAWN, ofState: ofState, toState: toState,
-    graph: graph, label: function (e) { var p = e.split(':').slice(1).join(':').split('/'); return X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
+    graph: graph, label: function (e, I) { I = I || X; var p = e.split(':').slice(1).join(':').split('/'); return I.one(e, 'label') || I.one(e, 'name') || I.one(e, 'title') || I.one(e, 'text') || X.one(e, 'label') || X.one(e, 'name') || X.one(e, 'title') || X.one(e, 'text') || p.pop() || p.filter(Boolean).slice(-2).join(' '); },   /* a drum note has no pitch: kick 0 */
     glyph: function (e) { return X.one(kindOf(e), 'glyph') || X.one(e, 'glyph') || '·'; }, receipt: SRC.receipt, ms: 0 };
   window.SUITE_OBJ.ms = Date.now() - T0;   /* what drawing every table from the objects costs at load */
 })();

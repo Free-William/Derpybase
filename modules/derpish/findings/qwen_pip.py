@@ -86,7 +86,31 @@ what *<program name from the list>* says for *<the thing it takes>*
 {{"<the thing it takes>": <the value from the question>}}
 
 The person asks: {ask}"""
-UPS = {"v1": UP_V1, "v2": UP_V2}
+# v3 (after run 2 and the cloud trials, 2026-12-17: Qwen, Haiku, Sonnet and Opus all picked the program but sent the
+# wrong input, because the prompt never showed the fields): the big agent only picks the program. Pip then asks for
+# each value it needs, one at a time, in Derpish, and the big agent answers from the person's words.
+UP_V3 = """You pass a person's question to Pip, a tiny helper who only understands Derpish.
+Pip knows only these programs. Pick the ONE whose description fits the question:
+{menu}
+
+Reply with exactly one line and nothing else:
+what *<program name from the list>* says
+
+The person asks: {ask}"""
+PIP_ASKS = """Pip, a tiny helper, is working on the person's question and asks you: {q}
+Answer with just the value, taken from the person's words, and nothing else. If the person didn't say it, answer: not said
+
+The person asked: {ask}"""
+UPS = {"v1": UP_V1, "v2": UP_V2, "v3": UP_V3}
+# what Pip asks for in each case (v3), and the answer the person's words give; the rest Pip reads from its own rows
+ASKS = {"folder for": [("file", None, "cat-on-keyboard.png")],
+        "goes to": [("name", "channel", "snare")],
+        "safe to give": [("warmth", "box", "7"), ("days left", "box", "3")],
+        "came by ambulance": [("visit", None, "V015")]}
+
+
+def pip_question(name, of):
+    return ("What is the *%s* of the *%s*?" % (name, of)) if of else ("Which *%s*?" % name)
 
 DOWN = """Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.
 First copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.
@@ -123,7 +147,7 @@ def parse_up(text):
     lines = [l.strip().strip("`") for l in text.splitlines() if l.strip() and not l.strip().startswith("```")]
     m = None   # stars are optional: run 1's case 1 named the right program without them
     for l in lines:
-        m = re.search(r"what \*?([^*<>]+?)\*? says for", l, re.I)
+        m = re.search(r"what \*?([^*<>]+?)\*? says(?: for|\s*$)", l, re.I)
         if m:
             break
     data = None
@@ -163,7 +187,9 @@ def run(endpoint, model, replies=None, prompt="v2"):
     def ask_qwen(key, prompt):
         if replies is not None:
             return replies[key]
-        return chat(endpoint, model, prompt)
+        got = chat(endpoint, model, prompt)
+        time.sleep(10)   # the sandbox Space allows 6 asks a minute
+        return got
 
     T = dl.Language(packs=["food-safety"])
     scopes = {DOOR, GROOVY, FS, RET + "/intake", RET + "/any leg"}
@@ -176,11 +202,23 @@ def run(endpoint, model, replies=None, prompt="v2"):
         if live:
             c["qwen_up"], c["up_seconds"] = ask_qwen("case%d-up" % i, up)
             c["qwen_program"], c["qwen_input"] = parse_up(c["qwen_up"])
+            if prompt == "v3":
+                c["pip_asks_for"] = []
+                for j, (name, of, want) in enumerate(ASKS[prog], 1):
+                    q = pip_question(name, of)
+                    got, _ = ask_qwen("case%d-value%d" % (i, j), PIP_ASKS.format(q=q, ask=ask))
+                    val = got.strip().strip('".').split("\n")[0].strip()
+                    val = re.sub(r"\s*(degrees?|days?)$", "", val, flags=re.I)
+                    c["pip_asks_for"].append({"pip asks": q, "answer": got, "right": val.lower() == want.lower()})
             c["picked_right"] = c["qwen_program"] == prog
+            if prompt == "v3":
+                c["qwen_input"] = {a["pip asks"]: a["answer"] for a in c["pip_asks_for"]}
             take = T.program(prog, run_scope)["takes"]
             c["input_right"] = isinstance(c["qwen_input"], dict) and take in c["qwen_input"] and (
                 not isinstance(want_in[take], dict) or all(str(c["qwen_input"][take].get(k)) == str(v)
                                                            for k, v in want_in[take].items() if k in ("warmth", "days left", "kind", "visit")) if isinstance(c["qwen_input"].get(take), dict) else c["qwen_input"].get(take) == want_in[take])
+        if live and prompt == "v3":
+            c["input_right"] = all(a["right"] for a in c["pip_asks_for"])
         steps = dl.skin(T, "pip", dl.render_steps(T, prog, run_scope, "little"))
         c["pip_thinks"] = steps
         if prog == "came by ambulance":
@@ -257,6 +295,10 @@ def write_md(log, path):
             L += ["**Qwen asks Pip** (%ss):" % c["up_seconds"], "", "```", c["qwen_up"], "```",
                   "Right program: %s. Right input: %s." % ("yes" if c["picked_right"] else "no (%s)" % c["qwen_program"],
                                                          "yes" if c["input_right"] else "no"), ""]
+        for a in c.get("pip_asks_for", []):
+            L += ["- Pip asks: %s Qwen answers: `%s` (%s)" % (a["pip asks"], a["answer"].strip(), "right" if a["right"] else "wrong")]
+        if c.get("pip_asks_for"):
+            L += [""]
         L += ["**Pip thinks** (`%s` at `%s`):" % (c["program"], c["scope"]), "", "```"] + c["pip_thinks"] + ["```", "",
               "**Pip does:** " + "; ".join("*%s* = %s" % (n, v) for n, v in c["pip_does"]), ""]
         if c.get("readings"):

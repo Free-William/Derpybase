@@ -30,3 +30,13 @@ Same cases. Walk-through: `qwen-pip.md` (run 1's is kept as `qwen-pip-run1.md`).
 - **Pip: 4 of 4 again.**
 - **Down leg: 1 of 4 passes.** Case 4 quoted Pip whole and added nothing. Case 3 is a real catch: the explanation said the box was "cold enough" and that 3 days weren't enough for 2, both wrong, and the check flagged its numbers. Cases 1 and 2 swapped Pip's marks for single quotes ('answer' is 'Photos'), so they fail the word-for-word rule. That's left as a failure, since an apostrophe can be part of a word.
 - **Teaching: the new check caught a real slip.** Qwen added *music* and *folder*, but *answer* never uses *folder*, so music would still not move. Pip now asks: "*folder* goes nowhere. Big one, where does it go?" In run 1 Pip would have said yes.
+
+## Run 3 (2026-12-17 21:45Z): prompt v3, the big agent picks the program and Pip asks for each value
+
+The cloud trials (PR 444) ran prompt v2 on Claude Haiku, Sonnet and Opus. All three picked the right program 4 of 4 but sent the right input only 1 of 4, as Qwen did, because the prompt never shows the input's fields. So v3 asks the big agent for the program only. Pip then asks for each value it needs, one at a time ("What is the *warmth* of the *box*?"), and reads everything else from its own rows.
+
+- **Values: 3 of 5 right (v2: 0 of 4 inputs).** Qwen answered *file*, the channel's *name* ("snare") and *days left*. It said "not said" for *warmth* when the person said "7 degrees": nothing tells it that warmth is measured in degrees. That is a relatedness gap, the kind a pack's terms should fill (warmth, degrees, cold). It also said "not said" for *visit* when the question named V015: it didn't take an id as the visit.
+- **Programs: 3 of 4** (it chose *sent to room* for the snare again).
+- Down leg and teaching are unchanged from run 2: the new checks still catch the same slips.
+
+Next: pack terms carry units and look-alikes ("warmth: in degrees"), Pip's question shows them ("What is the *warmth* of the *box*, in degrees?"), and an id named in the question counts as the thing it names.

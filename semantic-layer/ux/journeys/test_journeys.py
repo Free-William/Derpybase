@@ -25,12 +25,7 @@ def prelude():
             f.write(BJ.objects_js(objs))
     return PRELUDE
 
-def DotAt(series, t):
-    """Linear interpolation, as dotflow.js linAt does."""
-    if t <= series[0][0]: return series[0][1]
-    for (ta, va), (tb, vb) in zip(series, series[1:]):
-        if tb >= t: return va + (vb - va) * (t - ta) / max(1e-9, tb - ta)
-    return series[-1][1]
+from to_suite import lin_at as DotAt  # noqa: E402  (linear interpolation, as dotflow.js linAt does: one copy)
 
 class Journeys(unittest.TestCase):
     def test_reproducible(self):

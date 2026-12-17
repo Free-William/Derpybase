@@ -106,7 +106,7 @@ real browsers. Every row any of them marked partial is fixed in behavior, with a
 - **Row-level security per user** (SL18, `security.js`, `rows/users.csv`): Sign in as a person; kept in this browser; their
   role's rules (`[region] = USER("region")` per person) run on the page's data before the suite builds anything, so views,
   exports, quick filters, search, lists of values, the query panel and dashboards all see only their rows. What a browser page
-  cannot do: this picks a person, it does not authenticate one, and `rows.js` still holds every row for whoever opens the file.
+  cannot do: this picks a person, it does not authenticate one, and the dataset chunk files (`data-js/*.js`) still hold every row on disk for whoever opens them directly.
 - **Query a file before it loads** (OS04, `qfile.js`): only the header is read; Run streams the file and keeps only the rows
   that pass the query filters and the columns picked. Bundled datasets are already in the page, and the Query tab says so.
 
@@ -145,7 +145,7 @@ with it, and a new view row reaches every dataset that can feed it.
 health and wealth, a seeded school year, a rounded tree of life, a seeded listening log). The `-examples` rows and
 their data come from the data thread's exporter (`python data/examples/suite/export.py semantic-layer/ux/suite --name examples`): Grand Bend (Ed-Fi sample), the Mammal Diversity Database tree and Our World in Data CO2.
 Sets listed in `rows/withheld.csv` stay out of the chooser even after a re-export (the Maple Hollow food bank is saved
-for a later follow-up). `python build.py` writes `rows.js`, which both pages load.
+for a later follow-up). `python build.py` writes `rows.js` (objects and metadata, ~485 KB) plus per-dataset lazy scripts in `data-js/` (dataset rows and held-row reasons, declared as observed `data_chunk`, `data_bytes` and `holds_chunk` rows on each `dataset:*` object, loaded on demand via `<script>` so `file://` works too).
 
 ## The semantic layer (`semantic.js`, rows first)
 

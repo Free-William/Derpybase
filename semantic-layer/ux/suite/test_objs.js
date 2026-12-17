@@ -208,6 +208,36 @@ module.exports = async function (p, ok, go, settle, errs) {
     errs.length = before; await p.evaluate(() => localStorage.clear());
     ok(!bad.length && aside === 1, 'OBJS4-02 a damaged browser store never stops the page, and a saved row that fails the gate is set aside (' + aside + ')' + (bad.length ? ': ' + bad.join(' | ') : '')); }
 
+  // OBJS5-01..04 (objects-lazy): rows.js is slim; dataset rows and holds lazy-load from observed data_chunk / holds_chunk rows
+  { const rowsBytes = fs.statSync(path.join(__dirname, 'rows.js')).size;
+    await go('?ds=school&viz=bar');
+    const lz1 = await p.evaluate(() => { const X = SUITE_OBJ.X, dss = SUITE.R.datasets.filter(d => !d.own && d.id[0] !== '_');
+      const chunks = dss.map(d => ({ id: d.id, chunk: X.one('dataset:' + d.id, 'data_chunk'), bytes: +X.one('dataset:' + d.id, 'data_bytes'), holds: X.one('dataset:' + d.id, 'holds_chunk') }));
+      return { chunks, stats: SUITE.lazyStats(), holdsNow: (SUITE.R.holds || []).length, marks: document.querySelectorAll('#view .mk').length }; });
+    const missingFiles = lz1.chunks.filter(c => !c.chunk || !fs.existsSync(path.join(__dirname, c.chunk)) || (c.holds && !fs.existsSync(path.join(__dirname, c.holds))));
+    ok(rowsBytes < 700000 && missingFiles.length === 0 && lz1.chunks.every(c => c.bytes > 0),
+      'OBJS5-01 rows.js is slim (' + rowsBytes.toLocaleString() + ' bytes, down from ~4 MB) and all ' + lz1.chunks.length + ' datasets declare observed data_chunk/data_bytes files on disk');
+    ok(lz1.stats.loaded.join() === 'school' && lz1.holdsNow === 0 && lz1.marks > 0 && lz1.stats.loadedBytes < 40000,
+      'OBJS5-02 opening school loads only school (' + lz1.stats.loadedBytes.toLocaleString() + ' of ' + lz1.stats.totalBytes.toLocaleString() + ' bytes, 0 holds loaded) and draws ' + lz1.marks + ' marks');
+    await go('?ds=world&viz=bar');
+    const lzW = await p.evaluate(() => SUITE.lazyStats());
+    ok(lzW.loaded.length === 3 && ['world', 'co2-map', 'co2-sources'].every(x => lzW.loaded.includes(x)),
+      'OBJS5-02b opening world loads its related source cluster (' + lzW.loaded.join(', ') + ') and leaves the other ' + (lzW.total - lzW.loaded.length) + ' datasets unloaded');
+    await p.evaluate(async () => { await SUITE_APP.pickDataset('ou-weekly'); }); await settle(250);
+    const beforeHolds = await p.evaluate(() => (SUITE.R.holds || []).filter(x => x.dataset === 'ou-weekly').length);
+    await p.evaluate(() => SUITE_ACTIONS.DO.holds({})); await settle(350);
+    const afterHolds = await p.evaluate(() => ({ n: (SUITE.R.holds || []).filter(x => x.dataset === 'ou-weekly').length, li: document.querySelectorAll('#pane-detail .dlist li').length }));
+    ok(beforeHolds === 0 && afterHolds.n > 1000 && afterHolds.li === afterHolds.n,
+      'OBJS5-03 switching to ou-weekly lazy-loads its rows on demand, and Held rows and why lazy-loads its ' + afterHolds.n + ' held-row reasons only when opened');
+    // security rules enforce on lazy-loaded chunks the instant they arrive
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem('suite.user', 'kofi'); });
+    await go('?ds=school&viz=bar');
+    const secLazy = await p.evaluate(async () => { const pre = !!SUITE.D.world; await SUITE_APP.pickDataset('world'); return { pre, n: SUITE.D.world.length, raw: SUITE_DATA.world.rows.length, allAf: SUITE.D.world.every(r => r.region === 'Africa') }; });
+    await p.evaluate(() => localStorage.clear());
+    ok(!secLazy.pre && secLazy.n === 702 && secLazy.raw === 702 && secLazy.allAf,
+      'OBJS5-04 lazy-loaded chunks cross SUITE_SECURITY.apply before entering SUITE_DATA or SUITE.D (Kofi switching from school to world gets 702 Africa rows only)');
+  }
+
   ok(errs.length === 0, 'OBJS-14 no page errors in the object checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : '')); errs.length = 0;
 };
 

@@ -26,7 +26,7 @@ const STAND = {
 const LOCAL = Object.values(D.packs).flatMap(p => p.kits);
 function norm(id, L){ if (!L) return null; if (L.words && L.kits && L.kits[0] && L.kits[0].panel) return L;
   const kits = (L.kits || []).map(k => { const name = String(k.id || k.kit || '').replace(/^kit:/, ''), mine = LOCAL.find(x => x.kit === name) || {};
-    return Object.assign({}, mine, {kit: name, label: mine.label || (k.collection ? k.collection[0].toUpperCase() + k.collection.slice(1) : name), panel: mine.panel || String(k.where || '').split('#')[1].split(/[ .]/)[0], about: k.why || mine.about || ''}); }).filter(k => k.panel);
+    return Object.assign({}, mine, {kit: name, label: mine.label || (k.collection ? k.collection[0].toUpperCase() + k.collection.slice(1) : name), panel: mine.panel || String(k.where || '').split('#')[1].split(/[ .]/)[0], about: k.why || mine.about || '', brings: k.brings != null ? k.brings : (mine.brings || '')}); }).filter(k => k.panel);   // brings: from the pack's own ux rows (PR 407) when it has them
   return {name: (L.info && L.info.name) || id, about: (L.info && (L.info.says || L.info.about)) || '', words: (L.rows || []).filter(r => /terms|lexicon|word/.test(r.table)).map(r => ({word: r.row.term || r.row.word, means: r.row.means})), kits}; }
 const DX = () => (window.DERPISH && window.DERPISH.understand && window.DERPISH.learn) ? {understand: t => window.DERPISH.understand(t, learned ? [learned] : []), learn: id => norm(id, window.DERPISH.learn(id))} : STAND;
 const bare = () => !LOFT.R.panels.some(p => p.panel === 'arrange');

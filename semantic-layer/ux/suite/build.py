@@ -17,7 +17,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'pagekit'))
 import objects_lib as L  # noqa: E402
+import pagekit  # noqa: E402
 
 ENC = {('supplied', 'approved'): None, ('inherited', 'approved'): 'ia', ('observed', 'approved'): 'oa',
        ('inferred', 'approved'): 'na', ('inferred', 'proposed'): 'np', ('supplied', 'proposed'): 'sp'}
@@ -216,11 +218,41 @@ def main():
     fields = {}
     for f in R['fields']:
         fields.setdefault(f['dataset'], []).append(f)
+    chunks_dir = os.path.join(HERE, 'data-js')
+    os.makedirs(chunks_dir, exist_ok=True)
+    holds_by = {}
+    for hr in plain.get('holds', []):
+        holds_by.setdefault(hr.get('dataset', ''), []).append(hr)
+    wrote_chunks = set()
+    lazy_bytes = 0
     for d in R['datasets']:
         path = os.path.join(HERE, 'data', os.path.basename(d['file']).removesuffix('.csv') + '.csv')
         did = d['id']
         data[did], admissions[did] = admit_dataset(*dataset_objects(path, did, fields[did], O))
         rows.append(['dataset:' + did, 'n', str(len(data[did]['rows'])), 'observed'])
+        cname = did + '.js'
+        ctext = ('window.SUITE_LOAD_DATA(' + pagekit.js(did, ensure_ascii=False) + ',' +
+                 pagekit.js(data[did], separators=(',', ':'), ensure_ascii=False) + ');\n')
+        cpath = os.path.join(chunks_dir, cname)
+        pagekit.write(cpath, ctext)
+        cbytes = len(ctext.encode('utf-8'))
+        lazy_bytes += cbytes
+        wrote_chunks.add(cname)
+        rows.append(['dataset:' + did, 'data_chunk', 'data-js/' + cname, 'observed'])
+        rows.append(['dataset:' + did, 'data_bytes', str(cbytes), 'observed'])
+        if holds_by.get(did):
+            hname = 'holds-' + did + '.js'
+            htext = ('window.SUITE_LOAD_HOLDS(' + pagekit.js(did, ensure_ascii=False) + ',' +
+                     pagekit.js(holds_by[did], separators=(',', ':'), ensure_ascii=False) + ');\n')
+            pagekit.write(os.path.join(chunks_dir, hname), htext)
+            lazy_bytes += len(htext.encode('utf-8'))
+            wrote_chunks.add(hname)
+            rows.append(['dataset:' + did, 'holds_chunk', 'data-js/' + hname, 'observed'])
+    for old in os.listdir(chunks_dir):
+        if old.endswith('.js') and old not in wrote_chunks:
+            os.remove(os.path.join(chunks_dir, old))
+    if 'holds' in plain:
+        plain['holds'] = []   # held-row reasons live in data-js/holds-<id>.js, loaded on demand
     O = L.Objects(L.Objects(rows).rows)
     O = L.Objects([r for e in O.order for r in O.by[e]])
     rows = O.rows
@@ -258,13 +290,12 @@ def main():
             'receipt': {'datasets': admissions, 'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']),
                         'objects': '%d admitted, %d held' % (rec['objects']['admitted'], rec['objects']['held']),
                         'refused': 0, 'gate': bad, 'readback': 'equal', 'rows': len(rows), 'objects_n': len(O.order)}}
-    out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
-    out += 'window.SUITE_ROWS=' + json.dumps(plain, separators=(',', ':'), ensure_ascii=False) + ';\n'
-    out += 'window.SUITE_OBJECTS=' + json.dumps(objs, separators=(',', ':'), ensure_ascii=False) + ';\n'
-    out += 'window.SUITE_DATA=' + json.dumps(data, separators=(',', ':'), ensure_ascii=False) + ';\n'
-    with open(os.path.join(HERE, 'rows.js'), 'w', encoding='utf-8') as f:
-        f.write(out.replace('</', '<\\/'))
-    print('rows.js', len(out), 'bytes;', len(rows), 'object rows,', len(O.order), 'objects; kernel:', objs['receipt']['objects'])
+    out = 'window.FEEL_ROWS=' + pagekit.js(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_ROWS=' + pagekit.js(plain, separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_OBJECTS=' + pagekit.js(objs, separators=(',', ':'), ensure_ascii=False) + ';\n'
+    out += 'window.SUITE_DATA={};\n'
+    pagekit.write(os.path.join(HERE, 'rows.js'), out)
+    print('rows.js', len(out), 'bytes (lazy:', len(wrote_chunks), 'chunks,', lazy_bytes, 'bytes);', len(rows), 'object rows,', len(O.order), 'objects; kernel:', objs['receipt']['objects'])
 
 
 def derpish(rows, data):

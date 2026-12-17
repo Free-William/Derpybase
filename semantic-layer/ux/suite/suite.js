@@ -3,7 +3,109 @@
 (function () {
   'use strict';
   var R = window.SUITE_ROWS, D = {};
-  Object.keys(window.SUITE_DATA).forEach(function (k) { var t = window.SUITE_DATA[k]; D[k] = t.rows.map(function (r) { var o = {}; t.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }); });
+  window.SUITE_DATA = window.SUITE_DATA || {};
+  function hydrate(k, t) {
+    if (window.SUITE_SECURITY && SUITE_SECURITY.apply) SUITE_SECURITY.apply(k, t);
+    window.SUITE_DATA[k] = t;
+    D[k] = t.rows.map(function (r) { var o = {}; t.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; });
+    return D[k];
+  }
+  Object.keys(window.SUITE_DATA).forEach(function (k) { hydrate(k, window.SUITE_DATA[k]); });
+
+  /* ---- lazy data & holds loader: paths come from each dataset object's observed data_chunk / holds_chunk rows ---- */
+  var pending = {}, resolvers = {}, pendingHolds = {}, holdsResolvers = {}, holdsLoaded = {};
+  function objAttr(id, attr) { var O = window.SUITE_OBJ; return O && O.X ? O.X.one('dataset:' + id, attr) : ''; }
+  function chunkOf(id) { return objAttr(id, 'data_chunk'); }
+  function holdsChunkOf(id) { return objAttr(id, 'holds_chunk'); }
+  function chunkBytesOf(id) { return +objAttr(id, 'data_bytes') || 0; }
+  function isLoaded(id) { return !id || !!D[id] || !chunkOf(id); }
+  function relatedOf(id) {
+    var out = [], seen = {};
+    function add(x) { if (!x || seen[x]) return; if (byId('datasets', x) || D[x]) { seen[x] = 1; out.push(x); } }
+    add(id);
+    (R.sources || []).forEach(function (s) {
+      var ts = String(s.tables || '').split('|').filter(Boolean);
+      if (ts.indexOf(id) >= 0) ts.forEach(add);
+    });
+    (R.relations || []).forEach(function (rel) {
+      if (rel.left === id) add(rel.right);
+      else if (rel.right === id) add(rel.left);
+    });
+    try {
+      var custom = JSON.parse(localStorage.getItem('suite.custom.' + id) || 'null');
+      var crels = custom && custom.sem && custom.sem.relations;
+      if (Array.isArray(crels)) crels.forEach(function (r) {
+        if (Array.isArray(r) && (r[1] === 'left' || r[1] === 'right') && typeof r[2] === 'string' && r[2].indexOf('dataset:') === 0) add(r[2].slice(8));
+        else if (r && typeof r === 'object') { if (r.left === id) add(r.right); if (r.right === id) add(r.left); }
+      });
+    } catch (e) { }
+    return out;
+  }
+  function expandIds(ids, only) {
+    var list = Array.isArray(ids) ? ids : [ids], out = [], seen = {};
+    list.forEach(function (id) {
+      if (!id) return;
+      (only ? [id] : relatedOf(id)).forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
+    });
+    return out;
+  }
+  function ready(ids, only) { return expandIds(ids, only).every(isLoaded); }
+  function loadScript(src, onError) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true;
+    s.onload = function () { if (s.parentNode) s.parentNode.removeChild(s); };
+    s.onerror = function () { if (s.parentNode) s.parentNode.removeChild(s); onError(new Error('failed to load ' + src)); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+  window.SUITE_LOAD_DATA = function (id, table) {
+    var rows = hydrate(id, table);
+    var res = resolvers[id]; delete resolvers[id]; delete pending[id];
+    if (res) res.resolve(rows);
+  };
+  window.SUITE_LOAD_HOLDS = function (id, list) {
+    R.holds = (R.holds || []).filter(function (x) { return x.dataset !== id; }).concat(list || []);
+    holdsLoaded[id] = true;
+    var res = holdsResolvers[id]; delete holdsResolvers[id]; delete pendingHolds[id];
+    if (res) res.resolve(list || []);
+  };
+  function loadOne(id) {
+    if (isLoaded(id)) return Promise.resolve(D[id] || []);
+    if (pending[id]) return pending[id];
+    var src = chunkOf(id);
+    if (!src) return Promise.resolve(D[id] || []);
+    pending[id] = new Promise(function (resolve, reject) {
+      resolvers[id] = { resolve: resolve, reject: reject };
+      loadScript(src, function (err) { delete resolvers[id]; delete pending[id]; reject(err); });
+    });
+    return pending[id];
+  }
+  function load(ids, opts) {
+    var list = expandIds(ids, opts && opts.only);
+    if (list.every(isLoaded)) return Promise.resolve(list);
+    return Promise.all(list.map(loadOne)).then(function () { return list; });
+  }
+  function prefetch(id) { if (id && !ready(id)) load(id).catch(function () { }); }
+  function loadAll() { return Promise.all(R.datasets.map(function (d) { return loadOne(d.id); })); }
+  function loadHolds(id) {
+    if (!id || holdsLoaded[id]) return Promise.resolve((R.holds || []).filter(function (x) { return x.dataset === id; }));
+    var src = holdsChunkOf(id);
+    if (!src) { holdsLoaded[id] = true; return Promise.resolve((R.holds || []).filter(function (x) { return x.dataset === id; })); }
+    if (pendingHolds[id]) return pendingHolds[id];
+    pendingHolds[id] = new Promise(function (resolve, reject) {
+      holdsResolvers[id] = { resolve: resolve, reject: reject };
+      loadScript(src, function (err) { delete holdsResolvers[id]; delete pendingHolds[id]; reject(err); });
+    });
+    return pendingHolds[id];
+  }
+  function loaded() { return R.datasets.filter(function (d) { return !!D[d.id] && !!chunkOf(d.id); }).map(function (d) { return d.id; }); }
+  function lazyStats() {
+    var ship = R.datasets.filter(function (d) { return !!chunkOf(d.id); });
+    var on = ship.filter(function (d) { return !!D[d.id]; });
+    return { loaded: on.map(function (d) { return d.id; }), total: ship.length,
+      loadedBytes: on.reduce(function (s, d) { return s + chunkBytesOf(d.id); }, 0),
+      totalBytes: ship.reduce(function (s, d) { return s + chunkBytesOf(d.id); }, 0),
+      holdsLoaded: Object.keys(holdsLoaded).filter(function (k) { return !!holdsChunkOf(k); }) };
+  }
   var NS = 'http://www.w3.org/2000/svg';
   var hooks = { aggs: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
   var byId = function (t, id) { return R[t].filter(function (r) { return r.id === id; })[0]; };
@@ -447,12 +549,13 @@
     if (!t) return null;
     for (var k in enc) if (enc[k] === t.field) return null;
     if (vizId === 'tree' || vizId === 'treemap' || vizId === 'sunburst') return null;
-    if (typeof (D[ds][0] || {})[t.field] !== 'number') return null;   /* dates: show them all, no scrubber */
+    if (!D[ds] || typeof (D[ds][0] || {})[t.field] !== 'number') return null;   /* dates: show them all, no scrubber */
     return t.field;
   }
 
   /* R7-06: the rows a view shows before it groups them (its one-value filters and its year): filters.js ranks Top N inside them */
   function scopeOf(ds, vizId, enc, filters, year) {
+    if (!D[ds]) return null;
     var e = fit(ds, vizId, enc) || fit(ds, 'table') || {}, tf = needsYear(ds, vizId, e), yr = null;
     if (tf) { var ts = times(D[ds], tf); yr = year != null && ts.indexOf(year) >= 0 ? year : ts[ts.length - 1]; }
     var fs = filters || []; if (!fs.length && !tf) return null;
@@ -464,7 +567,9 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var W = opts.W || svg.clientWidth || 800, H = opts.H || svg.clientHeight || 500;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var all = D[ds], rows = all, tf = needsYear(ds, vizId, enc), yr = null;
+    var all = D[ds];
+    if (!all) { var lg = el('g', { class: 'plot v-loading' }, svg); el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, lg, opts.mini ? '…' : 'Loading ' + ((byId('datasets', ds) || {}).title || ds) + '…'); return { enc: enc || {}, year: null, timeField: null, rows: [], loading: true }; }
+    var rows = all, tf = needsYear(ds, vizId, enc), yr = null;
     (opts.filters || []).forEach(function (f) { rows = rows.filter(function (r) { return r[f[0]] === f[1]; }); });
     if (tf) { var ts = times(all, tf); yr = opts.year != null && ts.indexOf(opts.year) >= 0 ? opts.year : ts[ts.length - 1]; rows = rows.filter(function (r) { return r[tf] === yr; }); }
     var mini = !!opts.mini, look = opts.look || 'desk';
@@ -491,5 +596,5 @@
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
   /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
   var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf, load: load, loadAll: loadAll, loadHolds: loadHolds, prefetch: prefetch, isLoaded: isLoaded, ready: ready, relatedOf: relatedOf, loaded: loaded, lazyStats: lazyStats };
 })();

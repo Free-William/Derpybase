@@ -1,11 +1,11 @@
 # Qwen translates for Pip, in Derpish
 
-Model: `qwen3-1.7b` at sandbox Space llama.cpp b13360 on hf-space (temperature 0, thinking off). Every prompt and raw reply is in `qwen-pip.json`.
+Model: `qwen3-1.7b` at https://freewilliam-derpybase-sandbox.hf.space/v1 (temperature 0, thinking off). Every prompt and raw reply is in `qwen-pip.json`.
 Pip is not a model: Pip's thoughts are its step rows read in the little voice, and what it does is the interpreter running them.
 
 ## 1. Where should my file cat-on-keyboard.png go?
 
-**Qwen asks Pip** (s):
+**Qwen asks Pip** (5.5s):
 
 ```
 what folder for says for <the file>
@@ -28,10 +28,11 @@ Right program: yes. Right input: yes.
 
 **Pip says:** *answer* is "Photos". ~
 
-**Qwen tells the person** (s):
+**Qwen tells the person** (20.6s):
 
-> "Pip said: 'answer' is 'Photos'."  
-> This means that the file cat-on-keyboard.png is a photo file, so it should go in the "Photos" folder.
+> "Pip said: "Photos". ~
+> 
+> Pip determined that the file cat-on-keyboard.png is a photo because it ends with a .png extension, which is one of the supported photo file types.
 
 Relay check: the tiny agent's words were not quoted whole
 
@@ -69,7 +70,7 @@ SELECT (CASE WHEN ((CASE WHEN INSTR("file", '.') = 0 THEN '' ELSE LOWER(REPLACE(
 
 ## 2. In my Groovy song, where does the snare channel get sent?
 
-**Qwen asks Pip** (s):
+**Qwen asks Pip** (5.4s):
 
 ```
 what sent to room says
@@ -90,7 +91,7 @@ Right program: no (sent to room). Right input: yes.
 
 **Pip says:** *answer* is "drums". ~
 
-**Qwen tells the person** (s):
+**Qwen tells the person** (19.3s):
 
 > "Pip said: "answer is 'drums'."  
 > Pip was answering the question: "In my Groovy song, where does the snare channel get sent?" by saying "drums."
@@ -123,14 +124,14 @@ SELECT (CASE WHEN ("kind" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FR
 
 ## 3. Can we give out this box? It's at 7 degrees and has 3 days left.
 
-**Qwen asks Pip** (s):
+**Qwen asks Pip** (5.3s):
 
 ```
 what *safe to give* says
 ```
-Right program: yes. Right input: no.
+Right program: yes. Right input: yes.
 
-- Pip asks: What is the *warmth* of the *box*? Qwen answers: `not said` (wrong)
+- Pip asks: What is the *warmth* of the *box*? Qwen answers: `7` (right)
 - Pip asks: What is the *days left* of the *box*? Qwen answers: `3` (right)
 
 **Pip thinks** (`safe to give` at `business/food pantry/food safety`):
@@ -146,12 +147,12 @@ Right program: yes. Right input: no.
 
 **Pip says:** *answer* is no. ~
 
-**Qwen tells the person** (s):
+**Qwen tells the person** (26.6s):
 
 > "Pip said: 'answer is no.'  
-> Pip was trying to determine if the box could be given out. It was cold enough (7 degrees) and had 3 days left, but the answer was no because the days left (3) were not enough for the days needed (2).
+> Pip was thinking that if the box is cold enough and has enough days left, then it would be fresh and acceptable. But since the box is only 7 degrees and has 3 days left, it's not cold enough, so the answer is no."
 
-Relay check: the gloss says 7, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 2, which the tiny agent never said
+Relay check: the gloss says 7, which the tiny agent never said; the gloss says 3, which the tiny agent never said
 
 **The code the words write**
 
@@ -194,14 +195,14 @@ SELECT (CASE WHEN (5 >= "warmth") THEN ("days left" >= 2) ELSE (5 >= "warmth") E
 
 ## 4. Did visit V015 come back after an ambulance?
 
-**Qwen asks Pip** (s):
+**Qwen asks Pip** (6.5s):
 
 ```
 what *came by ambulance* says for <the visit>
 ```
-Right program: yes. Right input: no.
+Right program: yes. Right input: yes.
 
-- Pip asks: Which *visit*? Qwen answers: `not said` (wrong)
+- Pip asks: Which *visit*? Qwen answers: `V015` (right)
 
 **Pip thinks** (`came by ambulance` at `healthcare/returns/any leg`):
 
@@ -219,10 +220,10 @@ Two readings: intake gives no; any leg gives yes
 
 **Pip says:** Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~
 
-**Qwen tells the person** (s):
+**Qwen tells the person** (29.1s):
 
 > "Pip said: "Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!"  
-> Pip is telling the person that there are two possible answers depending on how they interpret the question. If they look at the "intake" (the whole record), then there's no definitive answer. But if they look at any leg (like the visit or the ambulance), then there is an answer. The visit number (V015) is different for each leg, so it depends on which leg they're referring to. Pip is waiting for the person to clarify which leg they're asking about.
+> Pip is telling the person that there are two possible answers depending on how they interpret the question. If they look at the "intake" (the whole record), then there's no definitive answer. But if they look at any leg (like the visit to V015), then there is an answer. The question is asking whether the visit to V015 came back after an ambulance, and Pip is asking which leg they're referring to. Pip is waiting for more information to determine the answer.
 
 Relay check: passes (Pip quoted whole, nothing added)
 
@@ -260,7 +261,7 @@ SELECT (CASE WHEN ("intake" = 'ambulance') THEN ("intake" = 'ambulance') ELSE ("
 
 ## Teaching Pip: Pip, music files ending in mp3 or wav should go to a folder called Music.
 
-**Qwen tells Pip** (s):
+**Qwen tells Pip** (46.5s):
 
 ```
 1. *end*: the end bit of *file* after the last dot.  

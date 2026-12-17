@@ -12,6 +12,7 @@
   var flabel = function (f) { return F.label(field(f)); };
   var DIMS = ['dim', 'label', 'level', 'from', 'to'];
   var lget = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }, lset = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+  function savedList() { var a = lget('suite.saved'); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x === 'object' && typeof x.name === 'string'; }) : []; }   /* a damaged store keeps what still reads (AG2-05) */
   var row = function (t, id) { return (R[t] || []).filter(function (r) { return r.id === id; })[0]; };
 
   /* ---- table calculations: real transforms of the view's values (suite.js calls c.calc.run on the aggregated marks) ---- */
@@ -155,12 +156,12 @@
   }
   DO.savedlg = function () {
     AC.askText('Save this view', 'Dataset, view, fields, filters, calculations and formats, kept in this browser. Open it again from File › Open a saved view.', S.byId('datasets', st.ds).title + ' · ' + S.byId('viz', st.viz).title, function (t) {
-      if (!t) return; var all = lget('suite.saved') || []; all = all.filter(function (x) { return x.name !== t; }); all.unshift({ name: t, at: new Date().toISOString().slice(0, 16).replace('T', ' '), s: state() }); lset('suite.saved', all); A.toast('Saved: ' + t);
+      if (!t) return; var all = savedList(); all = all.filter(function (x) { return x.name !== t; }); all.unshift({ name: t, at: new Date().toISOString().slice(0, 16).replace('T', ' '), s: state() }); lset('suite.saved', all); A.toast('Saved: ' + t);
     });
   };
   DO.opendlg = function () {
-    var all = lget('suite.saved') || [], cc = AC.card('Saved views', all.length ? all.length + ' kept in this browser' : 'Nothing saved yet. File › Save this view keeps one.');
-    all.forEach(function (x, i) { var r = h('div', 'saved', null, cc); var b = h('button', 'dchip', 'Open', r); h('span', null, x.name, r); h('small', null, x.at, r); var d = h('button', 'dchip', 'Delete', r); b.onclick = function () { restore(x.s); A.toast('Opened: ' + x.name); }; d.onclick = function () { var l = lget('suite.saved') || []; l.splice(i, 1); lset('suite.saved', l); DO.opendlg(); }; });
+    var all = savedList(), cc = AC.card('Saved views', all.length ? all.length + ' kept in this browser' : 'Nothing saved yet. File › Save this view keeps one.');
+    all.forEach(function (x, i) { var r = h('div', 'saved', null, cc); var b = h('button', 'dchip', 'Open', r); h('span', null, x.name, r); h('small', null, x.at, r); var d = h('button', 'dchip', 'Delete', r); b.onclick = function () { restore(x.s); A.toast('Opened: ' + x.name); }; d.onclick = function () { var l = savedList(); l.splice(i, 1); lset('suite.saved', l); DO.opendlg(); }; });
   };
   DO.sharelink = function () { var t = location.href; try { navigator.clipboard.writeText(t); } catch (e) { } A.toast('A link to this exact view is on your clipboard (' + t.length + ' characters)'); };
   function restoreFromUrl() {

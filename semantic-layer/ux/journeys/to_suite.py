@@ -75,8 +75,8 @@ def main():
                 left = True
             elif left and z in returns_at and (k == 0 or P[k - 1][0] not in returns_at):
                 visit += 1; left = False
-            if z == 'home' or t >= H:
-                continue   # at home (before first contact, or back home between visits): not a step of care; or past day 30
+            if z == 'home' or t < 0 or t >= H:
+                continue   # before first contact (home or snf origin), back home between visits, or past day 30
             t1 = min(P[k + 1][1] if k + 1 < len(P) else H, H)
             al = lin_at(it['s']['allowed'], t1) - lin_at(it['s']['allowed'], max(t, 0))
             T0 = it['start'] + t

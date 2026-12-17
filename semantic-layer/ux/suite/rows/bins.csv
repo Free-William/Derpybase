@@ -1,3 +1,0 @@
-dataset,id,label,field,size,about
-world,life_bins,Life expectancy (bins of 10 years),life_expectancy,10,Each country-year in a ten-year band
-music,tempo_bins,Tempo (bins of 20 bpm),tempo_bpm,20,Tracks in bands of 20 beats per minute

@@ -1,0 +1,8 @@
+situation,label,icd10,dx_label,kind,sex,age_lo,age_hi,share,product_lift,deprivation_lift,months_lo,months_hi,service,service_per_month,end_service,about
+PREG,Pregnancy,Z34.90,"Encounter for supervision of normal pregnancy, unspecified, unspecified trimester",pregnancy,F,16,44,0.035,MCD:2,0,6,9,prenatal,1.1,delivery,"prenatal visits, then a delivery stay"
+HOME,Homelessness,Z59.00,"Homelessness, unspecified",sdoh,,18,64,0.008,MCD:4,0.5,3,24,,,,"coded only when someone asks; the real rate is far higher than coded"
+FOOD,Food insecurity,Z59.41,Food insecurity,sdoh,,0,99,0.03,MCD:3,0.4,6,24,,,,from a screening question at a visit
+FOST,Child in foster care,Z62.21,Child in welfare custody,sdoh,,0,17,0.012,MCD:6,0.3,6,24,,,,"Medicaid covers children in foster care; their records follow them between homes, often badly"
+TXP,Kidney transplant status,Z94.0,Kidney transplant status,status,,18,79,0.0012,MA:2,0,24,24,lab_specialty,1,,"lifelong anti-rejection care; usually after years of dialysis"
+WCH,Dependence on wheelchair,Z99.3,Dependence on wheelchair,status,,0,99,0.006,MA:2,0,24,24,home_health,0.5,,
+VENT,Dependence on ventilator,Z99.11,Dependence on respirator [ventilator] status,status,,0,99,0.0008,,0,6,24,home_health,4,,"rare and very costly home care"

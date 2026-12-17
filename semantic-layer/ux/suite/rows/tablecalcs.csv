@@ -1,7 +1,0 @@
-id,behavior,label,kind,k,unit,about
-pct,tc_pct,Percent of total,pct,,pct,each mark as a share of everything on the view
-running,tc_running,Running total,running,,,marks added up in order
-rank,tc_rank,Rank,rank,,rank,1 is the biggest
-diff,tc_diff,Difference,diff,,,each mark minus the one before it
-pctdiff,tc_pctdiff,Percent difference,pctdiff,,pct,"each mark against the one before it, in percent"
-mavg,tc_mavg,Moving average,mavg,3,,each mark averaged with its two neighbours

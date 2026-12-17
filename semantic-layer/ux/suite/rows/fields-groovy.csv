@@ -1,0 +1,16 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+groovy-song,bar,time,Bar,,"The bar the note plays in, from 1",clips.bar,0,sum
+groovy-song,section,dim,Section,,"The pattern the clip plays: intro, groove, lift, break, drop",patterns.name,0,
+groovy-song,track,dim,Track,,The channel the track plays,channels.name,0,
+groovy-song,kind,dim,Kind of part,,"Drum, bass, chords or lead",channels.kind,0,
+groovy-song,group,dim,Mixer group,,The mixer strip the track is grouped through,tracks.group,0,
+groovy-song,beat,dim,Beat,,"The beat in its bar, 1 to 4",(built),0,
+groovy-song,step16,dim,Step,,"The sixteenth in its bar, 1 to 16",notes.step,0,
+groovy-song,pitch,label,Pitch,,"The note name, or the drum",notes.pitch,0,
+groovy-song,octave,dim,Octave,,The octave of a pitched note,(built),0,
+groovy-song,clip,dim,Clip,,The clip that plays it,clips.clip,0,
+groovy-song,hits,measure,Hits,,How many times the note sounds (a ratchet hits several times),notes.ratchet,0,sum
+groovy-song,velocity,measure,Velocity,,"How hard the note is hit, 0 to 1",notes.velocity,0,mean
+groovy-song,gate,measure,Hold,steps,"How long the note holds, in steps",notes.gate,0,mean
+groovy-song,chance,measure,Chance,,"The chance the note plays, 0 to 1",notes.chance,0,mean
+groovy-song,midi,measure,Pitch number,MIDI,The pitch as a MIDI number (60 is middle C),(built),0,mean

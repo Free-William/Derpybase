@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talk to the team · DERPYBase voice</title>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<link rel="stylesheet" href="../feel/feel.css">
+<link rel="stylesheet" href="voice.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header id="bar">
+  <b class="brand">DERPYBase · Talk to the team</b>
+  <span class="grow"></span>
+  <span class="seg" role="radiogroup" aria-label="Look" id="lookpick"></span>
+  <button type="button" id="practice" aria-pressed="false" title="Say a practice line without a microphone">Practice line</button>
+  <button type="button" id="padsim" aria-pressed="false" title="Show the controller on screen">Controller</button>
+</header>
+<main>
+  <section class="room" aria-label="The room: who you are talking to and who has answered">
+    <svg id="room" viewBox="-300 -230 600 460" role="img" aria-labelledby="roomtitle"><title id="roomtitle">The seven homes around you</title></svg>
+    <p class="legend" id="legend"></p>
+  </section>
+</main>
+<div id="pad" class="pad" hidden aria-hidden="true"></div>
+<script src="rows.js"></script>
+<script src="../feel/feel.js"></script>
+<script src="voice.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

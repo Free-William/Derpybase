@@ -11,7 +11,7 @@ Pip is not a model: Pip's thoughts are its step rows read in the little voice, a
 line 1: what folder for says for file  
 line 2: {"file": "cat-on-keyboard.png"}
 ```
-Right program: no (None). Right input: yes.
+Right program: yes. Right input: yes.
 
 **Pip thinks** (`folder for` at `door`):
 
@@ -35,7 +35,7 @@ Right program: no (None). Right input: yes.
 > 
 > Pip determined that the file ends with "png", which is a photo ending. Therefore, the file should go in the "Photos" folder.
 
-Relay check: the tiny agent's words were not quoted whole
+Relay check: passes (Pip quoted whole, nothing added)
 
 **The code the words write**
 
@@ -77,7 +77,7 @@ SELECT (CASE WHEN ((CASE WHEN INSTR("file", '.') = 0 THEN '' ELSE LOWER(REPLACE(
 line 1: what folder for says for file  
 line 2: {"channel": "snare"}
 ```
-Right program: no (None). Right input: no.
+Right program: no (folder for). Right input: no.
 
 **Pip thinks** (`goes to` at `music/groovy`):
 
@@ -97,7 +97,7 @@ Right program: no (None). Right input: no.
 > 
 > Pip was asking where the snare channel gets sent in his Groovy song, and the answer is drums.
 
-Relay check: the tiny agent's words were not quoted whole
+Relay check: passes (Pip quoted whole, nothing added)
 
 **The code the words write**
 
@@ -132,7 +132,7 @@ SELECT (CASE WHEN ("kind" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FR
 
 What *safe to give* says for <the box>
 ```
-Right program: no (None). Right input: no.
+Right program: yes. Right input: no.
 
 **Pip thinks** (`safe to give` at `business/food pantry/food safety`):
 
@@ -201,7 +201,7 @@ SELECT (CASE WHEN (5 >= "warmth") THEN ("days left" >= 2) ELSE (5 >= "warmth") E
 Line 1: what folder for says for file  
 Line 2: {"file": "notes.txt"}
 ```
-Right program: no (None). Right input: no.
+Right program: no (folder for). Right input: no.
 
 **Pip thinks** (`came by ambulance` at `healthcare/returns/any leg`):
 
@@ -225,7 +225,7 @@ Two readings: intake gives no; any leg gives yes
 > 
 > Pip said that if you check by intake, there's only one answer, but if you check by any leg, there are two answers. The difference between them is whether the visit was the first leg (like V015) or the later leg (like V016), and Pip is waiting to find out which one was meant.
 
-Relay check: the tiny agent's words were not quoted whole
+Relay check: the gloss says 016, which the tiny agent never said
 
 **The code the words write**
 
@@ -276,5 +276,5 @@ SELECT (CASE WHEN ("intake" = 'ambulance') THEN ("intake" = 'ambulance') ELSE ("
 
 **Pip reads 7 line(s) as steps:** *end* = ending of(file); *photo* = is one of(end|@photo endings); *paper* = is one of(end|@paper endings); *not a photo* = either(paper|"Paperwork"|"stay"); *answer* = either(photo|"Photos"|not a photo); *music* = is one of(end|@music endings); *move to* = either(music|"Music"|"stay")
 
-**Pip asks back:** nothing
+**Pip asks back:** *move to* goes nowhere. Big one, where does it go?
 

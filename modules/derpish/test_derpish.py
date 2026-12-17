@@ -843,6 +843,28 @@ def t25_electronic_music_pack():
            "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits (%s)" % out.strip())
 
 
+def t27_real_runs_feed_back():
+    """Will (2026-12-17): keep developing Pip and Derpish from real model runs; every failed test is data. Run 1's
+    failures (Qwen3-1.7B on BEAST) each became a check, and the run itself is rows in findings/trials.csv."""
+    import csv
+    import unsure
+    here = os.path.dirname(os.path.abspath(__file__))
+    rows = list(csv.DictReader(open(os.path.join(here, "findings", "trials.csv"), newline="", encoding="utf-8")))
+    ok(len(rows) >= 13 and {r["leg"] for r in rows} >= {"up", "pip", "down", "teach"}, "every run is kept as rows, one per case and leg (%d)" % len(rows))
+    ok(all(r["ok"] == "yes" for r in rows if r["leg"] == "pip"), "Pip (rows, not a model) got every case right in every run")
+    ok(all(r["kind"] for r in rows if r["ok"] == "no"), "every failure says what kind it was")
+    tiny = 'Ooh. Two answers. Which one you mean? Pip waits! ~'
+    ok(unsure.relayed(tiny, '"\\"Ooh. Two answers. Which one you mean? Pip waits!\\"" Pip asked which reading.') == [],
+       "quote marks, escapes and Pip's closing '~' are wrapping: a word-for-word quote passes")
+    ok(unsure.relayed(tiny + " like V015.", '"%s like V015." The other is V016.' % tiny[:-2]) != [], "a visit the gloss invents (V016) is caught")
+    T = lang.Language()
+    said = lang.render_steps(T, "folder for", "door", "little")
+    rows2, asks = unsure.instruct(T, "door", said + ['6. *move to*: if *photo*, then "Music", if not, then "stay".'], takes=("file",))
+    ok(len(rows2) == 6 and asks == ["*move to* goes nowhere. Big one, where does it go?"],
+       "a taught step that nothing uses makes Pip ask where it goes, instead of saying yes to a rule that does nothing")
+    ok(unsure.instruct(T, "door", said, takes=("file",))[1] == [], "the person's own rows have no step that goes nowhere")
+
+
 def t26_personal_derpy_grows():
     """Will (2026-12-16): Personal Derpy has a way to grow both the language and the toolkit when its person names a gap."""
     import shutil
@@ -878,7 +900,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

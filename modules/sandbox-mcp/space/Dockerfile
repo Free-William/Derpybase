@@ -12,6 +12,13 @@ WORKDIR /home/user/app
 COPY --chown=1000:1000 kernel/derpybase_mini.py kernel/
 COPY --chown=1000:1000 kernel/examples/ kernel/examples/
 COPY --chown=1000:1000 modules/sandbox-mcp/ modules/sandbox-mcp/
+# The apps that are folders, from site/apps.csv (the preview site ships the same ones): /apps lists them
+COPY --chown=1000:1000 site/apps.csv site/
+COPY --chown=1000:1000 semantic-layer/ux/suite/ semantic-layer/ux/suite/
+COPY --chown=1000:1000 semantic-layer/ux/journeys/ semantic-layer/ux/journeys/
+COPY --chown=1000:1000 semantic-layer/ux/voice/ semantic-layer/ux/voice/
+COPY --chown=1000:1000 semantic-layer/ux/feel/ semantic-layer/ux/feel/
+COPY --chown=1000:1000 semantic-layer/ux/snap/ semantic-layer/ux/snap/
 COPY --chown=1000:1000 semantic-layer/ux/studio.html semantic-layer/ux/pipeline.html semantic-layer/ux/explain.html semantic-layer/ux/architecture.html semantic-layer/ux/tall_table.html semantic-layer/ux/
 USER 1000
 # llama-server's own libraries (libllama-server-impl.so and friends) sit beside it in /app; the base image found them only

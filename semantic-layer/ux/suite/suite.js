@@ -184,7 +184,7 @@
     });
     /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
        total, and the line and the table leave it out, as Tableau skips a null */
-    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = !x && fn === 'mean' && !o.n; return o; });
+    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn], raw = x ? x(o.rows, m) : null; o.v = x ? (raw == null ? 0 : raw) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = x ? raw == null : fn === 'mean' && !o.n; return o; });
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -307,9 +307,11 @@
   }
   draw.line = function (g, c) {
     var s = series(c, true), all = [].concat.apply([], s.pts).map(function (p) { return p.v; });
+    if (!all.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, s.m)); return; }
     var x = tscale(s.ts, [c.L, c.W - c.Rm]), y = scale(rng(c, ext(all, c.fx(s.m).agg === 'sum' && !c.calc)), [c.H - c.B, c.T]);
     axes(g, c, x, y, lab(c.ds, s.t), ylab(c, s.m), tticks(s.ts), y.ticks(5)); var ends = [];
     s.pts.forEach(function (ps, j) {
+      if (!ps.length) return;
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.6 : 2.6, class: 'draw', 'stroke-linejoin': 'round' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: s.col ? [s.col, s.cats[j]] : null, rows: [], v: ps[ps.length - 1].v, m: s.m, cat: s.col ? s.cats[j] : undefined,
@@ -331,12 +333,15 @@
   };
   draw.small = function (g, c) {
     var s = series(c, true), n = s.cats.length, cols = Math.ceil(Math.sqrt(n * (c.W / c.H))), rowsN = Math.ceil(n / cols);
-    var cw = (c.W - c.L / 2) / cols, ch = (c.H - c.T) / rowsN, all = [].concat.apply([], s.pts).map(function (p) { return p.v; }), yd = ext(all, false);
+    var cw = (c.W - c.L / 2) / cols, ch = (c.H - c.T) / rowsN, all = [].concat.apply([], s.pts).map(function (p) { return p.v; });
+    if (!all.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, s.m)); return; }
+    var yd = ext(all, false);
     s.pts.forEach(function (ps, j) {
       var ox = c.L / 2 + (j % cols) * cw, oy = c.T + Math.floor(j / cols) * ch;
       var x = tscale(s.ts, [ox + 8, ox + cw - 10]), y = scale(yd, [oy + ch - 18, oy + 16]);
       el('rect', { x: ox + 2, y: oy + 2, width: cw - 6, height: ch - 6, class: 'cell' }, g);
       if (!c.mini) el('text', { x: ox + 10, y: oy + 14, class: 'endl', fill: c.cat[j % c.cat.length] }, g, s.cats[j]);
+      if (!ps.length) return;
       var d = ps.map(function (p, i) { return (i ? 'L' : 'M') + x(p.key[0]).toFixed(1) + ',' + y(p.v).toFixed(1); }).join('');
       mark(el('path', { d: d, fill: 'none', stroke: c.cat[j % c.cat.length], 'stroke-width': c.mini ? 1.2 : 2.2, class: 'draw' }, g), c,
         { say: s.cats[j] + ': ' + c.fy(ps[0].v) + ' to ' + c.fy(ps[ps.length - 1].v), filt: [s.col, s.cats[j]], rows: [], v: ps[ps.length - 1].v, m: s.m, cat: s.cats[j], pts: ps.map(function (p) { return { x: x(p.key[0]), y: y(p.v), v: p.v, k: p.key[0] }; }) });
@@ -401,13 +406,15 @@
   draw.scatter = function (g, c) { dots(g, c, false); };
   draw.bubble = function (g, c) { dots(g, c, true); };
   draw.strip = function (g, c) {
-    var e = c.enc, groups = uniq(c.rows.map(function (r) { return r[e.y]; })), x = scale(ext(c.rows.map(function (r) { return r[e.x]; })), [c.L + 60, c.W - c.Rm], c.fx(e.x).scale);
+    var e = c.enc, rows = c.rows.filter(function (r) { return typeof r[e.x] === 'number'; });
+    if (!rows.length) { el('text', { x: c.W / 2, y: c.H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No values for ' + lab(c.ds, e.x)); return; }
+    var groups = uniq(rows.map(function (r) { return r[e.y]; })), x = scale(ext(rows.map(function (r) { return r[e.x]; })), [c.L + 60, c.W - c.Rm], c.fx(e.x).scale);
     var bh = (c.H - c.T - c.B) / groups.length;
     axes(g, c, x, scale([0, 1], [0, 0]), lab(c.ds, e.x), '', x.ticks(6), []);
     groups.forEach(function (gr, j) {
       var cy = c.T + bh * (j + .5);
       if (!c.mini && (bh >= (c.big ? 21 : 13) || j % Math.ceil((c.big ? 21 : 13) / bh) === 0)) el('text', { x: c.L + 52, y: cy + 4, 'text-anchor': 'end', class: 'ax' }, g, gr);   /* r6: with more groups than lines of text, every few are named */
-      var inG = c.rows.filter(function (r) { return r[e.y] === gr; }), every = Math.ceil(inG.length / (c.mini ? 200 : 1500));
+      var inG = rows.filter(function (r) { return r[e.y] === gr; }), every = Math.ceil(inG.length / (c.mini ? 200 : 1500));
       inG.filter(function (_, i) { return i % every === 0; }).forEach(function (r, i) {
         var jit = ((i * 2654435761) % 1000 / 1000 - .5) * bh * .6;
         mark(el('circle', { cx: x(r[e.x]), cy: cy + jit, r: c.mini ? 1.3 : 3.6, fill: c.cat[j % c.cat.length], 'fill-opacity': .7, class: 'pop' }, g), c,
@@ -512,9 +519,9 @@
     if (foot) el('text', { x: c.L + 12, y: c.T + avail - lh * .3, class: 'axl tmore' }, g, '+' + more.toLocaleString() + ' more not shown (' + rows.length + ' of ' + all.length.toLocaleString() + ')');
   };
   draw.table = function (g, c) {
-    var e = c.enc, a = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).sort(function (p, q) { return q.v - p.v; }).slice(0, c.mini ? 8 : 24);
+    var e = c.enc, a = agg(c.rows, [e.x], e.y, c.fx(e.y).agg).filter(function (q) { return !q.empty; }).sort(function (p, q) { return q.v - p.v; }).slice(0, c.mini ? 8 : 24);
     if (c.calc) c.calc.run(a);
-    var rh = (c.H - c.T - c.B) / Math.max(a.length, 1), mx = Math.max.apply(null, a.map(function (q) { return q.v; }));
+    var rh = (c.H - c.T - c.B) / Math.max(a.length, 1), mx = Math.max.apply(null, a.map(function (q) { return Math.abs(q.v); })) || 1;
     if (!c.mini) { el('text', { x: c.L, y: c.T - 8, class: 'axl' }, g, lab(c.ds, e.x)); el('text', { x: c.W - c.Rm, y: c.T - 8, 'text-anchor': 'end', class: 'axl' }, g, ylab(c, e.y)); }
     a.forEach(function (q, i) {
       var y = c.T + i * rh;

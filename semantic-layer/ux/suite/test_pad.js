@@ -152,6 +152,10 @@ module.exports = async function (p0, ok, go0, settle0, errs0) {
   const ca = await contrast(pa);
   ok(cd >= 4.5 && ca >= 4.5, 'PAD-22 the hint glyphs and words keep a contrast of at least 4.5:1 in both looks (Desk ' + cd.toFixed(1) + ', Arcade ' + ca.toFixed(1) + ')');
   ok(calm.ring && calm.dur === '0ms', 'PAD-23 with reduced motion the focus ring and pointer jump instead of gliding');
+  await set(p, LB, 1); await set(p, LT, 1); await W(p, 150);
+  await p.evaluate(() => { __padOn = false; dispatchEvent(new Event('gamepaddisconnected')); }); await W(p, 150);
+  ok(await p.evaluate(() => !SUITE_PAD.running() && VOICE.calls.join(' ') === 'LB+ LB- LT+ LT- LB+ LT+ LB- LT-'),
+    'PAD-25 unplugging releases both held voice controls exactly once');
   await pa.context().close(); await p.context().close();
   ok(errs.length === 0, 'PAD-24 no page errors in the controller checks' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 };

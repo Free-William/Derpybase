@@ -370,7 +370,7 @@
     return (x < 0 ? '-' : '') + (fr.prefix || '') + s + (fr.suffix || '');
   }
   S.hooks.fmtOf = function (d, fname) { var f = S.fieldOf(d, fname), fr = f && f.format && fmtRow(f.format); return fr && fr.id !== 'auto' ? function (v) { return fmtWith(fr, v); } : null; };
-  Object.keys(AGGBY).forEach(function (k) { if (k !== 'sum' && k !== 'mean') S.hooks.aggs[k] = function (rows, m) { var v = aggFn(k)(rows.map(function (r) { return nz(r[m]); })); return v == null ? 0 : v; }; });
+  Object.keys(AGGBY).forEach(function (k) { if (k !== 'sum' && k !== 'mean') S.hooks.aggs[k] = function (rows, m) { var v = aggFn(k)(rows.map(function (r) { return nz(r[m]); })); return v == null ? (k === 'count' || k === 'countd' ? 0 : null) : v; }; });
 
   /* ---- the pipeline: rows as built -> data source filters -> the role's rows -> context filters -> derived fields
      (bins, groups, calculations, sets, in dependency order) -> predefined filters -> aliases. Every derived object

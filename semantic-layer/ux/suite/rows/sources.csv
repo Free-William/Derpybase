@@ -1,3 +1,0 @@
-id,title,tables,about
-grandbend,Grand Bend district (Ed-Fi sample),gb-attendance|gb-grades|gb-students,"Three tables about the same three schools, related on the school"
-worldmodel,World (Gapminder and Our World in Data),world|co2-map|co2-sources,"Countries by year, related to CO2 by country and year and to CO2 sources by region and year"

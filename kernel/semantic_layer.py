@@ -1075,8 +1075,9 @@ def _compile(conn, s, req, fields, joins, known_at):
 
         def kcol(kind, a):
             key, at = fcol(joins[kind]), fcol(anchor_attr)
-            cond = ("FROM %s m WHERE m.entity = %s AND (m.valid_from IS NULL OR m.valid_from <= %s) AND (m.valid_to IS NULL OR %s < m.valid_to)"
-                    % (mt, key, at, at))
+            # the one interval contract (covers_day): the last valid day is included. An exclusive end here dropped a
+            # claim on a segment's last day to '(none on anchor date)' (Cedar Valley layer witness, 2026-12-16)
+            cond = "FROM %s m WHERE m.entity = %s AND %s" % (mt, key, covers_day("m.", at))
             val = "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT m.\"%s\" %s) END)" % (cond, a, cond)
             return val, "SELECT 1 FROM %s z WHERE z.entity = %s AND z.\"%s\" IS NOT NULL" % (mt, key, a)
         ent_f = "f.entity"

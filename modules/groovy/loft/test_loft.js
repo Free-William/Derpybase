@@ -19,8 +19,9 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
 // ---- 0. the build: good rows make the page; each kind of bad row stops it and is named
 const built = spawnSync('python3', [BUILD], {encoding: 'utf-8'});
 ok(built.status === 0 && fs.existsSync(PAGE), 'the build writes loft.html from the rows', built.stdout + built.stderr);
+function tableCsv(t){ return spawnSync('python3', [BUILD, '--table', t], {encoding: 'utf-8'}).stdout; }
 function badBuild(table, edit){ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'loft-')); fs.cpSync(path.join(HERE, 'rows'), dir, {recursive: true});
-  const f = path.join(dir, table + '.csv'); fs.writeFileSync(f, edit(fs.readFileSync(f, 'utf-8'))); const out = path.join(dir, 'out.html');
+  const f = path.join(dir, table + '.csv'); fs.writeFileSync(f, edit(tableCsv(table)));   /* the table drawn from the objects, edited, dropped in beside them */ const out = path.join(dir, 'out.html');
   const r = spawnSync('python3', [BUILD], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: dir, LOFT_OUT: out})}); const res = {code: r.status, text: r.stdout + r.stderr, wrote: fs.existsSync(out)}; fs.rmSync(dir, {recursive: true, force: true}); return res; }
 for (const [table, edit, says, name] of [
   ['clips', s => s + 'c99,cowbell,drop,1,2,0\n', /cowbell/, 'a clip on a track that does not exist'],
@@ -157,6 +158,26 @@ for (const [table, edit, says, name] of [
   await p.close(); p = await open({viewport: {width: 390, height: 800}}); await p.waitForTimeout(300);
   const phone = []; for (const tab of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'findings', 'prompts', 'balls']){ await p.evaluate(t => LOFT.openPanel(t), tab); await p.waitForTimeout(200); const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > 392) phone.push([tab, w]); }
   ok(!phone.length, 'at phone width no panel makes the page scroll sideways', phone);
+  // AG-21 / B157-08. Keep the panel mounted across both directions of an edit.
+  await p.close(); p = await open();
+  const counts = await E(() => {
+    LOFT.openPanel('objects');
+    const hint = document.querySelector('#lf-objects .lf-hint');
+    const read = () => [parseInt(hint.textContent), Number(document.querySelector('#lf-objects [data-kind="kind:note"] small').textContent),
+      hint.textContent.includes('Nothing changed since the gate.')];
+    const before = read();
+    LOFT.edit('Remove note', r => r.notes.pop());
+    const removed = read();
+    LOFT.undo();
+    const restored = read();
+    LOFT.edit('Add note', r => r.notes.push({...r.notes.at(-1), step: '15'}));
+    const added = read();
+    LOFT.undo();
+    return [before, removed, restored, added, read()];
+  });
+  const [total, notes] = counts[0];
+  ok(JSON.stringify(counts) === JSON.stringify([[total, notes, true], [total-1, notes-1, false], [total, notes, true],
+    [total+1, notes+1, false], [total, notes, true]]), 'Objects tracks live totals, notes and proposed deletions through undo', counts);
   ok(errs.length === 0, 'no page errors anywhere', errs.slice(0, 5));
   await browser.close();
 

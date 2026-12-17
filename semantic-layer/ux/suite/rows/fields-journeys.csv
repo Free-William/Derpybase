@@ -1,0 +1,22 @@
+dataset,field,kind,label,unit,about,source_field,synthetic,agg
+journeys-steps,stage,dim,Stage,,"The place this step is spent: a way in, a part of the ER, a hospital bed, a nursing facility or another hospital (the map's zones, home left out)",zones.label,1,
+journeys-steps,allowed,measure,Allowed in this step,USD,"Allowed amount accrued during this step, at store reference rates",allowed (series),1,sum
+journeys-steps,way_in,dim,Way in,,"How the patient first came in: walk-in, ambulance, urgent care, clinic appointment or from a nursing facility",channel,1,
+journeys-steps,band,dim,Band,,"The band of the map the stage is in: community, ways in, the ER, the hospital, lower care",bands.label,1,
+journeys-steps,acuity,dim,Acuity (ESI),,"Emergency Severity Index from triage, 1 most urgent to 5 least (urgent care and clinic patients get the same scale)",esi,1,
+journeys-steps,condition,dim,Condition,,"The condition group, from the diagnosis code",cond,1,
+journeys-steps,payer,dim,Payer,,"BB commercial, HW Medicare Advantage, EC Medicaid, or self-pay. A conformed dimension both layers share, as in Studio",payer,1,
+journeys-steps,age_band,dim,Age band,,"Same bands as Studio's age_band: 0, 1-17, 18-44, 45-64, 65+",age_band,1,
+journeys-steps,visit,dim,Visit,,"First visit, or which return to the ER this step belongs to",(built from the path),1,
+journeys-steps,status,dim,Status at the step,,"On track, delayed, stepped down early or danger, as the step began",status (series),1,
+journeys-steps,came_back,dim,Came back?,,Yes when the patient came back to an ER door within 30 days,returns,1,
+journeys-steps,stepped_down_early,dim,Stepped down early,,"1 when the first ward stay was shorter than 68% of the condition's expected stay. A label for this picture, not a DERPYBase rule",early,1,
+journeys-steps,outcome_30,dim,Day-30 outcome,,"One outcome per patient, the most serious first, as on the day-30 card",outcomes,1,
+journeys-steps,weekday,dim,Weekday,,The calendar weekday the step began,(built from start),1,
+journeys-steps,day,time,Day,,"The day since the patient's first contact, Day 01 to Day 30 (text, so every view shows all 30 days at once: no day scrubber)",(built from the path),1,
+journeys-steps,hour,time,Hour,,"The calendar hour the step began, 00:00 to 23:00",(built from start),1,
+journeys-steps,patient,label,Patient,,The synthetic patient's id (SYN-...),id,1,
+journeys-steps,step,measure,Step number,,"Where the step falls in the patient's path, from 1",(built from the path),1,mean
+journeys-steps,minutes,measure,Minutes,min,"How long the step lasted, up to day 30",(built from the path),1,mean
+journeys-steps,door_to_provider,measure,Door to provider,min,"Minutes from the ER door to a treatment bay, on the first ER visit (recorded once on the first ER door step so averages stay per patient)",door_to_provider,1,mean
+journeys-steps,steps,measure,Steps,,One per step: adds up to a count of steps,(built),1,sum

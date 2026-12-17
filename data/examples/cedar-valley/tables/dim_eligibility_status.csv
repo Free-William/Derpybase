@@ -1,0 +1,13 @@
+status,label,attr,value,default,complex,about
+retro,Retroactive coverage,retro_status,retro,current,1,"Medicaid can cover up to three months before the application; the plan learns of it weeks later, so claims from those months are first denied, then reprocessed"
+newborn,Newborn added back to birth,retro_status,retro,current,1,a baby joins its parent's plan back to the birth date
+dual_full,Full dual (Medicare and full Medicaid),dual_status,full_dual,not_dual,1,two payers; Medicaid pays after Medicare; deprived counties have more
+dual_partial,Partial dual (Medicare savings program),dual_status,partial_dual,not_dual,1,Medicaid helps with premiums and cost sharing only
+cob,Other coverage pays first,other_coverage,primary_elsewhere,none,1,coordination of benefits: a spouse's plan or an employer's plan pays first
+cobra,COBRA continuation,continuation,cobra,regular,1,"kept the employer plan after the job ended, paying the whole premium"
+lti,Long-term care resident,institutional,long_term_care,community,1,lives in a nursing facility
+hospice,Hospice elected,hospice,elected,no,1,chose comfort care; most medical claims after this go to hospice
+esrd,ESRD status,esrd,yes,no,1,kidney failure changes who pays and how
+grace,Premium grace period,premium_status,grace,current,1,premium late: claims are held until it is paid or coverage ends
+renewal,Medicaid renewal pending,renewal,pending,none,0,redetermination: paperwork due; the most common reason people fall off Medicaid
+presumptive,Presumptive eligibility,eligibility_basis,presumptive,standard,1,pregnant women covered right away while the full application is checked

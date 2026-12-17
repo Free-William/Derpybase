@@ -1,0 +1,4 @@
+level,order,what_the_column_gets,how_a_column_gets_here
+virtual,0,"A view over the recorded delivery: `bring_in.py view` reads it where it sits, through the column metadata. Nothing is staged, nothing is indexed. The minimum every column of a recorded delivery gets","Any column of a delivery that `load` read (recorded in deliveries.csv)"
+loaded,1,"Tall rows in the store through the kernel's gate, with both clocks, holds and receipts; the store's (entity, attr) indexes cover it and every per-kind copy carries it","`approve` before a load, or `promote` afterwards, which admits it from the recorded delivery with no reload"
+field,2,"A field: row, so the semantic layer's planner can answer with it and every surface built after it may carry it","`promote --field dimension|attribute|measure`, or a field row added on its own"

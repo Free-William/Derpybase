@@ -45,7 +45,7 @@ def stage(dest):
             sys.exit("missing: " + p)
         to = os.path.join(dest, p)
         if os.path.isdir(src):
-            shutil.copytree(src, to, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "test_*", "push.py"))
+            shutil.copytree(src, to, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "test_*", "push.py", "record_*", "smoke_*", "*.mp4", "*.gif"))
         else:
             os.makedirs(os.path.dirname(to), exist_ok=True)
             shutil.copy2(src, to)

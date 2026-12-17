@@ -7,6 +7,7 @@ It starts llama-server on a port only this box can reach (space.csv: model, mode
   /mcp                      modules/sandbox-mcp, unchanged
   /v1/chat/completions      forwarded to llama-server, max_tokens capped, asks_per_minute per visitor
   /v1/models                forwarded
+  /health                   what the model is doing (loading, ready, stopped) and llama-server's last lines
 Standard library only. Threaded: a slow model answer never holds up the page or /mcp.
 
     python modules/sandbox-mcp/space/gateway.py [--no-model]     # --no-model: Studio and /mcp only (tests, tiny boxes)
@@ -52,13 +53,73 @@ def first_visit(page):
     return page[:i + 6] + line + page[i + 6:] if i >= 0 else line + page
 
 
+class Model:
+    """llama-server, watched. The model file is baked into the image at build time (space.csv model_file); only if it
+    is missing does llama-server download it (-hf). If llama-server stops, it is started again after a pause, and its
+    last lines are kept, so /v1 and /health say what is really happening instead of "still starting" forever."""
+
+    def __init__(self, exe, clock=time.monotonic, popen=subprocess.Popen):
+        self.exe, self.clock, self.popen = exe, clock, popen
+        self.lines, self.starts, self.exits, self.ready = deque(maxlen=int(S["model_log_lines"])), 0, [], False
+        self.lock = threading.Lock()
+        self.proc, self.since, self.stopping, self.pause = None, clock(), False, time.sleep
+
+    def args(self):
+        f = os.path.join(os.path.expanduser(S["model_dir"]), S["model_file"])
+        src = ["-m", f] if os.path.exists(f) else ["-hf", S["model"]]
+        return [self.exe] + src + ["--host", "127.0.0.1", "--port", S["model_port"], "-c", S["context"],
+                                   "--alias", S["studio_model"], "--jinja"]
+
+    def start(self):
+        with self.lock:
+            self.starts, self.ready, self.since = self.starts + 1, False, self.clock()
+            self.proc = self.popen(self.args(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        threading.Thread(target=self._watch, args=(self.proc,), daemon=True).start()
+
+    def _watch(self, proc):
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            with self.lock:
+                self.lines.append(line.rstrip()[:300])
+                if "model loaded" in line or "all slots are idle" in line:
+                    self.ready = True
+        code = proc.wait()
+        with self.lock:
+            self.exits.append(code)
+            self.ready = False
+        if not self.stopping and len(self.exits) <= int(S["model_restarts"]):
+            self.pause(min(60, 5 * len(self.exits)))
+            self.start()
+
+    def status(self):
+        with self.lock:
+            running = self.proc is not None and self.proc.poll() is None
+            state = "ready" if running and self.ready else "loading" if running else "stopped"
+            return {"state": state, "seconds": int(self.clock() - self.since) if self.proc else 0, "starts": self.starts,
+                    "exits": list(self.exits), "last_lines": list(self.lines)[-8:]}
+
+    def busy_message(self):
+        st = self.status()
+        if st["state"] == "stopped":
+            last = st["last_lines"][-1] if st["last_lines"] else "no output"
+            return "The model stopped (exit %s, after %d starts; last line: %s). See /health" % (
+                st["exits"][-1] if st["exits"] else "?", st["starts"], last)
+        return "The model is loading (%ds so far, start %d); try again in a minute. See /health" % (st["seconds"], st["starts"])
+
+    def stop(self):
+        self.stopping = True
+        if self.proc:
+            self.proc.terminate()
+
+
 def start_model():
     exe = shutil.which("llama-server") or ("/app/llama-server" if os.path.exists("/app/llama-server") else None)
     if not exe:
         print("No llama-server here: /v1 will answer 503 and Studio will use its fallbacks.")
         return None
-    return subprocess.Popen([exe, "-hf", S["model"], "--host", "127.0.0.1", "--port", S["model_port"],
-                             "-c", S["context"], "--alias", S["studio_model"], "--jinja"])
+    m = Model(exe)
+    m.start()
+    return m
 
 
 class Limiter:
@@ -79,7 +140,7 @@ class Limiter:
         return True
 
 
-def make_handler(boxes, limiter, page, model_url):
+def make_handler(boxes, limiter, page, model_url, model=None):
     # threaded, so a slow model answer never holds up the page or /mcp; every sandbox call goes to one worker thread
     one = ThreadPoolExecutor(max_workers=1)
     Base = serve.make_handler(boxes, run=lambda f, *a: one.submit(f, *a).result())
@@ -105,9 +166,12 @@ def make_handler(boxes, limiter, page, model_url):
                 with urllib.request.urlopen(req, timeout=300) as r:
                     return self.send(r.status, json.loads(r.read() or b"null"))
             except urllib.error.HTTPError as e:
+                if e.code == 503 and model:   # llama-server answers 503 while it loads the model
+                    return self.send(503, {"error": {"message": model.busy_message()}})
                 return self.send(e.code, {"error": {"message": "The model said: HTTP %d" % e.code}})
             except (urllib.error.URLError, OSError):
-                return self.send(503, {"error": {"message": "The model is still starting (it downloads once); try again in a minute"}})
+                msg = model.busy_message() if model else "The model is still starting; try again in a minute"
+                return self.send(503, {"error": {"message": msg}})
 
         def do_GET(self):
             p = self.path.split("?")[0]
@@ -115,6 +179,8 @@ def make_handler(boxes, limiter, page, model_url):
                 return self.html()
             if p == "/v1/models":
                 return self.forward("GET")
+            if p == "/health":   # what the model is doing, with llama-server's last lines: no login needed to see why
+                return self.send(200, {"model": model.status() if model else {"state": "none"}})
             if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
                 with open(os.path.join(UX, p.lstrip("/")), encoding="utf-8") as f:
                     return self.html(f.read())
@@ -158,13 +224,13 @@ def main(argv=None):
     with open(STUDIO, encoding="utf-8") as f:
         page = first_visit(f.read())
     srv = ThreadingHTTPServer(("0.0.0.0", a.port), make_handler(serve.Sandboxes(), Limiter(S["asks_per_minute"]), page,
-                                                      "http://127.0.0.1:%s" % S["model_port"] if proc else None))
+                                                      "http://127.0.0.1:%s" % S["model_port"] if proc else None, proc))
     print("DERPYBase sandbox on port %d: / Studio, /mcp, /v1" % a.port)
     try:
         srv.serve_forever()
     finally:
         if proc:
-            proc.terminate()
+            proc.stop()
 
 
 if __name__ == "__main__":

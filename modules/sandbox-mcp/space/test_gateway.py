@@ -132,5 +132,104 @@ class Gateway(unittest.TestCase):
         self.assertIn("fall", body)
 
 
+class FakeProc:
+    """A stand-in llama-server: prints its lines, then exits with code (or keeps running when code is None)."""
+    def __init__(self, lines, code):
+        self.stdout, self.code, self.done = iter(lines), code, threading.Event()
+
+    def poll(self):
+        return self.code if self.done.is_set() else None
+
+    def wait(self):
+        if self.code is None:
+            threading.Event().wait()
+        self.done.set()
+        return self.code
+
+    def terminate(self):
+        pass
+
+
+class WatchedModel(unittest.TestCase):
+    """Why this exists: on the live Space, /v1 said "still starting" for hours while llama-server was not running."""
+
+    def model(self, runs):
+        runs = list(runs)
+        m = gateway.Model("llama-server", popen=lambda *a, **k: FakeProc(*runs.pop(0)) if runs else FakeProc([], 1))
+        return m
+
+    def wait_for(self, m, state, starts=None):
+        for _ in range(400):
+            st = m.status()
+            if st["state"] == state and (starts is None or st["starts"] >= starts):
+                return st
+            time.sleep(0.01)
+        self.fail("model never reached %s: %s" % (state, m.status()))
+
+    def test_ready_only_once_it_listens(self):
+        m = self.model([(["loading model\n", "main: model loaded\n"], None)])
+        m.start()
+        self.assertEqual(self.wait_for(m, "ready")["starts"], 1)
+
+    def test_a_stopped_model_says_so_with_its_last_line_and_is_started_again(self):
+        old = gateway.S["model_restarts"]
+        gateway.S["model_restarts"] = "0"   # no pause, no restart: the stopped message itself
+        try:
+            m = self.model([(["error: failed to download model\n"], 1)])
+            m.start()
+            st = self.wait_for(m, "stopped")
+            self.assertEqual(st["exits"], [1])
+            msg = m.busy_message()
+            self.assertIn("stopped", msg)
+            self.assertIn("failed to download", msg)
+            self.assertNotIn("still starting", msg)
+        finally:
+            gateway.S["model_restarts"] = old
+
+    def test_a_crash_is_restarted(self):
+        m = self.model([(["boom\n"], 139), (["srv  update_slots: all slots are idle\n"], None)])
+        m.pause = lambda s: None
+        m.start()
+        st = self.wait_for(m, "ready", starts=2)
+        self.assertEqual(st["exits"], [139])
+
+    def test_loading_message_counts_time_and_health_shows_it(self):
+        m = self.model([(["loading\n"], None)])
+        m.start()
+        self.wait_for(m, "loading")
+        self.assertIn("loading", m.busy_message())
+        page = gateway.first_visit("<html><head></head></html>")
+        gw = serve(gateway.make_handler(gateway.serve.Sandboxes(), gateway.Limiter(3), page, "http://127.0.0.1:9", m))
+        base = "http://127.0.0.1:%d" % gw.server_port
+        with urllib.request.urlopen(base + "/health", timeout=5) as r:
+            self.assertEqual(json.loads(r.read())["model"]["state"], "loading")
+        r = urllib.request.Request(base + "/v1/chat/completions", data=b'{"messages":[]}', headers={"Content-Type": "application/json"})
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(r, timeout=5)
+        self.assertEqual(e.exception.code, 503)
+        self.assertIn("loading", e.exception.read().decode())
+
+    def test_baked_file_wins_over_download(self):
+        m = gateway.Model("llama-server")
+        self.assertIn("-hf", m.args())   # no baked file on a test box
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_m")
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, gateway.S["model_file"]), "w").close()
+        old = gateway.S["model_dir"]
+        gateway.S["model_dir"] = d
+        try:
+            a = m.args()
+            self.assertEqual(a[1:3], ["-m", os.path.join(d, gateway.S["model_file"])])
+        finally:
+            gateway.S["model_dir"] = old
+            os.remove(os.path.join(d, gateway.S["model_file"]))
+            os.rmdir(d)
+
+    def test_fetch_url_comes_from_the_rows(self):
+        import fetch_model
+        self.assertEqual(fetch_model.url(), "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf")
+        self.assertEqual(len(fetch_model.S["model_sha256"]), 64)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,8 @@
+code,why,about
+no-mic,No microphone found; plug one in or type instead,"Checked before listening, so the page never pretends to listen"
+not-allowed,The microphone was refused; allow it in the browser's address bar,"The person or the browser said no"
+service-not-allowed,This browser won't run speech here; try another engine in the gear panel,"The recognizer itself refused"
+audio-capture,The microphone isn't giving any sound; check it's plugged in and not in use,"Chrome's audio-capture error"
+network,The speech service couldn't be reached,"Only the cloud recognizer uses the network"
+language-not-supported,This language isn't available for speech here,"The lang setting has no recognizer"
+no-speech,Didn't hear anything,"The mic worked but nothing was said"

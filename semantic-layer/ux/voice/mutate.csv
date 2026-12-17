@@ -1,0 +1,4 @@
+key,value
+suite,node test_voice.js
+timeout,300
+needs,Node with Playwright and its Chromium

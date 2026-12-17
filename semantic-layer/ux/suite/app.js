@@ -16,9 +16,9 @@
   var undo = [], redo = [], playing = null, last = { enc: {}, year: null, timeField: null, rows: [] }, painted = false, paintReq = 0, chooserObs = null;
   function parseEnc(s) { var o = {}; (s || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) o[kv[0]] = kv[1]; }); return o; }
   /* R7-02: one undo stack for the view and the semantic layer. A snapshot also holds the stored model of the dataset (calculations, bins,
-     groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
-     signed in; every write to them goes through semEdit, which pushes once per action (an action that already pushed is not pushed twice). */
-  function semKeys() { return ['suite.custom.' + st.ds, 'suite.ctx', 'suite.user']; }
+     groups, sets, parameters, aliases, hierarchies, renames: localStorage suite.custom.<ds>), cross-table relationships (suite.relations),
+     the context picked and who is signed in; every write to them goes through semEdit, which pushes once per action (an action that already pushed is not pushed twice). */
+  function semKeys() { return ['suite.custom.' + st.ds, 'suite.relations', 'suite.ctx', 'suite.user']; }
   function semSnap() { var o = {}; semKeys().forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
   function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap() }); }
   var pushedNow = false, semNow = false;   /* in this tick: something pushed; a model write pushed (a push right after it is the same step) */

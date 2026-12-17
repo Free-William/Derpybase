@@ -309,6 +309,44 @@ module.exports = async function (p, ok, go, settle, errs) {
       localStorage.clear(); return out; });
     ok(g3.loops.every(x => x > 0) && g3.seed === 0 && !g3.flag.shown && g3.flag.aside > 0 && g3.bin === true && !g3.phantom && g3.empty === false,
       'OBJS6-08 (third break round on PR 433: Antigravity AG3-01..04/06, Codex BEAST B159-01/02, Codex DERPY 1-3) shipped parents stay in the loop check, isa only from kinds, a loop above a new row and a repeated kept fact are refused, a non-text origin is a reason not a crash, a term may carry the kernel\'s own words, a saved __checked flag no longer skips the gate, and a bin and a meaning on the person\'s own calc land on it with no phantom field ' + JSON.stringify(g3));
+    // OBJS6-09 (Antigravity AG3-05): relationships a person makes are visible, editable, droppable and lazy-loaded from both partner tables
+    await go('?ds=world&viz=bar&mode=edit');
+    await p.evaluate(() => {
+      localStorage.clear();
+      SUITE_SEM.put('relations', [{ id: 'world_school', left: 'world', right: 'school', keys: 'country=school', cardinality: 'many to many', about: 'Made in Edit mode' }]);
+    });
+    await go('?ds=school&viz=bar&mode=edit');
+    const ag305 = await p.evaluate(() => {
+      const hasModel = SUITE_SEM.model('relations', 'school').some(r => r.id === 'world_school');
+      const hasObj = !!SUITE_OBJVIEW.index().by['relation:world_school'];
+      const hasLine = !!document.querySelector('#pane-source .srelline[data-rel="world_school"]');
+      const hasItem = !!document.querySelector('#pane-source .srelitem[data-rel="world_school"]');
+      const hasRelSec = !!document.querySelector('#pane-fields details.srel');
+      const loaded = SUITE.lazyStats().loaded;
+      const preloadedWorld = loaded.includes('school') && loaded.includes('world') && !loaded.includes('tree');
+      const comp = SUITE_SEM.compile('RELATED("world", "population")', 'school');
+      const dashTarget = SUITE_DASH.targetField('world', 'country', 'school') === 'school' && SUITE_DASH.targetField('school', 'school', 'world') === 'country';
+      SUITE_SEM.put('relations', [{ id: 'world_school', left: 'world', right: 'school', keys: 'country=school', cardinality: 'one to many', about: 'Updated from school' }]);
+      const cardOnWorld = (SUITE_SEM.model('relations', 'world').find(r => r.id === 'world_school') || {}).cardinality;
+      SUITE_SEM.drop('relations', 'world_school');
+      const goneOnWorld = !SUITE_SEM.model('relations', 'world').some(r => r.id === 'world_school');
+      const goneOnSchool = !SUITE_SEM.model('relations', 'school').some(r => r.id === 'world_school');
+      // legacy per-dataset relation in suite.custom.world is also visible from school and droppable from school
+      localStorage.clear();
+      localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { relations: [['relation:leg_ws', 'left', 'dataset:world', 'supplied'], ['relation:leg_ws', 'right', 'dataset:school', 'supplied'], ['relation:leg_ws', 'keys', 'country=school', 'supplied'], ['relation:leg_ws', 'cardinality', 'many to many', 'supplied']] } }));
+      const legacySeen = SUITE_SEM.model('relations', 'school').some(r => r.id === 'leg_ws');
+      SUITE_SEM.drop('relations', 'leg_ws');
+      const legacyDropped = !SUITE_SEM.model('relations', 'world').some(r => r.id === 'leg_ws') && !SUITE_SEM.model('relations', 'school').some(r => r.id === 'leg_ws');
+      // damaged suite.relations sets aside invalid rows without throwing
+      localStorage.clear();
+      localStorage.setItem('suite.relations', JSON.stringify({ relations: [['relation:bad_rel', 'left', 'dataset:world', 'supplied'], ['relation:bad_rel', 'right', 'dataset:nowhere', 'supplied']] }));
+      window.SUITE_SEM_SETASIDE = 0;
+      const badFiltered = !SUITE_SEM.model('relations', 'school').some(r => r.id === 'bad_rel') && window.SUITE_SEM_SETASIDE > 0;
+      localStorage.clear();
+      return { hasModel, hasObj, hasLine, hasItem, hasRelSec, preloadedWorld, compOk: !comp.err, dashTarget, cardOnWorld, goneOnWorld, goneOnSchool, legacySeen, legacyDropped, badFiltered };
+    });
+    ok(ag305.hasModel && ag305.hasObj && ag305.hasLine && ag305.hasItem && ag305.hasRelSec && ag305.preloadedWorld && ag305.compOk && ag305.dashTarget && ag305.cardOnWorld === 'one to many' && ag305.goneOnWorld && ag305.goneOnSchool && ag305.legacySeen && ag305.legacyDropped && ag305.badFiltered,
+      'OBJS6-09 (Antigravity AG3-05) custom relationships show, edit, drop, lazy-load, cross-filter and compile from both partner tables, including legacy per-dataset saves and gated damaged stores ' + JSON.stringify(ag305));
     await go('?ds=journeys-steps&viz=sankey');
     const sk = await p.evaluate(() => ({ nan: [...document.querySelectorAll('#view *')].filter(e => [...e.attributes].some(a => /NaN/.test(a.value))).length, bands: document.querySelectorAll('#view .flowband').length }));
     ok(sk.nan === 0 && sk.bands > 0, 'OBJS6-06 a sankey whose from and to loop back (journeys stage to way in) draws ' + sk.bands + ' bands with no NaN geometry (Antigravity AG-06; was 72 NaN attributes)');

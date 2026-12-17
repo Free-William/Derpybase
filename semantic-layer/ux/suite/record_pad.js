@@ -13,7 +13,9 @@ const TMP = '/tmp/pad-demo-frames-' + LOOK;
 const FAKE = (look) => {
   window.__pad = { connected: true, mapping: 'standard', id: 'demo pad', index: 0, timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
   window.__padOn = false; navigator.getGamepads = () => window.__padOn ? [window.__pad] : [null, null, null, null];
-  localStorage.setItem('suite.look', look); localStorage.setItem('suite.pin', '0');
+  localStorage.setItem('suite.look', look);
+  /* no microphone in a recording: a stand-in engine (the voice kit's own test hook) hears whatever the script puts in __say */
+  window.__say = ''; window.VOICE_TEST_ENGINE = { id: 'recording', ready: () => Promise.resolve({ ok: true }), start: () => Promise.resolve(), stop: () => Promise.resolve(window.__say), abort() { } };
 };
 const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, RT = 7, VIEW = 8, START = 9;
 
@@ -72,9 +74,8 @@ const A = 0, B = 1, X = 2, Y = 3, LB = 4, RB = 5, RT = 7, VIEW = 8, START = 9;
   await wedge('keep', 'A'); await W(700);
   await say('View/Back undoes'); await tap(VIEW); await W(800);
   // 3b. LB: hold to talk; what is said runs the suite object it names, and the reply says what ran
-  await say('Hold LB to talk: say what you want, the suite runs it and says what it did'); await set(LB, 1); await W(900);
-  await p.evaluate(() => VOICE.say('show me the bubbles')); await W(400); await set(LB, 0); await W(2600);
-  await say('Or a dataset, a field, a menu item'); await set(LB, 1); await W(700); await p.evaluate(() => VOICE.say('undo')); await W(300); await set(LB, 0); await W(2200);
+  await say('Hold LB to talk: say what you want, the suite runs it and says what it did'); await p.evaluate(() => { __say = 'show me the bubbles'; }); await set(LB, 1); await W(1600); await set(LB, 0); await W(3000);
+  await say('A dataset, a field or a menu item works too'); await p.evaluate(() => { __say = 'undo'; }); await set(LB, 1); await W(1000); await set(LB, 0); await W(2400);
   // 4. a second sheet, swap its view, RB between sheets
   await say('A new sheet, then swap its view from the Views panel (RT)'); await steer(await centre('#sheettabs .plus')); await tap(A); await W(700);
   await tap(RT); await W(600);

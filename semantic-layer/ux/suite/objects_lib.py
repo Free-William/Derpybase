@@ -356,7 +356,8 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
     for e in O.order:
         if not e.startswith('term:'):
             continue
-        for a, v in (('meaning', O.one(e, 'meaning')), ('type', O.one(e, 'type') or 'text'), ('allowed', O.one(e, 'allowed'))):
+        for a, v in (('meaning', O.one(e, 'meaning')), ('type', O.one(e, 'type') or 'text'), ('allowed', O.one(e, 'allowed')),
+                     ('blank_meaning', O.one(e, 'blank_meaning'))):
             if v:
                 n += 1
                 terms.append({'source_row': 't%d' % n, 'entity': e, 'attr': a, 'value': v, 'source': 'suite objects.csv dictionary',
@@ -406,7 +407,7 @@ def readback(conn, O):
         edges.setdefault((frm, kd), []).append((s, to, o, ap))
     out, used = [], {}
     for e, a, v, o in O.rows:
-        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed'):
+        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed', 'blank_meaning'):
             out.append([e, a, v, o or 'supplied', 'approved'])
             continue
         if a in O.rels and not e.startswith('term:'):

@@ -2,5 +2,6 @@ scope,key,kind,value,source
 business/reporting,date form,text,iso,data/examples/gearwell answer_key (days written year-month-day)
 business/reporting,date field,text,discharge_date,answer_key/discharges.csv header (the date the report runs on)
 business/reporting,slice field,text,reason,answer_key/discharges.csv header (the field you drag onto the rows)
+business/reporting,amount field,text,paid,answer_key/discharges.csv header (the measure)
 business/reporting,range start,day,2026-01-01,the report's date filter (a person sets it)
 business/reporting,range end,day,2026-11-30,the report's date filter (a person sets it)

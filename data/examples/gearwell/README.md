@@ -83,10 +83,13 @@ because the drug plan pays it and CCLF7 carries no paid amount.
 
 ## Derpish
 
-Three Derpish packs speak this data: [`healthcare`](../../modules/derpish/packs/healthcare/pack.csv) (the roster and
-the Medicare stay file; the shared `member months` program runs on Gearwell with only context rows changed),
+Three Derpish packs speak this data, over core Derpish's universal table moves (a range, piles by month or by a
+field, counts, amounts and rates): [`healthcare`](../../modules/derpish/packs/healthcare/pack.csv) (the roster, the
+Medicare stay file, and PMPM as a word for the core *amount per row by month*),
 [`population-health`](../../modules/derpish/packs/population-health/pack.csv) and
-[`bi`](../../modules/derpish/packs/bi/pack.csv).
+[`bi`](../../modules/derpish/packs/bi/pack.csv) (Tableau's and Power BI's words, no logic of its own). What came
+up while getting PMPM right is in
+[`modules/derpish/findings/rates-and-pmpm.md`](../../modules/derpish/findings/rates-and-pmpm.md).
 
 ## Files here
 

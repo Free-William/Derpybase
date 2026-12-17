@@ -1,13 +1,13 @@
 word,why
-slice,bi pack
-slices,bi pack
-range,bi pack
 report,bi pack
 reports,bi pack
 dashboard,bi pack
 dashboards,bi pack
-early,bi pack
-late,bi pack
-pile,bi pack
-piles,bi pack
+dimension,bi pack
+measure,bi pack
+filter,bi pack
+calculated,bi pack
+tableau,bi pack
+power,bi pack
+bi,bi pack
 county,bi pack

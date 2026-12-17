@@ -16,3 +16,10 @@ healthcare/gearwell/stays,nursing home kinds,list,20|30,CCLF claim types 20 and 
 healthcare/gearwell/stays,going out field,text,bene_ptnt_stus_cd,CCLF1 header (how the patient left)
 healthcare/gearwell/stays,moved mark,text,02,Discharge status 02: moved to another hospital
 healthcare/gearwell/stays,nursing home marks,list,03|61|64,"Discharge status 03, 61 and 64: went on to a nursing home"
+healthcare/gearwell/member months,month field,text,month,member_month.csv header (written year-month)
+healthcare/gearwell/member months,first day,number,1,a month is named by its first day
+healthcare/gearwell/member months,amount field,text,total_paid,"member_month.csv header: Medicare A and B plus Medicaid paid, by month of service; Part D left out"
+healthcare/gearwell/member months,slice field,text,segment,member_month.csv header (the plan segment)
+healthcare/gearwell/member months,range start,day,2026-01-01,the report's first month (a person sets it)
+healthcare/gearwell/member months,range end,day,2026-11-30,the report's last month (a person sets it)
+healthcare/gearwell/roster,death field,text,death_date,GWIC_834_FULL header

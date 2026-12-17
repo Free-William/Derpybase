@@ -193,6 +193,13 @@ def share_out(amount, groups):
     return {k: sign * v for k, v in got.items()}
 
 
+def divided_by(a, b):
+    """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
+    if isinstance(a, Held) or isinstance(b, Held):
+        return a if isinstance(a, Held) else b
+    return Held("divided by zero") if b == 0 else a / b
+
+
 class Held:
     """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
 
@@ -257,6 +264,10 @@ OPS = {
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
     "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
+    "divided_by": lambda r, a, b: divided_by(a, b),
+    "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
+    "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
+                                    for k, v in a.items()},
     "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),

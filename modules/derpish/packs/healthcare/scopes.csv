@@ -2,3 +2,4 @@ scope,uses,says,source
 healthcare/gearwell,,"Gearwell Integrated Care, a made-up health plan whose members are all robots, and how its files are written.",data/examples/gearwell/spec/settings.csv
 healthcare/gearwell/roster,,"The state's roster, sent each month: who Gearwell covers and from when to when.",data/examples/gearwell/spec/layouts.csv MCD_ROSTER
 healthcare/gearwell/stays,,"Medicare's file of stays in a hospital or a nursing home, one row for each stay, sent each month.",data/examples/gearwell/spec/layouts.csv CCLF1
+healthcare/gearwell/member months,tables/months written,"Gearwell's table with one row for each robot in each month it was covered, and what was paid for it that month.",data/examples/gearwell answer_key/member_month.csv

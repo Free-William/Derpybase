@@ -589,6 +589,37 @@ def t19_tiers_and_ladder():
 
 
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
+def t21_rates_over_time():
+    """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
+    are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
+    H = lang.Held
+    ok(lang.OPS["divided_by"](None, 10, 4) == 2.5 and lang.OPS["divided_by"](None, 1, 0) == H("divided by zero"),
+       "divided by: 10 by 4 is 2.5; dividing by zero is held, never guessed")
+    ok(lang.OPS["divided_by"](None, H("x"), 2) == H("x"), "a held side stays held through a division")
+    got = lang.OPS["divide_each"](None, {"a": 10, "b": 6, "c": 1}, {"a": 4, "b": 0})
+    ok(got == {"a": 2.5, "b": H("divided by zero"), "c": H("no c to divide by")},
+       "divide each: a group with nothing to divide by is held, and so is a group missing on the other side")
+    rows = [{"month": "2026-01", "paid": "100.00", "seg": "A"}, {"month": "2026-01", "paid": "50.50", "seg": "B"},
+            {"month": "2026-02", "paid": "30.00", "seg": "A"}, {"month": "2026-03", "paid": "999.00", "seg": "A"}]
+    P = copy.deepcopy(T)
+    for k, v in (("month field", "month"), ("first day", "1"), ("amount field", "paid"), ("slice field", "seg"),
+                 ("range start", "2026-01-01"), ("range end", "2026-02-28")):
+        P.context[("tables/months written", k)] = {"scope": "tables/months written", "key": k,
+                                                   "kind": "number" if k == "first day" else ("day" if k.startswith("range") else "text"),
+                                                   "value": v, "source": "test"}
+    s = "tables/months written"
+    ok(lang.run(P, "amount by month", s, {"rows": rows}) == {"2026-01": 15050, "2026-02": 3000},
+       "amount by month adds up exact cents in each month, inside the range only")
+    ok(lang.run(P, "amount per row by month", s, {"rows": rows}) == {"2026-01": 7525.0, "2026-02": 3000.0},
+       "amount per row by month: the amount in each month divided by its rows (a rate such as money per member month)")
+    ok(lang.run(P, "amount per row by slice", s, {"rows": rows}) == {"A": 6500.0, "B": 5050.0},
+       "amount per row by slice: the same rate, in piles by a field instead of by month")
+    H2 = lang.Language(packs=["healthcare"])
+    ok(any(k == ("healthcare/gearwell/member months", "pmpm") for k in H2.terms) and
+       not any(k[1].startswith("healthcare/gearwell/member months") for k in H2.programs),
+       "the healthcare pack says PMPM as a word and settings only; the logic is core")
+
+
 def t20_packs_handshake_growth():
     """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
     a Fancy tier for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
@@ -626,7 +657,7 @@ if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth, t21_rates_over_time):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

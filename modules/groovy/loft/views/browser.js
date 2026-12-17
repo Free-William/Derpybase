@@ -22,7 +22,7 @@ const selKind = {pattern: 'pattern', sample: 'sample', instrument: 'instrument'}
 
 LOFT.view('browser', body => {
   const panel = LOFT.find('panels', {panel: 'browser'}) || {}, tables = (panel.tables || 'patterns').split('|').filter(t => KIND[t] && LOFT.R[t]);
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};   // a damaged store reads as nothing kept
   const S = {open: Object.assign({patterns: true, instruments: true}, saved.open || {}), q: '', focus: null, typed: '', typedAt: 0};
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({open: S.open})); } catch (e) {} };
   body.classList.add('br-body');

@@ -7,7 +7,14 @@
   var NS = 'http://www.w3.org/2000/svg';
   var hooks = { aggs: {}, fmtOf: null };   /* the semantic layer (semantic.js) adds aggregations and number formats from rows */
   var byId = function (t, id) { return R[t].filter(function (r) { return r.id === id; })[0]; };
-  var fieldsOf = function (ds) { return R.fields.filter(function (f) { return f.dataset === ds; }); };
+  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };   /* rows/rules.csv: one lookup for every module */
+  /* a dataset's fields are what it contains (rel:in read backwards, SUITE_OBJ.follow); fields that are not shipped
+     objects (your own file's, or a person's own calculations) still come by their dataset column */
+  var fieldsOf = function (ds) {
+    var O = window.SUITE_OBJ, has = {};
+    if (O) O.follow('dataset:' + ds, 'contains').forEach(function (e) { has[e] = 1; });
+    return R.fields.filter(function (f) { return f._e ? !!has[f._e] : f.dataset === ds; });
+  };
   var fieldOf = function (ds, name) { return fieldsOf(ds).filter(function (f) { return f.field === name; })[0]; };
   var uniq = function (a) { var s = {}, o = []; a.forEach(function (v) { if (!s[v]) { s[v] = 1; o.push(v); } }); return o; };
   var fmt0 = function (v) {
@@ -73,7 +80,9 @@
       if (!g[k]) { g[k] = { key: keys.map(function (x) { return r[x]; }), s: 0, n: 0, rows: [] }; order.push(k); }
       if (typeof r[m] === 'number') { g[k].s += r[m]; g[k].n++; } g[k].rows.push(r);
     });
-    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; return o; });
+    /* o.empty: a group with no values at all has no mean (drums have no pitch). It stays 0 for the views that stack or
+       total, and the line and the table leave it out, as Tableau skips a null */
+    return order.map(function (k) { var o = g[k], x = hooks.aggs[fn]; o.v = x ? x(o.rows, m) : fn === 'mean' ? (o.n ? o.s / o.n : 0) : o.s; o.empty = !x && fn === 'mean' && !o.n; return o; });
   }
   /* R7-01: rankings and flows add a measure up, except an aggregate calculation, which is only ever worked out over a group's rows */
   function addUp(fn) { return String(fn).indexOf('calc:') === 0 ? fn : 'sum'; }
@@ -189,7 +198,7 @@
     c.catList = col ? cats : null;
     return { t: t, m: m, col: col, ts: s_ts, cats: cats, pts: cats.map(function (ct) {
       var rs = col ? c.rows.filter(function (r) { return r[col] === ct; }) : c.rows;
-      var ps = agg(rs, [t], m, fn).sort(function (a, b) { return s_ts.indexOf(a.key[0]) - s_ts.indexOf(b.key[0]); });
+      var ps = agg(rs, [t], m, fn).filter(function (p) { return !p.empty; }).sort(function (a, b) { return s_ts.indexOf(a.key[0]) - s_ts.indexOf(b.key[0]); });   /* a time with no values is left out, not drawn as 0 */
       if (calc && c.calc) c.calc.run(ps);
       return ps;
     }) };
@@ -469,8 +478,7 @@
     if (!rows.length) { el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'axl' }, g, 'No rows left: clear a filter'); return { enc: enc, year: yr, timeField: tf }; }
     var pv = hooks.vagg; hooks.vagg = opts.agg || {}; try { draw[vizId](g, c); legendFor(g, c, vizId); } finally { hooks.vagg = pv; }   /* hooks.vagg: what S.aggOf answers while this view draws (and, for the live view, until the next draw) */
     /* rules.csv animate_max_marks: thumbnails and big views draw still (thousands of entrance animations froze the page) */
-    var cap = (R.rules.filter(function (x) { return x.rule === 'animate_max_marks'; })[0] || {}).value;
-    svg.classList.toggle('still', mini || c.k > (cap ? +cap : 400));
+    svg.classList.toggle('still', mini || c.k > +rule('animate_max_marks', 400));
     return { enc: enc, year: yr, timeField: tf, rows: rows, cats: c.catList || null };
   }
 
@@ -483,5 +491,5 @@
   var aggOf = function (ds, f) { var o = fieldOf(ds, f) || {}, a = hooks.vagg && hooks.vagg[f]; return a && o.kind === 'measure' && String(o.agg).indexOf('calc:') !== 0 ? a : o.agg; };
   /* R7-01: a measure whose marks can be added up (a share of all, a total of a selection); an average or an aggregate calculation cannot */
   var additive = function (ds, f) { var a = aggOf(ds, f); return a === 'sum' || a === 'count'; };
-  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
+  window.SUITE = { scopeOf: scopeOf, additive: additive, aggOf: aggOf, draw: draw, kit: { addUp: addUp, fitRow: fitRow, tw: tw, clip: clip, wrap: wrap, spreadY: spreadY, agg: agg, uniq: uniq, times: times, tscale: tscale, tticks: tticks, scale: scale, ext: ext, el: el, mark: mark, axes: axes, lab: lab, lerpColor: lerpColor, rng: rng }, R: R, D: D, hooks: hooks, adopt: adopt, render: render, fit: fit, fits: fits, fieldsOf: fieldsOf, fieldOf: fieldOf, rule: rule, byId: byId, times: times, fmt: fmt, slotsOf: slotsOf };
 })();

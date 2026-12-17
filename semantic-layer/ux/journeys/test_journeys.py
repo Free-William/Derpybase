@@ -176,6 +176,31 @@ class Journeys(unittest.TestCase):
         for got, total in out['sums']: self.assertEqual(got, total)
         self.assertEqual(out['n'].get('back', 0), out['back'])   # the card's 'came back' equals the KPI at day 30
 
+    def test_ag20_master_parity(self):
+        """AG-20 parity: Day-30 finale keeps 'Nursing facility' full (while sidePanel/lanes abbreviate),
+        colorModes/zoneRing cats omit unused short, and swim-lane Ward/ICU notes put Ward before ICU."""
+        out = self._node(r"""const wardNotes = c.layouts[0].zones.filter(z => z.base === 'ward').map(z => z.note);
+          const chCats = c.colorModes.find(m => m.id === 'channel').cats;
+          const costRamp = c.colorModes.find(m => m.id === 'allowed').ramp;
+          console.log(JSON.stringify({
+            finale: c.finale(api), side: c.sidePanel(api), wardNotes,
+            chShort: chCats.some(x => 'short' in x), ringShort: c.zoneRing.cats.some(x => 'short' in x),
+            laneShorts: c.layouts[0].lanes.map(l => [l.ch, l.short]), costRamp
+          }));""")
+        self.assertIn('>Nursing facility <span', out['finale'])
+        self.assertNotIn('Nursing fac.', out['finale'])
+        self.assertIn('>Clinic <span', out['finale'])
+        self.assertIn('Nursing fac.<', out['side'])
+        self.assertIn('Clinic<', out['side'])
+        self.assertFalse(out['chShort'])
+        self.assertFalse(out['ringShort'])
+        self.assertEqual(dict(out['laneShorts'])['Nursing facility'], 'Nursing fac.')
+        self.assertEqual(dict(out['laneShorts'])['Clinic appointment'], 'Clinic')
+        self.assertEqual(len(out['wardNotes']), 5)
+        for note in out['wardNotes']:
+            self.assertEqual(note, 'An inpatient bed. Its expected length of stay depends on the condition. Intensive care. Priced at twice the general inpatient day: a synthetic uplift.')
+        self.assertEqual(out['costRamp'], ['rgb(236,235,255)', 'rgb(140,128,235)', 'rgb(75,63,209)', 'rgb(29,22,96)'])
+
     def test_search_finds_by_code_and_clinician(self):
         """Find (given the lowercased query, as the engine passes it) matches the id, also typed without zeros or prefix, the
         diagnosis code and a clinician's name."""

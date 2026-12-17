@@ -1,0 +1,4 @@
+id,when,text,about
+heard,any,"{speaker} here, for {place}. I heard: “{said}”.","The stand-in always repeats back what it heard, so a mis-hear is caught at once"
+honest,any,"I'm the stand-in voice, so nothing is done yet; a {place} agent picks it up once one is connected.","Never claims work done, scheduled or sent"
+room,all,"Chorus here, the stand-in voice for everyone. I heard: “{said}”. Every home heard it, and each answers once its own agent is connected.","Talking to everyone"

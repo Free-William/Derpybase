@@ -9,3 +9,8 @@ voice.js,if (said.length < (+SET.min_chars || 2)),if (false),too-short speech is
 voice.js,"if (c.action === 'cancel') { caption('you', ''); set('dropped'); return; }",,never mind is sent
 voice.js,"arg: row.arg === '{home}' ? NAMES[m[1].toLowerCase()] : row.arg, rest};","arg: row.arg, rest};",talk to Rivet does not pick Workshop
 voice.js,"if (S.state === 'heard') set('thinking'); }, 220);\n  if (!ev.defaultPrevented)","if (S.state === 'heard') set('thinking'); }, 220);\n  if (false)",nobody answers when no host takes it
+voice.js,.concat(w.sounds_like || []),,sound-alike names ignored
+voice.js,!(await hasMic()),false,no microphone not checked before listening
+voice.js,if (err !== 'no-speech' && err !== 'aborted' && onErr) onErr(why(err));,,mic errors wait until release
+voice.js,return (lum + .05) / .05 > 1.05 / (lum + .05) ? '#0b1020' : '#ffffff';,return '#ffffff';,white text on every home colour
+voice.js,pick = ok.find(x => (x.name.indexOf(h) >= 0 || x.lang === h) && !used.has(x.name));,pick = ok[0];,every home gets the same voice

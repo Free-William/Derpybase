@@ -29,11 +29,12 @@ Replies are spoken only with voices marked `localService` unless the person tick
 |---|---|
 | [settings.csv](rows/settings.csv) | hold or toggle, language, timeouts, rumble, wheel dead zone, fold delay |
 | [engines.csv](rows/engines.csv) | the privacy ladder above, in and out |
-| [speakers.csv](rows/speakers.csv) | how each home sounds (pitch, rate, preferred voices, earcon). Who the homes are comes from the communities' own [homes.csv](../../../modules/switchboard/communities/rows/homes.csv) and [palette.csv](../../../modules/switchboard/communities/rows/palette.csv) |
+| [speakers.csv](rows/speakers.csv) | each home: name, question, colours, how it sounds (pitch, rate, preferred voices, earcon) and **sound-alikes** (Whisper hears Rivet as "Ribbit"). `test_rows.py` keeps names, questions and colours equal to the communities' own [homes.csv](../../../modules/switchboard/communities/rows/homes.csv) and [palette.csv](../../../modules/switchboard/communities/rows/palette.csv) |
 | [bindings.csv](rows/bindings.csv) | controller, keyboard and pointer controls |
 | [phrases.csv](rows/phrases.csv) | things you can say that act instead of being sent |
 | [states.csv](rows/states.csv) | idle, listening, heard, thinking, speaking, missed, dropped, blocked: caption and sound for each |
 | [looks.csv](rows/looks.csv) | **Nova** (an original sci-fi HUD orb, full radial wheel centred on screen, cutscene subtitles) and **Walkie** (paper radio drawer on the right edge that pops out while you talk, a half-fan wheel hugging the edge, speech bubbles) |
+| [errors.csv](rows/errors.csv) | what the person is told when there is no microphone, it is refused, silent, or the engine can't run; shown the moment it happens |
 | [replies.csv](rows/replies.csv) | the stand-in's lines when no agent is connected: it repeats what it heard and never claims work was done |
 | [practice.csv](rows/practice.csv), [clips/script.csv](clips/script.csv) | practice lines and the recorded clip's script |
 
@@ -53,11 +54,13 @@ Replies are spoken only with voices marked `localService` unless the person tick
 ## Checks
 
 ```
-node semantic-layer/ux/voice/test_voice.js        # 51 checks, stand-in mic, voices and pad
-python tools/mutate/run.py semantic-layer/ux/voice  # 10 deliberate breaks, all must be caught
+node semantic-layer/ux/voice/test_voice.js        # 61 checks, stand-in mic, voices and pad
+python tools/mutate/run.py semantic-layer/ux/voice  # 15 deliberate breaks, all must be caught
 python semantic-layer/ux/voice/build.py --check
 ```
 
 **Gamer check** (U4), against console radial menus (Apex Legends' ping wheel, Destiny's emote wheel, GTA V's weapon wheel; nothing copied from any of them), Discord and walkie-talkie push-to-talk, and cutscene subtitles: hold-to-talk with press feedback and controller rumble, a wheel that blooms and ticks per wedge, words animating in as heard, karaoke-lit replies, state at a glance in the orb or bar, optional sound through FEEL, reduced motion honoured, keyboard and pointer for everything.
 
-**Not yet:** tried with a real microphone and a real pad on Will's boxes; hooked into Studio's suite (its pad loop is being built), Campfire's relay (PR 335) or the Personal Derpy phone app; Whisper's download size not measured.
+**Tried on BEAST** (12-16, Chrome 159, a sound file standing in for a voice, cloud unticked): *Speech on this computer* downloaded in about 5 s, showed words live and routed "talk to Rivet"; the reply started within 1.1 s in a local Windows voice. *Whisper in this tab*: about 296 MB with a graphics card (0.7 s from letting go to text) or 82 MB without (2.2 s). Fixed from that run: sound-alikes, a missing mic found before listening, mic errors shown at once, readable text on every home colour (checked at 4.5:1 in both looks), Whisper remembered after its first download, *Use this* to pick any ready engine, measured sizes, local voices spread across homes before any repeat, long status text wrapping.
+
+**Not yet:** a real voice into a real microphone, hearing the replies, and a real pad (BEAST has neither mic nor pad); hooked into Studio's suite (its pad loop is being built), Campfire's relay (PR 335) or the Personal Derpy phone app; 

@@ -28,6 +28,8 @@ const RING = ['all'].concat(R.homes.map(h => h.id));
 const LOOK = {}; for (const l of R.looks) LOOK[l.look] = l;
 const STATE = {}; for (const s of R.states) STATE[s.state] = s;
 const ENG = R.engines.slice().sort((a, b) => +a.order - +b.order);
+const ERR = {}; for (const e of R.errors) ERR[e.code] = e.why;
+const why = code => ERR[code] || ERR['not-allowed'];
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const reduced = () => (window.FEEL && FEEL.calm && FEEL.calm()) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -58,17 +60,17 @@ function webSpeech(id, local){
       } catch (e) { return {ok: false, why: 'The on-computer check failed'}; }
     },
     install(lang){ return SR && SR.install ? SR.install({langs: [lang], processLocally: true}) : Promise.resolve(false); },
-    start(lang, onWords){
+    start(lang, onWords, onErr){
       fin = ''; all = ''; err = '';
       rec = new SR(); rec.lang = lang; rec.interimResults = true; rec.continuous = true;
       if (local) rec.processLocally = true;
       rec.onresult = e => { let f = '', m = ''; for (const r of e.results) { if (r.isFinal) f += r[0].transcript; else m += r[0].transcript; } fin = f; all = (f + ' ' + m).trim(); onWords(all); };
-      rec.onerror = e => { err = e.error || 'error'; };
+      rec.onerror = e => { err = e.error || 'error'; if (err !== 'no-speech' && err !== 'aborted' && onErr) onErr(why(err)); };
       done = new Promise(res => { rec.onend = () => res(); });
       rec.start();
       return Promise.resolve();
     },
-    async stop(){ if (!rec) return ''; try { rec.stop(); } catch (e) { /* already stopped */ } rec = null; await done; if (err === 'not-allowed') throw new Error('The microphone was refused'); return (fin || all).trim(); },
+    async stop(){ if (!rec) return ''; try { rec.stop(); } catch (e) { /* already stopped */ } rec = null; await done; if (err && err !== 'no-speech' && err !== 'aborted') throw new Error(why(err)); return (fin || all).trim(); },
     abort(){ if (rec) { try { rec.abort(); } catch (e) { /* gone */ } rec = null; } },
   };
 }
@@ -78,14 +80,17 @@ function whisper(row){
     id: row.id,
     async ready(){
       if (!navigator.mediaDevices || !window.MediaRecorder) return {ok: false, why: 'No microphone access in this browser'};
-      return asr ? {ok: true} : {ok: false, why: 'Whisper needs a one-time download (' + (row.size || 'size not measured yet') + ')', offer: 'install'};
+      if (asr) return {ok: true};
+      if (store.get('have-' + row.id) === 'yes') { this.install().then(() => pickEngine(), () => store.set('have-' + row.id, 'no')); return {ok: false, why: 'Loading Whisper from this browser…'}; }
+      return {ok: false, why: 'Whisper needs a one-time download (' + (row.size || 'size not measured yet') + ')', offer: 'install'};
     },
     install(){
-      if (!loading) loading = import(row.lib).then(m => m.pipeline('automatic-speech-recognition', row.model, {device: navigator.gpu ? 'webgpu' : 'wasm'})).then(p => { asr = p; return true; });
+      if (!loading) loading = import(row.lib).then(m => m.pipeline('automatic-speech-recognition', row.model, {device: navigator.gpu ? 'webgpu' : 'wasm'})).then(p => { asr = p; store.set('have-' + row.id, 'yes'); return true; });
       return loading;
     },
     async start(lang, onWords){
-      stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+      catch (e) { throw new Error(why(e && e.name === 'NotFoundError' ? 'no-mic' : e && e.name === 'NotReadableError' ? 'audio-capture' : 'not-allowed')); }
       chunks = []; mr = new MediaRecorder(stream); mr.ondataavailable = e => chunks.push(e.data); mr.start(250);
       onWords('');
     },
@@ -110,11 +115,12 @@ for (const e of ENG) {
 async function pickEngine(){
   if (window.VOICE_TEST_ENGINE) { S.engine = window.VOICE_TEST_ENGINE; return S.engine; }
   S.engine = null;
+  const pref = store.get('in', '');
   for (const row of ENG) {
     if (row.dir !== 'in' || !ENGINES[row.id]) continue;
     const st = await ENGINES[row.id].ready(S.lang);
     S.status[row.id] = st;
-    if (st.ok && !S.engine) S.engine = ENGINES[row.id];
+    if (st.ok && (!S.engine || row.id === pref)) S.engine = ENGINES[row.id];
   }
   paintPanel();
   return S.engine;
@@ -197,12 +203,18 @@ async function talkDown(src){
   const e = S.engine || await pickEngine();
   if (!S.talking) return;
   if (!e) { S.talking = false; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); set('blocked', {why: blockedWhy()}); openPanel(true); return; }
+  if (e.id !== 'practice' && !window.VOICE_TEST_ENGINE && !(await hasMic())) { S.talking = false; ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); set('blocked', {why: why('no-mic')}); return; }
+  if (!S.talking) return;
   rumble(false);
   set('listening');
   clearTimeout(S.timer); S.timer = setTimeout(() => talkUp('timeout'), (+SET.max_listen_s || 45) * 1000);
   S.capWords = 0; caption('you', '', true); kick(.5);
-  try { await e.start(S.lang, words => { const grew = words.length > S.interim.length; S.interim = words; caption('you', words, true); if (grew) { kick(1); breathe(); } }); }
+  const failed = msg => { if (!S.talking) return; S.talking = false; S.latched = false; clearTimeout(S.timer); ui.root.classList.remove('vx-hot'); ui.mic.setAttribute('aria-pressed', 'false'); e.abort(); caption('you', ''); set('blocked', {why: msg}); };
+  try { await e.start(S.lang, words => { const grew = words.length > S.interim.length; S.interim = words; caption('you', words, true); if (grew) { kick(1); breathe(); } }, failed); }
   catch (err) { S.talking = false; ui.root.classList.remove('vx-hot'); set('blocked', {why: err.message || 'The microphone was refused'}); }
+}
+async function hasMic(){   // labels need permission, but the kinds are listed without it
+  try { const d = await navigator.mediaDevices.enumerateDevices(); return d.some(x => x.kind === 'audioinput'); } catch (e) { return true; }
 }
 function blockedWhy(){
   for (const row of ENG) if (row.dir === 'in' && S.status[row.id] && S.status[row.id].offer) return S.status[row.id].why;
@@ -226,7 +238,7 @@ function breathe(){ if (reduced()) return; ui.ring.classList.remove('vx-pulse');
 
 // phrases.csv: commands said on their own, and "talk to X ..." said first
 const NAMES = {};
-for (const id of RING) { const w = WHO[id]; for (const n of [id, w.speaker, w.place, w.place.replace(/^the /i, '')]) NAMES[n.toLowerCase()] = id; }
+for (const id of RING) { const w = WHO[id]; for (const n of [id, w.speaker, w.place, w.place.replace(/^the /i, '')].concat(w.sounds_like || [])) NAMES[n.toLowerCase()] = id; }
 const NAME_RX = Object.keys(NAMES).sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
 const PHRASES = R.phrases.map(p => ({row: p, alts: p.say.split('|').map(a => new RegExp('^' + a.trim().replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace('\\{home\\}', '{home}').replace('{home}', '(' + NAME_RX + ')') + '\\b[\\s,.:;!?-]*', 'i'))}));
 function parse(text){
@@ -271,12 +283,21 @@ function standIn(said, to){
 let voices = [];
 function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
 if (window.speechSynthesis) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', loadVoices); }
-function voiceFor(who){
+function voiceFor(who){   // each home gets its hinted voice if free, else the next unused one; only when voices run out do homes share
   const ok = voices.filter(v => (v.localService || S.yes['cloud-voices']) && v.lang && v.lang.slice(0, 2) === S.lang.slice(0, 2));
   if (!ok.length) return null;
-  for (const h of (who.voice_hint || '').split('|').filter(Boolean)) { const v = ok.find(x => x.name.indexOf(h) >= 0 || x.lang === h); if (v) return v; }
-  let n = 0; for (const ch of who.id) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  return ok[n % ok.length];
+  const key = ok.map(v => v.name).join('|');
+  if (S.castKey !== key) {
+    S.castKey = key; S.cast = {};
+    const used = new Set();
+    for (const id of RING) {
+      const w = WHO[id]; let pick = null;
+      for (const h of (w.voice_hint || '').split('|').filter(Boolean)) { pick = ok.find(x => (x.name.indexOf(h) >= 0 || x.lang === h) && !used.has(x.name)); if (pick) break; }
+      if (!pick) pick = ok.find(x => !used.has(x.name)) || ok[RING.indexOf(id) % ok.length];
+      used.add(pick.name); S.cast[id] = pick;
+    }
+  }
+  return S.cast[who.id];
 }
 function hush(){ clearInterval(S.karaoke); if (window.speechSynthesis) speechSynthesis.cancel(); if (S.state === 'speaking') set('idle'); }
 function answer(text, from, again){
@@ -346,7 +367,7 @@ function drawWheel(){
     g.setAttribute('class', 'vx-wedge' + (i === S.aim ? ' vx-aim' : '') + (id === S.to ? ' vx-cur' : ''));
     g.setAttribute('role', 'menuitemradio'); g.setAttribute('aria-checked', String(id === S.to));
     g.setAttribute('aria-label', w.speaker + ', ' + w.place); g.dataset.id = id;
-    g.style.setProperty('--vx-c', 'var(--vx-' + id + ')');
+    g.style.setProperty('--vx-c', 'var(--vx-' + id + ')'); g.style.setProperty('--vx-c-ink', 'var(--vx-ink-' + id + ')');
     const path = document.createElementNS(NS, 'path');
     path.setAttribute('d', 'M' + P(r0, s) + ' L' + P(r1, s) + ' A' + r1 + ',' + r1 + ' 0 ' + big + ' 1 ' + P(r1, e) + ' L' + P(r0, e) + ' A' + r0 + ',' + r0 + ' 0 ' + big + ' 0 ' + P(r0, s) + 'Z');
     const lab = document.createElementNS(NS, 'text'), t = mid * Math.PI / 180, lr = (r0 + r1) / 2;
@@ -483,11 +504,19 @@ function build(){
   ui.who.addEventListener('click', () => openWheel(!S.wheel));
   ui.gear.addEventListener('click', () => openPanel(ui.panel.hidden));
   ui.tab.addEventListener('click', () => openDrawer(!root.classList.contains('vx-open')));
-  paintWho(); paintHints(); set('idle');
+  paintInks(); paintWho(); paintHints(); set('idle');
   if (S.look === 'nova') openDrawer(true);
 }
 function hint(source, action){ const b = R.bindings.find(x => x.source === source && x.action === action); return b ? b.hint : ''; }
 function openDrawer(on){ ui.root.classList.toggle('vx-open', !!on); ui.tab.setAttribute('aria-expanded', String(!!on)); cue(on ? 'open' : 'close'); }
+function inkOn(colourVar){   // dark or white text, whichever reads on this home's colour in the current look
+  const probe = el('i'); probe.style.cssText = 'position:absolute;width:0;height:0;color:' + colourVar; ui.root.append(probe);
+  const m = getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]; probe.remove();
+  const L = m.slice(0, 3).map(v => { v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+  const lum = .2126 * L[0] + .7152 * L[1] + .0722 * L[2];
+  return (lum + .05) / .05 > 1.05 / (lum + .05) ? '#0b1020' : '#ffffff';
+}
+function paintInks(){ for (const id of RING) ui.root.style.setProperty('--vx-ink-' + id, inkOn('var(--vx-' + id + ')')); }
 function paintWho(){
   const w = WHO[S.to];
   ui.who.textContent = '';
@@ -497,6 +526,7 @@ function paintWho(){
   ui.who.append(dot, t, p);
   ui.who.setAttribute('aria-label', 'Talking to ' + w.speaker + ' of ' + w.place + '. ' + hint('pointer', 'wheel'));
   ui.root.style.setProperty('--vx-now', 'var(--vx-' + w.id + ')');
+  ui.root.style.setProperty('--vx-now-ink', 'var(--vx-ink-' + w.id + ')');
   if (ui.input) ui.input.placeholder = 'Or type to ' + w.speaker + '…';
 }
 function paintHints(){
@@ -535,6 +565,7 @@ function paintPanel(){
     const why = el('span'); why.textContent = st.ok ? (using ? 'In use' : 'Ready') : st.why;
     li.title = e.about;
     li.append(b, w, why);
+    if (st.ok && !using && ENGINES[e.id]) { const u = el('button', '', {type: 'button'}); u.textContent = 'Use this'; u.addEventListener('click', () => { store.set('in', e.id); pickEngine(); cue('snap'); }); li.append(u); }
     if (st.offer === 'yes') { const c = el('input', '', {type: 'checkbox', 'aria-label': 'Let ' + e.name + ' hear me'}); c.checked = !!S.yes[e.id]; c.addEventListener('change', () => { S.yes[e.id] = c.checked; store.set('yes-' + e.id, c.checked ? 'yes' : 'no'); pickEngine(); }); const l = el('label', 'vx-yes'); l.append(c, document.createTextNode(' Yes, send my voice there')); li.append(l); }
     if (st.offer === 'install') { const d = el('button', '', {type: 'button'}); d.textContent = 'Download'; d.addEventListener('click', async () => { d.disabled = true; d.textContent = 'Downloading…'; try { await ENGINES[e.id].install(S.lang); } catch (err) { d.textContent = 'Failed: ' + err.message; return; } pickEngine(); }); li.append(d); }
     ins.append(li);
@@ -548,7 +579,7 @@ function paintPanel(){
 function setLook(id){
   if (!LOOK[id]) return false;
   S.popped = false;
-  ui.root.classList.remove('vx-' + S.look); S.look = id; store.set('look', id); ui.root.classList.add('vx-' + id);
+  ui.root.classList.remove('vx-' + S.look); S.look = id; store.set('look', id); ui.root.classList.add('vx-' + id); paintInks();
   if (S.wheel) drawWheel();
   openDrawer(id === 'nova');
   dispatchEvent(new CustomEvent('derpy-voice-look', {detail: {look: id}}));

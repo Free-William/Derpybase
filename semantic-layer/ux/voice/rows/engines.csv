@@ -1,6 +1,6 @@
 id,dir,name,where,order,opt_in,size,about,lib,model
 device,in,Speech on this computer,device,1,no,,"The browser's own recognizer with processLocally on. Audio stays on the computer. Some browsers need a one-time language download first, which the panel offers",,
-tab,in,Whisper in this tab,tab,2,download,not measured yet,"OpenAI's Whisper (base, MIT licence) run by Transformers.js inside the page. The model downloads once from Hugging Face; your audio never leaves the tab",https://cdn.jsdelivr.net/npm/@huggingface/transformers@3,onnx-community/whisper-base
+tab,in,Whisper in this tab,tab,2,download,"about 296 MB with a graphics card, about 82 MB without (measured on BEAST, 12-16)","OpenAI's Whisper (base, MIT licence) run by Transformers.js inside the page. The model downloads once from Hugging Face; your audio never leaves the tab",https://cdn.jsdelivr.net/npm/@huggingface/transformers@3,onnx-community/whisper-base
 cloud,in,Your browser's speech service,cloud,3,yes,,The browser's default recognizer. In Chrome and Edge this sends your audio to the browser maker's servers. Used only after you tick the box that says so,,
 typed,in,Typing,device,9,no,,"Always there: the same box takes typed words, so nobody is locked out by a missing microphone or engine",,
 device-voices,out,Voices on this computer,device,1,no,,speechSynthesis voices marked localService: the words are spoken without leaving the computer,,

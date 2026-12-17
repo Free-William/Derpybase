@@ -42,8 +42,8 @@
   var SO = window.SUITE_OBJ, RES = SO.resolver(SO.X);
   function tall(M, t) { var a = M[t] || []; if (a.length && !Array.isArray(a[0])) { a = SO.SP[t].transpose(a, 'supplied', RES); M[t] = a; } return a; }
   function mineOf(M, t) { var rows = tall(M, t); return rows.length ? SO.SP[t].project(SO.Index(rows, SO.X)) : []; }
-  function model(t, d) {
-    d = d || dsId(); var M = semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
+  function model(t, d, edits) {
+    d = d || dsId(); var M = edits || semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
     mine.forEach(function (r) { ids[r._e] = 1; });
     var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[r._e]; });
     return ship.concat(mine).filter(function (r) { return gone.indexOf(t + ':' + keyOf(t, r)) < 0; });
@@ -691,26 +691,71 @@
       ['Tick only the matches', function () { box.querySelectorAll('input').forEach(function (i) { i.checked = !i.parentNode.hidden; }); }], ['Untick all', function () { box.querySelectorAll('input').forEach(function (i) { i.checked = false; }); }]]);
     cc.box = box; cc.q = q; return cc;
   }
-  function refsTo(f) { var re = new RegExp('\\[(' + reEsc(f) + '|' + reEsc(fld(f).label) + ')\\]', 'i'); return re; }
-  function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  /* Parse a fresh tree. The evaluator annotates cached trees with links to other
+     calculations, which would turn this direct-use walk into a recursive one. */
+  function formulaUses(src, field, local, nm) {
+    if (!src) return false;
+    var tree;
+    try { tree = parse(src); } catch (err) { return false; }
+    function visit(n) {
+      if (!n || typeof n !== 'object') return false;
+      if (n.t === 'ref') {
+        var r = local && resolve(n.name, nm);
+        return !!r && !r.p && r.name === field;
+      }
+      if (n.t === 'call' && n.fn === 'RELATED') {
+        return n.args.length === 2 && n.args.every(function (a) { return a.t === 'str'; }) &&
+          n.args[0].v === dsId() && n.args[1].v === field;
+      }
+      return Object.keys(n).some(function (k) { return visit(n[k]); });
+    }
+    return visit(tree);
+  }
   /* what names a field, in any model object: a relationship column (its spin-off reads it as a field) or a formula
      (its term says names_fields). One walk for every kind, so "what uses it?" and "replace it everywhere" cover them all */
   var NAMERS = ['bins', 'groups', 'calcs', 'sets', 'model_filters', 'security', 'hierarchies', 'params', 'field_meta'];
   function namerCols(t) { return SO.SP[t].cols.map(function (c) { return Object.assign({ how: c.ref ? (c.ref.indexOf('*:') === 0 ? 'refs' : '') : SO.X.one('term:' + c.attr, 'names_fields') }, c); }).filter(function (c) { return c.how; }); }
   var SPLIT = { refs: /\|/, list: /[&|-]/ };
-  function byObject(t) { var by = {}, o = []; model(t).forEach(function (r) { if (!by[r._e]) { by[r._e] = []; o.push(r._e); } by[r._e].push(r); }); return o.map(function (e) { return by[e]; }); }
-  function usesOf(f) {
-    var out = [], re = refsTo(f);
-    NAMERS.forEach(function (t) { var cs = namerCols(t); byObject(t).forEach(function (rs) {
-      if (rs.some(function (r) { return cs.some(function (c) { return SPLIT[c.how] ? String(r[c.col] || '').split(SPLIT[c.how]).indexOf(f) >= 0 : re.test(r[c.col] || ''); }); })) out.push([SO.X.one(SO.kindOf(rs[0]._e), 'label'), rs[0].label || rs[0].role || rs[0].field, rs[0].id]);
-    }); });
+  function byObject(t, d, edits) { var by = {}, o = []; model(t, d, edits).forEach(function (r) { if (!by[r._e]) { by[r._e] = []; o.push(r._e); } by[r._e].push(r); }); return o.map(function (e) { return by[e]; }); }
+  function usesOf(f, localOnly) {
+    var out = [], nm = names(dsId()), incoming = SO.follow(RES(dsId(), f), 'mentioned_by');
+    function scan(d, local, edits) {
+      NAMERS.forEach(function (t) {
+        var cs = namerCols(t).filter(function (c) { return local || c.how === 'formula'; });
+        if (!cs.length) return;
+        byObject(t, d, edits).forEach(function (rs) {
+          var used = rs.some(function (r) { return cs.some(function (c) {
+            var value = String(r[c.col] || '');
+            /* A shipped edge is a candidate, never proof after a rename or edit.
+               Recheck the live formula, including any new references the pack lacks. */
+            return SPLIT[c.how] ? value.split(SPLIT[c.how]).indexOf(f) >= 0 : formulaUses(value, f, local, nm);
+          }); });
+          if (used) {
+            var r = rs[0], label = r.label || r.role || r.field || r.id;
+            out.push([SO.X.one(SO.kindOf(r._e), 'label'), local ? label : title(d) + ' · ' + label, r.id]);
+          }
+        });
+      });
+    }
+    scan(dsId(), true, semOf(cust()));
+    /* Only explicit RELATED calls can reach across datasets. Respect overrides and deletions there too. */
+    if (!localOnly) R.datasets.forEach(function (d) {
+      if (d.id === dsId()) return;
+      var custom = F.custom(d.id);
+      if (custom.sem || incoming.some(function (e) {
+        return SO.X.one(e, 'in') === 'dataset:' + d.id || SO.X.one(e, 'applies_to') === 'dataset:' + d.id;
+      })) scan(d.id, false, semOf(custom));
+    });
     if (slotOf(f)) out.push(['This view', 'on the ' + slotOf(f) + ' shelf']);
     return out;
   }
   function replaceRefs(from, to) {
-    var re = new RegExp('\\[(' + reEsc(from) + '|' + reEsc(fld(from).label) + ')\\]', 'gi'), n = 0, tl = '[' + fld(to).label + ']', d = dsId();
+    var n = 0, d = dsId(), target = fld(to).label;
+    function replaceFormula(src) {
+      return swapRefs(src, d, function (r) { return r.name === from ? target : null; });
+    }
     NAMERS.filter(function (t) { return t !== 'security'; }).forEach(function (t) { var cs = namerCols(t); byObject(t).forEach(function (rs) {
-      var o = rs.map(function (r) { var x = Object.assign({}, r); cs.forEach(function (c) { if (r[c.col] == null || r[c.col] === '') return; x[c.col] = c.how === 'refs' ? r[c.col].split('|').map(function (v) { return v === from ? to : v; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('|') : c.how === 'list' ? r[c.col].replace(/[^&|-]+/g, function (v) { return v === from ? to : v; }) : r[c.col].replace(re, tl); }); return x; });
+      var o = rs.map(function (r) { var x = Object.assign({}, r); cs.forEach(function (c) { if (r[c.col] == null || r[c.col] === '') return; x[c.col] = c.how === 'refs' ? r[c.col].split('|').map(function (v) { return v === from ? to : v; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('|') : c.how === 'list' ? r[c.col].replace(/[^&|-]+/g, function (v) { return v === from ? to : v; }) : replaceFormula(r[c.col]); }); return x; });
       if (JSON.stringify(o) !== JSON.stringify(rs)) { put(t, o, keyOf(t, rs[0])); n++; }
     }); });
     var st = A().st, e = Object.assign({}, enc()), moved = 0; Object.keys(e).forEach(function (k) { var v = String(e[k]).split(',').map(function (x) { if (x === from) { moved++; return to; } return x; }).join(','); e[k] = v; }); st.enc = e;
@@ -890,7 +935,7 @@
     certify: function (c) { setDefault(c.field, { certified: '1', owner: 'you, in this browser' }, lbl(c.field) + ' certified'); },
     uncertify: function (c) { setDefault(c.field, { certified: '', owner: '' }, 'Certification taken off ' + lbl(c.field)); },
     replace: function (c) {
-      var f = fld(c.field), fam = f.kind === 'measure' ? ['measure'] : ['dim', 'label', 'level', 'time', 'from', 'to'], cc = card('Replace ' + F.label(f) + ' everywhere', 'Every formula, set, bin, group, hierarchy, shelf, filter and key that uses it moves to the field you pick. ' + usesOf(c.field).length + ' use it now.'), g = h('div', 'dviews', null, cc);
+      var f = fld(c.field), fam = f.kind === 'measure' ? ['measure'] : ['dim', 'label', 'level', 'time', 'from', 'to'], cc = card('Replace ' + F.label(f) + ' everywhere', 'Every formula, set, bin, group, hierarchy, shelf, filter and key that uses it moves to the field you pick. ' + usesOf(c.field, true).length + ' use it in this dataset.'), g = h('div', 'dviews', null, cc);
       S.fieldsOf(dsId()).filter(function (x) { return x.field !== c.field && fam.indexOf(x.kind) >= 0; }).forEach(function (x) { var b = h('button', 'dview', F.label(x), g); b.dataset.field = x.field; b.onclick = function () { A().push(); var n = replaceRefs(c.field, x.field); paint(n + ' reference' + (n === 1 ? '' : 's') + ' moved from ' + F.label(f) + ' to ' + F.label(x)); }; });
     }
   };

@@ -314,6 +314,14 @@ def gate(O, allow_dangling=('field:',)):
                 vs = O.all(e, a)
                 if len(vs) > 1:
                     bad.append('%s.%s has %d values but rel:%s allows one' % (e, a, len(vs), a))
+    many_terms = {t for t in terms if O.one('term:' + t, 'many') == '1'}
+    seen_ea = {}
+    for e, a, v, o in O.rows:   # a word (term) holds one value on an object unless its term says many: two labels would be read as whichever came first
+        if a in terms and a not in O.rels and a not in many_terms:
+            k = (e, a)
+            if k in seen_ea and seen_ea[k] != v:
+                bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
+            seen_ea.setdefault(k, v)
     for e in O.order:   # a backward name (inverse) is walked like a relationship, so it may not be one, or another attribute
         if e.startswith('rel:'):
             n = O.one(e, 'inverse')
@@ -427,7 +435,8 @@ def selftest():
         ('an isa cycle', base + [['kind:thing', 'isa', 'kind:kind', ''], ['kind:kind', 'isa', 'kind:thing', '']], 'isa cycle'),
         ('two containers where one is allowed', base + [['thing:b', 'label', 'B', ''], ['thing:c', 'label', 'C', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:a', 'in', 'thing:c', '']], 'allows one'),
         ('a containment loop', base + [['thing:b', 'label', 'B', ''], ['thing:a', 'in', 'thing:b', ''], ['thing:b', 'in', 'thing:a', '']], 'containment loop'),
-        ('an origin outside the spec', base + [['thing:a', 'label', 'A2', 'guessed']], 'origin'),
+        ('an origin outside the spec', base + [['thing:b', 'label', 'B', 'guessed']], 'origin'),
+        ('two values for a word that holds one (found in the 12-17 break-it round)', base + [['thing:a', 'label', 'A again', '']], 'holds one'),
     ]
     fails = 0
     ok_base = gate(Objects(base), allow_dangling=())

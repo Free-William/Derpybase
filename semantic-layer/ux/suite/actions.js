@@ -419,9 +419,16 @@
     },
     holds: function () {
       var d = ds(), cc = card(d.holds + ' held rows', d.title);
+      function fill(hs) {
+        cc.querySelectorAll('.dlist,.dload,p').forEach(function (n) { n.remove(); });
+        if (hs.length) { var ol = h('ol', 'dlist', null, cc); hs.forEach(function (x) { h('li', null, (x.key ? x.key + ': ' : '') + x.reason, ol); }); }
+        else h('p', null, 'The gate held ' + d.holds + ' row' + (+d.holds === 1 ? '' : 's') + ' from this dataset before it reached the suite. They are not in any number shown here. The reasons live with the source set (' + d.credit + ').', cc);
+      }
       var hs = (R.holds || []).filter(function (x) { return x.dataset === st.ds; });
-      if (hs.length) { var ol = h('ol', 'dlist', null, cc); hs.forEach(function (x) { h('li', null, (x.key ? x.key + ': ' : '') + x.reason, ol); }); }
-      else h('p', null, 'The gate held ' + d.holds + ' row' + (+d.holds === 1 ? '' : 's') + ' from this dataset before it reached the suite. They are not in any number shown here. The reasons live with the source set (' + d.credit + ').', cc);
+      if (hs.length || !S.loadHolds) return fill(hs);
+      var id = st.ds;
+      h('p', 'dload', 'Loading held rows…', cc);
+      S.loadHolds(id).then(function (list) { if (cc.isConnected && st.ds === id) fill(list); }, function () { if (cc.isConnected && st.ds === id) fill([]); });
     },
     note: function (c) {
       var cc = card('Pin a note', c.info.say), inp = h('textarea', 'dnote', null, cc); inp.rows = 3; inp.placeholder = 'What you noticed';

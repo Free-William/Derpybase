@@ -354,7 +354,7 @@
   }
   /* RELATED: the other table added up to the relationship's keys (with that field's own aggregation), then matched: no fan-out */
   function keysOf(rel, d) { var ks = rel.keys.split(';').map(function (k) { return k.split('='); }); return rel.left === d ? { mine: ks.map(function (k) { return k[0]; }), theirs: ks.map(function (k) { return k[1]; }) } : { mine: ks.map(function (k) { return k[1]; }), theirs: ks.map(function (k) { return k[0]; }) }; }
-  function baseRows(d) { return LAST[d] ? LAST[d].raw : BASE[d] || S.D[d]; }
+  function baseRows(d) { return LAST[d] ? LAST[d].raw : BASE[d] || S.D[d] || []; }
   function relatedValue(x, table, field, r) {
     var key = 'rel:' + table + ':' + field, c = x.lod[key];
     if (!c) {
@@ -859,9 +859,15 @@
     },
     relnew: function () {   /* JD-SL02: a new relationship between two tables of this source */
       var d = dsId(), src = srcOf(d), cc = card('New relationship', 'From ' + title(d) + ' to another table' + (src ? ' of ' + src.title : '') + '. Pick the table, then the keys.'), g = h('div', 'dviews', null, cc);
-      Object.keys(S.D).filter(function (t) { return t !== d && t.charAt(0) !== '_' && S.byId('datasets', t) ; }).slice(0, 40).forEach(function (t) {
-        var b = h('button', 'dview', title(t), g); b.dataset.table = t; b.onclick = function () { var id = freeRel(d, t), a = S.fieldsOf(d), z = S.fieldsOf(t), same = a.filter(function (f) { return z.some(function (q) { return q.field === f.field && f.kind !== 'measure'; }); })[0];
-          var rel = { id: id, left: d, right: t, keys: (same ? same.field + '=' + same.field : a[0].field + '=' + z[0].field), cardinality: 'many to many', about: 'Made in Edit mode' }; put('relations', [rel]); paint('New relationship: ' + title(d) + ' ↔ ' + title(t)); DO.relkeys({ rel: rel }); };
+      R.datasets.map(function (x) { return x.id; }).filter(function (t) { return t !== d && t.charAt(0) !== '_'; }).slice(0, 40).forEach(function (t) {
+        var b = h('button', 'dview', title(t), g); b.dataset.table = t;
+        b.addEventListener('pointerenter', function () { S.prefetch(t); });
+        b.onclick = function () {
+          S.load(t).then(function () {
+            var id = freeRel(d, t), a = S.fieldsOf(d), z = S.fieldsOf(t), same = a.filter(function (f) { return z.some(function (q) { return q.field === f.field && f.kind !== 'measure'; }); })[0];
+            var rel = { id: id, left: d, right: t, keys: (same ? same.field + '=' + same.field : a[0].field + '=' + z[0].field), cardinality: 'many to many', about: 'Made in Edit mode' }; put('relations', [rel]); paint('New relationship: ' + title(d) + ' ↔ ' + title(t)); DO.relkeys({ rel: rel });
+          });
+        };
       });
     },
     reldel: function (c) { drop('relations', c.rel.id); paint('Relationship taken away'); },
@@ -1093,7 +1099,8 @@
       el('text', { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 3, class: 'srellab', 'text-anchor': 'middle' }, r.cardinality.replace(' to ', ':').replace(/many/g, 'n').replace(/one/g, '1'));
     });
     ts.forEach(function (t) { var p = pos[t], g = el('g', { class: 'stable' + (t === d ? ' cur' : ''), tabindex: 0 }); g.dataset.table = t; var r = document.createElementNS(NS, 'rect'); r.setAttribute('x', p[0] - 52); r.setAttribute('y', p[1] - 14); r.setAttribute('width', 104); r.setAttribute('height', 28); r.setAttribute('rx', 6); g.appendChild(r);
-      var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', p[0]); tx.setAttribute('y', p[1] + 4); tx.setAttribute('text-anchor', 'middle'); var nm = title(t); tx.textContent = nm.length > 17 ? nm.slice(0, 16) + '…' : nm; g.appendChild(tx); var ti = document.createElementNS(NS, 'title'); ti.textContent = nm + ' · ' + (BASE[t] || S.D[t]).length + ' rows · ' + S.fieldsOf(t).length + ' fields' + (t === d ? ' (open now)' : '. Click to open'); g.appendChild(ti);
+      var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', p[0]); tx.setAttribute('y', p[1] + 4); tx.setAttribute('text-anchor', 'middle'); var nm = title(t); tx.textContent = nm.length > 17 ? nm.slice(0, 16) + '…' : nm; g.appendChild(tx); var ti = document.createElementNS(NS, 'title'); var rc = (BASE[t] || S.D[t]) ? (BASE[t] || S.D[t]).length : (S.byId('datasets', t) || {}).n || 0; ti.textContent = nm + ' · ' + rc + ' rows · ' + S.fieldsOf(t).length + ' fields' + (t === d ? ' (open now)' : '. Click to open'); g.appendChild(ti);
+      g.addEventListener('pointerenter', function () { if (t !== d) S.prefetch(t); });
       g.addEventListener('click', function () { if (t !== d) A().pickDataset(t); }); });
     loopSection(w, src, d);
     if (A().st.mode === 'edit') { var nb = h('button', 'dchip srelnew', 'New relationship…', w); nb.onclick = function () { DO.relnew({}); }; }

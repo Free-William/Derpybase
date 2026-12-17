@@ -4217,6 +4217,12 @@ term:best_for,meaning,"view types or chart families it is best shown as, best fi
 term:best_for,type,text,inferred
 term:n,meaning,how many rows it has (counted by the build: origin observed),inferred
 term:n,type,integer,inferred
+term:data_chunk,meaning,relative script path carrying this dataset's rows (loaded on demand),supplied
+term:data_chunk,type,text,supplied
+term:data_bytes,meaning,byte size of this dataset's lazy data script (observed by the build),supplied
+term:data_bytes,type,integer,supplied
+term:holds_chunk,meaning,relative script path carrying this dataset's held-row reasons (loaded on demand),supplied
+term:holds_chunk,type,text,supplied
 term:role,meaning,"what a field does on a view, which decides the shelves that take it (spec 5: role; was the column kind)",inferred
 term:role,type,code,inferred
 term:role,allowed,dim|measure|time|label|level|from|to|geo,inferred

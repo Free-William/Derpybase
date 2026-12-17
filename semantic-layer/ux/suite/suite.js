@@ -27,17 +27,45 @@
       var ts = String(s.tables || '').split('|').filter(Boolean);
       if (ts.indexOf(id) >= 0) ts.forEach(add);
     });
+    var rels = window.SUITE_SEM && SUITE_SEM.model ? SUITE_SEM.model('relations') : null;
+    if (rels) {
+      rels.forEach(function (rel) {
+        if (rel.left === id) add(rel.right);
+        else if (rel.right === id) add(rel.left);
+      });
+      return out;
+    }
     (R.relations || []).forEach(function (rel) {
       if (rel.left === id) add(rel.right);
       else if (rel.right === id) add(rel.left);
     });
-    try {
-      var custom = JSON.parse(localStorage.getItem('suite.custom.' + id) || 'null');
-      var crels = custom && custom.sem && custom.sem.relations;
-      if (Array.isArray(crels)) crels.forEach(function (r) {
-        if (Array.isArray(r) && (r[1] === 'left' || r[1] === 'right') && typeof r[2] === 'string' && r[2].indexOf('dataset:') === 0) add(r[2].slice(8));
-        else if (r && typeof r === 'object') { if (r.left === id) add(r.right); if (r.right === id) add(r.left); }
+    function scanRels(crels) {
+      if (!Array.isArray(crels)) return;
+      var byE = {};
+      crels.forEach(function (r) {
+        if (Array.isArray(r) && typeof r[0] === 'string' && (r[1] === 'left' || r[1] === 'right') && typeof r[2] === 'string' && r[2].indexOf('dataset:') === 0) {
+          (byE[r[0]] = byE[r[0]] || {})[r[1]] = r[2].slice(8);
+        } else if (r && typeof r === 'object' && !Array.isArray(r)) {
+          if (r.left === id) add(r.right);
+          if (r.right === id) add(r.left);
+        }
       });
+      Object.keys(byE).forEach(function (e) {
+        var pair = byE[e];
+        if (pair.left === id) add(pair.right);
+        else if (pair.right === id) add(pair.left);
+      });
+    }
+    try {
+      var shared = JSON.parse(localStorage.getItem('suite.relations') || 'null');
+      if (shared && typeof shared === 'object' && !Array.isArray(shared)) scanRels(shared.relations);
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('suite.custom.') === 0) {
+          var custom = JSON.parse(localStorage.getItem(k) || 'null');
+          if (custom && custom.sem) scanRels(custom.sem.relations);
+        }
+      }
     } catch (e) { }
     return out;
   }

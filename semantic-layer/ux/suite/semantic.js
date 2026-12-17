@@ -2,8 +2,8 @@
    calculated fields (rows/calcs.csv, a formula in the tiny language below), hierarchies, groups, sets, bins, parameters,
    aliases, field defaults (format, aggregation, folder, synonyms, object type, certification), filters in the model
    (data source, context, predefined), sources with their tables and relationships, and row-level security roles.
-   What a person makes in Edit mode is saved in this browser (localStorage suite.custom.<ds>, under `sem`) in the same
-   row shapes. This file is the smallest code that reads those rows: a safe formula interpreter (no eval), one pipeline
+   What a person makes in Edit mode is saved in this browser (localStorage suite.custom.<ds> under `sem`, and cross-table
+   relationships in localStorage suite.relations) in the same row shapes. This file is the smallest code that reads those rows: a safe formula interpreter (no eval), one pipeline
    that turns the rows into columns on the dataset, so each object is a field with its own little graph, and the cards
    behind the behaviors in rows/behaviors.csv. Menus stay the one universal list: actions.js asks here only for the
    extra candidates (sets on a mark), the named tests and the handlers. */
@@ -58,15 +58,78 @@
   function resOf(M) { var mine = SO.Index(others(M, ''), SO.X), r0 = SO.resolver(mine); return function (ds, n) { var e = r0(ds, n); return mine.by[e] ? e : RES(ds, n); }; }
   function tall(M, t) { var a = M[t] || []; if (a.length && !Array.isArray(a[0])) { a = SO.SP[t].transpose(a, 'supplied', RES); M[t] = a; } return a; }
   function mineOf(M, t) { var rows = tall(M, t); return rows.length ? SO.SP[t].project(SO.Index(rows, SO.X)) : []; }
+  /* ---- shared relationship store: relationships connect two tables, so they live under suite.relations (AG3-05)
+     and also read any older per-dataset suite.custom.<ds>.sem.relations through the same gate ---- */
+  var REL_KEY = 'suite.relations';
+  function relRaw() {
+    try {
+      var o = JSON.parse(localStorage.getItem(REL_KEY) || 'null');
+      if (o && typeof o === 'object' && !Array.isArray(o)) return o;
+    } catch (e) { }
+    return {};
+  }
+  function saveRel(M) {
+    var payload = { relations: M.relations || [], gone: M.gone || [] }, next = JSON.stringify(payload), was = null;
+    try { was = localStorage.getItem(REL_KEY); } catch (e) { }
+    if (was !== next && A() && A().semEdit) A().semEdit();
+    try { localStorage.setItem(REL_KEY, next); } catch (e) { }
+  }
+  function relSem() {
+    var raw = relRaw(), box = { sem: {} };
+    if ('relations' in raw) box.sem.relations = raw.relations;
+    if ('gone' in raw) box.sem.gone = raw.gone;
+    var M = semOf(box), rows = tall(M, 'relations').slice(), gone = (M.gone || []).filter(function (g) { return g.indexOf('relations:') === 0; });
+    var seen = {}; rows.forEach(function (r) { seen[r[0]] = 1; });
+    var goneMap = {}; gone.forEach(function (g) { goneMap[g] = 1; });
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i); if (!k || k.indexOf('suite.custom.') !== 0) continue;
+        var o = JSON.parse(localStorage.getItem(k) || 'null');
+        if (!o || !o.sem || typeof o.sem !== 'object' || Array.isArray(o.sem)) continue;
+        var lg = Array.isArray(o.sem.gone) ? o.sem.gone.filter(function (g) { return typeof g === 'string' && g.indexOf('relations:') === 0; }) : [];
+        if (!('relations' in o.sem) && !lg.length) continue;
+        var lb = { sem: {} }; if ('relations' in o.sem) lb.sem.relations = o.sem.relations; if (lg.length) lb.sem.gone = lg;
+        var lm = semOf(lb), lrows = tall(lm, 'relations'), lseen = {};
+        lrows.forEach(function (r) { if (seen[r[0]]) return; var id = r[0].indexOf('relation:') === 0 ? r[0].slice(9) : ''; if (id && goneMap['relations:' + id]) return; rows.push(r); lseen[r[0]] = 1; });
+        Object.keys(lseen).forEach(function (e) { seen[e] = 1; });
+        (lm.gone || []).forEach(function (g) { var id = g.slice(10); if (!goneMap[g] && !seen['relation:' + id]) { gone.push(g); goneMap[g] = 1; } });
+      }
+    } catch (e) { }
+    return { relations: rows, gone: gone };
+  }
+  function pruneLegacyRel(key) {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i); if (!k || k.indexOf('suite.custom.') !== 0) continue;
+        var o = JSON.parse(localStorage.getItem(k) || 'null');
+        if (!o || !o.sem || typeof o.sem !== 'object' || Array.isArray(o.sem)) continue;
+        var changed = false;
+        if (Array.isArray(o.sem.relations) && o.sem.relations.length) {
+          var lb = { sem: { relations: o.sem.relations } }, lm = semOf(lb), off = {};
+          mineOf(lm, 'relations').forEach(function (r) { if (keyOf('relations', r) === key) off[r._e] = 1; });
+          if (Object.keys(off).length) {
+            o.sem.relations = tall(lm, 'relations').filter(function (r) { return !off[r[0]]; });
+            if (!o.sem.relations.length) delete o.sem.relations;
+            changed = true;
+          }
+        }
+        if (Array.isArray(o.sem.gone) && o.sem.gone.indexOf('relations:' + key) >= 0) {
+          o.sem.gone = o.sem.gone.filter(function (g) { return g !== 'relations:' + key; });
+          changed = true;
+        }
+        if (changed) localStorage.setItem(k, JSON.stringify(o));
+      }
+    } catch (e) { }
+  }
   function model(t, d, edits) {
-    d = d || dsId(); var M = edits || semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
+    d = d || dsId(); var M = edits || (t === 'relations' ? relSem() : semOf(F.custom(d))), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
     mine.forEach(function (r) { ids[r._e] = 1; });
     var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[r._e]; });
     return ship.concat(mine).filter(function (r) { return gone.indexOf(t + ':' + keyOf(t, r)) < 0; });
   }
   function put(t, rows, id) {   /* the person's rows replace every row of the objects with the same key */
     if (!Array.isArray(rows) || !rows.length || !rows[0] || typeof rows[0] !== 'object') return false;   /* nothing to keep (AG3-06c) */
-    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]), cur = tall(M, t), off = {}, kids = {}, R2 = resOf(M);
+    var isRel = t === 'relations', C = isRel ? null : cust(), M = isRel ? relSem() : semOf(C), k = id != null ? id : keyOf(t, rows[0]), cur = tall(M, t), off = {}, kids = {}, R2 = resOf(M);
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
     var add = SO.SP[t].transpose(rows, 'supplied', R2), made = {}, top = [];
@@ -79,14 +142,17 @@
     var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add, keep, others(M, t));
     if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }
     M[t] = keep.concat(add);
-    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C); return true;
+    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; });
+    if (isRel) { saveRel(M); pruneLegacyRel(k); } else F.save(C);
+    return true;
   }
   function drop(t, k) {
-    var C = cust(), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
+    var isRel = t === 'relations', C = isRel ? null : cust(), M = isRel ? relSem() : semOf(C), cur = tall(M, t), off = {}, kids = {};
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
     M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; });
-    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C);
+    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; }) && (M.gone || []).indexOf(t + ':' + k) < 0) { M.gone = (M.gone || []).concat([t + ':' + k]); }
+    if (isRel) { saveRel(M); pruneLegacyRel(k); } else F.save(C);
   }
   function shipped(t, k) { return (R[t] || []).some(function (r) { return r.dataset === dsId() && keyOf(t, r) === k; }); }
   function meta(f) { return model('field_meta').filter(function (m) { return m.field === f; })[0]; }
@@ -1105,11 +1171,18 @@
   function plainRows(rel) { var k = cardinality(rel), n = 0; k.both.forEach(function (kk) { n += k.cl[kk] * k.cr[kk]; }); return n; }
   /* ---- the Source tab: the source this table belongs to, its tables and their relationships, drawn and clickable ---- */
   function source(sp, d) {
-    var src = srcOf(d), rels = model('relations'), w = h('section', 'smodel', null, sp);
+    var src = srcOf(d), rels = model('relations'), mine = rels.filter(function (r) { return r.left === d || r.right === d; }), w = h('section', 'smodel', null, sp);
     h('h4', null, src ? 'The model: ' + src.title : 'The model', w);
-    if (!src) { h('p', 'hint', 'This table is a source of its own: no relationships to other tables.', w); return; }
-    h('p', 'hint', src.about + '. Lines are relationships; right-click one for how it matches and whether a plain join would count rows twice.', w);
-    var ts = src.tables.split('|').filter(function (t) { return S.D[t]; }), W = 300, H = 150, NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H); sv.setAttribute('class', 'smap'); w.appendChild(sv);
+    if (!src && !mine.length) {
+      h('p', 'hint', 'This table is a source of its own: no relationships to other tables.', w);
+      if (A().st.mode === 'edit') { var nb0 = h('button', 'dchip srelnew', 'New relationship…', w); nb0.onclick = function () { DO.relnew({}); }; }
+      return;
+    }
+    h('p', 'hint', (src ? src.about + '. ' : '') + 'Lines are relationships; right-click one for how it matches and whether a plain join would count rows twice.', w);
+    var ts = (src ? src.tables.split('|') : [d]).slice();
+    mine.forEach(function (r) { var o = r.left === d ? r.right : r.left; if (ts.indexOf(o) < 0) ts.push(o); });
+    ts = ts.filter(function (t) { return S.D[t] || S.byId('datasets', t); });
+    var W = 300, H = 150, NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 ' + W + ' ' + H); sv.setAttribute('class', 'smap'); w.appendChild(sv);
     var pos = {}; ts.forEach(function (t, i) { var a = -Math.PI / 2 + i * 2 * Math.PI / ts.length; pos[t] = [W / 2 + Math.cos(a) * 105, H / 2 + Math.sin(a) * 48]; });
     function el(n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; sv.appendChild(e); return e; }
     var open = function (rel, x, y) { window.SUITE_ACTIONS.open('relation', { rel: rel, title: 'Relationship: ' + title(rel.left) + ' ↔ ' + title(rel.right), data: [] }, x, y); };
@@ -1129,7 +1202,12 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  function saved() {
+    var M = Object.assign({}, semOf(cust())), rm = relSem();
+    if (rm.relations && rm.relations.length) M.relations = rm.relations; else delete M.relations;
+    return M;
+  }
+  window.SUITE_SEM = { saved: saved, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

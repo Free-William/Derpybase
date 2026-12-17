@@ -181,7 +181,7 @@
       var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
       var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); host.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-      chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
+      chip.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); });
       dragSource(chip, { field: f.field });
       if (window.SUITE_ACTIONS && SUITE_ACTIONS.WHEN.isdialog({ field: f.field })) {   /* OC-02: one click on the funnel opens the filter dialog */
         var fb = h('button', 'chipfilt', '⏷', chip); fb.type = 'button'; fb.title = 'Filter by ' + SUITE_FIELDS.label(f) + ': one click'; fb.setAttribute('aria-label', 'Filter by ' + SUITE_FIELDS.label(f));
@@ -221,7 +221,7 @@
       var shelf = h('div', 'shelf' + (s.opt ? ' opt' : ''), null, sh); shelf.dataset.slot = s.slot; shelf.dataset.kinds = s.kinds.join('|');
       h('span', 'sname', name, shelf); SUITE_FIELDS.sockets(shelf, s.kinds);
       shelf.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf }, e.clientX, e.clientY); });
-      shelf.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
+      shelf.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
       String(last.enc[s.slot] || '').split(',').filter(function (x) { return x && x !== '-'; }).forEach(function (fname) {
         var f = S.fieldOf(st.ds, fname), pill = h('span', 'pill kind-' + f.kind, SUITE_FIELDS.label(f), shelf); pill.dataset.field = fname; var pn = SUITE_FIELDS.nub(f); if (pn) pill.appendChild(pn);
         pill.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf, data: [fname] }, e.clientX, e.clientY); }); pill.tabIndex = 0; pill.title = 'Drag off to remove, or drag to another shelf';
@@ -482,7 +482,7 @@
     if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
-    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) SUITE_ACTIONS.point('canvas', {}); });
+    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) window.SUITE_ACTIONS && SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });
     $('#rail-toggle').onclick = function () { act('panel'); };
     $('#chooser-close').onclick = function () { chooser(false); };

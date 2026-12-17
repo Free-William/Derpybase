@@ -40,3 +40,15 @@ The cloud trials (PR 444) ran prompt v2 on Claude Haiku, Sonnet and Opus. All th
 - Down leg and teaching are unchanged from run 2: the new checks still catch the same slips.
 
 Next: pack terms carry units and look-alikes ("warmth: in degrees"), Pip's question shows them ("What is the *warmth* of the *box*, in degrees?"), and an id named in the question counts as the thing it names.
+
+## Run 4 (2026-12-17 22:10Z): the same asks, handed over in their pieces (fork tongue-clauses, option split-ask)
+
+Will: "the process of making the context clear is doing some of the work for us." Test: the same model (Qwen3-1.7B on the Space), prompt v3, the same 4 asks, but each ask is handed over split at its punctuation and joining words ("[1] Can we give out this box. [2] It's at 7 degrees. [3] has 3 days left.").
+
+| | Whole ask (run 3) | Ask in pieces (run 4) |
+|---|---|---|
+| Right program | 3 of 4 | 3 of 4 |
+| Right values Pip asked for | 3 of 5 | **5 of 5** |
+| Cases fully right (program and values) | 1 of 4 | **3 of 4** |
+
+Splitting didn't change which program it picked; the snare went to *sent to room* both times. But every value came through. "7 degrees" became the warmth once it stood alone as its own piece, and "V015" became the visit. Caveats: 4 asks, one model, temperature 0. This shows the effect is real enough to scale up, not how big it is. Next: the same comparison on the 128 dialogue-set conversations' value slots, and on Haiku through the cloud trials.

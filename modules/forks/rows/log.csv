@@ -1654,3 +1654,6 @@ at,by,item,attr,value
 2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,label,Let a model split the ask into pieces
 2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,depth,named
 2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,evidence,branch:claude/derpish-code
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,label,"Hand a small model the ask in its pieces: values 5/5 vs 3/5 whole, cases fully right 3/4 vs 1/4 (Qwen3-1.7B, 4 asks)"
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,depth,tried
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,evidence,branch:claude/derpish-code

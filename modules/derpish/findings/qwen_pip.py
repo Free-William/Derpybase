@@ -27,6 +27,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
 import derpish as dl  # noqa: E402
 import unsure  # noqa: E402
 import compile as cc  # noqa: E402
@@ -180,7 +181,7 @@ def sql_for(T, program, scope, table):
         return "-- no SQL yet: %s" % e
 
 
-def run(endpoint, model, replies=None, prompt="v2"):
+def run(endpoint, model, replies=None, prompt="v2", split=False):
     """`replies`: {id: (text, seconds)} from a box that ran prompts.csv; used instead of calling `endpoint`."""
     live = bool(endpoint or replies)
 
@@ -193,11 +194,15 @@ def run(endpoint, model, replies=None, prompt="v2"):
 
     T = dl.Language(packs=["food-safety"])
     scopes = {DOOR, GROOVY, FS, RET + "/intake", RET + "/any leg"}
-    log = {"endpoint": endpoint, "model": model, "prompt": prompt, "cases": []}
+    log = {"endpoint": endpoint, "model": model, "prompt": prompt + ("+split" if split else ""), "cases": []}
     for i, (ask, prog, scope, want_in, table) in enumerate(CASES, 1):
         run_scope = scope if T.program(prog, scope) else scope + "/any leg"
         c = {"ask": ask, "program": prog, "scope": run_scope}
-        up = UPS[prompt].format(menu=menu(T, scopes), ask=ask)
+        shown = ask
+        if split:   # fork tongue-clauses-split: the ask handed over in its pieces (findings/clauses.py)
+            import clauses
+            shown = "(in pieces) " + " ".join("[%d] %s." % (k, p_) for k, p_ in enumerate(clauses.pieces(ask) or [ask], 1))
+        up = UPS[prompt].format(menu=menu(T, scopes), ask=shown)
         c["up_prompt"] = up
         if live:
             c["qwen_up"], c["up_seconds"] = ask_qwen("case%d-up" % i, up)
@@ -206,7 +211,7 @@ def run(endpoint, model, replies=None, prompt="v2"):
                 c["pip_asks_for"] = []
                 for j, (name, of, want) in enumerate(ASKS[prog], 1):
                     q = pip_question(name, of)
-                    got, _ = ask_qwen("case%d-value%d" % (i, j), PIP_ASKS.format(q=q, ask=ask))
+                    got, _ = ask_qwen("case%d-value%d" % (i, j), PIP_ASKS.format(q=q, ask=shown))
                     val = got.strip().strip('".').split("\n")[0].strip()
                     val = re.sub(r"\s*(degrees?|days?)$", "", val, flags=re.I)
                     c["pip_asks_for"].append({"pip asks": q, "answer": got, "right": val.lower() == want.lower()})
@@ -325,6 +330,7 @@ def main():
     ap.add_argument("--model", default="qwen3-1.7b")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--prompt", default="v2", choices=sorted(UPS), help="which up-leg prompt (v1 = run 1's)")
+    ap.add_argument("--split", action="store_true", help="hand the ask over in its clause pieces (fork tongue-clauses-split)")
     ap.add_argument("--run", help="a name for this run; its rows are added to findings/trials.csv")
     ap.add_argument("--replies", help="replies.csv from a box that ran the prompts (id, reply, model, where, box, seconds)")
     a = ap.parse_args()
@@ -334,7 +340,7 @@ def main():
             rs = list(csv.DictReader(f))
         replies = {r["id"]: (re.sub(r"<think>.*?</think>", "", r["reply"], flags=re.S).strip(), r.get("seconds", "")) for r in rs}
         a.model, a.endpoint = rs[0].get("model", a.model), "%s on %s" % (rs[0].get("where", "?"), rs[0].get("box", "?"))
-    log = run(None if a.offline else a.endpoint, a.model, replies, a.prompt)
+    log = run(None if a.offline else a.endpoint, a.model, replies, a.prompt, a.split)
     name = "qwen-pip-offline" if a.offline else "qwen-pip"
     with open(os.path.join(HERE, name + ".json"), "w", encoding="utf-8") as f:
         json.dump(log, f, indent=1, default=str)

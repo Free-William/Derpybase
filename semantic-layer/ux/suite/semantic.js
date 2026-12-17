@@ -58,7 +58,25 @@
   function resOf(M) { var mine = SO.Index(others(M, ''), SO.X), r0 = SO.resolver(mine); return function (ds, n) { var e = r0(ds, n); return mine.by[e] ? e : RES(ds, n); }; }
   function tall(M, t) { var a = M[t] || []; if (a.length && !Array.isArray(a[0])) { a = SO.SP[t].transpose(a, 'supplied', RES); M[t] = a; } return a; }
   function mineOf(M, t) { var rows = tall(M, t); return rows.length ? SO.SP[t].project(SO.Index(rows, SO.X)) : []; }
+  /* Relationships form one graph, like the shipped rows (including two-hop paths). Keep each
+     edit in its original store so either end can change it without leaving a second copy. */
+  function relationGraph() {
+    var rows = new Map(), owners = new Map();
+    (R.relations || []).forEach(function (r) { rows.set(r.id, r); });
+    R.datasets.forEach(function (d) {
+      var C = F.custom(d.id);
+      if (!C.sem || (!C.sem.relations && !C.sem.gone)) return;
+      var M = semOf(C);
+      mineOf(M, 'relations').forEach(function (r) { rows.set(r.id, r); owners.set(r.id, d.id); });
+      M.gone.forEach(function (g) {
+        if (g.indexOf('relations:') === 0) { var id = g.slice(10); rows.delete(id); owners.set(id, d.id); }
+      });
+    });
+    return { rows: Array.from(rows.values()), owners: owners };
+  }
+  function editOwner(t, k) { return t === 'relations' && relationGraph().owners.get(k) || dsId(); }
   function model(t, d, edits) {
+    if (t === 'relations' && !edits) return relationGraph().rows;
     d = d || dsId(); var M = edits || semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
     mine.forEach(function (r) { ids[r._e] = 1; });
     var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[r._e]; });
@@ -66,7 +84,7 @@
   }
   function put(t, rows, id) {   /* the person's rows replace every row of the objects with the same key */
     if (!Array.isArray(rows) || !rows.length || !rows[0] || typeof rows[0] !== 'object') return false;   /* nothing to keep (AG3-06c) */
-    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]), cur = tall(M, t), off = {}, kids = {}, R2 = resOf(M);
+    var k = id != null ? id : keyOf(t, rows[0]), owner = editOwner(t, k), C = F.custom(owner), M = semOf(C), cur = tall(M, t), off = {}, kids = {}, R2 = resOf(M);
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
     var add = SO.SP[t].transpose(rows, 'supplied', R2), made = {}, top = [];
@@ -79,14 +97,14 @@
     var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add, keep, others(M, t));
     if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }
     M[t] = keep.concat(add);
-    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C); return true;
+    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C, owner); return true;
   }
   function drop(t, k) {
-    var C = cust(), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
+    var owner = editOwner(t, k), C = F.custom(owner), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
     mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
     cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
     M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; });
-    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C);
+    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C, owner);
   }
   function shipped(t, k) { return (R[t] || []).some(function (r) { return r.dataset === dsId() && keyOf(t, r) === k; }); }
   function meta(f) { return model('field_meta').filter(function (m) { return m.field === f; })[0]; }

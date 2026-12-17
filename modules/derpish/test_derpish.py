@@ -438,7 +438,7 @@ def t15_voices():
     pats = [r["says"] for (v, w), r in T.voices.items() if v == "little" and not w.startswith("@")]
     ok(all([int(x) for x in re.findall(r"\{(\d)\}", p)] == sorted(int(x) for x in re.findall(r"\{(\d)\}", p)) for p in pats),
        "every little-voice sentence says its parts in order ({1} before {2}), so a model writing it can't swap them")
-    ok(lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little")[-1].startswith("8. *answer*: if *backwards*, hold it"),
+    ok(lang.render_steps(T, "amount by month by its days", "healthcare/bluebonnet/claim lines", "little")[-1].startswith("8. *answer*: if *backwards*, hold it"),
        "'held when' says the hold condition first, before the value it would otherwise give")
     drift = 'Pip said: "%s" Currently it is 16.' % tiny
     ok(len(unsure.relayed(tiny, drift)) >= 1, "a gloss that adds a number Pip never said (16) is caught")
@@ -570,19 +570,19 @@ def t19_tiers_and_ladder():
     and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
     big = lang.tiers(T)
     ok(all(w in T.words for w in big) and set(big.values()) == {"high"}, "two tiers: every tier row names a real core word, and the only tier written down is High Derpish")
-    plain = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="derpish")
+    plain = lang.render_steps(T, "amount by month by its days", "healthcare/bluebonnet/claim lines", "little", tier="derpish")
     asked = [l for l in plain if "Big one" in l]
-    ok(len(asked) == 2 and any("share out" in l for l in asked) and any("held when" in l for l in asked),
-       "an agent that speaks only Derpish asks the big one about 'share out' and 'held when', and says the rest itself")
+    ok(len(asked) == 1 and "share out" in asked[0],
+       "an agent that speaks only Derpish asks the big one about 'share out' (a shortcut core can't yet say) and says the rest itself, holding included")
     door = lang.render_steps(T, "folder for", "door", "little", tier="derpish")
     groovy = lang.render_steps(T, "goes to", "music/groovy", "little", tier="derpish")
     ok(not any("Big one" in l for l in door + groovy), "sorting files and routing a sound need no High Derpish: one thing at a time")
-    mm = lang.render_steps(T, "member months", "healthcare/east calder/eligibility", "little", tier="derpish")
+    mm = lang.render_steps(T, "months covered", "healthcare/east calder/eligibility", "little", tier="derpish")
     ok(any("Big one" in l for l in mm), "member months walks lists and groups, so a Derpish-only agent asks about it")
     field = {w for w in big if any(t == w for (_sc, t) in T.terms)}
     ok(not field, "no field's vocabulary is a High Derpish word; fields come in packs (%s)" % sorted(field))
-    full = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines")
-    ok(not lang.round_trip(T, "stay money by month", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
+    full = lang.render_steps(T, "amount by month by its days", "healthcare/bluebonnet/claim lines")
+    ok(not lang.round_trip(T, "amount by month by its days", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
        "the big tier says the whole rule, share out's rounding included, and still reads back to the same rows")
     lad = lang.ladder(T)
     ok(len({r["rung"] for r in lad}) >= 4, "the ladder has %d rungs, simplest first" % len({r["rung"] for r in lad}))
@@ -767,8 +767,8 @@ def t22_tabletop_pack():
     ok(clerk[-1].endswith("— so filed.") and "so ruled if" in clerk[-1] and not lang.round_trip(P, "is scored", IC, "little", "clerk"),
        "the clerk's voice, for talk in character, still reads back to the same rows: %s" % clerk[-1])
     plain = lang.render_steps(P, "action roll", R, "little", tier="derpish")
-    ok(sum("Big one" in l for l in plain) == 2 and not any("Big one" in l for l in lang.render_steps(P, "is scored", IC, "little", tier="derpish")),
-       "a Derpish-only player agent asks the big one about 'keep' in the roll, and says the in-character rule itself")
+    ok(not any("Big one" in l for l in plain) and not any("Big one" in l for l in lang.render_steps(P, "is scored", IC, "little", tier="derpish")),
+       "keep is a core building block now (Will, 2026-12-17), so a Derpish-only player agent says the whole roll and the in-character rule itself")
 
 
 def t23_find_packs_and_grow():
@@ -821,17 +821,21 @@ def t24_big_one_says_go_learn():
     R = "games/tabletop/rules"
     small = {"packs": {}, "tier": "derpish", "words": set()}
     adv = lang.advise(P, "action roll", R, small)
-    ok(adv == [("load", "tabletop", "1"), ("learn", "keep", "high")],
-       "the big one sees the small one lacks the tabletop pack and the High word 'keep' for an action roll: %s" % adv)
+    ok(adv == [("load", "tabletop", "1")],
+       "the big one sees the small one lacks the tabletop pack for an action roll: %s" % adv)
+    hc = lang.advise(P, "amount by month by its days", "healthcare/bluebonnet/claim lines", small)
+    ok(hc == [("learn", "count each", "high"), ("learn", "share out", "high")],
+       "and that it lacks the High shortcuts 'count each' and 'share out' for spreading money over months: %s" % hc)
     said = lang.say_advice(P, adv, "action roll")
     ok(all(len(re.sub(r'[*"()]', " ", l).split()) <= 20 for l in said) and said[0].startswith("Little one, go get the tabletop pack"),
        "it says so in the small one's voice, short enough for a tiny kaiju: %s" % said[0])
-    before = [l for l in lang.render_steps(P, "action roll", R, "little", tier="derpish") if "Big one" in l]
-    after_holds = lang.take_advice(small, adv)
+    HS = "healthcare/bluebonnet/claim lines"
+    before = [l for l in lang.render_steps(P, "amount by month by its days", HS, "little", tier="derpish") if "Big one" in l]
+    after_holds = lang.take_advice(lang.take_advice(small, adv), hc)
     S = lang.Language(packs=sorted(after_holds["packs"]))
-    after = [l for l in lang.render_steps(S, "action roll", R, "little", tier="derpish", learned=after_holds["words"]) if "Big one" in l]
-    ok(before and not after and lang.advise(P, "action roll", R, after_holds) == [],
-       "after going to learn, the small one says the whole roll itself and the big one has nothing more to add")
+    after = [l for l in lang.render_steps(S, "amount by month by its days", HS, "little", tier="derpish", learned=after_holds["words"]) if "Big one" in l]
+    ok(before and not after and lang.advise(P, "action roll", R, after_holds) == [] and lang.advise(P, "amount by month by its days", HS, after_holds) == [],
+       "after going to learn, the small one says the whole roll and the money spread itself, and the big one has nothing more to add")
     old = lang.advise(P, "safe to give", "business/food pantry/food safety", {"packs": {"food-safety": "0"}, "tier": "high"})
     ok(old == [("update", "food-safety", "0 -> 1")], "an old pack is a worse fit: the big one says which number to get (%s)" % old)
     ok(lang.say_advice(P, lang.advise(P, "folder for", "door", small), "folder for") == ["Little one, you have all you need for *folder for*. Go!"],
@@ -897,6 +901,42 @@ def t27_real_runs_feed_back():
     ok(unsure.instruct(T, "door", said, takes=("file",))[1] == [], "the person's own rows have no step that goes nowhere")
 
 
+def t29_three_layers():
+    """Will (2026-12-17): core Derpish is feature complete (even when it takes more words than English); High Derpish
+    adds shortcuts and ways to keep answers short, not functionality; packs are mostly terms and how they relate."""
+    import csv
+    here = os.path.dirname(os.path.abspath(__file__))
+    layers = {r["layer"]: r for r in csv.DictReader(open(os.path.join(here, "rows", "layers.csv"), encoding="utf-8"))}
+    ok(set(layers) == {"core", "high", "pack", "shared"} and all(layers[k]["in a codebase"] for k in layers),
+       "the three layers, what each may add, and what each is in a codebase are rows (words and code grow the same way)")
+    rows = list(csv.DictReader(open(os.path.join(here, "rows", "tiers.csv"), encoding="utf-8")))
+    hi = {r["word"] for r in rows}
+    spelled = [r for r in rows if not r["said in core"].startswith("gap:")]
+    ok(all(r["said in core"] for r in rows), "every High word says how it is said in core, or names the core gap")
+    ok(all(r["core words"] and all(w in T.words and w not in hi for w in r["core words"].split("|")) for r in spelled),
+       "a High word's core spelling uses core words only: %s" % ", ".join(r["word"] for r in spelled))
+
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r = lang.OPS, R()
+    g = {"a": [1, 2, 3], "b": [], "c": [10]}
+    ok(O["count_each"](r, g) == O["each_pile"](r, g, len), "count each is each pile, then count: the same answer")
+    ok(O["total_of"](r, {"a": 2, "b": 3}) == O["add_up"](r, O["values_of"](r, {"a": 2, "b": 3})), "total of is add up of values of: the same answer")
+    dbl = lambda x: x * 2
+    ok(O["add_up_each"](r, g, dbl) == O["each_pile"](r, g, lambda v: O["add_up"](r, O["each"](r, v, dbl))),
+       "add up each is each pile, then each, then add up: the same answer")
+    gaps = [r["word"] for r in rows if r["said in core"].startswith("gap:")]
+    ok(gaps, "found, not failed: High words core can't say yet, each naming the building block core lacks (%s)" % ", ".join(gaps))
+    ok(not hi & {"each", "keep", "group", "keys of", "days from", "held when"},
+       "building blocks (each, keep, group, keys of, days from, held when) are core, not High")
+    ok(all(not os.path.exists(os.path.join(here, "packs", p, "words.csv")) for p in os.listdir(os.path.join(here, "packs"))),
+       "no pack brings a building block of its own")
+    alias = [(n, s_) for (n, s_), st in T.steps.items() if s_ == "healthcare" and n in ("member months", "stay money by month")]
+    ok(len(alias) == 2 and all(len(T.steps[k]) == 1 for k in alias) and T.program("months covered", "calendar"),
+       "spreading over days and months is core (calendar); 'member months' and 'stay money' are healthcare's words for it, one step each")
+
+
 def t26_personal_derpy_grows():
     """Will (2026-12-16): Personal Derpy has a way to grow both the language and the toolkit when its person names a gap."""
     import shutil
@@ -932,7 +972,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

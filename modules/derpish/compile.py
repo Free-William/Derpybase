@@ -246,7 +246,7 @@ def coverage(T):
     out = []
     for (n, d) in sorted(T.programs):
         tries = []
-        for s in [d] + sorted(x for x in T.scopes if x.startswith(d + "/") or (d == "" and x)):
+        for s in [d] + sorted(x for x in T.scopes if x != d and (d == "" or d in T.chain(x))):   # every scope that sees it
             if T.program(n, s) is not T.programs[(n, d)]:
                 continue
             try:

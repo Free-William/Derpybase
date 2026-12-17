@@ -257,6 +257,10 @@ OPS = {
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
     "keys_of": lambda r, g: sorted(g),
+    # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
+    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "values_of": lambda r, g: [g[k] for k in sorted(g)],
+    "add_up": lambda r, xs: sum(xs),
     "is_one_of": lambda r, x, xs: x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
     "is_same": lambda r, a, b: a == b,

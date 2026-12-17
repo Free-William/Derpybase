@@ -1,24 +1,24 @@
 scope,file,pairs,own,terms
 business,business.jsonl,0,0,
 business/food pantry,business--food-pantry.jsonl,97,97,box drive|families|neighbours|pantry
-calendar,calendar.jsonl,42,42,
+calendar,calendar.jsonl,174,174,
 door,door.jsonl,15,15,folder|paperwork|photos
 games,games.jsonl,0,0,inventors|patent office of impossible weather
 games/rain jars,games--rain-jars.jsonl,67,67,barrel|inventors|jar|patent office of impossible weather|rain
-healthcare,healthcare.jsonl,174,174,claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/bluebonnet,healthcare--bluebonnet.jsonl,174,18,bluebonnet|claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/bluebonnet/claim lines,healthcare--bluebonnet--claim-lines.jsonl,174,9,bluebonnet|claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/bluebonnet/claim lines/from 2025,healthcare--bluebonnet--claim-lines--from-2025.jsonl,174,3,bluebonnet|claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/bluebonnet/eligibility,healthcare--bluebonnet--eligibility.jsonl,174,9,bluebonnet|claim|claim lines|eligibility|end field|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/east calder,healthcare--east-calder.jsonl,174,18,claim|claim lines|east calder|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/east calder/claim lines,healthcare--east-calder--claim-lines.jsonl,189,18,claim|claim lines|east calder|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/east calder/eligibility,healthcare--east-calder--eligibility.jsonl,180,18,claim|claim lines|east calder|eligibility|end field|health plan|healthcare|line|member|member months|on hold mark|open ends|payer|rows|state program|status|stay|window
-healthcare/heronwood,healthcare--heronwood.jsonl,174,0,claim|claim lines|eligibility|health plan|healthcare|heronwood|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/heronwood/claim lines,healthcare--heronwood--claim-lines.jsonl,174,9,claim|claim lines|eligibility|health plan|healthcare|heronwood|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/heronwood/eligibility,healthcare--heronwood--eligibility.jsonl,192,33,claim|claim lines|eligibility|end field|health plan|healthcare|heronwood|line|member|member months|open ends|payer|rows|state program|stay|window
-healthcare/returns,healthcare--returns.jsonl,201,27,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
-healthcare/returns/any leg,healthcare--returns--any-leg.jsonl,216,15,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
-healthcare/returns/intake,healthcare--returns--intake.jsonl,207,6,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
+healthcare,healthcare.jsonl,186,186,claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/bluebonnet,healthcare--bluebonnet.jsonl,186,18,bluebonnet|claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/bluebonnet/claim lines,healthcare--bluebonnet--claim-lines.jsonl,186,9,bluebonnet|claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/bluebonnet/claim lines/from 2025,healthcare--bluebonnet--claim-lines--from-2025.jsonl,186,3,bluebonnet|claim|claim lines|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/bluebonnet/eligibility,healthcare--bluebonnet--eligibility.jsonl,186,9,bluebonnet|claim|claim lines|eligibility|end field|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/east calder,healthcare--east-calder.jsonl,186,18,claim|claim lines|east calder|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/east calder/claim lines,healthcare--east-calder--claim-lines.jsonl,201,18,claim|claim lines|east calder|eligibility|health plan|healthcare|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/east calder/eligibility,healthcare--east-calder--eligibility.jsonl,192,18,claim|claim lines|east calder|eligibility|end field|health plan|healthcare|line|member|member months|on hold mark|open ends|payer|rows|state program|status|stay|window
+healthcare/heronwood,healthcare--heronwood.jsonl,186,0,claim|claim lines|eligibility|health plan|healthcare|heronwood|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/heronwood/claim lines,healthcare--heronwood--claim-lines.jsonl,186,9,claim|claim lines|eligibility|health plan|healthcare|heronwood|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/heronwood/eligibility,healthcare--heronwood--eligibility.jsonl,204,33,claim|claim lines|eligibility|end field|health plan|healthcare|heronwood|line|member|member months|open ends|payer|rows|state program|stay|window
+healthcare/returns,healthcare--returns.jsonl,213,27,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
+healthcare/returns/any leg,healthcare--returns--any-leg.jsonl,228,15,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
+healthcare/returns/intake,healthcare--returns--intake.jsonl,219,6,ambulance|care home|claim|claim lines|desk|eligibility|health plan|healthcare|intake|leg|line|member|member months|open ends|payer|rows|state program|stay|visit|visits|window
 more,more.jsonl,0,0,
 more/green,more--green.jsonl,0,0,both|calm|circle|dark|gap|scared|song|story|study|turn|voices|vote
 more/hearth,more--hearth.jsonl,0,0,beans|briefing|errand|handoff|meeting|news|onion|reminder|welcome
@@ -29,5 +29,5 @@ more/orchard,more--orchard.jsonl,0,0,guess|harvest|hunch|maybe|seed|try
 more/workshop,more--workshop.jsonl,0,0,bench|breaks|part|repair|test|tool
 music,music.jsonl,0,0,channel|channels|drums|dry|master|room|route|routes|send|sends
 music/groovy,music--groovy.jsonl,60,60,channel|channels|drums|dry|master|room|route|routes|send|sends
-tables,tables.jsonl,135,135,amount|range|rate|slice
-tables/months written,tables--months-written.jsonl,135,6,amount|range|rate|slice
+tables,tables.jsonl,267,267,amount|range|rate|slice
+tables/months written,tables--months-written.jsonl,267,6,amount|range|rate|slice

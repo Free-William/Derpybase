@@ -54,3 +54,6 @@ little,@ready,"Little one, you have all you need for *{task}*. Go!","Nothing to 
 little,divided by,"{1} split into {2} parts, one part",
 little,add up each,"each pile of {1}, its {2} all added up",
 little,divide each,each pile of {1} split by the same pile of {2},
+little,each pile,"each pile of {1}, then {2}",
+little,values of,what is in the piles of {1},
+little,add up,{1} all added up,

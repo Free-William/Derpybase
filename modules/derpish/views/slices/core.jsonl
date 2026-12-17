@@ -1,3 +1,4 @@
+{"input": "add up", "output": "{1} all added up | example: add up([2, 3]) -> 5", "program": "add up", "scope": "", "task": "word"}
 {"input": "add up each", "output": "the {2} of each group in {1}, added up | example: add up each({a:[x,y]}, money of) -> {a: money of x plus money of y}", "program": "add up each", "scope": "", "task": "word"}
 {"input": "always", "output": "yes, whatever {1} is | example: always(x) -> yes", "program": "always", "scope": "", "task": "word"}
 {"input": "at least", "output": "whether {1} is at least {2} | example: at least(60, 60) -> yes", "program": "at least", "scope": "", "task": "word"}
@@ -9,6 +10,7 @@
 {"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
 {"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
+{"input": "each pile", "output": "{2} for each pile of {1} | example: each pile({a:[x,y]}, count) -> {a:2}", "program": "each pile", "scope": "", "task": "word"}
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
 {"input": "either", "output": "{2} when {1}, and if not, {3} | example: either(yes, a, b) -> a", "program": "either", "scope": "", "task": "word"}
 {"input": "ending of", "output": "the ending of {1} after its last dot | example: ending of(\"cat.JPG\") -> jpg", "program": "ending of", "scope": "", "task": "word"}
@@ -39,6 +41,7 @@
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
 {"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
+{"input": "values of", "output": "the piles of {1}, in order | example: values of({a:2, b:3}) -> [2, 3]", "program": "values of", "scope": "", "task": "word"}
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}

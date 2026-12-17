@@ -1,14 +1,8 @@
-word,tier,why
-each,high,"Does a program to every item of a list: one thing acting across many."
-keep,high,"Keeps the items a program says yes to: a program choosing among many."
-group,high,"Sorts many items into groups by what a program says: structure from a rule."
-count each,high,Counts inside every group at once.
-keys of,high,"Reads the groups' names back out, so one step can walk another's structure."
-days from,high,"Turns two days into every day between them: one into many, and easy to be one off."
-share out,high,"Spreads an amount across groups by their sizes, with rounding and leftovers in order: many rules in one word."
-first group,high,Moves an amount from many groups into one: right only when a rule says so.
-last group,high,Moves an amount from many groups into one: right only when a rule says so.
-total of,high,Adds up every group into one number.
-held when,high,Choosing to hold instead of answering takes judgement about what can't be worked out.
-add up each,high,"Adds up an amount in every pile at once."
-divide each,high,"Two sets of piles must line up, and a pile with nothing to divide by must be held: easy to get quietly wrong."
+word,tier,why,said in core,core words
+count each,high,Counts inside every group at once.,count for each pile of {1},each pile|count
+share out,high,"Spreads an amount across groups by their sizes, with rounding and leftovers in order: many rules in one word.","gap: core has no rounding down and no 'in order of', which the leftovers need",
+first group,high,Moves an amount from many groups into one: right only when a rule says so.,gap: core has no 'first of' a list or a way to make piles from names,
+last group,high,Moves an amount from many groups into one: right only when a rule says so.,gap: core has no 'last of' a list or a way to make piles from names,
+total of,high,Adds up every group into one number.,"the piles of {1}, in order, all added up",values of|add up
+add up each,high,Adds up an amount in every pile at once.,"for each pile of {1}: {2} for each of it, all added up",each pile|each|add up
+divide each,high,"Two sets of piles must line up, and a pile with nothing to divide by must be held: easy to get quietly wrong.",gap: core has no step that walks two sets of piles side by side,

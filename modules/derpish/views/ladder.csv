@@ -19,6 +19,8 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 1,middle is covered,calendar,2,0,1,,hearth|kite|lantern|mend|orchard
 1,rain measured,games/rain jars,2,0,1,,workshop
 1,came back,healthcare/returns,3,0,0,,hearth
+1,wrong number,more/lantern,3,0,0,,lantern
+1,did you mean,more/mend,3,0,0,,mend
 1,goes to,music/groovy,3,0,0,,kite
 1,sent to room,music/groovy,2,0,1,,kite
 1,amount of row,tables,2,0,1,,

@@ -23,8 +23,8 @@ more,more.jsonl,0,0,
 more/green,more--green.jsonl,0,0,both|calm|circle|dark|gap|scared|song|story|study|turn|voices|vote
 more/hearth,more--hearth.jsonl,0,0,beans|briefing|errand|handoff|meeting|news|onion|reminder|welcome
 more/kite,more--kite.jsonl,0,0,button|calm|chart|colour|dark|look|scared|screen|shape|song|story|study
-more/lantern,more--lantern.jsonl,0,0,again|counterexample|exact|proof|receipt|source
-more/mend,more--mend.jsonl,0,0,carrot|glossary|journey|meaning|mend|mixup|origin|spanish
+more/lantern,more--lantern.jsonl,9,9,again|checksum|counterexample|exact|mismatch|outlier|proof|receipt|recount|rounding|source|tally
+more/mend,more--mend.jsonl,9,9,alias|carrot|glossary|journey|lookalike|meaning|mend|mixup|origin|rename|spanish|spelling|translate|typo
 more/orchard,more--orchard.jsonl,0,0,guess|harvest|hunch|maybe|seed|try
 more/workshop,more--workshop.jsonl,0,0,bench|breaks|part|repair|test|tool
 music,music.jsonl,0,0,channel|channels|drums|dry|master|room|route|routes|send|sends

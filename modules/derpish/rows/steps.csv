@@ -207,3 +207,9 @@ member months,healthcare,1,answer,months covered,rows
 stay money by month,healthcare,1,answer,amount by month by its days,line
 stay money to first month,healthcare,1,answer,amount all in its first month,line
 stay money to last month,healthcare,1,answer,amount all in its last month,line
+wrong number,more/lantern,1,tally,field,"line|""tally"""
+wrong number,more/lantern,2,recount,field,"line|""recount"""
+wrong number,more/lantern,3,answer,is,tally|recount
+did you mean,more/mend,1,spelling,field,"line|""spelling"""
+did you mean,more/mend,2,glossary name,field,"line|""glossary name"""
+did you mean,more/mend,3,answer,is,spelling|glossary name

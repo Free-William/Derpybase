@@ -65,10 +65,13 @@
     var add = SO.SP[t].transpose(rows, 'supplied', RES), made = {}, top = [];
     add.forEach(function (r) { made[r[0]] = 1; });
     add.forEach(function (r) { if (top.indexOf(r[0]) < 0 && !add.some(function (q) { return q[0] === r[0] && q[1] === 'in' && made[q[2]]; })) top.push(r[0]); });
-    if (!add.length) top.push(SO.SP[t].entity(rows[0], RES));   /* a row of blanks still says "the person set this": it overrides what ships */
-    var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add.concat(top.map(function (e) { return [e, 'edited', '1', 'supplied']; })), keep);
-    if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }   /* a person's rows cross the gate before they are kept */
-    M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }).concat(add, top.map(function (e) { return [e, 'edited', '1', 'supplied']; }));
+    if (!add.length) top.push(SO.SP[t].entity(rows[0], RES));   /* preserve an explicit clear for other tables */
+    top.forEach(function (e) {
+      if (!add.some(function (r) { return r[0] === e && r[1] === 'edited'; })) add.push([e, 'edited', '1', 'supplied']);
+    });
+    var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add, keep);
+    if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }
+    M[t] = keep.concat(add);
     M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C); return true;
   }
   function drop(t, k) {

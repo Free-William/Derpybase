@@ -214,7 +214,9 @@ class Spinoff:
     def transpose(self, wide, origin, resolve):
         """A wide table -> tall rows (an intake recipe is a spin-off read backwards)."""
         rows, seen, counts = [], set(), {}
+        parent_facts = set()
         for w0 in wide:
+            start = len(rows)
             w = dict(w0)
             if '{#}' in self.tpl:
                 k = tpl_fill(self.tpl.replace('{#}', ''), w)
@@ -235,15 +237,18 @@ class Spinoff:
                 if v == '':
                     continue
                 to_parent = d['parent'] or not child
-                if to_parent and child and not new_parent:
-                    continue   # a parent's own rows come from its first wide row
                 tgt = ent if to_parent else child
-                if d['ref']:
-                    for x in v.split('|'):
-                        if x:
-                            rows.append([tgt, d['attr'], self._target(d['ref'], w, x, resolve), origin])
-                else:
-                    rows.append([tgt, d['attr'], v, origin])
+                values = (self._target(d['ref'], w, x, resolve) for x in v.split('|') if x) if d['ref'] else [v]
+                for value in values:
+                    if child and to_parent:
+                        # Collapse repeated parent facts, leaving distinct values for the gate.
+                        fact = (ent, d['attr'], value)
+                        if fact in parent_facts:
+                            continue
+                        parent_facts.add(fact)
+                    rows.append([tgt, d['attr'], value, origin])
+            if len(rows) == start and 'edited' in self.only:
+                rows.append([ent, 'edited', '1', origin])
         return rows
 
     def _in(self, w, resolve):

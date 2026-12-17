@@ -1,0 +1,6 @@
+scope,term,means,source
+music/electronic,hits,"The steps of one bar where a sound is played, said as numbers from 0 to 15.",modules/groovy/loft/rows/notes.csv
+music/electronic,kick,"The low drum that keeps the pulse.",modules/groovy/loft/rows/channels.csv
+music/electronic,drop,"Here, the drop is the part of a song where the full beat comes in, not something let fall.",modules/groovy/loft/rows/patterns.csv
+music/electronic,beat,"One count of the bar: four to a bar, every fourth step.",modules/groovy/loft/rows/patterns.csv
+music/electronic,floor,"Here, floor means the steady kick under everything, as in four on the floor.",common use in house music

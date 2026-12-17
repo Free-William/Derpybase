@@ -1,0 +1,4 @@
+collection,piece,where,why
+piano keyboard,the instrument panel's keys,modules/groovy/loft/loft.html#instrument (section.in-keys),"Play and pick notes by key, the way a player thinks of pitch."
+step grid,the pattern editor's steps,modules/groovy/loft/loft.html#arrange,"Sixteen steps to a bar: where four on the floor is seen and drawn."
+mixer,the mixer strips,modules/groovy/loft/loft.html#mixer,"Levels, pan and effects per channel; the kick and the drums sit here."

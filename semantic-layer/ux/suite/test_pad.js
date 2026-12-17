@@ -117,6 +117,12 @@ module.exports = async function (p0, ok, go0, settle0, errs0) {
   const s0 = await p.evaluate(() => SUITE_DASH.state().active); await tap(p, RB); await W(p, 250); const s1 = await p.evaluate(() => SUITE_DASH.state().active);
   const t0 = await p.evaluate(() => SUITE_APP.st.tab); await tap(p, RT); const t1 = await p.evaluate(() => SUITE_APP.st.tab);
   ok(s0 === 1 && s1 === 0 && t0 !== t1, 'PAD-17 RB moves to the next sheet (' + s0 + ' → ' + s1 + '), RT to the next panel tab (' + t0 + ' → ' + t1 + ')');
+  const objects = await p.evaluateHandle(() => SUITE_OBJVIEW.open('dataset:world'));
+  await tap(p, START);
+  ok(await p.evaluate(() => !!document.querySelector('#objdlg[aria-modal=true]') && !document.querySelector('.padtop')),
+    'PAD-18a Start leaves Objects open without a global menu over it (AG-19)');
+  await objects.evaluate(view => view.close());
+  await objects.dispose();
   await tap(p, START); await W(p, 300);
   const top = await p.evaluate(() => [...document.querySelectorAll('.padtop .citem')].map(b => b.textContent));
   const dl = await wedgeLean(p, 'Data'); await axes(p, [0, 0, dl[0], dl[1]]); await W(p, 120); await axes(p, [0, 0, 0, 0]); await W(p, 300);

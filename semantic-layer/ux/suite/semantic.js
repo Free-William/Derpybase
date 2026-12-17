@@ -19,20 +19,55 @@
   var KEY = { calcs: 'id', hierarchies: 'hierarchy', groups: 'id', sets: 'id', bins: 'id', params: 'id', model_filters: 'id', field_meta: 'field', aliases: 'value', relations: 'id' };
   function dsId() { return A() ? A().st.ds : ''; }
   function cust() { return F.custom(); }
-  function semOf(C) { C.sem = C.sem || {}; return C.sem; }
+  /* what a person saved is read back through the same gate: a row that fails it (a hand edit, an older build, a damaged
+     store) is set aside, not drawn, and the page says how many; a broken store never stops the page */
+  function semOf(C) {
+    if (!C.sem || typeof C.sem !== 'object' || Array.isArray(C.sem)) C.sem = {};
+    var M = C.sem; if (M.__checked) return M;
+    var off = 0; if (!Array.isArray(M.gone)) M.gone = []; M.gone = M.gone.filter(function (g) { return typeof g === 'string'; });
+    Object.keys(M).forEach(function (t) { if (!(t in KEY)) return;   /* only the spin-off tables are rows; flips and the rest keep their own shapes */ var a = M[t];
+      if (!Array.isArray(a)) { delete M[t]; off++; return; }
+      if (a.length && Array.isArray(a[0])) { var ok = a.filter(function (r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string'; }), held = window.SUITE_OBJ ? SUITE_OBJ.gate(ok, ok) : [];
+        if (held.length) ok = ok.filter(function (r) { return !SUITE_OBJ.gate([r], ok).length; });
+        off += a.length - ok.length; M[t] = ok; }
+      else if (a.length && a.some(function (r) { return !r || typeof r !== 'object'; })) { M[t] = a.filter(function (r) { return r && typeof r === 'object'; }); off++; } });
+    Object.defineProperty(M, '__checked', { value: true, enumerable: false, configurable: true });
+    if (off && !window.SUITE_SEM_SETASIDE) { window.SUITE_SEM_SETASIDE = off; setTimeout(function () { if (A() && A().toast) A().toast(off + ' saved edit row' + (off > 1 ? 's' : '') + ' did not pass the gate and were set aside'); }, 600); }
+    return M;
+  }
   function keyOf(t, r) { return t === 'aliases' ? r.field + '\u0001' + r.value : r[KEY[t]]; }
+  /* objects-spec: what ships is drawn from the objects (objects.js); what a person makes is kept as object rows too,
+     [entity, attr, value, origin], under the name of the spin-off it was edited through, and drawn the same way.
+     A row from before (a wide row) is taken in through the same spin-off read backwards the first time it is read. */
+  var SO = window.SUITE_OBJ, RES = SO.resolver(SO.X);
+  function tall(M, t) { var a = M[t] || []; if (a.length && !Array.isArray(a[0])) { a = SO.SP[t].transpose(a, 'supplied', RES); M[t] = a; } return a; }
+  function mineOf(M, t) { var rows = tall(M, t); return rows.length ? SO.SP[t].project(SO.Index(rows, SO.X)) : []; }
   function model(t, d) {
-    d = d || dsId(); var M = semOf(cust()), mine = (M[t] || []).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
-    mine.forEach(function (r) { ids[keyOf(t, r)] = 1; });
-    var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[keyOf(t, r)]; });
+    d = d || dsId(); var M = semOf(cust()), mine = mineOf(M, t).filter(function (r) { return t === 'relations' || r.dataset === d; }), gone = M.gone || [], ids = {};
+    mine.forEach(function (r) { ids[r._e] = 1; });
+    var ship = (R[t] || []).filter(function (r) { return (t === 'relations' || r.dataset === d) && !ids[r._e]; });
     return ship.concat(mine).filter(function (r) { return gone.indexOf(t + ':' + keyOf(t, r)) < 0; });
   }
-  function put(t, rows, id) {   /* the person's rows replace every row with the same key */
-    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]);
-    M[t] = (M[t] || []).filter(function (r) { return keyOf(t, r) !== k; }).concat(rows);
-    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C);
+  function put(t, rows, id) {   /* the person's rows replace every row of the objects with the same key */
+    var C = cust(), M = semOf(C), k = id != null ? id : keyOf(t, rows[0]), cur = tall(M, t), off = {}, kids = {};
+    mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
+    cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
+    var add = SO.SP[t].transpose(rows, 'supplied', RES), made = {}, top = [];
+    add.forEach(function (r) { made[r[0]] = 1; });
+    add.forEach(function (r) { if (top.indexOf(r[0]) < 0 && !add.some(function (q) { return q[0] === r[0] && q[1] === 'in' && made[q[2]]; })) top.push(r[0]); });
+    if (!add.length) top.push(SO.SP[t].entity(rows[0], RES));   /* a row of blanks still says "the person set this": it overrides what ships */
+    var keep = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }), bad = SO.gate(add.concat(top.map(function (e) { return [e, 'edited', '1', 'supplied']; })), keep);
+    if (bad.length) { if (A() && A().toast) A().toast('Not kept: ' + bad[0]); window.SUITE_SEM_REFUSED = bad; return false; }   /* a person's rows cross the gate before they are kept */
+    M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; }).concat(add, top.map(function (e) { return [e, 'edited', '1', 'supplied']; }));
+    M.gone = (M.gone || []).filter(function (g) { return g !== t + ':' + k; }); F.save(C); return true;
   }
-  function drop(t, k) { var C = cust(), M = semOf(C); M[t] = (M[t] || []).filter(function (r) { return keyOf(t, r) !== k; }); if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C); }
+  function drop(t, k) {
+    var C = cust(), M = semOf(C), cur = tall(M, t), off = {}, kids = {};
+    mineOf(M, t).forEach(function (r) { if (keyOf(t, r) === k) off[r._e] = 1; });
+    cur.forEach(function (r) { if (r[1] === 'in' && off[r[2]]) kids[r[0]] = 1; });
+    M[t] = cur.filter(function (r) { return !off[r[0]] && !kids[r[0]]; });
+    if ((R[t] || []).some(function (r) { return keyOf(t, r) === k; })) { M.gone = (M.gone || []).concat([t + ':' + k]); } F.save(C);
+  }
   function shipped(t, k) { return (R[t] || []).some(function (r) { return r.dataset === dsId() && keyOf(t, r) === k; }); }
   function meta(f) { return model('field_meta').filter(function (m) { return m.field === f; })[0]; }
   function putMeta(f, patch) { var m = Object.assign({ dataset: dsId(), field: f, type: '', detail_of: '', format: '', agg: '', folder: '', synonyms: '', certified: '', owner: '', about: '' }, meta(f) || {}, patch); put('field_meta', [m]); }
@@ -375,7 +410,7 @@
   function mfOn(m) { var on = (cust().mfon || {})[m.id]; return m.scope === 'source' || (on == null ? m.on === '1' : !!on); }
   function roleRows(role, d) { return (R.security || []).filter(function (r) { return r.role === role && r.dataset === d; }); }
   function signedRole() { return window.SUITE_SECURITY ? SUITE_SECURITY.me().role || '' : ''; }
-  function roles() { var o = []; (R.security || []).forEach(function (r) { if (!o.some(function (x) { return x.role === r.role; })) o.push(r); }); return o; }
+  function roles() { return SO.of('role').map(function (e) { return { role: e.slice(5), label: SO.X.one(e, 'label') }; }); }   /* a role is an object; its row rules sit in it */
   function keep(rows, src, x, why) {
     if (!src) return rows; var c = compile(src, x.d); if (c.err) { x.errs.push(why + ': ' + c.err); return rows; }
     x.rows = rows; return rows.filter(function (r) { return truthy(ev(c.ast, r, x)); });
@@ -421,9 +456,6 @@
       var al = {}; defs.al.forEach(function (a) { (al[a.field] = al[a.field] || {})[a.value] = a.alias; });
       rows.forEach(function (r) { Object.keys(al).forEach(function (f) { var v = al[f][r[f]]; if (v != null && v !== '') r[f] = v; }); });
     }
-    /* hierarchies feed the drill rows the rest of the suite already reads (breakdown, connections) */
-    R.drill = (R.drill || []).filter(function (r) { return !(r.dataset === d && r.sem); });
-    defs.h.forEach(function (hh) { var lv = hh.levels.split('|'); for (var i = 0; i + 1 < lv.length; i++) if (S.fieldOf(d, lv[i]) && S.fieldOf(d, lv[i + 1])) R.drill.push({ dataset: d, hierarchy: hh.label, from_field: lv[i], to_field: lv[i + 1], sem: 1 }); });
     S.D[d] = rows; S.rev = (S.rev || 0) + 1;
     LAST[d] = { sig: sig, rows: rows, raw: raw, X: x };
   }
@@ -477,7 +509,7 @@
   function nodeOf(id) { var L = LAST[dsId()]; return L ? byNode(L.X, id) : null; }
 
   /* ---- hierarchies, and where a field sits on the view ---- */
-  function hiers() { return model('hierarchies').map(function (r) { return { id: r.hierarchy, label: r.label, row: r, levels: r.levels.split('|').filter(function (f) { return S.fieldOf(dsId(), f); }) }; }).filter(function (hh) { return hh.levels.length; }); }
+  function hiers(d) { d = d || dsId(); return model('hierarchies', d).map(function (r) { return { id: r.hierarchy, label: r.label, row: r, levels: r.levels.split('|').filter(function (f) { return S.fieldOf(d, f); }) }; }).filter(function (hh) { return hh.levels.length; }); }
   function hierOf(f) { return hiers().filter(function (hh) { return hh.levels.indexOf(f) >= 0; })[0]; }
   function nextLevel(f) { var hh = hierOf(f); return hh ? hh.levels[hh.levels.indexOf(f) + 1] : null; }
   function upLevel(f) { var hh = hierOf(f); return hh && hh.levels.indexOf(f) > 0 ? hh.levels[hh.levels.indexOf(f) - 1] : null; }
@@ -525,15 +557,10 @@
       .replace('{r}', rel ? title(rel.left) + ' ↔ ' + title(rel.right) : '').replace('{other}', rel ? title(rel.left === dsId() ? rel.right : rel.left) : '');
   }
   function title(d) { return (S.byId('datasets', d) || { title: d }).title; }
-  /* extra candidates for the one list: data elements that are derived objects (data:calc, data:set, data:bin, data:group)
-     and, on a mark, one candidate per set built on the mark's field (sem:setmark) */
-  function cands(hs, on, c, data) {
-    var out = [];
-    data.forEach(function (f) { var t = typeOf(f); if (t && hs.indexOf('data:' + t) >= 0) out.push(Object.assign({}, c, { field: f })); });
-    if (hs.indexOf('sem:setmark') >= 0 && on === 'mark' && c.info && c.info.filt) {
-      var L = LAST[dsId()]; (L ? L.X.nodes : []).forEach(function (n) { if (n.type === 'set' && n.row.field === c.info.filt[0] && !n.row.combine && n.members) out.push(Object.assign({}, c, { set: n.id })); });
-    }
-    return out;
+  /* on a mark, the sets built on the mark's field: each is an object the mark sits in or out of (kind:setmark) */
+  function setsOn(on, c) {
+    if (on !== 'mark' || !c.info || !c.info.filt) return [];
+    var L = LAST[dsId()]; return (L ? L.X.nodes : []).filter(function (n) { return n.type === 'set' && n.row.field === c.info.filt[0] && !n.row.combine && n.members; }).map(function (n) { return n.id; });
   }
 
   /* ---- small form pieces for the cards (the cards themselves come from actions.js) ---- */
@@ -666,23 +693,26 @@
   }
   function refsTo(f) { var re = new RegExp('\\[(' + reEsc(f) + '|' + reEsc(fld(f).label) + ')\\]', 'i'); return re; }
   function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  /* what names a field, in any model object: a relationship column (its spin-off reads it as a field) or a formula
+     (its term says names_fields). One walk for every kind, so "what uses it?" and "replace it everywhere" cover them all */
+  var NAMERS = ['bins', 'groups', 'calcs', 'sets', 'model_filters', 'security', 'hierarchies', 'params', 'field_meta'];
+  function namerCols(t) { return SO.SP[t].cols.map(function (c) { return Object.assign({ how: c.ref ? (c.ref.indexOf('*:') === 0 ? 'refs' : '') : SO.X.one('term:' + c.attr, 'names_fields') }, c); }).filter(function (c) { return c.how; }); }
+  var SPLIT = { refs: /\|/, list: /[&|-]/ };
+  function byObject(t) { var by = {}, o = []; model(t).forEach(function (r) { if (!by[r._e]) { by[r._e] = []; o.push(r._e); } by[r._e].push(r); }); return o.map(function (e) { return by[e]; }); }
   function usesOf(f) {
-    var out = [], re = refsTo(f), L = LAST[dsId()];
-    (L ? L.X.nodes : []).forEach(function (n) { if (n.deps.indexOf(f) >= 0) out.push([n.type === 'calc' ? 'Calculation' : n.type === 'set' ? 'Set' : n.type === 'bin' ? 'Bins' : 'Group', n.label, n.id]); });
-    model('model_filters').forEach(function (m) { if (re.test(m.expr)) out.push(['Filter in the model', m.label]); });
-    (R.security || []).forEach(function (s) { if (s.dataset === dsId() && (re.test(s.rule) || (s.hide || '').split('|').indexOf(f) >= 0)) out.push(['Security role', s.label || s.role]); });
-    hiers().forEach(function (hh) { if (hh.levels.indexOf(f) >= 0) out.push(['Hierarchy', hh.label]); });
+    var out = [], re = refsTo(f);
+    NAMERS.forEach(function (t) { var cs = namerCols(t); byObject(t).forEach(function (rs) {
+      if (rs.some(function (r) { return cs.some(function (c) { return SPLIT[c.how] ? String(r[c.col] || '').split(SPLIT[c.how]).indexOf(f) >= 0 : re.test(r[c.col] || ''); }); })) out.push([SO.X.one(SO.kindOf(rs[0]._e), 'label'), rs[0].label || rs[0].role || rs[0].field, rs[0].id]);
+    }); });
     if (slotOf(f)) out.push(['This view', 'on the ' + slotOf(f) + ' shelf']);
     return out;
   }
   function replaceRefs(from, to) {
     var re = new RegExp('\\[(' + reEsc(from) + '|' + reEsc(fld(from).label) + ')\\]', 'gi'), n = 0, tl = '[' + fld(to).label + ']', d = dsId();
-    model('calcs').forEach(function (r) { var e = r.expr.replace(re, tl); if (e !== r.expr) { put('calcs', [Object.assign({}, r, { expr: e })]); n++; } });
-    model('model_filters').forEach(function (r) { var e = r.expr.replace(re, tl); if (e !== r.expr) { put('model_filters', [Object.assign({}, r, { expr: e })]); n++; } });
-    model('sets').forEach(function (r) { var o = Object.assign({}, r, { field: r.field === from ? to : r.field, by: r.by === from ? to : r.by, condition: (r.condition || '').replace(re, tl) }); if (JSON.stringify(o) !== JSON.stringify(r)) { put('sets', [o]); n++; } });
-    model('bins').forEach(function (r) { if (r.field === from) { put('bins', [Object.assign({}, r, { field: to })]); n++; } });
-    var gs = {}; model('groups').forEach(function (r) { (gs[r.id] = gs[r.id] || []).push(r); }); Object.keys(gs).forEach(function (id) { if (gs[id][0].field === from) { put('groups', gs[id].map(function (r) { return Object.assign({}, r, { field: to }); }), id); n++; } });
-    model('hierarchies').forEach(function (r) { var lv = r.levels.split('|'); if (lv.indexOf(from) >= 0 && lv.indexOf(to) < 0) { put('hierarchies', [Object.assign({}, r, { levels: lv.map(function (x) { return x === from ? to : x; }).join('|') })]); n++; } });
+    NAMERS.filter(function (t) { return t !== 'security'; }).forEach(function (t) { var cs = namerCols(t); byObject(t).forEach(function (rs) {
+      var o = rs.map(function (r) { var x = Object.assign({}, r); cs.forEach(function (c) { if (r[c.col] == null || r[c.col] === '') return; x[c.col] = c.how === 'refs' ? r[c.col].split('|').map(function (v) { return v === from ? to : v; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('|') : c.how === 'list' ? r[c.col].replace(/[^&|-]+/g, function (v) { return v === from ? to : v; }) : r[c.col].replace(re, tl); }); return x; });
+      if (JSON.stringify(o) !== JSON.stringify(rs)) { put(t, o, keyOf(t, rs[0])); n++; }
+    }); });
     var st = A().st, e = Object.assign({}, enc()), moved = 0; Object.keys(e).forEach(function (k) { var v = String(e[k]).split(',').map(function (x) { if (x === from) { moved++; return to; } return x; }).join(','); e[k] = v; }); st.enc = e;
     st.filters = st.filters.map(function (x) { return x[0] === from ? [to, x[1]] : (x[0] === 'in' || x[0] === '!') && x[1] === from ? [x[0], to, x[2]] : x; });
     var C = cust(); Object.keys(C.keys || {}).forEach(function (k) { if (C.keys[k] === from) C.keys[k] = to; }); F.save(C);
@@ -918,11 +948,10 @@
     Object.keys(fo).sort().forEach(function (g) { out.push(['▹ ' + g, fo[g]]); fo[g].forEach(function (f) { used[f.field] = 1; }); });
     return out;
   }
-  var SEMGLYPH = { calc: ['ƒ', 'calculated'], set: ['◐', 'set'], bin: ['▐', 'bins'], group: ['⊞', 'group'] };
   function badge(chip, f) {
     var w = document.createElement('span'); w.className = 'sbadges';
     function b(cls, t, tip) { var e = document.createElement('span'); e.className = 'sbadge ' + cls; e.textContent = t; e.title = tip; w.appendChild(e); }
-    if (f.sem) b('sem s-' + f.sem, SEMGLYPH[f.sem][0], SEMGLYPH[f.sem][1] + ': ' + (f.expr ? shown(f.expr) : f.source_field) + (f.lv ? ' (' + (f.lv === 'agg' ? 'aggregate' : 'row level') + ')' : ''));
+    if (f.sem) b('sem s-' + f.sem, SO.X.one('kind:' + f.sem, 'glyph'), SO.X.one('kind:' + f.sem, 'label') + ': ' + (f.expr ? shown(f.expr) : f.source_field) + (f.lv ? ' (' + (f.lv === 'agg' ? 'aggregate' : 'row level') + ')' : ''));
     if (f.otype === 'detail') b('otype', 'detail', 'A detail of ' + lbl(f.detail_of) + ': one value for each ' + lbl(f.detail_of).toLowerCase());
     if (f.certified === '1') b('cert', '✓', 'Certified' + (f.owner ? ' by ' + f.owner : ''));
     if (X && X.hide && X.hide.indexOf(f.field) >= 0) b('lock', 'restricted', 'Your role may not see these values');
@@ -1005,7 +1034,7 @@
   function plainRows(rel) { var k = cardinality(rel), n = 0; k.both.forEach(function (kk) { n += k.cl[kk] * k.cr[kk]; }); return n; }
   /* ---- the Source tab: the source this table belongs to, its tables and their relationships, drawn and clickable ---- */
   function source(sp, d) {
-    var src = (R.sources || []).filter(function (s) { return s.tables.split('|').indexOf(d) >= 0; })[0], rels = model('relations'), w = h('section', 'smodel', null, sp);
+    var src = srcOf(d), rels = model('relations'), w = h('section', 'smodel', null, sp);
     h('h4', null, src ? 'The model: ' + src.title : 'The model', w);
     if (!src) { h('p', 'hint', 'This table is a source of its own: no relationships to other tables.', w); return; }
     h('p', 'hint', src.about + '. Lines are relationships; right-click one for how it matches and whether a plain join would count rows twice.', w);
@@ -1028,7 +1057,7 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, cands: cands, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
-    calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
+  window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+    calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

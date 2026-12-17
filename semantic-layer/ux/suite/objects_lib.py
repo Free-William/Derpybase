@@ -335,7 +335,7 @@ def gate(O, allow_dangling=('field:',)):
     many_terms = {t for t in terms if O.one('term:' + t, 'many') == '1'}
     seen_ea = {}
     for e, a, v, o in O.rows:   # a word (term) holds one value on an object unless its term says many: two labels would be read as whichever came first
-        if (a in terms and a not in O.rels and a not in many_terms) or (e.startswith('term:') and a in ('meaning', 'type', 'allowed', 'unit', 'blank_meaning')):
+        if (a in terms and a not in O.rels and a not in many_terms) or (e.startswith('term:') and a in SEED):
             k = (e, a)
             if k in seen_ea and seen_ea[k] != v:
                 bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
@@ -387,12 +387,18 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
     for e in O.order:
         if not e.startswith('term:'):
             continue
-        for a, v in (('meaning', O.one(e, 'meaning')), ('type', O.one(e, 'type') or 'text'), ('allowed', O.one(e, 'allowed')),
-                     ('blank_meaning', O.one(e, 'blank_meaning'))):
-            if v:
+        has_type = False
+        for _, a, v, o in O.by[e]:
+            if a in SEED and a not in O.rels:
+                if a == 'type':
+                    has_type = True
                 n += 1
                 terms.append({'source_row': 't%d' % n, 'entity': e, 'attr': a, 'value': v, 'source': 'suite objects.csv dictionary',
-                              'origin': O.one(e, 'meaning') and next((r[3] for r in O.by[e] if r[1] == a), '') or 'inferred'})
+                              'origin': o or 'supplied'})
+        if not has_type:
+            n += 1
+            terms.append({'source_row': 't%d' % n, 'entity': e, 'attr': 'type', 'value': 'text', 'source': 'suite objects.csv dictionary',
+                          'origin': 'inferred'})
     for a in O.rels:   # a relationship kind has its own dictionary entry (C5); the kernel holds it as a term too
         if 'term:' + a not in O.by:
             n += 1
@@ -407,7 +413,7 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
                                                         'auto_approve': ('inferred', 'supplied', 'inherited', 'observed')})
     seq = {}
     for i, (e, a, v, o) in enumerate(O.rows):
-        if e.startswith('term:'):
+        if e.startswith('term:') and a in SEED and a not in O.rels:
             continue
         src = 'r%d' % i
         if a in O.rels:
@@ -438,10 +444,7 @@ def readback(conn, O):
         edges.setdefault((frm, kd), []).append((s, to, o, ap))
     out, used = [], {}
     for e, a, v, o in O.rows:
-        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed', 'blank_meaning'):
-            out.append([e, a, v, o or 'supplied', 'approved'])
-            continue
-        if a in O.rels and not e.startswith('term:'):
+        if a in O.rels:
             i = used[(e, a)] = used.get((e, a), 0) + 1
             got = sorted(edges.get((e, a), []))
             s, to, oo, ap = got[i - 1] if i - 1 < len(got) else (0, None, None, None)
@@ -485,6 +488,35 @@ def selftest():
         hit = any(want in g for g in got)
         print(('PASS' if hit else 'FAIL') + ' refuses %s (%s)' % (name, got[0] if got else 'nothing refused'))
         fails += not hit
+    # AG-08 / CD154-1: every term: row crosses the kernel gate and reads back from SQLite (never fabricated as approved)
+    t_owner = Objects(base + [['term:label', 'owner', 'Example', 'inferred']])
+    c1, _ = kernel_admit(t_owner)
+    cur_owner = list(c1.execute("SELECT value, origin, approval FROM current WHERE entity='term:label' AND attr='owner'"))
+    rb_owner = readback(c1, t_owner)[-1]
+    ok1 = cur_owner == [('Example', 'inferred', 'approved')] and rb_owner == ['term:label', 'owner', 'Example', 'inferred', 'approved']
+    print(('PASS' if ok1 else 'FAIL') + ' kernel persists term:owner in current and reads it back honestly (%r)' % (rb_owner,))
+    fails += not ok1
+    t_bad_int = Objects(base + [['term:num', 'meaning', 'a count', ''], ['term:num', 'type', 'integer', ''],
+                                ['term:label', 'num', 'not-an-integer', '']])
+    try:
+        kernel_admit(t_bad_int)
+        ok2, detail2 = False, 'admitted bad integer'
+    except Exception as ex:
+        ok2, detail2 = 'integer' in str(ex), str(ex)
+    print(('PASS' if ok2 else 'FAIL') + ' kernel refuses wrong-typed non-seed attr on term: (%s)' % detail2)
+    fails += not ok2
+    t_ext = Objects(base + [['term:note', 'meaning', 'a note', ''], ['term:note', 'type', 'text', ''],
+                            ['term:label', 'note', 'draft note', 'inferred'], ['term:label', 'in', 'thing:a', 'inferred']])
+    c3, _ = kernel_admit(t_ext)
+    rb_ext = readback(c3, t_ext)[-2:]
+    cur_note = list(c3.execute("SELECT value, origin, approval FROM current WHERE entity='term:label' AND attr='note'"))
+    rel_in = list(c3.execute("SELECT from_entity, kind, to_entity, origin, approval FROM relationships WHERE from_entity='term:label'"))
+    ok3 = (cur_note == [('draft note', 'inferred', 'proposed')]
+           and rel_in == [('term:label', 'in', 'thing:a', 'inferred', 'proposed')]
+           and rb_ext == [['term:label', 'note', 'draft note', 'inferred', 'proposed'],
+                          ['term:label', 'in', 'thing:a', 'inferred', 'proposed']])
+    print(('PASS' if ok3 else 'FAIL') + ' kernel keeps inferred non-seed term attr and term rel proposed in SQLite (%r)' % (rb_ext,))
+    fails += not ok3
     return fails
 
 

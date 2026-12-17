@@ -29,8 +29,9 @@
     var said = key(text), set = {}; said.forEach(function (w) { set[w] = 1; }); if (!said.length) return null;
     var top = null;
     things().forEach(function (t) { var k = key(t.label); if (!k.length) return; var hit = k.filter(function (w) { return set[w]; }).length; if (!hit) return;
-      var score = hit / k.length + hit * 0.01 + (t.kind === 'field' || t.kind === 'view' ? 0.005 : 0); if (!top || score > top.score) top = { t: t, score: score }; });
-    return top && top.score >= 0.5 ? top.t : null;
+      var score = hit / k.length + hit * 0.01 + (t.kind === 'field' || t.kind === 'view' ? 0.005 : 0); if (!top || score > top.score) top = { t: t, score: score, hit: hit, of: k.length }; });
+    /* half of a label's words is enough only when that half is two words or more: "every" alone does not run "Every key" (AG2-11) */
+    return top && top.score >= 0.5 && (top.hit * 2 > top.of || top.hit >= 2) ? top.t : null;
   }
   var SAY = { menu: 'Done: ', view: 'Showing ', dataset: 'Opened ', field: 'Put on the view: ' };
   function hear(text) {

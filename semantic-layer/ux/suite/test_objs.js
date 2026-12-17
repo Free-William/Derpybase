@@ -44,7 +44,7 @@ module.exports = async function (p, ok, go, settle, errs) {
 
   // OBJS-03: the gate is a check that can fail: each known-bad input is refused (spec 13.3)
   let st = ''; try { st = execFileSync('python3', [path.join(__dirname, 'objects_lib.py'), '--selftest'], { encoding: 'utf8' }); } catch (e) { st = 'FAILED ' + (e.stdout || '') + e.message; }
-  ok(/^PASS the clean base/m.test(st) && (st.match(/^PASS refuses/mg) || []).length === 8 && !/FAIL/.test(st), 'OBJS-03 the objects gate refuses all 8 known-bad inputs (no term, undeclared kind, dangling relationship, isa cycle, two containers, containment loop, an origin outside the spec, two values for a one-value word) and passes the clean base');
+  ok(/^PASS the clean base/m.test(st) && (st.match(/^PASS refuses/mg) || []).length === 12 && !/FAIL/.test(st), 'OBJS-03 the objects gate refuses all 12 known-bad inputs (no term, undeclared kind, dangling relationship, isa cycle, two containers, containment loop, an origin outside the spec, two values for a one-value word, an empty name, a repeated fact, two types on one word, a wrong-kind target) and passes the clean base');
 
   // OBJS-04: the per-feature files are gone; rows/ keeps objects.csv, vocabularies kept wide on purpose and the data thread's exports
   const gone = ['calcs', 'hierarchies', 'groups', 'sets', 'bins', 'params', 'aliases', 'field_meta', 'model_filters', 'sources', 'relations', 'contexts', 'security', 'users', 'behaviors', 'holders', 'selection', 'direct', 'needs', 'likely', 'quickbar', 'keys', 'quickfilters', 'tablecalcs', 'datasets', 'fields', 'viz'];
@@ -240,6 +240,42 @@ module.exports = async function (p, ok, go, settle, errs) {
     const aside = await p.evaluate(() => { localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { calcs: [['calc:world/evil', 'reads', 'field:world/nope', 'supplied']] } })); window.SUITE_SEM_SETASIDE = 0; SUITE_SEM.model('calcs'); return window.SUITE_SEM_SETASIDE; });
     errs.length = before; await p.evaluate(() => localStorage.clear());
     ok(!bad.length && aside === 1, 'OBJS4-02 a damaged browser store never stops the page, and a saved row that fails the gate is set aside (' + aside + ')' + (bad.length ? ': ' + bad.join(' | ') : '')); }
+
+  // OBJS6-01..05 (12-17 break-it round on 8251b8a: Antigravity AG2-01..06/11, Codex DERPY's two gate gaps, Codex BEAST B157-01)
+  { await go('?ds=world&viz=bar'); await p.evaluate(() => localStorage.clear());
+    const g = await p.evaluate(() => { const G = (rows, have) => { try { return SUITE_OBJ.gate(rows, have); } catch (e) { return 'THREW ' + e.message; } };
+      return {
+        loop: G([['calc:x', 'in', 'calc:x']]), loop2: G([['calc:world/a', 'in', 'calc:world/b', 'supplied'], ['calc:world/b', 'in', 'calc:world/a', 'supplied']]),
+        two: G([['calc:x', 'in', 'dataset:world'], ['calc:x', 'in', 'dataset:tree']]), empty: G([['calc:x', 'in', '']]), noname: G([['calc:', 'label', 'Empty', 'supplied']]),
+        isa: G([['kind:calc', 'isa', 'dataset:world', 'supplied']]), origin: G([['calc:world/x', 'label', 'X', 'banana']]), haveConflict: G([['calc:world/x', 'label', 'Second', 'supplied']], [['calc:world/x', 'label', 'First', 'supplied']]),
+        obj: G([['calc:world/x', 'label', { nested: 1 }, 'supplied']]), nul: G([null]), num: G([[123, 'label', 'Num', 'supplied']]),
+        clean: G([['calc:world/x', 'in', 'dataset:world', 'supplied'], ['calc:world/x', 'label', 'X', 'supplied'], ['calc:world/x', 'expr', '1', 'supplied']]),
+        override: G([['dataset:world', 'label', 'My world', 'supplied']]) }; });
+    const refused = ['loop', 'loop2', 'two', 'empty', 'noname', 'isa', 'origin', 'haveConflict', 'obj', 'nul', 'num'].filter(k => Array.isArray(g[k]) && g[k].length);
+    ok(refused.length === 11 && Array.isArray(g.clean) && !g.clean.length && !g.override.length,
+      'OBJS6-01 the browser gate refuses a containment loop (self and two-way), two containers, an empty target, an empty name, an isa to a non-kind, an origin outside the spec, a second label against kept rows, a non-text value and malformed rows, in words, never throwing; a clean calc and an override of a shipped label pass ' + JSON.stringify(g).slice(0, 600));
+    const rb = await p.evaluate(() => { const out = {}, run = (k, sem) => { localStorage.setItem('suite.custom.world', JSON.stringify({ sem })); window.SUITE_SEM_SETASIDE = 0; const m = SUITE_SEM.model('calcs', 'world'); out[k] = { aside: window.SUITE_SEM_SETASIDE, ids: m.filter(c => !SUITE.R.calcs.some(s => s._e === c._e)).map(c => c.id), kept: (JSON.parse(localStorage.getItem('suite.custom.world')).sem.calcs || []).length }; };
+      run('twoLabels', { calcs: [['calc:world/c1', 'in', 'dataset:world', 'supplied'], ['calc:world/c1', 'label', 'Label One', 'supplied'], ['calc:world/c1', 'label', 'Label Two', 'supplied'], ['calc:world/c1', 'expr', '1', 'supplied'], ['calc:world/ok', 'in', 'dataset:world', 'supplied'], ['calc:world/ok', 'label', 'OK', 'supplied'], ['calc:world/ok', 'expr', '2', 'supplied']] });
+      run('poisoned', { calcs: [['spaceship:1', 'label', 'Alien', 'supplied'], ['calc:world/ghost1', 'in', 'spaceship:1', 'supplied'], ['calc:world/ghost1', 'label', 'Ghost', 'supplied'], ['calc:world/ghost1', 'expr', '1', 'supplied']] });
+      run('leadingNull', { calcs: [null, ['spaceship:1', 'flavour', 'spicy', 'supplied'], ['calc:world/evil1', 'in', 'dataset:world', 'supplied'], ['calc:world/evil1', 'reads', 'field:world/does_not_exist', 'supplied'], ['calc:world/evil1', 'label', 'Evil', 'supplied'], ['calc:world/evil1', 'expr', '1', 'supplied']] });
+      run('objValue', { calcs: [['calc:world/objval', 'in', 'dataset:world', 'supplied'], ['calc:world/objval', 'label', { nested: 1 }, 'supplied'], ['calc:world/objval', 'expr', { bad: 2 }, 'supplied']] });
+      localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { hierarchies: [{ dataset: 'world', hierarchy: 'hx_evil', label: 'Evil Hier', levels: 'region|no_such_field_xyz' }] } })); window.SUITE_SEM_SETASIDE = 0;
+      out.wide = { aside: window.SUITE_SEM_SETASIDE, has: SUITE_SEM.model('hierarchies', 'world').some(h => h.hierarchy === 'hx_evil') }; out.wide.aside = window.SUITE_SEM_SETASIDE;
+      localStorage.clear(); return out; });
+    ok(rb.twoLabels.ids.join() === 'ok' && rb.twoLabels.aside === 4 && !rb.poisoned.ids.length && rb.poisoned.aside === 4 && !rb.leadingNull.ids.length && !rb.objValue.ids.length && !rb.wide.has && rb.wide.aside > 0,
+      'OBJS6-02 saved rows are read back by whole objects: two labels set the object aside (the good one stays), a calc inside a set-aside object goes too, a leading null, a non-text value and an older wide row naming no field are all gated ' + JSON.stringify(rb));
+    const n0 = errs.length;
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem('suite.ctx', 'null'); }); await go('?ds=gb-students&viz=bar');
+    const ctxErrs = errs.slice(n0); errs.length = n0;
+    const qs = await p.evaluate(() => { const out = []; for (const v of ['{}', '"str"', '[null]']) { localStorage.setItem('suite.saved', v); try { SUITE_ACTIONS.DO.qsave(); const a = JSON.parse(localStorage.getItem('suite.saved')); out.push(Array.isArray(a) && a.length === 1 ? 'ok' : 'kept ' + JSON.stringify(a)); } catch (e) { out.push('threw ' + e.message); } } localStorage.clear(); return out; });
+    ok(!ctxErrs.length && qs.every(x => x === 'ok'), 'OBJS6-03 a damaged context store (null) boots a multi-table source cleanly, and quick-save over a damaged saved list keeps the view (' + qs.join(', ') + ')' + (ctxErrs.length ? ': ' + ctxErrs[0] : ''));
+    await go('?ds=world&viz=bar');
+    const ov = await p.evaluate(() => { localStorage.setItem('suite.custom.world', JSON.stringify({ sem: { calcs: [['spaceship:evil', 'flavour', 'spicy', 'supplied'], ['calc:world/evil_ov', 'reads', 'field:world/nope', 'supplied'], ['calc:world/good_one', 'in', 'dataset:world', 'supplied'], ['calc:world/good_one', 'label', 'Good One', 'supplied'], ['calc:world/good_one', 'expr', '1', 'supplied'], null], groups: [['group:world/g_after', 'in', 'dataset:world', 'supplied'], ['group:world/g_after', 'label', 'Group After', 'supplied']] } }));
+      const C = SUITE_FIELDS.custom(); delete C.sem; const I = SUITE_OBJVIEW.index(); const r = { evil: !!I.by['spaceship:evil'] || !!I.by['calc:world/evil_ov'], good: !!I.by['calc:world/good_one'], after: !!I.by['group:world/g_after'] }; localStorage.clear(); return r; });
+    ok(!ov.evil && ov.good && ov.after, 'OBJS6-04 the Objects view reads a person\'s rows through the same gate: set-aside rows never show, and one bad row does not hide the next table ' + JSON.stringify(ov));
+    const vx = await p.evaluate(() => { const b = SUITE_VOICE.best('every'), k = SUITE_VOICE.best('every key'); return { one: b && b.label, two: k && k.label }; });
+    ok(!vx.one && /every key/i.test(vx.two || ''), 'OBJS6-05 voice: one word that is half of a two-word menu item runs nothing; both words still run it ' + JSON.stringify(vx));
+    await p.evaluate(() => localStorage.clear()); }
 
   // OBJS5-01..04 (objects-lazy): rows.js is slim; dataset rows and holds lazy-load from observed data_chunk / holds_chunk rows
   { const rowsBytes = fs.statSync(path.join(__dirname, 'rows.js')).size;

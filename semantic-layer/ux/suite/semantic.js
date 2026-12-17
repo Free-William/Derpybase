@@ -27,10 +27,20 @@
     var off = 0; if (!Array.isArray(M.gone)) M.gone = []; M.gone = M.gone.filter(function (g) { return typeof g === 'string'; });
     Object.keys(M).forEach(function (t) { if (!(t in KEY)) return;   /* only the spin-off tables are rows; flips and the rest keep their own shapes */ var a = M[t];
       if (!Array.isArray(a)) { delete M[t]; off++; return; }
-      if (a.length && Array.isArray(a[0])) { var ok = a.filter(function (r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string'; }), held = window.SUITE_OBJ ? SUITE_OBJ.gate(ok, ok) : [];
-        if (held.length) ok = ok.filter(function (r) { return !SUITE_OBJ.gate([r], ok).length; });
-        off += a.length - ok.length; M[t] = ok; }
-      else if (a.length && a.some(function (r) { return !r || typeof r !== 'object'; })) { M[t] = a.filter(function (r) { return r && typeof r === 'object'; }); off++; } });
+      if (a.length && !a.some(Array.isArray)) {   /* a wide row from before is read backwards through its spin-off, then gated like the rest (AG2-03c) */
+        var wide = a.filter(function (r) { return r && typeof r === 'object'; }); off += a.length - wide.length;
+        try { a = wide.length ? SO.SP[t].transpose(wide, 'supplied', RES) : []; } catch (err) { off += wide.length; a = []; } }
+      var broken = {}, ok = a.filter(function (r) { var fine = Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string'; if (!fine && Array.isArray(r) && typeof r[0] === 'string') broken[r[0]] = 1; return fine; });
+      ok = ok.filter(function (r) { return !broken[r[0]]; });   /* an object with a damaged row goes aside whole, not as a stub (AG2-03d) */
+      off += a.length - ok.length; M[t] = ok = ok.concat([]);
+      if (!window.SUITE_OBJ || !SUITE_OBJ.gate(ok, ok).length) return;
+      /* set aside whole objects, never single rows: two labels on one object go together (Codex DERPY, Antigravity AG2-02),
+         and an object that pointed at one set aside goes next (AG2-03a), until what stays passes */
+      var ents = [], drop = {}, changed = true; ok.forEach(function (r) { if (ents.indexOf(r[0]) < 0) ents.push(r[0]); });
+      while (changed) { changed = false; var keep = ok.filter(function (r) { return !drop[r[0]]; });
+        ents.forEach(function (e) { if (drop[e]) return; var its = keep.filter(function (r) { return r[0] === e; }), rest = keep.filter(function (r) { return r[0] !== e && !drop[r[0]]; });
+          if (SUITE_OBJ.gate(its, rest).length) { drop[e] = 1; changed = true; } }); }
+      M[t] = ok.filter(function (r) { return !drop[r[0]]; }); off += ok.length - M[t].length; });
     Object.defineProperty(M, '__checked', { value: true, enumerable: false, configurable: true });
     if (off && !window.SUITE_SEM_SETASIDE) { window.SUITE_SEM_SETASIDE = off; setTimeout(function () { if (A() && A().toast) A().toast(off + ' saved edit row' + (off > 1 ? 's' : '') + ' did not pass the gate and were set aside'); }, 600); }
     return M;
@@ -193,7 +203,7 @@
   }
   function freeRel(a, b) { var base = (a + '_' + b).replace(/[^a-z0-9]+/gi, '_'), id = base, n = 2; while (model('relations').some(function (r) { return r.id === id; })) id = base + '_' + n++; return id; }
   function contexts(src) { return src ? (R.contexts || []).filter(function (c) { return c.source === src.id; }) : []; }
-  function ctxStore() { try { return JSON.parse(localStorage.getItem('suite.ctx') || '{}'); } catch (e) { return {}; } }
+  function ctxStore() { try { var o = JSON.parse(localStorage.getItem('suite.ctx') || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }   /* a damaged store reads as nothing kept (AG2-04) */
   function ctxOn(src) { var id = src && ctxStore()[src.id]; return id ? contexts(src).filter(function (c) { return c.id === id; })[0] || null : null; }
   function setCtx(src, id) { var o = ctxStore(); if (A() && A().semEdit) A().semEdit();   /* R7-02 */ if (id) o[src.id] = id; else delete o[src.id]; try { localStorage.setItem('suite.ctx', JSON.stringify(o)); } catch (e) { } }
   function activeRels(d) {
@@ -1109,7 +1119,7 @@
   }
 
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

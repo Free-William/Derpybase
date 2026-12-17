@@ -17,10 +17,10 @@
   function live() {
     var rows = [], st = A() && A().st;
     if (st) rows = rows.concat(O.ofState(st).map(function (r) { return [r[0], r[1], r[2], 'sp']; }));
-    try {
-      var C = JSON.parse(localStorage.getItem('suite.custom.' + (st ? st.ds : '')) || '{}'), M = C.sem || {};
-      Object.keys(M).forEach(function (t) { if (Array.isArray(M[t]) && M[t].length && Array.isArray(M[t][0])) M[t].forEach(function (r) { rows.push([r[0], r[1], r[2], 'sp']); }); });
-    } catch (e) { }
+    /* the person's rows as the gate left them (semantic.js reads them back through SUITE_OBJ.gate and sets aside what fails):
+       the Objects view never shows a row the suite itself would not draw (Antigravity AG2-06) */
+    var M = {}; try { M = window.SUITE_SEM && SUITE_SEM.saved ? SUITE_SEM.saved() : {}; } catch (e) { M = {}; }
+    Object.keys(M).forEach(function (t) { if (Array.isArray(M[t])) M[t].forEach(function (r) { if (Array.isArray(r) && typeof r[0] === 'string') rows.push([r[0], r[1], r[2], 'sp']); }); });
     return rows;
   }
   /* a page can hand over its own live rows (Groovy's studio gives the song as it stands, edits included) */

@@ -45,7 +45,7 @@
       var vals = rows.map(function (r) { return r[f.field]; });
       if (f.kind === 'measure' || f.kind === 'geo') {
         var ns = vals.filter(function (v) { return typeof v === 'number'; }).sort(function (a, b) { return a - b; });
-        var med = ns[Math.floor(ns.length / 2)], lg = ns[0] > 0 && ns[ns.length - 1] / (med || 1) > 20, tf = lg ? Math.log : function (v) { return v; };   /* long-tailed and positive: bin on a log scale so the shape shows */
+        var med = ns.length % 2 ? ns[ns.length >> 1] : (ns[ns.length / 2 - 1] + ns[ns.length / 2]) / 2, lg = ns[0] > 0 && ns[ns.length - 1] / (med || 1) > 20, tf = lg ? Math.log : function (v) { return v; };   /* long-tailed and positive: bin on a log scale so the shape shows */
         var lo = tf(ns[Math.floor(ns.length * .01)] || 0), hi = tf(ns[Math.ceil(ns.length * .99) - 1] || 1), bins = new Array(16).fill(0);
         ns.forEach(function (v) { var i = Math.floor(16 * (tf(v) - lo) / ((hi - lo) || 1)); bins[Math.max(0, Math.min(15, i))]++; });
         d = { kind: 'hist', bins: bins, tip: 'Spread' + (lg ? ' (log scale)' : '') + ': ' + S.fmt(ns[0]) + ' to ' + S.fmt(ns[ns.length - 1]) + ', middle ' + S.fmt(med) };

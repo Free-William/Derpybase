@@ -54,16 +54,15 @@ html,body{margin:0;background:#f6f5f2}
 @media (prefers-reduced-motion:reduce){.oconnb{transition:none}}
 .omore{margin-top:6px;align-self:center}
 
-/* the voice kit (../voice) in the suite: the talk orb sits at the canvas's bottom left, small and folded, so the panel on the
-   right stays clear (the view is always visible; a controller's LB or the orb opens it) */
-.vx.vx-nova{right:auto;left:14px;bottom:70px;transform:scale(.62);transform-origin:left bottom}
-.vx.vx-nova.vx-hot,.vx.vx-nova:focus-within{transform:none}
+/* the voice kit (../voice) in the suite: the talk orb sits small and folded at the canvas's top right, under the menu and
+   beside the title, clear of the axes, the marks' labels and the panel's own controls (the view is always visible; a
+   controller's LB or the orb opens it) */
+.vx.vx-nova{right:calc(var(--panel) + 10px);top:44px;bottom:auto;transform:scale(.4);transform-origin:right top;opacity:.8}
+.vx.vx-nova:hover,.vx.vx-nova.vx-hot,.vx.vx-nova.vx-open,.vx.vx-nova:focus-within{transform:none;opacity:1}
 .vx.vx-nova:not(.vx-open):not(.vx-hot) :is(.vx-hints,.vx-drawer,.vx-who,.vx-tab){display:none}
-.vx.vx-nova.vx-open{transform:none}
-@media (prefers-reduced-motion:no-preference){.vx.vx-nova{transition:transform .18s cubic-bezier(.2,.9,.3,1.2)}}
-.vx.vx-nova :is(.vx-who,.vx-hints){right:auto;left:100px}
-.vx.vx-nova :is(.vx-drawer,.vx-panel){right:auto;left:0}
+@media (prefers-reduced-motion:no-preference){.vx.vx-nova{transition:transform .18s cubic-bezier(.2,.9,.3,1.2),opacity .18s}}
 .vx .vx-ring{pointer-events:none}
+.vx.vx-nova :is(.vx-drawer,.vx-panel){bottom:auto;top:150px}
 
 </style>
 </head>
@@ -119,18 +118,44 @@ html,body{margin:0;background:#f6f5f2}
   /* the gate a person's own rows cross before they are kept (the same rules as objects_lib.gate, C3 and C5): every object's
      kind is declared, every attribute is a term or a relationship, and a relationship points at an object that exists
      (shipped, already the person's, or made in the same edit). Returns the reasons, none when the rows may be kept. */
+  /* Since the 12-17 break-it round (Antigravity AG2-01, Codex DERPY and Codex BEAST B157-01) it also checks what
+     objects_lib.gate checks: a malformed row is a reason, never a crash; the name after kind: is filled; values are text; the
+     origin is one of the spec's; a relationship has a target of the kind its rel: object names; a one-value relationship
+     (one container) and a one-value word hold one value across the edit AND the rows already kept; no containment loop and
+     no isa cycle, counting what ships. What ships may be overridden: a person's row for a shipped object replaces it. */
+  var ORIGINS = { observed: 1, inferred: 1, inherited: 1, supplied: 1 };
   function gate(rows, have) {
-    var made = {}, bad = []; rows.forEach(function (r) { made[r[0]] = 1; }); (have || []).forEach(function (r) { made[r[0]] = 1; });
-    rows.forEach(function (r) {
-      var e = r[0], a = r[1], v = r[2], why = null;
-      if (!e || e.indexOf(':') < 1) why = '"' + e + '" is not an object id (kind:name)';
+    var made = {}, bad = [], all = [], seen = [];
+    function no(w) { if (bad.indexOf(w) < 0) bad.push(w); }
+    function good(r) { return Array.isArray(r) && r.length >= 3 && typeof r[0] === 'string' && typeof r[1] === 'string' && typeof r[2] === 'string'; }
+    rows = Array.isArray(rows) ? rows : []; have = Array.isArray(have) ? have : [];
+    rows.forEach(function (r) { if (good(r)) { made[r[0]] = 1; all.push(r); seen.push(r); } });
+    have.forEach(function (r) { if (good(r)) { made[r[0]] = 1; if (seen.indexOf(r) < 0) all.push(r); } });
+    rows.forEach(function (r, i) {
+      if (!good(r)) { no('row ' + (i + 1) + ' is not [entity, attribute, value, origin] in text'); return; }
+      var e = r[0], a = r[1], v = r[2], o = r[3], c = e.indexOf(':'), why = null;
+      if (c < 1 || c === e.length - 1) why = '"' + e + '" is not an object id (kind:name)';
       else if (!X.by[kindOf(e)]) why = e + ': its kind ' + kindOf(e) + ' is not declared';
       else if (!X.by['term:' + a] && !X.by['rel:' + a]) why = e + ': "' + a + '" is neither a term nor a relationship';
-      else if (a in X.rel && v && !X.by[v] && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
-      if (why && bad.indexOf(why) < 0) bad.push(why);
+      else if (o != null && o !== '' && !ORIGINS[o] && !CODES[o]) why = e + ' ' + a + ': origin "' + o + '" is not observed, inferred, inherited or supplied';
+      else if (a in X.rel && !v) why = e + ' ' + a + ': a relationship needs an object to point at';
+      else if (a in X.rel && !X.by[v] && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
+      else if (a in X.rel) { var want = X.one('rel:' + a, 'target'), k = kindOf(v);
+        if (want && want !== '*' && k !== 'kind:' + want && ancestors(k).indexOf('kind:' + want) < 0) why = e + ' ' + a + ' ' + v + ': ' + a + ' takes a ' + want + ', not a ' + k.slice(5); }
+      if (why) no(why);
     });
-    var one = {}; rows.forEach(function (r) { var a = r[1]; if (!X.by['term:' + a] || a in X.rel || X.one('term:' + a, 'many') === '1') return; var k = r[0] + '\u0001' + a;
-      if (k in one && one[k] !== r[2]) { var w = r[0] + ': two values for ' + a + ' (' + one[k] + ', ' + r[2] + ')'; if (bad.indexOf(w) < 0) bad.push(w); } else one[k] = r[2]; });
+    /* one value: a one-value word, or a relationship whose rel: says nothing about many, across this edit and what is kept */
+    var one = {}, mine = {}; rows.forEach(function (r) { if (good(r)) mine[r[0]] = 1; });
+    all.forEach(function (r) { var a = r[1]; if (!mine[r[0]]) return;
+      var single = a in X.rel ? !X.rel[a] : (X.by['term:' + a] && X.one('term:' + a, 'many') !== '1'); if (!single) return;
+      var k = r[0] + '\u0001' + a;
+      if (k in one && one[k] !== r[2]) no(r[0] + ': two values for ' + a + ' (' + one[k] + ', ' + r[2] + ')' + (a === 'in' ? ': one container only' : '')); else if (!(k in one)) one[k] = r[2]; });
+    /* containment is a tree and isa has no cycles, counting the shipped objects these rows sit in */
+    function up(e, a) { for (var i = 0; i < all.length; i++) if (all[i][0] === e && all[i][1] === a) return [all[i][2]]; return made[e] ? [] : X.all(e, a); }
+    Object.keys(mine).forEach(function (e) { ['in', 'isa'].forEach(function (a) {
+      var todo = up(e, a).slice(), seenUp = {};
+      while (todo.length) { var p = todo.shift(); if (p === e) { no(e + ': ' + (a === 'in' ? 'containment loop (it would sit inside itself)' : 'isa cycle')); break; }
+        if (seenUp[p]) continue; seenUp[p] = 1; todo = todo.concat(up(p, a)); } }); });
     return bad;
   }
   function parents(k) { return X.all(k, 'isa'); }
@@ -326,10 +351,10 @@ html,body{margin:0;background:#f6f5f2}
   function live() {
     var rows = [], st = A() && A().st;
     if (st) rows = rows.concat(O.ofState(st).map(function (r) { return [r[0], r[1], r[2], 'sp']; }));
-    try {
-      var C = JSON.parse(localStorage.getItem('suite.custom.' + (st ? st.ds : '')) || '{}'), M = C.sem || {};
-      Object.keys(M).forEach(function (t) { if (Array.isArray(M[t]) && M[t].length && Array.isArray(M[t][0])) M[t].forEach(function (r) { rows.push([r[0], r[1], r[2], 'sp']); }); });
-    } catch (e) { }
+    /* the person's rows as the gate left them (semantic.js reads them back through SUITE_OBJ.gate and sets aside what fails):
+       the Objects view never shows a row the suite itself would not draw (Antigravity AG2-06) */
+    var M = {}; try { M = window.SUITE_SEM && SUITE_SEM.saved ? SUITE_SEM.saved() : {}; } catch (e) { M = {}; }
+    Object.keys(M).forEach(function (t) { if (Array.isArray(M[t])) M[t].forEach(function (r) { if (Array.isArray(r) && typeof r[0] === 'string') rows.push([r[0], r[1], r[2], 'sp']); }); });
     return rows;
   }
   /* a page can hand over its own live rows (Groovy's studio gives the song as it stands, edits included) */
@@ -1376,7 +1401,7 @@ html,body{margin:0;background:#f6f5f2}
       <\/div>${ribbon(it, t, api.clockA || api.clock)}
       <div class="dfv-small" style="margin-top:3px">${api.state.pin != null ? 'Pinned. Click anywhere on the map to let go.' : 'Click to pin this patient and follow the journey.'}<\/div>`;
   }
-  function median(xs) { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+  function median(xs) { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }   /* both middle values when n is even, as pandas and Python do (AG2-08) */
   function zoneExtra(z, list, t, api) {
     let h = '';
     if (list.length) {

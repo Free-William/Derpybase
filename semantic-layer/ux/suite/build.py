@@ -10,6 +10,7 @@ admits every row through kernel/derpybase_mini.py, and writes what the kernel ho
 import csv
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -111,6 +112,68 @@ def chain(O, e):
     return seen
 
 
+def dataset_objects(path, did, fields, catalog):
+    """One admission unit per table. Carry its parent and the shared vocabulary into this kernel."""
+    with open(path, newline='', encoding='utf-8') as src:
+        reader = csv.DictReader(src, strict=True)
+        cols = [f['field'] for f in fields]
+        if not cols or len(set(cols)) != len(cols) or sorted(reader.fieldnames or []) != sorted(cols):
+            raise ValueError('%s: expected exactly these columns once each: %s' % (path, cols))
+        records = list(reader)
+    for i, record in enumerate(records, 1):
+        if None in record or None in record.values():
+            raise ValueError('%s record %d: wrong cell count' % (path, i))
+    parent = 'dataset:' + did
+    rows = [r for e in ('kind:kind', 'kind:term', 'kind:rel', 'kind:dataset', 'kind:record',
+                        'term:label', 'term:inverse', 'term:target', 'term:meaning', 'rel:in')
+            for r in catalog.by[e] if e == 'rel:in' or r[1] in ('label', 'meaning', 'type')]
+    rows.extend(r for r in catalog.by[parent] if r[1] == 'label')
+    attrs = {}
+    for f in fields:
+        col = f['field']
+        numeric = f['kind'] in ('measure', 'geo') or (
+            f['kind'] == 'time' and all(isnum(r[col]) for r in records))
+        attr = attrs[col] = 'cell.' + did + '.' + col
+        term = 'term:' + attr
+        rows.extend([[term, 'meaning', 'field:%s/%s (%s)' % (did, col, f['label']), 'inherited'],
+                     [term, 'type', 'decimal' if numeric else 'text', 'inherited'],
+                     [term, 'blank_meaning', 'No value supplied in the source cell', 'inferred']])
+    for i, record in enumerate(records, 1):
+        entity = 'record:%s/%d' % (did, i)
+        rows.append([entity, 'in', parent, 'observed'])
+        rows.extend([entity, attrs[k], record[k], 'supplied'] for k in cols)
+    return L.Objects(rows), attrs
+
+
+def admit_dataset(objects, attrs):
+    bad = L.gate(objects, allow_dangling=())
+    if bad:
+        raise ValueError(bad[:10])
+    conn, receipt = L.kernel_admit(objects)
+    try:
+        back = L.readback(conn, objects)
+        if any(unit['held'] for unit in receipt.values()) or len(back) != len(objects.rows):
+            raise ValueError('Dataset held or incomplete')
+        for row, got in zip(objects.rows, back):
+            if row[:3] + [row[3] or 'supplied'] != got[:4]:
+                raise ValueError('Dataset readback mismatch at %s.%s' % tuple(row[:2]))
+    finally:
+        conn.close()
+    admitted = L.Objects(back)
+
+    def cell(entity, attr):
+        value = admitted.one(entity, attr)
+        if value == '' or admitted.one('term:' + attr, 'type') != 'decimal':
+            return value
+        n = float(value)
+        if not math.isfinite(n):
+            raise ValueError('%s.%s exceeds numeric range' % (entity, attr))
+        return int(n) if n.is_integer() else n
+
+    records = [[cell(e, a) for a in attrs.values()] for e in admitted.order if e.startswith('record:')]
+    return {'cols': list(attrs), 'rows': records}, {k: v['admitted'] for k, v in receipt.items()}
+
+
 def main():
     rows0, claimed = objects()
     plain = {}
@@ -123,20 +186,15 @@ def main():
     O = L.Objects(rows)
     sp = L.spinoffs(O)
     R = {n: s.project(O) for n, s in sp.items()}
-    data = {}
+    data, admissions = {}, {}
     fields = {}
     for f in R['fields']:
         fields.setdefault(f['dataset'], []).append(f)
     for d in R['datasets']:
-        recs = table(os.path.join(HERE, 'data', os.path.basename(d['file']).replace('.csv', '') + '.csv'))
-        nums = {f['field'] for f in fields.get(d['id'], []) if f['kind'] in ('measure', 'geo')}
-        for f in fields.get(d['id'], []):   # a time field is numeric only if every value is a number (years, periods); dates stay text and sort as text
-            if f['kind'] == 'time' and all(isnum(r[f['field']]) for r in recs):
-                nums.add(f['field'])
-        cols = [f['field'] for f in fields.get(d['id'], [])]   # columnar: names once, then plain lists
-        num = lambda k, v: (int(float(v)) if float(v).is_integer() else float(v)) if k in nums and v != '' else v
-        data[d['id']] = {'cols': cols, 'rows': [[num(k, r[k]) for k in cols] for r in recs]}
-        rows.append(['dataset:' + d['id'], 'n', str(len(recs)), 'observed'])   # counted by the build
+        path = os.path.join(HERE, 'data', os.path.basename(d['file']).removesuffix('.csv') + '.csv')
+        did = d['id']
+        data[did], admissions[did] = admit_dataset(*dataset_objects(path, did, fields[did], O))
+        rows.append(['dataset:' + did, 'n', str(len(data[did]['rows'])), 'observed'])
     O = L.Objects(L.Objects(rows).rows)
     O = L.Objects([r for e in O.order for r in O.by[e]])
     rows = O.rows
@@ -171,7 +229,7 @@ def main():
         c = ENC.get((r[3], r[4]), '%s%s' % (r[3][:2], r[4][:1]))
         enc.append(r[:3] + ([c] if c else []))
     objs = {'rows': enc, 'codes': {v: list(k) for k, v in ENC.items() if v},
-            'receipt': {'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']),
+            'receipt': {'datasets': admissions, 'dictionary': '%d admitted, %d held' % (rec['dictionary']['admitted'], rec['dictionary']['held']),
                         'objects': '%d admitted, %d held' % (rec['objects']['admitted'], rec['objects']['held']),
                         'refused': 0, 'gate': bad, 'readback': 'equal', 'rows': len(rows), 'objects_n': len(O.order)}}
     out = 'window.FEEL_ROWS=' + json.dumps(feel_rows.tables(('themes', 'sound_packs', 'motion_sets', 'tricks', 'cues')), separators=(',', ':'), ensure_ascii=False) + ';\n'

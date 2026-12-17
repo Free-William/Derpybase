@@ -289,6 +289,10 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(!ov.evil && ov.good && ov.after, 'OBJS6-04 the Objects view reads a person\'s rows through the same gate: set-aside rows never show, and one bad row does not hide the next table ' + JSON.stringify(ov));
     const vx = await p.evaluate(() => { const b = SUITE_VOICE.best('every'), k = SUITE_VOICE.best('every key'); return { one: b && b.label, two: k && k.label }; });
     ok(!vx.one && /every key/i.test(vx.two || ''), 'OBJS6-05 voice: one word that is half of a two-word menu item runs nothing; both words still run it ' + JSON.stringify(vx));
+    const g2 = await p.evaluate(() => { const G = SUITE_OBJ.gate; return [
+      G([['kind:a', 'isa', 'kind:kind'], ['kind:a', 'isa', 'kind:b'], ['kind:b', 'isa', 'kind:kind'], ['kind:b', 'isa', 'kind:a']]), G([['kind:x', 'isa', 'kind:field'], ['kind:x', 'isa', 'kind:x']]),
+      G([['calc:world/a', 'in', 'constructor']]), G([['calc:world/a', 'label', 'X', 'toString']]), G([['calc:world/a', 'label', 'X', 'supplied'], ['calc:world/a', 'label', 'X', 'supplied']])].map(r => r.length); });
+    ok(g2.every(n => n > 0), 'OBJS6-07 (second break round on PR 426: Codex BEAST B158-01..03, Codex DERPY 1-4) the browser gate finds a cycle through a second parent, refuses "constructor" as a target and "toString" as an origin, and refuses the same fact twice ' + JSON.stringify(g2));
     await go('?ds=journeys-steps&viz=sankey');
     const sk = await p.evaluate(() => ({ nan: [...document.querySelectorAll('#view *')].filter(e => [...e.attributes].some(a => /NaN/.test(a.value))).length, bands: document.querySelectorAll('#view .flowband').length }));
     ok(sk.nan === 0 && sk.bands > 0, 'OBJS6-06 a sankey whose from and to loop back (journeys stage to way in) draws ' + sk.bands + ' bands with no NaN geometry (Antigravity AG-06; was 72 NaN attributes)');

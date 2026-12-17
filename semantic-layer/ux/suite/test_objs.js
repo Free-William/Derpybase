@@ -214,7 +214,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   const ow = await p.evaluate(async () => { const v = SUITE_OBJVIEW.open('dataset:world'), d = document.querySelector('#objdlg .odetail');
     const names = [...d.querySelectorAll('.oconnb')].map(b => b.dataset.conn); const b = d.querySelector('.oconnb[data-conn="contains"]'); b.click();
     const first = d.querySelector('.oconnlist a'); const t = first && first.title; first && first.click();
-    const trail = [...document.querySelectorAll('#objdlg .otrail a')].map(a => a.title); const back = document.querySelector('#objdlg .otrail a:not(.here)'); back && back.click();
+    const trail = [...document.querySelectorAll('#objdlg .otrail .ogo')].map(a => a.title); const back = document.querySelector('#objdlg .otrail a:not(.here)'); back && back.click();
     const at = document.querySelector('#objdlg .odetail').dataset.e; v.close(); return { names, t, trail, at, tip: b.title }; });
   ok(ow.names.includes('contains') && ow.t && ow.trail.join() === "dataset:world," + ow.t && ow.at === "dataset:world" && /read backwards/.test(ow.tip),
     'OBJS3-03 the objects view shows ' + ow.names.length + ' named connections of a dataset (' + ow.names.join(', ') + '); opening contains walks to ' + ow.t + ' and the trail walks back');
@@ -275,6 +275,9 @@ module.exports = async function (p, ok, go, settle, errs) {
     ok(!ov.evil && ov.good && ov.after, 'OBJS6-04 the Objects view reads a person\'s rows through the same gate: set-aside rows never show, and one bad row does not hide the next table ' + JSON.stringify(ov));
     const vx = await p.evaluate(() => { const b = SUITE_VOICE.best('every'), k = SUITE_VOICE.best('every key'); return { one: b && b.label, two: k && k.label }; });
     ok(!vx.one && /every key/i.test(vx.two || ''), 'OBJS6-05 voice: one word that is half of a two-word menu item runs nothing; both words still run it ' + JSON.stringify(vx));
+    await go('?ds=journeys-steps&viz=sankey');
+    const sk = await p.evaluate(() => ({ nan: [...document.querySelectorAll('#view *')].filter(e => [...e.attributes].some(a => /NaN/.test(a.value))).length, bands: document.querySelectorAll('#view .flowband').length }));
+    ok(sk.nan === 0 && sk.bands > 0, 'OBJS6-06 a sankey whose from and to loop back (journeys stage to way in) draws ' + sk.bands + ' bands with no NaN geometry (Antigravity AG-06; was 72 NaN attributes)');
     await p.evaluate(() => localStorage.clear()); }
 
   // OBJS5-01..04 (objects-lazy): rows.js is slim; dataset rows and holds lazy-load from observed data_chunk / holds_chunk rows

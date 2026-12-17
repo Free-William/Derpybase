@@ -65,7 +65,7 @@ def menu(T, scopes):
     return "\n".join(out)
 
 
-UP = """You pass a person's question to Pip, a tiny helper who only understands Derpish.
+UP_V1 = """You pass a person's question to Pip, a tiny helper who only understands Derpish.
 Pip knows these programs:
 {menu}
 
@@ -74,6 +74,19 @@ line 1: the Derpish ask, like: what *folder for* says for *file*
 line 2: the input as one JSON object, its key being the thing the program takes, like: {{"file": "notes.txt"}}
 
 The person asks: {ask}"""
+
+# v2 (after run 1, 2026-12-17): the worked example named a real program and input, and a 1.7B model copied it into
+# every case. v2 gives placeholders only, and asks it to pick from the list.
+UP_V2 = """You pass a person's question to Pip, a tiny helper who only understands Derpish.
+Pip knows only these programs. Pick the ONE whose description fits the question:
+{menu}
+
+Reply with exactly two lines and nothing else:
+what *<program name from the list>* says for *<the thing it takes>*
+{{"<the thing it takes>": <the value from the question>}}
+
+The person asks: {ask}"""
+UPS = {"v1": UP_V1, "v2": UP_V2}
 
 DOWN = """Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.
 First copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.
@@ -108,7 +121,11 @@ def chat(endpoint, model, prompt, timeout=240):
 
 def parse_up(text):
     lines = [l.strip().strip("`") for l in text.splitlines() if l.strip() and not l.strip().startswith("```")]
-    m = re.search(r"what \*([^*]+)\* says for", lines[0]) if lines else None
+    m = None   # stars are optional: run 1's case 1 named the right program without them
+    for l in lines:
+        m = re.search(r"what \*?([^*<>]+?)\*? says for", l, re.I)
+        if m:
+            break
     data = None
     for l in lines[1:]:
         try:
@@ -116,7 +133,7 @@ def parse_up(text):
             break
         except ValueError:
             continue
-    return (m.group(1) if m else None), data
+    return (m.group(1).strip() if m else None), data
 
 
 def word(v):
@@ -139,7 +156,7 @@ def sql_for(T, program, scope, table):
         return "-- no SQL yet: %s" % e
 
 
-def run(endpoint, model, replies=None):
+def run(endpoint, model, replies=None, prompt="v2"):
     """`replies`: {id: (text, seconds)} from a box that ran prompts.csv; used instead of calling `endpoint`."""
     live = bool(endpoint or replies)
 
@@ -150,11 +167,11 @@ def run(endpoint, model, replies=None):
 
     T = dl.Language(packs=["food-safety"])
     scopes = {DOOR, GROOVY, FS, RET + "/intake", RET + "/any leg"}
-    log = {"endpoint": endpoint, "model": model, "cases": []}
+    log = {"endpoint": endpoint, "model": model, "prompt": prompt, "cases": []}
     for i, (ask, prog, scope, want_in, table) in enumerate(CASES, 1):
         run_scope = scope if T.program(prog, scope) else scope + "/any leg"
         c = {"ask": ask, "program": prog, "scope": run_scope}
-        up = UP.format(menu=menu(T, scopes), ask=ask)
+        up = UPS[prompt].format(menu=menu(T, scopes), ask=ask)
         c["up_prompt"] = up
         if live:
             c["qwen_up"], c["up_seconds"] = ask_qwen("case%d-up" % i, up)
@@ -203,6 +220,29 @@ def run(endpoint, model, replies=None):
     return log
 
 
+TRIALS = os.path.join(HERE, "trials.csv")
+TRIAL_COLS = ["run", "at", "model", "where", "prompt", "leg", "case", "ok", "kind", "got"]
+
+
+def trials(log, run_id, at):
+    """Every run becomes rows, failures most of all (Will, 2026-12-17: every failed test is useful data).
+    leg: up (person to Pip), pip, down (Pip to person), teach. kind names what went wrong, empty when ok."""
+    out = []
+    for i, c in enumerate(log["cases"], 1):
+        if "qwen_up" not in c:
+            continue
+        kind = "" if c["picked_right"] and c["input_right"] else ("wrong program" if not c["picked_right"] else "wrong input")
+        out.append(["up", "case%d" % i, not kind, kind, c["qwen_program"] or ""])
+        out.append(["pip", "case%d" % i, True, "", c["pip_says"]])
+        probs = c.get("relay_problems") or []
+        out.append(["down", "case%d" % i, not probs, "; ".join(probs), ""])
+    t = log.get("teach", {})
+    if "pip_asks" in t:
+        out.append(["teach", "teach", not t["pip_asks"] and bool(t["pip_reads"]), "; ".join(t["pip_asks"]), "%d steps" % len(t["pip_reads"])])
+    return [dict(zip(TRIAL_COLS, [run_id, at, log["model"], log["endpoint"], log.get("prompt", "")] + [leg, case, "yes" if ok else "no", kind, got]))
+            for leg, case, ok, kind, got in out]
+
+
 def show(v):
     return "`%s`" % v if v is not None else "(none)"
 
@@ -242,6 +282,8 @@ def main():
     ap.add_argument("--endpoint")
     ap.add_argument("--model", default="qwen3-1.7b")
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--prompt", default="v2", choices=sorted(UPS), help="which up-leg prompt (v1 = run 1's)")
+    ap.add_argument("--run", help="a name for this run; its rows are added to findings/trials.csv")
     ap.add_argument("--replies", help="replies.csv from a box that ran the prompts (id, reply, model, where, box, seconds)")
     a = ap.parse_args()
     replies = None
@@ -250,12 +292,23 @@ def main():
             rs = list(csv.DictReader(f))
         replies = {r["id"]: (re.sub(r"<think>.*?</think>", "", r["reply"], flags=re.S).strip(), r.get("seconds", "")) for r in rs}
         a.model, a.endpoint = rs[0].get("model", a.model), "%s on %s" % (rs[0].get("where", "?"), rs[0].get("box", "?"))
-    log = run(None if a.offline else a.endpoint, a.model, replies)
+    log = run(None if a.offline else a.endpoint, a.model, replies, a.prompt)
     name = "qwen-pip-offline" if a.offline else "qwen-pip"
     with open(os.path.join(HERE, name + ".json"), "w", encoding="utf-8") as f:
         json.dump(log, f, indent=1, default=str)
     write_md(log, os.path.join(HERE, name + ".md"))
     print("wrote findings/%s.md" % name)
+    if a.run and not a.offline:
+        at = max((r.get("at", "") for r in rs), default="") if a.replies else time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        old = list(csv.DictReader(open(TRIALS, newline="", encoding="utf-8"))) if os.path.exists(TRIALS) else []
+        if any(r["run"] == a.run for r in old):
+            raise SystemExit("run %r is already in trials.csv (append-only: give the new run its own name)" % a.run)
+        with open(TRIALS, "a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, TRIAL_COLS, lineterminator="\n")
+            if not old:
+                w.writeheader()
+            w.writerows(trials(log, a.run, at))
+        print("added run %s to findings/trials.csv" % a.run)
 
 
 if __name__ == "__main__":

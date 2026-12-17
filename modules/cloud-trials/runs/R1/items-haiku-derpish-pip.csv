@@ -1,0 +1,10 @@
+set,id,ok,why,reply
+up,case1,1,,folder for
+down,case1,0,the tiny agent's words were not quoted whole,
+up,case2,0,wrong input,goes to
+down,case2,0,the tiny agent's words were not quoted whole,
+up,case3,0,wrong input,safe to give
+down,case3,0,the tiny agent's words were not quoted whole,
+up,case4,0,wrong input,came by ambulance
+down,case4,1,,
+teach,teach,1,,2 steps

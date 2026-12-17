@@ -10,3 +10,5 @@ first group,high,Moves an amount from many groups into one: right only when a ru
 last group,high,Moves an amount from many groups into one: right only when a rule says so.
 total of,high,Adds up every group into one number.
 held when,high,Choosing to hold instead of answering takes judgement about what can't be worked out.
+add up each,high,"Adds up an amount in every pile at once."
+divide each,high,"Two sets of piles must line up, and a pile with nothing to divide by must be held: easy to get quietly wrong."

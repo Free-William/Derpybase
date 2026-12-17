@@ -593,6 +593,37 @@ def t19_tiers_and_ladder():
 
 
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
+def t28_rates_over_time():
+    """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
+    are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
+    H = lang.Held
+    ok(lang.OPS["divided_by"](None, 10, 4) == 2.5 and lang.OPS["divided_by"](None, 1, 0) == H("divided by zero"),
+       "divided by: 10 by 4 is 2.5; dividing by zero is held, never guessed")
+    ok(lang.OPS["divided_by"](None, H("x"), 2) == H("x"), "a held side stays held through a division")
+    got = lang.OPS["divide_each"](None, {"a": 10, "b": 6, "c": 1}, {"a": 4, "b": 0})
+    ok(got == {"a": 2.5, "b": H("divided by zero"), "c": H("no c to divide by")},
+       "divide each: a group with nothing to divide by is held, and so is a group missing on the other side")
+    rows = [{"month": "2026-01", "paid": "100.00", "seg": "A"}, {"month": "2026-01", "paid": "50.50", "seg": "B"},
+            {"month": "2026-02", "paid": "30.00", "seg": "A"}, {"month": "2026-03", "paid": "999.00", "seg": "A"}]
+    P = copy.deepcopy(T)
+    for k, v in (("month field", "month"), ("first day", "1"), ("amount field", "paid"), ("slice field", "seg"),
+                 ("range start", "2026-01-01"), ("range end", "2026-02-28")):
+        P.context[("tables/months written", k)] = {"scope": "tables/months written", "key": k,
+                                                   "kind": "number" if k == "first day" else ("day" if k.startswith("range") else "text"),
+                                                   "value": v, "source": "test"}
+    s = "tables/months written"
+    ok(lang.run(P, "amount by month", s, {"rows": rows}) == {"2026-01": 15050, "2026-02": 3000},
+       "amount by month adds up exact cents in each month, inside the range only")
+    ok(lang.run(P, "amount per row by month", s, {"rows": rows}) == {"2026-01": 7525.0, "2026-02": 3000.0},
+       "amount per row by month: the amount in each month divided by its rows (a rate such as money per member month)")
+    ok(lang.run(P, "amount per row by slice", s, {"rows": rows}) == {"A": 6500.0, "B": 5050.0},
+       "amount per row by slice: the same rate, in piles by a field instead of by month")
+    H2 = lang.Language(packs=["healthcare"])
+    ok(any(k == ("healthcare/gearwell/member months", "pmpm") for k in H2.terms) and
+       not any(k[1].startswith("healthcare/gearwell/member months") for k in H2.programs),
+       "the healthcare pack says PMPM as a word and settings only; the logic is core")
+
+
 def t20_packs_handshake_growth():
     """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
     High Derpish for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
@@ -814,18 +845,19 @@ def t25_electronic_music_pack():
     E = "music/electronic"
     loft = os.path.join(REPO, "modules", "groovy", "loft")
     kicks = collections.defaultdict(list)
-    for r in csv.DictReader(open(os.path.join(loft, "rows", "notes.csv"))):
+    for r in csv.DictReader(open(os.path.join(REPO, "modules", "groovy", "rows", "notes.csv"))):
         if r["channel"] == "kick":
             kicks[r["pattern"]].append(int(r["step"]))
     said = {p: lang.run(P, "four on the floor", E, {"hits": h}) for p, h in kicks.items()}
-    ok(said.get("drop") is True and said.get("outro") is False,
-       "the pack hears four on the floor in Groovy's own song: the drop has it, the outro (kick on 1 and 3) doesn't (%s)" % said)
+    ok(said.get("groove") is True and said.get("intro") is False,
+       "the pack hears four on the floor in Groovy's own song: the groove has it, the intro (kick on 1 and 3) doesn't (%s)" % said)
     L0, added0, ux0 = lang.pull_in(T, "Where should my file cat-on-keyboard.png go?")
     ok(added0 == [] and ux0 == [], "a plain ask stays in basic Derpish: no pack is pulled in")
     L, added, ux = lang.pull_in(T, "Can you put four on the floor on the kick for the drop?")
     ok(added == ["electronic-music"] and L.program("four on the floor", E),
        "an ask that touches music outside basic Derpish pulls in the electronic music pack, and only then")
-    panels = {r["panel"] for r in csv.DictReader(open(os.path.join(loft, "rows", "panels.csv")))}
+    loft = os.path.join(REPO, "modules", "groovy", "loft")   # Groovy's panels are rows in its saved state (PR 422)
+    panels = {r["panel"] for r in csv.DictReader(open(os.path.join(loft, "receipt", "state", "panels.csv")))}
     page = open(os.path.join(loft, "loft.html"), encoding="utf-8").read()
     real = [u for u in ux if u["where"].split("#")[1].split()[0] in panels and (".in-keys" not in u["where"] or "in-keys" in page)]
     ok({u["collection"] for u in ux} >= {"piano keyboard", "step grid", "mixer"} and len(real) == len(ux),
@@ -900,7 +932,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

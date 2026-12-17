@@ -1,0 +1,12 @@
+program,scope,step,name,word,args
+came back within 30 days,healthcare/population health,1,answer,within days,pair
+could have been prevented,healthcare/population health,1,number,field,stay|@prevention field
+could have been prevented,healthcare/population health,2,none,is empty,number
+could have been prevented,healthcare/population health,3,answer,not,none
+came through the er,healthcare/population health,1,mark,field,stay|@came through field
+came through the er,healthcare/population health,2,answer,is,mark|@yes mark
+is high risk,healthcare/population health,1,tier,field,year|@tier field
+is high risk,healthcare/population health,2,answer,is one of,tier|@high tiers
+is frail,healthcare/population health,1,band,field,year|@frailty field
+is frail,healthcare/population health,2,answer,is one of,band|@frail bands
+high risk members,healthcare/population health,1,kept,keep,years|is high risk

@@ -1,3 +1,4 @@
+{"input": "add up each", "output": "the {2} of each group in {1}, added up | example: add up each({a:[x,y]}, money of) -> {a: money of x plus money of y}", "program": "add up each", "scope": "", "task": "word"}
 {"input": "always", "output": "yes, whatever {1} is | example: always(x) -> yes", "program": "always", "scope": "", "task": "word"}
 {"input": "at least", "output": "whether {1} is at least {2} | example: at least(60, 60) -> yes", "program": "at least", "scope": "", "task": "word"}
 {"input": "count", "output": "how many there are in {1} | example: count([a,b]) -> 2", "program": "count", "scope": "", "task": "word"}
@@ -5,6 +6,8 @@
 {"input": "day before", "output": "the day before {1} | example: day before(2024-03-01) -> 2024-02-29", "program": "day before", "scope": "", "task": "word"}
 {"input": "day of month", "output": "day {2} of {1} | example: day of month(2024-02, 15) -> 2024-02-15", "program": "day of month", "scope": "", "task": "word"}
 {"input": "days from", "output": "every day from {1} to {2}, both of them counted | example: days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]", "program": "days from", "scope": "", "task": "word"}
+{"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
+{"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
 {"input": "either", "output": "{2} when {1}, and if not, {3} | example: either(yes, a, b) -> a", "program": "either", "scope": "", "task": "word"}

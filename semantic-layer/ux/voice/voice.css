@@ -72,7 +72,7 @@
 .vx-nova .vx-ring.vx-pulse{animation:vx-ping .6s ease-out}
 @keyframes vx-ping{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
 .vx-nova .vx-rec{display:none}
-.vx-nova .vx-state{max-width:190px;text-align:center;font:600 11px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 8px var(--vx-now);margin-top:30px}
+.vx-nova .vx-state{max-width:112px;min-height:2.6em;text-align:center;font:600 11px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 8px var(--vx-now);margin-top:30px}
 .vx-nova .vx-who{position:absolute;right:100px;bottom:30px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--vx-now) 70%,#fff);background:rgba(8,14,26,.82);color:#e6f1ff;backdrop-filter:blur(6px)}
 .vx-nova .vx-gear{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--vx-line);background:rgba(8,14,26,.85);color:#cfe3ff;z-index:3}
 .vx-nova .vx-hints{position:absolute;right:100px;bottom:2px;white-space:nowrap;color:#b8cbe6}

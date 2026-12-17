@@ -41,7 +41,7 @@ module.exports = async function (p, ok, go, settle, errs) {
 
   // OBJS-03: the gate is a check that can fail: each known-bad input is refused (spec 13.3)
   let st = ''; try { st = execFileSync('python3', [path.join(__dirname, 'objects_lib.py'), '--selftest'], { encoding: 'utf8' }); } catch (e) { st = 'FAILED ' + (e.stdout || '') + e.message; }
-  ok(/^PASS the clean base/m.test(st) && (st.match(/^PASS refuses/mg) || []).length === 7 && !/FAIL/.test(st), 'OBJS-03 the objects gate refuses all 7 known-bad inputs (no term, undeclared kind, dangling relationship, isa cycle, two containers, containment loop, an origin outside the spec) and passes the clean base');
+  ok(/^PASS the clean base/m.test(st) && (st.match(/^PASS refuses/mg) || []).length === 8 && !/FAIL/.test(st), 'OBJS-03 the objects gate refuses all 8 known-bad inputs (no term, undeclared kind, dangling relationship, isa cycle, two containers, containment loop, an origin outside the spec, two values for a one-value word) and passes the clean base');
 
   // OBJS-04: the per-feature files are gone; rows/ keeps objects.csv, vocabularies kept wide on purpose and the data thread's exports
   const gone = ['calcs', 'hierarchies', 'groups', 'sets', 'bins', 'params', 'aliases', 'field_meta', 'model_filters', 'sources', 'relations', 'contexts', 'security', 'users', 'behaviors', 'holders', 'selection', 'direct', 'needs', 'likely', 'quickbar', 'keys', 'quickfilters', 'tablecalcs', 'datasets', 'fields', 'viz'];

@@ -56,6 +56,8 @@
       else if (a in X.rel && v && !X.by[v] && !made[v]) why = e + ' ' + a + ' ' + v + ': nothing called ' + v + ' exists';
       if (why && bad.indexOf(why) < 0) bad.push(why);
     });
+    var one = {}; rows.forEach(function (r) { var a = r[1]; if (!X.by['term:' + a] || a in X.rel || X.one('term:' + a, 'many') === '1') return; var k = r[0] + '\u0001' + a;
+      if (k in one && one[k] !== r[2]) { var w = r[0] + ': two values for ' + a + ' (' + one[k] + ', ' + r[2] + ')'; if (bad.indexOf(w) < 0) bad.push(w); } else one[k] = r[2]; });
     return bad;
   }
   function parents(k) { return X.all(k, 'isa'); }

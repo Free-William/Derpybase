@@ -1,0 +1,6 @@
+key,value
+name,bi
+version,1
+scope,business/reporting
+needs,business
+says,"A Derpish Context Download for reports and dashboards: the moves a Tableau or Power BI person makes every day (keep a date range, slice by a field, count each slice, count by month), said in plain words. The settings point at Gearwell's hospital stays; change the field rows to point it at any table."

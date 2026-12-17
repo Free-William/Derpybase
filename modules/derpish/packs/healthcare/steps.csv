@@ -1,0 +1,13 @@
+program,scope,step,name,word,args
+counts as cover,healthcare/gearwell/roster,1,answer,always,it
+is ended,healthcare/gearwell/roster,1,status,field,it|@status field
+is ended,healthcare/gearwell/roster,2,answer,is,status|@ended mark
+is a hospital stay,healthcare/gearwell/stays,1,kind,field,stay|@kind field
+is a hospital stay,healthcare/gearwell/stays,2,answer,is,kind|@hospital kind
+is a nursing home stay,healthcare/gearwell/stays,1,kind,field,stay|@kind field
+is a nursing home stay,healthcare/gearwell/stays,2,answer,is one of,kind|@nursing home kinds
+moved to another hospital,healthcare/gearwell/stays,1,going out,field,stay|@going out field
+moved to another hospital,healthcare/gearwell/stays,2,answer,is,going out|@moved mark
+went on to a nursing home,healthcare/gearwell/stays,1,going out,field,stay|@going out field
+went on to a nursing home,healthcare/gearwell/stays,2,answer,is one of,going out|@nursing home marks
+hospital stays,healthcare/gearwell/stays,1,kept,keep,stays|is a hospital stay

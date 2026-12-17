@@ -1,0 +1,18 @@
+program,scope,step,name,word,args
+came back within 30 days,healthcare/population health,1,out text,field,pair|@out field
+came back within 30 days,healthcare/population health,2,back text,field,pair|@back field
+came back within 30 days,healthcare/population health,3,out day,read date,out text|@date form
+came back within 30 days,healthcare/population health,4,back day,read date,back text|@date form
+came back within 30 days,healthcare/population health,5,days between,days from,out day|back day
+came back within 30 days,healthcare/population health,6,how many days,count,days between
+came back within 30 days,healthcare/population health,7,answer,at least,@days counted|how many days
+could have been prevented,healthcare/population health,1,number,field,stay|@prevention field
+could have been prevented,healthcare/population health,2,none,is empty,number
+could have been prevented,healthcare/population health,3,answer,not,none
+came through the er,healthcare/population health,1,mark,field,stay|@came through field
+came through the er,healthcare/population health,2,answer,is,mark|@yes mark
+is high risk,healthcare/population health,1,tier,field,year|@tier field
+is high risk,healthcare/population health,2,answer,is one of,tier|@high tiers
+is frail,healthcare/population health,1,band,field,year|@frailty field
+is frail,healthcare/population health,2,answer,is one of,band|@frail bands
+high risk members,healthcare/population health,1,kept,keep,years|is high risk

@@ -1,0 +1,7 @@
+program,scope,takes,gives,says,about,source
+slice of,business/reporting,row,answer,the slice of {1},The value of the field you picked to slice by.,Tableau dimension / Power BI axis field
+day of row,business/reporting,row,answer,the day of {1},The row's date field read as a day.,Tableau date field / Power BI date column
+month of row,business/reporting,row,answer,the month of {1},The month the row's day is in.,Tableau MONTH() / Power BI date hierarchy month
+in the range,business/reporting,row,answer,whether {1} is in the range,"Yes when the row's day is not before the range start and not after the range end.",Tableau date filter / Power BI between slicer
+count by slice,business/reporting,rows,counts,how many of {1} are in each slice,"Keep the rows in the range, put them in piles by the slice, and count each pile.",Tableau COUNT by dimension / Power BI count of rows by category
+count by month,business/reporting,rows,counts,how many of {1} are in each month,"Keep the rows in the range, put them in piles by month, and count each pile.",Tableau COUNT by MONTH / Power BI count by month

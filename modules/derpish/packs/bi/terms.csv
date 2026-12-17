@@ -1,0 +1,3 @@
+scope,term,means,source
+business/reporting,slice,"All the rows that share one value of the field you picked, such as every row for one county.","Tableau: a dimension's members; Power BI: a slicer value"
+business/reporting,range,"The first and last day a report looks at, both counted in.","Tableau: a date filter; Power BI: a date slicer"

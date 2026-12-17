@@ -34,7 +34,10 @@ class FakeSR {
 }
 window.SpeechRecognition = FakeSR;
 window.__spoken = [];
-const V = [{name: 'Local One', lang: 'en-US', localService: true}, {name: 'Cloud Nice', lang: 'en-US', localService: false}];
+const V = [{name: 'Local One', lang: 'en-US', localService: true}, {name: 'Local Two', lang: 'en-US', localService: true}, {name: 'Local Three', lang: 'en-US', localService: true}, {name: 'Cloud Nice', lang: 'en-US', localService: false}];
+window.__noMic = false;
+if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', {value: {}});
+navigator.mediaDevices.enumerateDevices = () => Promise.resolve(window.__noMic ? [{kind: 'audiooutput'}] : [{kind: 'audioinput'}, {kind: 'audiooutput'}]);
 Object.defineProperty(window, 'speechSynthesis', {value: {getVoices: () => V, speaking: false, cancel(){}, addEventListener(){},
   speak(u){ window.__spoken.push({text: u.text, voice: u.voice && u.voice.name, pitch: u.pitch}); setTimeout(() => u.onend && u.onend(), 20); }}});
 window.SpeechSynthesisUtterance = function(t){ this.text = t; };
@@ -74,6 +77,7 @@ navigator.getGamepads = () => window.__padOn ? [window.__pad] : [];
   ok(await p.isVisible('.vx-panel'), 'settings open to show why');
   await p.evaluate(() => { window.__sr.avail = 'available'; return VOICE.pickEngine(); });
   ok(await p.evaluate(() => VOICE.engine()) === 'device', 'on-computer recognizer chosen once available');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.vx-eng')].every(li => !li.querySelector('button') || li.dataset.id !== 'device')), 'the engine in use offers no "Use this"');
   await p.evaluate(() => VOICE.hold()); await settle(p, 80);
   ok(await p.evaluate(() => window.__sr.local[0] === true), 'it runs with processLocally on');
   ok(await state(p) === 'listening', 'listening while held');
@@ -85,7 +89,19 @@ navigator.getGamepads = () => window.__padOn ? [window.__pad] : [];
   ok(L[1] && /stand-in/.test(L[1].text) && /Can you look at the payer chart/.test(L[1].text), 'stand-in repeats what it heard and says it is a stand-in');
   ok(!/\b(I've|I have) (done|sent|scheduled|fixed)\b/i.test(L[1].text), 'stand-in claims no work');
   let spoken = await p.evaluate(() => window.__spoken);
-  ok(spoken.length === 1 && spoken[0].voice === 'Local One', 'reply spoken with an on-computer voice only');
+  ok(spoken.length === 1 && /^Local /.test(spoken[0].voice), 'reply spoken with an on-computer voice only');
+  const cast = await p.evaluate(async () => { const out = []; for (const id of VOICE.ring) { await VOICE.answer('hi', id); out.push(window.__spoken[window.__spoken.length - 1].voice); } return out; });
+  ok(cast.every(v => v !== 'Cloud Nice'), 'no home is ever given an online voice without the yes');
+
+  console.log('mic problems show at once');
+  await p.evaluate(() => { window.__noMic = true; VOICE.hold(); }); await settle(p, 150);
+  ok(await state(p) === 'blocked' && /No microphone/.test(await p.textContent('.vx-state')), 'no microphone: blocked before listening, says so');
+  ok(await p.evaluate(() => window.__sr.started) === 1, 'and the recognizer was never started');
+  await p.evaluate(() => { window.__noMic = false; VOICE.hold(); }); await settle(p, 120);
+  ok(await state(p) === 'listening', 'mic back: listening');
+  await p.evaluate(() => window.__sr.live.onerror({error: 'audio-capture'})); await settle(p, 60);
+  ok(await state(p) === 'blocked' && /isn't giving any sound/.test(await p.textContent('.vx-state')), 'audio-capture while held: blocked at once with the row\'s reason');
+  await p.evaluate(() => VOICE.release()); await settle(p, 100);
   await p.close();
 
   p = await open();
@@ -106,6 +122,9 @@ navigator.getGamepads = () => window.__padOn ? [window.__pad] : [];
   ok(await p.evaluate(() => VOICE.to()) === 'workshop', '"talk to Rivet" picks Workshop');
   ok(L[0] && L[0].text === 'can you break the filter panel' && L[0].to === 'workshop', 'and sends the rest to Rivet');
   ok(L[1] && L[1].from === 'workshop' && /Rivet here/.test(L[1].text), 'Rivet (stand-in) answers');
+  await say('talk to ribbit is the panel ready');
+  ok(await p.evaluate(() => VOICE.to()) === 'workshop' && (await log(p)).slice(-2)[0].text === 'is the panel ready', 'a sound-alike ("ribbit") still reaches Rivet');
+  await p.evaluate(() => VOICE.log.splice(2));
   await say('hey kite');
   ok(await p.evaluate(() => VOICE.to()) === 'kite', '"hey kite" alone switches to Kite and sends nothing');
   ok((await log(p)).length === 2, 'nothing sent for a bare switch');
@@ -119,6 +138,21 @@ navigator.getGamepads = () => window.__padOn ? [window.__pad] : [];
   await say('what colour for the payers');
   L = await log(p);
   ok(L.length === 4 && L[3] && L[3].text === 'Host answer for kite', 'a host that takes the message answers instead of the stand-in');
+
+  console.log('contrast and voices');
+  for (const look of ['nova', 'walkie']) {
+    await p.evaluate(l => VOICE.setLook(l), look);
+    for (const id of await p.evaluate(() => VOICE.ring)) {
+      const r = await p.evaluate(id => { VOICE.target(id); const b = document.querySelector('.vx-type button'), s = document.querySelector('.vx-seg') || b;
+        const rgb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number), lum = c => { const L = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * L[0] + .7152 * L[1] + .0722 * L[2]; };
+        const probe = document.createElement('i'); probe.style.color = 'var(--vx-now)'; document.querySelector('#vx').append(probe); const bg = getComputedStyle(probe).color; probe.style.color = 'var(--vx-now-ink)'; const fg = getComputedStyle(probe).color; probe.remove();
+        const a = lum(bg), c = lum(fg); return (Math.max(a, c) + .05) / (Math.min(a, c) + .05); }, id);
+      if (r < 4.5) ok(false, look + ': text on ' + id + ' colour reads at ' + r.toFixed(2) + ':1');
+    }
+    ok(true, look + ': text on every home colour reads at 4.5:1 or better');
+  }
+  const voicesUsed = await p.evaluate(async () => { const out = []; for (const id of ['hearth', 'mend', 'workshop']) { VOICE.target(id); await VOICE.answer('hi', id); out.push(window.__spoken[window.__spoken.length - 1].voice); } return out; });
+  ok(new Set(voicesUsed).size === 3, 'three local voices go to three different homes before any repeat');
 
   console.log('practice engine, hold and release');
   await p.evaluate(() => VOICE.target('all'));

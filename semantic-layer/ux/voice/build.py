@@ -41,7 +41,8 @@ def load():
                 raise SystemExit(f"voice: speakers row {s.get('home')!r} lacks {k}")
         who.append({"id": s["home"], "speaker": s["speaker"], "place": s["place"], "question": s["question"],
                     "light": s["light"], "dark": s["dark"], "pitch": float(s["pitch"]), "rate": float(s["rate"]),
-                    "voice_hint": s["voice_hint"], "earcon": s["earcon"]})
+                    "voice_hint": s["voice_hint"], "earcon": s["earcon"],
+                    "sounds_like": [x for x in s.get("sounds_like", "").split("|") if x]})
     everyone = [w for w in who if w["id"] == "all"]
     if not everyone:
         raise SystemExit("voice: rows/speakers.csv needs an 'all' row for talking to everyone")
@@ -64,6 +65,10 @@ def load():
             raise SystemExit(f"voice: two '{d}' engines share an order")
         if not any(e["opt_in"] == "no" for e in es):
             raise SystemExit(f"voice: every '{d}' engine needs a yes; one must work without")
+    codes = {e["code"] for e in r["errors"]}
+    for need in ("no-mic", "not-allowed", "audio-capture"):
+        if need not in codes:
+            raise SystemExit(f"voice: rows/errors.csv lacks {need}")
     have = {s["key"] for s in r["settings"]}
     if SETTINGS - have:
         raise SystemExit(f"voice: rows/settings.csv lacks {sorted(SETTINGS - have)}")

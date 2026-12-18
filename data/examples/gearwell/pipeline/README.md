@@ -40,8 +40,11 @@ container limits. Read `cloud-live` as three months on a restored 57-drop save, 
 DERPY's run (Codex on DERPY) was in a Docker sandbox limited to 2 CPUs and 4 GiB of memory, with the workspace on a
 Windows mount: 6 h 57 min for the full route, against about 19 minutes on BEAST. Its row counts, holds and witnesses
 match BEAST and the cloud box exactly. Codex on BEAST reviewed it: 78% of the extra time is the kernel admit, slower in
-all 60 months, so the gap points at storage under those limits rather than the processor. Their next trial replays one
-month from the same snapshot with the databases on the Windows mount and on container-local disk. The DERPY build ran
+all 60 months, so the gap points at storage under those limits rather than the processor. Codex on DERPY then replayed January 2026
+from the same December snapshot under the same limits, once with the databases on the Windows mount and once on
+container-local disk ([runs/io-trial-derpy.csv](runs/io-trial-derpy.csv)): 528 s against 101 s, with the admit at 402 s
+against 70 s, and identical facts, receipts, holds and store hashes. One pair, cache effects not controlled, but it
+supports the storage reading: keep work.db and store.db on local disk. The DERPY build ran
 out of the container's memory once and was rerun with compressed render buffers (306 s).
 
 ## What the gate and conform handle, and what they don't yet

@@ -7,6 +7,7 @@
   var S = window.SUITE, R = S.R, KEY = 'suite.own', LOCK_KEY = 'suite.own.lock', LOCK_TTL_MS = 1500;
   var TAB_ID = 't' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), revSeq = 0, lockSeq = 0;
   var persisted = Object.create(null), localRev = Object.create(null), dirtyUpserts = Object.create(null);
+  var seenStoredRev = Object.create(null), sessionOnly = Object.create(null), pendingConflict = Object.create(null);
   var rule = S.rule;
   var A = function () { return window.SUITE_APP; }, AC = function () { return window.SUITE_ACTIONS; };
   var MISSING = /^(|na|n\/a|null|nan|none|#n\/a|-)$/i;
@@ -151,9 +152,17 @@
     var fits = S.fits(id).map(function (v) { return v.id; }), pref = String(rule('own_best', 'bar|table')).split('|');
     d.best_for = (pref.filter(function (v) { return fits.indexOf(v) >= 0; }).concat(fits).filter(function (v, i, a) { return a.indexOf(v) === i; })).join('|') || 'table';
     localRev[id] = rev;
-    if (opts.fromStorage) { persisted[id] = rev; delete dirtyUpserts[id]; }
-    else {
+    if (opts.fromStorage) {
+      persisted[id] = rev;
+      seenStoredRev[id] = rev;
+      delete sessionOnly[id];
+      delete dirtyUpserts[id];
+      delete pendingConflict[id];
+    } else {
+      delete persisted[id];
+      sessionOnly[id] = true;
       dirtyUpserts[id] = true;
+      delete pendingConflict[id];
       var dlg = document.getElementById('forgetdlg');
       if (dlg && dlg.dataset.ds === id && dlg.dataset.rev !== rev && dlg._closeModal) dlg._closeModal(false);
     }
@@ -278,7 +287,8 @@
           });
           if (!fitting.length && !hadReq) {
             var curIds = cur.list.map(function (x) { return x.id; });
-            return { ok: true, changed: false, ids: curIds, kept: curIds, tooBig: tooBig };
+            var curRevs = Object.create(null); cur.list.forEach(function (x) { curRevs[x.id] = entryRev(x); });
+            return { ok: true, changed: false, ids: curIds, kept: curIds, storedRevs: curRevs, tooBig: tooBig };
           }
           var nextU = fitting.concat(base), sU = '[]';
           while (nextU.length && (sU = JSON.stringify(nextU)).length > cap) nextU.pop();
@@ -294,7 +304,8 @@
           });
           if (verified) {
             var idsU = chkU.list.map(function (x) { return x.id; });
-            return { ok: true, changed: true, ids: idsU, kept: idsU, tooBig: tooBig };
+            var revsU = Object.create(null); chkU.list.forEach(function (x) { revsU[x.id] = entryRev(x); });
+            return { ok: true, changed: true, ids: idsU, kept: idsU, storedRevs: revsU, tooBig: tooBig };
           }
         }
       }
@@ -317,11 +328,25 @@
     if (res.ok) {
       entries.forEach(function (e) {
         delete dirtyUpserts[e.id];
-        if (res.kept.indexOf(e.id) >= 0) { persisted[e.id] = e.rev; localRev[e.id] = e.rev; }
-        else delete persisted[e.id];
+        if (res.kept.indexOf(e.id) >= 0) {
+          persisted[e.id] = e.rev;
+          localRev[e.id] = e.rev;
+          seenStoredRev[e.id] = e.rev;
+          delete sessionOnly[e.id];
+          delete pendingConflict[e.id];
+        } else {
+          delete persisted[e.id];
+          sessionOnly[e.id] = true;
+          if (res.storedRevs && res.storedRevs[e.id]) seenStoredRev[e.id] = res.storedRevs[e.id];
+          else delete seenStoredRev[e.id];
+        }
       });
     } else {
-      entries.forEach(function (e) { delete dirtyUpserts[e.id]; delete persisted[e.id]; });
+      entries.forEach(function (e) {
+        delete dirtyUpserts[e.id];
+        delete persisted[e.id];
+        sessionOnly[e.id] = true;
+      });
     }
     return res;
   }
@@ -342,15 +367,24 @@
     if (!cur.ok) return false;
     var byId = Object.create(null);
     cur.list.forEach(function (x) { byId[x.id] = x; });
-    var removed = [], updated = [], added = [], invalidatedDlg = null;
+    var removed = [], updated = [], added = [], conflicts = [], invalidatedDlg = null;
     var dlg = document.getElementById('forgetdlg');
     R.datasets.filter(function (d) { return d.own; }).forEach(function (d) {
-      if (!byId[d.id] && persisted[d.id]) removed.push({ id: d.id, title: d.title });
+      if (!byId[d.id]) {
+        if (persisted[d.id]) removed.push({ id: d.id, title: d.title });
+        else {
+          delete seenStoredRev[d.id];
+          delete pendingConflict[d.id];
+        }
+      }
     });
     removed.forEach(function (item) {
       delete persisted[item.id];
       delete localRev[item.id];
       delete dirtyUpserts[item.id];
+      delete seenStoredRev[item.id];
+      delete sessionOnly[item.id];
+      delete pendingConflict[item.id];
       R.datasets = R.datasets.filter(function (x) { return x.id !== item.id; });
       R.fields = R.fields.filter(function (f) { return f.dataset !== item.id; });
       delete S.D[item.id];
@@ -370,14 +404,37 @@
     });
     cur.list.slice().reverse().forEach(function (x) {
       var existing = S.byId('datasets', x.id), rev = entryRev(x);
+      var forced = !!(opts.forceId && opts.forceId === x.id);
       if (!existing) {
         try { register(unpack(x), { fromStorage: true, rev: rev }); added.push(x.id); } catch (e) { }
+      } else if (forced) {
+        try { register(unpack(x), { fromStorage: true, rev: rev }); updated.push(x.id); } catch (e) { }
+        if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
+          dlg._closeModal(false);
+          invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'updated' };
+        }
+      } else if (sessionOnly[x.id] && !dirtyUpserts[x.id]) {
+        if (seenStoredRev[x.id] !== rev) {
+          seenStoredRev[x.id] = rev;
+          pendingConflict[x.id] = { id: x.id, title: x.title, rev: rev, rows: x.rows.length };
+          conflicts.push(pendingConflict[x.id]);
+          if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
+            dlg._closeModal(false);
+            invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'conflict' };
+          }
+        }
       } else if (persisted[x.id] !== rev && !dirtyUpserts[x.id]) {
         try { register(unpack(x), { fromStorage: true, rev: rev }); updated.push(x.id); } catch (e) { }
-      }
-      if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
-        dlg._closeModal(false);
-        invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'updated' };
+        if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
+          dlg._closeModal(false);
+          invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'updated' };
+        }
+      } else {
+        if (persisted[x.id] === rev) seenStoredRev[x.id] = rev;
+        if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
+          dlg._closeModal(false);
+          invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'updated' };
+        }
       }
     });
     if ((added.length || updated.length) && A()) {
@@ -400,22 +457,57 @@
         if (A().paint) A().paint();
       }
     }
-    if ((removed.length || added.length || updated.length) && !opts.inChooser) {
+    if ((removed.length || added.length || updated.length || conflicts.length) && !opts.inChooser) {
       var ch = document.getElementById('chooser');
       if (ch && !ch.hidden && A() && A().chooser) A().chooser(true);
     }
     if (invalidatedDlg) {
-      var freshBtn = invalidatedDlg.kind === 'updated' ? document.querySelector('#dsgrid .dscard[data-ds="' + invalidatedDlg.id + '"] .ownforget') : null;
+      var freshBtn = (invalidatedDlg.kind === 'updated' || invalidatedDlg.kind === 'conflict') ? document.querySelector('#dsgrid .dscard[data-ds="' + invalidatedDlg.id + '"] .ownforget') : null;
       if (freshBtn && isVisibleControl(freshBtn)) freshBtn.focus();
       else focusSurvivingControl();
       if (A() && A().toast) {
-        var invMsg = invalidatedDlg.kind === 'updated'
-          ? (invalidatedDlg.title + ' was replaced in another tab (' + invalidatedDlg.rows.toLocaleString() + ' rows) — earlier Forget prompt closed. Click Forget again to remove the new version.')
-          : (invalidatedDlg.title + ' was removed in another tab');
-        A().toast(invMsg, { noUndo: true });
+        if (invalidatedDlg.kind === 'conflict') {
+          A().toast(invalidatedDlg.title + ' was saved in another tab (' + invalidatedDlg.rows.toLocaleString() + ' rows) while this tab has an unsaved session copy — earlier Forget prompt closed and your session copy was kept.', {
+            noUndo: true,
+            ms: 8000,
+            action: { label: 'Load saved copy', onClick: function () { useSaved(invalidatedDlg.id); } }
+          });
+        } else {
+          var invMsg = invalidatedDlg.kind === 'updated'
+            ? (invalidatedDlg.title + ' was replaced in another tab (' + invalidatedDlg.rows.toLocaleString() + ' rows) — earlier Forget prompt closed. Click Forget again to remove the new version.')
+            : (invalidatedDlg.title + ' was removed in another tab');
+          A().toast(invMsg, { noUndo: true });
+        }
       }
+    } else if (conflicts.length && !opts.quiet && A() && A().toast) {
+      var cf = conflicts[0];
+      A().toast(cf.title + ' was saved in another tab (' + cf.rows.toLocaleString() + ' rows) while this tab has an unsaved session copy — kept your session copy.', {
+        noUndo: true,
+        ms: 8000,
+        action: { label: 'Load saved copy', onClick: function () { useSaved(cf.id); } }
+      });
     }
-    return !!(removed.length || added.length || updated.length || invalidatedDlg);
+    return !!(removed.length || added.length || updated.length || conflicts.length || invalidatedDlg);
+  }
+  function useSaved(id) {
+    var before = S.byId('datasets', id), title = before ? before.title : id;
+    syncFromStorage({ quiet: true, forceId: id });
+    var after = S.byId('datasets', id);
+    if (after && persisted[id]) {
+      var ch = document.getElementById('chooser');
+      if (ch && !ch.hidden && A() && A().chooser) A().chooser(true);
+      var nRows = after.n != null ? after.n : (S.D[id] || []).length;
+      if (A() && A().toast) A().toast('Loaded saved copy of ' + after.title + ' (' + nRows.toLocaleString() + ' rows).', { noUndo: true });
+      return true;
+    }
+    delete pendingConflict[id];
+    if (A() && A().toast) A().toast('No saved copy of ' + title + ' is in browser storage.', { noUndo: true });
+    return false;
+  }
+  function conflictsOf() {
+    var out = {};
+    Object.keys(pendingConflict).forEach(function (k) { out[k] = Object.assign({}, pendingConflict[k]); });
+    return out;
   }
   function forget(id, opts) {
     opts = opts || {};
@@ -432,9 +524,15 @@
     var res = mutateStore(removeOp);
     if (!res.ok) {
       if (res.stale) {
-        syncFromStorage({ quiet: true });
+        var wasKnownSaved = !!(opts.expectedPersisted === false && res.actualRev && seenStoredRev[id] === res.actualRev);
+        syncFromStorage({ quiet: true, forceId: id });
         var nd = S.byId('datasets', id), nRows = nd && nd.n != null ? nd.n : (res.actualRows != null ? res.actualRows : null);
-        if (A() && A().toast) A().toast(title + ' changed since you opened the Forget prompt — kept the newer version' + (nRows != null ? ' (' + nRows.toLocaleString() + ' rows)' : '') + '. Confirm Forget again to remove it.', { noUndo: true });
+        if (A() && A().toast) {
+          var staleMsg = wasKnownSaved
+            ? (title + ' still has an older saved copy in this browser' + (nRows != null ? ' (' + nRows.toLocaleString() + ' rows)' : '') + ' — kept the saved copy and showed it here. Confirm Forget again to remove it.')
+            : (title + ' changed since you opened the Forget prompt — kept the newer version' + (nRows != null ? ' (' + nRows.toLocaleString() + ' rows)' : '') + '. Confirm Forget again to remove it.');
+          A().toast(staleMsg, { noUndo: true });
+        }
         return false;
       }
       if (res.busy) {
@@ -454,13 +552,19 @@
     delete persisted[id];
     delete localRev[id];
     delete dirtyUpserts[id];
+    delete seenStoredRev[id];
+    delete sessionOnly[id];
+    delete pendingConflict[id];
     R.datasets = R.datasets.filter(function (x) { return x.id !== id; });
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; });
     delete S.D[id];
     clearSemCache(id);
     var finalOpts = Object.assign({ title: title }, opts);
     if (!customOk && finalOpts.msg) finalOpts.msg += ' (custom field settings could not be cleared)';
-    if (A() && A().purgeDataset) A().purgeDataset(id, finalOpts);
+    var paintDone = (A() && A().purgeDataset) ? A().purgeDataset(id, finalOpts) : null;
+    if (paintDone && typeof paintDone.then === 'function' && typeof opts.onSettled === 'function') {
+      paintDone.then(function () { opts.onSettled(); }, function () { opts.onSettled(); });
+    }
     return true;
   }
   function focusablesIn(root) {
@@ -567,10 +671,17 @@
     x.onclick = function () { close(true); };
     confirmBtn.onclick = function () {
       close(false);
+      var ensureFocus = function () {
+        if (document.getElementById('forgetdlg')) return;
+        if (!document.activeElement || document.activeElement === document.body || !isVisibleControl(document.activeElement)) {
+          focusSurvivingControl();
+        }
+      };
       var ok = forget(d.id, {
         expectedRev: expectedRev,
         expectedPersisted: expectedPersisted,
-        msg: 'Forgot ' + d.title + ' — removed from this browser'
+        msg: 'Forgot ' + d.title + ' — removed from this browser',
+        onSettled: ensureFocus
       });
       if (ok && onConfirmed) onConfirmed();
       if (!ok) {
@@ -578,8 +689,8 @@
         if (freshBtn && isVisibleControl(freshBtn)) freshBtn.focus();
         else if (trigger && isVisibleControl(trigger)) trigger.focus();
         else focusSurvivingControl();
-      } else if (!document.activeElement || document.activeElement === document.body || !isVisibleControl(document.activeElement)) {
-        focusSurvivingControl();
+      } else {
+        ensureFocus();
       }
     };
     ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(true); });
@@ -624,6 +735,12 @@
     h('b', null, '+ Open your own data…', t); h('p', null, 'A .csv, .tsv or .json file, or a pasted table. It stays in this browser.', t); t.onclick = function () { A().chooser(false); dialog(); };
     [].slice.call(grid.querySelectorAll('.dscard[data-ds]')).forEach(function (c) {
       var d = S.byId('datasets', c.dataset.ds); if (!d || !d.own) return;
+      if (pendingConflict[d.id]) {
+        var us = h('span', 'ownusesaved', 'Load saved copy (' + pendingConflict[d.id].rows.toLocaleString() + ' rows)', c);
+        us.setAttribute('role', 'button'); us.tabIndex = 0; us.title = 'Replace this session-only copy with the newer version saved in another tab';
+        var useGo = function (e) { e.stopPropagation(); e.preventDefault(); useSaved(d.id); };
+        us.onclick = useGo; us.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') useGo(e); };
+      }
       var f = h('span', 'ownforget', 'Forget this data', c); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Permanently remove from this browser (asks first)';
       var go = function (e) { e.stopPropagation(); e.preventDefault(); confirmForget(d, f, function () { A().chooser(true); }); };
       f.onclick = go; f.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') go(e); };
@@ -653,5 +770,5 @@
     W.isown = function () { var d = S.byId('datasets', A().st.ds); return !!(d && d.own); };
   };
   window.addEventListener('load', go);
-  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, confirmForget: confirmForget, keep: keep, sync: syncFromStorage };
+  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, confirmForget: confirmForget, keep: keep, sync: syncFromStorage, useSaved: useSaved, conflicts: conflictsOf };
 })();

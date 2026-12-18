@@ -142,7 +142,15 @@
 
   /* ---- top menu (menu.csv) ---- */
   function buildMenu() {
-    var bar = $('#menubar'); bar.innerHTML = '';
+    var bar = $('#menubar');
+    var ae = document.activeElement, restore = null;
+    if (ae && bar && bar.contains(ae)) {
+      if (ae.id === 'dsbtn') restore = 'dsbtn';
+      else if (ae.classList && ae.classList.contains('modeb')) restore = 'modeb';
+      else if (ae.classList && ae.classList.contains('pinb')) restore = 'pinb';
+      else if (ae.classList && ae.classList.contains('vname')) restore = 'vname';
+    }
+    bar.innerHTML = '';
     var brand = h('span', 'brand', 'DERPYBase Studio', bar); brand.title = 'The suite. Demos are in the gallery.';
     var mb = h('button', 'modeb m-' + st.mode + (tmpMode ? ' temp' : ''), st.mode === 'edit' ? (tmpMode ? '✎ Editing · back to Using when you save or cancel' : '✎ Editing · E to leave') : '▶ Using', bar); mb.title = st.mode === 'edit' ? (tmpMode ? 'Editing for one step: the mode you were in comes back when you save or cancel. Press E to go back now.' : 'Editing the suite itself. Press E or click here to go back to using it.') : 'Using the data. Press E to edit the suite itself.';   /* R8-01: the chip says how to leave */ mb.onclick = function () { act('mode'); };
     var groups = [], MC = (function () { try { return JSON.parse(store.getItem('suite.menucustom')) || {}; } catch (e) { return {}; } })(); R.menu.forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
@@ -169,10 +177,20 @@
       b.onclick = function () { bar.querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); fn(); };
     }
     crumbs();
+    if (restore && !document.getElementById('forgetdlg') && !bar.inert) {
+      var rf = restore === 'dsbtn' ? $('#dsbtn') : bar.querySelector('.' + restore);
+      if (rf && !rf.inert) rf.focus();
+    }
   }
   /* r3: the dataset name is a list of every dataset, so one pick switches (rows/behaviors.csv dsswitch); the view's name still opens the chooser */
   function crumbs() {
-    var c = $('#crumb'); if (!c) return; var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz); c.innerHTML = '';
+    var c = $('#crumb'); if (!c) return; var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
+    var ae = document.activeElement, restore = null;
+    if (ae && c.contains(ae)) {
+      if (ae.id === 'dsbtn') restore = 'dsbtn';
+      else if (ae.classList && ae.classList.contains('vname')) restore = 'vname';
+    }
+    c.innerHTML = '';
     var sel = h('select', 'dssel', null, c); sel.id = 'dssel'; sel.setAttribute('aria-label', 'Dataset: pick one to switch'); sel.title = 'Switch dataset: every dataset by name, one pick switches (Shift+D)';
     R.datasets.filter(function (x) { return !x.hidden || x.id === st.ds; }).forEach(function (x) { var o = h('option', null, x.title + (x.n ? ' · ' + x.n + ' rows' : ''), sel); o.value = x.id; });
     var br = h('option', null, 'Browse with previews…', sel); br.value = '__browse'; sel.value = d.id;
@@ -187,6 +205,13 @@
     if (tr.length) { var dt = h('nav', 'drilltrail', null); dt.id = 'drilltrail'; dt.setAttribute('aria-label', 'Drill trail'); $('#filters').parentNode.insertBefore(dt, $('#filters')); h('span', 'dlab', 'Drilled: ', dt);
       tr.forEach(function (s, k) { if (k) h('span', 'dsep', ' › ', dt); var b = h('button', 'dcrumb', k ? tr[k - 1].at : 'All', dt); b.title = k ? 'Back to ' + tr[k - 1].at : 'Back to the top: everything'; b.onclick = function () { SUITE_ACTIONS.DO.crumbto({ k: k }); }; });
       h('span', 'dsep', ' › ', dt); var cur = h('b', 'dcrumb cur', tr[tr.length - 1].at, dt); cur.setAttribute('aria-current', 'location'); }
+    if (restore && !document.getElementById('forgetdlg')) {
+      var bar = $('#menubar');
+      if (!bar || !bar.inert) {
+        var rf = restore === 'dsbtn' ? db : c.querySelector('.vname[tabindex="0"]');
+        if (rf && !rf.inert) rf.focus();
+      }
+    }
   }
   /* OC-04: the dataset list opens on hover or press; a click on a name, or press on the button, slide and let go on a name, switches: one physical click either way */
   function dsList(btn, sel) {
@@ -561,8 +586,10 @@
   var toastT = null;
   function toast(msg, opts) {
     var t = $('#toast'); t.innerHTML = ''; h('span', null, msg, t);
-    if (undo.length && !(opts && opts.noUndo)) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
-    t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
+    if (opts && opts.action && opts.action.label && opts.action.onClick) {
+      var ab = h('button', 'toastact', opts.action.label, t); ab.type = 'button'; ab.onclick = opts.action.onClick;
+    } else if (undo.length && !(opts && opts.noUndo)) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
+    t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, (opts && opts.ms) || 3600);
   }
   function popValid(stack) {
     while (stack.length) {

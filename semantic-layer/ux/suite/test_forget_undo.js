@@ -429,6 +429,15 @@ async function newIsolatedPage(browser) {
         menubarInert: !!document.getElementById('menubar').inert
       }));
       ok(afterMenuConfirm.tag !== 'BODY' && afterMenuConfirm.connected && !afterMenuConfirm.menubarInert, 'FG36 confirming from DO.ownforget moves focus to a surviving control (' + JSON.stringify(afterMenuConfirm) + ')');
+      await p.waitForTimeout(1000);
+      const afterMenuConfirmSettled = await p.evaluate(() => ({
+        tag: document.activeElement.tagName,
+        id: document.activeElement.id,
+        connected: document.activeElement.isConnected,
+        loading: document.body.classList.contains('loading'),
+        menubarInert: !!document.getElementById('menubar').inert
+      }));
+      ok(afterMenuConfirmSettled.tag !== 'BODY' && afterMenuConfirmSettled.connected && !afterMenuConfirmSettled.loading && !afterMenuConfirmSettled.menubarInert, 'FG36b confirming from DO.ownforget keeps focus on a surviving control after async fallback view finishes rendering (' + JSON.stringify(afterMenuConfirmSettled) + ')');
       ok(errs.length === 0, 'FG37 zero pageerrors in modal focus-trap scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
       await ctx.close();
     }
@@ -461,9 +470,11 @@ async function newIsolatedPage(browser) {
       const postLoad = await p.evaluate(() => ({
         ds: SUITE_APP.st.ds,
         toastText: document.querySelector('#toast').textContent,
-        toastUndoBtns: document.querySelectorAll('#toast button').length
+        toastUndoBtns: document.querySelectorAll('#toast button').length,
+        activeTag: document.activeElement ? document.activeElement.tagName : '',
+        activeConnected: !!(document.activeElement && document.activeElement.isConnected)
       }));
-      ok(midLoad.loading && /Forgot probe/.test(midLoad.toastText) && midLoad.toastUndoBtns === 0 && /Forgot probe/.test(postLoad.toastText) && postLoad.toastUndoBtns === 0, 'FG38 delayed fallback chunk clears stale Undo immediately during load and keeps permanent-removal receipt after load (' + JSON.stringify({ midLoad, postLoad }) + ')');
+      ok(midLoad.loading && /Forgot probe/.test(midLoad.toastText) && midLoad.toastUndoBtns === 0 && /Forgot probe/.test(postLoad.toastText) && postLoad.toastUndoBtns === 0 && postLoad.activeTag !== 'BODY' && postLoad.activeConnected, 'FG38 delayed fallback chunk clears stale Undo immediately during load, keeps permanent-removal receipt after load, and preserves focus (' + JSON.stringify({ midLoad, postLoad }) + ')');
       ok(errs.length === 0, 'FG39 zero pageerrors in delayed-chunk scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
       await ctx.close();
     }
@@ -667,6 +678,155 @@ async function newIsolatedPage(browser) {
       });
       ok(staleLockRecovery.ret === true && staleLockRecovery.storedIds.length === 0 && staleLockRecovery.lockAfter === null, 'FG48 expired stale lock (> 1500ms) is taken over cleanly and released (' + JSON.stringify(staleLockRecovery) + ')');
       ok(errs.length === 0, 'FG49 zero pageerrors in stale-confirmation, revision-guard and lock-contention scenarios' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    // 10. Session-only isolation across unrelated syncs/imports, session-only Forget safety, and explicit same-ID conflict resolution
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const errs = [];
+      const openTab = async () => {
+        const page = await ctx.newPage();
+        await page.route(/^https?:/, r => r.abort());
+        page.on('pageerror', e => errs.push(e.message));
+        await page.goto(SUITE_URL + '?ds=world');
+        await page.waitForSelector('#pane-fields .chip', { timeout: 8000 });
+        return page;
+      };
+      const freshSnap = async () => {
+        const fresh = await openTab();
+        const snap = await fresh.evaluate(() => ({
+          ids: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id),
+          probe: SUITE.D['own-probe'] || null
+        }));
+        await fresh.close();
+        return snap;
+      };
+
+      const tabA = await openTab();
+      await tabA.evaluate(() => SUITE_OWN.adoptText('region,val\nEast,100\nWest,200', 'probe.csv'));
+      const tabB = await openTab();
+
+      // FG50: Busy lock -> session-only reimport -> unrelated cross-tab import, quiet sync, and unrelated local import
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'other', token: 'other:1', ts: Date.now() }));
+        SUITE_OWN.adoptText('region,val\nNorth,9\nSouth,8\nCentral,7', 'probe.csv');
+        localStorage.removeItem('suite.own.lock');
+      });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('fruit,qty\nApple,2\nPear,3', 'fruit.csv'));
+      await tabA.waitForFunction(() => !!SUITE.D['own-fruit'], { timeout: 5000 });
+      const afterUnrelatedBusy = await tabA.evaluate(() => {
+        const afterCrossTab = (SUITE.D['own-probe'] || []).map(r => r.region);
+        SUITE_OWN.sync({ quiet: true });
+        const afterQuietSync = (SUITE.D['own-probe'] || []).map(r => r.region);
+        SUITE_OWN.adoptText('veg,qty\nCarrot,4\nPea,5', 'veggie.csv');
+        const afterLocalImport = (SUITE.D['own-probe'] || []).map(r => r.region);
+        const savedProbe = (JSON.parse(localStorage.getItem('suite.own') || '[]').find(x => x.id === 'own-probe') || {}).rows || [];
+        return { afterCrossTab, afterQuietSync, afterLocalImport, savedProbe: savedProbe.map(r => r[0]) };
+      });
+      ok(afterUnrelatedBusy.afterCrossTab.join(',') === 'North,South,Central' && afterUnrelatedBusy.afterQuietSync.join(',') === 'North,South,Central' && afterUnrelatedBusy.afterLocalImport.join(',') === 'North,South,Central' && afterUnrelatedBusy.savedProbe.join(',') === 'East,West', 'FG50 busy-lock session-only copy survives unrelated cross-tab import, quiet sync and unrelated local import without silent rollback or silent retry (' + JSON.stringify(afterUnrelatedBusy) + ')');
+
+      // FG51: Session-only Forget prompt preserves older saved copy in storage and reveals it explicitly
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      const fg51Desc = await tabA.locator('#forgetdlg-desc').innerText();
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForTimeout(150);
+      const afterSessionForget = await tabA.evaluate(() => ({
+        liveProbe: (SUITE.D['own-probe'] || []).map(r => r.region),
+        savedProbe: ((JSON.parse(localStorage.getItem('suite.own') || '[]').find(x => x.id === 'own-probe') || {}).rows || []).map(r => r[0]),
+        toast: document.querySelector('#toast').textContent,
+        toastBtns: document.querySelectorAll('#toast button').length
+      }));
+      const fresh51 = await freshSnap();
+      ok(/3 rows/.test(fg51Desc) && afterSessionForget.liveProbe.join(',') === 'East,West' && afterSessionForget.savedProbe.join(',') === 'East,West' && /saved copy/.test(afterSessionForget.toast) && afterSessionForget.toastBtns === 0 && (fresh51.probe || []).map(r => r.region).join(',') === 'East,West', 'FG51 confirming Forget on a session-only copy preserves the older saved copy in storage (' + JSON.stringify({ fg51Desc, afterSessionForget, fresh51 }) + ')');
+
+      // FG52: Failed storage write -> session-only copy survives unrelated cross-tab import, quiet sync and local import
+      await tabA.evaluate(() => {
+        const orig = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'suite.own') throw new DOMException('Simulated write fail', 'QuotaExceededError');
+          return orig.call(this, k, v);
+        };
+        try { SUITE_OWN.adoptText('region,val\nSession1,11\nSession2,22\nSession3,33', 'probe.csv'); } finally { Storage.prototype.setItem = orig; }
+      });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('grain,qty\nOats,6\nRye,7', 'grain.csv'));
+      await tabA.waitForFunction(() => !!SUITE.D['own-grain'], { timeout: 5000 });
+      const afterWriteFailUnrelated = await tabA.evaluate(() => {
+        const afterCrossTab = (SUITE.D['own-probe'] || []).map(r => r.region);
+        SUITE_OWN.sync({ quiet: true });
+        const afterQuietSync = (SUITE.D['own-probe'] || []).map(r => r.region);
+        SUITE_OWN.adoptText('herb,qty\nMint,1\nBasil,2', 'herb.csv');
+        const afterLocalImport = (SUITE.D['own-probe'] || []).map(r => r.region);
+        const savedProbe = ((JSON.parse(localStorage.getItem('suite.own') || '[]').find(x => x.id === 'own-probe') || {}).rows || []).map(r => r[0]);
+        return { afterCrossTab, afterQuietSync, afterLocalImport, savedProbe };
+      });
+      ok(afterWriteFailUnrelated.afterCrossTab.join(',') === 'Session1,Session2,Session3' && afterWriteFailUnrelated.afterQuietSync.join(',') === 'Session1,Session2,Session3' && afterWriteFailUnrelated.afterLocalImport.join(',') === 'Session1,Session2,Session3' && afterWriteFailUnrelated.savedProbe.join(',') === 'East,West', 'FG52 write-failure session-only copy survives unrelated cross-tab import, quiet sync and unrelated local import without rollback or retry (' + JSON.stringify(afterWriteFailUnrelated) + ')');
+
+      // FG53: True same-ID change in Tab B while Tab A holds session-only copy -> explicit conflict toast, no silent overwrite, explicit Load saved copy button works
+      await tabA.evaluate(() => { SUITE_APP.chooser(false); SUITE_APP.pickDataset('own-probe'); });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nAlpha,1\nBeta,2\nGamma,3\nDelta,4', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      const onConflict = await tabA.evaluate(() => ({
+        liveProbe: (SUITE.D['own-probe'] || []).map(r => r.region),
+        conflictRows: SUITE_OWN.conflicts()['own-probe']?.rows || 0,
+        toast: document.querySelector('#toast').textContent,
+        actionBtn: document.querySelector('#toast button.toastact')?.textContent || ''
+      }));
+      await tabA.locator('#toast button.toastact').click();
+      await tabA.waitForFunction(() => (SUITE.D['own-probe'] || []).length === 4 && !SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      const afterLoadSaved = await tabA.evaluate(() => ({
+        liveProbe: (SUITE.D['own-probe'] || []).map(r => r.region),
+        conflicts: Object.keys(SUITE_OWN.conflicts()),
+        toast: document.querySelector('#toast').textContent
+      }));
+      ok(onConflict.liveProbe.join(',') === 'Session1,Session2,Session3' && onConflict.conflictRows === 4 && /kept your session copy/.test(onConflict.toast) && onConflict.actionBtn === 'Load saved copy' && afterLoadSaved.liveProbe.join(',') === 'Alpha,Beta,Gamma,Delta' && afterLoadSaved.conflicts.length === 0 && /Loaded saved copy/.test(afterLoadSaved.toast), 'FG53 true same-ID change makes conflict explicit before replacing session data, and Load saved copy replaces explicitly (' + JSON.stringify({ onConflict, afterLoadSaved }) + ')');
+
+      // FG54: Busy-lock session-only copy + true same-ID schema change -> chooser .ownusesaved resolves conflict cleanly
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'other', token: 'other:2', ts: Date.now() }));
+        SUITE_OWN.adoptText('region,val\nLocalX,10\nLocalY,20', 'probe.csv');
+        localStorage.removeItem('suite.own.lock');
+      });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('city,sales\nAustin,50\nPortland,65\nMiami,80', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      const chooserConflict = await tabA.evaluate(() => ({
+        liveProbe: (SUITE.D['own-probe'] || []).map(r => r.region),
+        btnText: document.querySelector('[data-ds="own-probe"] .ownusesaved')?.textContent || ''
+      }));
+      await tabA.locator('[data-ds="own-probe"] .ownusesaved').click();
+      await tabA.waitForFunction(() => (SUITE.D['own-probe'] || []).length === 3 && 'city' in (SUITE.D['own-probe'][0] || {}) && !SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      const afterChooserUseSaved = await tabA.evaluate(() => ({
+        fields: SUITE.fieldsOf('own-probe').map(f => f.field).join(','),
+        cities: (SUITE.D['own-probe'] || []).map(r => r.city).join(','),
+        btnCount: document.querySelectorAll('[data-ds="own-probe"] .ownusesaved').length
+      }));
+      ok(chooserConflict.liveProbe.join(',') === 'LocalX,LocalY' && /Load saved copy \(3 rows\)/.test(chooserConflict.btnText) && afterChooserUseSaved.fields === 'city,sales' && afterChooserUseSaved.cities === 'Austin,Portland,Miami' && afterChooserUseSaved.btnCount === 0, 'FG54 chooser Load saved copy button resolves same-ID session conflict with schema change cleanly (' + JSON.stringify({ chooserConflict, afterChooserUseSaved }) + ')');
+
+      // FG55: Session-only copy survives when another tab deletes the older saved copy, and later same-ID save still raises explicit conflict
+      await tabA.evaluate(() => {
+        SUITE_APP.chooser(false);
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'other', token: 'other:3', ts: Date.now() }));
+        SUITE_OWN.adoptText('region,val\nKeepMe1,7\nKeepMe2,8', 'probe.csv');
+        localStorage.removeItem('suite.own.lock');
+      });
+      await tabB.evaluate(() => SUITE_OWN.forget('own-probe'));
+      await tabA.waitForTimeout(200);
+      const afterRemoteDelete = await tabA.evaluate(() => ({
+        liveProbe: (SUITE.D['own-probe'] || []).map(r => r.region),
+        storedIds: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id)
+      }));
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nFresh1,99\nFresh2,88', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      const afterRemoteReadd = await tabA.evaluate(() => ({
+        liveProbe: (SUITE.D['own-probe'] || []).map(r => r.region),
+        conflictRows: SUITE_OWN.conflicts()['own-probe']?.rows || 0
+      }));
+      ok(afterRemoteDelete.liveProbe.join(',') === 'KeepMe1,KeepMe2' && afterRemoteDelete.storedIds.indexOf('own-probe') < 0 && afterRemoteReadd.liveProbe.join(',') === 'KeepMe1,KeepMe2' && afterRemoteReadd.conflictRows === 2, 'FG55 session-only copy survives remote removal of older saved copy and detects subsequent same-ID save as explicit conflict (' + JSON.stringify({ afterRemoteDelete, afterRemoteReadd }) + ')');
+
+      ok(errs.length === 0, 'FG56 zero pageerrors in session-isolation and conflict scenarios' + (errs.length ? ': ' + errs.join(' | ') : ''));
       await ctx.close();
     }
   } finally {

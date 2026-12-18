@@ -407,7 +407,7 @@ body[data-dash="1"] #seltools{top:40px}
 
 /* your own data (owndata.js) */
 #owndrop{position:fixed;inset:10px;z-index:120;border:3px dashed var(--acc);border-radius:var(--r);background:color-mix(in srgb,var(--bg) 82%,transparent);display:flex;align-items:center;justify-content:center;font-size:20px;pointer-events:none}
-.ownnew{border-style:dashed;display:flex;flex-direction:column;justify-content:center;min-height:120px}.ownforget{display:inline-flex;align-items:center;min-height:24px;margin-top:6px;padding:1px 6px;border-radius:var(--r);font-size:12px;color:var(--sub);text-decoration:underline;cursor:pointer}.ownforget:hover,.ownforget:focus{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}.dchip.ownconfirm{background:#b42318;border-color:#b42318;color:#fff;font-weight:600}.dchip.ownconfirm:hover,.dchip.ownconfirm:focus{background:#912018;border-color:#912018}
+.ownnew{border-style:dashed;display:flex;flex-direction:column;justify-content:center;min-height:120px}.ownforget,.ownusesaved{display:inline-flex;align-items:center;min-height:24px;margin-top:6px;padding:1px 6px;border-radius:var(--r);font-size:12px;color:var(--sub);text-decoration:underline;cursor:pointer}.ownusesaved{color:var(--acc);font-weight:600;margin-right:8px}.ownforget:hover,.ownforget:focus,.ownusesaved:hover,.ownusesaved:focus{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}.dchip.ownconfirm{background:#b42318;border-color:#b42318;color:#fff;font-weight:600}.dchip.ownconfirm:hover,.dchip.ownconfirm:focus{background:#912018;border-color:#912018}
 .ownpaste{width:100%;font-family:ui-monospace,monospace}
 
 /* dashboards further (dashplus.js) */

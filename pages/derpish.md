@@ -4,7 +4,7 @@
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
-# DERPYBase Derpish
+# Derpish
 
 *Code that reads as plain English and runs exactly.*
 

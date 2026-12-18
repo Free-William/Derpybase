@@ -15,6 +15,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
+import collections
 import csv
 import fnmatch
 import hashlib
@@ -1642,7 +1643,7 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         seen = set(st.get("seen", []))
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
         if not new:
-            new = idle_pull(cfg, app, st, t)       # quiet link: an idle agent on an idle tier gets the open pool
+            new = idle_pull(cfg, app, st, t, msgs)  # quiet link: an idle agent on an idle tier gets the open pool
             if st.get("idle_at") == t:
                 state_p.write_text(json.dumps(state), "utf-8")   # the idle clock started; keep it
         if not new:
@@ -1710,10 +1711,111 @@ def pool_items(team, limit=5):
     challenges = [x for x in out if not x[0].startswith("B")]
     mixed = [x for pair in zip(bounties, challenges) for x in pair]      # alternate, so both queues get picked
     mixed += bounties[len(mixed) // 2:] + challenges[len(mixed) // 2:]
+    mixed += [(r["id"], r["text"]) for r in refill_rows(team) if r.get("status") == "open"]   # topped-up items last
     return mixed[:limit]
 
 
-def idle_pull(cfg, app, st, t):
+REFILL_COLS = ["id", "source", "text", "added_at", "status"]
+TAKEN_RE = re.compile(r"\b(taking|result):\s*(\S+)")
+
+
+def taken_ids(msgs, t, hours=48):
+    """Pool ids with a `taking:` or `result:` on the link in the last two days (a claim goes stale after 48 h,
+    playbook P34): {id: 'taking' or 'result'}, a result winning over a claim."""
+    S = sb()
+    out = {}
+    for when, _mid, body in msgs:
+        try:
+            if when and t - S.parse_time(when) > hours * 3600:
+                continue
+        except Exception:
+            continue
+        for kind, cid in TAKEN_RE.findall(body):
+            cid = cid.rstrip(".,;:)")
+            if out.get(cid) != "result":
+                out[cid] = kind
+    return out
+
+
+def refill_rows(team):
+    """Every box's top-up rows (Process/pool/refill-*.csv), each box writing only its own file."""
+    rows = []
+    for f in sorted((Path(team) / "Process" / "pool").glob("refill-*.csv")) if team else []:
+        with open(f, newline="", encoding="utf-8") as fh:
+            rows += list(csv.DictReader(fh))
+    return rows
+
+
+def refill_candidates(repo=None):
+    """Jobs the pool can be topped up from, per pool-refill.csv: [(id, source, text)] in row order, sources
+    alternating so no one source crowds the rest out. A log-shaped file (item,attr,value) is folded to its latest
+    value per item first. keep is `col=a|b;col2=c`; a missing file is skipped (it may not have landed yet)."""
+    repo = Path(repo or REPO)
+    queues = []
+    for src in _rows("pool-refill.csv"):
+        f = repo / src["file"]
+        if not f.is_file():
+            continue
+        with open(f, newline="", encoding="utf-8") as fh:
+            raw = list(csv.DictReader(fh))
+        if src.get("shape") == "log":
+            folded = {}
+            for r in raw:
+                folded.setdefault(r["item"], {"item": r["item"]})[r["attr"]] = r["value"]
+            rows = list(folded.values())
+        else:
+            rows = [dict(r, n=str(i + 1)) for i, r in enumerate(raw)]
+        keep = [k.split("=", 1) for k in (src.get("keep") or "").split(";") if "=" in k]
+        out = []
+        for r in rows:
+            if all((r.get(col) or "") in vals.split("|") for col, vals in keep):
+                fill = collections.defaultdict(str, r)
+                out.append((src["id"].format_map(fill), src["source"], src["text"].format_map(fill)))
+        queues.append(out)
+    mixed = []
+    for i in range(max([len(q) for q in queues] or [0])):
+        mixed += [q[i] for q in queues if i < len(q)]
+    return mixed
+
+
+def refill(cfg, rule, taken, t, repo=None):
+    """Top the pool up: when fewer than refill_under items are open and untaken, add refill_batch candidates
+    no box has added before to this box's Process/pool/refill-<box>.csv, and mark this box's rows done once a
+    `result:` for them is on the link. Returns the ids added."""
+    team = team_path(cfg)
+    if not team or not rule.get("refill_under"):
+        return []
+    f = Path(team) / "Process" / "pool" / ("refill-%s.csv" % (cfg.get("link_name") or "this-computer"))
+    mine = []
+    if f.is_file():
+        with open(f, newline="", encoding="utf-8") as fh:
+            mine = list(csv.DictReader(fh))
+    changed = False
+    for r in mine:
+        if r["status"] == "open" and taken.get(r["id"]) == "result":
+            r["status"], changed = "done", True
+    open_now = [x for x in pool_items(team, 10 ** 6) if x[0] not in taken]
+    added = []
+    if len(open_now) < int(rule["refill_under"]):
+        known = {r["id"] for r in refill_rows(team)} | {r["id"] for r in mine}
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+        for cid, source, text in refill_candidates(repo):
+            if len(added) >= int(rule.get("refill_batch") or 5):
+                break
+            if cid in known or cid in taken:
+                continue
+            mine.append({"id": cid, "source": source, "text": text, "added_at": stamp, "status": "open"})
+            added.append(cid)
+    if added or changed:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(f, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=REFILL_COLS, lineterminator="\n")
+            w.writeheader()
+            w.writerows({k: r.get(k, "") for k in REFILL_COLS} for r in mine)
+    return added
+
+
+def idle_pull(cfg, app, st, t, msgs=()):
     """No news for this agent: if its tier has an idle row and it hasn't woken for idle_after_hours, one synthetic
     'idle' message listing the open pool, so a quiet link doesn't leave a full-tier agent with nothing to start
     from. Its id is never on the link, so it is never shown twice and nothing else marks it seen."""
@@ -1727,10 +1829,12 @@ def idle_pull(cfg, app, st, t):
     if not last:                                   # never woken here yet: start the clock instead of waking now
         st["idle_at"] = t
         return []
-    items = pool_items(team_path(cfg), int(rule.get("pool_items") or 5))
+    taken = taken_ids(msgs, t)
+    refill(cfg, rule, taken, t)                    # fewer than refill_under open: top the pool up first
+    items = [x for x in pool_items(team_path(cfg), 10 ** 6) if x[0] not in taken][:int(rule.get("pool_items") or 5)]
     lines = ["idle: nothing new on the link for %g h or more. Take ONE open item that suits you (say `taking: <id>` "
              "first; skip anything someone already took), work it in your sandbox, and post `result: <id> ...`. "
-             "The pool is Process/BOUNTIES.md and Process/CHALLENGES.csv in the team folder." % hours]
+             "The pool is Process/BOUNTIES.md, Process/CHALLENGES.csv and Process/pool/ in the team folder." % hours]
     lines += ["- %s: %s" % (i, txt[:200]) for i, txt in items] or ["- (couldn't read the pool here: open the two "
                                                                   "files above in the team folder)"]
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))

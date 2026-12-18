@@ -21,3 +21,4 @@ interchange.to.powerquery,interchange,powerquery,,kernel/bi_roundtrip.py,Power Q
 interchange.to.tableau,interchange,tableau,,kernel/bi_roundtrip.py,Tableau .twb local types (kernel; checked for drift)
 interchange.to.tableau_remote,interchange,tableau_remote,,kernel/bi_roundtrip.py,Tableau remote-type codes (kernel; checked for drift)
 tmdl.to.interchange,tmdl,interchange,,kernel/bi_roundtrip.py,Reading a Power BI model back (kernel; checked for drift)
+tableau.to.interchange.improve,tableau,interchange,,modules/bi-improve/improve.py,Reading Tableau local types from columns and metadata records

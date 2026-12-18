@@ -1580,3 +1580,20 @@ at,by,item,attr,value
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic
+2026-12-18T03:49:26Z,codex-beast,fork:c40-tableau-local,ask,How should bi-improve recover interchange types from Tableau local types?
+2026-12-18T03:49:26Z,codex-beast,fork:c40-tableau-local,where,modules/bi-improve/improve.py
+2026-12-18T03:49:26Z,codex-beast,fork:c40-tableau-local,stakes,reversible
+2026-12-18T03:49:26Z,codex-beast,fork:c40-tableau-local,status,open
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/explicit,label,Declare the reader separately
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/explicit,depth,tried
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/explicit,evidence,modules/bi-improve/test_improve.py
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/explicit,result,Nine inputs checked through both metadata records and explicit columns. Two writers lose decimal type identity.
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/inverse,label,Invert the writer automatically
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/inverse,depth,tried
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/inverse,evidence,branch:fork/c40-tableau-inverse/codex-beast
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/inverse,result,Last key wins. Inverting in file order returns integer and real. Reversing row order returns int64 and double.
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/inverse,verdict,data
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local,chose,explicit
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local,why,Preserve the reader's canonical types regardless of writer row order and expose decimal loss in CI.
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local,status,chosen
+2026-12-18T03:49:33Z,codex-beast,fork:c40-tableau-local/explicit,verdict,chosen

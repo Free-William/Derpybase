@@ -128,3 +128,9 @@ tmdl.to.interchange,decimal,decimal
 tmdl.to.interchange,dateTime,datetime
 tmdl.to.interchange,boolean,boolean
 tmdl.to.interchange,datetime,datetime
+tableau.to.interchange.improve,integer,int64
+tableau.to.interchange.improve,real,double
+tableau.to.interchange.improve,string,string
+tableau.to.interchange.improve,date,date
+tableau.to.interchange.improve,datetime,datetime
+tableau.to.interchange.improve,boolean,boolean

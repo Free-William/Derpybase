@@ -69,6 +69,23 @@ If the person already has a **Switchboard Bus** folder in their Drive (the DERPY
 it rather than making a new **DERPYBase Link** folder. Adding a computer to it is signed as the person's own writer,
 which is why a person, not an agent, asks for it.
 
+### A front PC: a small computer that drives the bigger ones
+
+When this is a small or low-power computer that the person uses as their screen and keyboard for bigger ones, install
+the light way and make it a front PC instead of a full one:
+
+```powershell
+$env:DERPY_AGENT=1; $env:DERPY_CORE=1; irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.ps1 | iex
+derpy front --name laptop
+```
+
+(Mac or Linux: `DERPY_AGENT=1 DERPY_CORE=1 sh` on the install line.) `derpy front` joins the link a bigger computer
+already made (it never starts one), marks this computer `[front]` in `derpy connected`, wakes no helpers here, keeps
+the community voices off this computer, and writes a paragraph into AGENTS.md telling every agent here to hand heavy
+work over: `derpy ask beast --from claude -- what you need`. The bigger computer's helpers wake for it, and the
+answer comes back in `derpy inbox` and the team folder. Nothing listens on the network: it all goes through the
+shared folder. The settings are rows in [`profiles.csv`](profiles.csv).
+
 ## 3. Which app, which folder, which mode
 
 `derpy agents` prints the setup for each agent app: where to get it, which folder to open, and which permission mode

@@ -1,4 +1,4 @@
-// Generated from DERPYBase Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
+// Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
 #![allow(non_snake_case, unused_parens, clippy::all)]
 const LANES: usize = 64;
 

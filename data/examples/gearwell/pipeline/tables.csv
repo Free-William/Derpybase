@@ -16,3 +16,5 @@ a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL
 a_ed,"member,day,ccn,paid REAL",member,ED visits that did not turn into an admission
 a_risk,"member,py,dx_year,risk REAL,raw_v24 REAL,raw_v28 REAL,hccs,cms_raf REAL",member|py,recomputed CMS-HCC score beside the one CMS reported
 a_cap_month,"member,ym,cap REAL",member,capitation received per member month (with retro adjustments)
+bodies,"feed,body,file",,hash of each landed file's rows (to spot a resend)
+risk_dirty,"member,dx_year",,member-years whose diagnoses changed but CMS hasn't sent their status yet

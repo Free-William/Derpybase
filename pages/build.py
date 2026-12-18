@@ -102,7 +102,7 @@ def module_map(pages, things, members):
     shared = sum(1 for t in order if len(homes[t['id']]) > 1)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
            f'aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">',
-           '<title id="t">DERPYBase: the core, Mind Palace, Studio and Enterprise, drawn from rows</title>',
+           '<title id="t">DERPYBase: the core, Mind Palace, Derpish, Studio and Enterprise, drawn from rows</title>',
            f'<desc id="d">{len(order)} parts as rows, {len(cols)} columns. {shared} parts sit in more than one '
            'column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>',
            '<style>',

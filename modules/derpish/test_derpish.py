@@ -1102,6 +1102,46 @@ def t35_in_order_of():
        "first group and last group are now said in core words")
 
 
+def t40_derpish_as_bits():
+    """Will (2026-12-18): Derpish in binary, with AND/OR on clean blocks, and the logic split so there is a road down
+    to machine code. Bytecode reads back to the same rows; bit-planes lowered from rows/lowering.csv agree with the
+    interpreter, held rows included."""
+    import sys as _s
+    _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "findings"))
+    import bits
+    P = lang.Language(packs=["ironsworn", "willows", "food-safety"])
+    back = [k for k in P.steps if bits.unpack_program(P, k, bits.pack_program(P, k))
+            != [{c: r[c] for c in ("program", "scope", "step", "name", "word", "args")} for r in P.steps[k]]]
+    ok(not back, "every program packs to bytes and reads back to the same step rows (%s)" % back[:3])
+    for program, scope, rows in [("is a fair roll", "games/ironsworn/workshop", bits.rolls(400)),
+                                 ("action roll", "games/ironsworn", bits.rolls(400, seed=3)),
+                                 ("is risky", "games/river bank", bits.places(400))]:
+        r = bits.check_planes(P, program, scope, "place" if program == "is risky" else "roll", rows)
+        ok(r["agree"] == r["rows"], "%s on bit-planes agrees with the interpreter on %d/%d rows, %d held" % (program, r["agree"], r["rows"], r["held"]))
+    prim = {r["primitive"] for r in csv.DictReader(open(os.path.join(lang.ROWS, "primitives.csv"), encoding="utf-8"))}
+    used = {x for r in bits.lowering(P).values() for x in r["lanes"].split("|") if x}
+    ok(used <= prim, "every primitive a word lowers to has a kernel row (%s)" % sorted(used - prim))
+def t41_words_from_the_chips():
+    """Will (2026-12-18): ideas met at the chip level go into Derpish when they help us with our data. From the metal
+    thread: larger of, both, any of, out of and look up are core; date words and keep treat a hold honestly."""
+    import fractions
+
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r, H = lang.OPS, R(), lang.Held("not known", "missing")
+    ok(O["larger_of"](r, 20, 30) == 30, "larger of: core had only the smaller")
+    ok(O["both"](r, False, H) is False and O["both"](r, True, H) == H and O["both"](r, True, True) is True,
+       "both: a known no decides it even beside a hold; otherwise the hold travels")
+    ok(O["any_of"](r, True, H) is True and O["any_of"](r, False, H) == H and O["any_of"](r, False, False) is False,
+       "any of: a known yes decides it even beside a hold; otherwise the hold travels")
+    ok(O["out_of"](r, 3, 4) == fractions.Fraction(3, 4) and O["out_of"](r, 1, 3) * 3 == 1 and isinstance(O["out_of"](r, 1, 0), lang.Held),
+       "out of is exact (a third times three is one) and out of nothing is held")
+    ok(O["look_up"](r, {"a": 1}, "a") == 1 and isinstance(O["look_up"](r, {"a": 1}, "b"), lang.Held), "look up reads one pile; a missing key is held")
+    ok(isinstance(O["month_of"](r, None), lang.Held) and isinstance(O["year_of"](r, None), lang.Held), "a missing day is held, not an error")
+    ok(O["keep"](r, [1, 2, 3], lambda x: H if x == 2 else True) == [1, 3], "keep doesn't keep a row whose answer is held")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1109,7 +1149,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t40_derpish_as_bits, t41_words_from_the_chips):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A million bills, live in the tab: Derpish on WebAssembly</title>
+<meta name="claude:search" content="A dashboard of a million invented bills that recalculates in the browser tab on every click and drag. Rules written as plain-English rows are compiled to WebAssembly; a scatter of every bill, monthly bars, what-if and threshold sliders, and held rows shown apart. Two interface takes: a dark cockpit and a light paper garden.">
+<style>
+:root { --bg:#0e1420; --panel:#151d2c; --ink:#e7edf7; --mute:#94a3b8; --line:#26324a; --yes:#2fd3b3; --no:#ff7a6b;
+  --held:#f2b84b; --dim:#3a4660; --accent:#7aa2ff; --rail:30%; --radius:10px; --font: "Segoe UI", system-ui, sans-serif; }
+body.takeB { --bg:#f6f2ea; --panel:#fffdf8; --ink:#1f2430; --mute:#5d6577; --line:#e2dccd; --yes:#167f6c; --no:#c4452f;
+  --held:#a86c00; --dim:#d8d2c4; --accent:#3d5bd9; --radius:18px; --font: Georgia, "Iowan Old Style", serif; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 var(--font); }
+a { color: var(--accent); }
+header { display:flex; gap:12px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); }
+header h1 { font-size:15px; margin:0; font-weight:600; }
+header .sub { color:var(--mute); font-size:12px; }
+header .spacer { flex:1; }
+button, .chip { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:999px;
+  padding:4px 10px; cursor:pointer; transition: transform .12s ease-out, border-color .12s, background .12s; }
+button:hover { border-color:var(--accent); transform: translateY(-1px); }
+button:active { transform: translateY(1px) scale(.98); }
+button[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { position:relative; height:calc(100% - 46px); display:flex; }
+#viz { position:relative; flex:1; min-width:0; }
+#gl, #cv { position:absolute; inset:0; width:100%; height:100%; }
+#svgwrap { position:absolute; inset:0; }
+#axes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#brush { position:absolute; border:1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); display:none; pointer-events:none; }
+#rail { width:var(--rail); min-width:320px; max-width:460px; border-left:1px solid var(--line); overflow:auto; padding:10px; display:flex; flex-direction:column; gap:10px;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+#rail.folded { transform: translateX(calc(100% - 28px)); opacity:.55; }
+body.takeB #rail { position:absolute; right:14px; bottom:14px; width:auto; max-width:min(760px, 56vw); min-width:0; border:none; overflow:visible;
+  flex-direction:row; flex-wrap:wrap-reverse; justify-content:flex-end; align-items:flex-end; padding:0; background:none; pointer-events:none; }
+body.takeB #rail > * { pointer-events:auto; }
+body.takeB #rail.folded { transform:none; opacity:1; }
+.tile { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:8px 10px; position:relative;
+  transition: box-shadow .2s, transform .2s cubic-bezier(.3,1.6,.5,1); }
+body.takeB .tile { width:236px; box-shadow: 0 6px 18px rgba(60,40,10,.12); }
+body.takeB .tile:hover { transform: translateY(-3px) rotate(-.3deg); box-shadow: 0 10px 26px rgba(60,40,10,.18); }
+body.takeB .tile.folded > :not(h3) { display:none; }
+body.takeB .tile.folded { width:auto; }
+.tile h3 { margin:0 0 4px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--mute); display:flex; gap:6px; align-items:center; cursor:default; }
+body.takeB .tile h3 { text-transform:none; letter-spacing:0; font-size:14px; color:var(--ink); cursor:pointer; }
+.tile h3 .src { margin-left:auto; font-size:10px; text-transform:none; letter-spacing:0; color:var(--accent); cursor:help; border-bottom:1px dotted; }
+.tile .big { font-size:22px; font-weight:600; font-variant-numeric: tabular-nums; }
+.tile .small { font-size:11px; color:var(--mute); }
+.pulse { animation: pulse .45s ease-out; }
+@keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
+.ripple { animation: ripple .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes ripple { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+svg text { fill: var(--mute); font-size:10px; font-family: var(--font); }
+.bar { cursor:pointer; transition: opacity .15s; }
+.bar:hover { opacity:.8; }
+.legend { display:flex; gap:10px; font-size:11px; color:var(--mute); flex-wrap:wrap; }
+.sw { display:inline-block; width:10px; height:10px; border-radius:2px; vertical-align:-1px; margin-right:3px; }
+.sw.held { background: repeating-linear-gradient(45deg, var(--held) 0 2px, transparent 2px 4px); border:1px solid var(--held); }
+input[type=range] { width:100%; accent-color: var(--accent); }
+.knob { width:64px; height:64px; border-radius:50%; background: radial-gradient(circle at 35% 30%, #fff, #e9e1cf 60%, #cfc5ad);
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,.15), 0 3px 8px rgba(60,40,10,.2); position:relative; cursor:grab; touch-action:none; flex:none; }
+.knob::after { content:""; position:absolute; left:50%; top:6px; width:4px; height:14px; margin-left:-2px; border-radius:2px; background:var(--accent);
+  transform-origin: 2px 26px; transform: rotate(var(--angle, -135deg)); }
+.knobrow { display:flex; gap:10px; align-items:center; }
+#status { position:absolute; left:12px; bottom:34px; font-size:12px; color:var(--mute); background:color-mix(in srgb, var(--bg) 80%, transparent); padding:4px 8px; border-radius:8px; max-width:60%; }
+#tip { position:fixed; pointer-events:none; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-size:12px; max-width:320px; display:none; z-index:9; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+#check { font-size:12px; }
+#check.ok { color: var(--yes); } #check.bad { color: var(--no); }
+.timing { font: 11px/1.3 ui-monospace, monospace; color:var(--mute); white-space:pre; }
+.sweep { position:absolute; top:0; bottom:0; left:-10px; width:2px; background:var(--accent); opacity:.0; pointer-events:none; }
+.sweep.go { animation: sweep .5s ease-out; }
+@keyframes sweep { from { left:0; opacity:.7; } to { left:100%; opacity:0; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>A million bills, live in the tab</h1>
+  <span class="sub" id="sub">Derpish rules compiled to WebAssembly. Every drag re-runs them over every row.</span>
+  <span class="spacer"></span>
+  <span class="chip" title="Each mark drawn by">marks:
+    <button data-draw="webgl" aria-pressed="true">WebGL</button><button data-draw="canvas" aria-pressed="false">Canvas</button><button data-draw="svg" aria-pressed="false">SVG (20k cap)</button></span>
+  <button id="take" title="Switch between the two interface takes">Take B: Paper garden</button>
+  <button id="mute" aria-pressed="false" title="Sound is off until you turn it on">Sound off</button>
+  <button id="fold" title="Fold the panel away">Fold panel</button>
+</header>
+<main>
+  <section id="viz" aria-label="Every bill: due day across, days to pay up">
+    <canvas id="gl"></canvas><canvas id="cv" hidden></canvas><div id="svgwrap" hidden></div>
+    <svg id="axes"></svg><div id="brush"></div><div class="sweep" id="sweep"></div>
+    <div id="status">Loading...</div>
+  </section>
+  <aside id="rail" aria-label="Dashboard tiles"></aside>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+"use strict";
+const P = new URLSearchParams(location.search);
+const T0 = performance.now();
+const bench = { marks: {}, steps: [], env: { ua: navigator.userAgent, cores: navigator.hardwareConcurrency, dpr: devicePixelRatio, mem_gb: navigator.deviceMemory || null } };
+window.__bench = bench;
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString("en-US");
+const SYN = "https://github.com/Free-William/Derpybase/blob/master/docs/33-how-we-make-synthetic-data.md";
+let M, ex, mem, n, nw, repeat = +(P.get("repeat") || 1);
+const L = {};                       // lanes: name -> byte offset in WebAssembly memory
+const prog = {};                    // program -> {yes, known, val} offsets
+const u8 = () => new Uint8Array(mem.buffer), i32 = () => new Int32Array(mem.buffer), u32 = () => new Uint32Array(mem.buffer);
+function mark(name) { bench.marks[name] = +(performance.now() - T0).toFixed(1); }
+function step(kind, ms) { bench.steps.push(Object.assign({ kind }, ms)); }
+
+// ---------- sound (off by default, original tones made here) ----------
+let ac = null, muted = true;
+function tick(f = 880, d = .03) {
+  if (muted) return; ac = ac || new AudioContext();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = document.body.classList.contains("takeB") ? "triangle" : "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d * 4);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d * 4);
+}
+
+// ---------- load ----------
+async function fetchBytes(url) {
+  const t = performance.now(); const r = await fetch(url); if (!r.ok) throw new Error(url + " " + r.status);
+  const b = new Uint8Array(await r.arrayBuffer()); return [b, performance.now() - t];
+}
+async function wasmBytes(url) {    // a module whose memory starts with the bytes (build.py as_wasm)
+  const t = performance.now(); const { instance } = await WebAssembly.instantiateStreaming(fetch(url), {});
+  return [new Uint8Array(instance.exports.memory.buffer), performance.now() - t];
+}
+async function load() {
+  M = await (await fetch("manifest.json")).json();
+  const [wbytes, wms] = await fetchBytes("derpish.wasm");
+  const t1 = performance.now();
+  const { instance } = await WebAssembly.instantiate(wbytes, {});
+  ex = instance.exports; mem = ex.memory;
+  const compile_ms = performance.now() - t1;
+  let raw, fetch_ms, inflate_ms = 0, how = P.get("data") || "gz";
+  if (how === "gz" && !(await fetch("bills.bin.gz", { method: "HEAD" }).then(r => r.ok, () => false))) how = "wasm";   // hosts that serve only known types
+  const gz = how === "gz" && "DecompressionStream" in window;
+  if (how === "wasm") { [raw, fetch_ms] = await wasmBytes("bills.wasm"); }
+  else if (gz) {
+    const t = performance.now(); const [z, zms] = await fetchBytes("bills.bin.gz");
+    if (z[0] === 0x1f && z[1] === 0x8b) {    // a host may already have unzipped it on the way
+      const t2 = performance.now(); raw = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); inflate_ms = performance.now() - t2;
+    } else raw = z;
+    fetch_ms = performance.now() - t;
+  } else [raw, fetch_ms] = await fetchBytes("bills.bin");
+  mark("fetched");
+  const dv = new DataView(raw.buffer, raw.byteOffset);
+  const n0 = dv.getInt32(4, true), k = dv.getInt32(8, true), nw0 = Math.ceil(n0 / 64);
+  n = n0 * repeat; nw = Math.ceil(n / 64);
+  const t2 = performance.now();
+  // every lane lives in WebAssembly memory; allocate them all first (memory may grow), then fill
+  const lane = name => { L[name] = ex.grab(nw * 256); L[name + "?"] = ex.grab(nw * 8); };
+  M.columns.forEach(lane); Object.keys(M.scenario).forEach(lane);
+  L.tag = ex.grab(n + 64); L.key = ex.grab(nw * 256); L.ones = ex.grab(nw * 8); L.zero = ex.grab(nw * 256);
+  for (const p of M.programs) prog[p.program] = { yes: ex.grab(nw * 8), known: ex.grab(nw * 8), val: ex.grab(nw * 256) };
+  for (const nm of ["fM", "fS", "fB", "m1", "m2", "m3", "m4", "tmp"]) L[nm] = ex.grab(nw * 8);
+  L.picked = ex.grab(64); L.out = ex.grab(8 * 64 * 4); L.slane = ex.grab(nw * 256); L.held = ex.grab(64); L.state = ex.grab(n + 64);
+  let off = 12; const U = u8();
+  for (const c of M.columns) {
+    const vb = nw0 * 256, kb = nw0 * 8;
+    for (let r = 0; r < repeat; r++) {          // ?repeat=k tiles the same rows k times, to measure scale only
+      U.set(raw.subarray(off, off + n0 * 4), L[c] + r * n0 * 4);
+      copyBits(raw.subarray(off + vb, off + vb + kb), L[c + "?"], r * n0, n0);
+    }
+    off += vb + kb;
+  }
+  for (let r = 0; r < repeat; r++) U.set(raw.subarray(off, off + n0), L.tag + r * n0);
+  raw = null;
+  fillOnes(L.ones);
+  for (const s in M.scenario) setScenario(s, M.scenario[s]);
+  const copy_ms = performance.now() - t2;
+  mark("in memory");
+  // run every program once
+  const t3 = performance.now(); const per = {};
+  for (const p of M.programs) { const t = performance.now(); run(p); per[p.program] = +(performance.now() - t).toFixed(2); }
+  ex.dense_keys(n, prog["pay month"].val, prog["pay month"].known, M.first_month, M.months, L.key);
+  const run_ms = performance.now() - t3;
+  mark("programs ran");
+  bench.load = { rows: n, repeat, tally: KEYED ? "keyed" : "planes", bytes: M.bytes, data: how, gz, fetch_ms: r2(fetch_ms), inflate_ms: r2(inflate_ms), wasm_fetch_ms: r2(wms), compile_ms: r2(compile_ms),
+    copy_ms: r2(copy_ms), run_all_ms: r2(run_ms), per_program_ms: per, wasm_mb: r2(mem.buffer.byteLength / 2 ** 20),
+    js_heap_mb: performance.memory ? r2(performance.memory.usedJSHeapSize / 2 ** 20) : null };
+}
+const r2 = x => Math.round(x * 100) / 100;
+function copyBits(src, dst, startRow, rows) {       // bit planes at a row offset (a multiple of 64 when repeat tiles 1M)
+  if (startRow % 64 === 0) { u8().set(src.subarray(0, Math.ceil(rows / 64) * 8), dst + startRow / 8); return; }
+  const W = u32(), S = new Uint32Array(src.buffer, src.byteOffset, src.byteLength / 4);
+  for (let i = 0; i < rows; i++) if (S[i >> 5] >>> (i & 31) & 1) { const j = startRow + i; W[(dst >> 2) + (j >> 5)] |= 1 << (j & 31); }
+}
+function fillOnes(at) { const W = u32(); const w = at >> 2; W.fill(0xffffffff, w, w + nw * 2); const tail = n % 64;
+  if (tail) { W[w + nw * 2 - 2] = tail >= 32 ? 0xffffffff : (2 ** tail - 1) >>> 0; W[w + nw * 2 - 1] = tail > 32 ? (2 ** (tail - 32) - 1) >>> 0 : 0; } }
+function setScenario(s, v) { i32().fill(v, L[s] >> 2, (L[s] >> 2) + n); fillOnes(L[s + "?"]); }
+function run(p) {
+  const a = []; for (const c of p.inputs) a.push(L[c], L[c + "?"]);
+  const o = prog[p.program]; ex[p.export](...a, n, o.yes, o.known, o.val);
+}
+
+// ---------- the interpreter check, in the tab ----------
+async function check() {
+  const b = bench.load.data === "wasm" ? (await wasmBytes("expect.wasm"))[0] : new Uint8Array(await (await fetch("expect.bin")).arrayBuffer()); const S = M.check;
+  const res = {}; let at = 0;
+  for (const p of M.programs) {
+    const st = b.subarray(at, at + S); const val = new Float64Array(b.slice(at + S, at + S + 8 * S).buffer); at += 9 * S;
+    const o = prog[p.program], W = u32(), V = i32(); let agree = 0, edge = 0, wrong = 0, held = 0, own = 0;
+    for (let i = 0; i < S; i++) {
+      const known = W[(o.known >> 2) + (i >> 5)] >>> (i & 31) & 1, yes = W[(o.yes >> 2) + (i >> 5)] >>> (i & 31) & 1;
+      const want = st[i];
+      if (want === 2 || want >= 4) held++;
+      if (want >= 4) { (known && yes === want - 4) ? own++ : wrong++; continue; }
+      if (!known) { if (want === 2) agree++; else edge++; continue; }
+      if (p.kind === "bits") { (want === yes) ? agree++ : wrong++; }
+      else { (want === 3 && val[i] === V[(o.val >> 2) + i]) ? agree++ : wrong++; }
+    }
+    res[p.program] = { agree, lane_edge_holds: edge, own_rule: own, wrong, interpreter_held: held, rows: S };
+  }
+  bench.check = res;
+  const bad = Object.values(res).reduce((s, r) => s + r.wrong, 0), edges = Object.values(res).reduce((s, r) => s + r.lane_edge_holds, 0), owns = Object.values(res).reduce((s, r) => s + r.own_rule, 0);
+  const el = $("#check"); el.className = bad ? "bad" : "ok";
+  el.textContent = bad ? `${fmt(bad)} answers differ from the Derpish interpreter.` :
+    `Checked in this tab: the first ${fmt(S)} rows of all ${M.programs.length} programs give the interpreter's answers` + (edges ? `; ${fmt(edges)} more are held at a lane edge where the interpreter answers` : "") + (owns ? `; ${fmt(owns)} are decided by "any of"'s own rule where today's interpreter gives up (its fix is PR 525)` : "") + ". Never a different answer.";
+  mark("checked");
+}
+
+// ---------- filters and tallies ----------
+const F = { months: new Set(), status: new Set(), brush: null };
+function popcount(at) { const W = u32(); let c = 0; for (let w = at >> 2, e = w + nw * 2; w < e; w++) { let v = W[w]; v -= v >>> 1 & 0x55555555; v = (v & 0x33333333) + (v >>> 2 & 0x33333333); c += ((v + (v >>> 4) & 0xF0F0F0F) * 0x1010101) >>> 24; } return c; }
+function planeOp(out, f, a, b, c) {   // bit planes as 32-bit words; f gets one word of each plane
+  const W = u32(), o = out >> 2, A = a >> 2, B = b >> 2, C = (c || 0) >> 2, e = nw * 2;
+  if (c != null) for (let w = 0; w < e; w++) W[o + w] = f(W[A + w], W[B + w], W[C + w]);
+  else for (let w = 0; w < e; w++) W[o + w] = f(W[A + w], W[B + w]);
+}
+function monthPlane() {
+  if (!F.months.size) { u8().copyWithin(L.fM, L.ones, L.ones + nw * 8); return; }
+  const U = u8(); U.fill(0, L.picked, L.picked + 64); for (const m of F.months) U[L.picked + m] = 1;
+  ex.sel_plane(n, L.key, L.picked, L.fM);
+}
+function statusPlane() {
+  const o = prog["paid on time"];
+  if (!F.status.size) { u8().copyWithin(L.fS, L.ones, L.ones + nw * 8); return; }
+  const on = F.status.has("on"), late = F.status.has("late"), held = F.status.has("held");
+  planeOp(L.fS, (y, k, a) => (on ? y & k : 0) | (late ? ~y & k : 0) | (held ? ~k & a : 0), o.yes, o.known, L.ones);
+}
+let lag = null, dueDay = null;
+function brushPlane() {
+  if (!F.brush) { u8().copyWithin(L.fB, L.ones, L.ones + nw * 8); return; }
+  const { x0, x1, y0, y1 } = F.brush, W = u32(), f = L.fB >> 2; W.fill(0, f, f + nw * 2);
+  const dk = L["due?"] >> 2, pk = L["paid?"] >> 2;
+  for (let i = 0; i < n; i++) {
+    const ok = (W[dk + (i >> 5)] >>> (i & 31) & 1) && (W[pk + (i >> 5)] >>> (i & 31) & 1);
+    const x = dueDay[i], y = lag[i];
+    if (ok && x >= x0 && x <= x1 && y >= y0 && y <= y1) W[f + (i >> 5)] |= 1 << (i & 31);
+  }
+}
+function tally(yesAt, valAt) {      // per month pile: the backends.csv r_tally row, with known = every row (held rows were split off already)
+  const piles = M.months + 2; const U = u8(); U.fill(0, L.out, L.out + 8 * piles); U.fill(0, L.held, L.held + piles);
+  ex.derpish_tally(n, L.key, 0, 1, yesAt, L.ones, valAt || 0, L.out, L.held);
+  const O = new BigInt64Array(mem.buffer, L.out, piles); return Array.from(O, Number);
+}
+
+const KEYED = P.get("tally") !== "planes";   // fork studio-million-tally: keyed chosen, planes kept
+function tallyKeyed(pileAt, piles) {   // counts per pile and state (0 filtered out, 1 yes, 2 no, 3 held), one pass
+  const U = u8(); U.fill(0, L.out, L.out + 8 * piles * 4); U.fill(0, L.held, L.held + piles);
+  ex.derpish_tally(n, pileAt, L.slane, 4, 0, L.ones, 0, L.out, L.held);
+  const O = new BigInt64Array(mem.buffer, L.out, piles * 4); return Array.from({ length: piles }, (_, p) => [0, 1, 2, 3].map(s => Number(O[p * 4 + s])));
+}
+// ---------- tiles ----------
+const rail = $("#rail"), tiles = {};
+function tileEl(id, title, program) {
+  const d = document.createElement("div"); d.className = "tile"; d.id = "t-" + id;
+  const p = M.programs.find(q => q.program === program);
+  const src = p ? `<span class="src" tabindex="0" data-tip="${esc(srcTip(p))}">from rows: ${esc(program)}</span>` : "";
+  d.innerHTML = `<h3 tabindex="0">${esc(title)}${src}</h3><div class="body"></div>`;
+  d.querySelector("h3").addEventListener("click", () => { if (document.body.classList.contains("takeB")) d.classList.toggle("folded"); });
+  if (document.body.classList.contains("takeB") && ["about", "cost", "notes", "timing"].includes(id)) d.classList.add("folded");
+  rail.appendChild(d); tiles[id] = d; return d.querySelector(".body");
+}
+function srcTip(p) { return `Derpish program "${p.program}": ${p.says}\n` + p.steps.map(s => `· ${s.name} = ${s.word} ${s.args.replace(/bill\|/g, "").replace(/"/g, "")}`).join("\n") + `\n${p.about}\nLowered to WebAssembly from the rows; data synthetic.`; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function flash(id) { const t = tiles[id]; if (!t) return; const c = document.body.classList.contains("takeB") ? "ripple" : "pulse"; t.classList.remove(c); void t.offsetWidth; t.classList.add(c); }
+function monthLabel(m) { const v = M.first_month + m; return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][v % 12] + " " + String(Math.floor(v / 12)).slice(2); }
+
+function buildTiles() {
+  const b0 = tileEl("about", "What you're looking at");
+  b0.innerHTML = `<div class="small">${fmt(n)} invented bills${repeat > 1 ? ` (the same ${fmt(n / repeat)} repeated ${repeat}x, for scale only)` : ""}, with ${M.busters.length} kinds of awkward rows planted on purpose (<a href="${SYN}" target="_blank" rel="noopener">how we make synthetic data</a>). Every number below is worked out by Derpish rules compiled to WebAssembly, right here in the tab. <b>Held</b> means a rule couldn't work a row out (something missing, or too big for the lane); held rows are counted and drawn, never dropped.</div><div id="check" class="small">Checking against the interpreter...</div>
+  <div class="legend"><span><i class="sw" style="background:var(--yes)"></i>on time</span><span><i class="sw" style="background:var(--no)"></i>late</span><span><i class="sw held"></i>held</span><span><i class="sw" style="background:var(--dim)"></i>filtered out</span></div>`;
+  tileEl("months", "Bills by month paid", "pay month").innerHTML = `<svg id="mchart" width="100%" height="110" role="img" aria-label="Bills by month paid"></svg><div class="small" id="mnote">Click a month to filter; shift-click to add. The two end bars are paid outside 2023-26 and no paid day (held).</div>`;
+  tileEl("status", "Paid on time?", "paid on time").innerHTML = `<div id="schips" class="legend"></div>`;
+  const w = tileEl("whatif", "What if each visit cost more?", "what-if bill");
+  w.innerHTML = `<div class="ctl"></div><div class="big" id="wtotal">-</div><div class="small" id="wnote"></div><svg id="wchart" width="100%" height="60"></svg>`;
+  addControl(w.querySelector(".ctl"), "raise", "raise per visit", 0, 20000, 500, v => "+$" + (v / 100).toFixed(0));
+  const bg = tileEl("big", "Share of big bills", "is big");
+  bg.innerHTML = `<div class="ctl"></div><div class="big" id="btotal">-</div><div class="small" id="bnote"></div><svg id="bchart" width="100%" height="60"></svg>`;
+  addControl(bg.querySelector(".ctl"), "big line", "big-bill line", 1000, 2000000, 10000, v => "$" + fmt(Math.round(v / 100)));
+  tileEl("notes", "On time, or has a note", "on time or noted").innerHTML = `<div id="nchips" class="legend"></div><div class="small">Any of: a known yes on either side decides, even when the other side is held.</div>`;
+  tileEl("cost", "Cost per member", "cost per member").innerHTML = `<div id="cchips" class="legend"></div><div class="small">Divided by holds fractions and zero members; the lane has no fractions yet (open fork option: fraction-lane).</div>`;
+  tileEl("timing", "Speed, this tab").innerHTML = `<div class="timing" id="tm"></div><p><button id="runbench">Run the speed test (about 20 s)</button> <button id="copybench" hidden>Copy results</button></p><div class="timing" id="bsum"></div>`;
+  $("#runbench").addEventListener("click", async () => { $("#runbench").disabled = true; $("#runbench").textContent = "Running..."; bench.steps = []; await runBench();
+    $("#bsum").textContent = summary(); $("#copybench").hidden = false; $("#runbench").disabled = false; $("#runbench").textContent = "Run it again"; });
+  $("#copybench").addEventListener("click", () => navigator.clipboard.writeText(JSON.stringify(bench)).then(() => $("#copybench").textContent = "Copied", () => $("#copybench").textContent = "Copy refused here"));
+}
+const sliders = {};
+function addControl(host, scen, label, lo, hi, stepv, show) {
+  const B = document.body.classList.contains("takeB");
+  const id = "c-" + scen.replace(/\W/g, "");
+  host.innerHTML = B ? `<div class="knobrow"><div class="knob" id="${id}" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="${lo}" aria-valuemax="${hi}"></div><div><div class="small">${label}</div><div class="big" id="${id}-v"></div></div></div>`
+    : `<label class="small" for="${id}">${label}: <b id="${id}-v"></b></label><input type="range" id="${id}" min="${lo}" max="${hi}" step="${stepv}">`;
+  const el = host.querySelector("#" + id), out = host.querySelector("#" + id + "-v");
+  const set = (v, quiet) => {
+    v = Math.max(lo, Math.min(hi, Math.round(v / stepv) * stepv)); const changed = v !== M.scenario[scen];
+    M.scenario[scen] = v; out.textContent = show(v); el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", show(v));
+    if (B) el.style.setProperty("--angle", (-135 + 270 * (v - lo) / (hi - lo)) + "deg"); else el.value = v;
+    if (changed && !quiet) { tick(500 + 400 * (v - lo) / (hi - lo)); timed("slider " + scen, () => scenarioChanged(scen)); }
+  };
+  if (B) {
+    let drag = false;
+    el.addEventListener("pointerdown", e => { drag = true; el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointerup", () => drag = false);
+    el.addEventListener("pointermove", e => { if (!drag) return; const r = el.getBoundingClientRect();
+      let a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI; a = Math.max(-135, Math.min(135, a));
+      set(lo + (a + 135) / 270 * (hi - lo)); });
+    el.addEventListener("keydown", e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); set(M.scenario[scen] + d * stepv * (e.shiftKey ? 10 : 1)); } });
+  } else el.addEventListener("input", () => set(+el.value));
+  sliders[scen] = set; set(M.scenario[scen], true);
+}
+
+// ---------- recompute: every interaction lands here ----------
+function scenarioChanged(scen) {
+  const t = performance.now();
+  setScenario(scen, M.scenario[scen]);
+  const p = M.programs.find(q => q.inputs.includes(scen)); run(p);
+  const run_ms = performance.now() - t;
+  return refresh(scen === "raise" ? "whatif" : "big", { kernel_ms: run_ms, kind: scen });
+}
+let last = {};
+function refresh(changed, extra = {}) {
+  const t0 = performance.now();
+  monthPlane(); statusPlane(); brushPlane();
+  const t1 = performance.now();
+  const on = prog["paid on time"];
+  // months tile: every filter but its own
+  planeOp(L.m1, (s, b) => s & b, L.fS, L.fB);
+  let mOn, mLate, mHeld, sOn, sLate, sHeld;
+  planeOp(L.m2, (a, b) => a & b, L.fM, L.fB);
+  if (KEYED) {      // fork option keyed-tally: a state lane, then one r_tally pass per tile with key = state
+    ex.state_lane(n, on.yes, on.known, L.m1, L.slane); const c = tallyKeyed(L.key, M.months + 2);
+    mOn = c.map(r => r[1]); mLate = c.map(r => r[2]); mHeld = c.map(r => r[3]);
+    ex.state_lane(n, on.yes, on.known, L.m2, L.slane); [[, sOn, sLate, sHeld]] = tallyKeyed(L.zero, 1);
+  } else {
+    planeOp(L.tmp, (m, y, k) => m & y & k, L.m1, on.yes, on.known); mOn = tally(L.tmp);
+    planeOp(L.tmp, (m, y, k) => m & ~y & k, L.m1, on.yes, on.known); mLate = tally(L.tmp);
+    planeOp(L.tmp, (m, k) => m & ~k, L.m1, on.known); mHeld = tally(L.tmp);
+    planeOp(L.tmp, (m, y, k) => m & y & k, L.m2, on.yes, on.known); sOn = popcount(L.tmp);
+    planeOp(L.tmp, (m, y, k) => m & ~y & k, L.m2, on.yes, on.known); sLate = popcount(L.tmp);
+    planeOp(L.tmp, (m, k) => m & ~k, L.m2, on.known); sHeld = popcount(L.tmp);
+  }
+  // everything else: all filters
+  planeOp(L.m3, (a, b, c) => a & b & c, L.fM, L.fS, L.fB);
+  const wb = prog["what-if bill"]; planeOp(L.tmp, (m, k) => m & k, L.m3, wb.known); const wSum = tally(L.tmp, wb.val), wN = popcount(L.tmp);
+  planeOp(L.tmp, (m, k) => m & ~k, L.m3, wb.known); const wHeld = popcount(L.tmp);
+  const bp = prog["is big"]; planeOp(L.tmp, (m, y, k) => m & y & k, L.m3, bp.yes, bp.known); const bYes = tally(L.tmp);
+  planeOp(L.tmp, (m, k) => m & k, L.m3, bp.known); const bKnown = tally(L.tmp);
+  const np = prog["on time or noted"]; const nc = triple(np);
+  const cp = prog["cost per member"]; planeOp(L.tmp, (m, k) => m & k, L.m3, cp.known); const cK = popcount(L.tmp);
+  planeOp(L.tmp, (m, k) => m & ~k, L.m3, cp.known); const cH = popcount(L.tmp);
+  const shown = popcount(L.m3);
+  const t2 = performance.now();
+  drawMonths(mOn, mLate, mHeld); drawStatus(sOn, sLate, sHeld); drawWhatif(wSum, wN, wHeld); drawBig(bYes, bKnown);
+  chips("#nchips", nc); chips("#cchips", [["known", cK, "--yes"], ["held", cH, "held"]]);
+  const t3 = performance.now();
+  const d = drawMarks();
+  const t4 = performance.now();
+  last = Object.assign({ shown, planes_ms: r2(t1 - t0), tallies_ms: r2(t2 - t1), tiles_ms: r2(t3 - t2), marks_ms: r2(t4 - t3), total_ms: r2(t4 - t0 + (extra.kernel_ms || 0)) }, extra, d);
+  if (extra.kernel_ms != null) last.kernel_ms = r2(extra.kernel_ms);
+  if (changed) { flash(changed); for (const k of (M.dashboard.find(r => r.tile === changed) || { feeds: "" }).feeds.split("|")) flash(k); sweep(); }
+  showTiming();
+  return last;
+}
+function triple(p) {
+  planeOp(L.tmp, (m, y, k) => m & y & k, L.m3, p.yes, p.known); const a = popcount(L.tmp);
+  planeOp(L.tmp, (m, y, k) => m & ~y & k, L.m3, p.yes, p.known); const b = popcount(L.tmp);
+  planeOp(L.tmp, (m, k) => m & ~k, L.m3, p.known); const c = popcount(L.tmp);
+  return [["yes", a, "--yes"], ["no", b, "--no"], ["held", c, "held"]];
+}
+function chips(sel, items) { $(sel).innerHTML = items.map(([l, v, c]) => `<span><i class="sw ${c === "held" ? "held" : ""}" style="${c === "held" ? "" : `background:var(${c})`}"></i>${l} <b>${fmt(v)}</b></span>`).join(""); }
+function sweep() { const s = $("#sweep"); s.classList.remove("go"); void s.offsetWidth; s.classList.add("go"); }
+function showTiming() {
+  const L2 = bench.load;
+  $("#tm").textContent = `rows        ${fmt(n)}\nload        ${L2.fetch_ms} ms fetch${L2.gz ? "+inflate" : ""}, ${L2.copy_ms} ms into lanes\nfirst run   ${L2.run_all_ms} ms, ${M.programs.length} programs\nmemory      ${L2.wasm_mb} MB WebAssembly` +
+    `\nlast change ${last.total_ms} ms total` + (last.kernel_ms != null ? `\n  rule      ${last.kernel_ms} ms (${(n / last.kernel_ms / 1000).toFixed(0)}M rows/s)` : "") +
+    `\n  filters   ${last.planes_ms} ms\n  tallies   ${last.tallies_ms} ms\n  tiles     ${last.tiles_ms} ms\n  marks     ${last.marks_ms} ms (${draw})`;
+}
+
+// ---------- small charts (SVG: few marks) ----------
+const css = v => getComputedStyle(document.body).getPropertyValue(v).trim();
+function drawMonths(on, late, held) {
+  const svg = $("#mchart"), W = svg.clientWidth || 300, H = 110, K = M.months + 2, bw = W / K;
+  const tot = on.map((v, i) => v + late[i] + held[i]), mx = Math.max(1, ...tot);
+  let s = `<defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="4" fill="${css("--held")}"/></pattern></defs>`;
+  for (let i = 0; i < K; i++) {
+    const x = i * bw + (i >= M.months ? 4 * (i - M.months + 1) : 0) * 0, sel = !F.months.size || F.months.has(i);
+    const hh = v => v / mx * (H - 16); let y = H - 14;
+    const seg = (v, fill) => { const h = hh(v); y -= h; return `<rect x="${x + .5}" y="${y}" width="${Math.max(1, bw - 1.5)}" height="${h}" fill="${fill}" opacity="${sel ? 1 : .3}"/>`; };
+    s += `<g class="bar" data-m="${i}" tabindex="0" role="button" aria-label="${i < M.months ? monthLabel(i) : i === M.months ? "outside 2023-26" : "no paid day (held)"}: ${fmt(tot[i])} bills">` +
+      `<rect x="${x}" y="0" width="${bw}" height="${H}" fill="transparent"/>` + seg(on[i], css("--yes")) + seg(late[i], css("--no")) + seg(held[i], "url(#hatch)") + `</g>`;
+  }
+  s += `<text x="0" y="${H - 2}">${monthLabel(0)}</text><text x="${W / 2}" y="${H - 2}" text-anchor="middle">${monthLabel(24)}</text><text x="${W}" y="${H - 2}" text-anchor="end">out · held</text>`;
+  svg.innerHTML = s;
+  svg.querySelectorAll(".bar").forEach(g => {
+    const i = +g.dataset.m;
+    const act = e => { if (!e.shiftKey) { const only = F.months.size === 1 && F.months.has(i); F.months.clear(); if (!only) F.months.add(i); } else F.months.has(i) ? F.months.delete(i) : F.months.add(i); tick(660); timed("month click", () => refresh("months")); };
+    g.addEventListener("click", act); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(e); } });
+    g.addEventListener("pointermove", e => tip(e, `<b>${i < M.months ? monthLabel(i) : i === M.months ? "Paid outside 2023-26" : "No paid day: month held"}</b><br>on time ${fmt(on[i])} · late ${fmt(late[i])} · held ${fmt(held[i])}` + (held[i] ? `<br><span class="small">${heldWhy(i)}</span>` : "")));
+    g.addEventListener("pointerleave", untip);
+  });
+}
+function heldWhy(pile) {           // which planted busters fill the held part of this bar (a scan over the tag lane)
+  const on = prog["paid on time"], W = u32(), U = u8(), K = i32(), c = {};
+  for (let i = 0; i < n; i++) if (K[(L.key >> 2) + i] === pile && !(W[(on.known >> 2) + (i >> 5)] >>> (i & 31) & 1)) { const t = U[L.tag + i]; c[t] = (c[t] || 0) + 1; }
+  return "held because: " + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, v]) => (t === "0" ? "plain row" : M.busters[t - 1].buster) + " " + fmt(v)).join("; ");
+}
+function drawStatus(on, late, held) {
+  const tot = on + late + held || 1, item = (k, l, v, c) => `<button class="stat" data-s="${k}" aria-pressed="${F.status.has(k)}"><i class="sw ${c === "held" ? "held" : ""}" style="${c === "held" ? "" : `background:var(${c})`}"></i>${l} <b>${fmt(v)}</b> <span class="small">${(100 * v / tot).toFixed(1)}%</span></button>`;
+  $("#schips").innerHTML = item("on", "on time", on, "--yes") + item("late", "late", late, "--no") + item("held", "held", held, "held");
+  $("#schips").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.s; F.status.has(k) ? F.status.delete(k) : F.status.add(k); tick(740); timed("status click", () => refresh("status")); }));
+}
+function spark(sel, vals, color) {
+  const svg = $(sel), W = svg.clientWidth || 300, H = 60, mx = Math.max(1, ...vals.map(Math.abs)), bw = W / vals.length;
+  svg.innerHTML = vals.map((v, i) => `<rect x="${i * bw}" y="${H - Math.abs(v) / mx * (H - 4)}" width="${Math.max(1, bw - 1)}" height="${Math.abs(v) / mx * (H - 4)}" fill="${color}" opacity="${v < 0 ? .4 : .9}"/>`).join("");
+}
+function drawWhatif(sum, k, held) {
+  const total = sum.reduce((a, b) => a + b, 0);
+  $("#wtotal").textContent = "$" + fmt(Math.round(total / 100));
+  $("#wnote").innerHTML = `from ${fmt(k)} bills; <b style="color:var(--held)">${fmt(held)} held</b> (missing visits or cents, or a product too big for the lane), counted apart, never guessed`;
+  spark("#wchart", sum.slice(0, M.months), css("--accent"));
+}
+function drawBig(yes, known) {
+  const y = yes.reduce((a, b) => a + b, 0), k = known.reduce((a, b) => a + b, 0);
+  $("#btotal").textContent = k ? (100 * y / k).toFixed(1) + "%" : "-";
+  $("#bnote").textContent = `${fmt(y)} of ${fmt(k)} known bills are at or over the line`;
+  spark("#bchart", yes.slice(0, M.months).map((v, i) => known[i] ? v / known[i] : 0), css("--no"));
+}
+
+// ---------- the big viz: one mark a row ----------
+let draw = P.get("draw") || "webgl", gl, glp, glState, glN = 0;
+const X0 = 0, LAGLO = -60, LAGHI = 150;
+let firstDue;
+function prepMarks() {
+  firstDue = Math.round((M.first_month / 12 - 1970) * 365.2425);
+  dueDay = new Int32Array(n); lag = new Int32Array(n);
+  const V = i32(), d = L.due >> 2, p = L.paid >> 2;
+  for (let i = 0; i < n; i++) { dueDay[i] = V[d + i] - firstDue; lag[i] = V[p + i] - V[d + i]; }
+}
+function jit(i, s) { let h = Math.imul(i ^ (s * 0x9e3779b9), 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return ((h >>> 8) & 0xffff) / 65536 - .5; }   // spread marks inside their day, same every time
+function setupGL() {
+  const c = $("#gl"); gl = c.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) { draw = "canvas"; return; }
+  const vs = `#version 300 es
+  in float x; in float y; in float s; uniform vec2 px; out vec4 col; uniform vec4 c1; uniform vec4 c2; uniform vec4 c3; uniform vec4 c0;
+  void main(){ float held = s > 2.5 ? 1.0 : 0.0; float yy = held > 0.5 ? 0.97 : clamp(y, -0.97, 0.93);
+    gl_Position = vec4(clamp(x, -0.99, 0.99), yy, 0, 1); gl_PointSize = px.x;
+    col = s < 0.5 ? c0 : s < 1.5 ? c1 : s < 2.5 ? c2 : c3; }`;
+  const fs = `#version 300 es
+  precision mediump float; in vec4 col; out vec4 o; void main(){ o = col; }`;
+  const sh = (t, s) => { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(h); return h; };
+  glp = gl.createProgram(); gl.attachShader(glp, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(glp, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(glp); gl.useProgram(glp);
+  const span = 4 * 365.2425, X = new Float32Array(n), Y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { X[i] = (dueDay[i] + jit(i, 1)) / span * 2 - 1; Y[i] = (lag[i] + jit(i, 2) - LAGLO) / (LAGHI - LAGLO) * 1.9 - 0.97; }
+  const buf = (data, name, size, type) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(glp, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, false, 0, 0); return b; };
+  buf(X, "x", 1, gl.FLOAT); buf(Y, "y", 1, gl.FLOAT);
+  glState = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, glState); gl.bufferData(gl.ARRAY_BUFFER, n, gl.DYNAMIC_DRAW);
+  const loc = gl.getAttribLocation(glp, "s"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 1, gl.UNSIGNED_BYTE, false, 0, 0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+function rgba(v, a) { const c = document.createElement("canvas").getContext("2d"); c.fillStyle = v; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255, a]; }
+function sizeCanvas(c) { const r = c.getBoundingClientRect(); const w = Math.round(r.width * devicePixelRatio), h = Math.round(r.height * devicePixelRatio); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return [w, h]; }
+function drawMarks() {
+  const on = prog["paid on time"], t0 = performance.now();
+  ex.state_bytes(n, on.yes, on.known, L.m3, L.state);
+  const t1 = performance.now(); let out = { state_ms: r2(t1 - t0), mode: draw };
+  $("#gl").hidden = draw !== "webgl"; $("#cv").hidden = draw !== "canvas"; $("#svgwrap").hidden = draw !== "svg";
+  const B = document.body.classList.contains("takeB"), a = Math.min(.9, Math.max(.05, 200000 / n)) * (B ? 1.4 : 1);
+  if (draw === "webgl") {
+    const [w, h] = sizeCanvas($("#gl")); gl.viewport(0, 0, w, h);
+    const bg = rgba(css("--bg"), 1); gl.clearColor(...bg); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindBuffer(gl.ARRAY_BUFFER, glState); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Uint8Array(mem.buffer, L.state, n));
+    gl.uniform2f(gl.getUniformLocation(glp, "px"), Math.max(1, devicePixelRatio * (B ? 1.6 : 1.2)), 0);
+    gl.uniform4fv(gl.getUniformLocation(glp, "c0"), rgba(css("--dim"), a * .35)); gl.uniform4fv(gl.getUniformLocation(glp, "c1"), rgba(css("--yes"), a));
+    gl.uniform4fv(gl.getUniformLocation(glp, "c2"), rgba(css("--no"), a)); gl.uniform4fv(gl.getUniformLocation(glp, "c3"), rgba(css("--held"), Math.min(1, a * 3)));
+    gl.drawArrays(gl.POINTS, 0, n); const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);   // wait for the GPU
+  } else if (draw === "canvas") {
+    const c = $("#cv"), [w, h] = sizeCanvas(c), ctx = c.getContext("2d"), img = ctx.createImageData(w, h), D = new Uint32Array(img.data.buffer);
+    const cnt = new Uint32Array(w * h * 4), S = new Uint8Array(mem.buffer, L.state, n), span = 4 * 365.2425;
+    for (let i = 0; i < n; i++) { const s = S[i]; const x = Math.min(w - 1, Math.max(0, ((dueDay[i] + jit(i, 1)) / span * w) | 0));
+      const y = s === 3 ? 3 : Math.min(h - 4, Math.max(8, (h - (lag[i] + jit(i, 2) - LAGLO) / (LAGHI - LAGLO) * h * .95) | 0)); cnt[(y * w + x) * 4 + s]++; }
+    const col = [css("--dim"), css("--yes"), css("--no"), css("--held")].map(v => rgba(v, 1)), bg = rgba(css("--bg"), 1);
+    for (let p = 0; p < w * h; p++) { let r = bg[0], g = bg[1], b = bg[2]; for (let s = 0; s < 4; s++) { const k = cnt[p * 4 + s]; if (!k) continue; const al = 1 - Math.pow(1 - a * (s === 0 ? .35 : s === 3 ? 3 : 1), k); r += (col[s][0] - r) * al; g += (col[s][1] - g) * al; b += (col[s][2] - b) * al; }
+      D[p] = 255 << 24 | (b * 255) << 16 | (g * 255) << 8 | (r * 255); }
+    ctx.putImageData(img, 0, 0);
+  } else {
+    const wrap = $("#svgwrap"), r = wrap.getBoundingClientRect(), cap = Math.min(n, 20000), S = new Uint8Array(mem.buffer, L.state, n), span = 4 * 365.2425;
+    const fill = ["var(--dim)", "var(--yes)", "var(--no)", "var(--held)"]; let s = `<svg width="${r.width}" height="${r.height}">`;
+    for (let i = 0; i < cap; i++) { const st = S[i]; const x = dueDay[i] / span * r.width, y = st === 3 ? 4 : r.height - (lag[i] - LAGLO) / (LAGHI - LAGLO) * r.height * .95; s += `<circle cx="${x.toFixed(1)}" cy="${Math.max(6, Math.min(r.height - 4, y)).toFixed(1)}" r="1.5" fill="${fill[st]}"/>`; }
+    wrap.innerHTML = s + "</svg>"; wrap.firstChild.getBBox(); out.svg_marks = cap;
+  }
+  out.draw_ms = r2(performance.now() - t1);
+  drawAxes(); return out;
+}
+function drawAxes() {
+  const svg = $("#axes"), r = svg.getBoundingClientRect(), W = r.width, H = r.height, z = H - (0 - LAGLO) / (LAGHI - LAGLO) * H * .95;
+  let s = `<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="${css("--mute")}" stroke-dasharray="3 4" opacity=".6"/><text x="${W - 8}" y="${z + 14}" text-anchor="end">paid on the due day</text>`;
+  for (let yr = 0; yr < 4; yr++) s += `<text x="${yr / 4 * W + 6}" y="${H - 6}">${Math.floor(M.first_month / 12) + yr}</text><line x1="${yr / 4 * W}" x2="${yr / 4 * W}" y1="0" y2="${H}" stroke="${css("--line")}"/>`;
+  s += `<text x="${W - 8}" y="14" text-anchor="end" fill="${css("--held")}" style="fill:var(--held)">held rug: no paid or due day</text><text x="6" y="${H - 22}">↑ days to pay up · due day →</text>`;
+  svg.innerHTML = s;
+}
+
+// ---------- brush on the viz ----------
+function setupBrush() {
+  const v = $("#viz"), b = $("#brush"); let s = null;
+  v.addEventListener("pointerdown", e => { if (e.target.closest("#status")) return; const r = v.getBoundingClientRect(); s = [e.clientX - r.left, e.clientY - r.top]; v.setPointerCapture(e.pointerId); });
+  v.addEventListener("pointermove", e => { if (!s) return; const r = v.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    Object.assign(b.style, { display: "block", left: Math.min(s[0], x) + "px", top: Math.min(s[1], y) + "px", width: Math.abs(x - s[0]) + "px", height: Math.abs(y - s[1]) + "px" }); });
+  v.addEventListener("pointerup", e => { if (!s) return; const r = v.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const tiny = Math.abs(x - s[0]) < 4 && Math.abs(y - s[1]) < 4; b.style.display = tiny ? "none" : "block";
+    setBrush(tiny ? null : [Math.min(s[0], x) / r.width, Math.max(s[0], x) / r.width, 1 - Math.max(s[1], y) / r.height, 1 - Math.min(s[1], y) / r.height]); s = null; });
+}
+function setBrush(f) {      // fractions of the plot: x0, x1, y0, y1 (y up)
+  const span = 4 * 365.2425, toLag = q => LAGLO + q / .95 * (LAGHI - LAGLO);
+  F.brush = f ? { x0: f[0] * span, x1: f[1] * span, y0: toLag(f[2]), y1: toLag(f[3]) } : null; tick(980);
+  timed("brush", () => refresh("scatter"));
+}
+
+// ---------- tooltips ----------
+function tip(e, html) { const t = $("#tip"); t.innerHTML = html; t.style.display = "block"; t.style.left = Math.min(innerWidth - 330, e.clientX + 14) + "px"; t.style.top = (e.clientY + 14) + "px"; }
+function untip() { $("#tip").style.display = "none"; }
+document.addEventListener("pointerover", e => { const s = e.target.closest("[data-tip]"); if (s) tip(e, esc(s.dataset.tip).replace(/\n/g, "<br>")); });
+document.addEventListener("pointerout", e => { if (e.target.closest("[data-tip]")) untip(); });
+document.addEventListener("focusin", e => { const s = e.target.closest("[data-tip]"); if (s) { const r = s.getBoundingClientRect(); tip({ clientX: r.left - 300, clientY: r.bottom }, esc(s.dataset.tip).replace(/\n/g, "<br>")); } });
+document.addEventListener("focusout", untip);
+
+function timed(kind, f) { const t = performance.now(); const r = f(); step(kind, Object.assign({ wall_ms: r2(performance.now() - t) }, r)); return r; }
+
+// ---------- header controls ----------
+function setTake(B) {
+  document.body.classList.toggle("takeB", B); $("#take").textContent = B ? "Take A: Night cockpit" : "Take B: Paper garden";
+  const ux = M.ux.find(u => u.take === (B ? "B" : "A")); $("#sub").textContent = `${ux.name}: ${ux.feel}. Derpish rules compiled to WebAssembly; every drag re-runs them over every row.`;
+  if (B && draw === "webgl" && !P.get("draw")) setDraw("canvas", true); else if (!B && draw === "canvas" && !P.get("draw")) setDraw("webgl", true);
+  rail.innerHTML = ""; buildTiles(); bench.check && renderCheck(); refresh();
+}
+function renderCheck() { check(); }
+function setDraw(d, quiet) { draw = d === "webgl" && !gl ? "canvas" : d; document.querySelectorAll("[data-draw]").forEach(b => b.setAttribute("aria-pressed", b.dataset.draw === draw)); if (!quiet) timed("draw " + draw, () => refresh()); }
+document.querySelectorAll("[data-draw]").forEach(b => b.addEventListener("click", () => setDraw(b.dataset.draw)));
+$("#take").addEventListener("click", () => setTake(!document.body.classList.contains("takeB")));
+$("#mute").addEventListener("click", () => { muted = !muted; $("#mute").setAttribute("aria-pressed", !muted); $("#mute").textContent = muted ? "Sound off" : "Sound on"; tick(880); });
+$("#fold").addEventListener("click", () => { rail.classList.toggle("folded"); $("#fold").textContent = rail.classList.contains("folded") ? "Open panel" : "Fold panel"; setTimeout(() => refresh(), 260); });
+addEventListener("resize", () => { if (n) refresh(); });
+
+function summary() {    // median per kind of step
+  const g = {}; for (const s of bench.steps) (g[s.kind] = g[s.kind] || []).push(s.wall_ms);
+  const med = a => a.sort((x, y) => x - y)[a.length >> 1];
+  return Object.entries(g).map(([k, a]) => `${k.padEnd(16)} ${String(med(a)).padStart(7)} ms  (x${a.length})`).join("\n") + `\nGPU: ${gpuName()}`;
+}
+function gpuName() { if (!gl) return "none"; const d = gl.getExtension("WEBGL_debug_renderer_info"); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); }
+// ---------- scripted bench (?bench=1): the same handlers a person uses ----------
+async function runBench() {
+  const wait = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  for (const d of ["webgl", "canvas", "svg"]) { setDraw(d, true); await wait(); for (let i = 0; i < 3; i++) { timed("draw " + d, () => refresh()); await wait(); } }
+  setDraw(gl ? "webgl" : "canvas", true);
+  for (let i = 1; i <= 20; i++) { sliders.raise(i * 500); await wait(); }
+  for (let i = 1; i <= 20; i++) { sliders["big line"](10000 + i * 20000); await wait(); }
+  for (const m of [3, 7, 12, 30, 47, 48, 49]) { F.months.clear(); F.months.add(m); timed("month click", () => refresh("months")); await wait(); }
+  F.months.clear();
+  for (const s of ["late", "held", "on"]) { F.status.clear(); F.status.add(s); timed("status click", () => refresh("status")); await wait(); }
+  F.status.clear();
+  for (const f of [[.1, .3, .2, .6], [.5, .9, .0, .3], [.2, .8, .4, 1]]) { setBrush(f); await wait(); }
+  setBrush(null); await wait();
+  const t = performance.now(); heldWhy(M.months + 1); step("held-why scan", { wall_ms: r2(performance.now() - t) });
+  bench.memory = { wasm_mb: r2(mem.buffer.byteLength / 2 ** 20), js_heap_mb: performance.memory ? r2(performance.memory.usedJSHeapSize / 2 ** 20) : null };
+  bench.gpu = gpuName(); bench.done = true; mark("bench done");
+}
+
+(async () => {
+  try {
+    await load();
+    $("#status").textContent = `${fmt(n)} rows in ${(bench.marks["programs ran"] / 1000).toFixed(2)} s · brush the plot to filter · hover a source to see its rule`;
+    prepMarks(); mark("marks prepped"); setupGL(); mark("gl ready"); setupBrush();
+    if (P.get("take") === "B") document.body.classList.add("takeB");
+    setTake(document.body.classList.contains("takeB"));
+    mark("first paint"); await check();
+    if (P.get("bench")) await runBench();
+  } catch (e) { $("#status").textContent = "Couldn't start: " + e; bench.error = String(e && e.stack || e); console.error(e); }
+})();
+</script>
+</body>
+</html>

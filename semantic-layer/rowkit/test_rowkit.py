@@ -129,6 +129,30 @@ class TypeMaps(unittest.TestCase):
         p = subprocess.run([sys.executable, os.path.join(HERE, "typecheck.py")], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)
 
+    def test_csvw_reverse_types(self):
+        back = rowkit.type_map("interchange.to.csvw")
+        for source, intermediate in rowkit.type_map("csvw.to.interchange").items():
+            self.assertEqual(back[intermediate], source)
+
+    def test_missing_reverse_rows(self):
+        # Exercise a partial map, a map with a fallback, and a completely empty map.
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("typecheck.py", "typemap_index.csv", "typemap_losses.csv"):
+                shutil.copy(os.path.join(HERE, name), d)
+            with open(os.path.join(HERE, "typemaps.csv"), encoding="utf-8") as f:
+                lines = f.readlines()
+            for prefix, expected in (
+                ("interchange.to.csvw,datetime,", "csvw.to.interchange then interchange.to.csvw: dateTime -> unmapped datetime"),
+                ("csvw.to.interchange,integer,", "interchange.to.csvw then csvw.to.interchange: int64 -> unmapped integer"),
+                ("interchange.to.csvw,", "csvw.to.interchange then interchange.to.csvw: date -> unmapped date"),
+            ):
+                with self.subTest(prefix=prefix):
+                    with open(os.path.join(d, "typemaps.csv"), "w", encoding="utf-8") as f:
+                        f.writelines(line for line in lines if not line.startswith(prefix))
+                    p = subprocess.run([sys.executable, "typecheck.py"], cwd=d, capture_output=True, text=True)
+                    self.assertEqual(p.returncode, 1, p.stderr)
+                    self.assertIn("NEW  missing_reverse " + expected, p.stdout)
+
     def test_typecheck_catches_a_new_loss(self):
         """Known-bad: a map that turns date into string must be reported as new."""
         saved = open(os.path.join(HERE, "typemaps.csv"), encoding="utf-8").read()

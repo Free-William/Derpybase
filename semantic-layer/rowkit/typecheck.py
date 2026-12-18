@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Every type that changes on a round trip through two maps, and every pair of maps whose composition disagrees with
-a direct map between the same systems. Known ones are rows in typemap_losses.csv (accepted or open, with why); a new
+"""Every type that lacks an explicit reverse mapping or changes on a round trip through two maps,
+and every pair of maps whose composition disagrees with a direct map between the same systems. Known ones are rows in typemap_losses.csv (accepted or open, with why); a new
 one makes this exit 1.   python typecheck.py [--all]"""
 import csv
 import os
@@ -18,7 +18,7 @@ def read(name):
 
 def findings():
     idx = {r["map"]: r for r in read("typemap_index.csv")}
-    M = {}
+    M = {name: {} for name in idx}
     for r in read("typemaps.csv"):
         M.setdefault(r["map"], {})[r["from_type"]] = r["to_type"]
     out = []
@@ -29,7 +29,10 @@ def findings():
                 continue
             if A["from_system"] == B["to_system"]:
                 for k, v in M[a].items():
-                    if v in M[b] and M[b][v] != k:
+                    # A fallback may coerce the type, and direct lookups can fail outright.
+                    if v not in M[b]:
+                        out.append(("missing_reverse", a, b, k, "unmapped " + v))
+                    elif M[b][v] != k:
                         out.append(("round_trip", a, b, k, M[b][v]))
             for c in M:
                 C = idx[c]

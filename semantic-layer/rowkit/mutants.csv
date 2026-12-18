@@ -8,4 +8,5 @@ rowkit.py,"                if r[""type""] not in TYPES:","                if Fal
 rowkit.py,"        return [dict(r) for r in out]","        return out","a returned row is a copy"
 rowkit.py,"    m.fallback = _MAPS[name].fallback","","a type map carries its fallback"
 typecheck.py,"    return 1 if new else 0","    return 0","a new loss fails the check"
-typecheck.py,"                    if v in M[b] and M[b][v] != k:","                    if False:","round trips are checked"
+typecheck.py,"                    elif M[b][v] != k:","                    elif False:","round trips are checked"
+typecheck.py,"                        out.append((""missing_reverse"", a, b, k, ""unmapped "" + v))","                        continue","missing reverse mappings are checked"

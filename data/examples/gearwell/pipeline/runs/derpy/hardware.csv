@@ -1,0 +1,20 @@
+box,key,value
+derpy,box,derpy
+derpy,os,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36
+derpy,python,3.11.2
+derpy,sqlite,3.40.1
+derpy,cpus,32
+derpy,cpu,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+derpy,memory_gb,58.7
+derpy,started,2026-12-18T11:19:36Z
+derpy,build_full_seconds,306.253
+derpy,build_mode,compressed render buffers; stock OOM after 216.901 s
+derpy,environment,Docker sandbox on DERPY; Windows workspace via 9p
+derpy,cpu_quota,2
+derpy,memory_limit_gib,4
+derpy,swap_limit_gib,4
+derpy,sqlite_temp_store,MEMORY
+derpy,revision,436381d67237c89ddf6aca6f7a6a36e023cec160
+derpy,started_field_note,runner stamps hardware at export; load began about 03:56 UTC on 2026-12-18
+derpy,witness_recovery,reran witness stage on database copy after correcting W02 CSV quoting as in 98380c1b
+derpy,build_detail,128-row compressed blocks and B03 lookup of freshly emitted unique Part B control ID

@@ -1,0 +1,52 @@
+# Gearwell load path: 60 monthly drops to the semantic layer, timed
+
+This folder loads Gearwell's staging drops ([../README.md](../README.md)) the way a plan would, one month at a time in
+delivery order, and times every stage. It reads only the staging files. The answer key is used once, at the end,
+for the witness checks.
+
+```
+python run.py --staging /tmp/gw/staging --answer /tmp/gw/answer_key --meta /tmp/meta --work /tmp/gwp/full --box cloud
+python run.py ... --no-admit                 # the plain ETL route: no kernel gate
+python run.py ... --drops 57                 # stop after 57 drops (a saved load)
+python run.py ... --resume --last 3          # carry on from a saved load: the last 3 drops, live
+python run.py ... --finish                   # rerun only the witnesses and outputs on a finished load
+python timing.py runs                        # runs/summary.csv: every box, every stage
+```
+
+Standard library only. `--meta` is the folder `fetch_metadata.py` writes (it enables the risk stage).
+
+## The stages
+
+Each stage is a row in [stages.csv](stages.csv). What it does is rows too: the code only interprets them.
+
+| Stage | Rows | What it does |
+|---|---|---|
+| land | (manifest) | checks every file against `MANIFEST.csv` (rows, bytes, sha256). A byte-identical resend in the same drop, or an unchanged snapshot, isn't staged again. A feed that didn't come is noted |
+| stage | | copies each file as text into `raw_<feed>`, with its drop, file and line. A byte-order mark and repeated header lines are counted and skipped. A column added midstream becomes a new column |
+| gate | [checks.csv](checks.csv) | one SQL condition per check. A failing row is **held** with a code and reason and stays out of conform; a `note` is recorded and the row goes on; a `file` check holds a whole file (one month of Medicaid claims in cents) |
+| conform | [conform.csv](conform.csv) | members and coverage from each member's newest roster file, the Medicare id crosswalk (CCLF9), member months, every claim version, then each touched claim chain rebuilt from its newest version (cancels remove it) |
+| admit | [attrs.csv](attrs.csv) | the drop's changed members and claims go through the DERPYBase kernel gate, learned at the drop's date. A retro change archives the old value, so what we believed before can still be read |
+| analytic | | cost by member and month, stays (interim bills and transfers merged), ED visits that didn't become admissions |
+| risk | | CMS-HCC V24/V28 blended score for each member-year whose diagnoses changed, once CMS has sent the member's status, beside the score CMS reported |
+| layer | [witness.csv](witness.csv) | the dictionary (at the start); the witnesses against the answer key (at the end) |
+
+## Timings
+
+Runs are in [runs/](runs/), one folder per box, each with `hardware.csv` (CPU, memory, OS, Python, SQLite) beside
+`timing.csv` (seconds per stage per drop), `witness.csv` and `holds.csv`. [runs/summary.csv](runs/summary.csv) puts
+them side by side.
+
+## What the gate and conform handle, and what they don't yet
+
+Handled: cancel/replace chains and resent rows (B02, B03), interim SNF bills and transfers merged into one stay
+(B04, B05), ED rolled into an admission (B06), observation kept out of stays (B07), replaced Medicare ids (B11), late
+deaths (B12), retro adds and terms through the newest roster (B13, B14), diagnosis forms (B17), dropped leading zeros
+(B19), date formats (B20), a new column (B21), a resent month (B22), a missing month (B23, noted), an empty file
+(B24), dates out of order and negative paid on originals (B25, B26, held), placeholder dates (B33), the V24/V28
+blend (B36), one month in cents (B40, held as a file), off-roster facilities and Medicare secondary payer (B41, B45,
+noted), a byte-order mark and repeated header (B43).
+
+Not yet: the lag tail is loaded but not estimated (no completion factors, B01); planned readmissions aren't excluded
+(B08); ICD-10 codes outside their valid window aren't checked (B18); overlapping stays and hospice overlap aren't
+flagged (B27, B39); a facility's new CCN after a change of ownership isn't linked (B28); the same robot under a name
+variant isn't merged (B31); ADT, MDS and Part D aren't used yet (B37, B38, B44).

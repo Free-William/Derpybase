@@ -281,7 +281,7 @@ def _tick(cfg, derpy_home, work=None, now=None):
             cfg["_save"](cfg)
     if work:      # before the wakes, so an offer posted now wakes its agent in this same check (DERPY witness 12-11)
         out["majordomo"] = majordomo_tick(cfg, derpy_home, work, now=now)
-    if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
+    if work and cfg.get("wake_by_timer") is not False and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
@@ -1089,8 +1089,9 @@ def wake_wish(cfg, writers=None):
 def apply_wake_wish(cfg, wish):
     """Once per ask: an off goes into wake_off (setup won't turn it back on), an on takes it out again. A tier
     word (agent-tiers.csv) switches the agent on at that tier: "claude listen" keeps it waking, launching only
-    for messages that name it or say urgent; "claude full" lifts it again."""
-    if not wish or cfg.get("wake_ask_done") == wish[1]:
+    for messages that name it or say urgent; "claude full" lifts it again. Never turns waking on when this
+    computer's owner chose wake_by_timer: false at install."""
+    if not wish or cfg.get("wake_ask_done") == wish[1] or cfg.get("wake_by_timer") is False:
         return {}
     want, at = wish
     apps, off = set(cfg.get("wake_apps") or []), set(cfg.get("wake_off") or [])

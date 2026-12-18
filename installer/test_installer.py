@@ -1492,7 +1492,8 @@ class StaysCurrent(unittest.TestCase):
         from unittest import mock
         rows = [{"app": a} for a in ("claude", "codex", "antigravity")]
         here = lambda r: sys.executable if r["app"] != "antigravity" else None   # BEAST has no Antigravity
-        with mock.patch.object(connect, "runners", return_value=rows), mock.patch.object(connect, "find_runner", here):
+        with mock.patch.object(connect, "runners", return_value=rows), mock.patch.object(connect, "find_runner", here), \
+             mock.patch.object(derpy, "under_an_agent", return_value=False):
             cfg = derpy.load_config(); cfg.update(wake_apps=["codex"], wake_off=["claude"]); derpy.save_config(cfg)
             derpy.agents_cli(["--wake", "off"])
             self.assertEqual(derpy.load_config()["wake_apps"], [])
@@ -1524,18 +1525,55 @@ class StaysCurrent(unittest.TestCase):
         finally:
             os.environ["DERPY_NO_SCHEDULE"] = old
         self.assertEqual(derpy.load_config()["wake_apps"], [])
-        with mock.patch.object(connect, "runners", return_value=rows):
+        with mock.patch.object(connect, "runners", return_value=rows), \
+             mock.patch.object(derpy, "under_an_agent", return_value=False):
             derpy.agents_cli(["--wake", "on", "claude"])
         cfg = derpy.load_config()
         self.assertEqual((cfg["wake_by_timer"], cfg["wake_apps"]), (True, ["claude"]))
         with mock.patch.object(derpy, "under_an_agent", return_value=True), self.assertRaises(SystemExit):
             derpy.auto_update_cli(["on"])                               # a person's yes, never an agent's
+        with mock.patch.object(derpy, "under_an_agent", return_value=True), self.assertRaises(SystemExit):
+            derpy.agents_cli(["--wake", "on", "claude"])                # waking by timer is a person's yes too
         with mock.patch.object(derpy, "under_an_agent", return_value=False):
             derpy.auto_update_cli(["on"])
             self.assertIs(derpy.load_config()["auto_update"], True)
             derpy.auto_update_cli(["off"])
             self.assertIs(derpy.load_config()["auto_update"], False)
         cfg = derpy.load_config(); cfg.pop("wake_by_timer"); cfg.pop("auto_update"); derpy.save_config(cfg)
+
+    def test_c45_opt_in_cannot_be_enabled_without_the_person(self):
+        import connect
+        from unittest import mock
+        # 1. DERPY_AGENT is recognized by under_an_agent()
+        with mock.patch.dict(os.environ, {"DERPY_AGENT": "1"}, clear=False):
+            self.assertTrue(derpy.under_an_agent())
+        # 2. Remote bus wake wish cannot turn waking back on when wake_by_timer is False
+        cfg = {"wake_by_timer": False, "wake_apps": [], "wake_off": []}
+        self.assertEqual(connect.apply_wake_wish(cfg, ({"claude": True, "codex": "full"}, "2026-12-18T00:00Z")), {})
+        self.assertEqual(cfg["wake_apps"], [])
+        # 3. Sandboxed .derpy-update-request cannot trigger self-update when auto_update is False
+        ran = []
+        (derpy.WORK / ".derpy-update-request").write_text("2026-12-18T00:00:00Z", "utf-8")
+        res = derpy.requested_update(launch=lambda: ran.append(1), cfg={"auto_update": False})
+        self.assertIn("off", res)
+        self.assertEqual(ran, [])
+        self.assertFalse((derpy.WORK / ".derpy-update-request").exists())
+        # 4. request_update() under an agent refuses when auto_update is False
+        saved = derpy.load_config()
+        try:
+            c2 = dict(saved, auto_update=False)
+            derpy.save_config(c2)
+            with mock.patch.dict(os.environ, {"CODEX_SANDBOX": "seatbelt"}), self.assertRaises(SystemExit):
+                derpy.main(["update"])
+            self.assertFalse((derpy.WORK / ".derpy-update-request").exists())
+        finally:
+            derpy.save_config(saved)
+        # 5. Installer scripts refuse DERPY_AUTO_UPDATE=1 / DERPY_WAKE=1 under an agent shell
+        ps1 = (Path(derpy.HERE) / "install.ps1").read_text("utf-8")
+        sh = (Path(derpy.HERE) / "install.sh").read_text("utf-8")
+        self.assertIn("if ($Agent) { return $default }", ps1)
+        self.assertIn('if [ -n "$AGENT" ]; then', sh)
+        self.assertIn('grep -Eq \'"auto_update"[[:space:]]*:[[:space:]]*false\'', sh)
 
     def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
         cfg = derpy.load_config()

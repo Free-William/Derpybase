@@ -93,6 +93,7 @@ if (Test-Path $curCfg) {
   $curWake = $raw -notmatch '"wake_by_timer":\s*false'
 }
 function Pick($envValue, $q, $default) {
+  if ($Agent) { return $default }   # an agent shell cannot opt in via DERPY_AUTO_UPDATE=1 / DERPY_WAKE=1
   if ($envValue -match '^(1|y|yes|true)$') { return $true }
   if ($envValue -match '^(0|n|no|false)$') { return $false }
   return (Ask $q $default)

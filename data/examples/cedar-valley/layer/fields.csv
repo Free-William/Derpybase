@@ -27,7 +27,7 @@ drug_class,Medicine class,dimension,fill,drug_class,none,,,,,drug_tier,,internal
 drug_tier,Medicine tier,dimension,fill,drug_class,parent,,,,drug_class,,,internal,Pharmacy,everyday,Everyday or specialty medicine,text,,fill,
 readings,Biomarker results,measure,reading,reading_number,none,count_distinct,non_additive,,,,,internal,Clinical/Biomarkers,rare,Distinct results,integer,results,result,taken_on
 members_tested,Members with a result,measure,reading,reading_member,none,count_distinct,non_additive,,,,,internal,Clinical/Biomarkers,rare,Distinct members with at least one result,integer,members,member,taken_on
-member_years,Member-years,measure,my,year_member,none,count_distinct,non_additive,,,,,internal,Population health,everyday,Distinct members in the pop health view,integer,members,member-year,year_end
+member_years,Member-years,measure,my,member_year_number,none,count_distinct,additive,,,,,internal,Population health,everyday,Distinct member-years in the pop health view,integer,member-years,member-year,year_end
 year_months,Months enrolled (summed),measure,my,months,none,sum,additive,,,,,internal,Population health,everyday,Member-months from the pop health view,integer,member-months,member-year,year_end
 total_cost_sum,Total cost,measure,my,total_cost,none,sum,additive,,,,,internal,Population health/Cost,everyday,Medical plus pharmacy allowed,decimal,USD,member-year,year_end
 ed_visits_sum,ED visits,measure,my,ed_visits,none,sum,additive,,,,,internal,Population health/Utilization,everyday,Emergency department visits,integer,visits,member-year,year_end

@@ -75,6 +75,7 @@ hemoglobin_g_dl,reading,fact_biomarker,value,biomarker=hgb,decimal,g/dL,,,,,appr
 factor8_activity_pct,reading,fact_biomarker,value,biomarker=f8,decimal,%,,,,,approved,field,rare,internal,,Factor VIII activity
 brca_result,reading,fact_biomarker,value,biomarker=brca,code,,no variant found|uncertain significance|pathogenic variant,,,,approved,field,rare,restricted,,BRCA genetic test result
 year_member,my,fact_member_year,member_id,,name,,,,,member,approved,field,everyday,internal,,The member this member-year is about (member: entity)
+member_year_number,my,fact_member_year,member_year,,name,,,,,,approved,field,everyday,internal,,Member-year key (member and calendar year)
 year,my,fact_member_year,year,,integer,year,,,,,approved,field,everyday,internal,,Calendar year
 year_end,my,fact_member_year,{year}-12-31,,date,,,,,,approved,loaded,everyday,internal,,Last day of the year: the date a member-year reads its member segment on
 months,my,fact_member_year,months,,integer,months,,,,,approved,field,everyday,internal,,Months enrolled in the year

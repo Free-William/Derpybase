@@ -191,6 +191,23 @@ class Scorer(unittest.TestCase):
         self.assertFalse({i for _, i in held} & trained)
         self.assertTrue(kin.same(" answer = with(state|\"big\"|0) ", "answer = with(state|\"big\"|0)"))
 
+    def test_each_home_charter_names_its_own_member(self):
+        # known-bad (cloud trials, 12-18): add-one smoothing let the smallest profile (Chorus) win, so Hearth's own
+        # charter was named Chorus
+        prof, _ = kin.profiles()
+        for m in kin.R("members"):
+            h = kin.homes()[m["home"]]
+            self.assertEqual(kin.attribute(h["question"] + " " + h["keeps"], prof), m["member"])
+
+    def test_hearth_quirks_mark_carried_words(self):
+        # Will 2026-12-18: Hearth speaks for the other homes, so it borrows their words; give it obvious quirks
+        prof, _ = kin.profiles()
+        hearth = kin.member("ember-pocket")
+        self.assertTrue(kin.habits(hearth))
+        self.assertIn("Your habit:", kin.persona(hearth))
+        carried = "Pip waits. The gist: kettle's on, it keeps warm."
+        self.assertEqual(kin.attribute(carried, prof), "ember-pocket")
+
     def test_shared_words_name_nobody(self):
         # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)
         self.assertEqual(sum(r["A1_named_right"] for r in self.pick("core")), 0)

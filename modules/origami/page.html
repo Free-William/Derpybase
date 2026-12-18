@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/origami/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origami: flat-fold patterns made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*ORIGAMICSS*/</style>
+</head>
+<body>
+<a class="og-skip" href="#og-verts">Skip to the vertex rows</a>
+<header>
+  <span class="logo">Origami <small>flat-fold patterns made of rows</small></span>
+  <div class="og-transport" role="group" aria-label="Fold">
+    <button type="button" class="og-play" data-act="play" aria-pressed="false">▶ Fold</button>
+    <label class="og-num" title="Fold amount from flat sheet (0%) to folded flat (100%)">Fold <input type="range" data-fold min="0" max="100" step="1" value="65"> <output data-foldout>65%</output></label>
+    <button type="button" data-act="undo" title="Undo the last change (Ctrl+Z): writes the opposite rows" aria-label="Undo">↶</button>
+    <button type="button" data-act="download" title="Every table as CSV rows, in one file">Download rows</button>
+  </div>
+  <span class="sp"></span>
+</header>
+<main class="og-main">
+  <section class="og-panel og-stagewrap" aria-label="Crease pattern and folded paper">
+    <div class="og-chips" role="radiogroup" aria-label="Pattern"></div>
+    <h2><span data-name></span> <small data-about></small></h2>
+    <div class="og-views">
+      <figure class="og-view">
+        <figcaption class="og-cap">
+          <span>2D Crease pattern</span>
+          <span class="og-legend"><i class="og-sw m"></i>Mountain <i class="og-sw v"></i>Valley</span>
+        </figcaption>
+        <svg class="og-cp" role="img" aria-label="Crease pattern drawn from vertex and crease rows"></svg>
+      </figure>
+      <figure class="og-view">
+        <figcaption class="og-cap">
+          <span>3D Folded paper</span>
+          <span class="og-meter" data-meter></span>
+        </figcaption>
+        <svg class="og-3d" role="img" aria-label="Folded paper computed from the crease rows"></svg>
+      </figure>
+    </div>
+    <p class="og-hint">Drag any interior vertex to move its row (the <b>green curve</b> shows every flat-foldable position where Kawasaki's alternating angles sum to 180°; nearby points snap onto it). Click any interior crease to flip <b>M ↔ V</b>, or drag the 3D paper to turn it.</p>
+    <p class="og-preview" aria-live="polite"></p>
+  </section>
+  <section class="og-panel og-side" aria-label="Rows">
+    <h2>Interior vertices <small>vertices.csv: coordinates and angle sums</small></h2>
+    <table class="og-verts" id="og-verts"><thead><tr><th>vertex</th><th>x</th><th>y</th><th>Kawasaki · M/V</th></tr></thead><tbody></tbody></table>
+    <h2>Interior creases <small>creases.csv: click M or V to flip</small></h2>
+    <div class="og-creases"></div>
+    <h2>Try to break it <small>every scenario is a row of breaks.csv</small></h2>
+    <div class="og-breaks"></div>
+    <label class="og-gate"><input type="checkbox" data-gate checked> <span><b>Gate on</b>: holds changes that break local flat-fold rules (Kawasaki, Maekawa, Big-Little-Big, crossings); rigid 3D seam closure is checked separately on the 3D preview</span></label>
+    <div class="og-holdcard" role="alert" hidden></div>
+    <div class="og-open" hidden></div>
+  </section>
+  <section class="og-panel og-ledger" aria-label="Rows written">
+    <h2>Rows written <small>every change is a batch of rows</small></h2>
+    <ol class="og-batches" reversed></ol>
+  </section>
+</main>
+<script>/*FEELJS*/</script>
+<script>/*ROWS*/</script>
+<script>/*GATE*/</script>
+<script>/*ORIGAMIJS*/</script>
+</body>
+</html>

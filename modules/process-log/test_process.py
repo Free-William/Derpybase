@@ -1,3 +1,4 @@
+from contextlib import redirect_stdout
 import csv
 import io
 import os
@@ -57,6 +58,29 @@ class Log(unittest.TestCase):
 
 class Since(unittest.TestCase):
     rows = [row(1), row(2, affects="team"), row(3, affects="chat"), row(4, affects="shell|chat")]
+
+    def test_brief_is_complete_and_newest_first(self):
+        rows = pl.changes()
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(pl.main(["since", str(len(rows)-2), "--brief"]), 0)
+        self.assertEqual(out.getvalue().splitlines(), [
+            "#{n} {date} [{rule}] ({affects}) {change}".format(**r) for r in rows[-2:][::-1]])
+        self.assertIn("keep my number", pl.baton(7))
+
+    def test_old_copy_cannot_report_current_or_rewind_status(self):
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(io.StringIO()):
+            path = os.path.join(folder, "status.md")
+            self.assertEqual(pl.main(["seen", "--status", path]), 0)
+            with open(path) as f:
+                self.assertEqual(pl.seen_in(f.read()), pl.latest())
+            original = "process-seen: %d\nOn duty\n" % (pl.latest() + 1)
+            with open(path, "w") as f:
+                f.write(original)
+            for cmd in ("since", "seen"):
+                self.assertEqual(pl.main([cmd, "--status", path]), 1)
+            with open(path) as f:
+                self.assertEqual(f.read(), original)
 
     def test_since_is_strictly_after(self):
         self.assertEqual([r["n"] for r in pl.since(2, rows=self.rows)], ["3", "4"])

@@ -269,7 +269,8 @@ class Consult(unittest.TestCase):
     TREE = {"any": {"id": "any", "parent": "", "cues": ""},
             "build": {"id": "build", "parent": "any", "cues": "build"},
             "ux": {"id": "ux", "parent": "build", "cues": "page|menu"},
-            "write": {"id": "write", "parent": "any", "cues": "readme"}}
+            "write": {"id": "write", "parent": "any", "cues": "readme"},
+            "show": {"id": "show", "parent": "build|write", "cues": "clip*", "instead_of": "ux"}}
     ROWS = [{"rule": "S1", "tier": "spine", "when": "any", "check": ""},
             {"rule": "B1", "tier": "consult", "when": "build", "check": ""},
             {"rule": "X1", "tier": "consult", "when": "ux", "check": "run:python x.py"},
@@ -294,6 +295,10 @@ class Consult(unittest.TestCase):
         self.assertEqual(self.b(task="redo the menu")["pulled"], ["B1", "X1"])
         self.assertEqual(self.b(task="a homepage")["pulled"], [])
         self.assertEqual(self.b(task="menus and pages")["pulled"], [])
+
+    def test_instead_of_drops_the_beaten_situation_from_cues_only(self):
+        self.assertEqual(self.b(task="a clip of the menu")["pulled"], ["B1", "W1"])
+        self.assertEqual(self.b(["ux"], task="a clip")["pulled"], ["B1", "X1", "W1"])
 
     def test_checks_travel_with_pulled_rules_only(self):
         self.assertEqual(self.b(["ux"])["checks"], [("X1", "run:python x.py")])

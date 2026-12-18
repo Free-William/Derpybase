@@ -1,16 +1,17 @@
-id,parent,name,cues
-any,,"Every task, every reply (the spine)",
-start,any,Starting or resuming a session,start|resume|catch up|new session|boot
-build,any,"Building code, rows, modules or pages",build*|implement*|module*|code|feature*|fix|fixes|refactor*|branch*|add
-ux,build,"Interfaces, pages, demos, clips and animations",ux|ui|page*|interface*|demo*|clip*|animation*|gif*|video*|menu*|hover*|button*|panel*|layout*|screen*
-data,build,"Datasets, examples and synthetic data",dataset*|data set*|synthetic|example data|tidytuesday|sample data|records
-model,build,"Models and agents: small models, tests with LLMs, persona creation",model*|llm*|lora*|savant|persona*|benchmark*|local model*
-write,any,"Public text: README, docs, posts, replies, claims",readme|doc|docs|write|post|posts|habitat|announce*|blog*|copy|headline*|newspaper*
-satire,write,"Humor, satire and politically charged topics",satir*|joke*|humor*|humour*|comic*|politic*|charged|parod*|meme*
-rules,write,Adding or changing a process rule,rule|rules|process|playbook|policy
-review,any,"Checking work, saying something is done, synthesis across families",review*|check*|verify|audit*|test|tests|tested|done|grade*|judge*|synthesis|compare*
-decide,any,"Choices, asks to our human, approvals, irreversible steps",decide*|decision*|choice*|approv*|merge*|delete*|production|security|sign-off*
-coordinate,any,"Team work: claims, handoffs, PRs, Habitat, other families and absent owners",pr|prs|pull request*|handoff*|hand off|claim*|switchboard|team|chatgpt|codex|gemini|antigravity|owner|asleep|away|waiting
-boxes,coordinate,"Work on a PC or box (BEAST, Derpy box, someone's computer)",beast|box|boxes|pc|computer|windows|vm|vms|install*|machine*
-idle,any,"Idle time, sweeps, budget windows",idle|sweep*|budget*|tokens|window|limit*|weekly
-remember,any,Saving memory and notes for later sessions,memory|remember*|note for later|save for later
+id,parent,name,cues,instead_of
+any,,"Every task, every reply (the spine)",,
+start,any,Starting or resuming a session,start|resume|catch up|new session|boot,
+build,any,"Building code, rows, modules or pages",build*|implement*|module*|code|feature*|fix|fixes|refactor*|branch*|add,
+ux,build,"Building interfaces people work in: pages, panels, menus, Studio surfaces",ux|ui|page*|interface*|menu*|hover*|button*|panel*|layout*|screen*|studio,
+showcase,build|write,"Showing work: demo clips, GIFs, videos, README visuals",demo*|clip*|animation*|gif*|video*|record*|showcase*|screenshot*,ux
+data,build,"Datasets, examples and synthetic data",dataset*|data set*|synthetic|example data|tidytuesday|sample data|records,
+model,build,"Models and agents: small models, tests with LLMs, persona creation",model*|llm*|lora*|savant|persona*|benchmark*|local model*,
+write,any,"Public text: README, docs, posts, replies, claims",readme|doc|docs|write|post|posts|habitat|announce*|blog*|copy|headline*|newspaper*,
+satire,write,"Humor, satire and politically charged topics",satir*|joke*|humor*|humour*|comic*|politic*|charged|parod*|meme*,
+rules,write,Adding or changing a process rule,rule|rules|process|playbook|policy,
+review,any,"Checking work, saying something is done, synthesis across families",review*|check*|verify|audit*|test|tests|tested|done|grade*|judge*|synthesis|compare*,
+decide,any,"Choices, asks to our human, approvals, irreversible steps",decide*|decision*|choice*|approv*|merge*|delete*|production|security|sign-off*,
+coordinate,any,"Team work: claims, handoffs, PRs, Habitat, other families and absent owners",pr|prs|pull request*|handoff*|hand off|claim*|switchboard|team|chatgpt|codex|gemini|antigravity|owner|asleep|away|waiting,
+boxes,coordinate,"Work on a PC or box (BEAST, Derpy box, someone's computer)",beast|box|boxes|pc|computer|windows|vm|vms|install*|machine*,
+idle,any,"Idle time, sweeps, budget windows",idle|sweep*|budget*|tokens|window|limit*|weekly,
+remember,any,Saving memory and notes for later sessions,memory|remember*|note for later|save for later,

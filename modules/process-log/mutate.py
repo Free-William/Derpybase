@@ -25,11 +25,12 @@ MUTATIONS = [
     ("add skips audience check", 'if unknown:\n        raise', 'if False:\n        raise'),
     ("append-only blind to edits", 'if a != b:', 'if False:'),
     ("append-only blind to drops", 'if len(rows) < len(base_rows):', 'if False:'),
-    ("child forgets its parents", 'sid = tree[sid]["parent"] if sid in tree else ""', 'sid = ""'),
+    ("child forgets its parents", 'todo += tree[sid]["parent"].split("|") if sid in tree else []', 'pass'),
     ("spine dropped", 'spine.append(rid)', 'pass'),
     ("cues not word-bound", '("" if c.endswith("*") else r"\\b")', '""'),
     ("unknown situation allowed", 'if strange:', 'if False:'),
     ("spine budget ignored", 'if size > budget:', 'if False:'),
+    ("instead_of ignored", 'return [h for h in hits if h not in beaten]', 'return hits'),
     ("range expands short", 'range(int(a), int(b) + 1)', 'range(int(a), int(b))'),
 ]
 

@@ -160,16 +160,19 @@ def consult_rows():
 
 
 def lineage(sid, tree):
-    """'ux' -> ['ux', 'build', 'any']: a situation pulls its own rules and every ancestor's."""
-    out = []
-    while sid and sid not in out:
-        out.append(sid)
-        sid = tree[sid]["parent"] if sid in tree else ""
+    """'ux' -> ['ux', 'build', 'any']: a situation pulls its own rules and every ancestor's (parents a|b)."""
+    out, todo = [], [sid]
+    while todo:
+        sid = todo.pop(0)
+        if sid and sid not in out:
+            out.append(sid)
+            todo += tree[sid]["parent"].split("|") if sid in tree else []
     return out
 
 
 def match_task(text, tree=None):
-    """Situations whose cue words appear in a task description, word-bound; a cue ending in * is a stem."""
+    """Situations whose cue words appear in a task description, word-bound; a cue ending in * is a stem.
+    A matched situation drops the ones it is instead_of ('a clip of a panel' is showcase, not ux)."""
     tree = tree if tree is not None else situations()
     low = (text or "").lower()
     hits = []
@@ -178,7 +181,8 @@ def match_task(text, tree=None):
         if any(re.search(r"\b" + re.escape(c.rstrip("*")) + ("" if c.endswith("*") else r"\b"), low)
                for c in cues):
             hits.append(sid)
-    return hits
+    beaten = {o for h in hits for o in tree[h].get("instead_of", "").split("|") if o}
+    return [h for h in hits if h not in beaten]
 
 
 def brief(for_ids=(), task="", tree=None, crows=None, rule_text=None):
@@ -250,8 +254,7 @@ def consult_problems(crows=None, tree=None, rule_text=None, budget=5000):
         if c["check"] and not re.match(r"(run|ask):\S", c["check"]):
             bad.append("%s check must start run: or ask:" % c["rule"])
     for sid, s in tree.items():
-        if s["parent"] and s["parent"] not in tree:
-            bad.append("situation %s has unknown parent %s" % (sid, s["parent"]))
+        bad += ["situation %s has unknown parent %s" % (sid, p) for p in s["parent"].split("|") if p and p not in tree]
     size = sum(len(rule_text.get(c["rule"], {}).get("rule", "")) + len(rule_text.get(c["rule"], {}).get("how", ""))
                for c in crows if c["tier"] == "spine")
     if size > budget:

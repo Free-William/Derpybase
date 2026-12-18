@@ -53,6 +53,15 @@ mid-history, a column added midstream, a month sent twice, a missing month, an e
 NPIs, name-variant twins, one month of amounts in cents, a byte-order mark, and the CMS-HCC V24 to V28 blend.
 `answer_key/busters_planted.csv` says where each one was planted.
 
+**Blind busters.** Two Codex agents (one on BEAST, one on DERPY) each read the spec without `busters.csv` and wrote
+their own: 44 rows in [`spec/busters-blind.csv`](spec/busters-blind.csv), with where they came from, the nearest of
+ours (`ours`) and whether to plant them next. They fall into 25 themes. Both agents found 17 of the 25 on their own.
+Seven have no match in B01 to B45: a capitation payment moved between rate cells that nets to zero, a risk adjustment
+spanning prior months, one assessment carrying two people's ids, a doctor changing groups with a late posting, the
+ordering doctor versus the paid supplier, header, line and diagnosis rows fanning out in a join, and claims paid versus
+cash settled. Nine themes are marked to plant next. Both agents are the same model family, so a third family's round
+is still owed.
+
 The last six months (June to November 2026) are meant to be loaded one at a time, in order: each changes the past
 (late death reports, retro terms that recoup capitation, the July mid-year risk update, the August final
 reconciliation, claims for service a year or more back).

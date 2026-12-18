@@ -39,8 +39,90 @@
     if ('suite.user' in sem && sem['suite.user'] !== who) { keepStacks(); location.reload(); return false; }
     return true;
   }
+  function defaultDataset() { var v = R.datasets.filter(function (x) { return !x.hidden; })[0]; return (v || R.datasets[0]).id; }
+  function sanitizeDash(dash, dropId) {
+    if (!dash || !Array.isArray(dash.sheets)) return { changed: false, activeDropped: false, nextSheet: null };
+    var changed = false, activeDropped = false, kept = [], oldToNew = {};
+    if (dash.fil && typeof dash.fil === 'object') {
+      Object.keys(dash.fil).forEach(function (k) { if (k === dropId || !S.byId('datasets', k)) { delete dash.fil[k]; changed = true; } });
+    }
+    dash.sheets.forEach(function (sh, idx) {
+      var sid = sh && sh.ds;
+      if (!sid || sid === dropId || !S.byId('datasets', sid)) {
+        changed = true;
+        if (idx === dash.active) activeDropped = true;
+      } else {
+        oldToNew[idx] = kept.length;
+        kept.push(sh);
+      }
+    });
+    if (!changed) return { changed: false, activeDropped: false, nextSheet: null };
+    dash.sheets = kept;
+    if (dash.sel) {
+      if (dash.sel.ds === dropId || !S.byId('datasets', dash.sel.ds) || !(dash.sel.from in oldToNew)) dash.sel = null;
+      else dash.sel.from = oldToNew[dash.sel.from];
+    }
+    if (!kept.length) { dash.active = 0; dash.on = 0; dash.sel = null; dash.max = null; return { changed: true, activeDropped: activeDropped, nextSheet: null }; }
+    dash.active = (dash.active in oldToNew) ? oldToNew[dash.active] : Math.min(dash.active || 0, kept.length - 1);
+    if (dash.max != null) dash.max = (dash.max in oldToNew) ? oldToNew[dash.max] : (kept.length >= 2 ? dash.active : null);
+    if (kept.length < 2) { dash.on = 0; dash.sel = null; dash.max = null; }
+    return { changed: true, activeDropped: activeDropped, nextSheet: kept[dash.active] || null };
+  }
+  function sanitizeSnap(json, dropId) {
+    try {
+      var s = JSON.parse(json);
+      if (!s || !s.ds || s.ds === dropId || !S.byId('datasets', s.ds)) return null;
+      if (dropId && s.sem && ('suite.custom.' + dropId) in s.sem) delete s.sem['suite.custom.' + dropId];
+      if (s.ext && s.ext.dash) sanitizeDash(s.ext.dash, dropId);
+      return JSON.stringify(s);
+    } catch (e) { return null; }
+  }
+  function applySheetToState(sh, dash) {
+    var cl = function (o) { return JSON.parse(JSON.stringify(o)); };
+    st.ds = sh.ds; st.viz = (sh.viz && S.byId('viz', sh.viz)) ? sh.viz : bestView(sh.ds);
+    st.enc = sh.enc ? cl(sh.enc) : {};
+    st.filters = (dash && dash.fil && Array.isArray(dash.fil[sh.ds])) ? cl(dash.fil[sh.ds]) : [];
+    st.year = null;
+    st.ext = st.ext || {};
+    if (sh.agg && Object.keys(sh.agg).length) st.ext.agg = cl(sh.agg); else delete st.ext.agg;
+    if (sh.ov) st.ext.ov = cl(sh.ov); else delete st.ext.ov;
+    if (sh.xt) st.ext.xt = cl(sh.xt); else delete st.ext.xt;
+    if (sh.name) st.ext.sname = sh.name; else delete st.ext.sname;
+    delete st.ext.drill;
+  }
+  function clearToastUndo() {
+    var t = $('#toast'); if (!t) return;
+    t.querySelectorAll('button').forEach(function (b) { b.remove(); });
+  }
+  function purgeDataset(id, opts) {
+    opts = opts || {};
+    undo = undo.map(function (x) { return sanitizeSnap(x, id); }).filter(Boolean);
+    redo = redo.map(function (x) { return sanitizeSnap(x, id); }).filter(Boolean);
+    try {
+      var lastSaved = JSON.parse(localStorage.getItem('suite.last') || 'null');
+      if (lastSaved) {
+        if (lastSaved.ds === id || !S.byId('datasets', lastSaved.ds)) localStorage.removeItem('suite.last');
+        else if (lastSaved.ext && lastSaved.ext.dash && sanitizeDash(lastSaved.ext.dash, id).changed) localStorage.setItem('suite.last', JSON.stringify(lastSaved));
+      }
+    } catch (e) { }
+    if (opts.msg) toast(opts.msg, { noUndo: true });
+    else if (!opts.silent) clearToastUndo();
+    var dashInfo = (st.ext && st.ext.dash) ? sanitizeDash(st.ext.dash, id) : { changed: false, activeDropped: false, nextSheet: null };
+    var wasActive = st.ds === id || !S.byId('datasets', st.ds);
+    if (wasActive || dashInfo.activeDropped) {
+      if (dashInfo.nextSheet && S.byId('datasets', dashInfo.nextSheet.ds)) applySheetToState(dashInfo.nextSheet, st.ext && st.ext.dash);
+      else {
+        if (st.ext) { delete st.ext.agg; delete st.ext.drill; delete st.ext.ov; delete st.ext.xt; delete st.ext.sname; }
+        st.ds = defaultDataset(); st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(st.ds);
+      }
+      buildMenu();
+      return paint(opts.msg || '', { noUndo: true });
+    }
+    buildMenu();
+    if (dashInfo.changed) return paint(opts.msg || '', { noUndo: true });
+  }
   function keepStacks() { try { sessionStorage.setItem('suite.undo', JSON.stringify({ undo: undo, redo: redo })); } catch (e) { } }
-  (function () { try { var k = JSON.parse(sessionStorage.getItem('suite.undo') || 'null'); sessionStorage.removeItem('suite.undo'); if (k) { undo = k.undo || []; redo = k.redo || []; } } catch (e) { } })();   /* stacks kept over a sign-in's reload */
+  (function () { try { var k = JSON.parse(sessionStorage.getItem('suite.undo') || 'null'); sessionStorage.removeItem('suite.undo'); if (k) { undo = (k.undo || []).map(function (x) { return sanitizeSnap(x); }).filter(Boolean); redo = (k.redo || []).map(function (x) { return sanitizeSnap(x); }).filter(Boolean); } } catch (e) { } })();   /* stacks kept over a sign-in's reload */
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function kindGlyph(k) { return { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤' }[k] || '?'; }
 
@@ -60,7 +142,15 @@
 
   /* ---- top menu (menu.csv) ---- */
   function buildMenu() {
-    var bar = $('#menubar'); bar.innerHTML = '';
+    var bar = $('#menubar');
+    var ae = document.activeElement, restore = null;
+    if (ae && bar && bar.contains(ae)) {
+      if (ae.id === 'dsbtn') restore = 'dsbtn';
+      else if (ae.classList && ae.classList.contains('modeb')) restore = 'modeb';
+      else if (ae.classList && ae.classList.contains('pinb')) restore = 'pinb';
+      else if (ae.classList && ae.classList.contains('vname')) restore = 'vname';
+    }
+    bar.innerHTML = '';
     var brand = h('span', 'brand', 'DERPYBase Studio', bar); brand.title = 'The suite. Demos are in the gallery.';
     var mb = h('button', 'modeb m-' + st.mode + (tmpMode ? ' temp' : ''), st.mode === 'edit' ? (tmpMode ? '✎ Editing · back to Using when you save or cancel' : '✎ Editing · E to leave') : '▶ Using', bar); mb.title = st.mode === 'edit' ? (tmpMode ? 'Editing for one step: the mode you were in comes back when you save or cancel. Press E to go back now.' : 'Editing the suite itself. Press E or click here to go back to using it.') : 'Using the data. Press E to edit the suite itself.';   /* R8-01: the chip says how to leave */ mb.onclick = function () { act('mode'); };
     var groups = [], MC = (function () { try { return JSON.parse(store.getItem('suite.menucustom')) || {}; } catch (e) { return {}; } })(); R.menu.forEach(function (m) { if (groups.indexOf(m.menu) < 0) groups.push(m.menu); });
@@ -87,10 +177,20 @@
       b.onclick = function () { bar.querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); fn(); };
     }
     crumbs();
+    if (restore && !document.getElementById('forgetdlg') && !bar.inert) {
+      var rf = restore === 'dsbtn' ? $('#dsbtn') : bar.querySelector('.' + restore);
+      if (rf && !rf.inert) rf.focus();
+    }
   }
   /* r3: the dataset name is a list of every dataset, so one pick switches (rows/behaviors.csv dsswitch); the view's name still opens the chooser */
   function crumbs() {
-    var c = $('#crumb'); if (!c) return; var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz); c.innerHTML = '';
+    var c = $('#crumb'); if (!c) return; var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
+    var ae = document.activeElement, restore = null;
+    if (ae && c.contains(ae)) {
+      if (ae.id === 'dsbtn') restore = 'dsbtn';
+      else if (ae.classList && ae.classList.contains('vname')) restore = 'vname';
+    }
+    c.innerHTML = '';
     var sel = h('select', 'dssel', null, c); sel.id = 'dssel'; sel.setAttribute('aria-label', 'Dataset: pick one to switch'); sel.title = 'Switch dataset: every dataset by name, one pick switches (Shift+D)';
     R.datasets.filter(function (x) { return !x.hidden || x.id === st.ds; }).forEach(function (x) { var o = h('option', null, x.title + (x.n ? ' · ' + x.n + ' rows' : ''), sel); o.value = x.id; });
     var br = h('option', null, 'Browse with previews…', sel); br.value = '__browse'; sel.value = d.id;
@@ -105,6 +205,13 @@
     if (tr.length) { var dt = h('nav', 'drilltrail', null); dt.id = 'drilltrail'; dt.setAttribute('aria-label', 'Drill trail'); $('#filters').parentNode.insertBefore(dt, $('#filters')); h('span', 'dlab', 'Drilled: ', dt);
       tr.forEach(function (s, k) { if (k) h('span', 'dsep', ' › ', dt); var b = h('button', 'dcrumb', k ? tr[k - 1].at : 'All', dt); b.title = k ? 'Back to ' + tr[k - 1].at : 'Back to the top: everything'; b.onclick = function () { SUITE_ACTIONS.DO.crumbto({ k: k }); }; });
       h('span', 'dsep', ' › ', dt); var cur = h('b', 'dcrumb cur', tr[tr.length - 1].at, dt); cur.setAttribute('aria-current', 'location'); }
+    if (restore && !document.getElementById('forgetdlg')) {
+      var bar = $('#menubar');
+      if (!bar || !bar.inert) {
+        var rf = restore === 'dsbtn' ? db : c.querySelector('.vname[tabindex="0"]');
+        if (rf && !rf.inert) rf.focus();
+      }
+    }
   }
   /* OC-04: the dataset list opens on hover or press; a click on a name, or press on the button, slide and let go on a name, switches: one physical click either way */
   function dsList(btn, sel) {
@@ -323,6 +430,7 @@
   function chooser(on) {
     if (chooserObs) { chooserObs.disconnect(); chooserObs = null; }
     var c = $('#chooser'); c.hidden = !on; if (!on) return;
+    if (window.SUITE_OWN && SUITE_OWN.sync) SUITE_OWN.sync({ quiet: true, inChooser: true });
     var grid = $('#dsgrid'); grid.innerHTML = '';
     var pendingCards = [];
     function drawPreview(card, d, best, svg) {
@@ -365,7 +473,10 @@
       }
     }
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
-    blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
+    blip('open');
+    var cur0 = $('.dscard.cur') || $('.dscard') || $('#chooser-close');
+    if (cur0) cur0.focus();
+    setTimeout(function () { if (!c.hidden && !document.getElementById('forgetdlg') && !c.contains(document.activeElement)) { var cur = $('.dscard.cur') || $('.dscard') || $('#chooser-close'); cur && cur.focus(); } }, 30);
   }
   function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
     st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
@@ -374,12 +485,14 @@
 
   /* ---- paint ---- */
   function neededDatasets() {
-    var out = [st.ds];
+    var out = S.byId('datasets', st.ds) ? [st.ds] : [];
     var dash = st.ext && st.ext.dash;
-    if (dash && dash.on && Array.isArray(dash.sheets)) dash.sheets.forEach(function (sh) { if (sh && sh.ds && out.indexOf(sh.ds) < 0) out.push(sh.ds); });
+    if (dash && dash.on && Array.isArray(dash.sheets)) dash.sheets.forEach(function (sh) { if (sh && sh.ds && S.byId('datasets', sh.ds) && out.indexOf(sh.ds) < 0) out.push(sh.ds); });
     return out;
   }
-  function paint(msg) {
+  function paint(msg, toastOpts) {
+    if (!S.byId('datasets', st.ds)) { st.ds = defaultDataset(); st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(st.ds); }
+    if (st.ext && st.ext.dash) sanitizeDash(st.ext.dash);
     var need = neededDatasets();
     if (!S.ready(need)) {
       var req = ++paintReq, d0 = S.byId('datasets', st.ds);
@@ -391,11 +504,11 @@
         return S.load(need).then(function () {
           if (req !== paintReq) return;
           document.body.classList.remove('loading');
-          return paint(msg);
+          return paint(msg, toastOpts);
         }, function (err) {
           if (req !== paintReq) return;
           document.body.classList.remove('loading');
-          toast('Could not load ' + (d0 ? d0.title : st.ds) + ': ' + (err && err.message || 'load failed'));
+          toast('Could not load ' + (d0 ? d0.title : st.ds) + ': ' + (err && err.message || 'load failed'), { noUndo: true });
         });
       });
     }
@@ -422,7 +535,7 @@
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());
-    if (msg) toast(msg);
+    if (msg) toast(msg, toastOpts);
   }
   var saved = null;
   function D_filter(outs, scope) { if (!outs.length) return; saved = S.D[st.ds]; S.D[st.ds] = window.SUITE_FILTERS ? SUITE_FILTERS.apply(saved, outs, scope) : saved; }
@@ -470,14 +583,84 @@
     });
     function place(e) { tip.style.transform = 'translate(' + Math.min(e.clientX + 14, innerWidth - 310) + 'px,' + Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px)'; }
   }
-  var toastT = null;
-  function toast(msg) {
-    var t = $('#toast'); t.innerHTML = ''; h('span', null, msg, t);
-    if (undo.length) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
-    t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
+  var toastT = null, toastReturnFocus = null;
+  function canFocusControl(el) {
+    if (!el || !el.isConnected || el.disabled || el.hidden || el.inert) return false;
+    if (el.closest && (el.closest('#toast') || el.closest('[inert]') || el.closest('[hidden]'))) return false;
+    var cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
   }
-  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap(redo[redo.length - 1])); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
-  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap(undo[undo.length - 1])); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
+  function restoreToastFocus() {
+    if (document.getElementById('forgetdlg')) return;
+    var prev = toastReturnFocus;
+    toastReturnFocus = null;
+    if (canFocusControl(prev)) { prev.focus(); return; }
+    var ch = $('#chooser');
+    var cands = (ch && !ch.hidden)
+      ? [$('#dsgrid .dscard.cur'), $('#dsgrid .dscard'), $('#chooser-close')]
+      : [$('#dsbtn'), $('#pane-fields .dshead'), $('#tabs button[aria-selected="true"]'), $('#rail-toggle'), $('#menubar .modeb')];
+    for (var i = 0; i < cands.length; i++) {
+      if (canFocusControl(cands[i])) { cands[i].focus(); return; }
+    }
+  }
+  function deactivateToast(clearBody) {
+    var t = $('#toast'); if (!t) return false;
+    var hadFocus = t.contains(document.activeElement);
+    clearTimeout(toastT); toastT = null;
+    t.classList.remove('in');
+    t.inert = true;
+    t.dataset.tag = '';
+    t.dataset.rev = '';
+    t.querySelectorAll('button').forEach(function (b) {
+      b.disabled = true;
+      b.tabIndex = -1;
+      b.onclick = null;
+    });
+    if (clearBody) t.innerHTML = '';
+    if (hadFocus) restoreToastFocus();
+    else toastReturnFocus = null;
+    return true;
+  }
+  function toast(msg, opts) {
+    var t = $('#toast');
+    var hadFocus = t.contains(document.activeElement);
+    if (!hadFocus && canFocusControl(document.activeElement)) toastReturnFocus = document.activeElement;
+    clearTimeout(toastT); toastT = null;
+    t.inert = !!document.getElementById('forgetdlg');
+    t.dataset.tag = (opts && opts.tag) || '';
+    t.dataset.rev = (opts && opts.rev) || '';
+    t.classList.add('in');
+    t.innerHTML = ''; h('span', null, msg, t);
+    if (opts && opts.action && opts.action.label && opts.action.onClick) {
+      var ab = h('button', 'toastact', opts.action.label, t); ab.type = 'button';
+      var onAct = opts.action.onClick;
+      ab.onclick = function () { if (t.inert || ab.disabled || !t.classList.contains('in')) return; onAct(); };
+    } else if (undo.length && !(opts && opts.noUndo)) {
+      var b = h('button', null, 'Undo', t); b.type = 'button';
+      b.onclick = function () { if (t.inert || b.disabled || !t.classList.contains('in')) return; doUndo(); };
+    }
+    if (hadFocus) restoreToastFocus();
+    toastT = setTimeout(function () { deactivateToast(false); }, (opts && opts.ms) || 3600);
+  }
+  function dismissToast(tag, rev) {
+    var t = $('#toast'); if (!t) return false;
+    if (tag && t.dataset.tag !== tag) return false;
+    if (rev && t.dataset.rev !== rev) return false;
+    var had = t.classList.contains('in') || !!t.dataset.tag;
+    deactivateToast(true);
+    return had;
+  }
+  function popValid(stack) {
+    while (stack.length) {
+      var clean = sanitizeSnap(stack.pop());
+      if (clean) return clean;
+    }
+    return null;
+  }
+  function doRedo() { var next = popValid(redo); if (!next) return toast('Nothing to redo', { noUndo: !undo.length }); undo.push(snap(next)); if (!restore(next)) return; blip('drop'); paint(); toast('Redone'); }
+  function doUndo() { var prev = popValid(undo); if (!prev) return toast('Nothing to undo', { noUndo: true }); redo.push(snap(prev)); if (!restore(prev)) return; blip('undo'); paint(); toast('Undone'); }
   function downloadCsv() {
     var rows = last.rows || S.D[st.ds], cols = Object.keys(rows[0] || {}), esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n')], { type: 'text/csv' }));
@@ -486,9 +669,16 @@
 
   /* ---- boot ---- */
   function boot() {
-    applyLook(); buildMenu();
-    if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
+    var toastEl = $('#toast');
+    if (toastEl) {
+      if (!toastEl.classList.contains('in')) toastEl.inert = true;
+      toastEl.addEventListener('focusin', function (e) {
+        if (canFocusControl(e.relatedTarget)) toastReturnFocus = e.relatedTarget;
+      });
+    }
+    if (!S.byId('datasets', st.ds)) st.ds = defaultDataset();
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
+    applyLook(); buildMenu();
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
     $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) window.SUITE_ACTIONS && SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });
@@ -501,6 +691,7 @@
     $('#lip').onclick = function () { showMenu(true); $('#menubar .mbtn').focus(); };
     document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.ctx')) closeMenu(); if (!e.target.closest('#menubar')) $('#menubar').querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); });
     document.addEventListener('keydown', function (e) {
+      if (document.getElementById('forgetdlg')) return;
       var typing = /INPUT|TEXTAREA/.test((e.target || {}).tagName) && e.target.type !== 'range';
       if (e.key === 'Escape') { closeMenu(); chooser(false); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); return doUndo(); }
@@ -517,6 +708,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, purgeDataset: purgeDataset, sanitizeDash: sanitizeDash, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, dismissToast: dismissToast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

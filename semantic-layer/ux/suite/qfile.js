@@ -99,7 +99,7 @@
         run(file, P, pick, fl).then(function (res) {
           go.disabled = false;
           if (!res.kept) { out.textContent = 'No rows pass: ' + res.seen.toLocaleString() + ' rows read, none kept. Nothing was loaded.'; return; }
-          var title = file.name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() + ' (query)', t = SUITE_OWN.build(res.grid, title), id = SUITE_OWN.register(t); SUITE_OWN.keep();
+          var title = file.name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() + ' (query)', t = SUITE_OWN.build(res.grid, title), id = SUITE_OWN.register(t); SUITE_OWN.keep(id);
           var msg = 'Loaded ' + res.kept.toLocaleString() + ' of ' + res.seen.toLocaleString() + ' rows and ' + pick.length + ' of ' + P.head.length + ' columns; the other ' + (res.seen - res.kept).toLocaleString() + ' rows and ' + (P.head.length - pick.length) + ' columns never entered the suite' + (res.bad ? ' (' + res.bad + ' rows with the wrong number of cells skipped)' : '') + '.';
           S.byId('datasets', id).qfile = { file: file.name, seen: res.seen, kept: res.kept, cols: pick.length, of: P.head.length, filters: fl };
           A.pickDataset(id); A.toast(msg);

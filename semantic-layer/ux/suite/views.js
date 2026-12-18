@@ -148,11 +148,16 @@
 
   /* ---- save and restore (VW13) ---- */
   function state() { return { ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext }; }
-  function restore(s) { Object.assign(st, JSON.parse(JSON.stringify(s))); st.ext = st.ext || {}; A.paint(); }
+  function restore(s) {
+    if (!s || !S.byId('datasets', s.ds)) { A.toast('That saved view’s dataset is no longer in this browser', { noUndo: true }); return false; }
+    Object.assign(st, JSON.parse(JSON.stringify(s))); st.ext = st.ext || {};
+    if (st.ext.dash && A.sanitizeDash) A.sanitizeDash(st.ext.dash);
+    A.paint(); return true;
+  }
   function url(u) {
     var s = { filters: st.filters, sort: st.sort || undefined, year: st.year, ext: st.ext }, empty = !st.filters.length && !st.sort && !Object.keys(st.ext || {}).length;
     if (!empty) u.set('s', JSON.stringify(s)); else u.delete('s');
-    clearTimeout(url.t); url.t = setTimeout(function () { lset('suite.last', state()); }, 200);
+    clearTimeout(url.t); url.t = setTimeout(function () { if (S.byId('datasets', st.ds)) lset('suite.last', state()); }, 200);
   }
   DO.savedlg = function () {
     AC.askText('Save this view', 'Dataset, view, fields, filters, calculations and formats, kept in this browser. Open it again from File › Open a saved view.', S.byId('datasets', st.ds).title + ' · ' + S.byId('viz', st.viz).title, function (t) {
@@ -161,13 +166,14 @@
   };
   DO.opendlg = function () {
     var all = savedList(), cc = AC.card('Saved views', all.length ? all.length + ' kept in this browser' : 'Nothing saved yet. File › Save this view keeps one.');
-    all.forEach(function (x, i) { var r = h('div', 'saved', null, cc); var b = h('button', 'dchip', 'Open', r); h('span', null, x.name, r); h('small', null, x.at, r); var d = h('button', 'dchip', 'Delete', r); b.onclick = function () { restore(x.s); A.toast('Opened: ' + x.name); }; d.onclick = function () { var l = savedList(); l.splice(i, 1); lset('suite.saved', l); DO.opendlg(); }; });
+    all.forEach(function (x, i) { var r = h('div', 'saved', null, cc); var b = h('button', 'dchip', 'Open', r); h('span', null, x.name, r); h('small', null, x.at, r); var d = h('button', 'dchip', 'Delete', r); b.onclick = function () { if (restore(x.s)) A.toast('Opened: ' + x.name); }; d.onclick = function () { var l = savedList(); l.splice(i, 1); lset('suite.saved', l); DO.opendlg(); }; });
   };
   DO.sharelink = function () { var t = location.href; try { navigator.clipboard.writeText(t); } catch (e) { } A.toast('A link to this exact view is on your clipboard (' + t.length + ' characters)'); };
   function restoreFromUrl() {
-    var q = new URLSearchParams(A.search0), s = q.get('s');
-    if (s) { try { var o = JSON.parse(s); st.filters = o.filters || []; st.sort = o.sort; if (o.year != null) st.year = o.year; st.ext = o.ext || {}; } catch (e) { } return true; }
-    if (!A.search0) { var l = lget('suite.last'); if (l && S.byId('datasets', l.ds) && S.byId('viz', l.viz)) { Object.assign(st, l); st.ext = l.ext || {}; return true; } }
+    var q = new URLSearchParams(A.search0), qds = q.get('ds'), s = q.get('s');
+    if (qds && !S.byId('datasets', qds)) return false;
+    if (s) { try { var o = JSON.parse(s); st.filters = o.filters || []; st.sort = o.sort; if (o.year != null) st.year = o.year; st.ext = o.ext || {}; if (st.ext.dash && A.sanitizeDash) A.sanitizeDash(st.ext.dash); } catch (e) { } return true; }
+    if (!A.search0) { var l = lget('suite.last'); if (l && S.byId('datasets', l.ds) && S.byId('viz', l.viz)) { Object.assign(st, l); st.ext = l.ext || {}; if (st.ext.dash && A.sanitizeDash) A.sanitizeDash(st.ext.dash); return true; } }
     return false;
   }
 

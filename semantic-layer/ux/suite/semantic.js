@@ -1150,8 +1150,15 @@
     rels.filter(function (r) { return r.left === d || r.right === d; }).forEach(function (r) { var li = h('li', 'srelitem', title(r.left) + ' ↔ ' + title(r.right) + ' · ' + r.keys.split(';').join(', ') + ' · ' + r.cardinality, ul); li.tabIndex = 0; li.dataset.rel = r.id; li.addEventListener('contextmenu', function (e) { e.preventDefault(); open(r, e.clientX, e.clientY); }); li.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = li.getBoundingClientRect(); open(r, b.left, b.bottom); } }); });
   }
 
+  function clearDataset(d) {
+    if (!d) return;
+    delete BASE[d];
+    delete LAST[d];
+    if (X && X.d === d) X = null;
+    S.rev = (S.rev || 0) + 1;
+  }
   function attach(api, ui) { UI = ui; Object.assign(api.DO, DO); Object.assign(api.WHEN, WHEN); }
-  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, resolve: function (ds, n) { try { return resOf(semOf(cust()))(ds, n); } catch (e) { return RES(ds, n); } }, shown: shown, stored: stored, prepare: prepare, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
+  window.SUITE_SEM = { saved: function () { return semOf(cust()); }, resolve: function (ds, n) { try { return resOf(semOf(cust()))(ds, n); } catch (e) { return RES(ds, n); } }, shown: shown, stored: stored, prepare: prepare, clearDataset: clearDataset, attach: attach, setsOn: setsOn, fill: fill, typeOf: typeOf, groups: groups, badge: badge, panel: panel, compile: compile, parse: parse, ev: ev, model: model, put: put, drop: drop,
     calcEditor: calcEditor, lovCard: lovCard, groupCard: groupCard, setCard: setCard, binCard: binCard, paramEditor: paramEditor, hiers: hiers, nextLevel: nextLevel, nodeOf: nodeOf, fmtWith: fmtWith, cardinality: cardinality, replaceRefs: replaceRefs, usesOf: usesOf,
     st: SEM, DO: DO, WHEN: WHEN, last: function (d) { return LAST[d || dsId()]; }, base: function (d) { return BASE[d || dsId()] || S.D[d || dsId()]; } };
 })();

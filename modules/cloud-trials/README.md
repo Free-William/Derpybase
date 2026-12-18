@@ -83,7 +83,7 @@ Will asked whether each home's Derpish context packs keep the seven homes distin
 | `talk` | the derpish packet, plus what the other six homes said at `derpish` | four open probes (start, cut, missed, disagree), answered back to the others in its Derpish |
 
 **Blinding.** Before anything is scored, the answers lose home and member names, the interpreter's sign-off and footer, and the skin marks such as `(clank!)`. What's left is what the home *said*. Two scorers read it:
-- **kin:** Pocket Kin's own naive-Bayes scorer, profiled only on each home's slice words. One known bias: it almost never names Hearth, whose profile is the biggest (1,301 words against Chorus's 32). It does that even for Hearth's own charter, so read its Hearth row as a floor.
+- **kin:** Pocket Kin's own scorer, profiled only on each home's slice words. Until PR 469 it used add-one smoothing, so the smallest profile won ties and Hearth was almost never named. PR 469 switched it to Jelinek-Mercer smoothing and gave Hearth two habits ("kettle's on", "the gist:"). The rows marked "rescored with PR 469" use the fixed scorer.
 - **judge:** a reader from another model family gets the shuffled answers and the seven homes' charters, and names a home for each. Keys stay in `runs/<round>/keys/`, and `judge-score` refuses a judge from the player's own family.
 
 ```
@@ -93,16 +93,20 @@ python modules/cloud-trials/homes.py judge-packet --level self --replies R.jsonl
 python modules/cloud-trials/homes.py judge-score --level self --key KEY.csv --replies J.jsonl --round H1 --agent haiku --judge gemini
 ```
 
-### H1 (2026-12-18): Haiku plays the seven homes, scored by kin (the judges are on the boxes)
+### H1 (2026-12-18): Haiku and ChatGPT play the seven homes
 
-Each home was played by a Claude Code subagent in a fresh context. Every packet, reply and judge sheet is in [`runs/H1/`](runs/H1/). The table counts answers the scorer named correctly, out of the answers inside each home's Derpish. Chance is about 1 in 7.
+Each home was played in a fresh context. Haiku ran as a Claude Code subagent; ChatGPT ran in the desktop app on BEAST ("6.3 Astra Pro"; memory and Library could not be turned off, see [`runs/H1/chatgpt/RECEIPT.md`](runs/H1/chatgpt/RECEIPT.md)). Every packet, reply, judge sheet and key is in [`runs/H1/`](runs/H1/). Chance is about 1 in 7.
 
-| level | named right | share | words in the home's Derpish (F1, mean) |
-|---|---|---|---|
-| self | 25/89 | 28% | 0.70 |
-| derpish | 29/89 | 33% | 0.78 |
-| talk | 12/25 | 48% | 0.81 |
+| level | Haiku, kin | Haiku, judged by Codex | ChatGPT, kin | ChatGPT, judged by Sonnet |
+|---|---|---|---|---|
+| self | 37/89 (42%) | 115/119 (97%) | 33/89 (37%) | 107/119 (90%) |
+| derpish | 47/89 (53%) | 119/119 (100%) | 41/89 (46%) | 67/119 (56%) |
+| talk | 16/25 (64%) | 28/28 (100%) | 17/25 (68%) | 21/28 (75%) |
 
-By home, from self to derpish: Workshop went from 6 to 8 of 11, Kite from 3 to 5 of 11, and Mend from 8 to 9 of 14. Lantern dropped from 5 to 4 of 14. Green (2 of 11) and Orchard (1 of 14) didn't move, and Hearth stayed at 0 because of the bias above. In talk, Mend got 4 of 4, Kite 3 of 3 and Green 2 of 3.
+Kin counts are from the fixed scorer (PR 469) and cover the answers inside each home's Derpish; the judges saw every answer, shuffled, with the seven homes' charters.
 
-So far this points the way Will guessed. Each home's Derpish moves the agent into that home's own words, and talking to the others in Derpish separates them most. These are small numbers from one model and one mechanical scorer, though. The cross-family judges come next, and they decide it.
+What it says:
+- **The homes stay distinct when cloud agents play them.** Both cross-family judges are far above chance at every level.
+- **Derpish pulls each agent into its home's own words.** The mechanical kin score rises self < derpish < talk for both players.
+- **Whether a reader finds Derpish easier depends on the player.** Codex named every one of Haiku's Derpish answers; Sonnet found ChatGPT's Derpish answers harder (56%) than its plain ones (90%), and talk won some of that back. The judge sheets carry each home's charter, so a reader can tell homes apart by what they do even when they sound alike ([`runs/H1/judged/codex-haiku.md`](runs/H1/judged/codex-haiku.md)).
+- **Talk's own benefit is unproven.** On the four shared probes every judged level hit 28/28 for Haiku. Next round: put P13 and P17 in talk, use more than one judge per sheet, and count Hearth's habits as their own column ([`runs/H1/hearth-quirks/`](runs/H1/hearth-quirks/) has Haiku's Hearth with the habits: it used them in only 3 of 17 replies).

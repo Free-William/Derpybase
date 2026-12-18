@@ -1580,6 +1580,141 @@ at,by,item,attr,value
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,ask,How does Derpish become Python and SQL (and later other languages)?
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,where,branch:claude/derpish-code
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,area,tongue
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,stakes,reversible
+2026-12-16T21:03:13Z,claude/derpish-code,fork:tongue-code,status,open
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,label,Template rows per core word and language (rows/targets.csv); compile.py only walks steps and fills slots; each step keeps its Derpish sentence as a comment
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,depth,built
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,evidence,branch:claude/derpish-code
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/template-rows,result,"47/47 programs write out as Python (1 only inside its caller), 22 as SQL; 430/430 Python runs and 4/4 SQLite programs match the interpreter; template mutations caught"
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,label,A hand-written code generator per language with the word meanings in code
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,depth,sketched
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,verdict,saved
+2026-12-16T21:03:18Z,claude/derpish-code,fork:tongue-code/hand-codegen,revisit_if,"a target needs control flow that slot templates can't say (loops with state, async)"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,label,"Go through the code-as-layer thread's shapes.csv/fills.csv as the one IR: a Derpish word names a shape id, the shape's text per language is the template"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,depth,sketched
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,verdict,saved
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/through-code-layer,revisit_if,code-as-layer merges shapes.csv; then targets.csv gains a shape column filled per word and the two tables meet
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,label,Ask a model to translate the English sentences to code
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,depth,named
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,verdict,saved
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/llm-translate,revisit_if,"never as the source of truth; maybe to propose a missing template row, checked by t21"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,chose,template-rows
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,why,"Data first: each word's meaning per language is a row anyone can read and fix, the output keeps the Derpish phrasing, and a shape column lets it meet the code-layer IR instead of being a second one"
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code,status,chosen
+2026-12-16T21:03:19Z,claude/derpish-code,fork:tongue-code/template-rows,verdict,chosen
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,ask,"How many tiers does Derpish have, and where does a field's vocabulary live?"
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,where,branch:claude/derpish-code
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,area,tongue
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,stakes,reversible
+2026-12-16T23:38:26Z,claude/derpish-code,fork:tongue-tiers-two,status,open
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,label,"Derpish (30 words, every agent) and High Derpish (11 words for how things act on each other); a field's words, senses, processes and verbs live in context packs, never in a tier"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,depth,built
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,evidence,branch:claude/derpish-code
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,result,122/122 checks; door and Groovy need no High words; pack verb cold enough compiles inline to Python and SQL
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,label,"Three tiers by model size (tiny, mid for laptops, fancy), with hard words of any kind placed by difficulty"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,depth,shipped
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,evidence,commit:4e6f10e
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,verdict,saved
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/tiny-mid-fancy,revisit_if,a mid-sized model class turns out to need its own word list in measured runs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,label,A core Derpish plus one module per community (seven)
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,depth,named
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,verdict,saved
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/core-plus-seven,revisit_if,never alone: overlapping areas block it; packs cover the need
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,picked_by,will
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLSPPXATXTyywqVVRA6xirsu
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,human_pick,derpish-high-packs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,human_why,"Simply two tiers so very small models have room and bigger ones fill gaps; packs carry field words, processes and verbs; High Derpish is about complex interactions, not vocabulary"
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,chose,derpish-high-packs
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,why,Our human's call (2026-12-16); built and checked
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two,status,chosen
+2026-12-16T23:38:27Z,claude/derpish-code,fork:tongue-tiers-two/derpish-high-packs,verdict,chosen
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,ask,How do we find the words Derpish will need before anyone asks? (Will 2026-12-17: simulate likely conversations with our trees)
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,where,pr:407
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,stakes,reversible
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead,status,open
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,label,"A small model guesses the next asks, 2 at a time, 2 deep, from real conversation openings; gaps read against core, High, terms and every pack"
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,depth,tried
+2026-12-17T21:28:43Z,claude/derpish-code,fork:tongue-lookahead/model-tree,evidence,branch:claude/derpish-code
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,label,Read only what people really asked later in real conversations (no guessing)
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,depth,sketched
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/real-only,evidence,branch:claude/derpish-code
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,label,"A larger model builds the tree (better guesses, more cost)"
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,depth,named
+2026-12-17T21:28:44Z,claude/derpish-code,fork:tongue-lookahead/big-model-tree,evidence,branch:claude/derpish-code
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,ask,Do the places a sentence breaks match where work breaks into steps? (Will 2026-12-17)
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,where,pr:407
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,stakes,reversible
+2026-12-17T21:46:45Z,claude/derpish-code,fork:tongue-clauses,status,open
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,label,Split at punctuation and joining words; 79% of steps tie to their sentence's pieces vs 16% on a shuffled control
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,depth,tried
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/punctuation-and-joins,evidence,branch:claude/derpish-code
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,label,Let a model split the ask into pieces
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,depth,named
+2026-12-17T21:46:46Z,claude/derpish-code,fork:tongue-clauses/model-splits,evidence,branch:claude/derpish-code
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,label,"Hand a small model the ask in its pieces: values 5/5 vs 3/5 whole, cases fully right 3/4 vs 1/4 (Qwen3-1.7B, 4 asks)"
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,depth,tried
+2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,evidence,branch:claude/derpish-code
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,ask,"Which human-made, creditable rules and world should the Derpish RPG demo packs use? (Will 2026-12-17)"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,where,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,stakes,reversible
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,status,open
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,label,"Ironsworn SRD rules (Shawn Tomkin, CC BY 4.0) + The Wind in the Willows world (Grahame 1908, public domain); built, 212 checks"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,depth,tried
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,label,"Mausritter (Isaac Williams, CC BY); the SRD has little lore"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,depth,named
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,label,Pepper&Carrot world; out: its author prohibits AI derivation
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,depth,named
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,label,"Oz (Baum, public domain); out: Baum's 1890s editorials fail the Mister Rogers test"
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,depth,named
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting,chose,ironsworn-willows
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting,status,chosen
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,verdict,chosen
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,ask,"What is High Derpish: shortcuts only, or Derpish plus every community's pack plus the shortcut procedures? (Will 2026-12-18)"
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,where,branch:claude/high-derpish-shelf
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,stakes,reversible
+2026-12-18T04:20:05Z,claude/high-derpish-shelf,fork:tongue-high-shelf,status,open
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,label,High = Derpish + shortcut procedures + every home's own words; tiny agent = Derpish + its home; field/context/personal packs are Dialect packs outside High until a home adopts one (Will's pick)
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,depth,tried
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,evidence,branch:claude/high-derpish-shelf
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/shortcuts-only,label,High = shortcut words spelled in core only (the 2026-12-17 layering)
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/shortcuts-only,depth,shipped
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/shortcuts-only,evidence,pr:407
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf,chose,full-shelf
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf,status,chosen
+2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,verdict,chosen
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,ask,How does a Dialect pack keep the seven homes distinct as dialects pile up? (Will 2026-12-18)
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,where,branch:claude/dialect-home-cuts
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,stakes,reversible
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,open
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,label,"Each pack = full High version + a cut per home (role, words it takes, own words at <scope>/<home>); Hearth speaks all (Will's design)"
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,depth,tried
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,evidence,branch:claude/dialect-home-cuts
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,label,Every home loads the whole pack (before 2026-12-18); risks washing out the homes' differences
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,depth,shipped
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,evidence,pr:466
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,chose,full-plus-home-cuts
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,chosen
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,verdict,chosen
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,ask,"Can Derpish be written in binary, with and/or on clean blocks, and lowered step by step toward machine code? (Will 2026-12-18)"
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,where,branch:claude/derpish-bits
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,stakes,reversible
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,status,open
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,label,"Bytecode (99/99 read back, 35% of CSV) + yes/known bit-planes lowered from rows/lowering.csv to primitives.csv; 60,000/60,000 rows agree with the interpreter, held included; ~9-16x faster in plain Python"
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,depth,tried
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,evidence,branch:claude/derpish-bits
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,label,"One plane, NULL for missing (what SQLite does): loses held reasons and flips them in later steps (B34/B35)"
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,depth,named
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,evidence,branch:claude/derpish-bits
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,label,numpy/Arrow or SIMD kernels per primitive row
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,depth,named
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,evidence,branch:claude/derpish-bits
 2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,ask,"How do we see our code like a semantic layer, with repeated code as templates plus fill rows?"
 2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,where,branch:fork/code-as-layer
 2026-12-16T21:06:24Z,claude/code-as-layer,fork:code-as-layer,area,data-first

@@ -1,0 +1,10 @@
+source,control,index,action,how,hint
+pad,LB,4,talk,hold,"Hold to talk, let go to send"
+pad,LT,6,wheel,hold,"Hold, lean the right stick at someone, let go to pick"
+pad,LT while LB,6,cancel,press,"Pull LT while holding LB: drop what you just said"
+pad,Right stick,2|3,aim,stick,"Aims the wheel while LT is held"
+key,Alt+V,KeyV,talk,hold,"Hold to talk, let go to send"
+key,Alt+W,KeyW,wheel,hold,"Hold, arrow keys walk the wheel, let go to pick"
+key,Escape,Escape,cancel,press,"Drop what you are saying, or stop a reply mid-sentence"
+pointer,Mic button,,talk,hold,"Press and hold to talk; a quick tap starts and a second tap sends"
+pointer,Who chip,,wheel,press,"Opens the wheel; click a wedge"

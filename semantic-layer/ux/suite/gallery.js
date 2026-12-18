@@ -11,8 +11,19 @@
     document.documentElement.style.setProperty('--ms', (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : +L.ms) + 'ms'); document.documentElement.style.setProperty('--ease', L.ease);
     document.body.dataset.look = look; document.getElementById('glook').textContent = 'Gallery look: ' + L.title;
   }
+  var obs = null, buildGen = 0;
   function build() {
+    if (obs) { obs.disconnect(); obs = null; }
+    var gen = ++buildGen, jobs = [], byNode = new Map();
     root.innerHTML = '';
+    function schedule(host, s, ds, viz, enc, opts) {
+      if (S.isLoaded(ds)) { S.render(s, ds, viz, enc, opts); return; }
+      S.render(s, ds, viz, enc, opts);
+      var job = { host: host, s: s, ds: ds, viz: viz, enc: enc, opts: opts };
+      jobs.push(job);
+      if (!byNode.has(host)) byNode.set(host, []);
+      byNode.get(host).push(job);
+    }
     var shelves = []; R.gallery.forEach(function (g) { if (shelves.indexOf(g.shelf) < 0) shelves.push(g.shelf); });
     shelves.forEach(function (name) {
       var sec = h('section', 'gshelf', null, root); h('h2', null, name, sec); var grid = h('div', 'grow-cards', null, sec);
@@ -22,7 +33,7 @@
         var pair = h('div', 'pair', null, card);
         [g.look_a, g.look_b].forEach(function (l) {
           var a = h('a', null, null, pair); a.href = 'suite.html?ds=' + g.dataset + '&viz=' + g.viz + '&look=' + l + (g.enc ? '&enc=' + encodeURIComponent(g.enc) : '');
-          a.style.background = bg(l); var s = svg(a); S.render(s, g.dataset, g.viz, encOf(g.enc), { mini: true, W: 260, H: 150, look: l });
+          a.style.background = bg(l); var s = svg(a); schedule(card, s, g.dataset, g.viz, encOf(g.enc), { mini: true, W: 260, H: 150, look: l });
           h('span', null, S.byId('looks', l).title, a); a.setAttribute('aria-label', g.title + ', ' + S.byId('looks', l).title + ' look');
         });
         var d = S.byId('datasets', g.dataset), meta = h('div', 'meta', null, card);
@@ -33,9 +44,27 @@
     R.datasets.forEach(function (d) {
       S.fits(d.id).forEach(function (v) {
         var a = h('a', null, null, ev); a.href = 'suite.html?ds=' + d.id + '&viz=' + v.id + '&look=' + look;
-        S.render(svg(a), d.id, v.id, {}, { mini: true, W: 170, H: 96, look: look }); h('div', null, d.title + ' · ' + v.title, a);
+        schedule(a, svg(a), d.id, v.id, {}, { mini: true, W: 170, H: 96, look: look }); h('div', null, d.title + ' · ' + v.title, a);
       });
     });
+    function runJob(j) {
+      S.load(j.ds, { only: true }).then(function () { if (gen === buildGen && j.s.isConnected) S.render(j.s, j.ds, j.viz, j.enc, j.opts); }, function () { });
+    }
+    if (jobs.length) {
+      if (window.IntersectionObserver) {
+        obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var list = byNode.get(en.target); if (!list) return;
+            obs && obs.unobserve(en.target); byNode.delete(en.target);
+            list.forEach(runJob);
+          });
+        }, { rootMargin: '250px' });
+        byNode.forEach(function (_, node) { obs.observe(node); });
+      } else {
+        jobs.forEach(runJob);
+      }
+    }
   }
   document.getElementById('glook').onclick = function () { var i = R.looks.map(function (l) { return l.id; }).indexOf(look); look = R.looks[(i + 1) % R.looks.length].id; window.localStorage && localStorage.setItem('suite.galleryLook', look); applyLook(); build(); };
   applyLook(); build();

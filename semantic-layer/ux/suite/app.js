@@ -13,17 +13,25 @@
     ext: {},   /* OS/VW: select.js, filters.js, views.js, dash.js keep their state here so undo, URL and saved states carry it */
     mode: qs.get('mode') === 'edit' ? 'edit' : 'use'   /* use: work with the data; edit: arrange the suite itself (Will, 2026-12-16) */
   };
-  var undo = [], redo = [], playing = null, last = null;
+  var undo = [], redo = [], playing = null, last = { enc: {}, year: null, timeField: null, rows: [] }, painted = false, paintReq = 0, chooserObs = null;
   function parseEnc(s) { var o = {}; (s || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) o[kv[0]] = kv[1]; }); return o; }
   /* R7-02: one undo stack for the view and the semantic layer. A snapshot also holds the stored model of the dataset (calculations, bins,
      groups, sets, parameters, aliases, hierarchies, renames, relationships: localStorage suite.custom.<ds>), the context picked and who is
      signed in; every write to them goes through semEdit, which pushes once per action (an action that already pushed is not pushed twice). */
   function semKeys() { return ['suite.custom.' + st.ds, 'suite.ctx', 'suite.user']; }
-  function semSnap() { var o = {}; semKeys().forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
-  function snap() { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap() }); }
+  function semSnap(extra) { var o = {}; semKeys().concat(extra || []).forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
+  function snap(inverse) { return JSON.stringify({ ds: st.ds, viz: st.viz, enc: st.enc, filters: st.filters, year: st.year, sort: st.sort, ext: st.ext, sem: semSnap(inverse && Object.keys(JSON.parse(inverse).sem || {})) }); }
   var pushedNow = false, semNow = false;   /* in this tick: something pushed; a model write pushed (a push right after it is the same step) */
   function push() { if (semNow) return; redo.length = 0; undo.push(snap()); if (undo.length > 60) undo.shift(); if (!pushedNow) { pushedNow = true; setTimeout(function () { pushedNow = semNow = false; }, 0); } }
-  function semEdit() { if (!pushedNow) { push(); semNow = true; } }
+  function semEdit(key) {
+    if (!pushedNow) { push(); semNow = true; }
+    /* A relationship may live on the other table. Capture that store before its first
+       write in this action, and carry the same keys into the inverse snapshot. */
+    if (key && semKeys().indexOf(key) < 0 && undo.length) {
+      var i = undo.length - 1, s = JSON.parse(undo[i]);
+      if (!(key in s.sem)) { s.sem[key] = semSnap([key])[key]; undo[i] = JSON.stringify(s); }
+    }
+  }
   function restore(json) {   /* the view state, then the stored model; a change of who is signed in reloads the page with the stacks kept */
     var s = JSON.parse(json), sem = s.sem || {}, who = null; delete s.sem;
     try { who = localStorage.getItem('suite.user'); Object.keys(sem).forEach(function (k) { if (sem[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, sem[k]); }); } catch (e) { }
@@ -109,6 +117,8 @@
       box = h('div', 'dslist', null, document.body); box.id = 'dslist'; box.setAttribute('role', 'listbox'); box.style.left = r.left + 'px'; box.style.top = (r.bottom - 1) + 'px'; box.style.minWidth = r.width + 'px';
       [].slice.call(sel.options).forEach(function (o) {
         var it = h('button', 'dsitem' + (o.value === st.ds ? ' cur' : ''), o.textContent, box); it.type = 'button'; it.dataset.ds = o.value; it.setAttribute('role', 'option'); it.setAttribute('aria-selected', o.value === st.ds ? 'true' : 'false');
+        it.addEventListener('pointerenter', function () { if (o.value !== '__browse') S.prefetch(o.value); });
+        it.addEventListener('focus', function () { if (o.value !== '__browse') S.prefetch(o.value); });
         it.addEventListener('pointerup', function (e) { if (e.button === 0) { e.preventDefault(); pick(o.value); } });   /* press on the button, slide, let go here; or the click that follows a hover */
         it.addEventListener('click', function () { if (box) pick(o.value); });   /* keyboard Enter */
       });
@@ -179,7 +189,7 @@
       var used = Object.keys(st.enc).filter(function (k) { return String(st.enc[k]).split(',').indexOf(f.field) >= 0; });
       var chip = SUITE_FIELDS.chip(f, { used: used, key: keyOf[f.field] }); host.appendChild(chip); chip.tabIndex = 0; chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label', SUITE_FIELDS.label(f) + ', ' + f.kind + '. Drag onto a shelf or the view, or press Enter for options');
-      chip.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { SUITE_ACTIONS.point('field', { field: f.field }); });
+      chip.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); }); chip.addEventListener('focus', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('field', { field: f.field }); });
       dragSource(chip, { field: f.field });
       if (window.SUITE_ACTIONS && SUITE_ACTIONS.WHEN.isdialog({ field: f.field })) {   /* OC-02: one click on the funnel opens the filter dialog */
         var fb = h('button', 'chipfilt', '⏷', chip); fb.type = 'button'; fb.title = 'Filter by ' + SUITE_FIELDS.label(f) + ': one click'; fb.setAttribute('aria-label', 'Filter by ' + SUITE_FIELDS.label(f));
@@ -219,7 +229,7 @@
       var shelf = h('div', 'shelf' + (s.opt ? ' opt' : ''), null, sh); shelf.dataset.slot = s.slot; shelf.dataset.kinds = s.kinds.join('|');
       h('span', 'sname', name, shelf); SUITE_FIELDS.sockets(shelf, s.kinds);
       shelf.addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf }, e.clientX, e.clientY); });
-      shelf.addEventListener('pointerenter', function () { SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
+      shelf.addEventListener('pointerenter', function () { window.SUITE_ACTIONS && SUITE_ACTIONS.point('shelf', { slot: s.slot, shelf: shelf }); });
       String(last.enc[s.slot] || '').split(',').filter(function (x) { return x && x !== '-'; }).forEach(function (fname) {
         var f = S.fieldOf(st.ds, fname), pill = h('span', 'pill kind-' + f.kind, SUITE_FIELDS.label(f), shelf); pill.dataset.field = fname; var pn = SUITE_FIELDS.nub(f); if (pn) pill.appendChild(pn);
         pill.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); SUITE_ACTIONS.open('shelf', { slot: s.slot, shelf: shelf, data: [fname] }, e.clientX, e.clientY); }); pill.tabIndex = 0; pill.title = 'Drag off to remove, or drag to another shelf';
@@ -311,29 +321,86 @@
   /* a dataset's best view that its fields can actually draw (a family's first view may need levels the set lacks) */
   function bestView(id) { var okv = S.fits(id).map(function (v) { return v.id; }); return ((S.byId('datasets', id) || {}).best_for || '').split('|').filter(function (v) { return okv.indexOf(v) >= 0; })[0] || okv[0] || 'table'; }
   function chooser(on) {
+    if (chooserObs) { chooserObs.disconnect(); chooserObs = null; }
     var c = $('#chooser'); c.hidden = !on; if (!on) return;
     var grid = $('#dsgrid'); grid.innerHTML = '';
+    var pendingCards = [];
+    function drawPreview(card, d, best, svg) {
+      if (!card.isConnected || c.hidden) return;
+      S.render(svg, d.id, best, {}, { mini: true, W: 260, H: 120, look: st.look });
+    }
     R.datasets.forEach(function (d) {
       if (d.hidden) return;
       var card = h('button', 'dscard' + (d.id === st.ds ? ' cur' : ''), null, grid); card.dataset.ds = d.id;
       var best = bestView(d.id), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); card.appendChild(svg);
-      S.render(svg, d.id, best, {}, { mini: true, W: 260, H: 120, look: st.look });
+      if (S.isLoaded(d.id)) S.render(svg, d.id, best, {}, { mini: true, W: 260, H: 120, look: st.look });
+      else {
+        S.render(svg, d.id, best, {}, { mini: true, W: 260, H: 120, look: st.look });
+        pendingCards.push({ card: card, d: d, best: best, svg: svg });
+      }
       var t = h('div', 'dst', null, card); h('b', null, d.title, t); h('span', 'badge k-' + d.kind, d.kind, t);
       h('p', null, d.blurb, card);
       var meta = h('div', 'dsm', null, card); h('span', null, d.n + ' rows', meta); h('span', null, d.licence, meta);
       h('div', 'dsbest', 'Best for: ' + (d.best_for || '').split('|').map(function (v) { return S.byId('viz', v).title; }).join(', '), card);
       h('div', 'dsfits', S.fits(d.id).length + ' views fit', card);
+      card.addEventListener('pointerenter', function () { S.prefetch(d.id); });
+      card.addEventListener('focus', function () { S.prefetch(d.id); });
       card.onclick = function () { pickDataset(d.id); };
     });
+    if (pendingCards.length) {
+      var byCard = new Map();
+      pendingCards.forEach(function (item) { byCard.set(item.card, item); });
+      if (window.IntersectionObserver) {
+        chooserObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            var item = byCard.get(en.target); if (!item) return;
+            chooserObs && chooserObs.unobserve(en.target); byCard.delete(en.target);
+            S.load(item.d.id, { only: true }).then(function () { drawPreview(item.card, item.d, item.best, item.svg); }, function () { });
+          });
+        }, { root: c, rootMargin: '120px' });
+        pendingCards.forEach(function (item) { chooserObs.observe(item.card); });
+      } else {
+        pendingCards.forEach(function (item) { S.load(item.d.id, { only: true }).then(function () { drawPreview(item.card, item.d, item.best, item.svg); }, function () { }); });
+      }
+    }
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
     blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
   }
   function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
-    st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop'); paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); }
+    st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
+    var p = paint(S.byId('datasets', id).title + ': ' + S.fits(id).length + ' views fit. They are in the Views tab.'); buildMenu(); return p; }
   function setViz(id, enc, keepFilters) { push(); st.viz = id; st.enc = enc || {}; if (!keepFilters) st.filters = st.filters; blip('drop'); paint(S.byId('viz', id).title + ': ' + S.byId('viz', id).question); }
 
   /* ---- paint ---- */
+  function neededDatasets() {
+    var out = [st.ds];
+    var dash = st.ext && st.ext.dash;
+    if (dash && dash.on && Array.isArray(dash.sheets)) dash.sheets.forEach(function (sh) { if (sh && sh.ds && out.indexOf(sh.ds) < 0) out.push(sh.ds); });
+    return out;
+  }
   function paint(msg) {
+    var need = neededDatasets();
+    if (!S.ready(need)) {
+      var req = ++paintReq, d0 = S.byId('datasets', st.ds);
+      document.body.classList.add('loading');
+      if (d0) $('#sub').textContent = d0.title + ' · loading rows…';
+      if (!painted) S.render($('#view'), st.ds, st.viz || bestView(st.ds), st.enc, { look: st.look });
+      return Promise.resolve().then(function () {
+        if (req !== paintReq) return;
+        return S.load(need).then(function () {
+          if (req !== paintReq) return;
+          document.body.classList.remove('loading');
+          return paint(msg);
+        }, function (err) {
+          if (req !== paintReq) return;
+          document.body.classList.remove('loading');
+          toast('Could not load ' + (d0 ? d0.title : st.ds) + ': ' + (err && err.message || 'load failed'));
+        });
+      });
+    }
+    paintReq++;
+    document.body.classList.remove('loading');
     if (window.SUITE_SEM) SUITE_SEM.prepare(st);   /* the semantic layer turns its rows into columns first (semantic.js) */
     if (!S.fit(st.ds, st.viz)) st.viz = (S.fits(st.ds)[0] || {}).id;
     var svg = $('#view'), pgf = pageOf(), pgv = pgf ? pageVals(pgf.f) : null, filters = st.filters.filter(function (f) { return f.length === 2; }).concat(pgf && pgv.length && S.fieldOf(st.ds, pgf.f).kind !== 'time' ? [[pgf.f, pgv[Math.min(pgf.i, pgv.length - 1)]]] : []), outs = st.filters.filter(function (f) { return f.length !== 2; });   /* [field, value] keeps one value; every longer kind goes through filters.js */
@@ -342,6 +409,7 @@
     S.hooks.vagg = (st.ext && st.ext.agg) || {};   /* r3: this view's own aggregation per measure (S.aggOf answers from it) */
     last = S.render(svg, st.ds, st.viz, st.enc, { look: st.look, year: st.year, filters: filters, sort: st.sort, view: window.SUITE_VIEWS && SUITE_VIEWS.opts(), agg: st.ext && st.ext.agg });
     D_unfilter();
+    painted = true;
     st.enc = last.enc; st.year = last.year;
     var d = S.byId('datasets', st.ds), v = S.byId('viz', st.viz);
     var myT = (SUITE_FIELDS.custom().titles || {})[st.viz]; $('#ttl').textContent = myT || v.question.replace(/\?$/, '') + '?'; $('#ttl').title = myT ? 'Your title; the view asks: ' + v.question : '';
@@ -408,8 +476,8 @@
     if (undo.length) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
     t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
   }
-  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap()); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
-  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap()); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
+  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap(redo[redo.length - 1])); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
+  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap(undo[undo.length - 1])); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
   function downloadCsv() {
     var rows = last.rows || S.D[st.ds], cols = Object.keys(rows[0] || {}), esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n')], { type: 'text/csv' }));
@@ -422,7 +490,7 @@
     if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
-    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) SUITE_ACTIONS.point('canvas', {}); });
+    $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) window.SUITE_ACTIONS && SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });
     $('#rail-toggle').onclick = function () { act('panel'); };
     $('#chooser-close').onclick = function () { chooser(false); };
@@ -445,7 +513,7 @@
       if (e.key === '/') { e.preventDefault(); return SUITE_ACTIONS.palette(); }
       if (e.key === 'D') return SUITE_ACTIONS.DO.dsswitch({}); if (e.key === 'd') act('chooser'); if (e.key === 'v' || e.key === 'V') act('views'); if (e.key === 'g' || e.key === 'G') act('gallery'); if (e.key === '\\') act('panel');
     });
-    var ro = new ResizeObserver(function () { if (last) paint(); }); ro.observe($('#stage'));
+    var ro = new ResizeObserver(function () { if (painted) paint(); }); ro.observe($('#stage'));
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }

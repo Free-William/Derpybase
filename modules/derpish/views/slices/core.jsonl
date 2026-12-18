@@ -1,40 +1,59 @@
+{"input": "add up", "output": "{1} all added up | example: add up([2, 3]) -> 5", "program": "add up", "scope": "", "task": "word"}
+{"input": "add up each", "output": "the {2} of each group in {1}, added up | example: add up each({a:[x,y]}, money of) -> {a: money of x plus money of y}", "program": "add up each", "scope": "", "task": "word"}
 {"input": "always", "output": "yes, whatever {1} is | example: always(x) -> yes", "program": "always", "scope": "", "task": "word"}
+{"input": "any of", "output": "{1} or {2} | example: any of(no, yes) -> yes", "program": "any of", "scope": "", "task": "word"}
 {"input": "at least", "output": "whether {1} is at least {2} | example: at least(60, 60) -> yes", "program": "at least", "scope": "", "task": "word"}
+{"input": "both", "output": "both {1} and {2} | example: both(yes, no) -> no", "program": "both", "scope": "", "task": "word"}
 {"input": "count", "output": "how many there are in {1} | example: count([a,b]) -> 2", "program": "count", "scope": "", "task": "word"}
 {"input": "count each", "output": "how many there are in each group of {1} | example: count each({a:[x,y]}) -> {a:2}", "program": "count each", "scope": "", "task": "word"}
 {"input": "day before", "output": "the day before {1} | example: day before(2024-03-01) -> 2024-02-29", "program": "day before", "scope": "", "task": "word"}
 {"input": "day of month", "output": "day {2} of {1} | example: day of month(2024-02, 15) -> 2024-02-15", "program": "day of month", "scope": "", "task": "word"}
 {"input": "days from", "output": "every day from {1} to {2}, both of them counted | example: days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]", "program": "days from", "scope": "", "task": "word"}
+{"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
+{"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
+{"input": "each pile", "output": "{2} for each pile of {1} | example: each pile({a:[x,y]}, count) -> {a:2}", "program": "each pile", "scope": "", "task": "word"}
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
 {"input": "either", "output": "{2} when {1}, and if not, {3} | example: either(yes, a, b) -> a", "program": "either", "scope": "", "task": "word"}
 {"input": "ending of", "output": "the ending of {1} after its last dot | example: ending of(\"cat.JPG\") -> jpg", "program": "ending of", "scope": "", "task": "word"}
 {"input": "field", "output": "the {2} of {1} | example: field(row{a=x},a) -> x", "program": "field", "scope": "", "task": "word"}
 {"input": "first group", "output": "all {2} cents given to the earliest group of {1} | example: first group({a:1,b:2}, 100) -> {a:100}", "program": "first group", "scope": "", "task": "word"}
+{"input": "first of", "output": "the first of {1} | example: first of([a,b]) -> a", "program": "first of", "scope": "", "task": "word"}
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}
 {"input": "held when", "output": "{2}, but held with the note {3} when {1} | example: held when(yes, x, \"last day before first day\") -> held: last day before first day", "program": "held when", "scope": "", "task": "word"}
+{"input": "in order of", "output": "{1} in order of {2} | example: in order of([b,a], name) -> [a,b]", "program": "in order of", "scope": "", "task": "word"}
 {"input": "is", "output": "whether {1} is {2} | example: is(S, S) -> yes", "program": "is", "scope": "", "task": "word"}
 {"input": "is before", "output": "whether {1} is before {2} | example: is before(2024-03-05, 2024-03-06) -> yes", "program": "is before", "scope": "", "task": "word"}
 {"input": "is empty", "output": "whether {1} is empty | example: is empty('') -> yes", "program": "is empty", "scope": "", "task": "word"}
 {"input": "is one of", "output": "whether {1} is one of {2} | example: is one of(2024-02-15, [2024-02-15]) -> yes", "program": "is one of", "scope": "", "task": "word"}
 {"input": "keep", "output": "those of {1} for which {2} | example: keep([1,2,3], is odd) -> [1,3]", "program": "keep", "scope": "", "task": "word"}
 {"input": "keys of", "output": "the names of the groups in {1}, earliest first | example: keys of({a:[x],b:[y]}) -> [a,b]", "program": "keys of", "scope": "", "task": "word"}
+{"input": "larger of", "output": "the larger of {1} and {2} | example: larger of(20, 30) -> 30", "program": "larger of", "scope": "", "task": "word"}
 {"input": "last group", "output": "all {2} cents given to the latest group of {1} | example: last group({a:1,b:2}, 100) -> {b:100}", "program": "last group", "scope": "", "task": "word"}
+{"input": "last of", "output": "the last of {1} | example: last of([a,b]) -> b", "program": "last of", "scope": "", "task": "word"}
 {"input": "later of", "output": "the later of {1} and {2} | example: later of(2024-01-05, 2024-01-01) -> 2024-01-05", "program": "later of", "scope": "", "task": "word"}
+{"input": "look up", "output": "what {1} keeps under {2} | example: look up({a:1}, a) -> 1", "program": "look up", "scope": "", "task": "word"}
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}
 {"input": "new row", "output": "a row with only its {1} set to {2} | example: new row(\"from\", \"kick\") -> from: kick", "program": "new row", "scope": "", "task": "word"}
+{"input": "newest of", "output": "the newest of {1} by {2} | example: newest of(rows, file date) -> the row from the latest file", "program": "newest of", "scope": "", "task": "word"}
 {"input": "not", "output": "the opposite of {1} | example: not(yes) -> no", "program": "not", "scope": "", "task": "word"}
 {"input": "once", "output": "{1}, each one only once, earliest first | example: once([b,a,b]) -> [a,b]", "program": "once", "scope": "", "task": "word"}
+{"input": "out of", "output": "{1} out of {2} | example: out of(3, 4) -> 3/4", "program": "out of", "scope": "", "task": "word"}
 {"input": "plus", "output": "{1} plus {2} | example: plus(2, 3) -> 5", "program": "plus", "scope": "", "task": "word"}
 {"input": "put together", "output": "all of {1} put together, each one only once | example: put together([[a,b],[b,c]]) -> [a,b,c]", "program": "put together", "scope": "", "task": "word"}
 {"input": "quarter of", "output": "the quarter of the year that {1} is in | example: quarter of(2024-05-15) -> 2024-Q2", "program": "quarter of", "scope": "", "task": "word"}
 {"input": "read cents", "output": "{1} read as money in cents | example: read cents(28.05) -> 2805", "program": "read cents", "scope": "", "task": "word"}
 {"input": "read date", "output": "{1} read as a day written {2} | example: read date(03/04/2024, us) -> 2024-03-04", "program": "read date", "scope": "", "task": "word"}
+{"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}
 {"input": "share out", "output": "{1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
 {"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
+{"input": "try each", "output": "each way in {1} tried on {2}, judged by {3} | example: try each([fast, careful], box, how good) -> {fast: {result, how it went}, careful: {...}}", "program": "try each", "scope": "", "task": "word"}
+{"input": "unsure as", "output": "unsure, the {1} kind: {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}
+{"input": "values of", "output": "the piles of {1}, in order | example: values of({a:2, b:3}) -> [2, 3]", "program": "values of", "scope": "", "task": "word"}
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}
+{"input": "your way", "output": "{2} done your way, to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}

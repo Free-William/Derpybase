@@ -1,0 +1,29 @@
+ask,row,kind,text,serves
+Where should my file cat-on-keyboard.png go?,reading,readings,"agreed: what *folder for* says, at door",
+Where should my file cat-on-keyboard.png go?,piece 1,,Where should my file cat-on-keyboard.png go,
+Where should my file cat-on-keyboard.png go?,step,,end,piece 1
+Where should my file cat-on-keyboard.png go?,step,,photo,serves no piece of the ask (it comes from the rules)
+Where should my file cat-on-keyboard.png go?,step,,paper,serves no piece of the ask (it comes from the rules)
+Where should my file cat-on-keyboard.png go?,step,,not a photo,serves no piece of the ask (it comes from the rules)
+Where should my file cat-on-keyboard.png go?,step,,answer,the agreed reading
+"In my Groovy song, where does the snare channel get sent?",reading,readings,"agreed: what *goes to* says, at music/groovy",
+"In my Groovy song, where does the snare channel get sent?",piece 1,,In my Groovy song,no step serves it
+"In my Groovy song, where does the snare channel get sent?",piece 2,,where does the snare channel get sent,
+"In my Groovy song, where does the snare channel get sent?",step,,kind,piece 2
+"In my Groovy song, where does the snare channel get sent?",step,,drum,serves no piece of the ask (it comes from the rules)
+"In my Groovy song, where does the snare channel get sent?",step,,answer,the agreed reading
+Can we give out this box? It's at 7 degrees and has 3 days left.,reading,readings,"agreed: what *safe to give* says, at business/food pantry/food safety",
+Can we give out this box? It's at 7 degrees and has 3 days left.,piece 1,,Can we give out this box,
+Can we give out this box? It's at 7 degrees and has 3 days left.,piece 2,,It's at 7 degrees,no step serves it
+Can we give out this box? It's at 7 degrees and has 3 days left.,piece 3,,has 3 days left,
+Can we give out this box? It's at 7 degrees and has 3 days left.,step,,cold,piece 1
+Can we give out this box? It's at 7 degrees and has 3 days left.,step,,days left,piece 3
+Can we give out this box? It's at 7 degrees and has 3 days left.,step,,fresh,piece 3
+Can we give out this box? It's at 7 degrees and has 3 days left.,step,,answer,the agreed reading
+Did visit V015 come back after an ambulance?,reading,readings,"agreed: what *came by ambulance* says, at healthcare/returns/any leg",
+Did visit V015 come back after an ambulance?,piece 1,,Did visit V015 come back after an ambulance,
+Did visit V015 come back after an ambulance?,step,,how,piece 1
+Did visit V015 come back after an ambulance?,step,,first leg,piece 1
+Did visit V015 come back after an ambulance?,step,,at desk,piece 1
+Did visit V015 come back after an ambulance?,step,,before,piece 1
+Did visit V015 come back after an ambulance?,step,,answer,the agreed reading

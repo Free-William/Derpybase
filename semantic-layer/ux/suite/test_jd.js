@@ -143,6 +143,28 @@ module.exports = async function (p, ok, go, settle, errs) {
   ok(await p.evaluate(() => SUITE.R.behaviors.some(b => b.id === 'relctx') && SUITE.R.contexts.length >= 2), 'JD-SL08-6 contexts are rows and Contexts for the loop… is a behavior row');
   await p.evaluate(() => { localStorage.clear(); });
 
+  // AG3-05: open the partner cold so already-loaded data cannot mask a missing preload.
+  await go('?ds=world&viz=bar');
+  await p.evaluate(() => SUITE_SEM.put('relations', [{ id: 'world_school', left: 'world', right: 'school', keys: 'country=district', cardinality: 'many to many', about: '' }]));
+  ok(await p.evaluate(() => SUITE_SEM.model('relations', 'school').some(r => r.id === 'world_school') && SUITE.relatedOf('school').includes('world')), 'AG3-05 explicit partner lookup and preload');
+  await go('?ds=school&viz=bar');
+  const linkCount = () => p.evaluate(() => SUITE_SEM.model('relations').filter(r => r.id === 'world_school').length);
+  ok(await linkCount() === 1 && await p.evaluate(() => SUITE.isLoaded('world')), 'AG3-05 partner opens with one relationship and its data');
+  ok(await p.evaluate(() => {
+    const rel = SUITE_SEM.model('relations').find(r => r.id === 'world_school');
+    return rel && SUITE_SEM.put('relations', [{ ...rel, cardinality: 'many to one' }]) &&
+      SUITE_FIELDS.custom('world').sem.relations.some(r => r[1] === 'cardinality' && r[2] === 'many to one') &&
+      !SUITE_FIELDS.custom('school').sem?.relations?.length;
+  }), 'AG3-05 an edit from the partner updates the original without copying it');
+  await settle();
+  await p.evaluate(() => SUITE_SEM.drop('relations', 'world_school'));
+  ok(await linkCount() === 0 && !await p.evaluate(() => SUITE.relatedOf('world').includes('school')), 'AG3-05 partner deletion removes the original');
+  await p.keyboard.press('Control+z'); await settle();
+  ok(await linkCount() === 1, 'AG3-05 undo from the partner restores the relationship');
+  await p.keyboard.press('Control+y'); await settle();
+  ok(await linkCount() === 0, 'AG3-05 redo removes it again');
+  await p.evaluate(() => localStorage.clear());
+
   // ---- SL18: sign in as a person; their rows only, everywhere, kept across reloads
   await go('?ds=world&viz=bar'); await p.evaluate(() => SUITE_ACTIONS.DO.signinas()); await settle();
   ok(await p.locator('.suser').count() >= 5, 'JD-SL18-1 Sign in as… lists the people in rows/users.csv');
@@ -167,7 +189,7 @@ module.exports = async function (p, ok, go, settle, errs) {
   for (const v of views) { await p.evaluate(v => { SUITE_APP.st.viz = v; SUITE_APP.st.enc = {}; SUITE_APP.paint(); }, v); if (await p.evaluate(() => document.querySelectorAll('#view .mk').length) > 0) drew++; }
   ok(drew === views.length, 'JD-SL18-10 every fitting view still draws for Lee (' + drew + ' of ' + views.length + ')');
   await p.evaluate(() => SUITE_ACTIONS.DO.signout()); await p.waitForLoadState(); await settle(800);
-  ok(await p.evaluate(() => SUITE_SECURITY.me().user === 'owner' && SUITE.D.world.length === 2534), 'JD-SL18-11 signing out is the owner with every row again');
+  ok(await p.evaluate(async () => { await SUITE.load('world'); return SUITE_SECURITY.me().user === 'owner' && SUITE.D.world.length === 2534; }), 'JD-SL18-11 signing out is the owner with every row again');
   await p.evaluate(() => localStorage.clear());
 
   // ---- OS04: query a file before it loads: header only, then just the rows that pass

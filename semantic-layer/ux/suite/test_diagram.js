@@ -20,11 +20,11 @@ module.exports = async function (p, ok, go, settle, errs) {
   // rows: every B1 behavior has a holder, a handler and named tests that exist
   const rows = await p.evaluate(() => {
     const R = SUITE.R, DO = SUITE_ACTIONS.DO, WH = SUITE_ACTIONS.WHEN, bs = R.behaviors.filter(b => /^obj_/.test(b.id)), need = new Set(R.needs.map(n => n.test));
-    const noHolder = bs.filter(b => !R.holders.some(h => h.behavior === b.id)).map(b => b.id), noDo = bs.filter(b => !DO[b.do]).map(b => b.id);
+    const O = SUITE_OBJ, noHolder = bs.filter(b => !O.X.all('behavior:' + b.id, 'on').some(k => O.X.by[k])).map(b => b.id), noDo = bs.filter(b => !DO[b.do]).map(b => b.id);
     const badWhen = []; bs.forEach(b => b.when.split('&').forEach(w => { if (!WH[w]) badWhen.push(b.id + ':' + w); if (!need.has(w) && /^obj_/.test(w) && !['obj_board'].concat([]).includes(w) && !need.has(w)) badWhen.push('noneed:' + w); }));
-    return { n: bs.length, holders: R.holders.filter(h => /^obj_/.test(h.behavior)).length, needs: R.needs.filter(n => /^obj_/.test(n.test)).length, noHolder, noDo, badWhen };
+    return { n: bs.length, holders: bs.reduce((n, b) => n + O.X.all('behavior:' + b.id, 'on').length, 0), needs: R.needs.filter(n => /^obj_/.test(n.test)).length, noHolder, noDo, badWhen };
   });
-  ok(rows.n === 28 && rows.noHolder.length === 0 && rows.noDo.length === 0 && rows.badWhen.length === 0, 'B1-00 the 26 diagram behaviors (+ open and leave the board) have rows, holders, handlers and tests: ' + rows.n + ' behaviors, ' + rows.holders + ' holders, ' + rows.needs + ' reasons ' + JSON.stringify(rows.badWhen.slice(0, 3)));
+  ok(rows.n === 28 && rows.noHolder.length === 0 && rows.noDo.length === 0 && rows.badWhen.length === 0, 'B1-00 the 26 diagram behaviors (+ open and leave the board) have rows, holders, handlers and tests: ' + rows.n + ' behaviors, ' + rows.holders + ' on rows to kinds, ' + rows.needs + ' reasons ' + JSON.stringify(rows.badWhen.slice(0, 3)));
 
   await fresh();
   const o0 = await p.evaluate(() => { const B = SUITE_BOARD, k = {}; B.pieces().forEach(i => { k[B.P(i).kind] = 1; }); return { kinds: Object.keys(k).sort().join(), dom: document.querySelectorAll('#board .bpiece').length, n: B.pieces().length, lines: B.peek().lines.length, lbl: SUITE_ACTIONS.items('canvas', {}, true).filter(i => /grid|snap/i.test(i.label)).map(i => i.label) }; });

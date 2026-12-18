@@ -1,0 +1,9 @@
+box,key,value
+cloud-plain,box,cloud-plain
+cloud-plain,os,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39
+cloud-plain,python,3.13.18
+cloud-plain,sqlite,3.53.1
+cloud-plain,cpus,4
+cloud-plain,cpu,Intel(R) Xeon(R) Processor @ 2.30GHz
+cloud-plain,memory_gb,15.7
+cloud-plain,started,2026-12-18T04:32:52Z

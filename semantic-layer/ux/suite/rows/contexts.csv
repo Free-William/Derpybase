@@ -1,3 +1,0 @@
-id,source,label,relations,about
-gb_students,grandbend,Through the students,att_students|grades_students,"Attendance and grades each meet the students table; attendance reaches grades by way of the students (two steps, each added up first). From Antigravity on DERPY, PR 399 (contexts.csv)"
-gb_facts,grandbend,The two fact tables by school,att_grades|grades_students,"Attendance meets grades directly on the school (the chasm-trap pair, each added up to the school first); students hang off grades"

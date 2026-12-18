@@ -43,6 +43,8 @@ def slice_lines(slice_id):
     s = next(r for r in R("slices") if r["slice"] == slice_id)
     out = []
     for r in rows(os.path.join(MODULES, s["file"])):
+        if (r.get("scope") or "").startswith("more/"):
+            continue  # a home's expansion words are its own (expansion_words), not every member's slice
         if s["say_as"]:
             try:
                 out.append(s["say_as"].format(**{k: (v or "").strip() for k, v in r.items() if k}))
@@ -167,7 +169,14 @@ def persona(m):
             "Speak in Derpish's little voice: simple, blunt and sweet, one short line per thing, in the words below, and "
             "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines. "
             "If a word isn't yours to know, don't guess: say \"%s\""
-            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word")))
+            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word"))
+            + "".join("\nYour habit: " + x for x in habits(m)))
+
+
+def habits(m):
+    """A home's obvious quirks (members.csv habits, '|'-separated): said in words, so they survive blinding, which
+    strips names and skins. Hearth carries other homes' words, so without them it sounds like whoever it carries."""
+    return [x for x in (m.get("habits") or "").split("|") if x]
 
 
 def pack(mid, tier=None):
@@ -353,32 +362,47 @@ WORD = re.compile(r"[a-z][a-z']+")
 
 
 def words(text):
-    return [w for w in WORD.findall((text or "").lower()) if len(w) > 2]
+    """Words of 3+ letters, plus a word said twice in a row as one more token ("okay okay", "go go"): a doubled word
+    is a voice habit, so it can tell a home apart even when the word itself is common (Will 12-18, Hearth's quirk)."""
+    raw = WORD.findall((text or "").lower())
+    out = [w for w in raw if len(w) > 2]
+    out += [a + "-" + a for a, b in zip(raw, raw[1:]) if a == b]
+    return out
 
 
 def profiles():
     """Each member's word counts from its slice and home row only, never from its answers (A1 stays blind)."""
     core = {r["word"].lower() for r in rows(os.path.join(MODULES, "derpish", "rows", "lexicon.csv"))}
     prof = {}
+    # a scope most members know (calendar, now that spans live there) tells nobody apart, so its pairs don't count
+    # toward anyone's profile, or Wick's month talk would be read as Skye's
+    ms = R("members")
+    shared = {s for s, n in collections.Counter(s for m in ms for s in knows(m["member"])).items() if n > len(ms) / 2}
     for m in R("members"):
         h = homes()[m["home"]]
         text = " ".join([h["question"], h["keeps"]] + [l for s in m["training_slice"].split("|") if s and s != "core-verbs"
                                                         for l in slice_lines(s)]
-                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)]
-                        + expansion_words(m["member"]))
+                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)
+                           and p.get("scope", "") not in shared]
+                        + expansion_words(m["member"]) + habits(m))
         prof[m["member"]] = collections.Counter(w for w in words(text) if w not in core)
     return prof, core
 
 
-def attribute(text, prof):
-    """Who most likely said it: naive Bayes over the members' own slice words, add-one smoothing."""
+def attribute(text, prof, mix=0.5):
+    """Who most likely said it: each member's word rates mixed half and half with everyone's (Jelinek-Mercer), so a
+    word a member never says costs every member the same. Plain add-one smoothing let the smallest profile win
+    whenever a word was missing (Chorus has ~30 words, Ember ~1,300), so even Hearth's own charter was named Chorus."""
     vocab = set().union(*prof.values())
-    if not any(w in vocab for w in words(text)):
+    said = [w for w in words(text) if w in vocab]
+    if not said:
         return None  # nothing but shared words: no one can be named, which is the honest answer
+    allc = sum(prof.values(), collections.Counter())
+    alln = sum(allc.values())
     best, score = None, -1e18
     for mid, c in prof.items():
-        tot = sum(c.values()) + len(vocab)
-        s = sum(math.log((c[w] + 1) / tot) for w in words(text) if w in vocab)
+        n = sum(c.values()) or 1
+        s = sum(math.log(mix * c[w] / n + (1 - mix) * allc[w] / alln) for w in said)
         if s > score:
             best, score = mid, s
     return best

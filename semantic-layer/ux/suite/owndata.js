@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var S = window.SUITE, R = S.R, KEY = 'suite.own';
-  var rule = function (k, d) { var r = (R.rules || []).filter(function (x) { return x.rule === k; })[0]; return r ? r.value : d; };
+  var rule = S.rule;
   var A = function () { return window.SUITE_APP; }, AC = function () { return window.SUITE_ACTIONS; };
   var MISSING = /^(|na|n\/a|null|nan|none|#n\/a|-)$/i;
 
@@ -140,6 +140,7 @@
   }
   function load() {
     var all; try { all = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { all = []; }
+    if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
     all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
   }
   function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(); }

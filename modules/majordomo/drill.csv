@@ -1,0 +1,10 @@
+event,state,holder,cp,gen,db_us,list_us,banner_us,file_us
+appoint,active,claude,0,1,1936,3682,4976,10058
+checkpoint,active,claude,3,1,2037,3233,4439,9344
+lost,waiting,,3,2,1613,2742,6186,12961
+offer,offered,codex,3,3,1837,3097,6478,13548
+accept,accepted,codex,3,3,1813,2921,5974,12803
+load,loaded,codex,3,3,1658,3052,6329,13558
+progress,covering,codex,4,3,1738,2894,5954,13003
+available,returning,codex,4,3,1798,2994,6158,13296
+handback,active,claude,4,4,1638,2758,3829,14949

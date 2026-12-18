@@ -39,3 +39,21 @@ Notices go on the link, one for each meaningful transition. A notice counts as d
 - Duties live on one box. Moving a duty to another box (so that the monitor host itself is replaceable) is the next step. Until then, `derpy majordomo` warns when the monitor hasn't run for 15 minutes.
 
 Tests: `python -W error::ResourceWarning modules/majordomo/test_majordomo.py` (25 tests, four of them written by Antigravity on DERPY to break it; every fault is injected).
+
+## B25 disposable handoff drill
+
+Run `python3 modules/majordomo/drill.py` from a writable checkout. The recorded
+`drill.csv` comes from the DERPY Linux sandbox at fff212ac6e. Roles, exhaustion,
+offer and 1,201 seconds of cooldown are simulated. SQLite commits and local
+file reads are real. Completion here means one committed progress event for
+checkpoint 4. Replaying its receipt after handback and trying both expired
+tickets left exactly one such event. This does not test external side effects.
+
+Times are cumulative microseconds from apply returning through each sequential
+check on a second connection, then through writing and rereading the local
+banner. They bound first observation in this run, including earlier checks.
+The saved banner still named the cover immediately before refresh on handback.
+After refresh it said every duty was with its lead, without naming that lead.
+Use the duty record to identify the holder. An offer reserves a candidate,
+and only progress proves resumption. Host polling, team sync, Console and
+Pocket latency remain unmeasured. No installed duty was touched.

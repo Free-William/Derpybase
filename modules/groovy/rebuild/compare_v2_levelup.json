@@ -1,0 +1,289 @@
+{
+  "total": 35,
+  "current_pass": 31,
+  "rebuild_pass": 35,
+  "current": {
+    "B01": {
+      "ok": true,
+      "detail": "2589658 bytes"
+    },
+    "B02": {
+      "ok": true,
+      "detail": "718a6480b08f"
+    },
+    "B03": {
+      "ok": false,
+      "detail": "has CRLF on Windows"
+    },
+    "B04": {
+      "ok": false,
+      "detail": "embeds BOTH SUITE_OBJECTS and LOFT_ROWS"
+    },
+    "B05": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - clips row 49: a clip sits on a track that exists"
+    },
+    "B06": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - clips row 49: a clip plays a pattern that exists"
+    },
+    "B07": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - clips row 2: a clip starts on a whole bar from 1"
+    },
+    "B08": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - clips row 49: clip c01 appears twice"
+    },
+    "B09": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - strips row 2: level runs from 0 to 1 (it is \"1.4"
+    },
+    "B10": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - routes row 2: a route is the main path or a send"
+    },
+    "B11": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - routes row 35: a route ends at a strip that exis"
+    },
+    "B12": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - inserts row 11: an effect is one of the units (\""
+    },
+    "B13": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - partials row 2: a partial is a sine or a band of"
+    },
+    "B14": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - zones row 2: a zone plays a sample that exists ("
+    },
+    "B15": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - notes row 298: velocity runs from just above 0 t"
+    },
+    "B16": {
+      "ok": true,
+      "detail": "Groovy: the rows have 1 problem(s); nothing was written.\r\n  - rules: \"maybe\" is not a kind of rule (key, ref, "
+    },
+    "L01": {
+      "ok": true,
+      "detail": "0 errors"
+    },
+    "L02": {
+      "ok": true,
+      "detail": "{\"hasObj\":true,\"spinoffs\":22,\"gate\":0,\"rows\":4783}"
+    },
+    "L03": {
+      "ok": true,
+      "detail": "{\"muted\":true,\"graphNull\":true}"
+    },
+    "L04": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"Not done: routes: the sound would go round in a circle; a strip can't feed itself, even through others\"}"
+    },
+    "L05": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"Not done: clips c01 and c02 overlap on kick; a track plays one clip at a time\"}"
+    },
+    "L06": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"Not done: routes: a send from kick must go to a send strip, and music is a group\"}"
+    },
+    "L07": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"Not done: params row 45: keys cutoff must be between 40 and 16000 (it is \\\"99999\\\")\"}"
+    },
+    "L08": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"Not done: zone keys 1: it must start before it ends\"}"
+    },
+    "L09": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"Not done: strips: there must be exactly one master\"}"
+    },
+    "L10": {
+      "ok": true,
+      "detail": "{\"n\":1697,\"same\":true,\"diff\":true}"
+    },
+    "L11": {
+      "ok": true,
+      "detail": "{\"b1\":500,\"b3\":1200,\"b40\":400}"
+    },
+    "L12": {
+      "ok": true,
+      "detail": "{\"v0\":56,\"v1\":60,\"v2\":56,\"v3\":60}"
+    },
+    "L13": {
+      "ok": true,
+      "detail": "{\"after\":61,\"reset\":56}"
+    },
+    "L14": {
+      "ok": true,
+      "detail": "{\"rms\":0.1449,\"pk\":0.4747,\"sr\":44100}"
+    },
+    "L15": {
+      "ok": false,
+      "detail": "{\"svgs\":5,\"hasRowmarks\":false}"
+    },
+    "L16": {
+      "ok": true,
+      "detail": "Every object, one foundation 965 objects · 4783 rows · one shape: entity, attr, value, ori"
+    },
+    "L17": {
+      "ok": true,
+      "detail": "{\"scrollW\":390,\"clientW\":390}"
+    },
+    "L18": {
+      "ok": true,
+      "detail": "{\"td\":\"0s\",\"reduced\":true}"
+    },
+    "L19": {
+      "ok": false,
+      "detail": "node:internal/modules/cjs/loader:1607\r"
+    }
+  },
+  "rebuild": {
+    "B01": {
+      "ok": true,
+      "detail": "1461351 bytes"
+    },
+    "B02": {
+      "ok": true,
+      "detail": "ad91a0f893ab"
+    },
+    "B03": {
+      "ok": true,
+      "detail": "pure LF"
+    },
+    "B04": {
+      "ok": true,
+      "detail": "single SUITE_OBJECTS source"
+    },
+    "B05": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  clips row 49: a clip sits on a track that exists ('cowbell' is not in trac"
+    },
+    "B06": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  clips row 49: a clip plays a pattern that exists ('chorus' is not in patte"
+    },
+    "B07": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  clips row 2: a clip starts on a whole bar from 1 ('0' out of [1.0, 999.0])"
+    },
+    "B08": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  clips row 49: clip c01 appears twice (duplicate key):"
+    },
+    "B09": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  strips row 2: level runs from 0 to 1 ('1.4' out of [0.0, 1.0])"
+    },
+    "B10": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  routes row 2: a route is the main path or a send ('sideways' not in main|s"
+    },
+    "B11": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  routes row 35: a route ends at a strip that exists ('nowhere' is not in st"
+    },
+    "B12": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  inserts row 11: an effect is one of the units ('phaser' is not in units.un"
+    },
+    "B13": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  partials row 2: a partial is a sine or a band of noise ('square' not in si"
+    },
+    "B14": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  zones row 2: a zone plays a sample that exists ('gong' is not in samples.s"
+    },
+    "B15": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  notes row 298: velocity runs from just above 0 to 1 ('1.6' out of [0.01, 1"
+    },
+    "B16": {
+      "ok": true,
+      "detail": "Groovy rebuild rule gate FAILED:\r\n  rules: 'maybe' is not a kind of rule (key, ref, range, in)"
+    },
+    "L01": {
+      "ok": true,
+      "detail": "0 errors"
+    },
+    "L02": {
+      "ok": true,
+      "detail": "{\"hasObj\":true,\"spinoffs\":22,\"gate\":0,\"rows\":4783}"
+    },
+    "L03": {
+      "ok": true,
+      "detail": "{\"muted\":true,\"playing\":false}"
+    },
+    "L04": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"a route cannot send sound round in a circle\"}"
+    },
+    "L05": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"two clips on one track cannot overlap\"}"
+    },
+    "L06": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"a send route must point to a send strip\"}"
+    },
+    "L07": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"a dial must stay between 40 and 16000\"}"
+    },
+    "L08": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"a zone must start before it ends\"}"
+    },
+    "L09": {
+      "ok": true,
+      "detail": "{\"refused\":true,\"same\":true,\"msg\":\"the studio must have exactly one master strip\"}"
+    },
+    "L10": {
+      "ok": true,
+      "detail": "{\"n\":1700,\"same\":true,\"diff\":true}"
+    },
+    "L11": {
+      "ok": true,
+      "detail": "{\"b1\":500,\"b3\":1200,\"b40\":400}"
+    },
+    "L12": {
+      "ok": true,
+      "detail": "{\"v0\":56,\"v1\":60,\"v2\":56,\"v3\":60}"
+    },
+    "L13": {
+      "ok": true,
+      "detail": "{\"after\":61,\"reset\":56}"
+    },
+    "L14": {
+      "ok": true,
+      "detail": "{\"rms\":0.057,\"pk\":0.5087,\"sr\":44100}"
+    },
+    "L15": {
+      "ok": true,
+      "detail": "{\"svgs\":4,\"hasRowmarks\":true}"
+    },
+    "L16": {
+      "ok": true,
+      "detail": "Every object, one foundation 965 objects · 4783 rows · one shape: entity, attr, value, ori"
+    },
+    "L17": {
+      "ok": true,
+      "detail": "{\"scrollW\":390,\"clientW\":390}"
+    },
+    "L18": {
+      "ok": true,
+      "detail": "{\"td\":\"0s\",\"reduced\":true}"
+    },
+    "L19": {
+      "ok": true,
+      "detail": "Groovy Rebuild test suite: 23 passed, 0 failed"
+    }
+  }
+}

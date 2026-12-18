@@ -282,12 +282,54 @@
       }
     }
 
+    async function renderOffline(tables, opts) {
+      const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+      if (!OAC) throw new Error('OfflineAudioContext unavailable');
+      const o = opts || {};
+      const sr = o.rate || 44100;
+      const fromBar = Math.max(1, Number(o.fromBar || 1));
+      const toBar = Math.max(fromBar, Number(o.toBar || fromBar));
+      const tail = Number(o.tail != null ? o.tail : 0.4);
+      const sched = engine.scheduleSong(tables, { respectLoop: false });
+      const barSec = sched.barSec;
+      const startSec = (fromBar - 1) * barSec;
+      const endSec = toBar * barSec;
+      const totalSec = (endSec - startSec) + tail;
+      const off = new OAC(2, Math.max(1, Math.ceil(totalSec * sr)), sr);
+      const prevNoise = noiseBuf;
+      noiseBuf = makeNoiseBuffer(off);
+      try {
+        const lp = off.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 11000;
+        const comp = off.createDynamicsCompressor();
+        comp.threshold.value = -12;
+        comp.ratio.value = 4;
+        const out = off.createGain();
+        out.gain.value = 0.72;
+        lp.connect(comp);
+        comp.connect(out);
+        out.connect(off.destination);
+        sched.events.forEach(ev => {
+          if (ev.bar < fromBar || ev.bar > toBar) return;
+          if (o.only && ev.channel !== o.only) return;
+          if (ev.gain <= 0) return;
+          const t = Math.max(0.002, ev.time - startSec);
+          synthVoice(off, lp, t, ev, tables);
+        });
+        return await off.startRendering();
+      } finally {
+        noiseBuf = prevNoise;
+      }
+    }
+
     return {
       isPlaying: () => playing,
       isMuted: () => muted,
       setMuted: (m) => { muted = !!m; saveMuted(muted); if (root.FEEL) root.FEEL.sound = !muted; return muted; },
       toggleMute: () => { muted = !muted; saveMuted(muted); if (root.FEEL) root.FEEL.sound = !muted; return muted; },
       auditionNote,
+      renderOffline,
       play,
       stop,
       levels: () => stripLevels,

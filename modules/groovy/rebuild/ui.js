@@ -22,7 +22,39 @@
     initialTables[name] = ROWS[name] || [];
   });
 
+  const SAVE_KEY = 'derpy-groovy-rebuild-state-v1';
   const state = E.createState(initialTables, { songId: 'default', room: 'compose' });
+  // Restore persisted user edits across reloads (same guarantee as Studio dock & Loft)
+  try {
+    const saved = window.localStorage && window.localStorage.getItem(SAVE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.tables && E.validateTables(parsed.tables, parsed.tables.rules || initialTables.rules, DATA.invariants).length === 0) {
+        state.tables = parsed.tables;
+        state.songId = parsed.songId || 'default';
+      }
+    }
+  } catch (_e) { /* ignore corrupted storage */ }
+
+  function saveState() {
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify({ songId: state.songId, tables: state.tables }));
+      }
+    } catch (_e) { /* ignore quota */ }
+  }
+
+  function resetState() {
+    state.tables = JSON.parse(JSON.stringify(state.defaultTables));
+    state.songId = 'default';
+    state.undoStack = [];
+    state.redoStack = [];
+    state.refusals = [];
+    try { if (window.localStorage) window.localStorage.removeItem(SAVE_KEY); } catch (_e) {}
+    renderAll();
+    announce('Restored shipped Groovy rows');
+  }
+
   const audio = A.createAudioEngine(E);
   let activeRowTable = 'notes';
   let browserFilter = '';
@@ -65,6 +97,7 @@
     }
     if (errEl) errEl.textContent = '';
     if (okMsg) announce(okMsg);
+    saveState();
     if (window.FEEL && !audio.isMuted()) { try { window.FEEL.play('snap'); } catch (_e) {} }
     renderAll();
     return true;
@@ -697,5 +730,7 @@
     setRoom,
     renderAll,
     togglePlay,
+    save: saveState,
+    reset: resetState,
   };
 })();

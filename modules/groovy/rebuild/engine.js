@@ -55,8 +55,104 @@
     return isNaN(n) ? fallback : n;
   }
 
-  // Execute all Groovy declarative rule: rows (key, ref, range, in)
-  function validateTables(tables, rules) {
+  // Execute all Groovy declarative rule: rows (key, ref, range, in) AND declarative cross-row invariants (rows/invariants.csv)
+  const DEFAULT_INVARIANTS = [
+    { invariant: 'route_acyclic', table: 'routes', kind: 'acyclic', says: 'a route cannot send sound round in a circle' },
+    { invariant: 'clip_no_overlap', table: 'clips', kind: 'no_overlap', says: 'two clips on one track cannot overlap' },
+    { invariant: 'send_target_is_send', table: 'routes', kind: 'send_target', says: 'a send route must point to a send strip' },
+    { invariant: 'param_in_control_range', table: 'params', kind: 'control_range', says: 'a dial must stay between {lo} and {hi}' },
+    { invariant: 'zone_start_lt_end', table: 'zones', kind: 'order_lt', says: 'a zone must start before it ends' },
+    { invariant: 'single_master', table: 'strips', kind: 'exact_one', says: 'the studio must have exactly one master strip' },
+  ];
+
+  function validateInvariants(tables, invariants) {
+    const errors = [];
+    const list = Array.isArray(invariants) && invariants.length ? invariants : DEFAULT_INVARIANTS;
+    for (let ii = 0; ii < list.length; ii++) {
+      const inv = list[ii];
+      const kind = inv.kind || '';
+      const says = inv.says || inv.invariant || 'invariant failed';
+      if (kind === 'acyclic') {
+        const adj = Object.create(null);
+        (tables.routes || []).forEach(r => {
+          if (!adj[r.from]) adj[r.from] = [];
+          adj[r.from].push(r.to);
+        });
+        const vis = Object.create(null);
+        let cycle = false;
+        const dfs = u => {
+          vis[u] = 1;
+          const outs = adj[u] || [];
+          for (let i = 0; i < outs.length; i++) {
+            const v = outs[i];
+            if (vis[v] === 1) { cycle = true; return; }
+            if (!vis[v]) dfs(v);
+          }
+          vis[u] = 2;
+        };
+        Object.keys(adj).forEach(u => { if (!vis[u]) dfs(u); });
+        if (cycle) errors.push({ table: 'routes', row: -1, col: 'from|to', rule: 'acyclic', value: '', says });
+      } else if (kind === 'no_overlap') {
+        const byTrk = Object.create(null);
+        (tables.clips || []).forEach(c => {
+          if (!byTrk[c.track]) byTrk[c.track] = [];
+          byTrk[c.track].push(c);
+        });
+        Object.keys(byTrk).forEach(trk => {
+          const spans = byTrk[trk]
+            .map(c => ({ id: c.clip, s: num(c.bar, 1), e: num(c.bar, 1) + num(c.bars, 1) }))
+            .sort((a, b) => a.s - b.s);
+          for (let i = 0; i < spans.length - 1; i++) {
+            if (spans[i].e > spans[i + 1].s) {
+              errors.push({ table: 'clips', row: i, col: 'bar|bars', rule: 'no_overlap', value: `${spans[i].id}/${spans[i + 1].id}`, says });
+            }
+          }
+        });
+      } else if (kind === 'send_target') {
+        const sk = Object.create(null);
+        (tables.strips || []).forEach(s => { sk[s.strip] = s.kind; });
+        (tables.routes || []).forEach((r, i) => {
+          if (r.kind === 'send' && sk[r.to] !== 'send') {
+            errors.push({ table: 'routes', row: i, col: 'to', rule: 'send_target', value: `${r.from}->${r.to}`, says });
+          }
+        });
+      } else if (kind === 'control_range') {
+        const ctlMap = Object.create(null);
+        (tables.controls || []).forEach(c => { ctlMap[c.panel + '\u0001' + c.param] = c; });
+        const instSet = Object.create(null);
+        (tables.instruments || []).forEach(i => { instSet[i.instrument] = 1; });
+        const insUnit = Object.create(null);
+        (tables.inserts || []).forEach(i => { insUnit[i.strip + '#' + i.slot] = i.unit; });
+        (tables.params || []).forEach((p, i) => {
+          const panel = p.owner === 'song' ? 'song' : (instSet[p.owner] ? 'sampler' : (insUnit[p.owner] || ''));
+          const c = ctlMap[panel + '\u0001' + p.param];
+          if (c && c.lo !== '' && c.hi !== '' && c.lo != null && c.hi != null) {
+            const nv = Number(p.value), lo = Number(c.lo), hi = Number(c.hi);
+            if (isNaN(nv) || nv < lo || nv > hi) {
+              errors.push({
+                table: 'params', row: i, col: 'value', rule: 'control_range', value: String(p.value),
+                says: says.replace('{lo}', c.lo).replace('{hi}', c.hi),
+              });
+            }
+          }
+        });
+      } else if (kind === 'order_lt') {
+        (tables.zones || []).forEach((z, i) => {
+          if (num(z.start, 0) >= num(z.end, 1)) {
+            errors.push({ table: 'zones', row: i, col: 'start|end', rule: 'order_lt', value: `${z.start}..${z.end}`, says });
+          }
+        });
+      } else if (kind === 'exact_one') {
+        const masters = (tables.strips || []).filter(s => s.kind === 'master');
+        if (masters.length !== 1) {
+          errors.push({ table: 'strips', row: -1, col: 'kind', rule: 'exact_one', value: String(masters.length), says });
+        }
+      }
+    }
+    return errors;
+  }
+
+  function validateTables(tables, rules, invariants) {
     const errors = [];
     const ruleList = Array.isArray(rules) ? rules : (tables.rules || []);
     for (let ri = 0; ri < ruleList.length; ri++) {
@@ -67,6 +163,10 @@
       const arg = r.arg || '';
       const says = r.says || (tbl + '.' + col + ' failed ' + kind);
       const rows = tables[tbl] || [];
+      if (['key', 'ref', 'range', 'in'].indexOf(kind) < 0) {
+        errors.push({ table: 'rules', row: ri, col: 'rule', rule: kind, value: kind, says: `"${kind}" is not a kind of rule` });
+        continue;
+      }
 
       if (kind === 'key') {
         const cols = col.split('|').filter(Boolean);
@@ -117,7 +217,7 @@
         }
       }
     }
-    return errors;
+    return errors.concat(validateInvariants(tables, invariants));
   }
 
   function diffTables(before, after) {
@@ -165,7 +265,8 @@
   function applyTx(state, label, mutator) {
     const draft = clone(state.tables);
     mutator(draft);
-    const errors = validateTables(draft, draft.rules || state.defaultTables.rules || []);
+    const inv = (root.GROOVY_DATA && root.GROOVY_DATA.invariants) || DEFAULT_INVARIANTS;
+    const errors = validateTables(draft, draft.rules || state.defaultTables.rules || [], inv);
     if (errors.length) {
       const entry = { at: new Date().toISOString(), label, errors };
       state.refusals.unshift(entry);

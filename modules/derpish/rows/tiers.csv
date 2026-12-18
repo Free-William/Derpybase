@@ -1,8 +1,9 @@
 word,tier,why,said in core,core words
 count each,high,Counts inside every group at once.,count for each pile of {1},each pile|count
-share out,high,"Spreads an amount across groups by their sizes, with rounding and leftovers in order: many rules in one word.","gap: core has no rounding down and no 'in order of', which the leftovers need",
-first group,high,Moves an amount from many groups into one: right only when a rule says so.,gap: core has no 'first of' a list or a way to make piles from names,
-last group,high,Moves an amount from many groups into one: right only when a rule says so.,gap: core has no 'last of' a list or a way to make piles from names,
+share out,high,"Spreads an amount across groups by their sizes, with rounding and leftovers in order: many rules in one word.","gap: core now has 'in order of', but not rounding down, which the leftovers need",
+first group,high,Moves an amount from many groups into one: right only when a rule says so.,"a new row of the first of the keys of {1}, holding {2}",new row|first of|keys of
+last group,high,Moves an amount from many groups into one: right only when a rule says so.,"a new row of the last of the keys of {1}, holding {2}",new row|last of|keys of
 total of,high,Adds up every group into one number.,"the piles of {1}, in order, all added up",values of|add up
 add up each,high,Adds up an amount in every pile at once.,"for each pile of {1}: {2} for each of it, all added up",each pile|each|add up
 divide each,high,"Two sets of piles must line up, and a pile with nothing to divide by must be held: easy to get quietly wrong.",gap: core has no step that walks two sets of piles side by side,
+newest of,high,"The newest thing in a list, by a date or a version: one word for a run of steps every feed needs.",the last of {1} in order of {2},last of|in order of

@@ -1,0 +1,19 @@
+skill_id,name,category,level
+sql,SQL,Data,Strong
+cleaning,Data cleaning,Data,Strong
+stats,Statistics,Data,Working
+dashboards,Dashboards,Data,Strong
+excel,Excel,Tools,Strong
+tableau,Tableau,Tools,Working
+python,Python,Tools,Working
+powerbi,Power BI,Tools,Learning
+dbt,dbt,Tools,Learning
+r,R,Tools,Learning
+labops,Lab operations,Domain,Strong
+healthdata,Healthcare data,Domain,Working
+process,Process improvement,Domain,Strong
+audits,Quality audits,Domain,Working
+experiments,Experiment design,Domain,Learning
+training,Training others,People,Strong
+stakeholders,Working with stakeholders,People,Working
+facilitation,Facilitation,People,Working

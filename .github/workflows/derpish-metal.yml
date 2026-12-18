@@ -1,0 +1,28 @@
+# Derpish down to the metal (modules/derpish/findings/metal): the C and 6502 rungs must agree with the interpreter,
+# held rows included, and must follow the lowering rows.
+name: derpish-metal
+
+on:
+  pull_request:
+    paths: ["modules/derpish/**", ".github/workflows/derpish-metal.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          pip install numpy==2.* py65==1.*
+          gcc --version | head -1
+          clang --version | head -1
+      - name: Metal checks
+        run: python modules/derpish/findings/metal/test_metal.py

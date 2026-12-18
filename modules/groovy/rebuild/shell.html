@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Groovy Rebuild — Music Studio Made of Rows (Studio Pieces)</title>
+  <style>
+/*STYLE_OBJVIEW*/
+/*STYLE_FEEL*/
+/*STYLE_REBUILD*/
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span>Groovy</span>
+      <span class="badge" id="meta-badge">rows</span>
+    </div>
+
+    <div class="group" role="group" aria-label="Song selector">
+      <label for="song-select" class="sr-only">Song</label>
+      <select id="song-select" aria-label="Song">
+        <option value="default">Default Groovy Studio</option>
+        <option value="buzzer">Buzzer Beater (Jousboxx, CC BY-SA 4.0)</option>
+        <option value="mauiwowi">Mauiwowi (Alf42red, CC BY-SA 3.0 DE)</option>
+        <option value="tectonic">Tectonic (Farbro, CC BY)</option>
+        <option value="empty">Empty Studio</option>
+      </select>
+    </div>
+
+    <div class="group" role="group" aria-label="Transport">
+      <button id="btn-play" class="primary" type="button" title="Space">▶ Play</button>
+      <button id="btn-mode" type="button" title="Switch Song vs Pattern loop">Song</button>
+      <label>BPM <input id="inp-bpm" type="number" min="40" max="240" step="1" style="width:62px"></label>
+      <label>Swing <input id="inp-swing" type="number" min="50" max="75" step="1" style="width:52px"></label>
+      <button id="btn-loop" type="button">Loop</button>
+    </div>
+
+    <nav class="rooms" id="room-tabs" aria-label="Studio rooms"></nav>
+
+    <div class="spacer"></div>
+
+    <div class="group" role="group" aria-label="History and feel">
+      <button id="btn-undo" type="button" title="Ctrl+Z">↶ Undo</button>
+      <button id="btn-redo" type="button" title="Ctrl+Y">↷ Redo</button>
+      <button id="btn-mute" type="button" title="M">🔇 Muted</button>
+      <button id="btn-calm" type="button" title="Less motion">Calm</button>
+      <button id="btn-theme" type="button" title="Light / Dark">Theme</button>
+      <button id="btn-objects" type="button" title="Open Studio Suite Every Object graph (o)">◇ Every object</button>
+    </div>
+
+    <div class="group" role="group" aria-label="Scores export">
+      <button id="btn-midi" type="button">Export MIDI</button>
+      <button id="btn-xml" type="button">Export MusicXML</button>
+      <button id="btn-csv" type="button">Export CSV</button>
+    </div>
+  </header>
+
+  <div class="status-strip" role="status">
+    <span id="status-pos">Bar 1 · Step 1</span>
+    <span id="status-tx" class="ok">0 edits · 0 refusals</span>
+    <span id="status-cross"></span>
+    <span id="status-refusal" class="err"></span>
+  </div>
+
+  <main class="workspace" id="workspace" data-layout="studio">
+    <section class="panel" id="panel-browser" data-panel="browser">
+      <div class="panel-hd"><span>Browser</span><small>Every table you can add from</small></div>
+      <div class="panel-body" id="body-browser"></div>
+    </section>
+
+    <section class="panel" id="panel-arrange" data-panel="arrange">
+      <div class="panel-hd"><span>Arrangement &amp; Step Grid</span><small>Tracks, clips, automation and 16-step pattern</small></div>
+      <div class="panel-body" id="body-arrange"></div>
+    </section>
+
+    <section class="panel wide" id="panel-mixer" data-panel="mixer">
+      <div class="panel-hd"><span>Mixer</span><small>Strips, level, pan, 3-band EQ, mute/solo and inserts</small></div>
+      <div class="panel-body" id="body-mixer"></div>
+    </section>
+
+    <section class="panel" id="panel-instrument" data-panel="instrument">
+      <div class="panel-hd"><span>Instrument &amp; Tone History</span><small>Additive partial sampler, playable keyboard &amp; tone revisions</small></div>
+      <div class="panel-body" id="body-instrument"></div>
+    </section>
+
+    <section class="panel" id="panel-routing" data-panel="routing">
+      <div class="panel-hd"><span>Routing</span><small>Live signal flow ribbons from strips through groups &amp; sends to master</small></div>
+      <div class="panel-body" id="body-routing"></div>
+    </section>
+
+    <section class="panel" id="panel-balls" data-panel="balls">
+      <div class="panel-hd"><span>Visual Stage</span><small>8 ball looks + 8 wild modes driven from rows</small></div>
+      <div class="panel-body" id="body-balls"></div>
+    </section>
+
+    <section class="panel" id="panel-insight" data-panel="insight">
+      <div class="panel-hd"><span>Song Charts</span><small>Powered by Studio DViz + geometry rowmarks</small></div>
+      <div class="panel-body" id="body-insight"></div>
+    </section>
+
+    <section class="panel" id="panel-rows" data-panel="rows">
+      <div class="panel-hd"><span>Rows &amp; Transaction Ledger</span><small>Live spinoff tables, undo history &amp; 85-rule refusals</small></div>
+      <div class="panel-body" id="body-rows"></div>
+    </section>
+
+    <section class="panel" id="panel-objects" data-panel="objects">
+      <div class="panel-hd"><span>Objects Foundation</span><small>Kernel-admitted entity, attr, value, origin graph</small></div>
+      <div class="panel-body" id="body-objects"></div>
+    </section>
+  </main>
+
+  <div id="live-announcer" class="sr-only" aria-live="polite"></div>
+
+  <script>
+/*DATA_PAYLOAD*/
+  </script>
+  <script>
+/*SCRIPT_OBJECTS*/
+  </script>
+  <script>
+/*SCRIPT_OBJVIEW*/
+  </script>
+  <script>
+/*SCRIPT_VIZ*/
+  </script>
+  <script>
+/*SCRIPT_GEOMETRY*/
+  </script>
+  <script>
+/*SCRIPT_GEOMETRY_ROWS*/
+  </script>
+  <script>
+/*SCRIPT_FEEL*/
+  </script>
+  <script>
+/*SCRIPT_ENGINE*/
+  </script>
+  <script>
+/*SCRIPT_SCORES*/
+  </script>
+  <script>
+/*SCRIPT_AUDIO*/
+  </script>
+  <script>
+/*SCRIPT_STAGE*/
+  </script>
+  <script>
+/*SCRIPT_UI*/
+  </script>
+</body>
+</html>

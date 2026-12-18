@@ -24,6 +24,7 @@ class Writer:
         self.p, self.fname, self.lang = prog, fname, lang
         self.T = templates()[lang]
         self.lines, self.n = [], 0
+        self.arithmetic = 0
 
     def t(self, piece, **kw):
         return Template(self.T[piece]).substitute(**kw)
@@ -42,7 +43,9 @@ class Writer:
     def at(self, lane):
         k = lane[0]
         if k == "const":
-            return "%d" % lane[1]
+            if "arithmetic_budget" in self.T and not -(2**31) <= lane[1] < 2**31:
+                raise ValueError("literal outside signed input domain")
+            return self.t("literal", n=lane[1]) if "literal" in self.T else "%d" % lane[1]
         if k == "input":
             return self.t("at_input", j=self.p.inputs.index(lane[1]))
         if k == "lane":
@@ -94,10 +97,16 @@ class Writer:
                 return ("mask", m)
             if f == "member":
                 m = self.tmp("m")
-                test = self.T["or_join"].join(self.t("eq_part", a=self.at(args[0][1]), c=c) for c in args[1][1][1])
-                self.emit(self.t("cmp", m=m, a="(%s)" % test, op="!=", b="false" if self.lang == "rust" else "0"))
+                test = self.T["or_join"].join(self.t("eq_part", a=self.at(args[0][1]), c=self.at(("const", c))) for c in args[1][1][1])
+                self.emit(self.t("cmp", m=m, a="(%s)" % test, op="!=", b=self.T.get("false", "0")))
                 return ("mask", m)
             if f in ("add", "sub", "min", "select"):
+                # Signed 32-bit inputs. Each add/sub can at most double the
+                # absolute bound. Min and selection cannot increase it.
+                if f in ("add", "sub") and "arithmetic_budget" in self.T:
+                    self.arithmetic += 1
+                    if self.arithmetic > int(self.T["arithmetic_budget"]):
+                        raise ValueError("cannot prove signed arithmetic fits")
                 t = self.tmp("v")
                 if f == "select":
                     e = self.t("select", c=args[0][1], a=self.at(args[1][1]), b=self.at(args[2][1]))
@@ -110,7 +119,9 @@ class Writer:
 
     def source(self):
         p = self.p
-        params = [self.t("param_in", j=j) for j, _ in enumerate(p.inputs)] + [self.t("params_out")]
+        params = [self.t("params_out")]
+        if "param_in" in self.T:
+            params[:0] = [self.t("param_in", j=j) for j, _ in enumerate(p.inputs)]
         slices = " ".join(self.t("slice_in", j=j) for j, _ in enumerate(p.inputs)) if "slice_in" in self.T else ""
         pre = self.t("prelude", slices=slices)
         if pre:
@@ -138,5 +149,5 @@ class Writer:
         self.emit(self.t("out_known", v=a))
         self.emit(self.t("out_yes" if last["kind"] == "bits" else "out_val", v=a))
         self.emit(self.t("loop_close"), 1)
-        return self.t("head") + "\n" + self.t("fn", name=self.fname, params=", ".join(params)) + "\n" + \
+        return self.t("head", name=self.fname) + "\n" + self.t("fn", name=self.fname, params=", ".join(params)) + "\n" + \
             "\n".join(self.lines) + "\n" + self.t("fn_close") + "\n"

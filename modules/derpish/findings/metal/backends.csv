@@ -86,3 +86,208 @@ rust,out_yes,out_yes[w] = ${v}_y;,
 rust,out_val,for i in 0..LANES { out_val[base + i] = ${v}_v[i]; },
 rust,loop_close,},
 rust,fn_close,},
+rust,false,false,Boolean membership comparison
+go,head,"package main
+import (""bufio""; ""fmt""; ""os""; ""strconv""; ""strings"")
+func min(a,b int64) int64 { if a < b {return a}; return b }
+func choose(c bool,a,b int64) int64 { if c {return a}; return b }
+func main() {
+ s := bufio.NewScanner(os.Stdin)
+ for s.Scan() {
+  var x []int64
+  for _, token := range strings.Fields(s.Text()) {
+   v,err := strconv.ParseInt(token,10,64); if err != nil {panic(err)}
+   x = append(x,v)
+  }
+  fmt.Println($name(x))
+ }
+ if s.Err()!=nil {panic(s.Err())}
+}
+",M4 scalar kernel. Each input is a value and a presence flag.
+go,fn,func $name($params) string {,
+go,params_out,x []int64,
+go,prelude,,
+go,loop_open,,
+go,base_all,,
+go,comment,// $text,
+go,field,"${v}_k := x[2*$j+1] != 0
+${v}_v := x[2*$j]",
+go,known,${v}_k := $e,
+go,yes,${v}_y := $e,
+go,value_alias,${v}_v := $t,
+go,value_fill,${v}_v := $e,
+go,cmp,$m := $a $op $b,
+go,eq_part,($a == $c),
+go,or_join, || ,
+go,lane_op,$t := $e,
+go,add,($a + $b),
+go,sub,($a - $b),
+go,min,"min($a, $b)",
+go,select,"choose($c,$a,$b)",
+go,all,true,
+go,zero,false,
+go,literal,int64($n),
+go,at_input,x[2*$j],
+go,at_lane,${v}_v,
+go,at_arr,$t,
+go,valid,(x[2*$j+1] != 0),
+go,kvar,${v}_k,
+go,yvar,${v}_y,
+go,out_known,"if !${v}_k {return ""?""}",
+go,out_yes,"if ${v}_y {return ""1""}; return ""0""",
+go,out_val,"return strconv.FormatInt(${v}_v,10)",
+go,loop_close,,
+go,fn_close,},
+go,and,($a && $b),
+go,or,($a || $b),
+go,not,(!$a),
+go,false,false,
+swift,head,"while let line = readLine() {
+    print($name(line.split(separator: "" "").map { Int64($$0)! }))
+}
+",M4 scalar kernel. Each input is a value and a presence flag.
+swift,fn,func $name($params) -> String {,
+swift,params_out,_ x: [Int64],
+swift,prelude,,
+swift,loop_open,,
+swift,base_all,,
+swift,comment,// $text,
+swift,field,"let ${v}_k = x[2*$j+1] != 0
+let ${v}_v = x[2*$j]",
+swift,known,let ${v}_k = $e,
+swift,yes,let ${v}_y = $e,
+swift,value_alias,let ${v}_v = $t,
+swift,value_fill,let ${v}_v = $e,
+swift,cmp,let $m = $a $op $b,
+swift,eq_part,($a == $c),
+swift,or_join, || ,
+swift,lane_op,let $t = $e,
+swift,add,($a + $b),
+swift,sub,($a - $b),
+swift,min,"min($a, $b)",
+swift,select,($c ? $a : $b),
+swift,all,true,
+swift,zero,false,
+swift,literal,Int64($n),
+swift,at_input,x[2*$j],
+swift,at_lane,${v}_v,
+swift,at_arr,$t,
+swift,valid,(x[2*$j+1] != 0),
+swift,kvar,${v}_k,
+swift,yvar,${v}_y,
+swift,out_known,"if !${v}_k {return ""?""}",
+swift,out_yes,"return ${v}_y ? ""1"" : ""0""",
+swift,out_val,return String(${v}_v),
+swift,loop_close,,
+swift,fn_close,},
+swift,and,($a && $b),
+swift,or,($a || $b),
+swift,not,(!$a),
+swift,false,false,
+kotlin,head,"fun main() {
+    generateSequence(::readLine).forEach { line ->
+        println($name(line.split("" "").map { it.toLong() }))
+    }
+}
+",M4 scalar kernel. Each input is a value and a presence flag.
+kotlin,fn,fun $name($params): String {,
+kotlin,params_out,x: List<Long>,
+kotlin,prelude,,
+kotlin,loop_open,,
+kotlin,base_all,,
+kotlin,comment,// $text,
+kotlin,field,"val ${v}_k = x[2*$j+1] != 0L
+val ${v}_v = x[2*$j]",
+kotlin,known,val ${v}_k = $e,
+kotlin,yes,val ${v}_y = $e,
+kotlin,value_alias,val ${v}_v = $t,
+kotlin,value_fill,val ${v}_v = $e,
+kotlin,cmp,val $m = $a $op $b,
+kotlin,eq_part,($a == $c),
+kotlin,or_join, || ,
+kotlin,lane_op,val $t = $e,
+kotlin,add,($a + $b),
+kotlin,sub,($a - $b),
+kotlin,min,"minOf($a,$b)",
+kotlin,select,(if ($c) $a else $b),
+kotlin,all,true,
+kotlin,zero,false,
+kotlin,literal,${n}L,
+kotlin,at_input,x[2*$j],
+kotlin,at_lane,${v}_v,
+kotlin,at_arr,$t,
+kotlin,valid,(x[2*$j+1] != 0L),
+kotlin,kvar,${v}_k,
+kotlin,yvar,${v}_y,
+kotlin,out_known,"if (!${v}_k) return ""?""",
+kotlin,out_yes,"return if (${v}_y) ""1"" else ""0""",
+kotlin,out_val,return ${v}_v.toString(),
+kotlin,loop_close,,
+kotlin,fn_close,},
+kotlin,and,($a && $b),
+kotlin,or,($a || $b),
+kotlin,not,(!$a),
+kotlin,false,false,
+zig,head,"const std = @import(""std"");
+pub fn main() !void {
+    var buf: [4096]u8 = undefined;
+    const reader = std.io.getStdIn().reader();
+    while (try reader.readUntilDelimiterOrEof(&buf, '\n')) |line| {
+        var tokens = std.mem.tokenizeScalar(u8,line,' ');
+        var x: [128]i64 = undefined;
+        var n: usize = 0;
+        while (tokens.next()) |token| {
+            x[n] = try std.fmt.parseInt(i64,token,10);
+            n += 1;
+        }
+        const out = std.io.getStdOut().writer();
+        if ($name(x[0..n])) |v| try out.print(""{d}\n"", .{v}) else try out.writeAll(""?\n"");
+    }
+}
+",M4 scalar kernel. Each input is a value and a presence flag.
+zig,fn,fn $name($params) ?i64 {,
+zig,params_out,x: []const i64,
+zig,prelude,,
+zig,loop_open,,
+zig,base_all,,
+zig,comment,// $text,
+zig,field,"const ${v}_k = x[2*$j+1] != 0;
+const ${v}_v = x[2*$j];",
+zig,known,const ${v}_k = $e;,
+zig,yes,const ${v}_y = $e;,
+zig,value_alias,const ${v}_v = $t;,
+zig,value_fill,const ${v}_v = $e;,
+zig,cmp,const $m = $a $op $b;,
+zig,eq_part,($a == $c),
+zig,or_join, or ,
+zig,lane_op,const $t = $e;,
+zig,add,($a + $b),
+zig,sub,($a - $b),
+zig,min,"@min($a,$b)",
+zig,select,(if ($c) $a else $b),
+zig,all,true,
+zig,zero,false,
+zig,literal,"@as(i64,$n)",
+zig,at_input,x[2*$j],
+zig,at_lane,${v}_v,
+zig,at_arr,$t,
+zig,valid,(x[2*$j+1] != 0),
+zig,kvar,${v}_k,
+zig,yvar,${v}_y,
+zig,out_known,if (!${v}_k) return null;,
+zig,out_yes,return @intFromBool(${v}_y);,
+zig,out_val,return ${v}_v;,
+zig,loop_close,,
+zig,fn_close,},
+zig,and,($a and $b),
+zig,or,($a or $b),
+zig,not,(!$a),
+zig,false,false,
+go,fits,$m := true,Bounded signed inputs widened to 64 bits before arithmetic.
+swift,fits,let $m = true,Same bound as Go.
+kotlin,fits,val $m = true,Same bound as Go.
+zig,fits,const $m = true;,Same bound as Go.
+go,arithmetic_budget,31,At most 31 doublings from magnitude 2^31 leave a sign bit and one spare.
+swift,arithmetic_budget,31,At most 31 doublings from magnitude 2^31 leave a sign bit and one spare.
+kotlin,arithmetic_budget,31,At most 31 doublings from magnitude 2^31 leave a sign bit and one spare.
+zig,arithmetic_budget,31,At most 31 doublings from magnitude 2^31 leave a sign bit and one spare.

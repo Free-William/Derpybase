@@ -66,7 +66,27 @@ function problems(T){
     else if (u.rule === 'in'){ const ok = u.arg.split('|'); rows.forEach((r, i) => { if (!ok.includes(String(r[u.col]))) bad.push(`${u.table} row ${i + 2}: ${u.says} (it is "${r[u.col]}")`); }); }
   }
   if (bad.length) return bad;
-  // the few rules that need more than one row to state
+  // Cross-row invariant rules declared in rules (objects.csv), shared with build.py
+  const ctl = {}; T.controls.forEach(c => ctl[c.panel + '|' + c.param] = c);
+  const ownerPanel = o => o === 'song' ? 'song' : o.indexOf('#') > 0 ? 'unit:' + ((T.inserts.find(x => x.strip + '#' + x.slot === o) || {}).unit || '?') : T.instruments.some(x => x.instrument === o) ? 'sampler' : null;
+  for (const u of T.rules){ const rows = T[u.table]; if (!rows) continue;
+    if (u.rule === 'acyclic'){ const [aCol, bCol] = u.col.split('|'), [nt, nc] = u.arg.split('.'), out = {}, state = {};
+      rows.forEach(r => (out[r[aCol]] = out[r[aCol]] || []).push(r[bCol]));
+      const walk = n => { if (state[n] === 1) return true; if (state[n] === 2) return false; state[n] = 1; const loop = (out[n] || []).some(walk); state[n] = 2; return loop; };
+      if ((T[nt] || []).some(s => walk(s[nc])) || Object.keys(out).some(walk)) bad.push(`${u.table}: ${u.says}`); }
+    else if (u.rule === 'no_overlap'){ const [sc, lc] = u.col.split('|'), [gc, ic] = u.arg.split('|'), byG = {};
+      rows.forEach(r => (byG[r[gc]] = byG[r[gc]] || []).push(r));
+      for (const g in byG){ const cs = byG[g].slice().sort((a, b) => +a[sc] - +b[sc]); for (let i = 1; i < cs.length; i++) if (+cs[i][sc] < +cs[i - 1][sc] + +cs[i - 1][lc]) bad.push(`${u.table} ${cs[i - 1][ic]} and ${cs[i][ic]} overlap on ${g}; ${u.says}`); } }
+    else if (u.rule === 'send_target'){ const [srcC, refS, dstC] = u.arg.split('|'), [sk, sv] = srcC.split('='), [dt, dc] = refS.split('.'), [dk, dv] = dstC.split('='), tv = {};
+      (T[dt] || []).forEach(r => tv[r[dc]] = r[dk]);
+      rows.forEach(r => { if (String(r[sk]) === sv && String(tv[r[u.col]]) !== dv) bad.push(`${u.table}: ${u.says} (${r.from || ''} -> ${r[u.col]} is a ${tv[r[u.col]]})`); }); }
+    else if (u.rule === 'control_range'){ rows.forEach((r, i) => { const p = ownerPanel(r.owner); if (!p){ bad.push(`${u.table} row ${i + 2}: nothing called "${r.owner}" owns a dial`); return; }
+      const c = ctl[p + '|' + r.param]; if (c && (!num(r[u.col]) || +r[u.col] < +c.lo - 1e-9 || +r[u.col] > +c.hi + 1e-9)) bad.push(`${u.table} row ${i + 2}: ${r.owner} ${c.label.toLowerCase()} must be between ${c.lo} and ${c.hi} (it is "${r[u.col]}")`); }); }
+    else if (u.rule === 'order_lt'){ const [lc, hc] = u.col.split('|'), lcs = u.arg.split('|').filter(Boolean);
+      rows.forEach(r => { if (!num(r[lc]) || !num(r[hc]) || +r[lc] >= +r[hc]) bad.push(`${u.table} ${lcs.map(c => r[c]).join(' ')}: ${u.says}`); }); }
+    else if (u.rule === 'exact_one'){ if ((rows.length || T.channels.length) && rows.filter(r => String(r[u.col]) === u.arg).length !== 1) bad.push(`${u.table}: ${u.says}`); }
+  }
+  // remaining structural checks specific to audio/MIDI semantics
   const pat = {}, ch = {}; T.patterns.forEach(p => pat[p.pattern] = p); T.channels.forEach(c => ch[c.channel] = c);
   const inst = new Set(T.instruments.map(i => i.channel)), snd = new Set(T.sounds.map(s => s.sound));
   T.channels.forEach(c => { if (!inst.has(c.channel) && !snd.has(c.sound)) bad.push(`channel ${c.channel}: it needs a sound from sounds or an instrument row that plays it`); });
@@ -74,22 +94,12 @@ function problems(T){
     if (!/^\d+$/.test(String(r.step)) || +r.step >= +p.steps) bad.push(`${w}: step ${r.step} is outside pattern ${r.pattern}`);
     if (c.kind === 'drum'){ if (r.pitch) bad.push(`${w}: ${c.channel} is a drum, so its notes have no pitch`); }
     else { const m = midi(r.pitch); if (m == null || m < midi(c.low) || m > midi(c.high)) bad.push(`${w}: pitch "${r.pitch}" is not between ${c.low} and ${c.high}`); } });
-  const ctl = {}; T.controls.forEach(c => ctl[c.panel + '|' + c.param] = c);
-  const ownerPanel = o => o === 'song' ? 'song' : o.indexOf('#') > 0 ? 'unit:' + ((T.inserts.find(x => x.strip + '#' + x.slot === o) || {}).unit || '?') : T.instruments.some(x => x.instrument === o) ? 'sampler' : null;
-  T.params.forEach((r, i) => { const p = ownerPanel(r.owner); if (!p){ bad.push(`params row ${i + 2}: nothing called "${r.owner}" owns a dial`); return; }
-    const c = ctl[p + '|' + r.param]; if (c && (!num(r.value) || +r.value < +c.lo - 1e-9 || +r.value > +c.hi + 1e-9)) bad.push(`params row ${i + 2}: ${r.owner} ${c.label.toLowerCase()} must be between ${c.lo} and ${c.hi} (it is "${r.value}")`); });
   T.inserts.forEach(x => T.controls.filter(c => c.panel === 'unit:' + x.unit).forEach(c => { if (!T.params.some(p => p.owner === x.strip + '#' + x.slot && p.param === c.param)) bad.push(`insert ${x.strip}#${x.slot}: its ${x.unit} has no params row for ${c.param}`); }));
   const kind = {}; T.strips.forEach(s => kind[s.strip] = s.kind);
-  if ((T.strips.length || T.channels.length) && T.strips.filter(s => s.kind === 'master').length !== 1) bad.push('strips: there must be exactly one master');
   T.strips.forEach(s => { const mains = T.routes.filter(r => r.from === s.strip && r.kind === 'main'); if (s.kind === 'master'){ if (T.routes.some(r => r.from === s.strip)) bad.push('routes: the master is the end; nothing leaves it'); } else if (mains.length !== 1) bad.push(`routes: ${s.strip} needs exactly one main route (it has ${mains.length})`); });
-  T.routes.forEach(r => { if (r.kind === 'send' && kind[r.to] !== 'send') bad.push(`routes: a send from ${r.from} must go to a send strip, and ${r.to} is a ${kind[r.to]}`); if (kind[r.to] === 'channel') bad.push(`routes: ${r.from} can't play into ${r.to}; channels take notes, not other strips`); });
-  { const out = {}; T.routes.forEach(r => (out[r.from] = out[r.from] || []).push(r.to)); const state = {};
-    const walk = n => { if (state[n] === 1) return true; if (state[n] === 2) return false; state[n] = 1; const loop = (out[n] || []).some(walk); state[n] = 2; return loop; };
-    if (T.strips.some(s => walk(s.strip))) bad.push('routes: the sound would go round in a circle; a strip can\'t feed itself, even through others'); }
+  T.routes.forEach(r => { if (kind[r.to] === 'channel') bad.push(`routes: ${r.from} can't play into ${r.to}; channels take notes, not other strips`); });
   T.tracks.forEach(t => { if (!T.strips.some(s => s.strip === t.track)) bad.push(`track ${t.track} has no mixer strip`); });
-  const byTrack = {}; T.clips.forEach(c => (byTrack[c.track] = byTrack[c.track] || []).push(c));
-  for (const t in byTrack){ const cs = byTrack[t].slice().sort((a, b) => a.bar - b.bar); for (let i = 1; i < cs.length; i++) if (+cs[i].bar < +cs[i - 1].bar + +cs[i - 1].bars) bad.push(`clips ${cs[i - 1].clip} and ${cs[i].clip} overlap on ${t}; a track plays one clip at a time`); }
-  T.zones.forEach(z => { const lo = midi(z.low), hi = midi(z.high); if (lo == null || hi == null || lo > hi) bad.push(`zone ${z.instrument} ${z.zone}: low and high must be notes with low at or below high`); if (+z.start >= +z.end) bad.push(`zone ${z.instrument} ${z.zone}: it must start before it ends`); });
+  T.zones.forEach(z => { const lo = midi(z.low), hi = midi(z.high); if (lo == null || hi == null || lo > hi) bad.push(`zone ${z.instrument} ${z.zone}: low and high must be notes with low at or below high`); });
   T.instruments.forEach(x => { if (!T.zones.some(z => z.instrument === x.instrument)) bad.push(`instrument ${x.instrument}: it has no zones, so no key plays anything`);
     const lack = T.controls.filter(c => c.panel === 'sampler' && !T.params.some(p => p.owner === x.instrument && p.param === c.param)).map(c => c.param); if (lack.length) bad.push(`instrument ${x.instrument}: it needs a params row for every sampler dial; missing ${lack.join(', ')}`); });
   [['channels', 'channel'], ['patterns', 'pattern'], ['strips', 'strip']].forEach(([t, k]) => T[t].forEach(r => { if (!/^#[0-9a-f]{6}$/i.test(r.color)) bad.push(`${t} ${r[k]}: colour "${r.color}" is not #rrggbb`); }));

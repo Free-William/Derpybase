@@ -121,9 +121,12 @@ def num(v):
         return None
 
 
+CROSS_RULES = ('acyclic', 'no_overlap', 'send_target', 'control_range', 'order_lt', 'exact_one')
+
+
 def check(T):
-    """Every row that breaks a rule row, as sentences. The rules that span rows live in core.js (problems) and are run
-    there on load; test_loft.js checks the shipped rows pass them."""
+    """Every row that breaks a rule row (single-row key/ref/range/in and cross-row invariants), as sentences.
+    The page's core.js (problems) reads the same rule rows for live edits."""
     bad = []
     for u in T.get('rules', []):
         rows = T.get(u['table'])
@@ -154,8 +157,80 @@ def check(T):
             for i, r in enumerate(rows):
                 if r[u['col']] not in ok:
                     bad.append('%s row %d: %s (it is "%s")' % (u['table'], i + 2, u['says'], r[u['col']]))
-        else:
-            bad.append('rules: "%s" is not a kind of rule (key, ref, range, in)' % u['rule'])
+        elif u['rule'] not in CROSS_RULES:
+            bad.append('rules: "%s" is not a kind of rule (key, ref, range, in, %s)' % (u['rule'], ', '.join(CROSS_RULES)))
+    if bad:
+        return bad
+    # Cross-row invariant rows (folded in from B38 so build.py and core.js enforce the same declarative rows)
+    for u in T.get('rules', []):
+        if u['rule'] not in CROSS_RULES:
+            continue
+        rows = T.get(u['table']) or []
+        if u['rule'] == 'acyclic':
+            a_col, b_col = u['col'].split('|')
+            nodes_t, nodes_c = u['arg'].split('.')
+            out = {}
+            for r in rows:
+                out.setdefault(r[a_col], []).append(r[b_col])
+            state = {}
+            def walk(n):
+                if state.get(n) == 1: return True
+                if state.get(n) == 2: return False
+                state[n] = 1
+                loop = any(walk(nxt) for nxt in out.get(n, ()))
+                state[n] = 2
+                return loop
+            nodes = [r[nodes_c] for r in T.get(nodes_t, [])] + [k for k in out if k not in {r[nodes_c] for r in T.get(nodes_t, [])}]
+            if any(walk(n) for n in nodes):
+                bad.append('%s: %s' % (u['table'], u['says']))
+        elif u['rule'] == 'no_overlap':
+            start_c, len_c = u['col'].split('|')
+            grp_c, id_c = u['arg'].split('|')
+            by_grp = {}
+            for r in rows:
+                by_grp.setdefault(r[grp_c], []).append(r)
+            for g, cs in by_grp.items():
+                cs = sorted(cs, key=lambda r: float(r[start_c]))
+                for i in range(1, len(cs)):
+                    if float(cs[i][start_c]) < float(cs[i - 1][start_c]) + float(cs[i - 1][len_c]):
+                        bad.append('%s %s and %s overlap on %s; %s' % (u['table'], cs[i - 1][id_c], cs[i][id_c], g, u['says']))
+        elif u['rule'] == 'send_target':
+            src_cond, ref_spec, dst_cond = u['arg'].split('|')
+            sk, sv = src_cond.split('=')
+            dt, dc = ref_spec.split('.')
+            dk, dv = dst_cond.split('=')
+            tval = {r[dc]: r.get(dk, '') for r in T.get(dt, [])}
+            for r in rows:
+                if r.get(sk) == sv and tval.get(r[u['col']]) != dv:
+                    bad.append('%s: %s (%s -> %s is a %s)' % (u['table'], u['says'], r.get('from', ''), r[u['col']], tval.get(r[u['col']], '')))
+        elif u['rule'] == 'control_range':
+            ctl = {c['panel'] + '|' + c['param']: c for c in T.get('controls', [])}
+            ins_unit = {x['strip'] + '#' + x['slot']: x['unit'] for x in T.get('inserts', [])}
+            inst_ids = {x['instrument'] for x in T.get('instruments', [])}
+            for i, r in enumerate(rows):
+                o = r['owner']
+                p = 'song' if o == 'song' else ('unit:' + ins_unit.get(o, '?') if '#' in o else ('sampler' if o in inst_ids else None))
+                if not p:
+                    bad.append('%s row %d: nothing called "%s" owns a dial' % (u['table'], i + 2, o))
+                    continue
+                c = ctl.get(p + '|' + r['param'])
+                if c:
+                    v, lo, hi = num(r[u['col']]), float(c['lo']), float(c['hi'])
+                    if v is None or v < lo - 1e-9 or v > hi + 1e-9:
+                        bad.append('%s row %d: %s %s must be between %s and %s (it is "%s")' % (u['table'], i + 2, o, c['label'].lower(), c['lo'], c['hi'], r[u['col']]))
+        elif u['rule'] == 'order_lt':
+            lo_c, hi_c = u['col'].split('|')
+            lbl_cs = [c for c in u['arg'].split('|') if c]
+            for r in rows:
+                a, b = num(r[lo_c]), num(r[hi_c])
+                if a is None or b is None or a >= b:
+                    lbl = ' '.join(str(r.get(c, '')) for c in lbl_cs)
+                    bad.append('%s %s: %s' % (u['table'], lbl, u['says']))
+        elif u['rule'] == 'exact_one':
+            if rows or T.get('channels'):
+                n = sum(1 for r in rows if r.get(u['col']) == u['arg'])
+                if n != 1:
+                    bad.append('%s: %s' % (u['table'], u['says']))
     return bad
 
 
@@ -261,8 +336,7 @@ def main():
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + ([os.path.join(UX, 'suite', 'objects.js'), os.path.join(UX, 'suite', 'objview.js')] if objs else []) + views),   # the suite's objects and its objects view, unchanged
     }
     page = groovy.pagekit.fill(page, parts, 'page.html')
-    with open(OUT, 'w', encoding='utf-8') as f:
-        f.write(page)
+    groovy.pagekit.write(OUT, page)
     print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
 
 
@@ -284,8 +358,7 @@ def studio_page():
            + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
     i = studio.rindex('</body>')
     out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)
-    with open(out, 'w', encoding='utf-8') as f:
-        f.write(studio[:i] + add + studio[i:])
+    groovy.pagekit.write(out, studio[:i] + add + studio[i:])
     print('Groovy in Studio: wrote %s (%d KB)' % (os.path.relpath(out, REPO) if out.startswith(REPO) else out, (len(studio) + len(add)) // 1024))
 
 

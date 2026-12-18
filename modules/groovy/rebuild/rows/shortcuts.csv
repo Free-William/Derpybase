@@ -1,0 +1,20 @@
+key,mod,action,label,scope
+Space,,togglePlay,Play or stop transport,global
+m,,toggleMute,Toggle sound mute (remembered),global
+z,ctrl,undo,Undo last row transaction,global
+y,ctrl,redo,Redo row transaction,global
+1,,room:compose,Switch to Compose room,global
+2,,room:soundlab,Switch to Sound Lab room,global
+3,,room:stage,Switch to Stage room,global
+4,,room:inspect,Switch to Inspect room,global
+5,,room:toy,Switch to Toy beat-maker view,global
+b,,panel:browser,Focus or toggle Browser panel,global
+a,,panel:arrange,Focus or toggle Arrangement panel,global
+m,shift,panel:mixer,Focus or toggle Mixer panel,global
+i,,panel:instrument,Focus or toggle Instrument panel,global
+r,,panel:routing,Focus or toggle Routing panel,global
+c,,panel:insight,Focus or toggle Song charts panel,global
+w,,panel:rows,Focus or toggle Rows ledger panel,global
+l,,panel:balls,Focus or toggle Balls stage panel,global
+o,,panel:objects,Open Every Object fractal graph,global
+Escape,,clearFocus,Clear cross-panel highlight or close dialog,global

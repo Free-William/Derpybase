@@ -1,0 +1,7 @@
+invariant,table,kind,arg,says
+route_acyclic,routes,acyclic,from|to,"a route cannot send sound round in a circle"
+clip_no_overlap,clips,no_overlap,track|bar|bars,"two clips on one track cannot overlap"
+send_target_is_send,routes,send_target,kind=send|strips.kind=send,"a send route must point to a send strip"
+param_in_control_range,params,control_range,controls.lo|controls.hi,"a dial must stay between {lo} and {hi}"
+zone_start_lt_end,zones,order_lt,start|end,"a zone must start before it ends"
+single_master,strips,exact_one,kind=master,"the studio must have exactly one master strip"

@@ -1,0 +1,5 @@
+chart,title,mark,dim,meas,about
+density,Hits by bar,lollipop,bar,hits,Total scheduled note events per bar (silent bars shown as hollow none state)
+channels,Hits by channel,rose,channel,hits,Distribution of note events across channels
+velocity,Mean velocity by channel,bar,channel,avg_vel,Average hit strength per channel (0 to 1)
+routing,Signal load by strip,bar,strip,load,Cumulative effective route gain arriving at each mixer strip

@@ -1,0 +1,6 @@
+room,label,key,panels,layout,about
+compose,Compose,1,browser|arrange|mixer,studio,"Arrangement, interactive step grid, browser and mixer strips together"
+soundlab,Sound Lab,2,instrument|routing|mixer,lab,"Sampler dials, playable piano keyboard, tone history and live signal routing ribbons"
+stage,Stage,3,balls|insight,stage,"Full-bleed visual stage (8 ball looks + 8 wild modes) beside live Studio Song Charts"
+inspect,Inspect,4,rows|objects|arrange,inspect,"Live spinoff tables, transaction diff ledger, 85-rule gate and Every Object fractal graph"
+toy,Toy,5,arrange|mixer,toy,"Compact 16-step beat-maker view over the exact same canonical rows"

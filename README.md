@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Mind Palace](pages/mind-palace.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Mind Palace](pages/mind-palace.md) | [Derpish](pages/derpish.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase
@@ -20,12 +20,13 @@ Most tools find out later, if at all. **DERPYBase finds out at the door.** Every
 
 That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
 
-**Four parts, one record.**
+**Five parts, one record.**
 
 | Part | What it is | Where it stands |
 |---|---|---|
 | **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
 | **[Mind Palace](pages/mind-palace.md)** | *(It's more of a Brain Carnival, if we're being honest.)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
+| **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and in draft forks down to C, Rust, WebAssembly and Snapdragon. |
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Mind Palace and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 

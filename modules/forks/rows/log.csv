@@ -1829,3 +1829,45 @@ at,by,item,attr,value
 2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/keyed-tally,verdict,chosen
 2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,verdict,saved
 2026-12-18T21:38:18Z,claude/studio-million-rows,fork:studio-million-tally/plane-tallies,revisit_if,a tile needs a plane no state lane can hold
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,ask,How does the cross-source semantic layer reach time-valid tall attributes for member-month questions?
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,where,thread:explore-in-browser-speed
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,stakes,reversible
+2026-12-18T23:14:16Z,claude/studio-million-rows,fork:studio-scale-layer,status,open
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer,area,derpish
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,label,Range join to the tall table inside every query
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,depth,tried
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,result,"S=10 4 threads: slowest 190 ms; always current, no build"
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,verdict,saved
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/asof,revisit_if,attributes change faster than a fold can rebuild
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,label,"Member-month attribute table built once, measures join to it"
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,depth,tried
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,result,slower than asof (272 vs 190 ms at S=10); ENUM packing only 15% better
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,verdict,saved
+2026-12-18T23:14:17Z,claude/studio-million-rows,fork:studio-scale-layer/snapshot,revisit_if,a question needs attributes for months with no events
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,label,"Claims folded to robot x service month beside the attributes, at their shared grain"
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,depth,tried
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,evidence,branch:claude/studio-million-rows
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,result,"5x faster on member-month questions (37 ms at S=10, 4 threads); answers only Q1/Q5 so far"
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,chose,folded
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,why,Same answers as asof at every scale; the only strategy under 100 ms at S=10 in a browser tab; others kept as the fallback the layer picks when the fold lacks a measure
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer,status,chosen
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,chosen
+2026-12-18T23:14:18Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,chosen
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,label,Each additive measure summed once per roll in rolls.csv; questions sum small tables
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,depth,tried
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,evidence,branch:claude/studio-million-rows
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,result,5 of 6 questions 7-30 ms at a million robots (asof 0.4-3.9 s); 3.84M roll rows; 38 s build
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,verdict,saved
+2026-12-18T23:44:14Z,claude/studio-million-rows,fork:studio-scale-layer/rolled,revisit_if,a dimension no roll holds
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,label,"Rolls when every measure is additive, the fold when a distinct count needs robots"
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,depth,tried
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,evidence,branch:claude/studio-million-rows
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,result,0 differences from asof in 788 native runs and in the tab; Q3 0.6 s at a million robots is the one slow spot
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,chose,best
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,why,Fastest that answers every question with the asof answer; rolls also fit a browser tab (265 MB for a million robots)
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer,status,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
+2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,saved

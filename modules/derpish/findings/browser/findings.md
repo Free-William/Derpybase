@@ -50,3 +50,10 @@ python build.py                 # site/: derpish.wasm, bills.bin(.gz), bills.was
 node bench.js site runs-mine 1 4 10      # needs playwright and Chrome; TAKES=A, EXTRA="&tally=planes&draw=canvas"
 python -m http.server -d site   # then open http://localhost:8000/?take=B
 ```
+
+## Scale and a cross-source semantic layer
+
+See [scale/findings.md](scale/findings.md): six sources up to a million robots (29M member-months, 37M claims), a
+semantic layer as rows over the tall table plus star-style facts and the ledger, five strategies with one answer.
+Five of six questions stay at 7-30 ms at a million robots; a browser tab holding only the rolls answers them in
+7-19 ms (Q5 131 ms) in 265 MB.

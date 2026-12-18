@@ -65,6 +65,16 @@ c,p_day_month,civil_ym($a),"Will 2026-12-18 19:32Z: the primitives are Derpish's
 c,p_day_year,civil_ym($a) / 12,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 c,p_day_quarter,civil_ym($a) / 12 * 4 + civil_ym($a) % 12 / 3,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 c,p_day_week,$a - (($a + 3) % 7 + 7) % 7,1970-01-01 was a Thursday.
+c,r_tally,"void derpish_tally(long n, const int *pile, const int *key, long K, const u64 *yes, const u64 *known, const i32 *val, long long *out, unsigned char *held) {
+    for (long i = 0; i < n; i++) {
+        long p = pile[i];
+        if (!(known[i >> 6] >> (i & 63) & 1)) { held[p] = 1; continue; }
+        if (yes && !(yes[i >> 6] >> (i & 63) & 1)) continue;
+        long long *o = &out[p * K + (key ? key[i] : 0)];
+        if (__builtin_add_overflow(*o, (long long)(val ? val[i] : 1), o)) held[p] = 1;
+    }
+}
+","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."
 rust,head,"// Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
 #![allow(non_snake_case, unused_parens, clippy::all)]
 const LANES: usize = 64;
@@ -131,6 +141,17 @@ rust,p_day_month,civil_ym($a),"Will 2026-12-18 19:32Z: the primitives are Derpis
 rust,p_day_year,civil_ym($a) / 12,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 rust,p_day_quarter,civil_ym($a) / 12 * 4 + civil_ym($a) % 12 / 3,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 rust,p_day_week,$a - (($a + 3) % 7 + 7) % 7,"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
+rust,r_tally,"#[no_mangle]
+pub unsafe extern ""C"" fn derpish_tally(n: i64, pile: *const i32, key: *const i32, k: i64, yes: *const u64, known: *const u64, val: *const i32, out: *mut i64, held: *mut u8) {
+    for i in 0..n as usize {
+        let p = *pile.add(i) as usize;
+        if (*known.add(i >> 6) >> (i & 63)) & 1 == 0 { *held.add(p) = 1; continue; }
+        if !yes.is_null() && (*yes.add(i >> 6) >> (i & 63)) & 1 == 0 { continue; }
+        let o = out.add(p * k as usize + if key.is_null() { 0 } else { *key.add(i) as usize });
+        match (*o).checked_add(if val.is_null() { 1 } else { *val.add(i) as i64 }) { Some(s) => *o = s, None => *held.add(p) = 1 }
+    }
+}
+","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."
 duckdb,p_cmp_ge,"coalesce($a >= $b, FALSE)",SQL's NULL never decides an answer: the known column does.
 duckdb,p_cmp_eq,"coalesce($a = $b, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_cmp_lt,"coalesce($a < $b, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
@@ -150,3 +171,4 @@ duckdb,p_day_month,(year(DATE '1970-01-01' + CAST($a AS INTEGER)) * 12 + month(D
 duckdb,p_day_year,year(DATE '1970-01-01' + CAST($a AS INTEGER)),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_day_quarter,(year(DATE '1970-01-01' + CAST($a AS INTEGER)) * 4 + quarter(DATE '1970-01-01' + CAST($a AS INTEGER)) - 1),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_day_week,($a - (($a + 3) % 7 + 7) % 7),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
+duckdb,r_tally,"SELECT pile$keycol, sum(CASE WHEN k AND $mask THEN $add ELSE 0 END)::HUGEINT AS total, bool_or(NOT k) AS held FROM ($rows) JOIN piles USING (rid) GROUP BY pile$keycol","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."

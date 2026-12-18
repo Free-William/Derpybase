@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Pile words on the chips (Will, 2026-12-18 19:32Z: Derpish carries the basic primitives as its foundation).
+
+A pile program is a pile maker (keep, each, group) over a per-row program, then a reducer (count, add up, count
+each). The per-row program is lowered as before (lower.py) and runs as one kernel. The reducer is the pile
+primitives in rows/primitives.csv (popcount, sum, group_count), done as one tally per pile and key: r_tally in
+backends.csv, once per language. A row the per-row program holds holds its whole pile, and a total that leaves
+64 bits is held, never wrapped. Which plane feeds the tally comes from the lowering rows' lanes column:
+compress -> the yes plane, load -> the values, group_count -> the values as keys; popcount -> a count,
+sum -> a total.
+
+Runs on C, Rust and DuckDB. WebAssembly and ARM build from the same C rows but their runners don't pass
+piles yet. Group keys get small dense codes on the host first (a dictionary step, as column stores do)."""
+import csv
+import ctypes
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+import bits  # noqa: E402
+import lower  # noqa: E402
+import metal  # noqa: E402
+import to_lang  # noqa: E402
+import to_sql  # noqa: E402
+import workbench  # noqa: E402
+
+dl = lower.dl
+MAKERS = {"compress": "mask", "load": "values", "group_count": "keys"}
+REDUCERS = {"popcount": "count", "sum": "sum", "group_count": "count each"}
+
+
+class Pile:
+    def __init__(self, T, program, scope):
+        p = T.program(program, scope)
+        steps = T.steps[(p["program"], p["scope"])]
+        low = lower.lowering_rows(T)
+        if len(steps) != 2:
+            raise NotImplementedError("a pile program is a maker then a reducer, for now")
+        mk, rd = steps
+        self.feed = MAKERS[low[mk["word"]]["lanes"]]
+        self.reduce = REDUCERS[low[rd["word"]]["lanes"]]
+        inner = mk["args"].split("|")[1]
+        self.inner = lower.Program(T, inner, scope, T.program(inner, scope)["takes"])
+        self.program, self.scope = program, scope
+
+    def planes_args(self, piles, yes, known, val):
+        """pile ids, dense keys (and their values), and which planes the tally reads."""
+        n = sum(len(p) for p in piles)
+        pile = np.repeat(np.arange(len(piles), dtype=np.int32), [len(p) for p in piles])
+        keys, K, key = None, 1, None
+        if self.feed == "keys":
+            ok = np.array([metal.bit(known, i) for i in range(n)], bool)
+            keys, inv = np.unique(val[:n][ok], return_inverse=True)
+            key = np.zeros(n, np.int32)
+            key[ok] = inv
+            K = max(len(keys), 1)
+        return n, pile, key, K, keys
+
+    def answers(self, piles, out, held, K, keys):
+        res = []
+        for p in range(len(piles)):
+            if held[p]:
+                res.append("held")
+            elif self.reduce == "count each":
+                res.append({self.inner.decode("col", 0, 1, int(keys[j])): int(out[p * K + j]) for j in range(K) if out[p * K + j]})
+            else:
+                res.append(int(out[p]))
+        return res
+
+
+def native(pile_prog, piles, lang):
+    """C or Rust: the per-row kernel and the tally in one library, both from rows."""
+    prog = pile_prog.inner
+    rows = [r for p in piles for r in p]
+    src = to_lang.Writer(prog, "derpish", lang).source() + "\n" + to_lang.templates()[lang]["r_tally"]
+    d = tempfile.mkdtemp()
+    try:
+        if lang == "c":
+            lib, bd = metal.build(src, "pile")
+            shutil.rmtree(bd, ignore_errors=True)
+        else:
+            rs, so = os.path.join(d, "p.rs"), os.path.join(d, "p.so")
+            open(rs, "w").write(src)
+            subprocess.run(["rustc", "-O", "--crate-type", "cdylib", "-C", "target-cpu=native", "-o", so, rs], check=True, capture_output=True)
+            lib = ctypes.CDLL(so)
+        yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
+        n, pile, key, K, keys = pile_prog.planes_args(piles, yes, known, val)
+        out = np.zeros(len(piles) * K, np.int64)
+        held = np.zeros(len(piles), np.uint8)
+        P = lambda a: a.ctypes.data_as(ctypes.c_void_p) if a is not None else None
+        lib.derpish_tally(ctypes.c_long(n), P(pile), P(key), ctypes.c_long(K),
+                          P(yes) if pile_prog.feed == "mask" else None, P(known),
+                          P(val) if pile_prog.reduce == "sum" else None, P(out), P(held))
+        return pile_prog.answers(piles, out, held, K, keys)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def duck(pile_prog, piles):
+    """DuckDB: the per-row statement, then the tally statement from backends.csv (lang duckdb, r_tally)."""
+    import duckdb
+    import pandas as pd
+    from string import Template
+    prog = pile_prog.inner
+    rows = [r for p in piles for r in p]
+    enc = prog.encode(rows)
+    df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[c])], dtype="Int32")
+                       for j, c in enumerate(prog.inputs)})
+    df.insert(0, "rid", np.arange(len(rows)))
+    con = duckdb.connect()
+    con.register("t", df)
+    per = con.execute(to_sql.duckdb_sql(prog, keep="rid")).df()
+    per.columns = ["rid", "k", "y", "v"]
+    con.register("r", per)
+    con.register("piles", pd.DataFrame({"rid": np.arange(len(rows)),
+                                        "pile": np.repeat(np.arange(len(piles)), [len(p) for p in piles])}))
+    sql = Template(to_lang.templates()["duckdb"]["r_tally"]).substitute(
+        keycol=", v AS key" if pile_prog.feed == "keys" else "", rows="SELECT * FROM r",
+        mask="y" if pile_prog.feed == "mask" else "TRUE", add="v" if pile_prog.reduce == "sum" else "1")
+    sql = sql.replace("GROUP BY pile, v AS key", "GROUP BY pile, v")
+    res = {}
+    for rec in con.execute(sql).fetchall():
+        p = rec[0]
+        cur = res.setdefault(p, {"held": False, "by": {}, "total": 0})
+        cur["held"] |= bool(rec[-1])
+        if pile_prog.feed == "keys":
+            if rec[1] is not None and rec[2]:
+                cur["by"][prog.decode("col", 0, 1, int(rec[1]))] = int(rec[2])
+        else:
+            cur["total"] = int(rec[1])
+    out = []
+    for p in range(len(piles)):
+        c = res.get(p, {"held": False, "by": {}, "total": 0})
+        if c["held"] or (pile_prog.reduce == "sum" and not -2**63 <= c["total"] < 2**63):
+            out.append("held")
+        else:
+            out.append(c["by"] if pile_prog.feed == "keys" else c["total"])
+    return out
+
+
+def interpreter(T, program, scope, pile):
+    try:
+        v = dl.run(T, program, scope, {T.program(program, scope)["takes"]: pile})
+    except (TypeError, KeyError, AttributeError):
+        return "held"
+    return "held" if isinstance(v, dl.Held) else v
+
+
+PROGRAMS = ["count on time", "add up members", "count by month"]
+
+
+def main(n=4000, size=10, write=True):
+    T = workbench.language()
+    rows = workbench.bills(n, seed=9)
+    piles = [rows[i:i + size] for i in range(0, n, size)]
+    out = []
+    for program in PROGRAMS:
+        want = [interpreter(T, program, workbench.SCOPE, p) for p in piles]
+        for target in ("c", "rust", "duckdb"):
+            got = duck(Pile(T, program, workbench.SCOPE), piles) if target == "duckdb" else \
+                native(Pile(T, program, workbench.SCOPE), piles, target)
+            out.append({"program": program, "target": target, "piles": len(piles), "rows a pile": size,
+                        "agree": sum(g == w for g, w in zip(got, want)), "held": want.count("held"),
+                        "wrong": sum(g != w for g, w in zip(got, want))})
+    if write:
+        with open(os.path.join(HERE, "workbench", "piles.csv"), "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, list(out[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(out)
+    return out
+
+
+if __name__ == "__main__":
+    for r in main():
+        print(r)

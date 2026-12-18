@@ -62,3 +62,10 @@ always counts,arm64-neon,4000,4000,0,0,0
 always counts,arm64-sve2,4000,4000,0,0,0
 always counts,duckdb,4000,4000,0,0,0
 always counts,6502,,,,,runs
+bill members,c,4000,3806,0,194,0
+bill members,rust,4000,3806,0,194,0
+bill members,wasm,4000,3806,0,194,0
+bill members,arm64-neon,4000,3806,0,194,0
+bill members,arm64-sve2,4000,3806,0,194,0
+bill members,duckdb,4000,3806,0,194,0
+bill members,6502,,,,,not on this rung: a value outside one byte: -2

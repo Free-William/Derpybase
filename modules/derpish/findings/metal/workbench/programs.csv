@@ -8,3 +8,7 @@ pay year,metal/workbench,bill,year,the year {1} was paid,Year of a day.,Will 202
 pay week,metal/workbench,bill,week,the week {1} was paid,Week of a day (its Monday).,Will 2026-12-18 19:32Z
 no note,metal/workbench,bill,empty,whether {1} has no note,Is empty on text; a missing note counts as empty.,Will 2026-12-18 19:32Z
 always counts,metal/workbench,bill,yes,yes for {1},Always.,Will 2026-12-18 19:32Z
+bill members,metal/workbench,bill,members,the members on {1},A field read as a per-row program for the pile words.,Will 2026-12-18 19:32Z
+count on time,metal/workbench,bills,n,how many of {1} were paid on time,"Keep, then count: a yes plane, then a tally per pile.",Will 2026-12-18 19:32Z
+add up members,metal/workbench,bills,total,the members across {1},"Each, then add up: a value lane, then a wide sum per pile that says when it can't fit.",Will 2026-12-18 19:32Z
+count by month,metal/workbench,bills,c,how many of {1} were paid each month,"Group, then count each: a key lane, then a tally per pile and key.",Will 2026-12-18 19:32Z

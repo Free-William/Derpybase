@@ -42,7 +42,7 @@ def language():
 
 
 def programs():
-    return [r["program"] for r in csv.DictReader(open(os.path.join(HERE, "workbench", "programs.csv"), encoding="utf-8"))]
+    return [r["program"] for r in csv.DictReader(open(os.path.join(HERE, "workbench", "programs.csv"), encoding="utf-8")) if r["takes"] == "bill"]
 
 
 def bills(n, seed=5, missing=0.05):
@@ -99,7 +99,7 @@ def main(n=4000, targets=modern.TARGETS, write=True):
             try:
                 to_6502.run(prog, rows[:8])
                 six = "runs"
-            except NotImplementedError as ex:
+            except (NotImplementedError, ValueError) as ex:
                 six = "not on this rung: %s" % ex
             out.append({"program": program, "target": "6502", "rows": "", "agree": "", "held": "", "held at a lane edge": "", "wrong": six})
     finally:

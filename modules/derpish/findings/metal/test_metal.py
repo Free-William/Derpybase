@@ -162,8 +162,9 @@ def m7_primitives_are_the_foundation(targets):
     ok(used <= prims, "every primitive the lowering rows use has a row in primitives.csv (%s)" % sorted(used - prims))
     T = to_lang.templates()
     for lang in ("c", "rust", "duckdb"):
-        miss = sorted(p for p in used - {"load", "present", "member", "and", "or", "invert"} if "p_" + p not in T[lang])
+        miss = sorted(p for p in used - {"load", "present", "member", "and", "or", "invert"} if to_lang.PRIMS[p]["kind"] != "reduce" and "p_" + p not in T[lang])
         ok(not miss, "%s says every per-row primitive in one row of backends.csv (missing %s)" % (lang, miss))
+        ok("r_tally" in T[lang], "%s says the pile primitives in its r_tally row" % lang)
     for r in workbench.main(1000, targets, write=False):
         if r["target"] == "6502":
             continue
@@ -185,6 +186,29 @@ def m7_primitives_are_the_foundation(targets):
     ok(wrong > 0, "dropping fits_mul from the times row makes C wrap into %d wrong answers: the rows drive the code" % wrong)
 
 
+def m8_piles(have_duckdb):
+    """Pile words (keep, each, group, then count, add up, count each) on the pile primitives: a tally per pile and
+    key, from r_tally rows. Every pile agrees with the interpreter, held piles included; and the lowering rows'
+    lanes column decides which plane feeds the tally."""
+    import piles
+    import workbench
+    for r in piles.main(1000, write=False):
+        if r["target"] == "duckdb" and not have_duckdb:
+            continue
+        ok(r["wrong"] == 0, "piles: %s on %s agrees on %d/%d piles, %d held" % (r["program"], r["target"], r["agree"], r["piles"], r["held"]))
+    T = workbench.language()
+    bills = workbench.bills(200, seed=9)
+    pl = [bills[i:i + 10] for i in range(0, 200, 10)]
+    want = [piles.interpreter(T, "count on time", workbench.SCOPE, p) for p in pl]
+    real = lower.lowering_rows
+    try:   # keep now says 'load' (feed every row) instead of 'compress' (feed the yes plane): counts must change
+        lower.lowering_rows = lambda T: {w: (dict(r, lanes="load") if w == "keep" else r) for w, r in real(T).items()}
+        got = piles.native(piles.Pile(T, "count on time", workbench.SCOPE), pl, "c")
+    finally:
+        lower.lowering_rows = real
+    ok(sum(g != w for g, w in zip(got, want)) > 0, "changing keep's lanes row changes what C counts: the rows drive the tally")
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -194,6 +218,7 @@ if __name__ == "__main__":
     targets = m5_todays_targets(T)
     m6_never_wraps(T, targets)
     m7_primitives_are_the_foundation(targets)
+    m8_piles("duckdb" in targets)
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

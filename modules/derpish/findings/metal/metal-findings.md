@@ -76,3 +76,16 @@ finish the process while not forcing every language's specific way of handling t
 - **Both ends:** take `fits_mul` out of the times row and C starts giving wrong answers (check m7).
 - The 6502 rung takes none of the new primitives. It is a teaching rung only, so it says "not on this rung"
   instead of guessing.
+- **Pile words on the chips** (`piles.py`, `workbench/piles.csv`). A pile program is a maker (keep, each or
+  group) over a per-row program, followed by a reducer (count, add up or count each). The per-row program runs as
+  one kernel. The pile primitives (popcount, sum, group_count) run as one tally per pile and key, from an `r_tally`
+  row per language: C, Rust and DuckDB. Each lowering row's lanes column decides which plane feeds the tally.
+  - **Results:** 400 piles of 10 invented bills, checked on C, Rust and DuckDB. Every pile agrees with the
+    interpreter, held piles included. Check m8 changes keep's lanes row and C counts something else.
+  - **Limits:** group keys get dense codes on the host, the way a column store's dictionary works. The WASM and
+    ARM runners don't pass piles yet.
+- **Interpreter changes coming in PR 524**, from the Derpish thread's adoption of words proposed here: larger of,
+  both, any of, out of and look up.
+  - Keep will drop held rows ("missing counts as no"), so the keep row's known formula must change from
+    every(k_p) to all.
+  - Date words will hold instead of raising, so bits.interpreter's AttributeError catch can go.

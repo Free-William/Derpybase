@@ -25,3 +25,10 @@ no note,metal/workbench,1,note,field,"bill|""note"""
 no note,metal/workbench,2,empty,is empty,note
 always counts,metal/workbench,1,note,field,"bill|""note"""
 always counts,metal/workbench,2,yes,always,note
+bill members,metal/workbench,1,members,field,"bill|""members"""
+count on time,metal/workbench,1,kept,keep,bills|paid on time
+count on time,metal/workbench,2,n,count,kept
+add up members,metal/workbench,1,ms,each,bills|bill members
+add up members,metal/workbench,2,total,add up,ms
+count by month,metal/workbench,1,g,group,bills|pay month
+count by month,metal/workbench,2,c,count each,g

@@ -2063,6 +2063,29 @@ def _unswallow(words, a):
     return [text] if text else []
 
 
+def front_hello(cfg, link, p, box, poll=20):
+    """The front PC's first test: one ask to a bigger computer, then wait for its answer and show it."""
+    if not box:
+        say("  {y}No bigger computer is linked yet,{x} so there's no one to say hello to. Start DERPYBase on it first.")
+        return 1
+    mid = link.say(cfg, HOME, p.get("hello", "hello"), sender="front", to="box-" + box, work=WORK)
+    if not mid:
+        note("the hello is queued and goes out with the next check: derpy inbox shows the answer when it comes")
+        return 0
+    ok("said hello to box:%s; waiting for its answer (up to %s minutes)..." % (box, p.get("hello_minutes", "15")))
+    until = time.time() + 60 * float(p.get("hello_minutes") or 15)
+    while time.time() < until:
+        got = link.answer_after(cfg, box, mid)
+        if got:
+            ok("box:%s answered: %s" % (box, got[1]))
+            note("It works. From now on: derpy ask %s -- what you need, and derpy inbox for answers." % box)
+            return 0
+        time.sleep(poll)
+    say("  {y}No answer yet.{x} That's usually Drive still syncing or %s asleep: derpy inbox shows it when it "
+        "comes, and derpy connected shows whether %s is up." % (box, box))
+    return 2
+
+
 def share_cli(cfg, link, argv):
     sh = share_mod()
     what = argv[0] if argv else "status"
@@ -2149,12 +2172,15 @@ def link_cli(cmd, argv):
         return 0
     if cmd == "front":
         a = {"name": None, "folder": None}
+        hello = None
         while argv:
             flag = argv.pop(0)
             if flag in ("--name", "--folder") and argv:
                 a[flag[2:]] = argv.pop(0)
+            elif flag == "--hello":
+                hello = argv.pop(0) if argv and not argv[0].startswith("-") else ""
             else:
-                raise SystemExit("derpy front [--name NAME] [--folder PATH]")
+                raise SystemExit("derpy front [--name NAME] [--folder PATH] [--hello [BOX]]")
         p = link.profile("front")
         say("{b}Making this computer a %s{x}" % p.get("label", "front PC"))
         cfg.update(link.connect(cfg, HOME, say=print, join=p.get("link") == "join", role="front", **a))
@@ -2174,6 +2200,8 @@ def link_cli(cmd, argv):
         others = [b["box"][4:] for b in link.status(cfg)["boxes"] if not b["this_computer"] and b["box"] != "box:sandbox"]
         note("Hand work to %s: derpy ask %s -- what you need. Read replies with derpy inbox."
              % (" or ".join(others) or "another computer", others[0] if others else "BOX"))
+        if hello is not None:
+            return front_hello(cfg, link, p, hello or link.big_box(cfg))
         return 0
     if cmd == "link-tick":
         # run by the scheduler with no window, so it keeps its own short log of what each check did

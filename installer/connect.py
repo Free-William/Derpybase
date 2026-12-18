@@ -238,6 +238,28 @@ def share_offer(cfg, box):
     return SH.parse_offer(_memory(cfg, box, "share"))
 
 
+def big_box(cfg):
+    """The computer a front PC asks by default: connected, not a front PC, not this one, not the sandbox."""
+    st = status(cfg)
+    for b in sorted(st["boxes"], key=lambda b: (not b["connected"], b["box"])):
+        if not b["this_computer"] and b.get("role") != "front" and b["box"] != "box:sandbox":
+            return b["box"][4:]
+    return ""
+
+
+def answer_after(cfg, box, after_id):
+    """The first message from box's writer that the bus placed after after_id: (id, body), or None."""
+    msgs = inbox(cfg, last=200)
+    ids = [m[1] for m in msgs]
+    start = ids.index(after_id) + 1 if after_id in ids else None
+    if start is None:
+        return None
+    for when, mid, body in msgs[start:]:
+        if mid.startswith("msg:box-%s/" % box):
+            return mid, body
+    return None
+
+
 def role_of(ents, writer):
     """A linked computer's role (front, or '' for an ordinary computer), read from its writer's row."""
     return (ents.get("member:" + writer) or {}).get("role", "")
@@ -273,6 +295,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     bus = S.FolderBus(link)
     Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
     state = str(Path(derpy_home) / "link-state.json")
+    n = len(os.listdir(link)) if os.path.isdir(link) else 0
+    if n > 200:   # Drive for desktop streams each file on first read: thousands can take many minutes, once
+        say("  reading the link's %d files (the first time on this computer can take 10 to 20 minutes while Drive "
+            "fetches them; later checks are quick)" % n)
     f = S.fold(bus.entries())
     root = f.app.get("root_writer", "will")
     ents = S.current(f)

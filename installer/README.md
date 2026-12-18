@@ -36,6 +36,8 @@ Not sure which agent app, which folder or which mode? `derpy agents` says, for e
 
 `derpy connect` on one computer and `derpy connect --join` on the other link them through a folder they already share (Google Drive for desktop, OneDrive, Dropbox or Syncthing, signed in to the same account). Nothing listens on the network: each computer writes small hash-chained batch files into that folder, and each folds all of them through the kernel's gate, so both end with the same store. `derpy connected` lists the computers with a ● when they've checked in lately, plus a digest, and two computers are in step when their digests match. It keeps in step every five minutes while you're signed in (Task Scheduler, launchd or cron, no administrator needed). `derpy disconnect` stops it. Where it looks for a shared folder is rows in [`link-places.csv`](link-places.csv). The bus itself is the [Switchboard](../modules/switchboard/README.md).
 
+**A small PC as the front door.** On a low-power computer that's mostly your screen and keyboard for the bigger ones, install with `-Core` (a few MB, no data tools) and run `derpy front`. It joins the link, shows as `[front]`, wakes no helpers of its own, and hands heavy work to a bigger computer with `derpy ask beast -- what you need`: that computer's helpers wake for it and the answer comes back in `derpy inbox`. Still nothing listens on the network. Settings: [`profiles.csv`](profiles.csv).
+
 ## Rather keep it in a sandbox?
 
 Derpy can live inside a Linux VM of its own, so everything it installs (and anything you try alongside it) stays in there: [Derpy in a box](../modules/fleet/README.md#derpy-in-a-box-anyones-whole-derpybase-in-a-vm-of-its-own). One script per computer; Home still opens in your browser.

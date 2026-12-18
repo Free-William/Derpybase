@@ -19,6 +19,9 @@
   derpy add postgres|everything           add an option later, without running the installer again
   derpy start | stop         run Derpy Home in the background (for AI agents and shortcuts) and print its address
   derpy connect [--join]     link this computer with your others through a folder they share (Google Drive...)
+  derpy front [--name N]     make this a front PC: join the link a bigger computer made, wake no helpers here,
+                             and hand heavy work to the others (rows: profiles.csv)
+  derpy ask BOX TEXT         hand work to a linked computer (derpy ask beast -- rebuild my Studio); its helpers wake
   derpy connected            which computers are linked, and the digest to compare between them
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
@@ -2016,6 +2019,31 @@ def link_cli(cmd, argv):
         link.show(link.status(cfg), say=print)
         note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
         return 0
+    if cmd == "front":
+        a = {"name": None, "folder": None}
+        while argv:
+            flag = argv.pop(0)
+            if flag in ("--name", "--folder") and argv:
+                a[flag[2:]] = argv.pop(0)
+            else:
+                raise SystemExit("derpy front [--name NAME] [--folder PATH]")
+        p = link.profile("front")
+        say("{b}Making this computer a %s{x}" % p.get("label", "front PC"))
+        cfg.update(link.connect(cfg, HOME, say=print, join=p.get("link") == "join", role="front", **a))
+        if p.get("wake") == "off":
+            cfg["wake_paused"] = sorted(set(cfg.get("wake_apps") or []) - set(cfg.get("wake_off") or []))
+            cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | {r["app"] for r in link.runners()})
+            cfg["wake_apps"], cfg["wake_by_timer"] = [], False
+        if p.get("voices") == "off":
+            cfg["voices"] = "off"
+        save_config(cfg)
+        write_agent_files(quiet=True)
+        print()
+        link.show(link.status(cfg), say=print)
+        others = [b["box"][4:] for b in link.status(cfg)["boxes"] if not b["this_computer"] and b["box"] != "box:sandbox"]
+        note("Hand work to %s: derpy ask %s -- what you need. Read replies with derpy inbox."
+             % (" or ".join(others) or "another computer", others[0] if others else "BOX"))
+        return 0
     if cmd == "link-tick":
         # run by the scheduler with no window, so it keeps its own short log of what each check did
         log = HOME / "link.log"
@@ -2066,6 +2094,17 @@ def link_cli(cmd, argv):
         else:
             ok("queued in %s; it goes out with the next check, within five minutes" % (WORK / "link-outbox"))
         return 0
+    if cmd == "ask":
+        if not argv or argv[0].startswith("-"):
+            raise SystemExit("derpy ask BOX [--from APP] -- what you need   (derpy connected lists the boxes)")
+        box = link.slug(argv.pop(0).replace("box:", ""))
+        boxes = {b["box"][4:] for b in link.status(cfg)["boxes"]}
+        if box not in boxes:
+            raise SystemExit("There's no box:%s on the link. Linked: %s" % (box, ", ".join(sorted(boxes))))
+        if box == cfg.get("link_name"):
+            raise SystemExit("box:%s is this computer: ask it here, or name another one" % box)
+        return link_cli("say", argv + ["--to", "box-" + box] if "--" not in argv else
+                        argv[:argv.index("--")] + ["--to", "box-" + box] + argv[argv.index("--"):])
     if cmd == "inbox":
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
             print("  %s  %s" % (when, body))
@@ -2285,7 +2324,7 @@ def main(argv=None):
         return mirror_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
+    if cmd in ("connect", "front", "ask", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()

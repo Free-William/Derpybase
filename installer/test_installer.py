@@ -213,6 +213,35 @@ class Link(unittest.TestCase):
         on = {x["box"] for x in sa["boxes"] if x["connected"]}
         self.assertEqual(on, {"box:derpy", "box:beast"})
 
+    def test_a_front_pc_joins_with_its_role_and_nothing_is_held(self):
+        a = self.join("a", "beast")
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(f["role"], "front")
+        st = self.c.status(a)
+        self.assertEqual(st["held"], 0, st["held_why"])
+        roles = {x["box"]: x["role"] for x in st["boxes"]}
+        self.assertEqual((roles["box:yngvie"], roles["box:beast"]), ("front", ""))
+        self.assertEqual(self.c.status(f)["digest"], st["digest"])
+
+    def test_an_ordinary_box_can_become_a_front_pc_later(self):
+        self.join("a", "beast")
+        self.join("b", "yngvie", join=True)
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        st = self.c.status(f)
+        self.assertEqual({x["box"]: x["role"] for x in st["boxes"]}["box:yngvie"], "front")
+        self.assertEqual(st["held"], 0, st["held_why"])
+
+    def test_front_profile_is_rows_and_unknown_profiles_say_which_exist(self):
+        p = self.c.profile("front")
+        for k in ("link", "wake", "voices", "can", "agents"):
+            self.assertTrue(p.get(k), k)
+        self.assertEqual((p["link"], p["wake"], p["voices"]), ("join", "off", "off"))
+        with self.assertRaises(SystemExit) as e:
+            self.c.profile("nope")
+        self.assertIn("front", str(e.exception))
+
     def test_a_declared_box_keeps_its_name(self):
         b = self.join("a", "beast")
         names = {x["box"]: x["name"] for x in self.c.status(b)["boxes"]}

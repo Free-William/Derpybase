@@ -1,0 +1,4 @@
+scope,key,kind,value,source
+games/ironsworn,highest score,number,10,Ironsworn SRD by Shawn Tomkin (CC BY 4.0): an action score is never greater than 10
+games/ironsworn,strong,text,strong hit,Ironsworn SRD by Shawn Tomkin (CC BY 4.0)
+games/ironsworn,weak,text,weak hit,Ironsworn SRD by Shawn Tomkin (CC BY 4.0)

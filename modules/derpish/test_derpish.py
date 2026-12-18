@@ -1083,6 +1083,25 @@ def t34_dialect_home_cuts():
        "a tiny Lantern agent speaks its own cut and not the Workshop's; Hearth speaks every cut and all of High")
 
 
+def t35_in_order_of():
+    """Will (2026-12-18, Gearwell playback): 'newest row for each key' comes up in every feed. Core gets the building
+    blocks (in order of, first of, last of); High says newest of; first group and last group are now spelled in core."""
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r = lang.OPS, R()
+    rows = [{"id": "a", "file": "2025-03"}, {"id": "a", "file": "2025-05"}, {"id": "a", "file": "2025-04"}]
+    by_file = lambda x: x["file"]
+    ok([x["file"] for x in O["in_order_of"](r, rows, by_file)] == ["2025-03", "2025-04", "2025-05"], "in order of lines rows up by a field")
+    ok(O["newest_of"](r, rows, by_file) == O["last_of"](r, O["in_order_of"](r, rows, by_file)) == rows[1],
+       "newest of is the last of them in order: the same answer, said shorter")
+    ok(isinstance(O["first_of"](r, []), lang.Held), "the first of nothing is held, not guessed")
+    g = {"2025-01": [1], "2025-02": [2]}
+    ok(O["first_group"](r, g, 100) == O["new_row"](r, O["first_of"](r, O["keys_of"](r, g)), 100)
+       and O["last_group"](r, g, 100) == O["new_row"](r, O["last_of"](r, O["keys_of"](r, g)), 100),
+       "first group and last group are now said in core words")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1090,7 +1109,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

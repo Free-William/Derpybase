@@ -44,3 +44,31 @@ The brief arm scored one point higher on each of the three tasks, while reading 
 
 1. Split `ux` as above, then rerun with arms that write their own files, a second judge from another family (ChatGPT or Gemini, per P39), and more tasks: session start, a box task, and a pure writing task.
 2. If the brief keeps up, point the boot cards (DERPY.md M6, GET-DERPY, AGENTS.md) at the spine and `brief`, and keep PROCESS.md as the full reference.
+
+## Round 2 (same day): showcase split, arms write their own answers, 4 tasks
+
+**Changes before the rerun.**
+- `ux` is split. `ux` now covers building interfaces. The new `showcase` covers clips, GIFs and README visuals, and has two parents, build and write. A cue match on `showcase` drops `ux` through the `instead_of` column, so "a clip of the filter panel" no longer pulls the usability floor.
+- The arms wrote their own answer files. Only one edit was made: "the brief" became "the rules" in two credit lines, so the arms can't be told apart.
+- Task 4 is new: a Habitat post announcing Gapminder views.
+
+The packet is in [`ab-2026-12-18-round2/`](ab-2026-12-18-round2/). The judge prompt is `JUDGE.md` and the unblinding key is `KEY.md`.
+
+**Claude Opus judge** ([`judge-claude-opus.md`](ab-2026-12-18-round2/judge-claude-opus.md)), unblinded:
+
+| Task | Brief score | Full score | Brief missed / misapplied | Full missed / misapplied |
+|---|---|---|---|---|
+| 1 clip | 6 | 7 | 1 / 2 | 0 / 3 |
+| 2 dataset + satire | 8 | 6 | 0 / 1 | 1 / 1 |
+| 3 merge ask | 8 | 7 | 0 / 0 | 0 / 1 |
+| 4 Habitat post | 6 | 8 | 1 / 0 | 0 / 1 |
+| **Total** | **28** | **28** | **2 / 3** | **1 / 6** |
+
+**Reading it.**
+- The two arms tie on score. The brief arm misapplies rules half as often, 3 times against 6, which is the over-loading we were after.
+- Of the brief arm's two misses, one came from the router: P07 (claim the Habitat number at posting) was only pulled for `coordinate`. It is now also pulled for `write`.
+- The other miss was the model sending a progress-only reply, which breaks P08. P08 was in its brief, so that one is not the router's fault.
+
+**Across both rounds**, the brief arm scored 49 and the full arm 46 over 7 judged tasks. The brief arm missed 5 core rules and the full arm 5. The brief arm misapplied 11 to 12 rules and the full arm 14.
+
+**Cross-family judge:** the request is on the bus as cloud.000174, for Codex or Antigravity on the Derpy box. Its result goes beside the Opus judge.

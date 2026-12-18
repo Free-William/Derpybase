@@ -50,6 +50,7 @@ The gate yes, by a lot; the whole admission, modestly. One core, invented clean 
 | What | Kernel | Derpish Kernel | |
 |---|---:|---:|---:|
 | The gate alone, 1M rows, C on ready lanes | — | **363M rows/s** | vs 8.3k rows/s on the interpreter |
+| The gate alone, 1M rows, Rust / WebAssembly (V8, as in a browser tab) | — | 330M / 37M rows/s | agreed with the interpreter on all 3,413 messy rows on both |
 | Admit, first load, 100k rows (memory or file store) | 32k rows/s | 64-68k rows/s | **2.0-2.1x** |
 | Admit, first load, 300k rows | 31k rows/s | 56-58k rows/s | 1.8-1.9x |
 | Admit, restating existing keys, 100k-300k rows | 36-38k rows/s | 51-59k rows/s | 1.4-1.6x |
@@ -60,7 +61,7 @@ Why only about 2x: once the gate is in C it takes 2-8% of the time. What's left 
 
 **Keep it as a fork, and go one level deeper on both roads.** As rows the gate is denser, easier to explain (every outcome carries its rule), provably the same as the kernel on everything checked, and runs on every chip the ladder reaches. It isn't yet a smaller *program* overall, and the end-to-end gain is about 2x, not 10x, because the cost is now in the store, not the decision. The reference kernel stays the reviewed reference until other model families have checked the rows (blind checks requested through the box agents).
 
-Saved options: `keep-python` (status quo), `facts-as-words`, `store-step-as-rows`, `columnar-admit`.
+Saved options: `keep-python` (status quo), `facts-as-words`, `store-step-as-rows`, `columnar-admit`, `gate-in-the-tab` (run the gate in a person's browser through the in-browser fork's WebAssembly module, PR 539, and show holds before anything is uploaded).
 
 ## Next phase (not started)
 

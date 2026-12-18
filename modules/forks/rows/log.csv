@@ -1788,3 +1788,6 @@ at,by,item,attr,value
 2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,verdict,chosen
 2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,verdict,saved
 2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,revisit_if,"the Derpish gate fails a blind review, or reviewers find the rows harder to check than the Python"
+2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,label,"Run the gate in a person's browser (one WebAssembly module, as the in-browser fork PR 539 builds) so a batch's holds show before upload; the gate already agrees in WASM/V8 on 3,413/3,413 rows at 37M rows/s"
+2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,depth,tried
+2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,evidence,branch:claude/derpish-kernel

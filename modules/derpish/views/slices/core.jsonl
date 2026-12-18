@@ -16,8 +16,10 @@
 {"input": "ending of", "output": "the ending of {1} after its last dot | example: ending of(\"cat.JPG\") -> jpg", "program": "ending of", "scope": "", "task": "word"}
 {"input": "field", "output": "the {2} of {1} | example: field(row{a=x},a) -> x", "program": "field", "scope": "", "task": "word"}
 {"input": "first group", "output": "all {2} cents given to the earliest group of {1} | example: first group({a:1,b:2}, 100) -> {a:100}", "program": "first group", "scope": "", "task": "word"}
+{"input": "first of", "output": "the first of {1} | example: first of([a,b]) -> a", "program": "first of", "scope": "", "task": "word"}
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}
 {"input": "held when", "output": "{2}, but held with the note {3} when {1} | example: held when(yes, x, \"last day before first day\") -> held: last day before first day", "program": "held when", "scope": "", "task": "word"}
+{"input": "in order of", "output": "{1} in order of {2} | example: in order of([b,a], name) -> [a,b]", "program": "in order of", "scope": "", "task": "word"}
 {"input": "is", "output": "whether {1} is {2} | example: is(S, S) -> yes", "program": "is", "scope": "", "task": "word"}
 {"input": "is before", "output": "whether {1} is before {2} | example: is before(2024-03-05, 2024-03-06) -> yes", "program": "is before", "scope": "", "task": "word"}
 {"input": "is empty", "output": "whether {1} is empty | example: is empty('') -> yes", "program": "is empty", "scope": "", "task": "word"}
@@ -25,10 +27,12 @@
 {"input": "keep", "output": "those of {1} for which {2} | example: keep([1,2,3], is odd) -> [1,3]", "program": "keep", "scope": "", "task": "word"}
 {"input": "keys of", "output": "the names of the groups in {1}, earliest first | example: keys of({a:[x],b:[y]}) -> [a,b]", "program": "keys of", "scope": "", "task": "word"}
 {"input": "last group", "output": "all {2} cents given to the latest group of {1} | example: last group({a:1,b:2}, 100) -> {b:100}", "program": "last group", "scope": "", "task": "word"}
+{"input": "last of", "output": "the last of {1} | example: last of([a,b]) -> b", "program": "last of", "scope": "", "task": "word"}
 {"input": "later of", "output": "the later of {1} and {2} | example: later of(2024-01-05, 2024-01-01) -> 2024-01-05", "program": "later of", "scope": "", "task": "word"}
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}
 {"input": "new row", "output": "a row with only its {1} set to {2} | example: new row(\"from\", \"kick\") -> from: kick", "program": "new row", "scope": "", "task": "word"}
+{"input": "newest of", "output": "the newest of {1} by {2} | example: newest of(rows, file date) -> the row from the latest file", "program": "newest of", "scope": "", "task": "word"}
 {"input": "not", "output": "the opposite of {1} | example: not(yes) -> no", "program": "not", "scope": "", "task": "word"}
 {"input": "once", "output": "{1}, each one only once, earliest first | example: once([b,a,b]) -> [a,b]", "program": "once", "scope": "", "task": "word"}
 {"input": "plus", "output": "{1} plus {2} | example: plus(2, 3) -> 5", "program": "plus", "scope": "", "task": "word"}

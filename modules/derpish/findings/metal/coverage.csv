@@ -10,4 +10,4 @@ m9 fuzz,random programs over every lowered word on edge values,C; Rust; WASM; AR
 m10 contract,hash bits and sort order (contracts.csv),Python; C; Rust; DuckDB,"~1,600",WASM/ARM/WebGPU hash not checked (same C rows); index layout itself not checked
 native (CI),the C kernels built and timed natively,x86-64 and ARM64 GitHub runners,"20,000 each",windows-11-arm not wired; Snapdragon untested
 test_m38,WGSL and ONNX/WebNN kernels (Antigravity),WebGPU; ONNX; WebNN,"20,000 each",PR 540; real phone GPU only via the tablet page
-tablet page,WASM SIMD + 3 WebGPU variants vs interpreter answers,browser on the device,"20,000 + timing at 1M and 4M",not yet run inside the artifact viewer or on a real phone
+tablet page,WASM SIMD + 3 WebGPU variants vs interpreter answers,browser on the device,"20,000 + timing at 1M and 4M",run on one real phone (Imagination GPU) inside the artifact viewer: 12/12 agree; tablet and Snapdragon not yet

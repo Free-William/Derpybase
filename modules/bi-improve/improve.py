@@ -60,7 +60,7 @@ AGGS = r"SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|PERCENTILE|STDEV|STDEVP|VAR|VA
 KINDS, DEFAULT_KINDS = bi_review.groups(WRITABLE + ("levels",))
 ZZ = re.compile(r"^\s*z{2,}[\s._-]*", re.I)                                         # "zz Other": sort-to-the-end hack
 NUMERIC = {"integer", "real"}
-_FROM_LOCAL = {"integer": "int64", "real": "double", "string": "string", "date": "date", "datetime": "datetime", "boolean": "boolean"}
+_FROM_LOCAL = type_map("tableau.to.interchange.improve")
 # Tableau's datasource children, in its schema's order: new elements go where the schema expects them
 # (DataSource-CT in tableau-document-schemas 2026_3, every group expanded)
 ORDER = ["document-format-change-manifest", "repository-location", "connection", "utility-dimensions", "dimension",

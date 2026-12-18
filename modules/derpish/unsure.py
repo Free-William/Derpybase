@@ -94,7 +94,7 @@ def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
             rows.append(got[0])
             continue
         shelf = dl.find_packs(T, dl.words_in(line)) if not got else {}
-        if shelf:   # a word a context pack has: say which pack and ask for it, in voice
+        if shelf:   # a word a Dialect pack has: say which pack and ask for it, in voice
             w = sorted(shelf, key=lambda x: (-len(x), x))[0]
             asks.append(T.voices[(voice, "@pack")]["says"].replace("{w}", w).replace("{p}", shelf[w][0]))
         else:
@@ -121,7 +121,7 @@ def unused(rows, voice="little", T=None):
 
 def understand(T, scope, lines, voice="little", skin_name=None, takes=()):
     """The automatic process (Will, 2026-12-16): read a big agent's instruction; for every line not understood
-    because a context pack has its word, find that pack, load it (only if it passes every check) and read again.
+    because a Dialect pack has its word, find that pack, load it (only if it passes every check) and read again.
     Returns (rows, questions still open, packs loaded)."""
     rows, asks = instruct(T, scope, lines, voice, skin_name, takes)
     if not asks:

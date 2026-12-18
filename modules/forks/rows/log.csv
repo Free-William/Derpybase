@@ -1739,3 +1739,21 @@ at,by,item,attr,value
 2026-12-18T18:13:48Z,claude/pruned-forks,fork:g3-rowdiff,why,"Keeps the CLI and adds the git route; opt-in and local, so nothing changes for anyone who doesn't turn it on"
 2026-12-18T18:13:48Z,claude/pruned-forks,fork:g3-rowdiff,status,chosen
 2026-12-18T18:13:48Z,claude/pruned-forks,fork:g3-rowdiff/textconv,verdict,chosen
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb,ask,Which tables should blind commands open?
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb,where,branch:box/codex-beast/blind-packet
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb,stakes,reversible
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb,status,open
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/direct,label,Read public tables directly
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/direct,depth,tried
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/direct,evidence,pruned.py packet local trial
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/direct,result,Packet printed but bypassed schema validation
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/direct,verdict,data
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/direct,revisit_if,Reader validates headers itself
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/subset,label,Validate only requested tables in load
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/subset,depth,built
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/subset,evidence,modules/pruned/test_blind_cli.py
+2026-12-18T18:29:32Z,codex-beast,fork:blind-inputs-cxb/subset,result,Four isolated tests pass with answers absent
+2026-12-18T18:29:33Z,codex-beast,fork:blind-inputs-cxb,chose,subset
+2026-12-18T18:29:33Z,codex-beast,fork:blind-inputs-cxb,why,Keeps public schema checks and removes private dependencies
+2026-12-18T18:29:33Z,codex-beast,fork:blind-inputs-cxb,status,chosen
+2026-12-18T18:29:33Z,codex-beast,fork:blind-inputs-cxb/subset,verdict,chosen

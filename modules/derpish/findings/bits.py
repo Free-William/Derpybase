@@ -227,7 +227,9 @@ class Planes:
         names = dict(self.k, all=self.b.all)
         for i, a in enumerate(st["args"].split("|"), 1):
             x, k, y = self.val(a)
-            names.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y if y is not None else 0})
+            raw = a == self.arg or (a in self.env and self.env[a]["word"] == "field")
+            names.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y if y is not None else 0,
+                          "m%d" % i: (~k & self.b.all) if raw else 0})
         ev = lambda f: eval(f.replace(";", ","), {"__builtins__": {}}, names)   # noqa: S307 (formulas are our own rows)
         known = ev(row["known"])
         if st["word"] == "is one of":

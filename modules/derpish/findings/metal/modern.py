@@ -90,7 +90,7 @@ def harness(prog, kernel_c):
             % (2 * k, reads, call))
 
 
-def run_target(target, T, program, scope, arg, rows, d):
+def run_target(target, T, program, scope, arg, rows, d, write=True):
     prog = lower.Program(T, program, scope, arg)
     slug = metal.slug(program)
     inp, n, nw = pack(prog, rows)
@@ -160,10 +160,10 @@ def run_target(target, T, program, scope, arg, rows, d):
         save = to_sql.duckdb_sql(prog)
         asm_text = ""
     agree, held = score(T, prog, program, scope, arg, rows, yes, known, val)
-    if save is not None:
+    if write and save is not None:
         ext = {"rust": "rs", "duckdb": "sql"}[target]
         open(os.path.join(HERE, "asm", "%s.%s.%s" % (slug, target, ext)), "w").write(save)
-    if asm_text and target != "rust":
+    if write and asm_text and target != "rust":
         open(os.path.join(HERE, "asm", "%s.%s.s" % (slug, target)), "w").write(asm_text)
     target_held = sum(1 for i in range(len(rows)) if not metal.bit(known, i))
     return {"program": program, "target": target, "rows": len(rows), "agree": agree, "held": held,

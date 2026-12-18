@@ -41,6 +41,7 @@ class SqlWriter:
             return ("mask", "FALSE")
         return ("mask", {"all": lambda: "TRUE",
                          "valid": lambda: "(c%d IS NOT NULL)" % self.p.inputs.index(x[1]),
+                         "missing": lambda: "(c%d IS NULL)" % self.p.inputs.index(x[1]),
                          "known": lambda: "%s_k" % self.var(x[1]),
                          "yes": lambda: "%s_y" % self.var(x[1]),
                          "const": lambda: "TRUE" if x[1] else "FALSE"}[x[0]]())
@@ -81,7 +82,9 @@ def duckdb_sql(prog, keep=None):
         if st["kind"] == "bits":
             cols.append("%s AS %s_y" % (w.expr(st["yes"], L)[1], v))
         else:
-            cols.append("%s AS %s_v" % (w.at(w.expr(st["value"], L)[1]), v))
+            # a held row's value is NULL, so nothing wider than the lane ever flows into the next step
+            # (fuzz finding 3, 2026-12-18: a product of products overflowed DuckDB's BIGINT and raised)
+            cols.append("CASE WHEN %s_k THEN %s END AS %s_v" % (v, w.at(w.expr(st["value"], L)[1]), v))
     a = w.var(prog.answer)
     last = [s for s in prog.steps if s["name"] == prog.answer][0]
     tail = "%s_k, %s, %s" % (a, "%s_y" % a if last["kind"] == "bits" else "FALSE",

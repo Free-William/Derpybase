@@ -5,6 +5,6 @@ SELECT s1_k, FALSE, s1_v FROM (
     c0 AS s0_v,
     -- week: week of
     s0_k AS s1_k,
-    (s0_v - ((s0_v + 3) % 7 + 7) % 7) AS s1_v
+    CASE WHEN s1_k THEN (s0_v - ((s0_v + 3) % 7 + 7) % 7) END AS s1_v
   FROM t
 )

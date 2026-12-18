@@ -80,7 +80,7 @@ class Program:
         low = lowering_rows(T)
         self.steps, self.inputs, kinds = [], [], {}
         self.text_steps = set()
-        self.units, self.gives = {}, {}   # unit of each input column (from the data) and each step's 'gives' row
+        self.units, self.gives, self.field_col = {}, {}, {}   # unit of each input column (from the data) and each step's 'gives' row
         for st in T.steps[key]:
             row = low.get(st["word"])
             if row is None:
@@ -93,13 +93,14 @@ class Program:
                 if col not in self.inputs:
                     self.inputs.append(col)
                 self.gives[st["name"]] = ("input", col)
+                self.field_col[st["name"]] = col
                 self.steps.append({"name": st["name"], "word": "field", "kind": "col", "col": col,
                                    "yes": None, "known": ("valid", col), "value": ("input", col)})
                 kinds[st["name"]] = "col"
                 continue
             for i, a in enumerate(args, 1):
                 x, k, y = self.leaf(a, kinds)
-                leaves.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y})
+                leaves.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y, "m%d" % i: self.missing(a)})
             # the same choice bits.py makes: either picks values when its branches are values
             bits = bool(row["yes"]) and not (row["value"] and leaves.get("x2") is not None)
             kind = "bits" if bits else "col"
@@ -111,6 +112,14 @@ class Program:
             self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves,
                                "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
                                "value": None if bits else parse(row["value"])})
+
+    def missing(self, a):
+        """A plain missing value (an input with no value) is not the same as a held answer: 'is' counts missing as
+        a value, but lets a hold travel. Only raw inputs can be plainly missing."""
+        if a == self.arg:
+            return ("missing", a)
+        col = self.field_col.get(a)
+        return ("missing", col) if col else None
 
     def leaf(self, a, kinds):
         k = dl.arg_kind(a)

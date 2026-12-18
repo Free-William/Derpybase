@@ -4,7 +4,7 @@ plus,add,,k1 & k2 & fits_add(x1; x2),add(x1; x2),x1,"Adds lane by lane; a row is
 minus,sub,,k1 & k2 & fits_sub(x1; x2),sub(x1; x2),x1,"Takes away lane by lane; a row is known only when both sides are and the difference fits the lane (held, never wrapped: fork tongue-bottom-up)."
 smaller of,min,,k1 & k2,min(x1; x2),x1,The smaller lane by lane; a row is known only when both sides are.
 at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,yes,Compares lane by lane into a yes mask; a missing side leaves the row held.
-is,cmp_eq,cmp_eq(x1; x2) & k1 & k2,k1 & k2,,yes,Compares lane by lane into a yes mask; a missing side leaves the row held.
+is,cmp_eq,(cmp_eq(x1; x2) & k1 & k2) | (m1 & m2 & all),(k1 & k2) | ((m1 | k1) & (m2 | k2)),,yes,"Compares lane by lane into a yes mask. A plain missing value (an input with none) is a value here, as in the interpreter: missing is missing, and missing is not 7. A held answer is different: it travels (m1/m2 are the missing planes of raw inputs; fuzz findings 2 and 5, 2026-12-18)."
 is one of,member,member(x1; x2) & k1,all,,yes,"A missing value is not one of them (policy, PR 493), so the row is known; the planes still keep which no came from a missing value."
 not,invert,~y1 & k1 & all,k1,,yes,Flips the yes mask where the row is known.
 either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),select(y1; x2; x3),x2,"Lazy: only the branch chosen has to be known, as in the interpreter."

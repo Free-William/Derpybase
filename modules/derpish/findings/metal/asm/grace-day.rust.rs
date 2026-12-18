@@ -29,9 +29,9 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         let mut v2 = [0i32; LANES]; for i in 0..LANES { v2[i] = if s0_v[i] < s2_v[i] { s0_v[i] } else { s2_v[i] }; }
         let s3_v: &[i32] = &v2;
         // grace: day before
-        let mut m3: u64 = 0; for i in 0..LANES { m3 |= (((s3_v[i]).checked_sub(1).is_some()) as u64) << i; }
+        let mut m3: u64 = 0; for i in 0..LANES { m3 |= (((s3_v[i]).checked_sub((1_i32)).is_some()) as u64) << i; }
         let s4_k: u64 = (s3_k & m3) & ALL;
-        let mut v4 = [0i32; LANES]; for i in 0..LANES { v4[i] = s3_v[i].wrapping_sub(1); }
+        let mut v4 = [0i32; LANES]; for i in 0..LANES { v4[i] = s3_v[i].wrapping_sub((1_i32)); }
         let s4_v: &[i32] = &v4;
         out_known[w] = s4_k;
         for i in 0..LANES { out_val[base + i] = s4_v[i]; }

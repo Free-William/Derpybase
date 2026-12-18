@@ -75,6 +75,7 @@ c,r_tally,"void derpish_tally(long n, const int *pile, const int *key, long K, c
     }
 }
 ","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."
+c,const,((i32)${n}LL),Fuzz finding 1 (2026-12-18): a constant on the left of a method call (7.wrapping_sub(x)) has no type in Rust and does not compile; every constant now carries the lane's type.
 rust,head,"// Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
 #![allow(non_snake_case, unused_parens, clippy::all)]
 const LANES: usize = 64;
@@ -152,6 +153,7 @@ pub unsafe extern ""C"" fn derpish_tally(n: i64, pile: *const i32, key: *const i
     }
 }
 ","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."
+rust,const,(${n}_i32),Fuzz finding 1 (2026-12-18): a constant on the left of a method call (7.wrapping_sub(x)) has no type in Rust and does not compile; every constant now carries the lane's type.
 duckdb,p_cmp_ge,"coalesce($a >= $b, FALSE)",SQL's NULL never decides an answer: the known column does.
 duckdb,p_cmp_eq,"coalesce($a = $b, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_cmp_lt,"coalesce($a < $b, FALSE)","Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."

@@ -24,27 +24,27 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         let s2_k: u64 = valid_2[w] & ALL; let s2_v: &[i32] = &in_2[base..base + LANES];
         // die up: at least
         let s3_k: u64 = (s0_k & ALL) & ALL;
-        let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((s0_v[i] >= 1) as u64) << i; }
+        let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((s0_v[i] >= (1_i32)) as u64) << i; }
         let s3_y: u64 = ((m1 & s0_k) & ALL) & ALL;
         // die down: at least
         let s4_k: u64 = (ALL & s0_k) & ALL;
-        let mut m2: u64 = 0; for i in 0..LANES { m2 |= ((6 >= s0_v[i]) as u64) << i; }
+        let mut m2: u64 = 0; for i in 0..LANES { m2 |= (((6_i32) >= s0_v[i]) as u64) << i; }
         let s4_y: u64 = ((m2 & ALL) & s0_k) & ALL;
         // first up: at least
         let s5_k: u64 = (s1_k & ALL) & ALL;
-        let mut m3: u64 = 0; for i in 0..LANES { m3 |= ((s1_v[i] >= 1) as u64) << i; }
+        let mut m3: u64 = 0; for i in 0..LANES { m3 |= ((s1_v[i] >= (1_i32)) as u64) << i; }
         let s5_y: u64 = ((m3 & s1_k) & ALL) & ALL;
         // first down: at least
         let s6_k: u64 = (ALL & s1_k) & ALL;
-        let mut m4: u64 = 0; for i in 0..LANES { m4 |= ((10 >= s1_v[i]) as u64) << i; }
+        let mut m4: u64 = 0; for i in 0..LANES { m4 |= (((10_i32) >= s1_v[i]) as u64) << i; }
         let s6_y: u64 = ((m4 & ALL) & s1_k) & ALL;
         // second up: at least
         let s7_k: u64 = (s2_k & ALL) & ALL;
-        let mut m5: u64 = 0; for i in 0..LANES { m5 |= ((s2_v[i] >= 1) as u64) << i; }
+        let mut m5: u64 = 0; for i in 0..LANES { m5 |= ((s2_v[i] >= (1_i32)) as u64) << i; }
         let s7_y: u64 = ((m5 & s2_k) & ALL) & ALL;
         // second down: at least
         let s8_k: u64 = (ALL & s2_k) & ALL;
-        let mut m6: u64 = 0; for i in 0..LANES { m6 |= ((10 >= s2_v[i]) as u64) << i; }
+        let mut m6: u64 = 0; for i in 0..LANES { m6 |= (((10_i32) >= s2_v[i]) as u64) << i; }
         let s8_y: u64 = ((m6 & ALL) & s2_k) & ALL;
         // die ok: either
         let s9_k: u64 = ((s3_y & s4_k) | ((((!s3_y) & s3_k) & ALL) & s3_k)) & ALL;

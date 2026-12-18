@@ -1,0 +1,4 @@
+device,machine,cpu,compiler,program,rows,agree,held,ms per million rows
+cloud-container,x86_64,Intel(R) Xeon(R) Processor @ 2.30GHz,Ubuntu clang version 18.1.3 (1ubuntu1),is a fair roll,20000,20000,2271,0.888
+cloud-container,x86_64,Intel(R) Xeon(R) Processor @ 2.30GHz,Ubuntu clang version 18.1.3 (1ubuntu1),action roll,20000,20000,4476,2.325
+cloud-container,x86_64,Intel(R) Xeon(R) Processor @ 2.30GHz,Ubuntu clang version 18.1.3 (1ubuntu1),is risky,20000,20000,0,0.354

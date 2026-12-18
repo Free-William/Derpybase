@@ -99,3 +99,20 @@ finish the process while not forcing every language's specific way of handling t
     to the Derpish thread.
   - **Out of keeps whole shares exact.** A share like 3/4 is held at the lane edge until the fraction lane
     exists.
+
+## Hardening the translations (2026-12-18, Will: "make sure ... it's nice and hardened")
+
+- **Fuzz across every back end** (`fuzz.py SEED N`, check m9). Random programs over every word that has a lowering
+  row, on edge values: the 32-bit lane edges and 46341 (its square passes the edge), 1969-12-31/1970-01-01, leap
+  days and 2100-02-28, blank, whitespace-only, ideographic space, zero-width space, café, 日本語, 🐸, שלום. Each
+  program runs on C, Rust, WASM, ARM64 NEON and SVE2, and DuckDB, row by row against the interpreter. A held answer
+  counts only when the trace shows a lane edge. Failures land as rows in fuzz/failures.csv.
+- **What it found** (all fixed): Rust can't call methods on a bare constant (new `const` template rows); `is` treated
+  a missing value as a value (new *missing* plane `m_i`, separate from held, so missing is missing is yes, as the
+  interpreter says); DuckDB overflowed on a product of products inside a held row (step values are now masked by
+  their known plane); and five interpreter gaps sent to the Derpish thread (compare words raised, out of with
+  nothing, not of held, is of held, out of on a whole float), all fixed in PR 525.
+- **Result**: against PR 525's interpreter, seeds 2 and 7-17 give 0 bad rows (2,640 program x back-end runs).
+- **Measured natively** (`native.py`, CI job `native`): the C kernels built for the machine they run on, checked
+  and timed, on GitHub's x86 runner and its real ARM64 runner. Devices as rows in devices.csv; Snapdragon stays an
+  untested row (Will: no chasing beyond the list).

@@ -97,8 +97,8 @@ function Pick($envValue, $q, $default) {
   if ($envValue -match '^(0|n|no|false)$') { return $false }
   return (Ask $q $default)
 }
-$Upd = Pick $env:DERPY_AUTO_UPDATE "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" $curUpd
-$Wake = Pick $env:DERPY_WAKE "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" $curWake
+$Upd = Pick $env:DERPY_AUTO_UPDATE "Use a five-minute timer to check GitHub every six hours and install DERPYBase updates automatically?" $curUpd
+$Wake = Pick $env:DERPY_WAKE "Check every five minutes for new work and start AI helpers like Codex or Claude Code automatically?" $curWake
 
 New-Item -ItemType Directory -Force -Path $DHome, $Bin | Out-Null
 Set-Content -Path (Join-Path $DHome ".derpybase-home") -Value "DERPYBase home: derpy uninstall may delete this folder" -Encoding ASCII
@@ -255,8 +255,8 @@ if (($userPath -split ';') -notcontains $Bin) {
 $envKey.Close()
 
 Step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
-if ($Upd -or $Wake) { Note ("the five-minute check: updates {0}, waking helpers {1}" -f $(if ($Upd) { "on" } else { "off" }), $(if ($Wake) { "on" } else { "off" })) }
-else { Note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)" }
+Note ("Settings: automatic updates {0}, automatic AI starts {1}" -f $(if ($Upd) { "on" } else { "off" }), $(if ($Wake) { "on" } else { "off" }))
+Note "To disable, run derpy update --auto off or derpy agents --wake off. Use on to enable."
 Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup   # nothing to answer; only sign-ins are left, on Derpy Home
 
 # Start menu and desktop shortcuts: double-click to open Derpy Home

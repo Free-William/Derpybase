@@ -128,10 +128,10 @@ if [ -f "$DHOME/config.json" ]; then
   grep -q '"wake_by_timer": false' "$DHOME/config.json" || CUR_WAKE=y
 fi
 case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
-  if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
+  if ask "Use a five-minute timer to check GitHub every six hours and install DERPYBase updates automatically?" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
 esac
 case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
-  if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
+  if ask "Check every five minutes for new work and start AI helpers like Codex or Claude Code automatically?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
 esac
 
 mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
@@ -248,8 +248,8 @@ EOF
 fi
 
 step "6." "your AI helpers: house rules and their command lines (check: derpy agents --wake)"
-if [ "$UPD" = y ] || [ "$WAKE" = y ]; then note "the five-minute check: updates $([ "$UPD" = y ] && echo on || echo off), waking helpers $([ "$WAKE" = y ] && echo on || echo off)"
-else note "nothing runs on its own: no five-minute check (derpy agents --wake on or derpy update --auto on turns one on)"; fi
+note "Settings: automatic updates $([ "$UPD" = y ] && echo on || echo off), automatic AI starts $([ "$WAKE" = y ] && echo on || echo off)"
+note "To disable, run derpy update --auto off or derpy agents --wake off. Use on to enable."
 "$BIN/derpy" agents --setup || true   # nothing to answer; only sign-ins are left, on Derpy Home
 
 if [ "$OS" = macOS ]; then

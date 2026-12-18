@@ -125,7 +125,7 @@ Tests now cover 49 checks, with 17 mutants. Coded fields add: a code with no val
 
 ## Lane sizing, first pass (`python lanes.py`; [`lane-sizes.csv`](lane-sizes.csv), layouts as rows in [`rows/lanes.csv`](rows/lanes.csv))
 
-Will: there's a lot to learn about BIGINT vs a couple of TINYINTs, tricks with negative numbers, and so on. The test: the same four chronic planes for 400,000 robots, lanes only, sized in each engine.
+Will: there's a lot to learn about BIGINT vs a couple of TINYINTs, tricks with negative numbers, and so on. This is a **catalogue of options, not a decision**: the default stays one BIGINT per plane. Will's scope: these choices only pay on huge datasets (trillions of rows, tight memory or index limits) that also have a real logical or usage split, so the process should know the options and when each pays (the `when_it_pays` column in `rows/lanes.csv`). The test: the same four chronic planes for 400,000 robots, lanes only, sized in each engine.
 
 | Layout | SQLite bytes/row | DuckDB bytes/row |
 |---|---|---|

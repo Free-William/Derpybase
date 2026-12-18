@@ -174,18 +174,21 @@ async function gpuRung(p, d, variant) {
   return out;
 }
 
-function draw() {
+function draw() {   // built with textContent: values never become markup
   const top = Math.max(1, ...results.filter(r => r.mrs).map(r => r.mrs));
-  const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  let html = "", last = "";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const out = $("out"); out.replaceChildren();
+  let last = "";
   for (const r of results) {
-    if (r.program !== last) { html += `<h2>${esc(r.program)}</h2>`; last = r.program; }
-    html += `<div class="row"><div>${esc(r.rung)}<br><span class="${r.agree === r.n ? "ok" : "bad"}">${r.err ? esc(r.err) : `agrees ${r.agree.toLocaleString()}/${r.n.toLocaleString()}`}</span></div>
-      <div class="track"><div class="fill" style="width:${r.mrs ? Math.max(1, 100 * Math.sqrt(r.mrs / top)) : 0}%"></div></div>
-      <div class="num">${r.mrs ? r.mrs.toFixed(0) + " M rows/s" : "–"}</div></div>`;
+    if (r.program !== last) { out.append(el("h2", "", r.program)); last = r.program; }
+    const row = el("div", "row"), name = el("div", "", r.rung), fill = el("div", "fill"), track = el("div", "track");
+    name.append(el("br"), el("span", r.agree === r.n ? "ok" : "bad", r.err || `agrees ${r.agree.toLocaleString()}/${r.n.toLocaleString()}`));
+    fill.style.width = (r.mrs ? Math.max(1, 100 * Math.sqrt(r.mrs / top)) : 0) + "%";
+    track.append(fill);
+    row.append(name, track, el("div", "num", r.mrs ? r.mrs.toFixed(0) + " M rows/s" : "–"));
+    out.append(row);
   }
-  $("out").innerHTML = html + `<p class="note">Bars use a square-root scale so slow rungs stay visible. Speed is at ${(SIZES[1] / 1048576)}M rows.</p>`;
-  requestAnimationFrame(() => {});
+  out.append(el("p", "note", `Bars use a square-root scale so slow rungs stay visible. Speed is at ${SIZES[1] / 1048576}M rows.`));
 }
 
 async function run() {

@@ -16,9 +16,13 @@ as held (known = 0), honoring Playbook P54 (never wraps)."""
 import ast
 import csv
 import os
+import sys
 from string import Template
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import to_lang  # noqa: E402
+
 VARIANTS = ("wgsl-1row", "wgsl-coop32", "wgsl-word32")
 
 
@@ -63,26 +67,7 @@ class WGSLWriter:
             return self.t("at_arr", t=lane[1])
         raise ValueError(lane)
 
-    def leaf(self, node, L):
-        name = node.id
-        if name == "all":
-            return ("mask", self.t("all"))
-        x = L.get(name)
-        if name[0] == "x":
-            return ("lane", x)
-        if x is None:
-            return ("mask", self.t("zero"))
-        if x[0] == "all":
-            return ("mask", self.t("all"))
-        if x[0] == "valid":
-            return ("mask", self.t("valid", j=self.p.inputs.index(x[1])))
-        if x[0] == "known":
-            return ("mask", self.t("kvar", v=self.var(x[1])))
-        if x[0] == "yes":
-            return ("mask", self.t("yvar", v=self.var(x[1])))
-        if x[0] == "const":
-            return ("mask", self.t("all") if x[1] else self.t("zero"))
-        raise ValueError(x)
+    leaf = to_lang.Writer.leaf   # the same leaves as every other language: one copy
 
     def expr(self, node, L, guards):
         """Returns ('mask', wgsl_expr) or ('lane', lane_leaf). Appends any overflow-guard mask exprs to guards."""

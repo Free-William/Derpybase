@@ -220,6 +220,23 @@ def m9_fuzz():
         len(summary), len(fails), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
 
 
+def m10_contract():
+    """The determinism contract (contracts.csv): the same hash bits and the same sort order from Python, C, Rust
+    and DuckDB, held and blank included; and a one-digit change to C's hash row is caught."""
+    import contract
+    for r in contract.main():
+        ok(r["disagree"] == 0, "contract: %s %s, %d cases, %d disagree" % (r["language"], r["check"], r["cases"], r["disagree"]))
+    real = dict(contract.PIECES)
+    try:
+        contract.PIECES[("c", "f_hash")] = real[("c", "f_hash")].replace("0x85ebca6bu", "0x85ebca6cu")
+        hi, _, _ = contract.native("c", contract.tempfile.mkdtemp())
+        ints = contract.data()[0]
+        ok(any(hi(x) != contract.hash_int(x) for x in ints), "changing one digit of C's hash row breaks agreement: the rows are the contract")
+    finally:
+        contract.PIECES.clear()
+        contract.PIECES.update(real)
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -231,6 +248,7 @@ if __name__ == "__main__":
     m7_primitives_are_the_foundation(targets)
     m8_piles("duckdb" in targets)
     m9_fuzz()
+    m10_contract()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

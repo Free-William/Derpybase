@@ -174,3 +174,30 @@ duckdb,p_day_year,year(DATE '1970-01-01' + CAST($a AS INTEGER)),"Will 2026-12-18
 duckdb,p_day_quarter,(year(DATE '1970-01-01' + CAST($a AS INTEGER)) * 4 + quarter(DATE '1970-01-01' + CAST($a AS INTEGER)) - 1),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,p_day_week,($a - (($a + 3) % 7 + 7) % 7),"Will 2026-12-18 19:32Z: the primitives are Derpish's own foundation; how a language does each one lives only here, one row per primitive."
 duckdb,r_tally,"SELECT pile$keycol, sum(CASE WHEN k AND $mask THEN $add ELSE 0 END)::HUGEINT AS total, bool_or(NOT k) AS held FROM ($rows) JOIN piles USING (rid) GROUP BY pile$keycol","The pile primitives (popcount, sum, group_count, group_sum) as one tally per pile and key: a held row holds its pile, and a total that leaves 64 bits is held, never wrapped."
+c,f_hash,"static inline unsigned derpish_mix(unsigned h) { h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16; return h; }
+unsigned derpish_hash_int(int x) { return derpish_mix((unsigned)x); }
+unsigned derpish_hash_text(const char *s) {   /* FNV-1a over code points (decoded from UTF-8), then the mix */
+    const unsigned char *p = (const unsigned char *)s; unsigned h = 2166136261u;
+    while (*p) {
+        unsigned cp; int more;
+        if (*p < 0x80) { cp = *p; more = 0; } else if (*p < 0xE0) { cp = *p & 0x1F; more = 1; } else if (*p < 0xF0) { cp = *p & 0x0F; more = 2; } else { cp = *p & 0x07; more = 3; }
+        p++; while (more-- && *p) cp = (cp << 6) | (*p++ & 0x3F);
+        h = (h ^ cp) * 16777619u;
+    }
+    return derpish_mix(h);
+}
+","Determinism contract (Will 2026-12-18: hashes hardened): murmur3's 32-bit finaliser on the value as a number, so byte order never enters; text is FNV-1a over Unicode code points, never over local dictionary codes. Every language must give the same 32 bits; contract.py checks."
+rust,f_hash,"fn derpish_mix(mut h: u32) -> u32 { h ^= h >> 16; h = h.wrapping_mul(0x85ebca6b); h ^= h >> 13; h = h.wrapping_mul(0xc2b2ae35); h ^= h >> 16; h }
+#[no_mangle] pub extern ""C"" fn derpish_hash_int(x: i32) -> u32 { derpish_mix(x as u32) }
+#[no_mangle] pub unsafe extern ""C"" fn derpish_hash_text(s: *const std::os::raw::c_char) -> u32 {
+    let mut h: u32 = 2166136261;
+    for c in std::ffi::CStr::from_ptr(s).to_str().unwrap().chars() { h = (h ^ c as u32).wrapping_mul(16777619); }
+    derpish_mix(h)
+}
+","Determinism contract (Will 2026-12-18: hashes hardened): murmur3's 32-bit finaliser on the value as a number, so byte order never enters; text is FNV-1a over Unicode code points, never over local dictionary codes. Every language must give the same 32 bits; contract.py checks."
+duckdb,f_hash,"CREATE OR REPLACE MACRO dh_s(h, s) AS xor(h, h >> s);
+CREATE OR REPLACE MACRO dh_m(h, c) AS CAST((CAST(h AS HUGEINT) * c) % 4294967296 AS BIGINT);
+CREATE OR REPLACE MACRO derpish_mix(h) AS dh_s(dh_m(dh_s(dh_m(dh_s(h, 16), 2246822507), 13), 3266489909), 16);
+CREATE OR REPLACE MACRO derpish_hash_int(x) AS derpish_mix(CAST(x AS BIGINT) & 4294967295);
+CREATE OR REPLACE MACRO derpish_hash_text(s) AS derpish_mix(list_reduce(list_transform(str_split(s, ''), lambda c: CAST(unicode(c) AS BIGINT)), lambda a, c: dh_m(xor(a, c), 16777619), CAST(2166136261 AS BIGINT)));
+","Determinism contract (Will 2026-12-18: hashes hardened): murmur3's 32-bit finaliser on the value as a number, so byte order never enters; text is FNV-1a over Unicode code points, never over local dictionary codes. Every language must give the same 32 bits; contract.py checks."

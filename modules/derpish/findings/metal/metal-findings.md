@@ -116,3 +116,8 @@ finish the process while not forcing every language's specific way of handling t
 - **Measured natively** (`native.py`, CI job `native`): the C kernels built for the machine they run on, checked
   and timed, on GitHub's x86 runner and its real ARM64 runner. Devices as rows in devices.csv; Snapdragon stays an
   untested row (Will: no chasing beyond the list).
+- **Determinism contract** (contracts.csv, contract.py, check m10). Hashes: murmur3's fmix32 on the value as a
+  number, text as FNV-1a over code points, no seed, never on bytes in memory (so byte order can't enter) and never
+  on local dictionary codes; blank hashes as the empty text; held has no hash. Sort: numbers ascending, text by
+  code point (no locale collation), ties stable, held last. Python, C, Rust and DuckDB agree on every case; a
+  one-digit change to C's hash row is caught. coverage.csv lists what each check covers and its gaps.

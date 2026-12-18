@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: Apache-2.0
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+static double now(void) {
+    LARGE_INTEGER t, hz;
+    QueryPerformanceFrequency(&hz);
+    QueryPerformanceCounter(&t);
+    return (double)t.QuadPart / hz.QuadPart;
+}
+#else
+#include <time.h>
+static double now(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts)) exit(3);
+    return ts.tv_sec + ts.tv_nsec * 1e-9;
+}
+#endif
+
+static void *repeat(const void *tile, size_t bytes, unsigned long n) {
+    char *p = malloc(bytes * (n/4096));
+    if (!p) exit(2);
+    for (unsigned long i=0; i<n/4096; ++i) memcpy(p+i*bytes, tile, bytes);
+    return p;
+}
+
+#define COPY(name) repeat(name, sizeof(name), n)
+static void run(unsigned long n, int smoke) {
+    int *a=COPY(d0), *b=COPY(d1), *c=COPY(d2);
+    flag *ka=COPY(m0), *kb=COPY(m1), *kc=COPY(m2);
+    flag *y=COPY(result), *k=COPY(valid);
+    unsigned long loops = smoke || n >= (1UL<<24) ? 1 : (1UL<<24)/n;
+    double bytes = 3*sizeof(int) + 5.0*sizeof(flag)/GROUP;
+    for (int trial=0; trial <= (smoke ? 0 : 9); ++trial) {
+        for (int j=0; j<2; ++j) {
+            int control = j ^ (trial & 1);
+            // Volatile dispatch keeps the compiler from folding identical passes.
+            void (*volatile fn)(const int*, const flag*, const int*, const flag*,
+                const int*, const flag*, unsigned long, flag*, flag*, int*) =
+                control ? stream : kernel;
+            memset(y, 0x55, n/GROUP*sizeof(flag));
+            memset(k, 0x55, n/GROUP*sizeof(flag));
+            double start = now();
+            for (unsigned long i=0; i<loops; ++i) fn(a,ka,b,kb,c,kc,n,y,k,NULL);
+            double elapsed = now()-start;
+            for (unsigned long i=0; i<n; i+=4096) {
+                if (memcmp(y+i/GROUP, control ? cheap : result, sizeof(result)) ||
+                    memcmp(k+i/GROUP, control ? xor_ok : valid, sizeof(valid))) {
+                    fprintf(stderr,"Mismatch in %s tile at %lu\n",control?"stream":"kernel",i);
+                    exit(1);
+                }
+            }
+            if (trial) printf("%s,%lu,%s,%d,%.3f,%.6f\n",TARGET,n,
+                control?"stream":"kernel",trial,bytes,n*loops/elapsed/1e9);
+        }
+    }
+    free(a); free(b); free(c); free(ka); free(kb); free(kc); free(y); free(k);
+}
+
+int main(int argc, char **argv) {
+    if (argc==2 && !strcmp(argv[1],"--check")) {
+        run(4096,1);
+        puts(TARGET " 4096 rows OK");
+        return 0;
+    }
+    if (argc!=1) return 2;
+    puts("target,rows,loop,trial,bytes_per_row,Grows_s");
+    run(1UL<<15,0);
+    run(1UL<<20,0);
+    run(1UL<<24,0);
+#if GROUP == 16
+    run(1UL<<25,0);
+#endif
+    return 0;
+}

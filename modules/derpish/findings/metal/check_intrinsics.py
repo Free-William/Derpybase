@@ -87,7 +87,7 @@ def main():
                 if family == 'avx512':
                     cc, runners = ['gcc', '-mavx512f'], [[]]
                 else:
-                    cpu = 'generic+sve' if family == 'sve' else 'generic'
+                    cpu = 'generic+sve2' if family == 'sve' else 'generic'
                     cc = ['zig','cc','-target','aarch64-linux-musl','-mcpu='+cpu,
                           '-ffreestanding','-nostdlib','-static']
                     runners = [['qemu-aarch64-static','-cpu',f'max,sve-max-vq={vq}']

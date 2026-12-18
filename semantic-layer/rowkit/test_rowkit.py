@@ -125,6 +125,17 @@ class TypeMaps(unittest.TestCase):
                     "tmdl.to.interchange": "_FROM_TOM_TYPE"}[r["map"]]
             self.assertEqual(dict(rowkit.type_map(r["map"])), lits[name], r["map"])
 
+    def test_embedded_model_covers_writer_types(self):
+        # A missing second hop used to skip the disagreement check entirely.
+        written = set(rowkit.type_map("interchange.to.tmdl").values())
+        embedded = rowkit.type_map("tmdl.to.powerquery.yourlayer")
+        self.assertEqual(written.difference(embedded), set())
+
+    def test_embedded_model_values(self):
+        test = os.path.join(ROOT, "modules", "bi-your-layer", "test_embedded.py")
+        result = subprocess.run([sys.executable, test], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_no_new_lossy_round_trip(self):
         p = subprocess.run([sys.executable, os.path.join(HERE, "typecheck.py")], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)

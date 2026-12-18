@@ -33,7 +33,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "rowkit"))
-from rowkit import type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
+from rowkit import cast, type_map  # noqa: E402  (type translations are rows: semantic-layer/rowkit/typemaps.csv)
 for p in ("bi-three-ways", "bi-improve", "bi-blend", "pbi-improve"):
     sys.path.insert(0, os.path.join(ROOT, "modules", p))
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
@@ -199,6 +199,20 @@ def _embedded(text, rows_by_table, db_path):
     con.close()
     mtype = type_map("tmdl.to.powerquery.yourlayer")
     types = ", ".join('{"%s", %s}' % (n, mtype[o["props"]["dataType"][1]]) for n, o in zip(names, cols))
+    # Enter Data stores nullable text. SQLite's 0/1 must travel as logical text.
+    for name, col in zip(names, cols):
+        if col["props"]["dataType"][1] != "boolean":
+            continue
+        for index, row in enumerate(rows, 1):
+            if row[name] is None:
+                continue
+            token = str(row[name]).strip()
+            if not token:
+                raise ValueError(f"{name} row {index}: blank boolean")
+            try:
+                row[name] = str(cast(token, "bool")).lower()
+            except ValueError as error:
+                raise ValueError(f"{name} row {index}: {error}") from error
     m = b._m_embedded({"rows": rows}, [{"name": n} for n in names], types)
     src_at = next(i for i in range(part["decl"], part["end"]) if lines[i].strip() == "source =")
     end = src_at + 1

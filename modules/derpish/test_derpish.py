@@ -1059,6 +1059,30 @@ def t33_high_is_the_full_shelf():
     ok(all(a in lang.dialect_packs() for a in shelf["dialects adopted"]), "only packs on the shelf can be adopted")
 
 
+def t34_dialect_home_cuts():
+    """Will (2026-12-18): each Dialect pack comes as its full High Derpish version plus a version for each of the seven
+    archetypes, which sharpens their differences and gives each a clear role, so adding dialects doesn't wash out the
+    homes. Hearth speaks the whole thing, High Derpish included."""
+    P = lang.Language(packs=["ironsworn", "willows"])
+    for pack in ("ironsworn", "willows"):
+        ok(lang.cut_problems(P, pack) == [], "%s has a cut for every home, each with a role, its own words, none the same (%s)"
+           % (pack, lang.cut_problems(P, pack)))
+    full = lang.dialect_for(P, "ironsworn")
+    ws, ln = lang.dialect_for(P, "ironsworn", "workshop"), lang.dialect_for(P, "ironsworn", "lantern")
+    ok(lang.dialect_for(P, "ironsworn", "hearth") == full and ws < full and ln < full,
+       "Hearth says the whole dialect; the Workshop and the Lantern each say only their cut")
+    ok("is a fair roll" in ws and "is a fair roll" not in ln and "goes past the cap" in ln,
+       "each home gets its own job in the dialect: the Workshop checks the dice, the Lantern checks the cap")
+    r = lambda a, b, c, x, y: {"action die": a, "stat": b, "adds": c, "challenge one": x, "challenge two": y}
+    ok(lang.run(P, "is a fair roll", "games/ironsworn/workshop", {"roll": r(5, 2, 0, 3, 8)})
+       and not lang.run(P, "is a fair roll", "games/ironsworn/workshop", {"roll": r(7, 2, 0, 3, 8)}), "a d6 can't show 7")
+    ok(lang.run(P, "goes past the cap", "games/ironsworn/lantern", {"roll": r(6, 3, 2, 9, 10)})
+       and not lang.run(P, "goes past the cap", "games/ironsworn/lantern", {"roll": r(5, 2, 0, 3, 8)}), "6 + 3 + 2 goes past 10")
+    lt = lang.speaks(P, "lantern")
+    ok("games/ironsworn/lantern" in lt and "games/ironsworn/workshop" not in lt and lang.speaks(P, "hearth") == set(P.scopes),
+       "a tiny Lantern agent speaks its own cut and not the Workshop's; Hearth speaks every cut and all of High")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1066,7 +1090,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

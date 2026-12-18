@@ -1689,3 +1689,16 @@ at,by,item,attr,value
 2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf,chose,full-shelf
 2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf,status,chosen
 2026-12-18T04:20:06Z,claude/high-derpish-shelf,fork:tongue-high-shelf/full-shelf,verdict,chosen
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,ask,How does a Dialect pack keep the seven homes distinct as dialects pile up? (Will 2026-12-18)
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,where,branch:claude/dialect-home-cuts
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,stakes,reversible
+2026-12-18T05:53:27Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,open
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,label,"Each pack = full High version + a cut per home (role, words it takes, own words at <scope>/<home>); Hearth speaks all (Will's design)"
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,depth,tried
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,evidence,branch:claude/dialect-home-cuts
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,label,Every home loads the whole pack (before 2026-12-18); risks washing out the homes' differences
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,depth,shipped
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/whole-pack-for-all,evidence,pr:466
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,chose,full-plus-home-cuts
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,chosen
+2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,verdict,chosen

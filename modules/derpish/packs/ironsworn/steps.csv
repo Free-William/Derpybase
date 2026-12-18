@@ -24,3 +24,24 @@ face danger,games/ironsworn,4,if not strong,either,"is weak|""a cost""|""pay the
 face danger,games/ironsworn,5,answer,either,"is strong|""take 1 momentum""|if not strong"
 companion can help,games/ironsworn,1,health,field,"companion|""health"""
 companion can help,games/ironsworn,2,answer,at least,health|1
+is a fair roll,games/ironsworn/workshop,1,die,field,"roll|""action die"""
+is a fair roll,games/ironsworn/workshop,2,first,field,"roll|""challenge one"""
+is a fair roll,games/ironsworn/workshop,3,second,field,"roll|""challenge two"""
+is a fair roll,games/ironsworn/workshop,4,die up,at least,die|1
+is a fair roll,games/ironsworn/workshop,5,die down,at least,6|die
+is a fair roll,games/ironsworn/workshop,6,first up,at least,first|1
+is a fair roll,games/ironsworn/workshop,7,first down,at least,10|first
+is a fair roll,games/ironsworn/workshop,8,second up,at least,second|1
+is a fair roll,games/ironsworn/workshop,9,second down,at least,10|second
+is a fair roll,games/ironsworn/workshop,10,die ok,either,die up|die down|die up
+is a fair roll,games/ironsworn/workshop,11,first ok,either,first up|first down|first up
+is a fair roll,games/ironsworn/workshop,12,second ok,either,second up|second down|second up
+is a fair roll,games/ironsworn/workshop,13,dice ok,either,first ok|second ok|first ok
+is a fair roll,games/ironsworn/workshop,14,answer,either,die ok|dice ok|die ok
+goes past the cap,games/ironsworn/lantern,1,die,field,"roll|""action die"""
+goes past the cap,games/ironsworn/lantern,2,stat,field,"roll|""stat"""
+goes past the cap,games/ironsworn/lantern,3,adds,field,"roll|""adds"""
+goes past the cap,games/ironsworn/lantern,4,with stat,plus,die|stat
+goes past the cap,games/ironsworn/lantern,5,total,plus,with stat|adds
+goes past the cap,games/ironsworn/lantern,6,over cap,plus,@highest score|1
+goes past the cap,games/ironsworn/lantern,7,answer,at least,total|over cap

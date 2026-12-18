@@ -2127,5 +2127,22 @@ class RepoMirror(unittest.TestCase):
         self.assertEqual(fetched["via"], "bundle-bridge")
         self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
 
+class QuietChildren(unittest.TestCase):
+    """The five-minute check runs under pythonw. A child whose output is captured must not open a console window:
+    on BEAST one check opened 12, over the person at the PC (2026-12-18)."""
+
+    def test_captured_children_ask_for_no_window(self):
+        import ast
+        missing = []
+        for name in ("connect.py", "derpy.py", "mirror.py"):
+            for c in ast.walk(ast.parse((HERE / name).read_text(encoding="utf-8"))):
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) \
+                        and getattr(c.func.value, "id", "") == "subprocess":
+                    words = {k.arg for k in c.keywords}
+                    if "capture_output" in words and "creationflags" not in words:
+                        missing.append("%s:%d" % (name, c.lineno))
+        self.assertEqual(missing, [], "add creationflags=NO_WINDOW")
+
+
 if __name__ == "__main__":
     unittest.main()

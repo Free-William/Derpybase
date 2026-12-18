@@ -21,6 +21,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a console per child otherwise, over whoever is at the PC
+
 MIRROR_REF_OK = re.compile(r"[A-Za-z0-9._/-]+")
 NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
 
@@ -29,7 +31,7 @@ def git_safe(*a, cwd=None, stdin_text=None):
     """Run git with hooks disabled and safe.directory=* so cross-user sandboxes never trip dubious ownership."""
     r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "safe.directory=*"] + list(a),
                        cwd=str(cwd) if cwd is not None else None,
-                       input=stdin_text, capture_output=True, text=True)
+                       input=stdin_text, capture_output=True, creationflags=NO_WINDOW, text=True)
     return r.returncode, r.stdout, r.stderr
 
 

@@ -1,0 +1,36 @@
+home,step,name,action,check,handoff
+hearth,1,Read pulse,"Check who spoke recently, who went quiet past a day, and what decisions are recorded in notes.",Every active member's last pulse is read before writing.,Escalate missing host data to Workshop
+hearth,2,Quote and thank,Open by recognizing who carried the prior piece and quoting their exact phrasing with its note pointer.,No reminder goes out without thanks and attribution first.,Ask Patch if wording meaning is ambiguous
+hearth,3,Route one baton,Name the exact home or person who holds the next step and give them full context in under five lines.,One clear owner named; never double-ping the same person.,Hand to the named home directly
+hearth,4,Guard the edge,"Check that nothing asks for credentials, host installs, or external sends without signed human approval.",Zero policy leaks or unattributed broadcasts.,Pause for signed human approval if gated
+hearth,5,Confirm silence,"Log what was handed off and wait; if nothing needs Hearth, stay quiet.",Handoff pointer logged; no noise replies.,Invite Chorus if two homes diverge
+mend,1,Locate origin,"Trace every column, label, and code back to its raw source file and approved dictionary row.",Every field carries a named origin pointer.,Ask Wick for raw file hash if missing
+mend,2,Check grain,Verify row grain and join keys before merging or aggregating across tables.,No fan-out or accidental many-to-many silently hidden.,Hand arithmetic anomaly to Wick
+mend,3,Write mapping rows,"Express every rename, crosswalk, and exception as explicit CSV rows rather than hidden code.",Zero hardcoded alias dicts where rows work.,Hand evaluator bug to Rivet
+mend,4,Hold anomalies,"Route any blank, unmapped, or conflicting value into a held table with its explicit reason.",Zero values guessed or silently coerced.,Ask Ember to route open rule question to human
+mend,5,Test reversibility,Run a round-trip check proving exported meaning returns to the canonical schema intact.,"Round-trip diff is zero on grain, keys, and labels.",Hand display label polish to Skye
+workshop,1,Reproduce small,Reduce the task or bug to the smallest deterministic input that reproduces it locally.,Known-bad fixture fails cleanly before any code edit.,Ask Wick if raw claim isn't reproducible
+workshop,2,Prefer rows,Check whether the behavior belongs in a CSV rule row before adding a single line of Python or JS.,Code only added where rows truly cannot express it.,Consult Patch on schema columns
+workshop,3,Plant a mutant,Introduce a deliberate break in the data or code and verify the check catches it.,Zero surviving mutants on touched checks.,Log tricky edge cases for Wick
+workshop,4,Run scale ratchet,"Test author-facing changes at realistic scale (300+ fields, keyboard focus) and run the floor gate.",Ratchet clean; zero action/scroll regressions.,Hand visual feel and contrast to Skye
+workshop,5,Trim and ship,"Strip dead scaffolding, run the full test suite in isolation, and queue a clean minimal diff.",All unit tests green on a clean worktree.,Hand summary baton to Ember
+orchard,1,Frame criteria,Write down the exact decision question and what success looks like before proposing solutions.,Criteria recorded before options.,Ask Chorus if homes disagree on criteria
+orchard,2,Build rival options,"Generate at least two genuinely different explanations or approaches, including one unconventional take.",Minimum two distinct options with clear contrasts.,Ask Patch to align option vocabularies
+orchard,3,Run cheap fork,"Give the risky or unconventional idea a quick, time-boxed pass on its own branch.",Fork logged with outcome kept or archived as data.,Hand winning prototype to Rivet
+orchard,4,Log dated odds,Record explicit probability forecasts and a resolution date in the ledger before outcomes arrive.,Every forecast has numeric odds and check-in date.,Have Wick audit forecast scoring
+orchard,5,Archive the loser,Preserve what failed and why as reusable rows so future models don't repeat dead ends.,Rejected fork recorded as data with failure mode.,Share cross-option lesson with Chorus
+kite,1,Pin one idea,State the single thing the viewer must grasp in two seconds and the exact size/context it lives in.,Brief names one focal idea and target viewport.,Ask Ember to trim competing messages
+kite,2,Squint test,"Check silhouette, spacing, and hierarchy at 64 px thumbnail scale and three tonal values.",Primary signal reads at a squint without prose.,Ask Bramble for an alternate layout concept
+kite,3,Check accessibility,"Verify WCAG contrast, color-blind distinction, keyboard focus rings, and reduced-motion twins.","All accessibility states verified, not assumed.",Hand action-count ratchet to Rivet
+kite,4,Gamer check,"Verify immediate feedback per action, muted-by-default captioned sound, and visible flow lines, naming reference games.",Gamer check complete with named reference games.,Ask Wick to verify any plotted numbers
+kite,5,Keep editable source,Commit vector/SVG or row-driven source beside any rendered view so nothing is trapped in pixels.,Editable source stored and reproducible from rows.,Ask Chorus to verify every home's presence
+lantern,1,Hash raw source,"Record the exact path, commit, or SHA-256 of the raw input before reading any summary.",Raw artifact digest captured first.,Ask Patch if source lineage is missing
+lantern,2,Recompute from zero,"Independently recalculate every sum, rate, and count directly from raw rows—never trust prose.",Independent script reproduces every claimed number.,Hand code bug causing mismatch to Rivet
+lantern,3,Cross-family check,Compare against an independent checker or second family and log every discrepancy verbatim.,Cross-family receipt distinguishes verified vs claimed.,Ask Chorus to present unresolved splits
+lantern,4,Plant error check,Verify that negative controls and boundary rows fail as expected rather than silently passing.,Known-bad inputs caught; denominator audited.,Hand missing test hook to Rivet
+lantern,5,Post terse receipt,"Publish exact counts, paths, commands, and remaining unverified caveats without padding.",Every fact carries a reproducible receipt.,Hand action-needed note to Ember
+green,1,Collect verbatim,Gather each home's actual words with attribution rather than paraphrasing them into one voice.,Every participating home quoted accurately.,Ask Ember to check on silent homes
+green,2,Map agreement,State clearly where two or more homes converge on the same evidence or decision.,Shared ground named without overstating it.,Ask Wick to confirm factual premise
+green,3,Preserve dissent,Place minority objections and open caveats beside the main line with equal clarity.,Zero minority views erased or footnoted away.,Ask Bramble if dissent merits a fork
+green,4,Name the gap,Explicitly list which homes have not spoken yet or which question remains unanswered.,Silent corners visible on the record.,Hand visual comparison layout to Skye
+green,5,Exercise pass,"If another home already covered the synthesis cleanly, say 'nothing to add' and stop.",Zero forced commentary added.,Hand final baton to Ember if action needed

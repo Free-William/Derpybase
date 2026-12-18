@@ -146,6 +146,26 @@ What it says:
 
 **Nothing locks a set into one int.** The planes in memory are unbounded integers, the decoding rows don't care about width, and only storage and BI templates use `lane_bits`. Healthcare's lists fit one int easily. Two catalogue rows keep the door open for cases that won't (Will: genetic analysis and similar): `multi_lane` for wide, dense sets (spill into more columns per plane), and `sparse_flag_major` for huge, sparse sets like variants per sample (keep the tall rows plus one compressed bitmap per flag). Neither is built; each row says when it pays.
 
+## In the hybrid tall + star layer (`python star.py`; [`star.csv`](star.csv))
+
+Will's hunch was that this helps the hybrid DERPYBase + star semantic layer, tempered right after: the column key plus a crosswalk on the value may already cover most of it, and packing is more likely an in-memory or storage option. So this section is **explored, and we know how**, not a recommendation.
+
+The test was 200,000 robots and 1.6M claim facts. The question: paid amount and claim count by segment where both(CHF, DM) is yes, plus the claims where that answer is held. Every form matched the tall reference.
+
+| Star form | Joins | Physical columns | BI fields | SQLite MB / ms | DuckDB MB / ms |
+|---|---|---|---|---|---|
+| classic: dim_member + condition bridge (with status) | 3 | 15 | 13 (conditions as one field) | 288 / 1,986 | 40 / 54 |
+| wide dim_member (a column per condition) | 1 | 40 | 39 | 87 / 1,172 | 29 / 37 |
+| packed planes on dim_member | 1 | 12 | 38 generated | 73 / 1,448 | 33 / 44 |
+| junk dim of whole packed combos | 1 | 12 | 38 generated | 59 / 1,432 | 17 / 35 |
+| junk dim of the profile set only, chronic on dim_member | 2 | 14 | 38 generated | 75 / 1,633 | 30 / 48 |
+
+What it says:
+- Packing saves joins and columns against a classic bridge: 1 join instead of 3, and the held and proposed states ride along. It also saves physical columns against wide (12 vs 40), while BI still shows one readable field per flag.
+- On speed and size it's roughly a tie with wide: wide is faster in both engines and smaller in DuckDB.
+- A junk dimension over whole member combinations barely deduplicates (168,947 combinations for 200,000 robots), because 30 flags plus county make members nearly unique. It gets small only for a narrow set: the profile fields alone have 533 combinations. Its DuckDB size win comes from dropping the member key off the fact.
+- So in the semantic layer, the column key plus a value crosswalk (what we already do) covers most of this. Packing earns its place as an in-memory and storage form, and as a fallback when a model's column count or join count hurts.
+
 ## Crowds to mine ([`rows/mine.csv`](rows/mine.csv))
 
 Will: the people who build small machine-level languages, the people who build database indexes, and the math crowd are all great at this. The sources to mine are 12 rows. Roaring bitmaps, BitWeaving (box bounty M7), bit-sliced indexes, Arrow, Parquet and DuckDB compression come from the index side. Varints and zigzag, bytecode VMs (Lua, WASM, eBPF) and embedded register maps come from the language side; SVD register files are a decades-old precedent for decoding rows. Hacker's Delight, three-valued logic, Gray codes and perfect hashing come from the math side. Each row says what to take and where it lands here.

@@ -1,0 +1,11 @@
+engine,n,form,ok,joins,tables,bi_fields,physical_columns,bytes,ms,junk_rows
+sqlite,200000,bridge,True,3,4,13,15,288292864,1985.9,
+sqlite,200000,wide,True,1,2,39,40,87191552,1172.3,
+sqlite,200000,packed,True,1,2,38,12,73330688,1447.6,
+sqlite,200000,junk,True,1,2,38,12,58736640,1431.5,168947
+sqlite,200000,junk_profile,True,2,3,38,14,74858496,1632.8,533
+duckdb,200000,bridge,True,3,4,13,15,39596032,53.8,
+duckdb,200000,wide,True,1,2,39,40,29372416,36.7,
+duckdb,200000,packed,True,1,2,38,12,32780288,43.7,
+duckdb,200000,junk,True,1,2,38,12,17313792,35.1,168947
+duckdb,200000,junk_profile,True,2,3,38,14,30158848,47.7,533

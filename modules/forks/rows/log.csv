@@ -1756,3 +1756,6 @@ at,by,item,attr,value
 2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,label,"Sign bit / offset into signed: +6% / +23% SQLite (negatives cost 8 bytes), +39% DuckDB for offset; use only for a full lane"
 2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,depth,tried
 2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,evidence,branch:claude/bitflags
+2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,label,"Packed planes / junk dim on the star side (200k robots, 1.6M facts): 1 join vs 3 for a bridge, 12 vs 40 physical columns vs wide; speed/size ~tie with wide; whole-member junk barely dedups (169k combos). Explored, know how; column key + value crosswalk covers most (Will 22:14Z)"
+2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,depth,tried
+2026-12-18T22:15:21Z,claude/bitflags,fork:bitflag-forms/star-packed,evidence,branch:claude/bitflags

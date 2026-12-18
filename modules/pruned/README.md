@@ -40,4 +40,15 @@ A try is the quickest working alternative for a branch whose reason has weakened
 
 ## Status
 
-First pass. 45 branches across the eight realms (15 reopened with evidence, 4 worth a try, 6 to hunt, 10 reopened inside only, 10 fenced), from this thread and the Derpish threads. 19 tests, including a planted bad row for every check, in a cloud container. Blind hunts by other families have not run yet. Our human's tactile-screens point (X8) is parked on purpose as a saved hunt.
+First pass, with the first blind round folded in: 99 branches across the eight realms.
+
+| Who hunted | Rows | Reopened | Try | Hunt | Partly | Fenced |
+|---|---|---|---|---|---|---|
+| Claude (this thread, the Derpish threads, our human's examples) | 45 | 15 | 4 | 6 | 10 | 10 |
+| Antigravity / Gemini on DERPY (blind, seal e49e8077) | 20 | 0 | 12 | 1 | 3 | 4 |
+| Codex on BEAST (blind) | 17 | 0 | 1 | 10 | 2 | 4 |
+| Codex on DERPY (blind) | 17 | 0 | 1 | 10 | 2 | 4 |
+
+**What the blind round showed.** No fence clashes: no family reopened a branch another fenced. The steering differs sharply, though. Gemini calls most branches worth a try, Codex calls most of them hunt further, and Claude, which knows the project's history, marks many as already reopened. Each family's lean is data for P47 (varied agents where the training pool is biased). Antigravity also built the second try, AG01: [`tries/reconcile.py`](tries/reconcile.py) checks a blind CSV against PF1-PF8 and the hunt targets, verifies its seal, and compares families as a steering matrix with candidate pairs and fence clashes (`python modules/pruned/tries/reconcile.py compare a=FILE b=FILE`). Rules and thresholds live in [`tries/reconcile_rules.csv`](tries/reconcile_rules.csv).
+
+Tests: 19 for the hunt and rowdiff, 25 for reconcile, in a cloud container. Our human's tactile-screens point (X8) is parked on purpose as a saved hunt.

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-18T21:09Z from commit `44170ba2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-18T21:23Z from commit `3c1fcb46` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 

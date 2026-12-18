@@ -33,10 +33,10 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 1,room send,music/groovy,5,0,1,,kite
 1,open another hour,business/food pantry,6,0,1,,hearth|orchard
 1,days in each month,calendar,3,0,0,count each,hearth|kite|lantern|mend|orchard
-1,folder for,door,5,0,2,,workshop
 2,buy boxes,business/food pantry,6,0,2,,hearth|orchard
 2,run a box drive,business/food pantry,6,0,2,,hearth|orchard
 2,last covered day,calendar,4,0,4,,hearth|kite|lantern|mend|orchard
+2,folder for,door,7,0,2,,workshop
 2,pour big into small,games/rain jars,8,0,1,,workshop
 2,pour small into big,games/rain jars,8,0,1,,workshop
 2,last covered day,healthcare/heronwood/eligibility,5,0,4,,mend

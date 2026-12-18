@@ -201,11 +201,12 @@ class Scorer(unittest.TestCase):
 
     def test_hearth_quirks_mark_carried_words(self):
         # Will 2026-12-18: Hearth speaks for the other homes, so it borrows their words; give it obvious quirks
+        # (Will, later that night: harmlessly repeated yes words, and fixing things for more than the one asking)
         prof, _ = kin.profiles()
         hearth = kin.member("ember-pocket")
         self.assertTrue(kin.habits(hearth))
         self.assertIn("Your habit:", kin.persona(hearth))
-        carried = "Pip waits. The gist: kettle's on, it keeps warm."
+        carried = "Pip waits. Okay okay! Go go! Who else can it help?"
         self.assertEqual(kin.attribute(carried, prof), "ember-pocket")
 
     def test_shared_words_name_nobody(self):

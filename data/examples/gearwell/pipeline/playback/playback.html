@@ -173,7 +173,7 @@ footer{border-top:1px solid var(--line)}
 <section class="band mint" id="timing">
  <div class="wrap">
   <h2>The whole load takes about 20 minutes; two thirds is the kernel keeping history</h2>
-  <p class="sub">Same 60 drops on each machine. The full route writes every value into the kernel store with when it was learned. The plain route skips the store. Witness results were identical on every run.</p>
+  <p class="sub">Same 60 drops on each machine. The full route writes every value into the kernel store with when it was learned. The plain route skips the store. Witness results were identical on every run. DERPY, in a Docker sandbox limited to 2 CPUs and 4 GiB, took 6 h 57 min for the same full load with the same results; 78% of the extra time was the kernel admit, which points at storage under those limits.</p>
   <div class="tbars" id="tbars" style="margin-top:16px"></div>
   <p class="legend"><span class="tag" style="background:#111;color:#fff">kernel store</span> <span class="tag" style="background:#fff;color:#111">every other stage</span></p>
  </div>

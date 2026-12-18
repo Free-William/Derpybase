@@ -1,0 +1,2 @@
+gate_id,baseline,with_hint,required_metrics,status_if_complete,status_if_incomplete
+B22,rich,rich+savant,repairs|regressions|total_cost_seconds|untouched_tasks,ready_for_review,hold

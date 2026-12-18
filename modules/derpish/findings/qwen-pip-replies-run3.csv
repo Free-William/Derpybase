@@ -1,0 +1,26 @@
+id,reply,model,where,box,seconds,at
+case1-up,what folder for says for <the file>,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case1-down,"""Pip said: 'answer' is 'Photos'.""  
+This means that the file cat-on-keyboard.png is a photo file, so it should go in the ""Photos"" folder.",qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case1-value1,cat-on-keyboard.png,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case2-up,what sent to room says,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case2-down,"""Pip said: ""answer is 'drums'.""  
+Pip was answering the question: ""In my Groovy song, where does the snare channel get sent?"" by saying ""drums.""",qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case2-value1,snare,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case3-up,what *safe to give* says,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case3-down,"""Pip said: 'answer is no.'  
+Pip was trying to determine if the box could be given out. It was cold enough (7 degrees) and had 3 days left, but the answer was no because the days left (3) were not enough for the days needed (2).",qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case3-value1,not said,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case3-value2,3,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case4-up,what *came by ambulance* says for <the visit>,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case4-down,"""Pip said: ""Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!""  
+Pip is telling the person that there are two possible answers depending on how they interpret the question. If they look at the ""intake"" (the whole record), then there's no definitive answer. But if they look at any leg (like the visit or the ambulance), then there is an answer. The visit number (V015) is different for each leg, so it depends on which leg they're referring to. Pip is waiting for the person to clarify which leg they're asking about.",qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+case4-value1,not said,qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z
+teach,"1. *end*: the end bit of *file* after the last dot.  
+2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic].  
+3. *paper*: yes if *end* is one of *paper endings* [here: pdf, docx, txt, md].  
+4. *not a photo*: if *paper*, then ""Paperwork"", if not, then ""stay"".  
+5. *answer*: if *photo*, then ""Photos"", if not, then *not a photo*.  
+
+6. *music*: yes if *end* is one of *music endings* [here: mp3, wav].  
+7. *folder*: if *music*, then ""Music"", if not, then *not a photo*.",qwen3-1.7b,sandbox Space llama.cpp b13360,hf-space,,2026-12-17T21:45:00Z

@@ -29,3 +29,5 @@ more/orchard,,"Words for Bramble: what else could make it so, and what to test."
 more/kite,,"Words for Skye: what people can see, get and do.",switchboard homes.csv kite
 more/lantern,,"Words for Wick: is it exact, backed up and the same each time.",switchboard homes.csv lantern
 more/green,,"Words for Chorus: where our voices agree, part or leave a gap.",switchboard homes.csv green
+tables,calendar,"Rows with fields, the same for everyone: keep a range of days, put rows in piles by a field or a month, count them, add up an amount, and divide one by the other.","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables/months written,,"Tables that write a month, not a day, such as one row for each person in each month.","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"

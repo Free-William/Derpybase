@@ -1,0 +1,31 @@
+id,reply,model,where,box,seconds,at
+case1-up,"line 1: what folder for says for file  
+line 2: {""file"": ""cat-on-keyboard.png""}",qwen3:1.7b,local llama.cpp b6500,beast,6.078,2026-12-16T23:18:57.929Z
+case1-down,"""answer"" is ""Photos"".
+
+The person had asked: Where should my file cat-on-keyboard.png go?
+
+Pip determined that the file ends with ""png"", which is a photo ending. Therefore, the file should go in the ""Photos"" folder.",qwen3:1.7b,local llama.cpp b6500,beast,4.033,2026-12-16T23:19:01.964Z
+case2-up,"line 1: what folder for says for file  
+line 2: {""channel"": ""snare""}",qwen3:1.7b,local llama.cpp b6500,beast,5.876,2026-12-16T23:19:07.849Z
+case2-down,"""\""answer\"" is \""drums\"".""
+
+Pip was asking where the snare channel gets sent in his Groovy song, and the answer is drums.",qwen3:1.7b,local llama.cpp b6500,beast,2.594,2026-12-16T23:19:10.445Z
+case3-up,"{""file"": ""notes.txt""}
+
+What *safe to give* says for <the box>",qwen3:1.7b,local llama.cpp b6500,beast,6.353,2026-12-16T23:19:16.800Z
+case3-down,"""Can we give out this box? It's at 7 degrees and has 3 days left.""  
+Pip determined that the box was too warm and not fresh, so the answer was no.",qwen3:1.7b,local llama.cpp b6500,beast,3.441,2026-12-16T23:19:20.244Z
+case4-up,"Line 1: what folder for says for file  
+Line 2: {""file"": ""notes.txt""}",qwen3:1.7b,local llama.cpp b6500,beast,5.872,2026-12-16T23:19:26.118Z
+case4-down,"""Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!""
+
+Pip said that if you check by intake, there's only one answer, but if you check by any leg, there are two answers. The difference between them is whether the visit was the first leg (like V015) or the later leg (like V016), and Pip is waiting to find out which one was meant.",qwen3:1.7b,local llama.cpp b6500,beast,6.111,2026-12-16T23:19:32.231Z
+teach,"1. *end*: the end bit of *file* after the last dot.  
+2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic].  
+3. *paper*: yes if *end* is one of *paper endings* [here: pdf, docx, txt, md].  
+4. *not a photo*: if *paper*, then ""Paperwork"", if not, then ""stay"".  
+5. *answer*: if *photo*, then ""Photos"", if not, then *not a photo*.  
+
+6. *music*: yes if *end* is one of *music endings* [here: mp3, wav].  
+7. *move to*: if *music*, then ""Music"", if not, then ""stay"".",qwen3:1.7b,local llama.cpp b6500,beast,7.854,2026-12-16T23:19:40.088Z

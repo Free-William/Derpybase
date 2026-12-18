@@ -1,0 +1,2 @@
+scope,uses,says,source
+healthcare/population health,calendar,"Questions about a whole group of members: who came back, whose stay might have been prevented, who is most at risk.",data/examples/gearwell/score.py

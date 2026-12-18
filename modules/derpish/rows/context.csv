@@ -44,3 +44,15 @@ music/groovy,sent to room,list,chords|lead,"modules/groovy/loft/receipt/talk/ste
 music/groovy,room amount,text,0.3,"modules/groovy/loft/receipt/talk/steps/03.json (ask 3, accepted): chords and lead send 0.3"
 door,photo endings,list,jpg|jpeg|png|heic,modules/door/rows/sort_rules.csv order 1 (pictures)
 door,paper endings,list,pdf|docx|txt|md,modules/door/rows/sort_rules.csv order 2 (documents)
+tables,date form,text,iso,"a plain default: days written year-month-day (a pack or table sets its own)"
+tables,date field,text,day,a plain default name for a row's day field (a pack or table sets its own)
+tables,slice field,text,kind,a plain default name for the field to slice by (a pack or table sets its own)
+tables,amount field,text,amount,a plain default name for a row's amount field (a pack or table sets its own)
+tables,range start,day,2026-01-01,a plain default range (a person or pack sets their own)
+tables,range end,day,2026-12-31,a plain default range (a person or pack sets their own)
+tables/months written,month field,text,month,a plain default name for a row's month field (written year-month)
+tables/months written,first day,number,1,a month is named by its first day
+calendar,first day field,text,first,a plain default name for a pair's first day (a pack sets its own)
+calendar,second day field,text,second,a plain default name for a pair's second day (a pack sets its own)
+calendar,date form,text,iso,"a plain default: days written year-month-day"
+calendar,days allowed,number,31,"a plain default: a day and the 30 after it (a pack sets its own)"

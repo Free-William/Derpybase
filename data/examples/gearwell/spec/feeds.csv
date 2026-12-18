@@ -1,0 +1,23 @@
+feed,source,file_pattern,cadence,about
+CCLF1,CMS,P.R0001.ACO.ZC1Y{yy}.D{d}.T{t},monthly,Part A claim headers (real CCLF column names; real files are fixed-width; these are CSV)
+CCLF2,CMS,P.R0001.ACO.ZC2Y{yy}.D{d}.T{t},monthly,Part A revenue center lines
+CCLF3,CMS,P.R0001.ACO.ZC3Y{yy}.D{d}.T{t},monthly,Part A procedure codes
+CCLF4,CMS,P.R0001.ACO.ZC4Y{yy}.D{d}.T{t},monthly,Part A diagnosis codes
+CCLF5,CMS,P.R0001.ACO.ZC5Y{yy}.D{d}.T{t},monthly,Part B physician lines
+CCLF6,CMS,P.R0001.ACO.ZC6Y{yy}.D{d}.T{t},monthly,Part B DME lines
+CCLF7,CMS,P.R0001.ACO.ZC7Y{yy}.D{d}.T{t},monthly,Part D events
+CCLF8,CMS,P.R0001.ACO.ZC8Y{yy}.D{d}.T{t},monthly,Beneficiary demographics (everyone aligned that month)
+CCLF9,CMS,P.R0001.ACO.ZC9Y{yy}.D{d}.T{t},monthly,MBI cross-reference (cumulative)
+CCLF0,CMS,P.R0001.ACO.ZC0Y{yy}.D{d}.T{t},monthly,Summary: record counts for the other files
+MCD_ROSTER,State Medicaid,GWIC_834_FULL_{ym}.csv,monthly,Medicaid enrollment roster (834 flattened): full file every month
+MCD_CLAIMS,Gearwell claims system,GWIC_MCD_CLAIMS_{ym}.csv,monthly,Claims Gearwell pays as the Medicaid MCO: long-term services and supports; nursing facility days; Medicare crossovers; transport
+CAP_820,State Medicaid,GWIC_820_{ym}.csv,monthly,Capitation remittance from the state incl retro adjustments
+CMS_RISK,CMS,GWIC_CMS_RISK_{ym}.csv,monthly,Monthly risk and alignment report (local layout modeled on MMR fields; real MMR codes and layout differ)
+ADT,Health information exchange,GWIC_ADT_{ym}.csv,monthly,Admit/discharge/transfer events from hospitals and some SNFs
+MDS,CMS nursing home assessments via the facilities,GWIC_MDS_{ym}.csv,monthly,MDS 3.0 assessment extract (a few real item ids)
+FAC_ROSTER,Gearwell provider data,GWIC_FACILITIES_{ym}.csv,monthly,Facility roster snapshot
+CLIN_ROSTER,Gearwell provider data,GWIC_CLINICIANS_{ym}.csv,monthly,Clinician roster snapshot
+ATTRIB,Gearwell,GWIC_ATTRIBUTION_{ym}.csv,monthly,Member to primary care attribution
+FIN,Facilities via Gearwell finance,GWIC_FAC_FINANCIALS_{ym}.csv,quarterly,Facility operating and financial report for the prior quarter (restatements come later)
+PAYMENTS,Gearwell finance,GWIC_PROVIDER_PAYMENTS_{ym}.csv,monthly,Payments Gearwell made to providers (claims; quality incentives; care coordination fees)
+CARE_MGMT,Gearwell care management,GWIC_CARE_MGMT_{ym}.csv,monthly,Care management contacts and the plan's own risk tier

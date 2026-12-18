@@ -1,0 +1,9 @@
+program,scope,takes,gives,says,about,source
+counts as cover,healthcare/gearwell/roster,it,answer,whether {1} counts as cover,"A roster row gives cover, even a row that says the cover ended: its end day says when.",GWIC_834_FULL maintenance types 030 and 024
+is ended,healthcare/gearwell/roster,it,answer,whether {1} is ended,Yes when the roster row says the cover ended.,834 maintenance type 024
+is a hospital stay,healthcare/gearwell/stays,stay,answer,whether {1} is a hospital stay,Yes when Medicare's kind of stay is a hospital.,CCLF claim type 60
+is a nursing home stay,healthcare/gearwell/stays,stay,answer,whether {1} is a nursing home stay,Yes when Medicare's kind of stay is a nursing home.,CCLF claim types 20 and 30
+moved to another hospital,healthcare/gearwell/stays,stay,answer,whether {1} ended with a move to another hospital,"Yes when the robot went out of one hospital and straight into another, so the two stays are one time away from home.",discharge status 02
+went on to a nursing home,healthcare/gearwell/stays,stay,answer,whether {1} ended with a nursing home,Yes when the robot went out of the hospital to a nursing home.,"discharge status 03, 61, 64"
+hospital stays,healthcare/gearwell/stays,stays,kept,the hospital stays of {1},Keep only the hospital stays.,CCLF claim type 60
+last covered day,healthcare/gearwell/roster,it,answer,the last covered day of {1},"The roster can write a death day but leave the end open, so cover ends at the earlier of the end and the death day.",GWIC_834_FULL death_date; seen in the Gearwell walkthrough (2026-12-17)

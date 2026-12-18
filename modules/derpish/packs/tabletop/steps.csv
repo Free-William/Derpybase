@@ -1,0 +1,15 @@
+program,scope,step,name,word,args
+is a six,games/tabletop/rules,1,answer,is,die|@best face
+is middling,games/tabletop/rules,1,answer,is one of,die|@middling faces
+action roll,games/tabletop/rules,1,sixes,keep,dice|is a six
+action roll,games/tabletop/rules,2,six count,count,sixes
+action roll,games/tabletop/rules,3,critical,at least,six count|@sixes for critical
+action roll,games/tabletop/rules,4,full,at least,six count|1
+action roll,games/tabletop/rules,5,middles,keep,dice|is middling
+action roll,games/tabletop/rules,6,middle count,count,middles
+action roll,games/tabletop/rules,7,partial,at least,middle count|1
+action roll,games/tabletop/rules,8,not full,either,partial|"partial success"|"bad outcome"
+action roll,games/tabletop/rules,9,not critical,either,full|"full success"|not full
+action roll,games/tabletop/rules,10,answer,either,critical|"critical"|not critical
+is scored,games/tabletop/in character,1,kind,field,"plan|""kind"""
+is scored,games/tabletop/in character,2,answer,is one of,kind|@scored kinds

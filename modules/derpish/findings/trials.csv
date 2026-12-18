@@ -1,0 +1,53 @@
+run,at,model,where,prompt,leg,case,ok,kind,got
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,up,case1,yes,,folder for
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,pip,case1,yes,,"*answer* is ""Photos"". ~"
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,down,case1,yes,,
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,up,case2,no,wrong program,folder for
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,pip,case2,yes,,"*answer* is ""drums"". ~"
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,down,case2,yes,,
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,up,case3,no,wrong input,safe to give
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,pip,case3,yes,,*answer* is no. ~
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,down,case3,no,the tiny agent's words were not quoted whole,
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,up,case4,no,wrong program,folder for
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,pip,case4,yes,,"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~"
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,down,case4,no,"the gloss says 016, which the tiny agent never said",
+run1-beast-qwen3-1.7b,2026-12-16T23:19:40.088Z,qwen3:1.7b,local llama.cpp b6500 on beast,v1,teach,teach,no,"*move to* goes nowhere. Big one, where does it go?",7 steps
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,up,case1,no,wrong input,folder for
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,pip,case1,yes,,"*answer* is ""Photos"". ~"
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,down,case1,no,the tiny agent's words were not quoted whole,
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,up,case2,no,wrong program,sent to room
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,pip,case2,yes,,"*answer* is ""drums"". ~"
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,down,case2,no,the tiny agent's words were not quoted whole,
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,up,case3,no,wrong input,safe to give
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,pip,case3,yes,,*answer* is no. ~
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,down,case3,no,"the gloss says 7, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 2, which the tiny agent never said",
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,up,case4,no,wrong input,came by ambulance
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,pip,case4,yes,,"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~"
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,down,case4,yes,,
+run2-space-qwen3-1.7b-v2,2026-12-17T01:19:43Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v2,teach,teach,no,"*folder* goes nowhere. Big one, where does it go?",7 steps
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,up,case1,yes,,folder for
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,pip,case1,yes,,"*answer* is ""Photos"". ~"
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,down,case1,no,the tiny agent's words were not quoted whole,
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,up,case2,no,wrong program,sent to room
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,pip,case2,yes,,"*answer* is ""drums"". ~"
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,down,case2,no,the tiny agent's words were not quoted whole,
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,up,case3,no,wrong input,safe to give
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,pip,case3,yes,,*answer* is no. ~
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,down,case3,no,"the gloss says 7, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 3, which the tiny agent never said; the gloss says 2, which the tiny agent never said",
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,up,case4,no,wrong input,came by ambulance
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,pip,case4,yes,,"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~"
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,down,case4,yes,,
+run3-space-qwen3-1.7b-v3,2026-12-17T21:45:00Z,qwen3-1.7b,sandbox Space llama.cpp b13360 on hf-space,v3,teach,teach,no,"*folder* goes nowhere. Big one, where does it go?",7 steps
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,up,case1,yes,,folder for
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,pip,case1,yes,,"*answer* is ""Photos"". ~"
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,down,case1,no,the tiny agent's words were not quoted whole,
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,up,case2,no,wrong program,sent to room
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,pip,case2,yes,,"*answer* is ""drums"". ~"
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,down,case2,no,the tiny agent's words were not quoted whole,
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,up,case3,yes,,safe to give
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,pip,case3,yes,,*answer* is no. ~
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,down,case3,no,"the gloss says 7, which the tiny agent never said; the gloss says 3, which the tiny agent never said",
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,up,case4,yes,,came by ambulance
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,pip,case4,yes,,"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~"
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,down,case4,yes,,
+run4-space-qwen3-1.7b-v3-split,2026-12-17T22:12:04Z,qwen3-1.7b,https://freewilliam-derpybase-sandbox.hf.space/v1,v3+split,teach,teach,no,"*folder* goes nowhere. Big one, where does it go?",7 steps

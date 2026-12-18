@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+# Team DERPY (Claude, thread "Design Derpish, the plain-English language"), 2026-12-16.
+"""Derpish to Python and SQL (EXPERIMENT).
+
+Will (2026-12-16): make it a mission for Derpish to translate directly into Python and SQL, and later other
+languages. At that level the result needn't be as readable, but it keeps the Derpish phrasing wherever it can.
+
+The translation is rows too: rows/targets.csv holds one template per core word per language, with numbered slots
+{1}, {2}... (the same shape as the code-as-layer thread's shapes.csv, so a code shape a Derpish program can fill
+gets a Derpish word). Nothing here knows what a word means; it fills templates from a program's step rows.
+
+Python keeps Derpish's meaning exactly: every step becomes a small function worked out the first time it is
+needed (so an 'either' works out only the branch it takes), a program handed to another is written inside it (so
+it sees its caller's names, as in Derpish), and each step carries its Derpish sentence as a comment.
+
+SQL covers programs that read one row and give one value from it, using only words that have an SQL template;
+anything else says why it has no SQL yet.
+
+  python compile.py python PROGRAM --scope S          the program as a Python module
+  python compile.py sql PROGRAM --scope S --table T   the program as one SELECT over a table
+"""
+
+import argparse
+import csv
+import datetime as dt
+import inspect
+import keyword
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import derpish as dl  # noqa: E402
+
+
+class NoSQL(Exception):
+    """Why a program has no SQL yet."""
+
+
+def templates(T, lang):
+    with open(os.path.join(T.rows, "targets.csv"), newline="", encoding="utf-8") as f:
+        return {r["word"]: r["template"] for r in csv.DictReader(f) if r["lang"] == lang}
+
+
+def fill(template, parts):
+    return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], template)
+
+
+def ident(name):
+    s = re.sub(r"[^0-9a-zA-Z]+", "_", name.strip()).strip("_").lower() or "x"
+    if s[0].isdigit():
+        s = "n_" + s
+    return s + "_" if keyword.iskeyword(s) else s
+
+
+def literal(row, key="", scope=""):
+    if row is None:
+        raise ValueError("%r is set lower down than %s; write it at a scope that sets it" % (key, scope or "everywhere"))
+    v = dl.ctx_value(row)
+    if isinstance(v, dt.date):
+        return "dt.date(%d, %d, %d)" % (v.year, v.month, v.day)
+    return repr(v)
+
+
+# ---------------------------------------------------------------------------------------------------- Python
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held]
+
+
+def _groups_by(xs, key):
+    out = {}
+    for x in xs:
+        out.setdefault(key(x), []).append(x)
+    return {k: out[k] for k in sorted(out)}
+
+
+def to_python(T, program, scope):
+    """A Python module that works out `program` at `scope` exactly as Derpish does."""
+    tpl = templates(T, "python")
+    out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
+           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
+           "D = dt.date", "", ""]
+    for h in HELPERS:
+        out += [inspect.getsource(h).rstrip(), "", ""]
+    out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
+    out += _py_def(T, tpl, program, scope, 0, [])
+    out += ["", "", "answer = %s" % ident(program), ""]
+    return "\n".join(out)
+
+
+def _py_def(T, tpl, name, scope, depth, frames):
+    p = T.program(name, scope)
+    key = (p["program"], p["scope"])
+    takes = p["takes"].split("|")
+    steps = T.steps.get(key, [])
+    pad = "    " * depth
+    frame = {"takes": set(takes), "steps": {s["name"] for s in steps}}
+    frames = frames + [frame]
+    lines = ["%sdef %s(%s):" % (pad, ident(name), ", ".join(ident(t) for t in takes)),
+             '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
+    # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
+    inner = []
+    for s in steps:
+        slots, _ = T.slots(s["word"], scope)
+        args = s["args"].split("|") if s["args"] else []
+        if T.word(s["word"], scope)[0] == "program":
+            inner.append(s["word"])
+        inner += [a for a, sl in zip(args, slots) if sl == "program" and T.program(a, scope)]
+    for n in dict.fromkeys(inner):
+        if any(n == f.get("name") for f in frames):
+            raise ValueError("%s calls itself; Derpish programs don't" % n)
+        lines += _py_def(T, tpl, n, scope, depth + 1, frames[:-1] + [dict(frame, name=name)])
+    sentences = dl.render_steps(T, name, scope)
+    for s, said in zip(steps, sentences):
+        expr = _py_expr(T, tpl, s, scope, frames)
+        lines += ["%s    # %s" % (pad, said.split(". ", 1)[1]),
+                  "%s    @functools.cache" % pad,
+                  "%s    def _%s():" % (pad, ident(s["name"])),
+                  "%s        return %s" % (pad, expr)]
+    gives = p["gives"].split("|")
+    ref = lambda g: _py_ref(g, frames)
+    if len(gives) == 1:
+        lines.append("%s    return %s" % (pad, ref(gives[0])))
+    else:
+        lines.append("%s    return {%s}" % (pad, ", ".join("%r: %s" % (g, ref(g)) for g in gives)))
+    return lines
+
+
+class NeedsCaller(KeyError):
+    """A program that reads a name only its caller has (Derpish sub-programs see their caller's names)."""
+
+
+def _py_ref(name, frames):
+    for f in reversed(frames):
+        if name in f["takes"]:
+            return ident(name)
+        if name in f["steps"]:
+            return "_%s()" % ident(name)
+    raise NeedsCaller(name)
+
+
+def _py_expr(T, tpl, s, scope, frames):
+    slots, _ = T.slots(s["word"], scope)
+    args = s["args"].split("|") if s["args"] else []
+    parts = []
+    for a, sl in zip(args, slots):
+        k = dl.arg_kind(a)
+        if k == "ctx":
+            row = T.ctx(a[1:], scope)
+            parts.append("(%s)" % literal(row, a[1:], scope))
+        elif k == "text":
+            parts.append(repr(a[1:-1]))
+        elif k == "number":
+            parts.append(a)
+        elif sl == "program":
+            if T.program(a, scope):
+                parts.append(ident(a))
+            else:   # a core word handed on by name, such as 'month of' to group
+                parts.append("(lambda x: %s)" % fill(tpl[a], ["x"]))
+        else:
+            parts.append(_py_ref(a, frames))
+    if T.word(s["word"], scope)[0] == "program":
+        return "%s(%s)" % (ident(s["word"]), ", ".join(parts))
+    return fill(tpl[s["word"]], parts)
+
+
+def load_python(T, program, scope):
+    """Compile and load the generated module; returns its function for `program`."""
+    ns = {}
+    exec(compile(to_python(T, program, scope), "<derpish %s>" % program, "exec"), ns)
+    return ns["answer"]
+
+
+# ---------------------------------------------------------------------------------------------------- SQL
+def to_sql(T, program, scope, table):
+    """One SELECT that works out `program` for every row of `table`, or NoSQL saying why not."""
+    p = T.program(program, scope)
+    takes = p["takes"].split("|")
+    if len(takes) != 1 or "|" in p["gives"]:
+        raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
+    expr = _sql_value(T, templates(T, "sql"), program, scope, p["gives"], takes[0])
+    return "SELECT %s AS answer FROM %s" % (expr, _q(table))
+
+
+def _ctx(T, key, scope):
+    row = T.ctx(key, scope)
+    if row is None:
+        raise NoSQL("%r is set lower down than %s" % (key, scope or "everywhere"))
+    return row
+
+
+def _q(name):
+    return '"%s"' % name.replace('"', '""')
+
+
+def _sql_lit(v):
+    if isinstance(v, list):
+        return "(%s)" % ", ".join(_sql_lit(x) for x in v)
+    if isinstance(v, (int, float)):
+        return str(v)
+    return "'%s'" % str(v).replace("'", "''")
+
+
+def _sql_value(T, tpl, program, scope, name, row):
+    p = T.program(program, scope)
+    steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
+    if name == p["takes"].split("|")[0]:   # a program that takes one value reads it from the column of that name
+        return _q(name)
+    s = steps.get(name)
+    if s is None:
+        raise NoSQL("%s needs %r from the program that calls it" % (program, name))
+    slots, _ = T.slots(s["word"], scope)
+    args = s["args"].split("|") if s["args"] else []
+    if T.word(s["word"], scope)[0] == "program":
+        q = T.program(s["word"], scope)
+        if args != [row] and not (len(args) == 1 and args[0] == p["takes"]):
+            raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
+        return _sql_value(T, tpl, s["word"], scope, q["gives"], q["takes"])
+    if s["word"] not in tpl:
+        raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], name, program))
+    if tpl[s["word"]] == "@column":
+        if args[0] != row or dl.arg_kind(args[1]) not in ("text", "ctx"):
+            raise NoSQL("%s takes a field of something other than its row" % program)
+        col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
+        return _q(col)
+    parts = []
+    for a, sl in zip(args, slots):
+        k = dl.arg_kind(a)
+        if sl == "program":
+            raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, s["word"]))
+        if k == "ctx":
+            parts.append(_sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))))
+        elif k == "text":
+            parts.append(_sql_lit(a[1:-1]))
+        elif k == "number":
+            parts.append(a)
+        else:
+            parts.append(_sql_value(T, tpl, program, scope, a, row))
+    return fill(tpl[s["word"]], parts)
+
+
+def coverage(T):
+    """[(program, scope, python, sql, why)], one line per program row: the place it is written down, or the first
+    scope below it where it runs, that compiles best (Python and SQL, then Python alone). A program whose context
+    is set lower down (say *start field* per plan) is compiled where it is used, as the interpreter does."""
+    out = []
+    for (n, d) in sorted(T.programs):
+        tries = []
+        for s in [d] + sorted(x for x in T.scopes if x != d and (d == "" or d in T.chain(x))):   # every scope that sees it
+            if T.program(n, s) is not T.programs[(n, d)]:
+                continue
+            try:
+                to_python(T, n, s)
+                py = "yes"
+            except NeedsCaller as e:
+                users = sorted({k[0] for k, rows in T.steps.items() for r in rows if n in r["args"].split("|")})
+                py = "inside a caller: reads %s from %s" % (e.args[0], " / ".join(users) or "?")
+            except Exception as e:   # noqa: BLE001 (reported, not hidden)
+                py = "no: %s" % e
+            try:
+                to_sql(T, n, s, "rows")
+                sql, why = "yes", ""
+            except NoSQL as e:
+                sql, why = "not yet", str(e)
+            tries.append(((py == "yes" or py.startswith("inside")) * 2 + (sql == "yes"), (n, s, py, sql, why)))
+        out.append(max(tries, key=lambda t: t[0])[1] if tries else (n, d, "no: never runs", "not yet", ""))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("lang", choices=["python", "sql", "coverage"])
+    ap.add_argument("program", nargs="?")
+    ap.add_argument("--scope", default="")
+    ap.add_argument("--table", default="rows")
+    a = ap.parse_args(argv)
+    T = dl.Language()
+    if a.lang == "python":
+        print(to_python(T, a.program, a.scope))
+    elif a.lang == "sql":
+        try:
+            print(to_sql(T, a.program, a.scope, a.table))
+        except NoSQL as e:
+            print("no SQL yet: %s" % e)
+            return 1
+    else:
+        for r in coverage(T):
+            print(" | ".join(r))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

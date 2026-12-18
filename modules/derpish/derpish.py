@@ -54,7 +54,11 @@ PACKS = os.path.join(HERE, "packs")
 
 def pack_info(name):
     """A Derpish Context Download: packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
-    row files. It adds terms, settings and programs at its own scope, defined in words the agent already has."""
+    row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
+    (programs, which other steps use by name), and its settings, all at its own scope and all said in Derpish.
+    It never adds a core word: a new core word would need code, and the core stays small (Will, 2026-12-16)."""
+    if os.path.exists(os.path.join(PACKS, name, "words.csv")):
+        raise ValueError("pack %s brings core words; a pack's verbs are programs made of Derpish words" % name)
     return {r["key"]: r["value"] for r in _csv("pack.csv", os.path.join(PACKS, name))}
 
 
@@ -135,6 +139,8 @@ def ctx_value(row):
         return int(v)
     if k == "list":
         return v.split("|")
+    if k == "numbers":   # a list of whole numbers, such as the faces of a die
+        return [int(x) for x in v.split("|")]
     return v
 
 
@@ -193,17 +199,43 @@ def share_out(amount, groups):
     return {k: sign * v for k, v in got.items()}
 
 
+def divided_by(a, b):
+    """A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held."""
+    if isinstance(a, Held) or isinstance(b, Held):
+        return a if isinstance(a, Held) else b
+    return Held("divided by zero") if b == 0 else a / b
+
+
 class Held:
     """An answer that could not be worked out, kept with its note (spec: held, not guessed)."""
 
-    def __init__(self, note):
-        self.note = note
+    def __init__(self, note, kind=None):
+        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said
 
     def __eq__(self, other):
-        return isinstance(other, Held) and other.note == self.note
+        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind
 
     def __repr__(self):
-        return "held: %s" % self.note
+        return "held%s: %s" % (" (%s)" % self.kind if self.kind else "", self.note)
+
+
+def unsure_kinds():
+    return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
+
+
+def unsure_as(kind, note):
+    """Uncertainty said out loud, as a core idea (Will, 2026-12-17: agents need the full ability to turn uncertainty
+    into concepts they can pass on). The kind is one of rows/unsure.csv, so every agent means the same thing by it."""
+    if kind not in unsure_kinds():
+        raise ValueError("%r is not a kind of unsure (rows/unsure.csv: %s)" % (kind, ", ".join(unsure_kinds())))
+    return Held(note, kind)
+
+
+def your_way(intent, x):
+    """A step said as what is wanted, not how (Will, 2026-12-17: workflow rows clarify the person's intent, they are
+    not commands; nobody tells a picture model how pictures work). The rows stop here and hand over, held with the
+    intent, until an agent's own skill fills it in and says what it did."""
+    return Held("your way: %s" % intent, "cannot judge")
 
 
 def _field(x, name):
@@ -244,6 +276,14 @@ OPS = {
     "group": lambda r, xs, p: _groups(xs, lambda x: r.one(p, x)),
     "count_each": lambda r, g: {k: len(v) for k, v in g.items()},
     "keys_of": lambda r, g: sorted(g),
+    # core building blocks (Will, 2026-12-17: core is feature complete; High only makes it shorter)
+    "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
+    "values_of": lambda r, g: [g[k] for k in sorted(g)],
+    "add_up": lambda r, xs: sum(xs),
+    # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
+    "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
+    "unsure_as": lambda r, kind, note: unsure_as(kind, note),
+    "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
     "is_same": lambda r, a, b: a == b,
@@ -257,7 +297,12 @@ OPS = {
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},
     "total_of": lambda r, g: g if isinstance(g, Held) else sum(g.values()),
+    "divided_by": lambda r, a, b: divided_by(a, b),
+    "add_up_each": lambda r, g, p: {k: sum(r.one(p, x) for x in v) for k, v in g.items()},
+    "divide_each": lambda r, a, b: {k: divided_by(v, b[k]) if k in b else Held("no %s to divide by" % k)
+                                    for k, v in a.items()},
     "ending_of": lambda r, t: t.rsplit(".", 1)[1].lower() if "." in t else "",
+    "rows_of_file": lambda r, d, n: list(csv.DictReader(open(os.path.join(d, n), newline="", encoding="utf-8"))),
     "is_before": lambda r, a, b: a < b,
     "share_out": lambda r, a, g: share_out(a, g),
     "first_group": lambda r, g, a: {min(g): a} if g else {},
@@ -363,6 +408,13 @@ class Run:
         return self.call(prog, [x], self.cur)
 
 
+def branch_rows(tried, decision, by, evidence):
+    """A 'try each' answer as decision-fork option rows (modules/forks): each option tried, with how it went. Nothing
+    is chosen here: choosing is a later step, by a rule or a person, and the options not chosen stay saved."""
+    return [{"decision": decision, "option": o, "depth": "tried", "evidence": evidence, "by": by,
+             "label": "how it went: %s" % (v["how it went"],)} for o, v in sorted(tried.items())]
+
+
 def run(T, program, scope, inputs, trace=None):
     p = T.program(program, scope)
     return Run(T, scope, trace).call(program, [inputs[t] for t in p["takes"].split("|")])
@@ -416,15 +468,18 @@ def fill(says, parts):
     return re.sub(r"\{(\d)\}", lambda m: parts[int(m.group(1)) - 1], says)
 
 
-TIER_ASKS = {"tiny": {"mid", "fancy"}, "mid": {"fancy"}}   # which tiers of word an agent asks a bigger one about
+# Two tiers (Will, 2026-12-16): Derpish for every agent, High Derpish for the words that make things act on each
+# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a context pack.
+TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
 
 
 def tiers(T):
-    """{word: tier} from rows/tiers.csv; a core word not listed is 'tiny' (every agent may say it)."""
+    """{word: tier} from rows/tiers.csv: the High Derpish words. A core word not listed is plain Derpish, which
+    every agent may say."""
     return {r["word"]: r["tier"] for r in _csv("tiers.csv", T.rows)}
 
 
-def render_steps(T, program, scope, voice=None, knows=None, tier=None):
+def render_steps(T, program, scope, voice=None, knows=None, tier=None, learned=()):
     """`knows`: the scopes a tiny agent was taught. A step that uses a program set at a scope outside them is said
     with the voice's @ask line instead: it doesn't get that word yet and asks a bigger agent."""
     p = T.program(program, scope)
@@ -437,7 +492,7 @@ def render_steps(T, program, scope, voice=None, knows=None, tier=None):
             strange = [w for w in used_words if knows is not None and T.program(w, scope) and T.program(w, scope)["scope"] not in knows]
             if tier in TIER_ASKS:
                 big = tiers(T)
-                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier]]
+                strange += [w for w in used_words if not T.program(w, scope) and big.get(w) in TIER_ASKS[tier] and w not in learned]
             if strange:
                 body = mark(T, voice, "@ask").replace("{w}", strange[0])
                 lines.append(mark(T, voice, "@line").replace("{n}", str(i)).replace("{name}", s["name"]).replace(
@@ -481,7 +536,7 @@ def ladder(T):
         u = used(T, n, s)
         steps = sum(len(T.steps.get(k, [])) for k in u["programs"])
         words = {r["word"] for k in u["programs"] for r in T.steps.get(k, [])}
-        bigw = sorted(w for w in words if big.get(w) == "fancy")
+        bigw = sorted(w for w in words if big.get(w) == "high")
         out.append({"program": n, "scope": s, "steps": steps, "inside": len(u["programs"]) - 1, "settings": len(u["ctx"]),
                     "big": bigw, "owners": sorted(e for e in ex if s in know[e]),
                     "score": steps + 3 * (len(u["programs"]) - 1) + len(u["ctx"]) + 4 * len(bigw)})
@@ -497,6 +552,224 @@ def handshake(a, b):
     both = sorted(p for p in a if b.get(p) == a[p])
     avoid = sorted(set(a) ^ set(b) | {p for p in a if p in b and a[p] != b[p]})
     return {"use": both, "avoid": avoid}
+
+
+def pack_index():
+    """{word: [(pack, version, scope, what)]} over every pack on the shelf, loaded or not: the terms, programs (verbs
+    and processes) and settings each one brings. A model that meets a word it doesn't know looks here first."""
+    out = {}
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if not os.path.isdir(d) or name.startswith("_"):
+            continue
+        info = pack_info(name)
+        for r in _csv("terms.csv", d):
+            out.setdefault(r["term"], []).append((name, info["version"], r["scope"], "term"))
+        for r in _csv("programs.csv", d):
+            out.setdefault(r["program"], []).append((name, info["version"], r["scope"], "verb"))
+        for r in _csv("context.csv", d):
+            out.setdefault(r["key"], []).append((name, info["version"], r["scope"], "setting"))
+        for r in _csv("scopes.csv", d):
+            out.setdefault(r["scope"], []).append((name, info["version"], r["scope"], "area"))
+    return out
+
+
+def knows_word(T, word):
+    """Whether this Language already has `word`: a core word, a lexicon word, or a term, program or setting anywhere."""
+    return (word in T.words or word.lower() in T.lexicon or any(t == word for (_s, t) in T.terms)
+            or any(n == word for (n, _s) in T.programs) or any(k == word for (_s, k) in T.context))
+
+
+def find_packs(T, words, senses=False):
+    """{word: [pack, ...]} for each word (or area) this Language doesn't know but some pack on the shelf does (Will,
+    2026-12-16: models look for context packs on their own when they meet an unfamiliar word or a confusing
+    scenario). With `senses`, also a word it does know that a pack gives its own meaning, as a field does."""
+    idx = pack_index()
+    out = {}
+    for w in words:
+        if w in idx and (not knows_word(T, w) and w not in T.scopes or
+                         senses and any(k == "term" for _p, _v, _s, k in idx[w])):
+            out[w] = sorted({p for p, _v, _s, _k in idx[w] if p not in T.packs})
+    return {w: ps for w, ps in out.items() if ps}
+
+
+def words_in(text):
+    """The pack-shelf words that appear whole in `text`, longest first, so a model can look up what it read."""
+    idx = pack_index()
+    low = text.lower()
+    return sorted((w for w in idx if re.search(r"(?<![\w])%s(?![\w])" % re.escape(w.lower()), low)), key=lambda w: (-len(w), w))
+
+
+def with_packs_for(T, words):
+    """The automatic step: find the packs that know `words`, load them, and keep only packs that pass every check.
+    Returns (the Language with them, the packs added). A pack that fails a check is not loaded."""
+    want = sorted({p for ps in find_packs(T, words).values() for p in ps})
+    added = []
+    for p in want:
+        L = Language(T.rows, packs=list(T.packs) + added + [p])
+        if all(g for _c, g, _d in check(L)):
+            added.append(p)
+    return (Language(T.rows, packs=list(T.packs) + added) if added else T), added
+
+
+def pack_of_scope(scope):
+    """(pack, version) whose area holds `scope`, from the shelf; None for the shared core."""
+    best = None
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if os.path.isdir(d) and not name.startswith("_"):
+            info = pack_info(name)
+            if scope == info["scope"] or scope.startswith(info["scope"] + "/"):
+                if best is None or len(info["scope"]) > len(best[2]):
+                    best = (name, info["version"], info["scope"])
+    return best[:2] if best else None
+
+
+def advise(T, program, scope, holds):
+    """A bigger agent looks at a task and at what a smaller one holds, and says what it should go and learn first
+    (Will, 2026-12-16: the big one can tell a small one to go learn something when the version it has isn't the best
+    fit). `T` is the big agent's Language, with every pack the task needs; `holds` is the small agent's
+    {"packs": {name: version}, "tier": "derpish" or "high", "words": High words it has been taught}.
+    Returns [(kind, what, detail)]: ("load", pack, version), ("update", pack, "held -> shelf"), ("learn", word, tier)."""
+    out, seen = [], set()
+    u = used(T, program, scope)
+    for (_n, s) in u["programs"]:
+        pv = pack_of_scope(s)
+        if pv and pv[0] not in seen:
+            seen.add(pv[0])
+            held = holds.get("packs", {}).get(pv[0])
+            if held is None:
+                out.append(("load", pv[0], pv[1]))
+            elif held != pv[1]:
+                out.append(("update", pv[0], "%s -> %s" % (held, pv[1])))
+    if holds.get("tier", "derpish") in TIER_ASKS:
+        hi = tiers(T)
+        words = sorted({r["word"] for k in u["programs"] for r in T.steps.get(k, []) if hi.get(r["word"]) in TIER_ASKS[holds.get("tier", "derpish")]})
+        out += [("learn", w, hi[w]) for w in words if w not in holds.get("words", ())]
+    return out
+
+
+def pack_ux(name):
+    """The screen pieces a pack brings with it (packs/<name>/ux.csv: collection, piece, where, why): loading the
+    electronic music pack also brings the piano keyboard, the step grid and the mixer (Will, 2026-12-16)."""
+    return _csv("ux.csv", os.path.join(PACKS, name))
+
+
+def pull_in(T, text):
+    """Will (2026-12-16): a pack isn't loaded up front. It comes in when an agent realizes what it was asked touches
+    something outside basic Derpish, and then the whole kit comes with it: the pack's words, verbs and settings, and
+    the screen pieces it names (ux.csv), such as the piano keyboard for music. Returns (Language, packs, ux rows)."""
+    L, added = with_packs_for(T, words_in(text))
+    return L, added, [dict(u, pack=p) for p in added for u in pack_ux(p)]
+
+
+GAPS = os.path.join(ROWS, "gaps.csv")
+
+
+def note_gap(who, kind, what, area, means, at, path=GAPS):
+    """A person names a gap (Will, 2026-12-16: Personal Derpy grows both the language and the toolkit when its person
+    finds one). kind is 'word' (a word or a sense they use) or 'tool' (a screen piece they miss). Append-only."""
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(["at", "who", "kind", "what", "area", "means", "status"])
+        w.writerow([at, who, kind, what, area, means, "proposed"])
+
+
+def grow_personal(pack_dir, gaps_path=GAPS, approved=()):
+    """Write the person's approved gaps into their own pack (a folder like any pack, at personal/<who>): words go to
+    terms.csv, tools to ux.csv. Nothing goes in until the person approves it, and the pack must then pass every check
+    before it is loaded. Returns the rows written."""
+    rows = [r for r in _csv(os.path.basename(gaps_path), os.path.dirname(gaps_path)) if (r["kind"], r["what"]) in set(approved)]
+    wrote = []
+    for name, cols, kind, make in (("terms.csv", ["scope", "term", "means", "source"], "word",
+                                     lambda r: [r["area"], r["what"], r["means"], "named by %s %s" % (r["who"], r["at"])]),
+                                    ("ux.csv", ["collection", "piece", "where", "why"], "tool",
+                                     lambda r: [r["what"], r["what"], "asked for", r["means"]])):
+        mine = [make(r) for r in rows if r["kind"] == kind]
+        if not mine:
+            continue
+        path = os.path.join(pack_dir, name)
+        new = not os.path.exists(path)
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            if new:
+                w.writerow(cols)
+            w.writerows(mine)
+        wrote += mine
+    if rows:   # the person's own words join the pack's lexicon, so the checks can read what they said
+        core = {r["word"].lower() for r in _csv("lexicon.csv", ROWS)}
+        have = {r["word"].lower() for r in _csv("lexicon.csv", pack_dir)}
+        said = sorted({w for r in rows for w in re.findall(r"[a-z][a-z'-]*", " ".join((r["area"], r["what"], r["means"])).lower())} - core - have)
+        if said:
+            path = os.path.join(pack_dir, "lexicon.csv")
+            new = not os.path.exists(path)
+            with open(path, "a", newline="", encoding="utf-8") as f:
+                w = csv.writer(f, lineterminator="\n")
+                if new:
+                    w.writerow(["word", "why"])
+                w.writerows([[x, "said by the person"] for x in said])
+    return wrote
+
+
+def say_advice(T, advice, program, voice="little", voice_rows=None):
+    """The big agent tells the small one, in the small one's voice, what to go and learn."""
+    get = (lambda m: next(r["says"] for r in voice_rows if r["voice"] == voice and r["word"] == m)) if voice_rows else (lambda m: mark(T, voice, m))
+    if not advice:
+        return [get("@ready").replace("{task}", program)]
+    lines = []
+    for kind, what, detail in advice:
+        m = {"load": "@go load", "update": "@go update", "learn": "@go learn"}[kind]
+        shown = pack_info(what).get("name", what) if kind in ("load", "update") and os.path.isdir(os.path.join(PACKS, what)) else what
+        lines.append(get(m).replace("{p}", shown).replace("{w}", what).replace("{v}", detail.split(" -> ")[-1]).replace("{task}", program))
+    return lines
+
+
+def take_advice(holds, advice):
+    """The small agent does what it was told: the packs and words it holds afterwards."""
+    h = {"packs": dict(holds.get("packs", {})), "tier": holds.get("tier", "derpish"), "words": set(holds.get("words", ()))}
+    for kind, what, detail in advice:
+        if kind in ("load", "update"):
+            h["packs"][what] = detail.split(" -> ")[-1]
+        elif kind == "learn":
+            h["words"].add(what)
+    return h
+
+
+SHAPE_MIN_STEPS = 2   # one step is a use of a word, not a concept
+
+
+def shapes(T, packs=None):
+    """{shape: [(pack or 'core', program, scope)]}: each program's steps as a pattern of core words, with any
+    program it calls by name written as 'a verb'. The same pattern in two or more places is a shared concept."""
+    names = sorted(d for d in os.listdir(PACKS) if os.path.isdir(os.path.join(PACKS, d)) and not d.startswith("_")) if packs is None else packs
+    L = Language(T.rows, packs=names)
+    owner = {}
+    for p in names:
+        for r in _csv("programs.csv", os.path.join(PACKS, p)):
+            owner[(r["program"], r["scope"])] = p
+    out = {}
+    for k, rows in L.steps.items():
+        if len(rows) < SHAPE_MIN_STEPS:
+            continue
+        sh = tuple("a verb" if r["word"] not in L.words else r["word"] for r in rows)
+        out.setdefault(sh, []).append((owner.get(k, "core"), k[0], k[1]))
+    return out
+
+
+def propose_core(T, at_least=2):
+    """Will (2026-12-16): the two tiers may grow, in ways that stay Derpy, when a concept (above all a working one,
+    not a word's use or an exception) turns up shared across packs. [(shape, tier, places)] for each step pattern
+    found in at least `at_least` different packs, or in a pack and in the core: proposed as one new word, for High
+    Derpish if it uses a High word, otherwise for Derpish. A person or the challenge round accepts it."""
+    hi = tiers(T)
+    out = []
+    for sh, places in sorted(shapes(T).items()):
+        owners = {o for o, _p, _s in places}
+        if len(owners) >= at_least:
+            out.append((" > ".join(sh), "high" if any(w in hi for w in sh) else "derpish", places))
+    return out
 
 
 ASKED = os.path.join(ROWS, "asked.csv")
@@ -905,8 +1178,8 @@ def check(T):
                                     for line, got, want in round_trip(T, n, scope, v, sk)]
         elif kind == "tiny_kaiju":
             for a in _csv("activities.csv", T.rows):
-                if a["status"] != "covered":
-                    continue
+                if a["status"] != "covered" or (a.get("pack") and a["pack"] not in T.packs):
+                    continue   # an activity a pack covers is checked whenever that pack is loaded
                 if T.program(a["program"], a["scope"]) is None:
                     bad.append("activity %r: no program %r at %s" % (a["activity"], a["program"], a["scope"]))
                     continue
@@ -968,9 +1241,64 @@ def build(T, out=os.path.join(HERE, "views")):
         w.writerow(["rung", "program", "scope", "steps", "programs inside", "settings", "big words", "owners"])
         for r in ladder(T):
             w.writerow([r["rung"], r["program"], r["scope"], r["steps"], r["inside"], r["settings"], "|".join(r["big"]), "|".join(r["owners"])])
+    with open(os.path.join(out, "promotions.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["pattern", "proposed tier", "packs", "found in"])
+        for sh, tier, places in propose_core(T):
+            w.writerow([sh, tier, "|".join(sorted({o for o, _p, _s in places})), "|".join("%s @ %s" % (p, s) for _o, p, s in places)])
+    with open(os.path.join(out, "pack-shelf.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["word", "pack", "version", "scope", "what"])
+        for word, hits in sorted(pack_index().items()):
+            for h in sorted(hits):
+                w.writerow([word] + list(h))
+    write_learn_js(T, os.path.join(out, "derpish-learn.js"))
     if out == os.path.join(HERE, "views"):
         import slices
         slices.build(T, os.path.join(out, "slices"))
+
+
+def _slug(x):
+    return re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-")
+
+
+def write_learn_js(T, path):
+    """A small browser file, generated from the rows: window.DERPISH.understand(text) says which words of an ask are
+    basic Derpish, which are not, and which packs cover those; window.DERPISH.learn(pack) gives that pack's rows and
+    the kits (screen pieces) it brings, as kit:<name>. The Groovy studio calls these (thread: Studio suite)."""
+    known = sorted({w.lower() for w in T.lexicon} | set(T.words) | {t for (_s, t) in T.terms} | {n for (n, _s) in T.programs})
+    packs = {}
+    for name in sorted(os.listdir(PACKS)):
+        d = os.path.join(PACKS, name)
+        if not os.path.isdir(d) or name.startswith(("_", "zz")):
+            continue
+        rows = [{"table": t[:-4], "row": r} for t in ("terms.csv", "programs.csv", "steps.csv", "context.csv", "scopes.csv")
+                for r in _csv(t, d)]
+        kits = [dict(u, id="kit:" + _slug(u["collection"])) for u in pack_ux(name)]
+        packs[name] = {"info": pack_info(name), "rows": rows, "kits": kits}
+    shelf = {w: sorted({h[0] for h in hits}) for w, hits in pack_index().items()}
+    js = r"""// Generated by modules/derpish/derpish.py build from the rows. Change the rows, not this file.
+(function (root) {
+  var KNOWN = new Set(%s), SHELF = %s, PACKS = %s;
+  function has(text, w) { return new RegExp("(^|[^\\w])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w])", "i").test(text); }
+  function understand(text, holding) {
+    holding = holding || [];
+    var low = String(text).toLowerCase(), words = low.match(/[a-z][a-z'-]*/g) || [];
+    var hits = Object.keys(SHELF).filter(function (w) { return !KNOWN.has(w) && has(low, w.toLowerCase()); })
+      .sort(function (a, b) { return b.length - a.length; });
+    var packs = [];
+    hits.forEach(function (w) { SHELF[w].forEach(function (p) { if (packs.indexOf(p) < 0 && holding.indexOf(p) < 0) packs.push(p); }); });
+    return { known: words.filter(function (w) { return KNOWN.has(w); }),
+             unknown: hits.concat(words.filter(function (w) { return !KNOWN.has(w) && !hits.some(function (h) { return h.indexOf(w) >= 0; }); })),
+             packs: packs };
+  }
+  function learn(pack) { var p = PACKS[pack]; return p ? { pack: pack, info: p.info, rows: p.rows, kits: p.kits } : null; }
+  root.DERPISH = { understand: understand, learn: learn, packs: function () { return Object.keys(PACKS); } };
+  if (typeof module !== "undefined") module.exports = root.DERPISH;
+})(typeof window !== "undefined" ? window : globalThis);
+""" % (json.dumps(known), json.dumps(shelf, sort_keys=True), json.dumps(packs, sort_keys=True))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(js)
 
 
 # ---------------------------------------------------------------------------------------------------- command line

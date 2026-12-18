@@ -1,0 +1,28 @@
+seed,depth,from,parent,text,gaps
+sgd-test-1_00000,0,real,,"Hi, could you get me a restaurant booking on the 8th please?",please|restaurant
+sgd-test-1_00000,later,real,,Could you get me a reservation at P.f. Chang's in Corte Madera at afternoon 12?,afternoon|reservation
+sgd-test-1_00000,later,real,,"Sure, that is great.",great
+sgd-test-1_00000,later,real,,Could you try booking a table at Benissimo instead?,instead
+sgd-test-1_00000,later,real,,"Sure, may I know if they have vegetarian options and how expensive is their food?",expensive|options|vegetarian
+sgd-test-1_00000,later,real,,"I see, thanks alot!",alot|thanks
+sgd-test-1_00000,later,real,,"No, that is all. Thank you!",
+sgd-test-1_00000,1,predicted,"Hi, could you get me a restaurant booking on the 8th please?",I'd like to book a table for 6 people.,i'd
+sgd-test-1_00000,1,predicted,"Hi, could you get me a restaurant booking on the 8th please?",Can you check if there's a reservation available for 8th?,available|reservation
+sgd-test-1_00000,2,predicted,I'd like to book a table for 6 people.,I'd like to book a table for 6 people.,i'd
+sgd-test-1_00000,2,predicted,I'd like to book a table for 6 people.,I'd like to know the availability for the 8th.,availability|i'd
+sgd-test-1_00000,2,predicted,Can you check if there's a reservation available for 8th?,I'd like to book a table for 8pm. Can you check availability for 8pm?,availability|i'd
+sgd-test-1_00034,0,real,,Would you help me to find a hotel?,hotel
+sgd-test-1_00034,later,real,,"I am searching for hotels in London, UK.",hotels|searching
+sgd-test-1_00034,later,real,,This is great.,great
+sgd-test-1_00034,later,real,,"No, thanks for your great help.",great|thanks
+sgd-test-1_00034,1,predicted,Would you help me to find a hotel?,I need more information about the location or type of hotel I should look for.,hotel|information|location|type
+sgd-test-1_00034,2,predicted,I need more information about the location or type of hotel I should look for.,I need to know the budget I'm willing to spend. What is the price range for hotels in this area?,area|budget|hotels
+sgd-test-1_00118,0,real,,I am in a nice mood and I like to listen some nice songs. Can you search for me the best one?,best|listen|mood|nice|search
+sgd-test-1_00118,later,real,,Let me know the type of this song and also check whether it is from '16?,type
+sgd-test-1_00118,later,real,,That's great and I like the same.,great
+sgd-test-1_00118,later,real,,"Yes, do it for me.",
+sgd-test-1_00118,later,real,,That is confirmed to proceed.,confirmed|proceed
+sgd-test-1_00118,later,real,,Thanks & that's all.,thanks
+sgd-test-1_00118,1,predicted,I am in a nice mood and I like to listen some nice songs. Can you search for me the best one?,I want to hear some classic rock songs from the 70s.,classic|rock
+sgd-test-1_00118,2,predicted,I want to hear some classic rock songs from the 70s.,I want to hear some classic rock songs from the 70s.,classic|rock
+sgd-test-1_00118,2,predicted,I want to hear some classic rock songs from the 70s.,I want to hear some classic rock songs from the 70s.,classic|rock

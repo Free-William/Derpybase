@@ -1,0 +1,6 @@
+segment,medicaid_pmpm_2022,medicare_base_pmpm_2022,trend,about
+AGED_COMM,1450,1120,0.045,invented capitation rates; Medicare pays base x risk score; Medicaid pays by rate cell
+AGED_HCBS,3850,1120,0.045,
+DIS_COMM,1980,1120,0.045,
+BLIND,1520,1120,0.045,
+LTC_NF,6300,1120,0.045,

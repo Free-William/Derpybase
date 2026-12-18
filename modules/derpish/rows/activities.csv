@@ -1,9 +1,10 @@
-activity,scope,program,status,source
-count and explain care data,healthcare/heronwood/eligibility,member months,covered,PR 298
-say what is unsure and ask,healthcare/returns,back after ambulance,covered,unsure.py
-plan a pantry Saturday,business/food pantry,families served,covered,scenarios.csv
-solve a puzzle,games/rain jars,rain measured,covered,scenarios.csv
-build a studio by asking,music/groovy,drums as one thing,covered,Groovy talk ask 3
-sort files through the door,door,folder for,covered,modules/door
-chat at the campfire,,,not yet,no Campfire rows in the repository yet
-play a tabletop turn,,,not yet,the campaign module's turns are not Derpish programs yet
+activity,scope,program,status,source,pack
+count and explain care data,healthcare/heronwood/eligibility,member months,covered,PR 298,
+say what is unsure and ask,healthcare/returns,back after ambulance,covered,unsure.py,
+plan a pantry Saturday,business/food pantry,families served,covered,scenarios.csv,
+solve a puzzle,games/rain jars,rain measured,covered,scenarios.csv,
+build a studio by asking,music/groovy,drums as one thing,covered,Groovy talk ask 3,
+sort files through the door,door,folder for,covered,modules/door,
+chat at the campfire,,,not yet,no Campfire rows in the repository yet,
+play a tabletop turn,games/tabletop/rules,action roll,covered,"packs/tabletop (Blades in the Dark SRD, CC BY 3.0)",tabletop
+send a plan in character,games/tabletop/in character,is scored,covered,"packs/tabletop; modules/tabletop ruling R2, check C9",tabletop

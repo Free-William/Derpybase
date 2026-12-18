@@ -1,0 +1,8 @@
+scope,term,means,source
+games/tabletop,die,"One six-sided die, said as the number it shows.",Blades in the Dark SRD
+games/tabletop,dice,A list of dice rolled together.,Blades in the Dark SRD
+games/tabletop/rules,roll,"Here, a roll is the dice a player throws for one action, read by the best of them.",Blades in the Dark SRD
+games/tabletop/rules,critical,"Here, critical is the best outcome: more than one six.",Blades in the Dark SRD
+games/tabletop/in character,plan,"Here, a plan is what a character means to do this turn, sent in the character's own voice.",modules/tabletop plans.csv
+games/tabletop/in character,claim,"Here, a claim says you made a thing first. It is a filing with the Patent Office, not a demand for money.",modules/tabletop world 2
+games/tabletop/in character,clerk,The one who rules on claims at the Patent Office.,modules/tabletop world 2

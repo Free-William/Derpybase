@@ -1,0 +1,51 @@
+program,scope,pieces,steps,steps tied,pieces served,in order,about
+adds up,healthcare/east calder/claim lines,2,5,2,1,yes,Lantern's check: the money spread over the months adds back up to exactly what was paid.
+amount all in its first month,calendar,1,4,3,1,yes,All the money of a line goes to the month it starts in.
+amount all in its last month,calendar,1,4,3,1,yes,All the money of a line goes to the month it ends in.
+amount by month,tables,3,3,3,3,yes,"Keep the rows in the range, put them in piles by month, and add up the amount in each pile."
+amount by month by its days,calendar,2,8,4,2,yes,"Money paid for a line of care that runs over more than one month, shared out to each month by its days."
+amount by slice,tables,3,3,3,3,yes,"Keep the rows in the range, put them in piles by the slice, and add up the amount in each pile."
+amount of row,tables,2,2,2,1,yes,"The row's amount field read as cents, so adding up is exact."
+amount per row by month,tables,1,3,3,1,yes,The amount in each month divided by how many rows are in that month.
+amount per row by slice,tables,1,3,3,1,yes,The amount in each slice divided by how many rows are in that slice.
+back after ambulance,healthcare/returns,1,5,3,1,yes,Count each person once.
+buy boxes,business/food pantry,1,6,6,1,yes,Spend money on one load of boxes.
+came back,healthcare/returns,1,3,1,1,yes,Yes when a later visit is written down for the same person.
+came by ambulance,healthcare/returns/any leg,4,5,4,2,no,"Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance."
+came by ambulance,healthcare/returns/intake,2,2,1,1,yes,Yes only when the first desk wrote down ambulance.
+can buy boxes,business/food pantry,1,2,2,1,yes,There is enough money for one load.
+can open another hour,business/food pantry,1,2,2,1,yes,There are enough free helpers.
+can run a box drive,business/food pantry,1,2,0,0,yes,There is a free helper.
+count by month,tables,3,3,3,2,yes,"Keep the rows in the range, put them in piles by month, and count each pile."
+count by slice,tables,3,3,3,2,yes,"Keep the rows in the range, put them in piles by the slice, and count each pile."
+counts as cover,healthcare/east calder/eligibility,2,3,2,1,yes,A row gives cover unless East Calder marks it on hold.
+covered days of,calendar,2,5,4,1,yes,"Every covered day of one row, inside the window."
+day of row,tables,1,2,2,1,yes,The row's day field read as a day.
+day of row,tables/months written,3,2,2,2,yes,"This table writes a month, not a day, so the day is the first of that month."
+days and amount of,calendar,3,7,7,2,yes,Read one line of care: its money in cents and how many of its days fall in each month.
+days in each month,calendar,2,3,3,1,yes,"How many days from one day to another fall in each month, counting both ends."
+did you mean,more/mend,4,3,2,1,yes,"Mend's game: a typo or a lookalike name, mended back to the glossary name it meant."
+drums as one thing,music/groovy,2,4,4,2,no,"Every channel's main route, then a room send for each one that rings in the room."
+end both ways,healthcare/heronwood/eligibility,5,5,4,2,no,"Mend's question: the day written down, and the last day covered, side by side, so a person can say which they meant."
+every family served,business/food pantry,1,2,1,1,yes,Everyone waiting gets a box.
+families served,business/food pantry,2,4,4,2,no,"As many families as there are boxes, but no more than the hours open can serve."
+first covered day,calendar,1,2,0,0,yes,The day cover starts.
+folder for,door,3,5,2,2,no,"Pictures go to Photos, papers go to Paperwork, and anything else stays where it is."
+goes to,music/groovy,2,3,2,1,yes,A drum goes to the drums group; anything else goes straight to the master.
+in the range,tables,2,6,6,1,yes,Yes when the row's day is not before the range start and not after the range end.
+last covered day,calendar,3,4,4,2,no,"The last day of cover, counted in. An open end means the end of the window."
+last covered day,healthcare/heronwood/eligibility,2,5,3,1,yes,"Heronwood writes the first day NOT covered, so the last covered day is the day before it."
+main route,music/groovy,5,6,6,3,no,"One row: from the channel, to where it goes, kind main, all of it."
+middle is covered,calendar,3,2,2,2,yes,"The middle day of a month (day 15, set higher up) is one of the covered days."
+money spent,business/food pantry,1,2,2,1,yes,Money spent since the start of the day.
+month of row,tables,1,2,2,1,yes,The month the row's day is in.
+months covered,calendar,6,7,7,3,no,"For one person and one file: the months with any covered day, the months whose day 15 is covered, and the covered days in each month. Two rows that cover the same day count it once."
+open another hour,business/food pantry,1,6,5,1,yes,Two helpers keep the doors open one more hour.
+pour big into small,games/rain jars,2,8,5,1,yes,Pour from the big jar into the small one until the big one is empty or the small one is full.
+pour small into big,games/rain jars,2,8,5,1,yes,Pour from the small jar into the big one until the small one is empty or the big one is full.
+rain measured,games/rain jars,1,2,2,1,yes,The big jar holds exactly the rain wanted.
+room send,music/groovy,5,5,5,3,no,"One row: from the channel, to the room, kind send, a little of it."
+run a box drive,business/food pantry,2,6,3,1,yes,"One helper spends the day asking neighbours for food, and brings back boxes."
+sent to room,music/groovy,1,2,1,1,yes,Yes for the kinds that should ring in the room.
+within days,calendar,3,7,7,2,yes,"Count the days from the first day to the second, both counted; no more than the days allowed means yes."
+wrong number,more/lantern,4,3,3,2,no,"Lantern's game: keep a tally, recount from the start, and find the mismatch."

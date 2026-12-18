@@ -1,0 +1,27 @@
+service,label,code,code_system,pos,allowed,per,about
+OFFICE,Office visit,GWEM213,local stand-in,11,92,visit,CPT is licensed (AMA) so evaluation and management visits carry a local stand-in code; crosswalk row says what it means
+HOMEV,Home visit,GWEM349,local stand-in,12,138,visit,
+NFVISIT,Nursing facility visit,GWEM309,local stand-in,32,105,visit,
+SNFVISIT,Skilled nursing facility visit,GWEM308,local stand-in,31,118,visit,
+HOSPDAY,Hospital daily visit,GWEM232,local stand-in,21,96,day,
+HOSPADM,Hospital admission visit,GWEM222,local stand-in,21,182,stay,
+EDDOC,Emergency department physician,GWEM284,local stand-in,23,165,visit,
+TELE,Telehealth visit,GWEM213,local stand-in,10,88,visit,
+AWV,Annual wellness visit,G0439,HCPCS,11,135,year,real HCPCS Level II
+CCM,Chronic care management,G0506,HCPCS,11,64,month,
+DEPSCR,Depression screening,G0444,HCPCS,11,18,year,
+FLU,Flu shot given,G0008,HCPCS,11,36,year,
+HHCERT,Home health certification,G0180,HCPCS,11,54,episode,
+AMB_ALS,Ambulance advanced life support emergency,A0427,HCPCS,41,510,trip,
+AMB_BLS,Ambulance basic life support,A0428,HCPCS,41,320,trip,
+AMB_MILE,Ambulance mileage,A0425,HCPCS,41,8,mile,
+PT,Physical therapy session,GWPT110,local stand-in,31,62,session,
+O2,Home oxygen concentrator rental,E1390,HCPCS,12,165,month,
+BED,Hospital bed,E0260,HCPCS,12,120,month,
+CHAIR,Manual wheelchair,E1130,HCPCS,12,45,month,
+MATT,Pressure-reducing mattress,E0277,HCPCS,12,390,month,
+PCS,Personal care (15 minutes),T1019,HCPCS,12,6.10,unit,Medicaid LTSS
+ATTEND,Attendant care (15 minutes),S5125,HCPCS,12,5.40,unit,Medicaid waiver
+ADULTDAY,Adult day health (half day),S5101,HCPCS,99,38,unit,Medicaid waiver
+MEALS,Home-delivered meal,S5170,HCPCS,12,9.50,unit,Medicaid waiver
+NEMT,Non-emergency wheelchair van,A0130,HCPCS,99,42,trip,Medicaid transport

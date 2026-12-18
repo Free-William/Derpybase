@@ -1,0 +1,6 @@
+key,value
+name,electronic music
+version,1
+scope,music/electronic
+needs,music
+says,"A Derpish Context Download for making electronic music in Groovy: the words of the beat (kick, four on the floor, drop), how to tell a pattern keeps a steady pulse, and the screen pieces that go with it (a piano keyboard, the step grid, the mixer)."

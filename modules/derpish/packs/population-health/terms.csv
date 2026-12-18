@@ -1,0 +1,6 @@
+scope,term,means,source
+healthcare/population health,pair,"Two hospital stays of the same member, the first one and the next one after it.",answer_key/discharges.csv
+healthcare/population health,came back,"Went into a hospital again soon after going out of one.",CMS readmission measures
+healthcare/population health,prevention,"A kind of hospital stay that good care before it can keep from happening.",AHRQ Prevention Quality Indicators
+healthcare/population health,tier,"One of four bands of members, from the lower half by risk to the top 5 in 100.",score.py
+healthcare/population health,frailty,"How weak a member is, counted from what is written on its care.",Hospital Frailty Risk Score

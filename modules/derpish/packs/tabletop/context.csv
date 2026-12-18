@@ -1,0 +1,5 @@
+scope,key,kind,value,source
+games/tabletop/rules,best face,number,6,Blades in the Dark SRD: a 6 is a full success
+games/tabletop/rules,middling faces,numbers,4|5,Blades in the Dark SRD: a 4 or 5 is a partial success
+games/tabletop/rules,sixes for critical,number,2,Blades in the Dark SRD: more than one 6 is a critical
+games/tabletop/in character,scored kinds,list,plan,modules/tabletop ruling R2 and check C9: journals are never scored and a pass costs nothing

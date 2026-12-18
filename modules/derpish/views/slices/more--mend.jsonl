@@ -1,0 +1,9 @@
+{"input": "1. *spelling* is the \"spelling\" of *line*.", "output": "spelling = field(line|\"spelling\")", "own": true, "program": "did you mean", "scope": "more/mend", "split": "test", "task": "read"}
+{"input": "spelling = field(line|\"spelling\")", "output": "1. *spelling* is the \"spelling\" of *line*.", "own": true, "program": "did you mean", "scope": "more/mend", "split": "train", "task": "write"}
+{"input": "2. *glossary name* is the \"glossary name\" of *line*.", "output": "glossary name = field(line|\"glossary name\")", "own": true, "program": "did you mean", "scope": "more/mend", "split": "test", "task": "read"}
+{"input": "glossary name = field(line|\"glossary name\")", "output": "2. *glossary name* is the \"glossary name\" of *line*.", "own": true, "program": "did you mean", "scope": "more/mend", "split": "train", "task": "write"}
+{"input": "3. *answer* is whether *spelling* is *glossary name*.", "output": "answer = is(spelling|glossary name)", "own": true, "program": "did you mean", "scope": "more/mend", "split": "train", "task": "read"}
+{"input": "answer = is(spelling|glossary name)", "output": "3. *answer* is whether *spelling* is *glossary name*.", "own": true, "program": "did you mean", "scope": "more/mend", "split": "test", "task": "write"}
+{"input": "spelling = field(line|\"spelling\")", "output": "1. *spelling*: *line*, its \"spelling\".", "own": true, "program": "did you mean", "scope": "more/mend", "split": "train", "task": "say little"}
+{"input": "glossary name = field(line|\"glossary name\")", "output": "2. *glossary name*: *line*, its \"glossary name\".", "own": true, "program": "did you mean", "scope": "more/mend", "split": "train", "task": "say little"}
+{"input": "answer = is(spelling|glossary name)", "output": "3. *answer*: yes if *spelling* is *glossary name*.", "own": true, "program": "did you mean", "scope": "more/mend", "split": "test", "task": "say little"}

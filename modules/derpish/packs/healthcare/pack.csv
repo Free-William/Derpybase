@@ -1,0 +1,6 @@
+key,value
+name,healthcare
+version,1
+scope,healthcare/gearwell
+needs,healthcare
+says,"A Derpish Context Download for a health plan's own files: Gearwell Integrated Care, a made-up plan whose members are all robots. It says how the state's monthly roster and the Medicare stay files are written, so the shared health words (member months, the days and money of a line) run on them unchanged, and it adds the words for stays: a hospital stay, a nursing home stay, a move to another hospital."

@@ -1,0 +1,48 @@
+program,scope,python,sql,why not yet
+adds up,healthcare/east calder/claim lines,yes,not yet,the word 'total of' has no SQL yet (step 'total' of adds up)
+back after ambulance,healthcare/returns/any leg,yes,not yet,the word 'count' has no SQL yet (step 'answer' of back after ambulance)
+buy boxes,business/food pantry,yes,not yet,the word 'with' has no SQL yet (step 'answer' of buy boxes)
+came back,healthcare/returns,yes,yes,
+came by ambulance,healthcare/returns/any leg,yes,yes,
+came by ambulance,healthcare/returns/intake,yes,yes,
+can buy boxes,business/food pantry,yes,yes,
+can open another hour,business/food pantry,yes,yes,
+can run a box drive,business/food pantry,yes,yes,
+counts as cover,healthcare,yes,yes,
+counts as cover,healthcare/east calder/eligibility,yes,yes,
+covered days of,healthcare/bluebonnet/eligibility,yes,not yet,the word 'days from' has no SQL yet (step 'answer' of covered days of)
+day level,calendar,yes,yes,
+days in each month,calendar,yes,not yet,days in each month takes 2 things and gives answer; SQL here reads one row and gives one value
+drums as one thing,music/groovy,yes,not yet,the word 'each' has no SQL yet (step 'main routes' of drums as one thing)
+empty the big jar,games/rain jars,yes,not yet,the word 'with' has no SQL yet (step 'answer' of empty the big jar)
+empty the small jar,games/rain jars,yes,not yet,the word 'with' has no SQL yet (step 'answer' of empty the small jar)
+end both ways,healthcare/heronwood/eligibility,yes,not yet,the word 'with' has no SQL yet (step 'answer' of end both ways)
+every family served,business/food pantry,yes,yes,
+families served,business/food pantry,yes,yes,
+fill the big jar,games/rain jars,yes,not yet,the word 'with' has no SQL yet (step 'answer' of fill the big jar)
+fill the small jar,games/rain jars,yes,not yet,the word 'with' has no SQL yet (step 'answer' of fill the small jar)
+first covered day,healthcare/bluebonnet/eligibility,yes,yes,
+folder for,door,yes,yes,
+goes to,music/groovy,yes,yes,
+last covered day,healthcare/bluebonnet/eligibility,yes,yes,
+last covered day,healthcare/heronwood/eligibility,yes,yes,
+line days and money,healthcare/bluebonnet/claim lines,yes,not yet,line days and money takes 1 things and gives amount|days per month|from|to; SQL here reads one row and gives one value
+main route,music/groovy,yes,not yet,the word 'with' has no SQL yet (step 'answer' of main route)
+member months,healthcare/bluebonnet/eligibility,yes,not yet,member months takes 1 things and gives months touched|middle months|days per month; SQL here reads one row and gives one value
+middle is covered,healthcare,inside a caller: reads covered days from member months,not yet,the word 'day of month' has no SQL yet (step 'middle' of middle is covered)
+money spent,business/food pantry,yes,yes,
+month level,calendar,yes,yes,
+open another hour,business/food pantry,yes,not yet,the word 'with' has no SQL yet (step 'answer' of open another hour)
+person of,healthcare/returns,yes,yes,
+pour big into small,games/rain jars,yes,not yet,the word 'with' has no SQL yet (step 'answer' of pour big into small)
+pour small into big,games/rain jars,yes,not yet,the word 'with' has no SQL yet (step 'answer' of pour small into big)
+quarter level,calendar,yes,not yet,the word 'quarter of' has no SQL yet (step 'answer' of quarter level)
+rain measured,games/rain jars,yes,yes,
+room send,music/groovy,yes,not yet,the word 'with' has no SQL yet (step 'answer' of room send)
+run a box drive,business/food pantry,yes,not yet,the word 'with' has no SQL yet (step 'answer' of run a box drive)
+sent to room,music/groovy,yes,yes,
+stay money by month,healthcare/bluebonnet/claim lines,yes,not yet,the word 'held when' has no SQL yet (step 'answer' of stay money by month)
+stay money to first month,healthcare/bluebonnet/claim lines,yes,not yet,the word 'first group' has no SQL yet (step 'answer' of stay money to first month)
+stay money to last month,healthcare/bluebonnet/claim lines,yes,not yet,the word 'last group' has no SQL yet (step 'answer' of stay money to last month)
+week level,calendar,yes,not yet,the word 'week of' has no SQL yet (step 'answer' of week level)
+year level,calendar,yes,yes,

@@ -1,0 +1,37 @@
+run,model,seed,word,seen in tree,seen in real talk,first seen,status
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,afternoon,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,alot,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,availability,2,0,depth 2,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,available,1,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,expensive,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,great,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,i'd,4,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,instead,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,options,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,please,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,reservation,1,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,restaurant,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,thanks,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00000,vegetarian,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,area,1,0,depth 2,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,budget,1,0,depth 2,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,great,0,2,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,hotel,1,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,hotels,1,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,information,1,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,location,1,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,searching,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,thanks,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00034,type,1,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,best,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,classic,3,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,confirmed,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,great,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,listen,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,mood,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,nice,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,proceed,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,rock,3,0,depth 1,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,search,0,1,the first ask,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,thanks,0,1,later in the talk,proposed
+run1-space-qwen3-1.7b,qwen3-1.7b,sgd-test-1_00118,type,0,1,later in the talk,proposed

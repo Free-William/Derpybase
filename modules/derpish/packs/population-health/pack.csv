@@ -1,0 +1,6 @@
+key,value
+name,population health
+version,1
+scope,healthcare/population health
+needs,healthcare
+says,"A Derpish Context Download for population health: the questions a care team asks of a whole group of members, such as who came back to the hospital within 30 days, whose stay a clinic visit might have prevented, and who sits in the top tiers of risk or frailty. The settings point at Gearwell's analytic tables; the words work for any plan."

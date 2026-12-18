@@ -1,0 +1,6 @@
+key,value
+name,tabletop
+version,1
+scope,games/tabletop
+needs,games
+says,"A Derpish Context Download for a gaming group: what it takes to talk about the rules, and what it takes to talk in character, or both. Rules from the Blades in the Dark SRD (CC BY 3.0, see modules/tabletop/rows/systems.csv); the world is the campaign module's world 2, the Patent Office of Impossible Weather."

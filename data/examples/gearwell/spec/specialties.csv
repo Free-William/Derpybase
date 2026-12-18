@@ -1,0 +1,18 @@
+spec_code,label,count,taxonomy,role,visit_weight
+11,Internal medicine (hospitalist),40,207R00000X,hospital,0
+08,Family practice,55,207Q00000X,pcp,3
+11,Internal medicine,45,207R00000X,pcp,3
+38,Geriatric medicine,14,207QG0300X,pcp,2
+50,Nurse practitioner,70,363L00000X,pcp,3
+97,Physician assistant,25,363A00000X,pcp,1
+93,Emergency medicine,45,207P00000X,ed,0
+06,Cardiology,16,207RC0000X,specialist,0.5
+39,Nephrology,10,207RN0300X,specialist,0.5
+29,Pulmonary disease,10,207RP1001X,specialist,0.4
+26,Psychiatry,18,2084P0800X,specialist,0.6
+13,Neurology,10,2084N0400X,specialist,0.3
+17,Hospice and palliative care,8,2081H0002X,palliative,0
+65,Physical therapist,30,225100000X,therapy,0.6
+48,Podiatry,8,213E00000X,specialist,0.3
+02,General surgery (wound care),8,208600000X,specialist,0.2
+20,Orthopedic surgery,8,207X00000X,specialist,0.1

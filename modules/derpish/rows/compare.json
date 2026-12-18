@@ -1,0 +1,15 @@
+{
+  "business/food pantry": [{"helpers":0,"money":49,"boxes":61,"hours":3},{"helpers":1,"money":50,"boxes":60,"hours":4},{"helpers":2,"money":300,"boxes":12,"hours":5}],
+  "calendar": ["2024-02-29","2026-01-01"],
+  "calendar/counts as cover": [{"status":"S"},{"status":"A"}],
+  "door": ["README","cat.JPG","scan.pdf.pdf",".png","file.","a'b.txt"],
+  "games/rain jars": [{"big":3},{"big":4}],
+  "healthcare/returns": [{"person":"P1","back on":"","intake":"walk","earlier leg":"ambulance"},{"person":"P2","back on":"2026-01-02","intake":"ambulance","earlier leg":""},{"person":"P3","back on":"\t","intake":"walk","earlier leg":""}],
+  "healthcare/east calder/eligibility": [{"status":"S"},{"status":"A"}],
+  "healthcare/bluebonnet/eligibility": [{"span_start":"2024-02-29","span_end":"2024-03-01"},{"span_start":"2025-01-01","span_end":""},{"span_start":"2025-02-01","span_end":"9999-12-31"}],
+  "healthcare/heronwood/eligibility": [{"span_end_exclusive":"2024-03-01"},{"span_end_exclusive":"9999-12-31"}],
+  "more/lantern": [{"tally":1,"recount":2},{"tally":2,"recount":2}],
+  "more/mend": [{"spelling":"blue","glossary name":"blue"},{"spelling":"bleu","glossary name":"blue"}],
+  "music/groovy": [{"kind":"drum"},{"kind":"chords"},{"kind":"lead"},{"kind":"bass"}],
+  "tables": [{"day":"2025-12-31","kind":"a"},{"day":"2026-01-01","kind":"b"},{"day":"2026-12-31","kind":"a"},{"day":"2027-01-01","kind":"b"},{"day":" 2026-02-01 ","kind":"c"}]
+}

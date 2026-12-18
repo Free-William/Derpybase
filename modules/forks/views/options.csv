@@ -246,3 +246,4 @@ tongue-metal,gcc-not-vectorized,"Same C with gcc: compare-into-bits loops stay s
 tongue-metal,intrinsics-rows,"A row per (primitive, instruction family) with its intrinsic, so the vector form does not depend on the compiler",named,,,,branch:claude/derpish-metal,,2026-12-18T18:36:47Z,claude/derpish-metal
 tongue-metal,circuit,Verilog from the same lowering rows: a Derpish program as a circuit (FPGA),named,,,,branch:claude/derpish-metal,,2026-12-18T18:36:47Z,claude/derpish-metal
 tongue-metal,gpu,"WebGPU compute rung: Derpish on the GPU in a browser, no install",named,,,,branch:claude/derpish-metal,,2026-12-18T18:36:47Z,claude/derpish-metal
+tongue-metal,todays-targets,"Will 18:55Z: aim at today's languages and chips. Languages as rows (backends.csv: c, rust); Rust, WebAssembly SIMD, ARM64 NEON + SVE2 (qemu) and DuckDB SQL all agree 60,000/60,000; 6502 kept as a teaching rung only",tried,,,,branch:claude/derpish-metal,,2026-12-18T19:01:01Z,claude/derpish-metal

@@ -73,6 +73,27 @@ def m3_rows_drive_the_metal():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def m5_todays_targets(T):
+    """Rust, WebAssembly, ARM64 (NEON and SVE2, under qemu) and DuckDB: each must agree row by row. A target whose
+    tools are missing here is reported as skipped, never as passed."""
+    import modern
+    have = {"rust": shutil.which("rustc"), "wasm": shutil.which("node") and shutil.which("wasm-ld"),
+            "arm64-neon": shutil.which("qemu-aarch64") and shutil.which("aarch64-linux-gnu-gcc"),
+            "arm64-sve2": shutil.which("qemu-aarch64") and shutil.which("aarch64-linux-gnu-gcc")}
+    try:
+        import duckdb  # noqa: F401
+        import pandas  # noqa: F401
+        have["duckdb"] = True
+    except ImportError:
+        have["duckdb"] = False
+    targets = [t for t in modern.TARGETS if have.get(t)]
+    for t in modern.TARGETS:
+        if t not in targets:
+            print("skip %s: its tools are not installed here" % t)
+    for r in modern.main(1000, targets):
+        ok(r["agree"] == r["rows"], "%s on %s agrees on %d/%d rows, %d held" % (r["program"], r["target"], r["agree"], r["rows"], r["held"]))
+
+
 def m4_glossary():
     g = list(csv.DictReader(open(os.path.join(HERE, "instructions.csv"), encoding="utf-8")))
     ok(all(r["plain meaning"] and r["why"] for r in g), "every instruction row says what it does and why (%d rows)" % len(g))
@@ -93,6 +114,7 @@ if __name__ == "__main__":
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()
+    m5_todays_targets(T)
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

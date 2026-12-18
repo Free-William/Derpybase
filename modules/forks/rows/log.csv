@@ -1734,3 +1734,6 @@ at,by,item,attr,value
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,label,"WebGPU compute rung: Derpish on the GPU in a browser, no install"
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,depth,named
 2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,evidence,branch:claude/derpish-metal
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,label,"Will 18:55Z: aim at today's languages and chips. Languages as rows (backends.csv: c, rust); Rust, WebAssembly SIMD, ARM64 NEON + SVE2 (qemu) and DuckDB SQL all agree 60,000/60,000; 6502 kept as a teaching rung only"
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,depth,tried
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,evidence,branch:claude/derpish-metal

@@ -1,7 +1,7 @@
 card,situation,claim,mean,evidence,evidence_line,trials_here
 decision-forks,build,none,0.545,0.2,0.0,0
 explore-forks,build,none,0.500,0.0,0.0,0
-terrain-walk,build,none,0.630,0.7,0.5,0
+terrain-walk,build,none,0.625,0.8,0.5,0
 human-scripts,build,none,0.600,0.5,0.5,0
 context-crossing,build,none,0.500,0.2,0.0,0
 challenge-rounds,build,strong,0.722,0.5,0.5,1
@@ -29,7 +29,7 @@ rowkit-typecheck,build,none,0.600,0.5,0.5,0
 async-tasks,build,none,0.500,0.0,0.0,0
 decision-forks,build-ux,none,0.545,0.2,0.0,0
 explore-forks,build-ux,none,0.500,0.0,0.0,0
-terrain-walk,build-ux,some,0.762,1.2,1.0,1
+terrain-walk,build-ux,some,0.756,1.3,1.0,1
 human-scripts,build-ux,strong,0.800,1.0,1.0,1
 context-crossing,build-ux,none,0.500,0.2,0.0,0
 challenge-rounds,build-ux,none,0.500,0.25,0.25,0
@@ -57,7 +57,7 @@ rowkit-typecheck,build-ux,none,0.545,0.2,0.0,0
 async-tasks,build-ux,none,0.500,0.0,0.0,0
 decision-forks,build-code-to-data,none,0.545,0.2,0.0,0
 explore-forks,build-code-to-data,none,0.500,0.0,0.0,0
-terrain-walk,build-code-to-data,none,0.583,0.4,0.0,0
+terrain-walk,build-code-to-data,none,0.580,0.5,0.0,0
 human-scripts,build-code-to-data,none,0.545,0.2,0.0,0
 context-crossing,build-code-to-data,none,0.500,0.2,0.0,0
 challenge-rounds,build-code-to-data,none,0.500,0.25,0.25,0
@@ -85,7 +85,7 @@ rowkit-typecheck,build-code-to-data,strong,0.800,1.0,1.0,1
 async-tasks,build-code-to-data,none,0.500,0.0,0.0,0
 decision-forks,uncertain-idea,some,0.688,0.2,0.0,0
 explore-forks,uncertain-idea,strong,0.750,0.0,0.0,0
-terrain-walk,uncertain-idea,none,0.583,0.4,0.0,0
+terrain-walk,uncertain-idea,none,0.580,0.5,0.0,0
 human-scripts,uncertain-idea,none,0.545,0.2,0.0,0
 context-crossing,uncertain-idea,joker,0.500,0.2,0.0,0
 challenge-rounds,uncertain-idea,none,0.500,0.1,0.0,0
@@ -113,7 +113,7 @@ rowkit-typecheck,uncertain-idea,none,0.545,0.2,0.0,0
 async-tasks,uncertain-idea,none,0.500,0.0,0.0,0
 decision-forks,choice-costly,strong,0.800,1.0,1.0,1
 explore-forks,choice-costly,none,0.500,0.0,0.0,0
-terrain-walk,choice-costly,none,0.583,0.4,0.0,0
+terrain-walk,choice-costly,none,0.580,0.5,0.0,0
 human-scripts,choice-costly,none,0.545,0.2,0.0,0
 context-crossing,choice-costly,none,0.500,0.2,0.0,0
 challenge-rounds,choice-costly,none,0.500,0.1,0.0,0
@@ -141,7 +141,7 @@ rowkit-typecheck,choice-costly,none,0.545,0.2,0.0,0
 async-tasks,choice-costly,none,0.500,0.0,0.0,0
 decision-forks,next-steps,none,0.545,0.2,0.0,0
 explore-forks,next-steps,none,0.500,0.0,0.0,0
-terrain-walk,next-steps,strong,0.808,1.2,1.0,1
+terrain-walk,next-steps,strong,0.781,1.7,1.5,2
 human-scripts,next-steps,none,0.545,0.2,0.0,0
 context-crossing,next-steps,some,0.625,1.0,1.0,1
 challenge-rounds,next-steps,none,0.500,0.1,0.0,0
@@ -169,7 +169,7 @@ rowkit-typecheck,next-steps,none,0.545,0.2,0.0,0
 async-tasks,next-steps,joker,0.500,0.0,0.0,0
 decision-forks,correctness,none,0.545,0.2,0.0,0
 explore-forks,correctness,none,0.500,0.0,0.0,0
-terrain-walk,correctness,none,0.583,0.4,0.0,0
+terrain-walk,correctness,none,0.580,0.5,0.0,0
 human-scripts,correctness,none,0.545,0.2,0.0,0
 context-crossing,correctness,none,0.500,0.2,0.0,0
 challenge-rounds,correctness,none,0.500,0.1,0.0,0
@@ -197,7 +197,7 @@ rowkit-typecheck,correctness,some,0.688,0.2,0.0,0
 async-tasks,correctness,none,0.500,0.0,0.0,0
 decision-forks,docs-cold,none,0.545,0.2,0.0,0
 explore-forks,docs-cold,none,0.500,0.0,0.0,0
-terrain-walk,docs-cold,none,0.583,0.4,0.0,0
+terrain-walk,docs-cold,none,0.580,0.5,0.0,0
 human-scripts,docs-cold,none,0.545,0.2,0.0,0
 context-crossing,docs-cold,none,0.500,0.2,0.0,0
 challenge-rounds,docs-cold,some,0.661,0.1,0.0,0
@@ -225,7 +225,7 @@ rowkit-typecheck,docs-cold,none,0.545,0.2,0.0,0
 async-tasks,docs-cold,none,0.500,0.0,0.0,0
 decision-forks,naming-vocab,none,0.545,0.2,0.0,0
 explore-forks,naming-vocab,none,0.500,0.0,0.0,0
-terrain-walk,naming-vocab,none,0.583,0.4,0.0,0
+terrain-walk,naming-vocab,none,0.580,0.5,0.0,0
 human-scripts,naming-vocab,none,0.545,0.2,0.0,0
 context-crossing,naming-vocab,none,0.500,0.2,0.0,0
 challenge-rounds,naming-vocab,none,0.500,0.1,0.0,0
@@ -253,7 +253,7 @@ rowkit-typecheck,naming-vocab,none,0.545,0.2,0.0,0
 async-tasks,naming-vocab,none,0.500,0.0,0.0,0
 decision-forks,voice-persona,none,0.545,0.2,0.0,0
 explore-forks,voice-persona,none,0.500,0.0,0.0,0
-terrain-walk,voice-persona,none,0.583,0.4,0.0,0
+terrain-walk,voice-persona,none,0.580,0.5,0.0,0
 human-scripts,voice-persona,none,0.545,0.2,0.0,0
 context-crossing,voice-persona,none,0.500,0.2,0.0,0
 challenge-rounds,voice-persona,none,0.500,0.1,0.0,0
@@ -281,7 +281,7 @@ rowkit-typecheck,voice-persona,none,0.545,0.2,0.0,0
 async-tasks,voice-persona,none,0.500,0.0,0.0,0
 decision-forks,long-run,none,0.545,0.2,0.0,0
 explore-forks,long-run,none,0.500,0.0,0.0,0
-terrain-walk,long-run,none,0.583,0.4,0.0,0
+terrain-walk,long-run,none,0.580,0.5,0.0,0
 human-scripts,long-run,none,0.545,0.2,0.0,0
 context-crossing,long-run,none,0.500,0.2,0.0,0
 challenge-rounds,long-run,none,0.500,0.1,0.0,0
@@ -309,7 +309,7 @@ rowkit-typecheck,long-run,none,0.545,0.2,0.0,0
 async-tasks,long-run,strong,0.750,0.0,0.0,0
 decision-forks,budget-tight,none,0.545,0.2,0.0,0
 explore-forks,budget-tight,none,0.500,0.0,0.0,0
-terrain-walk,budget-tight,none,0.583,0.4,0.0,0
+terrain-walk,budget-tight,none,0.580,0.5,0.0,0
 human-scripts,budget-tight,none,0.545,0.2,0.0,0
 context-crossing,budget-tight,none,0.500,0.2,0.0,0
 challenge-rounds,budget-tight,none,0.500,0.1,0.0,0

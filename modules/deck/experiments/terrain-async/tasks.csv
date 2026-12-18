@@ -1,0 +1,18 @@
+at,by,item,attr,value
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,title,Check whether evidence changes trigger Pages
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,area,launch
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,step,Compare the evidence scope includes to the Pages push paths
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,status,open
+2026-12-14T06:01:10Z,codex,deck-t08-guard,title,Decide where stale evidence should block a release
+2026-12-14T06:01:10Z,codex,deck-t08-guard,area,launch
+2026-12-14T06:01:10Z,codex,deck-t08-guard,after,deck-t08-trigger
+2026-12-14T06:01:10Z,codex,deck-t08-guard,step,Compare a path match widening with a separate evidence check before output promotion
+2026-12-14T06:01:10Z,codex,deck-t08-guard,status,open
+2026-12-14T06:01:10Z,codex,deck-t08-rollback,title,Rehearse rollback using the artifact manifest
+2026-12-14T06:01:10Z,codex,deck-t08-rollback,area,launch
+2026-12-14T06:01:10Z,codex,deck-t08-rollback,step,In disposable staging only switch between two local manifests and verify the restored bytes
+2026-12-14T06:01:10Z,codex,deck-t08-rollback,status,open
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,status,claimed
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,status,running
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,result,Pages push filters omit kernel changes despite the evidence scope including kernel/
+2026-12-14T06:01:10Z,codex,deck-t08-trigger,status,done

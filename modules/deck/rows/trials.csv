@@ -20,3 +20,4 @@ at,card,situation,with,outcome,measure,evidence,setup,by,origin
 2026-12-13T05:00:00Z,mutation-breaks,correctness,,helped,"Kernel v0.3.6: 66 mutations, all caught; a stale ossie mutant found",pr:300,claude,claude,reconstructed
 2026-12-13T12:00:00Z,feed-dont-block,budget-tight,challenge-rounds,helped,Codex and Antigravity opened 30+ challenge and bounty PRs with no Claude gate,pr:293,codex + antigravity,claude,reconstructed
 2026-12-13T12:00:00Z,challenge-rounds,build,feed-dont-block,mixed,C09 dbt-side reports 10/10 vs 3/10 on jaffle_shop; not yet verified by another family,pr:290,antigravity,antigravity,claimed
+2026-12-14T06:03:20Z,terrain-walk,next-steps,async-tasks,mixed,T08 follow-ups became 3 task items (17 events); one exercised through claim and done. No independent blind pass or live cross-box claim.,file:modules/deck/experiments/terrain-async/README.md,"Codex + Python 3 + git, headless",codex,claimed

@@ -59,9 +59,11 @@ def rd(name, rows=None):
     return got
 
 
-def load(rows=None):
-    data = {name: rd(name, rows) for name in COLUMNS}
-    for name, cols in COLUMNS.items():
+def load(rows=None, *, tables=None):
+    data = {}
+    for name in COLUMNS if tables is None else tables:
+        cols = COLUMNS[name]
+        data[name] = rd(name, rows)
         with open(os.path.join(rows or ROWS, name + ".csv"), encoding="utf-8", newline="") as fh:
             head = next(csv.reader(fh))
         if head != cols:
@@ -184,8 +186,16 @@ def hunt_sheet(data, layer):
 
 def main(argv):
     cmd = argv[0] if argv else "check"
-    data = load()
+    # Blind commands must work even when the answers are withheld.
+    if cmd == "packet":
+        data = load(tables=("realms", "reasons", "verdicts", "prompts", "hunt"))
+        sys.stdout.write(packet(data))
+        return 0
+    if cmd == "hunt" and len(argv) > 1:
+        sys.stdout.write(hunt_sheet(load(tables=("prompts",)), argv[1]))
+        return 0
     if cmd in ("check", "build"):
+        data = load()
         bad = check(data)
         for c, i, m in bad:
             print(f"{c} {i}: {m}")
@@ -197,12 +207,6 @@ def main(argv):
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(text)
             print("pruned: wrote PRUNED.md and index.html")
-        return 0
-    if cmd == "packet":
-        sys.stdout.write(packet(data))
-        return 0
-    if cmd == "hunt" and len(argv) > 1:
-        sys.stdout.write(hunt_sheet(data, argv[1]))
         return 0
     print(__doc__)
     return 2

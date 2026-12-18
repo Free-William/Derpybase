@@ -243,3 +243,5 @@ g3-rowdiff,textconv,Level two: git textconv so git diff/log -p read rows by mean
 g3-rowdiff,ci-comment,Post a row diff as a PR comment in CI,named,saved,Reviewers keep reading rows PRs on GitHub's line view,,,,2026-12-18T18:13:48Z,claude/pruned-forks
 pruned-store,own-module,"Own module, one wide row per closed branch (modules/pruned)",built,chosen,,,branch:claude/pruned-forks,,2026-12-18T18:13:47Z,claude/pruned-forks
 pruned-store,forks-log,Items prune:<id> in the decision-forks log,sketched,saved,Hunts need dated history per branch (who changed a verdict when) or seals,,,,2026-12-18T18:13:47Z,claude/pruned-forks
+blind-inputs-cxb,direct,Read public tables directly,tried,data,Reader validates headers itself,Packet printed but bypassed schema validation,pruned.py packet local trial,,2026-12-18T18:29:32Z,codex-beast
+blind-inputs-cxb,subset,Validate only requested tables in load,built,chosen,,Four isolated tests pass with answers absent,modules/pruned/test_blind_cli.py,,2026-12-18T18:29:32Z,codex-beast

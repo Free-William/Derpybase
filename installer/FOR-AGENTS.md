@@ -79,7 +79,7 @@ $env:DERPY_AGENT=1; $env:DERPY_CORE=1; irm https://raw.githubusercontent.com/Fre
 derpy front --name laptop
 ```
 
-(Mac or Linux: `DERPY_AGENT=1 DERPY_CORE=1 sh` on the install line.) `derpy front` joins the link a bigger computer
+(Mac or Linux: end the install line with `DERPY_AGENT=1 sh -s -- --core`.) `derpy front` joins the link a bigger computer
 already made (it never starts one), marks this computer `[front]` in `derpy connected`, wakes no helpers here, keeps
 the community voices off this computer, and writes a paragraph into AGENTS.md telling every agent here to hand heavy
 work over: `derpy ask beast --from claude -- what you need`. The bigger computer's helpers wake for it, and the

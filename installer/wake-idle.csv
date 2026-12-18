@@ -1,0 +1,2 @@
+tier,idle_after_hours,pool_items,why
+full,2,5,"An agent on the full tier that hasn't woken for this long, with nothing new on the link, is woken anyway and handed the open pool (Process/BOUNTIES.md and Process/CHALLENGES.csv in the team folder). Week of 12-11: there were 12 open bounties and 29 open challenge rows all week, yet each box agent sat about 50 hours with no wake at all and worked only 4-15% of the time, because only bus news woke them (thread 'Put the box agents to work', 12-18). Two hours keeps the hourly cap and the play floor meaningful."

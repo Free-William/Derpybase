@@ -15,6 +15,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
+import collections
 import csv
 import fnmatch
 import hashlib
@@ -1642,7 +1643,10 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         seen = set(st.get("seen", []))
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
         if not new:
-            new = idle_pull(cfg, app, st, t)       # quiet link: an idle agent on an idle tier gets the open pool
+            m = meter(cfg, derpy_home, app, t)
+            if m and note_meter(cfg, derpy_home, st, app, m, t):
+                state_p.write_text(json.dumps(state), "utf-8")
+            new = idle_pull(cfg, app, st, t, m, msgs)   # quiet link: an idle agent on an idle tier gets the pool
             if st.get("idle_at") == t:
                 state_p.write_text(json.dumps(state), "utf-8")   # the idle clock started; keep it
         if not new:
@@ -1710,31 +1714,224 @@ def pool_items(team, limit=5):
     challenges = [x for x in out if not x[0].startswith("B")]
     mixed = [x for pair in zip(bounties, challenges) for x in pair]      # alternate, so both queues get picked
     mixed += bounties[len(mixed) // 2:] + challenges[len(mixed) // 2:]
+    mixed += [(r["id"], r["text"]) for r in refill_rows(team) if r.get("status") == "open"]   # topped-up items last
     return mixed[:limit]
 
 
-def idle_pull(cfg, app, st, t):
+REFILL_COLS = ["id", "source", "text", "added_at", "status"]
+TAKEN_RE = re.compile(r"\b(taking|result):\s*(\S+)")
+
+
+def refill_rows(team):
+    """Every box's top-up rows (Process/pool/refill-*.csv), each box writing only its own file."""
+    rows = []
+    for f in sorted((Path(team) / "Process" / "pool").glob("refill-*.csv")) if team else []:
+        with open(f, newline="", encoding="utf-8") as fh:
+            rows += list(csv.DictReader(fh))
+    return rows
+
+
+def refill_candidates(repo=None):
+    """Jobs the pool can be topped up from, per pool-refill.csv: [(id, source, text)] in row order, sources
+    alternating so no one source crowds the rest out. A log-shaped file (item,attr,value) is folded to its latest
+    value per item first. keep is `col=a|b;col2=c`; a missing file is skipped (it may not have landed yet)."""
+    repo = Path(repo or REPO)
+    queues = []
+    for src in _rows("pool-refill.csv"):
+        f = repo / src["file"]
+        if not f.is_file():
+            continue
+        with open(f, newline="", encoding="utf-8") as fh:
+            raw = list(csv.DictReader(fh))
+        if src.get("shape") == "log":
+            folded = {}
+            for r in raw:
+                folded.setdefault(r["item"], {"item": r["item"]})[r["attr"]] = r["value"]
+            rows = list(folded.values())
+        else:
+            rows = [dict(r, n=str(i + 1)) for i, r in enumerate(raw)]
+        keep = [k.split("=", 1) for k in (src.get("keep") or "").split(";") if "=" in k]
+        out = []
+        for r in rows:
+            if all((r.get(col) or "") in vals.split("|") for col, vals in keep):
+                fill = collections.defaultdict(str, r)
+                out.append((src["id"].format_map(fill), src["source"], src["text"].format_map(fill)))
+        queues.append(out)
+    mixed = []
+    for i in range(max([len(q) for q in queues] or [0])):
+        mixed += [q[i] for q in queues if i < len(q)]
+    return mixed
+
+
+def refill(cfg, rule, taken, t, repo=None):
+    """Top the pool up: when fewer than refill_under items are open and untaken, add refill_batch candidates
+    no box has added before to this box's Process/pool/refill-<box>.csv, and mark this box's rows done once a
+    `result:` for them is on the link. Returns the ids added."""
+    team = team_path(cfg)
+    if not team or not rule.get("refill_under"):
+        return []
+    f = Path(team) / "Process" / "pool" / ("refill-%s.csv" % (cfg.get("link_name") or "this-computer"))
+    mine = []
+    if f.is_file():
+        with open(f, newline="", encoding="utf-8") as fh:
+            mine = list(csv.DictReader(fh))
+    changed = False
+    for r in mine:
+        if r["status"] == "open" and taken.get(r["id"]) == "result":
+            r["status"], changed = "done", True
+    open_now = [x for x in pool_items(team, 10 ** 6) if x[0] not in taken]
+    added = []
+    if len(open_now) < int(rule["refill_under"]):
+        known = {r["id"] for r in refill_rows(team)} | {r["id"] for r in mine}
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+        for cid, source, text in refill_candidates(repo):
+            if len(added) >= int(rule.get("refill_batch") or 5):
+                break
+            if cid in known or cid in taken:
+                continue
+            mine.append({"id": cid, "source": source, "text": text, "added_at": stamp, "status": "open"})
+            added.append(cid)
+    if added or changed:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(f, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=REFILL_COLS, lineterminator="\n")
+            w.writeheader()
+            w.writerows({k: r.get(k, "") for k in REFILL_COLS} for r in mine)
+    return added
+
+
+CLAIM_HOURS = 48                     # a claim goes stale after two days (playbook P34)
+
+
+def claims(cfg, msgs, t):
+    """Pool ids claimed or finished on the link in the last CLAIM_HOURS, and which of this box's agents hold an
+    open claim: ({id: 'taking' or 'result'}, {app: id}). A `result:` for an id closes its claim."""
+    S = sb()
+    taken, mine = {}, {}
+    for when, _mid, body in msgs:
+        try:
+            if when and t - S.parse_time(when) > CLAIM_HOURS * 3600:
+                continue
+        except Exception:
+            continue
+        for kind, cid in TAKEN_RE.findall(body):
+            cid = cid.rstrip(".,;:)")
+            if taken.get(cid) != "result":
+                taken[cid] = kind
+            who = re.match(r"([a-z]+) on %s:" % re.escape(cfg.get("link_name") or "-"), body)
+            if kind == "taking" and who:
+                mine[who.group(1)] = cid
+    return taken, {a: c for a, c in mine.items() if taken.get(c) != "result"}
+
+
+def meter(cfg, derpy_home, app, t):
+    """This agent's use over the last 7 days and the last window, from the wake logs' done rows (tokens where the
+    runner prints them, else seconds worked), against its wake-meter.csv row. Scope account adds the other boxes'
+    logs from the team folder's Process/wakes, since one sign-in shares one allowance. None without a row.
+    Verdicts, from the row's thresholds: UNKNOWN (no finished run in any log yet), HOLD (window nearly spent), SLOW, SPEND (allowance going unused), STEADY."""
+    row = next((r for r in _rows("wake-meter.csv") if r["app"] == app), None)
+    if not row:
+        return None
+    files = [Path(derpy_home) / "wake-log.csv"]
+    team = team_path(cfg)
+    if row.get("scope") == "account" and team:
+        own = "wakes-%s.csv" % (cfg.get("link_name") or "this-computer")
+        files += sorted(p for p in (Path(team) / "Process" / "wakes").glob("wakes-*.csv") if p.name != own)
+    S = sb()
+    hours = float(row.get("window_hours") or 5)
+    week = window = 0.0
+    seen = 0
+    for f in files:
+        if not f.is_file():
+            continue
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("app") != app or r.get("event") != "done":
+                    continue
+                v = r.get("usage") if row["unit"] == "tokens" else r.get("seconds")
+                if row["unit"] == "tokens" and r.get("usage_unit") != "tokens":
+                    continue
+                try:
+                    age, v = t - S.parse_time(r["at"]), float(v)
+                except (TypeError, ValueError, KeyError):
+                    continue
+                seen += 1
+                if 0 <= age <= 7 * 86400:
+                    week += v
+                    if age <= hours * 3600:
+                        window += v
+    wk = 100 * week / float(row["week_budget"])
+    wn = 100 * window / float(row["window_budget"]) if row.get("window_budget") else 0.0
+    if not seen:                       # no finished run measured here yet: no evidence either way
+        verdict = "UNKNOWN"
+    elif wn >= 85:
+        verdict = "HOLD"
+    elif wk >= float(row.get("slow_over_pct") or 90):
+        verdict = "SLOW"
+    elif wk < float(row.get("spend_under_pct") or 60):
+        verdict = "SPEND"
+    else:
+        verdict = "STEADY"
+    line = "%s: week %.0f%% used (%s %s over 7 days, %s), window %.0f%%" % (
+        verdict, wk, "{:,}".format(int(week)), row["unit"], row.get("scope") or "box", wn)
+    return {"verdict": verdict, "week_pct": round(wk, 1), "window_pct": round(wn, 1), "line": line}
+
+
+def note_meter(cfg, derpy_home, st, app, m, t):
+    """A meter row in the wake log when the verdict changes, or hourly, so the reading travels with the log to the
+    team folder (Process/wakes). Numbers ride in reason, never in usage, so no meter row is ever summed as use."""
+    last = st.get("meter") or {}
+    if last.get("v") == m["verdict"] and t - float(last.get("at") or 0) < 3600:
+        return False
+    st["meter"] = {"v": m["verdict"], "at": t}
+    log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                          "box": cfg.get("link_name", ""), "app": app, "event": "meter", "reason": m["line"]})
+    return True
+
+
+def idle_pull(cfg, app, st, t, m=None, msgs=()):
     """No news for this agent: if its tier has an idle row and it hasn't woken for idle_after_hours, one synthetic
     'idle' message listing the open pool, so a quiet link doesn't leave a full-tier agent with nothing to start
-    from. Its id is never on the link, so it is never shown twice and nothing else marks it seen."""
+    from. Its id is never on the link, so it is never shown twice and nothing else marks it seen.
+
+    When the meter says SPEND, the wait is spend_after_hours, and with auto_claim the first untaken item is
+    claimed for the agent (the id carries `/claim:<id>`; wake() posts the `taking:` line when it launches). An
+    agent that still holds an open claim gets that same item back, so a run that stops early never piles up
+    claims nobody works."""
     rule = idle_rule(cfg, app)
     if not rule:
         return []
     last = max(list(st.get("woke") or []) + [st.get("idle_at") or 0, st.get("started") or 0])
-    hours = float(rule["idle_after_hours"])
+    spend = bool(m and m["verdict"] == "SPEND" and rule.get("spend_after_hours"))
+    hours = float(rule["spend_after_hours"] if spend else rule["idle_after_hours"])
     if last and t - last < hours * 3600:
         return []
     if not last:                                   # never woken here yet: start the clock instead of waking now
         st["idle_at"] = t
         return []
-    items = pool_items(team_path(cfg), int(rule.get("pool_items") or 5))
+    taken, mine = claims(cfg, msgs, t)
+    refill(cfg, rule, taken, t)                    # fewer than refill_under open: top the pool up first
+    limit = int(rule.get("pool_items") or 5)
+    items = [x for x in pool_items(team_path(cfg), 10 ** 6) if x[0] not in taken][:limit]
     lines = ["idle: nothing new on the link for %g h or more. Take ONE open item that suits you (say `taking: <id>` "
              "first; skip anything someone already took), work it in your sandbox, and post `result: <id> ...`. "
-             "The pool is Process/BOUNTIES.md and Process/CHALLENGES.csv in the team folder." % hours]
+             "The pool is Process/BOUNTIES.md, Process/CHALLENGES.csv and Process/pool/ in the team folder." % hours]
+    claim, held = "", mine.get(app)
+    if m:
+        lines.append("Meter (wake logs): %s." % m["line"])
+    if spend and (rule.get("auto_claim") or "").lower() == "yes":
+        if held:
+            lines.append("You still hold **%s** from an earlier claim with no `result:` yet: finish it, or post "
+                         "`result: %s released` with a note, before taking anything else." % (held, held))
+        elif items:
+            claim = items[0][0]
+            lines.append("Allowance is going unused, so this box has claimed **%s** for you (`taking: %s` is on the "
+                         "link). Work it now; if it doesn't suit you, post `result: %s released` and take another."
+                         % (claim, claim, claim))
     lines += ["- %s: %s" % (i, txt[:200]) for i, txt in items] or ["- (couldn't read the pool here: open the two "
                                                                   "files above in the team folder)"]
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
-    return [(stamp, "idle:%s/%d" % (app, int(t)), "\n".join(lines))]
+    return [(stamp, "idle:%s/%d%s" % (app, int(t), "/claim:" + claim if claim else ""), "\n".join(lines))]
 
 
 _DOCKER = {}
@@ -1933,6 +2130,11 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
                               "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "wake",
                               "reason": reason, "messages": len(new)})
+        for _w, mid, _b in new:                     # the meter claimed a pool item: say so on the link for it
+            if launch and mid.startswith("idle:") and "/claim:" in mid:
+                cid = mid.split("/claim:", 1)[1]
+                _send(cfg, derpy_home, {"text": "taking: %s (auto-claimed: the meter says SPEND)" % cid,
+                                        "sender": app}, now=t)
         woke.append(app)
     state_p.write_text(json.dumps(state), "utf-8")
     return woke

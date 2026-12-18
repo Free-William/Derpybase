@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | **Core** | [Mind Palace](mind-palace.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | **Core** | [Mind Palace](mind-palace.md) | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase Core
@@ -16,9 +16,9 @@
 
 ## The module map
 
-Every part as a row, and the core and the three parts built on it (Mind Palace, Studio, Enterprise) as columns. A blue line joins the dots of a part that sits in more than one. It's drawn from [the same rows](rows/) as this menu.
+Every part as a row, and the core and the four parts built on it (Mind Palace, Derpish, Studio, Enterprise) as columns. A blue line joins the dots of a part that sits in more than one. It's drawn from [the same rows](rows/) as this menu.
 
-<p align="center"><img src="module-map.svg" width="760" alt="The core, Mind Palace, Studio and Enterprise as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one."></p>
+<p align="center"><img src="module-map.svg" width="760" alt="The core, Mind Palace, Derpish, Studio and Enterprise as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one."></p>
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

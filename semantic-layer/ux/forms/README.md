@@ -104,6 +104,6 @@ Rules the code keeps, and the tests check:
 For recorders and tests: `studio.html?form.shell=stage&form.menu=radial`, `?style=<work style>`, `?move=off`;
 `FORMS.get/set/reset`, `FORMS.move.place(id, zone)`, `FORMS.pad`, `FORMS.menu`.
 
-Tests: `test_menu.js`, `test_pad.js`, `test_shell.js`, `test_look.js`, `test_move.js`, `test_more.js` (box, depth, lean, hold, tiles), and `mutations_move.js`
-(deliberate rule breaks that the move test must catch). Not yet tried with people or with a physical controller: the
+Tests: `test_menu.js`, `test_pad.js`, `test_shell.js`, `test_look.js`, `test_move.js`, `test_more.js` (box, depth, lean, hold, tiles), `test_rooms.js`, `test_continuity.js` (C27 mid-task continuity, driven by `continuity/cases.csv` and `continuity/viewports.csv`, verified by `mutations_continuity.js` against `continuity/mutations.csv`), and `mutations_move.js`
+(deliberate rule breaks that the move test must catch). Known limits flagged by `test_continuity.js --strict-probes`: pressing `Ctrl+Z` immediately after clicking a Feel-menu work-style radio is swallowed until `Escape` closes the menu (`app.html` treats any `<input>` as typing), and the Storybook/Pilot history drawer and outline omit `vfil` value filters (`rig.js`). Not yet tried with people or with a physical controller: the
 controller checks drive the browser's gamepad interface with a stand-in.

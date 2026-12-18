@@ -2,7 +2,7 @@
 
 Tableau and Power BI both answer "who may see which rows, which columns, and do what" behind the scenes: user filters, entitlement tables and data policies in Tableau; roles, dynamic RLS and object-level security in Power BI; permission capabilities and workspace roles in both. This module does the same job as rows that come through the kernel's gate, enforced by one small evaluator, and carried out to both tools. It's a pack: nothing in the kernel changes.
 
-**What we checked them against:** 30 rows in [`rows/parity.csv`](rows/parity.csv), each with the vendor's own documentation as its source, what they do, where it stops, what we do, and the test that proves ours. Today: 9 meet, 16 go beyond, 5 are open (said plainly below).
+**What we checked them against:** 36 rows in [`rows/parity.csv`](rows/parity.csv) plus 18 adversarial vectors in [`rows/pentest-vectors.csv`](rows/pentest-vectors.csv), each with the vendor's own documentation or attack model, what they do, where it stops, what we do, and the test that proves ours. Today: 9 meet, 22 go beyond, 5 are open (said plainly below).
 
 ## Where ours goes past both tools
 
@@ -11,8 +11,10 @@ Tableau and Power BI both answer "who may see which rows, which columns, and do 
 | Admins and authors | Power BI RLS and OLS "don't apply to workspace Admin, Member, or Contributor roles"; Tableau admins and owners hold every capability | No bypass. The site admin approves rights changes and sees no claims at all (S09, S20) |
 | AI agents | Service principals can't be in Power BI RLS roles | Agents are principals like people. An agent acting for a person gets the intersection: rows both may see, each column at the stricter treatment (S10) |
 | Deny | Power BI roles add up; no deny | Allow and deny rules, deny wins, with a named exception (`unless`): staff members' claims are seen only by the privacy office (S07) |
-| Columns | Visible or gone (OLS); Tableau has none in the model | show, mask, aggregate_only, hide per user, group or everyone; user beats group beats everyone, and deny wins among groups (S14, S16) |
-| Small numbers | Shown | Cells under `min_cell` suppressed, plus a complementary cell so the total can't give one away (S17) |
+| Columns | Visible or gone (OLS); Tableau has none in the model | show, mask, aggregate_only, hide per user, group or everyone; derived columns (`derived:`) inherit the strictest CLS of their sources (`rights.sources`); filter/sort/having side channels gated by [`rows/cls-ops.csv`](rows/cls-ops.csv) (S14, S16, S31, S35) |
+| Small numbers | Shown | Cells under `min_cell` suppressed, plus complementary neighbours until the suppressed pool >= `min_cell`; sub-threshold grand totals and parent-slice deltas under `min_cell` suppressed too (S17, S32) |
+| Dimensions | Power BI roles union (OR); table relationships intersect (AND) | `rights.dimension` unions rules within the same dimension (`OR`) and intersects distinct active dimensions (`AND`); NULL security tags on deny attributes fail closed (S33, S34) |
+| Redaction receipts | Missing rows vanish silently | Zero-leak redaction receipts ([`rows/receipt-rules.csv`](rows/receipt-rules.csv)) name active policy IDs, grains and uniform `k`-pools while leaking 0 bits of hidden row count or value (S36) |
 | Changes | One admin clicks save | Every rights row starts proposed. Proposed allows grant nothing; proposed denies already deny. Approval is four-eyes: someone with `set_rights` who didn't propose it (S22, S23) |
 | Expiry | Access lasts until removed | Entitlements and memberships carry valid dates: Bob's November cover for North ends by itself (S24) |
 | Audit | Logs say who opened what | Two clocks: "who could see claim c07 on 3 November, and by which rule?" is a query. Every read writes a receipt with the rules applied (S25) |
@@ -38,8 +40,9 @@ Capability names, with their Tableau and Power BI equivalents, are rows in [`row
 ```sh
 python modules/rights/rights.py                # what each principal sees in the demo
 python modules/rights/rights.py kit DIR        # Desktop check kit: data, both exports, expected numbers, CHECKS.md
-python -m unittest modules/rights/test_rights.py   # 25 tests (one needs DERPY_TOMCHECK)
-python modules/rights/mutate.py                # 28 deliberate breaks, each must fail a test
+python -m unittest modules/rights/test_rights.py   # 43 tests incl. 18-vector pentest suite (one needs DERPY_TOMCHECK)
+python modules/rights/test_pentest.py --score      # 18/18 adversarial RLS/CLS & k-anonymity pentest scorecard
+python modules/rights/mutate.py                    # 34 deliberate breaks, each must fail a test
 ```
 
 ## Out to the tools, and back

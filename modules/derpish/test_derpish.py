@@ -706,6 +706,33 @@ def t21_compiles_to_python_and_sql():
             ran += 1
             same += fn(x) == want
     ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
+    # B34: matching repr hid a second Held class in the generated module.
+    prog, scope = "stay money by month", "healthcare/bluebonnet/claim lines"
+    line = dict(service_from="2024-05-10", service_to="2024-05-01", paid_amt="100.00")
+    want = lang.run(T, prog, scope, {"line": line})
+    got = cc.load_python(T, prog, scope)(line)
+    ok(isinstance(got, lang.Held) and got == want == lang.Held("last day before first day"),
+       "compiled Bluebonnet reversed stay is recognised as held by interpreter callers")
+
+    probe = lang.Language()
+    key = ("probe uncertainty", "calendar")
+    probe.programs[key] = dict(program=key[0], scope=key[1], takes="kind|note", gives="answer",
+                               says="probe {1} {2}", about="Check uncertainty.")
+    probe.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="answer",
+                             word="unsure as", args="kind|note")]
+    standalone = {}
+    exec(cc.to_python(probe, *key), standalone)
+    loaded = cc.load_python(probe, *key)
+    for label, fn, held in [("standalone", standalone["answer"], standalone["Held"]),
+                            ("loaded", loaded, lang.Held)]:
+        ok(all(fn(k, "no end day") == held("no end day", k) for k in lang.unsure_kinds()),
+           label + " Python keeps each uncertainty kind and note")
+        try:
+            fn("kinda", "no end day")
+        except ValueError as exc:
+            ok("kinda" in str(exc) and "unsure.csv" in str(exc), label + " Python explains the invalid kind")
+        else:
+            ok(False, label + " Python accepted an unknown uncertainty kind")
     db = sqlite3.connect(":memory:")
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])

@@ -64,7 +64,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held]
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.unsure_as]
 
 
 def _groups_by(xs, key):
@@ -80,6 +80,8 @@ def to_python(T, program, scope):
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
            % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
            "D = dt.date", "", ""]
+    # Standalone exports carry the same allowed kinds without needing a rows directory.
+    out += ["def unsure_kinds():", "    return %r" % dl.unsure_kinds(), "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
     out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
@@ -168,6 +170,9 @@ def load_python(T, program, scope):
     """Compile and load the generated module; returns its function for `program`."""
     ns = {}
     exec(compile(to_python(T, program, scope), "<derpish %s>" % program, "exec"), ns)
+    # Functions resolve Held at call time. Use the host type for both construction
+    # and isinstance checks, leaving the standalone module self-contained.
+    ns["Held"] = dl.Held
     return ns["answer"]
 
 

@@ -223,20 +223,37 @@ def _sql_value(T, tpl, program, scope, name, row):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
         return _q(col)
-    parts = []
-    for a, sl in zip(args, slots):
+    def part(a, sl):
         k = dl.arg_kind(a)
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, s["word"]))
         if k == "ctx":
-            parts.append(_sql_lit(dl.ctx_value(_ctx(T, a[1:], scope))))
-        elif k == "text":
-            parts.append(_sql_lit(a[1:-1]))
-        elif k == "number":
-            parts.append(a)
-        else:
-            parts.append(_sql_value(T, tpl, program, scope, a, row))
-    return fill(tpl[s["word"]], parts)
+            return _sql_lit(dl.ctx_value(_ctx(T, a[1:], scope)))
+        if k == "text":
+            return _sql_lit(a[1:-1])
+        if k == "number":
+            return a
+        return _sql_value(T, tpl, program, scope, a, row)
+
+    # Repeat only the WHEN clause of a searched CASE. Following false arms
+    # outside-in preserves first-match priority and SQLite's lazy evaluation.
+    template = tpl[s["word"]]
+    case = re.fullmatch(r"(\(CASE )(WHEN \{1\} THEN \{2\} )(ELSE \{3\} END\))", template)
+    if case:
+        start, arm, end = case.groups()
+        arms, seen = [], set()
+        while True:
+            if name in seen:
+                raise NoSQL("cyclic choice at step %r of %s" % (name, program))
+            seen.add(name)
+            test, result, fallback = args
+            arms.append(fill(arm, [part(test, slots[0]), part(result, slots[1])]))
+            nxt = steps.get(fallback)
+            if (dl.arg_kind(fallback) != "name" or fallback == p["takes"] or
+                    not nxt or nxt["word"] != s["word"]):
+                return start + "".join(arms) + end.replace("{3}", part(fallback, slots[2]))
+            name, args = fallback, nxt["args"].split("|")
+    return fill(template, [part(a, sl) for a, sl in zip(args, slots)])
 
 
 def coverage(T):

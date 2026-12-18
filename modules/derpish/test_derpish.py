@@ -747,6 +747,48 @@ def t21_compiles_to_python_and_sql():
     ok(py == len(cov), "every program can be written out as Python (%d of %d; SQL so far %d)" % (py, len(cov), sum(r[3] == "yes" for r in cov)))
 
 
+def test_sql_choices():
+    """A long booking priority list should cost one CASE, even with nested results."""
+    import compile as cc
+    t = lang.Language()
+    key = ("choose room", "")
+    t.programs[key] = dict(program=key[0], scope="", takes="row", gives="room0")
+    steps = t.steps[key] = [dict(name="first", word="field", args='row|"available"'),
+                            dict(name="upgrade", word="field", args='row|"upgrade"'),
+                            dict(name="best", word="either", args='upgrade|"suite"|"single"')]
+    for i in range(64):
+        test = "first" if i == 0 else "upgrade"
+        result = "best" if i == 0 else str(i)
+        fallback = "room%d" % (i + 1) if i < 63 else '"FULL"'
+        steps.append(dict(name="room%d" % i, word="either", args="|".join([test, result, fallback])))
+    sql = cc.to_sql(t, *key, "diary")
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE diary(available, upgrade)")
+    db.executemany("INSERT INTO diary VALUES (?, ?)", [(1, 1), (1, 0), (0, 1), (None, 1), (0, 0)])
+    got = [r[0] for r in db.execute(sql + " ORDER BY rowid")]
+    ok(sql.count("CASE ") == 2 and got == ["suite", "single", 1, 1, "FULL"],
+       "SQL keeps the first matching room, nested result, NULL fallthrough and final fallback")
+
+    calls = []
+    db.create_function("probe", 0, lambda: calls.append(1) or 0)
+    steps.append(dict(name="later", word="field", args='row|"later"'))
+    steps[4]["args"] = "later|1|room2"
+    # Put the probe in the condition itself so a view cannot precompute it.
+    probe_sql = cc.to_sql(t, *key, "diary").replace('"later"', "probe()")
+    ok(db.execute(probe_sql + " WHERE rowid = 1").fetchone() == ("suite",) and not calls,
+       "SQL skips later tests after the first match")
+    ok(db.execute(probe_sql + " WHERE rowid = 3").fetchone() == (2,) and len(calls) == 1,
+       "SQL reaches the probe once when the first test fails")
+    steps[4]["args"] = "later|1|room0"
+    try:
+        cc.to_sql(t, *key, "diary")
+    except cc.NoSQL as exc:
+        ok("cyclic choice" in str(exc), "a false-arm cycle stops with a diagnostic")
+    else:
+        ok(False, "a false-arm cycle must stop")
+    db.close()
+
+
 def t22_tabletop_pack():
     """Will (2026-12-16): Derpish for a niche, such as a gaming group: what it takes to talk about the rules, to talk
     in character, or both. A good test for the community gaming experiments (modules/tabletop)."""
@@ -1107,7 +1149,7 @@ if __name__ == "__main__":
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_compiles_to_python_and_sql, test_sql_choices, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of):
         t()

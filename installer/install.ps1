@@ -282,7 +282,7 @@ Write-Host "  derpy doctor     check everything"
 Write-Host "  derpy help       every command"
 Write-Host "  Or double-click DERPYBase on your desktop." -ForegroundColor DarkGray
 
-if ($Agent -and -not $env:CI) {
+if ($Agent -and -not $NoOpen -and -not $env:CI) {
   Write-Host ""
   Arm; & (Join-Path $Bin "derpy.cmd") start
   if (-not (Ran)) { Note "Derpy Home didn't start by itself: derpy start tries again" }

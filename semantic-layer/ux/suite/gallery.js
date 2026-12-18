@@ -1,7 +1,8 @@
 /* The gallery: gallery.csv rows (paired looks) plus one card for every dataset x fitting view, all drawn live. */
 (function () {
   'use strict';
-  var S = window.SUITE, R = S.R, root = document.getElementById('shelvesG'), look = (window.localStorage && localStorage.getItem('suite.galleryLook')) || 'desk';
+  var S = window.SUITE, R = S.R, root = document.getElementById('shelvesG'), look = 'desk';
+  try { look = (window.localStorage && localStorage.getItem('suite.galleryLook')) || 'desk'; } catch (e) {}
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function svg(parent) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); parent.appendChild(s); return s; }
   function bg(l) { var L = S.byId('looks', l); var m = /--bg:([^;]+)/.exec(L.vars); return m ? m[1] : '#fff'; }
@@ -66,6 +67,6 @@
       }
     }
   }
-  document.getElementById('glook').onclick = function () { var i = R.looks.map(function (l) { return l.id; }).indexOf(look); look = R.looks[(i + 1) % R.looks.length].id; window.localStorage && localStorage.setItem('suite.galleryLook', look); applyLook(); build(); };
+  document.getElementById('glook').onclick = function () { var i = R.looks.map(function (l) { return l.id; }).indexOf(look); look = R.looks[(i + 1) % R.looks.length].id; try { window.localStorage && localStorage.setItem('suite.galleryLook', look); } catch (e) {} applyLook(); build(); };
   applyLook(); build();
 })();

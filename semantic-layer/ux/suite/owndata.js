@@ -450,7 +450,8 @@
     });
     cur.list.slice().reverse().forEach(function (x) {
       var existing = S.byId('datasets', x.id), rev = entryRev(x);
-      var forced = !!(opts.forceId && opts.forceId === x.id);
+      // Match the offer against the exact entry we will unpack, even before a storage event.
+      var forced = opts.forceId === x.id && (!opts.expectedRev || opts.expectedRev === rev);
       if (!existing) {
         try { register(unpack(x), { fromStorage: true, rev: rev }); added.push(x.id); } catch (e) { }
       } else if (forced) {
@@ -461,6 +462,8 @@
         }
       } else if (sessionOnly[x.id] && !dirtyUpserts[x.id]) {
         if (seenStoredRev[x.id] !== rev) {
+          var old = pendingConflict[x.id];
+          if (old) clearConflictUi(x.id, old.title, { quiet: true, rev: old.rev });
           seenStoredRev[x.id] = rev;
           pendingConflict[x.id] = { id: x.id, title: x.title, rev: rev, rows: x.rows.length };
           conflicts.push(pendingConflict[x.id]);
@@ -524,7 +527,7 @@
             ms: 8000,
             tag: 'own-conflict:' + invalidatedDlg.id,
             rev: invalidatedDlg.rev || '',
-            action: { label: 'Load saved copy', onClick: function () { useSaved(invalidatedDlg.id); } }
+            action: { label: 'Load saved copy', onClick: function () { useSaved(invalidatedDlg.id, invalidatedDlg.rev); } }
           });
         } else {
           var invMsg = invalidatedDlg.kind === 'updated'
@@ -534,20 +537,26 @@
         }
       }
     } else if (conflicts.length && !opts.quiet && A() && A().toast) {
-      var cf = conflicts[0];
-      A().toast(cf.title + ' was saved in another tab (' + cf.rows.toLocaleString() + ' rows) while this tab has an unsaved session copy — kept your session copy.', {
-        noUndo: true,
-        ms: 8000,
-        tag: 'own-conflict:' + cf.id,
-        rev: cf.rev || '',
-        action: { label: 'Load saved copy', onClick: function () { useSaved(cf.id); } }
-      });
+      offerSaved(conflicts[0]);
     }
     return !!(clearedConflicts.length || removed.length || added.length || updated.length || conflicts.length || invalidatedDlg);
   }
-  function useSaved(id) {
+  function offerSaved(cf) {
+    A().toast(cf.title + ' was saved in another tab (' + cf.rows.toLocaleString() + ' rows) while this tab has an unsaved session copy — kept your session copy.', {
+      noUndo: true,
+      ms: 8000,
+      tag: 'own-conflict:' + cf.id,
+      rev: cf.rev || '',
+      action: { label: 'Load saved copy', onClick: function () { useSaved(cf.id, cf.rev); } }
+    });
+  }
+  function useSaved(id, expectedRev) {
     var before = S.byId('datasets', id), title = before ? before.title : id;
-    syncFromStorage({ quiet: true, forceId: id });
+    syncFromStorage({ quiet: true, forceId: id, expectedRev: expectedRev });
+    if (pendingConflict[id]) {
+      if (A() && A().toast) offerSaved(pendingConflict[id]);
+      return false;
+    }
     var after = S.byId('datasets', id);
     if (after && persisted[id]) {
       var ch = document.getElementById('chooser');
@@ -795,9 +804,10 @@
     [].slice.call(grid.querySelectorAll('.dscard[data-ds]')).forEach(function (c) {
       var d = S.byId('datasets', c.dataset.ds); if (!d || !d.own) return;
       if (pendingConflict[d.id]) {
+        var offeredRev = pendingConflict[d.id].rev;
         var us = h('span', 'ownusesaved', 'Load saved copy (' + pendingConflict[d.id].rows.toLocaleString() + ' rows)', c);
         us.setAttribute('role', 'button'); us.tabIndex = 0; us.title = 'Replace this session-only copy with the newer version saved in another tab';
-        var useGo = function (e) { e.stopPropagation(); e.preventDefault(); useSaved(d.id); };
+        var useGo = function (e) { e.stopPropagation(); e.preventDefault(); useSaved(d.id, offeredRev); };
         us.onclick = useGo; us.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') useGo(e); };
       }
       var f = h('span', 'ownforget', 'Forget this data', c); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Permanently remove from this browser (asks first)';

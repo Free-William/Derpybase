@@ -329,7 +329,7 @@ OPS = {
     "is_one_of": lambda r, x, xs: x in xs,
     "is_empty": lambda r, t: not (t or "").strip(),
     "is_same": lambda r, a, b: a == b,
-    "not_": lambda r, a: not a,
+    "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,
     "plus": _held2(lambda a, b: a + b, "plus"),
     "minus": _held2(lambda a, b: a - b, "minus"),

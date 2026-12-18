@@ -21,7 +21,7 @@ keys of,python,sorted({1}),,
 is one of,python,({1} in {2}),,
 is empty,python,"(not ({1} or """").strip())",,
 is,python,({1} == {2}),,
-not,python,(not {1}),,
+not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
 either,python,"(({1}) if isinstance(({1}), Held) else ({2}) if ({1}) else ({3}))",,Python: a held test travels on as the interpreter does
 share out,python,"share_out({1}, {2})",,
 first group,python,({min({1}): {2}} if {1} else {}),,

@@ -1,0 +1,9 @@
+{"input": "1. *tally* is the \"tally\" of *line*.", "output": "tally = field(line|\"tally\")", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "read"}
+{"input": "tally = field(line|\"tally\")", "output": "1. *tally* is the \"tally\" of *line*.", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "write"}
+{"input": "2. *recount* is the \"recount\" of *line*.", "output": "recount = field(line|\"recount\")", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "read"}
+{"input": "recount = field(line|\"recount\")", "output": "2. *recount* is the \"recount\" of *line*.", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "test", "task": "write"}
+{"input": "3. *answer* is whether *tally* is *recount*.", "output": "answer = is(tally|recount)", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "read"}
+{"input": "answer = is(tally|recount)", "output": "3. *answer* is whether *tally* is *recount*.", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "write"}
+{"input": "tally = field(line|\"tally\")", "output": "1. *tally*: *line*, its \"tally\".", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "say little"}
+{"input": "recount = field(line|\"recount\")", "output": "2. *recount*: *line*, its \"recount\".", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "test", "task": "say little"}
+{"input": "answer = is(tally|recount)", "output": "3. *answer*: yes if *tally* is *recount*.", "own": true, "program": "wrong number", "scope": "more/lantern", "split": "train", "task": "say little"}

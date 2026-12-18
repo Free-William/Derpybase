@@ -1,0 +1,965 @@
+[
+ {
+  "case": "C01",
+  "buster": "B02",
+  "title": "A hospital claim cancelled and replaced, twice",
+  "params": "chain=31000000000808",
+  "outcome": "solved",
+  "familiar_as": "dbt: a snapshot or a dedupe model ordered by load date; Informatica: an update strategy keyed on the original control number",
+  "kind": "enhanced: every version stays readable, and the store keeps what we believed before each change",
+  "story": "The claim arrives in February 2022 paying 4,985.50. In July CMS cancels it and sends a replacement at 4,103.45; in November it cancels that and sends a final 3,835.00. Conform chains all five rows on the original control number and keeps only the newest. The kernel store keeps all three amounts with the dates we learned them, so 'what did we think in August?' still has an answer.",
+  "frames": [
+   {
+    "case": "C01",
+    "step": "1",
+    "stage": "stage",
+    "db": "work",
+    "caption": "The five rows as CMS sent them",
+    "sql": "SELECT _drop AS drop_month, cur_clm_uniq_id, clm_adjsmt_type_cd AS adjustment, clm_org_cntl_num AS original, clm_pmt_amt AS paid FROM raw_CCLF1 WHERE cur_clm_uniq_id = :chain OR clm_org_cntl_num = :chain ORDER BY cur_clm_uniq_id",
+    "columns": [
+     "drop_month",
+     "cur_clm_uniq_id",
+     "adjustment",
+     "original",
+     "paid"
+    ],
+    "rows": [
+     [
+      "2022-02",
+      "31000000000808",
+      "0",
+      "",
+      "4985.50"
+     ],
+     [
+      "2022-07",
+      "31000000000809",
+      "1",
+      "31000000000808",
+      "4985.50"
+     ],
+     [
+      "2022-07",
+      "31000000000810",
+      "2",
+      "31000000000808",
+      "4103.45"
+     ],
+     [
+      "2022-11",
+      "31000000000811",
+      "1",
+      "31000000000808",
+      "4103.45"
+     ],
+     [
+      "2022-11",
+      "31000000000812",
+      "2",
+      "31000000000808",
+      "3835.00"
+     ]
+    ]
+   },
+   {
+    "case": "C01",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Chained on the original control number",
+    "sql": "SELECT ver, adj, paid, drop_month FROM c_ver WHERE chain = :chain ORDER BY ver",
+    "columns": [
+     "ver",
+     "adj",
+     "paid",
+     "drop_month"
+    ],
+    "rows": [
+     [
+      "31000000000808",
+      "0",
+      4985.5,
+      "2022-02"
+     ],
+     [
+      "31000000000809",
+      "1",
+      4985.5,
+      "2022-07"
+     ],
+     [
+      "31000000000810",
+      "2",
+      4103.45,
+      "2022-07"
+     ],
+     [
+      "31000000000811",
+      "1",
+      4103.45,
+      "2022-11"
+     ],
+     [
+      "31000000000812",
+      "2",
+      3835.0,
+      "2022-11"
+     ]
+    ]
+   },
+   {
+    "case": "C01",
+    "step": "3",
+    "stage": "conform",
+    "db": "work",
+    "caption": "The one current version",
+    "sql": "SELECT chain, ver, paid, from_dt, thru_dt FROM c_claim WHERE chain = :chain",
+    "columns": [
+     "chain",
+     "ver",
+     "paid",
+     "from_dt",
+     "thru_dt"
+    ],
+    "rows": [
+     [
+      "31000000000808",
+      "31000000000812",
+      3835.0,
+      "2022-01-01",
+      "2022-01-25"
+     ]
+    ]
+   },
+   {
+    "case": "C01",
+    "step": "4",
+    "stage": "admit",
+    "db": "store",
+    "caption": "What the store believed and when",
+    "sql": "SELECT value AS paid, learned_at, coalesce(superseded_at, '(current)') AS until FROM store WHERE entity = 'claim:' || :chain AND attr = 'gw_paid' ORDER BY stmt_id",
+    "columns": [
+     "paid",
+     "learned_at",
+     "until"
+    ],
+    "rows": [
+     [
+      "4985.50",
+      "2022-02-08T00:00:02Z",
+      "2022-07-08T00:00:07Z"
+     ],
+     [
+      "4103.45",
+      "2022-07-08T00:00:07Z",
+      "2022-11-08T00:00:11Z"
+     ],
+     [
+      "3835.00",
+      "2022-11-08T00:00:11Z",
+      "(current)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C02",
+  "buster": "B03",
+  "title": "The same claim row sent again a month later",
+  "params": "ver=31000000000292",
+  "outcome": "solved",
+  "familiar_as": "dbt: a unique test that fails, then a dedupe; Tableau Prep: Remove Duplicates",
+  "kind": "familiar",
+  "story": "A DME line lands in February 2022 and again, identical, in March. Both are kept as received; the newest-version rule picks one, so the money is counted once.",
+  "frames": [
+   {
+    "case": "C02",
+    "step": "1",
+    "stage": "stage",
+    "db": "work",
+    "caption": "The same row in two drops",
+    "sql": "SELECT _drop AS drop_month, cur_clm_uniq_id, clm_line_cvrd_pd_amt AS paid FROM raw_CCLF6 WHERE cur_clm_uniq_id = :ver",
+    "columns": [
+     "drop_month",
+     "cur_clm_uniq_id",
+     "paid"
+    ],
+    "rows": [
+     [
+      "2022-02",
+      "31000000000292",
+      "128.44"
+     ],
+     [
+      "2022-03",
+      "31000000000292",
+      "128.44"
+     ]
+    ]
+   },
+   {
+    "case": "C02",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Counted once",
+    "sql": "SELECT ver, paid FROM c_claim WHERE ver = :ver",
+    "columns": [
+     "ver",
+     "paid"
+    ],
+    "rows": [
+     [
+      "31000000000292",
+      128.44
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C03",
+  "buster": "B11",
+  "title": "A robot gets a new Medicare id",
+  "params": "old=1E93GA9EK47;new=6CQ3R17UN11",
+  "outcome": "solved",
+  "familiar_as": "Informatica MDM: a cross-reference table; dbt: a mapping seed",
+  "kind": "enhanced: the crosswalk is a table anyone can read, rebuilt every drop",
+  "story": "CMS replaces this robot's MBI in September 2025 and says so in CCLF9. Seventy-nine older claims still carry the old id. The crosswalk points both ids at the same member, so none of them falls out of the member's history.",
+  "frames": [
+   {
+    "case": "C03",
+    "step": "1",
+    "stage": "stage",
+    "db": "work",
+    "caption": "CMS's cross-reference rows",
+    "sql": "SELECT DISTINCT prvs_num AS old_mbi, crnt_num AS new_mbi, min(_drop) AS first_sent FROM raw_CCLF9 WHERE prvs_num = :old GROUP BY 1, 2",
+    "columns": [
+     "old_mbi",
+     "new_mbi",
+     "first_sent"
+    ],
+    "rows": [
+     [
+      "1E93GA9EK47",
+      "6CQ3R17UN11",
+      "2025-09"
+     ]
+    ]
+   },
+   {
+    "case": "C03",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Both ids point at one member",
+    "sql": "SELECT mbi, member FROM c_mbi WHERE mbi IN (:old, :new)",
+    "columns": [
+     "mbi",
+     "member"
+    ],
+    "rows": [
+     [
+      "1E93GA9EK47",
+      "510478358241"
+     ],
+     [
+      "6CQ3R17UN11",
+      "510478358241"
+     ]
+    ]
+   },
+   {
+    "case": "C03",
+    "step": "3",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Claims still sent under the old id",
+    "sql": "SELECT count(*) AS claims, min(from_dt) AS first, max(from_dt) AS last FROM c_claim WHERE mbi = :old",
+    "columns": [
+     "claims",
+     "first",
+     "last"
+    ],
+    "rows": [
+     [
+      79,
+      "2022-01-13",
+      "2025-08-23"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C04",
+  "buster": "B12",
+  "title": "A death reported four months late",
+  "params": "medicaid=627389367637",
+  "outcome": "solved",
+  "familiar_as": "dbt: an incremental model with a late-arriving-dimension fix",
+  "kind": "different view: coverage is rebuilt from each member's newest roster row, so the late news corrects the past by itself",
+  "story": "The robot dies on 26 June 2025. The state's roster keeps them open through September and only sends the death date in October. Member months for July to September were counted at the time; after the October drop they are gone, and PMPM for those months is restated.",
+  "frames": [
+   {
+    "case": "C04",
+    "step": "1",
+    "stage": "stage",
+    "db": "work",
+    "caption": "The roster before and after the news",
+    "sql": "SELECT _drop AS drop_month, eligibility_end, death_date FROM raw_MCD_ROSTER WHERE medicaid_id = :medicaid AND _drop BETWEEN '2025-05' AND '2025-11' ORDER BY _drop",
+    "columns": [
+     "drop_month",
+     "eligibility_end",
+     "death_date"
+    ],
+    "rows": [
+     [
+      "2025-05",
+      "9999-12-31",
+      ""
+     ],
+     [
+      "2025-06",
+      "9999-12-31",
+      ""
+     ],
+     [
+      "2025-07",
+      "9999-12-31",
+      ""
+     ],
+     [
+      "2025-08",
+      "9999-12-31",
+      ""
+     ],
+     [
+      "2025-09",
+      "9999-12-31",
+      ""
+     ],
+     [
+      "2025-10",
+      "2025-06-26",
+      "2025-06-26"
+     ]
+    ]
+   },
+   {
+    "case": "C04",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Last covered month after the October drop",
+    "sql": "SELECT max(ym) AS last_month FROM c_member_month WHERE member = :medicaid",
+    "columns": [
+     "last_month"
+    ],
+    "rows": [
+     [
+      "2025-06"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C05",
+  "buster": "B13",
+  "title": "Denied for no coverage, then repaid after a retro add",
+  "params": "chain=MC000016424|1",
+  "outcome": "solved",
+  "familiar_as": "Informatica: a lookup on the latest adjustment",
+  "kind": "familiar",
+  "story": "A Medicaid claim is denied in May 2022 (the member wasn't on the roster yet). The state adds the member retroactively and the plan repays the claim in June at 1,556.00. Denials pay nothing, so the claim's money appears only with the repayment.",
+  "frames": [
+   {
+    "case": "C05",
+    "step": "1",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Denied then repaid",
+    "sql": "SELECT ver, adj, status, paid, drop_month FROM c_ver WHERE chain = :chain ORDER BY ver",
+    "columns": [
+     "ver",
+     "adj",
+     "status",
+     "paid",
+     "drop_month"
+    ],
+    "rows": [
+     [
+      "MC000016424",
+      "0",
+      "D",
+      0.0,
+      "2022-05"
+     ],
+     [
+      "MC000016425",
+      "2",
+      "P",
+      1556.0,
+      "2022-06"
+     ]
+    ]
+   },
+   {
+    "case": "C05",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Current",
+    "sql": "SELECT ver, status, paid FROM c_claim WHERE chain = :chain",
+    "columns": [
+     "ver",
+     "status",
+     "paid"
+    ],
+    "rows": [
+     [
+      "MC000016425",
+      "P",
+      1556.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C06",
+  "buster": "B14",
+  "title": "A payment recouped after a retro term",
+  "params": "chain=MC000315936|1",
+  "outcome": "solved",
+  "familiar_as": "dbt: a void flag filtered in the fact model",
+  "kind": "familiar",
+  "story": "The plan pays 915.00 for January 2023, then the state ends the member's coverage retroactively and the plan voids the payment in March. The void removes the claim; its money leaves the month it was paid for.",
+  "frames": [
+   {
+    "case": "C06",
+    "step": "1",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Paid then voided",
+    "sql": "SELECT ver, adj, status, paid, drop_month FROM c_ver WHERE chain = :chain ORDER BY ver",
+    "columns": [
+     "ver",
+     "adj",
+     "status",
+     "paid",
+     "drop_month"
+    ],
+    "rows": [
+     [
+      "MC000315936",
+      "0",
+      "P",
+      915.0,
+      "2023-02"
+     ],
+     [
+      "MC000315937",
+      "1",
+      "A",
+      -915.0,
+      "2023-03"
+     ]
+    ]
+   },
+   {
+    "case": "C06",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Current (none: the void removed it)",
+    "sql": "SELECT count(*) AS current_rows FROM c_claim WHERE chain = :chain",
+    "columns": [
+     "current_rows"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C07",
+  "buster": "B17",
+  "title": "Diagnosis codes in four spellings",
+  "params": "ver=31000000004289",
+  "outcome": "solved",
+  "familiar_as": "Tableau Prep: Clean, Trim spaces and Make uppercase; dbt: a macro on every code column",
+  "kind": "familiar",
+  "story": "CMS sends I509 with a trailing space, other months send i10 or E11.9. One rule (nx: no dot, no spaces, upper case) runs on every diagnosis before any lookup, so the HCC map finds them all.",
+  "frames": [
+   {
+    "case": "C07",
+    "step": "1",
+    "stage": "stage",
+    "db": "work",
+    "caption": "As sent (quoted to show the space)",
+    "sql": "SELECT cur_clm_uniq_id, '[' || clm_dgns_cd || ']' AS as_sent FROM raw_CCLF4 WHERE cur_clm_uniq_id = :ver",
+    "columns": [
+     "cur_clm_uniq_id",
+     "as_sent"
+    ],
+    "rows": [
+     [
+      "31000000004289",
+      "[J189]"
+     ],
+     [
+      "31000000004289",
+      "[E1140]"
+     ],
+     [
+      "31000000004289",
+      "[I10]"
+     ],
+     [
+      "31000000004289",
+      "[E039]"
+     ],
+     [
+      "31000000004289",
+      "[I509 ]"
+     ]
+    ]
+   },
+   {
+    "case": "C07",
+    "step": "2",
+    "stage": "conform",
+    "db": "work",
+    "caption": "After the one rule",
+    "sql": "SELECT ver, '[' || dx || ']' AS conformed FROM c_dx WHERE ver = :ver",
+    "columns": [
+     "ver",
+     "conformed"
+    ],
+    "rows": [
+     [
+      "31000000004289",
+      "[J189]"
+     ],
+     [
+      "31000000004289",
+      "[E1140]"
+     ],
+     [
+      "31000000004289",
+      "[I10]"
+     ],
+     [
+      "31000000004289",
+      "[E039]"
+     ],
+     [
+      "31000000004289",
+      "[I509]"
+     ],
+     [
+      "31000000004289",
+      "[J189]"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C08",
+  "buster": "B22",
+  "title": "A month's file sent twice",
+  "params": "feed=CCLF5;drop=2024-05",
+  "outcome": "solved",
+  "familiar_as": "Fabric pipelines and Informatica: a file-level duplicate check (usually a checksum table someone has to build)",
+  "kind": "new: the landing step compares each file's rows with every file already landed and records why it skipped one",
+  "story": "Two CCLF5 files arrive for May 2024 with different timestamps and the same 14,237 rows. The second is noted as a resend and never staged, so nothing is counted twice.",
+  "frames": [
+   {
+    "case": "C08",
+    "step": "1",
+    "stage": "land",
+    "db": "work",
+    "caption": "The landing receipts",
+    "sql": "SELECT file, rows, status, detail FROM receipts WHERE stage = 'land' AND feed = :feed AND drop_month = :drop",
+    "columns": [
+     "file",
+     "rows",
+     "status",
+     "detail"
+    ],
+    "rows": [
+     [
+      "P.R0001.ACO.ZC5Y24.D240608.T2310185",
+      14237,
+      "landed",
+      ""
+     ],
+     [
+      "P.R0001.ACO.ZC5Y24.D240613.T2314702",
+      14237,
+      "resend",
+      "same rows as P.R0001.ACO.ZC5Y24.D240608.T2310185; not staged again"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C09",
+  "buster": "B26",
+  "title": "A negative payment on an original claim",
+  "params": "feed=CCLF5;drop=2022-01;line=829",
+  "outcome": "held",
+  "familiar_as": "dbt: a test that fails the build or a filter that silently drops the row",
+  "kind": "new: the row is held with a code and a reason, kept out of totals, and waits for a person",
+  "story": "An original Part B line arrives paying a negative amount, which an original claim can't do. The gate holds it (HOLD-NEGATIVE-PAID). The witness shows what the hold cost: paid dollars sit slightly under the answer key until someone decides.",
+  "frames": [
+   {
+    "case": "C09",
+    "step": "1",
+    "stage": "gate",
+    "db": "work",
+    "caption": "The hold",
+    "sql": "SELECT feed, drop_month, line, check_id, code, reason FROM holds WHERE feed = :feed AND drop_month = :drop AND line = CAST(:line AS INTEGER)",
+    "columns": [
+     "feed",
+     "drop_month",
+     "line",
+     "check_id",
+     "code",
+     "reason"
+    ],
+    "rows": [
+     [
+      "CCLF5",
+      "2022-01",
+      829,
+      "K06",
+      "HOLD-NEGATIVE-PAID",
+      "an original claim can't pay a negative amount"
+     ]
+    ]
+   },
+   {
+    "case": "C09",
+    "step": "2",
+    "stage": "stage",
+    "db": "work",
+    "caption": "The row itself",
+    "sql": "SELECT cur_clm_uniq_id, clm_adjsmt_type_cd AS adjustment, clm_line_cvrd_pd_amt AS paid, _held FROM raw_CCLF5 WHERE _drop = :drop AND _line = CAST(:line AS INTEGER)",
+    "columns": [
+     "cur_clm_uniq_id",
+     "adjustment",
+     "paid",
+     "_held"
+    ],
+    "rows": [
+     [
+      "31000000004036",
+      "0",
+      "-77.25",
+      "HOLD-NEGATIVE-PAID"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C10",
+  "buster": "B40",
+  "title": "A whole month sent in cents",
+  "params": "feed=MCD_CLAIMS;drop=2024-10",
+  "outcome": "held",
+  "familiar_as": "Informatica: a data quality rule on a threshold; usually caught weeks later by finance",
+  "kind": "new: a file-level check holds every row of the file with one reason",
+  "story": "Every Medicaid amount in October 2024 is 100 times too big. One check compares the file's average to history and holds the whole file. That's why 2024's paid dollars are 4.7% under the answer key: the money is waiting, not lost, and not guessed.",
+  "frames": [
+   {
+    "case": "C10",
+    "step": "1",
+    "stage": "gate",
+    "db": "work",
+    "caption": "One hold for the whole file",
+    "sql": "SELECT feed, drop_month, check_id, code, reason FROM holds WHERE feed = :feed AND drop_month = :drop",
+    "columns": [
+     "feed",
+     "drop_month",
+     "check_id",
+     "code",
+     "reason"
+    ],
+    "rows": [
+     [
+      "MCD_CLAIMS",
+      "2024-10",
+      "K09",
+      "HOLD-UNITS",
+      "this month's amounts average over 20 times the history: likely cents; the file waits for a person"
+     ]
+    ]
+   },
+   {
+    "case": "C10",
+    "step": "2",
+    "stage": "gate",
+    "db": "work",
+    "caption": "What the check compared",
+    "sql": "SELECT (SELECT round(avg(num(allowed_amount)), 2) FROM raw_MCD_CLAIMS WHERE _drop = :drop) AS this_month_avg, (SELECT round(avg(num(allowed_amount)), 2) FROM raw_MCD_CLAIMS WHERE _drop < :drop) AS history_avg",
+    "columns": [
+     "this_month_avg",
+     "history_avg"
+    ],
+    "rows": [
+     [
+      162427.25,
+      1506.6
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C11",
+  "buster": "B04",
+  "title": "One nursing home stay billed on four claims",
+  "params": "member=865942803083;admit=2022-05-01",
+  "outcome": "solved",
+  "familiar_as": "dbt: a gaps-and-islands model; hand-written SQL in most shops",
+  "kind": "different view: the stay is built from its claims and keeps the list of claims it came from",
+  "story": "A SNF stay from 1 May to 9 August 2022 is billed monthly (interim bills). The stays step joins claims at the same facility that touch end to end into one stay: 4 claims, 101 days, 58,333.68.",
+  "frames": [
+   {
+    "case": "C11",
+    "step": "1",
+    "stage": "conform",
+    "db": "work",
+    "caption": "The four claims",
+    "sql": "SELECT ver, from_dt, thru_dt, ccn, bill_type, paid FROM c_claim WHERE medicaid_id = '' AND mbi IN (SELECT mbi FROM c_mbi WHERE member = :member) AND type_cd = '20' AND from_dt BETWEEN :admit AND date(:admit, '+120 days') ORDER BY from_dt",
+    "columns": [
+     "ver",
+     "from_dt",
+     "thru_dt",
+     "ccn",
+     "bill_type",
+     "paid"
+    ],
+    "rows": [
+     [
+      "31000000073064",
+      "2022-05-01",
+      "2022-06-01",
+      "365190",
+      "212",
+      20891.32
+     ],
+     [
+      "31000000090560",
+      "2022-06-01",
+      "2022-07-01",
+      "365190",
+      "213",
+      18157.15
+     ],
+     [
+      "31000000108415",
+      "2022-07-01",
+      "2022-08-01",
+      "365190",
+      "213",
+      13878.83
+     ],
+     [
+      "31000000126058",
+      "2022-08-01",
+      "2022-08-09",
+      "365190",
+      "214",
+      5406.38
+     ]
+    ]
+   },
+   {
+    "case": "C11",
+    "step": "2",
+    "stage": "analytic",
+    "db": "work",
+    "caption": "One stay",
+    "sql": "SELECT admit, discharge, facilities, claims, transfers, round(paid, 2) AS paid FROM a_stay WHERE member = :member AND admit = :admit",
+    "columns": [
+     "admit",
+     "discharge",
+     "facilities",
+     "claims",
+     "transfers",
+     "paid"
+    ],
+    "rows": [
+     [
+      "2022-05-01",
+      "2022-08-09",
+      "365190",
+      4,
+      0,
+      58333.68
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C12",
+  "buster": "B05",
+  "title": "A transfer between two hospitals",
+  "params": "member=220782179830;admit=2022-05-12",
+  "outcome": "solved",
+  "familiar_as": "dbt: a window function over discharge status; often missed",
+  "kind": "different view: the stay shows both facilities and the transfer count",
+  "story": "The robot is discharged with status 02 (to another hospital) and admitted at a second hospital the same day. The two claims become one episode with one transfer, so it isn't counted as a readmission.",
+  "frames": [
+   {
+    "case": "C12",
+    "step": "1",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Two hospital claims",
+    "sql": "SELECT ver, from_dt, thru_dt, ccn, status, paid FROM c_claim WHERE mbi IN (SELECT mbi FROM c_mbi WHERE member = :member) AND type_cd = '60' AND from_dt BETWEEN :admit AND date(:admit, '+10 days') ORDER BY from_dt",
+    "columns": [
+     "ver",
+     "from_dt",
+     "thru_dt",
+     "ccn",
+     "status",
+     "paid"
+    ],
+    "rows": [
+     [
+      "31000000080836",
+      "2022-05-12",
+      "2022-05-16",
+      "360052",
+      "02",
+      5045.89
+     ],
+     [
+      "31000000082744",
+      "2022-05-16",
+      "2022-05-16",
+      "360852",
+      "20",
+      8567.5
+     ]
+    ]
+   },
+   {
+    "case": "C12",
+    "step": "2",
+    "stage": "analytic",
+    "db": "work",
+    "caption": "One episode with a transfer",
+    "sql": "SELECT admit, discharge, facilities, claims, transfers, round(paid, 2) AS paid FROM a_stay WHERE member = :member AND admit = :admit",
+    "columns": [
+     "admit",
+     "discharge",
+     "facilities",
+     "claims",
+     "transfers",
+     "paid"
+    ],
+    "rows": [
+     [
+      "2022-05-12",
+      "2022-05-16",
+      "360052 360852",
+      2,
+      1,
+      13613.39
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C13",
+  "buster": "B43",
+  "title": "A byte-order mark, a repeated header and a new column",
+  "params": "feed=FAC_ROSTER",
+  "outcome": "solved",
+  "familiar_as": "Tableau Prep and Fabric: schema drift settings; dbt: on_schema_change",
+  "kind": "familiar, with a receipt",
+  "story": "In July 2024 the facility roster gains a column; in February 2025 it arrives with a byte-order mark and its header twice. The stage step adds the column and skips the repeated header, and says so in its receipt.",
+  "frames": [
+   {
+    "case": "C13",
+    "step": "1",
+    "stage": "stage",
+    "db": "work",
+    "caption": "The stage receipts",
+    "sql": "SELECT drop_month, file, detail FROM receipts WHERE stage = 'stage' AND feed = :feed AND detail <> ''",
+    "columns": [
+     "drop_month",
+     "file",
+     "detail"
+    ],
+    "rows": [
+     [
+      "2024-07",
+      "GWIC_FACILITIES_202407.csv",
+      "new column(s): medicaid_provider_id"
+     ],
+     [
+      "2025-02",
+      "GWIC_FACILITIES_202502.csv",
+      "1 repeated header line(s) skipped"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "case": "C14",
+  "buster": "B31",
+  "title": "The same robot twice under a name variant",
+  "params": "name=SERVOMANN;dob=1986-11-24",
+  "outcome": "open",
+  "familiar_as": "Informatica MDM or a dbt fuzzy-match package",
+  "kind": "not yet built here",
+  "story": "The state's roster carries one robot twice: once in ordinary case and once in upper case under a second Medicaid id, same birth date. Nothing in the pipeline merges them yet, which is part of why it counts 8,295 members against the answer key's 8,259. A match rule would be a proposal row that a person approves, never an automatic merge.",
+  "frames": [
+   {
+    "case": "C14",
+    "step": "1",
+    "stage": "conform",
+    "db": "work",
+    "caption": "Two members for one robot",
+    "sql": "SELECT m.medicaid_id, r.first_name || ' ' || r.middle_name || ' ' || r.last_name AS name, m.dob, min(r._drop) AS first_sent FROM c_member m JOIN raw_MCD_ROSTER r ON r.medicaid_id = m.medicaid_id WHERE m.dob = :dob AND upper(r.last_name) = :name GROUP BY 1, 2, 3 ORDER BY 1",
+    "columns": [
+     "medicaid_id",
+     "name",
+     "dob",
+     "first_sent"
+    ],
+    "rows": [
+     [
+      "222567813815",
+      "Ratchet BN-142 Servomann",
+      "1986-11-24",
+      "2022-01"
+     ],
+     [
+      "586984680741",
+      "RATCHET BN142 SERVOMANN",
+      "1986-11-24",
+      "2022-01"
+     ]
+    ]
+   }
+  ]
+ }
+]

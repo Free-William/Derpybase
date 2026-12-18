@@ -1,0 +1,10 @@
+table,field,value,kind,text
+fact_registration,imd_band,,caveat,"The source writes one band as 10-20 (no %); we write 10-20% so the bands sort and match."
+fact_registration,imd_band,,how_to_use,"0-10% is the most deprived tenth of UK areas. Pass rates climb with the band: a ready-made equity story."
+fact_registration,final_result,Withdrawn,value,"Left before the end. Withdrawals are almost a third of registrations, the biggest outcome after Pass."
+fact_registration,total_clicks,,how_to_use,"Online activity over the whole run. Plot against final result: students who withdraw or fail click far less from the first weeks."
+fact_weekly_activity,week,,how_to_use,"Weeks count from the module start; negative weeks are the run-up. Students' click curves split by final result well before the first assessment."
+fact_weekly_activity,clicks,,caveat,"Summed from 10.6 million daily click rows (studentVle) by the team's box agent; activity types (forum, quiz, page) are not in this weekly rollup."
+fact_result,days_late,,how_to_use,"Negative = early. Late hand-ins cluster before withdrawals."
+fact_result,banked,,caveat,"Banked results come from an earlier attempt and were not resubmitted this run."
+dim_module,module,,caveat,"Module codes are anonymised by the publisher (AAA to GGG); subjects are only known as STEM or social sciences in the paper."

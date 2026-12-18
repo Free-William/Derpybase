@@ -1,0 +1,16 @@
+program,scope,step,name,word,args
+is the picked one,studio/suite,1,its value,field,row|@picked field
+is the picked one,studio/suite,2,answer,is,its value|@picked value
+is not the picked one,studio/suite,1,same,is the picked one,row
+is not the picked one,studio/suite,2,answer,not,same
+next level of,studio/suite,1,answer,field,row|@next field
+keep only,studio/suite/answers,1,kept,keep,rows|is the picked one
+leave out,studio/suite/answers,1,kept,keep,rows|is not the picked one
+look one level down,studio/suite/answers,1,picked rows,keep,rows|is the picked one
+look one level down,studio/suite/answers,2,piles,group,picked rows|next level of
+look one level down,studio/suite/answers,3,sizes,count each,piles
+how many are like it,studio/suite/answers,1,picked rows,keep,rows|is the picked one
+how many are like it,studio/suite/answers,2,picked,count,picked rows
+how many are like it,studio/suite/answers,3,all,count,rows
+how many are like it,studio/suite/answers,4,part,new row,"""picked""|picked"
+how many are like it,studio/suite/answers,5,how many,with,"part|""all""|all"

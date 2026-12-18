@@ -1,0 +1,8 @@
+id,label,about
+sum,Sum,Adds the rows up
+mean,Average,The average of the rows
+median,Median,The middle row
+min,Minimum,The smallest row
+max,Maximum,The biggest row
+count,Count,How many rows have a value
+countd,Count distinct,How many different values

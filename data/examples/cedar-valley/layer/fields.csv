@@ -1,0 +1,37 @@
+field,label,role,kind,attr,transform,aggregation,additivity,role_play,group_of,hierarchy_parent,ratio_of,sensitivity,folder,use,meaning,type,unit,grain,period_anchor
+allowed_amount,Allowed dollars,measure,claim,allowed,none,sum,additive,,,,,internal,Claims/Dollars,everyday,"Medical allowed dollars: reversals net out, denied lines carry the billed-style amount and pay nothing",decimal,USD,claim line,from_date
+paid_amount,Paid dollars,measure,claim,paid,none,sum,additive,,,,,internal,Claims/Dollars,everyday,Medical dollars paid by the plan,decimal,USD,claim line,from_date
+member_paid_amount,Member paid dollars,measure,claim,member_paid,none,sum,additive,,,,,internal,Claims/Dollars,everyday,Dollars the member paid,decimal,USD,claim line,from_date
+stay_days,Days in hospital,measure,claim,los_days,none,sum,additive,,,,,internal,Claims/Utilization,rare,Hospital days (length of stay summed),integer,days,claim line,from_date
+claim_lines,Claim lines,measure,claim,claim_number,none,count_distinct,non_additive,,,,,internal,Claims/Utilization,everyday,Distinct claim lines,integer,lines,claim line,from_date
+claimants,Members with a claim,measure,claim,claim_member,none,count_distinct,non_additive,,,,,internal,Claims/Utilization,everyday,Distinct members with at least one claim line,integer,members,member,from_date
+rx_allowed_amount,Pharmacy allowed dollars,measure,fill,allowed,none,sum,additive,,,,,internal,Pharmacy,everyday,Pharmacy allowed dollars,decimal,USD,fill,fill_date
+fill_count,Fills,measure,fill,fill_number,none,count_distinct,non_additive,,,,,internal,Pharmacy,everyday,Distinct pharmacy fills,integer,fills,fill,fill_date
+member_months,Member-months,measure,member,@entity_month,none,count_distinct,additive,,,,,internal,Members/Coverage,everyday,Months of coverage: a member counts once in each month a segment covers; the denominator of PMPM,integer,member-months,member-month,@month
+coverage_month,Coverage month,dimension,member,@month,none,,,month,,,,internal,Members/Coverage,everyday,Calendar month a member holds coverage in,text,,member-month,
+pmpm,Medical cost PMPM,measure,claim,@ratio,none,ratio,non_additive,,,,allowed_amount|member_months,internal,Population health/Cost,everyday,"Allowed dollars per member per month, each part answered on its own surface and joined on month and any shared dimension",decimal,USD per member-month,"per member-month, on conformed dimensions","month: service month for dollars, coverage month for members"
+rx_pmpm,Pharmacy cost PMPM,measure,fill,@ratio,none,ratio,non_additive,,,,rx_allowed_amount|member_months,internal,Population health/Cost,everyday,Pharmacy allowed dollars per member per month,decimal,USD per member-month,"per member-month, on conformed dimensions","month: fill month for dollars, coverage month for members"
+service_month,Service month,dimension,claim,from_date,month,,,month,,service_quarter,,internal,Claims/Dates,everyday,Month of the first day of service,text,,claim line,
+service_quarter,Service quarter,dimension,claim,from_date,quarter,,,,,service_year,,internal,Claims/Dates,everyday,Quarter of the first day of service,text,,claim line,
+service_year,Service year,dimension,claim,from_date,year,,,,,,,internal,Claims/Dates,everyday,Year of the first day of service,text,,claim line,
+paid_month,Paid month,dimension,claim,paid_date,month,,,month,,,,internal,Claims/Dates,everyday,Month the line was paid or denied,text,,claim line,
+fill_month,Fill month,dimension,fill,fill_date,month,,,month,,,,internal,Pharmacy,everyday,Month of the fill,text,,fill,
+dx1_category,Diagnosis category,dimension,claim,dx1,left3,,,,,dx1_chapter,,internal,Claims/Diagnoses,everyday,ICD-10-CM category: the first three characters of the primary diagnosis,text,,claim line,
+dx1_chapter,Diagnosis chapter,dimension,claim,dx1,parent,,,,dx1_category,,,internal,Claims/Diagnoses,everyday,ICD-10-CM chapter the diagnosis category sits in,text,,claim line,
+dx1,Primary diagnosis,dimension,claim,dx1,none,,,,,dx1_category,,internal,Claims/Diagnoses,everyday,Primary diagnosis (ICD-10-CM),code,,claim line,
+service,Service,dimension,claim,service,none,,,,,claim_type,,internal,Claims/Service,everyday,Service line,code,,claim line,
+condition,Condition,dimension,mcond,condition,none,,,,,condition_tier,,internal,Clinical/Conditions,everyday,Condition,code,,member condition,
+condition_tier,How common,dimension,mcond,condition,parent,,,,condition,,,internal,Clinical/Conditions,everyday,"Common, less common or rare",text,,member condition,
+members_with_condition,Members with the condition,measure,mcond,cond_member,none,count_distinct,non_additive,,,,,internal,Clinical/Conditions,everyday,Distinct members with the condition on file,integer,members,member,first_seen
+drug_class,Medicine class,dimension,fill,drug_class,none,,,,,drug_tier,,internal,Pharmacy,everyday,Medicine class,code,,fill,
+drug_tier,Medicine tier,dimension,fill,drug_class,parent,,,,drug_class,,,internal,Pharmacy,everyday,Everyday or specialty medicine,text,,fill,
+readings,Biomarker results,measure,reading,reading_number,none,count_distinct,non_additive,,,,,internal,Clinical/Biomarkers,rare,Distinct results,integer,results,result,taken_on
+members_tested,Members with a result,measure,reading,reading_member,none,count_distinct,non_additive,,,,,internal,Clinical/Biomarkers,rare,Distinct members with at least one result,integer,members,member,taken_on
+member_years,Member-years,measure,my,year_member,none,count_distinct,non_additive,,,,,internal,Population health,everyday,Distinct members in the pop health view,integer,members,member-year,year_end
+year_months,Months enrolled (summed),measure,my,months,none,sum,additive,,,,,internal,Population health,everyday,Member-months from the pop health view,integer,member-months,member-year,year_end
+total_cost_sum,Total cost,measure,my,total_cost,none,sum,additive,,,,,internal,Population health/Cost,everyday,Medical plus pharmacy allowed,decimal,USD,member-year,year_end
+ed_visits_sum,ED visits,measure,my,ed_visits,none,sum,additive,,,,,internal,Population health/Utilization,everyday,Emergency department visits,integer,visits,member-year,year_end
+admits_sum,Hospital stays,measure,my,admits,none,sum,additive,,,,,internal,Population health/Utilization,everyday,Hospital stays,integer,stays,member-year,year_end
+specialty_rx_sum,Specialty medicine dollars,measure,my,specialty_rx_allowed,none,sum,additive,,,,,internal,Population health/Cost,rare,Allowed dollars for specialty medicine classes,decimal,USD,member-year,year_end
+cost_per_member_month,Total cost per member-month,measure,my,@ratio,none,ratio,non_additive,,,,total_cost_sum|year_months,internal,Population health/Cost,everyday,Total cost over member-months in the pop health view,decimal,USD per member-month,member-year,year_end
+year,Year,dimension,my,year,none,,,,,,,internal,Population health,everyday,Calendar year,integer,year,member-year,

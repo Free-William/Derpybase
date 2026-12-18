@@ -1,0 +1,14 @@
+box,key,value
+beast-plain,box,beast-plain
+beast-plain,os,Windows-11-10.0.26300-SP0
+beast-plain,python,3.12.10
+beast-plain,sqlite,3.49.1
+beast-plain,cpus,32
+beast-plain,cpu,AMD Ryzen 9 8945HX with Radeon Graphics
+beast-plain,memory_gb,29.7
+beast-plain,started,2026-12-18T04:15:06Z
+beast-plain,cores,16
+beast-plain,gpu,NVIDIA GeForce RTX 5060 + AMD Radeon 610M (pipeline is CPU-only)
+beast-plain,disk,"NVMe SSD, Kingston OM8TAP41024K1 1 TB"
+beast-plain,load_wall_seconds,339.2
+beast-plain,code,76e06b72

@@ -23,7 +23,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const DROP = 20 * 16;   // bar 21, where everything plays
 
   // ---- the looks are rows
-  const rows = fs.readFileSync(path.join(LOFTDIR, 'rows', 'balls.csv'), 'utf-8').trim().split('\n').slice(1).map(l => l.split(','));
+  const rows = require('child_process').spawnSync('python3', [path.join(LOFTDIR, 'build.py'), '--table', 'balls'], {encoding: 'utf-8'}).stdout.trim().split('\n').slice(1).map(l => l.split(','));
   const drawn = await E(() => ({btns: [...document.querySelectorAll('.bl-looks [role=radio]')].map(b => ({id: b.dataset.look, t: b.textContent, on: b.getAttribute('aria-checked')})), about: document.querySelector('.bl-about').textContent, rows: LOFT.balls.looks().map(l => ({id: l.look, t: l.title, about: l.about}))}));
   ok(drawn.btns.length === rows.length && rows.length >= 6 && drawn.btns.every((b, i) => b.id === drawn.rows[i].id && b.t === drawn.rows[i].t), 'the picker is drawn from the balls rows, in their order', drawn.btns);
   ok(drawn.btns.filter(b => b.on === 'true').length === 1 && drawn.about === drawn.rows.find(r => r.id === drawn.btns.find(b => b.on === 'true').id).about, 'one look is on and its row says what it shows');

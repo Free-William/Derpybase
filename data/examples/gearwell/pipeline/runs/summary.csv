@@ -1,0 +1,59 @@
+box,cpu,cpus,memory_gb,os,drops,admit,environment,cpu_quota,memory_limit_gib,stage,total_s,median_drop_s,slowest_drop_s,slowest_drop,share
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,land,2.2,0.04,0.09,2022-01,0.002
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,stage,46.8,0.76,1.2,2026-07,0.041
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,gate,12.3,0.21,0.3,2026-11,0.011
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,conform,76.0,1.33,2.33,2026-11,0.067
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,admit,807.3,12.44,23.48,2026-09,0.712
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,analytic,83.0,1.49,2.83,2026-10,0.073
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,risk,100.3,1.23,5.98,2025-01,0.088
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,layer,0.5,0.0,0.47,start,0.0
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,witness,5.7,5.67,5.67,end,0.005
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,store,,,,all,1134.1,,,,1
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,land,1.9,0.03,0.1,2022-07,0.005
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,stage,37.1,0.6,1.13,2024-10,0.11
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,gate,12.8,0.22,0.3,2025-03,0.038
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,conform,81.2,1.32,2.23,2026-11,0.24
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,analytic,86.5,1.52,2.94,2026-12,0.256
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,risk,112.8,1.42,7.89,2025-01,0.334
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,layer,0.0,0.0,0.0,2026-12,0.0
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,witness,5.9,5.89,5.89,end,0.017
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,60,plain,,,,all,338.0,,,,1
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,land,8.9,0.09,0.54,2025-01,0.007
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,stage,49.9,0.73,1.61,2024-08,0.04
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,gate,13.4,0.23,0.41,2024-08,0.011
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,conform,86.3,1.57,3.05,2026-12,0.07
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,admit,820.1,13.9,24.61,2024-06,0.665
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,analytic,108.6,2.07,4.81,2026-12,0.088
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,risk,142.4,1.79,8.35,2025-01,0.115
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,layer,0.0,0.0,0.02,start,0.0
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,witness,3.7,3.73,3.73,end,0.003
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,store,,,,all,1233.4,,,,1
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,land,0.1,0.04,0.05,2026-10,0.001
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,stage,3.2,1.15,1.35,2026-10,0.036
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,gate,0.9,0.33,0.34,2026-11,0.01
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,conform,10.6,3.7,3.79,2026-11,0.117
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,admit,56.2,19.19,22.83,2026-10,0.62
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,analytic,11.2,3.67,4.16,2026-10,0.123
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,risk,4.6,1.66,1.85,2026-10,0.05
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,layer,0.0,0.0,0.03,start,0.0
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,witness,3.7,3.74,3.74,end,0.041
+cloud-live,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,3,store,,,,all,90.7,,,,1
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,land,2.6,0.04,0.06,2024-05,0.007
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,stage,36.0,0.6,0.73,2026-07,0.099
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,gate,12.3,0.2,0.35,2026-01,0.034
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,conform,78.8,1.29,2.4,2026-04,0.218
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,analytic,99.3,1.58,3.42,2026-09,0.274
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,risk,129.3,1.64,7.83,2025-01,0.357
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,layer,0.0,0.0,0.0,2026-12,0.0
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,witness,3.8,3.81,3.81,end,0.011
+cloud-plain,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,60,plain,,,,all,362.0,,,,1
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,land,14.3,0.21,0.63,2025-02,0.001
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,stage,605.5,9.46,25.23,2025-12,0.024
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,gate,109.7,1.58,9.92,2026-11,0.004
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,conform,2582.7,44.33,88.68,2026-04,0.103
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,admit,19448.7,334.0,587.58,2026-01,0.777
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,analytic,1038.4,12.83,60.27,2026-06,0.041
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,risk,286.7,4.31,24.0,2025-01,0.011
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,layer,0.6,0.0,0.46,start,0.0
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,witness,949.9,949.9,949.9,end,0.038
+derpy,AMD RYZEN AI MAX+ 395 w/ Radeon 8060S,32,58.7,Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36,60,store,Docker sandbox on DERPY; Windows workspace via 9p,2,4,all,25036.6,,,,1

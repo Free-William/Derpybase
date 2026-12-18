@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | **Mind Palace** | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | **Mind Palace** | [Derpish](derpish.md) | [Studio](studio.md) | [Enterprise](enterprise.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase Mind Palace
@@ -54,7 +54,8 @@ We don't need any more data centers making models until we know what to make. It
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |
 | [Terrain](../modules/terrain/README.md) | What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them |  |
 | [History](../modules/history/README.md) | A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed |  |
-| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up |  |
+| [Derpish](../modules/derpish/README.md) | Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up | [Derpish](derpish.md) |
+| [Cloud trials](../modules/cloud-trials/README.md) | The tests our small local models take, handed to cloud agents as one paste-in packet per chat and scored by each tool's own scorer, every week |  |
 | [Carry](../modules/carry/README.md) | Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said |  |
 | [Ask it anyway](../modules/ask-anyway/ASK-ANYWAY.md) | The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches |  |
@@ -71,7 +72,7 @@ We don't need any more data centers making models until we know what to make. It
 | [Derpy Pocket](../modules/pocket/README.md) | Your phone checks on your PC's Derpy through a postbox that can't read the mail; the PC only ever calls out |  |
 | [Fleet](../modules/fleet/README.md) | Linux VMs the boxes make, run and take down, as rows |  |
 | [The little door](../modules/door/README.md) | Agents stay in their container; one owner-signed file step at a time reaches your PC through a mail slot |  |
-| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way |  |
+| [Pocket kin](../modules/pocket-kin/README.md) | One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way | [Derpish](derpish.md) |
 <!-- parts:end -->
 
 **Try it:** paste [the portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from, or run the [installer](../installer/README.md).

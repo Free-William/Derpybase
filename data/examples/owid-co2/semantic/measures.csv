@@ -1,0 +1,7 @@
+name,label,table,expr,unit,meaning
+co2,CO2 emitted,fact_country_year,sum(co2),Mt,"Sum over countries (leaves out international aviation and shipping, so it is a little under the world total)"
+per_person,CO2 per person,fact_country_year,sum(co2) / sum(population),Mt per person,Weighted by population
+coal,From coal,fact_country_year,sum(coal_co2),Mt,
+oil,From oil,fact_country_year,sum(oil_co2),Mt,
+gas,From gas,fact_country_year,sum(gas_co2),Mt,
+ghg,All greenhouse gases,fact_country_year,sum(total_ghg),Mt CO2e,

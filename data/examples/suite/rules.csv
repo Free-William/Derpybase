@@ -1,0 +1,4 @@
+rule,value,about
+spare_fields,3,"Fields beyond the required slots of the widest view in best_for (Will 12-16: room to swap, filter and slice)"
+min_dims,2,"Dimension, time, geo or level fields, not counting the Records count"
+min_measures,2,"Measures, not counting the Records count"

@@ -1,0 +1,9 @@
+state,caption,cue,about
+idle,Hold to talk,,Nothing is listening
+listening,Listening…,open,"The mic is live; the ring breathes with each new word"
+heard,Heard you,snap,"What you said is in, on its way to who you picked"
+thinking,{who} is thinking…,wave,"Waiting on an answer; the line to them pulses"
+speaking,{who},,"A reply is being read; captions follow the words"
+missed,Didn't catch that,nope,"Too short or nothing heard; nothing was sent"
+dropped,Dropped,unsnap,"Cancelled; nothing was sent"
+blocked,{why},refuse,"An engine is missing, refused the mic, or needs your yes"

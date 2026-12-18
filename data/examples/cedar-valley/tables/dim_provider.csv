@@ -1,0 +1,33 @@
+provider_id,kind,name,specialty,county
+PRV00001,pcp,Cedar Primary care practice 1,Family medicine,C01
+PRV00002,specialist,Cedar Specialist group 1,Mixed specialties,C01
+PRV00003,hospital,Cedar Hospital 1,Acute care hospital,C01
+PRV00004,urgent,Cedar Urgent care center 1,Urgent care,C01
+PRV00005,lab,Cedar Laboratory 1,Clinical laboratory,C01
+PRV00006,pcp,Willow Primary care practice 1,Family medicine,C02
+PRV00007,specialist,Willow Specialist group 1,Mixed specialties,C02
+PRV00008,hospital,Willow Hospital 1,Acute care hospital,C02
+PRV00009,urgent,Willow Urgent care center 1,Urgent care,C02
+PRV00010,lab,Willow Laboratory 1,Clinical laboratory,C02
+PRV00011,pcp,Ash Primary care practice 1,Family medicine,C03
+PRV00012,specialist,Ash Specialist group 1,Mixed specialties,C03
+PRV00013,hospital,Ash Hospital 1,Acute care hospital,C03
+PRV00014,urgent,Ash Urgent care center 1,Urgent care,C03
+PRV00015,lab,Ash Laboratory 1,Clinical laboratory,C03
+PRV00016,pcp,Juniper Primary care practice 1,Family medicine,C04
+PRV00017,specialist,Juniper Specialist group 1,Mixed specialties,C04
+PRV00018,urgent,Juniper Urgent care center 1,Urgent care,C04
+PRV00019,lab,Juniper Laboratory 1,Clinical laboratory,C04
+PRV00020,pcp,Pine Hollow Primary care practice 1,Family medicine,C05
+PRV00021,specialist,Pine Hollow Specialist group 1,Mixed specialties,C05
+PRV00022,urgent,Pine Hollow Urgent care center 1,Urgent care,C05
+PRV00023,lab,Pine Hollow Laboratory 1,Clinical laboratory,C05
+PRV00024,pcp,Riverbend Primary care practice 1,Family medicine,C06
+PRV00025,specialist,Riverbend Specialist group 1,Mixed specialties,C06
+PRV00026,hospital,Riverbend Hospital 1,Acute care hospital,C06
+PRV00027,urgent,Riverbend Urgent care center 1,Urgent care,C06
+PRV00028,lab,Riverbend Laboratory 1,Clinical laboratory,C06
+PRV00029,pcp,Sage Flats Primary care practice 1,Family medicine,C07
+PRV00030,specialist,Sage Flats Specialist group 1,Mixed specialties,C07
+PRV00031,urgent,Sage Flats Urgent care center 1,Urgent care,C07
+PRV00032,lab,Sage Flats Laboratory 1,Clinical laboratory,C07

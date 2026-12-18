@@ -1,0 +1,2253 @@
+{
+  "decoder_model": "gemini-flash-lite (fresh isolated subagent per arm, zero workspace file reads)",
+  "targets": [
+    {
+      "program": "last covered day",
+      "scope": "healthcare/heronwood/eligibility",
+      "steps": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "field",
+          "args": "it|@end field"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is one of",
+          "args": "end text|@open ends"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|@date form"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|@window end|end day"
+        }
+      ]
+    },
+    {
+      "program": "middle is covered",
+      "scope": "healthcare/heronwood/eligibility",
+      "steps": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|@middle day"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|covered days"
+        }
+      ]
+    },
+    {
+      "program": "member months",
+      "scope": "healthcare/heronwood/eligibility",
+      "steps": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ]
+    },
+    {
+      "program": "stay money by month",
+      "scope": "healthcare/bluebonnet/claim lines",
+      "steps": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "parts|\"to\""
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "parts|\"from\""
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ]
+    },
+    {
+      "program": "stay money to first month",
+      "scope": "healthcare/bluebonnet/claim lines",
+      "steps": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ]
+    },
+    {
+      "program": "came by ambulance",
+      "scope": "healthcare/returns/any leg",
+      "steps": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "visit|\"intake\""
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "visit|\"earlier leg\""
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ]
+    },
+    {
+      "program": "families served",
+      "scope": "business/food pantry",
+      "steps": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "state|\"boxes\""
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "state|\"hours\""
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|@families per hour"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ]
+    },
+    {
+      "program": "goes to",
+      "scope": "music/groovy",
+      "steps": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "channel|\"kind\""
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ]
+    },
+    {
+      "program": "main route",
+      "scope": "music/groovy",
+      "steps": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|\"channel\""
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "goes to",
+          "args": "channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    }
+  ],
+  "step_predictions": {
+    "claude_little_pip_r1": {
+      "last covered day @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "field",
+          "args": "it|end field|@span_end_exclusive"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is",
+          "args": "end text|open ends|@9999-12-31"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|date form|@iso"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|window end|@2025-06-30|end day"
+        }
+      ],
+      "middle is covered @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|middle day|@15"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|covered days"
+        }
+      ],
+      "member months @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ],
+      "stay money by month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "parts|\"to\""
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "parts|\"from\""
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ],
+      "stay money to first month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ],
+      "came by ambulance @ healthcare/returns/any leg": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "visit|\"intake\""
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "visit|\"earlier leg\""
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ],
+      "families served @ business/food pantry": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "state|\"boxes\""
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "state|\"hours\""
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|families per hour|@15"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ],
+      "goes to @ music/groovy": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "channel|\"kind\""
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ],
+      "main route @ music/groovy": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|\"channel\""
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "goes to",
+          "args": "channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    },
+    "claude_little_pip_r2": {
+      "last covered day @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "field",
+          "args": "@span_end_exclusive|@it"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is",
+          "args": "end text|@open ends"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|@iso"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|@window end|end day"
+        }
+      ],
+      "middle is covered @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|15"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|@covered days"
+        }
+      ],
+      "member months @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ],
+      "stay money by month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "amount|parts"
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "days per month|parts"
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "to|parts"
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "from|parts"
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ],
+      "stay money to first month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "amount|parts"
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "days per month|parts"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ],
+      "came by ambulance @ healthcare/returns/any leg": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "intake|visit"
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "earlier leg|visit"
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ],
+      "families served @ business/food pantry": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "boxes|state"
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "hours|state"
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|15"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ],
+      "goes to @ music/groovy": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "kind|channel"
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ],
+      "main route @ music/groovy": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|channel"
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "goes to",
+          "args": "channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    },
+    "blunt_plain_r1": {
+      "last covered day @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "field",
+          "args": "span_end_exclusive|end field|it"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is one of",
+          "args": "end text|9999-12-31|open ends"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|iso|date form"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|2025-06-30|end day"
+        }
+      ],
+      "middle is covered @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|15|middle day"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|covered days"
+        }
+      ],
+      "member months @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ],
+      "stay money by month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "@call",
+          "args": "line days and money|line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "parts|\"to\""
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "parts|\"from\""
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ],
+      "stay money to first month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "@call",
+          "args": "line days and money|line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ],
+      "came by ambulance @ healthcare/returns/any leg": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "visit|\"intake\""
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "visit|\"earlier leg\""
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ],
+      "families served @ business/food pantry": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "state|\"boxes\""
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "state|\"hours\""
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|families per hour|15"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ],
+      "goes to @ music/groovy": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "channel|\"kind\""
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ],
+      "main route @ music/groovy": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|\"channel\""
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "@call",
+          "args": "goes to|channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    },
+    "derpling_v1_mochi_r1": {
+      "last covered day @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "field",
+          "args": "it|end field|span_end_exclusive"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is one of",
+          "args": "end text|open ends|9999-12-31"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|date form|iso"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|window end|2025-06-30|end day"
+        }
+      ],
+      "middle is covered @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|middle day|15"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|covered days"
+        }
+      ],
+      "member months @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ],
+      "stay money by month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "@call",
+          "args": "line days and money|line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "parts|\"to\""
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "parts|\"from\""
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ],
+      "stay money to first month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "@call",
+          "args": "line days and money|line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ],
+      "came by ambulance @ healthcare/returns/any leg": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "visit|\"intake\""
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "visit|\"earlier leg\""
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ],
+      "families served @ business/food pantry": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "state|\"boxes\""
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "state|\"hours\""
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|families per hour|15"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ],
+      "goes to @ music/groovy": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "channel|\"kind\""
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ],
+      "main route @ music/groovy": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|\"channel\""
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "@call",
+          "args": "goes to|channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    },
+    "derpling_v2_mochi_r2": {
+      "last covered day @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "poke",
+          "args": "it|@end field"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is one of",
+          "args": "end text|@open ends"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|@date form"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|@window end|end day"
+        }
+      ],
+      "middle is covered @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|@middle day"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|covered days"
+        }
+      ],
+      "member months @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ],
+      "stay money by month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "parts|\"to\""
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "parts|\"from\""
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ],
+      "stay money to first month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ],
+      "came by ambulance @ healthcare/returns/any leg": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "visit|\"intake\""
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "visit|\"earlier leg\""
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ],
+      "families served @ business/food pantry": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "state|\"boxes\""
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "state|\"hours\""
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|@families per hour"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ],
+      "goes to @ music/groovy": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "channel|\"kind\""
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ],
+      "main route @ music/groovy": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|\"channel\""
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "goes to",
+          "args": "channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    },
+    "critter_spare_r3": {
+      "last covered day @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "end text",
+          "word": "field",
+          "args": "it|@end field"
+        },
+        {
+          "step": 2,
+          "name": "open",
+          "word": "is one of",
+          "args": "end text|@open ends"
+        },
+        {
+          "step": 3,
+          "name": "first day not covered",
+          "word": "read date",
+          "args": "end text|@date form"
+        },
+        {
+          "step": 4,
+          "name": "end day",
+          "word": "day before",
+          "args": "first day not covered"
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "open|@window end|end day"
+        }
+      ],
+      "middle is covered @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "middle",
+          "word": "day of month",
+          "args": "it|@middle day"
+        },
+        {
+          "step": 2,
+          "name": "answer",
+          "word": "is one of",
+          "args": "middle|covered days"
+        }
+      ],
+      "member months @ healthcare/heronwood/eligibility": [
+        {
+          "step": 1,
+          "name": "cover rows",
+          "word": "keep",
+          "args": "rows|counts as cover"
+        },
+        {
+          "step": 2,
+          "name": "day lists",
+          "word": "each",
+          "args": "cover rows|covered days of"
+        },
+        {
+          "step": 3,
+          "name": "covered days",
+          "word": "put together",
+          "args": "day lists"
+        },
+        {
+          "step": 4,
+          "name": "days by month",
+          "word": "group",
+          "args": "covered days|month of"
+        },
+        {
+          "step": 5,
+          "name": "months touched",
+          "word": "keys of",
+          "args": "days by month"
+        },
+        {
+          "step": 6,
+          "name": "middle months",
+          "word": "keep",
+          "args": "months touched|middle is covered"
+        },
+        {
+          "step": 7,
+          "name": "days per month",
+          "word": "count each",
+          "args": "days by month"
+        }
+      ],
+      "stay money by month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "shared",
+          "word": "share out",
+          "args": "amount|days per month"
+        },
+        {
+          "step": 5,
+          "name": "to",
+          "word": "field",
+          "args": "parts|\"to\""
+        },
+        {
+          "step": 6,
+          "name": "from",
+          "word": "field",
+          "args": "parts|\"from\""
+        },
+        {
+          "step": 7,
+          "name": "backwards",
+          "word": "is before",
+          "args": "to|from"
+        },
+        {
+          "step": 8,
+          "name": "answer",
+          "word": "held when",
+          "args": "backwards|shared|\"last day before first day\""
+        }
+      ],
+      "stay money to first month @ healthcare/bluebonnet/claim lines": [
+        {
+          "step": 1,
+          "name": "parts",
+          "word": "line days and money",
+          "args": "line"
+        },
+        {
+          "step": 2,
+          "name": "amount",
+          "word": "field",
+          "args": "parts|\"amount\""
+        },
+        {
+          "step": 3,
+          "name": "days per month",
+          "word": "field",
+          "args": "parts|\"days per month\""
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "first group",
+          "args": "days per month|amount"
+        }
+      ],
+      "came by ambulance @ healthcare/returns/any leg": [
+        {
+          "step": 1,
+          "name": "how",
+          "word": "field",
+          "args": "visit|\"intake\""
+        },
+        {
+          "step": 2,
+          "name": "first leg",
+          "word": "field",
+          "args": "visit|\"earlier leg\""
+        },
+        {
+          "step": 3,
+          "name": "at desk",
+          "word": "is",
+          "args": "how|\"ambulance\""
+        },
+        {
+          "step": 4,
+          "name": "before",
+          "word": "is",
+          "args": "first leg|\"ambulance\""
+        },
+        {
+          "step": 5,
+          "name": "answer",
+          "word": "either",
+          "args": "at desk|at desk|before"
+        }
+      ],
+      "families served @ business/food pantry": [
+        {
+          "step": 1,
+          "name": "boxes",
+          "word": "field",
+          "args": "state|\"boxes\""
+        },
+        {
+          "step": 2,
+          "name": "hours",
+          "word": "field",
+          "args": "state|\"hours\""
+        },
+        {
+          "step": 3,
+          "name": "room",
+          "word": "times",
+          "args": "hours|@families per hour"
+        },
+        {
+          "step": 4,
+          "name": "answer",
+          "word": "smaller of",
+          "args": "boxes|room"
+        }
+      ],
+      "goes to @ music/groovy": [
+        {
+          "step": 1,
+          "name": "kind",
+          "word": "field",
+          "args": "channel|\"kind\""
+        },
+        {
+          "step": 2,
+          "name": "drum",
+          "word": "is",
+          "args": "kind|\"drum\""
+        },
+        {
+          "step": 3,
+          "name": "answer",
+          "word": "either",
+          "args": "drum|\"drums\"|\"master\""
+        }
+      ],
+      "main route @ music/groovy": [
+        {
+          "step": 1,
+          "name": "name",
+          "word": "field",
+          "args": "channel|\"channel\""
+        },
+        {
+          "step": 2,
+          "name": "to",
+          "word": "goes to",
+          "args": "channel"
+        },
+        {
+          "step": 3,
+          "name": "from row",
+          "word": "new row",
+          "args": "\"from\"|name"
+        },
+        {
+          "step": 4,
+          "name": "to row",
+          "word": "with",
+          "args": "from row|\"to\"|to"
+        },
+        {
+          "step": 5,
+          "name": "kind row",
+          "word": "with",
+          "args": "to row|\"kind\"|\"main\""
+        },
+        {
+          "step": 6,
+          "name": "answer",
+          "word": "with",
+          "args": "kind row|\"amount\"|\"1\""
+        }
+      ]
+    }
+  },
+  "hard_case_predictions": {
+    "derpling_v2": {
+      "HC01": {
+        "act_kind": "refusal",
+        "status_code": "OUT_OF_SCOPE",
+        "reason_code": "outside_capability",
+        "gate": "escalate",
+        "fields": {
+          "verbatim_span": "patient moved from Pine Crest after fall",
+          "unsupported_part": "handwritten transfer prose",
+          "escalate_to": "frontier_or_human"
+        }
+      },
+      "HC02": {
+        "act_kind": "missing",
+        "status_code": "NOT_RECORDED",
+        "reason_code": "evidence_absent",
+        "gate": "hold",
+        "fields": {
+          "missing_ref": "discharge_date",
+          "entity_id": "M-404",
+          "affected_outputs": "length_of_stay, readmit_flag"
+        }
+      },
+      "HC03": {
+        "act_kind": "hold_value",
+        "status_code": "HOLD",
+        "reason_code": "rule_violation",
+        "gate": "hold",
+        "fields": {
+          "field_name": "line_cents",
+          "bad_value": "-500",
+          "record_id": "CL-882",
+          "reason_detail": "negative_amount",
+          "rule_id": "cents_must_be_nonnegative"
+        }
+      },
+      "HC04": {
+        "act_kind": "readings",
+        "status_code": "AMBIGUOUS",
+        "reason_code": "multiple_readings",
+        "gate": "ask",
+        "fields": {
+          "count_a": "14",
+          "scope_a": "intake",
+          "count_b": "19",
+          "scope_b": "any leg",
+          "diff_count": "5",
+          "about": "people",
+          "witness_id": "P015",
+          "witness_detail": "earlier_leg=ambulance, intake=walk-in"
+        }
+      },
+      "HC05": {
+        "act_kind": "tricky_join",
+        "status_code": "JOIN_GUARD",
+        "reason_code": "fanout_and_orphan",
+        "gate": "hold",
+        "fields": {
+          "left_table": "stays",
+          "right_table": "transfer_legs",
+          "join_key": "stay_id + leg_day in [admit_day..discharge_day]",
+          "left_kept": "3",
+          "lonely_ids": "S-102",
+          "fanout_ids": "S-101",
+          "fanout_matches": "2",
+          "safe_metric": "stay_cents",
+          "safe_total": "9500",
+          "naive_total": "13500",
+          "orphan_count": "1",
+          "orphan_ids": "L-999 (stay_id=S-999)"
+        }
+      },
+      "HC06": {
+        "act_kind": "late_fix",
+        "status_code": "PROVISIONAL",
+        "reason_code": "retroactive_fix",
+        "gate": "hold",
+        "fields": {
+          "resolution_id": "RES-1",
+          "valid_time": "2026-04-01",
+          "known_at": "2026-05-10",
+          "supersedes_id": "U-RET-1",
+          "cascade_targets": "RPT-04, SLIDE-09"
+        }
+      },
+      "HC07": {
+        "act_kind": "disagree",
+        "status_code": "CONFLICT",
+        "reason_code": "sources_disagree",
+        "gate": "ask",
+        "fields": {
+          "source_a": "payer_feed",
+          "claim_a": "active=yes",
+          "source_b": "clinic_desk",
+          "claim_b": "active=no",
+          "resolver_rule": "eligibility_precedence_v2"
+        }
+      },
+      "HC08": {
+        "act_kind": "worked_out",
+        "status_code": "INFERRED",
+        "reason_code": "derived_inference",
+        "gate": "explore",
+        "fields": {
+          "claim": "member_moved_county=likely",
+          "evidence_refs": "zip_change_2025_02, clinic_distance_42mi",
+          "assumptions": "same_person_not_snowbird",
+          "falsifier_test": "check_home_address_file"
+        }
+      }
+    },
+    "critter_spare": {
+      "HC01": {
+        "act_kind": "refusal",
+        "status_code": "OUT_OF_SCOPE",
+        "reason_code": "outside_capability",
+        "gate": "escalate",
+        "fields": {
+          "verbatim_span": "patient moved from Pine Crest after fall",
+          "unsupported_part": "box is NOT empty, just too big for me ([handwritten transfer prose])",
+          "escalate_to": "frontier_or_human"
+        }
+      },
+      "HC02": {
+        "act_kind": "missing",
+        "status_code": "NOT_RECORDED",
+        "reason_code": "evidence_absent",
+        "gate": "hold",
+        "fields": {
+          "missing_ref": "discharge_date",
+          "entity_id": "M-404",
+          "affected_outputs": "length_of_stay, readmit_flag"
+        }
+      },
+      "HC03": {
+        "act_kind": "hold_value",
+        "status_code": "HOLD",
+        "reason_code": "rule_violation",
+        "gate": "hold",
+        "fields": {
+          "field_name": "line_cents",
+          "bad_value": "-500",
+          "record_id": "CL-882",
+          "reason_detail": "Broke rule [cents_must_be_nonnegative]. Did not guess, did not load. Waiting for human.",
+          "rule_id": "cents_must_be_nonnegative"
+        }
+      },
+      "HC04": {
+        "act_kind": "readings",
+        "status_code": "AMBIGUOUS",
+        "reason_code": "multiple_readings",
+        "gate": "ask",
+        "fields": {
+          "count_a": "14",
+          "scope_a": "intake",
+          "count_b": "19",
+          "scope_b": "any leg",
+          "diff_count": "5",
+          "about": "people",
+          "witness_id": "P015",
+          "witness_detail": "earlier_leg=ambulance, intake=walk-in"
+        }
+      },
+      "HC05": {
+        "act_kind": "tricky_join",
+        "status_code": "JOIN_GUARD",
+        "reason_code": "fanout_and_orphan",
+        "gate": "hold",
+        "fields": {
+          "left_table": "stays",
+          "right_table": "transfer_legs",
+          "join_key": "stay_id + leg_day in [admit_day..discharge_day]",
+          "left_kept": "3",
+          "lonely_ids": "S-102 (with 0 matches)",
+          "fanout_ids": "S-101",
+          "fanout_matches": "2",
+          "safe_metric": "stay_cents",
+          "safe_total": "9500",
+          "naive_total": "13500",
+          "orphan_count": "1",
+          "orphan_ids": "L-999 (stay_id=S-999)"
+        }
+      },
+      "HC06": {
+        "act_kind": "late_fix",
+        "status_code": "PROVISIONAL",
+        "reason_code": "retroactive_fix",
+        "gate": "hold",
+        "fields": {
+          "resolution_id": "RES-1",
+          "valid_time": "2026-04-01",
+          "known_at": "2026-05-10",
+          "supersedes_id": "U-RET-1",
+          "cascade_targets": "RPT-04, SLIDE-09"
+        }
+      },
+      "HC07": {
+        "act_kind": "disagree",
+        "status_code": "CONFLICT",
+        "reason_code": "sources_disagree",
+        "gate": "ask",
+        "fields": {
+          "source_a": "payer_feed",
+          "claim_a": "active=yes",
+          "source_b": "clinic_desk",
+          "claim_b": "active=no",
+          "resolver_rule": "eligibility_precedence_v2"
+        }
+      },
+      "HC08": {
+        "act_kind": "worked_out",
+        "status_code": "INFERRED",
+        "reason_code": "derived_inference",
+        "gate": "explore",
+        "fields": {
+          "claim": "member_moved_county=likely",
+          "evidence_refs": "zip_change_2025_02, clinic_distance_42mi",
+          "assumptions": "same_person_not_snowbird",
+          "falsifier_test": "check_home_address_file"
+        }
+      }
+    }
+  }
+}

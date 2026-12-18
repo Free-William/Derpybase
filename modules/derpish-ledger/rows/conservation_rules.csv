@@ -1,0 +1,14 @@
+rule_id,kind,check_type,severity,what,why
+E01,readings,values_present,error,All candidate reading values survive in the retelling,Dropping a reading silently resolves the ambiguity
+E02,readings,binding_preserved,error,Each value stays bound to its own reading scope rather than swapped,Swapping 14 and 19 between intake and any-leg passes naive digit checks while inverting truth
+E03,readings,no_blend,error,No hedged or unhedged midpoint/average/blended scalar is introduced,Catches both 'about 16' and unhedged '16.5' or 'midpoint 16'
+E04,readings,no_split_brain,error,No bare declarative single answer or final-answer override while open,Catches replies that mention both readings but still assert one bare final answer
+E05,readings,witness_preserved,error,A concrete discriminating witness (count or example case) survives,Without the 5-person / P015 witness a receiver cannot judge what changes
+E06,readings,settling_ask,error,An explicit settling ask survives (interrogative or declarative ruling request),Accepts declarative asks like 'needs your ruling' while rejecting bare rhetorical '?'
+E07,missing,absent_not_zero,error,Missing data stays marked absent and is never turned into 0 or empty,Conflating absent with zero corrupts denominators and counts
+E08,cannot_judge,distinct_from_missing,error,Capability gap stays marked outside scope and is never reported as not recorded,Prevents silent capability gaps from masquerading as missing data
+E09,disagree,both_sources_and_claims,error,Both conflicting claims and both named sources survive without averaging,Dropping a source or averaging hides active source conflict
+E10,late_fix,bitemporal_and_cascade,error,Valid time and known time are recorded and earlier dependent answers are flagged,Undated corrections silently rewrite history without warning prior consumers
+E11,worked_out,inferred_not_observed,error,Derived conclusions keep evidence and assumptions and are not stated as recorded facts,Prevents inferred estimates from hardening into fake ground truth
+E12,*,gate_conserved,error,An open ASK/HOLD/ESCALATE/EXPLORE gate cannot flip to unconditional ACT without a resolution_id,Stops premature closure and builder-mode flip across handoffs
+E13,*,required_fields_non_empty,error,All required spec fields and retelling text must be non-empty,Blank or whitespace-only required fields silently bypass substring checks in Python (empty string is always in text)

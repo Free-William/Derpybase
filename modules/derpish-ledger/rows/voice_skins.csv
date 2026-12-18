@@ -1,0 +1,6 @@
+skin,voice,prefix_beat,suffix_beat,opener,closer,why
+mochi,derpling,*boop* ,[antenna-wiggle],"Hi big human! Tiny Mochi looked at the rows:","Mochi done! Tiny paws off the keyboard.",Naive-alien pebble critter; structural framing never touches step body so unskin cannot collide with literals.
+pip_safe,derpling,*yip* ,[tail-wiggle],"Pip peeked in the row-basket for you:","Pip waits right here!",Safe structural Pip skin: avoids Claude's substring unskin collision and '~' vs HEDGE clash.
+clank,derpling,*clank* ,[bolt-checked],"Workshop critter read the blueprint rows:","Bolts tight. Break it if you can!",Rivet's workshop critter voice.
+sprout,derpling,*rustle* ,[leaf-nod],"Orchard critter counted the branches:","Leaves settled. Your call!",Bramble's orchard critter voice.
+pip_spare,critter_spare,"","","Tiny friend checked the rows:","Done! Waiting on you. ~",Restrained-juice structural skin: single cute opener/closer only, zero per-line emote spam, 0% literal collision.

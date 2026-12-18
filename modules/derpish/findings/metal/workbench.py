@@ -63,9 +63,24 @@ def bills(n, seed=5, missing=0.05):
     return out
 
 
+def own_rule(T, program, r):
+    """For 'both' and 'any of': the answer their own rule gives (PR 524: a known no, or a known yes, decides even
+    when the other side is held), from the interpreter's answers for each side on its own. None when the program
+    is not one of these."""
+    if program not in ("on time with a note", "on time or noted"):
+        return None
+    on_time = bits.interpreter(T, "paid on time", SCOPE, "bill", r)
+    has_note = bool((r["note"] or "").strip())
+    if program == "on time with a note":
+        return False if (on_time is False or not has_note) else (True if on_time is True else "held")
+    return True if (on_time is True or has_note) else (False if on_time is False else "held")
+
+
 def score(T, prog, program, rows, yes, known, val):
+    """agree, held, held at a lane edge, wrong, and 'decided': rows where the interpreter raised on a missing value
+    (so held the whole program) but 'both' or 'any of' was decided by a known side, exactly as their own rule says."""
     kind = [s for s in prog.steps if s["name"] == prog.answer][0]["kind"]
-    agree = held = edge = wrong = 0
+    agree = held = edge = wrong = decided = 0
     for i, r in enumerate(rows):
         want = bits.interpreter(T, program, SCOPE, "bill", r)
         got = prog.decode(kind, metal.bit(yes, i), metal.bit(known, i), int(val[i]))
@@ -74,9 +89,11 @@ def score(T, prog, program, rows, yes, known, val):
             agree += 1
         elif got == "held":
             edge += 1
+        elif want == "held" and got == own_rule(T, program, r):
+            decided += 1
         else:
             wrong += 1
-    return agree, held, edge, wrong
+    return agree, held, edge, wrong, decided
 
 
 def main(n=4000, targets=modern.TARGETS, write=True):
@@ -90,18 +107,20 @@ def main(n=4000, targets=modern.TARGETS, write=True):
             lib, bd = metal.build(metal.to_c.CWriter(prog, "derpish").source(), metal.slug(program))
             yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
             shutil.rmtree(bd, ignore_errors=True)
-            a, h, e, w = score(T, prog, program, rows, yes, known, val)
-            out.append({"program": program, "target": "c", "rows": n, "agree": a, "held": h, "held at a lane edge": e, "wrong": w})
+            a, h, e, w, dd = score(T, prog, program, rows, yes, known, val)
+            out.append({"program": program, "target": "c", "rows": n, "agree": a, "held": h, "held at a lane edge": e,
+                        "decided by its own rule": dd, "wrong": w})
             for t in targets:
                 r = modern.run_target(t, T, program, SCOPE, "bill", rows, d)
-                a, h, e, w = score(T, r["prog"], program, rows, *r["planes"])
-                out.append({"program": program, "target": t, "rows": n, "agree": a, "held": h, "held at a lane edge": e, "wrong": w})
+                a, h, e, w, dd = score(T, r["prog"], program, rows, *r["planes"])
+                out.append({"program": program, "target": t, "rows": n, "agree": a, "held": h, "held at a lane edge": e,
+                            "decided by its own rule": dd, "wrong": w})
             try:
                 to_6502.run(prog, rows[:8])
                 six = "runs"
             except (NotImplementedError, ValueError) as ex:
                 six = "not on this rung: %s" % ex
-            out.append({"program": program, "target": "6502", "rows": "", "agree": "", "held": "", "held at a lane edge": "", "wrong": six})
+            out.append({"program": program, "target": "6502", "rows": "", "agree": "", "held": "", "held at a lane edge": "", "decided by its own rule": "", "wrong": six})
     finally:
         shutil.rmtree(d, ignore_errors=True)
     if write:

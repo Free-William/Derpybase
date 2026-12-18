@@ -26,3 +26,7 @@ group,group_count,,every(k_p),keys(x_p),piles,A program's value lane used as a k
 count,popcount,,k1,popcount(m1),number,How many rows the pile has: a tally of its mask.
 add up,sum,,k1 & fits_sum(x1),sum(x1),number,A wide (64-bit) total that still holds when it would not fit.
 count each,group_count,,k1,group_count(key1),piles,A tally per pile and key.
+larger of,max,,k1 & k2,max(x1; x2),x1,The larger lane by lane (PR 524 word from the chip level).
+both,and,y1 & k1 & y2 & k2,(k1 & k2) | (k1 & ~y1 & all) | (k2 & ~y2 & all),,yes,"Both must be yes: AND on clean blocks. A known no decides it even when the other side is held (the word's own rule, PR 524); otherwise the hold travels."
+any of,or,(y1 & k1) | (y2 & k2),(k1 & k2) | (k1 & y1) | (k2 & y2),,yes,Either is enough: OR on clean blocks. A known yes decides it even when the other side is held; otherwise the hold travels.
+out of,div,,k1 & k2 & fits_div(x1; x2),div(x1; x2),number,"An exact share. Whole shares run on every chip now; a share like 3/4 is held at the lane edge until the fraction lane, and out of nothing is held as in the interpreter."

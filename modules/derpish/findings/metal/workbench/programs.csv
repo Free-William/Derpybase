@@ -12,3 +12,7 @@ bill members,metal/workbench,bill,members,the members on {1},A field read as a p
 count on time,metal/workbench,bills,n,how many of {1} were paid on time,"Keep, then count: a yes plane, then a tally per pile.",Will 2026-12-18 19:32Z
 add up members,metal/workbench,bills,total,the members across {1},"Each, then add up: a value lane, then a wide sum per pile that says when it can't fit.",Will 2026-12-18 19:32Z
 count by month,metal/workbench,bills,c,how many of {1} were paid each month,"Group, then count each: a key lane, then a tally per pile and key.",Will 2026-12-18 19:32Z
+larger count,metal/workbench,bill,larger,the larger of visits and members on {1},Larger of (a PR 524 word).,Will 2026-12-18 19:34Z: chip ideas as words
+on time with a note,metal/workbench,bill,ok,whether {1} was paid on time and has a note,"Both: AND on clean blocks, held only when no known no decides it.",Will 2026-12-18 19:34Z
+on time or noted,metal/workbench,bill,ok,whether {1} was paid on time or has a note,"Any of: OR on clean blocks, held only when no known yes decides it.",Will 2026-12-18 19:34Z
+share per member,metal/workbench,bill,share,the cost of {1} out of its members,Out of: an exact share; out of nothing is held.,Will 2026-12-18 19:34Z

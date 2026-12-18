@@ -32,3 +32,27 @@ add up members,metal/workbench,1,ms,each,bills|bill members
 add up members,metal/workbench,2,total,add up,ms
 count by month,metal/workbench,1,g,group,bills|pay month
 count by month,metal/workbench,2,c,count each,g
+larger count,metal/workbench,1,visits,field,"bill|""visits"""
+larger count,metal/workbench,2,members,field,"bill|""members"""
+larger count,metal/workbench,3,larger,larger of,visits|members
+on time with a note,metal/workbench,0,due,field,"bill|""due"""
+on time with a note,metal/workbench,1,paid,field,"bill|""paid"""
+on time with a note,metal/workbench,1,late,is before,due|paid
+on time with a note,metal/workbench,1,on time,not,late
+on time with a note,metal/workbench,2,note,field,"bill|""note"""
+on time with a note,metal/workbench,3,empty,is empty,note
+on time with a note,metal/workbench,4,has note,not,empty
+on time with a note,metal/workbench,5,ok,both,on time|has note
+on time or noted,metal/workbench,0,due,field,"bill|""due"""
+on time or noted,metal/workbench,1,paid,field,"bill|""paid"""
+on time or noted,metal/workbench,1,late,is before,due|paid
+on time or noted,metal/workbench,1,on time,not,late
+on time or noted,metal/workbench,2,note,field,"bill|""note"""
+on time or noted,metal/workbench,3,empty,is empty,note
+on time or noted,metal/workbench,4,has note,not,empty
+on time or noted,metal/workbench,5,ok,any of,on time|has note
+share per member,metal/workbench,1,visits,field,"bill|""visits"""
+share per member,metal/workbench,2,cents,field,"bill|""cents a visit"""
+share per member,metal/workbench,3,members,field,"bill|""members"""
+share per member,metal/workbench,4,total,times,visits|cents
+share per member,metal/workbench,5,share,out of,total|members

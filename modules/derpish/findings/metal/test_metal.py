@@ -168,8 +168,8 @@ def m7_primitives_are_the_foundation(targets):
     for r in workbench.main(1000, targets, write=False):
         if r["target"] == "6502":
             continue
-        ok(r["wrong"] == 0, "%s on %s: %d agree, %d held at a lane edge, %d wrong of %d"
-           % (r["program"], r["target"], r["agree"], r["held at a lane edge"], r["wrong"], r["rows"]))
+        ok(r["wrong"] == 0, "%s on %s: %d agree, %d held at a lane edge, %d decided by the word's own rule, %d wrong of %d"
+           % (r["program"], r["target"], r["agree"], r["held at a lane edge"], r["decided by its own rule"], r["wrong"], r["rows"]))
     # both ends: forget that a product can leave the lane, and C must start giving wrong answers
     Tw = workbench.language()
     real = lower.lowering_rows

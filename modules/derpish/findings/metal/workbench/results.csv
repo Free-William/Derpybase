@@ -1,71 +1,99 @@
-program,target,rows,agree,held,held at a lane edge,wrong
-cost per member,c,4000,2664,995,1336,0
-cost per member,rust,4000,2664,995,1336,0
-cost per member,wasm,4000,2664,995,1336,0
-cost per member,arm64-neon,4000,2664,995,1336,0
-cost per member,arm64-sve2,4000,2664,995,1336,0
-cost per member,duckdb,4000,2664,995,1336,0
-cost per member,6502,,,,,not on this rung: fits_mul
-paid on time,c,4000,4000,369,0,0
-paid on time,rust,4000,4000,369,0,0
-paid on time,wasm,4000,4000,369,0,0
-paid on time,arm64-neon,4000,4000,369,0,0
-paid on time,arm64-sve2,4000,4000,369,0,0
-paid on time,duckdb,4000,4000,369,0,0
-paid on time,6502,,,,,not on this rung: cmp_lt
-grace day,c,4000,4000,369,0,0
-grace day,rust,4000,4000,369,0,0
-grace day,wasm,4000,4000,369,0,0
-grace day,arm64-neon,4000,4000,369,0,0
-grace day,arm64-sve2,4000,4000,369,0,0
-grace day,duckdb,4000,4000,369,0,0
-grace day,6502,,,,,not on this rung: max
-pay month,c,4000,4000,192,0,0
-pay month,rust,4000,4000,192,0,0
-pay month,wasm,4000,4000,192,0,0
-pay month,arm64-neon,4000,4000,192,0,0
-pay month,arm64-sve2,4000,4000,192,0,0
-pay month,duckdb,4000,4000,192,0,0
-pay month,6502,,,,,not on this rung: day_month
-pay quarter,c,4000,4000,192,0,0
-pay quarter,rust,4000,4000,192,0,0
-pay quarter,wasm,4000,4000,192,0,0
-pay quarter,arm64-neon,4000,4000,192,0,0
-pay quarter,arm64-sve2,4000,4000,192,0,0
-pay quarter,duckdb,4000,4000,192,0,0
-pay quarter,6502,,,,,not on this rung: day_quarter
-pay year,c,4000,4000,192,0,0
-pay year,rust,4000,4000,192,0,0
-pay year,wasm,4000,4000,192,0,0
-pay year,arm64-neon,4000,4000,192,0,0
-pay year,arm64-sve2,4000,4000,192,0,0
-pay year,duckdb,4000,4000,192,0,0
-pay year,6502,,,,,not on this rung: day_year
-pay week,c,4000,4000,192,0,0
-pay week,rust,4000,4000,192,0,0
-pay week,wasm,4000,4000,192,0,0
-pay week,arm64-neon,4000,4000,192,0,0
-pay week,arm64-sve2,4000,4000,192,0,0
-pay week,duckdb,4000,4000,192,0,0
-pay week,6502,,,,,not on this rung: day_week
-no note,c,4000,4000,0,0,0
-no note,rust,4000,4000,0,0,0
-no note,wasm,4000,4000,0,0,0
-no note,arm64-neon,4000,4000,0,0,0
-no note,arm64-sve2,4000,4000,0,0,0
-no note,duckdb,4000,4000,0,0,0
-no note,6502,,,,,not on this rung: blank
-always counts,c,4000,4000,0,0,0
-always counts,rust,4000,4000,0,0,0
-always counts,wasm,4000,4000,0,0,0
-always counts,arm64-neon,4000,4000,0,0,0
-always counts,arm64-sve2,4000,4000,0,0,0
-always counts,duckdb,4000,4000,0,0,0
-always counts,6502,,,,,runs
-bill members,c,4000,3806,0,194,0
-bill members,rust,4000,3806,0,194,0
-bill members,wasm,4000,3806,0,194,0
-bill members,arm64-neon,4000,3806,0,194,0
-bill members,arm64-sve2,4000,3806,0,194,0
-bill members,duckdb,4000,3806,0,194,0
-bill members,6502,,,,,not on this rung: a value outside one byte: -2
+program,target,rows,agree,held,held at a lane edge,decided by its own rule,wrong
+cost per member,c,4000,2664,995,1336,0,0
+cost per member,rust,4000,2664,995,1336,0,0
+cost per member,wasm,4000,2664,995,1336,0,0
+cost per member,arm64-neon,4000,2664,995,1336,0,0
+cost per member,arm64-sve2,4000,2664,995,1336,0,0
+cost per member,duckdb,4000,2664,995,1336,0,0
+cost per member,6502,,,,,,not on this rung: fits_mul
+paid on time,c,4000,4000,369,0,0,0
+paid on time,rust,4000,4000,369,0,0,0
+paid on time,wasm,4000,4000,369,0,0,0
+paid on time,arm64-neon,4000,4000,369,0,0,0
+paid on time,arm64-sve2,4000,4000,369,0,0,0
+paid on time,duckdb,4000,4000,369,0,0,0
+paid on time,6502,,,,,,not on this rung: cmp_lt
+grace day,c,4000,4000,369,0,0,0
+grace day,rust,4000,4000,369,0,0,0
+grace day,wasm,4000,4000,369,0,0,0
+grace day,arm64-neon,4000,4000,369,0,0,0
+grace day,arm64-sve2,4000,4000,369,0,0,0
+grace day,duckdb,4000,4000,369,0,0,0
+grace day,6502,,,,,,not on this rung: max
+pay month,c,4000,4000,192,0,0,0
+pay month,rust,4000,4000,192,0,0,0
+pay month,wasm,4000,4000,192,0,0,0
+pay month,arm64-neon,4000,4000,192,0,0,0
+pay month,arm64-sve2,4000,4000,192,0,0,0
+pay month,duckdb,4000,4000,192,0,0,0
+pay month,6502,,,,,,not on this rung: day_month
+pay quarter,c,4000,4000,192,0,0,0
+pay quarter,rust,4000,4000,192,0,0,0
+pay quarter,wasm,4000,4000,192,0,0,0
+pay quarter,arm64-neon,4000,4000,192,0,0,0
+pay quarter,arm64-sve2,4000,4000,192,0,0,0
+pay quarter,duckdb,4000,4000,192,0,0,0
+pay quarter,6502,,,,,,not on this rung: day_quarter
+pay year,c,4000,4000,192,0,0,0
+pay year,rust,4000,4000,192,0,0,0
+pay year,wasm,4000,4000,192,0,0,0
+pay year,arm64-neon,4000,4000,192,0,0,0
+pay year,arm64-sve2,4000,4000,192,0,0,0
+pay year,duckdb,4000,4000,192,0,0,0
+pay year,6502,,,,,,not on this rung: day_year
+pay week,c,4000,4000,192,0,0,0
+pay week,rust,4000,4000,192,0,0,0
+pay week,wasm,4000,4000,192,0,0,0
+pay week,arm64-neon,4000,4000,192,0,0,0
+pay week,arm64-sve2,4000,4000,192,0,0,0
+pay week,duckdb,4000,4000,192,0,0,0
+pay week,6502,,,,,,not on this rung: day_week
+no note,c,4000,4000,0,0,0,0
+no note,rust,4000,4000,0,0,0,0
+no note,wasm,4000,4000,0,0,0,0
+no note,arm64-neon,4000,4000,0,0,0,0
+no note,arm64-sve2,4000,4000,0,0,0,0
+no note,duckdb,4000,4000,0,0,0,0
+no note,6502,,,,,,not on this rung: blank
+always counts,c,4000,4000,0,0,0,0
+always counts,rust,4000,4000,0,0,0,0
+always counts,wasm,4000,4000,0,0,0,0
+always counts,arm64-neon,4000,4000,0,0,0,0
+always counts,arm64-sve2,4000,4000,0,0,0,0
+always counts,duckdb,4000,4000,0,0,0,0
+always counts,6502,,,,,,runs
+bill members,c,4000,3806,0,194,0,0
+bill members,rust,4000,3806,0,194,0,0
+bill members,wasm,4000,3806,0,194,0,0
+bill members,arm64-neon,4000,3806,0,194,0,0
+bill members,arm64-sve2,4000,3806,0,194,0,0
+bill members,duckdb,4000,3806,0,194,0,0
+bill members,6502,,,,,,not on this rung: a value outside one byte: -2
+larger count,c,4000,4000,397,0,0,0
+larger count,rust,4000,4000,397,0,0,0
+larger count,wasm,4000,4000,397,0,0,0
+larger count,arm64-neon,4000,4000,397,0,0,0
+larger count,arm64-sve2,4000,4000,397,0,0,0
+larger count,duckdb,4000,4000,397,0,0,0
+larger count,6502,,,,,,not on this rung: max
+on time with a note,c,4000,3836,369,0,164,0
+on time with a note,rust,4000,3836,369,0,164,0
+on time with a note,wasm,4000,3836,369,0,164,0
+on time with a note,arm64-neon,4000,3836,369,0,164,0
+on time with a note,arm64-sve2,4000,3836,369,0,164,0
+on time with a note,duckdb,4000,3836,369,0,164,0
+on time with a note,6502,,,,,,not on this rung: cmp_lt
+on time or noted,c,4000,3795,369,0,205,0
+on time or noted,rust,4000,3795,369,0,205,0
+on time or noted,wasm,4000,3795,369,0,205,0
+on time or noted,arm64-neon,4000,3795,369,0,205,0
+on time or noted,arm64-sve2,4000,3795,369,0,205,0
+on time or noted,duckdb,4000,3795,369,0,205,0
+on time or noted,6502,,,,,,not on this rung: cmp_lt
+share per member,c,4000,2490,821,1510,0,0
+share per member,rust,4000,2490,821,1510,0,0
+share per member,wasm,4000,2490,821,1510,0,0
+share per member,arm64-neon,4000,2490,821,1510,0,0
+share per member,arm64-sve2,4000,2490,821,1510,0,0
+share per member,duckdb,4000,2490,821,1510,0,0
+share per member,6502,,,,,,not on this rung: fits_mul

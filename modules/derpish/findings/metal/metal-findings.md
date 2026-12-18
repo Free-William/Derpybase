@@ -89,3 +89,13 @@ finish the process while not forcing every language's specific way of handling t
   - Keep will drop held rows ("missing counts as no"), so the keep row's known formula must change from
     every(k_p) to all.
   - Date words will hold instead of raising, so bits.interpreter's AttributeError catch can go.
+- **PR 524's words on the chips:** larger of (max), both (AND), any of (OR) and out of (div). Zero wrong
+  answers on all six targets. Look up waits on a gather pile runner.
+  - **Both and any of follow their own rule.** In 164 and 205 of 4,000 rows, a known no (for both) or a known
+    yes (for any of) decides the answer even though the other side is missing. The interpreter holds those
+    rows instead, because "is before" raises on a missing day, so the whole program is held before "both" ever
+    sees a held side. `workbench.own_rule` recomputes each side on its own and confirms every one of those rows.
+    Fix for the interpreter: compare words should hold on a missing side the way the date words now do. Sent
+    to the Derpish thread.
+  - **Out of keeps whole shares exact.** A share like 3/4 is held at the lane edge until the fraction lane
+    exists.

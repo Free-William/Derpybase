@@ -1,6 +1,6 @@
 witness,what,pipeline_sql,answer_sql,tolerance
 W01,member months 2022-2026,SELECT count(*) FROM c_member_month,SELECT count(*) FROM k_member_month,0.01
-W02,paid on Medicare A/B and Medicaid claims (no Part D),SELECT round(sum(paid)) FROM c_claim WHERE src IN ('A','B','D','M'),SELECT round(sum(total_paid)) FROM k_member_month,0.02
+W02,paid on Medicare A/B and Medicaid claims (no Part D),"SELECT round(sum(paid)) FROM c_claim WHERE src IN ('A','B','D','M')",SELECT round(sum(total_paid)) FROM k_member_month,0.02
 W03,hospital stays after merging transfers,SELECT count(*) FROM a_stay WHERE kind = 'IP',SELECT count(*) FROM k_discharges,0.03
 W04,SNF stays,SELECT count(*) FROM a_stay WHERE kind = 'SNF',SELECT count(*) FROM k_episodes WHERE kind = 'SNF',0.05
 W05,ED visits that didn't become admissions,SELECT count(*) FROM a_ed,SELECT count(*) FROM k_ed_visits WHERE admitted_elsewhere = '0' AND observation = '0',0.05

@@ -1,0 +1,11 @@
+box,cpu,cpus,memory_gb,os,stage,total_s,median_drop_s,slowest_drop_s,slowest_drop,share
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,land,8.9,0.09,0.54,2025-01,0.007
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,stage,49.9,0.73,1.61,2024-08,0.04
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,gate,13.4,0.23,0.41,2024-08,0.011
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,conform,86.3,1.57,3.05,2026-12,0.07
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,admit,820.1,13.9,24.61,2024-06,0.665
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,analytic,108.6,2.07,4.81,2026-12,0.088
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,risk,142.4,1.79,8.35,2025-01,0.115
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,layer,0.0,0.0,0.02,start,0.0
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,witness,3.7,3.73,3.73,end,0.003
+cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,all,1233.4,,,,1

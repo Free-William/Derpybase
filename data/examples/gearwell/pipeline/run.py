@@ -121,7 +121,7 @@ class Run:
         os.makedirs(a.work, exist_ok=True)
         path = os.path.join(a.work, "work.db")
         for p in (path, path + "-wal", os.path.join(a.work, "store.db")):
-            if os.path.exists(p):
+            if os.path.exists(p) and not (a.finish or a.resume):
                 os.remove(p)
         self.db = sqlite3.connect(path, isolation_level=None)
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -129,11 +129,24 @@ class Run:
         self.db.execute("PRAGMA cache_size=-400000")
         for name, fn, n in (("nd", nd, 1), ("nx", nx, 1), ("num", num, 1), ("lpad", lpad, 2), ("npi_ok", npi_ok, 1)):
             self.db.create_function(name, n, fn, deterministic=True)
-        for t in rows("tables.csv"):
-            self.db.execute("CREATE TABLE %s (%s)" % (t["table"], t["columns"]))
-            for i, cols in enumerate(c for c in t["index"].split("|") if c):
-                self.db.execute("CREATE INDEX ix_%s_%d ON %s (%s)" % (t["table"], i, t["table"], cols))
-        self.db.execute("CREATE TABLE months (ym PRIMARY KEY, first, last)")
+        if a.finish:
+            self.checks, self.hcc, self.store = {}, None, None
+            return
+        if a.resume:
+            self.setup(a)
+            self.reload()
+            return
+        self.fresh = True
+        self.setup(a)
+
+    def setup(self, a):
+        self.fresh = getattr(self, "fresh", False)
+        if self.fresh:
+            for t in rows("tables.csv"):
+                self.db.execute("CREATE TABLE %s (%s)" % (t["table"], t["columns"]))
+                for i, cols in enumerate(c for c in t["index"].split("|") if c):
+                    self.db.execute("CREATE INDEX ix_%s_%d ON %s (%s)" % (t["table"], i, t["table"], cols))
+            self.db.execute("CREATE TABLE months (ym PRIMARY KEY, first, last)")
         self.checks = defaultdict(list)
         for c in rows("checks.csv"):
             self.checks[c["feed"]].append(c)
@@ -160,6 +173,23 @@ class Run:
             self.hcc = score.HCC(score.Meta(a.meta))
         else:
             self.hcc = None
+
+    def reload(self):
+        """Pick up a saved load (WORK/work.db + store.db) where it stopped, so the last drops can be loaded live."""
+        for (t,) in self.db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name GLOB 'raw_*'").fetchall():
+            self.raw_cols[t[4:]] = [r[1] for r in self.db.execute("PRAGMA table_info(%s)" % t) if not r[1].startswith("_")]
+        self.bodies = {(f, b): n for f, b, n in self.db.execute("SELECT feed, body, file FROM bodies")}
+        for ccn, kind in self.db.execute("SELECT ccn, facility_type FROM raw_FAC_ROSTER ORDER BY _drop"):
+            self.fac_kind[lpad(ccn, 6)] = kind
+        for r in self.db.execute("SELECT mbi, payment_month, sex, dob, medicaid, dual_status_code, orec, lti, raf_part_c, run_month "
+                                 "FROM raw_CMS_RISK WHERE _held IS NULL ORDER BY run_month"):
+            self.status[(r[0], r[1])] = r
+        self.dirty = {(m, int(y)) for m, y in self.db.execute("SELECT member, dx_year FROM risk_dirty")}
+        self.seconds = self.db.execute("SELECT count(*) FROM timing WHERE stage = 'admit'").fetchone()[0] + 1
+        self.done = {d for (d,) in self.db.execute("SELECT DISTINCT drop_month FROM timing WHERE stage = 'layer'")}
+        if self.store is not None:
+            self.admitted = {(e, a_): v for e, a_, v in self.store.execute(
+                "SELECT entity, attr, value FROM current WHERE NOT entity GLOB 'term:*' AND admitted_in GLOB 'gw-2*'")}
 
     # -------------------------------------------------- bookkeeping
     def time(self, drop, stage, t0, n=0):
@@ -199,6 +229,7 @@ class Run:
                              "same rows as %s; not staged again" % self.bodies[(m["feed"], body)])
                 continue
             self.bodies[(m["feed"], body)] = m["file"]
+            self.db.execute("INSERT INTO bodies VALUES (?,?,?)", (m["feed"], body, m["file"]))
             self.receipt(drop, "land", m["feed"], m["file"], n, "landed", "empty file" if n <= 0 else "")
             landed.append((m["feed"], m["file"], p))
         for feed, f in self.feeds.items():
@@ -513,17 +544,16 @@ class Run:
                             " ".join(sorted({h for v in lists.values() for h in v[0]})), num(st_row[8])))
                 self.dirty.discard((mem, y))
                 n += 1
+        db.execute("DELETE FROM risk_dirty")
+        db.executemany("INSERT INTO risk_dirty VALUES (?,?)", sorted(self.dirty))
         db.execute("COMMIT")
         self.time(drop, "risk", t0, n)
 
     # -------------------------------------------------- 8 layer + witnesses
     def layer(self, drop):
+        """The drop is done: mark it, so a saved load can be picked up after it (--resume)."""
         t0 = time.time()
-        if self.store is not None:
-            vals = self.store.execute("SELECT count(*) FROM current_values").fetchone()[0] if self._has(self.store, "current_values") else 0
-        else:
-            vals = 0
-        self.time(drop, "layer", t0, vals)
+        self.time(drop, "layer", t0, 0)
 
     @staticmethod
     def _has(conn, name):
@@ -553,10 +583,19 @@ class Run:
 
     # -------------------------------------------------- driver
     def go(self):
+        if self.a.finish:
+            for t in ("k_member_month", "k_discharges", "k_episodes", "k_ed_visits", "k_member_year", "k_members"):
+                self.db.execute("DROP TABLE IF EXISTS " + t)
+            self.dump(self.witnesses())
+            return
         drops = sorted(d for d in os.listdir(self.a.staging) if re.fullmatch(r"\d{4}-\d{2}", d))
         if self.a.drops:
             drops = drops[:self.a.drops]
-        if self.store is not None:
+        done = getattr(self, "done", set())
+        drops = [d for d in drops if d not in done]
+        if self.a.last:
+            drops = drops[:self.a.last]
+        if self.store is not None and not self.a.resume:
             t0 = time.time()
             self.dictionary()
             self.time("start", "layer", t0, len(self.attrs))
@@ -642,6 +681,9 @@ def main():
     ap.add_argument("--box", default=platform.node())
     ap.add_argument("--no-admit", action="store_true", help="skip the kernel gate (the plain ETL route)")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="carry on from a saved load in WORK: load the drops it hasn't")
+    ap.add_argument("--last", type=int, default=0, help="with --resume: load only this many more drops")
+    ap.add_argument("--finish", action="store_true", help="reopen WORK/work.db from a finished load and only run the witnesses and outputs")
     a = ap.parse_args()
     t0 = time.time()
     Run(a).go()

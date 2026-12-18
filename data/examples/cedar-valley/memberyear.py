@@ -9,6 +9,7 @@ import csv
 import datetime as dt
 import os
 import sys
+import warnings
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,8 +35,15 @@ DATE = {"fact_eligibility": "month", "fact_claim": "from_date", "fact_rx": "fill
 def readmissions(stays, days):
     """Count once per admission, using the latest strictly earlier discharge across years."""
     counts = defaultdict(int)
-    ends = sorted(end for _, end in stays)
-    for start, _ in stays:
+    starts, ends = [], []
+    for start, end in stays:
+        if end < start:
+            warnings.warn(f"HOLD-ORDER: excluded stay from readmissions, discharge {end} precedes admission {start}")
+            continue
+        starts.append(start)
+        ends.append(end)
+    ends.sort()
+    for start in starts:
         i = bisect_left(ends, start)
         if i and (dt.date.fromisoformat(start) - dt.date.fromisoformat(ends[i - 1])).days <= days:
             counts[start[:4]] += 1

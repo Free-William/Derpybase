@@ -16,6 +16,16 @@ class Readmissions(unittest.TestCase):
         self.assertEqual(memberyear.readmissions(stays[::-1], 30), {"2025": 2})
         self.assertEqual(memberyear.readmissions(stays[:2], 30), {})
 
+    def test_reversed_stay_neither_counts_nor_qualifies_a_return(self):
+        reversed_stay = ("2025-01-02", "2025-01-01")
+        with self.assertWarnsRegex(UserWarning, "HOLD-ORDER"):
+            self.assertEqual(memberyear.readmissions([reversed_stay], 30), {})
+        # Jan 31 is 31 days from the valid discharge but 30 from the reversed one.
+        stays = [("2024-12-29", "2024-12-31"), reversed_stay,
+                 ("2025-01-31", "2025-02-01"), ("2025-02-02", "2025-02-02")]
+        with self.assertWarnsRegex(UserWarning, "discharge .* precedes admission"):
+            self.assertEqual(memberyear.readmissions(stays, 30), {"2025": 1})
+
     def test_annual_builder(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as folder:
             root = Path(folder)

@@ -14,6 +14,7 @@ Standard library only. Threaded: a slow model answer never holds up the page or 
 """
 import argparse
 import csv
+import html
 import json
 import os
 import shutil
@@ -22,6 +23,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
@@ -49,14 +51,23 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".md": "text/plain; charset=utf-8"}
 
 
+CHAT_FIELDS = set(filter(None, S.get("chat_fields", "messages|model|temperature|top_p|max_tokens|max_completion_tokens|stop|response_format|seed").split("|")))
+
+
 def app_file(path):
     """The file a /<folder>/... path names inside one of the app folders, or None. Never outside the folder,
     never a test, recorder or build script."""
     parts = path.lstrip("/").split("/", 1)
     if len(parts) != 2 or parts[0] not in DIRS:
         return None
+    rel = parts[1]
+    if not rel or rel.startswith(("/", "\\")) or "\x00" in rel:
+        return None
+    segs = [s for s in rel.replace("\\", "/").split("/") if s]
+    if any(s in (".", "..") or s.startswith(".") for s in segs):
+        return None
     base = os.path.realpath(DIRS[parts[0]])
-    f = os.path.realpath(os.path.join(base, parts[1]))
+    f = os.path.realpath(os.path.join(base, rel))
     name = os.path.basename(f)
     if not f.startswith(base + os.sep) or not os.path.isfile(f) or os.path.splitext(f)[1] not in TYPES:
         return None
@@ -66,7 +77,8 @@ def app_file(path):
 
 
 def apps_page():
-    rows = "".join('<li><a href="/%s">%s</a>: %s</li>' % (a["link"], a["title"], a["what"]) for a in APPS if a["title"])
+    rows = "".join('<li><a href="/%s">%s</a>: %s</li>' % (
+        html.escape(a["link"], quote=True), html.escape(a["title"]), html.escape(a["what"])) for a in APPS if a["title"])
     return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             "<title>DERPYBase sandbox: everything here</title><body style='font:16px/1.5 system-ui;margin:3em;max-width:760px'>"
             "<h1>Everything running in this sandbox</h1><ul><li><a href='/'>DERPYBase Studio</a>: the full Studio, with an AI ask box "
@@ -165,21 +177,59 @@ def start_model():
 
 
 class Limiter:
-    def __init__(self, per_minute, clock=time.monotonic):
+    def __init__(self, per_minute, clock=time.monotonic, max_keys=4096):
         self.n, self.clock, self.seen, self.lock = int(per_minute), clock, defaultdict(deque), threading.Lock()
+        self.max_keys = max_keys
 
     def ok(self, who):
         with self.lock:
             return self._ok(who)
 
+    def _prune(self, t):
+        stale = [k for k, dq in self.seen.items() if not dq or t - dq[-1] > 60]
+        for k in stale:
+            del self.seen[k]
+        while len(self.seen) >= self.max_keys:
+            oldest = min(self.seen, key=lambda k: self.seen[k][-1] if self.seen[k] else -1)
+            del self.seen[oldest]
+
     def _ok(self, who):
-        q, t = self.seen[who], self.clock()
+        t = self.clock()
+        if who not in self.seen and len(self.seen) >= self.max_keys // 2:
+            self._prune(t)
+        q = self.seen[who]
         while q and t - q[0] > 60:
             q.popleft()
         if len(q) >= self.n:
             return False
         q.append(t)
         return True
+
+
+def sanitize_chat_body(body):
+    """Allowlist OpenAI chat keys, strip llama-server internals (n_predict, n, cache_prompt, slot_id),
+    and clamp max_tokens to [1, space.csv max_tokens]."""
+    if not isinstance(body, dict):
+        return None, "Not a chat request"
+    if "messages" in body and not isinstance(body["messages"], list):
+        return None, "messages must be a list"
+    cap = int(S["max_tokens"])
+    raw_tok = body.get("max_tokens")
+    if raw_tok is None:
+        raw_tok = body.get("max_completion_tokens")
+    if raw_tok is None:
+        tok = cap
+    else:
+        if isinstance(raw_tok, bool) or not isinstance(raw_tok, int) or raw_tok <= 0:
+            return None, "max_tokens must be a positive integer"
+        tok = min(raw_tok, cap)
+    clean = {k: v for k, v in body.items() if k in CHAT_FIELDS and k not in ("max_tokens", "max_completion_tokens")}
+    clean["max_tokens"] = tok
+    clean["n_predict"] = tok
+    clean["n"] = 1
+    clean["stream"] = False
+    clean["cache_prompt"] = False
+    return clean, None
 
 
 def make_handler(boxes, limiter, page, model_url, model=None):
@@ -189,21 +239,36 @@ def make_handler(boxes, limiter, page, model_url, model=None):
 
     class H(Base):
         def visitor(self):
-            # Spaces sit behind a proxy that names the visitor first in X-Forwarded-For
-            return (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            # Behind a reverse proxy, the proxy appends the real client IP on the right; taking the rightmost
+            # entry stops a client from bypassing the rate limit by prepending fake IPs in X-Forwarded-For.
+            xff = self.headers.get("X-Forwarded-For") or ""
+            parts = [p.strip() for p in xff.split(",") if p.strip()]
+            return parts[-1] if parts else self.client_address[0]
+
+        def origin_ok_for_v1(self):
+            o = self.headers.get("Origin")
+            if not o:
+                return True
+            allowed = set(filter(None, serve.LIMITS.get("allowed_origins", "").split("|")))
+            if o in allowed:
+                return True
+            host = (self.headers.get("Host") or "").lower()
+            parsed = urllib.parse.urlparse(o)
+            return parsed.scheme in ("http", "https") and parsed.netloc.lower() == host and bool(host)
 
         def html(self, body=None, status=200):
             data = (page if body is None else body).encode()
             self.send_response(status)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
 
-        def forward(self, method, body=None):
+        def forward(self, method, upstream_path, body=None):
             if not model_url:
                 return self.send(503, {"error": {"message": "This box runs no model; Studio falls back to Savant and the rules"}})
-            req = urllib.request.Request(model_url + self.path, data=body, method=method, headers={"Content-Type": "application/json"})
+            req = urllib.request.Request(model_url + upstream_path, data=body, method=method, headers={"Content-Type": "application/json"})
             try:
                 with urllib.request.urlopen(req, timeout=300) as r:
                     return self.send(r.status, json.loads(r.read() or b"null"))
@@ -220,7 +285,7 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             if p in ("/", "/index.html", "/studio.html"):
                 return self.html()
             if p == "/v1/models":
-                return self.forward("GET")
+                return self.forward("GET", "/v1/models")
             if p == "/health":   # what the model is doing, with llama-server's last lines: no login needed to see why
                 return self.send(200, {"model": model.status() if model else {"state": "none"}})
             if p.lstrip("/") in PAGES:   # only the pages named in space.csv, never a path built from the request
@@ -234,6 +299,7 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                     data = fh.read()
                 self.send_response(200)
                 self.send_header("Content-Type", TYPES[os.path.splitext(f)[1]])
+                self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("Content-Length", str(len(data)))
                 self.send_header("Cache-Control", "public, max-age=300")
                 self.end_headers()
@@ -246,8 +312,13 @@ def make_handler(boxes, limiter, page, model_url, model=None):
             p = self.path.split("?")[0]
             if p != "/v1/chat/completions":
                 return Base.do_POST(self)
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > int(serve.LIMITS["max_body_kb"]) * 1024:
+            if not self.origin_ok_for_v1():
+                return self.send(403, {"error": {"message": "This origin may not call the sandbox model"}})
+            max_bytes = int(serve.LIMITS["max_body_kb"]) * 1024
+            n, err = serve._parse_content_length(self.headers, max_bytes)
+            if err == 400:
+                return self.send(400, {"error": {"message": "Invalid Content-Length"}})
+            if err == 413:
                 return self.send(413, {"error": {"message": "Request too big"}})
             if not limiter.ok(self.visitor()):
                 return self.send(429, {"error": {"message": "Too many asks this minute; Studio's fallbacks will plan this one"}})
@@ -255,11 +326,10 @@ def make_handler(boxes, limiter, page, model_url, model=None):
                 body = json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 return self.send(400, {"error": {"message": "Not JSON"}})
-            if not isinstance(body, dict):
-                return self.send(400, {"error": {"message": "Not a chat request"}})
-            body["max_tokens"] = min(int(body.get("max_tokens") or S["max_tokens"]), int(S["max_tokens"]))
-            body["stream"] = False
-            return self.forward("POST", json.dumps(body).encode())
+            clean, why = sanitize_chat_body(body)
+            if why:
+                return self.send(400, {"error": {"message": why}})
+            return self.forward("POST", "/v1/chat/completions", json.dumps(clean).encode())
 
         def do_OPTIONS(self):
             self.send_response(204)

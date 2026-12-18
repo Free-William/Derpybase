@@ -73,17 +73,48 @@ def table(header, data):
     return [dict(zip(header, r)) for r in data]
 
 
+def _parse_content_length(headers, max_bytes):
+    """Parse Content-Length strictly: reject negative or non-integer values before reading."""
+    raw = headers.get("Content-Length")
+    if raw is None or raw == "":
+        return 0, None
+    try:
+        n = int(raw.strip())
+    except ValueError:
+        return None, 400
+    if n < 0:
+        return None, 400
+    if n > max_bytes:
+        return None, 413
+    return n, None
+
+
 def run_tool(conn, name, a):
+    if not isinstance(name, str) or not name:
+        raise Refused("Tool name must be a string")
+    if not isinstance(a, dict):
+        raise Refused("Tool arguments must be an object")
     t = next((x for x in TOOLS if x["name"] == name), None)
     if not t:
         raise Refused("No tool named %r" % name)
-    allowed = set(schema(t["args"])["properties"])
+    sch = schema(t["args"])
+    allowed = set(sch["properties"])
     extra = set(a) - allowed
     if extra:
         raise Refused("Unknown argument(s): " + ", ".join(sorted(extra)))
-    missing = [k for k in schema(t["args"])["required"] if a.get(k) in (None, "")]
+    missing = [k for k in sch["required"] if a.get(k) in (None, "")]
     if missing:
         raise Refused("Missing argument(s): " + ", ".join(missing))
+    for k, v in a.items():
+        if v is None:
+            continue
+        want = sch["properties"][k]["type"]
+        if want == "string" and not isinstance(v, str):
+            raise Refused("Argument %s must be a string" % k)
+        if want == "boolean" and not isinstance(v, bool):
+            raise Refused("Argument %s must be a boolean" % k)
+        if want == "array" and not isinstance(v, list):
+            raise Refused("Argument %s must be a list" % k)
     k = t["kernel"]
     if k == "about":
         return {"about": ABOUT, "tools": [x["name"] for x in TOOLS], "limits": {x: LIMITS[x] for x in LIMITS if x != "allowed_origins"}}
@@ -101,6 +132,10 @@ def run_tool(conn, name, a):
             raise Refused("rows must be a non-empty list")
         if len(rs) > int(LIMITS["max_rows_per_stage"]):
             raise Refused("This sandbox takes at most %s rows per batch" % LIMITS["max_rows_per_stage"])
+        cur_rows = conn.execute("SELECT COUNT(*) FROM intake").fetchone()[0]
+        max_sess = int(LIMITS.get("max_rows_per_session", 2000))
+        if cur_rows + len(rs) > max_sess:
+            raise Refused("This sandbox takes at most %d rows per session" % max_sess)
         clean = []
         for i, r in enumerate(rs):
             if not isinstance(r, dict):
@@ -108,6 +143,9 @@ def run_tool(conn, name, a):
             bad = set(r) - set(ROW_KEYS)
             if bad:
                 raise Refused("row %d has unknown key(s) %s" % (i + 1, ", ".join(sorted(bad))))
+            req_missing = [c for c in ("source_row", "entity", "attr", "source") if r.get(c) in (None, "")]
+            if req_missing:
+                raise Refused("row %d is missing required key(s): %s" % (i + 1, ", ".join(req_missing)))
             clean.append({c: (None if r.get(c) in (None, "") else str(r[c])) for c in ROW_KEYS})
         db.stage(conn, a["batch"], clean)
         return {"staged": len(clean), "batch": a["batch"], "next": "Call admit to run the gate."}
@@ -192,9 +230,14 @@ def handle(boxes, msg, sid):
     if m == "tools/list":
         return {"jsonrpc": "2.0", "id": mid, "result": {"tools": tool_list()}}, None, 200
     if m == "tools/call":
-        p = msg.get("params") or {}
+        p = msg.get("params")
+        if not isinstance(p, dict):
+            return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": "params must be an object"}}, None, 200
+        args = p.get("arguments")
+        if args is None:
+            args = {}
         try:
-            out = run_tool(conn, p.get("name"), p.get("arguments") or {})
+            out = run_tool(conn, p.get("name"), args)
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
                                                             "structuredContent": {"result": out}, "isError": False}}, None, 200
         except (Refused, db.Refusal) as e:
@@ -249,8 +292,11 @@ def make_handler(boxes, run=lambda f, *a: f(*a)):
         def do_POST(self):
             if not self.guard():
                 return
-            n = int(self.headers.get("Content-Length") or 0)
-            if n > int(LIMITS["max_body_kb"]) * 1024:
+            max_bytes = int(LIMITS["max_body_kb"]) * 1024
+            n, err = _parse_content_length(self.headers, max_bytes)
+            if err == 400:
+                return self.send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Content-Length"}})
+            if err == 413:
                 return self.send(413, {"error": "Request bigger than %s KB" % LIMITS["max_body_kb"]})
             try:
                 msg = json.loads(self.rfile.read(n) or b"null")

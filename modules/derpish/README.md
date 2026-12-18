@@ -242,6 +242,7 @@ Eight decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-f
 
 ## Next
 
+- From the Gearwell playback (2026-12-18), still to add: *join touching spans* (stays, shifts and bookings all join spans that end the day before the next starts; a program with its settings as rows, likely core), *every feed like this* (one rule said once for a family of feeds, a High shortcut over each), and *same as before* (a file that hasn't changed). *Newest of* landed in High, built on the new core *in order of*, *first of* and *last of* (t35). *Share out* still needs a core way to round down.
 - A Studio panel: any measure's definition in words, with its scope and three questions: what could this mean, when would the answers differ (distinguish), and what can I safely do with it. This is the first deliverable the common tongue research proposed.
 - Carry the kernel's measures over: the semantic layer's `transform` and `hierarchy_parent` rows could point at Derpish programs, so a measure's explanation is generated from the same rows that compute it.
 - Let a word's examples run as its tests (T6 checks that each word has one; the examples aren't executed yet).

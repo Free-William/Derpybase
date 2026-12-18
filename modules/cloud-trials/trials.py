@@ -274,7 +274,8 @@ def table(path=RESULTS):
         return "no results yet"
     agg = {}
     for r in rs:
-        k = (r["round"], r["agent"], r["suite"], r["level"])
+        by = r["set"].split(":")[0] if ":" in r["set"] else ""      # homes: kin scorer and judge apart
+        k = (r["round"], r["agent"], r["suite"] + (" (" + by + ")" if by else ""), r["level"])
         a = agg.setdefault(k, [0, 0, 0, 0])
         a[0] += int(r["right"])
         a[1] += int(r["of"])

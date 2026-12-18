@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Envelope</title>
+<style>
+  :root { color-scheme: light; --ink:#232d29; --muted:#52625a; --pine:#204b3b; --paper:#fffcf3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f1ebd9; color:var(--ink); font:1rem/1.5 system-ui,sans-serif; }
+  main { width:min(100% - 2rem,64rem); margin:2rem auto 3rem; }
+  header { display:flex; justify-content:space-between; align-items:start; gap:1rem; border-bottom:2px solid var(--ink); padding-bottom:1.2rem; }
+  h1 { margin:0; font:700 clamp(2.9rem,8vw,5.5rem)/1 Georgia,serif; letter-spacing:-.06em; }
+  p { margin:.55rem 0 0; }
+  time { color:var(--muted); font-size:.88rem; letter-spacing:.05em; }
+  button { font:inherit; cursor:pointer; border-radius:.35rem; padding:.55rem 1rem; }
+  #sound { background:transparent; color:var(--pine); border:1px solid var(--pine); white-space:nowrap; }
+  .desk { display:grid; grid-template-columns:minmax(13rem,1fr) minmax(0,2fr); gap:1.5rem; margin-top:1.5rem; }
+  aside { background:#e1e7d7; border-radius:.45rem; padding:1.2rem; align-self:start; }
+  h2, legend { font:700 1.4rem Georgia,serif; margin:0; }
+  ol { padding-left:1.4rem; margin:.8rem 0 0; }
+  li + li { margin-top:.55rem; }
+  fieldset { min-width:0; border:0; padding:0; margin:0; }
+  .envelopes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin:.65rem 0 1rem; }
+  label { position:relative; display:block; min-width:0; padding:1rem; background:var(--paper); border:2px solid #78776b;
+    border-top:5px solid #a78b58; border-radius:.4rem; cursor:pointer; }
+  label:has(:checked) { border-color:var(--pine); outline:2px solid var(--pine); outline-offset:1px; }
+  label[data-answer] { border-color:var(--pine); background:#e5f1e1; }
+  label:has(:disabled) { cursor:default; }
+  input { margin:0 .45rem 0 0; accent-color:var(--pine); }
+  label strong { font:700 1.25rem Georgia,serif; }
+  dl { margin:.75rem 0 0; display:grid; grid-template-columns:auto 1fr; gap:.15rem .7rem; font-size:.9rem; }
+  dt { color:var(--muted); }
+  dd { margin:0; font-weight:650; overflow-wrap:anywhere; }
+  #open { border:1px solid var(--pine); background:var(--pine); color:white; }
+  #open:disabled { background:#e6e6dc; color:#53594e; border-color:#78776b; cursor:default; }
+  :focus-visible { outline:3px solid #82520d; outline-offset:4px; }
+  #result { margin:.85rem 0 0; }
+  #result:empty { display:none; }
+  @media(max-width:44rem) { .desk { grid-template-columns:1fr; gap:1rem; } }
+  @media(max-width:26rem) { header { flex-wrap:wrap; } label { padding:.65rem; } dl { grid-template-columns:1fr; } }
+</style>
+<script src="puzzles.js" defer></script>
+<script src="play.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <time id="day"></time>
+      <h1>One Envelope</h1>
+      <p>Use the dispatch slip to find the one envelope you’re cleared to open.</p>
+    </div>
+    <button id="sound" type="button" aria-pressed="false">Sound off</button>
+  </header>
+  <div class="desk">
+    <aside aria-labelledby="slip">
+      <h2 id="slip">Dispatch slip</h2>
+      <ol id="clues"></ol>
+    </aside>
+    <form>
+      <fieldset id="selection">
+        <legend>Choose an envelope</legend>
+        <div id="envelopes" class="envelopes"></div>
+      </fieldset>
+      <button id="open" type="submit" disabled>Open envelope</button>
+      <div id="result" role="status" aria-atomic="true"></div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

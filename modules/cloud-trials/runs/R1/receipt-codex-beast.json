@@ -1,0 +1,15 @@
+{
+  "round": "R1",
+  "agent": "codex",
+  "model": "GPT-6 (Codex)",
+  "source": "035445c7c296bd41b95125a1a8199ce07513275a",
+  "method": "One fresh Codex subagent per packet, no inherited chat. Each was instructed to read only its packet and write literal answers. Isolation was by instruction. The current generator lists fields once per layer.",
+  "sha256": {
+    "packets/codex-packet-savant-tiles-bare.md": "afcae110f3276ca47e3a43b64a841a9ab091d8479e6c0e119aba3f616e92a8c4",
+    "replies/codex-savant-tiles-bare.jsonl": "a069df27eba918f0174ba6ee2abbc0aa510b1dcd377aa14aa7512764c97b1ea3",
+    "packets/codex-packet-savant-tiles-meanings.md": "4a81e8e464dd23ef99157e4a8d19f09f7b4962cc74aaf3355abe7a0a5d880d6a",
+    "replies/codex-savant-tiles-meanings.jsonl": "0094234413b4159d979f3e3c0a3f2581fe2e2647658037de56f4191f41cd2e18",
+    "packets/codex-packet-savant-explain.md": "c4fcde2252223b624e8a6eb090a89983f1cb09cbc51885aa5e2443afb3abc25f",
+    "replies/codex-savant-explain.jsonl": "2d5e68b18aba3397e4ef2210552a8c41d7b33c6f1f7ea14ff5dc5c163eb264ef"
+  }
+}

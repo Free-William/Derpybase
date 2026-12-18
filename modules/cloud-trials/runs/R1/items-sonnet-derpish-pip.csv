@@ -1,0 +1,10 @@
+set,id,ok,why,reply
+up,case1,1,,folder for
+down,case1,1,,
+up,case2,0,wrong input,goes to
+down,case2,1,,
+up,case3,0,wrong input,safe to give
+down,case3,1,,
+up,case4,0,wrong input,came by ambulance
+down,case4,1,,
+teach,teach,1,,7 steps

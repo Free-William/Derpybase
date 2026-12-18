@@ -1,0 +1,13 @@
+{
+ "round": "R1",
+ "at": "2026-12-17",
+ "repo_master": "28668bfc9b07152b9b4f81d6170a57eede7ff73b",
+ "derpish_from": "PR 407 branch claude/derpish-code at 2feb878 (prompt v2)",
+ "how": "Claude Code subagents (claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5) in a cloud container; each told to work only in its own folder with the packets, no other files, no web, no code. Not enforced; answer keys are in the repo the container held.",
+ "packets": {
+  "packet-derpish-pip.md": "dc00bf3817b69b8ae33c49c8b8fab1961b1be42460e1c7a463c45919369ed921",
+  "packet-savant-explain.md": "91e00c9d0f2e38033b3efda7cbac086098cb0aab2991cc17faaf33ca24fb7b70",
+  "packet-savant-tiles-bare.md": "8c34a052eea52eb31a163be4d5c1cd8c5f32595509869c7394a81b90eed64051",
+  "packet-savant-tiles-meanings.md": "fa333b2ac1ce643cdb413f2e0500016bdd96114922afe867bd3ff8dc935dd65b"
+ }
+}

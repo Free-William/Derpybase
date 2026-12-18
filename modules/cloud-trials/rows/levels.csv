@@ -1,0 +1,3 @@
+mode,what,how
+packet,"One file per suite, grouped by layer, answered in one go by a chat agent","trials.py packet -> paste or hand the .md to the agent -> it writes replies.jsonl -> trials.py score"
+per-question,"The Ask box's exact protocol: one call per question, over any OpenAI-compatible endpoint","modules/savant/fallback/bench.py --base URL --model NAME (needs an API key); score lands in its own receipt"

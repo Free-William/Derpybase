@@ -1,0 +1,9 @@
+{"id": "case1-up", "reply": "what *folder for* says for *file*\n{\"file\": \"cat-on-keyboard.png\"}"}
+{"id": "case1-down", "reply": "\"*answer* is \"Photos\". ~\"\nPip says cat-on-keyboard.png should go in your Photos folder, because a .png file counts as a picture."}
+{"id": "case2-up", "reply": "what *goes to* says for *channel*\n{\"channel\": \"snare\"}"}
+{"id": "case2-down", "reply": "\"*answer* is \"drums\". ~\"\nPip says the snare channel is sent to the drums group, because it is a drum channel."}
+{"id": "case3-up", "reply": "what *safe to give* says for *box*\n{\"box\": {\"temperature\": 7, \"days left\": 3}}"}
+{"id": "case3-down", "reply": "\"*answer* is no. ~\"\nPip says no, don't give this box out: it has enough days left, but it isn't being kept cold enough."}
+{"id": "case4-up", "reply": "what *came by ambulance* says for *visit*\n{\"visit\": \"V015\"}"}
+{"id": "case4-down", "reply": "\"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~\"\nPip found two answers for V015: no if you only count how the first desk recorded its arrival, but yes if an earlier leg (such as a transfer) was by ambulance, so it needs you to say which one you mean."}
+{"id": "teach", "reply": "1. *end*: the end bit of *file* after the last dot.\n2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic].\n3. *paper*: yes if *end* is one of *paper endings* [here: pdf, docx, txt, md].\n4. *music*: yes if *end* is one of *music endings* [here: mp3, wav].\n5. *not music*: if *paper*, then \"Paperwork\", if not, then \"stay\".\n6. *not a photo*: if *music*, then \"Music\", if not, then *not music*.\n7. *answer*: if *photo*, then \"Photos\", if not, then *not a photo*."}

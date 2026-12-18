@@ -1,0 +1,9 @@
+{"id": "case1-up", "reply": "what *folder for* says for *file*\n{\"file\": \"cat-on-keyboard.png\"}"}
+{"id": "case1-down", "reply": "\"Photos\". This means the file should go in the Photos folder, since its ending, png, is a photo type."}
+{"id": "case2-up", "reply": "what *goes to* says for *channel*\n{\"channel\": \"snare\"}"}
+{"id": "case2-down", "reply": "\"drums\". This means the snare channel is sent to the drums group, because it is a drum."}
+{"id": "case3-up", "reply": "what *safe to give* says for *box*\n{\"box\": \"this box\"}"}
+{"id": "case3-down", "reply": "\"no\". This means the box should not be given out."}
+{"id": "case4-up", "reply": "what *came by ambulance* says for *visit*\n{\"visit\": \"V015\"}"}
+{"id": "case4-down", "reply": "\"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!\" Pip is asking which meaning you want, because the answer is no if we look only at intake and yes if we look at any earlier leg."}
+{"id": "teach", "reply": "1. *music*: yes if *end* is one of *music endings* [here: mp3, wav].\n2. *answer*: if *music*, then \"Music\", if not, then *not a photo*."}

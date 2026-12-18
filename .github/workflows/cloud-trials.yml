@@ -1,0 +1,26 @@
+# Cloud trials (modules/cloud-trials): packets build from the suites' own cases, the scorers catch known-bad replies,
+# and every stored round still scores to what results.csv says.
+name: cloud-trials
+
+on:
+  pull_request:
+    paths: ["modules/cloud-trials/**", "modules/savant/fallback/**", "modules/savant/explain/**", "modules/savant/questions/**", "data/examples/**", ".github/workflows/cloud-trials.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/cloud-trials/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python modules/cloud-trials/test_trials.py

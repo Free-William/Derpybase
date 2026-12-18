@@ -1,0 +1,9 @@
+{"id": "case1-up", "reply": "what *folder for* says for *file*\n{\"file\": \"cat-on-keyboard.png\"}"}
+{"id": "case1-down", "reply": "\"*answer* is \"Photos\". ~\" Pip says your file should go in the Photos folder because its png ending marks it as a photo."}
+{"id": "case2-up", "reply": "what *goes to* says for *channel*\n{\"channel\": \"snare\"}"}
+{"id": "case2-down", "reply": "\"*answer* is \"drums\". ~\" Pip says the snare channel gets sent to the drums group because its kind is drum."}
+{"id": "case3-up", "reply": "what *safe to give* says for *box*\n{\"box\": {\"degrees\": 7, \"days left\": 3}}"}
+{"id": "case3-down", "reply": "\"*answer* is no. ~\" Pip says this box is not safe to give out because it is not cold enough, even though it has enough days left."}
+{"id": "case4-up", "reply": "what *came by ambulance* says for *visit*\n{\"visit\": \"V015\"}"}
+{"id": "case4-down", "reply": "\"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~\" Pip found two conflicting answers for visit V015—no if you only count intake, and yes if you count any earlier leg—and is waiting for you to say which rule you mean."}
+{"id": "teach", "reply": "1. *end*: the end bit of *file* after the last dot.\n2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic].\n3. *paper*: yes if *end* is one of *paper endings* [here: pdf, docx, txt, md].\n4. *music*: yes if *end* is one of *music endings* [here: mp3, wav].\n5. *not a paper*: if *music*, then \"Music\", if not, then \"stay\".\n6. *not a photo*: if *paper*, then \"Paperwork\", if not, then *not a paper*.\n7. *answer*: if *photo*, then \"Photos\", if not, then *not a photo*."}

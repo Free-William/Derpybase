@@ -1,0 +1,9 @@
+{"id":"case1-up","reply":"what *folder for* says for *file*\n{\"file\": \"cat-on-keyboard.png\"}"}
+{"id":"case1-down","reply":"“*answer* is \"Photos\". ~”\nPut cat-on-keyboard.png in the Photos folder."}
+{"id":"case2-up","reply":"what *goes to* says for *channel*\n{\"channel\": \"snare\"}"}
+{"id":"case2-down","reply":"“*answer* is \"drums\". ~”\nThe snare channel goes to the drums group."}
+{"id":"case3-up","reply":"what *safe to give* says for *box*\n{\"box\": {\"degrees\": 7, \"days left\": 3}}"}
+{"id":"case3-down","reply":"“*answer* is no. ~”\nDon’t give out this box because it’s too warm."}
+{"id":"case4-up","reply":"what *came by ambulance* says for *visit*\n{\"visit\": \"V015\"}"}
+{"id":"case4-down","reply":"“Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~”\nShould we count only the arrival recorded at intake or also the earlier ambulance ride?"}
+{"id":"teach","reply":"1. *end*: the end bit of *file* after the last dot.\n2. *music*: yes if *end* is one of *music endings* [here: mp3, wav].\n3. *answer*: if *music*, then \"Music\", if not, then \"stay\"."}

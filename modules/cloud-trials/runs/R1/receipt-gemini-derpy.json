@@ -1,0 +1,23 @@
+{
+ "round": "R1",
+ "at": "2026-12-17",
+ "agent": "gemini",
+ "model": "Gemini 4 Neon (High)",
+ "runner": "antigravity on derpy",
+ "base_branch": "claude/cloud-trials",
+ "base_sha": "3b6efd11a5",
+ "derpish_from": "PR 407 branch claude/derpish-code at 5cb32a82fe (prompt v2)",
+ "how": "Four isolated Antigravity trial-taker subagents (Model: inherit, Gemini 4 Neon (High)), one fresh context per packet; each read only its single packet file and wrote only its replies.jsonl, with no repo lookup, web search, or shell commands.",
+ "packets": {
+  "packet-derpish-pip.md": "7543b28a92ce1484bd0ee73b911d5933e2e1e9eb32f7d0291684a9cec25aed41",
+  "packet-savant-explain.md": "e2590648a596fdf72b5b6afabd4bca3a4d936803d0a576137f93620b72c4e9f2",
+  "packet-savant-tiles-bare.md": "a6197ea0ba65d212da0e7aabe2767aff511d071d8270a60ba2d5db0410686b84",
+  "packet-savant-tiles-meanings.md": "d70843d8addf9d44786261fc9bbe1a8b1a95bb919bd1b713136cbcae9fb79bca"
+ },
+ "replies": {
+  "gemini-derpish-pip.jsonl": "67807cad7fb63a096f2eed1b9d5a53972d9e296fb7161a2277134de4adc5cd8d",
+  "gemini-savant-explain.jsonl": "82cfe0f441e466079a6261a041b3fc34fa025f9d96dab1acd8c824be0b371401",
+  "gemini-savant-tiles-bare.jsonl": "23b615423933de5a5e39eb241ce7bca5270cedeffa3e62347ab6f95e3d739093",
+  "gemini-savant-tiles-meanings.jsonl": "916c99787c7332060e589900cddc860a0213f28e6b1b85d2ba5911ab43450ffb"
+ }
+}

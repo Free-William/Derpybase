@@ -1,0 +1,31 @@
+set,id,ok,why,reply
+sample_proposals,e01,1,,"The proposal would show Age band as a key in the Age bands folder. The column has unique values and is the declared primary key, with confidence of 0.64 in the proposed role."
+sample_proposals,e02,1,,The proposal would show Member as a key in the Members folder. The first column has unique values and is the declared primary key.
+sample_proposals,e03,1,,The proposal would show Sex as a dimension in the Members folder because it has few distinct text values.
+sample_proposals,e04,1,,"The proposal would show cal_year as a dimension called Quarter year in the Time folder. The column has few distinct values, and the word table maps cal to quarter."
+sample_proposals,e05,1,,The proposal would show Maturity as a dimension in the Time folder because it has few distinct text values.
+sample_proposals,e06,1,,The proposal would show Month as a key in the Time folder. The first column has unique values and is the declared primary key.
+sample_proposals,e07,1,,"The proposal would show Month start as a key in the Time folder. Its values are unique and its name refers to its own table, but confidence in the key role is only 0.54."
+sample_proposals,e08,1,,The proposal would show Payer as a key in the Payers folder. The first column has unique values and is the declared primary key.
+sample_proposals,e09,1,,"The proposal would show Payer name as a dimension in the Payers folder. It has few distinct text values, and some contain spaces."
+sample_proposals,e10,1,,The proposal would show Plan as a key in the Plans folder. The first column has unique values and is the declared primary key.
+sample_proposals,e11,1,,"The proposal would show Provider name as a dimension in the Providers folder. The column contains text with spaces, and its table name starts with dim."
+sample_proposals,e12,1,,"The proposal would show Specialty as a dimension in the Providers folder. It has few distinct text values, and some contain spaces."
+sample_proposals,e13,1,,The proposal treats Age band in the Age bands folder as a foreign key linking to dim_age_band.age_band. It would hide the field because the fact table holds a copy of the key.
+sample_proposals,e14,1,,The proposal would show Allowed amount as a measure in the Claims folder and summarize it by sum. The column is numeric and contains only whole numbers.
+sample_proposals,e15,1,,The proposal would show bill_kind as a dimension called Billed type in the Claims folder because it has few distinct text values.
+sample_proposals,e16,1,,"The proposal would show Billed amount as a measure in the Claims folder and summarize it by sum. The values are numeric and include decimals, and the name suggests money."
+sample_proposals,e17,1,,The proposal treats Chain in the Claims folder as a key because its values are unique and it is the declared primary key. It would hide Chain because it identifies the fact table’s own rows.
+sample_proposals,e18,1,,The proposal would show Claim count as a measure in the Claims folder and summarize its integer values by sum. Confidence is 0.70 for the measure role and 1.00 for the sum.
+sample_proposals,e19,1,,The proposal would show Claim status as a dimension in the Claims folder because it has few distinct text values.
+sample_proposals,e20,1,,The proposal treats Diagnosis in the Claims folder as a foreign key because the column name ends in code and the share of distinct values exceeds .1. It would hide the field because the fact table holds a copy of the key.
+sample_proposals,e21,1,,The proposal classifies Load batch in the Admin folder as a technical field based on its name and low share of unique values. It would hide the field because it belongs to the data pipeline.
+sample_proposals,e22,1,,The proposal classifies Loaded at in the Admin folder as a technical field based on its name and timestamp values. It would hide the field because it belongs to the data pipeline.
+sample_proposals,e23,1,,The proposal treats Member in the Members folder as a foreign key because its values appear in another table’s key and its name refers to that table. It would hide the field because the fact table holds a copy of the key.
+sample_proposals,e24,1,,"The proposal would show Paid amount as a measure in the Claims folder and summarize it by sum. The values are numeric and include decimals, and the name suggests money."
+sample_proposals,e25,1,,The proposal would show Paid date as a date in the Time folder because both the column type and its values indicate dates.
+sample_proposals,e26,1,,"The proposal classifies Paid month in the Time folder as a date with confidence of 0.41. It would hide the field because it copies the calendar key dim_month.month_key, a link with confidence of 0.97."
+sample_proposals,e27,1,,"The proposal treats Payer in the Payers folder as a foreign key with confidence of 0.51, supported by its declaration and values found in another table’s key. It would hide the field because the fact table holds a copy of the key."
+sample_proposals,e28,1,,The proposal treats Plan in the Plans folder as a foreign key linking to dim_plan.plan_code. It would hide the field because the fact table holds a copy of the key.
+sample_proposals,e29,1,,The proposal treats Provider in the Providers folder as a foreign key linking to dim_provider.provider_name. It would hide the field because the fact table holds a copy of the key.
+sample_proposals,e30,1,,The proposal would show Settle rule as a dimension in the Claims folder because it has few distinct text values.

@@ -1,0 +1,8 @@
+profile,setting,value,why
+front,label,Front PC,"a small or low-power computer that is the person's screen and keyboard for the bigger ones"
+front,link,join,"a front PC joins a link a bigger computer already made; it never starts one"
+front,extras,none,"install with -Core / --core: the standard library only, no data tools, no Postgres (a few MB)"
+front,wake,off,"helpers on this PC don't wake by timer: the bigger computers' helpers do the heavy work. derpy agents --wake on undoes it"
+front,voices,off,"the community voices never speak from a front PC, so its memory stays the person's"
+front,can,"front PC: the person's screen and keyboard; asks the other computers for heavy work","the box's can row on the link"
+front,agents,"This is a front PC: keep work here light (reading, planning, small edits in this folder). Hand anything heavy (a build, a big load, a long agent job, Tableau or Power BI) to a bigger computer with `derpy ask BOX --from YOUR-NAME -- what you need`; its helpers wake for it and the results come back on the link and in the team folder. `derpy connected` shows which computers are up.","the paragraph agents on a front PC read in AGENTS.md"

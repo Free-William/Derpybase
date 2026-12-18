@@ -246,6 +246,28 @@ class Link(unittest.TestCase):
         st = self.c.status(a)
         self.assertEqual(st["held"], 0, st["held_why"])
 
+    def test_front_hello_finds_the_big_box_and_its_answer(self):
+        a = self.join("a", "beast")
+        a.update(self.c.connect({}, self.d / "a", name="beast", folder=str(self.d / "drive"), wait=0,
+                                schedule_it=False, say=lambda m: None))
+        f = self.c.connect({}, self.d / "b", name="smallpc", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(self.c.big_box(f), "beast")
+        w = self.d / "wb"
+        mid = self.c.say(f, self.d / "b", "hello", sender="front", to="box-beast", work=w)
+        self.assertIsNone(self.c.answer_after(f, "beast", mid))
+        self.c.say(a, self.d / "a", "hi back", sender="codex", work=self.d / "wa")
+        got = self.c.answer_after(f, "beast", mid)
+        self.assertIn("codex on beast: hi back", got[1])
+
+    def test_the_front_door_launcher_is_one_double_click(self):
+        bat = (HERE / "launchers" / "Make this PC a front door.bat").read_bytes()
+        self.assertIn(b"\r\n", bat)
+        self.assertEqual([c for c in bat if c > 127], [])
+        text = bat.decode("ascii")
+        for part in ("DERPY_CORE=1", "DERPY_YES=1", "install.ps1", "front --hello", "pause"):
+            self.assertIn(part, text)
+
     def test_front_profile_is_rows_and_unknown_profiles_say_which_exist(self):
         p = self.c.profile("front")
         for k in ("link", "wake", "voices", "can", "agents"):

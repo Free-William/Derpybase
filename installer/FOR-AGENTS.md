@@ -75,6 +75,14 @@ When this is a small or low-power computer that the person uses as their screen 
 the light way and make it a front PC instead of a full one. It may be the first thing ever installed on it, so go
 one step at a time and tell the person what each step did:
 
+**If you can't run commands in this computer's own PowerShell** (the Claude app's shell is a Linux VM, and computer
+use won't type into terminals), don't hand the person commands. Save
+[`launchers/Make this PC a front door.bat`](launchers/Make%20this%20PC%20a%20front%20door.bat) from
+`https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/launchers/Make%20this%20PC%20a%20front%20door.bat`
+onto their Desktop (a folder they let you write to), and ask them to double-click it. It does steps 2 to 4 below
+and shows the bigger computer's answer. That double-click is their only step. If they let you read their link folder
+in Drive, you can watch for the answer there too.
+
 1. **Check the shared folder first.** Google Drive for desktop (or OneDrive, Dropbox) must be signed in to the same
    account as the bigger computers, and their link folder must be visible (on Windows usually `G:\My Drive\Switchboard
    Bus` or `G:\My Drive\DERPYBase Link`). If it isn't there, stop and tell the person: the front PC can't join without it.

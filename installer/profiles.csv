@@ -6,3 +6,5 @@ front,wake,off,"helpers on this PC don't wake by timer: the bigger computers' he
 front,voices,off,"the community voices never speak from a front PC, so its memory stays the person's"
 front,can,"front PC: the person's screen and keyboard; asks the other computers for heavy work","the box's can row on the link"
 front,agents,"This is a front PC: keep work here light (reading, planning, small edits in this folder). Hand anything heavy (a build, a big load, a long agent job, Tableau or Power BI) to a bigger computer with `derpy ask BOX --from YOUR-NAME -- what you need`; its helpers wake for it and the results come back on the link and in the team folder. `derpy connected` shows which computers are up.","the paragraph agents on a front PC read in AGENTS.md"
+front,hello,"hello from the front PC: please answer with one line so the person sees the link works","the test ask derpy front --hello sends to a bigger computer"
+front,hello_minutes,15,"how long derpy front --hello waits for that answer (helpers wake on a five-minute check, Drive syncs in a minute or two)"

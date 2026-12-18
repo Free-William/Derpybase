@@ -427,19 +427,34 @@ class Run:
         db.execute("DELETE FROM a_cap_month")
         db.execute("INSERT INTO a_cap_month SELECT medicaid_id, coverage_month, sum(num(capitation_amount)) FROM raw_CAP_820 "
                    "WHERE _held IS NULL GROUP BY 1, 2")
-        # stays and ED visits, rebuilt for the members this drop touched
+        # stays and ED visits, rebuilt for every member a touched chain ever belonged to: c_ver keeps the old versions,
+        # so a voided claim still names its member and a claim moved from M to N names both (B35, Codex on BEAST and DERPY)
         members = [r[0] for r in db.execute(
-            "SELECT DISTINCT %s FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi WHERE c.src = 'A' AND c.chain IN "
+            "SELECT DISTINCT %s FROM c_ver c LEFT JOIN c_mbi m ON m.mbi = c.mbi WHERE c.src = 'A' AND c.chain IN "
             "(SELECT chain FROM touched)" % self.MEMBER)]
         db.execute("CREATE TEMP TABLE IF NOT EXISTS tm (member PRIMARY KEY)")
         db.execute("DELETE FROM tm")
         db.executemany("INSERT OR IGNORE INTO tm VALUES (?)", [(x,) for x in members])
+        # a chain can change owner without being touched, when the id crosswalk or roster later links its MBI to a
+        # member: rebuild both the old and the new owner (a save made before a_owner existed rebuilds everyone once)
+        db.execute("CREATE TABLE IF NOT EXISTS a_owner (chain PRIMARY KEY, member)")
+        db.execute("DROP TABLE IF EXISTS temp.own")
+        db.execute("CREATE TEMP TABLE own AS SELECT c.chain, %s AS member FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi "
+                   "WHERE c.src = 'A'" % self.MEMBER)
+        db.execute("CREATE INDEX temp.ix_own ON own (chain)")
+        db.execute("INSERT OR IGNORE INTO tm SELECT o.member FROM a_owner o LEFT JOIN own n ON n.chain = o.chain "
+                   "WHERE n.member IS NOT o.member")
+        db.execute("INSERT OR IGNORE INTO tm SELECT n.member FROM own n LEFT JOIN a_owner o ON o.chain = n.chain "
+                   "WHERE o.member IS NOT n.member")
+        db.execute("DELETE FROM a_owner")
+        db.execute("INSERT INTO a_owner SELECT chain, member FROM own")
+        members = [m_ for (m_,) in db.execute("SELECT member FROM tm")]
         db.execute("DELETE FROM a_stay WHERE member IN (SELECT member FROM tm)")
         db.execute("DELETE FROM a_ed WHERE member IN (SELECT member FROM tm)")
         claims = defaultdict(list)
         for r in db.execute("SELECT %s, c.type_cd, c.from_dt, c.thru_dt, c.ccn, c.status, c.paid, c.ed, c.obs, c.chain "
                             "FROM c_claim c LEFT JOIN c_mbi m ON m.mbi = c.mbi WHERE c.src = 'A' AND %s IN (SELECT member FROM tm) "
-                            "ORDER BY c.from_dt" % (self.MEMBER, self.MEMBER)):
+                            "ORDER BY c.from_dt, c.thru_dt, c.status <> '02', c.ccn" % (self.MEMBER, self.MEMBER)):
             claims[r[0]].append(r)
         stays, eds = [], []
         for mem, cl in claims.items():
@@ -457,22 +472,33 @@ class Run:
                     cur["claims"] += 1
                     cur["paid"] += c[6] or 0
                     cur["status"] = c[5]
+                    if c[7] and kind == "IP":
+                        cur["via_ed"] = 1
                     continue
                 if cur:
                     stays.append(cur)
                 cur = {"member": mem, "kind": kind, "d0": d0, "d1": d1, "fac": [c[4]], "claims": 1, "transfers": 0,
-                       "status": c[5], "paid": c[6] or 0}
+                       "status": c[5], "paid": c[6] or 0, "via_ed": int(bool(c[7]) and kind == "IP")}  # ED revenue on the IP claim (B06)
             if cur:
                 stays.append(cur)
-            ip_days = {s["d0"] for s in stays if s["member"] == mem and s["kind"] == "IP"}
-            for c in cl:
-                if c[1] == "40" and c[7] and not c[8] and c[2]:
-                    d0 = dt.date.fromisoformat(c[2])
-                    if d0 in ip_days or d0 + dt.timedelta(days=1) in ip_days:
-                        continue
-                    eds.append((mem, c[2], c[4], c[6]))
-        for s in stays:
-            s["via_ed"] = 0
+            # an ED visit became this admission when it is on the admit day or the day before, at the first hospital or
+            # sent from another hospital (status 02). Link only one-to-one: a visit that could belong to two admissions,
+            # or an admission with two possible visits, stays standalone rather than guessing (B35)
+            mine = [x for x in stays if x["member"] == mem and x["kind"] == "IP"]
+            visits = [c for c in cl if c[1] == "40" and c[7] and not c[8] and c[2]]
+            cand = {}
+            for i, c in enumerate(visits):
+                d0 = dt.date.fromisoformat(c[2])
+                cand[i] = [k for k, x in enumerate(mine) if x["d0"] in (d0, d0 + dt.timedelta(days=1))
+                           and (c[4] == x["fac"][0] or c[5] == "02")]
+            per_stay = defaultdict(list)
+            for i, ks in cand.items():
+                for k in ks:
+                    per_stay[k].append(i)
+            linked = {i for i, ks in cand.items() if len(ks) == 1 and len(per_stay[ks[0]]) == 1}
+            for i in linked:
+                mine[cand[i][0]]["via_ed"] = 1
+            eds.extend((mem, c[2], c[4], c[6]) for i, c in enumerate(visits) if i not in linked)
         db.executemany("INSERT INTO a_stay VALUES (?,?,?,?,?,?,?,?,?,?)",
                        [(s["member"], s["kind"], s["d0"].isoformat(), s["d1"].isoformat(), " ".join(s["fac"]), s["claims"],
                          s["transfers"], s["status"], round(s["paid"], 2), s["via_ed"]) for s in stays])

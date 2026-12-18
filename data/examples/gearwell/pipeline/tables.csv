@@ -12,6 +12,7 @@ holds,"feed,drop_month,file,line,check_id,code,reason,level",feed|drop_month,row
 receipts,"drop_month,stage,feed,file,rows,status,detail",,what each stage did with each file
 timing,"drop_month,stage,seconds REAL,rows",,seconds per stage per drop
 a_cost_month,"member,ym,src,paid REAL",member,paid by member and month of service
+a_owner,"chain PRIMARY KEY,member",,which member each inpatient-side claim chain belonged to at the last analytic run
 a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL,via_ed",member,stays with interim bills and transfers merged
 a_ed,"member,day,ccn,paid REAL",member,ED visits that did not turn into an admission
 a_risk,"member,py,dx_year,risk REAL,raw_v24 REAL,raw_v28 REAL,hccs,cms_raf REAL",member|py,recomputed CMS-HCC score beside the one CMS reported

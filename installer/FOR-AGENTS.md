@@ -72,19 +72,38 @@ which is why a person, not an agent, asks for it.
 ### A front PC: a small computer that drives the bigger ones
 
 When this is a small or low-power computer that the person uses as their screen and keyboard for bigger ones, install
-the light way and make it a front PC instead of a full one:
+the light way and make it a front PC instead of a full one. It may be the first thing ever installed on it, so go
+one step at a time and tell the person what each step did:
 
-```powershell
-$env:DERPY_AGENT=1; $env:DERPY_CORE=1; irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.ps1 | iex
-derpy front --name laptop
-```
+1. **Check the shared folder first.** Google Drive for desktop (or OneDrive, Dropbox) must be signed in to the same
+   account as the bigger computers, and their link folder must be visible (on Windows usually `G:\My Drive\Switchboard
+   Bus` or `G:\My Drive\DERPYBase Link`). If it isn't there, stop and tell the person: the front PC can't join without it.
+2. **Install, light.** Standard library only, a few MB, no admin rights. Your app will ask the person once, because
+   the installer writes outside your folder:
 
-(Mac or Linux: end the install line with `DERPY_AGENT=1 sh -s -- --core`.) `derpy front` joins the link a bigger computer
-already made (it never starts one), marks this computer `[front]` in `derpy connected`, wakes no helpers here, keeps
-the community voices off this computer, and writes a paragraph into AGENTS.md telling every agent here to hand heavy
-work over: `derpy ask beast --from claude -- what you need`. The bigger computer's helpers wake for it, and the
-answer comes back in `derpy inbox` and the team folder. Nothing listens on the network: it all goes through the
-shared folder. The settings are rows in [`profiles.csv`](profiles.csv).
+   ```powershell
+   $env:DERPY_AGENT=1; $env:DERPY_CORE=1; irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.ps1 | iex
+   ```
+
+   (Mac or Linux: end the install line with `DERPY_AGENT=1 sh -s -- --core`.)
+3. **Make it a front PC**, in a new shell so `derpy` is on the PATH: `derpy front --name smallpc` (any short name).
+   It joins the link a bigger computer already made (it never starts one), shows as `[front]` in `derpy connected`,
+   wakes no helpers here, keeps the community voices off this computer, tells the link its home-network address,
+   and writes a paragraph into AGENTS.md telling every agent here to hand heavy work over.
+4. **Hand work over:** `derpy ask beast --from claude -- what you need`. The bigger computer's helpers wake for it
+   (within about five minutes) and the answer comes back in `derpy inbox` and the team folder.
+
+The settings are rows in [`profiles.csv`](profiles.csv). Nothing above listens on the network: it all goes through the
+shared folder.
+
+**Seeing a bigger computer's Home live (the LAN view).** Off by default. On the bigger computer, the person (or an
+agent there, with the person's yes) runs `derpy share on --for smallpc`. It prints, in plain words, what it opens:
+one port on that computer's home-network address, for the front PC's address only, with its own pairing code, and a
+Windows Firewall rule for that one address on Private networks only. Adding the firewall rule needs an
+administrator: if the shell isn't one, `derpy share on` prints the one `netsh` line to run in an admin PowerShell.
+Then, on the front PC: `derpy view beast` opens it in the browser. `derpy share off` on the bigger computer closes the
+port, removes the rule and retires the pairing code. What it may and may not reach is rows in
+[`share-rows.csv`](share-rows.csv): never the little door, installs or helper sign-ins.
 
 ## 3. Which app, which folder, which mode
 

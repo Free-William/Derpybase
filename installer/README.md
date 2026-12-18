@@ -38,6 +38,8 @@ Not sure which agent app, which folder or which mode? `derpy agents` says, for e
 
 **A small PC as the front door.** On a low-power computer that's mostly your screen and keyboard for the bigger ones, install with `-Core` (a few MB, no data tools) and run `derpy front`. It joins the link, shows as `[front]`, wakes no helpers of its own, and hands heavy work to a bigger computer with `derpy ask beast -- what you need`: that computer's helpers wake for it and the answer comes back in `derpy inbox`. Still nothing listens on the network. Settings: [`profiles.csv`](profiles.csv).
 
+**Seeing the big computer live from the small one** is the LAN view, off until you ask for it: `derpy share on --for smallpc` on the big computer opens one port, for that one address on your home network, with its own pairing code and a firewall rule for that address on Private networks only. `derpy view beast` on the small PC opens it, and `derpy share off` closes it all. It says what it opens before it opens it; the limits are rows in [`share-rows.csv`](share-rows.csv).
+
 ## Rather keep it in a sandbox?
 
 Derpy can live inside a Linux VM of its own, so everything it installs (and anything you try alongside it) stays in there: [Derpy in a box](../modules/fleet/README.md#derpy-in-a-box-anyones-whole-derpybase-in-a-vm-of-its-own). One script per computer; Home still opens in your browser.

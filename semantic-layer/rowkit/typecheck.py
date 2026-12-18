@@ -29,8 +29,11 @@ def findings():
                 continue
             if A["from_system"] == B["to_system"]:
                 for k, v in M[a].items():
-                    if v in M[b] and M[b][v] != k:
-                        out.append(("round_trip", a, b, k, M[b][v]))
+                    back = M[b].get(v, B["fallback"])
+                    if not back:
+                        out.append(("unmapped", a, b, k, v + " -> [no return mapping]"))
+                    elif back != k:
+                        out.append(("round_trip", a, b, k, back))
             for c in M:
                 C = idx[c]
                 if c in (a, b) or C["from_system"] != A["from_system"] or C["to_system"] != B["to_system"]:

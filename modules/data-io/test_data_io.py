@@ -420,6 +420,13 @@ class SendOut(Base):
         self.assertTrue(all(t["read_back_matches"] for t in r["tables"]), r["tables"])
         return r
 
+    def test_csvw_declared_types_survive_empty_table(self):
+        columns = [("ratio", "double"), ("start", "datetime"), ("active", "boolean")]
+        table = send_out.Table("events", columns, [])
+        path, _ = send_out.write_csv([table], self.tmp)
+        self.assertEqual(readers._csvw(path)[0], dict(columns))
+        self.assertEqual([(c["name"], c["type"]) for c in readers.read_csv(path).columns], columns)
+
     def test_csv_with_csvw(self):
         r = self.roundtrip("csv:" + os.path.join(self.tmp, "csv"))
         meta = json.load(open(os.path.join(self.tmp, "csv", "fills.csv-metadata.json")))

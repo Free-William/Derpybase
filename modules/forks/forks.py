@@ -33,6 +33,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,7 +49,8 @@ ITEM_RE = {
 }
 AT_RE = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z$")
 KINDS = {"min_options", "min_explored", "chose_needs_why", "saved_needs_revisit_if", "explored_needs_evidence",
-         "option_after_choice", "irreversible_needs_human", "incident_single_path", "open_too_long", "chose_is_option"}
+         "option_after_choice", "irreversible_needs_human", "incident_single_path", "open_too_long", "chose_is_option",
+         "non_chosen_needs_why_not"}
 
 
 class Refused(Exception):
@@ -97,6 +99,193 @@ def load_people(rows=ROWS):
 
 def load_receipts(rows=ROWS):
     return {r["kind"]: r for r in read_csv(os.path.join(rows, "receipts.csv"))}
+
+
+def load_shorthand(rows=ROWS):
+    p = os.path.join(rows, "shorthand.csv")
+    return {r["key"]: r["value"] for r in read_csv(p)} if os.path.exists(p) else {}
+
+
+def slugify(text, limit=36):
+    s = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+    if len(s) > limit:
+        s = s[:limit].rstrip("-")
+    if not s or not re.match(r"^%s$" % ID, s):
+        raise Refused("cannot derive a valid fork id from %r; pass --id" % text)
+    return s
+
+
+def git_context(cwd=None):
+    """Best-effort git provenance (branch, short commit, writer, touched area) so quick recording needs no boilerplate."""
+    cwd = cwd or HERE
+    out = {"where": [], "evidence": [], "by": "", "area": ""}
+    def _git(*args):
+        try:
+            r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True, timeout=3)
+            return r.stdout.strip() if r.returncode == 0 else ""
+        except Exception:
+            return ""
+    br = _git("rev-parse", "--abbrev-ref", "HEAD")
+    if br and br != "HEAD":
+        out["where"].append("branch:" + br)
+    sha = _git("rev-parse", "--short=8", "HEAD")
+    if sha:
+        out["evidence"].append("commit:" + sha)
+    user = _git("config", "user.name")
+    if user:
+        out["by"] = re.sub(r"[^a-z0-9/_-]+", "-", user.lower()).strip("-")
+    changed = _git("diff", "--name-only", "HEAD") or _git("show", "--pretty=", "--name-only", "HEAD")
+    for line in changed.splitlines():
+        parts = line.replace("\\", "/").strip("/").split("/")
+        if len(parts) >= 2 and parts[0] == "modules":
+            out["area"] = parts[1]
+            break
+        if parts and parts[0] in ("kernel", "semantic-layer", "installer", "testing", "tools", "bench"):
+            out["area"] = parts[0]
+            break
+    return out
+
+
+def build_quick_rows(ask, win, alts, decision=None, by="", at=None, stakes=None, area=None, where=None,
+                     evidence=None, origin=None, rows_dir=ROWS, git_info=None):
+    """Compile a 1-command fork specification into validated log.csv rows while strictly enforcing why_not on every
+    non-chosen option."""
+    sh = load_shorthand(rows_dir)
+    _, depths, _ = load_rules(rows_dir)
+    at = at or now()
+    g = git_info if git_info is not None else (git_context() if sh.get("auto_git", "yes") == "yes" else {})
+    writer = (by or os.environ.get("DERPY_WRITER", "") or g.get("by", "")).strip()
+    if not writer:
+        raise Refused("every row needs a writer (--by or DERPY_WRITER)")
+    ask_clean = (ask or "").strip()
+    if not ask_clean:
+        raise Refused("quick fork needs a non-empty ask question")
+    did = decision.strip() if decision else slugify(ask_clean)
+    if not re.match(r"^%s$" % ID, did):
+        raise Refused("decision id %r must match %s" % (did, ID))
+    if not alts:
+        raise Refused("fork:%s needs at least one --alt option with its why_not (K1)" % did)
+
+    wparts = [p.strip() for p in (win or "").split("|")]
+    if len(wparts) < 2 or not wparts[0] or not wparts[1]:
+        raise Refused("--win must be 'Label | Why chosen [| depth [| evidence]]'")
+    wlabel, wwhy = wparts[0], wparts[1]
+    wdepth = wparts[2] if len(wparts) >= 3 and wparts[2] else sh.get("win_depth", "built")
+    wevid = [wparts[3]] if len(wparts) >= 4 and wparts[3] else []
+    wid = slugify(wlabel, 28)
+
+    ev_default = list(evidence or []) or list(g.get("evidence") or []) or ["note:quick"]
+    wh_list = list(where or []) or list(g.get("where") or [])
+    area_val = (area if area is not None else g.get("area", "")).strip()
+    stakes_val = (stakes or sh.get("stakes", "reversible")).strip()
+    origin_val = (origin or sh.get("origin", "live")).strip()
+    prefix = sh.get("why_not_prefix", "Why not: ")
+    req_why_not = sh.get("require_why_not", "yes") == "yes"
+
+    parsed_alts = []
+    seen_ids = {wid}
+    verdict_set = {"saved", "data", "dropped"}
+    for raw_alt in alts:
+        aparts = [p.strip() for p in (raw_alt or "").split("|")]
+        alabel = aparts[0] if aparts else ""
+        if not alabel:
+            raise Refused("each --alt needs a label before '|'")
+        rest = aparts[1:]
+        averdict = sh.get("alt_verdict", "data")
+        adepth = sh.get("alt_depth", "tried")
+        revisit = ""
+        aevid = []
+        notes = []
+        for tok in rest:
+            if not tok:
+                continue
+            if tok in verdict_set:
+                averdict = tok
+            elif tok in depths:
+                adepth = tok
+            elif tok.startswith("revisit:"):
+                revisit = tok.split(":", 1)[1].strip()
+            elif tok.startswith(("branch:", "commit:", "pr:", "file:", "http://", "https://", "note:")):
+                aevid.append(tok)
+            else:
+                notes.append(tok)
+        why_not = " — ".join(notes).strip()
+        if req_why_not and not why_not:
+            raise Refused("option %r (%s) needs a why_not explaining why we didn't run with it" % (alabel, averdict))
+        if averdict == "saved" and not revisit:
+            raise Refused("saved option %r needs revisit:<when> so someone knows when to reach for it (K4)" % alabel)
+        aid = slugify(alabel, 28)
+        if aid in seen_ids:
+            aid = "%s-%d" % (aid[:24], len(seen_ids) + 1)
+        seen_ids.add(aid)
+        parsed_alts.append((aid, alabel, adepth, averdict, why_not, revisit, aevid))
+
+    out = []
+    def emit(item, attr, val):
+        if val is None or val == "":
+            return
+        for v in (val if isinstance(val, list) else [val]):
+            if v:
+                out.append({"at": at, "by": writer, "item": item, "attr": attr, "value": v})
+
+    dit = "fork:" + did
+    emit(dit, "ask", ask_clean)
+    emit(dit, "where", wh_list)
+    emit(dit, "area", area_val)
+    emit(dit, "stakes", stakes_val)
+    emit(dit, "origin", origin_val)
+    emit(dit, "status", "open")
+
+    wit = "fork:%s/%s" % (did, wid)
+    emit(wit, "label", wlabel)
+    emit(wit, "depth", wdepth)
+    if depths.get(wdepth, {}).get("counts_as_explored") == "yes":
+        emit(wit, "evidence", wevid or ev_default)
+
+    for aid, alabel, adepth, averdict, why_not, revisit, aevid in parsed_alts:
+        ait = "fork:%s/%s" % (did, aid)
+        emit(ait, "label", alabel)
+        emit(ait, "depth", adepth)
+        emit(ait, "verdict", averdict)
+        if why_not:
+            emit(ait, "result", (prefix + why_not) if not why_not.lower().startswith("why not:") else why_not)
+        if revisit:
+            emit(ait, "revisit_if", revisit)
+        if depths.get(adepth, {}).get("counts_as_explored") == "yes":
+            emit(ait, "evidence", aevid or ev_default)
+
+    emit(dit, "chose", wid)
+    emit(dit, "why", wwhy)
+    emit(dit, "status", "chosen")
+    emit(wit, "verdict", "chosen")
+    return out
+
+
+def harvest_text(text, by="", at=None, rows_dir=ROWS, git_info=None):
+    """U9 Unconventional Fork: parse commit-message / PR-body Fork trailers into complete validated fork rows."""
+    sh = load_shorthand(rows_dir)
+    t_ask = sh.get("trailer_ask", "Fork:")
+    t_win = sh.get("trailer_win", "Fork-Win:")
+    t_alt = sh.get("trailer_alt", "Fork-Alt:")
+    blocks, cur = [], None
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if line.startswith(t_ask):
+            if cur:
+                blocks.append(cur)
+            cur = {"ask": line[len(t_ask):].strip(), "win": "", "alts": []}
+        elif line.startswith(t_win) and cur is not None:
+            cur["win"] = line[len(t_win):].strip()
+        elif line.startswith(t_alt) and cur is not None:
+            cur["alts"].append(line[len(t_alt):].strip())
+    if cur:
+        blocks.append(cur)
+    if not blocks:
+        raise Refused("no %s trailers found to harvest" % t_ask)
+    rows = []
+    for b in blocks:
+        rows.extend(build_quick_rows(b["ask"], b["win"], b["alts"], by=by, at=at, rows_dir=rows_dir, git_info=git_info))
+    return rows
 
 
 def many_attrs(attrs):
@@ -438,6 +627,10 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
                 for a in ("chose", "human_pick"):
                     if d.get(a) and d[a] not in opts:
                         flag(item, "%s=%s" % (a, d[a]))
+            elif kind == "non_chosen_needs_why_not" and d.get("stakes", "reversible") in stakes and d.get("chose"):
+                for o in opts.values():
+                    if o["id"] != d.get("chose") and not (o.get("result") or "").strip():
+                        flag("%s/%s" % (item, o["id"]), "missing why_not")
     return flags
 
 
@@ -642,6 +835,22 @@ def main(argv=None):
     cmd("prefer", "decision", "option", why=1, picked_by=1, receipt=1)
     cmd("set", "item", "attr", "value")
     cmd("incident", "incident", says=1, decision=1, found_by=1)
+    q = sub.add_parser("quick")
+    q.add_argument("ask")
+    q.add_argument("--id", dest="decision", default=None)
+    q.add_argument("--win", required=True, help="Winner: 'Label | Why chosen [| depth [| evidence]]'")
+    q.add_argument("--alt", action="append", default=[], help="Alternative: 'Label | [verdict |] Why not [| revisit:when]'")
+    q.add_argument("--stakes", default=None)
+    q.add_argument("--area", default=None)
+    q.add_argument("--where", action="append", default=None)
+    q.add_argument("--evidence", action="append", default=None)
+    q.add_argument("--origin", default=None)
+    q.add_argument("--by", default=os.environ.get("DERPY_WRITER", ""))
+    q.add_argument("--at", default=None)
+    hv = sub.add_parser("harvest")
+    hv.add_argument("--message", default=None, help="Text with Fork:/Fork-Win:/Fork-Alt: trailers (defaults to git HEAD commit message)")
+    hv.add_argument("--by", default=os.environ.get("DERPY_WRITER", ""))
+    hv.add_argument("--at", default=None)
     c = sub.add_parser("check")
     c.add_argument("--strict", action="store_true")
     c.add_argument("--at", default=None)
@@ -717,6 +926,24 @@ def main(argv=None):
         it = "incident:" + args.incident
         for a in ("says", "decision", "found_by"):
             add(it, a, getattr(args, a))
+    elif args.cmd == "quick":
+        try:
+            rows = build_quick_rows(args.ask, args.win, args.alt, decision=args.decision, by=args.by, at=args.at,
+                                    stakes=args.stakes, area=args.area, where=args.where, evidence=args.evidence,
+                                    origin=args.origin, rows_dir=args.rows)
+        except Refused as e:
+            print("refused: %s" % e, file=sys.stderr)
+            return 2
+    elif args.cmd == "harvest":
+        try:
+            msg = args.message
+            if msg is None:
+                r = subprocess.run(["git", "-C", HERE, "log", "-n", "1", "--format=%B"], capture_output=True, text=True)
+                msg = r.stdout
+            rows = harvest_text(msg, by=args.by, at=args.at, rows_dir=args.rows)
+        except Refused as e:
+            print("refused: %s" % e, file=sys.stderr)
+            return 2
     try:
         n = append(rows, args.rows)
     except Refused as e:

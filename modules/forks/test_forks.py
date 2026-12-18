@@ -31,8 +31,10 @@ class Tmp(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
-        for f in ("attrs.csv", "depths.csv", "checks.csv", "people.csv", "receipts.csv"):
-            shutil.copy(os.path.join(HERE, "rows", f), self.tmp)
+        for f in ("attrs.csv", "depths.csv", "checks.csv", "people.csv", "receipts.csv", "shorthand.csv"):
+            src = os.path.join(HERE, "rows", f)
+            if os.path.exists(src):
+                shutil.copy(src, self.tmp)
         self.attrs, self.depths, self.checks = forks.load_rules(self.tmp)
 
     def tearDown(self):
@@ -876,6 +878,82 @@ class BuildTest(unittest.TestCase):
         log = forks.load_log()
         self.assertTrue(log)
         forks.gate(log, [], attrs)
+
+
+class QuickAndHarvestTest(Tmp):
+    def test_quick_records_complete_clean_fork_in_one_command(self):
+        rc = self.cli(
+            "quick", "How should we escape JSON inside script tags?",
+            "--win", "Escape </ and <!-- | 11-line fix, 0 blank pages in Chrome",
+            "--alt", "Base64 JSON payload | data | Unreadable HTML diffs and slower boot",
+            "--by", "antigravity-derpy", "--at", AT,
+        )
+        self.assertEqual(rc, 0)
+        st, fl = self.flags()
+        self.assertEqual(fl, [])
+        d = st["decisions"]["how-should-we-escape-json-inside-scr"]
+        self.assertEqual(d["chose"], "escape-and")
+        self.assertEqual(d["status"], "chosen")
+        self.assertIn("Why not: Unreadable HTML diffs", d["options"]["base64-json-payload"]["result"])
+
+    def test_quick_refuses_missing_why_not_and_writes_nothing(self):
+        self.assertEqual(self.cli(
+            "quick", "Which parser?",
+            "--win", "Streaming CSV | Constant RAM",
+            "--alt", "Full DOM load | data",
+            "--by", "antigravity-derpy", "--at", AT,
+        ), 2)
+        self.assertEqual(forks.load_log(self.tmp), [])
+
+    def test_quick_saved_option_requires_revisit_and_passes_k4(self):
+        self.assertEqual(self.cli(
+            "quick", "Cache layer?",
+            "--win", "SQLite WAL | Already in stdlib",
+            "--alt", "DuckDB parquet cache | saved | Overkill under 50k rows",
+            "--by", "antigravity-derpy", "--at", AT,
+        ), 2)
+        self.assertEqual(self.cli(
+            "quick", "Cache layer?",
+            "--win", "SQLite WAL | Already in stdlib",
+            "--alt", "DuckDB parquet cache | saved | Overkill under 50k rows | revisit:when tables top 1M rows",
+            "--by", "antigravity-derpy", "--at", AT,
+        ), 0)
+        self.assertEqual(self.flags()[1], [])
+
+    def test_u9_harvest_commit_trailers_records_clean_fork_and_enforces_why_not(self):
+        good_msg = (
+            "Fix pagekit script escaping\n\n"
+            "Fork: How to keep JSON safe inside HTML <script>?\n"
+            "Fork-Win: Escape </ and <!-- in pagekit.js | Zero runtime overhead and readable source\n"
+            "Fork-Alt: External .json fetch | data | Breaks single-file offline file:// pages\n"
+        )
+        self.assertEqual(self.cli("harvest", "--message", good_msg, "--by", "antigravity-derpy", "--at", AT), 0)
+        st, fl = self.flags()
+        self.assertEqual(fl, [])
+        self.assertEqual(len(st["decisions"]), 1)
+        bad_msg = (
+            "Fork: Missing why_not?\n"
+            "Fork-Win: Option A | Works\n"
+            "Fork-Alt: Option B | data\n"
+        )
+        before = len(forks.load_log(self.tmp))
+        self.assertEqual(self.cli("harvest", "--message", bad_msg, "--by", "antigravity-derpy", "--at", AT), 2)
+        self.assertEqual(len(forks.load_log(self.tmp)), before)
+
+    def test_non_chosen_needs_why_not_check_kind(self):
+        rows = forks.read_csv(os.path.join(self.tmp, "checks.csv"))
+        rows.append({"id": "K11", "kind": "non_chosen_needs_why_not", "stakes": "reversible|costly|irreversible",
+                     "n": "", "severity": "warn", "says": "Non-chosen option lacks why_not.", "why": "Avoid repeats."})
+        with open(os.path.join(self.tmp, "checks.csv"), "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, list(rows[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        _, _, checks = forks.load_rules(self.tmp)
+        self.opened()
+        forks.append([row("fork:x/a", "label", "A"), row("fork:x/b", "label", "B"),
+                      row("fork:x", "chose", "a"), row("fork:x", "why", "faster")], self.tmp)
+        fl = forks.run_checks(forks.load_log(self.tmp), self.depths, checks, AT)
+        self.assertIn(("K11", "fork:x/b"), self.ids(fl))
 
 
 if __name__ == "__main__":

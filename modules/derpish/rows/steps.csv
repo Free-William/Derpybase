@@ -148,11 +148,13 @@ drums as one thing,music/groovy,1,main routes,each,channels|main route
 drums as one thing,music/groovy,2,ringing,keep,channels|sent to room
 drums as one thing,music/groovy,3,to the room,each,ringing|room send
 drums as one thing,music/groovy,4,answer,plus,main routes|to the room
-folder for,door,1,end,ending of,file
-folder for,door,2,photo,is one of,end|@photo endings
-folder for,door,3,paper,is one of,end|@paper endings
-folder for,door,4,not a photo,either,"paper|""Paperwork""|""stay"""
-folder for,door,5,answer,either,"photo|""Photos""|not a photo"
+folder for,door,1,no file,is empty,file
+folder for,door,2,end,ending of,file
+folder for,door,3,photo,is one of,end|@photo endings
+folder for,door,4,paper,is one of,end|@paper endings
+folder for,door,5,not a photo,either,"paper|""Paperwork""|""stay"""
+folder for,door,6,folder,either,"photo|""Photos""|not a photo"
+folder for,door,7,answer,held when,"no file|folder|""no file name"""
 adds up,healthcare/east calder/claim lines,1,parts,days and amount of,line
 adds up,healthcare/east calder/claim lines,2,amount,field,"parts|""amount"""
 adds up,healthcare/east calder/claim lines,3,spread,stay money by month,line

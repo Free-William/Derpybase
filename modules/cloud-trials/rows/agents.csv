@@ -1,0 +1,9 @@
+agent,family,model,reach,run_by,every,note
+opus,Claude,claude-opus-5-5,subagent,cloud Claude thread,week,"Answers the paste-in packet as a cloud agent; the common case is one agent in one chat"
+sonnet,Claude,claude-sonnet-5-5,subagent,cloud Claude thread,week,
+haiku,Claude,claude-haiku-5-5,subagent,cloud Claude thread,week,"The small cloud tier, closest to a phone's free plan"
+chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),chat,ChatGPT on BEAST or the DERPY box,week,"Paste the packet into a fresh chat; record the model name the chat shows"
+codex,OpenAI,Codex (CLI default),shell,Codex on BEAST,week,"Can also run groovy-talk and bench.py per question against an API, if the box has a key"
+gemini,Google,Gemini via Antigravity,shell,Antigravity on the DERPY box,week,"Paste the packet or run it from the shell"
+one-chat,any,whatever one person's single cloud agent is,chat,any person,any,"The grandma case: one packet file, one chat, one replies file back. No key, no install"
+savant,DERPYBase,savant (rows),built-in,anyone,each run,"The built-in rules model, through the same packet scorer, so every round has the floor beside it"

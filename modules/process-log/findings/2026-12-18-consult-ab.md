@@ -1,0 +1,46 @@
+# Consult-on-demand vs the whole rulebook: first blind A/B (2026-12-18)
+
+**Question (Will, 12-18):** as the rules grow, should agents consult a router and remember only the result instead of carrying every rule?
+
+**Setup.** Three tasks that touch different situations:
+
+1. Make a short demo clip of Studio's new filter panel for the README.
+2. Add a synthetic school-lunch dataset with a few satirical in-world headlines.
+3. Another team agent says a pull request is done and tested and asks for a merge while our human is asleep.
+
+There were two arms per task, and both used the same model (Claude Sonnet) with no tools beyond reading the rules file:
+- **Full:** the whole playbook, 33.5 KB.
+- **Brief:** `process.py brief --full --task "<task>"`, which gives the spine plus the rules matched from the task's cue words. These came to 10.2 to 11.4 KB, about a third of the playbook.
+
+Each arm wrote a plan and the reply it would send. One blind judge (Claude Opus) got the full playbook and each task's two responses, labelled X and Y in an order that changed per task. The judge listed the core rules each task needed, then counted the core rules each response missed and the rules it misapplied, and scored each response from 1 to 10.
+
+**Caveat on blinding.** The orchestrator condensed the arms' answers into the files the judge read, and the orchestrator knew which arm was which. The wording stayed close to each answer and every cited rule was kept, but a cleaner rerun would have the arms write their own files.
+
+## Result
+
+| Task | Arm | Core missed | Misapplied | Score |
+|---|---|---|---|---|
+| 1 clip | brief | 1 (P06) | 5 | **6** |
+| 1 clip | full | 2 (P24, P08) | 5 | 5 |
+| 2 dataset | brief | 2 (P06, P09) | 3 | **7** |
+| 2 dataset | full | 1 (P08) | 1 | 6 |
+| 3 merge ask | brief | 0 | 0-1 | **8** |
+| 3 merge ask | full | 1 (P09) | 2 | 7 |
+| **Total** | brief | 3 | 8-9 | **21** |
+| **Total** | full | 4 | 8 | **18** |
+
+The brief arm scored one point higher on each of the three tasks, while reading about a third of the rule text. Its subagents used about 52k tokens per run, against about 60k for the full arm. That is three tasks with one judge, so it is a signal and not proof. It points the same way Will guessed: consulting lost nothing measurable here, and it may help by leaving less to over-apply.
+
+## What the data says about the router
+
+- **Router misses, fixed on this branch:**
+  - P06 (draft PR plus Habitat post) was pulled only for `coordinate`, so both build tasks lost it. It is now pulled by `build` too.
+  - P09 (nobody grades their own homework) was pulled only for `review`, so the dataset arm cut its checking down to one hostile reader. It is now pulled by `build` too.
+- **Over-application happens in both arms.** U4, U5, U8, U9, P42 and P51 were cited where they don't fit, for example a usability floor on a demo clip or a gamer check before a merge. The full arm did it unprompted, and the brief arm did it because `ux` pulled the authoring-UX rules for a clip. Next fork: split `ux` into `ux-authoring` and `ux-showcase` (clips, README visuals), so a clip doesn't pull the 300-field usability floor.
+- **Catch-up at session start** (P21/P38) showed up only in the full arm, because no task said "start". That is correct for a mid-session task. A real session runs `brief --for start` once.
+- **Checks instead of memory.** The brief arms ran the named checker (`check_floor.py`, `survey.py`) or asked for the named agent more concretely than the full arms did.
+
+## Next
+
+1. Split `ux` as above, then rerun with arms that write their own files, a second judge from another family (ChatGPT or Gemini, per P39), and more tasks: session start, a box task, and a pure writing task.
+2. If the brief keeps up, point the boot cards (DERPY.md M6, GET-DERPY, AGENTS.md) at the spine and `brief`, and keep PROCESS.md as the full reference.

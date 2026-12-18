@@ -1,0 +1,15 @@
+check,feed,level,test,code,reason
+K01,CCLF1,hold,nd(clm_thru_dt) < nd(clm_from_dt),HOLD-DATES,through date is before from date
+K02,CCLF5,hold,nd(clm_thru_dt) < nd(clm_from_dt),HOLD-DATES,through date is before from date
+K03,CCLF1,hold,nd(clm_from_dt) > :drop_end,HOLD-FUTURE,service starts after the file was made
+K04,CCLF5,hold,nd(clm_from_dt) > :drop_end,HOLD-FUTURE,service starts after the file was made
+K05,CCLF1,hold,clm_adjsmt_type_cd = '0' AND num(clm_pmt_amt) < 0,HOLD-NEGATIVE-PAID,an original claim can't pay a negative amount
+K06,CCLF5,hold,clm_adjsmt_type_cd = '0' AND num(clm_line_cvrd_pd_amt) < 0,HOLD-NEGATIVE-PAID,an original claim can't pay a negative amount
+K07,CCLF6,hold,clm_adjsmt_type_cd = '0' AND num(clm_line_cvrd_pd_amt) < 0,HOLD-NEGATIVE-PAID,an original claim can't pay a negative amount
+K08,CCLF1,hold,"coalesce(bene_mbi_id,'') = ''",HOLD-NO-MEMBER,no member id on the claim
+K09,MCD_CLAIMS,file,(SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop = :drop) > 20 * (SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop < :drop AND _held IS NULL),HOLD-UNITS,this month's amounts average over 20 times the history: likely cents; the file waits for a person
+K10,MCD_ROSTER,hold,nd(dob) IS NULL,HOLD-BAD-DATE,birth date can't be read
+K11,CLIN_ROSTER,note,npi_ok(npi) = 0,NOTE-NPI-CHECK,NPI fails its check digit
+K12,ADT,hold,nd(event_datetime) IS NULL AND event_datetime <> '',HOLD-BAD-DATE,event time can't be read
+K13,CCLF1,note,prvdr_oscar_num NOT IN (SELECT ccn FROM raw_FAC_ROSTER WHERE ccn <> ''),NOTE-OFF-ROSTER,facility is not on any facility roster we have received
+K14,CCLF1,note,"coalesce(clm_nch_prmry_pyr_cd,'') <> ''",NOTE-MSP,Medicare is secondary payer on this claim

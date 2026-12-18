@@ -1,7 +1,7 @@
 # Cedar Valley Health Plan (invented)
 
 An invented health plan for population health examples: members, month-by-month eligibility, medical claims,
-pharmacy fills and chronic conditions, 2024-2025. **Every person, place, provider and dollar is made up.** Cedar
+pharmacy fills and chronic conditions, 2024-2025. **Every person, place, provider and dollar is made up** ([how we make synthetic data](../../../docs/33-how-we-make-synthetic-data.md)). Cedar
 Valley, its seven counties and its practices don't exist. The codes are real public code sets (ICD-10-CM
 diagnoses, CMS place of service, revenue codes) so the data reads like the real thing. There are no procedure
 codes, no drug names and nothing about prior authorization, on purpose.

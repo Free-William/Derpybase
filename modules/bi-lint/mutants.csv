@@ -21,3 +21,7 @@ lint.py,"part_whole = ""Pie"" in marks or stacked",part_whole = True,"part_whole
 lint.py,and not TABLE_CALC.search(_strip(ex)):,:,and not TABLE_CALC.search(_strip(ex)):
 lint.py,"if rid == ""L4"" and field in zero_seen:",if False:,"if rid == ""L4"" and field in zero_seen:"
 lint.py,"r = dict(rules[""L1""], severity=""check"",","r = dict(rules[""L1""], severity=""misleading"",","r = dict(rules[""L1""], severity=""check"","
+lint.py,"if exp and exp < ref_day:",if False:,expired waiver still suppresses
+lint.py,"if DAX_ZERO_FILL.search(clean):",if False:,Power BI DAX zero-fill ignored
+lint.py,"if vtype in PBI_BAR_VISUALS:",if False:,Power BI truncated bar ignored
+lint.py,"if row_ratio(norm):",if False:,Power BI DAX summed ratio ignored

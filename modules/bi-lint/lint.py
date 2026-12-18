@@ -22,6 +22,9 @@ Every rule reads what Tableau's own file says, checked against Tableau's publish
   python lint.py FILE.twb|.twbx [...] [--out DIR]       writes lint.md and lint.json; exit 1 when anything is flagged
 """
 import argparse
+import csv
+import datetime as dt
+import fnmatch
 import json
 import os
 import re
@@ -29,25 +32,39 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = "bi-lint v0.1 (draft)"
-RULES = [
-    {"id": "L1", "name": "summed-ratio", "severity": "misleading",
-     "why": "a ratio computed row by row, then added up or averaged: big and small rows weigh the same, so the total isn't the ratio of the totals",
-     "fix": "compute the ratio of sums: SUM([a]) / SUM([b]) in the calculation, and drag it on as AGG()"},
-    {"id": "L2", "name": "pct-of-distinct", "severity": "misleading",
-     "why": "percent of total over a distinct count, drawn as parts of a whole (a pie or a stack): one member can sit in several parts, so the slices add to more than 100%",
-     "fix": "show the parts side by side (bars, not a pie or a stack), or count something the parts don't share; the percentages themselves are right"},
-    {"id": "L3", "name": "truncated-bar", "severity": "misleading",
-     "why": "a bar or area chart whose value axis starts above zero, or is logarithmic: bar length no longer shows size",
-     "fix": "let the axis include zero (Edit Axis > Automatic, Include zero), or draw dots or a line instead of bars"},
-    {"id": "L4", "name": "missing-as-zero", "severity": "check",
-     "why": "ZN() or IFNULL(x, 0) draws a missing or held value as a true zero",
-     "fix": "leave missing values empty, or show them as a separate state; keep zero for a confirmed zero"},
-]
+VERSION = "bi-lint v0.2 (row-catalog + Power BI + waivers)"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROWS_DIR = os.path.join(HERE, "rows")
+
+
+def _read_rows(name, rows_dir=ROWS_DIR):
+    with open(os.path.join(rows_dir, name), newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_rules(rows_dir=ROWS_DIR):
+    return [{"id": r["id"], "name": r["name"], "severity": r["severity"], "why": r["why"], "fix": r["fix"]}
+            for r in _read_rows("rules.csv", rows_dir)]
+
+
+def load_conversions(rows_dir=ROWS_DIR):
+    tokens = [r["token"] for r in _read_rows("conversions.csv", rows_dir) if r.get("token")]
+    return re.compile("(" + "|".join(tokens) + ")", re.I)
+
+
+def load_pbi_patterns(rows_dir=ROWS_DIR):
+    return {r["kind"]: r["pattern"] for r in _read_rows("pbi_patterns.csv", rows_dir)}
+
+
+RULES = load_rules()
 AGG = re.compile(r"\b(SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|PERCENTILE|STDEV|STDEVP|VAR|VARP|TOTAL|WINDOW_\w+|RUNNING_\w+|"
                  r"CORR|COVAR|COVARP|LOOKUP|PREVIOUS_VALUE|RANK\w*|INDEX|SIZE|FIRST|LAST)\s*\(", re.I)
 LOD = re.compile(r"\{\s*(FIXED|INCLUDE|EXCLUDE)\b", re.I)
 ZERO_FILL = re.compile(r"\bZN\s*\(|\bIFNULL\s*\([^()]*(?:\([^()]*\)[^()]*)*,\s*0(?:\.0+)?\s*\)", re.I)
+PBI_PATTERNS = load_pbi_patterns()
+DAX_ITER_RATIO = re.compile(PBI_PATTERNS["dax_iter_ratio"], re.I | re.S)
+DAX_ZERO_FILL = re.compile(PBI_PATTERNS["dax_zero_fill"], re.I | re.S)
+PBI_BAR_VISUALS = set(PBI_PATTERNS["pbi_bar_visual"].split("|"))
 
 
 def _base(tag):
@@ -66,9 +83,8 @@ def _strip(formula):
     return re.sub(r"'(?:[^']|'')*'", "''", f)
 
 
-# a divisor that converts each row rather than dividing two amounts: summing the converted rows is right
-CONVERT = re.compile(r"(rate|fx|factor|conversion|multiplier|scale|per_|_per\b|units|days_in|hours_in|weight|"
-                     r"exchange|currency|uom|divisor|denominator_const)", re.I)
+# a divisor that converts each row rather than dividing two amounts (loaded from rows/conversions.csv)
+CONVERT = load_conversions()
 NUM = r"(?:-?\(?\s*-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?\s*\)?)"
 
 
@@ -263,7 +279,128 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
     return keep
 
 
-def lint(path):
+def load_waivers(path):
+    """Read declarative rule waivers from CSV (rule,workbook,sheet,field,owner,reason,expires_on)."""
+    if not path:
+        return []
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _apply_waivers(findings, waivers, today=None):
+    """Split findings into (active, waived). An expired waiver never suppresses a finding; it tags it."""
+    if not waivers:
+        return findings, []
+    ref_day = today or dt.date.today().isoformat()
+    active, waived = [], []
+    for f in findings:
+        matched, expired = None, None
+        for w in waivers:
+            if (fnmatch.fnmatchcase(f["rule"], w.get("rule") or "*")
+                    and fnmatch.fnmatchcase(f["workbook"], w.get("workbook") or "*")
+                    and fnmatch.fnmatchcase(f["sheet"], w.get("sheet") or "*")
+                    and fnmatch.fnmatchcase(f["field"], w.get("field") or "*")):
+                exp = (w.get("expires_on") or "").strip()
+                if exp and exp < ref_day:
+                    expired = w
+                else:
+                    matched = w
+                    break
+        if matched:
+            wf = dict(f, waiver={"owner": matched.get("owner", ""), "reason": matched.get("reason", ""),
+                                 "expires_on": matched.get("expires_on", "")})
+            waived.append(wf)
+        else:
+            if expired:
+                f = dict(f, waiver_expired={"owner": expired.get("owner", ""), "expires_on": expired.get("expires_on", ""),
+                                            "reason": expired.get("reason", "")})
+            active.append(f)
+    return active, waived
+
+
+_TMDL_MEASURE = re.compile(r"^\s*measure\s+'?([^'=\n]+?)'?\s*=\s*(.+)$", re.M)
+
+
+def _strip_dax(expr):
+    s = re.sub(r"//[^\n]*|--[^\n]*", "", expr or "")
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    return re.sub(r'"(?:[^"]|"")*"', '""', s)
+
+
+def lint_powerbi(path, waivers=None, today=None):
+    """Lint a Power BI TMDL file, PBIP directory, or visual JSON using the same row-driven rules."""
+    rules = {r["id"]: r for r in RULES}
+    wb = os.path.basename(os.path.normpath(path))
+    findings, sheets = [], 0
+    files = []
+    if os.path.isdir(path):
+        for root_dir, _, fnames in os.walk(path):
+            for fn in sorted(fnames):
+                if fn.lower().endswith((".tmdl", ".json")):
+                    files.append(os.path.join(root_dir, fn))
+    else:
+        files = [path]
+    for fp in files:
+        text = open(fp, encoding="utf-8", errors="replace").read()
+        sheet = os.path.relpath(fp, path) if os.path.isdir(path) else os.path.basename(fp)
+        if fp.lower().endswith(".tmdl"):
+            sheets += 1
+            for m in _TMDL_MEASURE.finditer(text):
+                name, expr = m.group(1).strip(), m.group(2).strip()
+                clean = _strip_dax(expr)
+                it = DAX_ITER_RATIO.search(clean)
+                if it:
+                    fn_name, inner = it.group(1).upper(), it.group(2)
+                    norm = re.sub(r"\bDIVIDE\s*\(\s*([^,]+),\s*([^,)]+)(?:,[^)]*)?\)", r"(\1) / (\2)", inner, flags=re.I)
+                    if row_ratio(norm):
+                        r = {**rules["L1"], "severity": "check", "why": "an average of a ratio computed row by row: every row weighs the same"} if fn_name == "AVERAGEX" else rules["L1"]
+                        findings.append({"rule": r["id"], "name": r["name"], "severity": r["severity"], "workbook": wb,
+                                         "sheet": sheet, "field": name, "detail": "%s in DAX: %s" % (fn_name, expr),
+                                         "why": r["why"], "fix": "use DIVIDE(SUM(...), SUM(...)) instead of %s over a row division" % fn_name})
+                if DAX_ZERO_FILL.search(clean):
+                    r = rules["L4"]
+                    findings.append({"rule": r["id"], "name": r["name"], "severity": r["severity"], "workbook": wb,
+                                     "sheet": sheet, "field": name, "detail": "%s replaces BLANK() with 0: %s" % (name, expr),
+                                     "why": r["why"], "fix": r["fix"]})
+        elif fp.lower().endswith(".json"):
+            try:
+                doc = json.loads(text)
+            except ValueError:
+                continue
+            visuals = doc.get("visuals") if isinstance(doc, dict) and isinstance(doc.get("visuals"), list) else ([doc] if isinstance(doc, dict) and "visualType" in doc else [])
+            for vis in visuals:
+                if not isinstance(vis, dict):
+                    continue
+                sheets += 1
+                vtype = vis.get("visualType") or ""
+                vname = vis.get("name") or sheet
+                axis = vis.get("valueAxis") or {}
+                if vtype in PBI_BAR_VISUALS:
+                    r = rules["L3"]
+                    if str(axis.get("axisScale", "")).lower() in ("log", "symlog"):
+                        findings.append({"rule": r["id"], "name": r["name"], "severity": r["severity"], "workbook": wb,
+                                         "sheet": vname, "field": axis.get("field") or vtype,
+                                         "detail": "Power BI %s valueAxis on a %s scale" % (vtype, axis.get("axisScale")),
+                                         "why": r["why"], "fix": r["fix"]})
+                    try:
+                        lo = float(axis["start"]) if axis.get("start") is not None else None
+                    except (TypeError, ValueError):
+                        lo = None
+                    if lo is not None and lo > 0:
+                        findings.append({"rule": r["id"], "name": r["name"], "severity": r["severity"], "workbook": wb,
+                                         "sheet": vname, "field": axis.get("field") or vtype,
+                                         "detail": "Power BI %s valueAxis fixed from %s" % (vtype, axis["start"]),
+                                         "why": r["why"], "fix": r["fix"]})
+    active, waived = _apply_waivers(findings, waivers, today)
+    out = {"workbook": wb, "sheets": sheets, "findings": active}
+    if waived:
+        out["waived"] = waived
+    return out
+
+
+def lint(path, waivers=None, today=None):
+    if os.path.isdir(path) or path.lower().endswith((".tmdl", ".json")):
+        return lint_powerbi(path, waivers=waivers, today=today)
     wb, root = load(path)
     cs = calcs(root)
     rules = {r["id"]: r for r in RULES}
@@ -284,19 +421,32 @@ def lint(path):
                 f["also_on"] = []
                 zero_seen[field] = f
             findings.append(f)
-    return {"workbook": wb, "sheets": len(sheets), "findings": findings}
+    active, waived = _apply_waivers(findings, waivers, today)
+    out = {"workbook": wb, "sheets": len(sheets), "findings": active}
+    if waived:
+        out["waived"] = waived
+    return out
 
 
 def lint_md(results):
     out = ["# Workbook lint", "", "Read-only: nothing in these workbooks was changed. %s." % VERSION, ""]
     for res in results:
-        out += ["## %s (%d sheets, %d findings)" % (res["workbook"], res["sheets"], len(res["findings"])), ""]
+        waived = res.get("waived") or []
+        w_note = (", %d waived" % len(waived)) if waived else ""
+        out += ["## %s (%d sheets, %d findings%s)" % (res["workbook"], res["sheets"], len(res["findings"]), w_note), ""]
         if not res["findings"]:
             out += ["Nothing flagged.", ""]
         for f in res["findings"]:
             also = " (also on %d more sheet(s): %s)" % (len(f["also_on"]), ", ".join(f["also_on"])) if f.get("also_on") else ""
-            out += ["- **%s %s** (%s) on sheet *%s*%s, field *%s*: %s. %s. Fix: %s." % (
-                f["rule"], f["name"], f["severity"], f["sheet"], also, f["field"], f["detail"], f["why"][0].upper() + f["why"][1:], f["fix"])]
+            exp = (" [EXPIRED WAIVER %s by %s]" % (f["waiver_expired"]["expires_on"], f["waiver_expired"]["owner"])) if f.get("waiver_expired") else ""
+            out += ["- **%s %s** (%s) on sheet *%s*%s, field *%s*: %s.%s %s. Fix: %s." % (
+                f["rule"], f["name"], f["severity"], f["sheet"], also, f["field"], f["detail"], exp, f["why"][0].upper() + f["why"][1:], f["fix"])]
+        if waived:
+            out += ["", "### Waived findings", ""]
+            for f in waived:
+                w = f["waiver"]
+                out += ["- ~~%s %s~~ on *%s* (*%s*) — waived by %s until %s: %s" % (
+                    f["rule"], f["name"], f["sheet"], f["field"], w["owner"] or "?", w["expires_on"] or "no expiry", w["reason"])]
         out.append("")
     return "\n".join(out)
 
@@ -305,8 +455,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("files", nargs="+")
     p.add_argument("--out", default=".")
+    p.add_argument("--waivers", default=None, help="CSV file of approved waivers (rule,workbook,sheet,field,owner,reason,expires_on)")
+    p.add_argument("--today", default=None, help="ISO date YYYY-MM-DD for checking waiver expiry")
     a = p.parse_args(argv)
-    results = [lint(f) for f in a.files]
+    waivers = load_waivers(a.waivers)
+    results = [lint(f, waivers=waivers, today=a.today) for f in a.files]
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "lint.json"), "w") as f:
         json.dump({"by": VERSION, "rules": RULES, "results": results}, f, indent=1)

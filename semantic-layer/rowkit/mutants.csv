@@ -10,3 +10,4 @@ rowkit.py,"    m.fallback = _MAPS[name].fallback","","a type map carries its fal
 typecheck.py,"    return 1 if new else 0","    return 0","a new loss fails the check"
 typecheck.py,"                    if returned is not None and returned != k:","                    if False:","round trips are checked"
 typecheck.py,"                    returned = M[b].get(v, B[""fallback""] or None)","                    returned = M[b].get(v)","a missing reverse row uses its declared fallback"
+typecheck.py,"    M = {name: {} for name in idx}","    M = {}","an empty reverse map still has its fallback"

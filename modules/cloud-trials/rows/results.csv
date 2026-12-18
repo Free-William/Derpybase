@@ -39,11 +39,9 @@ R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,meanings,
 R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,meanings,set2,21,24,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
 R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,meanings,set3,22,24,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
 R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-explain,,sample_proposals,30,30,0,0,"29 words per explanation; BEAST, fresh context per packet, see receipt-codex-beast.json"
-=======
 R1,2026-12-17T21:40:52Z,codex,OpenAI,"Codex (GPT-6, exact variant unavailable)",packet,derpish-pip,,down,4,4,0,0,"Derpy, fresh single-packet agent, PR 407 5cb32a82fe, packet with fresh-chat instruction"
 R1,2026-12-17T21:40:52Z,codex,OpenAI,"Codex (GPT-6, exact variant unavailable)",packet,derpish-pip,,teach,1,1,0,0,"Derpy, fresh single-packet agent, PR 407 5cb32a82fe, packet with fresh-chat instruction"
 R1,2026-12-17T21:40:52Z,codex,OpenAI,"Codex (GPT-6, exact variant unavailable)",packet,derpish-pip,,up,1,4,0,0,"Derpy, fresh single-packet agent, PR 407 5cb32a82fe, packet with fresh-chat instruction"
-=======
 R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,bare,set1,39,40,0,0,"packet; Antigravity subagent; fresh context, this packet only"
 R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,bare,set2,23,24,0,0,"packet; Antigravity subagent; fresh context, this packet only"
 R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,bare,set3,24,24,0,0,"packet; Antigravity subagent; fresh context, this packet only"

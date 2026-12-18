@@ -1,6 +1,6 @@
 # Cloud trials: our tools' tests, taken by cloud agents
 
-**Status:** EXPERIMENT. Built and first run by one Claude session (Opus) on 2026-12-17 in a cloud container. Round R1 covers the Claude tiers only; ChatGPT, Codex and Gemini are the box agents' share.
+**Status:** EXPERIMENT. Built and first run by one Claude session (Opus) on 2026-12-17 in a cloud container. Round R1 covers the Claude tiers (here), Codex (GPT-6, on BEAST and the DERPY box, PRs 445/446) and Gemini via Antigravity (PR 447). The ChatGPT chat leg needs someone at a screen and is still to come.
 
 Until now every benchmark of our tools measured small local models (Qwen, Gemma, Phi, Llama on BEAST) and the built-in savant. Most people don't have a local model. They have **one cloud agent in one chat**, and working that way is how DERPYBase got built. This module hands the same tests to cloud agents in that shape:
 
@@ -36,26 +36,28 @@ The suites:
 - **derpish-pip**: the Pip relay. The **up** leg turns a person's ask into one Derpish call, the **down** leg quotes Pip whole and then glosses, and **teach** writes a new rule as Derpish step lines. It needs PR 407's `findings/qwen_pip.py`.
 - **groovy-talk**: building a Groovy song through the full interface. It needs a browser and the apply.js gate, so the box agents run it.
 
-## Round R1 (2026-12-17): Claude tiers, plus the savant as the floor
+## Round R1 (2026-12-17): three model families, plus the savant as the floor
 
-The agents were Claude Code subagents. Each was told to work only in its own folder of packets, with no other files, no web and no code. Nothing enforced that, and the container also held the answer keys. The packets, the replies and a receipt with sha256s are in [`runs/R1/`](runs/R1/).
+The Claude agents were Claude Code subagents; Codex and Gemini ran on the boxes, one fresh context per packet (receipts in `runs/R1/`). Each was told to work only in its own folder of packets, with no other files, no web and no code. Nothing enforced that, and the container also held the answer keys. The packets, the replies and a receipt with sha256s are in [`runs/R1/`](runs/R1/).
 
 | agent | tiles, bare (/88) | tiles, meanings (/88) | sets 1+2, meanings (/64) | explain faithful (/30) | Pip up (/4) | Pip down (/4) | teach (/1) |
 |---|---|---|---|---|---|---|---|
 | Haiku 5.5 | 83 | **85** | 62 | **30** | 1 | 1 | 1 |
 | Sonnet 5.5 | 79 | 81 | 59 | 28 | 1 | **4** | 1 |
 | Opus 5.5 | 79 | 79 | 57 | 26 | 1 | **4** | 1 |
+| Gemini 4 Neon (High), Antigravity | **86** | **86** | 63 | 23 (54 words each) | 1 | **4** | 1 |
+| GPT-6 via Codex | 76 | 79 | 57 | **30** (29 words each) | 1 | **4** | 1 |
 | savant (rows, no LLM) | n/a | 71 | 54 | 30 (template) | n/a | n/a | n/a |
 
 For the local tiers on the same 64 questions of sets 1 and 2 ([BEAST, Habitat 596](../savant/fallback/README.md)), the best was phi4 at 58 with meanings and 60 with rich support plus the savant's hint. Qwen3.5 9B scored 47 with meanings, and the small tier scored 12 or less with meanings.
 
 What R1 says (each point is observed in `runs/R1/items-*.csv` unless marked):
 
-1. **Every cloud tier clears the savant and the best local model on chart questions.** That holds even with bare field ids. The small model was the most accurate: Haiku scored 85/88 and its explanations were 30/30 faithful.
+1. **Every cloud agent clears the savant and the best local model on chart questions.** That holds even with bare field ids. Gemini scored highest (86/88), and Haiku, the smallest Claude, beat Sonnet and Opus.
 2. **Our layer's meanings barely lift cloud models on these layers:** from 0 to +2 out of 88. On BEAST, rich support was the whole story for small models (gemma4:e2b went from 11 to 47 out of 64). These four example layers have readable field ids, so a big model can already read them. *Inferred:* the lift should show on warehouses with cryptic names (TPC-DS-style keys, `col_17`). That's the next suite to add.
 3. **The misses shared across tiers are the contract's gaps, not the models'.** The Ask-box contract has no filter slot. On "cancellations by deposit type for Online TA", "participants by gender for 2018-2019" and "guests per season in 2016", every Claude tier put the filter field into the rows, which the scorer counts as wrong. The savant instead names the filter in `refusals`. Other tools let you filter a chart, so this is below the floor (U5/U8): **give the contract a `filters` slot**. Also, "which cities send the most people?" expects no topN, but each tier answered with a top 10. That is a judgement call in the answer key, worth a second reader.
-4. **Bigger models are less faithful when explaining rows.** Opus wrote the richest explanations and broke the check the most often, 4 times. It wrote "All four proposals" (a number not in the rows) and quoted phrases such as "on service" from field names. This is the [register drift](../derpish/findings/register-drift.md) seen in Derpish: bigger models polish the wording, and the polish brings in new words. Some of the flags may be the check being strict about quoted words. That's data for the explain check, not a reason to relax it.
-5. **Derpish: every tier picked the right Pip program, 4 of 4, but got only 1 of 4 inputs right.** The prompt never shows the input's fields. The test wants the whole channel row, the field `warmth` (Opus wrote `temperature`) and the visit row, not "V015". Qwen 1.7B's run 2 got 0 of 4 inputs for the same reason. This backs prompt v3: pick the program only, and Pip asks for each value. On the down leg, Sonnet and Opus quoted Pip whole, 4 of 4. Haiku dropped `*answer* is` and the `~` three times, so it paraphrased a quote. Every tier's taught rule read back as rows.
+4. **Longer explanations are less faithful.** Across families the faithful count follows length: Codex at 29 words and Haiku were 30/30, while Gemini at 54 words was 23/30. Opus wrote the richest explanations and broke the check the most often, 4 times. It wrote "All four proposals" (a number not in the rows) and quoted phrases such as "on service" from field names. This is the [register drift](../derpish/findings/register-drift.md) seen in Derpish: bigger models polish the wording, and the polish brings in new words. Some of the flags may be the check being strict about quoted words. That's data for the explain check, not a reason to relax it.
+5. **Derpish: every agent in all three families picked the right Pip program, 4 of 4, but got only 1 of 4 inputs right.** The prompt never shows the input's fields. The test wants the whole channel row, the field `warmth` (Opus wrote `temperature`) and the visit row, not "V015". Qwen 1.7B's run 2 got 0 of 4 inputs for the same reason. This backs prompt v3: pick the program only, and Pip asks for each value. On the down leg, Sonnet and Opus quoted Pip whole, 4 of 4. Haiku dropped `*answer* is` and the `~` three times, so it paraphrased a quote. Every tier's taught rule read back as rows.
 6. **Process finding: packets in one context get shortcut.** Haiku and Sonnet were given all four packets at once. Both copied their bare answers into the meanings file, and Sonnet said so. Rerun in a fresh context, Haiku went from 83 to 85 and Sonnet from 79 to 81. Opus answered each packet separately. Since then, each packet says "answer THIS packet in a fresh chat", and the copied files are kept beside the fresh ones as a finding. Also, packets now list each layer's fields once, which cut the meanings packet from 52 KB to 21 KB. R1 used the longer one, and its sha256 is in the receipt.
 
 ## The recurring task

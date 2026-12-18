@@ -816,3 +816,6 @@ at,by,item,attr,value
 2026-12-17T21:32:09Z,claude,cloud-trials,step,R1 Gemini via Antigravity
 2026-12-17T21:32:09Z,claude,cloud-trials,step,Derpish prompt v3 rerun on all cloud agents
 2026-12-17T21:32:09Z,claude,cloud-trials,status,running
+2026-12-18T00:23:12Z,claude,cloud-trials,stepdone,"R1 Codex on BEAST (shell, plus groovy-talk)"
+2026-12-18T00:23:12Z,claude,cloud-trials,stepdone,R1 Gemini via Antigravity
+2026-12-18T00:23:12Z,claude,cloud-trials,note,R1 12-18: Codex (PRs 445/446) and Gemini (PR 447) folded into PR 444. ChatGPT chat leg needs a GUI (routed to the Remote Control session on BEAST); groovy-talk not run yet.

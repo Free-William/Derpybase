@@ -295,6 +295,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     bus = S.FolderBus(link)
     Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
     state = str(Path(derpy_home) / "link-state.json")
+    n = len(os.listdir(link)) if os.path.isdir(link) else 0
+    if n > 200:   # Drive for desktop streams each file on first read: thousands can take many minutes, once
+        say("  reading the link's %d files (the first time on this computer can take 10 to 20 minutes while Drive "
+            "fetches them; later checks are quick)" % n)
     f = S.fold(bus.entries())
     root = f.app.get("root_writer", "will")
     ents = S.current(f)

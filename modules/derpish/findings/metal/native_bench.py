@@ -19,7 +19,20 @@ def generate(target):
     print('#define _POSIX_C_SOURCE 200809L')
     print(src)
     print(src.split('{', 1)[0].replace('void kernel', 'void stream') + '{')
-    print(CONTROL if packed else """
+    if family == 'sve':
+        # Keep the control tail predicated too, including non-power-of-two widths.
+        print("""
+    for (unsigned long i=0; i<n; i+=svcntw()) {
+        svbool_t pg = svwhilelt_b32_u64(i,n);
+        svint32_t ab = sveor_s32_x(pg,svld1_s32(pg,x0+i),svld1_s32(pg,x1+i));
+        svbool_t ge = svcmpge_s32(pg,ab,svld1_s32(pg,x2+i));
+        svst1_u32(pg,yes+i,svdup_n_u32_z(ge,1));
+        svuint32_t kk = sveor_u32_x(pg,svld1_u32(pg,k0+i),svld1_u32(pg,k1+i));
+        svst1_u32(pg,known+i,sveor_u32_x(pg,kk,svld1_u32(pg,k2+i)));
+    }
+}""")
+    else:
+        print(CONTROL if packed else """
     for (unsigned long i=0; i<n; ++i) {
         yes[i] = (x0[i] ^ x1[i]) >= x2[i];
         known[i] = k0[i] ^ k1[i] ^ k2[i];

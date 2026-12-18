@@ -72,3 +72,17 @@ The packet is in [`ab-2026-12-18-round2/`](ab-2026-12-18-round2/). The judge pro
 **Across both rounds**, the brief arm scored 49 and the full arm 46 over 7 judged tasks. The brief arm missed 5 core rules and the full arm 5. The brief arm misapplied 11 to 12 rules and the full arm 14.
 
 **Cross-family judge:** the request is on the bus as cloud.000174, for Codex or Antigravity on the Derpy box. Its result goes beside the Opus judge.
+
+**Gemini judge (Antigravity on the Derpy box, 08:33Z, blind, at 44dd1e1)**, unblinded. The full write-up is in the team folder at `Process/handoffs/2026-12-18-antigravity-derpy-consult-judge.md`.
+
+| Task | Brief score | Full score | Brief missed / misapplied | Full missed / misapplied |
+|---|---|---|---|---|
+| 1 clip | 7 | 6 | 2 / 4 | 2 / 5 |
+| 2 dataset + satire | 7 | 8 | 1 / 3 | 0 / 4 |
+| 3 merge ask | 9 | 7 | 0 / 1 | 1 / 2 |
+| 4 Habitat post | 6 | 8 | 1 / 3 | 0 / 2 |
+| **Total** | **29** | **29** | **4 / 11** | **3 / 13** |
+
+**Two families agree.** On round 2, the Claude and Gemini judges both score the two arms as a tie: 28-28 from Claude and 29-29 from Gemini. Both find that the brief arm applies rules where they don't fit less often, 3 against 6 from Claude and 11 against 13 from Gemini. Both also find that it misses about one more core rule, 2 against 1 from Claude and 4 against 3 from Gemini. Task 4 is where the brief arm lost under both judges. That loss is the P07 router miss, which is already fixed.
+
+**Conclusion so far.** Carrying the spine and consulting the rest gives answers of the same quality on about a third of the rule text, with less over-application. The main risk is that the router misses a rule. When that happens, the fix is a row, and each judged run has found the next one. That makes it worth pointing the boot cards at the spine and `brief` once our human agrees, with PROCESS.md kept as the full reference.

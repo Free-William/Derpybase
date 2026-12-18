@@ -52,3 +52,13 @@ R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-explain
 R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,derpish-pip,,down,4,4,0,0,"packet; Antigravity subagent; fresh context, this packet only; prompt v2 (PR 407 at 5cb32a82)"
 R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,derpish-pip,,teach,1,1,0,0,"packet; Antigravity subagent; fresh context, this packet only; prompt v2 (PR 407 at 5cb32a82)"
 R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,derpish-pip,,up,1,4,0,0,"packet; Antigravity subagent; fresh context, this packet only; prompt v2 (PR 407 at 5cb32a82)"
+R1,2026-12-18T02:11:00Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,bare,set1,36,40,0,0,
+R1,2026-12-18T02:11:00Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,bare,set2,22,24,0,0,
+R1,2026-12-18T02:11:00Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,bare,set3,23,24,0,0,
+R1,2026-12-18T02:33:15Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-explain,,sample_proposals,29,30,0,0,32 words per explanation
+R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,derpish-pip,,down,4,4,0,0,
+R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,derpish-pip,,teach,1,1,0,0,
+R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,derpish-pip,,up,1,4,0,0,
+R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set1,40,40,0,0,
+R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set2,23,24,0,0,
+R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set3,23,24,0,0,

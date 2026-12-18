@@ -51,7 +51,8 @@ name only real fields, hierarchies exist, and every hold points at a real row wh
 - **owid-co2**: 1 hold (a country Gapminder doesn't list, so no region). The sources-add-up check found nothing.
 - **grand-bend**: 26 holds, all in the published sample: 3 absences dated on a Sunday (HOLD-CALENDAR), 19 test dates
   from before the 2021-22 year (HOLD-RANGE), 4 results for students not in the district (HOLD-NO-STUDENT). Unlike
-  the others it is invented data (Ed-Fi's), and its grade trends carry a labeled synthetic-depth column.
+  the others it is invented data (Ed-Fi's), and its grade trends carry a labeled synthetic-depth column. Our own
+  invented sets, and the busters planted in them, are described in [How we make synthetic data](../../docs/33-how-we-make-synthetic-data.md).
 
 - **hotel-bookings**: 193 holds. 180 bookings with no adults, children or babies (HOLD-NO-GUESTS; kept in
   the table, since the booking happened, but flagged), 7 unknown codes, 4 blank child counts, 2 ADRs out of

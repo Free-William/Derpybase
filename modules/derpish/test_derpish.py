@@ -713,6 +713,21 @@ def t21_compiles_to_python_and_sql():
         db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
+    # A whitespace-only return date must not count as another visit.
+    whitespace = [chr(i) for i in range(0x110000) if chr(i).isspace()]
+    blanks = [None, "", "   ", "\t\n\r", *whitespace]
+    key = ("came back", "healthcare/returns")
+    came_back = cc.load_python(T, *key)
+    dates = blanks + ["\u200b", "\ufeff", "2026-12-18"]
+    visits = [{"back on": date} for date in dates]
+    db.execute('CREATE TABLE visits ("back on")')
+    db.executemany('INSERT INTO visits VALUES (?)', [(date,) for date in dates])
+    expected = [False] * len(blanks) + [True] * 3
+    ok([lang.run(T, *key, {"visit": v}) for v in visits] ==
+       [came_back(v) for v in visits] ==
+       [row[0] for row in db.execute(cc.to_sql(T, *key, "visits"))] == expected,
+       "came back ignores all Python whitespace and preserves nonblank values across targets")
+
     sql_cases = [("folder for", "door", "file", "files", files),
                  ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
                  ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),

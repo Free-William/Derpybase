@@ -8,6 +8,7 @@ Exits non-zero on any failure, or if no check ran."""
 import csv
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,28 @@ def check(name, cond):
 
 def rows(name, base=HERE):
     return load.rows(name, base)
+
+
+def t_cost_history():
+    sql = {r["attr"]: r["sql"] for r in rows("derived.csv")}
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE w_my(entity, member_key, year, year_allowed, year_rx_allowed, total_cost)")
+    db.executemany("INSERT INTO w_my VALUES (?, ?, ?, ?, ?, NULL)", [
+        ("base", "m", "2023", "10000", "0.04"),
+        ("exact", "m", "2024", "15000", "0.06"),
+        ("below", "m", "2025", "22500", "0.08"),
+        ("gap", "m", "2027", "50000", "0"),
+        ("low", "n", "2023", "100", "0"),
+        ("short", "n", "2024", "5099", "0.99"),
+        ("enough", "n", "2025", "10099", "0.99")])
+    db.executemany("UPDATE w_my SET total_cost=? WHERE entity=?",
+                   [(v, e) for e, v in db.execute(sql["total_cost"])])
+    flags = dict(db.execute(sql["rising_cost"]))
+    db.close()
+    check("exactly 1.5 times last year qualifies down to the cent", flags.get("exact") == "yes")
+    check("consecutive years respect both cutoffs to the cent",
+          [flags.get(k) for k in ("below", "short", "enough")] == ["no", "no", "yes"])
+    check("missing prior year gives no flag", set(flags) == {"exact", "below", "short", "enough"})
 
 
 def t_rows():
@@ -171,6 +194,7 @@ def t_layer(full):
 
 if __name__ == "__main__":
     t_rows()
+    t_cost_history()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

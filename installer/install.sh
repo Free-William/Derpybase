@@ -124,15 +124,20 @@ EXTRAS="$(echo $EXTRAS)"
 # for an install with nobody at the keyboard.
 CUR_UPD=n; CUR_WAKE=n
 if [ -f "$DHOME/config.json" ]; then
-  grep -q '"auto_update": false' "$DHOME/config.json" || CUR_UPD=y
-  grep -q '"wake_by_timer": false' "$DHOME/config.json" || CUR_WAKE=y
+  grep -Eq '"auto_update"[[:space:]]*:[[:space:]]*false' "$DHOME/config.json" || CUR_UPD=y
+  grep -Eq '"wake_by_timer"[[:space:]]*:[[:space:]]*false' "$DHOME/config.json" || CUR_WAKE=y
 fi
-case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
-  if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
-esac
-case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
-  if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
-esac
+if [ -n "$AGENT" ]; then
+  # An agent shell cannot opt in to self-updates or timer waking via environment variables.
+  UPD="$CUR_UPD"; WAKE="$CUR_WAKE"
+else
+  case "${DERPY_AUTO_UPDATE:-}" in 1|y|yes|true) UPD=y ;; 0|n|no|false) UPD=n ;; *)
+    if ask "Keep DERPYBase up to date by itself? (a check every five minutes; it updates from GitHub every six hours)" "$CUR_UPD"; then UPD=y; else UPD=n; fi ;;
+  esac
+  case "${DERPY_WAKE:-}" in 1|y|yes|true) WAKE=y ;; 0|n|no|false) WAKE=n ;; *)
+    if ask "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" "$CUR_WAKE"; then WAKE=y; else WAKE=n; fi ;;
+  esac
+fi
 
 mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
 echo "DERPYBase home: derpy uninstall may delete this folder" > "$DHOME/.derpybase-home"

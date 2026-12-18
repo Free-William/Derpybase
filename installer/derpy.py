@@ -1222,7 +1222,7 @@ def post(path, raw, headers):
         shell = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd] if os.name == "nt"
                  else ["sh", "-c", cmd])
         steps = [("add %s's command line" % row["app"], shell, str(Path.home()))]
-        if row in link.runners():                         # an agent wakes by timer; a tool (GitHub) doesn't
+        if row in link.runners() and load_config().get("wake_by_timer") is not False:  # only turn on timer if owner allowed waking
             steps.append(("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on",
                                                 row["app"]], str(HOME)))
         return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
@@ -1776,8 +1776,8 @@ def wished_update(cfg, wish, launch=None):
     return "updating to %s, as %s asked" % (ref or commit[:7], wish.get("by"))
 
 
-AGENT_ENV = ("CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT",
-             "CURSOR_AGENT")
+AGENT_ENV = ("DERPY_AGENT", "CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI",
+             "ANTIGRAVITY_AGENT", "CURSOR_AGENT")
 
 
 def under_an_agent():
@@ -1788,19 +1788,24 @@ def under_an_agent():
 def request_update():
     """An agent asked for derpy update. Its sandbox may have no network (DERPY's agents hit DNS errors), so leave
     a request in the workspace, the one place every sandbox may write; the five-minute check, which runs outside
-    any sandbox, updates within five minutes."""
+    any sandbox, updates within five minutes (only when auto_update is not off)."""
+    if load_config().get("auto_update") is False:
+        raise SystemExit("updating by itself is off: run derpy update in your own terminal")
     WORK.mkdir(parents=True, exist_ok=True)
     (WORK / ".derpy-update-request").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "utf-8")
     ok("asked for an update: the five-minute check runs it outside your sandbox (derpy update --here runs it now)")
     return 0
 
 
-def requested_update(launch=None):
+def requested_update(launch=None, cfg=None):
     """The check's side: an agent left an update request in the workspace."""
     req = WORK / ".derpy-update-request"
     if not req.exists():
         return ""
     req.unlink()
+    cfg = load_config() if cfg is None else cfg
+    if cfg.get("auto_update") is False:
+        return "off (auto_update is off)"
     (launch or _launch_self_update)()
     return "updating, as an agent asked"
 
@@ -1997,7 +2002,7 @@ def agents_cli(argv):
                     continue
                 ok("%s installed%s" % (r["app"], "" if link.find_runner(r) else " (open a new terminal if it isn't found yet)"))
             note("  sign-in: %s" % r["sign_in"])
-            if r["app"] not in (cfg.get("wake_apps") or []):
+            if cfg.get("wake_by_timer") is not False and r["app"] not in (cfg.get("wake_apps") or []):
                 cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | {r["app"]})
         save_config(cfg)
         return 0
@@ -2007,6 +2012,8 @@ def agents_cli(argv):
         import connect as link
         apps = [r["app"] for r in link.runners()]
         what = argv[1] if len(argv) > 1 else "status"
+        if what in ("on", "off") and under_an_agent():
+            raise SystemExit("waking agents by timer is a person's yes: run derpy agents --wake %s in your own terminal" % what)
         pick = argv[2:] or apps
         if what == "on":
             if not argv[2:]:
@@ -2210,8 +2217,9 @@ def link_cli(cmd, argv):
             cfg["_save"] = lambda c: save_config({k: v for k, v in c.items() if k != "_save"})
             out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else \
                 {"linked": False, "team": link.team_sync(cfg, WORK)}   # one computer: the same folder, local
-            asked = wished_update(load_config(), link.update_wish(cfg)) if cfg.get("link_path") else "no ask"
-            out["update"] = requested_update() or (asked if asked.startswith("updating") else maybe_update(load_config()))
+            cfg_now = load_config()
+            asked = wished_update(cfg_now, link.update_wish(cfg)) if cfg.get("link_path") else "no ask"
+            out["update"] = requested_update(cfg=cfg_now) or (asked if asked.startswith("updating") else maybe_update(cfg_now))
             out = json.dumps(out)
         except Exception as e:
             out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})

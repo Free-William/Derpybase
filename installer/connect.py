@@ -207,6 +207,37 @@ def profile(name):
     return p
 
 
+def _remember(cfg, derpy_home, key, body, description, now=None):
+    S = sb()
+    S.remember(link_bus(cfg), cfg["link_writer"], key, body, mem_type="reference", description=description,
+               state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now))
+
+
+def _memory(cfg, box, key):
+    S = sb()
+    return (S.current(S.fold_bus(link_bus(cfg))).get("mem:box-%s/%s" % (box, key)) or {}).get("body", "")
+
+
+def address_announce(cfg, derpy_home, addr, now=None):
+    """A front PC tells the link its home-network address, so a bigger computer can open its LAN view to it."""
+    if _memory(cfg, cfg["link_name"], "address") != "ip=" + addr:
+        _remember(cfg, derpy_home, "address", "ip=" + addr, "this computer's home-network address", now)
+
+
+def box_address(cfg, box):
+    body = _memory(cfg, box, "address")
+    return body[3:] if body.startswith("ip=") else ""
+
+
+def share_announce(cfg, derpy_home, body, now=None):
+    _remember(cfg, derpy_home, "share", body, "this computer's LAN view: where, and for which computer", now)
+
+
+def share_offer(cfg, box):
+    import share as SH
+    return SH.parse_offer(_memory(cfg, box, "share"))
+
+
 def role_of(ents, writer):
     """A linked computer's role (front, or '' for an ordinary computer), read from its writer's row."""
     return (ents.get("member:" + writer) or {}).get("role", "")

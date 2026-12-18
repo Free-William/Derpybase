@@ -8,6 +8,7 @@ Exits non-zero on any failure, or if no check ran."""
 import csv
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,31 @@ def t_rows():
     rare_n = len([a for a in attrs + derived if a["use"] == "rare"])
     check("the layer carries the rarely used fields, not just the everyday ones", rare_n >= 40)
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
+
+
+def t_rising_cost():
+    """Compare the inclusive thresholds at the precision of total_cost."""
+    sql = next(r["sql"] for r in rows("derived.csv") if r["attr"] == "rising_cost")
+    cases = [
+        ("ratio_equal", "10000.04", "15000.06", "yes"),
+        ("ratio_short", "10000.04", "15000.05", "no"),
+        ("ratio_above", "10000.03", "15000.05", "yes"),
+        ("half_cent_short", "10000.03", "15000.04", "no"),
+        ("increase_equal", "8000.01", "13000.01", "yes"),
+        ("increase_short", "8000.01", "13000.00", "no"),
+    ]
+    db = sqlite3.connect(":memory:")
+    try:
+        db.execute("CREATE TABLE w_my(entity, member_key, year, total_cost TEXT)")
+        for key, prior, current, _ in cases:
+            db.executemany("INSERT INTO w_my VALUES (?, ?, ?, ?)",
+                           [(key + "_prior", key, "2024", prior), (key, key, "2025", current)])
+        result = dict(db.execute(sql))
+        for key, _, _, expected in cases:
+            check("rising cost " + key, result.get(key) == expected)
+        check("first years have no rising cost flag", len(result) == len(cases))
+    finally:
+        db.close()
 
 
 def t_layout_compatible():
@@ -171,6 +197,7 @@ def t_layer(full):
 
 if __name__ == "__main__":
     t_rows()
+    t_rising_cost()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

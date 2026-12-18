@@ -13,7 +13,7 @@ Builds site/ from rows:
   expect.bin     the Derpish interpreter's answers for the first S rows of every program, so the page checks
                  its own WebAssembly answers against the interpreter in the tab.
   manifest.json  programs with their lowered inputs, columns, busters and dashboard.csv, for the page.
-  index.html     copied from page.html.
+  index.html     page.html with tokens.csv colours and the shared feel engine inlined.
 
 Usage: python build.py [--rows 1000000] [--check 20000] [--out site]
 Needs clang with the wasm32 target and wasm-ld, numpy, and the metal fork's Python (../metal)."""
@@ -289,8 +289,24 @@ def main():
                                       "bills.wasm": os.path.getsize(os.path.join(a.out, "bills.wasm"))},
     }
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)
-    shutil.copy(os.path.join(HERE, "page.html"), os.path.join(a.out, "index.html"))
+    open(os.path.join(a.out, "index.html"), "w", encoding="utf-8").write(page())
     print(json.dumps(manifest["bytes"]))
+
+
+def page():
+    """page.html with the two takes' colours from tokens.csv and the shared feel engine inlined (an artifact is one
+    page, so shared files travel inside it)"""
+    html = open(os.path.join(HERE, "page.html"), encoding="utf-8").read()
+    css = {}
+    for r in rows_of("tokens.csv"):
+        css.setdefault(r["take"], []).append("--%s:%s;" % (r["var"], r["value"]))
+    tokens = ":root { %s }\nbody.takeB { %s }" % (" ".join(css["A"]), " ".join(css["B"]))
+    html = html.replace("/*TOKENS: build.py writes the two takes' colours here from tokens.csv */", tokens)
+    feel = os.path.join(HERE, "..", "..", "..", "..", "semantic-layer", "ux", "feel")
+    inline = "<style>%s</style>\n<script>%s</script>" % (open(os.path.join(feel, "feel.css"), encoding="utf-8").read(),
+                                                          open(os.path.join(feel, "feel.js"), encoding="utf-8").read())
+    a = html.index("<!--FEEL:")
+    return html[:a] + inline + html[html.index("-->", a) + 3:]
 
 
 if __name__ == "__main__":

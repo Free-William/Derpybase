@@ -53,9 +53,14 @@ async function newIsolatedPage(browser) {
 
       // Confirm permanent removal on active dataset
       await p.locator('[data-ds="own-probe"] .ownforget').click();
-      await p.waitForTimeout(150);
+      await p.waitForTimeout(100);
       await p.locator('#forgetdlg .ownconfirm').click();
-      await p.waitForTimeout(350);
+      // Immediate check (before async fallback chunk finishes): stale Undo button must be gone right away
+      const immediateActive = await p.evaluate(() => ({
+        toastText: document.querySelector('#toast').textContent,
+        toastUndoBtns: document.querySelectorAll('#toast button').length
+      }));
+      await p.waitForFunction(() => !!SUITE.byId('datasets', SUITE_APP.st.ds) && SUITE_APP.st.ds !== 'own-probe' && SUITE.ready([SUITE_APP.st.ds]) && /Forgot probe/.test(document.querySelector('#toast').textContent), { timeout: 8000 });
 
       const afterActive = await p.evaluate(() => ({
         ds: SUITE_APP.st.ds,
@@ -69,7 +74,7 @@ async function newIsolatedPage(browser) {
       }));
       ok(afterActive.dsValid && afterActive.ds !== 'own-probe' && !afterActive.probeInD && !afterActive.storedIds.includes('own-probe') && afterActive.customProbe === null, 'FG05 active Forget removes dataset, fields, rows and custom store and switches cleanly');
       ok(afterActive.keepInD === 2 && afterActive.storedIds.includes('own-keep'), 'FG06 active Forget preserves second retained import (own-keep)');
-      ok(/Forgot probe/.test(afterActive.toastText) && afterActive.toastUndoBtns === 0, 'FG07 active Forget shows receipt without Undo button (' + afterActive.toastText + ')');
+      ok(/Forgot probe/.test(immediateActive.toastText) && immediateActive.toastUndoBtns === 0 && /Forgot probe/.test(afterActive.toastText) && afterActive.toastUndoBtns === 0, 'FG07 active Forget clears stale Undo immediately and shows receipt without Undo button (' + afterActive.toastText + ')');
 
       // Keyboard Undo and Redo must never select own-probe or throw
       await p.keyboard.press('Escape'); // close chooser
@@ -226,6 +231,240 @@ async function newIsolatedPage(browser) {
       await p.waitForTimeout(150);
       ok(restored === false && await p.evaluate(() => !!SUITE.byId('datasets', SUITE_APP.st.ds) && /no longer in this browser/.test(document.querySelector('#toast').textContent)), 'FG22 stale saved view refuses cleanly with toast instead of crashing');
       ok(errs.length === 0, 'FG23 zero pageerrors in stale URL and saved-view scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    // 5. Two-tab isolation: Forget in Tab A must not erase Tab B's keep, Tab B import must not resurrect probe, fresh-tab row verification, same-name reimport
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const errs = [];
+      const openTab = async () => {
+        const page = await ctx.newPage();
+        await page.route(/^https?:/, r => r.abort());
+        page.on('pageerror', e => errs.push(e.message));
+        await page.goto(SUITE_URL + '?ds=world');
+        await page.waitForSelector('#pane-fields .chip', { timeout: 8000 });
+        return page;
+      };
+      const checkFreshTab = async () => {
+        const fresh = await openTab();
+        const snap = await fresh.evaluate(() => {
+          const stored = JSON.parse(localStorage.getItem('suite.own') || '[]');
+          const rowsOf = (id) => (SUITE.D[id] || []).map(r => r.region + ':' + r.val).join(',');
+          return {
+            storedIds: stored.map(x => x.id),
+            probeRows: rowsOf('own-probe'),
+            keepRows: rowsOf('own-keep'),
+            thirdRows: rowsOf('own-third'),
+            probeLoaded: !!SUITE.D['own-probe']
+          };
+        });
+        await fresh.close();
+        return snap;
+      };
+
+      const tabA = await openTab();
+      await tabA.evaluate(() => SUITE_OWN.adoptText('region,val\nEast,100\nWest,200', 'probe.csv'));
+      const afterStep1 = await checkFreshTab();
+      ok(afterStep1.storedIds.join(',') === 'own-probe' && afterStep1.probeRows === 'East:100,West:200', 'FG24 multi-tab step 1: fresh tab sees own-probe rows (' + JSON.stringify(afterStep1) + ')');
+
+      const tabB = await openTab();
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nNorth,10\nSouth,20', 'keep.csv'));
+      const afterStep2 = await checkFreshTab();
+      ok(afterStep2.storedIds.join(',') === 'own-keep,own-probe' && afterStep2.keepRows === 'North:10,South:20' && afterStep2.probeRows === 'East:100,West:200', 'FG25 multi-tab step 2: fresh tab sees both own-keep and own-probe rows (' + JSON.stringify(afterStep2) + ')');
+
+      // In Tab A, forget probe via real chooser + confirmation controls
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForFunction(() => /Forgot probe/.test(document.querySelector('#toast').textContent) && document.querySelectorAll('#toast button').length === 0, { timeout: 5000 });
+
+      const afterStep3 = await checkFreshTab();
+      ok(afterStep3.storedIds.join(',') === 'own-keep' && !afterStep3.probeLoaded && afterStep3.keepRows === 'North:10,South:20', 'FG26 multi-tab step 3: Forget in Tab A preserves Tab B own-keep and removes own-probe in fresh tab (' + JSON.stringify(afterStep3) + ')');
+
+      // Tab B must invalidate stale own-probe (via storage event or sync)
+      await tabB.waitForTimeout(150);
+      const tabBAfterForget = await tabB.evaluate(() => ({
+        probeInD: !!SUITE.D['own-probe'],
+        probeInDatasets: !!SUITE.byId('datasets', 'own-probe'),
+        keepInD: (SUITE.D['own-keep'] || []).length
+      }));
+      ok(!tabBAfterForget.probeInD && !tabBAfterForget.probeInDatasets && tabBAfterForget.keepInD === 2, 'FG27 Tab B invalidates stale forgotten own-probe while keeping own-keep (' + JSON.stringify(tabBAfterForget) + ')');
+
+      // In Tab B, import third.csv -> must NEVER resurrect own-probe
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nAlpha,1\nBeta,2', 'third.csv'));
+      const afterStep4 = await checkFreshTab();
+      ok(afterStep4.storedIds.join(',') === 'own-third,own-keep' && !afterStep4.probeLoaded && afterStep4.thirdRows === 'Alpha:1,Beta:2' && afterStep4.keepRows === 'North:10,South:20', 'FG28 multi-tab step 4: importing third.csv in Tab B never resurrects own-probe (' + JSON.stringify(afterStep4) + ')');
+
+      // Deliberate same-name reimport of probe.csv with NEW rows after deletion
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nFreshA,777\nFreshB,888', 'probe.csv'));
+      const afterReimport = await checkFreshTab();
+      ok(afterReimport.storedIds.join(',') === 'own-probe,own-third,own-keep' && afterReimport.probeRows === 'FreshA:777,FreshB:888' && afterReimport.keepRows === 'North:10,South:20' && afterReimport.thirdRows === 'Alpha:1,Beta:2', 'FG29 deliberate same-name reimport after deletion persists new rows without resurrecting old ones (' + JSON.stringify(afterReimport) + ')');
+
+      // Active-in-Tab-B invalidation: Tab B currently viewing own-probe, Tab A forgets own-probe -> Tab B switches off cleanly & Ctrl+Z is safe
+      await tabA.evaluate(() => { SUITE_OWN.sync({ quiet: true }); SUITE_OWN.forget('own-probe', { msg: 'Forgot probe — removed from this browser' }); });
+      await tabB.waitForFunction(() => SUITE_APP.st.ds !== 'own-probe' && !SUITE.D['own-probe'] && !!SUITE.byId('datasets', SUITE_APP.st.ds), { timeout: 5000 });
+      await tabB.keyboard.press('Control+z');
+      await tabB.waitForTimeout(150);
+      const tabBActiveInvalidated = await tabB.evaluate(() => ({
+        ds: SUITE_APP.st.ds,
+        valid: !!SUITE.byId('datasets', SUITE_APP.st.ds),
+        probeInD: !!SUITE.D['own-probe'],
+        storedIds: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id)
+      }));
+      ok(tabBActiveInvalidated.valid && tabBActiveInvalidated.ds !== 'own-probe' && !tabBActiveInvalidated.probeInD && !tabBActiveInvalidated.storedIds.includes('own-probe'), 'FG30a forgetting active own-probe in Tab A invalidates Tab B active view cleanly and keeps Ctrl+Z safe (' + JSON.stringify(tabBActiveInvalidated) + ')');
+
+      // No-args SUITE_OWN.keep() in Tab B must never rewrite stale datasets back into localStorage
+      await tabB.evaluate(() => SUITE_OWN.keep());
+      const afterNoArgKeep = await checkFreshTab();
+      ok(afterNoArgKeep.storedIds.join(',') === 'own-third,own-keep' && !afterNoArgKeep.probeLoaded, 'FG30b no-arg SUITE_OWN.keep() never resurrects forgotten datasets (' + JSON.stringify(afterNoArgKeep) + ')');
+      ok(errs.length === 0, 'FG30 zero pageerrors in multi-tab scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    // 6. Write-failure guard: if browser storage refuses the write, Forget must NOT show permanent-removal receipt
+    {
+      const { ctx, p, errs } = await newIsolatedPage(browser);
+      await p.goto(SUITE_URL + '?ds=world');
+      await p.waitForSelector('#pane-fields .chip', { timeout: 8000 });
+      await p.evaluate(() => SUITE_OWN.adoptText('name,amount\nNorth,12\nSouth,9', 'probe.csv'));
+      await p.evaluate(() => {
+        const orig = Storage.prototype.setItem;
+        window.__restoreSetItem = () => { Storage.prototype.setItem = orig; };
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'suite.own') throw new DOMException('Simulated storage block', 'QuotaExceededError');
+          return orig.call(this, k, v);
+        };
+      });
+      await p.evaluate(() => SUITE_APP.chooser(true));
+      await p.locator('[data-ds="own-probe"] .ownforget').click();
+      await p.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await p.locator('#forgetdlg .ownconfirm').click();
+      await p.waitForTimeout(100);
+      const afterBlock = await p.evaluate(() => {
+        window.__restoreSetItem();
+        return {
+          probeStillInStorage: JSON.parse(localStorage.getItem('suite.own') || '[]').some(x => x.id === 'own-probe'),
+          probeStillInD: !!SUITE.D['own-probe'],
+          toastText: document.querySelector('#toast').textContent,
+          toastUndoBtns: document.querySelectorAll('#toast button').length
+        };
+      });
+      ok(afterBlock.probeStillInStorage && afterBlock.probeStillInD && /Could not remove/.test(afterBlock.toastText) && !/removed from this browser/.test(afterBlock.toastText) && afterBlock.toastUndoBtns === 0, 'FG31 storage write failure blocks permanent-removal receipt and keeps memory aligned with storage (' + JSON.stringify(afterBlock) + ')');
+      ok(errs.length === 0, 'FG32 zero pageerrors in write-failure scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    // 7. Modal focus trap on #forgetdlg (Tab + Shift+Tab + inert background + Escape return + post-confirm surviving focus)
+    {
+      const { ctx, p, errs } = await newIsolatedPage(browser);
+      await p.goto(SUITE_URL + '?ds=world');
+      await p.waitForSelector('#pane-fields .chip', { timeout: 8000 });
+      await p.evaluate(() => {
+        SUITE_OWN.adoptText('region,val\nEast,100\nWest,200', 'keep.csv');
+        SUITE_OWN.adoptText('name,amount\nNorth,12\nSouth,9', 'probe.csv');
+      });
+      await p.evaluate(() => SUITE_APP.chooser(true));
+      await p.locator('[data-ds="own-probe"] .ownforget').click();
+      await p.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+
+      const modalInit = await p.evaluate(() => ({
+        inDialog: !!document.getElementById('forgetdlg').contains(document.activeElement),
+        activeClass: document.activeElement.className,
+        menubarInert: !!document.getElementById('menubar').inert,
+        chooserInert: !!document.getElementById('chooser').inert
+      }));
+      const fwd = [];
+      for (let i = 0; i < 6; i++) {
+        await p.keyboard.press('Tab');
+        fwd.push(await p.evaluate(() => ({
+          inDialog: !!document.getElementById('forgetdlg').contains(document.activeElement),
+          cls: document.activeElement.className,
+          tag: document.activeElement.tagName
+        })));
+      }
+      const bwd = [];
+      for (let i = 0; i < 4; i++) {
+        await p.keyboard.press('Shift+Tab');
+        bwd.push(await p.evaluate(() => ({
+          inDialog: !!document.getElementById('forgetdlg').contains(document.activeElement),
+          cls: document.activeElement.className,
+          tag: document.activeElement.tagName
+        })));
+      }
+      ok(modalInit.inDialog && /owncancel/.test(modalInit.activeClass) && modalInit.menubarInert && modalInit.chooserInert && fwd.every(x => x.inDialog) && bwd.every(x => x.inDialog) && new Set(fwd.map(x => x.cls)).size === 3 && new Set(bwd.map(x => x.cls)).size === 3, 'FG33 #forgetdlg makes background inert and traps Tab & Shift+Tab across all 3 dialog controls without escaping (' + JSON.stringify({ modalInit, fwd: fwd.map(x => x.cls), bwd: bwd.map(x => x.cls) }) + ')');
+
+      // Escape returns focus to trigger and restores inertness
+      await p.keyboard.press('Escape');
+      const afterEsc = await p.evaluate(() => ({
+        dlgCount: document.querySelectorAll('#forgetdlg').length,
+        chooserOpen: !document.getElementById('chooser').hidden,
+        menubarInert: !!document.getElementById('menubar').inert,
+        focusedTrigger: !!(document.activeElement && document.activeElement.classList.contains('ownforget') && document.activeElement.closest('[data-ds="own-probe"]'))
+      }));
+      ok(afterEsc.dlgCount === 0 && afterEsc.chooserOpen && !afterEsc.menubarInert && afterEsc.focusedTrigger, 'FG34 Escape closes #forgetdlg, restores background interactivity and returns focus to trigger (' + JSON.stringify(afterEsc) + ')');
+
+      // Confirm from chooser moves focus to a surviving chooser control (not BODY)
+      await p.keyboard.press('Enter'); // re-open #forgetdlg from focused .ownforget trigger
+      await p.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await p.keyboard.press('Tab'); // Keep -> Forget permanently
+      await p.keyboard.press('Enter');
+      const afterChooserConfirm = await p.evaluate(() => ({
+        tag: document.activeElement.tagName,
+        connected: document.activeElement.isConnected,
+        inChooser: !!document.getElementById('chooser').contains(document.activeElement),
+        menubarInert: !!document.getElementById('menubar').inert
+      }));
+      ok(afterChooserConfirm.tag !== 'BODY' && afterChooserConfirm.connected && afterChooserConfirm.inChooser && !afterChooserConfirm.menubarInert, 'FG35 confirming from chooser moves focus to a surviving chooser control (' + JSON.stringify(afterChooserConfirm) + ')');
+
+      // Confirm from DO.ownforget (chooser closed) moves focus to a surviving app control (not BODY)
+      await p.evaluate(() => { SUITE_APP.chooser(false); SUITE_APP.pickDataset('own-keep'); SUITE_ACTIONS.DO.ownforget({}); });
+      await p.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await p.locator('#forgetdlg .ownconfirm').click();
+      const afterMenuConfirm = await p.evaluate(() => ({
+        tag: document.activeElement.tagName,
+        id: document.activeElement.id,
+        connected: document.activeElement.isConnected,
+        menubarInert: !!document.getElementById('menubar').inert
+      }));
+      ok(afterMenuConfirm.tag !== 'BODY' && afterMenuConfirm.connected && !afterMenuConfirm.menubarInert, 'FG36 confirming from DO.ownforget moves focus to a surviving control (' + JSON.stringify(afterMenuConfirm) + ')');
+      ok(errs.length === 0, 'FG37 zero pageerrors in modal focus-trap scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      await ctx.close();
+    }
+
+    // 8. Delayed fallback chunk load: stale Undo button must clear immediately while chunk is still loading
+    {
+      const { ctx, p, errs } = await newIsolatedPage(browser);
+      await p.goto(SUITE_URL + '?ds=world');
+      await p.waitForSelector('#pane-fields .chip', { timeout: 8000 });
+      await p.evaluate(() => {
+        SUITE_OWN.adoptText('name,amount\nNorth,12\nSouth,9', 'probe.csv');
+        // Artificially delay SUITE.load by 550ms to simulate slow chunk load of fallback dataset
+        const origLoad = SUITE.load;
+        SUITE.load = function (ids, opts) {
+          return new Promise(resolve => setTimeout(() => resolve(origLoad(ids, opts)), 550));
+        };
+      });
+      await p.evaluate(() => SUITE_APP.chooser(true));
+      await p.locator('[data-ds="own-probe"] .ownforget').click();
+      await p.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await p.locator('#forgetdlg .ownconfirm').click();
+      // Sample while the 550ms fallback chunk load is STILL pending!
+      await p.waitForTimeout(80);
+      const midLoad = await p.evaluate(() => ({
+        loading: document.body.classList.contains('loading'),
+        toastText: document.querySelector('#toast').textContent,
+        toastUndoBtns: document.querySelectorAll('#toast button').length
+      }));
+      await p.waitForFunction(() => !document.body.classList.contains('loading') && !!SUITE.byId('datasets', SUITE_APP.st.ds) && SUITE_APP.st.ds !== 'own-probe' && document.querySelectorAll('#view .mk').length > 0, { timeout: 8000 });
+      const postLoad = await p.evaluate(() => ({
+        ds: SUITE_APP.st.ds,
+        toastText: document.querySelector('#toast').textContent,
+        toastUndoBtns: document.querySelectorAll('#toast button').length
+      }));
+      ok(midLoad.loading && /Forgot probe/.test(midLoad.toastText) && midLoad.toastUndoBtns === 0 && /Forgot probe/.test(postLoad.toastText) && postLoad.toastUndoBtns === 0, 'FG38 delayed fallback chunk clears stale Undo immediately during load and keeps permanent-removal receipt after load (' + JSON.stringify({ midLoad, postLoad }) + ')');
+      ok(errs.length === 0, 'FG39 zero pageerrors in delayed-chunk scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
       await ctx.close();
     }
   } finally {

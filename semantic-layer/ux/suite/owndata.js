@@ -4,7 +4,9 @@
    other dataset, so every fitting view, chip graph, menu and the semantic layer work on it. */
 (function () {
   'use strict';
-  var S = window.SUITE, R = S.R, KEY = 'suite.own';
+  var S = window.SUITE, R = S.R, KEY = 'suite.own', LOCK_KEY = 'suite.own.lock';
+  var TAB_ID = 't' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), revSeq = 0;
+  var persisted = Object.create(null), dirtyUpserts = Object.create(null);
   var rule = S.rule;
   var A = function () { return window.SUITE_APP; }, AC = function () { return window.SUITE_ACTIONS; };
   var MISSING = /^(|na|n\/a|null|nan|none|#n\/a|-)$/i;
@@ -116,8 +118,16 @@
     return { title: title, fields: fields, rows: rows, cut: cut };
   }
 
-  /* ---- registering and keeping ---- */
-  function register(t) {
+  /* ---- registering, delta storage and cross-tab sync ---- */
+  function nextRev() { return TAB_ID + ':' + (++revSeq) + ':' + Date.now(); }
+  function entryRev(x) {
+    if (x && x.rev) return String(x.rev);
+    if (!x || !Array.isArray(x.rows)) return 'loaded';
+    var n = x.rows.length;
+    return 'legacy:' + n + ':' + (x.cols || []).join(',') + ':' + JSON.stringify(x.rows[0] || '') + ':' + JSON.stringify(x.rows[n - 1] || '');
+  }
+  function register(t, opts) {
+    opts = opts || {};
     var id = t.id || 'own-' + (String(t.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'data');   /* the same name replaces the earlier copy */
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; }).concat(t.fields.map(function (f) { return Object.assign({ dataset: id }, f); }));
     R.datasets = R.datasets.filter(function (d) { return d.id !== id; });
@@ -125,66 +135,330 @@
     R.datasets.push(d); S.D[id] = t.rows;
     var fits = S.fits(id).map(function (v) { return v.id; }), pref = String(rule('own_best', 'bar|table')).split('|');
     d.best_for = (pref.filter(function (v) { return fits.indexOf(v) >= 0; }).concat(fits).filter(function (v, i, a) { return a.indexOf(v) === i; })).join('|') || 'table';
+    if (opts.fromStorage) { persisted[id] = opts.rev || 'loaded'; delete dirtyUpserts[id]; }
+    else dirtyUpserts[id] = true;
     return id;
   }
-  function pack(id) {
+  function pack(id, rev) {
     var d = S.byId('datasets', id), fs = S.fieldsOf(id), cols = fs.map(function (f) { return f.field; });
-    return { id: id, title: d.title, fields: fs.map(function (f) { return { field: f.field, kind: f.kind, label: f.label, unit: f.unit, about: f.about, source_field: f.source_field, synthetic: '0', agg: f.agg || '', scale: '' }; }), cols: cols, rows: S.D[id].map(function (r) { return cols.map(function (c) { return r[c]; }); }) };
+    return { id: id, title: d.title, rev: rev || nextRev(), fields: fs.map(function (f) { return { field: f.field, kind: f.kind, label: f.label, unit: f.unit, about: f.about, source_field: f.source_field, synthetic: '0', agg: f.agg || '', scale: '' }; }), cols: cols, rows: S.D[id].map(function (r) { return cols.map(function (c) { return r[c]; }); }) };
   }
-  function keep() {   /* newest first; drop the oldest until it fits under own_store_max, or keep nothing if even one is too big */
-    var all = R.datasets.filter(function (d) { return d.own; }).map(function (d) { return pack(d.id); }).reverse(), cap = +rule('own_store_max', 1500000), s;
-    while (all.length && (s = JSON.stringify(all)).length > cap) all.pop();
-    var kept = all.map(function (x) { return x.id; });
-    try { localStorage.setItem(KEY, all.length ? s : '[]'); } catch (e) { kept = []; }
-    return kept;
+  function unpack(x) {
+    return { id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) };
+  }
+  function readStored() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return { ok: false, list: [], error: e }; }
+    if (!raw) return { ok: true, list: [] };
+    try {
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return { ok: true, list: [] };
+      var valid = parsed.filter(function (x) { return x && typeof x === 'object' && typeof x.id === 'string' && Array.isArray(x.cols) && Array.isArray(x.rows) && Array.isArray(x.fields); });
+      return { ok: true, list: valid };
+    } catch (e) {
+      return { ok: true, list: [] };   /* a damaged store is read as nothing kept */
+    }
+  }
+  function acquireLock() {
+    var deadline = Date.now() + 120;
+    while (true) {
+      try {
+        var raw = localStorage.getItem(LOCK_KEY), held = null;
+        if (raw) { try { held = JSON.parse(raw); } catch (e) { held = null; } }
+        if (!held || held.owner === TAB_ID || (Date.now() - (+held.ts || 0)) > 1500) {
+          localStorage.setItem(LOCK_KEY, JSON.stringify({ owner: TAB_ID, ts: Date.now() }));
+          var check = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
+          if (check && check.owner === TAB_ID) return true;
+        }
+      } catch (e) {
+        return false;
+      }
+      if (Date.now() >= deadline) return false;
+    }
+  }
+  function releaseLock() {
+    try {
+      var check = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
+      if (check && check.owner === TAB_ID) localStorage.removeItem(LOCK_KEY);
+    } catch (e) { }
+  }
+  function mutateStore(op) {
+    var locked = acquireLock(), cap = +rule('own_store_max', 1500000);
+    try {
+      for (var attempt = 0; attempt < 6; attempt++) {
+        var cur = readStored();
+        if (!cur.ok) return { ok: false, error: cur.error, ids: [], kept: [], tooBig: [] };
+        if (op.type === 'remove') {
+          var had = cur.list.some(function (x) { return x.id === op.id; });
+          if (!had) return { ok: true, changed: false, ids: cur.list.map(function (x) { return x.id; }), kept: cur.list.map(function (x) { return x.id; }), tooBig: [] };
+          var nextR = cur.list.filter(function (x) { return x.id !== op.id; });
+          var sR = nextR.length ? JSON.stringify(nextR) : '[]';
+          try { localStorage.setItem(KEY, sR); } catch (e) { return { ok: false, error: e, ids: cur.list.map(function (x) { return x.id; }), kept: [], tooBig: [] }; }
+          var chkR = readStored();
+          if (!chkR.ok) return { ok: false, error: chkR.error, ids: [], kept: [], tooBig: [] };
+          if (!chkR.list.some(function (x) { return x.id === op.id; })) {
+            var idsR = chkR.list.map(function (x) { return x.id; });
+            return { ok: true, changed: true, ids: idsR, kept: idsR, tooBig: [] };
+          }
+          continue;
+        }
+        if (op.type === 'upsert') {
+          var entries = op.entries || [];
+          var reqIds = Object.create(null); entries.forEach(function (e) { reqIds[e.id] = true; });
+          var hadReq = cur.list.some(function (x) { return !!reqIds[x.id]; });
+          var base = cur.list.filter(function (x) { return !reqIds[x.id]; });
+          var fitting = [], tooBig = [];
+          entries.forEach(function (e) {
+            if (JSON.stringify([e]).length > cap) tooBig.push(e.id);
+            else fitting.push(e);
+          });
+          if (!fitting.length && !hadReq) {
+            var curIds = cur.list.map(function (x) { return x.id; });
+            return { ok: true, changed: false, ids: curIds, kept: curIds, tooBig: tooBig };
+          }
+          var nextU = fitting.concat(base), sU = '[]';
+          while (nextU.length && (sU = JSON.stringify(nextU)).length > cap) nextU.pop();
+          if (!nextU.length) sU = '[]';
+          try { localStorage.setItem(KEY, sU); } catch (e) { return { ok: false, error: e, ids: cur.list.map(function (x) { return x.id; }), kept: [], tooBig: tooBig }; }
+          var chkU = readStored();
+          if (!chkU.ok) return { ok: false, error: chkU.error, ids: [], kept: [], tooBig: tooBig };
+          var byChk = Object.create(null); chkU.list.forEach(function (x) { byChk[x.id] = x; });
+          var verified = entries.every(function (e) {
+            var intended = nextU.some(function (n) { return n.id === e.id; });
+            return intended ? (byChk[e.id] && byChk[e.id].rev === e.rev) : !byChk[e.id];
+          });
+          if (verified) {
+            var idsU = chkU.list.map(function (x) { return x.id; });
+            return { ok: true, changed: true, ids: idsU, kept: idsU, tooBig: tooBig };
+          }
+        }
+      }
+      return { ok: false, error: new Error('concurrent browser storage update'), ids: [], kept: [], tooBig: [] };
+    } finally {
+      if (locked) releaseLock();
+    }
+  }
+  function keepResult(onlyId) {
+    var ids = onlyId ? (S.byId('datasets', onlyId) ? [onlyId] : []) : Object.keys(dirtyUpserts).filter(function (id) { return !!S.byId('datasets', id); });
+    if (!ids.length) {
+      var cur = readStored();
+      return { ok: cur.ok, kept: cur.ok ? cur.list.map(function (x) { return x.id; }) : [], tooBig: [], error: cur.error };
+    }
+    var entries = ids.slice().reverse().map(function (id) { return pack(id); });
+    var res = mutateStore({ type: 'upsert', entries: entries });
+    if (res.ok) {
+      entries.forEach(function (e) {
+        delete dirtyUpserts[e.id];
+        if (res.kept.indexOf(e.id) >= 0) persisted[e.id] = e.rev;
+        else delete persisted[e.id];
+      });
+    } else {
+      entries.forEach(function (e) { delete dirtyUpserts[e.id]; delete persisted[e.id]; });
+    }
+    return res;
+  }
+  function keep(onlyId) {   /* delta-only upsert against current storage; never rewrites stale in-memory datasets */
+    var res = keepResult(onlyId);
+    return res.ok ? res.kept : [];
   }
   function load() {
-    var all; try { all = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { all = []; }
-    if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
-    all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
+    var cur = readStored();
+    if (!cur.ok) return;
+    cur.list.slice().reverse().forEach(function (x) {
+      try { register(unpack(x), { fromStorage: true, rev: entryRev(x) }); } catch (e) { /* a broken saved set is skipped */ }
+    });
+  }
+  function syncFromStorage(opts) {
+    opts = opts || {};
+    var cur = readStored();
+    if (!cur.ok) return false;
+    var byId = Object.create(null);
+    cur.list.forEach(function (x) { byId[x.id] = x; });
+    var removed = [], updated = [], added = [];
+    R.datasets.filter(function (d) { return d.own; }).forEach(function (d) {
+      if (!byId[d.id] && persisted[d.id]) removed.push({ id: d.id, title: d.title });
+    });
+    removed.forEach(function (item) {
+      delete persisted[item.id];
+      delete dirtyUpserts[item.id];
+      R.datasets = R.datasets.filter(function (x) { return x.id !== item.id; });
+      R.fields = R.fields.filter(function (f) { return f.dataset !== item.id; });
+      delete S.D[item.id];
+      var dlg = document.getElementById('forgetdlg');
+      if (dlg && dlg.dataset.ds === item.id && dlg._closeModal) dlg._closeModal(false);
+      if (A() && A().purgeDataset) {
+        var wasActive = A().st.ds === item.id;
+        A().purgeDataset(item.id, {
+          title: item.title,
+          msg: (!opts.quiet && wasActive) ? (item.title + ' was removed in another tab') : '',
+          silent: !!opts.quiet || !wasActive
+        });
+      }
+    });
+    cur.list.slice().reverse().forEach(function (x) {
+      var existing = S.byId('datasets', x.id), rev = entryRev(x);
+      if (!existing) {
+        try { register(unpack(x), { fromStorage: true, rev: rev }); added.push(x.id); } catch (e) { }
+      } else if (persisted[x.id] !== rev && !dirtyUpserts[x.id]) {
+        try { register(unpack(x), { fromStorage: true, rev: rev }); updated.push(x.id); } catch (e) { }
+      }
+    });
+    if ((added.length || updated.length) && A()) {
+      if (A().buildMenu) A().buildMenu();
+      if (updated.indexOf(A().st.ds) >= 0 && A().paint) A().paint();
+    }
+    if ((removed.length || added.length || updated.length) && !opts.inChooser) {
+      var ch = document.getElementById('chooser');
+      if (ch && !ch.hidden && A() && A().chooser) A().chooser(true);
+    }
+    return !!(removed.length || added.length || updated.length);
   }
   function forget(id, opts) {
-    var d = S.byId('datasets', id);
+    var d = S.byId('datasets', id), title = d ? d.title : id;
+    var res = mutateStore({ type: 'remove', id: id });
+    if (!res.ok) {
+      if (A() && A().toast) A().toast('Could not remove ' + title + ' from browser storage — your browser blocked the change', { noUndo: true });
+      return false;
+    }
+    var customOk = true;
+    try {
+      if (localStorage.getItem('suite.custom.' + id) !== null) {
+        localStorage.removeItem('suite.custom.' + id);
+        if (localStorage.getItem('suite.custom.' + id) !== null) customOk = false;
+      }
+    } catch (e) { customOk = false; }
+    delete persisted[id];
+    delete dirtyUpserts[id];
     R.datasets = R.datasets.filter(function (x) { return x.id !== id; });
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; });
     delete S.D[id];
-    try { localStorage.removeItem('suite.custom.' + id); } catch (e) { }
-    keep();
-    if (A() && A().purgeDataset) A().purgeDataset(id, Object.assign({ title: d ? d.title : id }, opts || {}));
+    var finalOpts = Object.assign({ title: title }, opts || {});
+    if (!customOk && finalOpts.msg) finalOpts.msg += ' (custom field settings could not be cleared)';
+    if (A() && A().purgeDataset) A().purgeDataset(id, finalOpts);
+    return true;
+  }
+  function focusablesIn(root) {
+    return [].slice.call(root.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(function (el) {
+      if (el.hidden) return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+  }
+  function isVisibleControl(el) {
+    if (!el || !el.isConnected || el.disabled || el.hidden || el.inert) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function focusSurvivingControl() {
+    var ch = document.getElementById('chooser');
+    var cands = (ch && !ch.hidden)
+      ? [document.querySelector('#dsgrid .dscard.cur'), document.querySelector('#dsgrid .dscard'), document.getElementById('chooser-close')]
+      : [document.getElementById('dsbtn'), document.querySelector('#pane-fields .dshead'), document.querySelector('#tabs button[aria-selected="true"]'), document.getElementById('rail-toggle'), document.querySelector('#menubar .modeb')];
+    for (var i = 0; i < cands.length; i++) {
+      if (isVisibleControl(cands[i])) { cands[i].focus(); return cands[i]; }
+    }
+    return null;
   }
   function confirmForget(d, trigger, onConfirmed) {
     if (!d) return null;
-    var old = document.getElementById('forgetdlg'); if (old) old.remove();
+    var old = document.getElementById('forgetdlg'); if (old && old._closeModal) old._closeModal(false); else if (old) old.remove();
     var h = A().h, fs = S.fieldsOf(d.id).length, n = (d.n != null ? d.n : (S.D[d.id] || []).length);
-    var ov = h('div', 'dlg', null, document.body); ov.id = 'forgetdlg'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Forget ' + d.title + ' permanently');
+    var ov = h('div', 'dlg', null, document.body);
+    ov.id = 'forgetdlg'; ov.dataset.ds = d.id;
+    ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'forgetdlg-title'); ov.setAttribute('aria-describedby', 'forgetdlg-desc');
     var box = h('div', 'dbox', null, ov), hd = h('div', 'dhd', null, box);
-    h('b', null, 'Forget “' + d.title + '” permanently?', hd);
-    var x = h('button', 'fx', '✕', hd); x.setAttribute('aria-label', 'Close');
+    var ttl = h('b', null, 'Forget “' + d.title + '” permanently?', hd); ttl.id = 'forgetdlg-title';
+    var x = h('button', 'fx', '✕', hd); x.type = 'button'; x.setAttribute('aria-label', 'Close');
     var body = h('div', 'dbody', null, box);
-    h('p', 'qhint', 'This permanently removes ' + n.toLocaleString() + ' rows and ' + fs + ' fields from this browser, and clears any undo steps or dashboard sheets that used it. Your original file on disk is not touched. This cannot be undone.', body);
+    var desc = h('p', 'qhint', 'This permanently removes ' + n.toLocaleString() + ' rows and ' + fs + ' fields from this browser, and clears any undo steps or dashboard sheets that used it. Your original file on disk is not touched. This cannot be undone.', body);
+    desc.id = 'forgetdlg-desc';
     var foot = h('div', 'dfoot', null, box);
-    var cancelBtn = h('button', 'dchip owncancel', 'Keep this data', foot);
-    var confirmBtn = h('button', 'dchip ownconfirm', 'Forget permanently', foot);
-    function close(restoreFocus) { ov.remove(); if (restoreFocus && trigger && trigger.isConnected) trigger.focus(); }
+    var cancelBtn = h('button', 'dchip owncancel', 'Keep this data', foot); cancelBtn.type = 'button';
+    var confirmBtn = h('button', 'dchip ownconfirm', 'Forget permanently', foot); confirmBtn.type = 'button';
+
+    var dimmed = [];
+    [].slice.call(document.body.children).forEach(function (el) {
+      if (el === ov) return;
+      dimmed.push({ el: el, inert: !!el.inert, ariaHidden: el.getAttribute('aria-hidden') });
+      el.inert = true;
+      el.setAttribute('aria-hidden', 'true');
+    });
+
+    var closed = false;
+    function onKeyDown(e) {
+      if (closed) return;
+      if (e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        close(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        var f = focusablesIn(ov);
+        if (!f.length) { e.preventDefault(); return; }
+        var idx = f.indexOf(document.activeElement);
+        e.preventDefault(); e.stopPropagation();
+        var next = e.shiftKey
+          ? (idx <= 0 ? f[f.length - 1] : f[idx - 1])
+          : (idx < 0 || idx >= f.length - 1 ? f[0] : f[idx + 1]);
+        next.focus();
+        return;
+      }
+      if (!ov.contains(e.target)) {
+        e.preventDefault(); e.stopPropagation();
+        cancelBtn.focus();
+      }
+    }
+    function onFocusIn(e) {
+      if (closed) return;
+      if (!ov.contains(e.target)) {
+        e.stopPropagation();
+        cancelBtn.focus();
+      }
+    }
+    function close(restoreFocus) {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('focusin', onFocusIn, true);
+      dimmed.forEach(function (m) {
+        m.el.inert = m.inert;
+        if (m.ariaHidden === null) m.el.removeAttribute('aria-hidden');
+        else m.el.setAttribute('aria-hidden', m.ariaHidden);
+      });
+      ov.remove();
+      if (restoreFocus) {
+        if (trigger && isVisibleControl(trigger)) trigger.focus();
+        else focusSurvivingControl();
+      }
+    }
+    ov._closeModal = close;
+
+    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('focusin', onFocusIn, true);
     cancelBtn.onclick = function () { close(true); };
     x.onclick = function () { close(true); };
     confirmBtn.onclick = function () {
       close(false);
-      forget(d.id, { msg: 'Forgot ' + d.title + ' — removed from this browser' });
-      if (onConfirmed) onConfirmed();
+      var ok = forget(d.id, { msg: 'Forgot ' + d.title + ' — removed from this browser' });
+      if (ok && onConfirmed) onConfirmed();
+      if (!ok && trigger && isVisibleControl(trigger)) trigger.focus();
+      else if (!document.activeElement || document.activeElement === document.body || !isVisibleControl(document.activeElement)) focusSurvivingControl();
     };
     ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(true); });
-    ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(true); } });
-    setTimeout(function () { cancelBtn.focus(); }, 20);
+    cancelBtn.focus();
+    setTimeout(function () { if (!closed && !ov.contains(document.activeElement)) cancelBtn.focus(); }, 20);
     return ov;
   }
 
   function adoptText(text, name) {
     var title = String(name || 'Pasted table').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() || 'My data';
     try {
-      var t = build(parseText(text, name), title), id = register(t), kept = keep().indexOf(id) >= 0;
+      syncFromStorage({ quiet: true });
+      var t = build(parseText(text, name), title), id = register(t), res = keepResult(id), kept = res.ok && res.kept.indexOf(id) >= 0;
+      var tail = kept ? 'Kept in this browser only.' : (res.tooBig && res.tooBig.indexOf(id) >= 0 ? 'Too big to keep after you close this page.' : 'Could not keep in browser storage; open for this session only.');
       A().pickDataset(id);
-      A().toast('Opened ' + title + ': ' + t.rows.length.toLocaleString() + ' rows, ' + t.fields.length + ' fields. ' + (t.cut ? t.cut.toLocaleString() + ' rows past the limit were left out. ' : '') + (kept ? 'Kept in this browser only.' : 'Too big to keep after you close this page.'));
+      A().toast('Opened ' + title + ': ' + t.rows.length.toLocaleString() + ' rows, ' + t.fields.length + ' fields. ' + (t.cut ? t.cut.toLocaleString() + ' rows past the limit were left out. ' : '') + tail);
       var dl = document.getElementById('owndlg'); if (dl) dl.remove();
       return id;
     } catch (e) { A().toast('Could not read ' + (name || 'that table') + ': ' + e.message); return null; }
@@ -232,6 +506,9 @@
   });
 
   load();
+  window.addEventListener('storage', function (e) { if (e.key === null || e.key === KEY) syncFromStorage({ fromEvent: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncFromStorage({ quiet: true }); });
+  window.addEventListener('focus', function () { syncFromStorage({ quiet: true }); });
   var go = function () {   /* behaviors (rows/behaviors.csv: owndata, ownforget) */
     var DO = AC().DO, W = AC().WHEN;
     DO.owndata = function () { dialog(); };
@@ -239,5 +516,5 @@
     W.isown = function () { var d = S.byId('datasets', A().st.ds); return !!(d && d.own); };
   };
   window.addEventListener('load', go);
-  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, confirmForget: confirmForget, keep: keep };
+  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, confirmForget: confirmForget, keep: keep, sync: syncFromStorage };
 })();

@@ -90,6 +90,10 @@
     if (sh.name) st.ext.sname = sh.name; else delete st.ext.sname;
     delete st.ext.drill;
   }
+  function clearToastUndo() {
+    var t = $('#toast'); if (!t) return;
+    t.querySelectorAll('button').forEach(function (b) { b.remove(); });
+  }
   function purgeDataset(id, opts) {
     opts = opts || {};
     undo = undo.map(function (x) { return sanitizeSnap(x, id); }).filter(Boolean);
@@ -101,6 +105,8 @@
         else if (lastSaved.ext && lastSaved.ext.dash && sanitizeDash(lastSaved.ext.dash, id).changed) localStorage.setItem('suite.last', JSON.stringify(lastSaved));
       }
     } catch (e) { }
+    if (opts.msg) toast(opts.msg, { noUndo: true });
+    else if (!opts.silent) clearToastUndo();
     var dashInfo = (st.ext && st.ext.dash) ? sanitizeDash(st.ext.dash, id) : { changed: false, activeDropped: false, nextSheet: null };
     var wasActive = st.ds === id || !S.byId('datasets', st.ds);
     if (wasActive || dashInfo.activeDropped) {
@@ -114,7 +120,6 @@
     }
     buildMenu();
     if (dashInfo.changed) return paint(opts.msg || '', { noUndo: true });
-    if (opts.msg) toast(opts.msg, { noUndo: true });
   }
   function keepStacks() { try { sessionStorage.setItem('suite.undo', JSON.stringify({ undo: undo, redo: redo })); } catch (e) { } }
   (function () { try { var k = JSON.parse(sessionStorage.getItem('suite.undo') || 'null'); sessionStorage.removeItem('suite.undo'); if (k) { undo = (k.undo || []).map(function (x) { return sanitizeSnap(x); }).filter(Boolean); redo = (k.redo || []).map(function (x) { return sanitizeSnap(x); }).filter(Boolean); } } catch (e) { } })();   /* stacks kept over a sign-in's reload */
@@ -400,6 +405,7 @@
   function chooser(on) {
     if (chooserObs) { chooserObs.disconnect(); chooserObs = null; }
     var c = $('#chooser'); c.hidden = !on; if (!on) return;
+    if (window.SUITE_OWN && SUITE_OWN.sync) SUITE_OWN.sync({ quiet: true, inChooser: true });
     var grid = $('#dsgrid'); grid.innerHTML = '';
     var pendingCards = [];
     function drawPreview(card, d, best, svg) {
@@ -442,7 +448,10 @@
       }
     }
     if (window.SUITE_OWN) SUITE_OWN.chooser(grid);   /* owndata.js: "Open your own data…" first, Forget on each of yours */
-    blip('open'); setTimeout(function () { var cur = $('.dscard.cur') || $('.dscard'); cur && cur.focus(); }, 30);
+    blip('open');
+    var cur0 = $('.dscard.cur') || $('.dscard') || $('#chooser-close');
+    if (cur0) cur0.focus();
+    setTimeout(function () { if (!c.hidden && !document.getElementById('forgetdlg') && !c.contains(document.activeElement)) { var cur = $('.dscard.cur') || $('.dscard') || $('#chooser-close'); cur && cur.focus(); } }, 30);
   }
   function pickDataset(id) { push(); if (window.SUITE_DASH && SUITE_DASH.on()) SUITE_DASH.sync(); if (st.ext) { delete st.ext.agg; delete st.ext.drill; } st.ds = id;   /* r3: the sheet you edit takes the new dataset; its old dataset's filters stay in the dashboard, the other sheets keep theirs */
     st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(id); chooser(false); blip('drop');
@@ -474,7 +483,7 @@
         }, function (err) {
           if (req !== paintReq) return;
           document.body.classList.remove('loading');
-          toast('Could not load ' + (d0 ? d0.title : st.ds) + ': ' + (err && err.message || 'load failed'));
+          toast('Could not load ' + (d0 ? d0.title : st.ds) + ': ' + (err && err.message || 'load failed'), { noUndo: true });
         });
       });
     }
@@ -587,6 +596,7 @@
     $('#lip').onclick = function () { showMenu(true); $('#menubar .mbtn').focus(); };
     document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.ctx')) closeMenu(); if (!e.target.closest('#menubar')) $('#menubar').querySelectorAll('.mgroup').forEach(function (w) { w.classList.remove('open'); }); });
     document.addEventListener('keydown', function (e) {
+      if (document.getElementById('forgetdlg')) return;
       var typing = /INPUT|TEXTAREA/.test((e.target || {}).tagName) && e.target.type !== 'range';
       if (e.key === 'Escape') { closeMenu(); chooser(false); }
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) { e.preventDefault(); return doUndo(); }

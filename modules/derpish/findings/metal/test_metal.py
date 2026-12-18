@@ -150,13 +150,50 @@ def m4_glossary():
     ok(core & used <= have, "the 6502 instructions the rungs lean on are glossed (%s)" % sorted((core & used) - have))
 
 
+def m7_primitives_are_the_foundation(targets):
+    """Will (2026-12-18 19:32Z): Derpish carries the basic primitives as its foundation, and each language's way of
+    doing them stays in its own rows. Every primitive a lowering row uses has a kernel row and a row in each
+    language; the workbench words agree on every target with no wrong answer; and a lowering row still drives it."""
+    import to_lang
+    import workbench
+    prims = set(to_lang.PRIMS)
+    low = list(csv.DictReader(open(os.path.join(lower.dl.ROWS, "lowering.csv"), encoding="utf-8")))
+    used = {p for r in low for p in r["lanes"].split("|") if p}
+    ok(used <= prims, "every primitive the lowering rows use has a row in primitives.csv (%s)" % sorted(used - prims))
+    T = to_lang.templates()
+    for lang in ("c", "rust", "duckdb"):
+        miss = sorted(p for p in used - {"load", "present", "member", "and", "or", "invert"} if "p_" + p not in T[lang])
+        ok(not miss, "%s says every per-row primitive in one row of backends.csv (missing %s)" % (lang, miss))
+    for r in workbench.main(1000, targets, write=False):
+        if r["target"] == "6502":
+            continue
+        ok(r["wrong"] == 0, "%s on %s: %d agree, %d held at a lane edge, %d wrong of %d"
+           % (r["program"], r["target"], r["agree"], r["held at a lane edge"], r["wrong"], r["rows"]))
+    # both ends: forget that a product can leave the lane, and C must start giving wrong answers
+    Tw = workbench.language()
+    real = lower.lowering_rows
+    try:
+        lower.lowering_rows = lambda T: {w: (dict(r, known="k1 & k2") if w == "times" else r) for w, r in real(T).items()}
+        prog = lower.Program(Tw, "cost per member", workbench.SCOPE, "bill")
+        rows = workbench.bills(1000)
+        lib, d = metal.build(to_c.CWriter(prog, "derpish").source(), "mut")
+        yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
+        shutil.rmtree(d, ignore_errors=True)
+        wrong = workbench.score(Tw, prog, "cost per member", rows, yes, known, val)[3]
+    finally:
+        lower.lowering_rows = real
+    ok(wrong > 0, "dropping fits_mul from the times row makes C wrap into %d wrong answers: the rows drive the code" % wrong)
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()
-    m6_never_wraps(T, m5_todays_targets(T))
+    targets = m5_todays_targets(T)
+    m6_never_wraps(T, targets)
+    m7_primitives_are_the_foundation(targets)
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

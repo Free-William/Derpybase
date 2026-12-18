@@ -1,0 +1,27 @@
+program,scope,step,name,word,args
+cost per member,metal/workbench,1,visits,field,"bill|""visits"""
+cost per member,metal/workbench,2,cents,field,"bill|""cents a visit"""
+cost per member,metal/workbench,3,members,field,"bill|""members"""
+cost per member,metal/workbench,4,total,times,visits|cents
+cost per member,metal/workbench,5,per member,divided by,total|members
+paid on time,metal/workbench,1,due,field,"bill|""due"""
+paid on time,metal/workbench,2,paid,field,"bill|""paid"""
+paid on time,metal/workbench,3,late,is before,due|paid
+paid on time,metal/workbench,4,on time,not,late
+grace day,metal/workbench,1,due,field,"bill|""due"""
+grace day,metal/workbench,2,paid,field,"bill|""paid"""
+grace day,metal/workbench,3,last,later of,due|paid
+grace day,metal/workbench,4,first,earlier of,due|last
+grace day,metal/workbench,5,grace,day before,first
+pay month,metal/workbench,1,paid,field,"bill|""paid"""
+pay month,metal/workbench,2,month,month of,paid
+pay quarter,metal/workbench,1,paid,field,"bill|""paid"""
+pay quarter,metal/workbench,2,quarter,quarter of,paid
+pay year,metal/workbench,1,paid,field,"bill|""paid"""
+pay year,metal/workbench,2,year,year of,paid
+pay week,metal/workbench,1,paid,field,"bill|""paid"""
+pay week,metal/workbench,2,week,week of,paid
+no note,metal/workbench,1,note,field,"bill|""note"""
+no note,metal/workbench,2,empty,is empty,note
+always counts,metal/workbench,1,note,field,"bill|""note"""
+always counts,metal/workbench,2,yes,always,note

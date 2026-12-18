@@ -34,10 +34,10 @@ SELECT s14_k, FALSE, s14_v FROM (
     ((coalesce(s5_v >= s9_v, FALSE) AND s5_k) AND s9_k) AS s11_y,
     -- with first: either
     ((s11_y AND TRUE) OR ((((NOT s11_y) AND s11_k) AND TRUE) AND TRUE)) AS s12_k,
-    CASE WHEN s11_y THEN 1 ELSE 2 END AS s12_v,
+    CASE WHEN s11_y THEN 2 ELSE 3 END AS s12_v,
     -- without first: either
     ((s11_y AND TRUE) OR ((((NOT s11_y) AND s11_k) AND TRUE) AND TRUE)) AS s13_k,
-    CASE WHEN s11_y THEN 2 ELSE 3 END AS s13_v,
+    CASE WHEN s11_y THEN 3 ELSE 4 END AS s13_v,
     -- answer: either
     ((s10_y AND s12_k) OR ((((NOT s10_y) AND s10_k) AND TRUE) AND s13_k)) AS s14_k,
     CASE WHEN s10_y THEN s12_v ELSE s13_v END AS s14_v

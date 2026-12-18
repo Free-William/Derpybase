@@ -1,10 +1,22 @@
-word,lanes,yes,known,value,why
-field,load|present,,present(load(x1; x2)),load(x1; x2),"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
-plus,add,,k1 & k2 & fits_add(x1; x2),add(x1; x2),"Adds lane by lane; a row is known only when both sides are and the sum fits the lane (a chip wraps silently, so a sum too big for the lane is held: fork tongue-bottom-up, 2026-12-18)."
-minus,sub,,k1 & k2 & fits_sub(x1; x2),sub(x1; x2),"Takes away lane by lane; a row is known only when both sides are and the difference fits the lane (held, never wrapped: fork tongue-bottom-up)."
-smaller of,min,,k1 & k2,min(x1; x2),The smaller lane by lane; a row is known only when both sides are.
-at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
-is,cmp_eq,cmp_eq(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
-is one of,member,member(x1; x2) & k1,all,,"A missing value is not one of them (policy, PR 493), so the row is known; the planes still keep which no came from a missing value."
-not,invert,~y1 & k1 & all,k1,,Flips the yes mask where the row is known.
-either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),"select(y1; x2; x3)","Lazy: only the branch chosen has to be known, as in the interpreter."
+word,lanes,yes,known,value,gives,why
+field,load|present,,present(load(x1; x2)),load(x1; x2),data,"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
+plus,add,,k1 & k2 & fits_add(x1; x2),add(x1; x2),x1,"Adds lane by lane; a row is known only when both sides are and the sum fits the lane (a chip wraps silently, so a sum too big for the lane is held: fork tongue-bottom-up, 2026-12-18)."
+minus,sub,,k1 & k2 & fits_sub(x1; x2),sub(x1; x2),x1,"Takes away lane by lane; a row is known only when both sides are and the difference fits the lane (held, never wrapped: fork tongue-bottom-up)."
+smaller of,min,,k1 & k2,min(x1; x2),x1,The smaller lane by lane; a row is known only when both sides are.
+at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,yes,Compares lane by lane into a yes mask; a missing side leaves the row held.
+is,cmp_eq,cmp_eq(x1; x2) & k1 & k2,k1 & k2,,yes,Compares lane by lane into a yes mask; a missing side leaves the row held.
+is one of,member,member(x1; x2) & k1,all,,yes,"A missing value is not one of them (policy, PR 493), so the row is known; the planes still keep which no came from a missing value."
+not,invert,~y1 & k1 & all,k1,,yes,Flips the yes mask where the row is known.
+either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),select(y1; x2; x3),x2,"Lazy: only the branch chosen has to be known, as in the interpreter."
+times,mul,,k1 & k2 & fits_mul(x1; x2),mul(x1; x2),number,"Multiplies lane by lane; a product too big for the lane is held, never wrapped (primitives as Derpish's own foundation (Will 2026-12-18 19:32Z))."
+divided by,div,,k1 & k2 & fits_div(x1; x2),div(x1; x2),number,"A rate. Divided by zero is held as in the interpreter; a fraction is held too until Derpish has a fraction lane, so no chip ever cuts 2.5 down to 2."
+later of,max,,k1 & k2,max(x1; x2),x1,The later of two days is the larger day number.
+earlier of,min,,k1 & k2,min(x1; x2),x1,The earlier of two days is the smaller day number.
+is before,cmp_lt,cmp_lt(x1; x2) & k1 & k2,k1 & k2,,yes,Compares day numbers into a yes mask; a missing side leaves the row held.
+day before,sub,,k1 & fits_sub(x1; 1),sub(x1; 1),x1,"A day is a whole number, so the day before is one less."
+is empty,blank|present,(~k1 & all) | (blank(x1) & k1),all,,yes,"A missing text counts as empty, as in the interpreter; a blank text is one code, so this is one compare."
+month of,day_month,,k1,day_month(x1),month,"Months are whole numbers (year * 12 + month - 1), so they group and compare like any number; they read back as 2026-03."
+quarter of,day_quarter,,k1,day_quarter(x1),quarter,Reads back as 2026-Q1.
+year of,day_year,,k1,day_year(x1),year,Reads back as 2026.
+week of,day_week,,k1,day_week(x1),week,"The Monday that starts the week, read back as its date, as in the interpreter."
+always,,all,all,,yes,"Yes for every row, known for every row."

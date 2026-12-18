@@ -1157,6 +1157,7 @@ def t42_compares_hold():
     ok(isinstance(O["is_same"](r, h, None), lang.Held) and isinstance(O["is_same"](r, 7, h), lang.Held)
        and O["is_same"](r, None, None) is True and O["is_same"](r, None, 7) is False,
        "is: a held side travels; plain missing stays a value (missing is missing, missing is not 7)")
+    ok(O["out_of"](r, O["divided_by"](r, 35, 1), -1) == -35, "out of takes a whole float from divided by (35 / 1 = 35.0, out of -1 is -35)")
     ok(isinstance(O["out_of"](r, 402, None), lang.Held), "out of with a missing bottom holds (Fraction(402, None) would quietly give 402)")
     ok(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 1, 5)) is False, "both: the known no decides, the missing side doesn't matter")
     ok(O["any_of"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)) is True, "any of: the known yes decides")

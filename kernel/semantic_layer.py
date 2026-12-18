@@ -28,79 +28,59 @@ Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); jo
 chains, and a second route is refused; equality filters only; generated tables are rebuilt whole, for one audience;
 no small-count suppression; integrity level 'exact' only; SQLite only.
 """
+import csv
 import json
+import os
 import re
 
 import derpybase_mini as k
 
 P = "local.sem."
-SEM_TERMS = {
-    # attr: (meaning, type, allowed)
-    "role": ("semantic role of a field", "code", "dimension|attribute|measure|filter"),
-    "label": ("label shown to people for a field, folder or value", "text", None),
-    "entity_kind": ("entity kind (key prefix) whose rows a field reads", "name", None),
-    "source_attr": ("store attribute a field reads", "name", None),
-    "transform": ("typed transform applied to source_attr for a dimension: a calendar level (day, week starting Monday, month,"
-                  " quarter, year), the first three characters, or parent (the value's parent code, read from dimval: rows)",
-                  "code", "none|day|week|month|quarter|year|left3|parent"),
-    "group_of": ("for a transform=parent field: the field whose dimension values name this field's value in their parent_value"
-                 " row (code -> subgroup -> group chains one group_of per level)", "name", None),
-    "parent_value": ("on a dimval: row, the parent field's value this code rolls up to (one parent per code)", "text", None),
-    "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio"),
-    "ratio_of": ("for a ratio measure: numerator field|denominator field, each answered on its own surface, then stitched", "text", None),
-    "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "name", None),
-    "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "name", None),
-    "additivity": ("how a measure adds up across dimensions", "code", "additive|semi_additive|non_additive"),
-    "hierarchy_parent": ("field this field rolls up to when shown as a tree (each child value has one parent value); pipe-separated"
-                         " when it rolls up more than one way (a day rolls up to its week and to its month)", "text", None),
-    "role_play": ("role-playing group: fields that play one role (e.g. month) from different dates", "text", None),
-    "sensitivity": ("audience level needed to read a field", "code", "public|internal|restricted"),
-    "source_family": ("which source system a field's values come from", "text", None),
-    "subject": ("entity a note or proposal is about", "text", None),
-    "note_kind": ("kind of context note", "code", "how_to_use|caveat|breaks|demo|template|example"),
-    "note_text": ("text of a context note", "text", None),
-    "note_link": ("link from a context note to a demo, template or source", "text", None),
-    "dim_field": ("field a dimension value belongs to", "text", None),
-    "dim_value": ("the code value itself", "text", None),
-    "value_meaning": ("what a dimension value means", "text", None),
-    "join_from": ("attribute on the from-kind holding the key of the to-kind", "name", None),
-    "cardinality": ("cardinality of a join edge, from side to to side", "code", "many_to_one|one_to_one|one_to_many|many_to_many"),
-    "tier": ("surface tier (A: auxiliary, serves key sets and drill rather than aggregates)", "code", "S0|S1|S2|S3|S4|X|A"),
-    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|snowflake|obt|timeseries|rollup|graph|document|inverted_index|intake"),
-    "sql_object": ("SQLite table or view behind a surface", "name", None),
-    "covers": ("pipe-separated attributes (or fields, for a rollup) a surface can answer", "text", None),
-    "covers_kinds": ("pipe-separated entity kinds a surface holds", "text", None),
-    "built_at": ("data revision a surface was built from, or 'live'", "text", None),
-    "clocks": ("which clocks a surface can answer", "code", "both|current"),
-    "approval_filter": ("which rows a surface holds", "code", "approved|approved_and_proposed|unvalidated"),
-    "keeps_holds": ("whether held facts stay visible in a surface", "code", "yes|no"),
-    "audience": ("widest audience a surface was built for", "code", "public|internal|restricted"),
-    "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.undated (no validity spans)", "text", None),
-    "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
-    "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
-    "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "name", None),
-    "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
-    "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
-    "deprecated_by": ("field that replaces a retired field", "text", None),
-    "came_from": ("document, rule or decision a semantic row was drafted from", "text", None),
-    "additivity_note": ("how a measure adds up, in words, beside the additivity code", "text", None),
-    "display_type": ("datatype as shown to people (money, ratio, month...), beside the core type", "text", None),
-    "review": ("a reviewer's rejection of a drafted row, kept beside it (the kernel has no reject step)", "code", "rejected"),
-    "layer": ("layer of an entity kind: source, intake, store, derived or reference", "text", None),
-    "entity_grain": ("grain of an entity kind, in words", "text", None),
-    "entity_form": ("physical form an entity kind is served in", "text", None),
-    "rel_keys": ("pipe-separated keys a relationship joins on", "text", None),
-    "rel_cardinality": ("cardinality or kind of flow of a relationship, as drawn (1:N, copies, derives...)", "text", None),
-    "rel_role": ("role a role-playing relationship plays (service month, paid month...)", "text", None),
-    "rel_inactive": ("whether a role-playing relationship is inactive by default", "code", "yes|no"),
-    "proposed_attr": ("attribute a proposal would change", "text", None),
-    "proposed_value": ("value a proposal would set", "text", None),
-    "proposed_by": ("who proposed a change", "text", None),
-}
-AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
-COST = {"rollup": 1, "timeseries": 2, "obt": 3, "star": 4, "snowflake": 5, "materialized": 6, "wide_view": 7, "tall_partitioned": 8,
-        "tall": 9, "intake": 20, "graph": 50, "document": 50, "inverted_index": 50}
-AUX_FORMS = ("graph", "document", "inverted_index")   # generated for key sets and drill, never for an aggregate
+SEM_ROWS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "semantic_rows")
+
+
+def _read_sem_csv(rows_dir, name):
+    with open(os.path.join(rows_dir, name), newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_semantic_rows(rows_dir=SEM_ROWS_DIR):
+    """Load semantic schema, audience ranks, surface routing costs, calendar transforms,
+    nesting rules, and typed formula operators from declarative CSV rows."""
+    terms, blank_terms = {}, {}
+    for r in _read_sem_csv(rows_dir, "terms.csv"):
+        terms[r["attr"]] = (r["meaning"], r["type"], r["allowed"] or None)
+        if r.get("blank_meaning"):
+            blank_terms[r["attr"]] = r["blank_meaning"]
+    audiences = {r["audience"]: int(r["rank"]) for r in _read_sem_csv(rows_dir, "audiences.csv")}
+    costs, aux = {}, []
+    for r in _read_sem_csv(rows_dir, "surface_costs.csv"):
+        costs[r["form"]] = int(r["cost"])
+        if r.get("aux") == "yes":
+            aux.append(r["form"])
+    transforms, nests = {}, set()
+    for r in _read_sem_csv(rows_dir, "transforms.csv"):
+        transforms[r["name"]] = r["sql_template"]
+        for parent in (r.get("nests_in") or "").split("|"):
+            if parent:
+                nests.add((r["name"], parent))
+    ops = {}
+    for r in _read_sem_csv(rows_dir, "formula_ops.csv"):
+        ops[r["op"]] = {
+            "op": r["op"],
+            "arity": int(r["arity"]),
+            "allowed": r["allowed"] == "yes",
+            "additivity": r["additivity"],
+            "requires_numeric": r["requires_numeric"] == "yes",
+            "requires_unit": r["requires_unit"] == "yes",
+            "unit_template": r["unit_template"],
+            "check_note": r["check_note"],
+            "refusal_reason": r["refusal_reason"],
+        }
+    return terms, blank_terms, audiences, costs, tuple(aux), transforms, nests, ops
+
+
+SEM_TERMS, SEM_BLANK_TERMS, AUDIENCE, COST, AUX_FORMS, TRANSFORMS, CALENDAR_NESTS, FORMULA_OPS = load_semantic_rows()
 NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:")
 _seq = {"n": 0}
 
@@ -135,8 +115,8 @@ def install(conn, learned_at):
                  ("term:" + P + attr, "owner", "semantic layer (local.sem)")]
         if allowed:
             rows.append(("term:" + P + attr, "allowed", allowed))
-        if attr in ("note_link", "transform", "assumes", "covers"):
-            rows.append(("term:" + P + attr, "blank_meaning", "none"))
+        if attr in SEM_BLANK_TERMS:
+            rows.append(("term:" + P + attr, "blank_meaning", SEM_BLANK_TERMS[attr]))
     admit_rows(conn, "sem-install", rows, learned_at)
     conn.executescript(VIEWS)
     # S0 is the reference, not a speed tier; still, (entity, attr) and (attr, entity) indexes keep it usable.
@@ -292,23 +272,8 @@ def field(conn, name):
     return f
 
 
-# Calendar and code levels. Each is the formula for one level of the date dimension (day, week starting Monday, month,
-# quarter, year) or a code level; which fields use which level, and how levels nest, are rows (transform,
-# hierarchy_parent, group_of). A week nests in its year-of-Monday, never in a month: a week can straddle two months.
-TRANSFORMS = {
-    "none": "%s",
-    "day": "substr(%s,1,10)",
-    "week": "date(substr(%s,1,10),'-6 days','weekday 1')",
-    "month": "substr(%s,1,7)",
-    "quarter": "(substr(%s,1,4) || '-Q' || ((CAST(substr(%s,6,2) AS INTEGER) + 2) / 3))",
-    "year": "substr(%s,1,4)",
-    "left3": "substr(%s,1,3)",
-}
-# (child level, parent level) pairs that really nest on the same date: a hierarchy_parent row claiming another pair
-# (week inside month) is refused rather than drawn as a tree whose widths don't add up.
-CALENDAR_NESTS = {("day", "week"), ("day", "month"), ("day", "quarter"), ("day", "year"), ("month", "quarter"),
-                  ("month", "year"), ("quarter", "year"), ("none", "day"), ("none", "week"), ("none", "month"),
-                  ("none", "quarter"), ("none", "year")}
+# Calendar and code levels (TRANSFORMS and CALENDAR_NESTS) are loaded from semantic_rows/transforms.csv.
+# A week nests in its year-of-Monday, never in a month: a week can straddle two months.
 
 
 def transform_sql(f, raw):
@@ -564,7 +529,13 @@ def _resolve(conn, name):
     return hits
 
 
-def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
+def explain_plan(conn, req):
+    """Read-only Q1-Q8 dry run: validates fields, audience, join paths, pairings, chooses the cheapest
+    eligible surface, and compiles SQL + args without executing the query or writing receipts/usage."""
+    return plan(conn, req, record=False, _explain_only=True)
+
+
+def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False, _explain_only=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
     req = dict(req)
@@ -588,7 +559,8 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                                                     "detail": "a stitched ratio is answered live only, never previewed or witnessed"}]}
             out["status"] = "refused: stitched ratios are answered live only"
             return _finish(conn, out, record)
-        return stitch(conn, dict(req, measures=[hits[0]] + req["measures"][1:]), record)
+        return stitch(conn, dict(req, measures=[hits[0]] + req["measures"][1:]), record=False if _explain_only else record,
+                      _explain_only=_explain_only)
     if _witness:
         req["_witness"] = True   # internal only: set by the witness runner, never read from a caller's request
     out = {"request": {k2: v for k2, v in req.items() if not k2.startswith("_")}, "steps": steps}
@@ -766,6 +738,15 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
             repr(x) for x in unsafe[:3]), "sem_fields, sem_surfaces", "names are identifiers, never code")
         return stop("refused: unsafe name in the semantic rows")
     sql, args = _compile(conn, s, req, fields, joins, known_at)
+    if _explain_only:
+        out["sql"], out["args"], out["dry_run"] = sql, list(args), True
+        step("Q8 compile (dry-run)", "pass", "compiled SQL for %s without executing" % s["sql_object"],
+             s["sql_object"], "typed operators only")
+        hc = [h for h in hold_counts(conn, known_at, kinds=kinds) if h["attr"] in {f["source_attr"] for f in fields.values()}]
+        out["holds"] = hc
+        out["caveats"] = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved' AND kind IN ('caveat','breaks')"
+                               " AND subject IN (%s)" % ",".join("?" * len(fields)), ["field:" + n for n in fields])
+        return stop("planned")
     cur = conn.execute(sql, args)
     names_out = [d[0] for d in cur.description]
     rows = []
@@ -1808,7 +1789,7 @@ def witness_aux(conn, surface, cases, learned_at, audience="restricted"):
     return bad
 
 
-def stitch(conn, req, record=True):
+def stitch(conn, req, record=True, _explain_only=False):
     """A ratio of two measures that live on different kinds (PMPM: paid amount over member months). Each part is
     answered by the planner on its own cheapest surface; the parts are joined on conformed dimensions. A requested
     dimension conforms to a part when it reads that part's kind (or a kind it reaches by one path), or when a field of
@@ -1888,12 +1869,29 @@ def stitch(conn, req, record=True):
                      "a key set narrows every part or the ratio isn't asked")
                 return stop("refused: key set doesn't reach every part")
             sub["keyset"] = req["keyset"]
-        r = plan(conn, sub, record=False)
-        if r["status"] != "answered":
+        r = plan(conn, sub, record=False, _explain_only=_explain_only)
+        expected_status = "planned" if _explain_only else "answered"
+        if r["status"] != expected_status:
             step("S2 parts", "refused", "%s: %s" % (p, r["status"]), "planner", "each part through the output gate")
             out["parts"] = {p: {"status": r["status"]}}   # the part's own steps stay inside: they may describe other fields
             return stop("refused: part %s (%s)" % (p, r["status"]))
         answers[p] = r
+    if _explain_only:
+        out["dry_run"] = True
+        out["parts"] = {p: {"served_by": r["served_by"], "sql": r["sql"], "args": r["args"],
+                            "alternatives": r["alternatives"]} for p, r in answers.items()}
+        step("S2 parts (dry-run)", "pass", "; ".join("%s on %s (%s)" % (p, r["served_by"]["surface"], r["served_by"]["form"])
+                                                     for p, r in answers.items()), "planner", "each part planned without executing")
+        out.update(fields=sorted({ratio["field"]} | set(of)),
+                   holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
+                   alternatives=[], served_by={"surface": "stitched", "form": "stitch",
+                                               "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
+                                               "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()),
+                                               "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
+                                               "why": "a ratio across kinds: each part on its own cheapest eligible surface",
+                                               "label": "governed"})
+        out["holds"] = [json.loads(h) for h in out["holds"]]
+        return stop("planned")
     if req.get("keyset"):
         out["keyset"] = {p: r.get("keyset") for p, r in answers.items()}
     out["parts"] = {p: {"served_by": r["served_by"], "receipt_steps": len(r["steps"]), "rows": len(r["rows"])} for p, r in answers.items()}
@@ -2022,7 +2020,7 @@ def synthetic_preview(conn, req, effort=1, prof=None, seed=7):
 
 # ---------------------------------------------------------------- formulas (typed operators)
 
-_AGG = re.compile(r"^\s*(sum|count_distinct|avg|mean|ratio)\s*\((.*)\)\s*$", re.S)
+_CALL_RE = re.compile(r"^\s*([a-z_][a-z0-9_]*)\s*\((.*)\)\s*$", re.S | re.I)
 
 
 def _split_args(s):
@@ -2039,43 +2037,56 @@ def _split_args(s):
     return [p.strip() for p in parts]
 
 
-def compile_formula(conn, expr):
-    """Check a formula against the typed-operator vocabulary: sum(attr), count_distinct(attr), ratio(F, F).
+def compile_formula(conn, expr, ops=None):
+    """Check a formula against the row-driven typed-operator catalog (semantic_rows/formula_ops.csv).
     Returns ok, additivity, unit, entity kind and the checks, or a refusal with its reason."""
-    m = _AGG.match(expr)
-    if not m:
-        return {"ok": False, "expr": expr, "reason": "not in the vocabulary: use sum(x), count_distinct(x) or ratio(F, F)"}
-    op, inner = m.group(1), m.group(2)
-    if op in ("avg", "mean"):
-        return {"ok": False, "expr": expr, "reason": "averages of row-level values aren't in the vocabulary; "
-                "use ratio(sum(x), count_distinct(y)) so the top and bottom each add up correctly (spec 5, answer 2)"}
-    if op == "ratio":
+    ops = FORMULA_OPS if ops is None else ops
+    m = _CALL_RE.match(expr)
+    if not m or m.group(1).lower() not in ops:
+        allowed_names = ", ".join(sorted(name for name, spec in ops.items() if spec["allowed"]))
+        return {"ok": False, "expr": expr, "reason": "not in the vocabulary: use %s" % allowed_names}
+    op_name, inner = m.group(1).lower(), m.group(2)
+    spec = ops[op_name]
+    if not spec["allowed"]:
+        return {"ok": False, "expr": expr, "reason": spec["refusal_reason"] or ("operator '%s' is not allowed" % op_name)}
+    if spec["arity"] == 2:
         parts = _split_args(inner)
-        if len(parts) != 2:
-            return {"ok": False, "expr": expr, "reason": "ratio takes two formulas"}
-        a, b = compile_formula(conn, parts[0]), compile_formula(conn, parts[1])
+        if len(parts) != 2 or not all(parts):
+            return {"ok": False, "expr": expr, "reason": "%s takes two formulas" % op_name}
+        a, b = compile_formula(conn, parts[0], ops=ops), compile_formula(conn, parts[1], ops=ops)
         for x in (a, b):
             if not x["ok"]:
-                return {"ok": False, "expr": expr, "reason": "inside ratio: " + x["reason"]}
-        same = a["entity_kind"] == b["entity_kind"]
-        return {"ok": True, "expr": expr, "additivity": "non_additive", "unit": "%s per %s" % (a["unit"], b["unit"]),
-                "entity_kind": a["entity_kind"], "grain_check": "same entity kind" if same else
-                "top and bottom are on different kinds (%s, %s): both are aggregated first, then divided" % (a["entity_kind"], b["entity_kind"]),
-                "checks": a["checks"] + b["checks"] + ["ratio of sums, never an average of ratios"]}
+                return {"ok": False, "expr": expr, "reason": "inside %s: %s" % (op_name, x["reason"])}
+        if a["entity_kind"] is None or b["entity_kind"] is None:
+            grain_check = "entity kind not yet populated in store"
+        elif a["entity_kind"] == b["entity_kind"]:
+            grain_check = "same entity kind"
+        else:
+            grain_check = ("top and bottom are on different kinds (%s, %s): both are aggregated first, then divided"
+                           % (a["entity_kind"], b["entity_kind"]))
+        return {"ok": True, "expr": expr, "additivity": spec["additivity"],
+                "unit": spec["unit_template"].format(a_unit=a["unit"], b_unit=b["unit"]),
+                "entity_kind": a["entity_kind"], "grain_check": grain_check,
+                "checks": a["checks"] + b["checks"] + [spec["check_note"]]}
     attr = inner.strip()
     t = k._term(conn, attr)
     if not t or t["approval"] != "approved":
         return {"ok": False, "expr": expr, "reason": "'%s' has no approved dictionary entry" % attr}
-    kinds = [r[0] for r in conn.execute("SELECT DISTINCT substr(entity, 1, instr(entity, ':') - 1) FROM current WHERE attr = ?", (attr,))]
-    if op == "sum":
-        if t["type"] not in ("decimal", "integer"):
-            return {"ok": False, "expr": expr, "reason": "'%s' is %s; sum needs a number" % (attr, t["type"])}
-        if not t["unit"]:
-            return {"ok": False, "expr": expr, "reason": "'%s' has no unit; sum refuses unitless quantities" % attr}
-        return {"ok": True, "expr": expr, "additivity": "additive", "unit": t["unit"], "entity_kind": kinds[0] if kinds else None,
-                "checks": ["%s is %s in %s" % (attr, t["type"], t["unit"])]}
-    return {"ok": True, "expr": expr, "additivity": "non_additive", "unit": "distinct " + attr,
-            "entity_kind": kinds[0] if kinds else None, "checks": ["distinct counts don't add across groups"]}
+    kinds = sorted(r[0] for r in conn.execute(
+        "SELECT DISTINCT substr(entity, 1, instr(entity, ':') - 1) FROM current WHERE attr = ? AND instr(entity, ':') > 0",
+        (attr,)))
+    if len(kinds) > 1:
+        return {"ok": False, "expr": expr,
+                "reason": "'%s' appears on multiple entity kinds (%s); disambiguate its grain first" % (attr, ", ".join(kinds))}
+    if spec["requires_numeric"] and t["type"] not in ("decimal", "integer"):
+        return {"ok": False, "expr": expr, "reason": "'%s' is %s; %s needs a number" % (attr, t["type"], op_name)}
+    if spec["requires_unit"] and not t["unit"]:
+        return {"ok": False, "expr": expr, "reason": "'%s' has no unit; %s refuses unitless quantities" % (attr, op_name)}
+    ctx = {"attr": attr, "type": t["type"], "unit": t["unit"] or "", "unit_or_type": t["unit"] or t["type"]}
+    return {"ok": True, "expr": expr, "additivity": spec["additivity"],
+            "unit": spec["unit_template"].format(**ctx),
+            "entity_kind": kinds[0] if kinds else None,
+            "checks": [spec["check_note"].format(**ctx)]}
 
 
 # ---------------------------------------------------------------- proposals (the desk)

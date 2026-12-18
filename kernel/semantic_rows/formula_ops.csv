@@ -1,0 +1,8 @@
+op,arity,allowed,additivity,requires_numeric,requires_unit,unit_template,check_note,refusal_reason
+sum,1,yes,additive,yes,yes,{unit},{attr} is {type} in {unit},
+count_distinct,1,yes,non_additive,no,no,distinct {attr},distinct counts don't add across groups,
+min,1,yes,non_additive,yes,no,{unit_or_type},minimums don't sum across groups,
+max,1,yes,non_additive,yes,no,{unit_or_type},maximums don't sum across groups,
+ratio,2,yes,non_additive,no,no,{a_unit} per {b_unit},"ratio of sums, never an average of ratios",
+avg,1,no,non_additive,yes,no,,,"averages of row-level values aren't in the vocabulary; use ratio(sum(x), count_distinct(y)) so the top and bottom each add up correctly (spec 5, answer 2)"
+mean,1,no,non_additive,yes,no,,,"averages of row-level values aren't in the vocabulary; use ratio(sum(x), count_distinct(y)) so the top and bottom each add up correctly (spec 5, answer 2)"

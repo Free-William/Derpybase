@@ -1,0 +1,16 @@
+marker,kind,sources,join,why
+/*STYLE_OBJVIEW*/,text,../../../semantic-layer/ux/suite/objview.css,nl,Studio suite objects inspector styles
+/*STYLE_FEEL*/,text,../../../semantic-layer/ux/feel/feel.css,nl,Studio feel cues and captions styles
+/*STYLE_REBUILD*/,text,style.css,nl,Groovy rebuild workspace styles
+/*DATA_PAYLOAD*/,fn,payload_js,,Kernel-admitted SUITE_OBJECTS plus songs cross wild rooms shortcuts charts invariants
+/*SCRIPT_OBJECTS*/,script,../../../semantic-layer/ux/suite/objects.js,nl,Studio suite unified objects foundation and kernel gate
+/*SCRIPT_OBJVIEW*/,script,../../../semantic-layer/ux/suite/objview.js,nl,Studio suite live fractal object graph inspector
+/*SCRIPT_VIZ*/,script,../../../semantic-layer/ux/viz/viz.js,nl,Studio chart engine with semantic cell states
+/*SCRIPT_GEOMETRY_ROWS*/,script,../../../semantic-layer/ux/viz/geometry/rows.bundle.js,nl,Studio geometry marks rows bundle (loaded before rowmarks.js for auto-install)
+/*SCRIPT_GEOMETRY*/,script,../../../semantic-layer/ux/viz/geometry/rowmarks.js,nl,Studio row-driven geometry marks
+/*SCRIPT_FEEL*/,script,../../../semantic-layer/ux/feel/feel.js,nl,Studio feel voices themes and remembered mute
+/*SCRIPT_ENGINE*/,script,engine.js,nl,Pure deterministic row engine 85-rule plus cross-row invariant gate scheduler and cross-filter
+/*SCRIPT_SCORES*/,script,scores.js,nl,Pure-JS MIDI MusicXML and CSV bundle round-trip engine
+/*SCRIPT_AUDIO*/,script,audio.js,nl,Web Audio mixer graph OfflineAudioContext renderer FEEL voices and additive partial sampler
+/*SCRIPT_STAGE*/,script,stage.js,nl,Row-driven visual stage for all 8 balllook rows and 8 wild modes
+/*SCRIPT_UI*/,script,ui.js,nl,Room-driven Studio workspace UI wiring all panels persistence and shortcuts

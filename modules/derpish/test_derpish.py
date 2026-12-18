@@ -907,8 +907,8 @@ def t29_three_layers():
     import csv
     here = os.path.dirname(os.path.abspath(__file__))
     layers = {r["layer"]: r for r in csv.DictReader(open(os.path.join(here, "rows", "layers.csv"), encoding="utf-8"))}
-    ok(set(layers) == {"core", "high", "pack", "shared"} and all(layers[k]["in a codebase"] for k in layers),
-       "the three layers, what each may add, and what each is in a codebase are rows (words and code grow the same way)")
+    ok(set(layers) == {"core", "high", "home", "dialect", "shared"} and all(layers[k]["in a codebase"] for k in layers),
+       "the layers (core, High, a home, Dialect packs), what each may add, and what each is in a codebase are rows (words and code grow the same way)")
     rows = list(csv.DictReader(open(os.path.join(here, "rows", "tiers.csv"), encoding="utf-8")))
     hi = {r["word"] for r in rows}
     spelled = [r for r in rows if not r["said in core"].startswith("gap:")]
@@ -1043,6 +1043,22 @@ def t32_rpg_packs():
        "each pack credits the human who made the work, with its licence")
 
 
+def t33_high_is_the_full_shelf():
+    """Will (2026-12-18): High Derpish is Derpish, plus every community's pack, plus the shortcut procedures. A tiny agent
+    speaks Derpish and its own home. Packs for a field, a context or a person's own RPG are Dialect packs, outside High
+    until a community adopts one."""
+    shelf = lang.high_shelf(T)
+    ok(shelf["homes"] == sorted(lang.expansions(T)) and len(shelf["homes"]) == 7, "High carries all seven homes' own words")
+    ok(shelf["shortcuts"] and all(lang.tiers(T)[w] == "high" for w in shelf["shortcuts"]), "High carries the shortcut procedures")
+    ok(lang.speaks(T) == set(T.scopes), "a big agent speaks all of High Derpish")
+    mend = lang.speaks(T, "mend")
+    ok("more/mend" in mend and "more/lantern" not in mend and "calendar" in mend,
+       "a tiny Mend agent speaks Derpish and Mend's own words, not Lantern's")
+    ok("ironsworn" in lang.dialect_packs() and "ironsworn" not in shelf["dialects adopted"],
+       "a Dialect pack stays outside High until a home names one of its scopes")
+    ok(all(a in lang.dialect_packs() for a in shelf["dialects adopted"]), "only packs on the shelf can be adopted")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1050,7 +1066,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

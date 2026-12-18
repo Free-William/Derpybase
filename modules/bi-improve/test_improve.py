@@ -41,6 +41,24 @@ class Base(unittest.TestCase):
         return I.load(path)["ds"]
 
 
+class LocalTypes(unittest.TestCase):
+    def test_tableau_inventory_round_trip(self):
+        # Two different input types share the same local type. Keep that loss visible.
+        for source, expected in (("decimal", "double"), ("double", "double"), ("int64", "int64"),
+                                 ("string", "string"), ("boolean", "boolean"), ("date", "date"),
+                                 ("datetime", "datetime"), ("integer", "int64"), ("real", "double")):
+            with self.subTest(source=source):
+                local = I._TYPE[source]
+                ds = ET.Element("datasource")
+                ET.SubElement(ds, "column", name="[explicit]", datatype=local)
+                records = ET.SubElement(ET.SubElement(ds, "connection"), "metadata-records")
+                rec = ET.SubElement(records, "metadata-record", {"class": "column"})
+                ET.SubElement(rec, "local-name").text = "[implicit]"
+                ET.SubElement(rec, "local-type").text = local
+                got = {f["name"]: f["datatype"] for f in I.inventory(ds)["fields"]}
+                self.assertEqual(got, {"explicit": expected, "implicit": expected})
+
+
 class Step1Read(Base):
     def test_reads_every_field_with_its_tableau_name_and_column(self):
         inv = I.inventory(self.ds(self.tds))

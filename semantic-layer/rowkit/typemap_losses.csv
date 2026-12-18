@@ -10,3 +10,7 @@ round_trip,interchange.to.tmdl,tmdl.to.interchange,date,datetime,open,"Found by 
 round_trip,tmdl.to.interchange,interchange.to.tmdl,datetime,dateTime,accepted,"Same type, Power BI's spelling"
 disagree,interchange.to.tmdl+tmdl.to.powerquery.yourlayer,interchange.to.powerquery,datetime,type date,open,"Found by this crosswalk (2026-12-13): bi-your-layer embeds a dateTime column as type date (time of day dropped) where the round trip writes type datetime"
 disagree,tmdl.to.interchange+interchange.to.powerquery,tmdl.to.powerquery.yourlayer,dateTime,type datetime,open,"The same difference seen from the other side"
+round_trip,interchange.to.tableau.improve,tableau.to.interchange.improve,decimal,double,open,Tableau real carries both decimal and double. The reader cannot recover exact decimal semantics from the local type alone.
+round_trip,interchange.to.tableau.improve,tableau.to.interchange.improve,integer,int64,accepted,Tableau integer is an input alias for interchange int64.
+round_trip,interchange.to.tableau.improve,tableau.to.interchange.improve,real,double,accepted,Tableau real is an input alias for interchange double.
+round_trip,interchange.to.tableau,tableau.to.interchange.improve,decimal,double,open,The kernel also writes decimal and double as Tableau real. The reader cannot distinguish them by local type.

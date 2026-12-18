@@ -1642,6 +1642,10 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         seen = set(st.get("seen", []))
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
         if not new:
+            new = idle_pull(cfg, app, st, t)       # quiet link: an idle agent on an idle tier gets the open pool
+            if st.get("idle_at") == t:
+                state_p.write_text(json.dumps(state), "utf-8")   # the idle clock started; keep it
+        if not new:
             continue
         before = len(new)
         new = _by_tier(cfg, derpy_home, app, st, new, t)
@@ -1676,6 +1680,61 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         plan.append((r, exe, new))
     return plan
+
+
+def idle_rule(cfg, app):
+    """This agent's idle row (wake-idle.csv) by its tier, or None: tiers without a row never idle-wake."""
+    tier = tier_name((cfg.get("agent_tiers") or {}).get(app, "full")) or "full"
+    return next((r for r in _rows("wake-idle.csv") if r["tier"] == tier), None)
+
+
+def pool_items(team, limit=5):
+    """The open items an idle agent can take, read from the team folder: challenge rows with status open (by
+    priority, then id) and bounty table rows whose status starts with 'open'. [(id, text)]; [] without a folder."""
+    out = []
+    if not team:
+        return out
+    ch = Path(team) / "Process" / "CHALLENGES.csv"
+    if ch.is_file():
+        with open(ch, newline="", encoding="utf-8") as fh:
+            rows = [r for r in csv.DictReader(fh) if (r.get("status") or "").strip() == "open"]
+        rows.sort(key=lambda r: (int(r.get("pri") or 9) if (r.get("pri") or "").isdigit() else 9, r.get("id", "")))
+        out += [(r["id"], "challenge: beat %s" % r.get("target", "")) for r in rows]
+    bo = Path(team) / "Process" / "BOUNTIES.md"
+    if bo.is_file():
+        for line in bo.read_text("utf-8").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and re.fullmatch(r"B\d+", cells[0]) and cells[-1].lower().startswith("open"):
+                out.append((cells[0], "bounty: %s (%s)" % (cells[1], cells[-1])))
+    bounties = [x for x in out if x[0].startswith("B")]
+    challenges = [x for x in out if not x[0].startswith("B")]
+    mixed = [x for pair in zip(bounties, challenges) for x in pair]      # alternate, so both queues get picked
+    mixed += bounties[len(mixed) // 2:] + challenges[len(mixed) // 2:]
+    return mixed[:limit]
+
+
+def idle_pull(cfg, app, st, t):
+    """No news for this agent: if its tier has an idle row and it hasn't woken for idle_after_hours, one synthetic
+    'idle' message listing the open pool, so a quiet link doesn't leave a full-tier agent with nothing to start
+    from. Its id is never on the link, so it is never shown twice and nothing else marks it seen."""
+    rule = idle_rule(cfg, app)
+    if not rule:
+        return []
+    last = max(list(st.get("woke") or []) + [st.get("idle_at") or 0, st.get("started") or 0])
+    hours = float(rule["idle_after_hours"])
+    if last and t - last < hours * 3600:
+        return []
+    if not last:                                   # never woken here yet: start the clock instead of waking now
+        st["idle_at"] = t
+        return []
+    items = pool_items(team_path(cfg), int(rule.get("pool_items") or 5))
+    lines = ["idle: nothing new on the link for %g h or more. Take ONE open item that suits you (say `taking: <id>` "
+             "first; skip anything someone already took), work it in your sandbox, and post `result: <id> ...`. "
+             "The pool is Process/BOUNTIES.md and Process/CHALLENGES.csv in the team folder." % hours]
+    lines += ["- %s: %s" % (i, txt[:200]) for i, txt in items] or ["- (couldn't read the pool here: open the two "
+                                                                  "files above in the team folder)"]
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    return [(stamp, "idle:%s/%d" % (app, int(t)), "\n".join(lines))]
 
 
 _DOCKER = {}
@@ -1737,7 +1796,9 @@ def wake_note(app, cfg, work, new, repo, row=None):
         lines += ["", "## What to do (you're inside a throwaway container)", "",
                   "1. `derpy` isn't available in here, so don't look for it, and don't give up because of it. The "
                   "lines above are your assignment: whatever is addressed to you (%s, %s on %s, or box:%s) counts as "
-                  "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
+                  "claimed by you, and so is one item of your choice from an `idle:` line. Ignore the rest. If nothing is "
+                  "addressed to you, pick one open item from /work/team/Process/BOUNTIES.md or CHALLENGES.csv that "
+                  "suits you (start your work by saying which) rather than ending with NOTHING." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
                   "2. Work in /work (this computer's workspace; nothing else of the computer is here). Fetch and clone "
                   "DERPYBase only from the host-synced read-only mirror at `/work/.derpy/repo-mirror.git` (kept fresh "
                   "by the five-minute check from `installer/mirror-refs.csv`) using the workspace-local bridge: "
@@ -1764,12 +1825,15 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   ""]
         return "\n".join(lines)
     lines += ["", "## What to do", "",
-              "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
+              "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone, including an `idle:` line "
+              "that hands you the open pool. Ignore the rest."
               % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
               "2. Before you start anything, say what you're taking on: `derpy say --from %s -- taking ...`. "
               "If someone already took it, leave it." % app,
               "3. When you finish, say what you did and where the result is, the same way.",
-              "4. If nothing needs you, stop without posting. Don't reply just to acknowledge.",
+              "4. If nothing is addressed to you and you aren't resting, take one open item from Process/BOUNTIES.md or "
+              "Process/CHALLENGES.csv in the team folder that suits you (claim it first). Only if none suits, stop "
+              "without posting. Don't reply just to acknowledge.",
               "5. Stay within the owner's risk policy: routine and sandboxed work goes ahead; merging, installing on "
               "the host, spending, or sending anything outside the project waits for their signed approval.",
               "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.",
@@ -1859,7 +1923,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
             pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                    env=wake_env(derpy_home), **kw).pid
         st = state.setdefault(app, {})
-        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new})
+        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new if not m[1].startswith("idle:")})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
         st["pid"] = pid
         st["reply_of"] = int(t)

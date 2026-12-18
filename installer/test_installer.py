@@ -899,6 +899,75 @@ class Link(unittest.TestCase):
         self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
                          [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
 
+    def _idle_setup(self, tier=None):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        if tier:
+            a["agent_tiers"] = {"codex": tier}
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        proc = self.c.team_path(a) / "Process"
+        proc.mkdir(parents=True, exist_ok=True)
+        (proc / "CHALLENGES.csv").write_text(
+            "id,pri,target,status\nC02,2,PR 9 docs,open\nC01,1,PR 8 README,open\nC03,1,PR 7,in round\n", "utf-8")
+        (proc / "BOUNTIES.md").write_text(
+            "| id | task | status |\n|---|---|---|\n| B01 | map the gaps | done: PR 2 |\n"
+            "| B02 | blind read | open (suits: codex) |\n", "utf-8")
+        state = {"codex": {"seen": [], "woke": [1000.0]}}
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(state), "utf-8")
+        return a, rows
+
+    def test_a_quiet_link_hands_an_idle_full_tier_agent_the_open_pool(self):
+        a, rows = self._idle_setup()
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 3600, rows=rows), [])   # 1 h: not yet
+            plan = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)
+        self.assertEqual(len(plan), 1)
+        (_r, _exe, new), = plan
+        self.assertTrue(new[0][1].startswith("idle:codex/"))
+        body = new[0][2]
+        self.assertIn("B02: bounty: blind read", body)
+        self.assertIn("C01: challenge: beat PR 8 README", body)       # priority 1 before priority 2
+        self.assertLess(body.index("C01"), body.index("C02"))
+        self.assertNotIn("B01", body)                                  # done bounties and rows in round stay out
+        self.assertNotIn("C03", body)
+
+    def test_a_listening_agent_never_idle_wakes(self):
+        a, rows = self._idle_setup(tier="listen")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 10 * 3600, rows=rows), [])
+
+    def test_an_idle_wake_counts_toward_the_clock_and_is_never_marked_seen(self):
+        a, rows = self._idle_setup()
+        from unittest import mock
+        work = self.d / "wi"
+        work.mkdir()
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            woke = self.c.wake(a, self.d / "a", work, REPO, now=1000 + 3 * 3600, rows=rows, launch=False)
+            self.assertEqual(woke, ["codex"])
+            self.assertIn("idle: nothing new", (work / "WAKE-codex.md").read_text("utf-8"))
+            again = self.c.wake_plan(a, self.d / "a", now=1000 + 4 * 3600, rows=rows)   # 1 h after the idle wake
+        self.assertEqual(again, [])
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))["codex"]
+        self.assertFalse([m for m in st["seen"] if m.startswith("idle:")])
+
+    def test_a_never_woken_agent_starts_its_idle_clock_instead_of_waking(self):
+        a, rows = self._idle_setup()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps({"codex": {"seen": [], "woke": []}}), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=5000, rows=rows), [])
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=5000 + 3600, rows=rows), [])
+            self.assertEqual(len(self.c.wake_plan(a, self.d / "a", now=5000 + 2 * 3600, rows=rows)), 1)
+
+    def test_the_wake_note_points_an_unaddressed_agent_at_the_pool(self):
+        a = {"link_name": "beast"}
+        for row in (None, {"launch": "sandbox:--net"}):
+            note = self.c.wake_note("codex", a, self.d, [("t", "m", "hi")], REPO, row)
+            self.assertIn("BOUNTIES.md", note)
+            self.assertIn("CHALLENGES.csv", note)
+
     def test_a_done_row_times_the_run_not_the_planning(self):
         a = self.join("a", "beast")
         st = {"codex": {"open": True, "pid": 4242, "reply_of": 1000, "started": 1060, "log_at": 0}}

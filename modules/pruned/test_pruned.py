@@ -1,5 +1,10 @@
 """Tests for pruned.py: the seed rows pass, and a planted bad row trips each check."""
+import contextlib
 import copy
+import io
+import shutil
+import tempfile
+from unittest.mock import patch
 import os
 import sys
 import unittest
@@ -48,6 +53,20 @@ class Pruned(unittest.TestCase):
 
     def test_pf8_duplicate_id(self):
         self.assertIn("PF8", trip(lambda r, d: r.update(id=first("keep-closed")["id"])))
+
+    def test_blind_commands_without_answers(self):
+        with tempfile.TemporaryDirectory() as kit:
+            for table in ("realms", "reasons", "verdicts", "prompts", "hunt"):
+                shutil.copy(os.path.join(pruned.ROWS, table + ".csv"), kit)
+            with patch.object(pruned, "ROWS", kit):
+                for args, expected in [(["packet"], pruned.packet(DATA)),
+                                       (["hunt", "test"], pruned.hunt_sheet(DATA, "test"))]:
+                    with contextlib.redirect_stdout(io.StringIO()) as output:
+                        self.assertEqual(pruned.main(args), 0)
+                    self.assertEqual(output.getvalue(), expected)
+                with self.assertRaises(FileNotFoundError) as err:
+                    pruned.main(["check"])
+                self.assertEqual(os.path.basename(err.exception.filename), "prunings.csv")
 
     def test_packet_is_blind(self):
         text = pruned.packet(DATA)

@@ -1739,3 +1739,21 @@ at,by,item,attr,value
 2026-12-18T18:13:48Z,claude/pruned-forks,fork:g3-rowdiff,why,"Keeps the CLI and adds the git route; opt-in and local, so nothing changes for anyone who doesn't turn it on"
 2026-12-18T18:13:48Z,claude/pruned-forks,fork:g3-rowdiff,status,chosen
 2026-12-18T18:13:48Z,claude/pruned-forks,fork:g3-rowdiff/textconv,verdict,chosen
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,ask,How can a hunter run PR 510 without the answer table?
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,where,pr:510
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,stakes,reversible
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,status,open
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/stub,label,Substitute a header-only answer table
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/stub,depth,tried
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/stub,evidence,work:.sandbox/repos/blind510/packet.txt
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/stub,result,Works but depends on a dummy answer file
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/subset,label,Load only packet or worksheet inputs
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/subset,depth,built
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/subset,evidence,branch:box/codex-derpy/blind-packet
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/subset,result,Identical packet with answer file absent and full check still rejects omission
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,chose,subset
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,why,Blind reviewers can omit answers entirely and keep schema checks on inputs
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet,status,chosen
+2026-12-18T18:32:01Z,codex-derpy,fork:blind-packet/subset,verdict,chosen
+2026-12-18T18:32:02Z,codex-derpy,fork:blind-packet/stub,verdict,saved
+2026-12-18T18:32:02Z,codex-derpy,fork:blind-packet/stub,revisit_if,A reviewer must use an unmodified older checkout

@@ -59,9 +59,10 @@ def rd(name, rows=None):
     return got
 
 
-def load(rows=None):
-    data = {name: rd(name, rows) for name in COLUMNS}
-    for name, cols in COLUMNS.items():
+def load(rows=None, *, tables=COLUMNS):
+    data = {name: rd(name, rows) for name in tables}
+    for name in data:
+        cols = COLUMNS[name]
         with open(os.path.join(rows or ROWS, name + ".csv"), encoding="utf-8", newline="") as fh:
             head = next(csv.reader(fh))
         if head != cols:
@@ -184,7 +185,10 @@ def hunt_sheet(data, layer):
 
 def main(argv):
     cmd = argv[0] if argv else "check"
-    data = load()
+    # Blind commands must work even when the answer file is withheld.
+    tables = {"packet": ("realms", "reasons", "verdicts", "prompts", "hunt"),
+              "hunt": ("prompts",)}
+    data = load(tables=tables.get(cmd, COLUMNS))
     if cmd in ("check", "build"):
         bad = check(data)
         for c, i, m in bad:

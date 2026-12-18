@@ -74,3 +74,11 @@ in order of,python,"sorted({1}, key={2})",,
 first of,python,{1}[0],,
 last of,python,{1}[-1],,
 newest of,python,"sorted({1}, key={2})[-1]",,
+larger of,python,"max({1}, {2})",,
+larger of,sql,"MAX({1}, {2})",,
+both,python,(bool({1}) and bool({2})),,Python: a held side counts as no here (the interpreter keeps the hold)
+both,sql,({1} AND {2}),,
+any of,python,(bool({1}) or bool({2})),,Python: a held side counts as no here (the interpreter keeps the hold)
+any of,sql,({1} OR {2}),,
+out of,python,"__import__('fractions').Fraction({1}, {2})",,
+look up,python,{1}[{2}],,

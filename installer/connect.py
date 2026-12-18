@@ -898,6 +898,12 @@ def _team_out(cfg, rows, src, root, local):
     return moved
 
 
+def _process_number(data):
+    """Read only the generated header, never a quoted entry in the body."""
+    match = re.match(rb"# Process log\r?\n\r?\n[^\r\n]*?Latest: \*\*#([0-9]{1,18})\*\*", data)
+    return int(match[1]) if match else -1
+
+
 def _team_made(cfg, rows, root, local, work):
     """The parts the check builds from the bus and the folder."""
     made = []
@@ -914,7 +920,11 @@ def _team_made(cfg, rows, root, local, work):
         if len(data) > float(r["max_mb"] or 1) * 1024 * 1024:
             return
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists() or dest.read_bytes() != data:
+        current = dest.read_bytes() if dest.exists() else None
+        if current != data:
+            # The elected publisher may still be running an older installation.
+            if r["part"] == "process" and current and _process_number(current) > _process_number(data):
+                return
             dest.write_bytes(data)
             made.append(dest.relative_to(root if place == "shared" else local).as_posix())
 

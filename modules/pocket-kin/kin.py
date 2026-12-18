@@ -167,7 +167,14 @@ def persona(m):
             "Speak in Derpish's little voice: simple, blunt and sweet, one short line per thing, in the words below, and "
             "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines. "
             "If a word isn't yours to know, don't guess: say \"%s\""
-            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word")))
+            % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word"))
+            + "".join("\nYour habit: " + x for x in habits(m)))
+
+
+def habits(m):
+    """A home's obvious quirks (members.csv habits, '|'-separated): said in words, so they survive blinding, which
+    strips names and skins. Hearth carries other homes' words, so without them it sounds like whoever it carries."""
+    return [x for x in (m.get("habits") or "").split("|") if x]
 
 
 def pack(mid, tier=None):
@@ -370,7 +377,7 @@ def profiles():
                                                         for l in slice_lines(s)]
                         + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)
                            and p.get("scope", "") not in shared]
-                        + expansion_words(m["member"]))
+                        + expansion_words(m["member"]) + habits(m))
         prof[m["member"]] = collections.Counter(w for w in words(text) if w not in core)
     return prof, core
 

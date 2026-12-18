@@ -7,9 +7,20 @@ K05,CCLF1,hold,clm_adjsmt_type_cd = '0' AND num(clm_pmt_amt) < 0,HOLD-NEGATIVE-P
 K06,CCLF5,hold,clm_adjsmt_type_cd = '0' AND num(clm_line_cvrd_pd_amt) < 0,HOLD-NEGATIVE-PAID,an original claim can't pay a negative amount
 K07,CCLF6,hold,clm_adjsmt_type_cd = '0' AND num(clm_line_cvrd_pd_amt) < 0,HOLD-NEGATIVE-PAID,an original claim can't pay a negative amount
 K08,CCLF1,hold,"coalesce(bene_mbi_id,'') = ''",HOLD-NO-MEMBER,no member id on the claim
-K09,MCD_CLAIMS,file,(SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop = :drop) > 20 * (SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop < :drop AND _held IS NULL),HOLD-UNITS,this month's amounts average over 20 times the history: likely cents; the file waits for a person
+K09,MCD_CLAIMS,file,"((SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop = :drop) > 20 * (SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop < :drop AND _held IS NULL)) OR ((SELECT count(*) FROM raw_MCD_CLAIMS WHERE _drop < :drop AND _held IS NULL) = 0 AND (SELECT avg(num(allowed_amount)) FROM raw_MCD_CLAIMS WHERE _drop = :drop) > 50000)",HOLD-UNITS,this month's amounts average over 20 times the history (or >50k on drop 1): likely cents; the file waits for a person
 K10,MCD_ROSTER,hold,nd(dob) IS NULL,HOLD-BAD-DATE,birth date can't be read
-K11,CLIN_ROSTER,note,npi_ok(npi) = 0,NOTE-NPI-CHECK,NPI fails its check digit
+K11,CLIN_ROSTER,hold,npi_ok(npi) = 0,HOLD-NPI-CHECK,NPI fails its Luhn check digit (B29)
 K12,ADT,hold,nd(event_datetime) IS NULL AND event_datetime <> '',HOLD-BAD-DATE,event time can't be read
-K13,CCLF1,note,prvdr_oscar_num NOT IN (SELECT ccn FROM raw_FAC_ROSTER WHERE ccn <> ''),NOTE-OFF-ROSTER,facility is not on any facility roster we have received
+K13,CCLF1,note,"lpad(prvdr_oscar_num, 6) NOT IN (SELECT lpad(ccn, 6) FROM raw_FAC_ROSTER WHERE ccn <> '')",NOTE-OFF-ROSTER,facility is not on any facility roster we have received
 K14,CCLF1,note,"coalesce(clm_nch_prmry_pyr_cd,'') <> ''",NOTE-MSP,Medicare is secondary payer on this claim
+K15,CCLF6,hold,nd(clm_thru_dt) < nd(clm_from_dt),HOLD-DATES,DME through date is before from date (B25)
+K16,CCLF6,hold,nd(clm_from_dt) > :drop_end,HOLD-FUTURE,DME service starts after the file was made (B25)
+K17,MCD_CLAIMS,hold,nd(service_to) < nd(service_from),HOLD-DATES,Medicaid service_to is before service_from (B25)
+K18,MCD_CLAIMS,hold,nd(service_from) > :drop_end,HOLD-FUTURE,Medicaid service starts after the file was made (B25)
+K19,MCD_CLAIMS,hold,adjustment_type = '0' AND claim_status = 'P' AND num(paid_amount) < 0,HOLD-NEGATIVE-PAID,an original paid Medicaid claim can't pay a negative amount (B26)
+K20,CCLF1,note,nx(prncpl_dgns_cd) = 'G35' AND nd(clm_from_dt) >= '2025-10-01',NOTE-ICD10-RETIRED,unspecified G35 used on or after FY2026 split 2025-10-01 (B18)
+K21,CCLF4,note,nx(clm_dgns_cd) = 'G35' AND nd(clm_from_dt) >= '2025-10-01',NOTE-ICD10-RETIRED,unspecified G35 used on or after FY2026 split 2025-10-01 (B18)
+K22,CLIN_ROSTER,note,"npi <> '' AND npi IN (SELECT npi FROM raw_CLIN_ROSTER WHERE _drop = :drop AND _held IS NULL GROUP BY npi HAVING count(DISTINCT upper(trim(last_name)) || '|' || upper(trim(first_name))) > 1)",NOTE-SHARED-NPI,one NPI appears under two clinician names (B29)
+K23,CCLF9,hold,"prvs_num <> '' AND prvs_num IN (SELECT prvs_num FROM raw_CCLF9 WHERE _held IS NULL AND prvs_num <> '' GROUP BY prvs_num HAVING count(DISTINCT crnt_num) > 1)",HOLD-XREF-FORK,ambiguous MBI crosswalk fork: one previous MBI maps to multiple current MBIs (CB07/D06)
+K24,MDS,hold,"resident_mbi <> '' AND resident_medicaid_id <> '' AND ((SELECT nd(dob) FROM raw_MCD_ROSTER WHERE mbi = resident_mbi AND _held IS NULL LIMIT 1) <> (SELECT nd(dob) FROM raw_MCD_ROSTER WHERE medicaid_id = resident_medicaid_id AND _held IS NULL LIMIT 1) OR (SELECT upper(trim(last_name)) FROM raw_MCD_ROSTER WHERE mbi = resident_mbi AND _held IS NULL LIMIT 1) <> (SELECT upper(trim(last_name)) FROM raw_MCD_ROSTER WHERE medicaid_id = resident_medicaid_id AND _held IS NULL LIMIT 1))",HOLD-MDS-ID-CONFLICT,MDS resident_mbi and resident_medicaid_id resolve to different members (CB08/D07)
+K25,CAP_820,note,"coalesce(rate_cell, '') = '' AND num(capitation_amount) <> 0",NOTE-CAP-NO-CELL,non-zero capitation remittance row lacks rate_cell (CB01/D01)

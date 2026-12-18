@@ -1,0 +1,17 @@
+field,label,role,entity_kind,source_attr,transform,aggregation,additivity,role_play,sensitivity,source_family,type,unit,grain,period_anchor,meaning
+gw_mbi,Medicare ID (MBI),attribute,member,gw_mbi,none,,,,internal,MCD_ROSTER,code,,,,the member's current Medicare id
+gw_birth_date,Birth Date,dimension,member,gw_birth_date,day,,,,restricted,MCD_ROSTER,date,,,,birth date
+gw_sex,Sex,dimension,member,gw_sex,none,,,,internal,MCD_ROSTER,code,,,,sex code (1 male; 2 female)
+gw_death_date,Death Date,dimension,member,gw_death_date,day,,,,internal,MCD_ROSTER,date,,,,date of death as first reported
+gw_rate_cell,Medicaid Rate Cell,dimension,member,gw_rate_cell,none,,,,internal,MCD_ROSTER,code,,,,Medicaid rate cell
+gw_county,County FIPS,dimension,member,gw_county,none,,,,internal,MCD_ROSTER,code,,,,county FIPS
+gw_claim_source,Claim Source,dimension,claim,gw_claim_source,none,,,,internal,CLAIMS,code,,,,"which feed family the claim came from (A Part A, B Part B, D DME, M Medicaid)"
+gw_claim_member,Claim Member,attribute,claim,gw_claim_member,none,,,,internal,CLAIMS,text,,,,the canonical member entity the claim belongs to
+gw_claim_type,Claim Type,dimension,claim,gw_claim_type,none,,,,internal,CLAIMS,code,,,,claim type code as sent
+gw_service_from,Service From Date,dimension,claim,gw_service_from,day,,,,internal,CLAIMS,date,,,,first day of service
+gw_service_month,Service Month,dimension,claim,gw_service_from,month,,,month,internal,CLAIMS,code,,,,calendar month of service (YYYY-MM)
+gw_service_year,Service Year,dimension,claim,gw_service_from,year,,,year,internal,CLAIMS,code,,,,calendar year of service (YYYY)
+gw_facility_ccn,Facility CCN,dimension,claim,gw_facility_ccn,none,,,,internal,CLAIMS,code,,,,facility CMS certification number
+gw_principal_dx,Principal Diagnosis,dimension,claim,gw_principal_dx,none,,,,internal,CLAIMS,code,,,,principal diagnosis (ICD-10-CM without the dot)
+gw_paid_total,Total Paid,measure,claim,gw_paid,none,sum,additive,,internal,CLAIMS,decimal,USD,claim_chain,gw_service_from,sum of amount paid on current claim versions (excludes Part D and held files)
+gw_claim_count,Claim Count,measure,claim,gw_claim_version,none,count_distinct,additive,,internal,CLAIMS,integer,claims,claim_chain,gw_service_from,count of distinct current claim versions

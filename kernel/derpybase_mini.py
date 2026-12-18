@@ -223,6 +223,23 @@ def stage(conn, batch_id, rows):
 
 
 def _stage_rows(conn, batch_id, rows):
+    # Fast path for a brand-new batch with unique keys: one bulk executemany instead of 2 queries per row.
+    if rows and not conn.execute("SELECT 1 FROM intake WHERE batch_id = ? LIMIT 1", (batch_id,)).fetchone():
+        recs, seen = [], set()
+        unique = True
+        for r in rows:
+            rec = (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"],
+                   r.get("origin") or "origin not recorded", r.get("valid_from"), r.get("valid_to"))
+            k4 = rec[:4]
+            if k4 in seen:
+                unique = False
+                break
+            seen.add(k4)
+            recs.append(rec)
+        if unique:
+            conn.executemany("INSERT INTO intake (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to)"
+                             " VALUES (?,?,?,?,?,?,?,?,?)", recs)
+            return
     for r in rows:
         rec = (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"],
                r.get("origin") or "origin not recorded", r.get("valid_from"), r.get("valid_to"))
@@ -447,6 +464,8 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
             by_key.setdefault((r[2], r[3], r[7]), set()).add((r[4], r[8]))
         conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
         bad_interval = set()
+        term_cache = {}
+        allowed_cache = {}
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in data_rows:
             ev = (source, origin, vf, vt)
             problem = _interval_problem(vf, vt)
@@ -467,7 +486,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                     continue
                 admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
                 continue
-            term = _term(conn, attr)
+            if attr not in term_cache:
+                term_cache[attr] = _term(conn, attr)
+            term = term_cache[attr]
             if term is None or not term["meaning"] or not term["type"]:
                 refusals.append("%s: attribute '%s' has no complete dictionary entry (meaning and type) (C3)" % (srow, attr))
                 continue
@@ -494,7 +515,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None, 
                                   "blank with no declared meaning for '%s'" % attr, learned_at)
                     continue
             if value is not None and term["type"] == "code" and term["allowed"]:
-                if value not in [a.strip() for a in term["allowed"].split("|")]:
+                if attr not in allowed_cache:
+                    allowed_cache[attr] = {a.strip() for a in term["allowed"].split("|")}
+                if value not in allowed_cache[attr]:
                     held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
                                   "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
                     continue

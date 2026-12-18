@@ -1,0 +1,102 @@
+<!doctype html><meta charset="utf-8"><title>C05 · Tile experiments</title>
+<style>
+body{font:16px system-ui;color:#173449;margin:4%;background:#f3f7f8}
+#tiles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+article{background:white;border:2px solid #668595;padding:14px;border-radius:10px}
+h5{font-size:18px;margin:0 0 8px;cursor:grab}
+button{font:inherit;border:1px solid #427276;color:#143a40;background:#ebf7f7;padding:8px;margin:3px;border-radius:6px}
+button:focus-visible,article:focus{outline:4px solid #974200}
+.fm-locked{border-style:dashed} .tb{display:inline}
+dialog{color:inherit;border:2px solid #245;max-width:75%}
+#plan{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#plan div{padding:12px;border:1px solid}
+#plan .moving{background:#ffe4ae;border:2px dashed}
+</style>
+<h1>Monthly review</h1>
+<p>Finance and Care · 320 synthetic fields · drag a heading to reorder</p>
+<button id="filter" aria-pressed="false" hidden>Only unlocked tiles</button>
+<p role="status" id="notice">All four tiles visible</p>
+<section id="tiles"></section>
+<dialog id="preview" aria-labelledby="heading"><h2 id="heading">Proposed order</h2>
+<div id="plan"></div><p><button id="cancel">Cancel</button><button id="apply">Apply move</button></p></dialog>
+<script>
+window.DASH_MOVE_ROWS=/*ROWS*/;
+window.DASH={}; window.DOCK={MENUS:[]};
+window.FORMS={ROWS:DASH_MOVE_ROWS,get:()=> 'lock',on:()=>{}};
+window.FEEL={announce:text=>notice.textContent=text};
+const experiment=location.hash!=='#baseline';
+const fields=Array.from({length:320},(_,i)=>({
+  layer:i<160?'Finance':'Care',key:i%160,name:'Measure '+(i%160+1)
+}));
+const state={tab:'dash',dash:[159,12,172,319].map(id=>({
+  id,title:fields[id].layer+' · '+fields[id].name
+}))};
+const card=i=>tiles.querySelector('[data-ti="'+i+'"]');
+function renderDash(){
+  tiles.innerHTML=state.dash.map((t,i)=>`<article tabindex="-1" class="tile" data-ti="${i}">
+    <h5>${t.title}</h5><span class="tb"></span>
+    ${experiment?'<button class="hop">Other layer</button><button class="try">Preview next position</button>':''}
+    </article>`).join('');
+}
+</script>
+<script src="../../semantic-layer/ux/forms/hold.js"></script>
+<script src="../../semantic-layer/ux/dash/arrange.js"></script>
+<script>
+if(experiment){
+  filter.hidden=false;
+  const locked=i=>FORMS.hold.isLocked('tile:'+state.dash[i].title);
+  function refresh(){
+    let count=0;
+    state.dash.forEach((t,i)=>{
+      const el=card(i);
+      el.hidden=filter.ariaPressed==='true' && locked(i);
+      if(!el.hidden) count++;
+      el.querySelector('.try').disabled=locked(i)||i===state.dash.length-1||
+        locked(i+1)||filter.ariaPressed==='true';
+    });
+    notice.textContent=count+' of '+state.dash.length+' tiles visible';
+  }
+  const original=renderDash;
+  renderDash=function(){original();refresh()};
+  refresh();
+  filter.onclick=()=>{filter.ariaPressed=String(filter.ariaPressed!=='true');refresh()};
+  let pending;
+  tiles.addEventListener('click',e=>{
+    const i=Number(e.target.closest('article')?.dataset.ti);
+    if(e.target.matches('.hop')){
+      const f=fields[state.dash[i].id];
+      const j=state.dash.findIndex(t=>fields[t.id].key===f.key&&fields[t.id].layer!==f.layer);
+      if(j<0||card(j).hidden){notice.textContent='No visible counterpart';return}
+      card(j).querySelector('.hop').focus();
+      notice.textContent='Following '+state.dash[j].title;
+    }
+    if(e.target.matches('.try')){
+      pending=i;
+      const order=state.dash.slice();
+      order.splice(i+1,0,order.splice(i,1)[0]);
+      plan.replaceChildren(...order.map(t=>{
+        const box=document.createElement('div');
+        box.textContent=t.title;
+        if(t===state.dash[i])box.className='moving';
+        return box;
+      }));
+      preview.showModal();
+    }
+  });
+  window.addEventListener('click',e=>{
+    if(e.target.closest('.fm-lockbtn')){
+      queueMicrotask(()=>{
+        refresh();
+        if(e.target.closest('article').hidden)filter.focus();
+      });
+    }
+  },true);
+  cancel.onclick=()=>preview.close();
+  apply.onclick=()=>{
+    preview.close();
+    if(locked(pending)||locked(pending+1))return;
+    const j=DASHMOVE.moveTo(pending,pending+1);
+    if(j!==null){renderDash();card(j).focus();notice.textContent='Moved to position '+(j+1)}
+  };
+}
+</script>

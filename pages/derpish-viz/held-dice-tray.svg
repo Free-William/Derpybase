@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 626" width="960" height="626" role="img" aria-labelledby="t d">
+<title id="t">Held stays held: six dice rolls through the bit planes of &#x27;is a fair roll&#x27;</title>
+<desc id="d">A grid with six rolls as columns and the program&#x27;s steps as rows. Cells are yes, no or held. Roll C has a missing die and its answer stays held; roll E is missing a die too but its action die shows 9, so the answer is no anyway.</desc>
+<style>
+.row { opacity: 0; animation: in 10.3s infinite; }
+@keyframes in { 0% { opacity: 0 } 4.9%, 100% { opacity: 1 } }
+.yes { fill: #57cc99 } .no { fill: #fff; stroke: #e76f51; stroke-width: 2 } .held { fill: url(#hatch); stroke: #9aa0a6; stroke-width: 1.5 }
+.say { opacity: 0; animation: in 10.3s infinite; animation-delay: 6.3s }
+.s0 { animation-delay: 0.0s }
+.s1 { animation-delay: 0.7s }
+.s2 { animation-delay: 1.4s }
+.s3 { animation-delay: 2.1s }
+.s4 { animation-delay: 2.8s }
+.s5 { animation-delay: 3.5s }
+.s6 { animation-delay: 4.2s }
+.s7 { animation-delay: 4.9s }
+.s8 { animation-delay: 5.6s }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; opacity: 1 !important; transform: none !important; } .motion-only { display: none; } }
+</style>
+<rect width="960" height="626" rx="18" fill="#f7f8fb"/>
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#eef0f2"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b9bec5" stroke-width="3"/></pattern></defs>
+<text x="32" y="42" font-size="22" fill="#1d2433" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="start">Held stays held, all the way down</text>
+<text x="32" y="66" font-size="14" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="start">Six rolls checked at once. Each step has a yes plane and a known plane; a missing die is never read as yes or no.</text>
+<text x="269.0" y="98" font-size="13" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="middle">roll A</text>
+<rect x="218.0" y="108" width="30" height="30" rx="6" fill="#fff" stroke="#264653" stroke-width="2"/>
+<text x="233.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">4</text>
+<path d="M253.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="268.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">7</text>
+<path d="M288.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="303.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">9</text>
+<text x="269.0" y="164" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">a fair roll</text>
+<text x="387.0" y="98" font-size="13" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="middle">roll B</text>
+<rect x="336.0" y="108" width="30" height="30" rx="6" fill="#fff" stroke="#264653" stroke-width="2"/>
+<text x="351.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">4</text>
+<path d="M371.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="386.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">7</text>
+<path d="M406.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+<text x="421.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">12</text>
+<text x="387.0" y="164" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">a challenge die rolled</text>
+<text x="387.0" y="177" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">12 on a d10</text>
+<text x="505.0" y="98" font-size="13" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="middle">roll C</text>
+<rect x="454.0" y="108" width="30" height="30" rx="6" fill="#fff" stroke="#264653" stroke-width="2"/>
+<text x="469.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">4</text>
+<path d="M489.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="url(#hatch)" stroke="#6a4c93" stroke-width="2"/>
+<text x="504.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">?</text>
+<path d="M524.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="539.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">9</text>
+<text x="505.0" y="164" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">challenge one went</text>
+<text x="505.0" y="177" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">missing</text>
+<text x="623.0" y="98" font-size="13" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="middle">roll D</text>
+<rect x="572.0" y="108" width="30" height="30" rx="6" fill="#fff" stroke="#264653" stroke-width="2"/>
+<text x="587.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">6</text>
+<path d="M607.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="622.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">10</text>
+<path d="M642.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="657.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">1</text>
+<text x="623.0" y="164" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">edges count</text>
+<text x="741.0" y="98" font-size="13" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="middle">roll E</text>
+<rect x="690.0" y="108" width="30" height="30" rx="6" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+<text x="705.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">9</text>
+<path d="M725.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="url(#hatch)" stroke="#6a4c93" stroke-width="2"/>
+<text x="740.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">?</text>
+<path d="M760.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="775.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">5</text>
+<text x="741.0" y="164" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">missing too: but a 9</text>
+<text x="741.0" y="177" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">on a d6 settles it</text>
+<text x="741.0" y="190" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">anyway</text>
+<text x="859.0" y="98" font-size="13" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" text-anchor="middle">roll F</text>
+<rect x="808.0" y="108" width="30" height="30" rx="6" fill="#fff" stroke="#e76f51" stroke-width="2"/>
+<text x="823.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">0</text>
+<path d="M843.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="858.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">3</text>
+<path d="M878.0 112 l15 -4 l15 4 l0 22 l-15 8 l-15 -8 z" fill="#fff" stroke="#6a4c93" stroke-width="2"/>
+<text x="893.0" y="129" font-size="13" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">3</text>
+<text x="859.0" y="164" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">an action die can&#x27;t</text>
+<text x="859.0" y="177" font-size="10" fill="#6b7280" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">show 0</text>
+<g class="row s0">
+<text x="196" y="230" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">die up</text>
+<rect class="yes" x="237.0" y="214" width="64" height="24" rx="12"/>
+<text x="269.0" y="231" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="355.0" y="214" width="64" height="24" rx="12"/>
+<text x="387.0" y="231" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="473.0" y="214" width="64" height="24" rx="12"/>
+<text x="505.0" y="231" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="591.0" y="214" width="64" height="24" rx="12"/>
+<text x="623.0" y="231" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="709.0" y="214" width="64" height="24" rx="12"/>
+<text x="741.0" y="231" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="827.0" y="214" width="64" height="24" rx="12"/>
+<text x="859.0" y="231" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+</g>
+<g class="row s1">
+<text x="196" y="264" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">die down</text>
+<rect class="yes" x="237.0" y="248" width="64" height="24" rx="12"/>
+<text x="269.0" y="265" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="355.0" y="248" width="64" height="24" rx="12"/>
+<text x="387.0" y="265" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="473.0" y="248" width="64" height="24" rx="12"/>
+<text x="505.0" y="265" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="591.0" y="248" width="64" height="24" rx="12"/>
+<text x="623.0" y="265" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="709.0" y="248" width="64" height="24" rx="12"/>
+<text x="741.0" y="265" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+<rect class="yes" x="827.0" y="248" width="64" height="24" rx="12"/>
+<text x="859.0" y="265" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+</g>
+<g class="row s2">
+<text x="196" y="298" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">first up</text>
+<rect class="yes" x="237.0" y="282" width="64" height="24" rx="12"/>
+<text x="269.0" y="299" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="355.0" y="282" width="64" height="24" rx="12"/>
+<text x="387.0" y="299" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="held" x="473.0" y="282" width="64" height="24" rx="12"/>
+<text x="505.0" y="299" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="591.0" y="282" width="64" height="24" rx="12"/>
+<text x="623.0" y="299" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="held" x="709.0" y="282" width="64" height="24" rx="12"/>
+<text x="741.0" y="299" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="827.0" y="282" width="64" height="24" rx="12"/>
+<text x="859.0" y="299" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+</g>
+<g class="row s3">
+<text x="196" y="332" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">first down</text>
+<rect class="yes" x="237.0" y="316" width="64" height="24" rx="12"/>
+<text x="269.0" y="333" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="355.0" y="316" width="64" height="24" rx="12"/>
+<text x="387.0" y="333" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="held" x="473.0" y="316" width="64" height="24" rx="12"/>
+<text x="505.0" y="333" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="591.0" y="316" width="64" height="24" rx="12"/>
+<text x="623.0" y="333" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="held" x="709.0" y="316" width="64" height="24" rx="12"/>
+<text x="741.0" y="333" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="827.0" y="316" width="64" height="24" rx="12"/>
+<text x="859.0" y="333" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+</g>
+<g class="row s4">
+<text x="196" y="366" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">second up</text>
+<rect class="yes" x="237.0" y="350" width="64" height="24" rx="12"/>
+<text x="269.0" y="367" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="355.0" y="350" width="64" height="24" rx="12"/>
+<text x="387.0" y="367" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="473.0" y="350" width="64" height="24" rx="12"/>
+<text x="505.0" y="367" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="591.0" y="350" width="64" height="24" rx="12"/>
+<text x="623.0" y="367" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="709.0" y="350" width="64" height="24" rx="12"/>
+<text x="741.0" y="367" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="827.0" y="350" width="64" height="24" rx="12"/>
+<text x="859.0" y="367" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+</g>
+<g class="row s5">
+<text x="196" y="400" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">second down</text>
+<rect class="yes" x="237.0" y="384" width="64" height="24" rx="12"/>
+<text x="269.0" y="401" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="355.0" y="384" width="64" height="24" rx="12"/>
+<text x="387.0" y="401" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+<rect class="yes" x="473.0" y="384" width="64" height="24" rx="12"/>
+<text x="505.0" y="401" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="591.0" y="384" width="64" height="24" rx="12"/>
+<text x="623.0" y="401" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="709.0" y="384" width="64" height="24" rx="12"/>
+<text x="741.0" y="401" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="827.0" y="384" width="64" height="24" rx="12"/>
+<text x="859.0" y="401" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+</g>
+<g class="row s6">
+<text x="196" y="434" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">die ok</text>
+<rect class="yes" x="237.0" y="418" width="64" height="24" rx="12"/>
+<text x="269.0" y="435" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="355.0" y="418" width="64" height="24" rx="12"/>
+<text x="387.0" y="435" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="473.0" y="418" width="64" height="24" rx="12"/>
+<text x="505.0" y="435" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="yes" x="591.0" y="418" width="64" height="24" rx="12"/>
+<text x="623.0" y="435" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="709.0" y="418" width="64" height="24" rx="12"/>
+<text x="741.0" y="435" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+<rect class="no" x="827.0" y="418" width="64" height="24" rx="12"/>
+<text x="859.0" y="435" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+</g>
+<g class="row s7">
+<text x="196" y="468" font-size="14" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="500" text-anchor="end">dice ok</text>
+<rect class="yes" x="237.0" y="452" width="64" height="24" rx="12"/>
+<text x="269.0" y="469" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="355.0" y="452" width="64" height="24" rx="12"/>
+<text x="387.0" y="469" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+<rect class="held" x="473.0" y="452" width="64" height="24" rx="12"/>
+<text x="505.0" y="469" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="591.0" y="452" width="64" height="24" rx="12"/>
+<text x="623.0" y="469" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="held" x="709.0" y="452" width="64" height="24" rx="12"/>
+<text x="741.0" y="469" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="827.0" y="452" width="64" height="24" rx="12"/>
+<text x="859.0" y="469" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+</g>
+<g class="row s8">
+<text x="196" y="502" font-size="16" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="end">answer</text>
+<rect class="yes" x="237.0" y="486" width="64" height="24" rx="12"/>
+<text x="269.0" y="503" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="355.0" y="486" width="64" height="24" rx="12"/>
+<text x="387.0" y="503" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+<rect class="held" x="473.0" y="486" width="64" height="24" rx="12"/>
+<text x="505.0" y="503" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">held</text>
+<rect class="yes" x="591.0" y="486" width="64" height="24" rx="12"/>
+<text x="623.0" y="503" font-size="12" fill="#1d2433" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes</text>
+<rect class="no" x="709.0" y="486" width="64" height="24" rx="12"/>
+<text x="741.0" y="503" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+<rect class="no" x="827.0" y="486" width="64" height="24" rx="12"/>
+<text x="859.0" y="503" font-size="12" fill="#b23a1f" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">no</text>
+</g>
+<g class="say"><g transform="translate(46 558)"><path d="M-12.100000000000001 -15.399999999999999 l6 -14 l6 14 M2.2 -15.399999999999999 l6 -14 l6 14" fill="#7bc67b" stroke="#2f5d2f" stroke-width="2" stroke-linejoin="round"/><circle r="22" fill="#7bc67b" stroke="#2f5d2f" stroke-width="2.5"/><circle cx="-9" cy="-5" r="4.5" fill="#fff" stroke="#2f5d2f" stroke-width="1.5"/><circle cx="-8" cy="-4" r="2" fill="#2f5d2f"/><circle cx="9" cy="-5" r="4.5" fill="#fff" stroke="#2f5d2f" stroke-width="1.5"/><circle cx="10" cy="-4" r="2" fill="#2f5d2f"/><path d="M-8 8 q8 7 16 0" fill="none" stroke="#2f5d2f" stroke-width="2.5" stroke-linecap="round"/><circle cx="-15" cy="5" r="3" fill="#f6a5a5" opacity=".7"/><circle cx="15" cy="5" r="3" fill="#f6a5a5" opacity=".7"/></g><rect x="84" y="536" width="560" height="44" rx="22" fill="#fff" stroke="#7bc67b" stroke-width="2"/><text x="104" y="564" font-size="15" fill="#1d2433" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="600" text-anchor="start">Pip: 2 fair, 3 not, 1 held (roll C). Pip waits! ~</text><text x="104" y="602" font-size="12" fill="#566" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="start">Roll E is missing a die too, but a 9 on a six-sided die settles it: a known no.</text></g>
+</svg>

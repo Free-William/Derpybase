@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d">
+<title id="t">The two bit planes of &#x27;is a fair roll&#x27; flowing through AND and OR</title>
+<desc id="d">A dark circuit view: boxes for die ok, first ok, second ok, dice ok and answer, each with a yes bit string and a known bit string over rolls A to F, joined by animated wires. Roll C stays unknown to the answer; roll E becomes a known no.</desc>
+<style>
+.pulse { stroke-dasharray: 6 10; animation: flow 1.2s linear infinite } @keyframes flow { to { stroke-dashoffset: -32 } }
+.blk { opacity: 0; animation: on 9s infinite } @keyframes on { 0% { opacity: 0 } 8%, 100% { opacity: 1 } }
+.b1 { animation-delay: 0s } .b2 { animation-delay: 2s } .b3 { animation-delay: 4s } .b4 { animation-delay: 6s }
+.lane { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 22px; font-weight: 700; letter-spacing: 6px }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; opacity: 1 !important; transform: none !important; } .motion-only { display: none; } }
+</style>
+<rect width="960" height="430" rx="18" fill="#0b0f1a"/>
+<text x="36" y="44" font-size="13" fill="#8be9fd" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start" letter-spacing="3">THE TWO PLANES</text>
+<text x="36" y="70" font-size="14" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="start">One bit per roll (A to F). yes = the answer; known = whether there is one. AND and OR keep them honest.</text>
+<g class="blk b1">
+<rect x="36" y="100" width="250" height="112" rx="12" fill="#121a2b" stroke="#3b4a6b" stroke-width="1.5"/>
+<text x="50" y="124" font-size="14" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">first ok</text>
+<text x="94" y="146" class="lane" fill="#6b7aa1" font-size="13" style="font-size:22px;opacity:.55">ABCDEF</text>
+<text x="50" y="170" font-size="11" fill="#57cc99" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">yes</text>
+<text x="94" y="172" class="lane" fill="#57cc99">110101</text>
+<text x="50" y="198" font-size="11" fill="#8be9fd" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">known</text>
+<text x="94" y="200" class="lane" fill="#8be9fd">110101</text>
+</g>
+<g class="blk b1">
+<rect x="36" y="240" width="250" height="112" rx="12" fill="#121a2b" stroke="#3b4a6b" stroke-width="1.5"/>
+<text x="50" y="264" font-size="14" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">second ok</text>
+<text x="94" y="286" class="lane" fill="#6b7aa1" font-size="13" style="font-size:22px;opacity:.55">ABCDEF</text>
+<text x="50" y="310" font-size="11" fill="#57cc99" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">yes</text>
+<text x="94" y="312" class="lane" fill="#57cc99">101111</text>
+<text x="50" y="338" font-size="11" fill="#8be9fd" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">known</text>
+<text x="94" y="340" class="lane" fill="#8be9fd">111111</text>
+</g>
+<g class="blk b1">
+<rect x="356" y="100" width="250" height="112" rx="12" fill="#121a2b" stroke="#3b4a6b" stroke-width="1.5"/>
+<text x="370" y="124" font-size="14" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">die ok</text>
+<text x="414" y="146" class="lane" fill="#6b7aa1" font-size="13" style="font-size:22px;opacity:.55">ABCDEF</text>
+<text x="370" y="170" font-size="11" fill="#57cc99" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">yes</text>
+<text x="414" y="172" class="lane" fill="#57cc99">111100</text>
+<text x="370" y="198" font-size="11" fill="#8be9fd" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">known</text>
+<text x="414" y="200" class="lane" fill="#8be9fd">111111</text>
+</g>
+<g class="blk b2">
+<rect x="356" y="240" width="250" height="112" rx="12" fill="#121a2b" stroke="#3b4a6b" stroke-width="1.5"/>
+<text x="370" y="264" font-size="14" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">dice ok</text>
+<text x="414" y="286" class="lane" fill="#6b7aa1" font-size="13" style="font-size:22px;opacity:.55">ABCDEF</text>
+<text x="370" y="310" font-size="11" fill="#57cc99" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">yes</text>
+<text x="414" y="312" class="lane" fill="#57cc99">100101</text>
+<text x="370" y="338" font-size="11" fill="#8be9fd" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">known</text>
+<text x="414" y="340" class="lane" fill="#8be9fd">110101</text>
+</g>
+<g class="blk b3">
+<rect x="676" y="170" width="250" height="112" rx="12" fill="#121a2b" stroke="#3b4a6b" stroke-width="1.5"/>
+<text x="690" y="194" font-size="14" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">answer</text>
+<text x="734" y="216" class="lane" fill="#6b7aa1" font-size="13" style="font-size:22px;opacity:.55">ABCDEF</text>
+<text x="690" y="240" font-size="11" fill="#57cc99" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">yes</text>
+<text x="734" y="242" class="lane" fill="#57cc99">100100</text>
+<text x="690" y="268" font-size="11" fill="#8be9fd" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">known</text>
+<text x="734" y="270" class="lane" fill="#8be9fd">110111</text>
+</g>
+<path class="pulse" d="M286 156 L320 156 L320 280 L356 280" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+<path class="pulse" d="M286 310 L356 310" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+<path class="pulse" d="M606 156 L640 156 L640 210 L676 210" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+<path class="pulse" d="M606 296 L640 296 L640 250 L676 250" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+<text x="321" y="228" font-size="11" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">either</text>
+<text x="641" y="228" font-size="11" fill="#ffd166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">either</text>
+<g class="blk b4"><text x="36" y="392" font-size="13" fill="#c3c9e6" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="start">either, lowered:  known = (c.yes AND then.known) OR (NOT c.yes AND c.known AND else.known)</text><text x="36" y="414" font-size="13" fill="#8be9fd" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="start">Roll C&#x27;s known bit is 0 all the way to the answer. Roll E&#x27;s comes back: a 9 on a d6 is a known no.</text></g>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="t d">
+<title id="t">One Derpish step, shown one rung at a time</title>
+<desc id="d">A dark carousel: each card shows the same step of &#x27;is a fair roll&#x27; at one rung, from Pip&#x27;s voice to 6502 machine code; dots along the bottom track the rung.</desc>
+<style>
+.card { opacity: 0; animation: show 26.4s infinite; }
+.dot { fill: #2b3350; animation: dot 26.4s infinite; }
+@keyframes show { 0% { opacity: 0; transform: translateX(40px) } 1.14% { opacity: 1; transform: none } 7.20% { opacity: 1; transform: none } 8.33% { opacity: 0; transform: translateX(-40px) } 100% { opacity: 0 } }
+@keyframes dot { 0%, 7.95% { fill: #ffd166 } 8.33%, 100% { fill: #2b3350 } }
+.c0, .d0 { animation-delay: 0.0s; }
+.c1, .d1 { animation-delay: 2.2s; }
+.c2, .d2 { animation-delay: 4.4s; }
+.c3, .d3 { animation-delay: 6.6s; }
+.c4, .d4 { animation-delay: 8.8s; }
+.c5, .d5 { animation-delay: 11.0s; }
+.c6, .d6 { animation-delay: 13.2s; }
+.c7, .d7 { animation-delay: 15.4s; }
+.c8, .d8 { animation-delay: 17.6s; }
+.c9, .d9 { animation-delay: 19.8s; }
+.c10, .d10 { animation-delay: 22.0s; }
+.c11, .d11 { animation-delay: 24.2s; }
+@media (prefers-reduced-motion: reduce) { .card { display: none } .c0 { display: inline } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; opacity: 1 !important; transform: none !important; } .motion-only { display: none; } }
+</style>
+<rect width="960" height="360" rx="18" fill="#0d1020"/>
+<defs><linearGradient id="glow" x1="0" x2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs>
+<text x="36" y="46" font-size="13" fill="#9aa4c7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start" letter-spacing="3">DERPISH ▸ DOWN THE LADDER</text>
+<text x="850" y="46" font-size="13" fill="#9aa4c7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="end">is a fair roll · step 4</text>
+<rect x="36" y="70" width="888" height="190" rx="16" fill="#151a2e" stroke="url(#glow)" stroke-width="2"/>
+<g class="card c0">
+<rect x="60" y="92" width="104" height="26" rx="13" fill="#e07a5f"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">PIP SAYS IT</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">die up: yip if die is 1 or more. ~</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The little voice with Pip&#x27;s skin: the same row said simply</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">modules/derpish (skins.csv + voices.csv)</text>
+</g>
+<g class="card c1">
+<rect x="60" y="92" width="71" height="26" rx="13" fill="#3d7dd8"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">DERPISH</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">4. die up is whether die is at least 1.</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The program in plain English; it reads back into exactly one row</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">modules/derpish (words.csv)</text>
+</g>
+<g class="card c2">
+<rect x="60" y="92" width="71" height="26" rx="13" fill="#6a4c93"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">THE ROW</text>
+<text x="480" y="178" font-size="20" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">is a fair roll, workshop, 4, die up, at least, die|1</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">What is actually stored: one step as one row</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">modules/derpish/packs/ironsworn/steps.csv</text>
+</g>
+<g class="card c3">
+<rect x="60" y="92" width="63" height="26" rx="13" fill="#2a9d8f"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">PYTHON</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">return (_die() &gt;= 1)</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">compile.py fills one template row per word</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">modules/derpish/compile.py</text>
+</g>
+<g class="card c4">
+<rect x="60" y="92" width="38" height="26" rx="13" fill="#2a9d8f"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">SQL</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">(&quot;action die&quot; &gt;= 1)</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The same template idea for SQL</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">modules/derpish/compile.py</text>
+</g>
+<g class="card c5">
+<rect x="60" y="92" width="96" height="26" rx="13" fill="#b5838d"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">BIT PLANES</text>
+<text x="480" y="178" font-size="20" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">yes = (die &gt;= 1) &amp; known(die)  ·  known = known(die)</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">A missing die stays held: a known plane rides beside the yes plane</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 511 (lowering.csv)</text>
+</g>
+<g class="card c6">
+<rect x="60" y="92" width="22" height="26" rx="13" fill="#555b6e"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">C</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">m1 |= (u64)(s0_v[i] &gt;= 1) &lt;&lt; i;</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">64 rolls checked into one 64-bit word</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514 (backends.csv)</text>
+</g>
+<g class="card c7">
+<rect x="60" y="92" width="46" height="26" rx="13" fill="#555b6e"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">RUST</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">m1 |= ((s0_v[i] &gt;= 1) as u64) &lt;&lt; i;</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The same rows through Rust&#x27;s template</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514 (backends.csv)</text>
+</g>
+<g class="card c8">
+<rect x="60" y="92" width="104" height="26" rx="13" fill="#555b6e"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">WEBASSEMBLY</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">i32x4.gt_s</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Four rolls at once in the browser (more than 0 is the same as 1 or more)</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+</g>
+<g class="card c9">
+<rect x="60" y="92" width="79" height="26" rx="13" fill="#555b6e"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">ARM NEON</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">cmgt v3.4s, v6.4s, #0</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Four lanes compared against 0 in one instruction (Snapdragon)</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+</g>
+<g class="card c10">
+<rect x="60" y="92" width="79" height="26" rx="13" fill="#555b6e"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">ARM SVE2</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">cmpgt p1.d, p0/z, z5.d, #0</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Straight into a predicate register: the chip&#x27;s own yes plane (Snapdragon)</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+</g>
+<g class="card c11">
+<rect x="60" y="92" width="96" height="26" rx="13" fill="#555b6e"/>
+<text x="68" y="110" font-size="13" fill="#fff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="start">C64 (6502)</text>
+<text x="480" y="178" font-size="26" fill="#f1f3ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="700" text-anchor="middle">CMP #$01  then  ROL $10</text>
+<text x="480" y="214" font-size="15" fill="#c3c9e6" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">The carry flag says 1 or more and rolls into a bit: the teaching rung</text>
+<text x="480" y="240" font-size="12" fill="#7b84a8" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-weight="400" text-anchor="middle">draft PR 514</text>
+</g>
+<circle class="dot d0" cx="73.0" cy="292" r="7"/>
+<text x="73.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Pip</text>
+<circle class="dot d1" cx="147.0" cy="292" r="7"/>
+<text x="147.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Derpish</text>
+<circle class="dot d2" cx="221.0" cy="292" r="7"/>
+<text x="221.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Row</text>
+<circle class="dot d3" cx="295.0" cy="292" r="7"/>
+<text x="295.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Python</text>
+<circle class="dot d4" cx="369.0" cy="292" r="7"/>
+<text x="369.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">SQL</text>
+<circle class="dot d5" cx="443.0" cy="292" r="7"/>
+<text x="443.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Bits</text>
+<circle class="dot d6" cx="517.0" cy="292" r="7"/>
+<text x="517.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">C</text>
+<circle class="dot d7" cx="591.0" cy="292" r="7"/>
+<text x="591.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">Rust</text>
+<circle class="dot d8" cx="665.0" cy="292" r="7"/>
+<text x="665.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">WASM</text>
+<circle class="dot d9" cx="739.0" cy="292" r="7"/>
+<text x="739.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">NEON</text>
+<circle class="dot d10" cx="813.0" cy="292" r="7"/>
+<text x="813.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">SVE2</text>
+<circle class="dot d11" cx="887.0" cy="292" r="7"/>
+<text x="887.0" y="318" font-size="11" fill="#7b84a8" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="400" text-anchor="middle">6502</text>
+<g transform="translate(900 40)"><path d="M-8.8 -11.2 l6 -14 l6 14 M1.6 -11.2 l6 -14 l6 14" fill="#9be59b" stroke="#1d3b1d" stroke-width="2" stroke-linejoin="round"/><circle r="16" fill="#9be59b" stroke="#1d3b1d" stroke-width="2.5"/><circle cx="-9" cy="-5" r="4.5" fill="#fff" stroke="#1d3b1d" stroke-width="1.5"/><circle cx="-8" cy="-4" r="2" fill="#1d3b1d"/><circle cx="9" cy="-5" r="4.5" fill="#fff" stroke="#1d3b1d" stroke-width="1.5"/><circle cx="10" cy="-4" r="2" fill="#1d3b1d"/><path d="M-8 8 q8 7 16 0" fill="none" stroke="#1d3b1d" stroke-width="2.5" stroke-linecap="round"/><circle cx="-15" cy="5" r="3" fill="#f6a5a5" opacity=".7"/><circle cx="15" cy="5" r="3" fill="#f6a5a5" opacity=".7"/></g>
+</svg>

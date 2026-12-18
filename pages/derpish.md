@@ -10,6 +10,20 @@
 
 **One set of rows that a person can read and a machine can run.** Each step of a program is a row, every word in it has one exact meaning and one plain-English sentence, and the sentences read back into the same rows. The English isn't a comment that can drift from the code: it *is* the code. What a program means depends on where it runs, so meaning comes from higher up: the same "member months" program reads one plan's "first day not covered" end date and another's "last day covered" correctly, and says which rule did what. It sits between the Mind Palace and Studio because it's how small and big agents talk to each other, and how a person's ask in Studio becomes rows.
 
+## See a translation
+
+Two vizzes, each drawn twice in very different styles, from rows in [`derpish-viz/rows`](derpish-viz/rows) by [`derpish-viz/draw.py`](derpish-viz/draw.py). The program is *is a fair roll* from the tabletop pack: an action die shows 1 to 6 and each challenge die 1 to 10.
+
+**One step, every rung.** "*die up*: yip if *die* is 1 or more" as Pip says it, as Derpish, as the stored row, as Python and SQL (both on master), and as bit planes and chip instructions (from the draft forks below).
+
+<p align="center"><img src="derpish-viz/ladder-elevator.svg" width="760" alt="One Derpish step at every rung, from Pip's voice down to chip instructions, with a marker riding down the rungs."></p>
+<p align="center"><img src="derpish-viz/ladder-carousel.svg" width="760" alt="The same step shown one rung at a time on a dark carousel, with dots tracking the rung."></p>
+
+**Held stays held.** Six rolls checked at once. Roll C is missing a die, so its answer stays held all the way down; roll E is missing one too, but a 9 on a six-sided die settles it. Every roll with no missing die is checked against the Derpish interpreter before the picture is drawn.
+
+<p align="center"><img src="derpish-viz/held-dice-tray.svg" width="760" alt="A grid of six dice rolls by the program's steps, each cell yes, no or held, ending with Pip's summary."></p>
+<p align="center"><img src="derpish-viz/held-circuit.svg" width="760" alt="A dark circuit view of the yes and known bit planes flowing through the either steps to the answer."></p>
+
 ## Two tiers and Dialect packs
 
 - **Derpish** is the small, complete spine every agent speaks, even very small models. It can say anything a program can do, even when that takes more words.

@@ -1,0 +1,7 @@
+roll,action die,challenge one,challenge two,note
+A,4,7,9,a fair roll
+B,4,7,12,a challenge die rolled 12 on a d10
+C,4,,9,challenge one went missing
+D,6,10,1,edges count
+E,9,,5,missing too: but a 9 on a d6 settles it anyway
+F,0,3,3,an action die can't show 0

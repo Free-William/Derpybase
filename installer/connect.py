@@ -713,7 +713,7 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
         readme = team_readme(cfg)
         if not (root / "README.md").exists() or (root / "README.md").read_text("utf-8", "replace") != readme:
             (root / "README.md").write_text(readme, "utf-8")
-        res["out"] = _team_out(cfg, rows, src, root, local)
+        res["out"] = _team_out(cfg, rows, src, root, local, derpy_home=derpy_home)
         res["wakes"] = _team_wakes(cfg, rows, root, local, derpy_home)
         res["majordomo"] = _team_wakes(cfg, rows, root, local, derpy_home, part="majordomo",
                                        src_name="majordomo-banner.md")
@@ -725,7 +725,7 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
                 res["announced"] = announce_drops(cfg, rows, root, derpy_home, work)
         if linked:
             held = []
-            res["in"] = _team_in(rows, cfg, root, mirror, held)
+            res["in"] = _team_in(rows, cfg, root, mirror, held, derpy_home=derpy_home)
             res["held"] = [rel for rel, _sha in held]
             for rel, sha in held[:20] if derpy_home else []:
                 say(cfg, derpy_home, "held in team-quarantine: %s (sha256 %s) doesn't match its receipts; read it, "
@@ -768,7 +768,152 @@ def _migrate(root):
 
 
 def _ext(p):
-    return Path(p).suffix.lower().lstrip(".")
+    name = str(Path(p).name).rstrip(". ")
+    return Path(name).suffix.lower().lstrip(".")
+
+
+def crossing_rules():
+    """Declarative crossing & quarantine rules (team-crossing.csv)."""
+    return _rows("team-crossing.csv")
+
+
+def _text_like_exts():
+    exts = {"svg", "patch", "diff"}
+    for r in _rows("team-file-kinds.csv"):
+        if r["kind"] in ("text", "table", "code"):
+            exts.update(e for e in r["extensions"].split("|") if e)
+    return exts
+
+
+def crossing_issue(rel, data=None, is_out=False, streams=None, nlink=1):
+    """Return (rule_id, why) from team-crossing.csv when a path or payload must be blocked/quarantined, else None."""
+    rel_str = str(rel).replace("\\", "/").lstrip("/")
+    segs = [s for s in rel_str.split("/") if s]
+    raw_name = segs[-1] if segs else rel_str
+    clean_name = raw_name.rstrip(". ")
+    ext = Path(clean_name).suffix.lower().lstrip(".")
+    text_like = _text_like_exts()
+    for r in crossing_rules():
+        sc = r["scope"]
+        if (sc == "out" and not is_out) or (sc == "svg" and ext != "svg") or (sc == "text_like" and ext not in text_like):
+            continue
+        k, pat = r["kind"], r["pattern"]
+        if k == "quarantine_ext" and ext in {e.lower() for e in pat.split("|") if e}:
+            return (r["rule"], r["why"])
+        if k == "name_trail" and any(re.search(pat, seg) for seg in segs):
+            return (r["rule"], r["why"])
+        if k == "name_char" and any(re.search(pat, seg) for seg in segs):
+            return (r["rule"], r["why"])
+        if k == "reserved_stem" and any(re.search(pat, seg.rstrip(". "), re.I) for seg in segs):
+            return (r["rule"], r["why"])
+        if k == "reserved_part" and re.search(pat, rel_str, re.I):
+            return (r["rule"], r["why"])
+        if k == "ntfs_ads" and streams and any(re.search(pat, st, re.I) for st in streams):
+            return (r["rule"], r["why"])
+        if k == "hardlink" and nlink >= int(pat):
+            return (r["rule"], r["why"])
+        if data is not None:
+            if k == "binary_magic" and len(data) >= 2 and re.search(pat, data[:16].hex().lower()):
+                return (r["rule"], r["why"])
+            if k == "nul_byte" and bytes.fromhex(pat) in data:
+                return (r["rule"], r["why"])
+            if k == "svg_active":
+                txt = data.decode("utf-8", "ignore") + "\n" + data.replace(b"\x00", b"").decode("latin-1", "ignore")
+                if re.search(pat, txt, re.I | re.S):
+                    return (r["rule"], r["why"])
+    return None
+
+
+def _win_raw_path(p):
+    s = str(p)
+    if os.name != "nt" or s.startswith("\\\\?\\"):
+        return s
+    ab = os.path.abspath(s)
+    return "\\\\?\\UNC\\" + ab[2:] if ab.startswith("\\\\") else "\\\\?\\" + ab
+
+
+def _is_reparse_or_symlink(p):
+    """True when p is a symlink or NTFS mount-point junction (never follows links; cloud placeholder tags pass)."""
+    p = Path(p)
+    try:
+        if p.is_symlink():
+            return True
+        is_junc = getattr(os.path, "isjunction", None)
+        if is_junc and is_junc(p):
+            return True
+        st = os.lstat(_win_raw_path(p))
+    except OSError:
+        return True
+    return getattr(st, "st_reparse_tag", 0) in (0xA000000C, 0xA0000003)
+
+
+def _inside_resolved(p, container):
+    try:
+        Path(p).resolve().relative_to(Path(container).resolve())
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _ntfs_streams(p):
+    """All NTFS data stream names on Windows (e.g. ['::$DATA', ':hidden:$DATA']); [] elsewhere."""
+    if os.name != "nt":
+        return []
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _StreamData(ctypes.Structure):
+            _fields_ = [("StreamSize", ctypes.c_longlong), ("cStreamName", ctypes.c_wchar * 296)]
+
+        k32 = ctypes.windll.kernel32
+        k32.FindFirstStreamW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, ctypes.POINTER(_StreamData), wintypes.DWORD]
+        k32.FindFirstStreamW.restype = wintypes.HANDLE
+        k32.FindNextStreamW.argtypes = [wintypes.HANDLE, ctypes.POINTER(_StreamData)]
+        k32.FindNextStreamW.restype = wintypes.BOOL
+        k32.FindClose.argtypes = [wintypes.HANDLE]
+        d = _StreamData()
+        h = k32.FindFirstStreamW(_win_raw_path(p), 0, ctypes.byref(d), 0)
+        if h in (-1, 0xFFFFFFFFFFFFFFFF, None):
+            return []
+        out = []
+        try:
+            while True:
+                out.append(d.cStreamName)
+                if not k32.FindNextStreamW(h, ctypes.byref(d)):
+                    break
+        finally:
+            k32.FindClose(h)
+        return out
+    except Exception:
+        return []
+
+
+def _safe_quarantine_path(qroot, rel):
+    segs = []
+    for s in str(rel).replace("\\", "/").split("/"):
+        if not s or s in (".", ".."):
+            continue
+        clean = re.sub(r"[:\x00-\x1f\x7f]", "_", s).rstrip(". ") or "unnamed"
+        if re.match(r"^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)", clean, re.I):
+            clean = "_" + clean
+        segs.append(clean)
+    return Path(qroot).joinpath(*(segs or ["quarantined"]))
+
+
+def _record_quarantine(work, rel, rule, why, data=None):
+    q = _safe_quarantine_path(Path(work) / "team-quarantine", rel)
+    q.parent.mkdir(parents=True, exist_ok=True)
+    note = q.with_name(q.name + ".why.txt")
+    msg = "Held (%s): %s -- %s Read it with care, never run it.\n" % (rule, rel, why)
+    if data is not None:
+        if q.exists() and hashlib.sha256(q.read_bytes()).hexdigest() == hashlib.sha256(data).hexdigest() and note.exists():
+            return False
+        q.write_bytes(data)
+    elif note.exists() and note.read_text("utf-8", "replace") == msg:
+        return False
+    note.write_text(msg, "utf-8")
+    return True
 
 
 def file_kinds():
@@ -801,35 +946,157 @@ def _sha256(p):
 
 RECEIPT_COLS = ["when", "box", "path", "sha256", "bytes", "how"]
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+_RECEIPT_FILE_RE = re.compile(r"^receipts-([a-z0-9-]+?)(?:\s+\(\d+\))?\.csv$")
 
 
-def receipts(cfg, rows, root):
-    """Every well-formed receipt any box wrote (Drive conflict copies included): path -> {sha256: set of hows}.
-    A truncated row, a bad hash or bytes that aren't UTF-8 are skipped, never fatal."""
+def _chain_step(prev_head, row):
+    raw = "%s|%s|%s|%s|%s|%s|%s" % (
+        prev_head, row.get("when", ""), row.get("box", ""), row.get("path", ""),
+        row.get("sha256", ""), row.get("bytes", ""), row.get("how", ""),
+    )
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _parse_receipt_file(f, file_box):
+    raw_bytes = f.read_bytes()
+    csv_sha = hashlib.sha256(raw_bytes).hexdigest()
+    text = raw_bytes.decode("utf-8-sig", "replace")
+    valid, prefixes = [], ["0" * 64]
+    for row in csv.DictReader(io.StringIO(text)):
+        box = row.get("box") or ""
+        sha, path, how = row.get("sha256") or "", row.get("path") or "", row.get("how") or ""
+        if box == file_box and path and SHA_RE.match(sha) and how in ("sent", "first seen"):
+            valid.append(row)
+            prefixes.append(_chain_step(prefixes[-1], row))
+    return valid, prefixes, csv_sha
+
+
+def _bus_boxes_and_anchors(cfg):
+    if not cfg or not cfg.get("link_path") or not Path(cfg["link_path"]).is_dir():
+        return set(), {}
+    try:
+        S = sb()
+        ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    except Exception:
+        return set(), {}
+    boxes = {eid[4:] for eid, e in ents.items() if eid.startswith("box:") and e.get("kind") == "box"}
+    if cfg.get("link_name"):
+        boxes.add(cfg["link_name"])
+    anchors = {}
+    for b in boxes:
+        body = ents.get("mem:box-%s/receipt-chain" % b, {}).get("body") or ""
+        if body:
+            try:
+                parsed = json.loads(body)
+                if parsed.get("box") == b and SHA_RE.match(parsed.get("chain_head") or ""):
+                    anchors[b] = parsed
+            except ValueError:
+                pass
+    return boxes, anchors
+
+
+def _load_witness(derpy_home):
+    if not derpy_home:
+        return {}
+    p = Path(derpy_home) / "receipts-witness.json"
+    if not p.is_file():
+        return {}
+    try:
+        return json.loads(p.read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_witness(derpy_home, wit):
+    if not derpy_home:
+        return
+    p = Path(derpy_home) / "receipts-witness.json"
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps(wit, sort_keys=True), "utf-8")
+        os.replace(tmp, p)
+    except OSError:
+        pass
+
+
+def receipts(cfg, rows, root, derpy_home=None):
+    """Every verified receipt any box wrote (Drive conflict copies included): path -> {sha256: set of hows}.
+    Verifies box ownership against the Switchboard bus, per-box hash-chain sidecar (receipts-<box>.chain.json),
+    bus-signed chain anchor (mem:box-<box>/receipt-chain), and local witness (receipts-witness.json)."""
     r = next((r for r in rows if r["part"] == "receipts"), None)
     got = {}
     d = root / r["folder"] if r else None
+    known_boxes, anchors = _bus_boxes_and_anchors(cfg)
+    witness = _load_witness(derpy_home)
+    witness_dirty = False
+    seen_primary = set()
     for f in sorted(d.glob("receipts-*.csv")) if d and d.is_dir() else []:
+        m = _RECEIPT_FILE_RE.match(f.name)
+        if not m or _is_reparse_or_symlink(f):
+            continue
+        file_box = m.group(1)
+        is_conflict = "(" in f.name
         try:
-            with open(f, newline="", encoding="utf-8-sig", errors="replace") as fh:
-                for row in csv.DictReader(fh):
-                    sha, path, how = row.get("sha256") or "", row.get("path") or "", row.get("how") or ""
-                    if path and SHA_RE.match(sha) and how in ("sent", "first seen"):
-                        got.setdefault(path, {}).setdefault(sha, set()).add(how)
+            valid, prefixes, csv_sha = _parse_receipt_file(f, file_box)
         except (OSError, csv.Error):
             continue
+        if not is_conflict:
+            seen_primary.add(file_box)
+            actual_count, actual_head = len(valid), prefixes[-1]
+            chain_f = f.with_suffix(".chain.json")
+            tampered = False
+            if chain_f.exists():
+                try:
+                    cj = json.loads(chain_f.read_text("utf-8"))
+                    if (cj.get("box") != file_box or int(cj.get("count", -1)) != actual_count
+                            or cj.get("chain_head") != actual_head or cj.get("csv_sha256") != csv_sha):
+                        tampered = True
+                except (OSError, ValueError, TypeError):
+                    tampered = True
+            anc = anchors.get(file_box)
+            if anc:
+                ac = int(anc.get("count", 0))
+                if not chain_f.exists() or actual_count < ac or prefixes[ac] != anc.get("chain_head"):
+                    tampered = True
+            wit = witness.get(file_box)
+            if wit:
+                wc = int(wit.get("count", 0))
+                if actual_count < wc or prefixes[wc] != wit.get("chain_head"):
+                    tampered = True
+            if tampered:
+                for row in valid:
+                    got.setdefault(row["path"], {})["__tampered__"] = {"tampered"}
+                for w_path in (wit or {}).get("paths", {}):
+                    got.setdefault(w_path, {})["__tampered__"] = {"tampered"}
+                continue
+            if derpy_home and chain_f.exists() and actual_count > int((wit or {}).get("count", 0)):
+                pmap = {}
+                for row in valid:
+                    pmap[row["path"]] = row["sha256"]
+                witness[file_box] = {"count": actual_count, "chain_head": actual_head, "csv_sha256": csv_sha, "paths": pmap}
+                witness_dirty = True
+        for row in valid:
+            got.setdefault(row["path"], {}).setdefault(row["sha256"], set()).add(row["how"])
+    for w_box, wit in witness.items():
+        if int(wit.get("count", 0)) > 0 and w_box not in seen_primary:
+            for w_path in wit.get("paths", {}):
+                got.setdefault(w_path, {})["__tampered__"] = {"tampered"}
+    if witness_dirty:
+        _save_witness(derpy_home, witness)
     return got
 
 
-def write_receipt(cfg, rows, root, rel, sha, size, how):
-    """One row in this box's own receipts file (Process/receipts/receipts-<box>.csv), so boxes never fight.
-    Written whole to a temp file and swapped in, so a cut-off write never eats earlier rows."""
+def write_receipt(cfg, rows, root, rel, sha, size, how, derpy_home=None):
+    """One row in this box's own receipts file (Process/receipts/receipts-<box>.csv), plus its chained manifest
+    sidecar (receipts-<box>.chain.json), bus-signed anchor, and local witness."""
     r = next((r for r in rows if r["part"] == "receipts"), None)
     if not r or _keeps_here(r, cfg) != "shared":
         return None
-    f = root / r["folder"] / r["file_name"].replace("{box}", cfg.get("link_name") or "this-computer")
+    box_name = cfg.get("link_name") or "this-computer"
+    f = root / r["folder"] / r["file_name"].replace("{box}", box_name)
     f.parent.mkdir(parents=True, exist_ok=True)
-    row = {"when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "box": cfg.get("link_name") or "this-computer",
+    row = {"when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "box": box_name,
            "path": rel, "sha256": sha, "bytes": size, "how": how}
     old = f.read_text("utf-8", "replace") if f.exists() else ""
     if old and not old.endswith("\n"):
@@ -842,15 +1109,37 @@ def write_receipt(cfg, rows, root, rel, sha, size, how):
     tmp = f.with_name(f.name + ".tmp")
     tmp.write_text(old + buf.getvalue(), "utf-8")
     os.replace(tmp, f)
+    try:
+        valid, prefixes, csv_sha = _parse_receipt_file(f, box_name)
+        meta = {"box": box_name, "count": len(valid), "chain_head": prefixes[-1], "csv_sha256": csv_sha}
+        chain_f = f.with_suffix(".chain.json")
+        ctmp = chain_f.with_name(chain_f.name + ".tmp")
+        ctmp.write_text(json.dumps(meta, sort_keys=True) + "\n", "utf-8")
+        os.replace(ctmp, chain_f)
+        if derpy_home:
+            witness = _load_witness(derpy_home)
+            witness[box_name] = dict(meta, paths={rv["path"]: rv["sha256"] for rv in valid})
+            _save_witness(derpy_home, witness)
+            state_p = Path(derpy_home) / "link-state.json"
+            if cfg.get("link_path") and cfg.get("link_writer") and state_p.is_file():
+                S = sb()
+                S.remember(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "receipt-chain",
+                           json.dumps(meta, sort_keys=True), mem_type="reference",
+                           description="chained sha256 manifest digest of this computer's code-crossing receipts",
+                           state_path=str(state_p))
+    except Exception:
+        pass
     return row
 
 
 def code_verdict(known, sha):
     """What the receipts say about a patch or code file with this hash:
     'ok' (it matches the hash its sender sent, or the one hash every box first saw), 'new' (no receipt yet),
-    'held' (it differs, or the receipts disagree with each other). A sender's receipt outranks first sight."""
+    'held' (it differs, the receipts disagree, or the receipt chain was tampered with). A sender's receipt outranks first sight."""
     if not known:
         return "new"
+    if "__tampered__" in known:
+        return "held"
     sent = {h for h, hows in known.items() if "sent" in hows}
     trusted = sent or set(known)
     if len(trusted) != 1:
@@ -870,16 +1159,76 @@ def _part_for(rel, rows):
     return None
 
 
-def _team_out(cfg, rows, src, root, local):
+def _team_out(cfg, rows, src, root, local, derpy_home=None):
     moved = []
-    if not src.is_dir():
+    if not src.exists():
         return moved
-    for f in sorted(p for p in src.rglob("*") if p.is_file()):
+    work = src.parent
+    if _is_reparse_or_symlink(src):
+        _record_quarantine(work, "team-out", "SYMLINK", "team-out itself is a symlink or junction; refused.")
+        return moved
+    found_files = []
+    for cur_root, dirs, files in os.walk(_win_raw_path(src), topdown=True, followlinks=False):
+        cur_p = Path(cur_root.removeprefix("\\\\?\\") if cur_root.startswith("\\\\?\\") and not cur_root.startswith("\\\\?\\UNC\\") else cur_root)
+        keep_dirs = []
+        for dname in sorted(dirs):
+            dp = cur_p / dname
+            rel_d = dp.relative_to(src).as_posix()
+            if _is_reparse_or_symlink(dp) or not _inside_resolved(dp, src):
+                _record_quarantine(work, "team-out/" + rel_d, "SYMLINK",
+                                   "Directory symlink or NTFS junction inside team-out/ refused without traversing.")
+                continue
+            keep_dirs.append(dname)
+        dirs[:] = keep_dirs
+        for fname in sorted(files):
+            found_files.append((cur_p, fname))
+    for cur_p, fname in found_files:
+        f = cur_p / fname
         rel = f.relative_to(src)
+        rel_posix = rel.as_posix()
+        raw_f = _win_raw_path(f)
+        if _is_reparse_or_symlink(f) or not _inside_resolved(f, src):
+            _record_quarantine(work, "team-out/" + rel_posix, "SYMLINK",
+                               "File symlink or junction inside team-out/ refused without dereferencing target.")
+            continue
+        try:
+            st = os.lstat(raw_f)
+        except OSError:
+            continue
+        path_issue = crossing_issue(rel_posix, data=None, is_out=True, streams=_ntfs_streams(f), nlink=getattr(st, "st_nlink", 1))
+        if path_issue and path_issue[0] in ("R06", "R11"):
+            if path_issue[0] == "R06":
+                try:
+                    with open(raw_f, "rb") as fh:
+                        fdata = fh.read()
+                    _record_quarantine(work, "team-out/" + rel_posix, path_issue[0], path_issue[1], data=fdata)
+                    os.unlink(raw_f)
+                except OSError:
+                    _record_quarantine(work, "team-out/" + rel_posix, path_issue[0], path_issue[1])
+            else:
+                # Hardlink: never copy secret bytes and never touch target contents; quarantine note only
+                _record_quarantine(work, "team-out/" + rel_posix, path_issue[0], path_issue[1])
+            continue
         r = _part_for(rel, rows)
         place = _keeps_here(r, cfg) if r else None
-        if not place or _ext(f) not in allowed_exts(r):
+        if not place or _ext(fname) not in allowed_exts(r):
             continue                                      # only what the rows name (kinds of file too), where it lives
+        if path_issue:
+            _record_quarantine(work, rel_posix, path_issue[0], path_issue[1])
+            continue
+        try:
+            with open(raw_f, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            continue
+        content_issue = crossing_issue(rel_posix, data=data, is_out=True)
+        if content_issue:
+            _record_quarantine(work, rel_posix, content_issue[0], content_issue[1], data=data)
+            try:
+                os.unlink(raw_f)
+            except OSError:
+                pass
+            continue
         base = root if place == "shared" else local
         dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
         if dest.exists() and r["part"] != "status":
@@ -888,12 +1237,14 @@ def _team_out(cfg, rows, src, root, local):
                 dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
                 n += 1
         dest.parent.mkdir(parents=True, exist_ok=True)
-        data = f.read_bytes()
-        if place == "shared" and file_kind(f).get("check") == "hash":   # the receipt goes first, then the file
+        if place == "shared" and file_kind(fname).get("check") == "hash":   # the receipt goes first, then the file
             write_receipt(cfg, rows, root, dest.relative_to(base).as_posix(), hashlib.sha256(data).hexdigest(),
-                          len(data), "sent")
+                          len(data), "sent", derpy_home=derpy_home)
         dest.write_bytes(data)
-        f.unlink()
+        try:
+            os.unlink(raw_f)
+        except OSError:
+            pass
         moved.append(dest.relative_to(base).as_posix())
     return moved
 
@@ -960,8 +1311,14 @@ def announce_drops(cfg, rows, root, derpy_home, work):
         if "people" not in r["written_by"] or not r["folder"] or _keeps_here(r, cfg) != "shared":
             continue
         d = root / r["folder"]
+        if not d.exists() or _is_reparse_or_symlink(d):
+            continue
         for p in sorted(d.glob("*")) if d.is_dir() else []:
+            if _is_reparse_or_symlink(p):
+                continue
             rel = p.relative_to(root).as_posix()
+            if crossing_issue(rel, data=None, is_out=False):
+                continue
             if p.is_file() and rel not in seen:
                 if first:
                     seen.add(rel)
@@ -972,7 +1329,7 @@ def announce_drops(cfg, rows, root, derpy_home, work):
         head = _first_line(p) if p.suffix.lower() in (".md", ".txt") else p.suffix.lstrip(".") + " file"
         if file_kind(p).get("check") == "hash":
             sha = _sha256(p)
-            if code_verdict(receipts(cfg, rows, root).get(rel), sha) == "held":
+            if code_verdict(receipts(cfg, rows, root, derpy_home=derpy_home).get(rel), sha) == "held":
                 head += ", HELD: sha256 %s doesn't match its receipts (it stays in team-quarantine)" % sha[:16]
             else:
                 head += ", sha256 %s (read and review it, never run it; use it through a branch)" % sha[:16]
@@ -981,20 +1338,18 @@ def announce_drops(cfg, rows, root, derpy_home, work):
     return [rel for _r, _p, rel in new[:20]]
 
 
-def _code_in(cfg, rows, root, mirror, p, seen, kind):
+def _code_in(cfg, rows, root, mirror, rel, raw_p, st_mtime, data, seen, kind, derpy_home=None):
     """A patch or code file from a part people or agents write. Read once, so the hash checked is the bytes
     copied. 'ok' mirrors it into team/; 'new' (no receipt) is pinned by this box once it has sat still for the
     kind's settle_seconds (a file still syncing waits); 'held' goes to WORK/team-quarantine/ with a why note, and
     a team/ copy that doesn't match is taken out. Returns (verdict, rel, sha), verdict 'held-new' the first
     time a given copy is held."""
-    rel = p.relative_to(root).as_posix()
-    data = p.read_bytes()
     sha = hashlib.sha256(data).hexdigest()
     verdict = code_verdict(seen.get(rel), sha)
     if verdict == "new":
-        if time.time() - p.stat().st_mtime < float(kind.get("settle_seconds") or 0):
+        if time.time() - st_mtime < float(kind.get("settle_seconds") or 0):
             return ("wait", rel, sha)
-        if not write_receipt(cfg, rows, root, rel, sha, len(data), "first seen"):
+        if not write_receipt(cfg, rows, root, rel, sha, len(data), "first seen", derpy_home=derpy_home):
             return ("wait", rel, sha)
         seen.setdefault(rel, {}).setdefault(sha, set()).add("first seen")
         verdict = "ok"
@@ -1005,52 +1360,128 @@ def _code_in(cfg, rows, root, mirror, p, seen, kind):
             m.write_bytes(data)
             return ("copied", rel, sha)
         return ("ok", rel, sha)
-    trusted = sorted({h for h, hows in seen[rel].items() if "sent" in hows} or set(seen[rel]))
-    if m.exists() and (len(trusted) != 1 or hashlib.sha256(m.read_bytes()).hexdigest() != trusted[0]):
+    tampered = "__tampered__" in seen.get(rel, {})
+    trusted = sorted({h for h, hows in seen[rel].items() if h != "__tampered__" and "sent" in hows}
+                     or (set(seen[rel]) - {"__tampered__"}))
+    if m.exists() and (tampered or len(trusted) != 1 or hashlib.sha256(m.read_bytes()).hexdigest() != trusted[0]):
         m.unlink()                                        # never leave an unverified copy where agents read
-    q = mirror.parent / "team-quarantine" / rel
+    q = _safe_quarantine_path(mirror.parent / "team-quarantine", rel)
     if q.exists() and hashlib.sha256(q.read_bytes()).hexdigest() == sha:
         return ("held", rel, sha)                         # already held, nothing new to say
     q.parent.mkdir(parents=True, exist_ok=True)
     q.write_bytes(data)
+    reason = ("its receipt manifest chain was tampered with out-of-band"
+              if tampered else "its receipts in Process/receipts/ say %s" % (", ".join(trusted) or "none"))
     q.with_name(q.name + ".why.txt").write_text(
-        "Held: %s has sha256 %s, but its receipts in Process/receipts/ say %s. Either someone changed it after it "
+        "Held: %s has sha256 %s, but %s. Either someone changed it after it "
         "crossed, or two boxes recorded different copies. Read it, never run it; post a new file if the change is "
-        "wanted.\n" % (rel, sha, ", ".join(trusted)), "utf-8")
+        "wanted.\n" % (rel, sha, reason), "utf-8")
     return ("held-new", rel, sha)
 
 
-def _team_in(rows, cfg, root, mirror, held=None):
+def _team_in(rows, cfg, root, mirror, held=None, derpy_home=None):
     got = 0
-    seen = receipts(cfg, rows, root)
+    work = mirror.parent
+    if _is_reparse_or_symlink(root):
+        _record_quarantine(work, "team", "SYMLINK", "Shared team root is a symlink or junction; refused.")
+        return got
+    seen = receipts(cfg, rows, root, derpy_home=derpy_home)
     for r in rows:
         if _keeps_here(r, cfg) != "shared" and not r["keep"].startswith("box:"):
             continue
         base = root / r["folder"] if r["folder"] else root
+        if not base.exists():
+            continue
+        if _is_reparse_or_symlink(base) or not _inside_resolved(base, root):
+            rel_b = r["folder"] or r["part"]
+            _record_quarantine(work, rel_b, "SYMLINK", "Shared team subfolder is a symlink or junction; refused.")
+            continue
         if not base.is_dir():
             continue
-        pattern = "*" if r["folder"] else r["file_name"].replace("{who}", "*")
-        files = sorted((p for p in base.glob(pattern) if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+        raw_base = _win_raw_path(base)
+        entries = []
+        try:
+            with os.scandir(raw_base) as it:
+                for ent in it:
+                    name = ent.name
+                    if not r["folder"]:
+                        pat = r["file_name"].replace("{who}", "*")
+                        import fnmatch
+                        if not fnmatch.fnmatch(name, pat):
+                            continue
+                    rel = "%s/%s" % (r["folder"], name) if r["folder"] else name
+                    raw_ent = os.path.join(raw_base, name)
+                    if _is_reparse_or_symlink(raw_ent):
+                        _record_quarantine(work, rel, "SYMLINK",
+                                           "Shared-drive entry is a symlink or junction; refused without dereferencing.")
+                        continue
+                    try:
+                        st = os.lstat(raw_ent)
+                    except OSError:
+                        continue
+                    if not (st.st_mode & 0o100000):        # regular files only (S_IFREG)
+                        continue
+                    entries.append((name, rel, raw_ent, st.st_mtime, st.st_size))
+        except OSError:
+            continue
+        entries.sort(key=lambda item: item[3], reverse=True)
         budget = float(r["max_mb"] or 1) * 1024 * 1024
-        for p in files:
-            budget -= p.stat().st_size
+        allowed = allowed_exts(r) if r.get("agent_files") else None
+        for name, rel, raw_ent, st_mtime, st_size in entries:
+            budget -= st_size
             if budget < 0:
                 break
-            kind = file_kind(p)
-            if r.get("agent_files") and kind.get("check") == "hash":   # only what people and agents drop
-                verdict, rel, sha = _code_in(cfg, rows, root, mirror, p, seen, kind)
-                got += verdict == "copied"
-                if verdict == "held-new" and held is not None:
+            streams = _ntfs_streams(raw_ent) if allowed is not None else []
+            path_issue = crossing_issue(rel, data=None, is_out=False, streams=streams)
+            if path_issue or (allowed is not None and _ext(name) not in allowed):
+                rule_id, why = path_issue or ("EXT", "Extension .%s is not allowed in %s." % (_ext(name) or "none", r["part"]))
+                try:
+                    with open(raw_ent, "rb") as fh:
+                        bdata = fh.read(min(st_size, 2 * 1024 * 1024))
+                except OSError:
+                    bdata = None
+                if _record_quarantine(work, rel, rule_id, why, data=bdata) and held is not None:
+                    sha = hashlib.sha256(bdata or b"").hexdigest()
                     held.append((rel, sha))
                 continue
-            m = mirror / p.relative_to(root)
-            if not m.exists() or m.stat().st_mtime < p.stat().st_mtime:
+            try:
+                with open(raw_ent, "rb") as fh:
+                    data = fh.read()
+            except OSError:
+                continue
+            if allowed is not None:
+                c_issue = crossing_issue(rel, data=data, is_out=False)
+                if c_issue:
+                    m_stale = mirror / rel
+                    if m_stale.exists():
+                        m_stale.unlink()
+                    if _record_quarantine(work, rel, c_issue[0], c_issue[1], data=data) and held is not None:
+                        held.append((rel, hashlib.sha256(data).hexdigest()))
+                    continue
+            if not _inside_resolved(Path(base) / name, root):
+                _record_quarantine(work, rel, "SYMLINK", "Path resolved outside shared team root; refused.")
+                continue
+            kind = file_kind(name)
+            if allowed is not None and kind.get("check") == "hash":   # only what people and agents drop
+                verdict, rel_out, sha = _code_in(cfg, rows, root, mirror, rel, raw_ent, st_mtime, data, seen, kind,
+                                                 derpy_home=derpy_home)
+                got += verdict == "copied"
+                if verdict == "held-new" and held is not None:
+                    held.append((rel_out, sha))
+                continue
+            m = mirror / rel
+            if not m.exists() or m.stat().st_mtime < st_mtime:
                 m.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(p, m)
+                m.write_bytes(data)
+                try:
+                    os.utime(m, (st_mtime, st_mtime))
+                except OSError:
+                    pass
                 got += 1
     for extra in ("README.md",):
-        if (root / extra).exists():
-            shutil.copy2(root / extra, mirror / extra)
+        ep = root / extra
+        if ep.exists() and not _is_reparse_or_symlink(ep):
+            shutil.copy2(ep, mirror / extra)
     return got
 
 

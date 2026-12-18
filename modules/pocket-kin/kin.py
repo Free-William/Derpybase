@@ -375,15 +375,20 @@ def profiles():
     return prof, core
 
 
-def attribute(text, prof):
-    """Who most likely said it: naive Bayes over the members' own slice words, add-one smoothing."""
+def attribute(text, prof, mix=0.5):
+    """Who most likely said it: each member's word rates mixed half and half with everyone's (Jelinek-Mercer), so a
+    word a member never says costs every member the same. Plain add-one smoothing let the smallest profile win
+    whenever a word was missing (Chorus has ~30 words, Ember ~1,300), so even Hearth's own charter was named Chorus."""
     vocab = set().union(*prof.values())
-    if not any(w in vocab for w in words(text)):
+    said = [w for w in words(text) if w in vocab]
+    if not said:
         return None  # nothing but shared words: no one can be named, which is the honest answer
+    allc = sum(prof.values(), collections.Counter())
+    alln = sum(allc.values())
     best, score = None, -1e18
     for mid, c in prof.items():
-        tot = sum(c.values()) + len(vocab)
-        s = sum(math.log((c[w] + 1) / tot) for w in words(text) if w in vocab)
+        n = sum(c.values()) or 1
+        s = sum(math.log(mix * c[w] / n + (1 - mix) * allc[w] / alln) for w in said)
         if s > score:
             best, score = mid, s
     return best

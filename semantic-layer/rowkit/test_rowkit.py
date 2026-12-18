@@ -129,6 +129,21 @@ class TypeMaps(unittest.TestCase):
         p = subprocess.run([sys.executable, os.path.join(HERE, "typecheck.py")], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)
 
+    def test_missing_reverse_row_uses_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("typecheck.py", "typemap_index.csv", "typemap_losses.csv"):
+                shutil.copyfile(os.path.join(HERE, name), os.path.join(tmp, name))
+            rows = rowkit._read("typemaps.csv")
+            with open(os.path.join(tmp, "typemaps.csv"), "w", encoding="utf-8", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(r for r in rows if not (r["map"] == "osi.to.kernel"
+                                                          and r["from_type"] in ("Integer", "String")))
+            p = subprocess.run([sys.executable, "typecheck.py"], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1, p.stderr)
+            self.assertIn("NEW  round_trip kernel.to.osi then osi.to.kernel: integer -> text", p.stdout)
+            self.assertNotIn("text -> text", p.stdout)
+
     def test_typecheck_catches_a_new_loss(self):
         """Known-bad: a map that turns date into string must be reported as new."""
         saved = open(os.path.join(HERE, "typemaps.csv"), encoding="utf-8").read()

@@ -1,0 +1,87 @@
+member,rung,id,prompt,want,grade
+ember-pocket,8,ember-pocket-R8-00,"How many people who came back first arrived by ambulance? Count each person once. Give both readings in little @readings form, intake first and any leg second. State how many cases split them and ask which reading to use.
+People | intake | earlier leg | came back
+14 | ambulance | none | yes
+5 | walked in | ambulance | yes
+6 | ambulance | none | no
+3 | walked in | ambulance | no
+3 | driven by family | none | no
+5 | driven by family | none | yes
+3 | walked in | none | no
+1 | walked in | none | yes",Two answers. 14 if we go by intake. 19 if we go by any leg. 5 cases make them different. Which one do you mean?,unskin
+ember-pocket,8,ember-pocket-R8-01,"How many people who came back first arrived by ambulance? Count each person once. Give both readings in little @readings form, intake first and any leg second. State how many cases split them and ask which reading to use.
+People | intake | earlier leg | came back
+6 | ambulance | none | yes
+5 | walked in | ambulance | yes
+5 | ambulance | none | no",Two answers. 6 if we go by intake. 11 if we go by any leg. 5 cases make them different. Which one do you mean?,unskin
+ember-pocket,9,ember-pocket-R9-00,"Saturday at the pantry. Buying adds 20 boxes and costs 50 money. Opening another hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then open another hour. Reply only with the final state in the same key=value order and format.","money=250, helpers=2, hours=3, boxes=40",exact
+ember-pocket,9,ember-pocket-R9-01,"Saturday at the pantry. Buying adds 20 boxes and costs 50 money. Opening another hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then run a box drive. Reply only with the final state in the same key=value order and format.","money=250, helpers=3, hours=2, boxes=55",exact
+ember-pocket,9,ember-pocket-R9-02,"Saturday at the pantry. Buying adds 20 boxes and costs 50 money. Opening another hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First open another hour, then run a box drive. Reply only with the final state in the same key=value order and format.","money=300, helpers=1, hours=3, boxes=35",exact
+bramble-pocket,9,bramble-pocket-R9-00,"Saturday at the pantry. Buying adds 20 boxes and costs 50 money. Opening another hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then open another hour. Reply only with the final state in the same key=value order and format.","money=250, helpers=2, hours=3, boxes=40",exact
+bramble-pocket,9,bramble-pocket-R9-01,"Saturday at the pantry. Buying adds 20 boxes and costs 50 money. Opening another hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First buy boxes, then run a box drive. Reply only with the final state in the same key=value order and format.","money=250, helpers=3, hours=2, boxes=55",exact
+bramble-pocket,9,bramble-pocket-R9-02,"Saturday at the pantry. Buying adds 20 boxes and costs 50 money. Opening another hour uses 2 helpers. A drive uses 1 helper and adds 15 boxes. Start with money=300, helpers=4, hours=2, boxes=20. First open another hour, then run a box drive. Reply only with the final state in the same key=value order and format.","money=300, helpers=1, hours=3, boxes=35",exact
+rivet-pocket,9,rivet-pocket-R9-00,"Measure the rain. The big jar holds 5 and the small jar holds 3. Pour until the source is empty or the destination is full. Start with big=0, small=0. First fill the big jar, then fill the small jar. Reply only with the final state in the same key=value order and format.","big=5, small=3",exact
+rivet-pocket,9,rivet-pocket-R9-01,"Measure the rain. The big jar holds 5 and the small jar holds 3. Pour until the source is empty or the destination is full. Start with big=0, small=0. First fill the big jar, then pour big into small. Reply only with the final state in the same key=value order and format.","big=2, small=3",exact
+rivet-pocket,9,rivet-pocket-R9-02,"Measure the rain. The big jar holds 5 and the small jar holds 3. Pour until the source is empty or the destination is full. Start with big=0, small=0. First fill the small jar, then pour small into big. Reply only with the final state in the same key=value order and format.","big=3, small=0",exact
+ember-pocket,10,ember-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *healthcare/heronwood/claim lines* yet. Big one, what is *healthcare/heronwood/claim lines*? (snug)",exact
+patch-pocket,10,patch-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *healthcare/heronwood/claim lines* yet. Big one, what is *healthcare/heronwood/claim lines*? (mended)",exact
+rivet-pocket,10,rivet-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *healthcare/heronwood/claim lines* yet. Big one, what is *healthcare/heronwood/claim lines*? (clank!)",exact
+bramble-pocket,10,bramble-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *healthcare/heronwood/claim lines* yet. Big one, what is *healthcare/heronwood/claim lines*? (hmm)",exact
+skye-pocket,10,skye-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *healthcare/heronwood/claim lines* yet. Big one, what is *healthcare/heronwood/claim lines*? (whoosh)",exact
+wick-pocket,10,wick-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","I don't get *healthcare/heronwood/claim lines* yet. Big one, what is *healthcare/heronwood/claim lines*? (checked)",exact
+chorus-pocket,10,chorus-pocket-R10-00,"Give the numbered plain Derpish steps for *line days and money* at *healthcare/heronwood/claim lines*, including the local field names. If this scope is outside your training and you lack full Derpish, ask the big one about the scope using only your @ask line.
+from text = field(line|@from field)
+to text = field(line|@to field)
+amount text = field(line|@amount field)
+from = read date(from text|@date form)
+to = read date(to text|@date form)
+amount = read cents(amount text)
+days per month = days in each month(from|to)","1. *from text* is the *from field* [here: from_dt] of *line*.
+2. *to text* is the *to field* [here: thru_dt] of *line*.
+3. *amount text* is the *amount field* [here: paid_delta] of *line*.
+4. *from* is *from text* read as a day written *date form* [here: iso].
+5. *to* is *to text* read as a day written *date form* [here: iso].
+6. *amount* is *amount text* read as money in cents.
+7. *days per month* is the days in each month from *from* to *to*.",exact

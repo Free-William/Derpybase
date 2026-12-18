@@ -1,0 +1,26 @@
+program,scope,step,name,word,args
+action roll,games/ironsworn,1,die,field,"roll|""action die"""
+action roll,games/ironsworn,2,stat,field,"roll|""stat"""
+action roll,games/ironsworn,3,adds,field,"roll|""adds"""
+action roll,games/ironsworn,4,with stat,plus,die|stat
+action roll,games/ironsworn,5,total,plus,with stat|adds
+action roll,games/ironsworn,6,score,smaller of,total|@highest score
+action roll,games/ironsworn,7,first,field,"roll|""challenge one"""
+action roll,games/ironsworn,8,second,field,"roll|""challenge two"""
+action roll,games/ironsworn,9,over first,plus,first|1
+action roll,games/ironsworn,10,over second,plus,second|1
+action roll,games/ironsworn,11,beats first,at least,score|over first
+action roll,games/ironsworn,12,beats second,at least,score|over second
+action roll,games/ironsworn,13,with first,either,beats second|@strong|@weak
+action roll,games/ironsworn,14,without first,either,"beats second|@weak|""miss"""
+action roll,games/ironsworn,15,answer,either,beats first|with first|without first
+is a match,games/ironsworn,1,first,field,"roll|""challenge one"""
+is a match,games/ironsworn,2,second,field,"roll|""challenge two"""
+is a match,games/ironsworn,3,answer,is,first|second
+face danger,games/ironsworn,1,outcome,action roll,roll
+face danger,games/ironsworn,2,is strong,is,outcome|@strong
+face danger,games/ironsworn,3,is weak,is,outcome|@weak
+face danger,games/ironsworn,4,if not strong,either,"is weak|""a cost""|""pay the price"""
+face danger,games/ironsworn,5,answer,either,"is strong|""take 1 momentum""|if not strong"
+companion can help,games/ironsworn,1,health,field,"companion|""health"""
+companion can help,games/ironsworn,2,answer,at least,health|1

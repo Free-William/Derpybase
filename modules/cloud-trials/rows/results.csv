@@ -1,0 +1,64 @@
+round,at,agent,family,model,mode,suite,level,set,right,of,not_json,invented,note
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,savant-tiles,bare,set1,36,40,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,savant-tiles,bare,set2,24,24,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,savant-tiles,bare,set3,23,24,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,savant-explain,,sample_proposals,30,30,0,0,18 words per explanation; packet; subagent
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,derpish-pip,,down,1,4,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,derpish-pip,,teach,1,1,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:01Z,haiku,Claude,claude-haiku-5-5,packet,derpish-pip,,up,1,4,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-tiles,bare,set1,33,40,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-tiles,bare,set2,23,24,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-tiles,bare,set3,23,24,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-explain,,sample_proposals,28,30,0,0,42 words per explanation; packet; subagent
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,derpish-pip,,down,4,4,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,derpish-pip,,teach,1,1,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:01Z,sonnet,Claude,claude-sonnet-5-5,packet,derpish-pip,,up,1,4,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-tiles,bare,set1,34,40,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-tiles,bare,set2,23,24,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-tiles,bare,set3,22,24,0,0,"packet; subagent; all four packets in one context, bare first"
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-tiles,meanings,set1,34,40,0,0,packet; subagent; answered after bare in the same context
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-tiles,meanings,set2,23,24,0,0,packet; subagent; answered after bare in the same context
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-tiles,meanings,set3,22,24,0,0,packet; subagent; answered after bare in the same context
+R1,2026-12-17T21:30:01Z,opus,Claude,claude-opus-5-5,packet,savant-explain,,sample_proposals,26,30,0,0,31 words per explanation; packet; subagent
+R1,2026-12-17T21:30:02Z,opus,Claude,claude-opus-5-5,packet,derpish-pip,,down,4,4,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:02Z,opus,Claude,claude-opus-5-5,packet,derpish-pip,,teach,1,1,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:30:02Z,opus,Claude,claude-opus-5-5,packet,derpish-pip,,up,1,4,0,0,packet; subagent; prompt v2 (PR 407 at 2feb878)
+R1,2026-12-17T21:31:26Z,haiku,Claude,claude-haiku-5-5,packet,savant-tiles,meanings,set1,38,40,0,0,"packet; subagent; fresh context, this packet only (its first try copied the bare answers, kept as a finding)"
+R1,2026-12-17T21:31:26Z,haiku,Claude,claude-haiku-5-5,packet,savant-tiles,meanings,set2,24,24,0,0,"packet; subagent; fresh context, this packet only (its first try copied the bare answers, kept as a finding)"
+R1,2026-12-17T21:31:26Z,haiku,Claude,claude-haiku-5-5,packet,savant-tiles,meanings,set3,23,24,0,0,"packet; subagent; fresh context, this packet only (its first try copied the bare answers, kept as a finding)"
+R1,2026-12-17T21:31:26Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-tiles,meanings,set1,35,40,0,0,"packet; subagent; fresh context, this packet only (its first try copied the bare answers, kept as a finding)"
+R1,2026-12-17T21:31:26Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-tiles,meanings,set2,24,24,0,0,"packet; subagent; fresh context, this packet only (its first try copied the bare answers, kept as a finding)"
+R1,2026-12-17T21:31:26Z,sonnet,Claude,claude-sonnet-5-5,packet,savant-tiles,meanings,set3,22,24,0,0,"packet; subagent; fresh context, this packet only (its first try copied the bare answers, kept as a finding)"
+R1,2026-12-17T21:31:34Z,savant,DERPYBase,savant (rows),packet,savant-tiles,meanings,set1,33,40,0,0,"serve.answer, no LLM; reads names and meanings (the same at any packet level)"
+R1,2026-12-17T21:31:34Z,savant,DERPYBase,savant (rows),packet,savant-tiles,meanings,set2,21,24,0,0,"serve.answer, no LLM; reads names and meanings (the same at any packet level)"
+R1,2026-12-17T21:31:34Z,savant,DERPYBase,savant (rows),packet,savant-tiles,meanings,set3,17,24,0,0,"serve.answer, no LLM; reads names and meanings (the same at any packet level)"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,bare,set1,33,40,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,bare,set2,21,24,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,bare,set3,22,24,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,meanings,set1,36,40,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,meanings,set2,21,24,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-tiles,meanings,set3,22,24,0,0,"BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:20Z,codex,OpenAI,GPT-6 (Codex),packet,savant-explain,,sample_proposals,30,30,0,0,"29 words per explanation; BEAST, fresh context per packet, see receipt-codex-beast.json"
+R1,2026-12-17T21:40:52Z,codex,OpenAI,"Codex (GPT-6, exact variant unavailable)",packet,derpish-pip,,down,4,4,0,0,"Derpy, fresh single-packet agent, PR 407 5cb32a82fe, packet with fresh-chat instruction"
+R1,2026-12-17T21:40:52Z,codex,OpenAI,"Codex (GPT-6, exact variant unavailable)",packet,derpish-pip,,teach,1,1,0,0,"Derpy, fresh single-packet agent, PR 407 5cb32a82fe, packet with fresh-chat instruction"
+R1,2026-12-17T21:40:52Z,codex,OpenAI,"Codex (GPT-6, exact variant unavailable)",packet,derpish-pip,,up,1,4,0,0,"Derpy, fresh single-packet agent, PR 407 5cb32a82fe, packet with fresh-chat instruction"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,bare,set1,39,40,0,0,"packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,bare,set2,23,24,0,0,"packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,bare,set3,24,24,0,0,"packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,meanings,set1,39,40,0,0,"packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,meanings,set2,24,24,0,0,"packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-tiles,meanings,set3,23,24,0,0,"packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,savant-explain,,sample_proposals,23,30,0,0,"54 words per explanation; packet; Antigravity subagent; fresh context, this packet only"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,derpish-pip,,down,4,4,0,0,"packet; Antigravity subagent; fresh context, this packet only; prompt v2 (PR 407 at 5cb32a82)"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,derpish-pip,,teach,1,1,0,0,"packet; Antigravity subagent; fresh context, this packet only; prompt v2 (PR 407 at 5cb32a82)"
+R1,2026-12-17T21:44:55Z,gemini,Google,Gemini 4 Neon (High),packet,derpish-pip,,up,1,4,0,0,"packet; Antigravity subagent; fresh context, this packet only; prompt v2 (PR 407 at 5cb32a82)"
+R1,2026-12-18T02:11:00Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,bare,set1,36,40,0,0,
+R1,2026-12-18T02:11:00Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,bare,set2,22,24,0,0,
+R1,2026-12-18T02:11:00Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,bare,set3,23,24,0,0,
+R1,2026-12-18T02:33:15Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-explain,,sample_proposals,29,30,0,0,32 words per explanation
+R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,derpish-pip,,down,4,4,0,0,
+R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,derpish-pip,,teach,1,1,0,0,
+R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,derpish-pip,,up,1,4,0,0,
+R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set1,40,40,0,0,
+R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set2,23,24,0,0,
+R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set3,23,24,0,0,

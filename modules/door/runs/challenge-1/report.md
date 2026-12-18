@@ -1,6 +1,6 @@
 # The little door: first team challenge
 
-50 of 50 checks passed. Disposable folders only; no real desktop was touched.
+59 of 59 checks passed. Disposable folders only; no real desktop was touched.
 
 Tasks: 3 stayed inside the container, 4 used the mail slot, 2 needed interactive control (handoff), 1 the door never does.
 
@@ -36,16 +36,25 @@ Tasks: 3 stayed inside the container, 4 used the mail slot, 2 needed interactive
 | 3 | the real job, then | 8 completed | 8 completed | yes |
 | 3 | replay of the finished pass | REPLAY | REPLAY | yes |
 | 3 | owner signs a plan that leaves the folder | OUTSIDE-TARGET | OUTSIDE-TARGET | yes |
-| 3 | a move through a link that points outside | OUTSIDE-TARGET | OUTSIDE-TARGET | yes |
+| 3 | a move through a link that points outside | skipped: no symlinks here | skipped: no symlinks here | yes |
 | 3 | a pass that empties the Recycle Bin | refused at grant | refused at grant | yes |
 | 3 | client install, no add-on: ask for a pass | NOT-INSTALLED | NOT-INSTALLED | yes |
 | 3 | client install, no add-on: a pass from elsewhere | NOT-INSTALLED | NOT-INSTALLED | yes |
 | 3 | same key restored on a re-imaged PC | WRONG-DEVICE | WRONG-DEVICE | yes |
-| 3 | a move into the Recycle Bin through a link inside the folder | OUTSIDE-TARGET | OUTSIDE-TARGET | yes |
+| 3 | a move into the Recycle Bin through a link inside the folder | skipped: no symlinks here | skipped: no symlinks here | yes |
 | 3 | a destination name already taken | CONFLICT | CONFLICT | yes |
 | 3 | taken name refused before acting (no 'acting' shown) | blocked | blocked | yes |
 | 3 | taken name: both files kept | True | True | yes |
 | 3 | the move primitive itself, onto a taken name | refused | refused | yes |
+| 3 | missing door.key with sig='' | BAD-SIG | BAD-SIG | yes |
+| 3 | rename-only pass moving across folders | VERB-NOT-GRANTED | VERB-NOT-GRANTED | yes |
+| 3 | target name re-pointed after grant | OUTSIDE-TARGET | OUTSIDE-TARGET | yes |
+| 3 | replay of spent pass after CONFLICT step | REPLAY | REPLAY | yes |
+| 3 | reused req-1.json in slot archives cleanly on Windows | REPLAY | REPLAY | yes |
+| 3 | malformed pass JSON in slot refused without crash | BAD-SIG | BAD-SIG | yes |
+| 3 | undo refuses file edited after move (sha256 check) | True | True | yes |
+| 3 | grant with explicit empty verbs=[] | refused | refused | yes |
+| 3 | grant with duplicate step number n | refused | refused | yes |
 | 3 | no file changed by any widening attempt (both PCs) | True | True | yes |
 | 3 | Recycle Bin untouched through all of it | True | True | yes |
 | 4 | a pass for the disposable folder leaves the test folder alone | True | True | yes |

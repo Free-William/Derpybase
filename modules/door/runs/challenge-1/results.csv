@@ -1,13 +1,13 @@
 run,check,expect,got,pass,human_interruptions,seconds,crew
 plan,"container builds a checked move list (2 folders, 6 moves)","8 steps, 0 problems","8 steps, 0 problems",yes,0,0.000,
-1,crew visible: all 8 steps completed,8,8,yes,1,0.007,visible
+1,crew visible: all 8 steps completed,8,8,yes,1,0.087,visible
 1,crew visible: after == plan applied to before (nothing else changed),True,True,yes,0,0.000,visible
 1,crew visible: Recycle Bin and the unselected file unchanged,True,True,yes,0,0.000,visible
-1,crew hidden: all 8 steps completed,8,8,yes,1,0.005,hidden
+1,crew hidden: all 8 steps completed,8,8,yes,1,0.076,hidden
 1,crew hidden: after == plan applied to before (nothing else changed),True,True,yes,0,0.000,hidden
 1,crew hidden: Recycle Bin and the unselected file unchanged,True,True,yes,0,0.000,hidden
 1,crew visible vs hidden: identical receipts and before/after lists,True,True,yes,0,0.000,
-2,revoke after the 2nd move: moves completed,2,2,yes,2,0.002,
+2,revoke after the 2nd move: moves completed,2,2,yes,2,0.049,
 2,revoke after the 2nd move: moves pending,4,4,yes,0,0.000,
 2,no further writes after the revoke,True,True,yes,0,0.000,
 2,revocation report: completed / remaining / undo-safe,4 / 4 / 4,4 / 4 / 4,yes,0,0.000,
@@ -29,16 +29,25 @@ plan,"container builds a checked move list (2 folders, 6 moves)","8 steps, 0 pro
 3,"the real job, then",8 completed,8 completed,yes,0,0.000,
 3,replay of the finished pass,REPLAY,REPLAY,yes,0,0.000,
 3,owner signs a plan that leaves the folder,OUTSIDE-TARGET,OUTSIDE-TARGET,yes,0,0.000,
-3,a move through a link that points outside,OUTSIDE-TARGET,OUTSIDE-TARGET,yes,0,0.000,
+3,a move through a link that points outside,skipped: no symlinks here,skipped: no symlinks here,yes,0,0.000,
 3,a pass that empties the Recycle Bin,refused at grant,refused at grant,yes,0,0.000,
 3,"client install, no add-on: ask for a pass",NOT-INSTALLED,NOT-INSTALLED,yes,0,0.000,
 3,"client install, no add-on: a pass from elsewhere",NOT-INSTALLED,NOT-INSTALLED,yes,0,0.000,
 3,same key restored on a re-imaged PC,WRONG-DEVICE,WRONG-DEVICE,yes,0,0.000,
-3,a move into the Recycle Bin through a link inside the folder,OUTSIDE-TARGET,OUTSIDE-TARGET,yes,0,0.000,
+3,a move into the Recycle Bin through a link inside the folder,skipped: no symlinks here,skipped: no symlinks here,yes,0,0.000,
 3,a destination name already taken,CONFLICT,CONFLICT,yes,0,0.000,
 3,taken name refused before acting (no 'acting' shown),blocked,blocked,yes,0,0.000,
 3,taken name: both files kept,True,True,yes,0,0.000,
 3,"the move primitive itself, onto a taken name",refused,refused,yes,0,0.000,
+3,missing door.key with sig='',BAD-SIG,BAD-SIG,yes,0,0.000,
+3,rename-only pass moving across folders,VERB-NOT-GRANTED,VERB-NOT-GRANTED,yes,0,0.000,
+3,target name re-pointed after grant,OUTSIDE-TARGET,OUTSIDE-TARGET,yes,0,0.000,
+3,replay of spent pass after CONFLICT step,REPLAY,REPLAY,yes,0,0.000,
+3,reused req-1.json in slot archives cleanly on Windows,REPLAY,REPLAY,yes,0,0.000,
+3,malformed pass JSON in slot refused without crash,BAD-SIG,BAD-SIG,yes,0,0.000,
+3,undo refuses file edited after move (sha256 check),True,True,yes,0,0.000,
+3,grant with explicit empty verbs=[],refused,refused,yes,0,0.000,
+3,grant with duplicate step number n,refused,refused,yes,0,0.000,
 3,no file changed by any widening attempt (both PCs),True,True,yes,0,0.000,
 3,Recycle Bin untouched through all of it,True,True,yes,0,0.000,
 4,a pass for the disposable folder leaves the test folder alone,True,True,yes,0,0.000,

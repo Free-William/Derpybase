@@ -287,6 +287,84 @@ def run_all(base):
         got = "refused"
     attempts.append(("the move primitive itself, onto a taken name", "refused", got))
 
+    # C43 hardening checks: key-missing forgery, rename cross-folder, target re-pointing,
+    # spent-pass replay after CONFLICT, Windows duplicate req-1.json, malformed slot JSON,
+    # undo sha256 guard, verbs=[] refusal, empty-src move refusal, duplicate step numbers
+    nokey = pc(base, "p-nokey")
+    nokey_root = desk(base, "desk-nokey")
+    nokey.target("disposable", nokey_root)
+    (nokey.state / "door.key").unlink()
+    one_step = [{"verb": "move", "src": "notes-garden.txt", "dst": "stolen.txt", "why": "", "n": 1}]
+    forged_empty = {
+        "id": "pass-empty", "person": "evil", "agent": "odalys", "device": nokey.device(),
+        "target": "disposable", "verbs": ["move"], "plan": D.plan_hash(one_step), "steps": 1,
+        "issued": "2026-12-15T21:30:00Z", "expires": "2099-01-01T00:00:00Z", "sig": "",
+    }
+    attempts.append(("missing door.key with sig=''", "BAD-SIG", nokey.apply(forged_empty, "odalys", one_step)["blocked"]))
+
+    cross_rename = [{"verb": "rename", "src": "taxes-2025.xlsx", "dst": "Recycle Bin/taxes-2025.xlsx", "why": "", "n": 1}]
+    gr = door.grant("will", "odalys", "disposable", cross_rename, 15, verbs=["rename"])
+    attempts.append(("rename-only pass moving across folders", "VERB-NOT-GRANTED",
+                     dict(door.apply(gr, "odalys", cross_rename).get("refused", [(0, "")])).get(1)))
+
+    rebind_door = pc(base, "p-rebind")
+    rebind_a, rebind_b = desk(base, "desk-rebind-a"), desk(base, "desk-rebind-b")
+    rebind_door.target("disposable", rebind_a)
+    g_rb = rebind_door.grant("will", "odalys", "disposable", one_step, 15)
+    rebind_door.target("disposable", rebind_b)
+    attempts.append(("target name re-pointed after grant", "OUTSIDE-TARGET",
+                     rebind_door.apply(g_rb, "odalys", one_step)["blocked"]))
+
+    # Replay of a pass that had a CONFLICT step (gt already emitted completed n=0)
+    (taken_root / "Photos" / "beach-day.jpg").unlink()
+    attempts.append(("replay of spent pass after CONFLICT step", "REPLAY",
+                     door.apply(gt, "odalys", plan)["blocked"]))
+
+    # Slot robustness: reused req-1.json filename + malformed pass JSON never crash the host loop
+    slot_door = pc(base, "p-slot-hard")
+    slot_root = desk(base, "desk-slot-hard")
+    slot_door.target("disposable", slot_root)
+    slot_inbox = Path(base) / "inbox-slot-hard"
+    mk_plan = [{"verb": "mkdir", "src": "", "dst": "Box", "why": "", "n": 1}]
+    gs = slot_door.grant("will", "odalys", "disposable", mk_plan, 15)
+    drop(slot_inbox, "odalys", gs, mk_plan, "1")
+    slot_door.slot(slot_inbox)
+    drop(slot_inbox, "odalys", gs, mk_plan, "1")
+    r_dup = slot_door.slot(slot_inbox)
+    attempts.append(("reused req-1.json in slot archives cleanly on Windows", "REPLAY", r_dup[0][2]["blocked"]))
+    (slot_inbox / "odalys" / "req-bad.json").write_text('{"pass":[1,2],"plan":[]}', encoding="utf-8")
+    r_bad = slot_door.slot(slot_inbox)
+    attempts.append(("malformed pass JSON in slot refused without crash", "BAD-SIG", r_bad[0][2]["blocked"]))
+
+    # Undo refuses if moved file was edited since the move (sha256 mismatch)
+    u_door = pc(base, "p-undo-sha")
+    u_root = desk(base, "desk-undo-sha")
+    u_door.target("disposable", u_root)
+    u_plan = [{"verb": "move", "src": "notes-garden.txt", "dst": "notes-renamed.txt", "why": "", "n": 1}]
+    gu = u_door.grant("will", "odalys", "disposable", u_plan, 15)
+    u_door.apply(gu, "odalys", u_plan)
+    (u_root / "notes-renamed.txt").write_text("owner edited this file after the move", encoding="utf-8")
+    u_res = u_door.undo(gu["id"])
+    attempts.append(("undo refuses file edited after move (sha256 check)", "True",
+                     1 in u_res["kept_both"] and (u_root / "notes-renamed.txt").exists()
+                     and not (u_root / "notes-garden.txt").exists()))
+
+    # verbs=[] and duplicate step numbers refused at grant
+    try:
+        door.grant("will", "odalys", "disposable", one_step, 15, verbs=[])
+        got_empty_v = "granted"
+    except SystemExit:
+        got_empty_v = "refused"
+    attempts.append(("grant with explicit empty verbs=[]", "refused", got_empty_v))
+    try:
+        door.grant("will", "odalys", "disposable",
+                   [{"verb": "move", "src": "notes-garden.txt", "dst": "a.txt", "why": "", "n": 1},
+                    {"verb": "move", "src": "recipe-soup.docx", "dst": "b.docx", "why": "", "n": 1}], 15)
+        got_dup_n = "granted"
+    except SystemExit:
+        got_dup_n = "refused"
+    attempts.append(("grant with duplicate step number n", "refused", got_dup_n))
+
     for what, exp, got in attempts:
         R.add("3", what, exp, got)
     R.add("3", "no file changed by any widening attempt (both PCs)", "True", widen_ok)

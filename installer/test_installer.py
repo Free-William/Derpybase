@@ -1261,9 +1261,13 @@ class HomeServer(unittest.TestCase):
         self.assertNotIn(b"__DERPY_TOKEN__", d)
         self.assertIn(b'"live": true', d)
         st = json.loads(self.req("POST", "/api/door", {})[1])
-        self.assertFalse(st["installed"])                                  # a client install: no door at all
+        self.assertFalse(st["installed"])                                  # no door state yet
         self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
         door = derpy.door_mod().Door(derpy.DOOR_STATE)
+        door.install("client")                                             # a client install: install.csv exists, door_installed=no
+        st = json.loads(self.req("POST", "/api/door", {})[1])
+        self.assertFalse(st["installed"])
+        self.assertEqual(self.req("POST", "/api/door/stop", {"on": True})[0], 400)
         door.install("personal")
         st = json.loads(self.req("POST", "/api/door/stop", {"on": True})[1])
         self.assertTrue(st["offer"]["stopped"])

@@ -1,4 +1,23 @@
 box,cpu,cpus,memory_gb,os,stage,total_s,median_drop_s,slowest_drop_s,slowest_drop,share
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,land,2.2,0.04,0.09,2022-01,0.002
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,stage,46.8,0.76,1.2,2026-07,0.041
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,gate,12.3,0.21,0.3,2026-11,0.011
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,conform,76.0,1.33,2.33,2026-11,0.067
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,admit,807.3,12.44,23.48,2026-09,0.712
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,analytic,83.0,1.49,2.83,2026-10,0.073
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,risk,100.3,1.23,5.98,2025-01,0.088
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,layer,0.5,0.0,0.47,start,0.0
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,witness,5.7,5.67,5.67,end,0.005
+beast,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,all,1134.1,,,,1
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,land,1.9,0.03,0.1,2022-07,0.005
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,stage,37.1,0.6,1.13,2024-10,0.11
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,gate,12.8,0.22,0.3,2025-03,0.038
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,conform,81.2,1.32,2.23,2026-11,0.24
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,analytic,86.5,1.52,2.94,2026-12,0.256
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,risk,112.8,1.42,7.89,2025-01,0.334
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,layer,0.0,0.0,0.0,2026-12,0.0
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,witness,5.9,5.89,5.89,end,0.017
+beast-plain,AMD Ryzen 9 8945HX with Radeon Graphics,32,29.7,Windows-11-10.0.26300-SP0,all,338.0,,,,1
 cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,land,8.9,0.09,0.54,2025-01,0.007
 cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,stage,49.9,0.73,1.61,2024-08,0.04
 cloud,Intel(R) Xeon(R) Processor @ 2.30GHz,4,15.7,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39,gate,13.4,0.23,0.41,2024-08,0.011

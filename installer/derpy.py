@@ -19,6 +19,14 @@
   derpy add postgres|everything           add an option later, without running the installer again
   derpy start | stop         run Derpy Home in the background (for AI agents and shortcuts) and print its address
   derpy connect [--join]     link this computer with your others through a folder they share (Google Drive...)
+  derpy front [--name N]     make this a front PC: join the link a bigger computer made, wake no helpers here,
+                             and hand heavy work to the others (rows: profiles.csv)
+  derpy ask BOX TEXT         hand work to a linked computer (derpy ask beast -- rebuild my Studio); its helpers wake
+  derpy share on --for BOX|ADDRESS   let one front PC on your home network use this computer's Home (off by
+                             default; firewall rule for that one address, Private networks only; rows: share-rows.csv)
+  derpy share off            close it: stop listening, remove the firewall rule, retire the pairing code
+  derpy share                what the LAN view opens right now, in plain words
+  derpy view BOX             on the front PC: open BOX's Home through its LAN view
   derpy connected            which computers are linked, and the digest to compare between them
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
@@ -1254,6 +1262,65 @@ def _home_running(port, token):
         return False
 
 
+def share_mod():
+    sys.path.insert(0, str(HERE))
+    import share
+    return share
+
+
+class ShareHome(Home):
+    """Home for the one front PC the LAN view was switched on for: its own pairing code and host name, the front
+    PC's address only, and never the paths share-rows.csv denies. Everything else is Home, unchanged."""
+    allowed = ""
+    bind = ""
+
+    def _host_ok(self):
+        return (self.headers.get("Host") or "").lower() == "%s:%d" % (self.bind, self.port)
+
+    def _gate(self):
+        if self.client_address[0] != self.allowed:
+            self._send(403, {"error": "this computer's LAN view is only for one other computer"})
+            return False
+        if share_mod().is_denied(urllib.parse.urlsplit(self.path).path):
+            self._send(403, {"error": "that is only for the person at this computer"})
+            return False
+        return True
+
+    def do_GET(self):
+        if self._gate():
+            Home.do_GET(self)
+
+    def do_POST(self):
+        if self._gate():
+            Home.do_POST(self)
+
+
+def start_share(cfg, server_cls):
+    """Start the LAN view beside Home when `derpy share on` switched it on; returns its address or ''."""
+    sh = cfg.get("share")
+    if not sh:
+        return ""
+    ShareHome.token, ShareHome.port, ShareHome.bind, ShareHome.allowed = sh["token"], sh["port"], sh["bind"], sh["for"]
+    try:
+        lan = server_cls((sh["bind"], sh["port"]), ShareHome)
+    except OSError as e:
+        note("the LAN view couldn't start on %s:%d (%s): Home still runs here" % (sh["bind"], sh["port"], e))
+        return ""
+    threading.Thread(target=lan.serve_forever, daemon=True).start()
+    return "%s:%d for %s" % (sh["bind"], sh["port"], sh["for"])
+
+
+def restart_home_if_running():
+    cfg = load_config()
+    if cfg.get("home_pid") and cfg.get("home_token") and _home_running(
+            int(cfg.get("home_live_port") or cfg.get("home_port") or 8765), cfg["home_token"]):
+        stop_background()
+        time.sleep(1)
+        start_background()
+        return True
+    return False
+
+
 def serve(port=8765, open_browser=True):
     # The same address every time, so a bookmark keeps working: the port and token are kept in config.json
     # (readable only by you). A second `derpy` just reopens the Home that's already running.
@@ -1281,11 +1348,13 @@ def serve(port=8765, open_browser=True):
         allow_reuse_address = True
 
     httpd = Server(("127.0.0.1", port), Home)
+    lan = start_share(cfg, Server)
     url = "http://127.0.0.1:%d/?t=%s" % (port, Home.token)
     say(TIGER)
     say("  {b}Derpy Home{x} is open at {o}%s{x}" % url)
     say("  {y}Leave this window open:{x} it is what runs Derpy Home. Close it (or press Ctrl+C) when you're done.")
-    note("Only this computer can reach it. Next time: type derpy, or double-click DERPYBase.")
+    note("Only this computer can reach it%s. Next time: type derpy, or double-click DERPYBase." %
+         (" (and %s, through the LAN view: derpy share off closes it)" % lan if lan else ""))
     if open_browser and not open_url(url):
         note("(couldn't open a browser by itself: copy the address above)")
     try:
@@ -1994,6 +2063,68 @@ def _unswallow(words, a):
     return [text] if text else []
 
 
+def share_cli(cfg, link, argv):
+    sh = share_mod()
+    what = argv[0] if argv else "status"
+    if what == "on":
+        target = argv[argv.index("--for") + 1] if "--for" in argv and argv.index("--for") + 1 < len(argv) else ""
+        if not target:
+            raise SystemExit("derpy share on --for BOX|ADDRESS   (the front PC: its box name on the link, or its address)")
+        addr = target if sh.home_net(target) else link.box_address(cfg, link.slug(target.replace("box:", "")))
+        if not addr:
+            raise SystemExit("box:%s hasn't told the link its address yet: run derpy front on it (or give its "
+                             "address: ipconfig there shows the IPv4 Address)" % target)
+        share = sh.plan(addr)
+        old = cfg.get("share")
+        if old:
+            sh.apply_firewall(old, on=False)
+        cfg["share"] = share
+        save_config(cfg)
+        say("{b}The LAN view: what this opens{x}")
+        for line in sh.opens():
+            say("  - " + line)
+        done, cmds = sh.apply_firewall(share, on=True)
+        if not done:
+            say("  {y}One step needs an administrator:{x} open PowerShell as administrator and run")
+            for c in cmds:
+                say("    " + sh.quote(c))
+            note("Until then Windows keeps the front PC out (nothing else changes). derpy share off undoes it all.")
+        elif cmds:
+            ok("firewall rule %r: TCP %d from %s only, Private networks only" % (sh.setting("firewall_rule"),
+                                                                                  share["port"], addr))
+        if cfg.get("link_path"):
+            link.share_announce(cfg, HOME, sh.offer_body(share, cfg["link_name"]))
+            ok("told the link, so the front PC can open it with: derpy view %s" % cfg["link_name"])
+        else:
+            note("on the front PC, open %s" % sh.url(share))
+        if restart_home_if_running():
+            ok("Derpy Home restarted with the LAN view on %s:%d" % (share["bind"], share["port"]))
+        else:
+            note("start Derpy Home (derpy start) and the LAN view comes up with it")
+        return 0
+    if what == "off":
+        old = cfg.pop("share", None)
+        save_config(cfg)
+        done, cmds = sh.apply_firewall(old or {}, on=False)
+        if not done:
+            say("  {y}To remove the firewall rule, run this in PowerShell as administrator:{x}")
+            for c in cmds:
+                say("    " + sh.quote(c))
+        if cfg.get("link_path"):
+            link.share_announce(cfg, HOME, "off")
+        restart_home_if_running()
+        ok("the LAN view is off: Home listens on 127.0.0.1 only and the pairing code is retired")
+        return 0
+    cur = cfg.get("share")
+    if not cur:
+        say("  The LAN view is off: Derpy Home listens on 127.0.0.1 only. derpy share on --for BOX switches it on.")
+        return 0
+    say("  The LAN view is on: %s:%d, for %s only." % (cur["bind"], cur["port"], cur["for"]))
+    for line in sh.opens():
+        say("  - " + line)
+    return 0
+
+
 def link_cli(cmd, argv):
     sys.path.insert(0, str(HERE))
     import connect as link
@@ -2015,6 +2146,34 @@ def link_cli(cmd, argv):
         print()
         link.show(link.status(cfg), say=print)
         note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
+        return 0
+    if cmd == "front":
+        a = {"name": None, "folder": None}
+        while argv:
+            flag = argv.pop(0)
+            if flag in ("--name", "--folder") and argv:
+                a[flag[2:]] = argv.pop(0)
+            else:
+                raise SystemExit("derpy front [--name NAME] [--folder PATH]")
+        p = link.profile("front")
+        say("{b}Making this computer a %s{x}" % p.get("label", "front PC"))
+        cfg.update(link.connect(cfg, HOME, say=print, join=p.get("link") == "join", role="front", **a))
+        if p.get("wake") == "off":
+            cfg["wake_paused"] = sorted(set(cfg.get("wake_apps") or []) - set(cfg.get("wake_off") or []))
+            cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | {r["app"] for r in link.runners()})
+            cfg["wake_apps"], cfg["wake_by_timer"] = [], False
+        if p.get("voices") == "off":
+            cfg["voices"] = "off"
+        save_config(cfg)
+        addr = share_mod().lan_address()
+        if share_mod().home_net(addr):
+            link.address_announce(cfg, HOME, addr)
+        write_agent_files(quiet=True)
+        print()
+        link.show(link.status(cfg), say=print)
+        others = [b["box"][4:] for b in link.status(cfg)["boxes"] if not b["this_computer"] and b["box"] != "box:sandbox"]
+        note("Hand work to %s: derpy ask %s -- what you need. Read replies with derpy inbox."
+             % (" or ".join(others) or "another computer", others[0] if others else "BOX"))
         return 0
     if cmd == "link-tick":
         # run by the scheduler with no window, so it keeps its own short log of what each check did
@@ -2065,6 +2224,35 @@ def link_cli(cmd, argv):
             ok("said it on the link: %s" % mid)
         else:
             ok("queued in %s; it goes out with the next check, within five minutes" % (WORK / "link-outbox"))
+        return 0
+    if cmd == "ask":
+        if not argv or argv[0].startswith("-"):
+            raise SystemExit("derpy ask BOX [--from APP] -- what you need   (derpy connected lists the boxes)")
+        box = link.slug(argv.pop(0).replace("box:", ""))
+        boxes = {b["box"][4:] for b in link.status(cfg)["boxes"]}
+        if box not in boxes:
+            raise SystemExit("There's no box:%s on the link. Linked: %s" % (box, ", ".join(sorted(boxes))))
+        if box == cfg.get("link_name"):
+            raise SystemExit("box:%s is this computer: ask it here, or name another one" % box)
+        return link_cli("say", argv + ["--to", "box-" + box] if "--" not in argv else
+                        argv[:argv.index("--")] + ["--to", "box-" + box] + argv[argv.index("--"):])
+    if cmd == "share":
+        return share_cli(cfg, link, argv)
+    if cmd == "view":
+        if not argv:
+            raise SystemExit("derpy view BOX   (the computer that ran derpy share on for this one)")
+        box = link.slug(argv[0].replace("box:", ""))
+        offer = link.share_offer(cfg, box)
+        if not offer:
+            raise SystemExit("box:%s hasn't switched its LAN view on. On it: derpy share on --for %s"
+                             % (box, cfg.get("link_name", "this-pc")))
+        mine = share_mod().lan_address(offer["url"].split("//")[1].split(":")[0])
+        if mine and mine != offer.get("for"):
+            note("box:%s opened its view for %s, but this computer is %s now (its address changed?). On %s: "
+                 "derpy share on --for %s" % (box, offer.get("for"), mine, box, cfg.get("link_name", "this-pc")))
+        ok("opening box:%s's Home: %s" % (box, offer["url"].split("?")[0]))
+        if not open_url(offer["url"]):
+            note("open this in your browser: %s" % offer["url"])
         return 0
     if cmd == "inbox":
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
@@ -2285,7 +2473,8 @@ def main(argv=None):
         return mirror_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
+    if cmd in ("connect", "front", "ask", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo", "share",
+               "view"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()

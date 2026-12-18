@@ -1,0 +1,1790 @@
+program,scope,derpish,python,sql,inputs,interpreter,Python,Python check,SQLite,SQLite check
+came back,healthcare/returns,"1. *back on* is the ""back on"" of *visit*.
+2. *none* is whether *back on* is empty.
+3. *answer* is the opposite of *none*.","def came_back(visit):
+    """"""Yes when a later visit is written down for the same person. (whether the person of {1} came back, set at healthcare/returns)""""""
+    # *back on* is the ""back on"" of *visit*.
+    @functools.cache
+    def _back_on():
+        return visit['back on']
+    # *none* is whether *back on* is empty.
+    @functools.cache
+    def _none():
+        return (not (_back_on() or """").strip())
+    # *answer* is the opposite of *none*.
+    @functools.cache
+    def _answer():
+        return (not _none())
+    return _answer()
+
+
+answer = came_back","SELECT (NOT (TRIM(COALESCE(""back on"", '')) = '')) AS answer FROM ""sample""","{""visit"": {""person"": ""P1"", ""back on"": """", ""intake"": ""walk"", ""earlier leg"": ""ambulance""}}",false,false,match,0,match
+came back,healthcare/returns,"1. *back on* is the ""back on"" of *visit*.
+2. *none* is whether *back on* is empty.
+3. *answer* is the opposite of *none*.","def came_back(visit):
+    """"""Yes when a later visit is written down for the same person. (whether the person of {1} came back, set at healthcare/returns)""""""
+    # *back on* is the ""back on"" of *visit*.
+    @functools.cache
+    def _back_on():
+        return visit['back on']
+    # *none* is whether *back on* is empty.
+    @functools.cache
+    def _none():
+        return (not (_back_on() or """").strip())
+    # *answer* is the opposite of *none*.
+    @functools.cache
+    def _answer():
+        return (not _none())
+    return _answer()
+
+
+answer = came_back","SELECT (NOT (TRIM(COALESCE(""back on"", '')) = '')) AS answer FROM ""sample""","{""visit"": {""person"": ""P2"", ""back on"": ""2026-01-02"", ""intake"": ""ambulance"", ""earlier leg"": """"}}",true,true,match,1,match
+came back,healthcare/returns,"1. *back on* is the ""back on"" of *visit*.
+2. *none* is whether *back on* is empty.
+3. *answer* is the opposite of *none*.","def came_back(visit):
+    """"""Yes when a later visit is written down for the same person. (whether the person of {1} came back, set at healthcare/returns)""""""
+    # *back on* is the ""back on"" of *visit*.
+    @functools.cache
+    def _back_on():
+        return visit['back on']
+    # *none* is whether *back on* is empty.
+    @functools.cache
+    def _none():
+        return (not (_back_on() or """").strip())
+    # *answer* is the opposite of *none*.
+    @functools.cache
+    def _answer():
+        return (not _none())
+    return _answer()
+
+
+answer = came_back","SELECT (NOT (TRIM(COALESCE(""back on"", '')) = '')) AS answer FROM ""sample""","{""visit"": {""person"": ""P3"", ""back on"": ""\t"", ""intake"": ""walk"", ""earlier leg"": """"}}",false,false,match,1,mismatch
+came by ambulance,healthcare/returns/any leg,"1. *how* is the ""intake"" of *visit*.
+2. *first leg* is the ""earlier leg"" of *visit*.
+3. *at desk* is whether *how* is ""ambulance"".
+4. *before* is whether *first leg* is ""ambulance"".
+5. *answer* is *at desk* when *at desk*, and if not, *before*.","def came_by_ambulance(visit):
+    """"""Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance. (whether {1} came by ambulance, set at healthcare/returns/any leg)""""""
+    # *how* is the ""intake"" of *visit*.
+    @functools.cache
+    def _how():
+        return visit['intake']
+    # *first leg* is the ""earlier leg"" of *visit*.
+    @functools.cache
+    def _first_leg():
+        return visit['earlier leg']
+    # *at desk* is whether *how* is ""ambulance"".
+    @functools.cache
+    def _at_desk():
+        return (_how() == 'ambulance')
+    # *before* is whether *first leg* is ""ambulance"".
+    @functools.cache
+    def _before():
+        return (_first_leg() == 'ambulance')
+    # *answer* is *at desk* when *at desk*, and if not, *before*.
+    @functools.cache
+    def _answer():
+        return (_at_desk() if _at_desk() else _before())
+    return _answer()
+
+
+answer = came_by_ambulance","SELECT (CASE WHEN (""intake"" = 'ambulance') THEN (""intake"" = 'ambulance') ELSE (""earlier leg"" = 'ambulance') END) AS answer FROM ""sample""","{""visit"": {""person"": ""P1"", ""back on"": """", ""intake"": ""walk"", ""earlier leg"": ""ambulance""}}",true,true,match,1,match
+came by ambulance,healthcare/returns/any leg,"1. *how* is the ""intake"" of *visit*.
+2. *first leg* is the ""earlier leg"" of *visit*.
+3. *at desk* is whether *how* is ""ambulance"".
+4. *before* is whether *first leg* is ""ambulance"".
+5. *answer* is *at desk* when *at desk*, and if not, *before*.","def came_by_ambulance(visit):
+    """"""Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance. (whether {1} came by ambulance, set at healthcare/returns/any leg)""""""
+    # *how* is the ""intake"" of *visit*.
+    @functools.cache
+    def _how():
+        return visit['intake']
+    # *first leg* is the ""earlier leg"" of *visit*.
+    @functools.cache
+    def _first_leg():
+        return visit['earlier leg']
+    # *at desk* is whether *how* is ""ambulance"".
+    @functools.cache
+    def _at_desk():
+        return (_how() == 'ambulance')
+    # *before* is whether *first leg* is ""ambulance"".
+    @functools.cache
+    def _before():
+        return (_first_leg() == 'ambulance')
+    # *answer* is *at desk* when *at desk*, and if not, *before*.
+    @functools.cache
+    def _answer():
+        return (_at_desk() if _at_desk() else _before())
+    return _answer()
+
+
+answer = came_by_ambulance","SELECT (CASE WHEN (""intake"" = 'ambulance') THEN (""intake"" = 'ambulance') ELSE (""earlier leg"" = 'ambulance') END) AS answer FROM ""sample""","{""visit"": {""person"": ""P2"", ""back on"": ""2026-01-02"", ""intake"": ""ambulance"", ""earlier leg"": """"}}",true,true,match,1,match
+came by ambulance,healthcare/returns/any leg,"1. *how* is the ""intake"" of *visit*.
+2. *first leg* is the ""earlier leg"" of *visit*.
+3. *at desk* is whether *how* is ""ambulance"".
+4. *before* is whether *first leg* is ""ambulance"".
+5. *answer* is *at desk* when *at desk*, and if not, *before*.","def came_by_ambulance(visit):
+    """"""Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance. (whether {1} came by ambulance, set at healthcare/returns/any leg)""""""
+    # *how* is the ""intake"" of *visit*.
+    @functools.cache
+    def _how():
+        return visit['intake']
+    # *first leg* is the ""earlier leg"" of *visit*.
+    @functools.cache
+    def _first_leg():
+        return visit['earlier leg']
+    # *at desk* is whether *how* is ""ambulance"".
+    @functools.cache
+    def _at_desk():
+        return (_how() == 'ambulance')
+    # *before* is whether *first leg* is ""ambulance"".
+    @functools.cache
+    def _before():
+        return (_first_leg() == 'ambulance')
+    # *answer* is *at desk* when *at desk*, and if not, *before*.
+    @functools.cache
+    def _answer():
+        return (_at_desk() if _at_desk() else _before())
+    return _answer()
+
+
+answer = came_by_ambulance","SELECT (CASE WHEN (""intake"" = 'ambulance') THEN (""intake"" = 'ambulance') ELSE (""earlier leg"" = 'ambulance') END) AS answer FROM ""sample""","{""visit"": {""person"": ""P3"", ""back on"": ""\t"", ""intake"": ""walk"", ""earlier leg"": """"}}",false,false,match,0,match
+came by ambulance,healthcare/returns/intake,"1. *how* is the ""intake"" of *visit*.
+2. *answer* is whether *how* is ""ambulance"".","def came_by_ambulance(visit):
+    """"""Yes only when the first desk wrote down ambulance. (whether {1} came by ambulance, set at healthcare/returns/intake)""""""
+    # *how* is the ""intake"" of *visit*.
+    @functools.cache
+    def _how():
+        return visit['intake']
+    # *answer* is whether *how* is ""ambulance"".
+    @functools.cache
+    def _answer():
+        return (_how() == 'ambulance')
+    return _answer()
+
+
+answer = came_by_ambulance","SELECT (""intake"" = 'ambulance') AS answer FROM ""sample""","{""visit"": {""person"": ""P1"", ""back on"": """", ""intake"": ""walk"", ""earlier leg"": ""ambulance""}}",false,false,match,0,match
+came by ambulance,healthcare/returns/intake,"1. *how* is the ""intake"" of *visit*.
+2. *answer* is whether *how* is ""ambulance"".","def came_by_ambulance(visit):
+    """"""Yes only when the first desk wrote down ambulance. (whether {1} came by ambulance, set at healthcare/returns/intake)""""""
+    # *how* is the ""intake"" of *visit*.
+    @functools.cache
+    def _how():
+        return visit['intake']
+    # *answer* is whether *how* is ""ambulance"".
+    @functools.cache
+    def _answer():
+        return (_how() == 'ambulance')
+    return _answer()
+
+
+answer = came_by_ambulance","SELECT (""intake"" = 'ambulance') AS answer FROM ""sample""","{""visit"": {""person"": ""P2"", ""back on"": ""2026-01-02"", ""intake"": ""ambulance"", ""earlier leg"": """"}}",true,true,match,1,match
+came by ambulance,healthcare/returns/intake,"1. *how* is the ""intake"" of *visit*.
+2. *answer* is whether *how* is ""ambulance"".","def came_by_ambulance(visit):
+    """"""Yes only when the first desk wrote down ambulance. (whether {1} came by ambulance, set at healthcare/returns/intake)""""""
+    # *how* is the ""intake"" of *visit*.
+    @functools.cache
+    def _how():
+        return visit['intake']
+    # *answer* is whether *how* is ""ambulance"".
+    @functools.cache
+    def _answer():
+        return (_how() == 'ambulance')
+    return _answer()
+
+
+answer = came_by_ambulance","SELECT (""intake"" = 'ambulance') AS answer FROM ""sample""","{""visit"": {""person"": ""P3"", ""back on"": ""\t"", ""intake"": ""walk"", ""earlier leg"": """"}}",false,false,match,0,match
+can buy boxes,business/food pantry,"1. *money* is the ""money"" of *state*.
+2. *answer* is whether *money* is at least *box price* [here: 50].","def can_buy_boxes(state):
+    """"""There is enough money for one load. (whether {1} can buy boxes, set at business/food pantry)""""""
+    # *money* is the ""money"" of *state*.
+    @functools.cache
+    def _money():
+        return state['money']
+    # *answer* is whether *money* is at least *box price* [here: 50].
+    @functools.cache
+    def _answer():
+        return (_money() >= (50))
+    return _answer()
+
+
+answer = can_buy_boxes","SELECT (""money"" >= 50) AS answer FROM ""sample""","{""state"": {""helpers"": 0, ""money"": 49, ""boxes"": 61, ""hours"": 3}}",false,false,match,0,match
+can buy boxes,business/food pantry,"1. *money* is the ""money"" of *state*.
+2. *answer* is whether *money* is at least *box price* [here: 50].","def can_buy_boxes(state):
+    """"""There is enough money for one load. (whether {1} can buy boxes, set at business/food pantry)""""""
+    # *money* is the ""money"" of *state*.
+    @functools.cache
+    def _money():
+        return state['money']
+    # *answer* is whether *money* is at least *box price* [here: 50].
+    @functools.cache
+    def _answer():
+        return (_money() >= (50))
+    return _answer()
+
+
+answer = can_buy_boxes","SELECT (""money"" >= 50) AS answer FROM ""sample""","{""state"": {""helpers"": 1, ""money"": 50, ""boxes"": 60, ""hours"": 4}}",true,true,match,1,match
+can buy boxes,business/food pantry,"1. *money* is the ""money"" of *state*.
+2. *answer* is whether *money* is at least *box price* [here: 50].","def can_buy_boxes(state):
+    """"""There is enough money for one load. (whether {1} can buy boxes, set at business/food pantry)""""""
+    # *money* is the ""money"" of *state*.
+    @functools.cache
+    def _money():
+        return state['money']
+    # *answer* is whether *money* is at least *box price* [here: 50].
+    @functools.cache
+    def _answer():
+        return (_money() >= (50))
+    return _answer()
+
+
+answer = can_buy_boxes","SELECT (""money"" >= 50) AS answer FROM ""sample""","{""state"": {""helpers"": 2, ""money"": 300, ""boxes"": 12, ""hours"": 5}}",true,true,match,1,match
+can open another hour,business/food pantry,"1. *helpers* is the ""helpers"" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per hour* [here: 2].","def can_open_another_hour(state):
+    """"""There are enough free helpers. (whether {1} can open another hour, set at business/food pantry)""""""
+    # *helpers* is the ""helpers"" of *state*.
+    @functools.cache
+    def _helpers():
+        return state['helpers']
+    # *answer* is whether *helpers* is at least *helpers per hour* [here: 2].
+    @functools.cache
+    def _answer():
+        return (_helpers() >= (2))
+    return _answer()
+
+
+answer = can_open_another_hour","SELECT (""helpers"" >= 2) AS answer FROM ""sample""","{""state"": {""helpers"": 0, ""money"": 49, ""boxes"": 61, ""hours"": 3}}",false,false,match,0,match
+can open another hour,business/food pantry,"1. *helpers* is the ""helpers"" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per hour* [here: 2].","def can_open_another_hour(state):
+    """"""There are enough free helpers. (whether {1} can open another hour, set at business/food pantry)""""""
+    # *helpers* is the ""helpers"" of *state*.
+    @functools.cache
+    def _helpers():
+        return state['helpers']
+    # *answer* is whether *helpers* is at least *helpers per hour* [here: 2].
+    @functools.cache
+    def _answer():
+        return (_helpers() >= (2))
+    return _answer()
+
+
+answer = can_open_another_hour","SELECT (""helpers"" >= 2) AS answer FROM ""sample""","{""state"": {""helpers"": 1, ""money"": 50, ""boxes"": 60, ""hours"": 4}}",false,false,match,0,match
+can open another hour,business/food pantry,"1. *helpers* is the ""helpers"" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per hour* [here: 2].","def can_open_another_hour(state):
+    """"""There are enough free helpers. (whether {1} can open another hour, set at business/food pantry)""""""
+    # *helpers* is the ""helpers"" of *state*.
+    @functools.cache
+    def _helpers():
+        return state['helpers']
+    # *answer* is whether *helpers* is at least *helpers per hour* [here: 2].
+    @functools.cache
+    def _answer():
+        return (_helpers() >= (2))
+    return _answer()
+
+
+answer = can_open_another_hour","SELECT (""helpers"" >= 2) AS answer FROM ""sample""","{""state"": {""helpers"": 2, ""money"": 300, ""boxes"": 12, ""hours"": 5}}",true,true,match,1,match
+can run a box drive,business/food pantry,"1. *helpers* is the ""helpers"" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per drive* [here: 1].","def can_run_a_box_drive(state):
+    """"""There is a free helper. (whether {1} can run a box drive, set at business/food pantry)""""""
+    # *helpers* is the ""helpers"" of *state*.
+    @functools.cache
+    def _helpers():
+        return state['helpers']
+    # *answer* is whether *helpers* is at least *helpers per drive* [here: 1].
+    @functools.cache
+    def _answer():
+        return (_helpers() >= (1))
+    return _answer()
+
+
+answer = can_run_a_box_drive","SELECT (""helpers"" >= 1) AS answer FROM ""sample""","{""state"": {""helpers"": 0, ""money"": 49, ""boxes"": 61, ""hours"": 3}}",false,false,match,0,match
+can run a box drive,business/food pantry,"1. *helpers* is the ""helpers"" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per drive* [here: 1].","def can_run_a_box_drive(state):
+    """"""There is a free helper. (whether {1} can run a box drive, set at business/food pantry)""""""
+    # *helpers* is the ""helpers"" of *state*.
+    @functools.cache
+    def _helpers():
+        return state['helpers']
+    # *answer* is whether *helpers* is at least *helpers per drive* [here: 1].
+    @functools.cache
+    def _answer():
+        return (_helpers() >= (1))
+    return _answer()
+
+
+answer = can_run_a_box_drive","SELECT (""helpers"" >= 1) AS answer FROM ""sample""","{""state"": {""helpers"": 1, ""money"": 50, ""boxes"": 60, ""hours"": 4}}",true,true,match,1,match
+can run a box drive,business/food pantry,"1. *helpers* is the ""helpers"" of *state*.
+2. *answer* is whether *helpers* is at least *helpers per drive* [here: 1].","def can_run_a_box_drive(state):
+    """"""There is a free helper. (whether {1} can run a box drive, set at business/food pantry)""""""
+    # *helpers* is the ""helpers"" of *state*.
+    @functools.cache
+    def _helpers():
+        return state['helpers']
+    # *answer* is whether *helpers* is at least *helpers per drive* [here: 1].
+    @functools.cache
+    def _answer():
+        return (_helpers() >= (1))
+    return _answer()
+
+
+answer = can_run_a_box_drive","SELECT (""helpers"" >= 1) AS answer FROM ""sample""","{""state"": {""helpers"": 2, ""money"": 300, ""boxes"": 12, ""hours"": 5}}",true,true,match,1,match
+counts as cover,calendar,"1. *answer* is yes, whatever *it* is.","def counts_as_cover(it):
+    """"""A row of a file of who is covered gives cover, unless the file says otherwise. (whether {1} counts as cover, set at calendar)""""""
+    # *answer* is yes, whatever *it* is.
+    @functools.cache
+    def _answer():
+        return True
+    return _answer()
+
+
+answer = counts_as_cover","SELECT 1 AS answer FROM ""sample""","{""it"": {""status"": ""S""}}",true,true,match,1,match
+counts as cover,calendar,"1. *answer* is yes, whatever *it* is.","def counts_as_cover(it):
+    """"""A row of a file of who is covered gives cover, unless the file says otherwise. (whether {1} counts as cover, set at calendar)""""""
+    # *answer* is yes, whatever *it* is.
+    @functools.cache
+    def _answer():
+        return True
+    return _answer()
+
+
+answer = counts_as_cover","SELECT 1 AS answer FROM ""sample""","{""it"": {""status"": ""A""}}",true,true,match,1,match
+counts as cover,healthcare/east calder/eligibility,"1. *status* is the *status field* [here: status] of *it*.
+2. *on hold* is whether *status* is *on hold mark* [here: S].
+3. *answer* is the opposite of *on hold*.","def counts_as_cover(it):
+    """"""A row gives cover unless East Calder marks it on hold. (whether {1} counts as cover, set at healthcare/east calder/eligibility)""""""
+    # *status* is the *status field* [here: status] of *it*.
+    @functools.cache
+    def _status():
+        return it[('status')]
+    # *on hold* is whether *status* is *on hold mark* [here: S].
+    @functools.cache
+    def _on_hold():
+        return (_status() == ('S'))
+    # *answer* is the opposite of *on hold*.
+    @functools.cache
+    def _answer():
+        return (not _on_hold())
+    return _answer()
+
+
+answer = counts_as_cover","SELECT (NOT (""status"" = 'S')) AS answer FROM ""sample""","{""it"": {""status"": ""S""}}",false,false,match,0,match
+counts as cover,healthcare/east calder/eligibility,"1. *status* is the *status field* [here: status] of *it*.
+2. *on hold* is whether *status* is *on hold mark* [here: S].
+3. *answer* is the opposite of *on hold*.","def counts_as_cover(it):
+    """"""A row gives cover unless East Calder marks it on hold. (whether {1} counts as cover, set at healthcare/east calder/eligibility)""""""
+    # *status* is the *status field* [here: status] of *it*.
+    @functools.cache
+    def _status():
+        return it[('status')]
+    # *on hold* is whether *status* is *on hold mark* [here: S].
+    @functools.cache
+    def _on_hold():
+        return (_status() == ('S'))
+    # *answer* is the opposite of *on hold*.
+    @functools.cache
+    def _answer():
+        return (not _on_hold())
+    return _answer()
+
+
+answer = counts_as_cover","SELECT (NOT (""status"" = 'S')) AS answer FROM ""sample""","{""it"": {""status"": ""A""}}",true,true,match,1,match
+day level,calendar,,"def day_level(day):
+    """"""The day itself. (the day level of {1}, set at calendar)""""""
+    return day
+
+
+answer = day_level","SELECT ""day"" AS answer FROM ""sample""","{""day"": ""2024-02-29""}","""2024-02-29""","""2024-02-29""",match,"""2024-02-29""",match
+day level,calendar,,"def day_level(day):
+    """"""The day itself. (the day level of {1}, set at calendar)""""""
+    return day
+
+
+answer = day_level","SELECT ""day"" AS answer FROM ""sample""","{""day"": ""2026-01-01""}","""2026-01-01""","""2026-01-01""",match,"""2026-01-01""",match
+day of row,tables,"1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].","def day_of_row(row):
+    """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+    # *day text* is the *date field* [here: day] of *row*.
+    @functools.cache
+    def _day_text():
+        return row[('day')]
+    # *answer* is *day text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _answer():
+        return read_date(_day_text(), ('iso'))
+    return _answer()
+
+
+answer = day_of_row","SELECT DATE(""day"") AS answer FROM ""sample""","{""row"": {""day"": ""2025-12-31"", ""kind"": ""a""}}","""2025-12-31""","""2025-12-31""",match,"""2025-12-31""",match
+day of row,tables,"1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].","def day_of_row(row):
+    """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+    # *day text* is the *date field* [here: day] of *row*.
+    @functools.cache
+    def _day_text():
+        return row[('day')]
+    # *answer* is *day text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _answer():
+        return read_date(_day_text(), ('iso'))
+    return _answer()
+
+
+answer = day_of_row","SELECT DATE(""day"") AS answer FROM ""sample""","{""row"": {""day"": ""2026-01-01"", ""kind"": ""b""}}","""2026-01-01""","""2026-01-01""",match,"""2026-01-01""",match
+day of row,tables,"1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].","def day_of_row(row):
+    """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+    # *day text* is the *date field* [here: day] of *row*.
+    @functools.cache
+    def _day_text():
+        return row[('day')]
+    # *answer* is *day text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _answer():
+        return read_date(_day_text(), ('iso'))
+    return _answer()
+
+
+answer = day_of_row","SELECT DATE(""day"") AS answer FROM ""sample""","{""row"": {""day"": ""2026-12-31"", ""kind"": ""a""}}","""2026-12-31""","""2026-12-31""",match,"""2026-12-31""",match
+day of row,tables,"1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].","def day_of_row(row):
+    """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+    # *day text* is the *date field* [here: day] of *row*.
+    @functools.cache
+    def _day_text():
+        return row[('day')]
+    # *answer* is *day text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _answer():
+        return read_date(_day_text(), ('iso'))
+    return _answer()
+
+
+answer = day_of_row","SELECT DATE(""day"") AS answer FROM ""sample""","{""row"": {""day"": ""2027-01-01"", ""kind"": ""b""}}","""2027-01-01""","""2027-01-01""",match,"""2027-01-01""",match
+day of row,tables,"1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].","def day_of_row(row):
+    """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+    # *day text* is the *date field* [here: day] of *row*.
+    @functools.cache
+    def _day_text():
+        return row[('day')]
+    # *answer* is *day text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _answer():
+        return read_date(_day_text(), ('iso'))
+    return _answer()
+
+
+answer = day_of_row","SELECT DATE(""day"") AS answer FROM ""sample""","{""row"": {""day"": "" 2026-02-01 "", ""kind"": ""c""}}","""2026-02-01""","""2026-02-01""",match,null,mismatch
+did you mean,more/mend,"1. *spelling* is the ""spelling"" of *line*.
+2. *glossary name* is the ""glossary name"" of *line*.
+3. *answer* is whether *spelling* is *glossary name*.","def did_you_mean(line):
+    """"""Mend's game: a typo or a lookalike name, mended back to the glossary name it meant. (whether the spelling of {1} is an alias of its glossary name, set at more/mend)""""""
+    # *spelling* is the ""spelling"" of *line*.
+    @functools.cache
+    def _spelling():
+        return line['spelling']
+    # *glossary name* is the ""glossary name"" of *line*.
+    @functools.cache
+    def _glossary_name():
+        return line['glossary name']
+    # *answer* is whether *spelling* is *glossary name*.
+    @functools.cache
+    def _answer():
+        return (_spelling() == _glossary_name())
+    return _answer()
+
+
+answer = did_you_mean","SELECT (""spelling"" = ""glossary name"") AS answer FROM ""sample""","{""line"": {""spelling"": ""blue"", ""glossary name"": ""blue""}}",true,true,match,1,match
+did you mean,more/mend,"1. *spelling* is the ""spelling"" of *line*.
+2. *glossary name* is the ""glossary name"" of *line*.
+3. *answer* is whether *spelling* is *glossary name*.","def did_you_mean(line):
+    """"""Mend's game: a typo or a lookalike name, mended back to the glossary name it meant. (whether the spelling of {1} is an alias of its glossary name, set at more/mend)""""""
+    # *spelling* is the ""spelling"" of *line*.
+    @functools.cache
+    def _spelling():
+        return line['spelling']
+    # *glossary name* is the ""glossary name"" of *line*.
+    @functools.cache
+    def _glossary_name():
+        return line['glossary name']
+    # *answer* is whether *spelling* is *glossary name*.
+    @functools.cache
+    def _answer():
+        return (_spelling() == _glossary_name())
+    return _answer()
+
+
+answer = did_you_mean","SELECT (""spelling"" = ""glossary name"") AS answer FROM ""sample""","{""line"": {""spelling"": ""bleu"", ""glossary name"": ""blue""}}",false,false,match,0,match
+every family served,business/food pantry,"1. *served* is the families served by *state*.
+2. *answer* is whether *served* is at least *families waiting* [here: 60].","def every_family_served(state):
+    """"""Everyone waiting gets a box. (whether {1} serves every family, set at business/food pantry)""""""
+    def families_served(state):
+        """"""As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)""""""
+        # *boxes* is the ""boxes"" of *state*.
+        @functools.cache
+        def _boxes():
+            return state['boxes']
+        # *hours* is the ""hours"" of *state*.
+        @functools.cache
+        def _hours():
+            return state['hours']
+        # *room* is *hours* times *families per hour* [here: 15].
+        @functools.cache
+        def _room():
+            return (_hours() * (15))
+        # *answer* is the smaller of *boxes* and *room*.
+        @functools.cache
+        def _answer():
+            return min(_boxes(), _room())
+        return _answer()
+    # *served* is the families served by *state*.
+    @functools.cache
+    def _served():
+        return families_served(state)
+    # *answer* is whether *served* is at least *families waiting* [here: 60].
+    @functools.cache
+    def _answer():
+        return (_served() >= (60))
+    return _answer()
+
+
+answer = every_family_served","SELECT (MIN(""boxes"", (""hours"" * 15)) >= 60) AS answer FROM ""sample""","{""state"": {""helpers"": 0, ""money"": 49, ""boxes"": 61, ""hours"": 3}}",false,false,match,0,match
+every family served,business/food pantry,"1. *served* is the families served by *state*.
+2. *answer* is whether *served* is at least *families waiting* [here: 60].","def every_family_served(state):
+    """"""Everyone waiting gets a box. (whether {1} serves every family, set at business/food pantry)""""""
+    def families_served(state):
+        """"""As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)""""""
+        # *boxes* is the ""boxes"" of *state*.
+        @functools.cache
+        def _boxes():
+            return state['boxes']
+        # *hours* is the ""hours"" of *state*.
+        @functools.cache
+        def _hours():
+            return state['hours']
+        # *room* is *hours* times *families per hour* [here: 15].
+        @functools.cache
+        def _room():
+            return (_hours() * (15))
+        # *answer* is the smaller of *boxes* and *room*.
+        @functools.cache
+        def _answer():
+            return min(_boxes(), _room())
+        return _answer()
+    # *served* is the families served by *state*.
+    @functools.cache
+    def _served():
+        return families_served(state)
+    # *answer* is whether *served* is at least *families waiting* [here: 60].
+    @functools.cache
+    def _answer():
+        return (_served() >= (60))
+    return _answer()
+
+
+answer = every_family_served","SELECT (MIN(""boxes"", (""hours"" * 15)) >= 60) AS answer FROM ""sample""","{""state"": {""helpers"": 1, ""money"": 50, ""boxes"": 60, ""hours"": 4}}",true,true,match,1,match
+every family served,business/food pantry,"1. *served* is the families served by *state*.
+2. *answer* is whether *served* is at least *families waiting* [here: 60].","def every_family_served(state):
+    """"""Everyone waiting gets a box. (whether {1} serves every family, set at business/food pantry)""""""
+    def families_served(state):
+        """"""As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)""""""
+        # *boxes* is the ""boxes"" of *state*.
+        @functools.cache
+        def _boxes():
+            return state['boxes']
+        # *hours* is the ""hours"" of *state*.
+        @functools.cache
+        def _hours():
+            return state['hours']
+        # *room* is *hours* times *families per hour* [here: 15].
+        @functools.cache
+        def _room():
+            return (_hours() * (15))
+        # *answer* is the smaller of *boxes* and *room*.
+        @functools.cache
+        def _answer():
+            return min(_boxes(), _room())
+        return _answer()
+    # *served* is the families served by *state*.
+    @functools.cache
+    def _served():
+        return families_served(state)
+    # *answer* is whether *served* is at least *families waiting* [here: 60].
+    @functools.cache
+    def _answer():
+        return (_served() >= (60))
+    return _answer()
+
+
+answer = every_family_served","SELECT (MIN(""boxes"", (""hours"" * 15)) >= 60) AS answer FROM ""sample""","{""state"": {""helpers"": 2, ""money"": 300, ""boxes"": 12, ""hours"": 5}}",false,false,match,0,match
+families served,business/food pantry,"1. *boxes* is the ""boxes"" of *state*.
+2. *hours* is the ""hours"" of *state*.
+3. *room* is *hours* times *families per hour* [here: 15].
+4. *answer* is the smaller of *boxes* and *room*.","def families_served(state):
+    """"""As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)""""""
+    # *boxes* is the ""boxes"" of *state*.
+    @functools.cache
+    def _boxes():
+        return state['boxes']
+    # *hours* is the ""hours"" of *state*.
+    @functools.cache
+    def _hours():
+        return state['hours']
+    # *room* is *hours* times *families per hour* [here: 15].
+    @functools.cache
+    def _room():
+        return (_hours() * (15))
+    # *answer* is the smaller of *boxes* and *room*.
+    @functools.cache
+    def _answer():
+        return min(_boxes(), _room())
+    return _answer()
+
+
+answer = families_served","SELECT MIN(""boxes"", (""hours"" * 15)) AS answer FROM ""sample""","{""state"": {""helpers"": 0, ""money"": 49, ""boxes"": 61, ""hours"": 3}}",45,45,match,45,match
+families served,business/food pantry,"1. *boxes* is the ""boxes"" of *state*.
+2. *hours* is the ""hours"" of *state*.
+3. *room* is *hours* times *families per hour* [here: 15].
+4. *answer* is the smaller of *boxes* and *room*.","def families_served(state):
+    """"""As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)""""""
+    # *boxes* is the ""boxes"" of *state*.
+    @functools.cache
+    def _boxes():
+        return state['boxes']
+    # *hours* is the ""hours"" of *state*.
+    @functools.cache
+    def _hours():
+        return state['hours']
+    # *room* is *hours* times *families per hour* [here: 15].
+    @functools.cache
+    def _room():
+        return (_hours() * (15))
+    # *answer* is the smaller of *boxes* and *room*.
+    @functools.cache
+    def _answer():
+        return min(_boxes(), _room())
+    return _answer()
+
+
+answer = families_served","SELECT MIN(""boxes"", (""hours"" * 15)) AS answer FROM ""sample""","{""state"": {""helpers"": 1, ""money"": 50, ""boxes"": 60, ""hours"": 4}}",60,60,match,60,match
+families served,business/food pantry,"1. *boxes* is the ""boxes"" of *state*.
+2. *hours* is the ""hours"" of *state*.
+3. *room* is *hours* times *families per hour* [here: 15].
+4. *answer* is the smaller of *boxes* and *room*.","def families_served(state):
+    """"""As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)""""""
+    # *boxes* is the ""boxes"" of *state*.
+    @functools.cache
+    def _boxes():
+        return state['boxes']
+    # *hours* is the ""hours"" of *state*.
+    @functools.cache
+    def _hours():
+        return state['hours']
+    # *room* is *hours* times *families per hour* [here: 15].
+    @functools.cache
+    def _room():
+        return (_hours() * (15))
+    # *answer* is the smaller of *boxes* and *room*.
+    @functools.cache
+    def _answer():
+        return min(_boxes(), _room())
+    return _answer()
+
+
+answer = families_served","SELECT MIN(""boxes"", (""hours"" * 15)) AS answer FROM ""sample""","{""state"": {""helpers"": 2, ""money"": 300, ""boxes"": 12, ""hours"": 5}}",12,12,match,12,match
+first covered day,healthcare/bluebonnet/eligibility,"1. *start text* is the *start field* [here: span_start] of *it*.
+2. *answer* is *start text* read as a day written *date form* [here: iso or us].","def first_covered_day(it):
+    """"""The day cover starts. (the first covered day of {1}, set at calendar)""""""
+    # *start text* is the *start field* [here: span_start] of *it*.
+    @functools.cache
+    def _start_text():
+        return it[('span_start')]
+    # *answer* is *start text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _answer():
+        return read_date(_start_text(), ('iso or us'))
+    return _answer()
+
+
+answer = first_covered_day","SELECT DATE(""span_start"") AS answer FROM ""sample""","{""it"": {""span_start"": ""2024-02-29"", ""span_end"": ""2024-03-01""}}","""2024-02-29""","""2024-02-29""",match,"""2024-02-29""",match
+first covered day,healthcare/bluebonnet/eligibility,"1. *start text* is the *start field* [here: span_start] of *it*.
+2. *answer* is *start text* read as a day written *date form* [here: iso or us].","def first_covered_day(it):
+    """"""The day cover starts. (the first covered day of {1}, set at calendar)""""""
+    # *start text* is the *start field* [here: span_start] of *it*.
+    @functools.cache
+    def _start_text():
+        return it[('span_start')]
+    # *answer* is *start text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _answer():
+        return read_date(_start_text(), ('iso or us'))
+    return _answer()
+
+
+answer = first_covered_day","SELECT DATE(""span_start"") AS answer FROM ""sample""","{""it"": {""span_start"": ""2025-01-01"", ""span_end"": """"}}","""2025-01-01""","""2025-01-01""",match,"""2025-01-01""",match
+first covered day,healthcare/bluebonnet/eligibility,"1. *start text* is the *start field* [here: span_start] of *it*.
+2. *answer* is *start text* read as a day written *date form* [here: iso or us].","def first_covered_day(it):
+    """"""The day cover starts. (the first covered day of {1}, set at calendar)""""""
+    # *start text* is the *start field* [here: span_start] of *it*.
+    @functools.cache
+    def _start_text():
+        return it[('span_start')]
+    # *answer* is *start text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _answer():
+        return read_date(_start_text(), ('iso or us'))
+    return _answer()
+
+
+answer = first_covered_day","SELECT DATE(""span_start"") AS answer FROM ""sample""","{""it"": {""span_start"": ""2025-02-01"", ""span_end"": ""9999-12-31""}}","""2025-02-01""","""2025-02-01""",match,"""2025-02-01""",match
+folder for,door,"1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.","def folder_for(file):
+    """"""Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)""""""
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in (['pdf', 'docx', 'txt', 'md']))
+    # *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+    @functools.cache
+    def _not_a_photo():
+        return ('Paperwork' if _paper() else 'stay')
+    # *answer* is ""Photos"" when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return ('Photos' if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for","SELECT (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM ""sample""","{""file"": ""README""}","""stay""","""stay""",match,"""stay""",match
+folder for,door,"1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.","def folder_for(file):
+    """"""Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)""""""
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in (['pdf', 'docx', 'txt', 'md']))
+    # *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+    @functools.cache
+    def _not_a_photo():
+        return ('Paperwork' if _paper() else 'stay')
+    # *answer* is ""Photos"" when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return ('Photos' if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for","SELECT (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM ""sample""","{""file"": ""cat.JPG""}","""Photos""","""Photos""",match,"""Photos""",match
+folder for,door,"1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.","def folder_for(file):
+    """"""Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)""""""
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in (['pdf', 'docx', 'txt', 'md']))
+    # *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+    @functools.cache
+    def _not_a_photo():
+        return ('Paperwork' if _paper() else 'stay')
+    # *answer* is ""Photos"" when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return ('Photos' if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for","SELECT (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM ""sample""","{""file"": ""scan.pdf.pdf""}","""Paperwork""","""Paperwork""",match,"""Paperwork""",match
+folder for,door,"1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.","def folder_for(file):
+    """"""Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)""""""
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in (['pdf', 'docx', 'txt', 'md']))
+    # *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+    @functools.cache
+    def _not_a_photo():
+        return ('Paperwork' if _paper() else 'stay')
+    # *answer* is ""Photos"" when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return ('Photos' if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for","SELECT (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM ""sample""","{""file"": "".png""}","""Photos""","""Photos""",match,"""Photos""",match
+folder for,door,"1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.","def folder_for(file):
+    """"""Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)""""""
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in (['pdf', 'docx', 'txt', 'md']))
+    # *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+    @functools.cache
+    def _not_a_photo():
+        return ('Paperwork' if _paper() else 'stay')
+    # *answer* is ""Photos"" when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return ('Photos' if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for","SELECT (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM ""sample""","{""file"": ""file.""}","""stay""","""stay""",match,"""stay""",match
+folder for,door,"1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.","def folder_for(file):
+    """"""Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)""""""
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in (['pdf', 'docx', 'txt', 'md']))
+    # *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".
+    @functools.cache
+    def _not_a_photo():
+        return ('Paperwork' if _paper() else 'stay')
+    # *answer* is ""Photos"" when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return ('Photos' if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for","SELECT (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM ""sample""","{""file"": ""a'b.txt""}","""Paperwork""","""Paperwork""",match,"""Paperwork""",match
+goes to,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *drum* is whether *kind* is ""drum"".
+3. *answer* is ""drums"" when *drum*, and if not, ""master"".","def goes_to(channel):
+    """"""A drum goes to the drums group; anything else goes straight to the master. (where {1} goes, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *drum* is whether *kind* is ""drum"".
+    @functools.cache
+    def _drum():
+        return (_kind() == 'drum')
+    # *answer* is ""drums"" when *drum*, and if not, ""master"".
+    @functools.cache
+    def _answer():
+        return ('drums' if _drum() else 'master')
+    return _answer()
+
+
+answer = goes_to","SELECT (CASE WHEN (""kind"" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FROM ""sample""","{""channel"": {""kind"": ""drum""}}","""drums""","""drums""",match,"""drums""",match
+goes to,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *drum* is whether *kind* is ""drum"".
+3. *answer* is ""drums"" when *drum*, and if not, ""master"".","def goes_to(channel):
+    """"""A drum goes to the drums group; anything else goes straight to the master. (where {1} goes, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *drum* is whether *kind* is ""drum"".
+    @functools.cache
+    def _drum():
+        return (_kind() == 'drum')
+    # *answer* is ""drums"" when *drum*, and if not, ""master"".
+    @functools.cache
+    def _answer():
+        return ('drums' if _drum() else 'master')
+    return _answer()
+
+
+answer = goes_to","SELECT (CASE WHEN (""kind"" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FROM ""sample""","{""channel"": {""kind"": ""chords""}}","""master""","""master""",match,"""master""",match
+goes to,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *drum* is whether *kind* is ""drum"".
+3. *answer* is ""drums"" when *drum*, and if not, ""master"".","def goes_to(channel):
+    """"""A drum goes to the drums group; anything else goes straight to the master. (where {1} goes, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *drum* is whether *kind* is ""drum"".
+    @functools.cache
+    def _drum():
+        return (_kind() == 'drum')
+    # *answer* is ""drums"" when *drum*, and if not, ""master"".
+    @functools.cache
+    def _answer():
+        return ('drums' if _drum() else 'master')
+    return _answer()
+
+
+answer = goes_to","SELECT (CASE WHEN (""kind"" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FROM ""sample""","{""channel"": {""kind"": ""lead""}}","""master""","""master""",match,"""master""",match
+goes to,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *drum* is whether *kind* is ""drum"".
+3. *answer* is ""drums"" when *drum*, and if not, ""master"".","def goes_to(channel):
+    """"""A drum goes to the drums group; anything else goes straight to the master. (where {1} goes, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *drum* is whether *kind* is ""drum"".
+    @functools.cache
+    def _drum():
+        return (_kind() == 'drum')
+    # *answer* is ""drums"" when *drum*, and if not, ""master"".
+    @functools.cache
+    def _answer():
+        return ('drums' if _drum() else 'master')
+    return _answer()
+
+
+answer = goes_to","SELECT (CASE WHEN (""kind"" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FROM ""sample""","{""channel"": {""kind"": ""bass""}}","""master""","""master""",match,"""master""",match
+in the range,tables,"1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.","def in_the_range(row):
+    """"""Yes when the row's day is not before the range start and not after the range end. (whether {1} is in the range, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    @functools.cache
+    def _too_early():
+        return (_day() < (dt.date(2026, 1, 1)))
+    # *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    @functools.cache
+    def _too_late():
+        return ((dt.date(2026, 12, 31)) < _day())
+    # *not too early* is the opposite of *too early*.
+    @functools.cache
+    def _not_too_early():
+        return (not _too_early())
+    # *not too late* is the opposite of *too late*.
+    @functools.cache
+    def _not_too_late():
+        return (not _too_late())
+    # *answer* is *not too late* when *not too early*, and if not, *not too early*.
+    @functools.cache
+    def _answer():
+        return (_not_too_late() if _not_too_early() else _not_too_early())
+    return _answer()
+
+
+answer = in_the_range","SELECT (CASE WHEN (NOT (DATE(""day"") < '2026-01-01')) THEN (NOT ('2026-12-31' < DATE(""day""))) ELSE (NOT (DATE(""day"") < '2026-01-01')) END) AS answer FROM ""sample""","{""row"": {""day"": ""2025-12-31"", ""kind"": ""a""}}",false,false,match,0,match
+in the range,tables,"1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.","def in_the_range(row):
+    """"""Yes when the row's day is not before the range start and not after the range end. (whether {1} is in the range, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    @functools.cache
+    def _too_early():
+        return (_day() < (dt.date(2026, 1, 1)))
+    # *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    @functools.cache
+    def _too_late():
+        return ((dt.date(2026, 12, 31)) < _day())
+    # *not too early* is the opposite of *too early*.
+    @functools.cache
+    def _not_too_early():
+        return (not _too_early())
+    # *not too late* is the opposite of *too late*.
+    @functools.cache
+    def _not_too_late():
+        return (not _too_late())
+    # *answer* is *not too late* when *not too early*, and if not, *not too early*.
+    @functools.cache
+    def _answer():
+        return (_not_too_late() if _not_too_early() else _not_too_early())
+    return _answer()
+
+
+answer = in_the_range","SELECT (CASE WHEN (NOT (DATE(""day"") < '2026-01-01')) THEN (NOT ('2026-12-31' < DATE(""day""))) ELSE (NOT (DATE(""day"") < '2026-01-01')) END) AS answer FROM ""sample""","{""row"": {""day"": ""2026-01-01"", ""kind"": ""b""}}",true,true,match,1,match
+in the range,tables,"1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.","def in_the_range(row):
+    """"""Yes when the row's day is not before the range start and not after the range end. (whether {1} is in the range, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    @functools.cache
+    def _too_early():
+        return (_day() < (dt.date(2026, 1, 1)))
+    # *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    @functools.cache
+    def _too_late():
+        return ((dt.date(2026, 12, 31)) < _day())
+    # *not too early* is the opposite of *too early*.
+    @functools.cache
+    def _not_too_early():
+        return (not _too_early())
+    # *not too late* is the opposite of *too late*.
+    @functools.cache
+    def _not_too_late():
+        return (not _too_late())
+    # *answer* is *not too late* when *not too early*, and if not, *not too early*.
+    @functools.cache
+    def _answer():
+        return (_not_too_late() if _not_too_early() else _not_too_early())
+    return _answer()
+
+
+answer = in_the_range","SELECT (CASE WHEN (NOT (DATE(""day"") < '2026-01-01')) THEN (NOT ('2026-12-31' < DATE(""day""))) ELSE (NOT (DATE(""day"") < '2026-01-01')) END) AS answer FROM ""sample""","{""row"": {""day"": ""2026-12-31"", ""kind"": ""a""}}",true,true,match,1,match
+in the range,tables,"1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.","def in_the_range(row):
+    """"""Yes when the row's day is not before the range start and not after the range end. (whether {1} is in the range, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    @functools.cache
+    def _too_early():
+        return (_day() < (dt.date(2026, 1, 1)))
+    # *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    @functools.cache
+    def _too_late():
+        return ((dt.date(2026, 12, 31)) < _day())
+    # *not too early* is the opposite of *too early*.
+    @functools.cache
+    def _not_too_early():
+        return (not _too_early())
+    # *not too late* is the opposite of *too late*.
+    @functools.cache
+    def _not_too_late():
+        return (not _too_late())
+    # *answer* is *not too late* when *not too early*, and if not, *not too early*.
+    @functools.cache
+    def _answer():
+        return (_not_too_late() if _not_too_early() else _not_too_early())
+    return _answer()
+
+
+answer = in_the_range","SELECT (CASE WHEN (NOT (DATE(""day"") < '2026-01-01')) THEN (NOT ('2026-12-31' < DATE(""day""))) ELSE (NOT (DATE(""day"") < '2026-01-01')) END) AS answer FROM ""sample""","{""row"": {""day"": ""2027-01-01"", ""kind"": ""b""}}",false,false,match,0,match
+in the range,tables,"1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.","def in_the_range(row):
+    """"""Yes when the row's day is not before the range start and not after the range end. (whether {1} is in the range, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    @functools.cache
+    def _too_early():
+        return (_day() < (dt.date(2026, 1, 1)))
+    # *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    @functools.cache
+    def _too_late():
+        return ((dt.date(2026, 12, 31)) < _day())
+    # *not too early* is the opposite of *too early*.
+    @functools.cache
+    def _not_too_early():
+        return (not _too_early())
+    # *not too late* is the opposite of *too late*.
+    @functools.cache
+    def _not_too_late():
+        return (not _too_late())
+    # *answer* is *not too late* when *not too early*, and if not, *not too early*.
+    @functools.cache
+    def _answer():
+        return (_not_too_late() if _not_too_early() else _not_too_early())
+    return _answer()
+
+
+answer = in_the_range","SELECT (CASE WHEN (NOT (DATE(""day"") < '2026-01-01')) THEN (NOT ('2026-12-31' < DATE(""day""))) ELSE (NOT (DATE(""day"") < '2026-01-01')) END) AS answer FROM ""sample""","{""row"": {""day"": "" 2026-02-01 "", ""kind"": ""c""}}",true,true,match,null,mismatch
+last covered day,healthcare/bluebonnet/eligibility,"1. *end text* is the *end field* [here: span_end] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+3. *end day* is *end text* read as a day written *date form* [here: iso or us].
+4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.","def last_covered_day(it):
+    """"""The last day of cover, counted in. An open end means the end of the window. (the last covered day of {1}, set at calendar)""""""
+    # *end text* is the *end field* [here: span_end] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[('span_end')]
+    # *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in (['', '9999-12-31']))
+    # *end day* is *end text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _end_day():
+        return read_date(_end_text(), ('iso or us'))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day","SELECT (CASE WHEN (""span_end"" IN ('', '9999-12-31')) THEN '2025-06-30' ELSE DATE(""span_end"") END) AS answer FROM ""sample""","{""it"": {""span_start"": ""2024-02-29"", ""span_end"": ""2024-03-01""}}","""2024-03-01""","""2024-03-01""",match,"""2024-03-01""",match
+last covered day,healthcare/bluebonnet/eligibility,"1. *end text* is the *end field* [here: span_end] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+3. *end day* is *end text* read as a day written *date form* [here: iso or us].
+4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.","def last_covered_day(it):
+    """"""The last day of cover, counted in. An open end means the end of the window. (the last covered day of {1}, set at calendar)""""""
+    # *end text* is the *end field* [here: span_end] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[('span_end')]
+    # *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in (['', '9999-12-31']))
+    # *end day* is *end text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _end_day():
+        return read_date(_end_text(), ('iso or us'))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day","SELECT (CASE WHEN (""span_end"" IN ('', '9999-12-31')) THEN '2025-06-30' ELSE DATE(""span_end"") END) AS answer FROM ""sample""","{""it"": {""span_start"": ""2025-01-01"", ""span_end"": """"}}","""2025-06-30""","""2025-06-30""",match,"""2025-06-30""",match
+last covered day,healthcare/bluebonnet/eligibility,"1. *end text* is the *end field* [here: span_end] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+3. *end day* is *end text* read as a day written *date form* [here: iso or us].
+4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.","def last_covered_day(it):
+    """"""The last day of cover, counted in. An open end means the end of the window. (the last covered day of {1}, set at calendar)""""""
+    # *end text* is the *end field* [here: span_end] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[('span_end')]
+    # *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in (['', '9999-12-31']))
+    # *end day* is *end text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _end_day():
+        return read_date(_end_text(), ('iso or us'))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day","SELECT (CASE WHEN (""span_end"" IN ('', '9999-12-31')) THEN '2025-06-30' ELSE DATE(""span_end"") END) AS answer FROM ""sample""","{""it"": {""span_start"": ""2025-02-01"", ""span_end"": ""9999-12-31""}}","""2025-06-30""","""2025-06-30""",match,"""2025-06-30""",match
+last covered day,healthcare/heronwood/eligibility,"1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+4. *end day* is the day before *first day not covered*.
+5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.","def last_covered_day(it):
+    """"""Heronwood writes the first day NOT covered, so the last covered day is the day before it. (the last covered day of {1}, set at healthcare/heronwood/eligibility)""""""
+    # *end text* is the *end field* [here: span_end_exclusive] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[('span_end_exclusive')]
+    # *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in (['9999-12-31']))
+    # *first day not covered* is *end text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _first_day_not_covered():
+        return read_date(_end_text(), ('iso'))
+    # *end day* is the day before *first day not covered*.
+    @functools.cache
+    def _end_day():
+        return (_first_day_not_covered() - dt.timedelta(days=1))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day","SELECT (CASE WHEN (""span_end_exclusive"" IN ('9999-12-31')) THEN '2025-06-30' ELSE DATE(DATE(""span_end_exclusive""), '-1 day') END) AS answer FROM ""sample""","{""it"": {""span_end_exclusive"": ""2024-03-01""}}","""2024-02-29""","""2024-02-29""",match,"""2024-02-29""",match
+last covered day,healthcare/heronwood/eligibility,"1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+4. *end day* is the day before *first day not covered*.
+5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.","def last_covered_day(it):
+    """"""Heronwood writes the first day NOT covered, so the last covered day is the day before it. (the last covered day of {1}, set at healthcare/heronwood/eligibility)""""""
+    # *end text* is the *end field* [here: span_end_exclusive] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[('span_end_exclusive')]
+    # *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in (['9999-12-31']))
+    # *first day not covered* is *end text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _first_day_not_covered():
+        return read_date(_end_text(), ('iso'))
+    # *end day* is the day before *first day not covered*.
+    @functools.cache
+    def _end_day():
+        return (_first_day_not_covered() - dt.timedelta(days=1))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day","SELECT (CASE WHEN (""span_end_exclusive"" IN ('9999-12-31')) THEN '2025-06-30' ELSE DATE(DATE(""span_end_exclusive""), '-1 day') END) AS answer FROM ""sample""","{""it"": {""span_end_exclusive"": ""9999-12-31""}}","""2025-06-30""","""2025-06-30""",match,"""2025-06-30""",match
+money spent,business/food pantry,"1. *money* is the ""money"" of *state*.
+2. *answer* is *start money* [here: 300] minus *money*.","def money_spent(state):
+    """"""Money spent since the start of the day. (the money spent by {1}, set at business/food pantry)""""""
+    # *money* is the ""money"" of *state*.
+    @functools.cache
+    def _money():
+        return state['money']
+    # *answer* is *start money* [here: 300] minus *money*.
+    @functools.cache
+    def _answer():
+        return ((300) - _money())
+    return _answer()
+
+
+answer = money_spent","SELECT (300 - ""money"") AS answer FROM ""sample""","{""state"": {""helpers"": 0, ""money"": 49, ""boxes"": 61, ""hours"": 3}}",251,251,match,251,match
+money spent,business/food pantry,"1. *money* is the ""money"" of *state*.
+2. *answer* is *start money* [here: 300] minus *money*.","def money_spent(state):
+    """"""Money spent since the start of the day. (the money spent by {1}, set at business/food pantry)""""""
+    # *money* is the ""money"" of *state*.
+    @functools.cache
+    def _money():
+        return state['money']
+    # *answer* is *start money* [here: 300] minus *money*.
+    @functools.cache
+    def _answer():
+        return ((300) - _money())
+    return _answer()
+
+
+answer = money_spent","SELECT (300 - ""money"") AS answer FROM ""sample""","{""state"": {""helpers"": 1, ""money"": 50, ""boxes"": 60, ""hours"": 4}}",250,250,match,250,match
+money spent,business/food pantry,"1. *money* is the ""money"" of *state*.
+2. *answer* is *start money* [here: 300] minus *money*.","def money_spent(state):
+    """"""Money spent since the start of the day. (the money spent by {1}, set at business/food pantry)""""""
+    # *money* is the ""money"" of *state*.
+    @functools.cache
+    def _money():
+        return state['money']
+    # *answer* is *start money* [here: 300] minus *money*.
+    @functools.cache
+    def _answer():
+        return ((300) - _money())
+    return _answer()
+
+
+answer = money_spent","SELECT (300 - ""money"") AS answer FROM ""sample""","{""state"": {""helpers"": 2, ""money"": 300, ""boxes"": 12, ""hours"": 5}}",0,0,match,0,match
+month level,calendar,1. *answer* is the month that *day* is in.,"def month_level(day):
+    """"""The month a day is in. (the month level of {1}, set at calendar)""""""
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(day)
+    return _answer()
+
+
+answer = month_level","SELECT SUBSTR(""day"", 1, 7) AS answer FROM ""sample""","{""day"": ""2024-02-29""}","""2024-02""","""2024-02""",match,"""2024-02""",match
+month level,calendar,1. *answer* is the month that *day* is in.,"def month_level(day):
+    """"""The month a day is in. (the month level of {1}, set at calendar)""""""
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(day)
+    return _answer()
+
+
+answer = month_level","SELECT SUBSTR(""day"", 1, 7) AS answer FROM ""sample""","{""day"": ""2026-01-01""}","""2026-01""","""2026-01""",match,"""2026-01""",match
+month of row,tables,"1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.","def month_of_row(row):
+    """"""The month the row's day is in. (the month of {1}, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(_day())
+    return _answer()
+
+
+answer = month_of_row","SELECT SUBSTR(DATE(""day""), 1, 7) AS answer FROM ""sample""","{""row"": {""day"": ""2025-12-31"", ""kind"": ""a""}}","""2025-12""","""2025-12""",match,"""2025-12""",match
+month of row,tables,"1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.","def month_of_row(row):
+    """"""The month the row's day is in. (the month of {1}, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(_day())
+    return _answer()
+
+
+answer = month_of_row","SELECT SUBSTR(DATE(""day""), 1, 7) AS answer FROM ""sample""","{""row"": {""day"": ""2026-01-01"", ""kind"": ""b""}}","""2026-01""","""2026-01""",match,"""2026-01""",match
+month of row,tables,"1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.","def month_of_row(row):
+    """"""The month the row's day is in. (the month of {1}, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(_day())
+    return _answer()
+
+
+answer = month_of_row","SELECT SUBSTR(DATE(""day""), 1, 7) AS answer FROM ""sample""","{""row"": {""day"": ""2026-12-31"", ""kind"": ""a""}}","""2026-12""","""2026-12""",match,"""2026-12""",match
+month of row,tables,"1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.","def month_of_row(row):
+    """"""The month the row's day is in. (the month of {1}, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(_day())
+    return _answer()
+
+
+answer = month_of_row","SELECT SUBSTR(DATE(""day""), 1, 7) AS answer FROM ""sample""","{""row"": {""day"": ""2027-01-01"", ""kind"": ""b""}}","""2027-01""","""2027-01""",match,"""2027-01""",match
+month of row,tables,"1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.","def month_of_row(row):
+    """"""The month the row's day is in. (the month of {1}, set at tables)""""""
+    def day_of_row(row):
+        """"""The row's day field read as a day. (the day of {1}, set at tables)""""""
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[('day')]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), ('iso'))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(_day())
+    return _answer()
+
+
+answer = month_of_row","SELECT SUBSTR(DATE(""day""), 1, 7) AS answer FROM ""sample""","{""row"": {""day"": "" 2026-02-01 "", ""kind"": ""c""}}","""2026-02""","""2026-02""",match,null,mismatch
+person of,healthcare/returns,"1. *answer* is the ""person"" of *visit*.","def person_of(visit):
+    """"""Who the visit was for. (the person of {1}, set at healthcare/returns)""""""
+    # *answer* is the ""person"" of *visit*.
+    @functools.cache
+    def _answer():
+        return visit['person']
+    return _answer()
+
+
+answer = person_of","SELECT ""person"" AS answer FROM ""sample""","{""visit"": {""person"": ""P1"", ""back on"": """", ""intake"": ""walk"", ""earlier leg"": ""ambulance""}}","""P1""","""P1""",match,"""P1""",match
+person of,healthcare/returns,"1. *answer* is the ""person"" of *visit*.","def person_of(visit):
+    """"""Who the visit was for. (the person of {1}, set at healthcare/returns)""""""
+    # *answer* is the ""person"" of *visit*.
+    @functools.cache
+    def _answer():
+        return visit['person']
+    return _answer()
+
+
+answer = person_of","SELECT ""person"" AS answer FROM ""sample""","{""visit"": {""person"": ""P2"", ""back on"": ""2026-01-02"", ""intake"": ""ambulance"", ""earlier leg"": """"}}","""P2""","""P2""",match,"""P2""",match
+person of,healthcare/returns,"1. *answer* is the ""person"" of *visit*.","def person_of(visit):
+    """"""Who the visit was for. (the person of {1}, set at healthcare/returns)""""""
+    # *answer* is the ""person"" of *visit*.
+    @functools.cache
+    def _answer():
+        return visit['person']
+    return _answer()
+
+
+answer = person_of","SELECT ""person"" AS answer FROM ""sample""","{""visit"": {""person"": ""P3"", ""back on"": ""\t"", ""intake"": ""walk"", ""earlier leg"": """"}}","""P3""","""P3""",match,"""P3""",match
+rain measured,games/rain jars,"1. *big* is the ""big"" of *state*.
+2. *answer* is whether *big* is *rain wanted* [here: 4].","def rain_measured(state):
+    """"""The big jar holds exactly the rain wanted. (whether {1} has the rain wanted, set at games/rain jars)""""""
+    # *big* is the ""big"" of *state*.
+    @functools.cache
+    def _big():
+        return state['big']
+    # *answer* is whether *big* is *rain wanted* [here: 4].
+    @functools.cache
+    def _answer():
+        return (_big() == (4))
+    return _answer()
+
+
+answer = rain_measured","SELECT (""big"" = 4) AS answer FROM ""sample""","{""state"": {""big"": 3}}",false,false,match,0,match
+rain measured,games/rain jars,"1. *big* is the ""big"" of *state*.
+2. *answer* is whether *big* is *rain wanted* [here: 4].","def rain_measured(state):
+    """"""The big jar holds exactly the rain wanted. (whether {1} has the rain wanted, set at games/rain jars)""""""
+    # *big* is the ""big"" of *state*.
+    @functools.cache
+    def _big():
+        return state['big']
+    # *answer* is whether *big* is *rain wanted* [here: 4].
+    @functools.cache
+    def _answer():
+        return (_big() == (4))
+    return _answer()
+
+
+answer = rain_measured","SELECT (""big"" = 4) AS answer FROM ""sample""","{""state"": {""big"": 4}}",true,true,match,1,match
+sent to room,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].","def sent_to_room(channel):
+    """"""Yes for the kinds that should ring in the room. (whether {1} is sent to the room, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+    @functools.cache
+    def _answer():
+        return (_kind() in (['chords', 'lead']))
+    return _answer()
+
+
+answer = sent_to_room","SELECT (""kind"" IN ('chords', 'lead')) AS answer FROM ""sample""","{""channel"": {""kind"": ""drum""}}",false,false,match,0,match
+sent to room,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].","def sent_to_room(channel):
+    """"""Yes for the kinds that should ring in the room. (whether {1} is sent to the room, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+    @functools.cache
+    def _answer():
+        return (_kind() in (['chords', 'lead']))
+    return _answer()
+
+
+answer = sent_to_room","SELECT (""kind"" IN ('chords', 'lead')) AS answer FROM ""sample""","{""channel"": {""kind"": ""chords""}}",true,true,match,1,match
+sent to room,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].","def sent_to_room(channel):
+    """"""Yes for the kinds that should ring in the room. (whether {1} is sent to the room, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+    @functools.cache
+    def _answer():
+        return (_kind() in (['chords', 'lead']))
+    return _answer()
+
+
+answer = sent_to_room","SELECT (""kind"" IN ('chords', 'lead')) AS answer FROM ""sample""","{""channel"": {""kind"": ""lead""}}",true,true,match,1,match
+sent to room,music/groovy,"1. *kind* is the ""kind"" of *channel*.
+2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].","def sent_to_room(channel):
+    """"""Yes for the kinds that should ring in the room. (whether {1} is sent to the room, set at music/groovy)""""""
+    # *kind* is the ""kind"" of *channel*.
+    @functools.cache
+    def _kind():
+        return channel['kind']
+    # *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+    @functools.cache
+    def _answer():
+        return (_kind() in (['chords', 'lead']))
+    return _answer()
+
+
+answer = sent_to_room","SELECT (""kind"" IN ('chords', 'lead')) AS answer FROM ""sample""","{""channel"": {""kind"": ""bass""}}",false,false,match,0,match
+slice of,tables,1. *answer* is the *slice field* [here: kind] of *row*.,"def slice_of(row):
+    """"""The value of the field you picked to slice by. (the slice of {1}, set at tables)""""""
+    # *answer* is the *slice field* [here: kind] of *row*.
+    @functools.cache
+    def _answer():
+        return row[('kind')]
+    return _answer()
+
+
+answer = slice_of","SELECT ""kind"" AS answer FROM ""sample""","{""row"": {""day"": ""2025-12-31"", ""kind"": ""a""}}","""a""","""a""",match,"""a""",match
+slice of,tables,1. *answer* is the *slice field* [here: kind] of *row*.,"def slice_of(row):
+    """"""The value of the field you picked to slice by. (the slice of {1}, set at tables)""""""
+    # *answer* is the *slice field* [here: kind] of *row*.
+    @functools.cache
+    def _answer():
+        return row[('kind')]
+    return _answer()
+
+
+answer = slice_of","SELECT ""kind"" AS answer FROM ""sample""","{""row"": {""day"": ""2026-01-01"", ""kind"": ""b""}}","""b""","""b""",match,"""b""",match
+slice of,tables,1. *answer* is the *slice field* [here: kind] of *row*.,"def slice_of(row):
+    """"""The value of the field you picked to slice by. (the slice of {1}, set at tables)""""""
+    # *answer* is the *slice field* [here: kind] of *row*.
+    @functools.cache
+    def _answer():
+        return row[('kind')]
+    return _answer()
+
+
+answer = slice_of","SELECT ""kind"" AS answer FROM ""sample""","{""row"": {""day"": ""2026-12-31"", ""kind"": ""a""}}","""a""","""a""",match,"""a""",match
+slice of,tables,1. *answer* is the *slice field* [here: kind] of *row*.,"def slice_of(row):
+    """"""The value of the field you picked to slice by. (the slice of {1}, set at tables)""""""
+    # *answer* is the *slice field* [here: kind] of *row*.
+    @functools.cache
+    def _answer():
+        return row[('kind')]
+    return _answer()
+
+
+answer = slice_of","SELECT ""kind"" AS answer FROM ""sample""","{""row"": {""day"": ""2027-01-01"", ""kind"": ""b""}}","""b""","""b""",match,"""b""",match
+slice of,tables,1. *answer* is the *slice field* [here: kind] of *row*.,"def slice_of(row):
+    """"""The value of the field you picked to slice by. (the slice of {1}, set at tables)""""""
+    # *answer* is the *slice field* [here: kind] of *row*.
+    @functools.cache
+    def _answer():
+        return row[('kind')]
+    return _answer()
+
+
+answer = slice_of","SELECT ""kind"" AS answer FROM ""sample""","{""row"": {""day"": "" 2026-02-01 "", ""kind"": ""c""}}","""c""","""c""",match,"""c""",match
+wrong number,more/lantern,"1. *tally* is the ""tally"" of *line*.
+2. *recount* is the ""recount"" of *line*.
+3. *answer* is whether *tally* is *recount*.","def wrong_number(line):
+    """"""Lantern's game: keep a tally, recount from the start, and find the mismatch. (whether the tally of {1} is its recount, set at more/lantern)""""""
+    # *tally* is the ""tally"" of *line*.
+    @functools.cache
+    def _tally():
+        return line['tally']
+    # *recount* is the ""recount"" of *line*.
+    @functools.cache
+    def _recount():
+        return line['recount']
+    # *answer* is whether *tally* is *recount*.
+    @functools.cache
+    def _answer():
+        return (_tally() == _recount())
+    return _answer()
+
+
+answer = wrong_number","SELECT (""tally"" = ""recount"") AS answer FROM ""sample""","{""line"": {""tally"": 1, ""recount"": 2}}",false,false,match,0,match
+wrong number,more/lantern,"1. *tally* is the ""tally"" of *line*.
+2. *recount* is the ""recount"" of *line*.
+3. *answer* is whether *tally* is *recount*.","def wrong_number(line):
+    """"""Lantern's game: keep a tally, recount from the start, and find the mismatch. (whether the tally of {1} is its recount, set at more/lantern)""""""
+    # *tally* is the ""tally"" of *line*.
+    @functools.cache
+    def _tally():
+        return line['tally']
+    # *recount* is the ""recount"" of *line*.
+    @functools.cache
+    def _recount():
+        return line['recount']
+    # *answer* is whether *tally* is *recount*.
+    @functools.cache
+    def _answer():
+        return (_tally() == _recount())
+    return _answer()
+
+
+answer = wrong_number","SELECT (""tally"" = ""recount"") AS answer FROM ""sample""","{""line"": {""tally"": 2, ""recount"": 2}}",true,true,match,1,match
+year level,calendar,1. *answer* is the year that *day* is in.,"def year_level(day):
+    """"""The year a day is in. (the year level of {1}, set at calendar)""""""
+    # *answer* is the year that *day* is in.
+    @functools.cache
+    def _answer():
+        return ""%04d"" % day.year
+    return _answer()
+
+
+answer = year_level","SELECT SUBSTR(""day"", 1, 4) AS answer FROM ""sample""","{""day"": ""2024-02-29""}","""2024""","""2024""",match,"""2024""",match
+year level,calendar,1. *answer* is the year that *day* is in.,"def year_level(day):
+    """"""The year a day is in. (the year level of {1}, set at calendar)""""""
+    # *answer* is the year that *day* is in.
+    @functools.cache
+    def _answer():
+        return ""%04d"" % day.year
+    return _answer()
+
+
+answer = year_level","SELECT SUBSTR(""day"", 1, 4) AS answer FROM ""sample""","{""day"": ""2026-01-01""}","""2026""","""2026""",match,"""2026""",match

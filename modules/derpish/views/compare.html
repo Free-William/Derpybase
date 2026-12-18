@@ -1,0 +1,1220 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derpish compiler comparison</title>
+<style>
+body{font:16px/1.5 system-ui;color:#172e39;background:#f6f6f1;margin:3vw}
+section{padding:1em;background:white;margin:1em 0;border-top:4px solid #22736b}
+h2{margin:0} small{font-weight:400} .code{display:grid;gap:1em;grid-template-columns:1fr 1.6fr 1fr}
+pre,td{white-space:pre-wrap;overflow-wrap:anywhere}pre,code{font:14px/1.5 monospace}
+table{width:100%;table-layout:fixed;border-collapse:collapse}th,td{text-align:left;padding:.5em;border-top:1px solid #cad6d2}
+.bad{background:#ffebcb;color:#762e05;font-weight:bold}
+@media(max-width:850px){.code{display:block}body{font-size:14px}td,th{padding:.25em;overflow-wrap:anywhere}}
+</style><body><h1>Derpish compiler comparison</h1>
+<p>28 programs with scope · 88 inputs · 4 inputs with differences or errors, shown first within each program.</p>
+<p>Python shows the generated function. SQLite reads one sample row. Compare dates as ISO text and booleans as 1 or 0 in SQLite. <a href="compare.csv">Download all rows</a></p>
+<section><h2>came back <small> / healthcare/returns</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *back on* is the &quot;back on&quot; of *visit*.
+2. *none* is whether *back on* is empty.
+3. *answer* is the opposite of *none*.</pre></div>
+<div><h3>Python</h3><pre>def came_back(visit):
+    &quot;&quot;&quot;Yes when a later visit is written down for the same person. (whether the person of {1} came back, set at healthcare/returns)&quot;&quot;&quot;
+    # *back on* is the &quot;back on&quot; of *visit*.
+    @functools.cache
+    def _back_on():
+        return visit[&#x27;back on&#x27;]
+    # *none* is whether *back on* is empty.
+    @functools.cache
+    def _none():
+        return (not (_back_on() or &quot;&quot;).strip())
+    # *answer* is the opposite of *none*.
+    @functools.cache
+    def _answer():
+        return (not _none())
+    return _answer()
+
+
+answer = came_back</pre></div>
+<div><h3>SQL</h3><pre>SELECT (NOT (TRIM(COALESCE(&quot;back on&quot;, &#x27;&#x27;)) = &#x27;&#x27;)) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P3&quot;, &quot;back on&quot;: &quot;\t&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td class="bad"><code>1</code> mismatch</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P1&quot;, &quot;back on&quot;: &quot;&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;ambulance&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P2&quot;, &quot;back on&quot;: &quot;2026-01-02&quot;, &quot;intake&quot;: &quot;ambulance&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>day of row <small> / tables</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *day text* is the *date field* [here: day] of *row*.
+2. *answer* is *day text* read as a day written *date form* [here: iso].</pre></div>
+<div><h3>Python</h3><pre>def day_of_row(row):
+    &quot;&quot;&quot;The row&#x27;s day field read as a day. (the day of {1}, set at tables)&quot;&quot;&quot;
+    # *day text* is the *date field* [here: day] of *row*.
+    @functools.cache
+    def _day_text():
+        return row[(&#x27;day&#x27;)]
+    # *answer* is *day text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _answer():
+        return read_date(_day_text(), (&#x27;iso&#x27;))
+    return _answer()
+
+
+answer = day_of_row</pre></div>
+<div><h3>SQL</h3><pre>SELECT DATE(&quot;day&quot;) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot; 2026-02-01 &quot;, &quot;kind&quot;: &quot;c&quot;}}</code> </td>
+<td><code>&quot;2026-02-01&quot;</code> </td>
+<td><code>&quot;2026-02-01&quot;</code> match</td>
+<td class="bad"><code>null</code> mismatch</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2025-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>&quot;2025-12-31&quot;</code> </td>
+<td><code>&quot;2025-12-31&quot;</code> match</td>
+<td><code>&quot;2025-12-31&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>&quot;2026-01-01&quot;</code> </td>
+<td><code>&quot;2026-01-01&quot;</code> match</td>
+<td><code>&quot;2026-01-01&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>&quot;2026-12-31&quot;</code> </td>
+<td><code>&quot;2026-12-31&quot;</code> match</td>
+<td><code>&quot;2026-12-31&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2027-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>&quot;2027-01-01&quot;</code> </td>
+<td><code>&quot;2027-01-01&quot;</code> match</td>
+<td><code>&quot;2027-01-01&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>in the range <small> / tables</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *day* is the day of *row*.
+2. *too early* is whether *day* is before *range start* [here: 2026-01-01].
+3. *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+4. *not too early* is the opposite of *too early*.
+5. *not too late* is the opposite of *too late*.
+6. *answer* is *not too late* when *not too early*, and if not, *not too early*.</pre></div>
+<div><h3>Python</h3><pre>def in_the_range(row):
+    &quot;&quot;&quot;Yes when the row&#x27;s day is not before the range start and not after the range end. (whether {1} is in the range, set at tables)&quot;&quot;&quot;
+    def day_of_row(row):
+        &quot;&quot;&quot;The row&#x27;s day field read as a day. (the day of {1}, set at tables)&quot;&quot;&quot;
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[(&#x27;day&#x27;)]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), (&#x27;iso&#x27;))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *too early* is whether *day* is before *range start* [here: 2026-01-01].
+    @functools.cache
+    def _too_early():
+        return (_day() &lt; (dt.date(2026, 1, 1)))
+    # *too late* is whether *range end* [here: 2026-12-31] is before *day*.
+    @functools.cache
+    def _too_late():
+        return ((dt.date(2026, 12, 31)) &lt; _day())
+    # *not too early* is the opposite of *too early*.
+    @functools.cache
+    def _not_too_early():
+        return (not _too_early())
+    # *not too late* is the opposite of *too late*.
+    @functools.cache
+    def _not_too_late():
+        return (not _too_late())
+    # *answer* is *not too late* when *not too early*, and if not, *not too early*.
+    @functools.cache
+    def _answer():
+        return (_not_too_late() if _not_too_early() else _not_too_early())
+    return _answer()
+
+
+answer = in_the_range</pre></div>
+<div><h3>SQL</h3><pre>SELECT (CASE WHEN (NOT (DATE(&quot;day&quot;) &lt; &#x27;2026-01-01&#x27;)) THEN (NOT (&#x27;2026-12-31&#x27; &lt; DATE(&quot;day&quot;))) ELSE (NOT (DATE(&quot;day&quot;) &lt; &#x27;2026-01-01&#x27;)) END) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot; 2026-02-01 &quot;, &quot;kind&quot;: &quot;c&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td class="bad"><code>null</code> mismatch</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2025-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2027-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>month of row <small> / tables</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *day* is the day of *row*.
+2. *answer* is the month that *day* is in.</pre></div>
+<div><h3>Python</h3><pre>def month_of_row(row):
+    &quot;&quot;&quot;The month the row&#x27;s day is in. (the month of {1}, set at tables)&quot;&quot;&quot;
+    def day_of_row(row):
+        &quot;&quot;&quot;The row&#x27;s day field read as a day. (the day of {1}, set at tables)&quot;&quot;&quot;
+        # *day text* is the *date field* [here: day] of *row*.
+        @functools.cache
+        def _day_text():
+            return row[(&#x27;day&#x27;)]
+        # *answer* is *day text* read as a day written *date form* [here: iso].
+        @functools.cache
+        def _answer():
+            return read_date(_day_text(), (&#x27;iso&#x27;))
+        return _answer()
+    # *day* is the day of *row*.
+    @functools.cache
+    def _day():
+        return day_of_row(row)
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(_day())
+    return _answer()
+
+
+answer = month_of_row</pre></div>
+<div><h3>SQL</h3><pre>SELECT SUBSTR(DATE(&quot;day&quot;), 1, 7) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot; 2026-02-01 &quot;, &quot;kind&quot;: &quot;c&quot;}}</code> </td>
+<td><code>&quot;2026-02&quot;</code> </td>
+<td><code>&quot;2026-02&quot;</code> match</td>
+<td class="bad"><code>null</code> mismatch</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2025-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>&quot;2025-12&quot;</code> </td>
+<td><code>&quot;2025-12&quot;</code> match</td>
+<td><code>&quot;2025-12&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>&quot;2026-01&quot;</code> </td>
+<td><code>&quot;2026-01&quot;</code> match</td>
+<td><code>&quot;2026-01&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>&quot;2026-12&quot;</code> </td>
+<td><code>&quot;2026-12&quot;</code> match</td>
+<td><code>&quot;2026-12&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2027-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>&quot;2027-01&quot;</code> </td>
+<td><code>&quot;2027-01&quot;</code> match</td>
+<td><code>&quot;2027-01&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>came by ambulance <small> / healthcare/returns/any leg</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *how* is the &quot;intake&quot; of *visit*.
+2. *first leg* is the &quot;earlier leg&quot; of *visit*.
+3. *at desk* is whether *how* is &quot;ambulance&quot;.
+4. *before* is whether *first leg* is &quot;ambulance&quot;.
+5. *answer* is *at desk* when *at desk*, and if not, *before*.</pre></div>
+<div><h3>Python</h3><pre>def came_by_ambulance(visit):
+    &quot;&quot;&quot;Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance. (whether {1} came by ambulance, set at healthcare/returns/any leg)&quot;&quot;&quot;
+    # *how* is the &quot;intake&quot; of *visit*.
+    @functools.cache
+    def _how():
+        return visit[&#x27;intake&#x27;]
+    # *first leg* is the &quot;earlier leg&quot; of *visit*.
+    @functools.cache
+    def _first_leg():
+        return visit[&#x27;earlier leg&#x27;]
+    # *at desk* is whether *how* is &quot;ambulance&quot;.
+    @functools.cache
+    def _at_desk():
+        return (_how() == &#x27;ambulance&#x27;)
+    # *before* is whether *first leg* is &quot;ambulance&quot;.
+    @functools.cache
+    def _before():
+        return (_first_leg() == &#x27;ambulance&#x27;)
+    # *answer* is *at desk* when *at desk*, and if not, *before*.
+    @functools.cache
+    def _answer():
+        return (_at_desk() if _at_desk() else _before())
+    return _answer()
+
+
+answer = came_by_ambulance</pre></div>
+<div><h3>SQL</h3><pre>SELECT (CASE WHEN (&quot;intake&quot; = &#x27;ambulance&#x27;) THEN (&quot;intake&quot; = &#x27;ambulance&#x27;) ELSE (&quot;earlier leg&quot; = &#x27;ambulance&#x27;) END) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P1&quot;, &quot;back on&quot;: &quot;&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;ambulance&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P2&quot;, &quot;back on&quot;: &quot;2026-01-02&quot;, &quot;intake&quot;: &quot;ambulance&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P3&quot;, &quot;back on&quot;: &quot;\t&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>came by ambulance <small> / healthcare/returns/intake</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *how* is the &quot;intake&quot; of *visit*.
+2. *answer* is whether *how* is &quot;ambulance&quot;.</pre></div>
+<div><h3>Python</h3><pre>def came_by_ambulance(visit):
+    &quot;&quot;&quot;Yes only when the first desk wrote down ambulance. (whether {1} came by ambulance, set at healthcare/returns/intake)&quot;&quot;&quot;
+    # *how* is the &quot;intake&quot; of *visit*.
+    @functools.cache
+    def _how():
+        return visit[&#x27;intake&#x27;]
+    # *answer* is whether *how* is &quot;ambulance&quot;.
+    @functools.cache
+    def _answer():
+        return (_how() == &#x27;ambulance&#x27;)
+    return _answer()
+
+
+answer = came_by_ambulance</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;intake&quot; = &#x27;ambulance&#x27;) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P1&quot;, &quot;back on&quot;: &quot;&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;ambulance&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P2&quot;, &quot;back on&quot;: &quot;2026-01-02&quot;, &quot;intake&quot;: &quot;ambulance&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P3&quot;, &quot;back on&quot;: &quot;\t&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>can buy boxes <small> / business/food pantry</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *money* is the &quot;money&quot; of *state*.
+2. *answer* is whether *money* is at least *box price* [here: 50].</pre></div>
+<div><h3>Python</h3><pre>def can_buy_boxes(state):
+    &quot;&quot;&quot;There is enough money for one load. (whether {1} can buy boxes, set at business/food pantry)&quot;&quot;&quot;
+    # *money* is the &quot;money&quot; of *state*.
+    @functools.cache
+    def _money():
+        return state[&#x27;money&#x27;]
+    # *answer* is whether *money* is at least *box price* [here: 50].
+    @functools.cache
+    def _answer():
+        return (_money() &gt;= (50))
+    return _answer()
+
+
+answer = can_buy_boxes</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;money&quot; &gt;= 50) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 0, &quot;money&quot;: 49, &quot;boxes&quot;: 61, &quot;hours&quot;: 3}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 1, &quot;money&quot;: 50, &quot;boxes&quot;: 60, &quot;hours&quot;: 4}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 2, &quot;money&quot;: 300, &quot;boxes&quot;: 12, &quot;hours&quot;: 5}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>can open another hour <small> / business/food pantry</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *helpers* is the &quot;helpers&quot; of *state*.
+2. *answer* is whether *helpers* is at least *helpers per hour* [here: 2].</pre></div>
+<div><h3>Python</h3><pre>def can_open_another_hour(state):
+    &quot;&quot;&quot;There are enough free helpers. (whether {1} can open another hour, set at business/food pantry)&quot;&quot;&quot;
+    # *helpers* is the &quot;helpers&quot; of *state*.
+    @functools.cache
+    def _helpers():
+        return state[&#x27;helpers&#x27;]
+    # *answer* is whether *helpers* is at least *helpers per hour* [here: 2].
+    @functools.cache
+    def _answer():
+        return (_helpers() &gt;= (2))
+    return _answer()
+
+
+answer = can_open_another_hour</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;helpers&quot; &gt;= 2) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 0, &quot;money&quot;: 49, &quot;boxes&quot;: 61, &quot;hours&quot;: 3}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 1, &quot;money&quot;: 50, &quot;boxes&quot;: 60, &quot;hours&quot;: 4}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 2, &quot;money&quot;: 300, &quot;boxes&quot;: 12, &quot;hours&quot;: 5}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>can run a box drive <small> / business/food pantry</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *helpers* is the &quot;helpers&quot; of *state*.
+2. *answer* is whether *helpers* is at least *helpers per drive* [here: 1].</pre></div>
+<div><h3>Python</h3><pre>def can_run_a_box_drive(state):
+    &quot;&quot;&quot;There is a free helper. (whether {1} can run a box drive, set at business/food pantry)&quot;&quot;&quot;
+    # *helpers* is the &quot;helpers&quot; of *state*.
+    @functools.cache
+    def _helpers():
+        return state[&#x27;helpers&#x27;]
+    # *answer* is whether *helpers* is at least *helpers per drive* [here: 1].
+    @functools.cache
+    def _answer():
+        return (_helpers() &gt;= (1))
+    return _answer()
+
+
+answer = can_run_a_box_drive</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;helpers&quot; &gt;= 1) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 0, &quot;money&quot;: 49, &quot;boxes&quot;: 61, &quot;hours&quot;: 3}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 1, &quot;money&quot;: 50, &quot;boxes&quot;: 60, &quot;hours&quot;: 4}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 2, &quot;money&quot;: 300, &quot;boxes&quot;: 12, &quot;hours&quot;: 5}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>counts as cover <small> / calendar</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *answer* is yes, whatever *it* is.</pre></div>
+<div><h3>Python</h3><pre>def counts_as_cover(it):
+    &quot;&quot;&quot;A row of a file of who is covered gives cover, unless the file says otherwise. (whether {1} counts as cover, set at calendar)&quot;&quot;&quot;
+    # *answer* is yes, whatever *it* is.
+    @functools.cache
+    def _answer():
+        return True
+    return _answer()
+
+
+answer = counts_as_cover</pre></div>
+<div><h3>SQL</h3><pre>SELECT 1 AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;status&quot;: &quot;S&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;status&quot;: &quot;A&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>counts as cover <small> / healthcare/east calder/eligibility</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *status* is the *status field* [here: status] of *it*.
+2. *on hold* is whether *status* is *on hold mark* [here: S].
+3. *answer* is the opposite of *on hold*.</pre></div>
+<div><h3>Python</h3><pre>def counts_as_cover(it):
+    &quot;&quot;&quot;A row gives cover unless East Calder marks it on hold. (whether {1} counts as cover, set at healthcare/east calder/eligibility)&quot;&quot;&quot;
+    # *status* is the *status field* [here: status] of *it*.
+    @functools.cache
+    def _status():
+        return it[(&#x27;status&#x27;)]
+    # *on hold* is whether *status* is *on hold mark* [here: S].
+    @functools.cache
+    def _on_hold():
+        return (_status() == (&#x27;S&#x27;))
+    # *answer* is the opposite of *on hold*.
+    @functools.cache
+    def _answer():
+        return (not _on_hold())
+    return _answer()
+
+
+answer = counts_as_cover</pre></div>
+<div><h3>SQL</h3><pre>SELECT (NOT (&quot;status&quot; = &#x27;S&#x27;)) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;status&quot;: &quot;S&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;status&quot;: &quot;A&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>day level <small> / calendar</small></h2><div class="code">
+<div><h3>Derpish</h3><pre></pre></div>
+<div><h3>Python</h3><pre>def day_level(day):
+    &quot;&quot;&quot;The day itself. (the day level of {1}, set at calendar)&quot;&quot;&quot;
+    return day
+
+
+answer = day_level</pre></div>
+<div><h3>SQL</h3><pre>SELECT &quot;day&quot; AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;day&quot;: &quot;2024-02-29&quot;}</code> </td>
+<td><code>&quot;2024-02-29&quot;</code> </td>
+<td><code>&quot;2024-02-29&quot;</code> match</td>
+<td><code>&quot;2024-02-29&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;day&quot;: &quot;2026-01-01&quot;}</code> </td>
+<td><code>&quot;2026-01-01&quot;</code> </td>
+<td><code>&quot;2026-01-01&quot;</code> match</td>
+<td><code>&quot;2026-01-01&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>did you mean <small> / more/mend</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *spelling* is the &quot;spelling&quot; of *line*.
+2. *glossary name* is the &quot;glossary name&quot; of *line*.
+3. *answer* is whether *spelling* is *glossary name*.</pre></div>
+<div><h3>Python</h3><pre>def did_you_mean(line):
+    &quot;&quot;&quot;Mend&#x27;s game: a typo or a lookalike name, mended back to the glossary name it meant. (whether the spelling of {1} is an alias of its glossary name, set at more/mend)&quot;&quot;&quot;
+    # *spelling* is the &quot;spelling&quot; of *line*.
+    @functools.cache
+    def _spelling():
+        return line[&#x27;spelling&#x27;]
+    # *glossary name* is the &quot;glossary name&quot; of *line*.
+    @functools.cache
+    def _glossary_name():
+        return line[&#x27;glossary name&#x27;]
+    # *answer* is whether *spelling* is *glossary name*.
+    @functools.cache
+    def _answer():
+        return (_spelling() == _glossary_name())
+    return _answer()
+
+
+answer = did_you_mean</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;spelling&quot; = &quot;glossary name&quot;) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;line&quot;: {&quot;spelling&quot;: &quot;blue&quot;, &quot;glossary name&quot;: &quot;blue&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;line&quot;: {&quot;spelling&quot;: &quot;bleu&quot;, &quot;glossary name&quot;: &quot;blue&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>every family served <small> / business/food pantry</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *served* is the families served by *state*.
+2. *answer* is whether *served* is at least *families waiting* [here: 60].</pre></div>
+<div><h3>Python</h3><pre>def every_family_served(state):
+    &quot;&quot;&quot;Everyone waiting gets a box. (whether {1} serves every family, set at business/food pantry)&quot;&quot;&quot;
+    def families_served(state):
+        &quot;&quot;&quot;As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)&quot;&quot;&quot;
+        # *boxes* is the &quot;boxes&quot; of *state*.
+        @functools.cache
+        def _boxes():
+            return state[&#x27;boxes&#x27;]
+        # *hours* is the &quot;hours&quot; of *state*.
+        @functools.cache
+        def _hours():
+            return state[&#x27;hours&#x27;]
+        # *room* is *hours* times *families per hour* [here: 15].
+        @functools.cache
+        def _room():
+            return (_hours() * (15))
+        # *answer* is the smaller of *boxes* and *room*.
+        @functools.cache
+        def _answer():
+            return min(_boxes(), _room())
+        return _answer()
+    # *served* is the families served by *state*.
+    @functools.cache
+    def _served():
+        return families_served(state)
+    # *answer* is whether *served* is at least *families waiting* [here: 60].
+    @functools.cache
+    def _answer():
+        return (_served() &gt;= (60))
+    return _answer()
+
+
+answer = every_family_served</pre></div>
+<div><h3>SQL</h3><pre>SELECT (MIN(&quot;boxes&quot;, (&quot;hours&quot; * 15)) &gt;= 60) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 0, &quot;money&quot;: 49, &quot;boxes&quot;: 61, &quot;hours&quot;: 3}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 1, &quot;money&quot;: 50, &quot;boxes&quot;: 60, &quot;hours&quot;: 4}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 2, &quot;money&quot;: 300, &quot;boxes&quot;: 12, &quot;hours&quot;: 5}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>families served <small> / business/food pantry</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *boxes* is the &quot;boxes&quot; of *state*.
+2. *hours* is the &quot;hours&quot; of *state*.
+3. *room* is *hours* times *families per hour* [here: 15].
+4. *answer* is the smaller of *boxes* and *room*.</pre></div>
+<div><h3>Python</h3><pre>def families_served(state):
+    &quot;&quot;&quot;As many families as there are boxes, but no more than the hours open can serve. (the families served by {1}, set at business/food pantry)&quot;&quot;&quot;
+    # *boxes* is the &quot;boxes&quot; of *state*.
+    @functools.cache
+    def _boxes():
+        return state[&#x27;boxes&#x27;]
+    # *hours* is the &quot;hours&quot; of *state*.
+    @functools.cache
+    def _hours():
+        return state[&#x27;hours&#x27;]
+    # *room* is *hours* times *families per hour* [here: 15].
+    @functools.cache
+    def _room():
+        return (_hours() * (15))
+    # *answer* is the smaller of *boxes* and *room*.
+    @functools.cache
+    def _answer():
+        return min(_boxes(), _room())
+    return _answer()
+
+
+answer = families_served</pre></div>
+<div><h3>SQL</h3><pre>SELECT MIN(&quot;boxes&quot;, (&quot;hours&quot; * 15)) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 0, &quot;money&quot;: 49, &quot;boxes&quot;: 61, &quot;hours&quot;: 3}}</code> </td>
+<td><code>45</code> </td>
+<td><code>45</code> match</td>
+<td><code>45</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 1, &quot;money&quot;: 50, &quot;boxes&quot;: 60, &quot;hours&quot;: 4}}</code> </td>
+<td><code>60</code> </td>
+<td><code>60</code> match</td>
+<td><code>60</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 2, &quot;money&quot;: 300, &quot;boxes&quot;: 12, &quot;hours&quot;: 5}}</code> </td>
+<td><code>12</code> </td>
+<td><code>12</code> match</td>
+<td><code>12</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>first covered day <small> / healthcare/bluebonnet/eligibility</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *start text* is the *start field* [here: span_start] of *it*.
+2. *answer* is *start text* read as a day written *date form* [here: iso or us].</pre></div>
+<div><h3>Python</h3><pre>def first_covered_day(it):
+    &quot;&quot;&quot;The day cover starts. (the first covered day of {1}, set at calendar)&quot;&quot;&quot;
+    # *start text* is the *start field* [here: span_start] of *it*.
+    @functools.cache
+    def _start_text():
+        return it[(&#x27;span_start&#x27;)]
+    # *answer* is *start text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _answer():
+        return read_date(_start_text(), (&#x27;iso or us&#x27;))
+    return _answer()
+
+
+answer = first_covered_day</pre></div>
+<div><h3>SQL</h3><pre>SELECT DATE(&quot;span_start&quot;) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_start&quot;: &quot;2024-02-29&quot;, &quot;span_end&quot;: &quot;2024-03-01&quot;}}</code> </td>
+<td><code>&quot;2024-02-29&quot;</code> </td>
+<td><code>&quot;2024-02-29&quot;</code> match</td>
+<td><code>&quot;2024-02-29&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_start&quot;: &quot;2025-01-01&quot;, &quot;span_end&quot;: &quot;&quot;}}</code> </td>
+<td><code>&quot;2025-01-01&quot;</code> </td>
+<td><code>&quot;2025-01-01&quot;</code> match</td>
+<td><code>&quot;2025-01-01&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_start&quot;: &quot;2025-02-01&quot;, &quot;span_end&quot;: &quot;9999-12-31&quot;}}</code> </td>
+<td><code>&quot;2025-02-01&quot;</code> </td>
+<td><code>&quot;2025-02-01&quot;</code> match</td>
+<td><code>&quot;2025-02-01&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>folder for <small> / door</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *end* is the ending of *file* after its last dot.
+2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+4. *not a photo* is &quot;Paperwork&quot; when *paper*, and if not, &quot;stay&quot;.
+5. *answer* is &quot;Photos&quot; when *photo*, and if not, *not a photo*.</pre></div>
+<div><h3>Python</h3><pre>def folder_for(file):
+    &quot;&quot;&quot;Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)&quot;&quot;&quot;
+    # *end* is the ending of *file* after its last dot.
+    @functools.cache
+    def _end():
+        return (file.rsplit(&quot;.&quot;, 1)[1].lower() if &quot;.&quot; in file else &quot;&quot;)
+    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].
+    @functools.cache
+    def _photo():
+        return (_end() in ([&#x27;jpg&#x27;, &#x27;jpeg&#x27;, &#x27;png&#x27;, &#x27;heic&#x27;]))
+    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].
+    @functools.cache
+    def _paper():
+        return (_end() in ([&#x27;pdf&#x27;, &#x27;docx&#x27;, &#x27;txt&#x27;, &#x27;md&#x27;]))
+    # *not a photo* is &quot;Paperwork&quot; when *paper*, and if not, &quot;stay&quot;.
+    @functools.cache
+    def _not_a_photo():
+        return (&#x27;Paperwork&#x27; if _paper() else &#x27;stay&#x27;)
+    # *answer* is &quot;Photos&quot; when *photo*, and if not, *not a photo*.
+    @functools.cache
+    def _answer():
+        return (&#x27;Photos&#x27; if _photo() else _not_a_photo())
+    return _answer()
+
+
+answer = folder_for</pre></div>
+<div><h3>SQL</h3><pre>SELECT (CASE WHEN ((CASE WHEN INSTR(&quot;file&quot;, &#x27;.&#x27;) = 0 THEN &#x27;&#x27; ELSE LOWER(REPLACE(&quot;file&quot;, RTRIM(&quot;file&quot;, REPLACE(&quot;file&quot;, &#x27;.&#x27;, &#x27;&#x27;)), &#x27;&#x27;)) END) IN (&#x27;jpg&#x27;, &#x27;jpeg&#x27;, &#x27;png&#x27;, &#x27;heic&#x27;)) THEN &#x27;Photos&#x27; ELSE (CASE WHEN ((CASE WHEN INSTR(&quot;file&quot;, &#x27;.&#x27;) = 0 THEN &#x27;&#x27; ELSE LOWER(REPLACE(&quot;file&quot;, RTRIM(&quot;file&quot;, REPLACE(&quot;file&quot;, &#x27;.&#x27;, &#x27;&#x27;)), &#x27;&#x27;)) END) IN (&#x27;pdf&#x27;, &#x27;docx&#x27;, &#x27;txt&#x27;, &#x27;md&#x27;)) THEN &#x27;Paperwork&#x27; ELSE &#x27;stay&#x27; END) END) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;file&quot;: &quot;README&quot;}</code> </td>
+<td><code>&quot;stay&quot;</code> </td>
+<td><code>&quot;stay&quot;</code> match</td>
+<td><code>&quot;stay&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;file&quot;: &quot;cat.JPG&quot;}</code> </td>
+<td><code>&quot;Photos&quot;</code> </td>
+<td><code>&quot;Photos&quot;</code> match</td>
+<td><code>&quot;Photos&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;file&quot;: &quot;scan.pdf.pdf&quot;}</code> </td>
+<td><code>&quot;Paperwork&quot;</code> </td>
+<td><code>&quot;Paperwork&quot;</code> match</td>
+<td><code>&quot;Paperwork&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;file&quot;: &quot;.png&quot;}</code> </td>
+<td><code>&quot;Photos&quot;</code> </td>
+<td><code>&quot;Photos&quot;</code> match</td>
+<td><code>&quot;Photos&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;file&quot;: &quot;file.&quot;}</code> </td>
+<td><code>&quot;stay&quot;</code> </td>
+<td><code>&quot;stay&quot;</code> match</td>
+<td><code>&quot;stay&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;file&quot;: &quot;a&#x27;b.txt&quot;}</code> </td>
+<td><code>&quot;Paperwork&quot;</code> </td>
+<td><code>&quot;Paperwork&quot;</code> match</td>
+<td><code>&quot;Paperwork&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>goes to <small> / music/groovy</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *kind* is the &quot;kind&quot; of *channel*.
+2. *drum* is whether *kind* is &quot;drum&quot;.
+3. *answer* is &quot;drums&quot; when *drum*, and if not, &quot;master&quot;.</pre></div>
+<div><h3>Python</h3><pre>def goes_to(channel):
+    &quot;&quot;&quot;A drum goes to the drums group; anything else goes straight to the master. (where {1} goes, set at music/groovy)&quot;&quot;&quot;
+    # *kind* is the &quot;kind&quot; of *channel*.
+    @functools.cache
+    def _kind():
+        return channel[&#x27;kind&#x27;]
+    # *drum* is whether *kind* is &quot;drum&quot;.
+    @functools.cache
+    def _drum():
+        return (_kind() == &#x27;drum&#x27;)
+    # *answer* is &quot;drums&quot; when *drum*, and if not, &quot;master&quot;.
+    @functools.cache
+    def _answer():
+        return (&#x27;drums&#x27; if _drum() else &#x27;master&#x27;)
+    return _answer()
+
+
+answer = goes_to</pre></div>
+<div><h3>SQL</h3><pre>SELECT (CASE WHEN (&quot;kind&quot; = &#x27;drum&#x27;) THEN &#x27;drums&#x27; ELSE &#x27;master&#x27; END) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;drum&quot;}}</code> </td>
+<td><code>&quot;drums&quot;</code> </td>
+<td><code>&quot;drums&quot;</code> match</td>
+<td><code>&quot;drums&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;chords&quot;}}</code> </td>
+<td><code>&quot;master&quot;</code> </td>
+<td><code>&quot;master&quot;</code> match</td>
+<td><code>&quot;master&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;lead&quot;}}</code> </td>
+<td><code>&quot;master&quot;</code> </td>
+<td><code>&quot;master&quot;</code> match</td>
+<td><code>&quot;master&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;bass&quot;}}</code> </td>
+<td><code>&quot;master&quot;</code> </td>
+<td><code>&quot;master&quot;</code> match</td>
+<td><code>&quot;master&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>last covered day <small> / healthcare/bluebonnet/eligibility</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *end text* is the *end field* [here: span_end] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+3. *end day* is *end text* read as a day written *date form* [here: iso or us].
+4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.</pre></div>
+<div><h3>Python</h3><pre>def last_covered_day(it):
+    &quot;&quot;&quot;The last day of cover, counted in. An open end means the end of the window. (the last covered day of {1}, set at calendar)&quot;&quot;&quot;
+    # *end text* is the *end field* [here: span_end] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[(&#x27;span_end&#x27;)]
+    # *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in ([&#x27;&#x27;, &#x27;9999-12-31&#x27;]))
+    # *end day* is *end text* read as a day written *date form* [here: iso or us].
+    @functools.cache
+    def _end_day():
+        return read_date(_end_text(), (&#x27;iso or us&#x27;))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day</pre></div>
+<div><h3>SQL</h3><pre>SELECT (CASE WHEN (&quot;span_end&quot; IN (&#x27;&#x27;, &#x27;9999-12-31&#x27;)) THEN &#x27;2025-06-30&#x27; ELSE DATE(&quot;span_end&quot;) END) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_start&quot;: &quot;2024-02-29&quot;, &quot;span_end&quot;: &quot;2024-03-01&quot;}}</code> </td>
+<td><code>&quot;2024-03-01&quot;</code> </td>
+<td><code>&quot;2024-03-01&quot;</code> match</td>
+<td><code>&quot;2024-03-01&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_start&quot;: &quot;2025-01-01&quot;, &quot;span_end&quot;: &quot;&quot;}}</code> </td>
+<td><code>&quot;2025-06-30&quot;</code> </td>
+<td><code>&quot;2025-06-30&quot;</code> match</td>
+<td><code>&quot;2025-06-30&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_start&quot;: &quot;2025-02-01&quot;, &quot;span_end&quot;: &quot;9999-12-31&quot;}}</code> </td>
+<td><code>&quot;2025-06-30&quot;</code> </td>
+<td><code>&quot;2025-06-30&quot;</code> match</td>
+<td><code>&quot;2025-06-30&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>last covered day <small> / healthcare/heronwood/eligibility</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
+2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+4. *end day* is the day before *first day not covered*.
+5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.</pre></div>
+<div><h3>Python</h3><pre>def last_covered_day(it):
+    &quot;&quot;&quot;Heronwood writes the first day NOT covered, so the last covered day is the day before it. (the last covered day of {1}, set at healthcare/heronwood/eligibility)&quot;&quot;&quot;
+    # *end text* is the *end field* [here: span_end_exclusive] of *it*.
+    @functools.cache
+    def _end_text():
+        return it[(&#x27;span_end_exclusive&#x27;)]
+    # *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+    @functools.cache
+    def _open():
+        return (_end_text() in ([&#x27;9999-12-31&#x27;]))
+    # *first day not covered* is *end text* read as a day written *date form* [here: iso].
+    @functools.cache
+    def _first_day_not_covered():
+        return read_date(_end_text(), (&#x27;iso&#x27;))
+    # *end day* is the day before *first day not covered*.
+    @functools.cache
+    def _end_day():
+        return (_first_day_not_covered() - dt.timedelta(days=1))
+    # *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    @functools.cache
+    def _answer():
+        return ((dt.date(2025, 6, 30)) if _open() else _end_day())
+    return _answer()
+
+
+answer = last_covered_day</pre></div>
+<div><h3>SQL</h3><pre>SELECT (CASE WHEN (&quot;span_end_exclusive&quot; IN (&#x27;9999-12-31&#x27;)) THEN &#x27;2025-06-30&#x27; ELSE DATE(DATE(&quot;span_end_exclusive&quot;), &#x27;-1 day&#x27;) END) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_end_exclusive&quot;: &quot;2024-03-01&quot;}}</code> </td>
+<td><code>&quot;2024-02-29&quot;</code> </td>
+<td><code>&quot;2024-02-29&quot;</code> match</td>
+<td><code>&quot;2024-02-29&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;it&quot;: {&quot;span_end_exclusive&quot;: &quot;9999-12-31&quot;}}</code> </td>
+<td><code>&quot;2025-06-30&quot;</code> </td>
+<td><code>&quot;2025-06-30&quot;</code> match</td>
+<td><code>&quot;2025-06-30&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>money spent <small> / business/food pantry</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *money* is the &quot;money&quot; of *state*.
+2. *answer* is *start money* [here: 300] minus *money*.</pre></div>
+<div><h3>Python</h3><pre>def money_spent(state):
+    &quot;&quot;&quot;Money spent since the start of the day. (the money spent by {1}, set at business/food pantry)&quot;&quot;&quot;
+    # *money* is the &quot;money&quot; of *state*.
+    @functools.cache
+    def _money():
+        return state[&#x27;money&#x27;]
+    # *answer* is *start money* [here: 300] minus *money*.
+    @functools.cache
+    def _answer():
+        return ((300) - _money())
+    return _answer()
+
+
+answer = money_spent</pre></div>
+<div><h3>SQL</h3><pre>SELECT (300 - &quot;money&quot;) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 0, &quot;money&quot;: 49, &quot;boxes&quot;: 61, &quot;hours&quot;: 3}}</code> </td>
+<td><code>251</code> </td>
+<td><code>251</code> match</td>
+<td><code>251</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 1, &quot;money&quot;: 50, &quot;boxes&quot;: 60, &quot;hours&quot;: 4}}</code> </td>
+<td><code>250</code> </td>
+<td><code>250</code> match</td>
+<td><code>250</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;helpers&quot;: 2, &quot;money&quot;: 300, &quot;boxes&quot;: 12, &quot;hours&quot;: 5}}</code> </td>
+<td><code>0</code> </td>
+<td><code>0</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>month level <small> / calendar</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *answer* is the month that *day* is in.</pre></div>
+<div><h3>Python</h3><pre>def month_level(day):
+    &quot;&quot;&quot;The month a day is in. (the month level of {1}, set at calendar)&quot;&quot;&quot;
+    # *answer* is the month that *day* is in.
+    @functools.cache
+    def _answer():
+        return month_of(day)
+    return _answer()
+
+
+answer = month_level</pre></div>
+<div><h3>SQL</h3><pre>SELECT SUBSTR(&quot;day&quot;, 1, 7) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;day&quot;: &quot;2024-02-29&quot;}</code> </td>
+<td><code>&quot;2024-02&quot;</code> </td>
+<td><code>&quot;2024-02&quot;</code> match</td>
+<td><code>&quot;2024-02&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;day&quot;: &quot;2026-01-01&quot;}</code> </td>
+<td><code>&quot;2026-01&quot;</code> </td>
+<td><code>&quot;2026-01&quot;</code> match</td>
+<td><code>&quot;2026-01&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>person of <small> / healthcare/returns</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *answer* is the &quot;person&quot; of *visit*.</pre></div>
+<div><h3>Python</h3><pre>def person_of(visit):
+    &quot;&quot;&quot;Who the visit was for. (the person of {1}, set at healthcare/returns)&quot;&quot;&quot;
+    # *answer* is the &quot;person&quot; of *visit*.
+    @functools.cache
+    def _answer():
+        return visit[&#x27;person&#x27;]
+    return _answer()
+
+
+answer = person_of</pre></div>
+<div><h3>SQL</h3><pre>SELECT &quot;person&quot; AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P1&quot;, &quot;back on&quot;: &quot;&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;ambulance&quot;}}</code> </td>
+<td><code>&quot;P1&quot;</code> </td>
+<td><code>&quot;P1&quot;</code> match</td>
+<td><code>&quot;P1&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P2&quot;, &quot;back on&quot;: &quot;2026-01-02&quot;, &quot;intake&quot;: &quot;ambulance&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>&quot;P2&quot;</code> </td>
+<td><code>&quot;P2&quot;</code> match</td>
+<td><code>&quot;P2&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;visit&quot;: {&quot;person&quot;: &quot;P3&quot;, &quot;back on&quot;: &quot;\t&quot;, &quot;intake&quot;: &quot;walk&quot;, &quot;earlier leg&quot;: &quot;&quot;}}</code> </td>
+<td><code>&quot;P3&quot;</code> </td>
+<td><code>&quot;P3&quot;</code> match</td>
+<td><code>&quot;P3&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>rain measured <small> / games/rain jars</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *big* is the &quot;big&quot; of *state*.
+2. *answer* is whether *big* is *rain wanted* [here: 4].</pre></div>
+<div><h3>Python</h3><pre>def rain_measured(state):
+    &quot;&quot;&quot;The big jar holds exactly the rain wanted. (whether {1} has the rain wanted, set at games/rain jars)&quot;&quot;&quot;
+    # *big* is the &quot;big&quot; of *state*.
+    @functools.cache
+    def _big():
+        return state[&#x27;big&#x27;]
+    # *answer* is whether *big* is *rain wanted* [here: 4].
+    @functools.cache
+    def _answer():
+        return (_big() == (4))
+    return _answer()
+
+
+answer = rain_measured</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;big&quot; = 4) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;big&quot;: 3}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;state&quot;: {&quot;big&quot;: 4}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>sent to room <small> / music/groovy</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *kind* is the &quot;kind&quot; of *channel*.
+2. *answer* is whether *kind* is one of *sent to room* [here: chords, lead].</pre></div>
+<div><h3>Python</h3><pre>def sent_to_room(channel):
+    &quot;&quot;&quot;Yes for the kinds that should ring in the room. (whether {1} is sent to the room, set at music/groovy)&quot;&quot;&quot;
+    # *kind* is the &quot;kind&quot; of *channel*.
+    @functools.cache
+    def _kind():
+        return channel[&#x27;kind&#x27;]
+    # *answer* is whether *kind* is one of *sent to room* [here: chords, lead].
+    @functools.cache
+    def _answer():
+        return (_kind() in ([&#x27;chords&#x27;, &#x27;lead&#x27;]))
+    return _answer()
+
+
+answer = sent_to_room</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;kind&quot; IN (&#x27;chords&#x27;, &#x27;lead&#x27;)) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;drum&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;chords&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;lead&quot;}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;channel&quot;: {&quot;kind&quot;: &quot;bass&quot;}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>slice of <small> / tables</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *answer* is the *slice field* [here: kind] of *row*.</pre></div>
+<div><h3>Python</h3><pre>def slice_of(row):
+    &quot;&quot;&quot;The value of the field you picked to slice by. (the slice of {1}, set at tables)&quot;&quot;&quot;
+    # *answer* is the *slice field* [here: kind] of *row*.
+    @functools.cache
+    def _answer():
+        return row[(&#x27;kind&#x27;)]
+    return _answer()
+
+
+answer = slice_of</pre></div>
+<div><h3>SQL</h3><pre>SELECT &quot;kind&quot; AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2025-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>&quot;a&quot;</code> </td>
+<td><code>&quot;a&quot;</code> match</td>
+<td><code>&quot;a&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>&quot;b&quot;</code> </td>
+<td><code>&quot;b&quot;</code> match</td>
+<td><code>&quot;b&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2026-12-31&quot;, &quot;kind&quot;: &quot;a&quot;}}</code> </td>
+<td><code>&quot;a&quot;</code> </td>
+<td><code>&quot;a&quot;</code> match</td>
+<td><code>&quot;a&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot;2027-01-01&quot;, &quot;kind&quot;: &quot;b&quot;}}</code> </td>
+<td><code>&quot;b&quot;</code> </td>
+<td><code>&quot;b&quot;</code> match</td>
+<td><code>&quot;b&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;row&quot;: {&quot;day&quot;: &quot; 2026-02-01 &quot;, &quot;kind&quot;: &quot;c&quot;}}</code> </td>
+<td><code>&quot;c&quot;</code> </td>
+<td><code>&quot;c&quot;</code> match</td>
+<td><code>&quot;c&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>wrong number <small> / more/lantern</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *tally* is the &quot;tally&quot; of *line*.
+2. *recount* is the &quot;recount&quot; of *line*.
+3. *answer* is whether *tally* is *recount*.</pre></div>
+<div><h3>Python</h3><pre>def wrong_number(line):
+    &quot;&quot;&quot;Lantern&#x27;s game: keep a tally, recount from the start, and find the mismatch. (whether the tally of {1} is its recount, set at more/lantern)&quot;&quot;&quot;
+    # *tally* is the &quot;tally&quot; of *line*.
+    @functools.cache
+    def _tally():
+        return line[&#x27;tally&#x27;]
+    # *recount* is the &quot;recount&quot; of *line*.
+    @functools.cache
+    def _recount():
+        return line[&#x27;recount&#x27;]
+    # *answer* is whether *tally* is *recount*.
+    @functools.cache
+    def _answer():
+        return (_tally() == _recount())
+    return _answer()
+
+
+answer = wrong_number</pre></div>
+<div><h3>SQL</h3><pre>SELECT (&quot;tally&quot; = &quot;recount&quot;) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;line&quot;: {&quot;tally&quot;: 1, &quot;recount&quot;: 2}}</code> </td>
+<td><code>false</code> </td>
+<td><code>false</code> match</td>
+<td><code>0</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;line&quot;: {&quot;tally&quot;: 2, &quot;recount&quot;: 2}}</code> </td>
+<td><code>true</code> </td>
+<td><code>true</code> match</td>
+<td><code>1</code> match</td>
+</tr>
+</tbody></table></section>
+<section><h2>year level <small> / calendar</small></h2><div class="code">
+<div><h3>Derpish</h3><pre>1. *answer* is the year that *day* is in.</pre></div>
+<div><h3>Python</h3><pre>def year_level(day):
+    &quot;&quot;&quot;The year a day is in. (the year level of {1}, set at calendar)&quot;&quot;&quot;
+    # *answer* is the year that *day* is in.
+    @functools.cache
+    def _answer():
+        return &quot;%04d&quot; % day.year
+    return _answer()
+
+
+answer = year_level</pre></div>
+<div><h3>SQL</h3><pre>SELECT SUBSTR(&quot;day&quot;, 1, 4) AS answer FROM &quot;sample&quot;</pre></div>
+</div><table><thead><tr><th>Input</th><th>Interpreter</th><th>Python</th><th>SQLite</th></tr></thead><tbody>
+<tr>
+<td><code>{&quot;day&quot;: &quot;2024-02-29&quot;}</code> </td>
+<td><code>&quot;2024&quot;</code> </td>
+<td><code>&quot;2024&quot;</code> match</td>
+<td><code>&quot;2024&quot;</code> match</td>
+</tr>
+<tr>
+<td><code>{&quot;day&quot;: &quot;2026-01-01&quot;}</code> </td>
+<td><code>&quot;2026&quot;</code> </td>
+<td><code>&quot;2026&quot;</code> match</td>
+<td><code>&quot;2026&quot;</code> match</td>
+</tr>
+</tbody></table></section>
+</body></html>

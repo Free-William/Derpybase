@@ -41,6 +41,9 @@ class Lib:
         self.base = base or ROWS
         self.t = {n: rows(n, self.base) for n in ('datasets', 'columns', 'recipes', 'licences', 'refuse', 'key_kinds',
                                                      'link_rules', 'views', 'places', 'proposals', 'settings')}
+        for opt in ('taxonomies', 'catalog'):
+            p = os.path.join(self.base, opt + '.csv')
+            self.t[opt] = rows(opt, self.base) if os.path.exists(p) else []
         self.fetcher = fetcher or http_get
 
     def ds(self, d):
@@ -127,6 +130,24 @@ def run_gates(lib, r):
     return '', ''
 
 
+AUDIENCES = {'schools', 'nonprofits', 'civic', 'world', 'science', 'art'}
+SPINE_KINDS = ('ein', 'nces_id', 'fips', 'zip5', 'state_us', 'iso3', 'geo', 'code', 'taxon_name')
+
+
+def gate_catalog(lib, c, known):
+    if c['dataset'] not in known: return f'catalog.csv names unknown dataset {c["dataset"]!r}'
+    if c.get('audience') not in AUDIENCES: return f'catalog.csv {c["dataset"]}: audience {c.get("audience")!r} must be one of {sorted(AUDIENCES)}'
+    miss = [k for k in ('grain', 'primary_key', 'pitfall') if not (c.get(k) or '').strip()]
+    return f'catalog.csv {c["dataset"]}: missing {", ".join(miss)}' if miss else ''
+
+
+def gate_taxonomy_row(lib, tx, known):
+    for role in ('taxonomy', 'source', 'counts'):
+        if tx.get(role) and tx[role] not in known: return f'taxonomies.csv {tx["tree"]}: unknown {role} dataset {tx[role]!r}'
+    if len(lib.cols(tx['taxonomy'], 'rank')) < 2: return f'taxonomies.csv {tx["tree"]}: {tx["taxonomy"]!r} needs at least 2 rank columns'
+    return ''
+
+
 def check(lib):
     bad = []
     for r in lib.t['datasets']:
@@ -136,6 +157,14 @@ def check(lib):
     for name in ('columns', 'recipes'):
         for c in lib.t[name]:
             if c['dataset'] not in known: bad.append(f'{name}.csv names unknown dataset {c["dataset"]!r}')
+    for c in lib.t.get('catalog', ()):
+        w = gate_catalog(lib, c, known)
+        if w: bad.append(w)
+    if len({c['dataset'] for c in lib.t.get('catalog', ())}) != len(lib.t.get('catalog', ())):
+        bad.append('catalog.csv has duplicate dataset rows')
+    for tx in lib.t.get('taxonomies', ()):
+        w = gate_taxonomy_row(lib, tx, known)
+        if w: bad.append(w)
     import creators as CR                      # artistic sources: the creator rows and their counts pass their own gates
     bad += [f'creators: {k}: {w}' for k, w in CR.check(CR.Book(lib.base, lib))]
     orders = [int(x['order']) for x in lib.t['link_rules']]
@@ -266,16 +295,30 @@ def range_covers(rng, place):
     return bool(m) and place['sub'] in [x.strip() for x in m.group(1).split(',')]
 
 
+def _name_col(lib, ds):
+    cols = lib.cols(ds, 'taxon_name') or lib.cols(ds, 'label') or sorted(lib.cols(ds, 'rank'), key=lambda c: int(c['level']))[-1:]
+    return cols[0]['column']
+
+
+def _suggest_close(nm, by_name):
+    low = nm.lower()
+    exact_ci = [k for k in by_name if k.lower() == low and k != nm]
+    if exact_ci: return exact_ci[:2]
+    if len(nm) < 12: return []
+    pref = sorted(k for k in by_name if len(k) >= 10 and (low.startswith(k.lower() + ' ') or k.lower().startswith(low + ' ')))
+    return pref[:2]
+
+
 def link(lib, src_table, src_ds, tax_table, tax_ds):
-    name_col = lib.cols(src_ds, 'taxon_name')[0]['column']
+    name_col = _name_col(lib, src_ds)
     code = (lib.cols(src_ds, 'code') or [{'column': None}])[0]['column']
-    t_name = lib.cols(tax_ds, 'taxon_name')[0]['column']
+    t_name = _name_col(lib, tax_ds)
     t_syn = (lib.cols(tax_ds, 'taxon_synonyms') or [{'column': None}])[0]['column']
     t_rng = (lib.cols(tax_ds, 'range') or [{'column': None}])[0]['column']
     t_note = (lib.cols(tax_ds, 'note') or [{'column': None}])[0]['column']
     note = lambda r: (r.get(t_note) or '') if t_note else ''
     place = next((p for p in lib.t['places'] if p['place'] == lib.ds(src_ds)['place']), None)
-    by_name = {r[t_name]: r for r in tax_table}
+    by_name = {r[t_name]: r for r in tax_table if r.get(t_name)}
     by_syn = {}
     if t_syn:
         for r in tax_table:
@@ -283,10 +326,13 @@ def link(lib, src_table, src_ds, tax_table, tax_ds):
                 n = n.strip()
                 if n: by_syn.setdefault(n, []).append(r)
     rules = {x['test']: x for x in lib.t['link_rules']}
-    out = []
+    out, seen_src = [], set()
     for s in src_table:
         nm = s[name_col].strip()
-        base = {'source': src_ds, 'code': s[code] if code else '', 'name': nm, 'taxonomy': tax_ds}
+        cval = s[code] if code else ''
+        if not nm or (cval, nm) in seen_src: continue
+        seen_src.add((cval, nm))
+        base = {'source': src_ds, 'code': cval, 'name': nm, 'taxonomy': tax_ds}
         hit = by_name.get(nm)
         if hit and t_rng and not range_covers(hit[t_rng], place):
             # the name is right but the animals here may now belong to a sister species: find who the range does cover
@@ -303,7 +349,8 @@ def link(lib, src_table, src_ds, tax_table, tax_ds):
         elif nm in by_syn and len(by_syn[nm]) == 1:
             ru = rules['older-name']; out.append(dict(base, taxon=by_syn[nm][0][t_name], suggest='', rule=ru['rule'], status=ru['status'], reason=ru['reason']))
         else:
-            ru = rules['no-match']; out.append(dict(base, taxon='', suggest='', rule=ru['rule'], status=ru['status'], reason=ru['reason']))
+            cand = _suggest_close(nm, by_name)
+            ru = rules['no-match']; out.append(dict(base, taxon='', suggest='|'.join(cand), rule=ru['rule'], status=ru['status'], reason=ru['reason']))
     return out
 
 
@@ -329,27 +376,137 @@ def lineage(lib, tax_ds, table, keep=None):
     return nodes
 
 
-# ------------------------------------------------------------------ build the page
-def build(lib):
-    st = {d: fetch(lib, d) for d in ('mdd', 'portal-species', 'portal-surveys')}
-    for d, s in st.items(): pin(lib, s['receipt'])
-    mdd, sp, cap = st['mdd']['table'], st['portal-species']['table'], st['portal-surveys']['table']
-    links = link(lib, sp, 'portal-species', mdd, 'mdd')
-    os.makedirs(OUT, exist_ok=True)
-    write_rows('links', links, LINK_FIELDS, OUT)
-    # Whole mammal tree, compact: ranks as index tables, one row per species.
-    ranks = [c['column'] for c in sorted(lib.cols('mdd', 'rank'), key=lambda c: int(c['level']))][:-1]
+# ------------------------------------------------------------------ join-spine matchmaker & multi-taxonomy build
+def matchmaker(lib):
+    """Join-Spine Matchmaker: connect datasets by shared key kind and audience so school & nonprofit analysts see instant 2-table recipes."""
+    uses = {l['licence']: l['use'] for l in lib.t['licences']}
+    cat = {c['dataset']: c for c in lib.t.get('catalog', ())}
+    kinds = {k['kind']: k for k in lib.t['key_kinds']}
+    eligible = {d['dataset']: d for d in lib.t['datasets'] if d['format'] == 'csv' and (uses.get(d['licence']) or '').startswith('derive')}
+    by_kind = {}
+    for c in lib.t['columns']:
+        if c['dataset'] in eligible and c['kind'] in SPINE_KINDS:
+            by_kind.setdefault(c['kind'], []).append((c['dataset'], c['column']))
+    spines, recipes, seen_pairs = [], [], set()
+    for kind in SPINE_KINDS:
+        members = by_kind.get(kind, [])
+        ds_cols = {}
+        for d, col in members: ds_cols.setdefault(d, col)
+        if len(ds_cols) < 2: continue
+        kmeta = kinds.get(kind, {'title': kind, 'signal': kind, 'about': ''})
+        spines.append({'kind': kind, 'title': kmeta['title'], 'signal': kmeta['signal'], 'about': kmeta['about'],
+                       'datasets': [{'dataset': d, 'column': col, 'audience': cat.get(d, {}).get('audience', 'other'),
+                                     'title': eligible[d]['title']} for d, col in sorted(ds_cols.items())]})
+        items = sorted(ds_cols.items(), key=lambda x: ({'schools': 0, 'nonprofits': 1, 'civic': 2}.get(cat.get(x[0], {}).get('audience', ''), 9), x[0]))
+        for i, (d1, c1) in enumerate(items):
+            for d2, c2 in items[i + 1:]:
+                a1, a2 = cat.get(d1, {}).get('audience', 'other'), cat.get(d2, {}).get('audience', 'other')
+                if kind == 'geo' and 'schools' not in (a1, a2) and 'nonprofits' not in (a1, a2) and 'civic' not in (a1, a2):
+                    continue
+                pair = tuple(sorted((d1, d2))) + (kind,)
+                if pair in seen_pairs: continue
+                seen_pairs.add(pair)
+                yr1 = next((c['column'] for c in lib.cols(d1, 'year')), '')
+                yr2 = next((c['column'] for c in lib.cols(d2, 'year')), '')
+                on = f'a."{c1}" = b."{c2}"' + (f' AND a."{yr1}" = b."{yr2}"' if yr1 and yr2 else '')
+                sql = f'SELECT * FROM read_csv_auto(\'{eligible[d1]["url"]}\') a JOIN read_csv_auto(\'{eligible[d2]["url"]}\') b ON {on} LIMIT 25;'
+                recipes.append({'kind': kind, 'kind_title': kmeta['title'], 'left': d1, 'left_title': eligible[d1]['title'], 'left_col': c1,
+                                'left_audience': a1, 'right': d2, 'right_title': eligible[d2]['title'], 'right_col': c2, 'right_audience': a2,
+                                'extra_key': 'year' if yr1 and yr2 else '', 'pitfall': cat.get(d1, {}).get('pitfall', '') or cat.get(d2, {}).get('pitfall', ''),
+                                'sql': sql})
+    recipes.sort(key=lambda r: (0 if {r['left_audience'], r['right_audience']} & {'schools', 'nonprofits', 'civic'} else 1,
+                                SPINE_KINDS.index(r['kind']), r['left'], r['right']))
+    return {'spines': spines, 'recipes': recipes}
+
+
+def _build_tree_bundle(lib, tx, st):
+    tax_ds, src_ds, cnt_ds = tx['taxonomy'], tx['source'], tx.get('counts') or ''
+    tax_rows, src_rows = st[tax_ds]['table'], st[src_ds]['table']
+    if tx.get('filter'):
+        fk, fv = tx['filter'].split('=', 1)
+        src_rows = [r for r in src_rows if r.get(fk) == fv]
+    if tax_ds == 'mdd':
+        tax_rows_live = [r for r in tax_rows if r.get('extinct') != '1']
+    else:
+        seen_leaf, tax_rows_live = set(), []
+        leaf_col = sorted(lib.cols(tax_ds, 'rank'), key=lambda c: int(c['level']))[-1]['column']
+        for r in tax_rows:
+            lf = (r.get(leaf_col) or '').strip()
+            if lf and lf not in seen_leaf: seen_leaf.add(lf); tax_rows_live.append(r)
+    links = link(lib, src_rows, src_ds, tax_rows, tax_ds)
+    rank_cols = [c['column'] for c in sorted(lib.cols(tax_ds, 'rank'), key=lambda c: int(c['level']))]
+    ranks, leaf_col = rank_cols[:-1], rank_cols[-1]
     dicts = {k: [] for k in ranks}; ix = {k: {} for k in ranks}
     def code(k, v):
         if v not in ix[k]: ix[k][v] = len(dicts[k]); dicts[k].append(v)
         return ix[k][v]
-    species = [[code(k, r[k]) for k in ranks] + [r['sciName'].split(' ', 1)[1], r['mainCommonName'], int(r['phylosort'] or 0)] for r in mdd if r['extinct'] != '1']
-    counts = {r['species']: int(r['n']) for r in cap}
-    yours = [{'code': s['species'], 'name': s['scientificname'], 'common': s['commonname'], 'captures': counts.get(s['species'], 0),
-              'meanwgt': s['meanwgt']} for s in sp]
-    notes = {r['sciName']: r['taxonomyNotes'] for r in mdd if r['sciName'] in {l['name'] for l in links} | {x for l in links for x in l['suggest'].split('|') if x}}
-    rng = {r['sciName']: r['subregionDistribution'] for r in mdd if r['sciName'] in notes}
-    data = {'ranks': ranks, 'dicts': dicts, 'species': species, 'yours': yours, 'links': links, 'notes': notes, 'ranges': rng,
+    is_mdd = tax_ds == 'mdd'
+    common_col = (lib.cols(tax_ds, 'common_name') or [{'column': None}])[0]['column']
+    if is_mdd:
+        species = [[code(k, r[k]) for k in ranks] + [r['sciName'].split(' ', 1)[1], r['mainCommonName'], int(r['phylosort'] or 0)] for r in tax_rows_live]
+    else:
+        species = [[code(k, r.get(k, '')) for k in ranks] + [r[leaf_col].strip(), (r.get(common_col) or '') if common_col else '', i]
+                   for i, r in enumerate(tax_rows_live)]
+    counts = {}
+    if cnt_ds:
+        ctab = st[cnt_ds]['table']
+        if ctab and 'n' in ctab[0]:
+            ck = next(k for k in ctab[0] if k != 'n')
+            counts = {r[ck]: int(r['n']) for r in ctab}
+        elif ctab:
+            cname = _name_col(lib, cnt_ds)
+            cmeas = (lib.cols(cnt_ds, 'measure') or [{'column': None}])[-1]['column']
+            cyr = (lib.cols(cnt_ds, 'year') or [{'column': None}])[0]['column']
+            best_yr = {}
+            for r in ctab:
+                nm_low = (r.get(cname) or '').strip().lower()
+                yr = r.get(cyr, '') if cyr else ''
+                try: val = int(float(r.get(cmeas) or 0))
+                except ValueError: val = 0
+                if nm_low and yr >= best_yr.get(nm_low, ''): best_yr[nm_low] = yr; counts[nm_low] = val
+    sname_col = _name_col(lib, src_ds)
+    scode_col = (lib.cols(src_ds, 'code') or [{'column': None}])[0]['column']
+    scomm_col = (lib.cols(src_ds, 'common_name') or [{'column': None}])[0]['column']
+    smeas_col = (lib.cols(src_ds, 'measure') or [{'column': None}])[0]['column']
+    seen_y, yours = set(), []
+    for s in src_rows:
+        nm = (s.get(sname_col) or '').strip()
+        cd = (s.get(scode_col) or '') if scode_col else ''
+        if not nm or (cd, nm) in seen_y: continue
+        seen_y.add((cd, nm))
+        cap = counts.get(cd) if cd in counts else counts.get(nm.lower(), 1 if not cnt_ds else 0)
+        yours.append({'code': cd or nm[:6].upper(), 'name': nm, 'common': (s.get(scomm_col) or '') if scomm_col else '',
+                      'captures': cap, 'meanwgt': (s.get(smeas_col) or '') if smeas_col and is_mdd else ''})
+    t_note = (lib.cols(tax_ds, 'note') or [{'column': None}])[0]['column']
+    t_rng = (lib.cols(tax_ds, 'range') or [{'column': None}])[0]['column']
+    need = {l['name'] for l in links} | {x for l in links for x in l['suggest'].split('|') if x}
+    notes = {r[leaf_col]: r[t_note] for r in tax_rows if t_note and r.get(leaf_col) in need}
+    rng = {r[leaf_col]: r[t_rng] for r in tax_rows if t_rng and r.get(leaf_col) in notes}
+    return {'tree': tx['tree'], 'title': tx['title'], 'about': tx['about'], 'taxonomy': tax_ds, 'source': src_ds,
+            'rootId': f"{tx['root_rank']}:{tx['root_name']}", 'rootName': tx['root_name'], 'rootRank': tx['root_rank'],
+            'unit': tx['unit'], 'countLabel': tx['count_label'], 'colourRank': tx['colour_rank'], 'leafFull': not is_mdd,
+            'ranks': ranks, 'dicts': dicts, 'species': species, 'yours': yours, 'links': links, 'notes': notes, 'ranges': rng}
+
+
+# ------------------------------------------------------------------ build the page
+def build(lib):
+    tx_rows = lib.t.get('taxonomies') or [{'tree': 'mammals', 'title': 'Mammals (Portal species)', 'taxonomy': 'mdd', 'source': 'portal-species',
+                                           'counts': 'portal-surveys', 'filter': '', 'root_rank': 'class', 'root_name': 'Mammalia',
+                                           'unit': 'species', 'count_label': 'captures', 'colour_rank': 'order', 'about': ''}]
+    need_ds = []
+    for tx in tx_rows:
+        for role in ('taxonomy', 'source', 'counts'):
+            if tx.get(role) and tx[role] not in need_ds: need_ds.append(tx[role])
+    st = {d: fetch(lib, d) for d in need_ds}
+    for d, s in st.items(): pin(lib, s['receipt'])
+    bundles = [_build_tree_bundle(lib, tx, st) for tx in tx_rows]
+    m0 = bundles[0]
+    os.makedirs(OUT, exist_ok=True)
+    write_rows('links', m0['links'], LINK_FIELDS, OUT)
+    sp = st['portal-species']['table']
+    data = {'ranks': m0['ranks'], 'dicts': m0['dicts'], 'species': m0['species'], 'yours': m0['yours'], 'links': m0['links'],
+            'notes': m0['notes'], 'ranges': m0['ranges'], 'trees': bundles, 'catalog': lib.t.get('catalog', []),
+            'matchmaker': matchmaker(lib),
             'library': [{k: r[k] for k in DATASET_FIELDS} for r in lib.t['datasets']],
             'columns': lib.t['columns'], 'views': lib.t['views'], 'rules': lib.t['link_rules'], 'proposals': lib.t['proposals'],
             'creators': __import__('creators').card_json(__import__('creators').Book(lib.base, lib)),

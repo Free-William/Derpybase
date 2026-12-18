@@ -36,3 +36,7 @@ creators.py,"if why: return f'{c[""name""]} is not featured","if False: return f
 creators.py,"if use not in ('derive', 'derive-share'): return",if False: return,track licence unchecked
 creators.py,card['pass'] = 'welcome'; welcome.append(card),card['pass'] = 'welcome',welcome pass dropped
 creators.py,not in {d['dataset'] for d in book.lib.t['datasets']}: return,and False: return,track dataset unchecked
+library.py,if c.get('audience') not in AUDIENCES: return,if False: return,catalog audience unchecked
+library.py,"if len(lib.cols(tx['taxonomy'], 'rank')) < 2: return",if False: return,taxonomy rank columns unchecked
+library.py,"if len({c['dataset'] for c in lib.t.get('catalog', ())}) !=","if False and len({c['dataset'] for c in lib.t.get('catalog', ())}) !=",duplicate catalog rows allowed
+library.py,if len(ds_cols) < 2: continue,if len(ds_cols) < 99: continue,matchmaker drops all spines

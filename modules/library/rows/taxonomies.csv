@@ -1,0 +1,4 @@
+tree,title,taxonomy,source,counts,filter,root_rank,root_name,unit,count_label,colour_rank,about
+mammals,Mammals (Portal species),mdd,portal-species,portal-surveys,,class,Mammalia,species,captures,order,"21 Portal desert rodents linked to all 6,791 living mammals and sized by captures"
+colleges,US Colleges & Community Colleges,college-tuition,college-admissions,pell-grants,,sector,US Higher Education,colleges,Pell recipients,type,"139 Opportunity Insights colleges linked to 2,938 US colleges and community colleges, sized by Pell Grant recipients"
+museums,Civic & Nonprofit Museums,uk-museums,uk-museums,,Size=huge,sector,UK Museums,museums,museums,Governance,"12 flagship museums lit across 4,191 accredited, civic and nonprofit UK museums by governance and subject matter"

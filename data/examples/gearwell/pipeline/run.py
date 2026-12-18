@@ -96,6 +96,15 @@ def npi_ok(npi):
     return int((10 - total % 10) % 10 == int(s[9]))
 
 
+def preview(done, drops):
+    """What a resumed run will do, said before it writes. `done` holds the layer markers already timed, which
+    include the dictionary's 'start'; only dated months count. A gap (February missing between January and March)
+    shows as a count below the latest month, and February is still the next drop loaded."""
+    months = sorted(d for d in done if re.fullmatch(r"\d{4}-\d{2}", d))
+    have = "No completed months." if not months else "%d months complete. Latest completed month %s." % (len(months), months[-1])
+    return "%s This run loads %s." % (have, ", ".join(drops) if drops else "no drops (use --finish to rerun the checks)")
+
+
 def statements(sql):
     out, depth, quote, cur = [], 0, False, ""
     for ch in sql:
@@ -599,8 +608,7 @@ class Run:
             drops = drops[:self.a.last]
         # say what this run will do before it writes anything: a resumed copy may already hold a demo's months
         if self.a.resume:
-            print("completed through %s; this run loads %s" % (max(done) if done else "nothing",
-                                                              ", ".join(drops) or "no drops (use --finish to rerun the checks)"))
+            print(preview(done, drops), flush=True)
         if self.store is not None and not self.a.resume:
             t0 = time.time()
             self.dictionary()

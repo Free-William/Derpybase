@@ -29,6 +29,7 @@ trip, check T3), so the English is not a comment that can drift: it is the progr
 import argparse
 import calendar
 import csv
+import fractions
 import datetime as dt
 import json
 import os
@@ -218,6 +219,30 @@ class Held:
     def __repr__(self):
         return "held%s: %s" % (" (%s)" % self.kind if self.kind else "", self.note)
 
+    def __bool__(self):
+        """A held answer is not a yes: keep, either and not treat it as no (policy: missing counts as no, PR 493),
+        and the hold itself is still there to be read (the metal thread's finding, 2026-12-18)."""
+        return False
+
+
+def _day(d, what):
+    """A day to work on, or a hold saying which one is missing (date words used to raise on a missing day)."""
+    if d is None or isinstance(d, Held):
+        return d if isinstance(d, Held) else Held("no day to take the %s of" % what, "missing")
+    return d
+
+
+def _both(a, b):
+    if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
+        return False
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else True
+
+
+def _any_of(a, b):
+    if (a and not isinstance(a, Held)) or (b and not isinstance(b, Held)):
+        return True
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else False
+
 
 def unsure_kinds():
     return [r["kind"] for r in csv.DictReader(open(os.path.join(ROWS, "unsure.csv"), encoding="utf-8"))]
@@ -263,10 +288,10 @@ OPS = {
     "later_of": lambda r, a, b: max(a, b),
     "earlier_of": lambda r, a, b: min(a, b),
     "days_from": lambda r, a, b: days_from(a, b),
-    "month_of": lambda r, d: month_of(d),
-    "week_of": lambda r, d: (d - dt.timedelta(days=d.weekday())).isoformat(),
-    "quarter_of": lambda r, d: "%04d-Q%d" % (d.year, (d.month + 2) // 3),
-    "year_of": lambda r, d: "%04d" % d.year,
+    "month_of": lambda r, d: (lambda d: d if isinstance(d, Held) else month_of(d))(_day(d, "month")),
+    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat())(_day(d, "week")),
+    "quarter_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3))(_day(d, "quarter")),
+    "year_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d" % d.year)(_day(d, "year")),
     "day_of_month": lambda r, m, n: day_of_month(m, n),
     "each": lambda r, xs, p: [r.one(p, x) for x in xs],
     "keep": lambda r, xs, p: [x for x in xs if r.one(p, x)],
@@ -297,6 +322,11 @@ OPS = {
     "minus": lambda r, a, b: a - b,
     "times": lambda r, a, b: a * b,
     "smaller_of": lambda r, a, b: min(a, b),
+    "larger_of": lambda r, a, b: max(a, b),
+    "both": lambda r, a, b: _both(a, b),
+    "any_of": lambda r, a, b: _any_of(a, b),
+    "out_of": lambda r, a, b: Held("out of nothing", "cannot judge") if b == 0 else fractions.Fraction(a, b),
+    "look_up": lambda r, g, k: g[k] if k in g else Held("nothing kept under %r" % (k,), "missing"),
     "at_least": lambda r, a, b: a >= b,
     "with_": lambda r, x, k, v: dict(x, **{k: v}),
     "new_row": lambda r, k, v: {k: v},

@@ -284,7 +284,10 @@ def render(rows=None, rule_text=None):
            "- **An agent with a shell:** `python modules/process-log/process.py since N`, then "
            "`python modules/process-log/process.py seen --status <your status file>`.",
            "- **Team DERPY agents:** keep `process-seen: N` in your `status-<you>.md` in the team folder. "
-           "The daily history names anyone behind.", "",
+           "The daily history names anyone behind.",
+           "- **Then, for each task:** `python modules/process-log/process.py brief --task \"<the task>\"` prints the "
+           "always-on spine plus only the rules the task pulls, with their checkers (P52). Carry that, not the whole "
+           "list; the full text stays below and in the playbook.", "",
            "Each rule's full text is below the table, so this page is enough on its own.", "",
            "## Changes, newest first", "",
            "| # | Date | Rule | What changed | For | Source |", "|---|---|---|---|---|---|"]

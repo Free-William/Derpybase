@@ -23,10 +23,14 @@ Stdlib only. Change the rows, not the views.
 """
 import csv
 import io
-import json
 import os
 import sys
 from collections import Counter
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(REPO, "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402  the one way to fill a page
+FEEL = os.path.join(REPO, "semantic-layer", "ux", "feel")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
@@ -141,9 +145,11 @@ def draw_doc(data):
 def draw_page(data):
     with open(PAGE_TEMPLATE, encoding="utf-8") as fh:
         tpl = fh.read()
-    blob = json.dumps({k: data[k] for k in ("realms", "reasons", "verdicts", "prunings", "prompts")}, ensure_ascii=False)
-    blob = blob.replace("</", "<\\/")
-    return tpl.replace("/*ROWS*/null", blob).replace("<!--STAMP-->", f"<!-- {STAMP} -->")
+    read = lambda n: open(os.path.join(FEEL, n), encoding="utf-8").read()
+    rows = {k: data[k] for k in ("realms", "reasons", "verdicts", "prunings", "prompts")}
+    return pagekit.fill(tpl, {"<!--STAMP-->": f"<!-- {STAMP} -->", "/*FEEL_CSS*/": read("feel.css"),
+                              "/*FEEL_JS*/": pagekit.script(read("feel.js")),
+                              "/*ROWS*/null": pagekit.js(rows, ensure_ascii=False)}, "pruned index.html")
 
 
 def packet(data):

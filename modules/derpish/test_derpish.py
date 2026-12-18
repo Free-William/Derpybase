@@ -1114,7 +1114,9 @@ def t36_b34_followup_sql_and_folder_holds():
     # 1. folder for across interpreter, Python, and SQL on None, blanks, and real file names
     fn_folder = cc.load_python(T, "folder for", "door")
     sql_folder = cc.to_sql(T, "folder for", "door", "files")
-    samples = [None, "", "   ", "\t\n\r", "beach-day.jpg", "cat-on-keyboard.png", "PHOTO.HEIC",
+    whitespace = [chr(i) for i in range(0x110000) if chr(i).isspace()]
+    blanks = [None, "", "   ", "\t\n\r", *whitespace]
+    samples = blanks + ["\u200b", "\ufeff", "beach-day.jpg", "cat-on-keyboard.png", "PHOTO.HEIC",
                "receipt-hardware.pdf", "notes-garden.txt", "taxes-2025.xlsx", "README"]
     db = sqlite3.connect(":memory:")
     db.execute('CREATE TABLE files ("file")')
@@ -1122,13 +1124,26 @@ def t36_b34_followup_sql_and_folder_holds():
     sql_got = [r[0] for r in db.execute(sql_folder)]
     interp_got = [lang.run(T, "folder for", "door", {"file": f}) for f in samples]
     py_got = [fn_folder(f) for f in samples]
-    for f, wi, wp, ws in zip(samples[:4], interp_got[:4], py_got[:4], sql_got[:4]):
+    for f, wi, wp, ws in zip(blanks, interp_got, py_got, sql_got):
         ok(isinstance(wi, lang.Held) and wi == lang.Held("no file name")
            and type(wp).__name__ == "Held" and wp.note == "no file name" and wp.kind is None
            and ws == repr(wi) == "held: no file name",
            "folder for(%r) is held identically across interpreter, Python, and SQL (%r)" % (f, ws))
     ok([norm_held(v) for v in interp_got] == [norm_held(v) for v in py_got] == sql_got,
        "folder for agrees across interpreter, Python, and SQL on all %d missing, blank, and valid file names" % len(samples))
+
+    # A whitespace-only return date must not count as another visit.
+    key = ("came back", "healthcare/returns")
+    came_back = cc.load_python(T, *key)
+    dates = blanks + ["\u200b", "\ufeff", "2026-12-18"]
+    visits = [{"back on": date} for date in dates]
+    db.execute('CREATE TABLE visits ("back on")')
+    db.executemany('INSERT INTO visits VALUES (?)', [(date,) for date in dates])
+    expected = [False] * len(blanks) + [True] * 3
+    ok([lang.run(T, *key, {"visit": v}) for v in visits] ==
+       [came_back(v) for v in visits] ==
+       [row[0] for row in db.execute(cc.to_sql(T, *key, "visits"))] == expected,
+       "came back ignores all Python whitespace and preserves nonblank values across targets")
 
     # 2. SQL divided by zero returns 'held: divided by zero' (never bare NULL) and propagates held sides
     probe = lang.Language()

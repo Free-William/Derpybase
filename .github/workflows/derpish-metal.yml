@@ -1,4 +1,5 @@
-# Derpish down to the metal (modules/derpish/findings/metal): the C and 6502 rungs must agree with the interpreter,
+# Derpish down to the metal (modules/derpish/findings/metal): every rung (C, Rust, WebAssembly, ARM64 NEON/SVE2,
+# DuckDB, and the 6502 teaching rung) must agree with the interpreter,
 # held rows included, and must follow the lowering rows.
 name: derpish-metal
 
@@ -21,8 +22,12 @@ jobs:
           python-version: "3.12"
       - name: Tools
         run: |
-          pip install numpy==2.* py65==1.*
+          sudo apt-get update -q
+          sudo apt-get install -y -q lld qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+          pip install numpy==2.* py65==1.* duckdb==2.* pandas
           gcc --version | head -1
           clang --version | head -1
+          rustc --version
+          node --version
       - name: Metal checks
         run: python modules/derpish/findings/metal/test_metal.py

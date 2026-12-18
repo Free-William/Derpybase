@@ -136,10 +136,12 @@ def t_layer(full):
     check("complex eligibility stored on segments equals the rule spelled out", keys(f["complex_eligibility"]) == keys(f["complex_eligibility_by_rule"]))
     check("known-bad: dropping one status from the rule loses members",
           keys(f["complex_eligibility_by_rule"].replace(" or retro_status = retro", "")) < keys(f["complex_eligibility_by_rule"]))
-    dm = keys("via(~cond_member/condition) = DM")
+    dm = keys("via(~cond_member/condition) = DM or via(~cond_member/condition) = T1D")
     never = keys(f["diabetes_never_measured"])
-    some = keys("via(~cond_member/condition) = DM and via(~reading_member/hba1c_pct) >= 0")
-    check("'not' is exact: never measured plus measured is every diabetic", never | some == dm and not never & some and never)
+    some = keys("(via(~cond_member/condition) = DM or via(~cond_member/condition) = T1D) and via(~reading_member/hba1c_pct) >= 0")
+    check("'not' is exact: never measured plus measured is every diabetic (type 1 and type 2)", never | some == dm and not never & some and never)
+    check("C48-03: diabetes_never_measured includes unmeasured Type 1 diabetics (T1D)",
+          bool(keys("via(~cond_member/condition) = T1D and not via(~reading_member/hba1c_pct) >= 0") <= never))
     q = {"measures": ["paid_amount"], "dimensions": ["product"], "keyset": {"kind": "member", "expr": f["complex_eligibility"]}}
     hy = sl.plan(c, q, record=False)
     s0 = sl.plan(c, dict(q, force_surface="surface:tall"), record=False)
@@ -157,6 +159,35 @@ def t_layer(full):
                          " JOIN current yr ON yr.entity = y.entity AND yr.attr = 'year'"
                          " WHERE y.attr = 'year_member' AND fs.value <= yr.value || '-12-31'").fetchone()[0]
     check("a1c_control is on diabetic member-years only, every one of them", dmy == dm_years and dmy > 0)
+    # C48 regression checks: result_flag covers eGFR & excludes restricted PHI, bp_control honors first_seen,
+    # member_years counts distinct member-years without year dim, avoidable_ed excludes denied/reversed,
+    # readmit_30d excludes reversed originals and includes replacement stays
+    egfr_flagged = c.execute("SELECT COUNT(*) FROM current a JOIN current b ON b.entity = a.entity AND b.attr = 'biomarker'"
+                             " WHERE a.attr = 'result_flag' AND b.value = 'egfr'").fetchone()[0]
+    egfr_total = c.execute("SELECT COUNT(*) FROM current WHERE attr = 'egfr'").fetchone()[0]
+    check("C48-01: result_flag covers every eGFR reading (lower-bound-only reference range)",
+          egfr_flagged == egfr_total and egfr_total > 0)
+    restricted_flagged = c.execute("SELECT COUNT(*) FROM current a JOIN current b ON b.entity = a.entity AND b.attr = 'biomarker'"
+                                   " WHERE a.attr = 'result_flag' AND b.value IN ('phq9', 'viral', 'cd4', 'brca')").fetchone()[0]
+    check("C48-02: result_flag (internal) never exposes restricted biomarkers (PHQ-9, HIV, BRCA)", restricted_flagged == 0)
+    bpc = c.execute("SELECT COUNT(*) FROM current WHERE attr = 'bp_control'").fetchone()[0]
+    htn_years = c.execute("SELECT COUNT(DISTINCT y.entity) FROM current y JOIN current m ON m.attr = 'cond_member' AND m.value = y.value"
+                          " JOIN current cc ON cc.entity = m.entity AND cc.attr = 'condition' AND cc.value = 'HTN'"
+                          " JOIN current fs ON fs.entity = m.entity AND fs.attr = 'first_seen'"
+                          " JOIN current yr ON yr.entity = y.entity AND yr.attr = 'year'"
+                          " WHERE y.attr = 'year_member' AND fs.value <= yr.value || '-12-31'").fetchone()[0]
+    check("C48-04: bp_control is on hypertensive member-years with first_seen <= year end only", bpc == htn_years and bpc > 0)
+    my_total = c.execute("SELECT COUNT(DISTINCT entity) FROM current WHERE entity LIKE 'my:%'").fetchone()[0]
+    my_q = sl.plan(c, {"measures": ["member_years"], "dimensions": []}, record=False)
+    check("C48-05: member_years without year dimension counts distinct member-years, not distinct members",
+          my_q["status"] == "answered" and my_q["rows"][0]["member_years"] == my_total)
+    bad_ed = c.execute("SELECT COUNT(*) FROM current a JOIN current s ON s.entity = a.entity AND s.attr = 'status'"
+                       " WHERE a.attr = 'avoidable_ed' AND s.value <> 'paid'").fetchone()[0]
+    check("C48-06: avoidable_ed excludes denied and reversed ED lines", bad_ed == 0)
+    rev_ip = c.execute("SELECT COUNT(*) FROM current a WHERE a.attr = 'readmit_30d' AND EXISTS ("
+                       " SELECT 1 FROM current r JOIN current rs ON rs.entity = r.entity AND rs.attr = 'status' AND rs.value = 'reversed'"
+                       " WHERE r.attr = 'adjusts_key' AND r.value = a.entity)").fetchone()[0]
+    check("C48-07: readmit_30d excludes reversed original IP stays", rev_ip == 0)
     held = sl.keyset(c, "held(hba1c_pct)", "reading")
     check("the unit mix-up is a hold the key set grammar can find", held.get("status") == "ok" and held["count"] > 0)
     pmpm = sl.plan(c, {"measures": ["pmpm"], "dimensions": ["month", "product"]}, record=False)

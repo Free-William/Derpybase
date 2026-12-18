@@ -8,6 +8,7 @@ Exits non-zero on any failure, or if no check ran."""
 import csv
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -59,6 +60,24 @@ def t_rows():
     rare_n = len([a for a in attrs + derived if a["use"] == "rare"])
     check("the layer carries the rarely used fields, not just the everyday ones", rare_n >= 40)
     check("known-bad: a field reading an attribute nobody defines is caught", "no_such_attr" not in names)
+
+
+def t_result_flag():
+    """One-sided ranges still apply. A categorical result has no range."""
+    sql = next(r["sql"] for r in rows("derived.csv") if r["attr"] == "result_flag")
+    db = sqlite3.connect(":memory:")
+    try:
+        db.execute("CREATE TABLE t_dim_biomarker(biomarker, attr, ref_lo, ref_hi, watch_above, watch_below)")
+        db.executemany("INSERT INTO t_dim_biomarker VALUES (:biomarker,:attr,:ref_lo,:ref_hi,:watch_above,:watch_below)",
+                       rows("biomarkers.csv", os.path.join(SET, "spec")))
+        db.execute("CREATE TABLE cur(entity, attr, value)")
+        for value in ("29", "30", "59", "60"):
+            db.executemany("INSERT INTO cur VALUES (?,?,?)", [(value, "biomarker", "egfr"), (value, "egfr", value)])
+        db.executemany("INSERT INTO cur VALUES (?,?,?)", [("gene", "biomarker", "brca"), ("gene", "brca_result", "negative")])
+        check("result_flag respects lower-only boundaries and skips categorical results",
+              sorted(db.execute(sql)) == [("29", "watch_low"), ("30", "low"), ("59", "low"), ("60", "in_range")])
+    finally:
+        db.close()
 
 
 def t_layout_compatible():
@@ -171,6 +190,7 @@ def t_layer(full):
 
 if __name__ == "__main__":
     t_rows()
+    t_result_flag()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

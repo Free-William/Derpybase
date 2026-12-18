@@ -3,6 +3,7 @@
   "mainBinaryName": "derpy-desktop",
   "identifier": "org.derpybase.derpy",
   "bundle": {
-    "fileAssociations": []
+    "fileAssociations": [],
+    "shortDescription": "Your own Derpy: Home, AI helpers, team folder and linked computers"
   }
 }

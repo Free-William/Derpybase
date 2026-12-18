@@ -43,24 +43,74 @@ jobs:
             modules/desktop/src-tauri/target/release/bundle/**/*.deb
             modules/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: warn
-  # Derpy Desktop: the same shell with faces/derpy.csv baked in. Windows first (Will, 12-12); Linux and Mac
-  # follow once the Windows one is refined.
+  # Derpy Desktop: the same shell with faces/derpy.csv baked in, built for both Windows and Linux.
   build-derpy:
     needs: rows
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
       - name: build Derpy Desktop installers (unsigned)
         working-directory: modules/desktop/src-tauri
         env: { DERPY_FACE: derpy }
         run: npx --yes @tauri-apps/cli@2 build --config faces/derpy.conf.json
       - uses: actions/upload-artifact@v4
         with:
-          name: derpy-desktop-Windows
+          name: derpy-desktop-${{ runner.os }}
           path: |
             modules/desktop/src-tauri/target/release/bundle/**/*.msi
             modules/desktop/src-tauri/target/release/bundle/**/*.exe
+            modules/desktop/src-tauri/target/release/bundle/**/*.deb
+            modules/desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: warn
+  # Derpy Desktop on a real Linux runner under Xvfb: verifies .deb + .AppImage exist, installs .deb, and checks Home answers.
+  derpy-linux-smoke:
+    needs: build-derpy
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: derpy-desktop-Linux, path: app }
+      - name: install DERPYBase core and smoke-check Derpy Desktop under Xvfb
+        run: |
+          set -eu
+          deb="$(find app -name '*.deb' | head -n 1)"
+          appimg="$(find app -name '*.AppImage' | head -n 1)"
+          test -n "$deb" && test -n "$appimg"
+          sudo apt-get update
+          sudo apt-get install -y xvfb libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1
+          sudo dpkg -i "$deb" || sudo apt-get install -f -y
+          command -v derpy-desktop
+          sh ./installer/install.sh --yes --core --no-open --source "$PWD"
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a derpy-desktop &
+          app_pid=$!
+          cfg="$HOME/.derpybase/config.json"
+          ok=0
+          for i in $(seq 1 45); do
+            sleep 2
+            if [ -f "$cfg" ] && python3 - "$cfg" <<'PY'
+          import json, sys, urllib.request
+          c = json.load(open(sys.argv[1]))
+          port, tok = c.get("home_live_port"), c.get("home_token")
+          if not (port and tok):
+              sys.exit(1)
+          req = urllib.request.Request(f"http://127.0.0.1:{port}/api/status", headers={"X-Derpy-Token": tok})
+          sys.exit(0 if urllib.request.urlopen(req, timeout=2).status == 200 else 1)
+          PY
+            then
+              ok=1
+              break
+            fi
+          done
+          kill -0 "$app_pid"
+          test "$ok" = "1"
+          kill "$app_pid" || true
   # Derpy Desktop on a real Windows runner: it starts Home, and closing its window keeps it running in the tray.
   derpy-windows-smoke:
     needs: build-derpy
@@ -164,7 +214,7 @@ jobs:
   # sign-in can't download Actions artifacts, so test builds go out as a marked pre-release.
   prerelease:
     if: github.event_name == 'workflow_dispatch' && inputs.prerelease
-    needs: [build, build-derpy, windows-smoke, windows-first-run, derpy-windows-smoke]   # never publish a build that fails on real Windows
+    needs: [build, build-derpy, windows-smoke, windows-first-run, derpy-windows-smoke, derpy-linux-smoke]   # never publish a build that fails on Windows or Linux
     runs-on: ubuntu-latest
     permissions:
       contents: write

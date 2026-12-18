@@ -1,0 +1,21 @@
+id,area,by,title,ask,options,extra_attr,extra_val,expected_bucket
+d01,team,claude,Wait on B14 dock flakiness root cause,Can you inspect dock flakiness on DERPY?,Inspect|Later,answered_in,PR #223 (msg:box-derpy/641),p30-answered
+d02,studio,codex,Wait on C04 search rename synthesis,Which keyboard rename shortcut should win?,F2|Enter,superseded_by,PR #276 (51af0172),p30-superseded
+d03,team,derpy-claude,Docker Desktop wake retry #1,Please start Docker Desktop on DERPY,Started|Wait,answered_in,Docker up (msg:cloud/15:50),p30-answered
+d04,team,codex,Docker Desktop wake retry #2,Docker is down on DERPY; start it?,Started|Wait,duplicate_of,d03,p30-duplicate
+d05,launch,claude,C01 README synthesis check,Approve first-screen five-row trace?,Approve|Hold,superseded_by,PR #275 (a3bb0475),p30-superseded
+d06,studio,claude,Run headless site/evidence.py and dup-scan suite,Please run site/evidence.py and dup-scan on the branch,Done|Skip,,,u2-sandbox
+d07,team,codex,Verify SHA-256 checksum receipt on crossing file,Please verify sha256 checksum receipt for handoff .py,Verified|Hold,,,u2-receipt
+d08,team,claude,Recheck 48h stale waits in Tasks log,Please sweep timestamps and recheck 48h stale waits,Done|Later,,,u2-steward
+d09,studio,antigravity,Merge green draft PR #222 (Groovy tuplets & tempo),64/64 score checks green; merge green draft PR #222?,Merge|Keep draft,,,g-draft
+d10,studio,antigravity,Merge green draft PR #223 (Dock mutations 2.84x faster),50/50 mutations green; merge green draft PR #223?,Merge|Keep draft,,,g-draft
+d11,bi,codex,Merge green draft PR #224 (Report Workshop regional lines),43/43 Workshop + 9 BI checks green; merge green draft PR #224?,Merge|Keep draft,,,g-draft
+d12,studio,codex,Merge green draft PR #225 (Rowyard multi-select & step),111 Chromium + 68 core checks green; merge green draft PR #225?,Merge|Keep draft,,,g-draft
+d13,data,codex,Merge green draft PR #252 (C30 calendar validity bounds),18/18 boundary checks + Gemini judge win; merge green draft PR #252?,Merge|Keep draft,,,g-draft
+d14,launch,claude,SignPath code-signing privacy policy sign-off,Approve public code-signing policy text on PR #249?,Approve|Revise,,,g-signoff
+d15,data,antigravity,Approve US-PD and O-UDA-1.0 dataset library licences,Admit federal public-domain and Microsoft O-UDA-1.0 pointers?,Approve|Hold,,,g-signoff
+d16,team,claude,Enable P37 cross-family bug verification before fixes,Require second-family empirical reproduction on hostile claims?,Yes|No,,,g-signoff
+d17,team,claude,Keep 6-hour non-collision window in P34/P35,Hold 6h file buffer on active author branches?,Yes|Adjust,,,g-signoff
+d18,studio,claude,Hojak folk tiger & magpie mark direction,Which Hojak mark direction fits DERPYBase best?,Folk tiger + magpie|Minimal geometric|Keep monogram,,,g-taste
+d19,studio,claude,Rooms one-up default hover feel,Which room hover feel should open by default for newcomers?,Subtle lift|Pie fan preview|Calm flat,,,g-taste
+d20,team,codex,BEAST interactive SmartScreen & tray click check,Run physical interactive session installer & SmartScreen check on BEAST?,Done on BEAST|Defer,,,g-hands

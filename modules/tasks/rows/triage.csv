@@ -1,0 +1,11 @@
+id,kind,rule,label,match,action,target,cue,about
+p30-answered,collapse,P30,Already answered,has=answered_in,ack_receipt,,sweep,P30: wait already answered on bus or PR; auto-collapsed with receipt
+p30-superseded,collapse,P30,Superseded,has=superseded_by,ack_superseded,,sweep,P30: ask overtaken by a newer synthesis or branch; auto-collapsed with receipt
+p30-duplicate,collapse,P30,Duplicate ask,has=duplicate_of,ack_duplicate,,sweep,P30: duplicate escalation folded under the primary ask
+u2-sandbox,shield,U2,U2 Shield · Sandbox check,kw=evidence.py|dup-scan|core-line|sandbox suite|headless suite,route,antigravity,shield,U2: automated sandbox or browser suite an agent can run without Will
+u2-receipt,shield,U2,U2 Shield · Receipt check,kw=sha-256|sha256|checksum receipt|verify checksum,route,codex,shield,U2: cross-family checksum or receipt verification an agent can run
+u2-steward,shield,U2,U2 Shield · Steward sweep,kw=stale waits|sweep timestamps|recheck 48h,route,derpy-claude,shield,U2: routine log housekeeping the steward can handle
+g-draft,group,P34,Batch Draft-PR Triage,kw=draft pr|merge green draft,batch_primary,,sweep,Green draft PRs ready for one-click batch merge or individual hold
+g-hands,group,U2,Hands-on Host Actions,kw=docker desktop|interactive session|installer|smartscreen|sign in,single,,answer,Host actions requiring Will's physical session or OS prompt
+g-taste,group,U2,Taste & Direction Picks,opts=3+,single,,answer,Multi-option taste or framing calls that need Will's eye
+g-signoff,group,U2,Yes / No Sign-offs,opts=1+,batch_primary,,answer,Binary scope, domain, policy or release approvals (Y = first, N = second)

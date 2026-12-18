@@ -43,12 +43,15 @@ COLS = {
     'log': ['at', 'by', 'item', 'attr', 'value'],
     'sweeps': ['id', 'rule', 'match', 'since', 'max_hours', 'flag'],
     'presence': ['who', 'state', 'since', 'why'],
+    'triage': ['id', 'kind', 'rule', 'label', 'match', 'action', 'target', 'cue', 'about'],
 }
+TRIAGE_KINDS = {'collapse', 'shield', 'group'}
 PRESENCE = {'active', 'away'}
 SINCE = {'touched', 'posted', 'asked', 'rechecked', 'updated'}
 MULTI = {'link', 'after', 'step', 'stepdone'}          # these attrs gather values; '-value' takes one away
 ATTRS = {'title', 'area', 'guild', 'status', 'owner', 'needs', 'ask', 'options', 'answer', 'result', 'blocked_on',
-         'note', 'due', 'rechecked', 'revisit_if', 'fix_local', 'pushed', 'asked_again'} | MULTI
+         'note', 'due', 'rechecked', 'revisit_if', 'fix_local', 'pushed', 'asked_again',
+         'answered_in', 'superseded_by', 'duplicate_of'} | MULTI
 START = {'open', 'claimed', 'running'}                  # the statuses a new item may start in
 FORMS = {'inbox', 'board', 'list', 'tree', 'timeline'}
 WHO = {'anyone', 'owner', 'not-owner', 'poster', 'human'}
@@ -100,6 +103,11 @@ def check(T):
         if not r['max_hours'].isdigit(): bad.append('sweeps %s: max_hours %r is not a whole number' % (r['id'], r['max_hours']))
         for c in r['match'].split(';'):
             if not MATCH.match(c): bad.append('sweeps %s: %r is not a match term' % (r['id'], c))
+    cues = {r['event'] for r in T['cues']}
+    for r in T.get('triage', ()):
+        if r['kind'] not in TRIAGE_KINDS: bad.append('triage %s: kind %r is not one of %s' % (r['id'], r['kind'], '|'.join(sorted(TRIAGE_KINDS))))
+        if r['target'] and r['target'] not in people: bad.append('triage %s: target %r is not in people.csv' % (r['id'], r['target']))
+        if r['cue'] and r['cue'] not in cues: bad.append('triage %s: cue %r is not in cues.csv' % (r['id'], r['cue']))
     for n, r in enumerate(T['log'], 2):
         if not WHEN.match(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
         if r['by'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['by']))
@@ -252,6 +260,45 @@ def sweep(T, at, prs=()):
             if t and hours(t, at) >= int(r['max_hours']):
                 out.append((r['rule'], r['id'], it['id'], it.get('title', ''), r['flag']))
     return out
+
+
+def triage_match(expr, it):
+    text = ((it.get('title') or '') + ' ' + (it.get('ask') or '')).lower()
+    opts = [o for o in (it.get('options') or 'Yes|No').split('|') if o]
+    for term in expr.split(';'):
+        k, _, v = term.partition('=')
+        if k == 'has' and not it.get(v): return False
+        elif k == 'kw' and not any(w in text for w in v.lower().split('|')): return False
+        elif k == 'opts':
+            need = int(v[:-1]) if v.endswith('+') else int(v)
+            if (len(opts) < need) if v.endswith('+') else (len(opts) != need): return False
+    return True
+
+
+def triage_plan(T, items=None, who=None):
+    """Classify active asks for `who` into P30 auto-collapsed waits, U2 agent-routable busy-work, and grouped decisions."""
+    if items is None: items, _ = fold(T)
+    who = who or {r['key']: r['value'] for r in T['app']}['you']
+    closed = {r['status'] for r in T['lanes'] if r['closed'] == '1'}
+    active = [it for it in items.values() if it.get('title') and it.get('needs') == who and it.get('status') not in closed]
+    active.sort(key=lambda x: x.get('asked') or '', reverse=True)
+    rules = T.get('triage', ())
+    collapsed, shielded, groups = [], [], {r['id']: [] for r in rules if r['kind'] == 'group'}
+    for it in active:
+        hit = next((r for r in rules if r['kind'] == 'collapse' and triage_match(r['match'], it)), None)
+        if hit:
+            collapsed.append((hit, it)); continue
+        hit = next((r for r in rules if r['kind'] == 'shield' and triage_match(r['match'], it)), None)
+        if hit:
+            shielded.append((hit, it)); continue
+        hit = next((r for r in rules if r['kind'] == 'group' and triage_match(r['match'], it)), None)
+        if hit:
+            groups[hit['id']].append(it)
+    batch_groups = [r for r in rules if r['kind'] == 'group' and r['action'] == 'batch_primary' and groups.get(r['id'])]
+    single_count = sum(len(groups[r['id']]) for r in rules if r['kind'] == 'group' and r['action'] != 'batch_primary')
+    min_actions = (1 if collapsed else 0) + (1 if shielded else 0) + len(batch_groups) + single_count
+    return {'total_asks': len(active), 'collapsed': collapsed, 'shielded': shielded, 'groups': groups,
+            'incumbent_actions': len(active) * 2, 'incumbent_clicks': len(active), 'challenger_actions': min_actions}
 
 
 def now():

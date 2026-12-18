@@ -234,16 +234,87 @@ function head(title, about){
     S.who && `<button class="chip" data-clear="who">${av(S.who, 1)}${esc(WHO[S.who].name)} <span class="x">✕</span></button>`].filter(Boolean).join('');
   return `<div class="vhead"><h2>${esc(title)}</h2><p>${esc(about)}</p><div class="filters">${chips}</div></div>`;
 }
+function triageMatch(expr, it){
+  const text = ((it.title || '') + ' ' + (it.ask || '')).toLowerCase();
+  const opts = (it.options || 'Yes|No').split('|').filter(Boolean);
+  for (const term of expr.split(';')){
+    const eq = term.indexOf('='), k = term.slice(0, eq), v = term.slice(eq + 1);
+    if (k === 'has' && !it[v]) return false;
+    if (k === 'kw' && !v.toLowerCase().split('|').some(w => text.includes(w))) return false;
+    if (k === 'opts'){
+      const plus = v.endsWith('+'), need = parseInt(v, 10);
+      if (plus ? opts.length < need : opts.length !== need) return false;
+    }
+  }
+  return true;
+}
+function classifyAsks(A){
+  const rules = R.triage || [], collapsed = [], shielded = [], groups = {};
+  rules.filter(r => r.kind === 'group').forEach(r => { groups[r.id] = []; });
+  for (const it of A){
+    const c = rules.find(r => r.kind === 'collapse' && triageMatch(r.match, it));
+    if (c){ collapsed.push([c, it]); continue; }
+    const s = rules.find(r => r.kind === 'shield' && triageMatch(r.match, it));
+    if (s){ shielded.push([s, it]); continue; }
+    const g = rules.find(r => r.kind === 'group' && triageMatch(r.match, it));
+    if (g) groups[g.id].push(it);
+  }
+  return {rules, collapsed, shielded, groups};
+}
+function sweepCollapsed(){
+  const {collapsed} = classifyAsks(filtered(asks()));
+  if (!collapsed.length){ toast('No auto-collapsed P30 waits to sweep'); return; }
+  const rows = collapsed.flatMap(([r, it]) => rowsFor(it.id, [['answer', (it.options || 'Yes|No').split('|')[0] + ' (P30: ' + (it.answered_in || it.superseded_by || it.duplicate_of || r.label) + ')']]));
+  if (commit(rows, 'sweep')){ toast(`Swept ${collapsed.length} answered/superseded P30 wait(s)`, {undo: true, sound: S.sound}); }
+}
+function routeShielded(){
+  const {shielded} = classifyAsks(filtered(asks()));
+  if (!shielded.length){ toast('No U2-shielded busy-work to route'); return; }
+  const rows = shielded.flatMap(([r, it]) => rowsFor(it.id, [['needs', r.target], ['note', 'U2 routed to ' + r.target]]));
+  if (commit(rows, 'shield')){ toast(`Routed ${shielded.length} busy-work ask(s) to agents (U2)`, {undo: true, sound: S.sound}); }
+}
+function batchGroup(gid){
+  const {rules, groups} = classifyAsks(filtered(asks()));
+  const g = rules.find(r => r.id === gid), listG = groups[gid] || [];
+  if (!g || !listG.length) return;
+  const rows = listG.flatMap(it => rowsFor(it.id, [['answer', (it.options || 'Yes|No').split('|')[0]]]));
+  if (commit(rows, g.cue || 'sweep')){ toast(`${g.label}: answered ${listG.length} item(s)`, {undo: true, sound: S.sound}); if (!asks().length && !checks().length){ play('inboxzero'); burst($('main .zero') || $('main'), '#f59e0b'); } }
+}
+function pickChoice(idx){
+  if (S.view !== 'inbox') return;
+  const id = S.focus || ($$('.ask')[0] && $$('.ask')[0].dataset.id);
+  if (!id || !F.items[id]) return;
+  const cardEl = $(`.ask[data-id="${CSS.escape(id)}"]`);
+  const btns = cardEl ? $$('[data-answer]', cardEl) : [];
+  const btn = btns[Math.min(idx, btns.length - 1)];
+  if (btn) btn.click();
+}
+function renderAskCard(it){
+  const a = AREA[it.area] || {colour: '#888', name: ''}, opts = (it.options || 'Yes|No').split('|');
+  const keys = ['Y / ↵', 'N', 'D'];
+  return `<div class="card ask${S.focus === it.id ? ' focus' : ''}" tabindex="0" data-id="${esc(it.id)}" style="--area:${a.colour}"><span class="marker">!</span>
+    <div class="meta"><span class="tag"><span class="sw" style="background:${a.colour}"></span>${esc(a.name)}</span>${it.link.map(prLink).join('')}<span>asked ${ago(it.asked)} ago</span></div>
+    <div class="t" style="margin-top:6px">${esc(it.title)}</div><p class="q">${esc(it.ask)}</p>
+    <div class="opts">${opts.map((o, n) => `<button class="btn${n === 0 ? ' primary' : ''}" data-answer="${esc(o)}">${esc(o)}${n < 3 ? ` <kbd>${keys[n]}</kbd>` : ''}</button>`).join('')}</div></div>`;
+}
 function viewInbox(){
   const A = filtered(asks()), C = filtered(checks()), W = filtered(waiting());
-  let h = head('Needs you', `Acting as ${WHO[S.you].name}: answer, check, or see what others wait on`);
+  const T = classifyAsks(A);
+  let h = head('Needs you', `Acting as ${WHO[S.you].name}: J/K move · Y/N/D answer · W sweep P30 · R route U2 · Z undo`);
   if (!A.length && !C.length) h += `<div class="zero"><b>Inbox zero</b>Nothing is waiting on ${esc(WHO[S.you].name)}. The team is on it.</div>`;
-  if (A.length) h += `<section class="section"><h3>Answer <span class="badge hot">${A.length}</span></h3><div class="asks">${A.map(it => {
-    const a = AREA[it.area] || {colour: '#888', name: ''}, opts = (it.options || 'Yes|No').split('|');
-    return `<div class="card ask${S.focus === it.id ? ' focus' : ''}" tabindex="0" data-id="${esc(it.id)}" style="--area:${a.colour}"><span class="marker">!</span>
-      <div class="meta"><span class="tag"><span class="sw" style="background:${a.colour}"></span>${esc(a.name)}</span>${it.link.map(prLink).join('')}<span>asked ${ago(it.asked)} ago</span></div>
-      <div class="t" style="margin-top:6px">${esc(it.title)}</div><p class="q">${esc(it.ask)}</p>
-      <div class="opts">${opts.map((o, n) => `<button class="btn${n === 0 ? ' primary' : ''}" data-answer="${esc(o)}">${esc(o)}${n === 0 ? ' <kbd>↵</kbd>' : ''}</button>`).join('')}</div></div>`; }).join('')}</div></section>`;
+  if (T.collapsed.length){
+    h += `<section class="section" data-triage="collapsed"><h3>P30 Auto-Collapsed Answered / Superseded Waits <span class="badge">${T.collapsed.length}</span> <button type="button" class="btn" data-sweep-p30="1">Sweep all ${T.collapsed.length} <kbd>W</kbd></button></h3><details><summary class="more">Show ${T.collapsed.length} already-answered wait(s) with receipts</summary><div class="asks">${T.collapsed.map(([r, it]) => renderAskCard(it)).join('')}</div></details></section>`;
+  }
+  if (T.shielded.length){
+    h += `<section class="section" data-triage="shielded"><h3>U2 Human-Brain Shield · Agent-Routable Busy-Work <span class="badge">${T.shielded.length}</span> <button type="button" class="btn" data-route-u2="1">Route all ${T.shielded.length} to agents <kbd>R</kbd></button></h3><div class="asks">${T.shielded.map(([r, it]) => renderAskCard(it)).join('')}</div></section>`;
+  }
+  const groupHtml = T.rules.filter(r => r.kind === 'group' && (T.groups[r.id] || []).length).map(g => {
+    const listG = T.groups[g.id];
+    const batchBtn = g.action === 'batch_primary' && listG.length > 1 ? ` <button type="button" class="btn" data-batch-group="${esc(g.id)}">Approve all ${listG.length}</button>` : '';
+    return `<section class="section" data-group="${esc(g.id)}"><h3>${esc(g.label)} <span class="badge hot">${listG.length}</span>${batchBtn}</h3><div class="asks">${listG.map(renderAskCard).join('')}</div></section>`;
+  }).join('');
+  if (groupHtml) h += groupHtml;
+  else if (A.length && !T.collapsed.length && !T.shielded.length) h += `<section class="section"><h3>Answer <span class="badge hot">${A.length}</span></h3><div class="asks">${A.map(renderAskCard).join('')}</div></section>`;
   const Cs = S.more.checks ? C : C.slice(0, 5);
   if (C.length) h += `<section class="section"><h3>Ready for a check <span class="badge">${C.length}</span></h3><div class="rowcards">${Cs.map(it => card(it, `<span>finished ${ago(it.touched)} ago</span>`).replace('class="card', 'class="card mini').replace('<div class="t">', '<div class="t">').replace(/<\/div>\s*$/, `<div class="acts"><button class="btn good" data-move="checked" title="Agree with the result">✓ Check</button><button class="btn" data-move="running" title="Send it back to its owner">Send back</button></div></div>`)).join('')}</div>${C.length > Cs.length ? `<button class="more" data-more="checks">Show all ${C.length}</button>` : ''}</section>`;
   if (W.length) h += `<section class="section"><h3>Waiting on others <span class="badge">${W.length}</span></h3><div class="rowcards">${W.map(it => card(it).replace('class="card', 'class="card mini')).join('')}</div></section>`;
@@ -507,6 +578,9 @@ document.addEventListener('click', e => {
   const wh = t.closest('[data-who]'); if (wh){ S.who = S.who === wh.dataset.who ? null : wh.dataset.who; play('step'); render(); return; }
   const cl = t.closest('[data-clear]'); if (cl){ S[cl.dataset.clear] = null; render(); return; }
   const mo = t.closest('[data-more]'); if (mo){ S.more[mo.dataset.more] = 1; render(); return; }
+  if (t.closest('[data-sweep-p30]')) return sweepCollapsed();
+  if (t.closest('[data-route-u2]')) return routeShielded();
+  const bg = t.closest('[data-batch-group]'); if (bg) return batchGroup(bg.dataset.batchGroup);
   const an = t.closest('[data-answer]'); if (an){ const id = an.closest('[data-id]').dataset.id; if (an.getAttribute('aria-disabled') === 'true'){ refuse(an.title, an); return; } answer(id, an.dataset.answer, an); return; }
   const mv = t.closest('[data-move]'); if (mv){ const id = (mv.closest('[data-id]') || {dataset: {id: S.open}}).dataset.id; if (mv.classList.contains('cur')) return; move(id, mv.dataset.move, mv); return; }
   if (t.closest('[data-close]')) return close();
@@ -539,6 +613,8 @@ function runCommand(cmd){
     select: () => { if (!S.focus) return; S.sel.has(S.focus) ? S.sel.delete(S.focus) : S.sel.add(S.focus); play('tick'); render(); },
     status: () => { if (!S.focus && S.open) S.focus = S.open; const n = S.focus && $(`[data-id="${CSS.escape(S.focus)}"]`); if (!n) return; const b = n.getBoundingClientRect(); radial(S.focus, b.left + b.width / 2, b.top + b.height / 2); },
     pin: () => { const id = S.open || S.focus; if (!id) return; S.pinned = S.pinned === id ? null : id; store.set('tasks-pin', S.pinned || ''); play('step'); render(); },
+    pick1: () => pickChoice(0), pick2: () => pickChoice(1), pick3: () => pickChoice(2),
+    sweep_p30: sweepCollapsed, route_u2: routeShielded,
     undo, sound: toggleSound, theme: toggleTheme, help}[cmd] || (() => {}))();
 }
 document.addEventListener('keydown', e => {

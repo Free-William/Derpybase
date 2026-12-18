@@ -583,13 +583,74 @@
     });
     function place(e) { tip.style.transform = 'translate(' + Math.min(e.clientX + 14, innerWidth - 310) + 'px,' + Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px)'; }
   }
-  var toastT = null;
+  var toastT = null, toastReturnFocus = null;
+  function canFocusControl(el) {
+    if (!el || !el.isConnected || el.disabled || el.hidden || el.inert) return false;
+    if (el.closest && (el.closest('#toast') || el.closest('[inert]') || el.closest('[hidden]'))) return false;
+    var cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function restoreToastFocus() {
+    if (document.getElementById('forgetdlg')) return;
+    var prev = toastReturnFocus;
+    toastReturnFocus = null;
+    if (canFocusControl(prev)) { prev.focus(); return; }
+    var ch = $('#chooser');
+    var cands = (ch && !ch.hidden)
+      ? [$('#dsgrid .dscard.cur'), $('#dsgrid .dscard'), $('#chooser-close')]
+      : [$('#dsbtn'), $('#pane-fields .dshead'), $('#tabs button[aria-selected="true"]'), $('#rail-toggle'), $('#menubar .modeb')];
+    for (var i = 0; i < cands.length; i++) {
+      if (canFocusControl(cands[i])) { cands[i].focus(); return; }
+    }
+  }
+  function deactivateToast(clearBody) {
+    var t = $('#toast'); if (!t) return false;
+    var hadFocus = t.contains(document.activeElement);
+    clearTimeout(toastT); toastT = null;
+    t.classList.remove('in');
+    t.inert = true;
+    t.dataset.tag = '';
+    t.dataset.rev = '';
+    t.querySelectorAll('button').forEach(function (b) {
+      b.disabled = true;
+      b.tabIndex = -1;
+      b.onclick = null;
+    });
+    if (clearBody) t.innerHTML = '';
+    if (hadFocus) restoreToastFocus();
+    else toastReturnFocus = null;
+    return true;
+  }
   function toast(msg, opts) {
-    var t = $('#toast'); t.innerHTML = ''; h('span', null, msg, t);
+    var t = $('#toast');
+    var hadFocus = t.contains(document.activeElement);
+    if (!hadFocus && canFocusControl(document.activeElement)) toastReturnFocus = document.activeElement;
+    clearTimeout(toastT); toastT = null;
+    t.inert = !!document.getElementById('forgetdlg');
+    t.dataset.tag = (opts && opts.tag) || '';
+    t.dataset.rev = (opts && opts.rev) || '';
+    t.classList.add('in');
+    t.innerHTML = ''; h('span', null, msg, t);
     if (opts && opts.action && opts.action.label && opts.action.onClick) {
-      var ab = h('button', 'toastact', opts.action.label, t); ab.type = 'button'; ab.onclick = opts.action.onClick;
-    } else if (undo.length && !(opts && opts.noUndo)) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
-    t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, (opts && opts.ms) || 3600);
+      var ab = h('button', 'toastact', opts.action.label, t); ab.type = 'button';
+      var onAct = opts.action.onClick;
+      ab.onclick = function () { if (t.inert || ab.disabled || !t.classList.contains('in')) return; onAct(); };
+    } else if (undo.length && !(opts && opts.noUndo)) {
+      var b = h('button', null, 'Undo', t); b.type = 'button';
+      b.onclick = function () { if (t.inert || b.disabled || !t.classList.contains('in')) return; doUndo(); };
+    }
+    if (hadFocus) restoreToastFocus();
+    toastT = setTimeout(function () { deactivateToast(false); }, (opts && opts.ms) || 3600);
+  }
+  function dismissToast(tag, rev) {
+    var t = $('#toast'); if (!t) return false;
+    if (tag && t.dataset.tag !== tag) return false;
+    if (rev && t.dataset.rev !== rev) return false;
+    var had = t.classList.contains('in') || !!t.dataset.tag;
+    deactivateToast(true);
+    return had;
   }
   function popValid(stack) {
     while (stack.length) {
@@ -608,6 +669,13 @@
 
   /* ---- boot ---- */
   function boot() {
+    var toastEl = $('#toast');
+    if (toastEl) {
+      if (!toastEl.classList.contains('in')) toastEl.inert = true;
+      toastEl.addEventListener('focusin', function (e) {
+        if (canFocusControl(e.relatedTarget)) toastReturnFocus = e.relatedTarget;
+      });
+    }
     if (!S.byId('datasets', st.ds)) st.ds = defaultDataset();
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
     applyLook(); buildMenu();
@@ -640,6 +708,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, purgeDataset: purgeDataset, sanitizeDash: sanitizeDash, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, purgeDataset: purgeDataset, sanitizeDash: sanitizeDash, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, dismissToast: dismissToast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

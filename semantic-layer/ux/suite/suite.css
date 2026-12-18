@@ -125,8 +125,8 @@ body.dragging .chip .about{display:none}
 .ghost{position:fixed;top:0;left:0;z-index:90;pointer-events:none;background:var(--acc);color:var(--bg);padding:5px 12px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.3),var(--glow);font-weight:600}
 body.dragging{cursor:grabbing}
 #tip{position:fixed;top:0;left:0;z-index:80;pointer-events:none;max-width:290px;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:var(--r);font-size:12.5px}
-#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:85;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r);transition:transform var(--ms) var(--ease);max-width:70vw}
-#toast.in{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:85;display:flex;gap:12px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r);transition:transform var(--ms) var(--ease),visibility 0s linear var(--ms);max-width:70vw;pointer-events:none;visibility:hidden}
+#toast.in{transform:translate(-50%,0);pointer-events:auto;visibility:visible;transition:transform var(--ms) var(--ease),visibility 0s linear 0s}
 #toast button{color:var(--acc);font-weight:700}
 body[data-look=desk] #toast button{color:#9fc0ff}
 

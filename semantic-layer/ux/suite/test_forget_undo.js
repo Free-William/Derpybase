@@ -826,7 +826,336 @@ async function newIsolatedPage(browser) {
       }));
       ok(afterRemoteDelete.liveProbe.join(',') === 'KeepMe1,KeepMe2' && afterRemoteDelete.storedIds.indexOf('own-probe') < 0 && afterRemoteReadd.liveProbe.join(',') === 'KeepMe1,KeepMe2' && afterRemoteReadd.conflictRows === 2, 'FG55 session-only copy survives remote removal of older saved copy and detects subsequent same-ID save as explicit conflict (' + JSON.stringify({ afterRemoteDelete, afterRemoteReadd }) + ')');
 
-      ok(errs.length === 0, 'FG56 zero pageerrors in session-isolation and conflict scenarios' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      // FG56: Conflict in open chooser -> remote Forget clears .ownusesaved in place (no grid rebuild), preserves focus on the card (not BODY or .ownforget), and replaces matching conflict toast
+      await tabA.evaluate(() => {
+        SUITE_APP.chooser(false);
+        SUITE_OWN.adoptText('region,val\nEast,100\nWest,200', 'probe.csv');
+      });
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'other', token: 'other:4', ts: Date.now() }));
+        SUITE_OWN.adoptText('region,val\nNorth,9\nSouth,8\nCentral,7', 'probe.csv');
+        localStorage.removeItem('suite.own.lock');
+      });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('fruit,qty\nApple,2\nPear,3', 'fruit.csv'));
+      await tabA.waitForFunction(() => !!SUITE.D['own-fruit'], { timeout: 5000 });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nLake,3\nHill,4', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      await tabA.evaluate(() => {
+        SUITE_APP.chooser(true);
+        const card = document.querySelector('#dsgrid .dscard[data-ds="own-probe"]');
+        window.__probeCardBefore = card;
+        card.querySelector('.ownusesaved').focus();
+      });
+      const beforeConflictForget = await tabA.evaluate(() => ({
+        btnText: document.querySelector('[data-ds="own-probe"] .ownusesaved')?.textContent || '',
+        toastTag: document.querySelector('#toast')?.dataset.tag || '',
+        toastAct: document.querySelector('#toast button.toastact')?.textContent || '',
+        activeClass: document.activeElement?.className || ''
+      }));
+      await tabB.evaluate(() => SUITE_OWN.forget('own-probe'));
+      await tabA.waitForFunction(() => !SUITE_OWN.conflicts()['own-probe'] && !document.querySelector('[data-ds="own-probe"] .ownusesaved'), { timeout: 5000 });
+      await tabA.evaluate(() => SUITE_OWN.sync({ quiet: true }));
+      const afterConflictForget = await tabA.evaluate(() => {
+        const card = document.querySelector('#dsgrid .dscard[data-ds="own-probe"]');
+        return {
+          live: (SUITE.D['own-probe'] || []).map(r => r.region),
+          savedHasProbe: JSON.parse(localStorage.getItem('suite.own') || '[]').some(x => x.id === 'own-probe'),
+          conflicts: Object.keys(SUITE_OWN.conflicts()),
+          btnCount: document.querySelectorAll('[data-ds="own-probe"] .ownusesaved').length,
+          sameCardNode: !!card && card === window.__probeCardBefore,
+          activeTag: document.activeElement?.tagName || '',
+          activeDs: document.activeElement?.dataset?.ds || '',
+          activeIsForget: !!document.activeElement?.classList?.contains('ownforget'),
+          toastText: document.querySelector('#toast')?.textContent || '',
+          toastActCount: document.querySelectorAll('#toast button.toastact').length,
+          toastTag: document.querySelector('#toast')?.dataset.tag || ''
+        };
+      });
+      ok(
+        /Load saved copy \(2 rows\)/.test(beforeConflictForget.btnText) &&
+        beforeConflictForget.toastTag === 'own-conflict:own-probe' &&
+        beforeConflictForget.toastAct === 'Load saved copy' &&
+        beforeConflictForget.activeClass === 'ownusesaved' &&
+        afterConflictForget.live.join(',') === 'North,South,Central' &&
+        !afterConflictForget.savedHasProbe &&
+        afterConflictForget.conflicts.length === 0 &&
+        afterConflictForget.btnCount === 0 &&
+        afterConflictForget.sameCardNode &&
+        afterConflictForget.activeTag === 'BUTTON' &&
+        afterConflictForget.activeDs === 'own-probe' &&
+        !afterConflictForget.activeIsForget &&
+        afterConflictForget.toastActCount === 0 &&
+        afterConflictForget.toastTag === '' &&
+        /Saved copy of probe was removed in another tab/.test(afterConflictForget.toastText),
+        'FG56 remote Forget of conflicting saved copy removes .ownusesaved in place (no grid rebuild), moves focus safely to card, and replaces matching conflict toast (' + JSON.stringify({ beforeConflictForget, afterConflictForget }) + ')'
+      );
+
+      // FG57: Unrelated chooser focus + second dataset's conflict button & toast remain untouched when only own-probe's saved copy is forgotten
+      await tabB.evaluate(() => {
+        SUITE_OWN.adoptText('region,val\nA1,1\nA2,2', 'probe.csv');
+        SUITE_OWN.adoptText('item,qty\nOne,10\nTwo,20', 'other.csv');
+      });
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'] && !!SUITE.D['own-other'], { timeout: 5000 });
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'other', token: 'other:5', ts: Date.now() }));
+        SUITE_OWN.adoptText('item,qty\nLocal1,1\nLocal2,2\nLocal3,3', 'other.csv');
+        localStorage.removeItem('suite.own.lock');
+      });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('item,qty\nRemote1,9\nRemote2,8', 'other.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-other'], { timeout: 5000 });
+      await tabA.evaluate(() => {
+        SUITE_APP.chooser(true);
+        const worldCard = document.querySelector('#dsgrid .dscard[data-ds="world"]');
+        window.__worldCardBefore = worldCard;
+        worldCard.focus();
+      });
+      await tabB.evaluate(() => SUITE_OWN.forget('own-probe'));
+      await tabA.waitForFunction(() => !SUITE_OWN.conflicts()['own-probe'] && !document.querySelector('[data-ds="own-probe"] .ownusesaved'), { timeout: 5000 });
+      const afterPartialForget = await tabA.evaluate(() => ({
+        probeBtn: document.querySelectorAll('[data-ds="own-probe"] .ownusesaved').length,
+        otherBtn: document.querySelector('[data-ds="own-other"] .ownusesaved')?.textContent || '',
+        sameWorldNode: document.querySelector('#dsgrid .dscard[data-ds="world"]') === window.__worldCardBefore,
+        activeDs: document.activeElement?.dataset?.ds || '',
+        toastTag: document.querySelector('#toast')?.dataset.tag || '',
+        toastAct: document.querySelector('#toast button.toastact')?.textContent || ''
+      }));
+      ok(
+        afterPartialForget.probeBtn === 0 &&
+        /Load saved copy \(2 rows\)/.test(afterPartialForget.otherBtn) &&
+        afterPartialForget.sameWorldNode &&
+        afterPartialForget.activeDs === 'world' &&
+        afterPartialForget.toastTag === 'own-conflict:own-other' &&
+        afterPartialForget.toastAct === 'Load saved copy',
+        'FG57 clearing one conflict leaves unrelated chooser focus, other conflict button, and other conflict toast untouched (' + JSON.stringify(afterPartialForget) + ')'
+      );
+
+      // FG58: Closed chooser with keyboard focus on #toast button.toastact -> remote Forget removes obsolete toast button and moves focus to a surviving control (not BODY)
+      await tabA.evaluate(() => {
+        SUITE_APP.chooser(false);
+        const act = document.querySelector('#toast button.toastact');
+        if (act) act.focus();
+      });
+      const toastFocusedBefore = await tabA.evaluate(() => document.activeElement?.className || '');
+      await tabB.evaluate(() => SUITE_OWN.forget('own-other'));
+      await tabA.waitForFunction(() => !SUITE_OWN.conflicts()['own-other'] && document.querySelectorAll('#toast button.toastact').length === 0, { timeout: 5000 });
+      const afterToastForget = await tabA.evaluate(() => ({
+        activeTag: document.activeElement?.tagName || '',
+        activeId: document.activeElement?.id || '',
+        toastText: document.querySelector('#toast')?.textContent || '',
+        toastActCount: document.querySelectorAll('#toast button.toastact').length
+      }));
+      ok(
+        toastFocusedBefore === 'toastact' &&
+        afterToastForget.toastActCount === 0 &&
+        afterToastForget.activeTag !== 'BODY' &&
+        afterToastForget.activeId === 'dsbtn' &&
+        /Saved copy of other was removed in another tab/.test(afterToastForget.toastText),
+        'FG58 remote Forget while focused on conflict toast action removes button and moves focus to surviving control (' + JSON.stringify({ toastFocusedBefore, afterToastForget }) + ')'
+      );
+
+      // FG59: Quiet-sync path without storage event removes stale chooser button and dismisses matching conflict toast cleanly
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nQuiet1,1\nQuiet2,2', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      const quietSyncRes = await tabA.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('suite.own') || '[]').filter(x => x.id !== 'own-probe');
+        localStorage.setItem('suite.own', JSON.stringify(list));
+        const changed = SUITE_OWN.sync({ quiet: true });
+        const t = document.getElementById('toast');
+        return {
+          changed,
+          btnCount: document.querySelectorAll('[data-ds="own-probe"] .ownusesaved').length,
+          conflicts: Object.keys(SUITE_OWN.conflicts()),
+          toastIn: t.classList.contains('in'),
+          toastInert: !!t.inert,
+          toastTag: t.dataset.tag || '',
+          toastRev: t.dataset.rev || '',
+          toastActCount: t.querySelectorAll('button').length
+        };
+      });
+      ok(
+        quietSyncRes.changed === true &&
+        quietSyncRes.btnCount === 0 &&
+        quietSyncRes.conflicts.length === 0 &&
+        !quietSyncRes.toastIn &&
+        quietSyncRes.toastInert &&
+        quietSyncRes.toastTag === '' &&
+        quietSyncRes.toastRev === '' &&
+        quietSyncRes.toastActCount === 0,
+        'FG59 quiet sync clears stale chooser button and dismisses matching conflict toast cleanly (' + JSON.stringify(quietSyncRes) + ')'
+      );
+
+      // FG60: Expired conflict toast becomes inert/unfocusable; Tab skips expired Load saved copy and Enter preserves all 3 unsaved session rows
+      await tabA.evaluate(() => SUITE_APP.chooser(false));
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nLake,3\nHill,4', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'] && !!document.querySelector('#toast.in button.toastact'), { timeout: 5000 });
+      await tabA.bringToFront();
+      await tabA.waitForFunction(() => !document.querySelector('#toast').classList.contains('in'), { timeout: 12000 });
+      await tabA.waitForTimeout(500);
+      const afterExpireState = await tabA.evaluate(() => {
+        const t = document.getElementById('toast');
+        const btn = t.querySelector('.toastact');
+        const focusable = [...document.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(n => n.tabIndex >= 0 && !n.disabled && !n.closest('[inert]') && n.getClientRects().length && getComputedStyle(n).visibility === 'visible');
+        const btnInTabOrder = !!btn && focusable.includes(btn);
+        const lastBeforeToast = focusable.filter(n => !t.contains(n)).pop();
+        if (lastBeforeToast) lastBeforeToast.focus();
+        return {
+          toastInert: !!t.inert,
+          toastVis: getComputedStyle(t).visibility,
+          toastPE: getComputedStyle(t).pointerEvents,
+          btnDisabled: btn ? !!btn.disabled : null,
+          btnTabIndex: btn ? btn.tabIndex : null,
+          btnInTabOrder,
+          focusedLast: !!lastBeforeToast && document.activeElement === lastBeforeToast
+        };
+      });
+      await tabA.keyboard.press('Tab');
+      const afterExpireTab = await tabA.evaluate(() => ({
+        inToast: document.getElementById('toast').contains(document.activeElement),
+        activeClass: document.activeElement?.className || '',
+        activeTag: document.activeElement?.tagName || ''
+      }));
+      await tabA.keyboard.press('Enter');
+      await tabA.waitForTimeout(150);
+      const afterExpireEnter = await tabA.evaluate(() => ({
+        live: (SUITE.D['own-probe'] || []).map(r => r.region),
+        hasConflict: !!SUITE_OWN.conflicts()['own-probe']
+      }));
+      ok(
+        afterExpireState.toastInert &&
+        afterExpireState.toastVis === 'hidden' &&
+        afterExpireState.toastPE === 'none' &&
+        afterExpireState.btnDisabled === true &&
+        afterExpireState.btnTabIndex === -1 &&
+        !afterExpireState.btnInTabOrder &&
+        afterExpireState.focusedLast &&
+        !afterExpireTab.inToast &&
+        afterExpireTab.activeClass !== 'toastact' &&
+        afterExpireEnter.live.join(',') === 'North,South,Central' &&
+        afterExpireEnter.hasConflict,
+        'FG60 expired conflict toast is inert/unfocusable; Tab skips it and Enter preserves all 3 session rows (' + JSON.stringify({ afterExpireState, afterExpireTab, afterExpireEnter }) + ')'
+      );
+
+      // FG61: Expiry while focus is inside #toast restores focus to the prior control (not BODY or offscreen button) and Enter preserves session rows
+      await tabA.evaluate(() => {
+        const dsbtn = document.getElementById('dsbtn');
+        if (dsbtn) dsbtn.focus();
+        SUITE_APP.toast('Short conflict action probe', {
+          noUndo: true,
+          ms: 250,
+          tag: 'own-conflict:own-probe',
+          rev: SUITE_OWN.conflicts()['own-probe']?.rev || '',
+          action: { label: 'Load saved copy', onClick: function () { SUITE_OWN.useSaved('own-probe'); } }
+        });
+        const ab = document.querySelector('#toast button.toastact');
+        if (ab) ab.focus();
+      });
+      const beforeHeldExpire = await tabA.evaluate(() => ({
+        activeClass: document.activeElement?.className || '',
+        toastInert: !!document.getElementById('toast').inert
+      }));
+      await tabA.waitForFunction(() => !document.querySelector('#toast').classList.contains('in'), { timeout: 3000 });
+      await tabA.waitForTimeout(300);
+      const afterHeldExpire = await tabA.evaluate(() => ({
+        toastInert: !!document.getElementById('toast').inert,
+        inToast: document.getElementById('toast').contains(document.activeElement),
+        activeId: document.activeElement?.id || '',
+        activeTag: document.activeElement?.tagName || '',
+        live: (SUITE.D['own-probe'] || []).map(r => r.region)
+      }));
+      ok(
+        beforeHeldExpire.activeClass === 'toastact' &&
+        !beforeHeldExpire.toastInert &&
+        afterHeldExpire.toastInert &&
+        !afterHeldExpire.inToast &&
+        afterHeldExpire.activeId === 'dsbtn' &&
+        afterHeldExpire.activeTag !== 'BODY' &&
+        afterHeldExpire.live.join(',') === 'North,South,Central',
+        'FG61 toast expiry while focused on action button makes toast inert and restores focus to prior control (' + JSON.stringify({ beforeHeldExpire, afterHeldExpire }) + ')'
+      );
+
+      // FG62: Revision-scoped dismissal ignores mismatched rev & unrelated notifications stay intact when another conflict clears
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nRevA1,1\nRevA2,2', 'probe.csv'));
+      await tabA.waitForFunction(() => !!document.querySelector('#toast.in button.toastact') && !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      const rev1 = await tabA.evaluate(() => SUITE_OWN.conflicts()['own-probe'].rev);
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nCreek,5\nRidge,6', 'probe.csv'));
+      await tabA.waitForFunction((r1) => {
+        const cf = SUITE_OWN.conflicts()['own-probe'];
+        return cf && cf.rev !== r1 && document.getElementById('toast').dataset.rev === cf.rev;
+      }, rev1, { timeout: 5000 });
+      const revGuard = await tabA.evaluate((r1) => {
+        const r2 = SUITE_OWN.conflicts()['own-probe'].rev;
+        const wrongDismissed = SUITE_APP.dismissToast('own-conflict:own-probe', r1);
+        const t = document.getElementById('toast');
+        return {
+          r1, r2, wrongDismissed,
+          stillIn: t.classList.contains('in'),
+          stillInert: !!t.inert,
+          curRev: t.dataset.rev,
+          hasBtn: !!t.querySelector('button.toastact:not([disabled])')
+        };
+      }, rev1);
+      // Now verify fresh visible notification after prior expiry still loads via keyboard Enter
+      await tabA.evaluate(() => {
+        const ab = document.querySelector('#toast button.toastact');
+        if (ab) ab.focus();
+      });
+      await tabA.keyboard.press('Enter');
+      await tabA.waitForFunction(() => (SUITE.D['own-probe'] || []).map(r => r.region).join(',') === 'Creek,Ridge' && !SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      const afterFreshEnter = await tabA.evaluate(() => ({
+        live: (SUITE.D['own-probe'] || []).map(r => r.region),
+        activeTag: document.activeElement?.tagName || '',
+        inToast: document.getElementById('toast').contains(document.activeElement),
+        toastText: document.getElementById('toast').textContent
+      }));
+      ok(
+        revGuard.r1 !== revGuard.r2 &&
+        revGuard.wrongDismissed === false &&
+        revGuard.stillIn &&
+        !revGuard.stillInert &&
+        revGuard.curRev === revGuard.r2 &&
+        revGuard.hasBtn &&
+        afterFreshEnter.live.join(',') === 'Creek,Ridge' &&
+        afterFreshEnter.activeTag !== 'BODY' &&
+        !afterFreshEnter.inToast &&
+        /Loaded saved copy of probe \(2 rows\)/.test(afterFreshEnter.toastText),
+        'FG62 revision-scoped dismissal rejects stale rev, and re-enabled visible toast action loads fresh saved copy on Enter (' + JSON.stringify({ revGuard, afterFreshEnter }) + ')'
+      );
+
+      // FG63: Clearing a conflict leaves an unrelated normal notification (e.g. non-conflict toast) completely intact
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'other', token: 'other:6', ts: Date.now() }));
+        SUITE_OWN.adoptText('region,val\nStay1,1\nStay2,2\nStay3,3', 'probe.csv');
+        localStorage.removeItem('suite.own.lock');
+      });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nDrop1,9\nDrop2,8', 'probe.csv'));
+      await tabA.waitForFunction(() => !!SUITE_OWN.conflicts()['own-probe'], { timeout: 5000 });
+      await tabA.evaluate(() => {
+        SUITE_APP.chooser(true);
+        SUITE_APP.toast('Unrelated note kept visible', { noUndo: true, ms: 8000 });
+      });
+      await tabB.evaluate(() => SUITE_OWN.forget('own-probe'));
+      await tabA.waitForFunction(() => !SUITE_OWN.conflicts()['own-probe'] && !document.querySelector('[data-ds="own-probe"] .ownusesaved'), { timeout: 5000 });
+      const unrelatedToastRes = await tabA.evaluate(() => {
+        const t = document.getElementById('toast');
+        return {
+          live: (SUITE.D['own-probe'] || []).map(r => r.region),
+          btnCount: document.querySelectorAll('[data-ds="own-probe"] .ownusesaved').length,
+          toastIn: t.classList.contains('in'),
+          toastInert: !!t.inert,
+          toastText: t.textContent
+        };
+      });
+      ok(
+        unrelatedToastRes.live.join(',') === 'Stay1,Stay2,Stay3' &&
+        unrelatedToastRes.btnCount === 0 &&
+        unrelatedToastRes.toastIn &&
+        !unrelatedToastRes.toastInert &&
+        unrelatedToastRes.toastText === 'Unrelated note kept visible',
+        'FG63 clearing a conflict removes stale chooser action while leaving an unrelated notification intact (' + JSON.stringify(unrelatedToastRes) + ')'
+      );
+
+      ok(errs.length === 0, 'FG64 zero pageerrors in session-isolation, conflict, and toast-expiry scenarios' + (errs.length ? ': ' + errs.join(' | ') : ''));
       await ctx.close();
     }
   } finally {

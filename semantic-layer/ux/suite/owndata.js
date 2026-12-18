@@ -157,12 +157,14 @@
       seenStoredRev[id] = rev;
       delete sessionOnly[id];
       delete dirtyUpserts[id];
-      delete pendingConflict[id];
+      var prevCf = pendingConflict[id];
+      if (prevCf) { delete pendingConflict[id]; clearConflictUi(id, t.title, { quiet: true, rev: prevCf.rev }); }
     } else {
       delete persisted[id];
       sessionOnly[id] = true;
       dirtyUpserts[id] = true;
-      delete pendingConflict[id];
+      var prevCf2 = pendingConflict[id];
+      if (prevCf2) { delete pendingConflict[id]; clearConflictUi(id, t.title, { quiet: true, rev: prevCf2.rev }); }
       var dlg = document.getElementById('forgetdlg');
       if (dlg && dlg.dataset.ds === id && dlg.dataset.rev !== rev && dlg._closeModal) dlg._closeModal(false);
     }
@@ -333,7 +335,8 @@
           localRev[e.id] = e.rev;
           seenStoredRev[e.id] = e.rev;
           delete sessionOnly[e.id];
-          delete pendingConflict[e.id];
+          var prevCf = pendingConflict[e.id];
+          if (prevCf) { delete pendingConflict[e.id]; clearConflictUi(e.id, e.title, { quiet: true, rev: prevCf.rev }); }
         } else {
           delete persisted[e.id];
           sessionOnly[e.id] = true;
@@ -361,20 +364,63 @@
       try { register(unpack(x), { fromStorage: true, rev: entryRev(x) }); } catch (e) { /* a broken saved set is skipped */ }
     });
   }
+  function chooserCard(id) {
+    var grid = document.getElementById('dsgrid');
+    if (!grid) return null;
+    var cards = grid.querySelectorAll('.dscard[data-ds]');
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].dataset.ds === id) return cards[i];
+    }
+    return null;
+  }
+  function clearConflictUi(id, title, opts) {
+    opts = opts || {};
+    var card = chooserCard(id);
+    if (card) {
+      var btn = card.querySelector('.ownusesaved');
+      if (btn) {
+        var hadBtnFocus = (document.activeElement === btn || btn.contains(document.activeElement));
+        btn.remove();
+        if (hadBtnFocus && !document.getElementById('forgetdlg')) {
+          if (isVisibleControl(card)) card.focus();
+          else focusSurvivingControl();
+        }
+      }
+    }
+    var tag = 'own-conflict:' + id;
+    var t = document.getElementById('toast');
+    if (t && t.dataset.tag === tag && (!opts.rev || t.dataset.rev === opts.rev)) {
+      var hadToastFocus = t.contains(document.activeElement);
+      var toastVisible = t.classList.contains('in');
+      if (!opts.quiet && toastVisible && opts.removedInOtherTab && A() && A().toast) {
+        A().toast('Saved copy of ' + (title || id) + ' was removed in another tab — kept your session copy.', { noUndo: true });
+      } else if (A() && A().dismissToast) {
+        A().dismissToast(tag, opts.rev);
+      } else {
+        t.classList.remove('in'); t.inert = true; t.innerHTML = ''; t.dataset.tag = ''; t.dataset.rev = '';
+      }
+      if (hadToastFocus && !document.getElementById('forgetdlg') && (!document.activeElement || document.activeElement === document.body || t.contains(document.activeElement))) {
+        focusSurvivingControl();
+      }
+    }
+  }
   function syncFromStorage(opts) {
     opts = opts || {};
     var cur = readStored();
     if (!cur.ok) return false;
     var byId = Object.create(null);
     cur.list.forEach(function (x) { byId[x.id] = x; });
-    var removed = [], updated = [], added = [], conflicts = [], invalidatedDlg = null;
+    var removed = [], updated = [], added = [], conflicts = [], clearedConflicts = [], invalidatedDlg = null;
     var dlg = document.getElementById('forgetdlg');
     R.datasets.filter(function (d) { return d.own; }).forEach(function (d) {
       if (!byId[d.id]) {
         if (persisted[d.id]) removed.push({ id: d.id, title: d.title });
         else {
           delete seenStoredRev[d.id];
-          delete pendingConflict[d.id];
+          if (pendingConflict[d.id]) {
+            clearedConflicts.push({ id: d.id, title: d.title, rev: pendingConflict[d.id].rev });
+            delete pendingConflict[d.id];
+          }
         }
       }
     });
@@ -420,7 +466,7 @@
           conflicts.push(pendingConflict[x.id]);
           if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
             dlg._closeModal(false);
-            invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'conflict' };
+            invalidatedDlg = { id: x.id, title: x.title, rev: rev, rows: x.rows.length, kind: 'conflict' };
           }
         }
       } else if (persisted[x.id] !== rev && !dirtyUpserts[x.id]) {
@@ -457,12 +503,18 @@
         if (A().paint) A().paint();
       }
     }
+    if (clearedConflicts.length) {
+      clearedConflicts.forEach(function (item) {
+        clearConflictUi(item.id, item.title, { quiet: !!opts.quiet, removedInOtherTab: true, rev: item.rev });
+      });
+    }
     if ((removed.length || added.length || updated.length || conflicts.length) && !opts.inChooser) {
       var ch = document.getElementById('chooser');
       if (ch && !ch.hidden && A() && A().chooser) A().chooser(true);
     }
     if (invalidatedDlg) {
-      var freshBtn = (invalidatedDlg.kind === 'updated' || invalidatedDlg.kind === 'conflict') ? document.querySelector('#dsgrid .dscard[data-ds="' + invalidatedDlg.id + '"] .ownforget') : null;
+      var freshCard = (invalidatedDlg.kind === 'updated' || invalidatedDlg.kind === 'conflict') ? chooserCard(invalidatedDlg.id) : null;
+      var freshBtn = freshCard ? freshCard.querySelector('.ownforget') : null;
       if (freshBtn && isVisibleControl(freshBtn)) freshBtn.focus();
       else focusSurvivingControl();
       if (A() && A().toast) {
@@ -470,6 +522,8 @@
           A().toast(invalidatedDlg.title + ' was saved in another tab (' + invalidatedDlg.rows.toLocaleString() + ' rows) while this tab has an unsaved session copy — earlier Forget prompt closed and your session copy was kept.', {
             noUndo: true,
             ms: 8000,
+            tag: 'own-conflict:' + invalidatedDlg.id,
+            rev: invalidatedDlg.rev || '',
             action: { label: 'Load saved copy', onClick: function () { useSaved(invalidatedDlg.id); } }
           });
         } else {
@@ -484,10 +538,12 @@
       A().toast(cf.title + ' was saved in another tab (' + cf.rows.toLocaleString() + ' rows) while this tab has an unsaved session copy — kept your session copy.', {
         noUndo: true,
         ms: 8000,
+        tag: 'own-conflict:' + cf.id,
+        rev: cf.rev || '',
         action: { label: 'Load saved copy', onClick: function () { useSaved(cf.id); } }
       });
     }
-    return !!(removed.length || added.length || updated.length || conflicts.length || invalidatedDlg);
+    return !!(clearedConflicts.length || removed.length || added.length || updated.length || conflicts.length || invalidatedDlg);
   }
   function useSaved(id) {
     var before = S.byId('datasets', id), title = before ? before.title : id;
@@ -500,7 +556,9 @@
       if (A() && A().toast) A().toast('Loaded saved copy of ' + after.title + ' (' + nRows.toLocaleString() + ' rows).', { noUndo: true });
       return true;
     }
+    var prevCf = pendingConflict[id];
     delete pendingConflict[id];
+    clearConflictUi(id, title, { quiet: true, rev: prevCf && prevCf.rev });
     if (A() && A().toast) A().toast('No saved copy of ' + title + ' is in browser storage.', { noUndo: true });
     return false;
   }
@@ -554,7 +612,8 @@
     delete dirtyUpserts[id];
     delete seenStoredRev[id];
     delete sessionOnly[id];
-    delete pendingConflict[id];
+    var prevCf = pendingConflict[id];
+    if (prevCf) { delete pendingConflict[id]; clearConflictUi(id, title, { quiet: true, rev: prevCf.rev }); }
     R.datasets = R.datasets.filter(function (x) { return x.id !== id; });
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; });
     delete S.D[id];
@@ -653,7 +712,7 @@
       document.removeEventListener('keydown', onKeyDown, true);
       document.removeEventListener('focusin', onFocusIn, true);
       dimmed.forEach(function (m) {
-        m.el.inert = m.inert;
+        m.el.inert = (m.el.id === 'toast') ? !m.el.classList.contains('in') : m.inert;
         if (m.ariaHidden === null) m.el.removeAttribute('aria-hidden');
         else m.el.setAttribute('aria-hidden', m.ariaHidden);
       });

@@ -156,7 +156,7 @@ def run_target(target, T, program, scope, arg, rows, d):
                 known[i >> 6] |= np.uint64(1 << (i & 63))
             if y:
                 yes[i >> 6] |= np.uint64(1 << (i & 63))
-            val[i] = v if v is not None else 0
+            val[i] = v if v is not None and k else 0   # a held row's value may be past the lane
         save = to_sql.duckdb_sql(prog)
         asm_text = ""
     agree, held = score(T, prog, program, scope, arg, rows, yes, known, val)
@@ -165,7 +165,9 @@ def run_target(target, T, program, scope, arg, rows, d):
         open(os.path.join(HERE, "asm", "%s.%s.%s" % (slug, target, ext)), "w").write(save)
     if asm_text and target != "rust":
         open(os.path.join(HERE, "asm", "%s.%s.s" % (slug, target)), "w").write(asm_text)
+    target_held = sum(1 for i in range(len(rows)) if not metal.bit(known, i))
     return {"program": program, "target": target, "rows": len(rows), "agree": agree, "held": held,
+            "target held": target_held,
             "vector share": vector_share(target, asm_text) if asm_text else "", "ms": ms}
 
 

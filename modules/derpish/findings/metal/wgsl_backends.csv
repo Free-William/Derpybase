@@ -1,0 +1,172 @@
+variant,piece,template,why
+wgsl-1row,head,"// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-1row). Change the rows.
+struct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> in_vals: array<i32>;
+@group(0) @binding(2) var<storage, read> in_valid: array<u32>;
+@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;
+@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;
+@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;
+fn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }
+fn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
+    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;
+    if (gid >= params.n) { return; }
+    let word_idx: u32 = gid >> 5u;
+    let bit_idx: u32 = gid & 31u;
+    let ALL: u32 = 1u;",Conventional GPU layout: 1 thread = 1 row, coalesced loads, 5 storage buffers (fits Adreno/WebGPU min 8), P54 never-wraps helpers.
+wgsl-1row,comment,// $text,
+wgsl-1row,field,"let ${v}_k: u32 = (in_valid[${j}u * params.wstride + word_idx] >> bit_idx) & 1u;
+let ${v}_v: i32 = in_vals[${j}u * params.stride + gid];",
+wgsl-1row,known,let ${v}_k: u32 = ($e) & 1u;,
+wgsl-1row,yes,let ${v}_y: u32 = ($e) & 1u;,
+wgsl-1row,val,let ${v}_v: i32 = $e;,
+wgsl-1row,cmp,"select(0u, 1u, ($a) $op ($b))",
+wgsl-1row,eq_part,(($a) == ($c)),
+wgsl-1row,or_join, || ,
+wgsl-1row,member,"select(0u, 1u, $tests)",
+wgsl-1row,add,(($a) + ($b)),
+wgsl-1row,add_guard,"add_ok($a, $b)",
+wgsl-1row,sub,(($a) - ($b)),
+wgsl-1row,sub_guard,"sub_ok($a, $b)",
+wgsl-1row,min,"min($a, $b)",
+wgsl-1row,select,"select($b, $a, ($c) != 0u)",
+wgsl-1row,and,(($a) & ($b)),
+wgsl-1row,or,(($a) | ($b)),
+wgsl-1row,not,((~$a) & 1u),
+wgsl-1row,all,ALL,
+wgsl-1row,zero,0u,
+wgsl-1row,const_i32,${c}i,
+wgsl-1row,at_input,in_vals[${j}u * params.stride + gid],
+wgsl-1row,at_lane,${v}_v,
+wgsl-1row,valid,((in_valid[${j}u * params.wstride + word_idx] >> bit_idx) & 1u),
+wgsl-1row,kvar,${v}_k,
+wgsl-1row,yvar,${v}_y,
+wgsl-1row,out_known,out_known[gid] = ${v}_k;,
+wgsl-1row,out_yes,out_yes[gid] = ${v}_y;,
+wgsl-1row,out_val,out_val[gid] = ${v}_v;,
+wgsl-1row,tail,},
+wgsl-coop32,head,"// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-coop32). Change the rows.
+struct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> in_vals: array<i32>;
+@group(0) @binding(2) var<storage, read> in_valid: array<u32>;
+@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;
+@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;
+@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;
+var<workgroup> sm_yes: array<u32, 64>;
+var<workgroup> sm_known: array<u32, 64>;
+fn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }
+fn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
+    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;
+    let in_bounds: u32 = select(0u, 1u, gid < params.n);
+    let safe_gid: u32 = min(gid, select(0u, params.n - 1u, params.n > 0u));
+    let word_idx: u32 = safe_gid >> 5u;
+    let bit_idx: u32 = safe_gid & 31u;
+    let ALL: u32 = in_bounds;",Unconventional fork: 1-thread-per-row coalesced reads + lock-free workgroup ballot packing into 32-bit Arrow bit-planes (zero atomics, portable across Adreno/RDNA/Apple).
+wgsl-coop32,comment,// $text,
+wgsl-coop32,field,"let ${v}_k: u32 = ((in_valid[${j}u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;
+let ${v}_v: i32 = in_vals[${j}u * params.stride + safe_gid];",
+wgsl-coop32,known,let ${v}_k: u32 = ($e) & in_bounds;,
+wgsl-coop32,yes,let ${v}_y: u32 = ($e) & in_bounds;,
+wgsl-coop32,val,let ${v}_v: i32 = $e;,
+wgsl-coop32,cmp,"select(0u, 1u, ($a) $op ($b))",
+wgsl-coop32,eq_part,(($a) == ($c)),
+wgsl-coop32,or_join, || ,
+wgsl-coop32,member,"select(0u, 1u, $tests)",
+wgsl-coop32,add,(($a) + ($b)),
+wgsl-coop32,add_guard,"add_ok($a, $b)",
+wgsl-coop32,sub,(($a) - ($b)),
+wgsl-coop32,sub_guard,"sub_ok($a, $b)",
+wgsl-coop32,min,"min($a, $b)",
+wgsl-coop32,select,"select($b, $a, ($c) != 0u)",
+wgsl-coop32,and,(($a) & ($b)),
+wgsl-coop32,or,(($a) | ($b)),
+wgsl-coop32,not,((~$a) & in_bounds),
+wgsl-coop32,all,ALL,
+wgsl-coop32,zero,0u,
+wgsl-coop32,const_i32,${c}i,
+wgsl-coop32,at_input,in_vals[${j}u * params.stride + safe_gid],
+wgsl-coop32,at_lane,${v}_v,
+wgsl-coop32,valid,(((in_valid[${j}u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds),
+wgsl-coop32,kvar,${v}_k,
+wgsl-coop32,yvar,${v}_y,
+wgsl-coop32,out_known,"sm_known[lid] = (${v}_k & in_bounds) << (lid & 31u);",
+wgsl-coop32,out_yes,"sm_yes[lid] = (${v}_y & in_bounds) << (lid & 31u);",
+wgsl-coop32,out_val,"sm_yes[lid] = 0u;
+if (gid < params.n) { out_val[gid] = ${v}_v; }",
+wgsl-coop32,tail,"    workgroupBarrier();
+    let half_base: u32 = lid & 32u;
+    let lane: u32 = lid & 31u;
+    for (var step: u32 = 16u; step > 0u; step = step >> 1u) {
+        if (lane < step) {
+            sm_known[lid] = sm_known[lid] | sm_known[lid + step];
+            sm_yes[lid] = sm_yes[lid] | sm_yes[lid + step];
+        }
+        workgroupBarrier();
+    }
+    if (lane == 0u) {
+        let out_w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 2u + (half_base >> 5u);
+        if (out_w < params.wstride) {
+            out_known[out_w] = sm_known[lid];
+            out_yes[out_w] = sm_yes[lid];
+        }
+    }
+}",
+wgsl-word32,head,"// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-word32). Change the rows.
+struct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> in_vals: array<i32>;
+@group(0) @binding(2) var<storage, read> in_valid: array<u32>;
+@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;
+@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;
+@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;
+fn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }
+fn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }
+@compute @workgroup_size(64)
+fn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {
+    let w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;
+    if (w >= params.wstride) { return; }
+    let base: u32 = w * 32u;
+    let rem: u32 = params.n - base;
+    let ALL: u32 = select((1u << (rem & 31u)) - 1u, 0xffffffffu, rem >= 32u);",Bit-plane packed GPU baseline: 1 thread = 32 rows in one u32 word (mirrors C/Rust 64-bit word loop, tests coalescing penalty vs wgsl-1row and wgsl-coop32).
+wgsl-word32,comment,// $text,
+wgsl-word32,field,"let ${v}_k: u32 = in_valid[${j}u * params.wstride + w] & ALL;
+var ${v}_v: array<i32, 32>;
+for (var i: u32 = 0u; i < 32u; i = i + 1u) { ${v}_v[i] = in_vals[${j}u * params.stride + base + i]; }",
+wgsl-word32,known,let ${v}_k: u32 = ($e) & ALL;,
+wgsl-word32,yes,let ${v}_y: u32 = ($e) & ALL;,
+wgsl-word32,value_alias,"let ${v}_v: array<i32, 32> = $t;",
+wgsl-word32,value_fill,"var ${v}_v: array<i32, 32>; for (var i: u32 = 0u; i < 32u; i = i + 1u) { ${v}_v[i] = $e; }",
+wgsl-word32,cmp,"var $m: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { $m = $m | (select(0u, 1u, ($a) $op ($b)) << i); }",
+wgsl-word32,member_cmp,"var $m: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { $m = $m | (select(0u, 1u, $tests) << i); }",
+wgsl-word32,eq_part,(($a) == ($c)),
+wgsl-word32,or_join, || ,
+wgsl-word32,lane_op,"var $t: array<i32, 32>; for (var i: u32 = 0u; i < 32u; i = i + 1u) { $t[i] = $e; }",
+wgsl-word32,lane_op_checked,"var $t: array<i32, 32>; var $ok: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { $t[i] = $e; $ok = $ok | ($g << i); }",
+wgsl-word32,add,(($a) + ($b)),
+wgsl-word32,add_guard,"add_ok($a, $b)",
+wgsl-word32,sub,(($a) - ($b)),
+wgsl-word32,sub_guard,"sub_ok($a, $b)",
+wgsl-word32,min,"min($a, $b)",
+wgsl-word32,select,"select($b, $a, ((($c) >> i) & 1u) != 0u)",
+wgsl-word32,and,(($a) & ($b)),
+wgsl-word32,or,(($a) | ($b)),
+wgsl-word32,not,(~$a),
+wgsl-word32,all,ALL,
+wgsl-word32,zero,0u,
+wgsl-word32,const_i32,${c}i,
+wgsl-word32,at_input,in_vals[${j}u * params.stride + base + i],
+wgsl-word32,at_lane,${v}_v[i],
+wgsl-word32,at_arr,$t[i],
+wgsl-word32,valid,(in_valid[${j}u * params.wstride + w] & ALL),
+wgsl-word32,kvar,${v}_k,
+wgsl-word32,yvar,${v}_y,
+wgsl-word32,out_known,out_known[w] = ${v}_k;,
+wgsl-word32,out_yes,out_yes[w] = ${v}_y;,
+wgsl-word32,out_val,"out_yes[w] = 0u;
+for (var i: u32 = 0u; i < 32u; i = i + 1u) { if (base + i < params.n) { out_val[base + i] = ${v}_v[i]; } }",
+wgsl-word32,tail,},

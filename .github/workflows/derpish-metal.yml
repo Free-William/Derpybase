@@ -5,7 +5,7 @@ name: derpish-metal
 
 on:
   pull_request:
-    paths: ["modules/derpish/**", ".github/workflows/derpish-metal.yml"]
+    paths: ["modules/derpish/**", "kernel/derpybase_mini.py", ".github/workflows/derpish-metal.yml"]
   workflow_dispatch:
 
 permissions:
@@ -31,3 +31,5 @@ jobs:
           node --version
       - name: Metal checks
         run: python modules/derpish/findings/metal/test_metal.py
+      - name: Derpish Kernel fork (gate as rows vs the reference kernel)
+        run: python modules/derpish/findings/kernel/test_dkernel.py 150

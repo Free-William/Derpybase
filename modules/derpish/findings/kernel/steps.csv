@@ -1,0 +1,30 @@
+program,scope,step,name,word,args,from
+gate,kernel/gate,1,bad,field,"row|""bad bound""",hand
+gate,kernel/gate,2,from,field,"row|""from""",hand
+gate,kernel/gate,3,to,field,"row|""to""",hand
+gate,kernel/gate,4,link,field,"row|""link part""",hand
+gate,kernel/gate,5,term,field,"row|""term""",hand
+gate,kernel/gate,6,typed,field,"row|""known type""",hand
+gate,kernel/gate,7,fits,field,"row|""fits type""",hand
+gate,kernel/gate,8,versions,field,"row|""versions""",hand
+gate,kernel/gate,9,value,field,"row|""value""",hand
+gate,kernel/gate,10,blank meant,field,"row|""blank ok""",hand
+gate,kernel/gate,11,listed,field,"row|""in domain""",hand
+gate,kernel/gate,12,bad bound,is,bad|1,hand
+gate,kernel/gate,13,reversed,is before,to|from,hand
+gate,kernel/gate,14,link part,is,link|1,hand
+gate,kernel/gate,15,no term,is,"term|""missing""",hand
+gate,kernel/gate,16,approved,is,"term|""approved""",hand
+gate,kernel/gate,17,unapproved,not,approved,hand
+gate,kernel/gate,18,typed ok,is,typed|1,hand
+gate,kernel/gate,19,odd type,not,typed ok,hand
+gate,kernel/gate,20,fits ok,is,fits|1,hand
+gate,kernel/gate,21,misfit,not,fits ok,hand
+gate,kernel/gate,22,disagree,at least,versions|2,hand
+gate,kernel/gate,23,empty,is empty,value,hand
+gate,kernel/gate,24,blank explained,is,blank meant|1,hand
+gate,kernel/gate,25,unexplained,not,blank explained,hand
+gate,kernel/gate,26,blank unexplained,both,empty|unexplained,hand
+gate,kernel/gate,27,on list,is,listed|1,hand
+gate,kernel/gate,28,off list,not,on list,hand
+gate,kernel/gate,29,link outcome,either,"disagree|""HOLD-CONFLICT""|""ADMIT""",hand

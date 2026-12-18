@@ -1763,3 +1763,28 @@ at,by,item,attr,value
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,label,"Divided by holds a fraction (2.5) instead of cutting it to 2; a fraction lane (f64 or a numerator/denominator pair) would answer the 1,043 of 4,000 rate rows held today"
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,depth,named
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,evidence,branch:claude/derpish-primitives
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,ask,"A Derpish Kernel: is DERPYBase's kernel denser as Derpish rows than as Python, and does lowering it through the primitive ladder gain big speed? (Will 2026-12-18 21:08Z)"
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,where,branch:claude/derpish-kernel
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,stakes,reversible
+2026-12-18T21:22:46Z,claude/derpish-kernel,fork:tongue-kernel,status,open
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,label,"The data gate (refuse/hold/admit per row) as a decision table (gate.csv, 11 rows) + facts.csv + a 39-step Derpish program; interpreter is the spec, C and DuckDB rungs; store step stays the kernel's _write for existing keys, bulk INSERT..SELECT for fresh keys. Same tables and receipts as derpybase_mini on 150+150 messy batches; 6/6 gate mutants caught"
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,depth,built
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,label,Leave the reference kernel as Python only (status quo; it stays the reviewed reference either way)
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,depth,named
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,evidence,branch:master
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/facts-as-words,label,"Make the facts (term join, type parse, versions group, domain) Derpish words too (look up, count each, a parse-as row per type), so the whole gate is rows; the gap that keeps total size even today"
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/facts-as-words,depth,sketched
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/facts-as-words,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/store-step-as-rows,label,"The C6 store step (_write: corroborate, unchanged, replace and archive, proposals beside approvals) as a second decision table over per-key facts"
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/store-step-as-rows,depth,named
+2026-12-18T21:22:47Z,claude/derpish-kernel,fork:tongue-kernel/store-step-as-rows,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/columnar-admit,label,"Whole admission set-wise in one columnar engine (DuckDB or Arrow lanes end to end, no Python row lists), so SQLite row writes and Python list building stop being the floor; ties to moving between storage forms on the fly"
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/columnar-admit,depth,sketched
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/columnar-admit,evidence,branch:claude/derpish-kernel
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel,chose,gate-as-rows
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel,why,"Built and checked identical to the kernel. Density: the decision is 4x smaller as rows (252 words vs 1,044 Python tokens; 50 rows vs 101 lines) but the facts code (1,090 tokens) is still Python, so the total is not smaller yet. Speed: the gate itself runs 363M rows/s in C once lanes are ready vs 8.3k/s interpreted; end-to-end admit 1.9-2.3x on first loads, 1.4-1.6x on restatements, because SQLite writes and Python lane building now take 90%+ of the time. Next: facts-as-words (density), columnar-admit (speed)."
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel,status,chosen
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/gate-as-rows,verdict,chosen
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,verdict,saved
+2026-12-18T21:22:48Z,claude/derpish-kernel,fork:tongue-kernel/keep-python,revisit_if,"the Derpish gate fails a blind review, or reviewers find the rows harder to check than the Python"

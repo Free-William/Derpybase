@@ -19,6 +19,7 @@
   P.STATE_WORDS = {
     'partial': 'partial', 'no eligible result': 'none', 'confirmed zero': 'zero', 'confirmed': 'ok', 'unknown': 'unknown',
     'ok': 'ok', 'zero': 'zero', 'none': 'none', 'immature': 'immature',
+    'suppressed': 'suppressed', 'suppressed (<11)': 'suppressed', 'suppressed (small cell)': 'suppressed',
   };
   const AGG = /^(SUM|AVG|MIN|MAX|ATTR|AGG|COUNT|COUNTD|MEDIAN|CNT|CNTD|USR|NONE)\((.*)\)$/i;
 
@@ -97,6 +98,7 @@
     const time = real.length > 1 && real.every(v => PERIOD.test(v) || (m.xTime && YEAR.test(v)));
     if (time) { xs.sort(); if (seen.has('(null)')) { xs.splice(xs.indexOf('(null)'), 1); xs.push('(null)'); } }
     const fields = {x: {name: P.bare(m.x), kind: 'dim', time: time ? 'valid' : null, order: xs}};
+    if (/\bzip3\b|zip\s*3/i.test(P.bare(m.x))) fields.x.geo = 'zip3';
     if (m.color) fields.c = {name: P.bare(m.color), kind: 'dim'};
     const meas = y.map((v, i) => 'm' + i);
     y.forEach((v, i) => { const cur = (m.currency || {})[v];
@@ -104,7 +106,7 @@
     // normalize each row first (the guards below are stricter than a plain row read), then hand them to Studio's own
     // DViz.fromRows, so the plugin and Studio build frames the same way
     const out = new Map();
-    let unknownWords = new Set(), dup = 0, mixed = false;
+    let unknownWords = new Set(), dup = 0, mixed = false, supK = null;
     rows.forEach(r => {
       const o = {x: xkey(r[m.x]), st: {}, held: {}};
       if (m.color) o.c = key(r[m.color]);
@@ -120,6 +122,7 @@
           let st = P.STATE_WORDS[word];
           if (!st) { st = 'unknown'; if (word === '*') mixed = true; else if (word) unknownWords.add(word); }
           if (st === 'none') v = null;                       // the state says no result: a 0 the tool filled in is not a value
+          if (st === 'suppressed') { v = null; const km = /<\s*(\d+)/.exec(word); supK = supK || (km ? +km[1] : 11); } // suppressed small cell: never leak a value or host-supplied 0
           if (st === 'zero' && v == null) v = 0;
           if ((st === 'ok' || st === 'partial') && v == null) st = 'none';
           o.st[id] = st;
@@ -139,6 +142,11 @@
     const dims = m.color ? ['x', 'c'] : ['x'];
     const F = DV.fromRows ? DV.fromRows([...out.values()], {dims, meas, fields, stateCol: 'st', heldCol: 'held'})
       : DV.frame({fields, dims, meas, cells: [...out.values()].map(o => ({k: JSON.stringify(dims.map(d => o[d])), kv: Object.fromEntries(dims.map(d => [d, o[d]])), v: Object.fromEntries(meas.map(id => [id, o[id]])), st: o.st, held: o.held}))});
+    if (supK != null) {
+      let supN = 0;
+      F.cells.forEach(c => { if (Object.values(c.st || {}).includes('suppressed')) { c.supK = supK; supN++; } });
+      F.suppression = {k: supK, unit: 'members', primary: supN};
+    }
     return {frame: F, notes};
   };
 
@@ -147,6 +155,8 @@
   P.spec = function (DV, F, prefer) {
     const time = F.fields.x.time === 'valid';
     const S = {mark: prefer || (time ? 'line' : 'bar'), x: 'x', y: F.meas.slice(0, F.fields.c ? 1 : 2)};
+    if (S.mark === 'crosstab') return {mark: 'crosstab', rows: ['x'], cols: F.fields.c ? ['c'] : [], y: S.y};
+    if (S.mark === 'map') return {mark: 'map', x: 'x', y: F.meas.slice(0, 1)};
     if (F.fields.c) { S.color = 'c'; if (S.mark === 'bar') S.stack = false; }
     return S;
   };

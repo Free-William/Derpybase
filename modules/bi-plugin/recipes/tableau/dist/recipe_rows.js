@@ -13,14 +13,14 @@
   const R = {};
   const bare = s => { const t = String(s == null ? '' : s).trim(); const m = /^(SUM|AVG|MIN|MAX|ATTR|AGG|COUNT|COUNTD|MEDIAN|NONE|USR)\((.*)\)$/i.exec(t); return (m ? m[2] : t).toLowerCase().replace(/[_\s]+/g, ' ').trim(); };
   R.ROLES = {
-    provider: ['provider', 'billing provider', 'rendering provider'],
+    provider: ['provider', 'provider name', 'billing provider', 'rendering provider'],
     practice: ['practice', 'provider group', 'clinic'],
     specialty: ['specialty', 'provider specialty'],
     member: ['member', 'member key', 'member id', 'patient', 'patient id'],
     payer: ['payer', 'payer code', 'insurer'],
     service_date: ['service date', 'svc', 'date of service', 'service month', 'svc month', 'date'],
     paid: ['paid', 'paid amount', 'paid usd', 'paid amount (settled)', 'amount'],
-    dx: ['dx', 'diagnosis', 'diagnosis code', 'primary dx'],
+    dx: ['dx', 'dx code', 'diagnosis', 'diagnosis code', 'primary dx'],
     dx_desc: ['dx desc', 'dx description', 'diagnosis description'],
     bill_kind: ['bill kind', 'care setting', 'setting', 'claim type'],
     held: ['held', 'held chain', 'is held'],

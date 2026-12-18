@@ -1,0 +1,5 @@
+part,path,fields
+Core,semantic-layer/rowkit/typemaps.csv,map|from_type|to_type
+Mind Palace,installer/agent-runners.csv,app|find|args|safe_because|max_wakes_per_hour|checked|also_look|install_windows|install_unix|sign_in|app_here|sign_in_cmd|signed_in_when|who|retired|on_system|launch|usage_pattern
+Studio,semantic-layer/ux/studio_slots.csv,marker|kind|sources|join|why
+Enterprise,modules/dbt-side/rows/artifact_map.csv,artifact|collection|scope|path|attr|type|meaning

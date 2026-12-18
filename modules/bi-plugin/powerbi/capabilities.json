@@ -87,6 +87,50 @@
               {
                 "value": "line",
                 "displayName": "Line"
+              },
+              {
+                "value": "area",
+                "displayName": "Area"
+              },
+              {
+                "value": "heat",
+                "displayName": "Heatmap"
+              },
+              {
+                "value": "treemap",
+                "displayName": "Treemap"
+              },
+              {
+                "value": "point",
+                "displayName": "Scatter"
+              },
+              {
+                "value": "waterfall",
+                "displayName": "Waterfall"
+              },
+              {
+                "value": "crosstab",
+                "displayName": "Crosstab (totals by meaning)"
+              },
+              {
+                "value": "map",
+                "displayName": "ZIP3 map (suppressed)"
+              },
+              {
+                "value": "table",
+                "displayName": "Table"
+              },
+              {
+                "value": "lollipop",
+                "displayName": "Lollipop (row mark)"
+              },
+              {
+                "value": "bump",
+                "displayName": "Bump ranks (row mark)"
+              },
+              {
+                "value": "rose",
+                "displayName": "Rose (row mark)"
               }
             ]
           }

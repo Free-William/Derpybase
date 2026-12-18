@@ -13,6 +13,9 @@ import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
 import IVisual = powerbi.extensibility.visual.IVisual;
 
 import * as DV from "./vendor/viz.js";
+import "./vendor/geo-new-england.js";
+import "./vendor/rows.bundle.js";
+import "./vendor/rowmarks.js";
 import * as P from "./vendor/plugin_core.js";
 
 export class Visual implements IVisual {

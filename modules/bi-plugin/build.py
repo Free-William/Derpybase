@@ -25,6 +25,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIZ = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "viz")
 SHARED = [(os.path.join(VIZ, "viz.js"), "viz.js"), (os.path.join(VIZ, "viz.css"), "viz.css"),
+          (os.path.join(VIZ, "vendor", "geo-new-england.js"), "geo-new-england.js"),
+          (os.path.join(VIZ, "geometry", "rows.bundle.js"), "rows.bundle.js"),
+          (os.path.join(VIZ, "geometry", "rowmarks.js"), "rowmarks.js"),
           (os.path.join(HERE, "core", "plugin_core.js"), "plugin_core.js"), (os.path.join(HERE, "core", "plugin.css"), "plugin.css")]
 
 
@@ -70,7 +73,7 @@ def hybrid_entries():
                    if not os.path.basename(f).startswith(("scene-", "_")))
     stem = lambda f: os.path.basename(f)[:-3]
     files.sort(key=lambda f: (order.index(stem(f)) if stem(f) in order else len(order), stem(f)))
-    return "\n".join("// ---- %s\n%s" % (os.path.basename(f), open(f).read()) for f in files)
+    return "\n".join("// ---- %s\n%s" % (os.path.basename(f), open(f, encoding="utf-8").read()) for f in files)
 
 
 HYB_SHARED = [(os.path.join(HYB, "kit.js"), "hybrid_kit.js"), (os.path.join(HERE, "core", "recipe_rows.js"), "recipe_rows.js"),
@@ -86,7 +89,7 @@ def tableau_hybrids(lib=None):
     os.makedirs(out)
     for src, name in HYB_SHARED:
         shutil.copy(src, os.path.join(out, name))
-    open(os.path.join(out, "hybrid_entries.js"), "w").write(hybrid_entries())
+    open(os.path.join(out, "hybrid_entries.js"), "w", encoding="utf-8", newline="\n").write(hybrid_entries())
     for name in ("hybrids.html", "hybrids_main.js", "derpy-hybrids.trex"):
         shutil.copy(os.path.join(HERE, "recipes", "tableau", name), os.path.join(out, name))
     if lib:
@@ -102,7 +105,7 @@ def powerbi_hybrids(audit=True):
     os.makedirs(vend)
     for src, name in HYB_SHARED:
         shutil.copy(src, os.path.join(vend, name))
-    open(os.path.join(vend, "hybrid_entries.js"), "w").write(hybrid_entries())
+    open(os.path.join(vend, "hybrid_entries.js"), "w", encoding="utf-8", newline="\n").write(hybrid_entries())
     # the format pane's card list comes from the entries themselves, so a new card appears without editing JSON
     cards = subprocess.run(["node", "-e", "global.window=global;require(process.argv[1]);require(process.argv[2]);"
                             "const F=require(process.argv[3]);"

@@ -171,5 +171,36 @@ const cellOf = (F, x, c) => F.cells.find(z => z.kv.x === x && z.kv.c === c);
   check('targets: tool differences come through (box plot: native in Tableau, not in Power BI)', !has(t, 'box') && has(b, 'box'));
 }
 
+// 6. B37 level-up: suppressed state blanking, ZIP3 map, crosstab, and row-driven geometry marks
+{
+  DV.GEO = require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'viz', 'vendor', 'geo-new-england.js'));
+  require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'viz', 'geometry', 'rowmarks.js'));
+  const zrows = [
+    {ZIP3: '011', PMPM: 320, 'PMPM state': 'confirmed'},
+    {ZIP3: '012', PMPM: 410, 'PMPM state': 'partial', 'PMPM held': 2},
+    {ZIP3: '010', PMPM: 0, 'PMPM state': 'suppressed (<11)'},
+  ];
+  const {frame: ZF} = P.toFrame(DV, zrows, {x: 'ZIP3', y: ['PMPM']});
+  check('suppressed (<11) maps to suppressed and blanks any host-supplied 0', ZF.cells[2].st.m0 === 'suppressed' && ZF.cells[2].v.m0 == null);
+  check('ZIP3 axis auto-detects geo=zip3', ZF.fields.x.geo === 'zip3');
+  const mres = DV.render(ZF, P.spec(DV, ZF, 'map'), {width: 640, height: 360});
+  check('map renders New England ZIP3 hex tiles with suppressed <11 hatching (no <undefined)', !mres.refused && /<svg/.test(mres.html) && /011/.test(mres.html) && /(&lt;|<)11/.test(mres.html) && !/undefined/.test(mres.html));
+  const cres = DV.render(P.toFrame(DV, FIX.slice(0, 12), {x: 'Service month', color: 'Payer', y: [M]}).frame,
+    P.spec(DV, P.toFrame(DV, FIX.slice(0, 12), {x: 'Service month', color: 'Payer', y: [M]}).frame, 'crosstab'), {width: 640, height: 320});
+  check('crosstab renders matrix table through plugin core', !cres.refused && /<table/.test(cres.html));
+  const lrows = [{Payer: 'BB', Paid: 149579, 'Paid state': 'partial'}, {Payer: 'EC', Paid: 247647, 'Paid state': 'partial'}, {Payer: 'HW', Paid: 306190, 'Paid state': 'partial'}];
+  const {frame: LF} = P.toFrame(DV, lrows, {x: 'Payer', y: ['Paid']});
+  const lres = DV.render(LF, P.spec(DV, LF, 'lollipop'), {width: 600, height: 300});
+  const rres = DV.render(LF, P.spec(DV, LF, 'rose'), {width: 600, height: 300});
+  check('row-driven geometry marks (lollipop, rose) render via plugin core', !lres.refused && /<svg/.test(lres.html) && !rres.refused && /<svg/.test(rres.html));
+  const brows = [
+    {Month: '2025-01', Payer: 'BB', Paid: 100, 'Paid state': 'confirmed'}, {Month: '2025-01', Payer: 'HW', Paid: 200, 'Paid state': 'confirmed'},
+    {Month: '2025-02', Payer: 'BB', Paid: 250, 'Paid state': 'confirmed'}, {Month: '2025-02', Payer: 'HW', Paid: 150, 'Paid state': 'confirmed'},
+  ];
+  const {frame: BF} = P.toFrame(DV, brows, {x: 'Month', color: 'Payer', y: ['Paid']});
+  const bres = DV.render(BF, P.spec(DV, BF, 'bump'), {width: 600, height: 300});
+  check('row-driven geometry mark (bump) renders rank ribbons via plugin core', !bres.refused && /<svg/.test(bres.html));
+}
+
 console.log(`${n - failed.length}/${n} plugin checks passed`);
 process.exit(failed.length || !n ? 1 : 0);

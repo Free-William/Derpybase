@@ -1061,7 +1061,11 @@ def _field_ref(ir, ref):
 
 
 _VISUAL = {"bar": ("clusteredBarChart", "Category", "Y"), "column": ("clusteredColumnChart", "Category", "Y"),
-           "line": ("lineChart", "Category", "Y"), "table": ("tableEx", "Values", "Values"), "card": ("card", None, "Values")}
+           "line": ("lineChart", "Category", "Y"), "table": ("tableEx", "Values", "Values"), "card": ("card", None, "Values"),
+           "matrix": ("pivotTable", "Rows", "Values"), "slicer": ("slicer", "Values", "Values"),
+           "combo": ("lineClusteredColumnComboChart", "Category", "Y"), "area": ("areaChart", "Category", "Y"),
+           "treemap": ("treemap", "Group", "Values"), "scatter": ("scatterChart", "Category", "Y"),
+           "waterfall": ("waterfallChart", "Category", "Y")}
 
 
 def pbir_files(ir, report_folder, sm_folder, report=None):
@@ -1095,6 +1099,10 @@ def pbir_files(ir, report_folder, sm_folder, report=None):
                 proj[cat_role]["projections"] += vals
             elif vals:
                 proj[val_role] = {"projections": vals}
+            for opt_key, role_name, is_cat in (("series", "Series", True), ("columns", "Columns", True),
+                                               ("line_values", "Y2", False), ("x_values", "X", False)):
+                if v.get(opt_key):
+                    proj[role_name] = {"projections": [_proj(ir, f, is_cat) for f in v[opt_key]]}
             visual = {"visualType": vtype, "query": {"queryState": proj}, "drillFilterOtherVisuals": True}
             if (v["type"] == "line" or v.get("sort") == "category") and v.get("category"):   # months in order, whatever Desktop's default (review finding 5)
                 visual["query"]["sortDefinition"] = {"sort": [{"field": proj[cat_role]["projections"][0]["field"], "direction": "Ascending"}],
@@ -1610,7 +1618,8 @@ def _csv_columns(ir, t):
 
 def _relation(ir, t, cname, with_columns=True):
     rel = ET.Element("relation", _relation_attrs(t, cname))
-    if with_columns and rel.get("type") == "table" and not (t.get("source") or {}).get("tableau_table"):
+    ttab = (t.get("source") or {}).get("tableau_table") or ""
+    if with_columns and rel.get("type") == "table" and (not ttab or ttab.endswith("#csv]")):
         rel.append(_csv_columns(ir, t))
     return rel
 
@@ -1827,9 +1836,12 @@ def _instance(col, kind):
             "pivot": "key", "type": t}
 
 
-def to_twb(ir, target=None, sheets=None, flavor="modern"):
+def to_twb(ir, target=None, sheets=None, flavor="modern", dashboards=None):
     """A workbook in the shape Desktop saves (file format 18.1; the product version only in source-build), with the
-    data sources inline and one text-table sheet per entry of `sheets` (see tableau_sheets), or one blank sheet."""
+    data sources inline and one sheet per entry of `sheets` (see tableau_sheets), or one blank sheet. Optional sheet
+    keys `mark` (Bar|Line|Area|Square|Circle|Text|Automatic), `cols`, `color`, `size`, `detail`, `text` and optional
+    `dashboards` ([{'name': ..., 'sheets': [...]}]) let callers emit multi-mark dashboards while keeping default
+    single-dim text sheets byte-identical."""
     target = target or TABLEAU_DEFAULT_TARGET
     wb = ET.Element("workbook", {"original-version": "18.1", "source-build": TABLEAU_TARGETS.get(target, TABLEAU_TARGETS[TABLEAU_DEFAULT_TARGET]),
                                  "source-platform": "win", "version": "18.1"})
@@ -1858,14 +1870,40 @@ def to_twb(ir, target=None, sheets=None, flavor="modern"):
         view = ET.SubElement(tl, "view")
         dsr = ET.SubElement(view, "datasources")
         ET.SubElement(dsr, "datasource", {"caption": ds.get("caption"), "name": ds.get("name")})
-        rows_expr, text_expr = "", None
+        rows_expr, cols_expr, text_expr, enc_pairs = "", "", None, []
         if part is not None:
             names = tableau_names(part)
-            dim = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % names[s["by"]])
-            mea = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % tableau_measure_name(part, *s["measure"]))
-            dep = ET.SubElement(view, "datasource-dependencies", {"datasource": ds.get("name")})
             bycol = {c.get("name"): c for c in ds.findall("column")}
-            need, todo = [], [dim, mea]
+
+            def _resolve(ref, kind):
+                if kind == "measure":
+                    return bycol["[%s]" % tableau_measure_name(part, *ref)]
+                return bycol["[%s]" % names[ref]]
+
+            rich = any(k in s for k in ("mark", "cols", "color", "size", "detail", "rows_spec"))
+            dep = ET.SubElement(view, "datasource-dependencies", {"datasource": ds.get("name")})
+            if not rich:
+                dim = _resolve(s["by"], "dim")
+                mea = _resolve(s["measure"], "measure")
+                picks = [("rows", dim, "dim"), ("text", mea, "measure")]
+            else:
+                picks = []
+                if s.get("rows_spec"):
+                    rk, rv = s["rows_spec"]
+                    picks.append(("rows", _resolve(rv, rk), rk))
+                elif s.get("by"):
+                    picks.append(("rows", _resolve(s["by"], "dim"), "dim"))
+                if s.get("cols"):
+                    ck, cv = s["cols"]
+                    picks.append(("cols", _resolve(cv, ck), ck))
+                if s.get("measure"):
+                    m_slot = s.get("measure_slot", "cols" if not s.get("cols") and s.get("mark") in ("Bar", "Line", "Area") else "text")
+                    picks.append((m_slot, _resolve(s["measure"], "measure"), "measure"))
+                for slot in ("color", "size", "detail", "text"):
+                    if s.get(slot):
+                        sk, sv = s[slot]
+                        picks.append((slot, _resolve(sv, sk), sk))
+            need, todo = [], [c for _, c, _ in picks]
             while todo:   # every column a calculation reads is listed too, as Desktop does (review finding 2)
                 col = todo.pop(0)
                 if col in need:
@@ -1879,29 +1917,57 @@ def to_twb(ir, target=None, sheets=None, flavor="modern"):
                 for child in col:
                     if child.tag in ("calculation", "aliases"):
                         copy.append(child)
-            for col, kind in ((dim, "dim"), (mea, "measure")):
+            seen_inst = set()
+            for slot, col, kind in picks:
                 inst = _instance(col, kind)
-                ET.SubElement(dep, "column-instance", inst)
-                if kind == "dim":
-                    rows_expr = "[%s].%s" % (ds.get("name"), inst["name"])
-                else:
-                    text_expr = "[%s].%s" % (ds.get("name"), inst["name"])
+                if inst["name"] not in seen_inst:
+                    seen_inst.add(inst["name"])
+                    ET.SubElement(dep, "column-instance", inst)
+                ref = "[%s].%s" % (ds.get("name"), inst["name"])
+                if slot == "rows":
+                    rows_expr = (rows_expr + " " + ref).strip()
+                elif slot == "cols":
+                    cols_expr = (cols_expr + " " + ref).strip()
+                elif slot == "text":
+                    text_expr = ref
+                elif slot in ("color", "size", "detail"):
+                    enc_pairs.append(("lod" if slot == "detail" else slot, ref))
         ET.SubElement(view, "aggregation", {"value": "true"})
         ET.SubElement(tl, "style")
         panes = ET.SubElement(tl, "panes")
         pane = ET.SubElement(panes, "pane", {"selection-relaxation-option": "selection-relaxation-allow"})
         pv = ET.SubElement(pane, "view")
         ET.SubElement(pv, "breakdown", {"value": "auto"})
-        ET.SubElement(pane, "mark", {"class": "Automatic"})
-        if text_expr:
+        ET.SubElement(pane, "mark", {"class": s.get("mark") or "Automatic"})
+        if text_expr or enc_pairs:
             enc = ET.SubElement(pane, "encodings")
-            ET.SubElement(enc, "text", {"column": text_expr})
+            if text_expr:
+                ET.SubElement(enc, "text", {"column": text_expr})
+            for tag, ref in enc_pairs:
+                ET.SubElement(enc, tag, {"column": ref})
         ET.SubElement(tl, "rows").text = rows_expr or None
-        ET.SubElement(tl, "cols")
+        ET.SubElement(tl, "cols").text = cols_expr or None
         ET.SubElement(ws, "simple-id", {"uuid": "{%s}" % _uid("ws", ir["name"], s["name"]).upper()})
+    if dashboards:
+        dbs = ET.SubElement(wb, "dashboards")
+        for d in dashboards:
+            db = ET.SubElement(dbs, "dashboard", {"name": d["name"]})
+            ET.SubElement(db, "style")
+            ET.SubElement(db, "size", {"maxheight": "900", "maxwidth": "1280", "minheight": "900", "minwidth": "1280"})
+            zones = ET.SubElement(db, "zones")
+            root_z = ET.SubElement(zones, "zone", {"h": "100000", "id": "1", "type-v2": "layout-basic", "w": "100000", "x": "0", "y": "0"})
+            dsheets = d.get("sheets") or []
+            n = max(1, len(dsheets))
+            cols_n = 2 if n > 1 else 1
+            rows_n = (n + cols_n - 1) // cols_n
+            cw, ch = 100000 // cols_n, 100000 // rows_n
+            for idx, sname in enumerate(dsheets):
+                ET.SubElement(root_z, "zone", {"h": str(ch), "id": str(idx + 2), "name": sname,
+                                               "w": str(cw), "x": str((idx % cols_n) * cw), "y": str((idx // cols_n) * ch)})
+            ET.SubElement(db, "simple-id", {"uuid": "{%s}" % _uid("db", ir["name"], d["name"]).upper()})
     win = ET.SubElement(wb, "windows", {"source-height": "30"})
     for i, s in enumerate(sheets):
-        w = ET.SubElement(win, "window", dict({"class": "worksheet", "name": s["name"]}, **({"maximized": "true"} if i == 0 else {})))
+        w = ET.SubElement(win, "window", dict({"class": "worksheet", "name": s["name"]}, **({"maximized": "true"} if i == 0 and not dashboards else {})))
         cards = ET.SubElement(w, "cards")
         left = ET.SubElement(ET.SubElement(cards, "edge", {"name": "left"}), "strip", {"size": "160"})
         for ct in ("pages", "filters", "marks"):
@@ -1910,6 +1976,9 @@ def to_twb(ir, target=None, sheets=None, flavor="modern"):
         for size, ct in (("2147483647", "columns"), ("2147483647", "rows"), ("31", "title")):
             ET.SubElement(ET.SubElement(top, "strip", {"size": size}), "card", {"type": ct})
         ET.SubElement(w, "simple-id", {"uuid": "{%s}" % _uid("win", ir["name"], s["name"]).upper()})
+    for j, d in enumerate(dashboards or ()):
+        w = ET.SubElement(win, "window", dict({"class": "dashboard", "name": d["name"]}, **({"maximized": "true"} if j == 0 else {})))
+        ET.SubElement(w, "simple-id", {"uuid": "{%s}" % _uid("windb", ir["name"], d["name"]).upper()})
     return _xml_text(wb)
 
 
@@ -1960,12 +2029,12 @@ def write_tdsx(ir, path, flavor="modern"):
     return out
 
 
-def write_twbx(ir, path, target=None, sheets=None, flavor="modern"):
+def write_twbx(ir, path, target=None, sheets=None, flavor="modern", dashboards=None):
     """A packaged workbook: the .twb plus every CSV under Data/derpy, so it opens with data anywhere."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     base = os.path.splitext(os.path.basename(path))[0]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        _zip_add(z, base + ".twb", to_twb(ir, target=target, sheets=sheets, flavor=flavor))
+        _zip_add(z, base + ".twb", to_twb(ir, target=target, sheets=sheets, flavor=flavor, dashboards=dashboards))
         for name, text in sorted(tableau_data_files(ir).items()):
             _zip_add(z, name, text)
     return path

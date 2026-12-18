@@ -18,7 +18,8 @@ def read(name):
 
 def findings():
     idx = {r["map"]: r for r in read("typemap_index.csv")}
-    M = {}
+    # An indexed map can still return its fallback after its last row is removed.
+    M = {name: {} for name in idx}
     for r in read("typemaps.csv"):
         M.setdefault(r["map"], {})[r["from_type"]] = r["to_type"]
     out = []

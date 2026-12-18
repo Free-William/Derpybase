@@ -144,6 +144,23 @@ class TypeMaps(unittest.TestCase):
             self.assertIn("NEW  round_trip kernel.to.osi then osi.to.kernel: integer -> text", p.stdout)
             self.assertNotIn("text -> text", p.stdout)
 
+    def test_empty_reverse_map_still_uses_fallback(self):
+        import typecheck
+        from unittest.mock import patch
+
+        read = typecheck.read
+        for reverse, forward, source, fallback in (
+            ("osi.to.kernel", "kernel.to.osi", "integer", "text"),
+            ("kernel.to.interchange", "interchange.to.kernel", "date", "string"),
+            ("csvw.to.interchange", "interchange.to.csvw", "decimal", "string"),
+        ):
+            def without_reverse(name):
+                rows = read(name)
+                return [r for r in rows if r["map"] != reverse] if name == "typemaps.csv" else rows
+
+            with self.subTest(reverse=reverse), patch.object(typecheck, "read", without_reverse):
+                self.assertIn(("round_trip", forward, reverse, source, fallback), typecheck.findings())
+
     def test_typecheck_catches_a_new_loss(self):
         """Known-bad: a map that turns date into string must be reported as new."""
         saved = open(os.path.join(HERE, "typemaps.csv"), encoding="utf-8").read()

@@ -19,14 +19,17 @@ Rows of metadata/sources.csv, by `how`:
 """
 import argparse
 import ast
+import concurrent.futures
 import csv
 import glob
 import hashlib
 import io
 import json
 import os
+import shutil
 import sys
 import tarfile
+import tempfile
 import urllib.request
 import zipfile
 
@@ -134,41 +137,82 @@ def fhir(out):
     write(out, "fhir/fhir_code_systems.csv", rows_csv(["package", "code_system", "url", "code", "display", "parent"], cs))
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--only", help="one set: tuva, comorbidipy, hccinfhir, fhir or cclf_layouts")
-    a = ap.parse_args(argv)
-    rows = list(csv.DictReader(open(SOURCES, encoding="utf-8")))
-    sets = {r["set"] for r in rows} if not a.only else {a.only}
-    for r in rows:
-        if r["set"] in sets and r["how"] == "download":
-            write(a.out, r["file"], get(r["source"]))
-        elif r["set"] in sets and r["how"] == "headers":
-            # header rows only, read once from the Tuva Project's synthetic CCLF repo and kept beside this script
-            write(a.out, r["file"], open(os.path.join(HERE, "metadata", r["file"]), "rb").read())
-    if "comorbidipy" in sets:
-        comorbidipy(a.out)
-    if "hccinfhir" in sets:
-        hccinfhir(a.out, [os.path.basename(r["file"]) for r in rows if r["set"] == "hccinfhir"])
-    if "fhir" in sets:
-        fhir(a.out)
+def verify_shelf(root, rows, sets):
+    """Verify every file in `sets` under `root` against its expected bytes and sha256 in metadata/sources.csv."""
     bad = same = missing = 0
     for r in rows:
         if r["set"] not in sets:
             continue
-        p = os.path.join(a.out, r["file"])
+        p = os.path.join(root, r["file"])
         if not os.path.exists(p):
             missing += 1
             print("missing  %s" % r["file"])
             continue
-        if hashlib.sha256(open(p, "rb").read()).hexdigest() == r["sha256"]:
+        raw = open(p, "rb").read()
+        exp_bytes = int(r["bytes"]) if r.get("bytes") else None
+        if hashlib.sha256(raw).hexdigest() == r["sha256"] and (exp_bytes is None or len(raw) == exp_bytes):
             same += 1
         else:
             bad += 1
             print("changed  %s (upstream differs from the row; check before use)" % r["file"])
     print("%d files match their rows, %d changed, %d missing" % (same, bad, missing))
-    return 1 if bad or missing else 0
+    return same, bad, missing
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--only", help="one set: tuva, comorbidipy, hccinfhir, fhir or cclf_layouts")
+    ap.add_argument("--verify-only", action="store_true",
+                    help="verify an existing metadata shelf offline against metadata/sources.csv without downloading")
+    ap.add_argument("--workers", type=int, default=8,
+                    help="parallel download workers for Tuva files (default: 8)")
+    ap.add_argument("--allow-changed", action="store_true",
+                    help="promote downloaded files into --out even if a sha256 differs from sources.csv")
+    a = ap.parse_args(argv)
+    rows = list(csv.DictReader(open(SOURCES, encoding="utf-8")))
+    sets = {r["set"] for r in rows} if not a.only else {a.only}
+    if a.verify_only:
+        _, bad, missing = verify_shelf(a.out, rows, sets)
+        return 1 if bad or missing else 0
+
+    # Atomic stage-then-verify: stage into a temporary folder first so a corrupted or changed
+    # upstream file never overwrites a verified shelf on disk.
+    os.makedirs(a.out, exist_ok=True)
+    stage_dir = tempfile.mkdtemp(prefix=".meta-stage-", dir=os.path.dirname(os.path.abspath(a.out)))
+    try:
+        dl_rows = [r for r in rows if r["set"] in sets and r["how"] == "download"]
+        if dl_rows:
+            def _fetch_one(r):
+                write(stage_dir, r["file"], get(r["source"]))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.workers)) as pool:
+                list(pool.map(_fetch_one, dl_rows))
+        for r in rows:
+            if r["set"] in sets and r["how"] == "headers":
+                # header rows only, read once from the Tuva Project's synthetic CCLF repo and kept beside this script
+                write(stage_dir, r["file"], open(os.path.join(HERE, "metadata", r["file"]), "rb").read())
+        if "comorbidipy" in sets:
+            comorbidipy(stage_dir)
+        if "hccinfhir" in sets:
+            hccinfhir(stage_dir, [os.path.basename(r["file"]) for r in rows if r["set"] == "hccinfhir"])
+        if "fhir" in sets:
+            fhir(stage_dir)
+        _, bad, missing = verify_shelf(stage_dir, rows, sets)
+        if (bad or missing) and not a.allow_changed:
+            print("refused to overwrite %s because %d file(s) changed and %d missing (use --allow-changed to force)"
+                  % (a.out, bad, missing))
+            return 1
+        for r in rows:
+            if r["set"] not in sets:
+                continue
+            src_p = os.path.join(stage_dir, r["file"])
+            if os.path.exists(src_p):
+                dst_p = os.path.join(a.out, r["file"])
+                os.makedirs(os.path.dirname(dst_p), exist_ok=True)
+                shutil.copy2(src_p, dst_p)
+        return 1 if bad or missing else 0
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

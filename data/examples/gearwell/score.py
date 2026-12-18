@@ -65,10 +65,36 @@ class HCC:
         self.labels = {}
         for x in self.disease:
             self.labels[(x["model_version"], x["hcc_code"])] = x["description"]
+        # Pre-index factor tables by model_version (and hcc_code where applicable) for O(1) lookup per score call.
+        self._demo_m = collections.defaultdict(list)
+        self._age_groups_m = collections.defaultdict(set)
+        for x in self.demo:
+            self._demo_m[x["model_version"]].append(x)
+            self._age_groups_m[x["model_version"]].add(x["age_group"])
+        self._age_groups_m = {m: sorted(gs) for m, gs in self._age_groups_m.items()}
+        self._age_cache = {}
+        self._disease_mh = collections.defaultdict(list)
+        for x in self.disease:
+            self._disease_mh[(x["model_version"], x["hcc_code"])].append(x)
+        self._inter_m = collections.defaultdict(list)
+        for x in self.inter:
+            self._inter_m[x["model_version"]].append(x)
+        self._disabled_mh = collections.defaultdict(list)
+        for x in self.disabled:
+            self._disabled_mh[(x["model_version"], x["hcc_code"])].append(x)
+        self._count_m = collections.defaultdict(list)
+        for x in self.count:
+            self._count_m[x["model_version"]].append((int(x["payment_hcc_count"].lstrip(">=")), x))
+        self._enroll_m = collections.defaultdict(list)
+        for x in self.enroll:
+            self._enroll_m[x["model_version"]].append(x)
+        self._map_years = sorted(self.map)
 
     def map_year(self, py):
-        ys = sorted(self.map)
-        return py if py in self.map else (ys[-1] if py > ys[-1] else ys[0])
+        if py in self.map:
+            return py
+        ys = self._map_years
+        return ys[-1] if py > ys[-1] else ys[0]
 
     @staticmethod
     def age_group(age, groups):
@@ -101,60 +127,66 @@ class HCC:
         return True
 
     def score(self, model, py, st, dx_codes):
-        cols = ["enrollment_status", "medicaid_status", "dual_status", "orec", "institutional_status"]
+        cols = ("enrollment_status", "medicaid_status", "dual_status", "orec", "institutional_status")
         mp = self.map[self.map_year(py)]
         hccs = set()
         for c in dx_codes:
-            h = mp.get(c, {}).get(model)
-            if h:
-                hccs.add(h)
+            row = mp.get(c)
+            if row:
+                h = row.get(model)
+                if h:
+                    hccs.add(h)
         for h in list(hccs):
-            for ex in self.hier.get((model, h), ()):
-                hccs.discard(ex)
+            ex_set = self.hier.get((model, h))
+            if ex_set:
+                hccs.difference_update(ex_set)
         parts = []
-        groups = sorted({x["age_group"] for x in self.demo if x["model_version"] == model})
+        ak = (model, st["age"])
+        ag = self._age_cache.get(ak)
+        if ag is None:
+            ag = self.age_group(st["age"], self._age_groups_m.get(model, ()))
+            self._age_cache[ak] = ag
         if st["enrollment_status"] == "New":
-            ag = self.age_group(st["age"], groups)
-            for x in self.demo:
-                if (x["model_version"] == model and x["enrollment_status"] == "New" and x["gender"] == st["gender"]
+            orec_need = "Disabled" if st["orig_disabled"] else "Aged"
+            for x in self._demo_m.get(model, ()):
+                if (x["enrollment_status"] == "New" and x["gender"] == st["gender"]
                         and x["age_group"] == ag and x["medicaid_status"] == st["medicaid_status"]
-                        and x["orec"] == ("Disabled" if st["orig_disabled"] else "Aged")):
+                        and x["orec"] == orec_need):
                     parts.append(("demographic", "", float(x["coefficient"])))
                     break
             return sum(p[2] for p in parts), sorted(hccs), parts
-        ag = self.age_group(st["age"], groups)
-        for x in self.demo:
-            if (x["model_version"] == model and x["enrollment_status"] == st["enrollment_status"]
+        for x in self._demo_m.get(model, ()):
+            if (x["enrollment_status"] == st["enrollment_status"]
                     and x["gender"] == st["gender"] and x["age_group"] == ag and self.match(x, st, cols)):
                 parts.append(("demographic", "", float(x["coefficient"])))
                 break
-        for x in self.disease:
-            if x["model_version"] == model and x["hcc_code"] in hccs and self.match(x, st, cols):
-                parts.append(("hcc", x["hcc_code"], float(x["coefficient"])))
+        for h in hccs:
+            for x in self._disease_mh.get((model, h), ()):
+                if self.match(x, st, cols):
+                    parts.append(("hcc", h, float(x["coefficient"])))
         seen = set()
-        for x in self.inter:
-            if (x["model_version"] == model and x["short_name"] not in seen and x["hcc_code_1"] in hccs
+        for x in self._inter_m.get(model, ()):
+            if (x["short_name"] not in seen and x["hcc_code_1"] in hccs
                     and x["hcc_code_2"] in hccs and self.match(x, st, cols)):
                 seen.add(x["short_name"])
                 parts.append(("interaction", x["short_name"], float(x["coefficient"])))
         if st["orec"] == "Disabled" or st["age"] < 65:
-            for x in self.disabled:
-                if (x["model_version"] == model and x["short_name"] not in seen and x["hcc_code"] in hccs
-                        and x["enrollment_status"] == st["enrollment_status"]
-                        and x["institutional_status"] == st["institutional_status"]):
-                    seen.add(x["short_name"])
-                    parts.append(("disabled", x["short_name"], float(x["coefficient"])))
-        n = len([p for p in parts if p[0] == "hcc"])
-        best = None
-        for x in self.count:
-            if x["model_version"] == model and self.match(x, st, cols):
-                k = int(x["payment_hcc_count"].lstrip(">="))
-                if k <= n and (best is None or k > int(best["payment_hcc_count"].lstrip(">="))):
-                    best = x
+            for h in hccs:
+                for x in self._disabled_mh.get((model, h), ()):
+                    if (x["short_name"] not in seen
+                            and x["enrollment_status"] == st["enrollment_status"]
+                            and x["institutional_status"] == st["institutional_status"]):
+                        seen.add(x["short_name"])
+                        parts.append(("disabled", x["short_name"], float(x["coefficient"])))
+        n = sum(1 for p in parts if p[0] == "hcc")
+        best_k, best = -1, None
+        for k_cnt, x in self._count_m.get(model, ()):
+            if k_cnt <= n and k_cnt > best_k and self.match(x, st, cols):
+                best_k, best = k_cnt, x
         if best and n >= 1:
             parts.append(("count", best["payment_hcc_count"], float(best["coefficient"])))
-        for x in self.enroll:
-            if x["model_version"] != model or x["enrollment_status"] != st["enrollment_status"]:
+        for x in self._enroll_m.get(model, ()):
+            if x["enrollment_status"] != st["enrollment_status"]:
                 continue
             if x["description"] == "Medicaid" and st["institutional_status"] == "Yes" and st["medicaid_status"] == "Yes":
                 parts.append(("enrollment", "Medicaid", float(x["coefficient"])))

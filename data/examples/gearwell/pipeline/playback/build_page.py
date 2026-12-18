@@ -3,6 +3,7 @@
 The page is a viewer: every word it shows comes from these files.
   playback/steps.csv             one row per step of the load (P01-P15)
   playback/not-made-of-data.csv  the parts that are code, and how to make them more data
+  playback/usability.csv         other ways to present each step, from three agent families, with the principle each follows or bends
   casebook/casebook.json         the busters, traced frame by frame (built by casebook.py)
   runs/summary.csv               timing per box and stage
 
@@ -29,6 +30,7 @@ def main():
     data = {
         "steps": rows(HERE / "steps.csv"),
         "code": rows(HERE / "not-made-of-data.csv"),
+        "usability": rows(HERE / "usability.csv"),
         "cases": json.loads((PIPE / "casebook" / "casebook.json").read_text(encoding="utf-8")),
         "timing": [r for r in rows(PIPE / "runs" / "summary.csv")],
     }

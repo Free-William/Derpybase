@@ -43,6 +43,8 @@ def slice_lines(slice_id):
     s = next(r for r in R("slices") if r["slice"] == slice_id)
     out = []
     for r in rows(os.path.join(MODULES, s["file"])):
+        if (r.get("scope") or "").startswith("more/"):
+            continue  # a home's expansion words are its own (expansion_words), not every member's slice
         if s["say_as"]:
             try:
                 out.append(s["say_as"].format(**{k: (v or "").strip() for k, v in r.items() if k}))
@@ -360,7 +362,12 @@ WORD = re.compile(r"[a-z][a-z']+")
 
 
 def words(text):
-    return [w for w in WORD.findall((text or "").lower()) if len(w) > 2]
+    """Words of 3+ letters, plus a word said twice in a row as one more token ("okay okay", "go go"): a doubled word
+    is a voice habit, so it can tell a home apart even when the word itself is common (Will 12-18, Hearth's quirk)."""
+    raw = WORD.findall((text or "").lower())
+    out = [w for w in raw if len(w) > 2]
+    out += [a + "-" + a for a, b in zip(raw, raw[1:]) if a == b]
+    return out
 
 
 def profiles():

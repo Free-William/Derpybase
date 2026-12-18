@@ -335,7 +335,7 @@ def gate(O, allow_dangling=('field:',)):
     many_terms = {t for t in terms if O.one('term:' + t, 'many') == '1'}
     seen_ea = {}
     for e, a, v, o in O.rows:   # a word (term) holds one value on an object unless its term says many: two labels would be read as whichever came first
-        if (a in terms and a not in O.rels and a not in many_terms) or (e.startswith('term:') and a in ('meaning', 'type', 'allowed', 'unit', 'blank_meaning')):
+        if (a in terms and a not in O.rels and a not in many_terms) or (e.startswith('term:') and a in SEED):
             k = (e, a)
             if k in seen_ea and seen_ea[k] != v:
                 bad.append('%s.%s has two values (%r and %r) but term:%s holds one' % (e, a, seen_ea[k], v, a))
@@ -376,11 +376,22 @@ def gate(O, allow_dangling=('field:',)):
 TYPE_FOR = {'text': 'text', 'integer': 'integer', 'decimal': 'decimal', 'code': 'code', 'name': 'name'}
 
 
+DICTIONARY_KEYS = ('meaning', 'type', 'allowed', 'blank_meaning')
+
+
+def storage_entity(e, a):
+    # The kernel reserves term: for seed keys. Store extensions as ordinary
+    # typed facts under a private key so the pack policy applies to them.
+    return 'term-meta:' + e[5:] if e.startswith('term:') and a not in SEED else e
+
+
 def kernel_admit(O, at='2026-12-16T00:00Z'):
     """Stage every object row through kernel/derpybase_mini.py: dictionary rows (term:) as one admission unit, then
     every other row as another, relationships as edge: entities (C5) with a seq qualifier. Returns (conn, receipt)."""
     sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'kernel'))
     import derpybase_mini as k
+    if any(e.startswith('term-meta:') for e in O.order):
+        raise ValueError('term-meta: is reserved for term extensions')
     conn = k.connect()
     terms, data = [], []
     n = 0
@@ -407,7 +418,7 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
                                                         'auto_approve': ('inferred', 'supplied', 'inherited', 'observed')})
     seq = {}
     for i, (e, a, v, o) in enumerate(O.rows):
-        if e.startswith('term:'):
+        if e.startswith('term:') and a in DICTIONARY_KEYS:
             continue
         src = 'r%d' % i
         if a in O.rels:
@@ -416,7 +427,7 @@ def kernel_admit(O, at='2026-12-16T00:00Z'):
             for aa, vv in (('from', e), ('kind', a), ('to', v), ('seq', str(s))):
                 data.append({'source_row': src, 'entity': g, 'attr': aa, 'value': vv, 'source': 'suite objects', 'origin': o or 'supplied'})
         else:
-            data.append({'source_row': src, 'entity': e, 'attr': a, 'value': v, 'source': 'suite objects', 'origin': o or 'supplied'})
+            data.append({'source_row': src, 'entity': storage_entity(e, a), 'attr': a, 'value': v, 'source': 'suite objects', 'origin': o or 'supplied'})
     if not any(t['entity'] == 'term:seq' for t in terms):
         k.stage(conn, 'suite-seq', [{'source_row': 's1', 'entity': 'term:seq', 'attr': 'meaning', 'value': 'the order of a repeatable relationship among its siblings (C5 qualifier)', 'source': 'objects_lib', 'origin': 'inferred'},
                                     {'source_row': 's2', 'entity': 'term:seq', 'attr': 'type', 'value': 'integer', 'source': 'objects_lib', 'origin': 'inferred'}])
@@ -438,16 +449,13 @@ def readback(conn, O):
         edges.setdefault((frm, kd), []).append((s, to, o, ap))
     out, used = [], {}
     for e, a, v, o in O.rows:
-        if e.startswith('term:') and a not in ('meaning', 'type', 'allowed', 'blank_meaning'):
-            out.append([e, a, v, o or 'supplied', 'approved'])
-            continue
-        if a in O.rels and not e.startswith('term:'):
+        if a in O.rels and not (e.startswith('term:') and a in DICTIONARY_KEYS):
             i = used[(e, a)] = used.get((e, a), 0) + 1
             got = sorted(edges.get((e, a), []))
             s, to, oo, ap = got[i - 1] if i - 1 < len(got) else (0, None, None, None)
             out.append([e, a, to, oo, ap])
         else:
-            got = vals.get((e, a), [])
+            got = vals.get((storage_entity(e, a), a), [])
             i = used[(e, a)] = used.get((e, a), 0) + 1
             v2, oo, ap = got[i - 1] if i - 1 < len(got) else (None, None, None)
             out.append([e, a, v2, oo, ap])

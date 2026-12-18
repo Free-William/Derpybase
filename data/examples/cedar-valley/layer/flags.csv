@@ -19,5 +19,5 @@ high_cost,Top 5% cost in a year,member,via(~year_member/cost_band) = top_1 or vi
 frequent_ed,Four or more ED visits in a year,member,via(~year_member/frequent_ed) = yes,utilization,everyday,
 rising_cost,Cost rising fast,member,via(~year_member/rising_cost) = yes,utilization,rare,
 specialty_medicine,Fills a specialty medicine,member,via(~fill_member/drug_class_tier) = specialty,utilization,rare,
-churned_and_back,Left and came back,member,via(~year_member/gap_months) > 0,eligibility,rare,
+churned_and_back,Left and came back,member,via(~year_member/coverage_returns) > 0,eligibility,rare,Resumed coverage after at least one uncovered month including gaps across calendar years
 brca_pathogenic,Pathogenic BRCA variant,member,"via(~reading_member/brca_result) = ""pathogenic variant""",clinical,rare,"Restricted: the internal audience is refused before anything runs"

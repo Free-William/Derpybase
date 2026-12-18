@@ -214,6 +214,9 @@ def test_two_clocks():
     check("known in March, about 15 June: OPEN", status("2026-03-01T00:00Z", "2026-06-15") == ["OPEN"], str(status("2026-03-01T00:00Z", "2026-06-15")))
     check("known in July, about 15 June: CLOSED", status("2026-07-01T00:00Z", "2026-06-15") == ["CLOSED"], str(status("2026-07-01T00:00Z", "2026-06-15")))
     check("known in July, about 15 February: OPEN", status("2026-07-01T00:00Z", "2026-02-15") == ["OPEN"], str(status("2026-07-01T00:00Z", "2026-02-15")))
+    approved = db.believed(conn, "2026-07-01T00:00Z", "2026-06-15", require_approved=True)
+    check("approved history retains the corrected June status",
+          [r[2] for r in approved if r[:2] == ("cust:fir", "status")] == ["CLOSED"], str(approved))
     allrows = [r for r in db.as_of(conn, "2026-07-01T00:00Z") if r[0] == "cust:fir"]
     check("witness: without the valid date, July holds two rows (so the valid-time filter does work)", len(allrows) == 2, str(allrows))
 

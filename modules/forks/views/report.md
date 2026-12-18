@@ -921,7 +921,7 @@ _reversible · open · live · where: branch:claude/derpish-bits_
 
 ### fork:part-name-ai-work — What do we call the part that points the discipline at AI work?
 
-_reversible · chosen · live · where: pr:pending_
+_reversible · chosen · live · where: pr:543_
 
 - `mind-palace` DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest) — shipped, undecided (pr:329)
 - `brain-carnival` Brain Carnival (tagline: Like a Mind Palace, but for Us) — shipped, chosen **ran with** (branch:claude/brain-carnival)

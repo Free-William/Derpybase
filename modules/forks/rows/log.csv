@@ -1729,3 +1729,5 @@ at,by,item,attr,value
 2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work,why,"Will, 2026-12-18 22:25Z: rename the Mind Palace to the Brain Carnival. Display names only; pages/mind-palace.md keeps its path so open branches' links still work"
 2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work,status,chosen
 2026-12-18T22:26:18Z,claude/brain-carnival,fork:part-name-ai-work/brain-carnival,verdict,chosen
+2026-12-18T22:27:16Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:543
+2026-12-18T22:27:24Z,claude/brain-carnival,fork:part-name-ai-work,where,-pr:pending

@@ -1,0 +1,31 @@
+cond,label,icd10,AGED_COMM,AGED_HCBS,DIS_COMM,BLIND,LTC_NF,ip_rr,ed_rr,snf_rr,death_rr,rx_class,dme
+CHF,Heart failure,I5022|I5032|I5042|I509|I110|I130,0.28,0.36,0.10,0.15,0.38,1.9,1.4,1.5,1.8,Heart failure medicines,
+COPD,COPD and chronic respiratory failure,J449|J441|J9611,0.24,0.30,0.14,0.12,0.26,1.7,1.6,1.3,1.6,COPD inhalers,E1390
+DM,Diabetes with complications,E1122|E1165|E1151|E11649|E1140,0.38,0.42,0.22,0.35,0.36,1.3,1.3,1.2,1.2,Diabetes medicines,
+CKD,Chronic kidney disease 4-5,N184|N185|I130,0.12,0.16,0.04,0.10,0.18,1.5,1.2,1.3,1.5,Kidney medicines,
+ESRD,Kidney failure on dialysis,N186|Z992|I120,0.04,0.05,0.04,0.05,0.04,2.2,1.5,1.4,2.2,Kidney medicines,
+DEM,Dementia,F0390|G309|F0280,0.24,0.46,0.02,0.18,0.70,1.3,1.1,1.8,1.7,Dementia medicines,
+SMI,Schizophrenia or bipolar disorder,F209|F319,0.05,0.06,0.30,0.06,0.14,1.5,2.4,0.7,1.2,Antipsychotics,
+MDD,Major depression,F332,0.18,0.24,0.34,0.20,0.30,1.1,1.5,1.1,1.0,Antidepressants,
+STROKE,Stroke after-effects,I69351|G8191,0.10,0.20,0.06,0.08,0.28,1.4,1.1,1.6,1.4,Blood thinners,E0260
+PARK,Parkinson's,G20A1|G20C,0.04,0.08,0.01,0.03,0.10,1.2,1.1,1.5,1.4,Parkinson's medicines,
+MS,Multiple sclerosis,G35|G35A|G35D,0.01,0.02,0.05,0.02,0.03,1.2,1.2,1.2,1.1,MS medicines,E1130
+PARA,Paraplegia or quadriplegia,G8220|G8250,0.01,0.03,0.07,0.01,0.05,1.6,1.3,1.4,1.5,Muscle relaxants,E1130
+IDD,Intellectual disability,F71|F72,0.00,0.01,0.12,0.02,0.04,1.0,1.3,0.8,1.0,,
+BLIND,Blindness or low vision,H5410|H543,0.04,0.06,0.02,1.00,0.08,1.0,1.1,1.0,1.0,,
+ULCER,Pressure ulcer,L89153|L89154,0.03,0.08,0.03,0.02,0.12,1.8,1.2,1.9,1.9,,E0277
+MALN,Malnutrition,E43|E440,0.04,0.08,0.03,0.04,0.14,1.6,1.2,1.5,2.0,,
+OBES,Morbid obesity,E6601,0.08,0.08,0.16,0.06,0.05,1.1,1.1,1.1,1.1,,
+CIRR,Cirrhosis,K7031|K7460,0.02,0.03,0.04,0.02,0.02,1.8,1.6,1.2,2.2,,
+CANCER,Active cancer,C61|C3490|C787,0.07,0.08,0.03,0.05,0.06,1.6,1.2,1.3,2.6,Cancer medicines,
+AFIB,Atrial fibrillation,I4891|I480,0.18,0.24,0.03,0.12,0.24,1.3,1.2,1.2,1.3,Blood thinners,
+SUD,Alcohol or opioid use disorder,F1020|F1120,0.03,0.02,0.16,0.04,0.03,1.6,2.6,0.8,1.6,Addiction medicines,
+EPIL,Epilepsy,G40909,0.03,0.04,0.09,0.04,0.06,1.4,1.8,1.1,1.2,Seizure medicines,
+AMP,Amputation,Z89512|Z89611,0.02,0.04,0.02,0.02,0.05,1.4,1.1,1.5,1.4,,E1130
+HIV,HIV,B20,0.01,0.01,0.03,0.01,0.01,1.3,1.3,1.0,1.2,HIV medicines,
+RA,Rheumatoid arthritis,M069,0.04,0.05,0.04,0.04,0.04,1.1,1.1,1.1,1.1,Immune medicines,
+HTN,Hypertension,I10,0.70,0.74,0.45,0.60,0.72,1.0,1.0,1.0,1.0,Blood pressure medicines,
+LIPID,High cholesterol,E785,0.55,0.55,0.30,0.45,0.45,1.0,1.0,1.0,1.0,Statins,
+ANEM,Anemia,D649,0.20,0.28,0.14,0.18,0.34,1.1,1.1,1.1,1.1,,
+THY,Hypothyroidism,E039,0.16,0.18,0.08,0.14,0.20,1.0,1.0,1.0,1.0,Thyroid medicines,
+WHEEL,Wheelchair dependence,Z993,0.06,0.20,0.12,0.04,0.40,1.1,1.0,1.2,1.1,,E1130

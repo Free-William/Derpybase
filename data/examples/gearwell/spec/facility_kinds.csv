@@ -1,0 +1,13 @@
+kind,label,count,ccn_lo,ccn_hi,beds_lo,beds_hi,name_pattern,bill_type,in_network,about
+HOSP,Acute care hospital,14,0001,0879,60,620,{place} General Repair Hospital|Saint {saint} Medical Works|{place} Regional Circuit Hospital,111,0.93,short-term acute; ED inside
+SNF,Skilled nursing facility,38,5000,6499,40,180,{place} Skilled Maintenance and Recharge Center|{gentle} Gear Rehabilitation and Nursing|{place} Oil and Ease Care Home,211,0.90,Medicare SNF days and Medicaid custodial days in the same building
+HHA,Home health agency,10,7000,8499,0,0,{place} Home Tune-Up Services|{gentle} Hands Home Maintenance,321,0.90,
+HOSPICE,Hospice,5,1500,1799,0,24,{gentle} Evening Glow Hospice for Robots|{place} Quiet Hours Hospice,811,0.95,
+DIAL,Dialysis center,8,2300,2499,0,30,{place} Coolant Exchange Center,721,0.95,dialysis is coolant filtration for these members
+IRF,Inpatient rehabilitation,2,3025,3099,20,60,{place} Recalibration Institute,111,1.0,
+LTCH,Long-term acute care hospital,2,2000,2299,30,80,{place} Extended Overhaul Hospital,111,1.0,
+PSY,Psychiatric hospital,2,4000,4499,40,120,{place} Behavioral Firmware Center,111,1.0,
+CLINIC,Primary care clinic or FQHC,12,1800,1989,0,0,{place} Community Diagnostics Clinic|{gentle} Sprocket Family Health,771,1.0,
+AMB,Ambulance supplier,4,0,0,0,0,{place} Rapid Tow and Transport,,1.0,not CMS-certified: no CCN
+DMESUP,Medical equipment supplier,4,0,0,0,0,{place} Parts and Mobility Supply,,1.0,
+PHARM,Pharmacy,10,0,0,0,0,{place} Oil Can Pharmacy|{gentle} Drop Pharmacy,,1.0,

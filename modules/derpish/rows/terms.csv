@@ -66,6 +66,12 @@ more/mend,origin,"Where a value came from, and who said it first.",pocket kin ex
 more/mend,journey,The trip a value takes from one place to the next.,pocket kin expansion
 more/mend,glossary,A list of words with what each one means here.,pocket kin expansion
 more/mend,mend,"Make a meaning whole again, and say what changed.",pocket kin expansion
+more/mend,spelling,"How a word is written, from start to end.",pocket kin expansion (did-you-mean game)
+more/mend,typo,"A word written wrong, not the way it was meant.",pocket kin expansion (did-you-mean game)
+more/mend,alias,"A second name for the same thing.",pocket kin expansion (did-you-mean game)
+more/mend,lookalike,"Two words that look the same but mean two things.",pocket kin expansion (did-you-mean game)
+more/mend,translate,"Say the same meaning in other words.",pocket kin expansion (did-you-mean game)
+more/mend,rename,"Give a thing a new name and keep what it means.",pocket kin expansion (did-you-mean game)
 more/workshop,test,A small run that shows whether a part does what it should.,pocket kin expansion
 more/workshop,tool,A thing we made to help make other things.,pocket kin expansion
 more/workshop,bench,The place where we test a part before we use it.,pocket kin expansion
@@ -90,6 +96,12 @@ more/lantern,exact,"Right to the last number, with nothing left out.",pocket kin
 more/lantern,again,Run one more time to see the same answer.,pocket kin expansion
 more/lantern,counterexample,One row that shows a rule is wrong.,pocket kin expansion
 more/lantern,receipt,"A note that says what was run, on what, and what came out.",pocket kin expansion
+more/lantern,tally,"A count kept as you go, so you can check it at the end.",pocket kin expansion (wrong-number game)
+more/lantern,mismatch,"Two numbers that should be the same and are not.",pocket kin expansion (wrong-number game)
+more/lantern,recount,"Count again from the start to check the first count.",pocket kin expansion (wrong-number game)
+more/lantern,outlier,"One number a big way away from all the others.",pocket kin expansion (wrong-number game)
+more/lantern,checksum,"A number made from the other numbers, to see if one changed.",pocket kin expansion (wrong-number game)
+more/lantern,rounding,"Making a number short, and the small bit that is not kept.",pocket kin expansion (wrong-number game)
 more/green,voices,"The helpers who say things, each in its own way.",pocket kin expansion
 more/green,gap,Something none of the voices has said yet.,pocket kin expansion
 more/green,both,When two voices agree.,pocket kin expansion
@@ -113,3 +125,7 @@ more/green,dark,With little or no light.,pocket-kin views/gap-words.csv (asks pe
 more/green,song,Words and notes to sing.,pocket-kin views/gap-words.csv (asks people really make)
 more/green,calm,Quiet and not worried.,pocket-kin views/gap-words.csv (asks people really make)
 more/green,study,Time spent learning something.,pocket-kin views/gap-words.csv (asks people really make)
+tables,slice,"""All the rows that share one value of the field you picked, such as every row for one county.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,range,"""The first and last day you look at, both counted in.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,amount,"""A number in a row that can be added up, such as money.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"
+tables,rate,"""An amount for each one of something: the amount divided by how many there are.""","Will, 2026-12-17: values over time, piles, counts, sums and rates are universal; industry words belong in packs"

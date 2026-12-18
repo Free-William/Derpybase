@@ -1,0 +1,14 @@
+name,value,about
+seed,1217,change it and every value changes
+plan,Gearwell Integrated Care,an invented integrated dual-eligible plan whose members are robots (the synthetic tell); conditions and codes are real
+entity_id,R0001,the plan's id in file names (CCLF-style P.R0001.ACO...)
+state_fips,39,members and facilities sit in real Ohio county FIPS codes so public county metadata (SVI) joins; every name is invented
+active_target,5000,members enrolled in any month; entrants replace deaths and disenrollments
+first_month,2022-01,first service month
+last_month,2026-11,last service month (files are delivered through the next month)
+runout_months,1,months of file delivery after the last service month
+incremental_months,6,the last N monthly drops also come as ordered incremental loads with retro changes
+sample_members,400,the committed sample keeps only this many members (build.py --full keeps all)
+medicare_ip_base_rate,6850,dollars per MS-DRG weight point (invented round number near the FY2024 national standardized amount)
+snf_per_diem,640,Medicare Part A SNF per diem (invented; PDPM pays by case mix in real life)
+nf_medicaid_per_diem,245,Medicaid custodial nursing facility per diem

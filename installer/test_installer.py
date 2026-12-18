@@ -952,6 +952,60 @@ class Link(unittest.TestCase):
         st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))["codex"]
         self.assertFalse([m for m in st["seen"] if m.startswith("idle:")])
 
+    def _refill_repo(self):
+        repo = self.d / "repo"
+        (repo / "modules" / "forks" / "rows").mkdir(parents=True, exist_ok=True)
+        (repo / "modules" / "terrain" / "rows").mkdir(parents=True, exist_ok=True)
+        (repo / "modules" / "forks" / "rows" / "log.csv").write_text(
+            "at,by,item,attr,value\n"
+            "1,x,fork:a/one,label,First idea\n1,x,fork:a/one,verdict,saved\n1,x,fork:a/one,depth,named\n"
+            "1,x,fork:a/two,label,Built one\n1,x,fork:a/two,verdict,saved\n1,x,fork:a/two,depth,built\n"
+            "1,x,fork:a/three,label,Dropped\n1,x,fork:a/three,verdict,data\n1,x,fork:a/three,depth,named\n"
+            "1,x,fork:b/four,label,Late pick\n1,x,fork:b/four,verdict,dropped\n1,x,fork:b/four,depth,named\n"
+            "2,x,fork:b/four,verdict,saved\n", "utf-8")
+        (repo / "modules" / "terrain" / "rows" / "finds.csv").write_text(
+            "node,kind,said,late,evidence\ng.2,quirk,odd,no,x\ng.2,failure,bar 1 only,yes,x\n"
+            "h.1,enhancement,add undo,no,x\n", "utf-8")
+        return repo
+
+    def test_refill_candidates_come_from_rows_and_alternate_sources(self):
+        repo = self._refill_repo()
+        got = self.c.refill_candidates(repo)
+        self.assertEqual([g[0] for g in got], ["fork:a/one", "find:g.2#2", "fork:b/four", "find:h.1#3"])
+        self.assertIn("take the saved option 'First idea' one level deeper (now named)", got[0][2])
+        self.assertIn("fix or explain this failure at g.2: bar 1 only", got[1][2])   # quirks stay out
+
+    def test_a_thin_pool_tops_itself_up_once_and_skips_what_is_taken(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        from unittest import mock
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(1000 + 2 * 3600))
+        msgs = [(at, "msg:box-b/3", "codex on derpy: taking: fork:b/four")]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] = ["msg:box-b/3"]
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        with mock.patch.object(self.c, "inbox", return_value=msgs), mock.patch.object(self.c, "REPO", repo):
+            (_r, _e, new), = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)
+        f = self.c.team_path(a) / "Process" / "pool" / ("refill-%s.csv" % a["link_name"])
+        ids = [r["id"] for r in csv.DictReader(open(f, encoding="utf-8"))]
+        self.assertEqual(ids, ["fork:a/one", "find:g.2#2", "find:h.1#3"])   # 3 open < 5; b/four is taken
+        body = new[0][2]
+        self.assertIn("- fork:a/one: fork: take the saved option", body)
+        self.assertNotIn("fork:b/four", body)
+        added = self.c.refill(a, {"refill_under": "10", "refill_batch": "5"}, {}, 9999, repo)
+        self.assertEqual(added, ["fork:b/four"])                # its claim lapsed; nothing else is added twice
+        self.assertEqual(self.c.refill(a, {"refill_under": "10"}, {}, 9999, repo), [])
+
+    def test_a_full_pool_is_left_alone_and_results_close_refill_rows(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        rule = {"refill_under": "2", "refill_batch": "1"}
+        self.assertEqual(self.c.refill(a, rule, {}, 0, repo), [])                # 3 open is not under 2
+        self.assertEqual(self.c.refill(a, rule, {"B02": "taking", "C01": "taking"}, 0, repo), ["fork:a/one"])
+        self.c.refill(a, rule, {"fork:a/one": "result", "B02": "taking", "C01": "taking"}, 0, repo)
+        f = self.c.team_path(a) / "Process" / "pool" / ("refill-%s.csv" % a["link_name"])
+        self.assertEqual([r["status"] for r in csv.DictReader(open(f, encoding="utf-8"))][0], "done")
+
     def test_a_never_woken_agent_starts_its_idle_clock_instead_of_waking(self):
         a, rows = self._idle_setup()
         (self.d / "a" / "agent-wake.json").write_text(json.dumps({"codex": {"seen": [], "woke": []}}), "utf-8")

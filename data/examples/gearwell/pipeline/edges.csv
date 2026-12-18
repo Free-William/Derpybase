@@ -1,0 +1,2 @@
+edge,from_entity,kind,to_entity,join_from,cardinality,rule
+edge:claim_to_member,kind:claim,local.sem.joins,kind:member,gw_claim_member,many_to_one,each conformed claim joins to its canonical member through gw_claim_member (medicaid_id after B31/CCLF9 resolution)

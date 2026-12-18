@@ -1,20 +1,31 @@
 table,columns,index,about
-c_member_span,"medicaid_id,mbi,dob,sex,rate_cell,start,stop,death,county,dual_code,ltc_flag,drop_month",medicaid_id,coverage rows from each member's newest roster file
-c_member,"medicaid_id PRIMARY KEY,mbi,dob,sex,death,rate_cell,county",,one row per member
-c_mbi,"mbi PRIMARY KEY,member",,every Medicare id we have seen and the member it belongs to
-c_member_month,"member,ym",member|ym,covered member months
-c_ver,"src,chain,ver,adj,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type",chain|drop_month|ver,every claim version as it arrived
+c_roster_norm,"medicaid_id,drop_month,mt,mbi,first_u,last_u,dob,sex,rate_cell,st,en,death,county,dual_code,ltc_flag",medicaid_id|drop_month|mt,incrementally normalized MCD_ROSTER rows (avoids re-parsing dates 60x)
+c_member_alias,"medicaid_id PRIMARY KEY,canonical_id,reason",canonical_id,B31 name-variant duplicate robot mapping to canonical medicaid_id
+c_member_span,"medicaid_id,mbi,dob,sex,rate_cell,start,stop,death,county,dual_code,ltc_flag,first_drop,last_drop",medicaid_id,every historical coverage span per canonical member across drops
+c_member,"medicaid_id PRIMARY KEY,mbi,dob,sex,death,rate_cell,county",,one row per canonical member
+c_mbi,"mbi PRIMARY KEY,member",member,every Medicare id we have seen and the canonical member it belongs to (recursive CCLF9)
+c_member_month,"member,ym",member|ym,covered member months bounded by observed coverage period and death
+c_ver,"src,chain,ver,adj,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type",chain|drop_month|ver,every claim version as it arrived (deduped on exact resends)
 c_dx,"ver,dx",ver,diagnoses per claim version
 c_rev,"ver PRIMARY KEY,ed,obs",,ED and observation revenue flags per Part A version
 touched,chain PRIMARY KEY,,claim chains changed by the current drop
-c_claim,"chain PRIMARY KEY,src,ver,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type,ed,obs",mbi|medicaid_id,current version of every claim chain
+c_claim,"chain PRIMARY KEY,src,ver,member,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type,ed,obs","member,src|mbi|medicaid_id",current version of every claim chain with resolved canonical member
+c_facility,"ccn PRIMARY KEY,canonical_id,facility_id,npi,tin,name,kind,chow_from_ccn",npi|canonical_id,facility sites keyed by CCN with B28 CHOW canonical link (distinct CCNs stay distinct per CB15/D13)
+c_rx,"rx_key PRIMARY KEY,member,fill_date,ndc,pharmacy_id,rx_ref,fill_num,days_supply INTEGER,bene_paid REAL,status",member|fill_date,Part D pharmacy fills with B44 reversals netted and pharmacy-scoped keys (CB21/D19)
+c_fin,"facility_id,ccn,quarter,report_date,revenue_medicare REAL,revenue_medicaid REAL,revenue_plan REAL,revenue_other REAL,restated",facility_id|quarter,latest facility quarterly financials ordered by report_date (CB20)
+c_mds,"assessment_id PRIMARY KEY,member,facility_ccn,a2300,submission_date,j1800,m0300",member|a2300,unheld MDS assessments keeping clinical A2300 and submission_date separate (B38/CB23)
+c_recon_flags,"flag_code,entity_type,entity_id,drop_month,detail",flag_code,cross-feed reconciliation flags (B28 CHOW, B30 roster/CCLF8, B31 twin, B35 sex, CB24 cap cell mismatch)
 holds,"feed,drop_month,file,line,check_id,code,reason,level",feed|drop_month,rows the gate held or noted
 receipts,"drop_month,stage,feed,file,rows,status,detail",,what each stage did with each file
 timing,"drop_month,stage,seconds REAL,rows",,seconds per stage per drop
-a_cost_month,"member,ym,src,paid REAL",member,paid by member and month of service
-a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL,via_ed",member,stays with interim bills and transfers merged
+a_cost_month,"member,ym,src,paid REAL",member|ym,paid by member and month of service
+a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL,via_ed,adm_type,planned INTEGER",member|kind,stays with interim bills and transfers merged plus planned-admission flag (B08)
+a_stay_flags,"member,flag_code,stay_a,stay_b,detail",flag_code|member,B27 interior stay overlaps vs CB13/D12 boundary transitions vs B39 hospice-curative overlaps
 a_ed,"member,day,ccn,paid REAL",member,ED visits that did not turn into an admission
 a_risk,"member,py,dx_year,risk REAL,raw_v24 REAL,raw_v28 REAL,hccs,cms_raf REAL",member|py,recomputed CMS-HCC score beside the one CMS reported
-a_cap_month,"member,ym,cap REAL",member,capitation received per member month (with retro adjustments)
+a_cap_month,"member,ym,cap REAL,PRIMARY KEY (member, ym)",member,capitation received per member month (with retro adjustments)
+a_cap_cell,"member,ym,rate_cell,cap REAL,PRIMARY KEY (member, ym, rate_cell)",member|ym,capitation by member month and rate_cell so zero-net swaps stay visible (CB01/D01/D02)
+a_ibnr,"src,service_ym,observed_paid REAL,completion_factor REAL,estimated_ultimate REAL,ibnr_estimate REAL",src|service_ym,B01 completion-factor lag triangle estimate computed strictly from observed delivery lags
+a_cost_recon,"category,amount REAL,note",,dollar reconciliation: observed paid + B40 held-units disclosure + B01 IBNR estimate + B10 crossover split
 bodies,"feed,body,file",,hash of each landed file's rows (to spot a resend)
 risk_dirty,"member,dx_year",,member-years whose diagnoses changed but CMS hasn't sent their status yet

@@ -6,7 +6,7 @@ Every layer we lean on (a way of managing work, a rule or law, a method, a langu
 
 **See it:** [`index.html`](index.html), the map (open it in a browser). **Run it:** `python modules/pruned/pruned.py build`.
 
-**So far:** 14 reopened, 2 worth a try, 6 hunt further, 9 reopen inside, fence at the edge, 10 closed for a good reason.
+**So far:** 15 reopened, 2 worth a try, 6 hunt further, 9 reopen inside, fence at the edge, 10 closed for a good reason.
 
 ## How to hunt
 
@@ -96,6 +96,7 @@ _programming languages, notations, plain language, line-based text tools._
 | G4 | One working language per team (antiquity) | Each person working in their own language, with interpretation in between | A shared language is the cheapest way for strangers to coordinate | Interpreters were scarce and slow → Agents interpret instantly, and Hearth already speaks for homes without a speaker | coordination | Hunt further | People join in the language they think in |
 | G5 | Spreadsheet cell addresses (A1) (1979) | Referring to things by what they mean | VisiCalc (1979) put data on a grid, and a grid position was the cheapest name | Screen and memory: a grid was what a PC could show → Fields can carry names, meanings and sources | tool-then | Reopened | Formulas that read as sentences; moving a column breaks nothing |
 | G6 | Flowcharts and process loops (a flow is a folded tree) (1921) | Which pass you are on, how you got there, and what differed between passes | Flowcharts (1920s, Gilbreth's process charts) fold a branching journey into boxes and loops so a person can hold it on one page | A person can't read every run as its own path; paper has room for one picture → Rows can keep every real pass with its context, and a view can fold them back into a flow on demand | human-limit | Reopen inside, fence at the edge | Draw the folded flow by default and let anyone unfold a loop into the passes it stands for; trees can be any step-by-step journey, not just simple branching |
+| G7 | Readable languages and machine code live in separate worlds (1959) | A plain-English language with a binary form of its own: fixed word codes, bit-planes where AND and OR run over clean blocks, and a ladder down to machine primitives | Languages for people (COBOL, then everything since) were kept apart from machine code by a compiler nobody reads; the readable layer was never meant to be the executable one | Compilers were the only bridge, and the bridge had to be opaque to stay fast → Derpish is rows with a small fixed vocabulary, so each word can carry a fixed code and each value a bit-plane that still keeps held (unknown) values | tool-then | Reopened | The sentence you read and the bits the machine runs are the same rows; AND/OR over whole blocks of rows at once; held values survive into the binary |
 
 ## Rulebooks and standards
 

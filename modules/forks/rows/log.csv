@@ -1580,3 +1580,15 @@ at,by,item,attr,value
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLLz8Y4wRPmwByuKbS6b7S2U
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_pick,grand-bend-oulad
 2026-12-16T07:51:09Z,claude/studio-example-data,fork:studio-example-data,human_why,Schools first; Ed-Fi compatibility; real data beside synthetic
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison,ask,How can Studio compare values or ranks without drawing paths through missing observations?
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison,where,branch:fork/c37/codex-derpy
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison,stakes,reversible
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison,status,open
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/positions,label,Dot and tick positions on a signed axis
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/positions,depth,built
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/positions,evidence,semantic-layer/ux/viz/geometry/test_geometry.js
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/positions,result,"Preserved zero, negative and missing states."
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/podium,label,Rank tiles without paths between periods
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/podium,depth,built
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/podium,evidence,semantic-layer/ux/viz/geometry/test_geometry.js
+2026-12-18T03:24:37Z,codex-derpy,fork:c37-comparison/podium,result,Kept ranks and missing rings without spanning gaps.

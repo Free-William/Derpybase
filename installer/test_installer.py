@@ -899,6 +899,233 @@ class Link(unittest.TestCase):
         self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
                          [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
 
+    def _idle_setup(self, tier=None):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        if tier:
+            a["agent_tiers"] = {"codex": tier}
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        proc = self.c.team_path(a) / "Process"
+        proc.mkdir(parents=True, exist_ok=True)
+        (proc / "CHALLENGES.csv").write_text(
+            "id,pri,target,status\nC02,2,PR 9 docs,open\nC01,1,PR 8 README,open\nC03,1,PR 7,in round\n", "utf-8")
+        (proc / "BOUNTIES.md").write_text(
+            "| id | task | status |\n|---|---|---|\n| B01 | map the gaps | done: PR 2 |\n"
+            "| B02 | blind read | open (suits: codex) |\n", "utf-8")
+        state = {"codex": {"seen": [], "woke": [1000.0]}}
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(state), "utf-8")
+        return a, rows
+
+    def test_a_quiet_link_hands_an_idle_full_tier_agent_the_open_pool(self):
+        a, rows = self._idle_setup()
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 3600, rows=rows), [])   # 1 h: not yet
+            plan = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)
+        self.assertEqual(len(plan), 1)
+        (_r, _exe, new), = plan
+        self.assertTrue(new[0][1].startswith("idle:codex/"))
+        body = new[0][2]
+        self.assertIn("B02: bounty: blind read", body)
+        self.assertIn("C01: challenge: beat PR 8 README", body)       # priority 1 before priority 2
+        self.assertLess(body.index("C01"), body.index("C02"))
+        self.assertNotIn("B01", body)                                  # done bounties and rows in round stay out
+        self.assertNotIn("C03", body)
+
+    def test_a_listening_agent_never_idle_wakes(self):
+        a, rows = self._idle_setup(tier="listen")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 10 * 3600, rows=rows), [])
+
+    def test_an_idle_wake_counts_toward_the_clock_and_is_never_marked_seen(self):
+        a, rows = self._idle_setup()
+        from unittest import mock
+        work = self.d / "wi"
+        work.mkdir()
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            woke = self.c.wake(a, self.d / "a", work, REPO, now=1000 + 3 * 3600, rows=rows, launch=False)
+            self.assertEqual(woke, ["codex"])
+            self.assertIn("idle: nothing new", (work / "WAKE-codex.md").read_text("utf-8"))
+            again = self.c.wake_plan(a, self.d / "a", now=1000 + 4 * 3600, rows=rows)   # 1 h after the idle wake
+        self.assertEqual(again, [])
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))["codex"]
+        self.assertFalse([m for m in st["seen"] if m.startswith("idle:")])
+
+    def _meter_log(self, a, rows_tokens, box="a"):
+        """Done rows for codex in this box's wake log: [(seconds ago from 100000, tokens)]."""
+        p = self.d / box / "wake-log.csv"
+        lines = ["at,box,app,tier,event,reason,messages,seconds,usage,usage_unit"]
+        for ago, tok in rows_tokens:
+            at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(100000 * 10 - ago))
+            lines.append("%s,beast,codex,full,done,,,60,%d,tokens" % (at, tok))
+        p.write_text("\n".join(lines) + "\n", "utf-8")
+
+    def test_the_meter_reads_tokens_from_every_boxs_wake_log_for_an_account(self):
+        a, rows = self._idle_setup()
+        T = 100000 * 10
+        self._meter_log(a, [(3600, 1000000), (8 * 86400, 9000000)])        # 8 days ago is outside the week
+        other = self.c.team_path(a) / "Process" / "wakes"
+        other.mkdir(parents=True, exist_ok=True)
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T - 86400))
+        (other / "wakes-derpy.csv").write_text("at,box,app,tier,event,reason,messages,seconds,usage,usage_unit\n"
+                                               "%s,derpy,codex,full,done,,,60,3000000,tokens\n"
+                                               "%s,derpy,codex,full,meter,SPEND,,,,\n" % (at, at), "utf-8")
+        m = self.c.meter(a, self.d / "a", "codex", T)
+        self.assertEqual(m["week_pct"], 20.0)               # 4 M of 20 M: both boxes, one sign-in
+        self.assertEqual(m["verdict"], "SPEND")
+        self._meter_log(a, [(3600, 13000000)])
+        self.assertEqual(self.c.meter(a, self.d / "a", "codex", T)["verdict"], "HOLD")   # the 5 h window is spent
+        self.assertIsNone(self.c.meter(a, self.d / "a", "claude", T))                     # no row, no meter
+
+    def test_spend_wakes_sooner_and_claims_the_first_untaken_item(self):
+        a, rows = self._idle_setup()
+        T = 100000 * 10
+        self._meter_log(a, [(86400, 1000000)])
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["woke"] = [T - 1800]                    # 30 min ago: too soon for a plain idle wake
+        st["codex"]["seen"] = ["msg:box-derpy/9"]           # the claim is old news to this agent
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T - 600))
+        taken = [(at, "msg:box-derpy/9", "antigravity on derpy: taking: B02")]
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=taken):
+            plan = self.c.wake_plan(a, self.d / "a", now=T, rows=rows)
+        (_r, _exe, new), = [p for p in plan if p[2][0][1].startswith("idle:")]
+        mid, body = new[-1][1], new[-1][2]
+        self.assertTrue(mid.endswith("/claim:C01"), mid)    # B02 is taken elsewhere, so the first free one
+        self.assertIn("claimed **C01** for you", body)
+        self.assertIn("Meter (wake logs): SPEND", body)
+        self.assertNotIn("- B02", body)
+        log = (self.d / "a" / "wake-log.csv").read_text("utf-8")
+        self.assertIn(',meter,"SPEND: week 5% used (1,000,000 tokens over 7 days, account)', log)
+
+    def test_an_auto_claim_is_posted_once_on_launch_and_an_open_claim_comes_back(self):
+        a, rows = self._idle_setup()
+        T = 100000 * 10
+        self._meter_log(a, [(86400, 1000000)])
+        work = self.d / "wc"
+        work.mkdir()
+        from unittest import mock
+        sent = []
+        with mock.patch.object(self.c, "inbox", return_value=[]), \
+                mock.patch.object(self.c, "_send", side_effect=lambda c, h, item, now=None: sent.append(item)), \
+                mock.patch.object(self.c.subprocess, "Popen", return_value=mock.Mock(pid=0)):
+            self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, now=T, rows=rows), ["codex"])
+        self.assertEqual(sent, [{"text": "taking: B02 (auto-claimed: the meter says SPEND)", "sender": "codex"}])
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T))
+        held = [(at, "msg:box-a/1", "codex on %s: taking: B02 (auto-claimed)" % a["link_name"])]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] += ["msg:box-a/1", "msg:box-a/2"]   # its own lines never wake it
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        with mock.patch.object(self.c, "inbox", return_value=held):
+            plan = self.c.wake_plan(a, self.d / "a", now=T + 3600, rows=rows)
+        new = [p for p in plan if p[2][-1][1].startswith("idle:")][0][2]
+        self.assertNotIn("/claim:", new[-1][1])             # no second claim while the first has no result
+        self.assertIn("You still hold **B02**", new[-1][2])
+        done = held + [(at, "msg:box-a/2", "codex on %s: result: B02 PR 9" % a["link_name"])]
+        with mock.patch.object(self.c, "inbox", return_value=done):
+            plan = self.c.wake_plan(a, self.d / "a", now=T + 2 * 3600, rows=rows)
+        self.assertTrue([p for p in plan if p[2][-1][1].endswith("/claim:C01")])
+
+    def test_without_a_meter_reading_the_idle_wait_stays_two_hours(self):
+        a, rows = self._idle_setup()
+        rows = [dict(rows[0], app="antigravity")]
+        a["wake_apps"] = ["antigravity"]
+        st = {"antigravity": {"seen": [], "woke": [1000.0]}}
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=1000 + 3600, rows=rows), [])
+            new = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)[0][2]
+        self.assertNotIn("/claim:", new[0][1])              # no finished run measured: no claim, plain wait
+        self.assertIn("Meter (wake logs): UNKNOWN", new[0][2])
+    def _refill_repo(self):
+        repo = self.d / "repo"
+        (repo / "modules" / "forks" / "rows").mkdir(parents=True, exist_ok=True)
+        (repo / "modules" / "terrain" / "rows").mkdir(parents=True, exist_ok=True)
+        (repo / "modules" / "forks" / "rows" / "log.csv").write_text(
+            "at,by,item,attr,value\n"
+            "1,x,fork:a/one,label,First idea\n1,x,fork:a/one,verdict,saved\n1,x,fork:a/one,depth,named\n"
+            "1,x,fork:a/two,label,Built one\n1,x,fork:a/two,verdict,saved\n1,x,fork:a/two,depth,built\n"
+            "1,x,fork:a/three,label,Dropped\n1,x,fork:a/three,verdict,data\n1,x,fork:a/three,depth,named\n"
+            "1,x,fork:b/four,label,Late pick\n1,x,fork:b/four,verdict,dropped\n1,x,fork:b/four,depth,named\n"
+            "2,x,fork:b/four,verdict,saved\n", "utf-8")
+        (repo / "modules" / "terrain" / "rows" / "finds.csv").write_text(
+            "node,kind,said,late,evidence\ng.2,quirk,odd,no,x\ng.2,failure,bar 1 only,yes,x\n"
+            "h.1,enhancement,add undo,no,x\n", "utf-8")
+        return repo
+
+    def test_refill_candidates_come_from_rows_and_alternate_sources(self):
+        repo = self._refill_repo()
+        got = self.c.refill_candidates(repo)
+        self.assertEqual([g[0] for g in got], ["fork:a/one", "find:g.2#2", "fork:b/four", "find:h.1#3"])
+        self.assertIn("take the saved option 'First idea' one level deeper (now named)", got[0][2])
+        self.assertIn("fix or explain this failure at g.2: bar 1 only", got[1][2])   # quirks stay out
+
+    def test_a_thin_pool_tops_itself_up_once_and_skips_what_is_taken(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        from unittest import mock
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(1000 + 2 * 3600))
+        msgs = [(at, "msg:box-b/3", "codex on derpy: taking: fork:b/four")]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] = ["msg:box-b/3"]
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        with mock.patch.object(self.c, "inbox", return_value=msgs), mock.patch.object(self.c, "REPO", repo):
+            (_r, _e, new), = self.c.wake_plan(a, self.d / "a", now=1000 + 2 * 3600, rows=rows)
+        f = self.c.team_path(a) / "Process" / "pool" / ("refill-%s.csv" % a["link_name"])
+        ids = [r["id"] for r in csv.DictReader(open(f, encoding="utf-8"))]
+        self.assertEqual(ids, ["fork:a/one", "find:g.2#2", "find:h.1#3"])   # 3 open < 5; b/four is taken
+        body = new[0][2]
+        self.assertIn("- fork:a/one: fork: take the saved option", body)
+        self.assertNotIn("fork:b/four", body)
+        added = self.c.refill(a, {"refill_under": "10", "refill_batch": "5"}, {}, 9999, repo)
+        self.assertEqual(added, ["fork:b/four"])                # its claim lapsed; nothing else is added twice
+        self.assertEqual(self.c.refill(a, {"refill_under": "10"}, {}, 9999, repo), [])
+
+    def test_a_full_pool_is_left_alone_and_results_close_refill_rows(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        rule = {"refill_under": "2", "refill_batch": "1"}
+        self.assertEqual(self.c.refill(a, rule, {}, 0, repo), [])                # 3 open is not under 2
+        self.assertEqual(self.c.refill(a, rule, {"B02": "taking", "C01": "taking"}, 0, repo), ["fork:a/one"])
+        self.c.refill(a, rule, {"fork:a/one": "result", "B02": "taking", "C01": "taking"}, 0, repo)
+        f = self.c.team_path(a) / "Process" / "pool" / ("refill-%s.csv" % a["link_name"])
+        self.assertEqual([r["status"] for r in csv.DictReader(open(f, encoding="utf-8"))][0], "done")
+
+    def test_when_every_listed_item_is_taken_spend_claims_a_topped_up_one(self):
+        a, rows = self._idle_setup()
+        repo = self._refill_repo()
+        T = 100000 * 10
+        self._meter_log(a, [(86400, 1000000)])
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T - 600))
+        msgs = [(at, "msg:box-derpy/%d" % i, "codex on derpy: taking: %s" % c) for i, c in enumerate(["B02", "C01", "C02"])]
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        st["codex"]["seen"] = [m[1] for m in msgs]
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=msgs), mock.patch.object(self.c, "REPO", repo):
+            (_r, _e, new), = self.c.wake_plan(a, self.d / "a", now=T, rows=rows)
+        self.assertTrue(new[0][1].endswith("/claim:fork:a/one"), new[0][1])
+        self.assertIn("claimed **fork:a/one** for you", new[0][2])
+
+    def test_a_never_woken_agent_starts_its_idle_clock_instead_of_waking(self):
+        a, rows = self._idle_setup()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps({"codex": {"seen": [], "woke": []}}), "utf-8")
+        from unittest import mock
+        with mock.patch.object(self.c, "inbox", return_value=[]):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=5000, rows=rows), [])
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=5000 + 3600, rows=rows), [])
+            self.assertEqual(len(self.c.wake_plan(a, self.d / "a", now=5000 + 2 * 3600, rows=rows)), 1)
+
+    def test_the_wake_note_points_an_unaddressed_agent_at_the_pool(self):
+        a = {"link_name": "beast"}
+        for row in (None, {"launch": "sandbox:--net"}):
+            note = self.c.wake_note("codex", a, self.d, [("t", "m", "hi")], REPO, row)
+            self.assertIn("BOUNTIES.md", note)
+            self.assertIn("CHALLENGES.csv", note)
+
     def test_a_done_row_times_the_run_not_the_planning(self):
         a = self.join("a", "beast")
         st = {"codex": {"open": True, "pid": 4242, "reply_of": 1000, "started": 1060, "log_at": 0}}

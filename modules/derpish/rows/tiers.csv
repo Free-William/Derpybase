@@ -1,8 +1,8 @@
-word,tier,why
-share out,fancy,"Cents shared by sizes, rounding and the leftovers in order: many rules in one word."
-held when,fancy,Deciding to hold instead of answer needs judgement about what can't be worked out.
-first group,mid,Gives all of an amount to one group: right only when a rule says so.
-last group,mid,Gives all of an amount to one group: right only when a rule says so.
-read date,mid,Dates are written many ways; reading one needs to know which way.
-days from,mid,Every day between two days: easy to be one off.
-divide each,mid,"Two sets of groups must line up, and a group with nothing to divide by must be held: easy to get quietly wrong."
+word,tier,why,said in core,core words
+count each,high,Counts inside every group at once.,count for each pile of {1},each pile|count
+share out,high,"Spreads an amount across groups by their sizes, with rounding and leftovers in order: many rules in one word.","gap: core has no rounding down and no 'in order of', which the leftovers need",
+first group,high,Moves an amount from many groups into one: right only when a rule says so.,gap: core has no 'first of' a list or a way to make piles from names,
+last group,high,Moves an amount from many groups into one: right only when a rule says so.,gap: core has no 'last of' a list or a way to make piles from names,
+total of,high,Adds up every group into one number.,"the piles of {1}, in order, all added up",values of|add up
+add up each,high,Adds up an amount in every pile at once.,"for each pile of {1}: {2} for each of it, all added up",each pile|each|add up
+divide each,high,"Two sets of piles must line up, and a pile with nothing to divide by must be held: easy to get quietly wrong.",gap: core has no step that walks two sets of piles side by side,

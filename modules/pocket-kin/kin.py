@@ -360,11 +360,16 @@ def profiles():
     """Each member's word counts from its slice and home row only, never from its answers (A1 stays blind)."""
     core = {r["word"].lower() for r in rows(os.path.join(MODULES, "derpish", "rows", "lexicon.csv"))}
     prof = {}
+    # a scope most members know (calendar, now that spans live there) tells nobody apart, so its pairs don't count
+    # toward anyone's profile, or Wick's month talk would be read as Skye's
+    ms = R("members")
+    shared = {s for s, n in collections.Counter(s for m in ms for s in knows(m["member"])).items() if n > len(ms) / 2}
     for m in R("members"):
         h = homes()[m["home"]]
         text = " ".join([h["question"], h["keeps"]] + [l for s in m["training_slice"].split("|") if s and s != "core-verbs"
                                                         for l in slice_lines(s)]
-                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)]
+                        + [p["input"] for p in tongue_pairs(m["member"]) if p["task"] != "word" and p.get("own", True)
+                           and p.get("scope", "") not in shared]
                         + expansion_words(m["member"]))
         prof[m["member"]] = collections.Counter(w for w in words(text) if w not in core)
     return prof, core

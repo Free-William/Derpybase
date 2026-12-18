@@ -26,6 +26,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 - **Data first, code last.** Build as close to a pure data-driven application as plausible: rules, behaviour and config are rows per the DERPYBase spec, with code only where rows truly can't do it. All else equal, prefer rows even at a minor performance cost. _Why:_ Our human's mantra (2026-12-06). Rows are self-contained, in a common language and visible from the database; code can hide problems.
 - **Set the low bar higher.** Whenever we match a baseline (Tableau, Power BI, a common practice), treat it as the floor, not the target: name one way ours goes above it before calling the work done. _Why:_ Matching a baseline and stopping there leaves people no reason to switch; naming one way we go above it keeps the floor from becoming the target. (Reconstructed.)
 - **Go beyond the conventional concept.** As standard practice, after the conventional version of an idea works, try at least one unconventional take on its own fork and keep it as data whether or not it wins. _Why:_ The conventional version is where every tool already is; one unconventional try per idea is cheap on a fork and is where new capability comes from. (Reconstructed.)
+- **Mister Rogers, not neutrality.** Charged topics and data are fine if they pass the Mister Rogers test. Never shield the powerful while they harm: oppose the harm; wish them harmless, happy futures. _Why:_ A blanket ban shielded the powerful, not people.
 
 ## Green commitments
 

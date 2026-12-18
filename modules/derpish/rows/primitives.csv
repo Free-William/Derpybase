@@ -1,0 +1,13 @@
+primitive,kind,does,bits,simd,why
+load,lane,the column's values for every row,a column of the block,a contiguous load (vmovdqu),"The bottom rung: words lower to these, and each has a bitwise or vector kernel (Will, 2026-12-18)."
+present,mask,a 1 bit for every row that has a value,validity bitmap (as in Apache Arrow),a compare against the null marker then movemask,Missing values travel as their own plane.
+add,lane,a + b for every row,,vpaddd,Arithmetic stays in lanes; only yes/no answers become bits.
+sub,lane,a - b for every row,,vpsubd,
+min,lane,the smaller of a and b for every row,,vpminsd,
+cmp_ge,mask,1 where a >= b,,vpcmpgtd plus vpcmpeqd then movemask,A comparison makes a mask.
+cmp_eq,mask,1 where a = b,,vpcmpeqd then movemask,
+member,mask,1 where a is one of the list,a bitmap per value ORed together (bitmap index),a compare per list item ORed,One-of becomes ORs of equality masks.
+select,lane,a where c else b,(c & a) | (~c & b),vpblendvb,Derpish's either.
+and,mask,&,AND,vpand,
+or,mask,|,OR,vpor,
+invert,mask,~ within the block,NOT then AND with the block's all-ones,vpxor with all-ones,

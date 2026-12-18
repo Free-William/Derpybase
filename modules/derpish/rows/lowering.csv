@@ -1,0 +1,10 @@
+word,lanes,yes,known,value,why
+field,load|present,,present(load(x1; x2)),load(x1; x2),"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
+plus,add,,k1 & k2,add(x1; x2),Adds lane by lane; a row is known only when both sides are.
+minus,sub,,k1 & k2,sub(x1; x2),Takes away lane by lane; a row is known only when both sides are.
+smaller of,min,,k1 & k2,min(x1; x2),The smaller lane by lane; a row is known only when both sides are.
+at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
+is,cmp_eq,cmp_eq(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
+is one of,member,member(x1; x2) & k1,all,,"A missing value is not one of them (policy, PR 493), so the row is known; the planes still keep which no came from a missing value."
+not,invert,~y1 & k1 & all,k1,,Flips the yes mask where the row is known.
+either,select,(y1 & y2) | (~y1 & k1 & all & y3),(y1 & k2) | (~y1 & k1 & all & k3),"select(y1; x2; x3)","Lazy: only the branch chosen has to be known, as in the interpreter."

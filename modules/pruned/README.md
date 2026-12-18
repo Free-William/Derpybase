@@ -40,4 +40,4 @@ A try is the quickest working alternative for a branch whose reason has weakened
 
 ## Status
 
-First pass. 41 branches seeded by one family across the eight realms (14 reopened with evidence, 2 worth a try, 6 to hunt, 9 reopened inside only, 10 fenced). 19 tests, including a planted bad row for every check, in a cloud container. Blind hunts by other families have not run yet. Our human's tactile-screens point (X8) is parked on purpose as a saved hunt.
+First pass. 42 branches seeded by one family across the eight realms (15 reopened with evidence, 2 worth a try, 6 to hunt, 9 reopened inside only, 10 fenced). 19 tests, including a planted bad row for every check, in a cloud container. Blind hunts by other families have not run yet. Our human's tactile-screens point (X8) is parked on purpose as a saved hunt.

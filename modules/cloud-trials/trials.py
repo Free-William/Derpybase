@@ -264,7 +264,7 @@ def record(suite, level, sets, items, run, agent, model, family, mode, note, out
                     "level": level or "", "set": sname, "right": st["right"], "of": st["of"], "not_json": st["not_json"],
                     "invented": st["invented"], "note": "; ".join(x for x in (st.get("note", ""), note) if x)})
     with open(RESULTS, "a", newline="", encoding="utf-8") as f:
-        csv.DictWriter(f, fieldnames=RESULT_COLS).writerows(new)
+        csv.DictWriter(f, fieldnames=RESULT_COLS, lineterminator="\n").writerows(new)
     return new
 
 
@@ -274,7 +274,8 @@ def table(path=RESULTS):
         return "no results yet"
     agg = {}
     for r in rs:
-        k = (r["round"], r["agent"], r["suite"], r["level"])
+        by = r["set"].split(":")[0] if ":" in r["set"] else ""      # homes: kin scorer and judge apart
+        k = (r["round"], r["agent"], r["suite"] + (" (" + by + ")" if by else ""), r["level"])
         a = agg.setdefault(k, [0, 0, 0, 0])
         a[0] += int(r["right"])
         a[1] += int(r["of"])

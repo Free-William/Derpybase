@@ -1,0 +1,9 @@
+stage,order,does,reads,writes,about
+land,1,"check every file of the drop against the delivery manifest (rows, bytes, sha256); spot resends by body hash and feeds that did not arrive",staging/<month>/ + MANIFEST.csv,receipts,"Nothing is trusted yet: a file that does not match its manifest row is held whole, a byte-identical resend is noted and skipped"
+stage,2,"copy each landed file as text into raw_<feed>, one row per line, with the drop, file and line it came from",landed files,raw_<feed>,"No types, no fixes: a byte-order mark and a repeated header line are counted, a column added midstream becomes a new column"
+gate,3,run checks.csv over the drop's raw rows; a row that fails gets a hold code and reason and stays out of conform,raw_<feed> + checks.csv,holds,"Held, never guessed: the reason travels with the row, and a released hold re-enters at the next drop"
+conform,4,"run conform.csv in order: members and coverage, the id crosswalk, current claim versions (cancels, replacements, resends), unified claims",raw_<feed> + conform.csv,c_* tables,"Incremental: only claim chains and members touched by this drop are rebuilt"
+admit,5,"admit the drop's changed members, providers and claims into the DERPYBase store through the kernel gate (bitemporal: learned at the drop's date)",c_* + attrs.csv,store,"The Derpy flex: a retro change archives the old value instead of overwriting it, so any earlier belief can be read back"
+analytic,6,"cost by member and month, stays (interim bills and transfers merged), ED visits, 30-day returns, capitation and medical loss ratio",c_* + analytic.csv,a_* tables,
+risk,7,"CMS-HCC V24/V28 blended score per member-year from risk-eligible diagnoses, beside the score CMS reported",c_claim + metadata,a_risk,Recomputes only member-years touched by this drop
+layer,8,"dictionary, fields and measures as rows in the store; witnesses checked against the answer key",attrs.csv + fields.csv + witness.csv,store + witness.csv,

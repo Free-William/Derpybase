@@ -9,7 +9,8 @@ dashboards, shown three ways: by hand, with light AI help, and full Derpy.
 
 **Every name is a robot's name, for robots.** Members are robots such as *Servo Capacitor, model M8-774*; hospitals
 are *repair hospitals*; dialysis is a *Coolant Exchange Center*. The diagnoses, codes, stays and money behave like
-a real plan's. That is the synthetic tell: nothing here is a real person, place or plan.
+a real plan's. That is the synthetic tell: nothing here is a real person, place or plan. How we build sets like this one, and the
+busters planted in them, is in [How we make synthetic data to stress our process](../../../docs/33-how-we-make-synthetic-data.md).
 
 | | |
 |---|---|

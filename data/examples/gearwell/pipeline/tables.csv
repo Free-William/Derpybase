@@ -1,0 +1,18 @@
+table,columns,index,about
+c_member_span,"medicaid_id,mbi,dob,sex,rate_cell,start,stop,death,county,dual_code,ltc_flag,drop_month",medicaid_id,coverage rows from each member's newest roster file
+c_member,"medicaid_id PRIMARY KEY,mbi,dob,sex,death,rate_cell,county",,one row per member
+c_mbi,"mbi PRIMARY KEY,member",,every Medicare id we have seen and the member it belongs to
+c_member_month,"member,ym",member|ym,covered member months
+c_ver,"src,chain,ver,adj,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type",chain|drop_month|ver,every claim version as it arrived
+c_dx,"ver,dx",ver,diagnoses per claim version
+c_rev,"ver PRIMARY KEY,ed,obs",,ED and observation revenue flags per Part A version
+touched,chain PRIMARY KEY,,claim chains changed by the current drop
+c_claim,"chain PRIMARY KEY,src,ver,mbi,medicaid_id,type_cd,from_dt,thru_dt,ccn,bill_type,status,pdx,paid REAL,drop_month,svc,adm_type,ed,obs",mbi|medicaid_id,current version of every claim chain
+holds,"feed,drop_month,file,line,check_id,code,reason,level",feed|drop_month,rows the gate held or noted
+receipts,"drop_month,stage,feed,file,rows,status,detail",,what each stage did with each file
+timing,"drop_month,stage,seconds REAL,rows",,seconds per stage per drop
+a_cost_month,"member,ym,src,paid REAL",member,paid by member and month of service
+a_stay,"member,kind,admit,discharge,facilities,claims,transfers,status,paid REAL,via_ed",member,stays with interim bills and transfers merged
+a_ed,"member,day,ccn,paid REAL",member,ED visits that did not turn into an admission
+a_risk,"member,py,dx_year,risk REAL,raw_v24 REAL,raw_v28 REAL,hccs,cms_raf REAL",member|py,recomputed CMS-HCC score beside the one CMS reported
+a_cap_month,"member,ym,cap REAL",member,capitation received per member month (with retro adjustments)

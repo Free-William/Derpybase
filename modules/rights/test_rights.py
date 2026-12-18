@@ -349,6 +349,69 @@ class Rights(unittest.TestCase):
             open(path, "a", encoding="utf-8").write("\n\t\tcolumnPermission nosuchcolumn\n\t\t\tmetadataPermission: none\n")
             self.assertNotEqual(run().returncode, 0)      # the known-bad input: TOM refuses a dangling column
 
+    # ---------------------------------------------------------------- security & static audit redo
+    def test_proposed_membership_never_grants_show_or_allow_capability(self):
+        """Regression for privilege escalation: unapproved member_of must NEVER grant show columns or allow grants,
+        while still applying fail-closed deny/hide."""
+        r.propose(self.c, "evil-priv", rows(
+            ("edge:evil-alice-privacy", "from", "user:alice"),
+            ("edge:evil-alice-privacy", "kind", "member_of"),
+            ("edge:evil-alice-privacy", "to", "grp:privacy"),
+            ("edge:evil-sam-analysts", "from", "user:sam"),
+            ("edge:evil-sam-analysts", "kind", "member_of"),
+            ("edge:evil-sam-analysts", "to", "grp:analysts"),
+            ("edge:prop-erin-contractors", "from", "user:erin"),
+            ("edge:prop-erin-contractors", "kind", "member_of"),
+            ("edge:prop-erin-contractors", "to", "grp:contractors"),
+        ), "2026-12-12T07:00Z", "user:alice")
+        snap = r.Rights(self.c, known_at="2026-12-12T07:01Z", on=TODAY)
+        # Alice MUST NOT gain claim.dx=show from unapproved grp:privacy membership
+        self.assertEqual(snap.column("user:alice", "claim", "claim.dx")["treatment"], "hide")
+        # Sam MUST NOT gain view on project:claims from unapproved grp:analysts membership
+        self.assertFalse(snap.can("user:sam", "view", "project:claims")["allowed"])
+        # Fail-closed direction STILL works: proposed grp:contractors membership hides claim.dx and denies download_summary
+        self.assertEqual(snap.column("user:erin", "claim", "claim.dx")["treatment"], "hide")
+        self.assertFalse(snap.can("user:erin", "download_summary", "project:claims")["allowed"])
+
+    def test_proof_carrying_explain_includes_unless_paths_and_skipped_proposed(self):
+        vip_claim = sorted(claims(lambda d: d["claim.vip"] == "yes"))[0]
+        r.propose(self.c, "prop-allow-pat", rows(
+            ("rule:prop-all-pat", "rights.principal", "user:pat"),
+            ("rule:prop-all-pat", "rights.applies_to", "claim"),
+            ("rule:prop-all-pat", "rights.effect", "allow"),
+            ("rule:prop-all-pat", "rights.attr", "*"),
+            ("rule:prop-all-pat", "rights.op", "all"),
+            ("rule:prop-all-pat", "rights.arg", ""),
+        ), "2026-12-12T07:00Z", "user:pat")
+        snap = r.Rights(self.c, known_at="2026-12-12T07:01Z", on=TODAY)
+        ex = snap.explain("user:pat", "claim", vip_claim)
+        self.assertTrue(ex["visible"])
+        self.assertTrue(any(e["unless"] == "grp:privacy" for e in ex["exempted_by"]))
+        self.assertIn("rule:prop-all-pat", ex["skipped_proposed"])
+        self.assertEqual(ex["group_paths"]["grp:privacy"], ["user:pat", "grp:privacy"])
+        self.assertEqual(ex["group_paths"]["grp:all-staff"], ["user:pat", "grp:privacy", "grp:all-staff"])
+
+    def test_static_policy_audit_clean_demo_and_detects_all_four_hazards(self):
+        # Clean demo world has zero audit findings
+        self.assertEqual(r.Rights(self.c, on=TODAY).audit(), [])
+        # Inject all 4 hazards: member_of cycle, reports_to cycle, shadowed allow, dangling principal
+        r.propose_and_approve(self.c, "hazards", rows(
+            ("edge:cyc-m1", "from", "grp:all-staff"), ("edge:cyc-m1", "kind", "member_of"), ("edge:cyc-m1", "to", "grp:east-analysts"),
+            ("edge:cyc-r1", "from", "user:carol"), ("edge:cyc-r1", "kind", "reports_to"), ("edge:cyc-r1", "to", "user:erin"),
+            ("rule:deny-north", "rights.principal", "*"), ("rule:deny-north", "rights.applies_to", "claim"),
+            ("rule:deny-north", "rights.effect", "deny"), ("rule:deny-north", "rights.attr", "claim.region"),
+            ("rule:deny-north", "rights.op", "eq"), ("rule:deny-north", "rights.arg", "North"),
+            ("rule:allow-north-dead", "rights.principal", "user:alice"), ("rule:allow-north-dead", "rights.applies_to", "claim"),
+            ("rule:allow-north-dead", "rights.effect", "allow"), ("rule:allow-north-dead", "rights.attr", "claim.region"),
+            ("rule:allow-north-dead", "rights.op", "eq"), ("rule:allow-north-dead", "rights.arg", "North"),
+            ("rule:typo-grp", "rights.principal", "grp:ghosts"), ("rule:typo-grp", "rights.applies_to", "claim"),
+            ("rule:typo-grp", "rights.effect", "allow"), ("rule:typo-grp", "rights.attr", "*"),
+            ("rule:typo-grp", "rights.op", "all"), ("rule:typo-grp", "rights.arg", ""),
+        ), "2026-12-12T07:00Z", "user:pat", "user:sam", "2026-12-12T07:05Z")
+        findings = r.Rights(self.c, known_at="2026-12-12T07:06Z", on=TODAY).audit()
+        kinds = {f["kind"] for f in findings}
+        self.assertEqual(kinds, {"cycle_member", "cycle_reports", "shadowed_allow", "dangling_principal"})
+
     # ---------------------------------------------------------------- the inventory
     def test_parity_rows_name_real_tests_and_sources(self):
         names = {n for n in dir(self) if n.startswith("test_")}

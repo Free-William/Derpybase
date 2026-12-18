@@ -197,15 +197,34 @@ class Rights:
             return rule.get("effect") == "deny" or self.setting("untranslated_rule") != "deny_all"
         return False
 
+    def group_paths(self, p, effect="allow"):
+        """Shortest membership path from p to each reachable group, for proof-carrying explain()."""
+        paths, todo = {}, [(p, [p])]
+        while todo:
+            x, chain = todo.pop(0)
+            for e in self.edges:
+                if e.get("kind") == "member_of" and e.get("from") == x and self._counts(e, effect):
+                    nxt = e["to"]
+                    if nxt not in paths and nxt != p:
+                        paths[nxt] = chain + [nxt]
+                        todo.append((nxt, chain + [nxt]))
+        return paths
+
     def row_decision(self, p, kind, ent, row):
-        allows, denies = [], []
+        allows, denies, exempted, skipped_prop = [], [], [], []
         for rid, r in sorted(self.rules.items()):
             if r.get("applies_to") != kind:
                 continue
             eff = r.get("effect")
-            if not self._counts(r, eff) or not self.applies(r.get("principal"), p, eff):
+            if not self._counts(r, eff):
+                if not r["_approved"] and eff == "allow" and self.applies(r.get("principal"), p, "allow"):
+                    skipped_prop.append(rid)
+                continue
+            if not self.applies(r.get("principal"), p, eff):
                 continue
             if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):
+                if self._match(r, row, p):
+                    exempted.append({"rule": rid, "unless": r["unless"]})
                 continue
             if r.get("op") == "held" and self.setting("untranslated_rule") == "deny_all":
                 denies.append(rid)   # a rule we couldn't translate closes the table for its principals
@@ -215,18 +234,25 @@ class Rights:
         ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")
         if not allows and self.setting("default_effect") == "allow" and not denies:
             ok = True
-        return {"visible": ok, "allowed_by": allows, "denied_by": denies}
+        return {"visible": ok, "allowed_by": allows, "denied_by": denies,
+                "exempted_by": exempted, "skipped_proposed": skipped_prop}
 
     def visible(self, p, kind):
         return {e: self.row_decision(p, kind, e, row) for e, row in sorted(self.data.get(kind, {}).items())}
 
     # ------------------------------------------------------------- columns
     def column(self, p, kind, attr):
-        """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins)."""
-        for lv in self.levels(p, "deny"):
-            hits = [(rid, c) for rid, c in sorted(self.cols.items())
-                    if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
-                    and self._counts(c, "allow" if c.get("treatment") == "show" else "deny")]
+        """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins).
+        Allow-side ('show') reads approved memberships only; restricting treatments read proposed memberships too (fail closed)."""
+        for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):
+            hits = []
+            for rid, c in sorted(self.cols.items()):
+                if c.get("applies_to") != kind or c.get("attr") not in (attr, "*"):
+                    continue
+                is_show = c.get("treatment") == "show"
+                lv = lv_allow if is_show else lv_deny
+                if c.get("principal") in lv and self._counts(c, "allow" if is_show else "deny"):
+                    hits.append((rid, c))
             if hits:
                 rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
                 return {"treatment": c["treatment"], "by": rid}
@@ -235,14 +261,20 @@ class Rights:
     # ------------------------------------------------------------- capabilities
     def can(self, p, capability, obj):
         """Most specific object level with a rule for this principal decides (content over project); at that level the
-        principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny."""
+        principal's own rule beats its groups', and among groups deny wins; nothing at all is a deny.
+        Allow grants require approved group memberships; deny grants also count proposed memberships (fail closed)."""
         parts = obj.split("/")
         for depth in range(len(parts), 0, -1):
             here = "/".join(parts[:depth])
-            for lv in self.levels(p, "deny"):
-                hits = [(gid, g) for gid, g in sorted(self.grants.items())
-                        if g.get("object") == here and g.get("capability") == capability and g.get("principal") in lv
-                        and self._counts(g, g.get("effect"))]
+            for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):
+                hits = []
+                for gid, g in sorted(self.grants.items()):
+                    if g.get("object") != here or g.get("capability") != capability:
+                        continue
+                    eff = g.get("effect")
+                    lv = lv_allow if eff == "allow" else lv_deny
+                    if g.get("principal") in lv and self._counts(g, eff):
+                        hits.append((gid, g))
                 if hits:
                     deny = [gid for gid, g in hits if g["effect"] == "deny"]
                     if deny:
@@ -258,9 +290,83 @@ class Rights:
             lines.append("allowed by %s: %s" % (rid, self.rules[rid].get("why") or self.rules[rid].get("op")))
         for rid in d["denied_by"]:
             lines.append("denied by %s: %s" % (rid, self.rules[rid].get("why") or self.rules[rid].get("op")))
+        for ex in d["exempted_by"]:
+            lines.append("exempted from %s via unless=%s" % (ex["rule"], ex["unless"]))
+        for rid in d["skipped_proposed"]:
+            lines.append("ignored proposed allow %s (awaiting approval)" % rid)
         if not lines:
             lines.append("no rule allows it, and the default is %s" % self.setting("default_effect"))
-        return {"visible": d["visible"], "lines": lines, "groups": sorted(self.groups(p))}
+        return {"visible": d["visible"], "lines": lines, "groups": sorted(self.groups(p)),
+                "group_paths": self.group_paths(p), "exempted_by": d["exempted_by"],
+                "skipped_proposed": d["skipped_proposed"]}
+
+    # ------------------------------------------------------------- static policy audit (row-driven)
+    def _cycles(self, edge_kind):
+        adj = {}
+        for e in self.edges:
+            if e.get("kind") == edge_kind:
+                adj.setdefault(e.get("from"), []).append(e.get("to"))
+        seen, stack, found = set(), [], []
+
+        def dfs(node):
+            seen.add(node)
+            stack.append(node)
+            for nxt in sorted(adj.get(node, [])):
+                if nxt in stack:
+                    cyc = stack[stack.index(nxt):] + [nxt]
+                    found.append(" -> ".join(cyc))
+                elif nxt not in seen:
+                    dfs(nxt)
+            stack.pop()
+
+        for n in sorted(adj):
+            if n not in seen:
+                dfs(n)
+        return sorted(set(found))
+
+    def audit(self, checks=None):
+        """Static policy analyzer driven by rows/audit_checks.csv: cycles, shadowed allows, dangling principals."""
+        checks = read_csv("audit_checks.csv") if checks is None else checks
+        known_principals = {"*"} | {e for e, d in self.ents.items() if d.get("kind") in ("user", "group", "agent", "service")}
+        findings = []
+
+        def add(c, item, detail):
+            findings.append({"check": c["id"], "kind": c["kind"], "severity": c["severity"],
+                             "item": item, "says": c["says"], "why": c["why"], "detail": detail})
+
+        for c in checks:
+            ck = c["kind"]
+            if ck == "cycle_member":
+                for cyc in self._cycles("member_of"):
+                    add(c, "edge:member_of", cyc)
+            elif ck == "cycle_reports":
+                for cyc in self._cycles("reports_to"):
+                    add(c, "edge:reports_to", cyc)
+            elif ck == "shadowed_allow":
+                denies = [(rid, r) for rid, r in sorted(self.rules.items())
+                          if r.get("effect") == "deny" and r["_approved"] and not r.get("unless")]
+                for arid, ar in sorted(self.rules.items()):
+                    if ar.get("effect") != "allow" or not ar["_approved"]:
+                        continue
+                    for drid, dr in denies:
+                        if dr.get("applies_to") != ar.get("applies_to"):
+                            continue
+                        same_scope = dr.get("principal") in ("*", ar.get("principal"))
+                        same_pred = dr.get("op") == "all" or (dr.get("op") == ar.get("op")
+                                                              and dr.get("attr") == ar.get("attr")
+                                                              and dr.get("arg") == ar.get("arg"))
+                        if same_scope and same_pred:
+                            add(c, arid, "shadowed by unconditional deny %s" % drid)
+            elif ck == "dangling_principal":
+                for pool in (self.rules, self.cols, self.grants):
+                    for eid, row in sorted(pool.items()):
+                        pr = row.get("principal")
+                        if pr and pr not in known_principals:
+                            add(c, eid, "principal %r is not a known user/group/agent/service" % pr)
+                        un = row.get("unless")
+                        if un and un not in known_principals:
+                            add(c, eid, "unless %r is not a known user/group/agent/service" % un)
+        return findings
 
     def who_can_see(self, kind, ent):
         row = self.data.get(kind, {}).get(ent, {})

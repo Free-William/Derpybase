@@ -16,13 +16,14 @@ M = [
   'if e.get("kind") == "member_of" and e.get("from") == x and e["to"] not in out and x == p:'),
  ('if e.get("kind") == "reports_to" and e.get("to") == x and self._counts(e, "allow") and e["from"] not in out:',
   'if e.get("kind") == "reports_to" and e.get("to") == x and e["from"] not in out and x == p:'),
- ('if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):\n                continue\n            if r.get("op") == "held"',
+ ('if eff == "deny" and r.get("unless") and self.applies(r["unless"], p, "allow"):\n                if self._match(r, row, p):\n                    exempted.append({"rule": rid, "unless": r["unless"]})\n                continue\n            if r.get("op") == "held"',
   'if False:\n                continue\n            if r.get("op") == "held"'),
  ('ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")', 'ok = bool(allows)'),
  ('return val is not None and val in self.entitled(p, arg)', 'return val is not None'),
  ('return val is not None and val == arg', 'return val is not None and val != arg'),
  ('rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])', 'rid, c = min(hits, key=lambda h: RESTRICT[h[1]["treatment"]])'),
- ('for lv in self.levels(p, "deny"):\n            hits = [(rid, c)', 'for lv in self.levels(p, "deny")[::-1]:\n            hits = [(rid, c)'),
+ ('for lv_allow, lv_deny in zip(self.levels(p, "allow"), self.levels(p, "deny")):\n            hits = []',
+  'for lv_allow, lv_deny in list(zip(self.levels(p, "allow"), self.levels(p, "deny")))[::-1]:\n            hits = []'),
  ('deny = [gid for gid, g in hits if g["effect"] == "deny"]', 'deny = []'),
  ('for depth in range(len(parts), 0, -1):', 'for depth in range(1, len(parts) + 1):'),
  ('if len(small) == 1 and len(cells) > 1:', 'if False:'),
@@ -40,6 +41,10 @@ M = [
  ('denies.append(rid)   # a rule we couldn', 'allows.append(rid)   # a rule we couldn'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
  ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
+ ('lv = lv_allow if is_show else lv_deny', 'lv = lv_deny'),
+ ('lv = lv_allow if eff == "allow" else lv_deny', 'lv = lv_deny'),
+ ('if same_scope and same_pred:', 'if False:'),
+ ('if nxt in stack:', 'if False:'),
 ]
 caught = 0
 for old, new in M:

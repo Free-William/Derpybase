@@ -1,0 +1,16 @@
+primitive,avx512,neon,sve
+load,_mm512_loadu_si512({0}),vld1q_s32({0}),"svld1_s32(pg,{0})"
+present,"((__mmask16)({0}[i/16]))","vcgtq_u32(vld1q_u32({0}+i),vdupq_n_u32(0))","svcmpne_n_u32(pg,svld1_u32(pg,{0}+i),0)"
+add,"_mm512_add_epi32({0},{1})","vaddq_s32({0},{1})","svadd_s32_x(pg,{0},{1})"
+sub,"_mm512_sub_epi32({0},{1})","vsubq_s32({0},{1})","svsub_s32_x(pg,{0},{1})"
+min,"_mm512_min_epi32({0},{1})","vminq_s32({0},{1})","svmin_s32_x(pg,{0},{1})"
+cmp_ge,"_mm512_cmpge_epi32_mask({0},{1})","vcgeq_s32({0},{1})","svcmpge_s32(pg,{0},{1})"
+cmp_eq,"_mm512_cmpeq_epi32_mask({0},{1})","vceqq_s32({0},{1})","svcmpeq_s32(pg,{0},{1})"
+member,"_mm512_cmpeq_epi32_mask({0},{1})","vceqq_s32({0},{1})","svcmpeq_s32(pg,{0},{1})"
+select,"_mm512_mask_blend_epi32({0},{2},{1})","vbslq_s32({0},{1},{2})","svsel_s32({0},{1},{2})"
+and,"(({0}) & ({1}))","vandq_u32({0},{1})","svand_b_z(pg,{0},{1})"
+or,"(({0}) | ({1}))","vorrq_u32({0},{1})","svorr_b_z(pg,{0},{1})"
+invert,"((__mmask16)~({0}))",vmvnq_u32({0}),"svnot_b_z(pg,{0})"
+splat,_mm512_set1_epi32({0}),vdupq_n_s32({0}),svdup_n_s32({0})
+store,"_mm512_storeu_si512({0}+i,{1})","vst1q_s32({0}+i,{1})","svst1_s32(pg,{0}+i,{1})"
+mask_store,{0}[i/16]={1},"vst1q_u32({0}+i,{1})","svst1_u32(pg,{0}+i,svdup_n_u32_z({1},1))"

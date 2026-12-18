@@ -1,0 +1,7 @@
+# Derpish SIMD experiments
+
+From this directory run `python3 check_intrinsics.py` on x86-64 Linux with AVX-512F, GCC, Zig cc and qemu-aarch64-static on PATH. No NumPy required. ARM execution is emulated. The SVE test runs each case at 128, 384 and 1024 bits. A failure returns nonzero. One row per program and family counts the inputs once across widths. The test compiles kernel and caller separately to keep constant inputs out of the optimizer.
+
+The columns of intrinsics.csv implement rows/primitives.csv plus broadcast and two stores. Member folds equality tests with OR. intrinsics.source reads lower.Program trees. Pass initialized, vector-padded arrays for fixed widths. SVE uses a predicate on the last iteration. Ignore unused output lanes and treat known as authoritative. Inputs must fit signed 32-bit lanes, including intermediate calculations. Only use trusted lowering rows and templates. This experiment has no CPU dispatch.
+
+To compare throughput run `taskset -c 3 python3 roofline.py` on an available CPU. This test needs GCC and AVX-512F only. The control changes the arithmetic while reading and writing the same buffers. Process 4096 seeded rows repeated in separate memory, check both output planes after each kernel timing, alternate order and discard the first pair. Useful traffic per row is 12 bytes of values plus five bits. Timings include the Python call and exclude encoding, allocation and verification. They do not measure actual bus traffic or end-to-end ingestion.

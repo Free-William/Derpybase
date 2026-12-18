@@ -102,14 +102,17 @@ def slug(name):
     return s[:24] or "computer"
 
 
-def box_rows(name, writer, joined, known=False):
-    """The rows that add this computer: the box (unless the link already declares it) and its own writer."""
+def box_rows(name, writer, joined, known=False, role=""):
+    """The rows that add this computer: the box (unless the link already declares it) and its own writer.
+    A role (a row of profiles.csv, e.g. front) goes on the writer, so every computer can tell a front PC apart."""
     box = "box:" + name
     nice = name.replace("-", " ").title()
+    can = profile(role).get("can") if role else ""
     rows = [] if known else [
         (box, "kind", "box", "supplied"), (box, "name", nice, "supplied"),
         (box, "os", "%s %s" % (platform.system(), platform.release()), "supplied"),
-        (box, "can", "DERPYBase, linked with derpy connect", "supplied")]
+        (box, "can", can or "DERPYBase, linked with derpy connect", "supplied")]
+    rows += [("member:" + writer, "role", role, "supplied")] if role else []
     return rows + [("member:" + writer, "kind", "member", "supplied"),
             ("member:" + writer, "name", "%s (this computer's DERPYBase)" % nice, "supplied"),
             ("member:" + writer, "family", "tool", "supplied"),
@@ -189,8 +192,81 @@ def unschedule():
 
 # ---------------------------------------------------------------------------------------------- the commands
 
+def profiles():
+    """Install profiles as rows (profiles.csv): {profile: {setting: value}}."""
+    out = {}
+    for r in _rows("profiles.csv"):
+        out.setdefault(r["profile"], {})[r["setting"]] = r["value"]
+    return out
+
+
+def profile(name):
+    p = profiles().get(name)
+    if p is None:
+        raise SystemExit("There's no %r profile. Profiles: %s" % (name, ", ".join(sorted(profiles()))))
+    return p
+
+
+def _remember(cfg, derpy_home, key, body, description, now=None):
+    S = sb()
+    S.remember(link_bus(cfg), cfg["link_writer"], key, body, mem_type="reference", description=description,
+               state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now))
+
+
+def _memory(cfg, box, key):
+    S = sb()
+    return (S.current(S.fold_bus(link_bus(cfg))).get("mem:box-%s/%s" % (box, key)) or {}).get("body", "")
+
+
+def address_announce(cfg, derpy_home, addr, now=None):
+    """A front PC tells the link its home-network address, so a bigger computer can open its LAN view to it."""
+    if _memory(cfg, cfg["link_name"], "address") != "ip=" + addr:
+        _remember(cfg, derpy_home, "address", "ip=" + addr, "this computer's home-network address", now)
+
+
+def box_address(cfg, box):
+    body = _memory(cfg, box, "address")
+    return body[3:] if body.startswith("ip=") else ""
+
+
+def share_announce(cfg, derpy_home, body, now=None):
+    _remember(cfg, derpy_home, "share", body, "this computer's LAN view: where, and for which computer", now)
+
+
+def share_offer(cfg, box):
+    import share as SH
+    return SH.parse_offer(_memory(cfg, box, "share"))
+
+
+def big_box(cfg):
+    """The computer a front PC asks by default: connected, not a front PC, not this one, not the sandbox."""
+    st = status(cfg)
+    for b in sorted(st["boxes"], key=lambda b: (not b["connected"], b["box"])):
+        if not b["this_computer"] and b.get("role") != "front" and b["box"] != "box:sandbox":
+            return b["box"][4:]
+    return ""
+
+
+def answer_after(cfg, box, after_id):
+    """The first message from box's writer that the bus placed after after_id: (id, body), or None."""
+    msgs = inbox(cfg, last=200)
+    ids = [m[1] for m in msgs]
+    start = ids.index(after_id) + 1 if after_id in ids else None
+    if start is None:
+        return None
+    for when, mid, body in msgs[start:]:
+        if mid.startswith("msg:box-%s/" % box):
+            return mid, body
+    return None
+
+
+def role_of(ents, writer):
+    """A linked computer's role (front, or '' for an ordinary computer), read from its writer's row."""
+    return (ents.get("member:" + writer) or {}).get("role", "")
+
+
 def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, schedule_it=True, say=print,
-            now=None):
+            now=None, role=""):
     """Make or join the link, add this computer, beat, keep it in step. Returns the config keys to save."""
     S = sb()
     roots = [("your folder", folder)] if folder else shared_folders()
@@ -219,6 +295,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     bus = S.FolderBus(link)
     Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
     state = str(Path(derpy_home) / "link-state.json")
+    n = len(os.listdir(link)) if os.path.isdir(link) else 0
+    if n > 200:   # Drive for desktop streams each file on first read: thousands can take many minutes, once
+        say("  reading the link's %d files (the first time on this computer can take 10 to 20 minutes while Drive "
+            "fetches them; later checks are quick)" % n)
     f = S.fold(bus.entries())
     root = f.app.get("root_writer", "will")
     ents = S.current(f)
@@ -230,15 +310,19 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
             raise SystemExit("The link folder is empty: start it from the first computer.")
         gen = S.genesis_rows(today)
         known = any(r[0] == "box:" + name for r in gen)
-        S.publish(bus, root, gen + box_rows(name, writer, today, known=known), state_path=state,
+        S.publish(bus, root, gen + box_rows(name, writer, today, known=known, role=role), state_path=state,
                   note="link started by derpy connect on %s" % name, written_at=S.utc(now))
         say("  started the link and added this computer as box:%s" % name)
     elif ("member:" + writer) not in ents:
-        S.publish(bus, root, box_rows(name, writer, today, known=("box:" + name) in ents), state_path=state,
-                  note="box:%s joined with derpy connect" % name, written_at=S.utc(now))
-        say("  added this computer to the link as box:%s" % name)
+        S.publish(bus, root, box_rows(name, writer, today, known=("box:" + name) in ents, role=role),
+                  state_path=state, note="box:%s joined with derpy connect" % name, written_at=S.utc(now))
+        say("  added this computer to the link as box:%s%s" % (name, " (%s)" % role if role else ""))
     else:
         say("  this computer is already in the link as box:%s" % name)
+        if role and role_of(ents, writer) != role:
+            S.publish(bus, root, [("member:" + writer, "role", role, "supplied")], state_path=state,
+                      note="box:%s is now a %s computer" % (name, role), written_at=S.utc(now))
+            say("  marked it as a %s computer" % role)
     S.publish(bus, writer, [], state_path=state, note="connected", written_at=S.utc(now))
     if schedule_it:
         try:
@@ -247,7 +331,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
                 "  (no scheduler here: run derpy link-tick now and then, or leave Derpy Home open)")
         except Exception as e:   # the link works without it; say so plainly
             say("  (couldn't set up the every-5-minutes check: %s. derpy link-tick does one by hand.)" % e)
-    return {"link_path": link, "link_name": name, "link_writer": writer}
+    out = {"link_path": link, "link_name": name, "link_writer": writer}
+    if role:
+        out["role"] = role
+    return out
 
 
 def tick(cfg, derpy_home, work=None, now=None):
@@ -1121,7 +1208,8 @@ def status(cfg, now=None):
         pulses = [ents.get("beat:" + w, {}).get("_since", {}).get("pulse") for w in writers]
         pulses = [p for p in pulses if p]
         last = max(pulses, key=S.parse_time) if pulses else None
-        boxes.append({"box": eid, "name": e.get("name", eid), "last_seen": last,
+        roles = sorted({role_of(ents, w) for w in writers} - {""})
+        boxes.append({"box": eid, "name": e.get("name", eid), "last_seen": last, "role": "/".join(roles),
                       "connected": bool(last and t - S.parse_time(last) <= fresh),
                       "this_computer": eid == "box:" + cfg.get("link_name", "")})
     held = [r for r in f.ledger if r["state"] != "admitted"]
@@ -1135,7 +1223,8 @@ def show(st, say=print):
         dot = "●" if b["connected"] else "○"
         say("  %s %-28s %s%s" % (dot, b["name"], "connected" if b["connected"] else
                                  ("last seen %s" % b["last_seen"] if b["last_seen"] else "not seen yet"),
-                                 "  (this computer)" if b["this_computer"] else ""))
+                                 ("  [%s]" % b["role"] if b.get("role") else "") +
+                                 ("  (this computer)" if b["this_computer"] else "")))
     say("  digest %s over %d files%s" % (st["digest"][:12], st["files"],
                                          ", %d held (see below)" % st["held"] if st["held"] else ""))
     for n, why in st["held_why"]:
@@ -1267,6 +1356,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "| see who's linked | `derpy connected` |",
             "| talk to the other computer | `derpy say --from YOUR-NAME -- your text` (your name is below; the `--` form survives any shell's quoting) |",
             "| read what was said | `derpy inbox` |",
+            "| hand work to a bigger computer | `derpy ask BOX --from YOUR-NAME -- what you need` (its helpers wake for it) |",
             "",
             "## This computer is linked",
             "",
@@ -1276,6 +1366,12 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "`derpy say` never needs permission to write outside this folder: if your sandbox keeps it from the "
             "link, the message waits in `link-outbox` here and goes out with the next check (within five minutes)."
             % (box, linked, cfg.get("link_writer", "")),
+        ] + ([
+            "",
+            "### This is a front PC",
+            "",
+            profile("front").get("agents", ""),
+        ] if cfg.get("role") == "front" else []) + [
             "",
             "### Your name on the link",
             "",

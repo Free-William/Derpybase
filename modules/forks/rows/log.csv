@@ -1657,3 +1657,22 @@ at,by,item,attr,value
 2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,label,"Hand a small model the ask in its pieces: values 5/5 vs 3/5 whole, cases fully right 3/4 vs 1/4 (Qwen3-1.7B, 4 asks)"
 2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,depth,tried
 2026-12-17T22:12:17Z,claude/derpish-code,fork:tongue-clauses/split-ask,evidence,branch:claude/derpish-code
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,ask,"Which human-made, creditable rules and world should the Derpish RPG demo packs use? (Will 2026-12-17)"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,where,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,stakes,reversible
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting,status,open
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,label,"Ironsworn SRD rules (Shawn Tomkin, CC BY 4.0) + The Wind in the Willows world (Grahame 1908, public domain); built, 212 checks"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,depth,tried
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,label,"Mausritter (Isaac Williams, CC BY); the SRD has little lore"
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,depth,named
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/mausritter,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,label,Pepper&Carrot world; out: its author prohibits AI derivation
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,depth,named
+2026-12-18T03:55:51Z,claude/derpish-rpg,fork:tongue-rpg-setting/pepper-carrot,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,label,"Oz (Baum, public domain); out: Baum's 1890s editorials fail the Mister Rogers test"
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,depth,named
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/oz,evidence,branch:claude/derpish-rpg
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting,chose,ironsworn-willows
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting,status,chosen
+2026-12-18T03:55:52Z,claude/derpish-rpg,fork:tongue-rpg-setting/ironsworn-willows,verdict,chosen

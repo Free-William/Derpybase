@@ -8,6 +8,7 @@ Exits non-zero on any failure, or if no check ran."""
 import csv
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,24 @@ def check(name, cond):
 
 def rows(name, base=HERE):
     return load.rows(name, base)
+
+
+def t_rising_cost():
+    """Probe both inclusive thresholds with the actual derived SQL."""
+    sql = next(r["sql"] for r in rows("derived.csv") if r["attr"] == "rising_cost")
+    db = sqlite3.connect(":memory:")
+    try:
+        db.execute("CREATE TABLE w_my(entity, member_key, year, total_cost TEXT)")
+        for prior, cutoff in [(1000004, 1500006), (800004, 1300004)]:
+            for offset in (-1, 0, 1):
+                db.execute("DELETE FROM w_my")
+                for year, cents in [(2024, prior), (2025, cutoff + offset)]:
+                    db.execute("INSERT INTO w_my VALUES (?, 'm', ?, ?)",
+                               (year, year, f"{cents // 100}.{cents % 100:02d}"))
+                check(f"rising_cost from {prior} cents at cutoff {offset:+d} cents",
+                      db.execute(sql).fetchall() == [(2025, "no" if offset < 0 else "yes")])
+    finally:
+        db.close()
 
 
 def t_rows():
@@ -171,6 +190,7 @@ def t_layer(full):
 
 if __name__ == "__main__":
     t_rows()
+    t_rising_cost()
     t_layout_compatible()
     if "--rows" not in sys.argv:
         tmp = tempfile.mkdtemp(prefix="cv-layer-")

@@ -1,0 +1,23 @@
+at,by,item,attr,value
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles,ask,Which reversible tile controls merit Studio trials?
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles,where,testing/c05
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles,area,Studio
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles,stakes,reversible
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles,origin,live
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles,status,open
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles/current,label,Pointer drag already previews and cancels
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles/current,depth,built
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles/current,evidence,testing/c05/probe.cjs
+2026-12-18T09:19:18Z,codex-beast,fork:c05-tiles/current,verdict,saved
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/hop,label,Matched field at opposite layer and return
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/hop,depth,built
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/hop,evidence,testing/c05/probe.cjs
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/hop,verdict,saved
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/isolate,label,Hide locked tiles without unlocking
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/isolate,depth,built
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/isolate,evidence,testing/c05/probe.cjs
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/isolate,verdict,saved
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/plan,label,Keyboard preview without temporary reorder
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/plan,depth,built
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/plan,evidence,testing/c05/probe.cjs
+2026-12-18T09:19:19Z,codex-beast,fork:c05-tiles/plan,verdict,saved

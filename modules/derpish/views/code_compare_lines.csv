@@ -1,0 +1,512 @@
+case_id,pack,scope,program,step_num,step_name,word,tier,derpish_line,step_trace,python_code,sql_clause,sql_inline_count,alignment_note
+C01,core,calendar,day level,0,day,(identity),derpish,0. *day* is passed straight through as *day*.,2024-02-04,return day,"""day""",1,0-step identity
+C02,core,calendar,month level,1,answer,month of,derpish,1. *answer* is the month that *day* is in.,'2024-02',"@functools.cache
+def _answer():
+return month_of(day)","SUBSTR(""day"", 1, 7)",1,1:1 in SQL
+C03,core,calendar,week level,1,answer,week of,derpish,1. *answer* is the Monday on or before *day*.,'2024-01-29',"@functools.cache
+def _answer():
+return (day - dt.timedelta(days=day.weekday())).isoformat()",,0,program has no SQL yet
+C04,core,calendar,quarter level,1,answer,quarter of,derpish,1. *answer* is the quarter of the year that *day* is in.,'2024-Q1',"@functools.cache
+def _answer():
+return ""%04d-Q%d"" % (day.year, (day.month + 2) // 3)",,0,program has no SQL yet
+C05,core,calendar,year level,1,answer,year of,derpish,1. *answer* is the year that *day* is in.,'2024',"@functools.cache
+def _answer():
+return ""%04d"" % day.year","SUBSTR(""day"", 1, 4)",1,1:1 in SQL
+C06,core,calendar,within days,1,first text,field,derpish,1. *first text* is the *first day field* [here: first] of *pair*.,'2024-01-01',"@functools.cache
+def _first_text():
+return pair[('first')]",,0,program has no SQL yet
+C06,core,calendar,within days,2,second text,field,derpish,2. *second text* is the *second day field* [here: second] of *pair*.,'2024-01-20',"@functools.cache
+def _second_text():
+return pair[('second')]",,0,program has no SQL yet
+C06,core,calendar,within days,3,first day,read date,derpish,3. *first day* is *first text* read as a day written *date form* [here: iso].,2024-01-01,"@functools.cache
+def _first_day():
+return read_date(_first_text(), ('iso'))",,0,program has no SQL yet
+C06,core,calendar,within days,4,second day,read date,derpish,4. *second day* is *second text* read as a day written *date form* [here: iso].,2024-01-20,"@functools.cache
+def _second_day():
+return read_date(_second_text(), ('iso'))",,0,program has no SQL yet
+C06,core,calendar,within days,5,days between,days from,derpish,"5. *days between* is every day from *first day* to *second day*, both of them counted.","[""2024-01-01"", ""2024-01-02"", ""2024-01-03"", ""2024-01-04"", ""2024-01-05"", ""2024-01-06"", ""2024-01-07"", ""2024-01-08"", ""2024-01-09"", ""2024-01-10"", ""2024-01-11"", ""2024-01-12"", ""2024-01-13"", ""2024-01-14"", ""2024-01-15"", ""2024-01-16"", ""2024-01-17"", ""2024-01-18"", ""2024-01-19"", ""2024-01-20""]","@functools.cache
+def _days_between():
+return days_from(_first_day(), _second_day())",,0,program has no SQL yet
+C06,core,calendar,within days,6,how many days,count,derpish,6. *how many days* is how many there are in *days between*.,20,"@functools.cache
+def _how_many_days():
+return len(_days_between())",,0,program has no SQL yet
+C06,core,calendar,within days,7,answer,at least,derpish,7. *answer* is whether *days allowed* [here: 31] is at least *how many days*.,True,"@functools.cache
+def _answer():
+return ((31) >= _how_many_days())",,0,program has no SQL yet
+C07,core,door,folder for,1,end,ending of,derpish,1. *end* is the ending of *file* after its last dot.,'jpg',"@functools.cache
+def _end():
+return (file.rsplit(""."", 1)[1].lower() if ""."" in file else """")","(CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END)",2,inlined 2x in SQL (diamond fan-out)
+C07,core,door,folder for,2,photo,is one of,derpish,"2. *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].",True,"@functools.cache
+def _photo():
+return (_end() in (['jpg', 'jpeg', 'png', 'heic']))","((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic'))",1,1:1 in SQL
+C07,core,door,folder for,3,paper,is one of,derpish,"3. *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].",(lazy / not evaluated),"@functools.cache
+def _paper():
+return (_end() in (['pdf', 'docx', 'txt', 'md']))","((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md'))",1,1:1 in SQL
+C07,core,door,folder for,4,not a photo,either,derpish,"4. *not a photo* is ""Paperwork"" when *paper*, and if not, ""stay"".",(lazy / not evaluated),"@functools.cache
+def _not_a_photo():
+return ('Paperwork' if _paper() else 'stay')","(CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END)",1,1:1 in SQL
+C07,core,door,folder for,5,answer,either,derpish,"5. *answer* is ""Photos"" when *photo*, and if not, *not a photo*.",'Photos',"@functools.cache
+def _answer():
+return ('Photos' if _photo() else _not_a_photo())","(CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(""file"", '.') = 0 THEN '' ELSE LOWER(REPLACE(""file"", RTRIM(""file"", REPLACE(""file"", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END)",1,1:1 in SQL
+C08,core,business/food pantry,can buy boxes,1,money,field,derpish,"1. *money* is the ""money"" of *state*.",100,"@functools.cache
+def _money():
+return state['money']","""money""",1,1:1 in SQL
+C08,core,business/food pantry,can buy boxes,2,answer,at least,derpish,2. *answer* is whether *money* is at least *box price* [here: 50].,True,"@functools.cache
+def _answer():
+return (_money() >= (50))","(""money"" >= 50)",1,1:1 in SQL
+C09,core,business/food pantry,families served,1,boxes,field,derpish,"1. *boxes* is the ""boxes"" of *state*.",20,"@functools.cache
+def _boxes():
+return state['boxes']","""boxes""",1,1:1 in SQL
+C09,core,business/food pantry,families served,2,hours,field,derpish,"2. *hours* is the ""hours"" of *state*.",2,"@functools.cache
+def _hours():
+return state['hours']","""hours""",1,1:1 in SQL
+C09,core,business/food pantry,families served,3,room,times,derpish,3. *room* is *hours* times *families per hour* [here: 15].,30,"@functools.cache
+def _room():
+return (_hours() * (15))","(""hours"" * 15)",1,1:1 in SQL
+C09,core,business/food pantry,families served,4,answer,smaller of,derpish,4. *answer* is the smaller of *boxes* and *room*.,20,"@functools.cache
+def _answer():
+return min(_boxes(), _room())","MIN(""boxes"", (""hours"" * 15))",1,1:1 in SQL
+C10,core,business/food pantry,every family served,1,served,families served,derpish,1. *served* is the families served by *state*.,60,"@functools.cache
+def _served():
+return families_served(state)","MIN(""boxes"", (""hours"" * 15))",1,1:1 in SQL
+C10,core,business/food pantry,every family served,2,answer,at least,derpish,2. *answer* is whether *served* is at least *families waiting* [here: 60].,True,"@functools.cache
+def _answer():
+return (_served() >= (60))","(MIN(""boxes"", (""hours"" * 15)) >= 60)",1,1:1 in SQL
+C11,core,business/food pantry,buy boxes,1,money,field,derpish,"1. *money* is the ""money"" of *state*.",300,"@functools.cache
+def _money():
+return state['money']",,0,program has no SQL yet
+C11,core,business/food pantry,buy boxes,2,boxes,field,derpish,"2. *boxes* is the ""boxes"" of *state*.",20,"@functools.cache
+def _boxes():
+return state['boxes']",,0,program has no SQL yet
+C11,core,business/food pantry,buy boxes,3,money left,minus,derpish,3. *money left* is *money* minus *box price* [here: 50].,250,"@functools.cache
+def _money_left():
+return (_money() - (50))",,0,program has no SQL yet
+C11,core,business/food pantry,buy boxes,4,more boxes,plus,derpish,4. *more boxes* is *boxes* plus *boxes per buy* [here: 20].,40,"@functools.cache
+def _more_boxes():
+return (_boxes() + (20))",,0,program has no SQL yet
+C11,core,business/food pantry,buy boxes,5,paid,with,derpish,"5. *paid* is *state* with its ""money"" set to *money left*.","{""boxes"": 20, ""helpers"": 4, ""hours"": 2, ""money"": 250}","@functools.cache
+def _paid():
+return dict(state, **{'money': _money_left()})",,0,program has no SQL yet
+C11,core,business/food pantry,buy boxes,6,answer,with,derpish,"6. *answer* is *paid* with its ""boxes"" set to *more boxes*.","{""boxes"": 40, ""helpers"": 4, ""hours"": 2, ""money"": 250}","@functools.cache
+def _answer():
+return dict(_paid(), **{'boxes': _more_boxes()})",,0,program has no SQL yet
+C12,core,games/rain jars,rain measured,1,big,field,derpish,"1. *big* is the ""big"" of *state*.",4,"@functools.cache
+def _big():
+return state['big']","""big""",1,1:1 in SQL
+C12,core,games/rain jars,rain measured,2,answer,is,derpish,2. *answer* is whether *big* is *rain wanted* [here: 4].,True,"@functools.cache
+def _answer():
+return (_big() == (4))","(""big"" = 4)",1,1:1 in SQL
+C13,core,games/rain jars,pour big into small,1,from,field,derpish,"1. *from* is the ""big"" of *state*.",5,"@functools.cache
+def _from_():
+return state['big']",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,2,to,field,derpish,"2. *to* is the ""small"" of *state*.",1,"@functools.cache
+def _to():
+return state['small']",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,3,room,minus,derpish,3. *room* is *small jar* [here: 3] minus *to*.,2,"@functools.cache
+def _room():
+return ((3) - _to())",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,4,amount,smaller of,derpish,4. *amount* is the smaller of *from* and *room*.,2,"@functools.cache
+def _amount():
+return min(_from_(), _room())",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,5,from left,minus,derpish,5. *from left* is *from* minus *amount*.,3,"@functools.cache
+def _from_left():
+return (_from_() - _amount())",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,6,to now,plus,derpish,6. *to now* is *to* plus *amount*.,3,"@functools.cache
+def _to_now():
+return (_to() + _amount())",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,7,poured,with,derpish,"7. *poured* is *state* with its ""big"" set to *from left*.","{""big"": 3, ""small"": 1}","@functools.cache
+def _poured():
+return dict(state, **{'big': _from_left()})",,0,program has no SQL yet
+C13,core,games/rain jars,pour big into small,8,answer,with,derpish,"8. *answer* is *poured* with its ""small"" set to *to now*.","{""big"": 3, ""small"": 3}","@functools.cache
+def _answer():
+return dict(_poured(), **{'small': _to_now()})",,0,program has no SQL yet
+C14,core,healthcare/bluebonnet/eligibility,first covered day,1,start text,field,derpish,1. *start text* is the *start field* [here: span_start] of *it*.,'2024-01-01',"@functools.cache
+def _start_text():
+return it[('span_start')]","""span_start""",1,1:1 in SQL
+C14,core,healthcare/bluebonnet/eligibility,first covered day,2,answer,read date,derpish,2. *answer* is *start text* read as a day written *date form* [here: iso or us].,2024-01-01,"@functools.cache
+def _answer():
+return read_date(_start_text(), ('iso or us'))","DATE(""span_start"")",1,1:1 in SQL
+C15,core,healthcare/bluebonnet/eligibility,last covered day,1,end text,field,derpish,1. *end text* is the *end field* [here: span_end] of *it*.,'',"@functools.cache
+def _end_text():
+return it[('span_end')]","""span_end""",2,inlined 2x in SQL (diamond fan-out)
+C15,core,healthcare/bluebonnet/eligibility,last covered day,2,open,is one of,derpish,"2. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].",True,"@functools.cache
+def _open():
+return (_end_text() in (['', '9999-12-31']))","(""span_end"" IN ('', '9999-12-31'))",1,1:1 in SQL
+C15,core,healthcare/bluebonnet/eligibility,last covered day,3,end day,read date,derpish,3. *end day* is *end text* read as a day written *date form* [here: iso or us].,(lazy / not evaluated),"@functools.cache
+def _end_day():
+return read_date(_end_text(), ('iso or us'))","DATE(""span_end"")",1,1:1 in SQL
+C15,core,healthcare/bluebonnet/eligibility,last covered day,4,answer,either,derpish,"4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.",2025-06-30,"@functools.cache
+def _answer():
+return ((dt.date(2025, 6, 30)) if _open() else _end_day())","(CASE WHEN (""span_end"" IN ('', '9999-12-31')) THEN '2025-06-30' ELSE DATE(""span_end"") END)",1,1:1 in SQL
+C16,core,healthcare/east calder/eligibility,first covered day,1,start text,field,derpish,1. *start text* is the *start field* [here: span_start] of *it*.,'01/01/2024',"@functools.cache
+def _start_text():
+return it[('span_start')]","""span_start""",1,1:1 in SQL
+C16,core,healthcare/east calder/eligibility,first covered day,2,answer,read date,derpish,2. *answer* is *start text* read as a day written *date form* [here: us].,2024-01-01,"@functools.cache
+def _answer():
+return read_date(_start_text(), ('us'))","DATE(""span_start"")",1,1:1 in SQL
+C17,core,healthcare/east calder/eligibility,last covered day,1,end text,field,derpish,1. *end text* is the *end field* [here: span_end] of *it*.,'12/31/2099',"@functools.cache
+def _end_text():
+return it[('span_end')]","""span_end""",2,inlined 2x in SQL (diamond fan-out)
+C17,core,healthcare/east calder/eligibility,last covered day,2,open,is one of,derpish,2. *open* is whether *end text* is one of *open ends* [here: 12/31/2099].,True,"@functools.cache
+def _open():
+return (_end_text() in (['12/31/2099']))","(""span_end"" IN ('12/31/2099'))",1,1:1 in SQL
+C17,core,healthcare/east calder/eligibility,last covered day,3,end day,read date,derpish,3. *end day* is *end text* read as a day written *date form* [here: us].,(lazy / not evaluated),"@functools.cache
+def _end_day():
+return read_date(_end_text(), ('us'))","DATE(""span_end"")",1,1:1 in SQL
+C17,core,healthcare/east calder/eligibility,last covered day,4,answer,either,derpish,"4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.",2025-06-30,"@functools.cache
+def _answer():
+return ((dt.date(2025, 6, 30)) if _open() else _end_day())","(CASE WHEN (""span_end"" IN ('12/31/2099')) THEN '2025-06-30' ELSE DATE(""span_end"") END)",1,1:1 in SQL
+C18,core,healthcare/east calder/eligibility,counts as cover,1,status,field,derpish,1. *status* is the *status field* [here: status] of *it*.,'A',"@functools.cache
+def _status():
+return it[('status')]","""status""",1,1:1 in SQL
+C18,core,healthcare/east calder/eligibility,counts as cover,2,on hold,is,derpish,2. *on hold* is whether *status* is *on hold mark* [here: S].,False,"@functools.cache
+def _on_hold():
+return (_status() == ('S'))","(""status"" = 'S')",1,1:1 in SQL
+C18,core,healthcare/east calder/eligibility,counts as cover,3,answer,not,derpish,3. *answer* is the opposite of *on hold*.,True,"@functools.cache
+def _answer():
+return (not _on_hold())","(NOT (""status"" = 'S'))",1,1:1 in SQL
+C19,core,healthcare/heronwood/eligibility,last covered day,1,end text,field,derpish,1. *end text* is the *end field* [here: span_end_exclusive] of *it*.,'2024-05-01',"@functools.cache
+def _end_text():
+return it[('span_end_exclusive')]","""span_end_exclusive""",2,inlined 2x in SQL (diamond fan-out)
+C19,core,healthcare/heronwood/eligibility,last covered day,2,open,is one of,derpish,2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].,False,"@functools.cache
+def _open():
+return (_end_text() in (['9999-12-31']))","(""span_end_exclusive"" IN ('9999-12-31'))",1,1:1 in SQL
+C19,core,healthcare/heronwood/eligibility,last covered day,3,first day not covered,read date,derpish,3. *first day not covered* is *end text* read as a day written *date form* [here: iso].,2024-05-01,"@functools.cache
+def _first_day_not_covered():
+return read_date(_end_text(), ('iso'))","DATE(""span_end_exclusive"")",1,1:1 in SQL
+C19,core,healthcare/heronwood/eligibility,last covered day,4,end day,day before,derpish,4. *end day* is the day before *first day not covered*.,2024-04-30,"@functools.cache
+def _end_day():
+return (_first_day_not_covered() - dt.timedelta(days=1))","DATE(DATE(""span_end_exclusive""), '-1 day')",1,1:1 in SQL
+C19,core,healthcare/heronwood/eligibility,last covered day,5,answer,either,derpish,"5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.",2024-04-30,"@functools.cache
+def _answer():
+return ((dt.date(2025, 6, 30)) if _open() else _end_day())","(CASE WHEN (""span_end_exclusive"" IN ('9999-12-31')) THEN '2025-06-30' ELSE DATE(DATE(""span_end_exclusive""), '-1 day') END)",1,1:1 in SQL
+C20,core,healthcare/bluebonnet/eligibility,member months,1,answer,months covered,derpish,1. *answer* is the months covered by *rows*.,"{""days per month"": {""2024-01"": 31, ""2024-02"": 15}, ""middle months"": [""2024-01"", ""2024-02""], ""months touched"": [""2024-01"", ""2024-02""]}","@functools.cache
+def _answer():
+return months_covered(rows)",,0,program has no SQL yet
+C21,core,healthcare/bluebonnet/claim lines,stay money by month,1,answer,amount by month by its days,derpish,"1. *answer* is the amount of *line* by month, by its days.","{""2024-01"": 5000, ""2024-02"": 5000}","@functools.cache
+def _answer():
+return amount_by_month_by_its_days(line)",,0,program has no SQL yet
+C22,core,healthcare/east calder/claim lines,adds up,1,parts,days and amount of,derpish,1. *parts* is the days and amount of *line*.,"{""amount"": 10001, ""days per month"": {""2024-01"": 2, ""2024-02"": 2}, ""from"": ""2024-01-30"", ""to"": ""2024-02-02""}","@functools.cache
+def _parts():
+return days_and_amount_of(line)",,0,program has no SQL yet
+C22,core,healthcare/east calder/claim lines,adds up,2,amount,field,derpish,"2. *amount* is the ""amount"" of *parts*.",10001,"@functools.cache
+def _amount():
+return _parts()['amount']",,0,program has no SQL yet
+C22,core,healthcare/east calder/claim lines,adds up,3,spread,stay money by month,derpish,3. *spread* is the money of *line* by month.,"{""2024-01"": 5001, ""2024-02"": 5000}","@functools.cache
+def _spread():
+return stay_money_by_month(line)",,0,program has no SQL yet
+C22,core,healthcare/east calder/claim lines,adds up,4,total,total of,high,4. *total* is all the amounts in *spread* added up.,10001,"@functools.cache
+def _total():
+return (_spread() if isinstance(_spread(), Held) else sum(_spread().values()))",,0,program has no SQL yet
+C22,core,healthcare/east calder/claim lines,adds up,5,answer,is,derpish,5. *answer* is whether *total* is *amount*.,True,"@functools.cache
+def _answer():
+return (_total() == _amount())",,0,program has no SQL yet
+C23,core,healthcare/returns,came back,1,back on,field,derpish,"1. *back on* is the ""back on"" of *visit*.",'2026-02-03',"@functools.cache
+def _back_on():
+return visit['back on']","""back on""",1,1:1 in SQL
+C23,core,healthcare/returns,came back,2,none,is empty,derpish,2. *none* is whether *back on* is empty.,False,"@functools.cache
+def _none():
+return (not (_back_on() or """").strip())","(TRIM(COALESCE(""back on"", '')) = '')",1,1:1 in SQL
+C23,core,healthcare/returns,came back,3,answer,not,derpish,3. *answer* is the opposite of *none*.,True,"@functools.cache
+def _answer():
+return (not _none())","(NOT (TRIM(COALESCE(""back on"", '')) = ''))",1,1:1 in SQL
+C24,core,healthcare/returns/intake,came by ambulance,1,how,field,derpish,"1. *how* is the ""intake"" of *visit*.",'ambulance',"@functools.cache
+def _how():
+return visit['intake']","""intake""",1,1:1 in SQL
+C24,core,healthcare/returns/intake,came by ambulance,2,answer,is,derpish,"2. *answer* is whether *how* is ""ambulance"".",True,"@functools.cache
+def _answer():
+return (_how() == 'ambulance')","(""intake"" = 'ambulance')",1,1:1 in SQL
+C25,core,healthcare/returns/any leg,came by ambulance,1,how,field,derpish,"1. *how* is the ""intake"" of *visit*.",'car',"@functools.cache
+def _how():
+return visit['intake']","""intake""",2,inlined 2x in SQL (diamond fan-out)
+C25,core,healthcare/returns/any leg,came by ambulance,2,first leg,field,derpish,"2. *first leg* is the ""earlier leg"" of *visit*.",'ambulance',"@functools.cache
+def _first_leg():
+return visit['earlier leg']","""earlier leg""",1,1:1 in SQL
+C25,core,healthcare/returns/any leg,came by ambulance,3,at desk,is,derpish,"3. *at desk* is whether *how* is ""ambulance"".",False,"@functools.cache
+def _at_desk():
+return (_how() == 'ambulance')","(""intake"" = 'ambulance')",2,inlined 2x in SQL (diamond fan-out)
+C25,core,healthcare/returns/any leg,came by ambulance,4,before,is,derpish,"4. *before* is whether *first leg* is ""ambulance"".",True,"@functools.cache
+def _before():
+return (_first_leg() == 'ambulance')","(""earlier leg"" = 'ambulance')",1,1:1 in SQL
+C25,core,healthcare/returns/any leg,came by ambulance,5,answer,either,derpish,"5. *answer* is *at desk* when *at desk*, and if not, *before*.",True,"@functools.cache
+def _answer():
+return (_at_desk() if _at_desk() else _before())","(CASE WHEN (""intake"" = 'ambulance') THEN (""intake"" = 'ambulance') ELSE (""earlier leg"" = 'ambulance') END)",1,1:1 in SQL
+C26,core,healthcare/returns/any leg,back after ambulance,1,back,keep,derpish,1. *back* is those of *visits* for which *came back*.,"[{""person"": ""P1"", ""intake"": ""ambulance"", ""earlier leg"": """", ""back on"": ""2026-02-03""}, {""person"": ""P2"", ""intake"": ""car"", ""earlier leg"": ""ambulance"", ""back on"": ""2026-02-04""}, {""person"": ""P1"", ""intake"": ""ambulance"", ""earlier leg"": """", ""back on"": ""2026-02-05""}]","@functools.cache
+def _back():
+return [x for x in visits if came_back(x)]",,0,program has no SQL yet
+C26,core,healthcare/returns/any leg,back after ambulance,2,by ambulance,keep,derpish,2. *by ambulance* is those of *back* for which *came by ambulance*.,"[{""person"": ""P1"", ""intake"": ""ambulance"", ""earlier leg"": """", ""back on"": ""2026-02-03""}, {""person"": ""P2"", ""intake"": ""car"", ""earlier leg"": ""ambulance"", ""back on"": ""2026-02-04""}, {""person"": ""P1"", ""intake"": ""ambulance"", ""earlier leg"": """", ""back on"": ""2026-02-05""}]","@functools.cache
+def _by_ambulance():
+return [x for x in _back() if came_by_ambulance(x)]",,0,program has no SQL yet
+C26,core,healthcare/returns/any leg,back after ambulance,3,people,each,derpish,3. *people* is *person of* for each of *by ambulance*.,"[""P1"", ""P2"", ""P1""]","@functools.cache
+def _people():
+return [person_of(x) for x in _by_ambulance()]",,0,program has no SQL yet
+C26,core,healthcare/returns/any leg,back after ambulance,4,each person,once,derpish,"4. *each person* is *people*, each one only once, earliest first.","[""P1"", ""P2""]","@functools.cache
+def _each_person():
+return sorted(set(_people()))",,0,program has no SQL yet
+C26,core,healthcare/returns/any leg,back after ambulance,5,answer,count,derpish,5. *answer* is how many there are in *each person*.,2,"@functools.cache
+def _answer():
+return len(_each_person())",,0,program has no SQL yet
+C27,core,music/groovy,goes to,1,kind,field,derpish,"1. *kind* is the ""kind"" of *channel*.",'drum',"@functools.cache
+def _kind():
+return channel['kind']","""kind""",1,1:1 in SQL
+C27,core,music/groovy,goes to,2,drum,is,derpish,"2. *drum* is whether *kind* is ""drum"".",True,"@functools.cache
+def _drum():
+return (_kind() == 'drum')","(""kind"" = 'drum')",1,1:1 in SQL
+C27,core,music/groovy,goes to,3,answer,either,derpish,"3. *answer* is ""drums"" when *drum*, and if not, ""master"".",'drums',"@functools.cache
+def _answer():
+return ('drums' if _drum() else 'master')","(CASE WHEN (""kind"" = 'drum') THEN 'drums' ELSE 'master' END)",1,1:1 in SQL
+C28,core,music/groovy,drums as one thing,1,main routes,each,derpish,1. *main routes* is *main route* for each of *channels*.,"[{""from"": ""kick"", ""to"": ""drums"", ""kind"": ""main"", ""amount"": ""1""}, {""from"": ""lead"", ""to"": ""master"", ""kind"": ""main"", ""amount"": ""1""}]","@functools.cache
+def _main_routes():
+return [main_route(x) for x in channels]",,0,program has no SQL yet
+C28,core,music/groovy,drums as one thing,2,ringing,keep,derpish,2. *ringing* is those of *channels* for which *sent to room*.,"[{""channel"": ""lead"", ""kind"": ""lead""}]","@functools.cache
+def _ringing():
+return [x for x in channels if sent_to_room(x)]",,0,program has no SQL yet
+C28,core,music/groovy,drums as one thing,3,to the room,each,derpish,3. *to the room* is *room send* for each of *ringing*.,"[{""from"": ""lead"", ""to"": ""room"", ""kind"": ""send"", ""amount"": ""0.3""}]","@functools.cache
+def _to_the_room():
+return [room_send(x) for x in _ringing()]",,0,program has no SQL yet
+C28,core,music/groovy,drums as one thing,4,answer,plus,derpish,4. *answer* is *main routes* plus *to the room*.,"[{""from"": ""kick"", ""to"": ""drums"", ""kind"": ""main"", ""amount"": ""1""}, {""from"": ""lead"", ""to"": ""master"", ""kind"": ""main"", ""amount"": ""1""}, {""from"": ""lead"", ""to"": ""room"", ""kind"": ""send"", ""amount"": ""0.3""}]","@functools.cache
+def _answer():
+return (_main_routes() + _to_the_room())",,0,program has no SQL yet
+C29,core,more/mend,did you mean,1,spelling,field,derpish,"1. *spelling* is the ""spelling"" of *line*.",'member',"@functools.cache
+def _spelling():
+return line['spelling']","""spelling""",1,1:1 in SQL
+C29,core,more/mend,did you mean,2,glossary name,field,derpish,"2. *glossary name* is the ""glossary name"" of *line*.",'member',"@functools.cache
+def _glossary_name():
+return line['glossary name']","""glossary name""",1,1:1 in SQL
+C29,core,more/mend,did you mean,3,answer,is,derpish,3. *answer* is whether *spelling* is *glossary name*.,True,"@functools.cache
+def _answer():
+return (_spelling() == _glossary_name())","(""spelling"" = ""glossary name"")",1,1:1 in SQL
+C30,core,more/lantern,wrong number,1,tally,field,derpish,"1. *tally* is the ""tally"" of *line*.",42,"@functools.cache
+def _tally():
+return line['tally']","""tally""",1,1:1 in SQL
+C30,core,more/lantern,wrong number,2,recount,field,derpish,"2. *recount* is the ""recount"" of *line*.",42,"@functools.cache
+def _recount():
+return line['recount']","""recount""",1,1:1 in SQL
+C30,core,more/lantern,wrong number,3,answer,is,derpish,3. *answer* is whether *tally* is *recount*.,True,"@functools.cache
+def _answer():
+return (_tally() == _recount())","(""tally"" = ""recount"")",1,1:1 in SQL
+C31,bi,business/reporting,day of row,1,day text,field,derpish,1. *day text* is the *date field* [here: discharge_date] of *row*.,'2026-03-15',"@functools.cache
+def _day_text():
+return row[('discharge_date')]","""discharge_date""",1,1:1 in SQL
+C31,bi,business/reporting,day of row,2,answer,read date,derpish,2. *answer* is *day text* read as a day written *date form* [here: iso].,2026-03-15,"@functools.cache
+def _answer():
+return read_date(_day_text(), ('iso'))","DATE(""discharge_date"")",1,1:1 in SQL
+C32,bi,business/reporting,month of row,1,day,day of row,derpish,1. *day* is the day of *row*.,2026-03-15,"@functools.cache
+def _day():
+return day_of_row(row)","DATE(""discharge_date"")",1,1:1 in SQL
+C32,bi,business/reporting,month of row,2,answer,month of,derpish,2. *answer* is the month that *day* is in.,'2026-03',"@functools.cache
+def _answer():
+return month_of(_day())","SUBSTR(DATE(""discharge_date""), 1, 7)",1,1:1 in SQL
+C33,bi,business/reporting,in the range,1,day,day of row,derpish,1. *day* is the day of *row*.,2026-06-01,"@functools.cache
+def _day():
+return day_of_row(row)","DATE(""discharge_date"")",3,inlined 3x in SQL (diamond fan-out)
+C33,bi,business/reporting,in the range,2,too early,is before,derpish,2. *too early* is whether *day* is before *range start* [here: 2026-01-01].,False,"@functools.cache
+def _too_early():
+return (_day() < (dt.date(2026, 1, 1)))","(DATE(""discharge_date"") < '2026-01-01')",2,inlined 2x in SQL (diamond fan-out)
+C33,bi,business/reporting,in the range,3,too late,is before,derpish,3. *too late* is whether *range end* [here: 2026-11-30] is before *day*.,False,"@functools.cache
+def _too_late():
+return ((dt.date(2026, 11, 30)) < _day())","('2026-11-30' < DATE(""discharge_date""))",1,1:1 in SQL
+C33,bi,business/reporting,in the range,4,not too early,not,derpish,4. *not too early* is the opposite of *too early*.,True,"@functools.cache
+def _not_too_early():
+return (not _too_early())","(NOT (DATE(""discharge_date"") < '2026-01-01'))",2,inlined 2x in SQL (diamond fan-out)
+C33,bi,business/reporting,in the range,5,not too late,not,derpish,5. *not too late* is the opposite of *too late*.,True,"@functools.cache
+def _not_too_late():
+return (not _too_late())","(NOT ('2026-11-30' < DATE(""discharge_date"")))",1,1:1 in SQL
+C33,bi,business/reporting,in the range,6,answer,either,derpish,"6. *answer* is *not too late* when *not too early*, and if not, *not too early*.",True,"@functools.cache
+def _answer():
+return (_not_too_late() if _not_too_early() else _not_too_early())","(CASE WHEN (NOT (DATE(""discharge_date"") < '2026-01-01')) THEN (NOT ('2026-11-30' < DATE(""discharge_date""))) ELSE (NOT (DATE(""discharge_date"") < '2026-01-01')) END)",1,1:1 in SQL
+C34,bi,business/reporting,amount per row by month,1,amounts,amount by month,derpish,1. *amounts* is the amount of *rows* by month.,"{""2026-03"": 30000, ""2026-04"": 5000}","@functools.cache
+def _amounts():
+return amount_by_month(rows)",,0,program has no SQL yet
+C34,bi,business/reporting,amount per row by month,2,how many,count by month,derpish,2. *how many* is how many of *rows* are in each month.,"{""2026-03"": 2, ""2026-04"": 1}","@functools.cache
+def _how_many():
+return count_by_month(rows)",,0,program has no SQL yet
+C34,bi,business/reporting,amount per row by month,3,rate,divide each,high,3. *rate* is each group of *amounts* divided by the same group of *how many*.,"{""2026-03"": 15000.0, ""2026-04"": 5000.0}","@functools.cache
+def _rate():
+return {k: (divided_by(v, _how_many()[k]) if k in _how_many() else Held('no %s to divide by' % k)) for k, v in _amounts().items()}",,0,program has no SQL yet
+C35,food-safety,business/food pantry/food safety,cold enough,1,warmth,field,derpish,"1. *warmth* is the ""warmth"" of *box*.",4,"@functools.cache
+def _warmth():
+return box['warmth']","""warmth""",1,1:1 in SQL
+C35,food-safety,business/food pantry/food safety,cold enough,2,answer,at least,derpish,2. *answer* is whether *warmest allowed* [here: 5] is at least *warmth*.,True,"@functools.cache
+def _answer():
+return ((5) >= _warmth())","(5 >= ""warmth"")",1,1:1 in SQL
+C36,food-safety,business/food pantry/food safety,safe to give,1,cold,cold enough,derpish,1. *cold* is whether *box* is cold enough.,True,"@functools.cache
+def _cold():
+return cold_enough(box)","(5 >= ""warmth"")",2,inlined 2x in SQL (diamond fan-out)
+C36,food-safety,business/food pantry/food safety,safe to give,2,days left,field,derpish,"2. *days left* is the ""days left"" of *box*.",3,"@functools.cache
+def _days_left():
+return box['days left']","""days left""",1,1:1 in SQL
+C36,food-safety,business/food pantry/food safety,safe to give,3,fresh,at least,derpish,3. *fresh* is whether *days left* is at least *days needed* [here: 2].,True,"@functools.cache
+def _fresh():
+return (_days_left() >= (2))","(""days left"" >= 2)",1,1:1 in SQL
+C36,food-safety,business/food pantry/food safety,safe to give,4,answer,either,derpish,"4. *answer* is *fresh* when *cold*, and if not, *cold*.",True,"@functools.cache
+def _answer():
+return (_fresh() if _cold() else _cold())","(CASE WHEN (5 >= ""warmth"") THEN (""days left"" >= 2) ELSE (5 >= ""warmth"") END)",1,1:1 in SQL
+C37,healthcare,healthcare/gearwell/roster,last covered day,1,end text,field,derpish,1. *end text* is the *end field* [here: eligibility_end] of *it*.,'9999-12-31',"@functools.cache
+def _end_text():
+return it[('eligibility_end')]","""eligibility_end""",4,inlined 4x in SQL (diamond fan-out)
+C37,healthcare,healthcare/gearwell/roster,last covered day,2,open,is one of,derpish,2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].,True,"@functools.cache
+def _open():
+return (_end_text() in (['9999-12-31']))","(""eligibility_end"" IN ('9999-12-31'))",2,inlined 2x in SQL (diamond fan-out)
+C37,healthcare,healthcare/gearwell/roster,last covered day,3,end day,read date,derpish,3. *end day* is *end text* read as a day written *date form* [here: iso].,(lazy / not evaluated),"@functools.cache
+def _end_day():
+return read_date(_end_text(), ('iso'))","DATE(""eligibility_end"")",2,inlined 2x in SQL (diamond fan-out)
+C37,healthcare,healthcare/gearwell/roster,last covered day,4,cover end,either,derpish,"4. *cover end* is *window end* [here: 2026-11-30] when *open*, and if not, *end day*.",2026-11-30,"@functools.cache
+def _cover_end():
+return ((dt.date(2026, 11, 30)) if _open() else _end_day())","(CASE WHEN (""eligibility_end"" IN ('9999-12-31')) THEN '2026-11-30' ELSE DATE(""eligibility_end"") END)",2,inlined 2x in SQL (diamond fan-out)
+C37,healthcare,healthcare/gearwell/roster,last covered day,5,death text,field,derpish,5. *death text* is the *death field* [here: death_date] of *it*.,'',"@functools.cache
+def _death_text():
+return it[('death_date')]","""death_date""",2,inlined 2x in SQL (diamond fan-out)
+C37,healthcare,healthcare/gearwell/roster,last covered day,6,no death,is empty,derpish,6. *no death* is whether *death text* is empty.,True,"@functools.cache
+def _no_death():
+return (not (_death_text() or """").strip())","(TRIM(COALESCE(""death_date"", '')) = '')",1,1:1 in SQL
+C37,healthcare,healthcare/gearwell/roster,last covered day,7,death day,read date,derpish,7. *death day* is *death text* read as a day written *date form* [here: iso].,(lazy / not evaluated),"@functools.cache
+def _death_day():
+return read_date(_death_text(), ('iso'))","DATE(""death_date"")",1,1:1 in SQL
+C37,healthcare,healthcare/gearwell/roster,last covered day,8,end at death,earlier of,derpish,8. *end at death* is the earlier of *cover end* and *death day*.,(lazy / not evaluated),"@functools.cache
+def _end_at_death():
+return min(_cover_end(), _death_day())","MIN((CASE WHEN (""eligibility_end"" IN ('9999-12-31')) THEN '2026-11-30' ELSE DATE(""eligibility_end"") END), DATE(""death_date""))",1,1:1 in SQL
+C37,healthcare,healthcare/gearwell/roster,last covered day,9,answer,either,derpish,"9. *answer* is *cover end* when *no death*, and if not, *end at death*.",2026-11-30,"@functools.cache
+def _answer():
+return (_cover_end() if _no_death() else _end_at_death())","(CASE WHEN (TRIM(COALESCE(""death_date"", '')) = '') THEN (CASE WHEN (""eligibility_end"" IN ('9999-12-31')) THEN '2026-11-30' ELSE DATE(""eligibility_end"") END) ELSE MIN((CASE WHEN (""eligibility_end"" IN ('9999-12-31')) THEN '2026-11-30' ELSE DATE(""eligibility_end"") END), DATE(""death_date"")) END)",1,1:1 in SQL
+C38,healthcare,healthcare/gearwell/roster,is ended,1,status,field,derpish,1. *status* is the *status field* [here: maintenance_type] of *it*.,'024',"@functools.cache
+def _status():
+return it[('maintenance_type')]","""maintenance_type""",1,1:1 in SQL
+C38,healthcare,healthcare/gearwell/roster,is ended,2,answer,is,derpish,2. *answer* is whether *status* is *ended mark* [here: 024].,True,"@functools.cache
+def _answer():
+return (_status() == ('024'))","(""maintenance_type"" = '024')",1,1:1 in SQL
+C39,healthcare,healthcare/gearwell/stays,is a hospital stay,1,kind,field,derpish,1. *kind* is the *kind field* [here: clm_type_cd] of *stay*.,'60',"@functools.cache
+def _kind():
+return stay[('clm_type_cd')]","""clm_type_cd""",1,1:1 in SQL
+C39,healthcare,healthcare/gearwell/stays,is a hospital stay,2,answer,is,derpish,2. *answer* is whether *kind* is *hospital kind* [here: 60].,True,"@functools.cache
+def _answer():
+return (_kind() == ('60'))","(""clm_type_cd"" = '60')",1,1:1 in SQL
+C40,healthcare,healthcare/gearwell/stays,went on to a nursing home,1,going out,field,derpish,1. *going out* is the *going out field* [here: bene_ptnt_stus_cd] of *stay*.,'61',"@functools.cache
+def _going_out():
+return stay[('bene_ptnt_stus_cd')]","""bene_ptnt_stus_cd""",1,1:1 in SQL
+C40,healthcare,healthcare/gearwell/stays,went on to a nursing home,2,answer,is one of,derpish,"2. *answer* is whether *going out* is one of *nursing home marks* [here: 03, 61, 64].",True,"@functools.cache
+def _answer():
+return (_going_out() in (['03', '61', '64']))","(""bene_ptnt_stus_cd"" IN ('03', '61', '64'))",1,1:1 in SQL
+C41,population-health,healthcare/population health,came through the er,1,mark,field,derpish,1. *mark* is the *came through field* [here: via_ed] of *stay*.,'1',"@functools.cache
+def _mark():
+return stay[('via_ed')]","""via_ed""",1,1:1 in SQL
+C41,population-health,healthcare/population health,came through the er,2,answer,is,derpish,2. *answer* is whether *mark* is *yes mark* [here: 1].,True,"@functools.cache
+def _answer():
+return (_mark() == ('1'))","(""via_ed"" = '1')",1,1:1 in SQL
+C42,population-health,healthcare/population health,could have been prevented,1,number,field,derpish,1. *number* is the *prevention field* [here: pqi] of *stay*.,'PQI08',"@functools.cache
+def _number():
+return stay[('pqi')]","""pqi""",1,1:1 in SQL
+C42,population-health,healthcare/population health,could have been prevented,2,none,is empty,derpish,2. *none* is whether *number* is empty.,False,"@functools.cache
+def _none():
+return (not (_number() or """").strip())","(TRIM(COALESCE(""pqi"", '')) = '')",1,1:1 in SQL
+C42,population-health,healthcare/population health,could have been prevented,3,answer,not,derpish,3. *answer* is the opposite of *none*.,True,"@functools.cache
+def _answer():
+return (not _none())","(NOT (TRIM(COALESCE(""pqi"", '')) = ''))",1,1:1 in SQL
+C43,population-health,healthcare/population health,is high risk,1,tier,field,derpish,1. *tier* is the *tier field* [here: risk_tier] of *year*.,'4 top 5%',"@functools.cache
+def _tier():
+return year[('risk_tier')]","""risk_tier""",1,1:1 in SQL
+C43,population-health,healthcare/population health,is high risk,2,answer,is one of,derpish,"2. *answer* is whether *tier* is one of *high tiers* [here: 3 next 15%, 4 top 5%].",True,"@functools.cache
+def _answer():
+return (_tier() in (['3 next 15%', '4 top 5%']))","(""risk_tier"" IN ('3 next 15%', '4 top 5%'))",1,1:1 in SQL
+C44,population-health,healthcare/population health,came back within 30 days,1,answer,within days,derpish,1. *answer* is whether the second day of *pair* comes within the days allowed.,True,"@functools.cache
+def _answer():
+return within_days(pair)",,0,program has no SQL yet
+C45,electronic-music,music/electronic,on the beat,1,answer,is one of,derpish,"1. *answer* is whether *step* is one of *beat steps* [here: 0, 4, 8, 12].",True,"@functools.cache
+def _answer():
+return (step in ([0, 4, 8, 12]))","(""step"" IN (0, 4, 8, 12))",1,1:1 in SQL
+C46,electronic-music,music/electronic,four on the floor,1,on beats,keep,derpish,1. *on beats* is those of *hits* for which *on the beat*.,"[0, 4, 8, 12]","@functools.cache
+def _on_beats():
+return [x for x in hits if on_the_beat(x)]",,0,program has no SQL yet
+C46,electronic-music,music/electronic,four on the floor,2,beat count,count,derpish,2. *beat count* is how many there are in *on beats*.,4,"@functools.cache
+def _beat_count():
+return len(_on_beats())",,0,program has no SQL yet
+C46,electronic-music,music/electronic,four on the floor,3,answer,at least,derpish,3. *answer* is whether *beat count* is at least *beats in a bar* [here: 4].,True,"@functools.cache
+def _answer():
+return (_beat_count() >= (4))",,0,program has no SQL yet
+C47,tabletop,games/tabletop/rules,is a six,1,answer,is,derpish,1. *answer* is whether *die* is *best face* [here: 6].,True,"@functools.cache
+def _answer():
+return (die == (6))","(""die"" = 6)",1,1:1 in SQL
+C48,tabletop,games/tabletop/in character,is scored,1,kind,field,derpish,"1. *kind* is the ""kind"" of *plan*.",'plan',"@functools.cache
+def _kind():
+return plan['kind']","""kind""",1,1:1 in SQL
+C48,tabletop,games/tabletop/in character,is scored,2,answer,is one of,derpish,2. *answer* is whether *kind* is one of *scored kinds* [here: plan].,True,"@functools.cache
+def _answer():
+return (_kind() in (['plan']))","(""kind"" IN ('plan'))",1,1:1 in SQL
+C49,tabletop,games/tabletop/rules,action roll,1,sixes,keep,derpish,1. *sixes* is those of *dice* for which *is a six*.,"[6, 6]","@functools.cache
+def _sixes():
+return [x for x in dice if is_a_six(x)]",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,2,six count,count,derpish,2. *six count* is how many there are in *sixes*.,2,"@functools.cache
+def _six_count():
+return len(_sixes())",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,3,critical,at least,derpish,3. *critical* is whether *six count* is at least *sixes for critical* [here: 2].,True,"@functools.cache
+def _critical():
+return (_six_count() >= (2))",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,4,full,at least,derpish,4. *full* is whether *six count* is at least 1.,(lazy / not evaluated),"@functools.cache
+def _full():
+return (_six_count() >= 1)",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,5,middles,keep,derpish,5. *middles* is those of *dice* for which *is middling*.,(lazy / not evaluated),"@functools.cache
+def _middles():
+return [x for x in dice if is_middling(x)]",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,6,middle count,count,derpish,6. *middle count* is how many there are in *middles*.,(lazy / not evaluated),"@functools.cache
+def _middle_count():
+return len(_middles())",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,7,partial,at least,derpish,7. *partial* is whether *middle count* is at least 1.,(lazy / not evaluated),"@functools.cache
+def _partial():
+return (_middle_count() >= 1)",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,8,not full,either,derpish,"8. *not full* is ""partial success"" when *partial*, and if not, ""bad outcome"".",(lazy / not evaluated),"@functools.cache
+def _not_full():
+return ('partial success' if _partial() else 'bad outcome')",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,9,not critical,either,derpish,"9. *not critical* is ""full success"" when *full*, and if not, *not full*.",(lazy / not evaluated),"@functools.cache
+def _not_critical():
+return ('full success' if _full() else _not_full())",,0,program has no SQL yet
+C49,tabletop,games/tabletop/rules,action roll,10,answer,either,derpish,"10. *answer* is ""critical"" when *critical*, and if not, *not critical*.",'critical',"@functools.cache
+def _answer():
+return ('critical' if _critical() else _not_critical())",,0,program has no SQL yet
+C50,studio-suite,studio/suite,is the picked one,1,its value,field,derpish,1. *its value* is the *picked field* [here: {f}] of *row*.,'{v}',"@functools.cache
+def _its_value():
+return row[('{f}')]","""{f}""",1,1:1 in SQL
+C50,studio-suite,studio/suite,is the picked one,2,answer,is,derpish,2. *answer* is whether *its value* is *picked value* [here: {v}].,True,"@functools.cache
+def _answer():
+return (_its_value() == ('{v}'))","(""{f}"" = '{v}')",1,1:1 in SQL
+C51,studio-suite,studio/suite/answers,how many are like it,1,picked rows,keep,derpish,1. *picked rows* is those of *rows* for which *is the picked one*.,"[{""{f}"": ""{v}""}]","@functools.cache
+def _picked_rows():
+return [x for x in rows if is_the_picked_one(x)]",,0,program has no SQL yet
+C51,studio-suite,studio/suite/answers,how many are like it,2,picked,count,derpish,2. *picked* is how many there are in *picked rows*.,1,"@functools.cache
+def _picked():
+return len(_picked_rows())",,0,program has no SQL yet
+C51,studio-suite,studio/suite/answers,how many are like it,3,all,count,derpish,3. *all* is how many there are in *rows*.,2,"@functools.cache
+def _all():
+return len(rows)",,0,program has no SQL yet
+C51,studio-suite,studio/suite/answers,how many are like it,4,part,new row,derpish,"4. *part* is a row with only its ""picked"" set to *picked*.","{""picked"": 1}","@functools.cache
+def _part():
+return {'picked': _picked()}",,0,program has no SQL yet
+C51,studio-suite,studio/suite/answers,how many are like it,5,how many,with,derpish,"5. *how many* is *part* with its ""all"" set to *all*.","{""all"": 2, ""picked"": 1}","@functools.cache
+def _how_many():
+return dict(_part(), **{'all': _all()})",,0,program has no SQL yet
+P01,core-probe,calendar,probe rate,1,num,field,derpish,"1. *num* is the ""num"" of *row*.",10,"@functools.cache
+def _num():
+return row['num']","""num""",1,1:1 in SQL
+P01,core-probe,calendar,probe rate,2,den,field,derpish,"2. *den* is the ""den"" of *row*.",4,"@functools.cache
+def _den():
+return row['den']","""den""",2,inlined 2x in SQL (diamond fan-out)
+P01,core-probe,calendar,probe rate,3,answer,divided by,derpish,3. *answer* is *num* divided by *den*.,2.5,"@functools.cache
+def _answer():
+return divided_by(_num(), _den())","(CASE WHEN ""den"" = 0 THEN NULL ELSE CAST(""num"" AS REAL) / ""den"" END)",1,1:1 in SQL
+P02,core-probe,calendar,probe try each,1,answer,try each,derpish,"1. *answer* is each way in *opts* tried on *x*, judged by *probe judge*.","{""probe opt a"": {""how it went"": false, ""result"": 4}, ""probe opt b"": {""how it went"": true, ""result"": 6}}","@functools.cache
+def _answer():
+return {o: {'result': x, 'how it went': None} for o in opts}",,0,program has no SQL yet
+P03,core-probe,calendar,probe unsure,1,answer,unsure as,derpish,"1. *answer* is unsure, the *kind* kind: ""no end day"".",held (missing): no end day,"@functools.cache
+def _answer():
+return Held('no end day', kind)",,0,program has no SQL yet
+P04,core-probe,calendar,probe your way,1,answer,your way,derpish,"1. *answer* is *item* done your way, to ""make it clear"".",held (cannot judge): your way: make it clear,"@functools.cache
+def _answer():
+return Held('your way: %s' % 'make it clear', 'cannot judge')",,0,program has no SQL yet
+P05,core-probe,calendar,probe group total,1,counts,each pile,derpish,1. *counts* is *count* for each pile of *groups*.,"{""a"": 2, ""b"": 3}","@functools.cache
+def _counts():
+return {k: (lambda x: len(x))(v) for k, v in groups.items()}",,0,program has no SQL yet
+P05,core-probe,calendar,probe group total,2,vals,values of,derpish,"2. *vals* is the piles of *counts*, in order.","[2, 3]","@functools.cache
+def _vals():
+return [_counts()[k] for k in sorted(_counts())]",,0,program has no SQL yet
+P05,core-probe,calendar,probe group total,3,answer,add up,derpish,3. *answer* is *vals* all added up.,5,"@functools.cache
+def _answer():
+return sum(_vals())",,0,program has no SQL yet

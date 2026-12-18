@@ -1,0 +1,14 @@
+dataset,program,scope,rows_tested,py_strict_match,py_held_class_mismatch,sql_supported,sql_match,sql_mismatch,sample_finding
+ec_eligibility.csv,first covered day,healthcare/east calder/eligibility,49,49,0,yes,0,49,row 1: interp=2024-01-01 vs sql=None
+ec_eligibility.csv,last covered day,healthcare/east calder/eligibility,49,49,0,yes,33,16,row 4: interp=2024-05-31 vs sql=None
+ec_eligibility.csv,counts as cover,healthcare/east calder/eligibility,49,49,0,yes,49,0,100% agreement
+bb_eligibility.csv,first covered day,healthcare/bluebonnet/eligibility,73,73,0,yes,70,3,row 25: interp=2024-01-01 vs sql=None
+bb_eligibility.csv,last covered day,healthcare/bluebonnet/eligibility,73,73,0,yes,73,0,100% agreement
+hw_eligibility.csv,first covered day,healthcare/heronwood/eligibility,51,51,0,yes,51,0,100% agreement
+hw_eligibility.csv,last covered day,healthcare/heronwood/eligibility,51,51,0,yes,51,0,100% agreement
+returns.csv,came back,healthcare/returns,40,40,0,yes,40,0,100% agreement
+returns.csv,came by ambulance,healthcare/returns/intake,40,40,0,yes,40,0,100% agreement
+returns.csv,came by ambulance,healthcare/returns/any leg,40,40,0,yes,40,0,100% agreement
+bb_claims_lines_2024*.csv,stay money by month,healthcare/bluebonnet/claim lines,235,234,1,not_yet,,,row 38: Python Held class != derpish.Held (held: last day before first day)
+bb_claims_lines_2025*.csv,stay money by month,healthcare/bluebonnet/claim lines/from 2025,143,143,0,not_yet,,,100% agreement
+ec_claims_lines_*.csv,stay money by month,healthcare/east calder/claim lines,220,220,0,not_yet,,,100% agreement

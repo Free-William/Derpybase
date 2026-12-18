@@ -40,6 +40,9 @@ kernel.to.interchange,text,string
 interchange.to.csvw,int64,integer
 interchange.to.csvw,decimal,decimal
 interchange.to.csvw,date,date
+interchange.to.csvw,double,double
+interchange.to.csvw,datetime,dateTime
+interchange.to.csvw,boolean,boolean
 interchange.to.csvw,string,string
 interchange.to.sql,int64,bigint
 interchange.to.sql,decimal,numeric

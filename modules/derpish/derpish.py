@@ -53,7 +53,7 @@ PACKS = os.path.join(HERE, "packs")
 
 
 def pack_info(name):
-    """A Derpish Context Download: packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
+    """A Dialect pack (Will, 2026-12-18; was "Context Download"): packs/<name>/pack.csv (name, version, scope, needs, says) plus any of the usual
     row files. It carries a field's words (terms, with the senses they have there), its processes and verbs
     (programs, which other steps use by name), and its settings, all at its own scope and all said in Derpish.
     It never adds a core word: a new core word would need code, and the core stays small (Will, 2026-12-16)."""
@@ -469,7 +469,7 @@ def fill(says, parts):
 
 
 # Two tiers (Will, 2026-12-16): Derpish for every agent, High Derpish for the words that make things act on each
-# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a context pack.
+# other (lists, groups, sharing, holding). Field vocabulary is never a tier: it comes in a Dialect pack.
 TIER_ASKS = {"derpish": {"high"}}   # an agent that speaks only Derpish asks a bigger one about High Derpish words
 
 
@@ -523,6 +523,31 @@ def reach(T, name):
     k = knows_of(T, name)
     return ({n for (n, s) in T.programs if s in k}, {t for (s, t) in T.terms if s in k},
             {"%s at %s" % (key, s) for (s, key) in T.context if s in k})
+
+
+def dialect_packs():
+    """{name: scope} for every Dialect pack on the shelf: a field's, context's or person's words (Will, 2026-12-18)."""
+    return {n: pack_info(n)["scope"] for n in sorted(os.listdir(PACKS))
+            if os.path.isdir(os.path.join(PACKS, n)) and not n.startswith("_")}
+
+
+def high_shelf(T):
+    """High Derpish (Will, 2026-12-18): Derpish, plus the shortcut procedures (tiers.csv), plus every community's own
+    words (expansions.csv). A Dialect pack joins only once a home adopts it, that is, a home names a scope inside it."""
+    homes = expansions(T)
+    named = {sc for h in homes.values() for sc in h["scopes"].split("|") if sc}
+    adopted = sorted(n for n, sc in dialect_packs().items() if any(x == sc or x.startswith(sc + "/") for x in named))
+    return {"shortcuts": sorted(w for w, t in tiers(T).items() if t == "high"), "homes": sorted(homes),
+            "scopes": set().union(*(knows_of(T, h) for h in homes)), "dialects adopted": adopted}
+
+
+def speaks(T, home=None):
+    """The scopes an agent speaks. With a home, a tiny agent: Derpish plus its own home's words, leaving out the other
+    homes' own (more/<home>). With no home, all of High Derpish."""
+    own = {h: {x for x in T.scopes if x == "more/" + h or x.startswith("more/%s/" % h)} for h in expansions(T)}
+    if home is None:
+        return set(T.scopes)
+    return {x for x in T.scopes if not any(x in v for h, v in own.items() if h != home)}
 
 
 def ladder(T):
@@ -582,7 +607,7 @@ def knows_word(T, word):
 
 def find_packs(T, words, senses=False):
     """{word: [pack, ...]} for each word (or area) this Language doesn't know but some pack on the shelf does (Will,
-    2026-12-16: models look for context packs on their own when they meet an unfamiliar word or a confusing
+    2026-12-16: models look for Dialect packs on their own when they meet an unfamiliar word or a confusing
     scenario). With `senses`, also a word it does know that a pack gives its own meaning, as a field does."""
     idx = pack_index()
     out = {}

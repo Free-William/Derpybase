@@ -234,3 +234,5 @@ tongue-rpg-setting,ironsworn-willows,"Ironsworn SRD rules (Shawn Tomkin, CC BY 4
 tongue-rpg-setting,mausritter,"Mausritter (Isaac Williams, CC BY); the SRD has little lore",named,,,,branch:claude/derpish-rpg,,2026-12-18T03:55:51Z,claude/derpish-rpg
 tongue-rpg-setting,pepper-carrot,Pepper&Carrot world; out: its author prohibits AI derivation,named,,,,branch:claude/derpish-rpg,,2026-12-18T03:55:51Z,claude/derpish-rpg
 tongue-rpg-setting,oz,"Oz (Baum, public domain); out: Baum's 1890s editorials fail the Mister Rogers test",named,,,,branch:claude/derpish-rpg,,2026-12-18T03:55:52Z,claude/derpish-rpg
+tongue-high-shelf,full-shelf,High = Derpish + shortcut procedures + every home's own words; tiny agent = Derpish + its home; field/context/personal packs are Dialect packs outside High until a home adopts one (Will's pick),tried,chosen,,,branch:claude/high-derpish-shelf,,2026-12-18T04:20:06Z,claude/high-derpish-shelf
+tongue-high-shelf,shortcuts-only,High = shortcut words spelled in core only (the 2026-12-17 layering),shipped,,,,pr:407,,2026-12-18T04:20:06Z,claude/high-derpish-shelf

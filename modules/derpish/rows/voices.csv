@@ -46,7 +46,7 @@ little,ending of,the end bit of {1} after the last dot,
 little,@ask,"I don't get *{w}* yet. Big one, what is *{w}*?","A tiny agent that meets a word outside what it knows says so in its own voice and asks a bigger one, never guesses."
 little,total of,all of {1} added up,
 little,rows of file,"the rows in {1}, in file {2}",
-little,@pack,"I don't get *{w}* yet. The {p} pack has it. Big one, can I have it?","A tiny agent that meets a word a context pack has says which pack, and asks for it, never guesses."
+little,@pack,"I don't get *{w}* yet. The {p} pack has it. Big one, can I have it?","A tiny agent that meets a word a Dialect pack has says which pack, and asks for it, never guesses."
 little,@go load,"Little one, go get the {p} pack, number {v}. Then try *{task}* again.","A big agent that sees a small one lacks a pack for the task tells it which pack to go and get."
 little,@go update,"Little one, your {p} pack is old. Go get number {v}, then try *{task}* again.","An old pack is a worse fit: the big one says which number to get."
 little,@go learn,"Little one, learn *{w}* from me first. Then try *{task}* again.","A High Derpish word the task needs: the big one teaches it before the small one starts."

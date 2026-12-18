@@ -3,3 +3,6 @@ Q1,Has heart failure,has(CHF),"One flag, shown as yes / no / held / not recorded
 Q2,Heart failure and diabetes,"both(has(CHF), has(DM))","A care-management cohort; a known no on either side decides it."
 Q3,Kidney disease or dialysis,"any of(has(CKD), has(ESRD))","The sim drops CKD when ESRD is present, so only the pair is meaningful."
 Q4,MS without depression,"both(has(MS), not(has(MDD)))","Touches the B18 code split: MS answers held under mapping version 1 travel through."
+Q5,Disabled under 65 in the community,"is(SEG, DIS_COMM)","One coded field, shown as yes / no / held / not recorded."
+Q6,Cuyahoga robots with heart failure,"both(is(COUNTY, 39035), has(CHF))","Crosses two sets (profile and chronic) in one field; a held county travels."
+Q7,Disability entitlement outside the disabled segment,"both(is(OREC, 1), not(is(SEG, DIS_COMM)))","A data-quality question: which robots' codes disagree."

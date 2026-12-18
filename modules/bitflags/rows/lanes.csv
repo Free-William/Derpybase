@@ -1,0 +1,9 @@
+layout,type,parts,bits_per_part,idea,why
+bigint,BIGINT,1,64,"One 64-bit integer per plane (what bench.py uses).","The simple default; room for 62 flags in SQL, 30 in Tableau."
+integer,INTEGER,1,32,"One 32-bit integer per plane; the chronic set uses 30 bits.","Smallest single type that holds the set; DuckDB stores it fixed-width."
+smallint_x2,SMALLINT,2,15,"Two 16-bit integers per plane, 15 bits each (sign bit unused).","Splits a lane so each piece is small; more columns, each cheap."
+tinyint_x4,SMALLINT,4,8,"Four 8-bit pieces per plane. Stored as SMALLINT because TINYINT is signed (-128 to 127) in DuckDB and Postgres has none; UTINYINT is a DuckDB-only next fork.","The 'couple of tinyints' option (Will, 2026-12-18)."
+sign_bit,BIGINT,1,64,"Flag 0 moved into the sign bit, so the yes plane goes negative whenever that flag is set.","Uses all 64 bits; tests the cost of negative numbers (SQLite stores any negative integer in 8 bytes)."
+offset_signed,INTEGER,1,32,"Every plane stored minus 2^31, so 32 unsigned bits fit a signed INTEGER.","The usual trick for full-width unsigned lanes in signed-only engines; most values turn negative."
+yes_known_one_lane,BIGINT,1,64,"yes and known share one BIGINT (bits 0-29 and 30-59), held and approved share another.","Halves the columns; a one-flag test still needs one shift and one AND per plane."
+prevalence_order,BIGINT,1,64,"Bits renumbered so the flags most often known or set sit lowest (by known count; HTN and LIPID move from bits 25-26 to the bottom).","SQLite stores integers as varints by size, so low numbers are cheaper; a new set can pick its bit order this way before it is sealed."

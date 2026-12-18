@@ -167,6 +167,8 @@ def run_engine(engine, R, n, data, trees, out, sizes, python=True):
                           ms_to_build="%.1f" % ((time.perf_counter() - t) * 1000)))
     for qrow in R.questions:
         tree = B.parse(qrow["expr"])
+        if B.sets_in(R, tree) != {S}:
+            continue  # the bench stages one set; cross-set questions are checked in test_bitflags.py
         ref = reference_answers(R, tree, members, tall, holds)
         if python:
             t = time.perf_counter()

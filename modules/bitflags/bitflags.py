@@ -43,12 +43,32 @@ class Rows:
         self.ops = {r["op"]: r for r in read("ops.csv", rows)}
         self.bi = {r["target"]: r for r in read("bi.csv", rows)}
         self.questions = read("questions.csv", rows)
+        self.values = read("values.csv", rows)
         self.checks = read("checks.csv", rows)
         seal = os.path.join(rows, "seal.csv")
         self.seal = read("seal.csv", rows) if os.path.exists(seal) else []
 
     def flags_of(self, s, live_only=False):
         return [f for f in self.flags if f["set"] == s and not (live_only and f["retired"])]
+
+    def find(self, flag):
+        """(set, flags.csv row) for a flag name; names are unique across sets (G2)."""
+        for f in self.flags:
+            if f["flag"] == flag:
+                return f["set"], f
+        raise KeyError("no flags.csv row for %s" % flag)
+
+    def code(self, s, flag, value):
+        for v in self.values:
+            if v["set"] == s and v["flag"] == flag and v["value"] == value:
+                return int(v["code"])
+        raise KeyError("no values.csv row for %s/%s = %s" % (s, flag, value))
+
+    def value_of(self, s, flag, code):
+        for v in self.values:
+            if v["set"] == s and v["flag"] == flag and int(v["code"]) == code:
+                return v["value"]
+        return None
 
     def bit(self, s, flag):
         for f in self.flags_of(s):
@@ -145,9 +165,17 @@ def pack(R, s, tall, holds):
     def slot(e):
         return out.setdefault(e, dict({p["plane"]: 0 for p in R.planes}, v=st["version"]))
 
+    kinds = {f["flag"]: f["kind"] for f in R.flags_of(s)}
     for t in tall:
-        b, bits = R.bit(s, t["attr"][len(pre):]), sb[(t["value"], t["approval"])]
-        row = slot(t["entity"])
+        flag = t["attr"][len(pre):]
+        b, row = R.bit(s, flag), slot(t["entity"])
+        if kinds[flag] == "code":  # a coded field: index from values.csv in the yes plane, one known/approved bit
+            row["yes"] |= R.code(s, flag, t["value"]) << b
+            row["known"] |= 1 << b
+            if t["approval"] == "approved":
+                row["approved"] |= 1 << b
+            continue
+        bits = sb[(t["value"], t["approval"])]
         for p in R.planes:
             if bits[p["plane"]] == "1":
                 row[p["plane"]] |= 1 << b
@@ -173,6 +201,16 @@ def unpack(R, s, packed, version=None):
             raise ValueError("G8: %s packed with %s version %s, reader has %s" % (e, s, row["v"], want))
         for f in R.flags_of(s):
             b = int(f["bit"])
+            if f["kind"] == "code":
+                k, h, a = (row["known"] >> b) & 1, (row["held"] >> b) & 1, (row["approved"] >> b) & 1
+                if k:
+                    v = R.value_of(s, f["flag"], (row["yes"] >> b) & ((1 << int(f["width"])) - 1))
+                    if v is None:
+                        raise ValueError("no values.csv row for %s at %s" % (f["flag"], e))
+                    out[(e, st["attr_prefix"] + f["flag"])] = (v, "approved" if a else "proposed")
+                elif h:
+                    out[(e, st["attr_prefix"] + f["flag"])] = ("held", "")
+                continue
             key = tuple((row[p] >> b) & 1 for p in ("yes", "known", "held", "approved"))
             val = back.get(key)
             if val is None:
@@ -196,18 +234,29 @@ def transpose(R, s, packed, plane):
     try:  # same answer, vectorised: one numpy pass per flag instead of a Python loop per entity
         import numpy as np
         lane = np.fromiter((packed[e][plane] for e in ents), dtype=np.uint64, count=len(ents))
-        for f in R.flags_of(s):
-            col = ((lane >> np.uint64(int(f["bit"]))) & np.uint64(1)).astype(np.uint8)
-            out[f["flag"]] = int.from_bytes(np.packbits(col, bitorder="little").tobytes(), "little")
+        for name, b in lanes_of(R, s, plane):
+            col = ((lane >> np.uint64(b)) & np.uint64(1)).astype(np.uint8)
+            out[name] = int.from_bytes(np.packbits(col, bitorder="little").tobytes(), "little")
         return out, ents
     except ImportError:
         pass
-    for f in R.flags_of(s):
-        b, v = int(f["bit"]), 0
+    for name, b in lanes_of(R, s, plane):
+        v = 0
         for i, e in enumerate(ents):
             v |= ((packed[e][plane] >> b) & 1) << i
-        out[f["flag"]] = v
+        out[name] = v
     return out, ents
+
+
+def lanes_of(R, s, plane):
+    """(name, bit) per one-bit lane: a flag is FLAG; a coded field's yes bits are FLAG#0..FLAG#w-1."""
+    for f in R.flags_of(s):
+        b = int(f["bit"])
+        if f["kind"] == "code" and plane == "yes":
+            for i in range(int(f["width"])):
+                yield "%s#%d" % (f["flag"], i), b + i
+        else:
+            yield f["flag"], b
 
 
 # ------------------------------------------------------------------ ops: Kleene logic over planes, from rows
@@ -278,6 +327,14 @@ def evaluate(R, s, tree, planes, width):
     if op == "has":
         f = args[0]
         return planes["yes"][f], planes["known"][f], planes["held"][f]
+    if op == "is":
+        f, value = args
+        fs, row = R.find(f)
+        code, eq = R.code(fs, f, value), planes["known"][f]
+        for i in range(int(row["width"])):
+            lane = planes["yes"]["%s#%d" % (f, i)]
+            eq &= lane if (code >> i) & 1 else ~lane & allm
+        return eq, planes["known"][f], planes["held"][f]
     env = {"all": allm}
     for i, a in enumerate(args, 1):
         env["y%d" % i], env["k%d" % i], env["h%d" % i] = evaluate(R, s, a, planes, width)
@@ -291,6 +348,9 @@ def reference(tree, ans):
     op, args = tree
     if op == "has":
         return ans.get(args[0])
+    if op == "is":
+        got = ans.get(args[0])
+        return got if got in ("held", None) else ("yes" if got == args[1] else "no")
     v = [reference(a, ans) for a in args]
     unk = lambda x: x in ("held", None)
     held_any = any(x == "held" for x in v)
@@ -314,8 +374,8 @@ def compile_bi(R, s, tree, target, col=None, table="members"):
     """(yes, known, held) expressions in the target's language, from bi.csv templates and ops.csv formulas."""
     t, col = R.bi[target], col or s
 
-    def bit(plane, b):
-        return t["bit"].format(col=col, plane=plane, bit=b, mask=1 << b, table=table)
+    def bit(plane, b, c=None):
+        return t["bit"].format(col=c or col, plane=plane, bit=b, mask=1 << b, table=table)
 
     def fx(text, env):
         toks, pos = TOK.findall(text), [0]
@@ -356,8 +416,15 @@ def compile_bi(R, s, tree, target, col=None, table="members"):
     def go(node):
         op, args = node
         if op == "has":
-            b = R.bit(s, args[0])
-            return bit("yes", b), bit("known", b), bit("held", b)
+            fs, row = R.find(args[0])
+            b, c = int(row["bit"]), fs if col == s else col
+            return bit("yes", b, c), bit("known", b, c), bit("held", b, c)
+        if op == "is":
+            fs, row = R.find(args[0])
+            b, w, c = int(row["bit"]), int(row["width"]), fs if col == s else col
+            eq = t["is_code"].format(col=c, bit=b, wmask=(1 << w) - 1, code=R.code(fs, args[0], args[1]),
+                                     unit=1 << b, span=1 << w, table=table)
+            return t["and_op"].format(a=eq, b=bit("known", b, c)), bit("known", b, c), bit("held", b, c)
         env = {}
         for i, a in enumerate(args, 1):
             env["y%d" % i], env["k%d" % i], env["h%d" % i] = go(a)
@@ -372,6 +439,19 @@ def show(R, target, y, k, h):
     return R.bi[target]["show"].format(y=y, k=k, h=h)
 
 
+def show_code(R, s, flag, target, table="members"):
+    """A coded field decoded to its value labels (values.csv), or held / not recorded."""
+    t, f = R.bi[target], R.find(flag)[1]
+    b, w = int(f["bit"]), int(f["width"])
+    x = t["code"].format(col=s, bit=b, wmask=(1 << w) - 1, unit=1 << b, span=1 << w, table=table)
+    whens = (", " if target == "powerbi" else " ").join(
+        t["when"].format(code=v["code"], label=v["label"].replace("'", "''") if target != "powerbi" else v["label"])
+        for v in R.values if v["set"] == s and v["flag"] == flag)
+    k = t["bit"].format(col=s, plane="known", bit=b, mask=1 << b, table=table)
+    h = t["bit"].format(col=s, plane="held", bit=b, mask=1 << b, table=table)
+    return t["show_code"].format(k=k, h=h, decoded=t["case"].format(x=x, whens=whens))
+
+
 # ------------------------------------------------------------------ explain
 def explain(R, s, entity, flag, packed, tall, holds):
     """Plain sentences for one bit of one entity: decoding row, planes, the tall answer and its evidence or hold."""
@@ -379,12 +459,20 @@ def explain(R, s, entity, flag, packed, tall, holds):
     for x in R.flags_of(s):
         if x["flag"] == flag:
             f = x
-    b = int(f["bit"])
+    b, w = int(f["bit"]), int(f["width"])
     row = packed.get(entity, {p["plane"]: 0 for p in R.planes})
     bits = {p["plane"]: (row[p["plane"]] >> b) & 1 for p in R.planes}
-    state = [r for r in R.states if all(int(r[p]) == bits[p] for p in bits)][0]
     attr = st["attr_prefix"] + flag
-    lines = ["%s, %s bit %d = %s (%s)." % (entity, s, b, flag, f["label"]),
+    if f["kind"] == "code":
+        code = (row["yes"] >> b) & ((1 << w) - 1)
+        reads = ("code %d = %s" % (code, R.value_of(s, flag, code)) if bits["known"]
+                 else "held: see the hold's reason" if bits["held"] else "not recorded")
+        bits["yes"] = code
+        state = {"reads": reads}
+    else:
+        state = [r for r in R.states if all(int(r[p]) == bits[p] for p in bits)][0]
+    lines = ["%s, %s bits %d-%d = %s (%s)." % (entity, s, b, b + w - 1, flag, f["label"]) if w > 1 else
+             "%s, %s bit %d = %s (%s)." % (entity, s, b, flag, f["label"]),
              "Meaning: %s Source: %s." % (f["meaning"], f["source"]),
              "Planes: " + ", ".join("%s %d" % (p, v) for p, v in bits.items()) + " -> " + state["reads"] + "."]
     for t in tall:
@@ -393,9 +481,11 @@ def explain(R, s, entity, flag, packed, tall, holds):
     for h in holds:
         if h["entity"] == entity and h["attr"] == attr:
             lines.append("Hold %s: %s." % (h["code"], h["reason"]))
-    if state["reads"] == "not recorded":
+    if state["reads"] == "not recorded" and s == "chronic":
         lines.append("No tall row: no code for it, and fewer than %s enrolled months, so a no isn't known yet."
                      % R.derive["known_no_after_months"])
+    elif state["reads"] == "not recorded":
+        lines.append("No tall row for %s." % attr)
     return lines
 
 
@@ -404,32 +494,46 @@ def gate(R, s, packed, tall, holds):
     """Runs G1-G9 (rows/checks.csv). Returns [(id, ok, detail)]."""
     st, out = R.sets[s], []
     fl = R.flags_of(s)
-    defined = 0
-    for f in fl:
-        defined |= 1 << int(f["bit"])
     width = int(st["lane_bits"])
+    yes_def, meta_def, spans = 0, 0, []
+    for f in fl:
+        b, w = int(f["bit"]), int(f.get("width") or 1)
+        yes_def |= ((1 << w) - 1) << b
+        meta_def |= 1 << b
+        spans.append((b, w, f))
     for c in R.checks:
         cid, bad = c["id"], []
         if cid == "G1":
             bad = [f["flag"] for f in fl if not (f["label"] and f["meaning"] and f["source"])]
             for e, row in packed.items():
-                for p in R.planes:
-                    if row[p["plane"]] & ~defined:
-                        bad.append("%s %s has undefined bits" % (e, p["plane"]))
+                if row["yes"] & ~yes_def or any(row[p] & ~meta_def for p in ("known", "held", "approved")):
+                    bad.append("%s has undefined bits" % e)
+                for b, w, f in spans:
+                    if f["kind"] == "code" and (row["known"] >> b) & 1:
+                        if R.value_of(s, f["flag"], (row["yes"] >> b) & ((1 << w) - 1)) is None:
+                            bad.append("%s %s code has no values.csv row" % (e, f["flag"]))
         elif cid == "G2":
-            bits = [int(f["bit"]) for f in fl]
-            names = [f["flag"] for f in fl]
-            if len(set(bits)) != len(bits):
-                bad.append("bit used twice")
+            used = 0
+            for b, w, f in spans:
+                m = ((1 << w) - 1) << b
+                if used & m:
+                    bad.append("bits of %s overlap another flag" % f["flag"])
+                used |= m
+                if b + w > width:
+                    bad.append("%s ends past lane_bits %d" % (f["flag"], width))
+            names = [f["flag"] for f in R.flags]
             if len(set(names)) != len(names):
                 bad.append("flag named twice")
-            bad += ["bit %d past lane_bits %d" % (b, width) for b in bits if b >= width]
         elif cid == "G3":
-            now = {(f["set"], f["bit"], f["flag"]) for f in R.flags}
+            now = {(f["set"], f["bit"], f["width"], f["flag"]) for f in R.flags}
             bad = ["%s/%s/%s" % (r["set"], r["bit"], r["flag"]) for r in R.seal
-                   if r["set"] == s and (r["set"], r["bit"], r["flag"]) not in now]
+                   if r["set"] == s and (r["set"], r["bit"], r["width"], r["flag"]) not in now]
         elif cid == "G4":
-            bad = [e for e, r in packed.items() if r["yes"] & ~r["known"]]
+            for e, r in packed.items():
+                for b, w, f in spans:
+                    field = (r["yes"] >> b) & ((1 << w) - 1)
+                    if field and not (r["known"] >> b) & 1:
+                        bad.append("%s %s" % (e, f["flag"]))
         elif cid == "G5":
             bad = [e for e, r in packed.items() if r["approved"] & ~r["known"]]
         elif cid == "G6":
@@ -462,24 +566,44 @@ def write_seal(R, path=None):
     path = path or os.path.join(R.dir, "seal.csv")
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["set", "bit", "flag"])
+        w.writerow(["set", "bit", "width", "flag"])
         for r in R.flags:
-            w.writerow([r["set"], r["bit"], r["flag"]])
+            w.writerow([r["set"], r["bit"], r["width"], r["flag"]])
 
 
 # ------------------------------------------------------------------ views: the semantic layer's fields per target
 def fields(R, s):
     """One field per flag and per question: the label people see, and the bit test each tool runs."""
     out = []
-    items = [("has(%s)" % f["flag"], f["label"], "flag bit %s" % f["bit"]) for f in R.flags_of(s, live_only=True)]
-    items += [(q["expr"], q["label"], q["id"]) for q in R.questions]
-    for expr, label, ref in items:
-        tree = parse(expr)
-        row = dict(set=s, field=label, from_rows=ref, expr=expr)
-        for target in R.sets[s]["targets"].split("|"):
+    targets = R.sets[s]["targets"].split("|")
+    for f in R.flags_of(s, live_only=True):
+        row = dict(set=s, field=f["label"], from_rows="%s bit %s width %s" % (f["kind"], f["bit"], f["width"]),
+                   expr="has(%s)" % f["flag"] if f["kind"] == "flag" else "value of(%s)" % f["flag"])
+        for target in targets:
+            row[target] = (show(R, target, *compile_bi(R, s, parse(row["expr"]), target)) if f["kind"] == "flag"
+                           else show_code(R, s, f["flag"], target))
+        out.append(row)
+    for q in R.questions:  # a question lives with the set of its first leaf
+        tree = parse(q["expr"])
+        if first_set(R, tree) != s:
+            continue
+        row = dict(set=s, field=q["label"], from_rows=q["id"], expr=q["expr"])
+        for target in targets:
             row[target] = show(R, target, *compile_bi(R, s, tree, target))
         out.append(row)
     return out
+
+
+def sets_in(R, tree):
+    op, args = tree
+    if op in ("has", "is"):
+        return {R.find(args[0])[0]}
+    return set().union(*(sets_in(R, a) for a in args))
+
+
+def first_set(R, tree):
+    op, args = tree
+    return R.find(args[0])[0] if op in ("has", "is") else first_set(R, args[0])
 
 
 def build(R=None, views=None):

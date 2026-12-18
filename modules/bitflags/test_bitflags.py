@@ -10,7 +10,9 @@ import synth
 
 S = "chronic"
 R = B.Rows()
-MEMBERS, CLAIMS = synth.build(3000)
+ROBOTS = []
+MEMBERS, CLAIMS = synth.build(3000, robots=ROBOTS)
+PTALL, PHOLDS = synth.profile(ROBOTS)
 RESULTS = []
 
 
@@ -59,12 +61,43 @@ check("b4 explain: meaning + source + planes + hold reason / claim ids",
       any("Meaning:" in l and "Source:" in l for l in lines) and any(l.startswith("Hold U1") for l in lines)
       and any("from C" in l for l in ylines))
 
-# b5 questions: flag-major planes == row-by-row reference
+# the profile set: coded fields (segment, county, sex, entitlement, dual status) + one flag
+PPACKED = B.pack(R, "profile", PTALL, PHOLDS)
+for e in MEMBERS:
+    PPACKED.setdefault(e, dict({p["plane"]: 0 for p in R.planes}, v=R.sets["profile"]["version"]))
+check("b1p gate G1-G9 pass on the profile set", all_pass(B.gate(R, "profile", PPACKED, PTALL, PHOLDS)),
+      failed(B.gate(R, "profile", PPACKED, PTALL, PHOLDS)))
+cl = B.explain(R, "profile", PHOLDS[0]["entity"], "COUNTY", PPACKED, PTALL, PHOLDS)
+sl = B.explain(R, "profile", PTALL[0]["entity"], "SEG", PPACKED, PTALL, PHOLDS)
+check("b4p explain a coded field: bits, code, value, hold", any("bits 3-6" in l for l in cl)
+      and any(l.startswith("Hold Z1") for l in cl) and any("code" in l and "= " in l for l in sl))
+
+# answers across both sets, for the reference
+ANS = {}
+for tl, hl in ((TALL, HOLDS), (PTALL, PHOLDS)):
+    for (e, a), (v, _) in B.tall_answers(tl, hl).items():
+        ANS.setdefault(e, {})[a.split(":", 1)[1]] = v
+
+
+def ref_of(tree):
+    out = {"yes": 0, "no": 0, "held": 0, None: 0}
+    for e in MEMBERS:
+        out[B.reference(tree, ANS.get(e, {}))] += 1
+    return out
+
+
+# b5 questions (one set and across sets): flag-major planes == row-by-row reference
 import bench  # noqa: E402
+PLANES = {p: {} for p in ("yes", "known", "held")}
+for s_, pk in ((S, PACKED), ("profile", PPACKED)):
+    for p in PLANES:
+        PLANES[p].update(B.transpose(R, s_, pk, p)[0])
 for q in R.questions:
     tree = B.parse(q["expr"])
-    ref = bench.reference_answers(R, tree, MEMBERS, TALL, HOLDS)
-    check("b5 %s flag-major == reference" % q["id"], bench.flag_major(R, tree, PACKED) == ref)
+    y, k, h = B.evaluate(R, None, tree, PLANES, len(MEMBERS))
+    ny, nk, nh = bin(y).count("1"), bin(k).count("1"), bin(h).count("1")
+    got = {"yes": ny, "no": nk - ny, "held": nh, None: len(MEMBERS) - nk - nh}
+    check("b5 %s flag-major == reference" % q["id"], got == ref_of(tree), got)
 
 # b6 compiled SQL (bi.csv + ops.csv) on SQLite and DuckDB == reference
 _, _, p_rows, _, _ = bench.tables(R, MEMBERS, TALL, HOLDS, PACKED)
@@ -75,24 +108,46 @@ try:
 except ImportError:
     pass
 for name, con in engines:
-    con.execute(bench.ddl([])["packed"][0])
-    con.executemany("INSERT INTO packed VALUES (?,?,?,?,?,?)", p_rows)
+    tgt = {"sqlite": "sql"}.get(name, name)
+    con.execute("CREATE TABLE packed (entity VARCHAR, chronic_yes BIGINT, chronic_known BIGINT, chronic_held BIGINT, "
+                "chronic_approved BIGINT, profile_yes BIGINT, profile_known BIGINT, profile_held BIGINT, "
+                "profile_approved BIGINT)")
+    con.executemany("INSERT INTO packed VALUES (?,?,?,?,?,?,?,?,?)",
+                    [(e, PACKED[e]["yes"], PACKED[e]["known"], PACKED[e]["held"], PACKED[e]["approved"],
+                      PPACKED[e]["yes"], PPACKED[e]["known"], PPACKED[e]["held"], PPACKED[e]["approved"])
+                     for e in sorted(MEMBERS)])
     for q in R.questions:
         tree = B.parse(q["expr"])
-        y, k, h = B.compile_bi(R, S, tree, {"sqlite": "sql"}.get(name, name))
-        got = bench.norm(con.execute("SELECT %s, count(*) FROM packed GROUP BY 1" % B.show(R, {"sqlite": "sql"}.get(name, name), y, k, h)).fetchall())
-        check("b6 %s %s compiled == reference" % (name, q["id"]), got == bench.reference_answers(R, tree, MEMBERS, TALL, HOLDS))
+        y, k, h = B.compile_bi(R, B.first_set(R, tree), tree, tgt)
+        got = bench.norm(con.execute("SELECT %s, count(*) FROM packed GROUP BY 1" % B.show(R, tgt, y, k, h)).fetchall())
+        check("b6 %s %s compiled == reference" % (name, q["id"]), got == ref_of(tree), got)
+    # coded fields decode to their labels in SQL, and match the tall values
+    labels = {(v["flag"], v["value"]): v["label"] for v in R.values}
+    want = {}
+    for t in PTALL:
+        if t["attr"] == "profile:COUNTY":
+            want[labels[("COUNTY", t["value"])]] = want.get(labels[("COUNTY", t["value"])], 0) + 1
+    want["held"] = sum(1 for x in PHOLDS if x["attr"] == "profile:COUNTY")
+    want["not recorded"] = len(MEMBERS) - sum(want.values())
+    if not want["not recorded"]:
+        del want["not recorded"]
+    got = dict(con.execute("SELECT %s, count(*) FROM packed GROUP BY 1" % B.show_code(R, "profile", "COUNTY", tgt)).fetchall())
+    check("b6 %s County field decodes to labels == tall" % name, got == want)
 
 
 # b7 Power BI and Tableau text: same logic, checked by a tiny reader of just the functions the templates use
-def run_text(target, text, row):
+def run_text(target, text, rows):
     x = text
     if target == "powerbi":
-        x = re.sub(r"'members'\[chronic_(\w+)\]", lambda m: str(row[m.group(1)]), x)
-        x = x.replace("BITAND", "_and").replace("BITOR", "_or").replace("INT(", "_int(").replace("<>", "!=")
+        x = re.sub(r"'members'\[(chronic|profile)_(\w+)\]", lambda m: str(rows[m.group(1)][m.group(2)]), x)
+        x = (x.replace("BITAND", "_and").replace("BITOR", "_or").replace("BITRSHIFT", "_shr").replace("INT(", "_int(")
+             .replace("<>", "!=").replace("IF(", "_if(").replace(" = ", " == "))
     else:
-        x = re.sub(r"DIV\(\[chronic_(\w+)\], (\d+)\)", lambda m: "(%d // %s)" % (row[m.group(1)], m.group(2)), x)
-    env = {"__builtins__": {}, "_and": lambda a, b: a & b, "_or": lambda a, b: a | b, "_int": lambda v: int(v)}
+        x = re.sub(r"DIV\(\[(chronic|profile)_(\w+)\], (\d+)\)",
+                   lambda m: "(%d // %s)" % (rows[m.group(1)][m.group(2)], m.group(3)), x)
+        x = x.replace("IIF(", "_if(").replace(" = ", " == ")
+    env = {"__builtins__": {}, "_and": lambda a, b: a & b, "_or": lambda a, b: a | b, "_int": lambda v: int(v),
+           "_shr": lambda a, b: a >> b, "_if": lambda c, a, b: a if c else b}
     return eval(x, env)
 
 
@@ -100,12 +155,15 @@ for target in ("powerbi", "tableau"):
     bad = 0
     for q in R.questions:
         tree = B.parse(q["expr"])
-        y, k, h = B.compile_bi(R, S, tree, target)
+        y, k, h = B.compile_bi(R, B.first_set(R, tree), tree, target)
         for e in sorted(MEMBERS)[:400]:
-            row = PACKED[e]
-            planes = {p: {f["flag"]: (row[p] >> int(f["bit"])) & 1 for f in R.flags_of(S)} for p in ("yes", "known", "held")}
-            want = B.evaluate(R, S, tree, planes, 1)
-            if (run_text(target, y, row), run_text(target, k, row), run_text(target, h, row)) != want:
+            rows = {"chronic": PACKED[e], "profile": PPACKED[e]}
+            planes = {p: {} for p in ("yes", "known", "held")}
+            for s_ in rows:
+                for p in planes:
+                    planes[p].update({n: (rows[s_][p] >> b) & 1 for n, b in B.lanes_of(R, s_, p)})
+            want = B.evaluate(R, None, tree, planes, 1)
+            if (run_text(target, y, rows), run_text(target, k, rows), run_text(target, h, rows)) != want:
                 bad += 1
     check("b7 %s field text gives the same yes/known/held (400 robots x %d questions)" % (target, len(R.questions)), bad == 0, bad)
 
@@ -138,6 +196,22 @@ mutant("tall row lost", "G7", lambda r, t, h, p: t.pop(10))
 mutant("approval flipped", "G7", lambda r, t, h, p: t[10].update(approval="proposed" if t[10]["approval"] == "approved" else "approved"))
 mutant("packed with old version", "G8", lambda r, t, h, p: p[E].update(v="1"))
 mutant("lane wider than Tableau", "G9", lambda r, t, h, p: r.sets[S].update(lane_bits="40"))
+
+
+def pmutant(name, expect, fn):
+    rows = copy.deepcopy(R)
+    tall, holds, packed = copy.deepcopy(PTALL), copy.deepcopy(PHOLDS), copy.deepcopy(PPACKED)
+    fn(rows, tall, holds, packed)
+    res = B.gate(rows, "profile", packed, tall, holds)
+    check("m profile %s caught by %s" % (name, expect), expect in failed(res), failed(res))
+
+
+SEGBIT = 0
+pmutant("segment code with no values row", "G1", lambda r, t, h, p: p[E].update(yes=p[E]["yes"] | 7))
+pmutant("coded field without known", "G4", lambda r, t, h, p: p[E].update(yes=p[E]["yes"] | 2, known=p[E]["known"] & ~1))
+pmutant("fields overlap", "G2", lambda r, t, h, p: [f.update(width="4") for f in r.flags if f["flag"] == "SEG"])
+pmutant("county value relabelled", "G7", lambda r, t, h, p: [v.update(value="39999") for v in r.values if v["flag"] == "COUNTY" and v["code"] == "0"])
+pmutant("width changed after sealing", "G3", lambda r, t, h, p: [f.update(width="1") for f in r.flags if f["flag"] == "DUAL"])
 
 n_ok = sum(ok for _, ok in RESULTS)
 print("%d/%d checks pass" % (n_ok, len(RESULTS)))

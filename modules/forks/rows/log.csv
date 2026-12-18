@@ -1744,3 +1744,15 @@ at,by,item,attr,value
 2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,why,"Only form that is compact, schema-stable and exact incl. held/proposed; tall stays the truth so nothing in the kernel changes; wide stays an export option"
 2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,status,chosen
 2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-view,verdict,chosen
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/coded-fields,label,"Coded fields (several bits holding an index into values.csv) beside flags: small dimensions packed, held/approved per field, cross-set questions; 49/49 checks"
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/coded-fields,depth,tried
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/coded-fields,evidence,branch:claude/bitflags
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/prevalence-bit-order,label,"Bits numbered by how often they're set: -12% SQLite, -29% DuckDB at 400k; must be chosen before a set is sealed"
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/prevalence-bit-order,depth,tried
+2026-12-18T22:04:38Z,claude/bitflags,fork:bitflag-forms/prevalence-bit-order,evidence,branch:claude/bitflags
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/small-int-pieces,label,"Split lanes into SMALLINT/TINYINT pieces: no gain in SQLite (varints), +34% there with 4 pieces; DuckDB ~same"
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/small-int-pieces,depth,tried
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/small-int-pieces,evidence,branch:claude/bitflags
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,label,"Sign bit / offset into signed: +6% / +23% SQLite (negatives cost 8 bytes), +39% DuckDB for offset; use only for a full lane"
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,depth,tried
+2026-12-18T22:04:39Z,claude/bitflags,fork:bitflag-forms/negative-tricks,evidence,branch:claude/bitflags

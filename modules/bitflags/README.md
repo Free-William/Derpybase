@@ -112,6 +112,42 @@ Each field shows `yes`, `no`, `held` or `not recorded`, never a bare 0 or 1. The
 
 The decoding table goes to BI as a dimension too ([`views/decode-chronic.csv`](views/decode-chronic.csv): bit, mask, flag, label), so a "pick conditions" slicer can build its mask from rows.
 
+## Any limited list, not just conditions
+
+Will (2026-12-18): this works for anything that's a limited list, read together, that you might otherwise turn into a dimension. A set can hold two kinds of entries ([`flags.csv`](rows/flags.csv) `kind` and `width`):
+
+- a **flag**: one bit, yes/no (a condition, a leap-day birthday);
+- a **coded field**: several bits holding a code. [`values.csv`](rows/values.csv) decodes each code to a value and label: a small dimension packed into the row.
+
+The second set, `profile`, packs a robot's segment (3 bits, 5 values), county (4 bits, 12 real Ohio FIPS codes), sex, reason for entitlement, dual status (2 bits) and the leap-day flag into 12 bits. Coded fields keep one known, held and approved bit each, so a held county (the ZIP is in another county) or a dual status that's only proposed is still visible. `is(COUNTY, 39035)` compares the code bits under the known bit, using flag-major lanes in memory or a shift and mask in SQL, and joins the same `both`/`any of`/`not` logic as flags. Questions can cross sets: "Cuyahoga robots with heart failure" reads `profile` and `chronic` in one field. Each coded field shows up in BI as one readable field (Segment = "Disabled robots under 65 in the community"), decoded from `values.csv` by templates in `bi.csv`: a CASE in SQL, SWITCH in DAX, CASE in Tableau.
+
+Tests now cover 49 checks, with 17 mutants. Coded fields add: a code with no values row (G1), a nonzero field without known (G4), overlapping fields (G2), a relabelled value (G7), and a width changed after sealing (G3).
+
+## Lane sizing, first pass (`python lanes.py`; [`lane-sizes.csv`](lane-sizes.csv), layouts as rows in [`rows/lanes.csv`](rows/lanes.csv))
+
+Will: there's a lot to learn about BIGINT vs a couple of TINYINTs, tricks with negative numbers, and so on. The test: the same four chronic planes for 400,000 robots, lanes only, sized in each engine.
+
+| Layout | SQLite bytes/row | DuckDB bytes/row |
+|---|---|---|
+| one BIGINT per plane | 22.1 | 18.4 |
+| one INTEGER per plane | 22.1 | 19.0 |
+| two SMALLINTs per plane | 24.8 | 19.0 |
+| four small pieces per plane | 34.3 | 17.1 |
+| flag 0 in the sign bit | 23.3 | 18.4 |
+| offset into signed (most values negative) | 27.2 | 25.6 |
+| yes+known in one BIGINT, held+approved in another | 24.3 | 17.7 |
+| **bits renumbered by how often they're set** | **19.5** | **13.1** |
+
+What it says:
+- In SQLite, the declared type changes nothing. It stores each integer as a varint sized by the value, so splitting a lane into small pieces only adds per-column cost.
+- In DuckDB, compression mostly hides the declared width too.
+- Negative numbers cost more in both: SQLite stores any negative integer in 8 bytes. So the sign-bit trick pays only when a lane is truly full, and an offset that makes most values negative is the worst layout.
+- The biggest win came from the math, not the types. Putting the most common flags in the lowest bits saved 12% in SQLite and 29% in DuckDB. A new set should choose its bit order this way **before** it's sealed, since sealed bits never move.
+
+## Crowds to mine ([`rows/mine.csv`](rows/mine.csv))
+
+Will: the people who build small machine-level languages, the people who build database indexes, and the math crowd are all great at this. The sources to mine are 12 rows. Roaring bitmaps, BitWeaving (box bounty M7), bit-sliced indexes, Arrow, Parquet and DuckDB compression come from the index side. Varints and zigzag, bytecode VMs (Lua, WASM, eBPF) and embedded register maps come from the language side; SVD register files are a decades-old precedent for decoding rows. Hacker's Delight, three-valued logic, Gray codes and perfect hashing come from the math side. Each row says what to take and where it lands here.
+
 ## Not done yet (kept as fork options, `fork:bitflag-forms`)
 
 - **Packed planes as the stored statement.** The kernel would admit the integer and unpack it to check. This waits until the Derpish kernel and translation hardening (PRs 514, 518, 523 and 533) lands. Until then, nothing here touches the kernel or the store.

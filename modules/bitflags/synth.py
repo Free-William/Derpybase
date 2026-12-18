@@ -18,7 +18,8 @@ AS_OF = "2026-11-30"
 STRAY_CODES = ["I5020", "E1169", "J440", "N183", "F0391"]  # real ICD-10-CM codes in a flag's family, unmapped
 
 
-def build(n=8000, seed=1217, as_of=AS_OF):
+def build(n=8000, seed=1217, as_of=AS_OF, robots=None):
+    """robots: an optional list that gets (entity, sim member dict) for profile()."""
     w = sim.World(seed=seed)
     w.build_providers()
     rng = random.Random(seed + 1)
@@ -27,6 +28,8 @@ def build(n=8000, seed=1217, as_of=AS_OF):
     for i in range(n):
         m = w.new_member(w.first, initial=True)
         e = "GW%07d" % (i + 1)
+        if robots is not None:
+            robots.append((e, m))
         back = rng.choice([1, 2, 3, 4, 5, 8, 12, 24, 36, 48, 60]) if rng.random() < 0.85 else rng.randint(0, 5)
         since = dt.date(end.year, end.month, 1)
         for _ in range(back):
@@ -48,3 +51,35 @@ def build(n=8000, seed=1217, as_of=AS_OF):
             claims.append((e, (end - dt.timedelta(days=rng.randrange(span))).isoformat(), rng.choice(STRAY_CODES),
                            "C%08d" % cid))
     return members, claims
+
+
+def profile(robots, seed=1217):
+    """Tall rows for the 'profile' set: segment, county, sex, entitlement reason, dual status, leap-day flag.
+    Injected on purpose: 1% county held (ZIP doesn't match the county), 3% dual status not on the latest file,
+    2% dual status proposed (one file only)."""
+    rng = random.Random(seed + 2)
+    zip3 = {c["fips"]: c["zip3"] for c in sim.rows("counties.csv")}
+    tall, holds = [], []
+
+    def put(e, f, v, approval="approved", src="eligibility file"):
+        tall.append(dict(entity=e, attr="profile:" + f, value=v, approval=approval, came_from=src))
+
+    for e, m in robots:
+        put(e, "SEG", m["seg"])
+        if rng.random() < 0.01:
+            other = rng.choice([z for z in zip3.values() if z != zip3[m["county"]]])
+            holds.append(dict(entity=e, attr="profile:COUNTY", code="Z1",
+                              reason="ZIP %s%s does not sit in county %s" % (other, m["zip"][3:], m["county"])))
+        else:
+            put(e, "COUNTY", m["county"])
+        put(e, "SEX", m["sex"])
+        put(e, "OREC", m["orec"])
+        x = rng.random()
+        if x < 0.03:
+            pass  # not on the latest file: not recorded
+        elif x < 0.05:
+            put(e, "DUAL", m["dual"], "proposed", "one monthly file only")
+        else:
+            put(e, "DUAL", m["dual"])
+        put(e, "LEAPDAY", "yes" if (m["dob"].month, m["dob"].day) == (2, 29) else "no")
+    return tall, holds

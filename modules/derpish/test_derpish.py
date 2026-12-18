@@ -727,6 +727,42 @@ def t21_compiles_to_python_and_sql():
                 {"csv": csv, "os": os})
     ok(read == lang.OPS["rows_of_file"](None, os.path.join(HERE, "rows"), "returns.csv") == rets,
        "'rows of file', the first word from the code-as-layer shapes (P002), reads the same rows written out as Python")
+    # The SQL CHAR list must follow Python strip(), including non-ASCII spaces.
+    spaces = "".join(chr(i) for i in range(0x110000) if chr(i).isspace())
+    values = [None, "", *spaces, spaces, "01", "\t01\n", "\u200b", "\ufeff", "\x00"]
+    visits = [{"back on": value} for value in values]
+    db.execute('CREATE TABLE blanks ("back on" TEXT)')
+    db.executemany("INSERT INTO blanks VALUES (?)", [(value,) for value in values])
+    prog, scope = "came back", "healthcare/returns"
+    fn = cc.load_python(T, prog, scope)
+    sql = cc.to_sql(T, prog, scope, "blanks")
+    want = [lang.run(T, prog, scope, {"visit": visit}) for visit in visits]
+    ok([fn(visit) for visit in visits] == want == [row[0] for row in db.execute(sql)],
+       "came back agrees across all three engines for whitespace, missing and nonblank text")
+
+    # B35 population-health replay. Compare raw SQL answers so NULL cannot pass as False.
+    population = lang.Language(packs=["population-health"])
+    scope = "healthcare/population health"
+    checks = [
+        ("could have been prevented", "stay", "pqi", ["", " ", "01", "\t", "\n", "\xa0", None], {"01"}),
+        ("came through the er", "stay", "via_ed", ["0", "1", "", None], {"1"}),
+        ("is high risk", "year", "risk_tier", ["2", "3 next 15%", "4 top 5%", "", None], {"3 next 15%", "4 top 5%"}),
+        ("is frail", "year", "hfrs_band", ["low", "high", "", None], {"high"}),
+    ]
+    for prog, take, field, values, positive in checks:
+        fn = cc.load_python(population, prog, scope)
+        sql = cc.to_sql(population, prog, scope, "sample")
+        db.execute('CREATE TABLE sample ("%s" TEXT)' % field)
+        for value in values:
+            record = {field: value}
+            db.execute("INSERT INTO sample VALUES (?)", (value,))
+            answer, inverse = db.execute("SELECT answer, NOT answer FROM (" + sql + ")").fetchone()
+            expected = value in positive
+            ok(lang.run(population, prog, scope, {take: record}) == fn(record) == answer == expected
+               and inverse == (not expected), "%s on %r agrees across targets and negates correctly" % (prog, value))
+            db.execute("DELETE FROM sample")
+        db.execute("DROP TABLE sample")
+
     P = lang.Language(packs=["food-safety"])
     fs, boxes = "business/food pantry/food safety", [{"warmth": w, "days left": d} for w in (2, 5, 6, 9) for d in (0, 1, 2, 5)]
     fn = cc.load_python(P, "safe to give", fs)

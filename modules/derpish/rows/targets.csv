@@ -45,8 +45,8 @@ day before,sql,"DATE({1}, '-1 day')",,
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE({1} IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
-is empty,sql,"(TRIM(COALESCE({1}, ''), ' ' || char(9) || char(10) || char(13)) = '')",,"SQL: tabs and line breaks count as empty too, as in Python (B34 review)"
-is,sql,({1} = {2}),,
+is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,"SQL: trim every whitespace character recognized by Python str.strip() (B34)"
+is,sql,"COALESCE({1} = {2}, 0)",,SQL: a missing comparison counts as no (B35)
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
 always,sql,1,,

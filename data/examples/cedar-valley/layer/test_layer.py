@@ -136,6 +136,23 @@ def t_layer(full):
     check("complex eligibility stored on segments equals the rule spelled out", keys(f["complex_eligibility"]) == keys(f["complex_eligibility_by_rule"]))
     check("known-bad: dropping one status from the rule loses members",
           keys(f["complex_eligibility_by_rule"].replace(" or retro_status = retro", "")) < keys(f["complex_eligibility_by_rule"]))
+    # Count missing months between enrollments independently of the layer's coverage segments.
+    enrolled = {}
+    for row in rows("fact_eligibility.csv", full):
+        year, month = map(int, row["month"].split("-"))
+        enrolled.setdefault("member:" + row["member_id"], set()).add(year * 12 + month)
+    returns = {}
+    for mid, months in enrolled.items():
+        for m in months:
+            key = (mid, (m - 1) // 12)
+            returns.setdefault(key, 0)
+            if m > min(months) and m - 1 not in months:
+                returns[key] += 1
+    actual = {(mid, int(y)): int(n) for mid, y, n in c.execute("SELECT member_key, year, coverage_returns FROM w_my")}
+    check("each return belongs to the year coverage resumes", actual == returns)
+    returned = {mid for (mid, year), n in returns.items() if n}
+    check("left and came back includes gaps across New Year", keys(f["churned_and_back"]) == returned)
+    check("known-bad: annual gaps alone miss returns", keys("via(~year_member/gap_months) > 0") < returned)
     dm = keys("via(~cond_member/condition) = DM")
     never = keys(f["diabetes_never_measured"])
     some = keys("via(~cond_member/condition) = DM and via(~reading_member/hba1c_pct) >= 0")

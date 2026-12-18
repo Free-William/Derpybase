@@ -38,8 +38,8 @@ star dimension *and* a key flag; the test checks it equals the rule spelled out 
 |---|---|
 | `kinds.csv` | 10 entity kinds: member segments, claim lines, fills, member conditions, situations, eligibility episodes, biomarker results, member-years, providers, counties. Table, key, grain, home folder |
 | `attrs.csv` | 103 attributes, one row per column: type, unit, allowed values (literal or read from a reference table), code set and transform (for `modules/layout`), `key_of`, approval, **level** (`virtual`, `loaded`, `field`, from data-io's `levels.csv`), **use** (`everyday` or `rare`) and sensitivity. A biomarker's value lands on its own attribute (`when` column), so a member never tested simply has no row |
-| `fields.csv` | 36 measures and levels: dollars, counts, PMPM ratios, service month/quarter/year, ICD-10 category and chapter, condition tier, medicine tier. **Default rule:** every attribute at level `field` also gets a plain field (keys and numbers as attributes, the rest as dimensions), 160 fields in all |
-| `derived.csv` | 31 derived attributes, each one SQL rule over the store, admitted as *inferred* rows under the named policy in `settings.csv` |
+| `fields.csv` | 36 measures and levels: dollars, counts, PMPM ratios, service month/quarter/year, ICD-10 category and chapter, condition tier, medicine tier. **Default rule:** every attribute at level `field` also gets a plain field (keys and numbers as attributes, the rest as dimensions), 161 fields in all |
+| `derived.csv` | 32 derived attributes, each one SQL rule over the store, admitted as *inferred* rows under the named policy in `settings.csv` |
 | `flags.csv` | 22 key flags, in the key set grammar |
 | `joins.csv`, `pairings.csv`, `notes.csv` | relationships, use-with and avoid-with rules, and how-to-use / caveat / breaks notes for the field pages |
 | `dimvals.csv`, `icd10_chapters.csv`, `code_lists.csv` | where value pages and parent levels come from (reference tables, ICD-10 chapter ranges, the short ED list) |
@@ -77,7 +77,7 @@ On biomarker results: `result_flag` (low, in range, high, watch). On conditions 
 flag can ask for "any rare condition" in one atom. On member-years: `total_cost`, `cost_band` (top 1%, 5%, 20%),
 `rising_cost`, `frequent_ed`, `rx_classes`, `polypharmacy`, `specialty_rx_allowed`, `rare_conditions`,
 `biomarkers_measured`, `a1c_last`, `a1c_control` (diabetics only, with `not_measured` as a value), `egfr_stage`
-(KDIGO G1-G5), `bmi_class`, `bp_control`, `continuous_12`, `coverage_segments`, `gap_months`, `complex_months`,
+(KDIGO G1-G5), `bmi_class`, `bp_control`, `continuous_12`, `coverage_segments`, `gap_months` (within a year), `coverage_returns` (including returns after a year boundary), `complex_months`,
 `retro_months`, `dual_months`, `age`, `social_need`.
 
 ## Key flags (1,500-member sample, 2024-2025)
@@ -91,10 +91,11 @@ flag can ask for "any rare condition" in one atom. On member-years: `total_cost`
 | Rare condition / less common condition / rare and complex | 16 / 45 / 3 |
 | HbA1c over 9 once / diabetes with no HbA1c result / eGFR under 15 | 20 / 13 / 4 |
 | Pregnancy / social need coded | 12 / 89 |
-| Top 5% cost / four or more ED visits / cost rising fast / specialty medicine / left and came back | 113 / 6 / 130 / 29 / 67 |
+| Top 5% cost / four or more ED visits / cost rising fast / specialty medicine / left and came back | 113 / 6 / 130 / 29 / 111 |
 | Pathogenic BRCA variant | refused for the internal audience (restricted) |
 
-Full counts with each atom's own count: [`results/2026-12-16-sample-flags.csv`](results/2026-12-16-sample-flags.csv).
+Of the 111 members who returned, 44 had a gap only across calendar years. The original annual check counted 67.
+The earlier counts are in [`results/2026-12-16-sample-flags.csv`](results/2026-12-16-sample-flags.csv).
 All six generated surfaces passed their witness: [`results/2026-12-16-sample-witness.csv`](results/2026-12-16-sample-witness.csv).
 
 ## What building it found

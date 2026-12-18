@@ -94,5 +94,5 @@ def duckdb_sql(prog, keep=None):
             lines.append("    -- %s\n    %s" % (note, code))
         else:
             lines.append("    %s" % c)
-    return ("-- Generated from DERPYBase Derpish rows by findings/metal/to_sql.py. Change the rows, not this.\n"
+    return ("-- Generated from Derpish rows by findings/metal/to_sql.py. Change the rows, not this.\n"
             "SELECT %s%s FROM (\n  SELECT\n%s\n  FROM t\n)" % (keep + ", " if keep else "", tail, ",\n".join(lines)))

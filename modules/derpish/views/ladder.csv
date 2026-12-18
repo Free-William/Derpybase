@@ -1,48 +1,67 @@
 rung,program,scope,steps,programs inside,settings,big words,owners
 1,day level,calendar,0,0,0,,hearth|kite|lantern|mend|orchard
+1,counts as cover,calendar,1,0,0,,hearth|kite|lantern|mend|orchard
 1,month level,calendar,1,0,0,,hearth|kite|lantern|mend|orchard
 1,quarter level,calendar,1,0,0,,hearth|kite|lantern|mend|orchard
 1,week level,calendar,1,0,0,,hearth|kite|lantern|mend|orchard
 1,year level,calendar,1,0,0,,hearth|kite|lantern|mend|orchard
 1,empty the big jar,games/rain jars,1,0,0,,workshop
 1,empty the small jar,games/rain jars,1,0,0,,workshop
-1,counts as cover,healthcare,1,0,0,,hearth|lantern|mend|orchard
 1,person of,healthcare/returns,1,0,0,,hearth
 1,fill the big jar,games/rain jars,1,0,1,,workshop
 1,fill the small jar,games/rain jars,1,0,1,,workshop
 1,came by ambulance,healthcare/returns/intake,2,0,0,,hearth
+1,slice of,tables,1,0,1,,
 1,can buy boxes,business/food pantry,2,0,1,,hearth|orchard
 1,can open another hour,business/food pantry,2,0,1,,hearth|orchard
 1,can run a box drive,business/food pantry,2,0,1,,hearth|orchard
 1,money spent,business/food pantry,2,0,1,,hearth|orchard
-1,days in each month,calendar,3,0,0,,hearth|kite|lantern|mend|orchard
+1,middle is covered,calendar,2,0,1,,hearth|kite|lantern|mend|orchard
 1,rain measured,games/rain jars,2,0,1,,workshop
-1,middle is covered,healthcare,2,0,1,,hearth|lantern|mend|orchard
 1,came back,healthcare/returns,3,0,0,,hearth
+1,wrong number,more/lantern,3,0,0,,lantern
+1,did you mean,more/mend,3,0,0,,mend
 1,goes to,music/groovy,3,0,0,,kite
 1,sent to room,music/groovy,2,0,1,,kite
-1,first covered day,healthcare,2,0,2,,hearth|lantern|mend|orchard
+1,amount of row,tables,2,0,1,,
+1,first covered day,calendar,2,0,2,,hearth|kite|lantern|mend|orchard
+1,day of row,tables,2,0,2,,
+1,day of row,tables/months written,2,0,2,,
 1,families served,business/food pantry,4,0,1,,hearth|orchard
 1,counts as cover,healthcare/east calder/eligibility,3,0,2,,orchard
 1,came by ambulance,healthcare/returns/any leg,5,0,0,,hearth
 1,room send,music/groovy,5,0,1,,kite
 1,open another hour,business/food pantry,6,0,1,,hearth|orchard
+1,days in each month,calendar,3,0,0,count each,hearth|kite|lantern|mend|orchard
 1,folder for,door,5,0,2,,workshop
 2,buy boxes,business/food pantry,6,0,2,,hearth|orchard
 2,run a box drive,business/food pantry,6,0,2,,hearth|orchard
-2,last covered day,healthcare,4,0,4,,hearth|lantern|mend|orchard
+2,last covered day,calendar,4,0,4,,hearth|kite|lantern|mend|orchard
 2,pour big into small,games/rain jars,8,0,1,,workshop
 2,pour small into big,games/rain jars,8,0,1,,workshop
 2,last covered day,healthcare/heronwood/eligibility,5,0,4,,mend
+2,month of row,tables,4,1,2,,
 2,every family served,business/food pantry,6,1,2,,hearth|orchard
+2,within days,calendar,7,0,4,,hearth|kite|lantern|mend|orchard
 2,main route,music/groovy,9,1,0,,kite
 2,back after ambulance,healthcare/returns,9,2,0,,hearth
-3,line days and money,healthcare,10,1,4,,hearth|lantern|mend|orchard
+2,in the range,tables,8,1,4,,
 3,end both ways,healthcare/heronwood/eligibility,10,1,4,,mend
-3,covered days of,healthcare,11,2,6,,hearth|lantern|mend|orchard
-4,stay money to first month,healthcare,14,2,4,,hearth|lantern|mend|orchard
-4,stay money to last month,healthcare,14,2,4,,hearth|lantern|mend|orchard
+3,days and amount of,calendar,10,1,4,count each,hearth|kite|lantern|mend|orchard
+3,covered days of,calendar,11,2,6,,hearth|kite|lantern|mend|orchard
+4,count by month,tables,13,3,4,count each,
+4,count by slice,tables,12,3,5,count each,
+5,amount all in its first month,calendar,14,2,4,count each|first group,hearth|kite|lantern|mend|orchard
+5,amount all in its last month,calendar,14,2,4,count each|last group,hearth|kite|lantern|mend|orchard
 5,drums as one thing,music/groovy,20,4,2,,kite
-5,stay money by month,healthcare,18,2,4,held when|share out,hearth|lantern|mend|orchard
-5,member months,healthcare,21,5,7,,hearth|lantern|mend|orchard
-5,adds up,healthcare/east calder/claim lines,23,3,4,held when|share out,lantern
+5,amount by month by its days,calendar,18,2,4,count each|share out,hearth|kite|lantern|mend|orchard
+5,stay money to first month,healthcare,15,3,4,count each|first group,hearth|lantern|mend|orchard
+5,stay money to last month,healthcare,15,3,4,count each|last group,hearth|lantern|mend|orchard
+5,amount by month,tables,15,4,5,add up each,
+5,amount by slice,tables,14,4,6,add up each,
+5,stay money by month,healthcare,19,3,4,count each|share out,hearth|lantern|mend|orchard
+5,months covered,calendar,21,5,7,count each,hearth|kite|lantern|mend|orchard
+5,member months,healthcare,22,6,7,count each,hearth|lantern|mend|orchard
+5,adds up,healthcare/east calder/claim lines,24,4,4,count each|share out|total of,lantern
+5,amount per row by month,tables,21,6,5,add up each|count each|divide each,
+5,amount per row by slice,tables,20,6,6,add up each|count each|divide each,

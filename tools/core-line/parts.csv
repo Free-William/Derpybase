@@ -20,6 +20,7 @@ kernel/test_bi_flex.py,bi-roundtrip,adapter,power-bi tableau,Lives under kernel/
 kernel/,kernel,core,,
 semantic-layer/ux/record/,recorder,workshop,node chrome ffmpeg,Records the flex GIFs; never installed
 semantic-layer/ux/store_studio.py,viewer,core,,Studio on your own store
+proposals/,proposals,workshop,,"Conversion scripts and measurements behind a fork (objects spec, Groovy and journeys onto objects); run once, never installed"
 semantic-layer/ux/,viewer,core,,"Studio and the drawn pages: the default viewer that ships with the core (Cytoscape and map shapes are vendored, no network)"
 semantic-layer/campaign/srd_extract.py,campaign-build,workshop,pyyaml npm,Builds the campaign's JSON from the 5e SRD package; only its output ships
 semantic-layer/campaign/,campaign,pack,,Example world for the viewer

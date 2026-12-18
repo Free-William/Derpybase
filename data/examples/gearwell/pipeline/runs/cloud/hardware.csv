@@ -1,0 +1,11 @@
+box,key,value
+cloud,box,cloud
+cloud,os,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39
+cloud,python,3.13.18
+cloud,sqlite,3.53.1
+cloud,cpus,4
+cloud,cpu,Intel(R) Xeon(R) Processor @ 2.30GHz
+cloud,memory_gb,15.7
+cloud,started,2026-12-18T04:02:40Z
+cloud,code,"436381d6 for the 60 drops; witnesses rerun with --finish after the W02 quoting fix"
+cloud,build_full_seconds,about 420 (12-17 build; not re-timed)

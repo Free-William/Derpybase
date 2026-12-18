@@ -23,7 +23,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   let p = await open(); const E = (f, a) => p.evaluate(f, a);
   const AT = 20 * 16 + 5.4;   // bar 21, where everything plays
   const lines = fs.readFileSync(path.join(LOFTDIR, 'wild', 'wild.csv'), 'utf-8').trim().split('\n'), head = lines[0].split(','), rows = lines.slice(1).map(l => { const v = l.split(','), o = {}; head.forEach((k, i) => o[k] = v[i]); return o; });
-  const own = fs.readFileSync(path.join(LOFTDIR, 'rows', 'balls.csv'), 'utf-8').trim().split('\n').length - 1;
+  const own = require('child_process').spawnSync('python3', [path.join(LOFTDIR, 'build.py'), '--table', 'balls'], {encoding: 'utf-8'}).stdout.trim().split('\n').length - 1;
 
   // ---- the rows: looks join the picker, faces go on the die
   const seen = await E(() => ({btns: [...document.querySelectorAll('.bl-looks [role=radio]')].map(b => b.dataset.look), faces: LOFT.wild.faces().map(f => f.wild), go: (document.querySelector('.wd-go') || {}).textContent}));

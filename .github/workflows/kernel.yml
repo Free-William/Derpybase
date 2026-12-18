@@ -5,10 +5,10 @@ name: kernel
 
 on:
   pull_request:
-    paths: ["kernel/**", "project/**", ".github/workflows/kernel.yml"]
+    paths: ["kernel/**", "project/**", "data/examples/cedar-valley/**", ".github/workflows/kernel.yml"]
   push:
     branches: [master]
-    paths: ["kernel/**", "project/**"]
+    paths: ["kernel/**", "project/**", "data/examples/cedar-valley/**"]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,9 @@ jobs:
       - name: Semantic layer
         working-directory: kernel
         run: python test_semantic_layer.py
+      - name: Cedar Valley semantic layer (rows through the kernel; about 5 minutes)
+        working-directory: data/examples/cedar-valley/layer
+        run: python test_layer.py
       - name: BI round trip and flex
         working-directory: kernel
         run: python test_bi_roundtrip.py && python test_bi_flex.py

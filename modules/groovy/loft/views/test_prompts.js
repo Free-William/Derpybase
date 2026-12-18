@@ -91,7 +91,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const undone = await E(() => { for (let i = 0; i < 18; i++) LOFT.undo(); const o = {}; Object.keys(LOFT.COLS).forEach(t => o[t] = LOFT.R[t].length); o.tabs = document.querySelectorAll('.lf-tabs [role=tab]').length; return o; });
   ok(undone.strips === 0 && undone.clips === 0 && undone.sounds === 0 && undone.panels === 2 && undone.tabs === 1, 'eighteen Undos walk back to the plain studio, panels and all', undone);
   await E(() => { LOFT.openPanel('prompts'); document.querySelector('[data-run="back"]').click(); });
-  ok(JSON.stringify(await count()) === JSON.stringify(shipped) && await E(() => LOFT.build.at === -1 && !document.querySelector('.pb-done') && document.querySelectorAll('.lf-tabs [role=tab]').length === 8), 'Back to the shipped song brings the first song back');
+  ok(JSON.stringify(await count()) === JSON.stringify(shipped) && await E(() => LOFT.build.at === -1 && !document.querySelector('.pb-done') && document.querySelectorAll('.lf-tabs [role=tab]').length === LOFT.R.panels.filter(p => p.area === 'dock').length), 'Back to the shipped song brings the first song back');
 
   // ---- one ask at a time, and asking out of turn: the gate decides what fits
   await E(() => { LOFT.build.run({step: true, fast: true}); }); await p.waitForFunction(() => LOFT.build.at === 1 && !document.querySelector('.pb-more').hidden, null, {timeout: 15000});

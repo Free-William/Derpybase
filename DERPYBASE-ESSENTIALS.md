@@ -6,7 +6,11 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-16T22:02Z from commit `e901e0b` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+<<<<<<< HEAD
+> Generated 2026-12-18T22:34Z from commit `7fb2043` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+=======
+> Generated 2026-12-18T20:18Z from commit `b27dbe2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+>>>>>>> origin/master
 
 ## Contents
 
@@ -27,7 +31,7 @@
 
 ```
 add5ed731b617c0daf4a4f95ac9d035f243d74d1498ebd87b7918fecf22cd4bf  AGENTS.md
-9f56f4774ac6f5fac86c6677b098fe7a69cf4c34a360583cccedd9c22a0d9d3d  README.md
+04af692df4ca85cafd133984c9d8aefcc73363e4ae1d1e0aa7839e46bf063db2  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -41,7 +45,7 @@ ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-b8032a3e50ae85f4d383f0a52de373af7566fa9378db20339063c21f0733914b  kernel/README.md
+0568e232abea2a0465142eb25cc6ac15971740dc2b53f5ad36d4665fc3ace4fd  kernel/README.md
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-meanings.md
@@ -154,8 +158,8 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Mind Palace](pages/mind-palace.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Home** | [Approach](pages/approach.md) | [Core](pages/core.md) | [Mind Palace](pages/mind-palace.md) | [Derpish](pages/derpish.md) | [Studio](pages/studio.md) | [Enterprise](pages/enterprise.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase
@@ -174,12 +178,13 @@ Most tools find out later, if at all. **DERPYBase finds out at the door.** Every
 
 That one rule, applied to facts *and* to what they mean, is enough to build a lot on: semantic layers for Tableau and Power BI, briefs for AI assistants, a BI studio, whole apps. They're all drawn from the same record, so they stop drifting apart.
 
-**Four parts, one record.**
+**Five parts, one record.**
 
 | Part | What it is | Where it stands |
 |---|---|---|
 | **[Core](pages/core.md)** | The spec, the gate and store, curation, the semantic layer engine and the viz kit: data and meaning in at the top, every view out at the bottom. | The kernel runs here with nothing to install, and its tests are re-runnable; the semantic layer runs on invented data; the spec is a 0.1 draft. |
 | **[Mind Palace](pages/mind-palace.md)** | *(It's more of a Brain Carnival, if we're being honest.)* The same discipline pointed at AI work: process, memory and teamwork for one AI or many, and the portable kit that takes it anywhere. | In daily use building this repository; the portable workflow works in any chat. |
+| **[Derpish](pages/derpish.md)** | Code that reads as plain English and runs exactly: the language small and big agents use to talk to each other, with two tiers and Dialect packs for each field, and the bridge from a person's ask to rows. | An experiment with its own checks; writes out as Python and SQL, and in draft forks down to C, Rust, WebAssembly and Snapdragon. |
 | **[Studio](pages/studio.md)** | Where people build: an adaptive Tableau- and Power BI-shaped workbench, every chart, and showcases that carry the core far past a dashboard. | A working prototype in the browser, on invented data. |
 | **[Enterprise](pages/enterprise.md)** *(But still free!)* | Core, Mind Palace and Studio inside the tools a business already runs: Tableau and Power BI models, security, dbt, and intake for the documents a team already has. | Exports open in Power BI Desktop and Tableau Desktop, on invented data; the healthcare comparison hasn't run. |
 
@@ -262,6 +267,7 @@ The README can only describe. The parts most worth checking are in the code, and
 
 - **Every generated table has to prove itself before it may answer.** The semantic layer turns the tall rows into stars, a snowflake, one big table, rollups, a member-month time series, a graph and documents. Each one is run against the tall table on the same questions (its witness) and may serve only once its answers match. The planner then picks the cheapest one still eligible and says why it passed over each of the others: built before the cutoff you asked about, missing the rows you need, or the wrong shape. `cd kernel && python3 semantic_demo.py` prints those receipts. Force any surface with `force_surface` and compare it with the tall table yourself.
 - **Meaning is held to the same gate as data.** "Month" matching three date fields is held as ambiguous rather than guessed, and a pairing that would double-count is refused with the reason. The same demo shows both.
+- **Wide sources don't have to come in whole.** Many sources arrive with far more columns than anyone wants or understands. Each column has a level, and the levels are rows: every column of a delivery is at least readable as a view over it, approved columns are loaded through the gate, and a field row puts one in the semantic layer. Which fields go on to the next step is a setting in the metadata. That gives more ways to handle a big feed, not fewer: take only what a step needs, take everything, or anything between, and the usual tools still work on what comes out. When someone says "I need that", one `promote` call approves the column, admits it from the delivery already recorded with no reload, and can add its field row. [modules/data-io](modules/data-io/README.md#keep-the-columns-you-need-promote-the-rest-later) shows how.
 - **The kernel's known limits are written down before you find them.** [kernel/README.md](kernel/README.md) lists what the gate doesn't cover yet. Today a definition's stated meaning can't be rewritten in place, but its other settings (such as which date it counts from) can still change under the same name. That's next.
 
 ## The same idea, pointed at AI work
@@ -276,9 +282,9 @@ Other AI, from other model families, and then the running product. When a reader
 
 The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
 
-**Scale is proven locally, not in a warehouse.** The kernel's store loading 992,506 rows in about nine seconds shows the mechanics on one machine, not billion-row query latency, many teams editing at once, or production warehouse throughput.
+**Scale is measured locally, not in a warehouse yet.** The approach adds options rather than taking any away: SQL still runs as SQL on the host engine, and the tall rows add shapes and column choices on top. What we've measured ourselves is the kernel's store loading 992,506 rows in about nine seconds on one machine. Billion-row query latency, many teams editing at once and production warehouse throughput haven't been run here.
 
-**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small helper model ([Savant](modules/savant/README.md)) drafts metadata rows, so stewards confirm or edit instead of writing from scratch.
+**Won't curating rows make too much review work?** The steward hours on a messy live domain aren't measured yet: that is what the flagship comparison is built to test. Three things bound the cost by design. A definition or join is approved once instead of kept in step across SQL, Tableau, Power BI, docs and AI prompts. Rules clear routine intake and people see exceptions: in one run of the frozen healthcare-claims sample, 10 of 22,388 rows (about 0.04%) were held for a person. And a small model ([Savant](modules/savant/README.md)) works beside the rules rather than replacing them: it drafts the metadata rows they can't settle, so stewards confirm or edit instead of writing from scratch.
 
 ## Licence
 
@@ -1705,7 +1711,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and equivalence witnesses sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
 
 ```
-python test_semantic_layer.py                # 23 tests, 164 checks, on stage-A Heronwood rows
+python test_semantic_layer.py                # 24 tests, 166 checks, on stage-A Heronwood rows
 python semantic_demo.py                      # plans, refusals, a shape change and a held code
 python semantic_demo.py --json model.json    # the generated model for an interface
 ```

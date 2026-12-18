@@ -1,0 +1,31 @@
+set,id,ok,why,reply
+sample_proposals,e01,1,,"The proposal is to show “Age band” as a key in the Age bands folder (confidence 0.64). Its values are unique, and it is the first column and the declared primary key."
+sample_proposals,e02,1,,"The proposal is to show “Member” as a key in the Members folder (confidence 1.00). Its values are unique, and it is the first column and the declared primary key."
+sample_proposals,e03,1,,The proposal is to show “Sex” as a dimension in the Members folder (confidence 0.99). It contains text with few distinct values.
+sample_proposals,e04,1,,"The proposal is to show cal_year as a dimension labeled “Quarter year” in the Time folder (confidence 0.99). It has few distinct values, and the word table maps “cal” to “quarter”."
+sample_proposals,e05,1,,The proposal is to show “Maturity” as a dimension in the Time folder (confidence 0.99). It contains text with few distinct values.
+sample_proposals,e06,1,,"The proposal is to show “Month” as a key in the Time folder (confidence 0.98). Its values are unique, and it is the first column and the declared primary key."
+sample_proposals,e07,0,value word dimension (rows say role key),"The proposal is to show “Month start” as a key in the Time folder (confidence 0.54). Its values are unique, and its name refers to its own dimension table."
+sample_proposals,e08,1,,"The proposal is to show “Payer” as a key in the Payers folder (confidence 0.89). Its values are unique, and it is the first column and the declared primary key."
+sample_proposals,e09,1,,"The proposal is to show “Payer name” as a dimension in the Payers folder (confidence 1.00). It contains text with few distinct values, some of which include spaces."
+sample_proposals,e10,1,,"The proposal is to show “Plan” as a key in the Plans folder (confidence 0.98). Its values are unique, and it is the first column and the declared primary key."
+sample_proposals,e11,1,,The proposal is to show “Provider name” as a dimension in the Providers folder (confidence 0.78). It contains text with spaces and belongs to a table with the dim prefix.
+sample_proposals,e12,1,,"The proposal is to show “Specialty” as a dimension in the Providers folder (confidence 0.99). It contains text with few distinct values, some of which include spaces."
+sample_proposals,e13,1,,"The proposal is to classify “Age band” as a foreign key in the Age bands folder (confidence 0.66), based on its link to dim_age_band.age_band (0.97). It would be hidden because it is the fact table’s copy of a key."
+sample_proposals,e14,1,,The proposal is to show “Allowed amount” as a measure in the Claims folder (confidence 0.91) and sum its values (confidence 1.00). The values are numeric and contain only whole numbers.
+sample_proposals,e15,1,,The proposal is to show “Billed type” as a dimension in the Claims folder (confidence 0.78). It contains text with few distinct values.
+sample_proposals,e16,1,,"The proposal is to show “Billed amount” as a measure in the Claims folder (confidence 0.98) and sum its values (confidence 1.00). The values are numeric and include decimal points, and the name suggests a monetary amount."
+sample_proposals,e17,1,,"The proposal is to classify “Chain” as a key in the Claims folder (confidence 0.96) because it is unique, comes first and is the declared primary key. It would be hidden because it identifies the fact table’s own rows."
+sample_proposals,e18,1,,The proposal is to show “Claim count” as a measure in the Claims folder (confidence 0.70) and sum its values (confidence 1.00). The column contains whole numbers and has an integer data type.
+sample_proposals,e19,1,,The proposal is to show “Claim status” as a dimension in the Claims folder (confidence 0.84). It contains text with few distinct values.
+sample_proposals,e20,1,,"The proposal is to classify “Diagnosis” as a foreign key in the Claims folder (confidence 0.70), based on the proportion of distinct values and a name ending in “code”. It would be hidden because it is the fact table’s copy of a key."
+sample_proposals,e21,1,,"The proposal is to classify “Load batch” as a technical field in the Admin folder (confidence 0.96), based on its name and low proportion of unique values. It would be hidden because it is a pipeline column."
+sample_proposals,e22,1,,"The proposal is to classify “Loaded at” as a technical field in the Admin folder (confidence 0.91), based on its name and timestamp values. It would be hidden because it is a pipeline column."
+sample_proposals,e23,1,,The proposal is to classify “Member” as a foreign key in the Members folder (confidence 1.00) because its values appear in another table’s key and its name refers to that table. It would be hidden because it is the fact table’s copy of a key.
+sample_proposals,e24,1,,"The proposal is to show “Paid amount” as a measure in the Claims folder (confidence 0.99) and sum its values (confidence 1.00). The values are numeric and include decimal points, and the name suggests a monetary amount."
+sample_proposals,e25,1,,The proposal is to show “Paid date” as a date in the Time folder (confidence 0.99). Both the values and the declared data type indicate dates.
+sample_proposals,e26,1,,"The proposal is to classify “Paid month” as a date in the Time folder (confidence 0.41), based on its link to the calendar key dim_month.month_key (0.97). It would be hidden because it is the fact table’s copy of the calendar key."
+sample_proposals,e27,1,,The proposal is to classify “Payer” as a foreign key in the Payers folder (confidence 0.51) because it is a declared foreign key whose values appear in another table’s key. It would be hidden because it is the fact table’s copy of a key.
+sample_proposals,e28,1,,"The proposal is to classify “Plan” as a foreign key in the Plans folder (confidence 0.66), based on its link to dim_plan.plan_code (0.97). It would be hidden because it is the fact table’s copy of a key."
+sample_proposals,e29,1,,"The proposal is to classify “Provider” as a foreign key in the Providers folder (confidence 0.89), based on its link to dim_provider.provider_name (0.99). It would be hidden because it is the fact table’s copy of a key."
+sample_proposals,e30,1,,The proposal is to show “Settle rule” as a dimension in the Claims folder (confidence 0.85). It contains text with few distinct values.

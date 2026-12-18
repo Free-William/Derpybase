@@ -15,6 +15,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
+import collections
 import csv
 import fnmatch
 import hashlib
@@ -101,14 +102,17 @@ def slug(name):
     return s[:24] or "computer"
 
 
-def box_rows(name, writer, joined, known=False):
-    """The rows that add this computer: the box (unless the link already declares it) and its own writer."""
+def box_rows(name, writer, joined, known=False, role=""):
+    """The rows that add this computer: the box (unless the link already declares it) and its own writer.
+    A role (a row of profiles.csv, e.g. front) goes on the writer, so every computer can tell a front PC apart."""
     box = "box:" + name
     nice = name.replace("-", " ").title()
+    can = profile(role).get("can") if role else ""
     rows = [] if known else [
         (box, "kind", "box", "supplied"), (box, "name", nice, "supplied"),
         (box, "os", "%s %s" % (platform.system(), platform.release()), "supplied"),
-        (box, "can", "DERPYBase, linked with derpy connect", "supplied")]
+        (box, "can", can or "DERPYBase, linked with derpy connect", "supplied")]
+    rows += [("member:" + writer, "role", role, "supplied")] if role else []
     return rows + [("member:" + writer, "kind", "member", "supplied"),
             ("member:" + writer, "name", "%s (this computer's DERPYBase)" % nice, "supplied"),
             ("member:" + writer, "family", "tool", "supplied"),
@@ -188,8 +192,81 @@ def unschedule():
 
 # ---------------------------------------------------------------------------------------------- the commands
 
+def profiles():
+    """Install profiles as rows (profiles.csv): {profile: {setting: value}}."""
+    out = {}
+    for r in _rows("profiles.csv"):
+        out.setdefault(r["profile"], {})[r["setting"]] = r["value"]
+    return out
+
+
+def profile(name):
+    p = profiles().get(name)
+    if p is None:
+        raise SystemExit("There's no %r profile. Profiles: %s" % (name, ", ".join(sorted(profiles()))))
+    return p
+
+
+def _remember(cfg, derpy_home, key, body, description, now=None):
+    S = sb()
+    S.remember(link_bus(cfg), cfg["link_writer"], key, body, mem_type="reference", description=description,
+               state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now))
+
+
+def _memory(cfg, box, key):
+    S = sb()
+    return (S.current(S.fold_bus(link_bus(cfg))).get("mem:box-%s/%s" % (box, key)) or {}).get("body", "")
+
+
+def address_announce(cfg, derpy_home, addr, now=None):
+    """A front PC tells the link its home-network address, so a bigger computer can open its LAN view to it."""
+    if _memory(cfg, cfg["link_name"], "address") != "ip=" + addr:
+        _remember(cfg, derpy_home, "address", "ip=" + addr, "this computer's home-network address", now)
+
+
+def box_address(cfg, box):
+    body = _memory(cfg, box, "address")
+    return body[3:] if body.startswith("ip=") else ""
+
+
+def share_announce(cfg, derpy_home, body, now=None):
+    _remember(cfg, derpy_home, "share", body, "this computer's LAN view: where, and for which computer", now)
+
+
+def share_offer(cfg, box):
+    import share as SH
+    return SH.parse_offer(_memory(cfg, box, "share"))
+
+
+def big_box(cfg):
+    """The computer a front PC asks by default: connected, not a front PC, not this one, not the sandbox."""
+    st = status(cfg)
+    for b in sorted(st["boxes"], key=lambda b: (not b["connected"], b["box"])):
+        if not b["this_computer"] and b.get("role") != "front" and b["box"] != "box:sandbox":
+            return b["box"][4:]
+    return ""
+
+
+def answer_after(cfg, box, after_id):
+    """The first message from box's writer that the bus placed after after_id: (id, body), or None."""
+    msgs = inbox(cfg, last=200)
+    ids = [m[1] for m in msgs]
+    start = ids.index(after_id) + 1 if after_id in ids else None
+    if start is None:
+        return None
+    for when, mid, body in msgs[start:]:
+        if mid.startswith("msg:box-%s/" % box):
+            return mid, body
+    return None
+
+
+def role_of(ents, writer):
+    """A linked computer's role (front, or '' for an ordinary computer), read from its writer's row."""
+    return (ents.get("member:" + writer) or {}).get("role", "")
+
+
 def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, schedule_it=True, say=print,
-            now=None):
+            now=None, role=""):
     """Make or join the link, add this computer, beat, keep it in step. Returns the config keys to save."""
     S = sb()
     roots = [("your folder", folder)] if folder else shared_folders()
@@ -218,6 +295,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     bus = S.FolderBus(link)
     Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
     state = str(Path(derpy_home) / "link-state.json")
+    n = len(os.listdir(link)) if os.path.isdir(link) else 0
+    if n > 200:   # Drive for desktop streams each file on first read: thousands can take many minutes, once
+        say("  reading the link's %d files (the first time on this computer can take 10 to 20 minutes while Drive "
+            "fetches them; later checks are quick)" % n)
     f = S.fold(bus.entries())
     root = f.app.get("root_writer", "will")
     ents = S.current(f)
@@ -229,15 +310,19 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
             raise SystemExit("The link folder is empty: start it from the first computer.")
         gen = S.genesis_rows(today)
         known = any(r[0] == "box:" + name for r in gen)
-        S.publish(bus, root, gen + box_rows(name, writer, today, known=known), state_path=state,
+        S.publish(bus, root, gen + box_rows(name, writer, today, known=known, role=role), state_path=state,
                   note="link started by derpy connect on %s" % name, written_at=S.utc(now))
         say("  started the link and added this computer as box:%s" % name)
     elif ("member:" + writer) not in ents:
-        S.publish(bus, root, box_rows(name, writer, today, known=("box:" + name) in ents), state_path=state,
-                  note="box:%s joined with derpy connect" % name, written_at=S.utc(now))
-        say("  added this computer to the link as box:%s" % name)
+        S.publish(bus, root, box_rows(name, writer, today, known=("box:" + name) in ents, role=role),
+                  state_path=state, note="box:%s joined with derpy connect" % name, written_at=S.utc(now))
+        say("  added this computer to the link as box:%s%s" % (name, " (%s)" % role if role else ""))
     else:
         say("  this computer is already in the link as box:%s" % name)
+        if role and role_of(ents, writer) != role:
+            S.publish(bus, root, [("member:" + writer, "role", role, "supplied")], state_path=state,
+                      note="box:%s is now a %s computer" % (name, role), written_at=S.utc(now))
+            say("  marked it as a %s computer" % role)
     S.publish(bus, writer, [], state_path=state, note="connected", written_at=S.utc(now))
     if schedule_it:
         try:
@@ -246,7 +331,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
                 "  (no scheduler here: run derpy link-tick now and then, or leave Derpy Home open)")
         except Exception as e:   # the link works without it; say so plainly
             say("  (couldn't set up the every-5-minutes check: %s. derpy link-tick does one by hand.)" % e)
-    return {"link_path": link, "link_name": name, "link_writer": writer}
+    out = {"link_path": link, "link_name": name, "link_writer": writer}
+    if role:
+        out["role"] = role
+    return out
 
 
 def tick(cfg, derpy_home, work=None, now=None):
@@ -1120,7 +1208,8 @@ def status(cfg, now=None):
         pulses = [ents.get("beat:" + w, {}).get("_since", {}).get("pulse") for w in writers]
         pulses = [p for p in pulses if p]
         last = max(pulses, key=S.parse_time) if pulses else None
-        boxes.append({"box": eid, "name": e.get("name", eid), "last_seen": last,
+        roles = sorted({role_of(ents, w) for w in writers} - {""})
+        boxes.append({"box": eid, "name": e.get("name", eid), "last_seen": last, "role": "/".join(roles),
                       "connected": bool(last and t - S.parse_time(last) <= fresh),
                       "this_computer": eid == "box:" + cfg.get("link_name", "")})
     held = [r for r in f.ledger if r["state"] != "admitted"]
@@ -1134,7 +1223,8 @@ def show(st, say=print):
         dot = "●" if b["connected"] else "○"
         say("  %s %-28s %s%s" % (dot, b["name"], "connected" if b["connected"] else
                                  ("last seen %s" % b["last_seen"] if b["last_seen"] else "not seen yet"),
-                                 "  (this computer)" if b["this_computer"] else ""))
+                                 ("  [%s]" % b["role"] if b.get("role") else "") +
+                                 ("  (this computer)" if b["this_computer"] else "")))
     say("  digest %s over %d files%s" % (st["digest"][:12], st["files"],
                                          ", %d held (see below)" % st["held"] if st["held"] else ""))
     for n, why in st["held_why"]:
@@ -1266,6 +1356,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "| see who's linked | `derpy connected` |",
             "| talk to the other computer | `derpy say --from YOUR-NAME -- your text` (your name is below; the `--` form survives any shell's quoting) |",
             "| read what was said | `derpy inbox` |",
+            "| hand work to a bigger computer | `derpy ask BOX --from YOUR-NAME -- what you need` (its helpers wake for it) |",
             "",
             "## This computer is linked",
             "",
@@ -1275,6 +1366,12 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "`derpy say` never needs permission to write outside this folder: if your sandbox keeps it from the "
             "link, the message waits in `link-outbox` here and goes out with the next check (within five minutes)."
             % (box, linked, cfg.get("link_writer", "")),
+        ] + ([
+            "",
+            "### This is a front PC",
+            "",
+            profile("front").get("agents", ""),
+        ] if cfg.get("role") == "front" else []) + [
             "",
             "### Your name on the link",
             "",
@@ -1642,6 +1739,13 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         seen = set(st.get("seen", []))
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
         if not new:
+            m = meter(cfg, derpy_home, app, t)
+            if m and note_meter(cfg, derpy_home, st, app, m, t):
+                state_p.write_text(json.dumps(state), "utf-8")
+            new = idle_pull(cfg, app, st, t, m, msgs)   # quiet link: an idle agent on an idle tier gets the pool
+            if st.get("idle_at") == t:
+                state_p.write_text(json.dumps(state), "utf-8")   # the idle clock started; keep it
+        if not new:
             continue
         before = len(new)
         new = _by_tier(cfg, derpy_home, app, st, new, t)
@@ -1676,6 +1780,254 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         plan.append((r, exe, new))
     return plan
+
+
+def idle_rule(cfg, app):
+    """This agent's idle row (wake-idle.csv) by its tier, or None: tiers without a row never idle-wake."""
+    tier = tier_name((cfg.get("agent_tiers") or {}).get(app, "full")) or "full"
+    return next((r for r in _rows("wake-idle.csv") if r["tier"] == tier), None)
+
+
+def pool_items(team, limit=5):
+    """The open items an idle agent can take, read from the team folder: challenge rows with status open (by
+    priority, then id) and bounty table rows whose status starts with 'open'. [(id, text)]; [] without a folder."""
+    out = []
+    if not team:
+        return out
+    ch = Path(team) / "Process" / "CHALLENGES.csv"
+    if ch.is_file():
+        with open(ch, newline="", encoding="utf-8") as fh:
+            rows = [r for r in csv.DictReader(fh) if (r.get("status") or "").strip() == "open"]
+        rows.sort(key=lambda r: (int(r.get("pri") or 9) if (r.get("pri") or "").isdigit() else 9, r.get("id", "")))
+        out += [(r["id"], "challenge: beat %s" % r.get("target", "")) for r in rows]
+    bo = Path(team) / "Process" / "BOUNTIES.md"
+    if bo.is_file():
+        for line in bo.read_text("utf-8").splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 3 and re.fullmatch(r"B\d+", cells[0]) and cells[-1].lower().startswith("open"):
+                out.append((cells[0], "bounty: %s (%s)" % (cells[1], cells[-1])))
+    bounties = [x for x in out if x[0].startswith("B")]
+    challenges = [x for x in out if not x[0].startswith("B")]
+    mixed = [x for pair in zip(bounties, challenges) for x in pair]      # alternate, so both queues get picked
+    mixed += bounties[len(mixed) // 2:] + challenges[len(mixed) // 2:]
+    mixed += [(r["id"], r["text"]) for r in refill_rows(team) if r.get("status") == "open"]   # topped-up items last
+    return mixed[:limit]
+
+
+REFILL_COLS = ["id", "source", "text", "added_at", "status"]
+TAKEN_RE = re.compile(r"\b(taking|result):\s*(\S+)")
+
+
+def refill_rows(team):
+    """Every box's top-up rows (Process/pool/refill-*.csv), each box writing only its own file."""
+    rows = []
+    for f in sorted((Path(team) / "Process" / "pool").glob("refill-*.csv")) if team else []:
+        with open(f, newline="", encoding="utf-8") as fh:
+            rows += list(csv.DictReader(fh))
+    return rows
+
+
+def refill_candidates(repo=None):
+    """Jobs the pool can be topped up from, per pool-refill.csv: [(id, source, text)] in row order, sources
+    alternating so no one source crowds the rest out. A log-shaped file (item,attr,value) is folded to its latest
+    value per item first. keep is `col=a|b;col2=c`; a missing file is skipped (it may not have landed yet)."""
+    repo = Path(repo or REPO)
+    queues = []
+    for src in _rows("pool-refill.csv"):
+        f = repo / src["file"]
+        if not f.is_file():
+            continue
+        with open(f, newline="", encoding="utf-8") as fh:
+            raw = list(csv.DictReader(fh))
+        if src.get("shape") == "log":
+            folded = {}
+            for r in raw:
+                folded.setdefault(r["item"], {"item": r["item"]})[r["attr"]] = r["value"]
+            rows = list(folded.values())
+        else:
+            rows = [dict(r, n=str(i + 1)) for i, r in enumerate(raw)]
+        keep = [k.split("=", 1) for k in (src.get("keep") or "").split(";") if "=" in k]
+        out = []
+        for r in rows:
+            if all((r.get(col) or "") in vals.split("|") for col, vals in keep):
+                fill = collections.defaultdict(str, r)
+                out.append((src["id"].format_map(fill), src["source"], src["text"].format_map(fill)))
+        queues.append(out)
+    mixed = []
+    for i in range(max([len(q) for q in queues] or [0])):
+        mixed += [q[i] for q in queues if i < len(q)]
+    return mixed
+
+
+def refill(cfg, rule, taken, t, repo=None):
+    """Top the pool up: when fewer than refill_under items are open and untaken, add refill_batch candidates
+    no box has added before to this box's Process/pool/refill-<box>.csv, and mark this box's rows done once a
+    `result:` for them is on the link. Returns the ids added."""
+    team = team_path(cfg)
+    if not team or not rule.get("refill_under"):
+        return []
+    f = Path(team) / "Process" / "pool" / ("refill-%s.csv" % (cfg.get("link_name") or "this-computer"))
+    mine = []
+    if f.is_file():
+        with open(f, newline="", encoding="utf-8") as fh:
+            mine = list(csv.DictReader(fh))
+    changed = False
+    for r in mine:
+        if r["status"] == "open" and taken.get(r["id"]) == "result":
+            r["status"], changed = "done", True
+    open_now = [x for x in pool_items(team, 10 ** 6) if x[0] not in taken]
+    added = []
+    if len(open_now) < int(rule["refill_under"]):
+        known = {r["id"] for r in refill_rows(team)} | {r["id"] for r in mine}
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+        for cid, source, text in refill_candidates(repo):
+            if len(added) >= int(rule.get("refill_batch") or 5):
+                break
+            if cid in known or cid in taken:
+                continue
+            mine.append({"id": cid, "source": source, "text": text, "added_at": stamp, "status": "open"})
+            added.append(cid)
+    if added or changed:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(f, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=REFILL_COLS, lineterminator="\n")
+            w.writeheader()
+            w.writerows({k: r.get(k, "") for k in REFILL_COLS} for r in mine)
+    return added
+
+
+CLAIM_HOURS = 48                     # a claim goes stale after two days (playbook P34)
+
+
+def claims(cfg, msgs, t):
+    """Pool ids claimed or finished on the link in the last CLAIM_HOURS, and which of this box's agents hold an
+    open claim: ({id: 'taking' or 'result'}, {app: id}). A `result:` for an id closes its claim."""
+    S = sb()
+    taken, mine = {}, {}
+    for when, _mid, body in msgs:
+        try:
+            if when and t - S.parse_time(when) > CLAIM_HOURS * 3600:
+                continue
+        except Exception:
+            continue
+        for kind, cid in TAKEN_RE.findall(body):
+            cid = cid.rstrip(".,;:)")
+            if taken.get(cid) != "result":
+                taken[cid] = kind
+            who = re.match(r"([a-z]+) on %s:" % re.escape(cfg.get("link_name") or "-"), body)
+            if kind == "taking" and who:
+                mine[who.group(1)] = cid
+    return taken, {a: c for a, c in mine.items() if taken.get(c) != "result"}
+
+
+def meter(cfg, derpy_home, app, t):
+    """This agent's use over the last 7 days and the last window, from the wake logs' done rows (tokens where the
+    runner prints them, else seconds worked), against its wake-meter.csv row. Scope account adds the other boxes'
+    logs from the team folder's Process/wakes, since one sign-in shares one allowance. None without a row.
+    Verdicts, from the row's thresholds: UNKNOWN (no finished run in any log yet), HOLD (window nearly spent), SLOW, SPEND (allowance going unused), STEADY."""
+    row = next((r for r in _rows("wake-meter.csv") if r["app"] == app), None)
+    if not row:
+        return None
+    files = [Path(derpy_home) / "wake-log.csv"]
+    team = team_path(cfg)
+    if row.get("scope") == "account" and team:
+        own = "wakes-%s.csv" % (cfg.get("link_name") or "this-computer")
+        files += sorted(p for p in (Path(team) / "Process" / "wakes").glob("wakes-*.csv") if p.name != own)
+    S = sb()
+    hours = float(row.get("window_hours") or 5)
+    week = window = 0.0
+    seen = 0
+    for f in files:
+        if not f.is_file():
+            continue
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("app") != app or r.get("event") != "done":
+                    continue
+                v = r.get("usage") if row["unit"] == "tokens" else r.get("seconds")
+                if row["unit"] == "tokens" and r.get("usage_unit") != "tokens":
+                    continue
+                try:
+                    age, v = t - S.parse_time(r["at"]), float(v)
+                except (TypeError, ValueError, KeyError):
+                    continue
+                seen += 1
+                if 0 <= age <= 7 * 86400:
+                    week += v
+                    if age <= hours * 3600:
+                        window += v
+    wk = 100 * week / float(row["week_budget"])
+    wn = 100 * window / float(row["window_budget"]) if row.get("window_budget") else 0.0
+    if not seen:                       # no finished run measured here yet: no evidence either way
+        verdict = "UNKNOWN"
+    elif wn >= 85:
+        verdict = "HOLD"
+    elif wk >= float(row.get("slow_over_pct") or 90):
+        verdict = "SLOW"
+    elif wk < float(row.get("spend_under_pct") or 60):
+        verdict = "SPEND"
+    else:
+        verdict = "STEADY"
+    line = "%s: week %.0f%% used (%s %s over 7 days, %s), window %.0f%%" % (
+        verdict, wk, "{:,}".format(int(week)), row["unit"], row.get("scope") or "box", wn)
+    return {"verdict": verdict, "week_pct": round(wk, 1), "window_pct": round(wn, 1), "line": line}
+
+
+def note_meter(cfg, derpy_home, st, app, m, t):
+    """A meter row in the wake log when the verdict changes, or hourly, so the reading travels with the log to the
+    team folder (Process/wakes). Numbers ride in reason, never in usage, so no meter row is ever summed as use."""
+    last = st.get("meter") or {}
+    if last.get("v") == m["verdict"] and t - float(last.get("at") or 0) < 3600:
+        return False
+    st["meter"] = {"v": m["verdict"], "at": t}
+    log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                          "box": cfg.get("link_name", ""), "app": app, "event": "meter", "reason": m["line"]})
+    return True
+
+
+def idle_pull(cfg, app, st, t, m=None, msgs=()):
+    """No news for this agent: if its tier has an idle row and it hasn't woken for idle_after_hours, one synthetic
+    'idle' message listing the open pool, so a quiet link doesn't leave a full-tier agent with nothing to start
+    from. Its id is never on the link, so it is never shown twice and nothing else marks it seen.
+
+    When the meter says SPEND, the wait is spend_after_hours, and with auto_claim the first untaken item is
+    claimed for the agent (the id carries `/claim:<id>`; wake() posts the `taking:` line when it launches). An
+    agent that still holds an open claim gets that same item back, so a run that stops early never piles up
+    claims nobody works."""
+    rule = idle_rule(cfg, app)
+    if not rule:
+        return []
+    last = max(list(st.get("woke") or []) + [st.get("idle_at") or 0, st.get("started") or 0])
+    spend = bool(m and m["verdict"] == "SPEND" and rule.get("spend_after_hours"))
+    hours = float(rule["spend_after_hours"] if spend else rule["idle_after_hours"])
+    if last and t - last < hours * 3600:
+        return []
+    if not last:                                   # never woken here yet: start the clock instead of waking now
+        st["idle_at"] = t
+        return []
+    taken, mine = claims(cfg, msgs, t)
+    refill(cfg, rule, taken, t)                    # fewer than refill_under open: top the pool up first
+    limit = int(rule.get("pool_items") or 5)
+    items = [x for x in pool_items(team_path(cfg), 10 ** 6) if x[0] not in taken][:limit]
+    lines = ["idle: nothing new on the link for %g h or more. Take ONE open item that suits you (say `taking: <id>` "
+             "first; skip anything someone already took), work it in your sandbox, and post `result: <id> ...`. "
+             "The pool is Process/BOUNTIES.md, Process/CHALLENGES.csv and Process/pool/ in the team folder." % hours]
+    claim, held = "", mine.get(app)
+    if m:
+        lines.append("Meter (wake logs): %s." % m["line"])
+    if spend and (rule.get("auto_claim") or "").lower() == "yes":
+        if held:
+            lines.append("You still hold **%s** from an earlier claim with no `result:` yet: finish it, or post "
+                         "`result: %s released` with a note, before taking anything else." % (held, held))
+        elif items:
+            claim = items[0][0]
+            lines.append("Allowance is going unused, so this box has claimed **%s** for you (`taking: %s` is on the "
+                         "link). Work it now; if it doesn't suit you, post `result: %s released` and take another."
+                         % (claim, claim, claim))
+    lines += ["- %s: %s" % (i, txt[:200]) for i, txt in items] or ["- (couldn't read the pool here: open the two "
+                                                                  "files above in the team folder)"]
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    return [(stamp, "idle:%s/%d%s" % (app, int(t), "/claim:" + claim if claim else ""), "\n".join(lines))]
 
 
 _DOCKER = {}
@@ -1737,7 +2089,9 @@ def wake_note(app, cfg, work, new, repo, row=None):
         lines += ["", "## What to do (you're inside a throwaway container)", "",
                   "1. `derpy` isn't available in here, so don't look for it, and don't give up because of it. The "
                   "lines above are your assignment: whatever is addressed to you (%s, %s on %s, or box:%s) counts as "
-                  "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
+                  "claimed by you, and so is one item of your choice from an `idle:` line. Ignore the rest. If nothing is "
+                  "addressed to you, pick one open item from /work/team/Process/BOUNTIES.md or CHALLENGES.csv that "
+                  "suits you (start your work by saying which) rather than ending with NOTHING." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
                   "2. Work in /work (this computer's workspace; nothing else of the computer is here). Fetch and clone "
                   "DERPYBase only from the host-synced read-only mirror at `/work/.derpy/repo-mirror.git` (kept fresh "
                   "by the five-minute check from `installer/mirror-refs.csv`) using the workspace-local bridge: "
@@ -1764,12 +2118,15 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   ""]
         return "\n".join(lines)
     lines += ["", "## What to do", "",
-              "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
+              "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone, including an `idle:` line "
+              "that hands you the open pool. Ignore the rest."
               % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
               "2. Before you start anything, say what you're taking on: `derpy say --from %s -- taking ...`. "
               "If someone already took it, leave it." % app,
               "3. When you finish, say what you did and where the result is, the same way.",
-              "4. If nothing needs you, stop without posting. Don't reply just to acknowledge.",
+              "4. If nothing is addressed to you and you aren't resting, take one open item from Process/BOUNTIES.md or "
+              "Process/CHALLENGES.csv in the team folder that suits you (claim it first). Only if none suits, stop "
+              "without posting. Don't reply just to acknowledge.",
               "5. Stay within the owner's risk policy: routine and sandboxed work goes ahead; merging, installing on "
               "the host, spending, or sending anything outside the project waits for their signed approval.",
               "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.",
@@ -1859,7 +2216,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
             pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                    env=wake_env(derpy_home), **kw).pid
         st = state.setdefault(app, {})
-        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new})
+        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new if not m[1].startswith("idle:")})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
         st["pid"] = pid
         st["reply_of"] = int(t)
@@ -1869,6 +2226,11 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
                               "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "wake",
                               "reason": reason, "messages": len(new)})
+        for _w, mid, _b in new:                     # the meter claimed a pool item: say so on the link for it
+            if launch and mid.startswith("idle:") and "/claim:" in mid:
+                cid = mid.split("/claim:", 1)[1]
+                _send(cfg, derpy_home, {"text": "taking: %s (auto-claimed: the meter says SPEND)" % cid,
+                                        "sender": app}, now=t)
         woke.append(app)
     state_p.write_text(json.dumps(state), "utf-8")
     return woke

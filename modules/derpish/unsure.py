@@ -92,10 +92,46 @@ def instruct(T, scope, lines, voice="little", skin_name=None, takes=()):
         got = dl.parse_step(T, None, scope, line, names, voice)
         if len(got) == 1:
             rows.append(got[0])
+            continue
+        shelf = dl.find_packs(T, dl.words_in(line)) if not got else {}
+        if shelf:   # a word a Dialect pack has: say which pack and ask for it, in voice
+            w = sorted(shelf, key=lambda x: (-len(x), x))[0]
+            asks.append(T.voices[(voice, "@pack")]["says"].replace("{w}", w).replace("{p}", shelf[w][0]))
         else:
             asks.append("I don't get %r. Big one, say it the Derpish way?" % line if not got else
                         "%r could mean %d things. Big one, which one?" % (line, len(got)))
+    if not asks:   # only judge where steps go once every line was understood
+        asks += unused(rows, voice, T)
     return rows, asks
+
+
+def unused(rows, voice="little", T=None):
+    """A step nothing uses goes nowhere (run 1, 2026-12-17: Qwen taught *music* and *move to*, but *answer* never
+    looked at them, so music files would still stay). The answer (or else the last step) is the end; every other step must be used."""
+    if not rows:
+        return []
+    names = [r[0] if isinstance(r, (tuple, list)) else r["name"] for r in rows]
+    used = set()
+    for r in rows:
+        args = r[2] if isinstance(r, (tuple, list)) else r.get("args", "")
+        used |= {a for a in str(args).split("|")}
+    end = "answer" if "answer" in names else names[-1]
+    return ["*%s* goes nowhere. Big one, where does it go?" % n for n in names if n != end and n not in used]
+
+
+def understand(T, scope, lines, voice="little", skin_name=None, takes=()):
+    """The automatic process (Will, 2026-12-16): read a big agent's instruction; for every line not understood
+    because a Dialect pack has its word, find that pack, load it (only if it passes every check) and read again.
+    Returns (rows, questions still open, packs loaded)."""
+    rows, asks = instruct(T, scope, lines, voice, skin_name, takes)
+    if not asks:
+        return rows, asks, []
+    text = " ".join(dl.unskin(T, skin_name, lines) if skin_name else lines)
+    L, added = dl.with_packs_for(T, dl.words_in(text) + ([scope] if scope not in T.scopes else []))
+    if not added:
+        return rows, asks, []
+    rows, asks = instruct(L, scope, lines, voice, skin_name, takes)
+    return rows, asks, added
 
 
 TIME_WORDS = re.compile(r"\b(currently|right now|at the moment|nowadays|these days|for now)\b", re.I)
@@ -105,9 +141,13 @@ def relayed(tiny, relay):
     """The relay rule: a big agent passing on a tiny agent's answer quotes it word for word, then adds its own gloss.
     The gloss may explain but not overrule: no number the tiny agent didn't say, and no 'currently' where the tiny
     one said 'here' (a place turned into a time). [] if all is well; otherwise what went wrong."""
-    if tiny.strip() not in relay:
+    # Quote marks, backslash escapes and a skin's closing mark (Pip's "~") are wrapping, not words (run 1,
+    # 2026-12-17: Qwen quoted Pip exactly but wrapped it in escaped quotes and dropped the "~").
+    norm = lambda x: re.sub(r'\s+', " ", re.sub(r'[\\"*\u201c\u201d]', "", x)).strip()
+    words = norm(re.sub(r"\s*~\s*$", "", tiny.strip()))
+    if words not in norm(relay):
         return ["the tiny agent's words were not quoted whole"]
-    gloss = relay.replace(tiny.strip(), " ")
+    gloss = norm(relay).replace(words, " ")
     said = set(re.findall(r"\d+(?:\.\d+)?", tiny))
     lost = ["the gloss says %s, which the tiny agent never said" % n for n in re.findall(r"\d+(?:\.\d+)?", gloss) if n not in said]
     if ("here" in tiny) and TIME_WORDS.search(gloss):

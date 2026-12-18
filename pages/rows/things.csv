@@ -51,7 +51,7 @@ bench,Pinwheel Bench,docs/15-pinwheel-bench.md,"The flagship as a benchmark for 
 status,STATUS.md,STATUS.md,"What exists, what has run and who checked it"
 what-went-wrong,What went wrong,testing/usability/what-went-wrong.md,"Five Build-tab gaps found in a minute after 1,502 passing checks, and how the process changed"
 gallery,The features gallery,docs/gallery/README.md,"Every feature with its clip"
-savant,The semantic layer savant,modules/savant/README.md,"A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve"
+savant,The semantic layer savant,modules/savant/README.md,"A small model stored as rows that works beside the rules: it fills the gaps they leave in a warehouse's semantic layer and proposes rows for a person or a rule to approve"
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"
@@ -63,6 +63,7 @@ layout,Layout from metadata,modules/layout/README.md,"The column metadata key dr
 history,History,modules/history/README.md,"A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed"
 get-derpy,Get Derpy,modules/get-derpy/README.md,A page written for an AI to follow in one chat; read it yourself first. It asks for the habits and installs nothing without your yes
 derpish,Derpish,modules/derpish/README.md,"Programs written as rows that read as plain English and run exactly, with meaning set by context from higher up"
+cloud-trials,Cloud trials,modules/cloud-trials/README.md,"The tests our small local models take, handed to cloud agents as one paste-in packet per chat and scored by each tool's own scorer, every week"
 ask-anyway,Ask it anyway,modules/ask-anyway/ASK-ANYWAY.md,"The ideas people keep to themselves get a bounded try: why they go unasked, the levers that make them cheap, and a name-free ledger of what they became"
 carry,Carry,modules/carry/README.md,"Every point where a thought must become something else, scored: send the same thought in several forms, see what lands, what gets lost and what comes back that was never said"
 pocket-kin,Pocket kin,modules/pocket-kin/README.md,"One small model per home, sized from a web page to a box, each speaking from its own slice of Derpish and all talking with Hearth the same way"

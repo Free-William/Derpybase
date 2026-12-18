@@ -115,6 +115,17 @@ async function drag(p, from, to) {
   await p.locator('.chip[data-field="life_expectancy"]').click({ button: 'right' }); await p.waitForTimeout(150);
   await p.locator('.ctx .citem', { hasText: 'Describe' }).click(); await p.waitForTimeout(150);
   ok(/Median/.test(await p.locator('#pane-detail').textContent()), 'Describe shows range, median and source');
+  await p.goto(BASE + '/suite.html?ds=world&viz=bar&look=desk'); await p.waitForTimeout(400);
+  const medians = await p.evaluate(() => {
+    const a = SUITE_ACTIONS, f = 'gdp_per_person';
+    a.DO.describe({ field: f });
+    const detail = document.querySelector('#pane-detail').innerText;
+    a.paintOv(document.getElementById('view'), [{ t: 'med' }]);
+    const v = a.marks().map(n => n.__info.v).sort((x, y) => x - y), i = Math.floor(v.length / 2);
+    return [detail.includes('Median\n' + SUITE.fmt(7455)), v.length, document.querySelector('#view .ovlab')?.textContent, SUITE.fmt((v[i - 1] + v[i]) / 2)];
+  });
+  ok(medians[0], 'Describe uses both middle incomes for the 2,534 World rows');
+  ok(medians[1] === 4 && medians[2]?.includes(medians[3]), 'The median line bisects the two middle regional values');
   // drill into a branch of the tree, then back up
   await p.goto(BASE + '/suite.html?ds=tree&viz=sunburst&look=desk'); await p.waitForTimeout(400);
   await p.locator('#view path.mk').first().dispatchEvent('click'); await p.waitForTimeout(150);
@@ -272,7 +283,7 @@ async function drag(p, from, to) {
   await pick('.chip[data-field="income_band"]', 'Start a hierarchy'); await p.locator('#pane-detail .sticks label', { hasText: 'Life expectancy (bins' }).locator('input').check(); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(250);
   ok(await p.evaluate(() => SUITE_SEM.hiers().some(h => h.levels.join() === 'income_band,life_bins')) && await p.locator('#pane-fields .fgroup.shier', { hasText: 'Income band hierarchy' }).count() === 1, 'SL05 a hierarchy is built in Edit mode and shows in the Fields pane as an object with its own menu');
   // SL11, SL12, SL14: aliases, groups (from marks too), bins
-  ok(await p.evaluate(() => SUITE_APP.setMode('use') || true) && await p.evaluate(() => { SUITE_APP.pickDataset('school'); return SUITE.D.school.some(r => r.term === 'Autumn term') && !SUITE.D.school.some(r => r.term === 'Fall'); }), 'SL11 aliases from rows rename values on every view (Fall reads Autumn term)');
+  ok(await p.evaluate(() => SUITE_APP.setMode('use') || true) && await p.evaluate(async () => { await SUITE_APP.pickDataset('school'); return SUITE.D.school.some(r => r.term === 'Autumn term') && !SUITE.D.school.some(r => r.term === 'Fall'); }), 'SL11 aliases from rows rename values on every view (Fall reads Autumn term)');
   await p.evaluate(() => SUITE_APP.pickDataset('world')); await p.waitForTimeout(300);
   await p.evaluate(() => { SUITE_APP.setMode('edit'); SUITE_ACTIONS.DO.alias({ field: 'region' }); }); await p.waitForTimeout(150);
   await p.locator('#pane-detail input.dinput[data-v="Asia"]').fill('Asia and the Pacific'); await p.locator('#pane-detail .dchip', { hasText: 'Save' }).click(); await p.waitForTimeout(250);
@@ -643,6 +654,8 @@ async function drag(p, from, to) {
   await p.goto(BASE + '/gallery.html'); await p.waitForTimeout(500);
   ok(await p.locator('.pair').count() >= 10, 'gallery shows each demo in two looks');
   ok(await p.locator('.every a').count() >= 30, 'gallery lists every dataset x view');
+  const gLazy = await p.evaluate(() => ({ marks: document.querySelectorAll('.pair svg .mk').length, stats: SUITE.lazyStats() }));
+  ok(gLazy.marks > 0 && gLazy.stats.loaded.length > 0 && gLazy.stats.loaded.length < gLazy.stats.total, 'gallery lazy-loads visible demo cards (' + gLazy.marks + ' marks, ' + gLazy.stats.loaded.length + ' of ' + gLazy.stats.total + ' datasets loaded above the fold)');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   { // BEAST GUI test 12-16: dropping a level onto the tree's levels shelf must not wipe the other levels
     await p.goto(BASE + '/suite.html?ds=mammal-tree&viz=treemap'); await p.waitForTimeout(400);
@@ -818,5 +831,8 @@ async function drag(p, from, to) {
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_r8.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_jd.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
   { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_oc.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
+  { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_objs.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }
+  { const SU = BASE + '/suite.html', settle = async (n = 200) => p.waitForTimeout(n); await require('./test_pad.js')(p, ok, async (q) => { await p.goto(SU + q); await settle(450); await p.evaluate(() => document.body.classList.remove('menu-on')); await p.mouse.move(700, 600); }, settle, errs); }   /* the game controller: its own pages, with a fake pad */
+  await require('./test_voicehost.js')(p, ok);   /* the voice kit's host: its own page */
   await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails);
 })();

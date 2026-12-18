@@ -1,0 +1,11 @@
+id,cue,from,what it does for the layered Sankey,effort
+T-01,Rank lanes,"FD-01,FD-02","A bump strip under the deck: each node's rank by year, so 'solar climbed from 9th to 5th' is a line, not a sentence.",M
+T-02,Window slider with a receipt,"FD-20,FD-23","Pick the base and end years; badges, tint and the movers line recompute, and the chosen window is recorded on the chart so a trend claim can't cherry-pick.",S
+T-03,Nested nodes,"FD-41,P-12","Each node as the front year's bar inside an outline of the base year.",S
+T-04,Ghosts that fade by distance,FD-03,"Ghost years get fainter the further they are from the front year, so the trail shows direction as well as spread.",S
+T-05,Difference bands in badges,FD-04,"Each Trend badge fills the gap between the base year and every later year, teal above and orange below, matching Change tint.",S
+T-06,Movers strip,FD-06,"One bar per node: length is the change in quads, width is the percentage change, so big and fast movers both stand out.",S
+T-07,Crossover callouts,"FD-12,FD-37","Generated notes for the year two nodes swap order, checked against the rows before they show.",S
+T-08,Raw dots and preliminary years,FD-40,"Sparklines show each year as a dot under the smooth line; 2025, EIA's first annual estimate, is hollow until revised.",S
+T-09,Era overlay,"IIB-06,P-04","Average of the first three years against the last three, as two colours on one frame.",S
+T-10,Scrub,FD-45,"Drag across the deck to scrub years continuously; slow drags show subtle shifts, and the bands glide.",S

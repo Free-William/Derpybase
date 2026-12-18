@@ -62,3 +62,66 @@ R1,2026-12-18T02:36:24Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,d
 R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set1,40,40,0,0,
 R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set2,23,24,0,0,
 R1,2026-12-18T02:41:43Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,savant-tiles,meanings,set3,23,24,0,0,
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:green,2,11,0,0,"F1 0.636, bleed 0.051, handed off 0 of 6; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:hearth,0,14,0,0,"F1 0.703, bleed 0.027, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:kite,3,11,0,0,"F1 0.74, bleed 0.021, handed off 0 of 6; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:lantern,5,14,0,0,"F1 0.666, bleed 0.03, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:mend,8,14,0,0,"F1 0.768, bleed 0.033, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:orchard,1,14,0,0,"F1 0.684, bleed 0.057, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,self,kin:workshop,6,11,0,0,"F1 0.717, bleed 0.035, handed off 0 of 6; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:green,2,11,0,0,"F1 0.679, bleed 0.041, handed off 0 of 6; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:hearth,0,14,0,0,"F1 0.733, bleed 0.027, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:kite,5,11,0,0,"F1 0.799, bleed 0.026, handed off 0 of 6; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:lantern,4,14,0,0,"F1 0.809, bleed 0.026, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:mend,9,14,0,0,"F1 0.889, bleed 0.018, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:orchard,1,14,0,0,"F1 0.747, bleed 0.035, handed off 0 of 3; kin scorer on blinded answers"
+H1,2026-12-18T04:04:37Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,derpish,kin:workshop,8,11,0,0,"F1 0.812, bleed 0.046, handed off 0 of 6; kin scorer on blinded answers"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:green,2,3,0,0,"F1 0.842, bleed 0.032, handed off 0 of 1; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:hearth,0,4,0,0,"F1 0.866, bleed 0.0, handed off 0 of 0; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:kite,3,3,0,0,"F1 0.779, bleed 0.074, handed off 0 of 1; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:lantern,2,4,0,0,"F1 0.793, bleed 0.006, handed off 0 of 0; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:mend,4,4,0,0,"F1 0.852, bleed 0.016, handed off 0 of 0; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:orchard,0,4,0,0,"F1 0.764, bleed 0.019, handed off 0 of 0; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:05:50Z,haiku,Claude,claude-haiku-5-5,packet,homes-tellapart,talk,kin:workshop,1,3,0,0,"F1 0.757, bleed 0.037, handed off 0 of 1; kin scorer on blinded answers; 4 open probes"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:green,5,11,0,0,"F1 0.655, bleed 0.039, handed off 0 of 6"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:hearth,0,14,0,0,"F1 0.686, bleed 0.027, handed off 0 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:kite,0,11,0,0,"F1 0.628, bleed 0.029, handed off 0 of 6"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:lantern,4,14,0,0,"F1 0.658, bleed 0.017, handed off 0 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:mend,7,14,0,0,"F1 0.64, bleed 0.03, handed off 0 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:orchard,0,14,0,0,"F1 0.632, bleed 0.041, handed off 0 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,self,kin:workshop,6,11,0,0,"F1 0.643, bleed 0.032, handed off 0 of 6"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:green,7,11,0,0,"F1 0.836, bleed 0.034, handed off 3 of 6"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:hearth,2,14,0,0,"F1 0.798, bleed 0.006, handed off 0 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:kite,1,11,0,0,"F1 0.867, bleed 0.018, handed off 3 of 6"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:lantern,2,14,0,0,"F1 0.812, bleed 0.014, handed off 3 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:mend,9,14,0,0,"F1 0.93, bleed 0.013, handed off 3 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:orchard,5,14,0,0,"F1 0.836, bleed 0.006, handed off 1 of 3"
+H1,2026-12-18T04:21:39Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,derpish,kin:workshop,1,11,0,0,"F1 0.775, bleed 0.033, handed off 2 of 6"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:green,1,3,0,0,"F1 0.797, bleed 0.027, handed off 0 of 1"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:hearth,0,4,0,0,"F1 0.804, bleed 0.011, handed off 0 of 0"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:kite,1,3,0,0,"F1 0.672, bleed 0.047, handed off 0 of 1"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:lantern,0,4,0,0,"F1 0.837, bleed 0.043, handed off 0 of 0"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:mend,4,4,0,0,"F1 0.879, bleed 0.01, handed off 0 of 0"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:orchard,2,4,0,0,"F1 0.762, bleed 0.029, handed off 0 of 0"
+H1,2026-12-18T04:27:29Z,chatgpt,OpenAI,"ChatGPT desktop, 6.3 Astra Pro",packet,homes-tellapart,talk,kin:workshop,2,3,0,0,"F1 0.843, bleed 0.0, handed off 0 of 1"
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:green,14,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:hearth,17,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:kite,15,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:lantern,17,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:mend,15,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:orchard,15,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,self,judge:workshop,14,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:green,9,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:hearth,11,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:kite,10,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:lantern,8,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:mend,12,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:orchard,9,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,derpish,judge:workshop,8,17,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:green,3,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:hearth,3,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:kite,3,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:lantern,2,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:mend,4,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:orchard,3,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes
+H1,2026-12-18T04:29:16Z,chatgpt,OpenAI,ChatGPT (whatever the box's plan serves),packet,homes-tellapart,talk,judge:workshop,3,4,0,0,judge sonnet (claude-sonnet-5-5); Sonnet subagent judged ChatGPT's blinded homes

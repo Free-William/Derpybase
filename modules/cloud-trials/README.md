@@ -71,3 +71,38 @@ Next for the suites:
 - Derpish prompt v3 for all agents;
 - a `filters` slot in the Ask-box contract, then rescore;
 - per-question mode over an API for Codex and any agent that has a key.
+
+## Seven homes, played by cloud agents (suite homes-tellapart, Will 2026-12-18)
+
+Will asked whether each home's Derpish context packs keep the seven homes distinct when cloud LLMs run them as agents, and whether talking to each other in that Derpish makes it stronger. Until now only small local models (Pocket Kin) had been tried. [`homes.py`](homes.py) writes one packet per home, which the same model answers in a fresh chat each time. There are three levels:
+
+| level | what the home gets | asks |
+|---|---|---|
+| `self` | its Self packet: charter, members, shared Self rows, craft (`switchboard/communities/interpret.packet`, the one-cloud-agent route) | Pocket Kin's 17 probes, as plain English |
+| `derpish` | the same, plus its own Derpish: the pocket voice, its slices (`pocket-kin kin.pack`, big tier) and its expansion words | the same probes, in little Derpish |
+| `talk` | the derpish packet, plus what the other six homes said at `derpish` | four open probes (start, cut, missed, disagree), answered back to the others in its Derpish |
+
+**Blinding.** Before anything is scored, the answers lose home and member names, the interpreter's sign-off and footer, and the skin marks such as `(clank!)`. What's left is what the home *said*. Two scorers read it:
+- **kin:** Pocket Kin's own naive-Bayes scorer, profiled only on each home's slice words. One known bias: it almost never names Hearth, whose profile is the biggest (1,301 words against Chorus's 32). It does that even for Hearth's own charter, so read its Hearth row as a floor.
+- **judge:** a reader from another model family gets the shuffled answers and the seven homes' charters, and names a home for each. Keys stay in `runs/<round>/keys/`, and `judge-score` refuses a judge from the player's own family.
+
+```
+python modules/cloud-trials/homes.py packets --level self --out DIR        # then derpish; talk needs --prior
+python modules/cloud-trials/homes.py score --level self --replies R.jsonl --round H1 --agent haiku
+python modules/cloud-trials/homes.py judge-packet --level self --replies R.jsonl --out DIR --seed 18
+python modules/cloud-trials/homes.py judge-score --level self --key KEY.csv --replies J.jsonl --round H1 --agent haiku --judge gemini
+```
+
+### H1 (2026-12-18): Haiku plays the seven homes, scored by kin (the judges are on the boxes)
+
+Each home was played by a Claude Code subagent in a fresh context. Every packet, reply and judge sheet is in [`runs/H1/`](runs/H1/). The table counts answers the scorer named correctly, out of the answers inside each home's Derpish. Chance is about 1 in 7.
+
+| level | named right | share | words in the home's Derpish (F1, mean) |
+|---|---|---|---|
+| self | 25/89 | 28% | 0.70 |
+| derpish | 29/89 | 33% | 0.78 |
+| talk | 12/25 | 48% | 0.81 |
+
+By home, from self to derpish: Workshop went from 6 to 8 of 11, Kite from 3 to 5 of 11, and Mend from 8 to 9 of 14. Lantern dropped from 5 to 4 of 14. Green (2 of 11) and Orchard (1 of 14) didn't move, and Hearth stayed at 0 because of the bias above. In talk, Mend got 4 of 4, Kite 3 of 3 and Green 2 of 3.
+
+So far this points the way Will guessed. Each home's Derpish moves the agent into that home's own words, and talking to the others in Derpish separates them most. These are small numbers from one model and one mechanical scorer, though. The cross-family judges come next, and they decide it.

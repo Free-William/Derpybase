@@ -715,8 +715,16 @@ async function drag(p, from, to) {
     ok(await p.evaluate(() => SUITE_APP.st.ds === 'own-huge' && !(localStorage.getItem('suite.own') || '').includes('own-huge') && (localStorage.getItem('suite.own') || '').length <= +SUITE.R.rules.filter(r => r.rule === 'own_store_max')[0].value), 'OWN08 a set over the size cap opens but is not kept (own_store_max)');
     ok(outside.length === nReq0, 'OWN09 nothing leaves the browser: no network request while opening data (' + outside.slice(nReq0).join(',') + ')');
     await p.evaluate(() => SUITE_OWN.forget('own-huge')); await go('?ds=own-pets');
-    await p.evaluate(() => SUITE_APP.chooser(true)); await p.locator('#dsgrid .dscard[data-ds="own-pets"] .ownforget').click(); await settle(300);
-    ok(await p.evaluate(() => !SUITE.byId('datasets', 'own-pets') && !(localStorage.getItem('suite.own') || '').includes('own-pets')), 'OWN05 Forget takes your data out of the chooser and this browser');
+    await p.evaluate(() => SUITE_APP.chooser(true)); await p.locator('#dsgrid .dscard[data-ds="own-pets"] .ownforget').click(); await settle(200);
+    ok(await p.locator('#forgetdlg').count() === 1 && await p.evaluate(() => !!SUITE.byId('datasets', 'own-pets')), 'OWN05 Forget asks for explicit confirmation before removing data');
+    await p.locator('#forgetdlg .owncancel').click(); await settle(200);
+    ok(await p.locator('#forgetdlg').count() === 0 && await p.evaluate(() => !!SUITE.byId('datasets', 'own-pets') && (localStorage.getItem('suite.own') || '').includes('own-pets')), 'OWN05 cancelling Forget leaves data and browser storage untouched');
+    await p.locator('#dsgrid .dscard[data-ds="own-pets"] .ownforget').click(); await settle(200);
+    await p.locator('#forgetdlg .ownconfirm').click(); await settle(300);
+    ok(await p.evaluate(() => !SUITE.byId('datasets', 'own-pets') && !(localStorage.getItem('suite.own') || '').includes('own-pets') && !!SUITE.byId('datasets', SUITE_APP.st.ds) && !document.querySelector('#toast button')), 'OWN05 confirmed Forget removes data, keeps a valid dataset selected, and shows a receipt without Undo');
+    await p.keyboard.press('Control+z'); await settle(250);
+    await p.keyboard.press('Control+y'); await settle(250);
+    ok(await p.evaluate(() => !!SUITE.byId('datasets', SUITE_APP.st.ds) && SUITE_APP.st.ds !== 'own-pets' && !SUITE.D['own-pets']), 'OWN10 keyboard Undo and Redo after Forget never select the forgotten dataset');
     ok(errs.length === 0, 'no page errors in the own-data checks' + (errs.length ? ': ' + errs.join(' | ') : '')); errs.length = 0;
 
     // 4. tree levels: the drop position sets the order

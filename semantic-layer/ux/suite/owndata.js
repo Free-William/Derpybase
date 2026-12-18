@@ -143,7 +143,41 @@
     if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
     all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
   }
-  function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(); }
+  function forget(id, opts) {
+    var d = S.byId('datasets', id);
+    R.datasets = R.datasets.filter(function (x) { return x.id !== id; });
+    R.fields = R.fields.filter(function (f) { return f.dataset !== id; });
+    delete S.D[id];
+    try { localStorage.removeItem('suite.custom.' + id); } catch (e) { }
+    keep();
+    if (A() && A().purgeDataset) A().purgeDataset(id, Object.assign({ title: d ? d.title : id }, opts || {}));
+  }
+  function confirmForget(d, trigger, onConfirmed) {
+    if (!d) return null;
+    var old = document.getElementById('forgetdlg'); if (old) old.remove();
+    var h = A().h, fs = S.fieldsOf(d.id).length, n = (d.n != null ? d.n : (S.D[d.id] || []).length);
+    var ov = h('div', 'dlg', null, document.body); ov.id = 'forgetdlg'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Forget ' + d.title + ' permanently');
+    var box = h('div', 'dbox', null, ov), hd = h('div', 'dhd', null, box);
+    h('b', null, 'Forget “' + d.title + '” permanently?', hd);
+    var x = h('button', 'fx', '✕', hd); x.setAttribute('aria-label', 'Close');
+    var body = h('div', 'dbody', null, box);
+    h('p', 'qhint', 'This permanently removes ' + n.toLocaleString() + ' rows and ' + fs + ' fields from this browser, and clears any undo steps or dashboard sheets that used it. Your original file on disk is not touched. This cannot be undone.', body);
+    var foot = h('div', 'dfoot', null, box);
+    var cancelBtn = h('button', 'dchip owncancel', 'Keep this data', foot);
+    var confirmBtn = h('button', 'dchip ownconfirm', 'Forget permanently', foot);
+    function close(restoreFocus) { ov.remove(); if (restoreFocus && trigger && trigger.isConnected) trigger.focus(); }
+    cancelBtn.onclick = function () { close(true); };
+    x.onclick = function () { close(true); };
+    confirmBtn.onclick = function () {
+      close(false);
+      forget(d.id, { msg: 'Forgot ' + d.title + ' — removed from this browser' });
+      if (onConfirmed) onConfirmed();
+    };
+    ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(true); });
+    ov.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(true); } });
+    setTimeout(function () { cancelBtn.focus(); }, 20);
+    return ov;
+  }
 
   function adoptText(text, name) {
     var title = String(name || 'Pasted table').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() || 'My data';
@@ -179,9 +213,9 @@
     h('b', null, '+ Open your own data…', t); h('p', null, 'A .csv, .tsv or .json file, or a pasted table. It stays in this browser.', t); t.onclick = function () { A().chooser(false); dialog(); };
     [].slice.call(grid.querySelectorAll('.dscard[data-ds]')).forEach(function (c) {
       var d = S.byId('datasets', c.dataset.ds); if (!d || !d.own) return;
-      var f = h('span', 'ownforget', 'Forget this data', c); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Take it out of this browser';
-      var go = function (e) { e.stopPropagation(); e.preventDefault(); var cur = A().st.ds === d.id; forget(d.id); if (cur) A().pickDataset(R.datasets.filter(function (x) { return !x.hidden; })[0].id); A().chooser(true); A().toast('Forgot ' + d.title); };
-      f.onclick = go; f.onkeydown = function (e) { if (e.key === 'Enter') go(e); };
+      var f = h('span', 'ownforget', 'Forget this data', c); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Permanently remove from this browser (asks first)';
+      var go = function (e) { e.stopPropagation(); e.preventDefault(); confirmForget(d, f, function () { A().chooser(true); }); };
+      f.onclick = go; f.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') go(e); };
     });
   }
 
@@ -201,9 +235,9 @@
   var go = function () {   /* behaviors (rows/behaviors.csv: owndata, ownforget) */
     var DO = AC().DO, W = AC().WHEN;
     DO.owndata = function () { dialog(); };
-    DO.ownforget = function () { var id = A().st.ds, d = S.byId('datasets', id); forget(id); A().pickDataset(R.datasets.filter(function (x) { return !x.hidden; })[0].id); A().toast('Forgot ' + d.title + ' (removed from this browser)'); };
+    DO.ownforget = function () { var id = A().st.ds, d = S.byId('datasets', id); if (!d || !d.own) return; confirmForget(d, document.activeElement, null); };
     W.isown = function () { var d = S.byId('datasets', A().st.ds); return !!(d && d.own); };
   };
   window.addEventListener('load', go);
-  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, keep: keep };
+  window.SUITE_OWN = { parse: parseText, build: build, register: register, adoptText: adoptText, adoptFile: adoptFile, dialog: dialog, chooser: chooser, forget: forget, confirmForget: confirmForget, keep: keep };
 })();

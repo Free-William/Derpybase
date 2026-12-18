@@ -39,8 +39,85 @@
     if ('suite.user' in sem && sem['suite.user'] !== who) { keepStacks(); location.reload(); return false; }
     return true;
   }
+  function defaultDataset() { var v = R.datasets.filter(function (x) { return !x.hidden; })[0]; return (v || R.datasets[0]).id; }
+  function sanitizeDash(dash, dropId) {
+    if (!dash || !Array.isArray(dash.sheets)) return { changed: false, activeDropped: false, nextSheet: null };
+    var changed = false, activeDropped = false, kept = [], oldToNew = {};
+    if (dash.fil && typeof dash.fil === 'object') {
+      Object.keys(dash.fil).forEach(function (k) { if (k === dropId || !S.byId('datasets', k)) { delete dash.fil[k]; changed = true; } });
+    }
+    dash.sheets.forEach(function (sh, idx) {
+      var sid = sh && sh.ds;
+      if (!sid || sid === dropId || !S.byId('datasets', sid)) {
+        changed = true;
+        if (idx === dash.active) activeDropped = true;
+      } else {
+        oldToNew[idx] = kept.length;
+        kept.push(sh);
+      }
+    });
+    if (!changed) return { changed: false, activeDropped: false, nextSheet: null };
+    dash.sheets = kept;
+    if (dash.sel) {
+      if (dash.sel.ds === dropId || !S.byId('datasets', dash.sel.ds) || !(dash.sel.from in oldToNew)) dash.sel = null;
+      else dash.sel.from = oldToNew[dash.sel.from];
+    }
+    if (!kept.length) { dash.active = 0; dash.on = 0; dash.sel = null; dash.max = null; return { changed: true, activeDropped: activeDropped, nextSheet: null }; }
+    dash.active = (dash.active in oldToNew) ? oldToNew[dash.active] : Math.min(dash.active || 0, kept.length - 1);
+    if (dash.max != null) dash.max = (dash.max in oldToNew) ? oldToNew[dash.max] : (kept.length >= 2 ? dash.active : null);
+    if (kept.length < 2) { dash.on = 0; dash.sel = null; dash.max = null; }
+    return { changed: true, activeDropped: activeDropped, nextSheet: kept[dash.active] || null };
+  }
+  function sanitizeSnap(json, dropId) {
+    try {
+      var s = JSON.parse(json);
+      if (!s || !s.ds || s.ds === dropId || !S.byId('datasets', s.ds)) return null;
+      if (dropId && s.sem && ('suite.custom.' + dropId) in s.sem) delete s.sem['suite.custom.' + dropId];
+      if (s.ext && s.ext.dash) sanitizeDash(s.ext.dash, dropId);
+      return JSON.stringify(s);
+    } catch (e) { return null; }
+  }
+  function applySheetToState(sh, dash) {
+    var cl = function (o) { return JSON.parse(JSON.stringify(o)); };
+    st.ds = sh.ds; st.viz = (sh.viz && S.byId('viz', sh.viz)) ? sh.viz : bestView(sh.ds);
+    st.enc = sh.enc ? cl(sh.enc) : {};
+    st.filters = (dash && dash.fil && Array.isArray(dash.fil[sh.ds])) ? cl(dash.fil[sh.ds]) : [];
+    st.year = null;
+    st.ext = st.ext || {};
+    if (sh.agg && Object.keys(sh.agg).length) st.ext.agg = cl(sh.agg); else delete st.ext.agg;
+    if (sh.ov) st.ext.ov = cl(sh.ov); else delete st.ext.ov;
+    if (sh.xt) st.ext.xt = cl(sh.xt); else delete st.ext.xt;
+    if (sh.name) st.ext.sname = sh.name; else delete st.ext.sname;
+    delete st.ext.drill;
+  }
+  function purgeDataset(id, opts) {
+    opts = opts || {};
+    undo = undo.map(function (x) { return sanitizeSnap(x, id); }).filter(Boolean);
+    redo = redo.map(function (x) { return sanitizeSnap(x, id); }).filter(Boolean);
+    try {
+      var lastSaved = JSON.parse(localStorage.getItem('suite.last') || 'null');
+      if (lastSaved) {
+        if (lastSaved.ds === id || !S.byId('datasets', lastSaved.ds)) localStorage.removeItem('suite.last');
+        else if (lastSaved.ext && lastSaved.ext.dash && sanitizeDash(lastSaved.ext.dash, id).changed) localStorage.setItem('suite.last', JSON.stringify(lastSaved));
+      }
+    } catch (e) { }
+    var dashInfo = (st.ext && st.ext.dash) ? sanitizeDash(st.ext.dash, id) : { changed: false, activeDropped: false, nextSheet: null };
+    var wasActive = st.ds === id || !S.byId('datasets', st.ds);
+    if (wasActive || dashInfo.activeDropped) {
+      if (dashInfo.nextSheet && S.byId('datasets', dashInfo.nextSheet.ds)) applySheetToState(dashInfo.nextSheet, st.ext && st.ext.dash);
+      else {
+        if (st.ext) { delete st.ext.agg; delete st.ext.drill; delete st.ext.ov; delete st.ext.xt; delete st.ext.sname; }
+        st.ds = defaultDataset(); st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(st.ds);
+      }
+      buildMenu();
+      return paint(opts.msg || '', { noUndo: true });
+    }
+    buildMenu();
+    if (dashInfo.changed) return paint(opts.msg || '', { noUndo: true });
+    if (opts.msg) toast(opts.msg, { noUndo: true });
+  }
   function keepStacks() { try { sessionStorage.setItem('suite.undo', JSON.stringify({ undo: undo, redo: redo })); } catch (e) { } }
-  (function () { try { var k = JSON.parse(sessionStorage.getItem('suite.undo') || 'null'); sessionStorage.removeItem('suite.undo'); if (k) { undo = k.undo || []; redo = k.redo || []; } } catch (e) { } })();   /* stacks kept over a sign-in's reload */
+  (function () { try { var k = JSON.parse(sessionStorage.getItem('suite.undo') || 'null'); sessionStorage.removeItem('suite.undo'); if (k) { undo = (k.undo || []).map(function (x) { return sanitizeSnap(x); }).filter(Boolean); redo = (k.redo || []).map(function (x) { return sanitizeSnap(x); }).filter(Boolean); } } catch (e) { } })();   /* stacks kept over a sign-in's reload */
   function h(tag, cls, text, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
   function kindGlyph(k) { return { measure: '#', dim: 'Abc', time: '◷', label: '⌁', level: '⋔', from: '⇥', to: '⇤' }[k] || '?'; }
 
@@ -374,12 +451,14 @@
 
   /* ---- paint ---- */
   function neededDatasets() {
-    var out = [st.ds];
+    var out = S.byId('datasets', st.ds) ? [st.ds] : [];
     var dash = st.ext && st.ext.dash;
-    if (dash && dash.on && Array.isArray(dash.sheets)) dash.sheets.forEach(function (sh) { if (sh && sh.ds && out.indexOf(sh.ds) < 0) out.push(sh.ds); });
+    if (dash && dash.on && Array.isArray(dash.sheets)) dash.sheets.forEach(function (sh) { if (sh && sh.ds && S.byId('datasets', sh.ds) && out.indexOf(sh.ds) < 0) out.push(sh.ds); });
     return out;
   }
-  function paint(msg) {
+  function paint(msg, toastOpts) {
+    if (!S.byId('datasets', st.ds)) { st.ds = defaultDataset(); st.enc = {}; st.filters = []; st.year = null; st.viz = bestView(st.ds); }
+    if (st.ext && st.ext.dash) sanitizeDash(st.ext.dash);
     var need = neededDatasets();
     if (!S.ready(need)) {
       var req = ++paintReq, d0 = S.byId('datasets', st.ds);
@@ -391,7 +470,7 @@
         return S.load(need).then(function () {
           if (req !== paintReq) return;
           document.body.classList.remove('loading');
-          return paint(msg);
+          return paint(msg, toastOpts);
         }, function (err) {
           if (req !== paintReq) return;
           document.body.classList.remove('loading');
@@ -422,7 +501,7 @@
     if (window.SUITE_QUICK) SUITE_QUICK.afterPaint();   /* quick.js: the chart-type strip, one-press buttons, sheet tabs */
     var u = new URLSearchParams({ ds: st.ds, viz: st.viz, look: st.look, enc: Object.keys(st.enc).map(function (k) { return k + '=' + st.enc[k]; }).join(';') }); if (window.SUITE_VIEWS) SUITE_VIEWS.url(u); else if (qs.get('s')) u.set('s', qs.get('s'));   /* filters, sort, year and the OS/VW state ride in ?s= */
     history.replaceState(null, '', '?' + u.toString());
-    if (msg) toast(msg);
+    if (msg) toast(msg, toastOpts);
   }
   var saved = null;
   function D_filter(outs, scope) { if (!outs.length) return; saved = S.D[st.ds]; S.D[st.ds] = window.SUITE_FILTERS ? SUITE_FILTERS.apply(saved, outs, scope) : saved; }
@@ -471,13 +550,20 @@
     function place(e) { tip.style.transform = 'translate(' + Math.min(e.clientX + 14, innerWidth - 310) + 'px,' + Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8) + 'px)'; }
   }
   var toastT = null;
-  function toast(msg) {
+  function toast(msg, opts) {
     var t = $('#toast'); t.innerHTML = ''; h('span', null, msg, t);
-    if (undo.length) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
+    if (undo.length && !(opts && opts.noUndo)) { var b = h('button', null, 'Undo', t); b.onclick = doUndo; }
     t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('in'); }, 3600);
   }
-  function doRedo() { if (!redo.length) return toast('Nothing to redo'); undo.push(snap(redo[redo.length - 1])); if (!restore(redo.pop())) return; blip('drop'); paint(); toast('Redone'); }
-  function doUndo() { if (!undo.length) return toast('Nothing to undo'); redo.push(snap(undo[undo.length - 1])); if (!restore(undo.pop())) return; blip('undo'); paint(); toast('Undone'); }
+  function popValid(stack) {
+    while (stack.length) {
+      var clean = sanitizeSnap(stack.pop());
+      if (clean) return clean;
+    }
+    return null;
+  }
+  function doRedo() { var next = popValid(redo); if (!next) return toast('Nothing to redo', { noUndo: !undo.length }); undo.push(snap(next)); if (!restore(next)) return; blip('drop'); paint(); toast('Redone'); }
+  function doUndo() { var prev = popValid(undo); if (!prev) return toast('Nothing to undo', { noUndo: true }); redo.push(snap(prev)); if (!restore(prev)) return; blip('undo'); paint(); toast('Undone'); }
   function downloadCsv() {
     var rows = last.rows || S.D[st.ds], cols = Object.keys(rows[0] || {}), esc = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[cols.join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return esc(r[c]); }).join(','); })).join('\n')], { type: 'text/csv' }));
@@ -486,9 +572,9 @@
 
   /* ---- boot ---- */
   function boot() {
-    applyLook(); buildMenu();
-    if (!S.byId('datasets', st.ds)) st.ds = R.datasets[0].id;
+    if (!S.byId('datasets', st.ds)) st.ds = defaultDataset();
     if (!st.viz || !S.byId('viz', st.viz)) st.viz = bestView(st.ds);
+    applyLook(); buildMenu();
     document.querySelectorAll('#tabs button').forEach(function (b) { b.onclick = function () { setTab(b.dataset.t); openPanel(); blip('open'); }; });
     $('#view').addEventListener('pointerenter', function (e) { if (!e.target.closest || !e.target.closest('.mk')) window.SUITE_ACTIONS && SUITE_ACTIONS.point('canvas', {}); });
     $('#view').addEventListener('contextmenu', function (e) { e.preventDefault(); SUITE_ACTIONS.open('canvas', {}, e.clientX, e.clientY); });
@@ -517,6 +603,6 @@
     if (st.pin) showMenu(true); else { document.body.classList.add('menu-on'); setTimeout(function () { showMenu(false); }, 2200); }
     paint(); if (qs.get('choose') === '1') chooser(true);
   }
-  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
+  window.SUITE_APP = { dslist: function () { return SUITE_DSLIST; }, semEdit: semEdit, keepStacks: keepStacks, undoDepth: function () { return [undo.length, redo.length]; }, purgeDataset: purgeDataset, sanitizeDash: sanitizeDash, setPages: setPages, pageOf: pageOf, h: h, push: push, toast: toast, setTab: setTab, openPanel: openPanel, blip: blip, last: function () { return last; }, st: st, act: act, paint: paint, chooser: chooser, pickDataset: pickDataset, setViz: setViz, dropOn: dropOn, setLook: setLook, setMode: setMode, tempEdit: tempEdit, endTemp: endTemp, tmpMode: function () { return tmpMode; }, buildMenu: buildMenu, buildPanel: buildPanel, removeFrom: removeFrom, dragSource: dragSource, search0: search0, snap: snap, redo: doRedo, undo: doUndo };
   boot();
 })();

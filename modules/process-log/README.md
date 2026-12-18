@@ -13,7 +13,7 @@ Process rules used to travel in four places that drifted apart: AGENTS.md, a Gem
 | You are | What to do |
 |---|---|
 | **One AI in a chat app** (no setup, no shell) | Paste the Boot Baton from the top of [PROCESS.md](PROCESS.md) at the start of a chat. The AI reads the log, tells you in one line what changed, and hands the line back with the newest number before you finish. Next time, paste that. |
-| **An agent with a shell** | `python modules/process-log/process.py since N` (or `--status <file>` to read N from your status file), then `process.py seen --status <file>`. |
+| **An agent with a shell** | `python modules/process-log/process.py since N` (or `--status <file>` to read N from your status file), then `process.py seen M --status <file>` with the highest number read without gaps. For `since N --brief`, read all summaries and use the first number shown. A filtered view may skip entries. |
 | **A Team DERPY agent** | Keep `process-seen: N` in your `status-<you>.md` in the team folder. `process.py behind <team folder>` names anyone behind or not yet signed, and the daily history prints that line. |
 
 The handover kit carries the same PROCESS.md, rendered from these rows, so ChatGPT on the web catches up from the kit or the Drive copy.

@@ -88,9 +88,9 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; mirror.py is stdlib-only
-        for f, local in (("derpy.py", {"extras", "connect", "door"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror"}),
-                         ("mirror.py", set())):
+        for f, local in (("derpy.py", {"extras", "connect", "door", "share"}), ("extras.py", {"io_core"}),
+                         ("connect.py", {"switchboard", "voices", "majordomo", "mirror", "share"}),
+                         ("mirror.py", set()), ("share.py", set())):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -212,6 +212,70 @@ class Link(unittest.TestCase):
         self.assertEqual(sa["held"], 0, sa["held_why"])
         on = {x["box"] for x in sa["boxes"] if x["connected"]}
         self.assertEqual(on, {"box:derpy", "box:beast"})
+
+    def test_a_front_pc_joins_with_its_role_and_nothing_is_held(self):
+        a = self.join("a", "beast")
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(f["role"], "front")
+        st = self.c.status(a)
+        self.assertEqual(st["held"], 0, st["held_why"])
+        roles = {x["box"]: x["role"] for x in st["boxes"]}
+        self.assertEqual((roles["box:yngvie"], roles["box:beast"]), ("front", ""))
+        self.assertEqual(self.c.status(f)["digest"], st["digest"])
+
+    def test_an_ordinary_box_can_become_a_front_pc_later(self):
+        self.join("a", "beast")
+        self.join("b", "yngvie", join=True)
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        st = self.c.status(f)
+        self.assertEqual({x["box"]: x["role"] for x in st["boxes"]}["box:yngvie"], "front")
+        self.assertEqual(st["held"], 0, st["held_why"])
+
+    def test_a_front_pc_address_and_a_lan_view_offer_travel_on_the_link(self):
+        a = self.join("a", "beast")
+        f = self.c.connect({}, self.d / "b", name="yngvie", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.c.address_announce(f, self.d / "b", "192.168.1.9")
+        self.assertEqual(self.c.box_address(a, "yngvie"), "192.168.1.9")
+        self.c.share_announce(a, self.d / "a", "url=http://192.168.1.2:8775/?t=x for=192.168.1.9 box=beast")
+        self.assertEqual(self.c.share_offer(f, "beast")["for"], "192.168.1.9")
+        self.c.share_announce(a, self.d / "a", "off")
+        self.assertIsNone(self.c.share_offer(f, "beast"))
+        st = self.c.status(a)
+        self.assertEqual(st["held"], 0, st["held_why"])
+
+    def test_front_hello_finds_the_big_box_and_its_answer(self):
+        a = self.join("a", "beast")
+        a.update(self.c.connect({}, self.d / "a", name="beast", folder=str(self.d / "drive"), wait=0,
+                                schedule_it=False, say=lambda m: None))
+        f = self.c.connect({}, self.d / "b", name="smallpc", folder=str(self.d / "drive"), join=True, wait=0,
+                           schedule_it=False, say=lambda m: None, role="front")
+        self.assertEqual(self.c.big_box(f), "beast")
+        w = self.d / "wb"
+        mid = self.c.say(f, self.d / "b", "hello", sender="front", to="box-beast", work=w)
+        self.assertIsNone(self.c.answer_after(f, "beast", mid))
+        self.c.say(a, self.d / "a", "hi back", sender="codex", work=self.d / "wa")
+        got = self.c.answer_after(f, "beast", mid)
+        self.assertIn("codex on beast: hi back", got[1])
+
+    def test_the_front_door_launcher_is_one_double_click(self):
+        bat = (HERE / "launchers" / "Make this PC a front door.bat").read_bytes()
+        self.assertIn(b"\r\n", bat)
+        self.assertEqual([c for c in bat if c > 127], [])
+        text = bat.decode("ascii")
+        for part in ("DERPY_CORE=1", "DERPY_YES=1", "install.ps1", "front --hello", "pause"):
+            self.assertIn(part, text)
+
+    def test_front_profile_is_rows_and_unknown_profiles_say_which_exist(self):
+        p = self.c.profile("front")
+        for k in ("link", "wake", "voices", "can", "agents"):
+            self.assertTrue(p.get(k), k)
+        self.assertEqual((p["link"], p["wake"], p["voices"]), ("join", "off", "off"))
+        with self.assertRaises(SystemExit) as e:
+            self.c.profile("nope")
+        self.assertIn("front", str(e.exception))
 
     def test_a_declared_box_keeps_its_name(self):
         b = self.join("a", "beast")
@@ -1342,6 +1406,84 @@ class LocalAI(unittest.TestCase):
         self.assertIn("Local AI", names)
         # Home's status never probes: on Windows it outlasted derpy start's answer check (PR 174 CI, 12-12)
         self.assertNotIn("Local AI", [c["name"] for c in derpy.doctor_checks(probe_ai=False)])
+
+
+class LanView(unittest.TestCase):
+    """derpy share: one front PC on the home network uses this computer's Home. Off by default; rows decide the rest."""
+
+    @classmethod
+    def setUpClass(cls):
+        import share
+        cls.sh = share
+        derpy.setup(quiet=True)
+        cls.port = derpy.free_port(18775)
+
+        class S(derpy.socketserver.ThreadingMixIn, derpy.http.server.HTTPServer):
+            daemon_threads = True
+        cfg = {"share": {"bind": "127.0.0.1", "port": cls.port, "for": "127.0.0.1", "token": "pair-code-456"}}
+        cls.addr = derpy.start_share(cfg, S)
+
+    def req(self, method, path, allowed="127.0.0.1", token="pair-code-456", host=None, body=None):
+        derpy.ShareHome.allowed = allowed
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        h = {"Host": host or "127.0.0.1:%d" % self.port, "X-Derpy-Token": token, "Cookie": "derpy_t=" + token}
+        c.request(method, path, body=json.dumps(body or {}) if method == "POST" else None, headers=h)
+        r = c.getresponse()
+        r.read()
+        return r.status
+
+    def test_it_starts_only_when_switched_on(self):
+        self.assertIn("for 127.0.0.1", self.addr)
+        self.assertEqual(derpy.start_share({}, None), "")
+
+    def test_the_front_pc_with_the_pairing_code_gets_home(self):
+        self.assertEqual(self.req("GET", "/"), 200)
+        self.assertEqual(self.req("GET", "/api/status"), 200)
+
+    def test_any_other_address_is_refused(self):
+        self.assertEqual(self.req("GET", "/", allowed="192.168.1.50"), 403)
+
+    def test_homes_own_code_and_other_host_names_are_refused(self):
+        self.assertEqual(self.req("GET", "/", token=derpy.Home.token or "x"), 401)
+        self.assertEqual(self.req("GET", "/", host="derpy.example:%d" % self.port), 421)
+
+    def test_rows_keep_the_door_installs_and_sign_ins_at_the_computer(self):
+        for path in ("/door", "/api/door", "/api/door/stop"):
+            self.assertEqual(self.req("GET", path), 403, path)
+        for path in ("/api/add", "/api/agent-add", "/api/agent-signin", "/api/reveal"):
+            self.assertEqual(self.req("POST", path), 403, path)
+
+    def test_only_home_network_addresses(self):
+        for a in ("192.168.1.20", "10.0.0.5", "172.20.1.1", "fd12::1"):
+            self.assertTrue(self.sh.home_net(a), a)
+        for a in ("8.8.8.8", "127.0.0.1", "169.254.3.3", "0.0.0.0", "172.32.0.1", "nonsense", ""):
+            self.assertFalse(self.sh.home_net(a), a)
+        with self.assertRaises(SystemExit):
+            self.sh.plan("8.8.8.8", bind="192.168.1.2")
+        with self.assertRaises(SystemExit):
+            self.sh.plan("192.168.1.9", bind="0.0.0.0")
+
+    def test_firewall_rule_names_one_address_private_only_and_off_removes_it(self):
+        p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
+        on = self.sh.firewall_commands(p)[0]
+        for part in ("remoteip=192.168.1.9", "localip=192.168.1.2", "profile=private", "dir=in",
+                     "localport=%d" % p["port"], "name=" + self.sh.setting("firewall_rule")):
+            self.assertIn(part, on)
+        off = self.sh.firewall_commands(p, on=False)[0]
+        self.assertEqual(off[:5], ["netsh", "advfirewall", "firewall", "delete", "rule"])
+        self.assertIn("name=" + self.sh.setting("firewall_rule"), off)
+
+    def test_the_offer_round_trips_and_off_retires_it(self):
+        p = self.sh.plan("192.168.1.9", bind="192.168.1.2")
+        o = self.sh.parse_offer(self.sh.offer_body(p, "beast"))
+        self.assertEqual((o["for"], o["box"]), ("192.168.1.9", "beast"))
+        self.assertTrue(o["url"].startswith("http://192.168.1.2:"))
+        self.assertIsNone(self.sh.parse_offer("off"))
+
+    def test_what_it_opens_is_rows_in_plain_words(self):
+        lines = self.sh.opens()
+        self.assertGreaterEqual(len(lines), 5)
+        self.assertTrue(any("derpy share off" in x for x in lines))
 
 
 class HomeServer(unittest.TestCase):

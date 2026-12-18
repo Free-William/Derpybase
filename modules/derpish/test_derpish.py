@@ -438,7 +438,7 @@ def t15_voices():
     pats = [r["says"] for (v, w), r in T.voices.items() if v == "little" and not w.startswith("@")]
     ok(all([int(x) for x in re.findall(r"\{(\d)\}", p)] == sorted(int(x) for x in re.findall(r"\{(\d)\}", p)) for p in pats),
        "every little-voice sentence says its parts in order ({1} before {2}), so a model writing it can't swap them")
-    ok(lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little")[-1].startswith("8. *answer*: if *backwards*, hold it"),
+    ok(lang.render_steps(T, "amount by month by its days", "healthcare/bluebonnet/claim lines", "little")[-1].startswith("8. *answer*: if *backwards*, hold it"),
        "'held when' says the hold condition first, before the value it would otherwise give")
     drift = 'Pip said: "%s" Currently it is 16.' % tiny
     ok(len(unsure.relayed(tiny, drift)) >= 1, "a gloss that adds a number Pip never said (16) is caught")
@@ -569,16 +569,20 @@ def t19_tiers_and_ladder():
     """Will (2026-12-16): ever harder, more varied challenges in line with each agent's work, special and general;
     and a fuller tier of every Derpish for larger agents. Same rows underneath; only what a tier may say differs."""
     big = lang.tiers(T)
-    ok(all(w in T.words for w in big) and set(big.values()) <= {"tiny", "mid", "fancy"}, "every tier row names a real core word")
-    tiny = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="tiny")
-    ok(sum("Big one" in l for l in tiny) == 2, "a tiny-tier agent asks the big one about 'share out' and 'held when', and says the rest itself")
-    mid = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines", "little", tier="mid")
-    ok(sum("Big one" in l for l in mid) == 2, "a mid-tier agent (laptop) also asks only about 'share out' and 'held when'")
-    mid2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="mid")
-    tiny2 = lang.render_steps(T, "line days and money", "healthcare/east calder/claim lines", "little", tier="tiny")
-    ok(sum("Big one" in l for l in tiny2) > sum("Big one" in l for l in mid2), "a tiny agent asks about more words than a mid one (reading dates, days between)")
-    full = lang.render_steps(T, "stay money by month", "healthcare/bluebonnet/claim lines")
-    ok(not lang.round_trip(T, "stay money by month", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
+    ok(all(w in T.words for w in big) and set(big.values()) == {"high"}, "two tiers: every tier row names a real core word, and the only tier written down is High Derpish")
+    plain = lang.render_steps(T, "amount by month by its days", "healthcare/bluebonnet/claim lines", "little", tier="derpish")
+    asked = [l for l in plain if "Big one" in l]
+    ok(len(asked) == 1 and "share out" in asked[0],
+       "an agent that speaks only Derpish asks the big one about 'share out' (a shortcut core can't yet say) and says the rest itself, holding included")
+    door = lang.render_steps(T, "folder for", "door", "little", tier="derpish")
+    groovy = lang.render_steps(T, "goes to", "music/groovy", "little", tier="derpish")
+    ok(not any("Big one" in l for l in door + groovy), "sorting files and routing a sound need no High Derpish: one thing at a time")
+    mm = lang.render_steps(T, "months covered", "healthcare/east calder/eligibility", "little", tier="derpish")
+    ok(any("Big one" in l for l in mm), "member months walks lists and groups, so a Derpish-only agent asks about it")
+    field = {w for w in big if any(t == w for (_sc, t) in T.terms)}
+    ok(not field, "no field's vocabulary is a High Derpish word; fields come in packs (%s)" % sorted(field))
+    full = lang.render_steps(T, "amount by month by its days", "healthcare/bluebonnet/claim lines")
+    ok(not lang.round_trip(T, "amount by month by its days", "healthcare/bluebonnet/claim lines") and any("rounding down" in l for l in full),
        "the big tier says the whole rule, share out's rounding included, and still reads back to the same rows")
     lad = lang.ladder(T)
     ok(len({r["rung"] for r in lad}) >= 4, "the ladder has %d rungs, simplest first" % len({r["rung"] for r in lad}))
@@ -589,7 +593,7 @@ def t19_tiers_and_ladder():
 
 
 # ---------------------------------------------------------------------------------------------------- 20 one Derpish, fancy tier, downloads
-def t21_rates_over_time():
+def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
     are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
     H = lang.Held
@@ -622,7 +626,7 @@ def t21_rates_over_time():
 
 def t20_packs_handshake_growth():
     """Will (2026-12-16): one Derpish for most tasks, each community with its own areas (overlapping, not seven boxes),
-    a Fancy tier for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
+    High Derpish for the rest, and Derpish Context Downloads for specialist knowledge. Downloads are packs of rows
     at their own scope, checked by every check before an agent may use them; agents swap pack versions before
     talking; and words agents keep asking about are proposed for their own areas."""
     import tempfile
@@ -650,14 +654,375 @@ def t20_packs_handshake_growth():
             lang.log_ask("skye-pocket", "pantry", "business/food pantry", "2026-12-16T01:%02d:00Z" % i, log)
         lang.log_ask("skye-pocket", "share out", "healthcare", "2026-12-16T01:09:00Z", log)
         ok(lang.propose_words(log) == [("skye-pocket", "pantry", "business/food pantry", 3)], "a word asked about three times is proposed for that agent's own area; a one-off isn't")
-    ok(set(lang.tiers(T).values()) <= {"mid", "fancy"} and "share out" in [w for w, t in lang.tiers(T).items() if t == "fancy"], "the Fancy tier holds the hardest words")
+    ok("share out" in [w for w, t in lang.tiers(T).items() if t == "high"], "High Derpish holds the words that make things act on each other")
+    ok(lang.run(P, "cold enough", fs, {"box": {"warmth": 4}}) is True and any(r["word"] == "cold enough" for r in P.steps[("safe to give", fs)]),
+       "a pack carries verbs: 'cold enough' is the pack's own program, and 'safe to give' uses it by name")
+    ok(P.terms[(fs, "fresh")]["means"].startswith("Here, fresh means"), "a pack carries the sense its field gives a word ('fresh': days left, not newly made)")
+    import shutil
+    with tempfile.TemporaryDirectory() as d:
+        fake = os.path.join(lang.PACKS, "_bad-pack-test")
+        try:
+            shutil.copytree(os.path.join(lang.PACKS, "food-safety"), fake)
+            open(os.path.join(fake, "words.csv"), "w").write("word,op,takes,gives,says,example,why\n")
+            try:
+                lang.pack_info("_bad-pack-test")
+                refused = False
+            except ValueError:
+                refused = True
+        finally:
+            shutil.rmtree(fake, ignore_errors=True)
+    ok(refused, "a pack that brings new core words is refused: its verbs must be programs made of Derpish words")
+
+
+def t21_compiles_to_python_and_sql():
+    """Derpish written out as Python and SQL (compile.py, templates in rows/targets.csv) gives what the rows give."""
+    import compile as cc
+    rets = list(csv.DictReader(open(os.path.join(HERE, "rows", "returns.csv"), newline="")))
+    files = ["beach-day.jpg", "cat-on-keyboard.png", "notes-garden.txt", "receipt-hardware.pdf", "taxes-2025.xlsx", "README"]
+    ec_lines = [r for f in sorted(glob.glob(os.path.join(INPUTS, "ec_claims_lines_*.csv"))) for r in csv.DictReader(open(f, newline=""))]
+    ec_elig = list(csv.DictReader(open(os.path.join(INPUTS, "ec_eligibility.csv"), newline="")))
+    hw = list(csv.DictReader(open(os.path.join(INPUTS, "hw_eligibility.csv"), newline="")))
+    days = [dt.date(2024, 1, 1) + dt.timedelta(days=i) for i in range(0, 800, 37)]
+    cases = [("folder for", "door", "file", files),
+             ("came by ambulance", "healthcare/returns/intake", "visit", rets),
+             ("came by ambulance", "healthcare/returns/any leg", "visit", rets),
+             ("counts as cover", "healthcare/east calder/eligibility", "it", ec_elig),
+             ("end both ways", "healthcare/heronwood/eligibility", "it", hw),
+             ("member months", "healthcare/east calder/eligibility", "rows", [ec_elig[:3], ec_elig[3:9]]),
+             ("stay money by month", "healthcare/east calder/claim lines", "line", ec_lines[:600]),
+             ("month level", "calendar", "day", days)]
+    same, ran = 0, 0
+    for prog, scope, take, xs in cases:
+        p = T.program(prog, scope)
+        if not p or p["takes"] != take:
+            ok(False, "t21 case %s @ %s takes %s" % (prog, scope, p and p["takes"]))
+            continue
+        fn = cc.load_python(T, prog, scope)
+        for x in xs:
+            try:
+                want = lang.run(T, prog, scope, {take: x})
+            except ValueError:
+                continue
+            ran += 1
+            same += fn(x) == want
+    ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
+    db = sqlite3.connect(":memory:")
+    for name, rs in (("rets", rets), ("ec", ec_elig)):
+        cols = list(rs[0])
+        db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
+        db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
+    db.execute('CREATE TABLE files ("file")')
+    db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
+    sql_cases = [("folder for", "door", "file", "files", files),
+                 ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
+                 ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),
+                 ("counts as cover", "healthcare/east calder/eligibility", "it", "ec", ec_elig)]
+    agree = []
+    for prog, scope, take, table, xs in sql_cases:
+        got = [r[0] for r in db.execute(cc.to_sql(T, prog, scope, table))]
+        want = [lang.run(T, prog, scope, {take: x}) for x in xs]
+        agree.append(len(got) == len(want) and all((g == w) if isinstance(w, str) else (bool(g) == w) for g, w in zip(got, want)))
+    ok(all(agree), "the SQL written from Derpish, run in SQLite, gives what the rows give for %d programs: %s" % (len(sql_cases), agree))
+    read = eval(cc.fill(cc.templates(T, "python")["rows of file"], [repr(os.path.join(HERE, "rows")), repr("returns.csv")]),
+                {"csv": csv, "os": os})
+    ok(read == lang.OPS["rows_of_file"](None, os.path.join(HERE, "rows"), "returns.csv") == rets,
+       "'rows of file', the first word from the code-as-layer shapes (P002), reads the same rows written out as Python")
+    P = lang.Language(packs=["food-safety"])
+    fs, boxes = "business/food pantry/food safety", [{"warmth": w, "days left": d} for w in (2, 5, 6, 9) for d in (0, 1, 2, 5)]
+    fn = cc.load_python(P, "safe to give", fs)
+    db.execute('CREATE TABLE boxes ("warmth", "days left")')
+    db.executemany("INSERT INTO boxes VALUES (?, ?)", [[b["warmth"], b["days left"]] for b in boxes])
+    want = [lang.run(P, "safe to give", fs, {"box": b}) for b in boxes]
+    got_sql = [bool(r[0]) for r in db.execute(cc.to_sql(P, "safe to give", fs, "boxes"))]
+    ok([fn(b) for b in boxes] == want == got_sql and any(want) and not all(want),
+       "a pack's program, its own verb 'cold enough' inside, writes out as Python and SQL that give what the rows give (%d boxes)" % len(boxes))
+    hi = lang.tiers(T)
+    sq = cc.templates(T, "sql")
+    base = [w for w in T.words if w not in hi]
+    ok(all(w in cc.templates(T, "python") for w in T.words),
+       "every word, Derpish and High Derpish, writes out as Python; SQL so far: %d of %d Derpish words, %d of %d High" % (
+           sum(w in sq for w in base), len(base), sum(w in sq for w in hi), len(hi)))
+    cov = cc.coverage(T)
+    py = sum(1 for r in cov if r[2] == "yes" or r[2].startswith("inside"))
+    ok(py == len(cov), "every program can be written out as Python (%d of %d; SQL so far %d)" % (py, len(cov), sum(r[3] == "yes" for r in cov)))
+
+
+def t22_tabletop_pack():
+    """Will (2026-12-16): Derpish for a niche, such as a gaming group: what it takes to talk about the rules, to talk
+    in character, or both. A good test for the community gaming experiments (modules/tabletop)."""
+    import compile as cc
+    P = lang.Language(packs=["tabletop"])
+    R, IC = "games/tabletop/rules", "games/tabletop/in character"
+    # the action roll as the Blades in the Dark SRD reads it (CC BY 3.0): best die decides; more than one 6 is a critical
+    srd = [([6, 6, 2], "critical"), ([6, 3], "full success"), ([5, 1, 2], "partial success"), ([4], "partial success"),
+           ([3, 2, 1], "bad outcome"), ([1], "bad outcome"), ([6, 6, 6], "critical"), ([6, 5, 4], "full success")]
+    fn = cc.load_python(P, "action roll", R)
+    ok(all(lang.run(P, "action roll", R, {"dice": d}) == w == fn(d) for d, w in srd),
+       "rules talk: the pack reads %d action rolls the way the SRD does, and the Python it writes agrees" % len(srd))
+    kinds = list(csv.DictReader(open(os.path.join(REPO, "modules", "tabletop", "rows", "plan_kinds.csv"))))
+    said = {k["kind"]: lang.run(P, "is scored", IC, {"plan": {"kind": k["kind"]}}) for k in kinds}
+    ok(said == {k["kind"]: "never scored" not in k["meaning"].lower() and k["kind"] != "pass" for k in kinds},
+       "in character: a plan is scored, a journal never, a pass costs nothing, as the campaign's own plan kinds say (%s)" % said)
+    clerk = lang.skin(P, "clerk", lang.render_steps(P, "is scored", IC, "little"))
+    ok(clerk[-1].endswith("— so filed.") and "so ruled if" in clerk[-1] and not lang.round_trip(P, "is scored", IC, "little", "clerk"),
+       "the clerk's voice, for talk in character, still reads back to the same rows: %s" % clerk[-1])
+    plain = lang.render_steps(P, "action roll", R, "little", tier="derpish")
+    ok(not any("Big one" in l for l in plain) and not any("Big one" in l for l in lang.render_steps(P, "is scored", IC, "little", tier="derpish")),
+       "keep is a core building block now (Will, 2026-12-17), so a Derpish-only player agent says the whole roll and the in-character rule itself")
+
+
+def t23_find_packs_and_grow():
+    """Will (2026-12-16): models look for context packs on their own when they meet an unfamiliar word or a
+    confusing scenario; and the two tiers may grow, in ways that stay Derpy, when concepts (above all working ones,
+    not a word's uses or exceptions) turn up shared across packs."""
+    import shutil
+    import unsure
+    found = lang.find_packs(T, lang.words_in("is the roll a critical, and is the box cold enough?"))
+    ok(found.get("critical") == ["tabletop"] and found.get("cold enough") == ["food-safety"] and "box" not in found,
+       "a model finds which pack has a word it doesn't know, and doesn't go looking for words it has (%s)" % found)
+    ok(lang.find_packs(T, ["claim"]) == {} and lang.find_packs(T, ["claim"], senses=True) == {"claim": ["tabletop"]},
+       "a word it knows isn't looked up, unless asked for senses: then it finds the pack that gives 'claim' its own meaning")
+    fs = "business/food pantry/food safety"
+    lines = ["1. *cold*: what *cold enough* says for *box*.", '2. *answer*: if *cold*, then "give", if not, then "keep".']
+    rows, asks = unsure.instruct(T, fs, lines, takes=("box",))
+    ok(len(rows) == 1 and asks == ["I don't get *cold enough* yet. The food-safety pack has it. Big one, can I have it?"],
+       "without the pack, the tiny agent says which pack has the word and asks for it, in voice: %s" % asks[0])
+    rows, asks, added = unsure.understand(T, fs, lines, takes=("box",))
+    ok(added == ["food-safety"] and len(rows) == 2 and not asks,
+       "understand() finds the pack, loads it, and then reads every line as one step row")
+    rows, asks, added = unsure.understand(T, "games/tabletop/rules", ["1. *six*: what *is a six* says for *die*."], takes=("die",))
+    ok(added == ["tabletop"] and len(rows) == 1, "in an area it has never heard of, the tiny agent finds and loads the tabletop pack for its verb, then reads the line")
+    bad = os.path.join(lang.PACKS, "zz-broken-test")
+    try:
+        shutil.copytree(os.path.join(lang.PACKS, "food-safety"), bad)
+        with open(os.path.join(bad, "pack.csv"), "w") as f:
+            f.write("key,value\nname,broken\nversion,1\nscope,business/food pantry/broken\nneeds,business/food pantry\nsays,a test pack\n")
+        with open(os.path.join(bad, "terms.csv"), "w") as f:
+            f.write("scope,term,means,source\nbusiness/food pantry/broken,zorble,a florp of the quux,test\n")
+        with open(os.path.join(bad, "programs.csv"), "w") as f:
+            f.write("program,scope,takes,gives,says,about,source\n")
+        with open(os.path.join(bad, "steps.csv"), "w") as f:
+            f.write("program,scope,step,name,word,args\n")
+        _L, added = lang.with_packs_for(T, ["zorble"])
+    finally:
+        shutil.rmtree(bad, ignore_errors=True)
+    ok(added == [], "a pack that fails a check is never loaded on its own, however well it matches")
+    props = lang.propose_core(T)
+    ok(props and all(len(p[0].split(" > ")) >= 2 and len({o for o, _x, _y in p[2]}) >= 2 for p in props),
+       "shared concepts are proposed for the core: patterns of two or more steps found in two or more places (%d: %s)" % (
+           len(props), "; ".join(p[0] for p in props)))
+    ok(all(t in ("derpish", "high") for _p, t, _x in props), "each proposal names the tier it would join")
+
+
+def t24_big_one_says_go_learn():
+    """Will (2026-12-16): a bigger agent can tell a smaller one to go learn something (a pack, a newer pack, or a High
+    word) when it sees the small one's version isn't the best fit for the problem at hand."""
+    P = lang.Language(packs=["tabletop", "food-safety"])
+    R = "games/tabletop/rules"
+    small = {"packs": {}, "tier": "derpish", "words": set()}
+    adv = lang.advise(P, "action roll", R, small)
+    ok(adv == [("load", "tabletop", "1")],
+       "the big one sees the small one lacks the tabletop pack for an action roll: %s" % adv)
+    hc = lang.advise(P, "amount by month by its days", "healthcare/bluebonnet/claim lines", small)
+    ok(hc == [("learn", "count each", "high"), ("learn", "share out", "high")],
+       "and that it lacks the High shortcuts 'count each' and 'share out' for spreading money over months: %s" % hc)
+    said = lang.say_advice(P, adv, "action roll")
+    ok(all(len(re.sub(r'[*"()]', " ", l).split()) <= 20 for l in said) and said[0].startswith("Little one, go get the tabletop pack"),
+       "it says so in the small one's voice, short enough for a tiny kaiju: %s" % said[0])
+    HS = "healthcare/bluebonnet/claim lines"
+    before = [l for l in lang.render_steps(P, "amount by month by its days", HS, "little", tier="derpish") if "Big one" in l]
+    after_holds = lang.take_advice(lang.take_advice(small, adv), hc)
+    S = lang.Language(packs=sorted(after_holds["packs"]))
+    after = [l for l in lang.render_steps(S, "amount by month by its days", HS, "little", tier="derpish", learned=after_holds["words"]) if "Big one" in l]
+    ok(before and not after and lang.advise(P, "action roll", R, after_holds) == [] and lang.advise(P, "amount by month by its days", HS, after_holds) == [],
+       "after going to learn, the small one says the whole roll and the money spread itself, and the big one has nothing more to add")
+    old = lang.advise(P, "safe to give", "business/food pantry/food safety", {"packs": {"food-safety": "0"}, "tier": "high"})
+    ok(old == [("update", "food-safety", "0 -> 1")], "an old pack is a worse fit: the big one says which number to get (%s)" % old)
+    ok(lang.say_advice(P, lang.advise(P, "folder for", "door", small), "folder for") == ["Little one, you have all you need for *folder for*. Go!"],
+       "when the small one's own Derpish fits, the big one says so and lets it go")
+
+
+def t25_electronic_music_pack():
+    """Will (2026-12-16): the music pack opens when an agent realizes a task touches something outside basic Derpish,
+    and then the whole music kit comes in, screen pieces such as a piano keyboard included."""
+    P = lang.Language(packs=["electronic-music"])
+    E = "music/electronic"
+    loft = os.path.join(REPO, "modules", "groovy", "loft")
+    kicks = collections.defaultdict(list)
+    for r in csv.DictReader(open(os.path.join(REPO, "modules", "groovy", "rows", "notes.csv"))):
+        if r["channel"] == "kick":
+            kicks[r["pattern"]].append(int(r["step"]))
+    said = {p: lang.run(P, "four on the floor", E, {"hits": h}) for p, h in kicks.items()}
+    ok(said.get("groove") is True and said.get("intro") is False,
+       "the pack hears four on the floor in Groovy's own song: the groove has it, the intro (kick on 1 and 3) doesn't (%s)" % said)
+    L0, added0, ux0 = lang.pull_in(T, "Where should my file cat-on-keyboard.png go?")
+    ok(added0 == [] and ux0 == [], "a plain ask stays in basic Derpish: no pack is pulled in")
+    L, added, ux = lang.pull_in(T, "Can you put four on the floor on the kick for the drop?")
+    ok(added == ["electronic-music"] and L.program("four on the floor", E),
+       "an ask that touches music outside basic Derpish pulls in the electronic music pack, and only then")
+    loft = os.path.join(REPO, "modules", "groovy", "loft")   # Groovy's panels are rows in its saved state (PR 422)
+    panels = {r["panel"] for r in csv.DictReader(open(os.path.join(loft, "receipt", "state", "panels.csv")))}
+    page = open(os.path.join(loft, "loft.html"), encoding="utf-8").read()
+    real = [u for u in ux if u["where"].split("#")[1].split()[0] in panels and (".in-keys" not in u["where"] or "in-keys" in page)]
+    ok({u["collection"] for u in ux} >= {"piano keyboard", "step grid", "mixer"} and len(real) == len(ux),
+       "the whole kit comes in with it: the pack's screen pieces, and each names a real Groovy panel (the piano keyboard is the instrument panel's keys)")
+    ok(lang.pull_in(L, "four on the floor again")[1] == [], "once the kit is in, the same words don't pull it in twice")
+    import shutil
+    import json
+    import subprocess
+    if shutil.which("node"):
+        js = os.path.join(HERE, "views", "derpish-learn.js")
+        out = subprocess.run(["node", "-e", "const D=require(%r);const u=D.understand('put four on the floor on the kick');"
+                              "const p=D.understand('where should cat.png go');console.log(JSON.stringify([u.packs,p.packs,D.learn(u.packs[0]).kits.map(k=>k.id)]))" % js],
+                             capture_output=True, text=True).stdout
+        ok(json.loads(out or "null") == [["electronic-music"], [], ["kit:piano-keyboard", "kit:step-grid", "kit:mixer"]],
+           "the browser file gives the Groovy studio the same answer: understand() names the pack, learn() hands over its kits (%s)" % out.strip())
+
+
+def t27_real_runs_feed_back():
+    """Will (2026-12-17): keep developing Pip and Derpish from real model runs; every failed test is data. Run 1's
+    failures (Qwen3-1.7B on BEAST) each became a check, and the run itself is rows in findings/trials.csv."""
+    import csv
+    import unsure
+    here = os.path.dirname(os.path.abspath(__file__))
+    rows = list(csv.DictReader(open(os.path.join(here, "findings", "trials.csv"), newline="", encoding="utf-8")))
+    ok(len(rows) >= 13 and {r["leg"] for r in rows} >= {"up", "pip", "down", "teach"}, "every run is kept as rows, one per case and leg (%d)" % len(rows))
+    ok(all(r["ok"] == "yes" for r in rows if r["leg"] == "pip"), "Pip (rows, not a model) got every case right in every run")
+    ok(all(r["kind"] for r in rows if r["ok"] == "no"), "every failure says what kind it was")
+    tiny = 'Ooh. Two answers. Which one you mean? Pip waits! ~'
+    ok(unsure.relayed(tiny, '"\\"Ooh. Two answers. Which one you mean? Pip waits!\\"" Pip asked which reading.') == [],
+       "quote marks, escapes and Pip's closing '~' are wrapping: a word-for-word quote passes")
+    ok(unsure.relayed(tiny + " like V015.", '"%s like V015." The other is V016.' % tiny[:-2]) != [], "a visit the gloss invents (V016) is caught")
+    T = lang.Language()
+    said = lang.render_steps(T, "folder for", "door", "little")
+    rows2, asks = unsure.instruct(T, "door", said + ['6. *move to*: if *photo*, then "Music", if not, then "stay".'], takes=("file",))
+    ok(len(rows2) == 6 and asks == ["*move to* goes nowhere. Big one, where does it go?"],
+       "a taught step that nothing uses makes Pip ask where it goes, instead of saying yes to a rule that does nothing")
+    ok(unsure.instruct(T, "door", said, takes=("file",))[1] == [], "the person's own rows have no step that goes nowhere")
+
+
+def t29_three_layers():
+    """Will (2026-12-17): core Derpish is feature complete (even when it takes more words than English); High Derpish
+    adds shortcuts and ways to keep answers short, not functionality; packs are mostly terms and how they relate."""
+    import csv
+    here = os.path.dirname(os.path.abspath(__file__))
+    layers = {r["layer"]: r for r in csv.DictReader(open(os.path.join(here, "rows", "layers.csv"), encoding="utf-8"))}
+    ok(set(layers) == {"core", "high", "pack", "shared"} and all(layers[k]["in a codebase"] for k in layers),
+       "the three layers, what each may add, and what each is in a codebase are rows (words and code grow the same way)")
+    rows = list(csv.DictReader(open(os.path.join(here, "rows", "tiers.csv"), encoding="utf-8")))
+    hi = {r["word"] for r in rows}
+    spelled = [r for r in rows if not r["said in core"].startswith("gap:")]
+    ok(all(r["said in core"] for r in rows), "every High word says how it is said in core, or names the core gap")
+    ok(all(r["core words"] and all(w in T.words and w not in hi for w in r["core words"].split("|")) for r in spelled),
+       "a High word's core spelling uses core words only: %s" % ", ".join(r["word"] for r in spelled))
+
+    class R:
+        def one(self, p, x):
+            return p(x)
+    O, r = lang.OPS, R()
+    g = {"a": [1, 2, 3], "b": [], "c": [10]}
+    ok(O["count_each"](r, g) == O["each_pile"](r, g, len), "count each is each pile, then count: the same answer")
+    ok(O["total_of"](r, {"a": 2, "b": 3}) == O["add_up"](r, O["values_of"](r, {"a": 2, "b": 3})), "total of is add up of values of: the same answer")
+    dbl = lambda x: x * 2
+    ok(O["add_up_each"](r, g, dbl) == O["each_pile"](r, g, lambda v: O["add_up"](r, O["each"](r, v, dbl))),
+       "add up each is each pile, then each, then add up: the same answer")
+    gaps = [r["word"] for r in rows if r["said in core"].startswith("gap:")]
+    ok(gaps, "found, not failed: High words core can't say yet, each naming the building block core lacks (%s)" % ", ".join(gaps))
+    ok(not hi & {"each", "keep", "group", "keys of", "days from", "held when"},
+       "building blocks (each, keep, group, keys of, days from, held when) are core, not High")
+    ok(all(not os.path.exists(os.path.join(here, "packs", p, "words.csv")) for p in os.listdir(os.path.join(here, "packs"))),
+       "no pack brings a building block of its own")
+    alias = [(n, s_) for (n, s_), st in T.steps.items() if s_ == "healthcare" and n in ("member months", "stay money by month")]
+    ok(len(alias) == 2 and all(len(T.steps[k]) == 1 for k in alias) and T.program("months covered", "calendar"),
+       "spreading over days and months is core (calendar); 'member months' and 'stay money' are healthcare's words for it, one step each")
+
+
+def t30_unsure_tries_and_intent():
+    """Will (2026-12-17): agents need the full ability to turn uncertainty into ideas they can pass on; 'try stuff and
+    see how it goes' is a branch point said exactly; and workflow rows clarify intent, they don't command."""
+    H, O = lang.Held, lang.OPS
+    ok(lang.unsure_kinds() == ["missing", "cannot judge", "disagree", "readings", "late fix", "worked out"],
+       "the six kinds of unsure are rows every agent shares")
+    ok(O["unsure_as"](None, "missing", "no end day") == H("no end day", "missing") and H("x", "missing") != H("x"),
+       "unsure as says which kind, and the kind travels with the held answer")
+    try:
+        O["unsure_as"](None, "kinda", "x")
+        bad = False
+    except ValueError:
+        bad = True
+    ok(bad, "an unsure kind that isn't in the rows is refused, so nobody invents a new shade of maybe")
+
+    class R:
+        def one(self, p, x):
+            return p(x)
+    fast, careful = (lambda b: b["warmth"] <= 8), (lambda b: b["warmth"] <= 5)
+    tried = O["try_each"](R(), [fast, careful], {"warmth": 7}, lambda got: "kept" if got else "turned away")
+    ok([v["how it went"] for v in tried.values()] == ["kept", "turned away"] and all("result" in v for v in tried.values()),
+       "try each keeps every way it tried, each with how it went; nothing is chosen")
+    named = {"fast": tried[fast], "careful": tried[careful]}
+    rows = lang.branch_rows(named, "fork:box-rule", "claude/derpish", "branch:claude/derpish-code")
+    ok([(r["option"], r["depth"]) for r in rows] == [("careful", "tried"), ("fast", "tried")] and all("how it went" in r["label"] for r in rows),
+       "the ways tried become decision-fork option rows (depth: tried), so the ones not chosen stay saved")
+    boom = O["try_each"](R(), [lambda b: H("too hot to tell", "cannot judge")], {}, lambda g: "x")
+    ok(list(boom.values())[0]["how it went"] == H("too hot to tell", "cannot judge"), "a way that couldn't be worked out stays held, not judged")
+    w = O["your_way"](None, "make it cheerful", "the picture")
+    ok(w == H("your way: make it cheerful", "cannot judge"),
+       "your way says the intent and hands over: held until an agent's own skill does it and says what it did")
+    T2 = lang.Language()
+    ok(all(x in T2.words for x in ("try each", "unsure as", "your way")) and not set(lang.tiers(T2)) & {"try each", "unsure as", "your way"},
+       "trying, being unsure and handing over are core Derpish, for every agent")
+
+
+def t31_pieces_of_an_ask():
+    """Will (2026-12-17): work breaks where sentences break; tie every step to the piece of the ask it serves."""
+    import sys as _s
+    _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "findings"))
+    import clauses
+    ok(clauses.pieces("Can we give out this box? It's at 7 degrees and has 3 days left.") == ["Can we give out this box", "It's at 7 degrees", "has 3 days left"],
+       "an ask splits at its punctuation and joining words")
+    ok(clauses.pieces("Where should my file cat-on-keyboard.png go?") == ["Where should my file cat-on-keyboard.png go"], "a dot inside a file name is not a break")
+    P = lang.Language(packs=["food-safety"])
+    ps, rows, unserved = clauses.tie(P, "Can we give out this box? It's at 7 degrees and has 3 days left.", "safe to give", "business/food pantry/food safety")
+    ok(unserved == [1] and any(r["serves"] == "piece 3" for r in rows),
+       "the tie says which piece no step serves ('7 degrees': nothing says warmth is in degrees), the gap run 3 found too")
+
+
+def t26_personal_derpy_grows():
+    """Will (2026-12-16): Personal Derpy has a way to grow both the language and the toolkit when its person names a gap."""
+    import shutil
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        gaps = os.path.join(d, "gaps.csv")
+        lang.note_gap("sam", "word", "hook", "personal/sam", "The catchy part of a song that comes back again.", "2026-12-16T23:58:00Z", gaps)
+        lang.note_gap("sam", "tool", "drum pads", "personal/sam", "Big squares to tap the drums in by hand.", "2026-12-16T23:59:00Z", gaps)
+        lang.note_gap("sam", "word", "zorp", "personal/sam", "not approved", "2026-12-17T00:00:00Z", gaps)
+        name = "zz-personal-sam-test"
+        pack = os.path.join(lang.PACKS, name)
+        try:
+            os.makedirs(pack)
+            with open(os.path.join(pack, "pack.csv"), "w") as f:
+                f.write("key,value\nname,sam's own\nversion,1\nscope,personal/sam\nneeds,\nsays,What Sam has taught their Derpy.\n")
+            with open(os.path.join(pack, "scopes.csv"), "w") as f:
+                f.write("scope,uses,says,source\npersonal/sam,,The words one person gave it.,the person\n")
+            wrote = lang.grow_personal(pack, gaps, approved=[("word", "hook"), ("tool", "drum pads")])
+            P = lang.Language(packs=[name])
+            bad = [c for c, g, _ in lang.check(P) if not g]
+            ux = lang.pack_ux(name)
+        finally:
+            shutil.rmtree(pack, ignore_errors=True)
+    ok(len(wrote) == 2 and ("personal/sam", "hook") in P.terms and ("personal/sam", "zorp") not in P.terms,
+       "the gaps the person approved go into their own pack, a word to its terms and a tool to its toolkit; the rest wait")
+    ok(not bad and [u["collection"] for u in ux] == ["drum pads"], "the grown pack passes every check before it is used, and carries the new tool (%s)" % bad)
 
 
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
-              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth, t21_rates_over_time):
+              t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
+              t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t23_find_packs_and_grow, t24_big_one_says_go_learn,
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

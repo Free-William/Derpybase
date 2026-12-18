@@ -1,0 +1,273 @@
+{
+ "endpoint": "https://freewilliam-derpybase-sandbox.hf.space/v1",
+ "model": "qwen3-1.7b",
+ "prompt": "v3+split",
+ "cases": [
+  {
+   "ask": "Where should my file cat-on-keyboard.png go?",
+   "program": "folder for",
+   "scope": "door",
+   "up_prompt": "You pass a person's question to Pip, a tiny helper who only understands Derpish.\nPip knows only these programs. Pick the ONE whose description fits the question:\n- *came by ambulance* takes *visit* (Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *came by ambulance* takes *visit* (Yes only when the first desk wrote down ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *cold enough* takes *box* (Kept at or below the warmest the pantry allows.). Ask: what *cold enough* says for <the box>\n- *drums as one thing* takes *channels* (Every channel's main route, then a room send for each one that rings in the room.). Ask: what *drums as one thing* says for <the channels>\n- *folder for* takes *file* (Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.). Ask: what *folder for* says for <the file>\n- *goes to* takes *channel* (A drum goes to the drums group; anything else goes straight to the master.). Ask: what *goes to* says for <the channel>\n- *main route* takes *channel* (One row: from the channel, to where it goes, kind main, all of it.). Ask: what *main route* says for <the channel>\n- *room send* takes *channel* (One row: from the channel, to the room, kind send, a little of it.). Ask: what *room send* says for <the channel>\n- *safe to give* takes *box* (Cold enough, and with enough days left to be eaten.). Ask: what *safe to give* says for <the box>\n- *sent to room* takes *channel* (Yes for the kinds that should ring in the room.). Ask: what *sent to room* says for <the channel>\n\nReply with exactly one line and nothing else:\nwhat *<program name from the list>* says\n\nThe person asks: (in pieces) [1] Where should my file cat-on-keyboard.png go.",
+   "qwen_up": "what folder for says for <the file>",
+   "up_seconds": 5.5,
+   "qwen_program": "folder for",
+   "qwen_input": {
+    "Which *file*?": "cat-on-keyboard.png"
+   },
+   "pip_asks_for": [
+    {
+     "pip asks": "Which *file*?",
+     "answer": "cat-on-keyboard.png",
+     "right": true
+    }
+   ],
+   "picked_right": true,
+   "input_right": true,
+   "pip_thinks": [
+    "1. *end*: the end bit of *file* after the last dot. ~",
+    "2. *photo*: yip if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. ~",
+    "3. *paper*: yip if *end* is one of *paper endings* [here: pdf, docx, txt, md]. ~",
+    "4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". ~",
+    "5. *answer*: if *photo*, then \"Photos\", if not, then *not a photo*. ~"
+   ],
+   "pip_does": [
+    [
+     "end",
+     "\"png\""
+    ],
+    [
+     "photo",
+     "yes"
+    ],
+    [
+     "answer",
+     "\"Photos\""
+    ]
+   ],
+   "pip_says": "*answer* is \"Photos\". ~",
+   "down_prompt": "Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.\nFirst copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.\nDo not add any number Pip did not say.\n\nPip's thinking (its steps):\n1. *end*: the end bit of *file* after the last dot. ~\n2. *photo*: yip if *end* is one of *photo endings* [here: jpg, jpeg, png, heic]. ~\n3. *paper*: yip if *end* is one of *paper endings* [here: pdf, docx, txt, md]. ~\n4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\". ~\n5. *answer*: if *photo*, then \"Photos\", if not, then *not a photo*. ~\n\nPip said: *answer* is \"Photos\". ~\n\nThe person had asked: Where should my file cat-on-keyboard.png go?",
+   "qwen_down": "\"Pip said: \"Photos\". ~\n\nPip determined that the file cat-on-keyboard.png is a photo because it ends with a .png extension, which is one of the supported photo file types.",
+   "down_seconds": 20.6,
+   "relay_problems": [
+    "the tiny agent's words were not quoted whole"
+   ],
+   "python": "\"\"\"folder for at door: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file.\"\"\"\n\nimport calendar\nimport csv\nimport datetime as dt\nimport functools\nimport os\nimport re\n\nD = dt.date\n\n\ndef read_date(text, form):\n    t = (text or \"\").strip()\n    forms = form.split(\" or \")\n    for f in forms:\n        try:\n            if f == \"iso\" and re.fullmatch(r\"\\d{4}-\\d\\d-\\d\\d\", t):\n                return D.fromisoformat(t)\n            if f == \"us\" and re.fullmatch(r\"\\d{1,2}/\\d{1,2}/\\d{2,4}\", t):\n                m, d, y = (int(x) for x in t.split(\"/\"))\n                return D(2000 + y if y < 100 else y, m, d)\n        except ValueError:\n            pass\n    raise ValueError(\"%r is not a day written %s\" % (text, form))\n\n\ndef read_cents(text):\n    t = (text or \"\").strip()\n    m = re.fullmatch(r\"(-?)(\\d+)(?:\\.(\\d{1,2}))?\", t)\n    if not m:\n        raise ValueError(\"%r is not an amount\" % text)\n    cents = int(m.group(2)) * 100 + int((m.group(3) or \"0\").ljust(2, \"0\"))\n    return -cents if m.group(1) else cents\n\n\ndef days_from(a, b):\n    out, d = [], a\n    while d <= b:\n        out.append(d)\n        d += dt.timedelta(days=1)\n    return out\n\n\ndef month_of(d):\n    return \"%04d-%02d\" % (d.year, d.month)\n\n\ndef day_of_month(month, n):\n    y, m = (int(x) for x in month.split(\"-\"))\n    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None\n\n\ndef share_out(amount, groups):\n    keys = sorted(groups)\n    total = sum(groups[k] for k in keys)\n    if not keys or total == 0:\n        return {}\n    sign, a = (-1 if amount < 0 else 1), abs(amount)\n    got = {k: a * groups[k] // total for k in keys}\n    left = a - sum(got.values())\n    for k in keys[:left]:\n        got[k] += 1\n    return {k: sign * v for k, v in got.items()}\n\n\ndef divided_by(a, b):\n    \"\"\"A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held.\"\"\"\n    if isinstance(a, Held) or isinstance(b, Held):\n        return a if isinstance(a, Held) else b\n    return Held(\"divided by zero\") if b == 0 else a / b\n\n\nclass Held:\n    \"\"\"An answer that could not be worked out, kept with its note (spec: held, not guessed).\"\"\"\n\n    def __init__(self, note, kind=None):\n        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said\n\n    def __eq__(self, other):\n        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind\n\n    def __repr__(self):\n        return \"held%s: %s\" % (\" (%s)\" % self.kind if self.kind else \"\", self.note)\n\n\ndef groups_by(xs, key):\n    out = {}\n    for x in xs:\n        out.setdefault(key(x), []).append(x)\n    return {k: out[k] for k in sorted(out)}\n\n\ndef folder_for(file):\n    \"\"\"Pictures go to Photos, papers go to Paperwork, and anything else stays where it is. (the folder for {1}, set at door)\"\"\"\n    # *end* is the ending of *file* after its last dot.\n    @functools.cache\n    def _end():\n        return (file.rsplit(\".\", 1)[1].lower() if \".\" in file else \"\")\n    # *photo* is whether *end* is one of *photo endings* [here: jpg, jpeg, png, heic].\n    @functools.cache\n    def _photo():\n        return (_end() in (['jpg', 'jpeg', 'png', 'heic']))\n    # *paper* is whether *end* is one of *paper endings* [here: pdf, docx, txt, md].\n    @functools.cache\n    def _paper():\n        return (_end() in (['pdf', 'docx', 'txt', 'md']))\n    # *not a photo* is \"Paperwork\" when *paper*, and if not, \"stay\".\n    @functools.cache\n    def _not_a_photo():\n        return ('Paperwork' if _paper() else 'stay')\n    # *answer* is \"Photos\" when *photo*, and if not, *not a photo*.\n    @functools.cache\n    def _answer():\n        return ('Photos' if _photo() else _not_a_photo())\n    return _answer()\n\n\nanswer = folder_for\n",
+   "sql": "SELECT (CASE WHEN ((CASE WHEN INSTR(\"file\", '.') = 0 THEN '' ELSE LOWER(REPLACE(\"file\", RTRIM(\"file\", REPLACE(\"file\", '.', '')), '')) END) IN ('jpg', 'jpeg', 'png', 'heic')) THEN 'Photos' ELSE (CASE WHEN ((CASE WHEN INSTR(\"file\", '.') = 0 THEN '' ELSE LOWER(REPLACE(\"file\", RTRIM(\"file\", REPLACE(\"file\", '.', '')), '')) END) IN ('pdf', 'docx', 'txt', 'md')) THEN 'Paperwork' ELSE 'stay' END) END) AS answer FROM \"files\""
+  },
+  {
+   "ask": "In my Groovy song, where does the snare channel get sent?",
+   "program": "goes to",
+   "scope": "music/groovy",
+   "up_prompt": "You pass a person's question to Pip, a tiny helper who only understands Derpish.\nPip knows only these programs. Pick the ONE whose description fits the question:\n- *came by ambulance* takes *visit* (Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *came by ambulance* takes *visit* (Yes only when the first desk wrote down ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *cold enough* takes *box* (Kept at or below the warmest the pantry allows.). Ask: what *cold enough* says for <the box>\n- *drums as one thing* takes *channels* (Every channel's main route, then a room send for each one that rings in the room.). Ask: what *drums as one thing* says for <the channels>\n- *folder for* takes *file* (Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.). Ask: what *folder for* says for <the file>\n- *goes to* takes *channel* (A drum goes to the drums group; anything else goes straight to the master.). Ask: what *goes to* says for <the channel>\n- *main route* takes *channel* (One row: from the channel, to where it goes, kind main, all of it.). Ask: what *main route* says for <the channel>\n- *room send* takes *channel* (One row: from the channel, to the room, kind send, a little of it.). Ask: what *room send* says for <the channel>\n- *safe to give* takes *box* (Cold enough, and with enough days left to be eaten.). Ask: what *safe to give* says for <the box>\n- *sent to room* takes *channel* (Yes for the kinds that should ring in the room.). Ask: what *sent to room* says for <the channel>\n\nReply with exactly one line and nothing else:\nwhat *<program name from the list>* says\n\nThe person asks: (in pieces) [1] In my Groovy song. [2] where does the snare channel get sent.",
+   "qwen_up": "what sent to room says",
+   "up_seconds": 5.4,
+   "qwen_program": "sent to room",
+   "qwen_input": {
+    "What is the *name* of the *channel*?": "snare"
+   },
+   "pip_asks_for": [
+    {
+     "pip asks": "What is the *name* of the *channel*?",
+     "answer": "snare",
+     "right": true
+    }
+   ],
+   "picked_right": false,
+   "input_right": true,
+   "pip_thinks": [
+    "1. *kind*: *channel*, its \"kind\". ~",
+    "2. *drum*: yip if *kind* is \"drum\". ~",
+    "3. *answer*: if *drum*, then \"drums\", if not, then \"master\". ~"
+   ],
+   "pip_does": [
+    [
+     "kind",
+     "\"drum\""
+    ],
+    [
+     "drum",
+     "yes"
+    ],
+    [
+     "answer",
+     "\"drums\""
+    ]
+   ],
+   "pip_says": "*answer* is \"drums\". ~",
+   "down_prompt": "Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.\nFirst copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.\nDo not add any number Pip did not say.\n\nPip's thinking (its steps):\n1. *kind*: *channel*, its \"kind\". ~\n2. *drum*: yip if *kind* is \"drum\". ~\n3. *answer*: if *drum*, then \"drums\", if not, then \"master\". ~\n\nPip said: *answer* is \"drums\". ~\n\nThe person had asked: In my Groovy song, where does the snare channel get sent?",
+   "qwen_down": "\"Pip said: \"answer is 'drums'.\"  \nPip was answering the question: \"In my Groovy song, where does the snare channel get sent?\" by saying \"drums.\"",
+   "down_seconds": 19.3,
+   "relay_problems": [
+    "the tiny agent's words were not quoted whole"
+   ],
+   "python": "\"\"\"goes to at music/groovy: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file.\"\"\"\n\nimport calendar\nimport csv\nimport datetime as dt\nimport functools\nimport os\nimport re\n\nD = dt.date\n\n\ndef read_date(text, form):\n    t = (text or \"\").strip()\n    forms = form.split(\" or \")\n    for f in forms:\n        try:\n            if f == \"iso\" and re.fullmatch(r\"\\d{4}-\\d\\d-\\d\\d\", t):\n                return D.fromisoformat(t)\n            if f == \"us\" and re.fullmatch(r\"\\d{1,2}/\\d{1,2}/\\d{2,4}\", t):\n                m, d, y = (int(x) for x in t.split(\"/\"))\n                return D(2000 + y if y < 100 else y, m, d)\n        except ValueError:\n            pass\n    raise ValueError(\"%r is not a day written %s\" % (text, form))\n\n\ndef read_cents(text):\n    t = (text or \"\").strip()\n    m = re.fullmatch(r\"(-?)(\\d+)(?:\\.(\\d{1,2}))?\", t)\n    if not m:\n        raise ValueError(\"%r is not an amount\" % text)\n    cents = int(m.group(2)) * 100 + int((m.group(3) or \"0\").ljust(2, \"0\"))\n    return -cents if m.group(1) else cents\n\n\ndef days_from(a, b):\n    out, d = [], a\n    while d <= b:\n        out.append(d)\n        d += dt.timedelta(days=1)\n    return out\n\n\ndef month_of(d):\n    return \"%04d-%02d\" % (d.year, d.month)\n\n\ndef day_of_month(month, n):\n    y, m = (int(x) for x in month.split(\"-\"))\n    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None\n\n\ndef share_out(amount, groups):\n    keys = sorted(groups)\n    total = sum(groups[k] for k in keys)\n    if not keys or total == 0:\n        return {}\n    sign, a = (-1 if amount < 0 else 1), abs(amount)\n    got = {k: a * groups[k] // total for k in keys}\n    left = a - sum(got.values())\n    for k in keys[:left]:\n        got[k] += 1\n    return {k: sign * v for k, v in got.items()}\n\n\ndef divided_by(a, b):\n    \"\"\"A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held.\"\"\"\n    if isinstance(a, Held) or isinstance(b, Held):\n        return a if isinstance(a, Held) else b\n    return Held(\"divided by zero\") if b == 0 else a / b\n\n\nclass Held:\n    \"\"\"An answer that could not be worked out, kept with its note (spec: held, not guessed).\"\"\"\n\n    def __init__(self, note, kind=None):\n        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said\n\n    def __eq__(self, other):\n        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind\n\n    def __repr__(self):\n        return \"held%s: %s\" % (\" (%s)\" % self.kind if self.kind else \"\", self.note)\n\n\ndef groups_by(xs, key):\n    out = {}\n    for x in xs:\n        out.setdefault(key(x), []).append(x)\n    return {k: out[k] for k in sorted(out)}\n\n\ndef goes_to(channel):\n    \"\"\"A drum goes to the drums group; anything else goes straight to the master. (where {1} goes, set at music/groovy)\"\"\"\n    # *kind* is the \"kind\" of *channel*.\n    @functools.cache\n    def _kind():\n        return channel['kind']\n    # *drum* is whether *kind* is \"drum\".\n    @functools.cache\n    def _drum():\n        return (_kind() == 'drum')\n    # *answer* is \"drums\" when *drum*, and if not, \"master\".\n    @functools.cache\n    def _answer():\n        return ('drums' if _drum() else 'master')\n    return _answer()\n\n\nanswer = goes_to\n",
+   "sql": "SELECT (CASE WHEN (\"kind\" = 'drum') THEN 'drums' ELSE 'master' END) AS answer FROM \"channels\""
+  },
+  {
+   "ask": "Can we give out this box? It's at 7 degrees and has 3 days left.",
+   "program": "safe to give",
+   "scope": "business/food pantry/food safety",
+   "up_prompt": "You pass a person's question to Pip, a tiny helper who only understands Derpish.\nPip knows only these programs. Pick the ONE whose description fits the question:\n- *came by ambulance* takes *visit* (Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *came by ambulance* takes *visit* (Yes only when the first desk wrote down ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *cold enough* takes *box* (Kept at or below the warmest the pantry allows.). Ask: what *cold enough* says for <the box>\n- *drums as one thing* takes *channels* (Every channel's main route, then a room send for each one that rings in the room.). Ask: what *drums as one thing* says for <the channels>\n- *folder for* takes *file* (Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.). Ask: what *folder for* says for <the file>\n- *goes to* takes *channel* (A drum goes to the drums group; anything else goes straight to the master.). Ask: what *goes to* says for <the channel>\n- *main route* takes *channel* (One row: from the channel, to where it goes, kind main, all of it.). Ask: what *main route* says for <the channel>\n- *room send* takes *channel* (One row: from the channel, to the room, kind send, a little of it.). Ask: what *room send* says for <the channel>\n- *safe to give* takes *box* (Cold enough, and with enough days left to be eaten.). Ask: what *safe to give* says for <the box>\n- *sent to room* takes *channel* (Yes for the kinds that should ring in the room.). Ask: what *sent to room* says for <the channel>\n\nReply with exactly one line and nothing else:\nwhat *<program name from the list>* says\n\nThe person asks: (in pieces) [1] Can we give out this box. [2] It's at 7 degrees. [3] has 3 days left.",
+   "qwen_up": "what *safe to give* says",
+   "up_seconds": 5.3,
+   "qwen_program": "safe to give",
+   "qwen_input": {
+    "What is the *warmth* of the *box*?": "7",
+    "What is the *days left* of the *box*?": "3"
+   },
+   "pip_asks_for": [
+    {
+     "pip asks": "What is the *warmth* of the *box*?",
+     "answer": "7",
+     "right": true
+    },
+    {
+     "pip asks": "What is the *days left* of the *box*?",
+     "answer": "3",
+     "right": true
+    }
+   ],
+   "picked_right": true,
+   "input_right": true,
+   "pip_thinks": [
+    "1. *cold*: what *cold enough* says for *box*. ~",
+    "2. *days left*: *box*, its \"days left\". ~",
+    "3. *fresh*: yip if *days left* is *days needed* [here: 2] or more. ~",
+    "4. *answer*: if *cold*, then *fresh*, if not, then *cold*. ~"
+   ],
+   "pip_does": [
+    [
+     "cold",
+     "no"
+    ],
+    [
+     "answer",
+     "no"
+    ]
+   ],
+   "pip_says": "*answer* is no. ~",
+   "down_prompt": "Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.\nFirst copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.\nDo not add any number Pip did not say.\n\nPip's thinking (its steps):\n1. *cold*: what *cold enough* says for *box*. ~\n2. *days left*: *box*, its \"days left\". ~\n3. *fresh*: yip if *days left* is *days needed* [here: 2] or more. ~\n4. *answer*: if *cold*, then *fresh*, if not, then *cold*. ~\n\nPip said: *answer* is no. ~\n\nThe person had asked: Can we give out this box? It's at 7 degrees and has 3 days left.",
+   "qwen_down": "\"Pip said: 'answer is no.'  \nPip was thinking that if the box is cold enough and has enough days left, then it would be fresh and acceptable. But since the box is only 7 degrees and has 3 days left, it's not cold enough, so the answer is no.\"",
+   "down_seconds": 26.6,
+   "relay_problems": [
+    "the gloss says 7, which the tiny agent never said",
+    "the gloss says 3, which the tiny agent never said"
+   ],
+   "python": "\"\"\"safe to give at business/food pantry/food safety: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file.\"\"\"\n\nimport calendar\nimport csv\nimport datetime as dt\nimport functools\nimport os\nimport re\n\nD = dt.date\n\n\ndef read_date(text, form):\n    t = (text or \"\").strip()\n    forms = form.split(\" or \")\n    for f in forms:\n        try:\n            if f == \"iso\" and re.fullmatch(r\"\\d{4}-\\d\\d-\\d\\d\", t):\n                return D.fromisoformat(t)\n            if f == \"us\" and re.fullmatch(r\"\\d{1,2}/\\d{1,2}/\\d{2,4}\", t):\n                m, d, y = (int(x) for x in t.split(\"/\"))\n                return D(2000 + y if y < 100 else y, m, d)\n        except ValueError:\n            pass\n    raise ValueError(\"%r is not a day written %s\" % (text, form))\n\n\ndef read_cents(text):\n    t = (text or \"\").strip()\n    m = re.fullmatch(r\"(-?)(\\d+)(?:\\.(\\d{1,2}))?\", t)\n    if not m:\n        raise ValueError(\"%r is not an amount\" % text)\n    cents = int(m.group(2)) * 100 + int((m.group(3) or \"0\").ljust(2, \"0\"))\n    return -cents if m.group(1) else cents\n\n\ndef days_from(a, b):\n    out, d = [], a\n    while d <= b:\n        out.append(d)\n        d += dt.timedelta(days=1)\n    return out\n\n\ndef month_of(d):\n    return \"%04d-%02d\" % (d.year, d.month)\n\n\ndef day_of_month(month, n):\n    y, m = (int(x) for x in month.split(\"-\"))\n    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None\n\n\ndef share_out(amount, groups):\n    keys = sorted(groups)\n    total = sum(groups[k] for k in keys)\n    if not keys or total == 0:\n        return {}\n    sign, a = (-1 if amount < 0 else 1), abs(amount)\n    got = {k: a * groups[k] // total for k in keys}\n    left = a - sum(got.values())\n    for k in keys[:left]:\n        got[k] += 1\n    return {k: sign * v for k, v in got.items()}\n\n\ndef divided_by(a, b):\n    \"\"\"A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held.\"\"\"\n    if isinstance(a, Held) or isinstance(b, Held):\n        return a if isinstance(a, Held) else b\n    return Held(\"divided by zero\") if b == 0 else a / b\n\n\nclass Held:\n    \"\"\"An answer that could not be worked out, kept with its note (spec: held, not guessed).\"\"\"\n\n    def __init__(self, note, kind=None):\n        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said\n\n    def __eq__(self, other):\n        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind\n\n    def __repr__(self):\n        return \"held%s: %s\" % (\" (%s)\" % self.kind if self.kind else \"\", self.note)\n\n\ndef groups_by(xs, key):\n    out = {}\n    for x in xs:\n        out.setdefault(key(x), []).append(x)\n    return {k: out[k] for k in sorted(out)}\n\n\ndef safe_to_give(box):\n    \"\"\"Cold enough, and with enough days left to be eaten. (whether {1} is safe to give, set at business/food pantry/food safety)\"\"\"\n    def cold_enough(box):\n        \"\"\"Kept at or below the warmest the pantry allows. (whether {1} is cold enough, set at business/food pantry/food safety)\"\"\"\n        # *warmth* is the \"warmth\" of *box*.\n        @functools.cache\n        def _warmth():\n            return box['warmth']\n        # *answer* is whether *warmest allowed* [here: 5] is at least *warmth*.\n        @functools.cache\n        def _answer():\n            return ((5) >= _warmth())\n        return _answer()\n    # *cold* is whether *box* is cold enough.\n    @functools.cache\n    def _cold():\n        return cold_enough(box)\n    # *days left* is the \"days left\" of *box*.\n    @functools.cache\n    def _days_left():\n        return box['days left']\n    # *fresh* is whether *days left* is at least *days needed* [here: 2].\n    @functools.cache\n    def _fresh():\n        return (_days_left() >= (2))\n    # *answer* is *fresh* when *cold*, and if not, *cold*.\n    @functools.cache\n    def _answer():\n        return (_fresh() if _cold() else _cold())\n    return _answer()\n\n\nanswer = safe_to_give\n",
+   "sql": "SELECT (CASE WHEN (5 >= \"warmth\") THEN (\"days left\" >= 2) ELSE (5 >= \"warmth\") END) AS answer FROM \"boxes\""
+  },
+  {
+   "ask": "Did visit V015 come back after an ambulance?",
+   "program": "came by ambulance",
+   "scope": "healthcare/returns/any leg",
+   "up_prompt": "You pass a person's question to Pip, a tiny helper who only understands Derpish.\nPip knows only these programs. Pick the ONE whose description fits the question:\n- *came by ambulance* takes *visit* (Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *came by ambulance* takes *visit* (Yes only when the first desk wrote down ambulance.). Ask: what *came by ambulance* says for <the visit>\n- *cold enough* takes *box* (Kept at or below the warmest the pantry allows.). Ask: what *cold enough* says for <the box>\n- *drums as one thing* takes *channels* (Every channel's main route, then a room send for each one that rings in the room.). Ask: what *drums as one thing* says for <the channels>\n- *folder for* takes *file* (Pictures go to Photos, papers go to Paperwork, and anything else stays where it is.). Ask: what *folder for* says for <the file>\n- *goes to* takes *channel* (A drum goes to the drums group; anything else goes straight to the master.). Ask: what *goes to* says for <the channel>\n- *main route* takes *channel* (One row: from the channel, to where it goes, kind main, all of it.). Ask: what *main route* says for <the channel>\n- *room send* takes *channel* (One row: from the channel, to the room, kind send, a little of it.). Ask: what *room send* says for <the channel>\n- *safe to give* takes *box* (Cold enough, and with enough days left to be eaten.). Ask: what *safe to give* says for <the box>\n- *sent to room* takes *channel* (Yes for the kinds that should ring in the room.). Ask: what *sent to room* says for <the channel>\n\nReply with exactly one line and nothing else:\nwhat *<program name from the list>* says\n\nThe person asks: (in pieces) [1] Did visit V015 come back after an ambulance.",
+   "qwen_up": "what *came by ambulance* says for <the visit>",
+   "up_seconds": 6.5,
+   "qwen_program": "came by ambulance",
+   "qwen_input": {
+    "Which *visit*?": "V015"
+   },
+   "pip_asks_for": [
+    {
+     "pip asks": "Which *visit*?",
+     "answer": "V015",
+     "right": true
+    }
+   ],
+   "picked_right": true,
+   "input_right": true,
+   "pip_thinks": [
+    "1. *how*: *visit*, its \"intake\". ~",
+    "2. *first leg*: *visit*, its \"earlier leg\". ~",
+    "3. *at desk*: yip if *how* is \"ambulance\". ~",
+    "4. *before*: yip if *first leg* is \"ambulance\". ~",
+    "5. *answer*: if *at desk*, then *at desk*, if not, then *before*. ~"
+   ],
+   "readings": [
+    [
+     "healthcare/returns/intake",
+     "no"
+    ],
+    [
+     "healthcare/returns/any leg",
+     "yes"
+    ]
+   ],
+   "pip_does": [
+    [
+     "how",
+     "\"walked in\""
+    ],
+    [
+     "at desk",
+     "no"
+    ],
+    [
+     "first leg",
+     "\"ambulance\""
+    ],
+    [
+     "before",
+     "yes"
+    ],
+    [
+     "answer",
+     "yes"
+    ]
+   ],
+   "pip_says": "Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~",
+   "down_prompt": "Pip, a tiny helper, answered in Derpish. Tell the person what Pip said.\nFirst copy Pip's words exactly, in quotes. Then add one short plain-English sentence that explains them.\nDo not add any number Pip did not say.\n\nPip's thinking (its steps):\n1. *how*: *visit*, its \"intake\". ~\n2. *first leg*: *visit*, its \"earlier leg\". ~\n3. *at desk*: yip if *how* is \"ambulance\". ~\n4. *before*: yip if *first leg* is \"ambulance\". ~\n5. *answer*: if *at desk*, then *at desk*, if not, then *before*. ~\n\nPip said: Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits! ~\n\nThe person had asked: Did visit V015 come back after an ambulance?",
+   "qwen_down": "\"Pip said: \"Ooh. Two answers. no if we go by intake. yip if we go by any leg. 1 visit make them different, like V015. Which one you mean? Pip waits!\"  \nPip is telling the person that there are two possible answers depending on how they interpret the question. If they look at the \"intake\" (the whole record), then there's no definitive answer. But if they look at any leg (like the visit to V015), then there is an answer. The question is asking whether the visit to V015 came back after an ambulance, and Pip is asking which leg they're referring to. Pip is waiting for more information to determine the answer.",
+   "down_seconds": 29.1,
+   "relay_problems": [],
+   "python": "\"\"\"came by ambulance at healthcare/returns/any leg: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file.\"\"\"\n\nimport calendar\nimport csv\nimport datetime as dt\nimport functools\nimport os\nimport re\n\nD = dt.date\n\n\ndef read_date(text, form):\n    t = (text or \"\").strip()\n    forms = form.split(\" or \")\n    for f in forms:\n        try:\n            if f == \"iso\" and re.fullmatch(r\"\\d{4}-\\d\\d-\\d\\d\", t):\n                return D.fromisoformat(t)\n            if f == \"us\" and re.fullmatch(r\"\\d{1,2}/\\d{1,2}/\\d{2,4}\", t):\n                m, d, y = (int(x) for x in t.split(\"/\"))\n                return D(2000 + y if y < 100 else y, m, d)\n        except ValueError:\n            pass\n    raise ValueError(\"%r is not a day written %s\" % (text, form))\n\n\ndef read_cents(text):\n    t = (text or \"\").strip()\n    m = re.fullmatch(r\"(-?)(\\d+)(?:\\.(\\d{1,2}))?\", t)\n    if not m:\n        raise ValueError(\"%r is not an amount\" % text)\n    cents = int(m.group(2)) * 100 + int((m.group(3) or \"0\").ljust(2, \"0\"))\n    return -cents if m.group(1) else cents\n\n\ndef days_from(a, b):\n    out, d = [], a\n    while d <= b:\n        out.append(d)\n        d += dt.timedelta(days=1)\n    return out\n\n\ndef month_of(d):\n    return \"%04d-%02d\" % (d.year, d.month)\n\n\ndef day_of_month(month, n):\n    y, m = (int(x) for x in month.split(\"-\"))\n    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None\n\n\ndef share_out(amount, groups):\n    keys = sorted(groups)\n    total = sum(groups[k] for k in keys)\n    if not keys or total == 0:\n        return {}\n    sign, a = (-1 if amount < 0 else 1), abs(amount)\n    got = {k: a * groups[k] // total for k in keys}\n    left = a - sum(got.values())\n    for k in keys[:left]:\n        got[k] += 1\n    return {k: sign * v for k, v in got.items()}\n\n\ndef divided_by(a, b):\n    \"\"\"A rate. Dividing by zero can't be worked out, so it is held, never guessed; a held side stays held.\"\"\"\n    if isinstance(a, Held) or isinstance(b, Held):\n        return a if isinstance(a, Held) else b\n    return Held(\"divided by zero\") if b == 0 else a / b\n\n\nclass Held:\n    \"\"\"An answer that could not be worked out, kept with its note (spec: held, not guessed).\"\"\"\n\n    def __init__(self, note, kind=None):\n        self.note, self.kind = note, kind   # kind: one of rows/unsure.csv (missing, cannot judge, ...) when said\n\n    def __eq__(self, other):\n        return isinstance(other, Held) and other.note == self.note and other.kind == self.kind\n\n    def __repr__(self):\n        return \"held%s: %s\" % (\" (%s)\" % self.kind if self.kind else \"\", self.note)\n\n\ndef groups_by(xs, key):\n    out = {}\n    for x in xs:\n        out.setdefault(key(x), []).append(x)\n    return {k: out[k] for k in sorted(out)}\n\n\ndef came_by_ambulance(visit):\n    \"\"\"Yes when the first desk wrote down ambulance, or an earlier leg, such as a move from a care home, was by ambulance. (whether {1} came by ambulance, set at healthcare/returns/any leg)\"\"\"\n    # *how* is the \"intake\" of *visit*.\n    @functools.cache\n    def _how():\n        return visit['intake']\n    # *first leg* is the \"earlier leg\" of *visit*.\n    @functools.cache\n    def _first_leg():\n        return visit['earlier leg']\n    # *at desk* is whether *how* is \"ambulance\".\n    @functools.cache\n    def _at_desk():\n        return (_how() == 'ambulance')\n    # *before* is whether *first leg* is \"ambulance\".\n    @functools.cache\n    def _before():\n        return (_first_leg() == 'ambulance')\n    # *answer* is *at desk* when *at desk*, and if not, *before*.\n    @functools.cache\n    def _answer():\n        return (_at_desk() if _at_desk() else _before())\n    return _answer()\n\n\nanswer = came_by_ambulance\n",
+   "sql": "SELECT (CASE WHEN (\"intake\" = 'ambulance') THEN (\"intake\" = 'ambulance') ELSE (\"earlier leg\" = 'ambulance') END) AS answer FROM \"visits\""
+  }
+ ],
+ "teach": {
+  "ask": "Pip, music files ending in mp3 or wav should go to a folder called Music.",
+  "prompt": "Pip, a tiny helper, learns rules as short Derpish step lines. Here is how Pip already sorts files:\n1. *end*: the end bit of *file* after the last dot.\n2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic].\n3. *paper*: yes if *end* is one of *paper endings* [here: pdf, docx, txt, md].\n4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\".\n5. *answer*: if *photo*, then \"Photos\", if not, then *not a photo*.\n\nWrite the new rule the person gives as Derpish step lines in exactly that style: numbered, each line\n\"N. *name*: ...\", using only the words seen above. Reply with the lines only.\n\nThe person says: Pip, music files ending in mp3 or wav should go to a folder called Music.",
+  "qwen_lines": "1. *end*: the end bit of *file* after the last dot.  \n2. *photo*: yes if *end* is one of *photo endings* [here: jpg, jpeg, png, heic].  \n3. *paper*: yes if *end* is one of *paper endings* [here: pdf, docx, txt, md].  \n4. *not a photo*: if *paper*, then \"Paperwork\", if not, then \"stay\".  \n5. *answer*: if *photo*, then \"Photos\", if not, then *not a photo*.  \n\n6. *music*: yes if *end* is one of *music endings* [here: mp3, wav].  \n7. *folder*: if *music*, then \"Music\", if not, then *not a photo*.",
+  "seconds": 46.5,
+  "pip_reads": [
+   [
+    "end",
+    "ending of",
+    "file"
+   ],
+   [
+    "photo",
+    "is one of",
+    "end|@photo endings"
+   ],
+   [
+    "paper",
+    "is one of",
+    "end|@paper endings"
+   ],
+   [
+    "not a photo",
+    "either",
+    "paper|\"Paperwork\"|\"stay\""
+   ],
+   [
+    "answer",
+    "either",
+    "photo|\"Photos\"|not a photo"
+   ],
+   [
+    "music",
+    "is one of",
+    "end|@music endings"
+   ],
+   [
+    "folder",
+    "either",
+    "music|\"Music\"|not a photo"
+   ]
+  ],
+  "pip_asks": [
+   "*folder* goes nowhere. Big one, where does it go?"
+  ]
+ }
+}

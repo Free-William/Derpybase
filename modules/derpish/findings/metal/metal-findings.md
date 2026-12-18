@@ -40,6 +40,8 @@ Per-target results are in [`modern.csv`](modern.csv), [`metal.csv`](metal.csv), 
 
 The same trees also become Commodore 64 machine code: 12,000/12,000 rows agree, at 5,964 rows a second for *is a fair roll* on a PAL C64. One byte holds 8 rows of a plane, so AND/ORA/EOR do held logic 8 rows at a time. It stays as a teaching rung; no further work goes into it.
 
+- **Sums never wrap** (from the bottom-up fork, [`../bottom-up/bottom-up-findings.md`](../bottom-up/bottom-up-findings.md), check m6): `plus` and `minus` are held when the answer leaves the lane, on every back end, through a `fits` template row per language. Before, big-number action rolls gave confident wrong answers in C, Rust, WASM, NEON/SVE2 and on the 6502, and DuckDB stopped with an overflow error. The check costs about 1.5x in C and takes the C64 action roll from 4,897 to 3,518 rows a second.
+
 ## Next
 
 - An intrinsics row per primitive and CPU family (AVX-512, NEON, SVE2), so speed doesn't hang on the compiler noticing.

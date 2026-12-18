@@ -1153,6 +1153,10 @@ def t42_compares_hold():
        "a missing side is held, not an error")
     ok(isinstance(O["not_"](r, O["is_before"](r, None, 5)), lang.Held) and O["not_"](r, None) is True,
        "not of a held answer holds (Held is falsy, so plain not gave yes); plain missing still counts as no")
+    h = O["smaller_of"](r, None, 65536)
+    ok(isinstance(O["is_same"](r, h, None), lang.Held) and isinstance(O["is_same"](r, 7, h), lang.Held)
+       and O["is_same"](r, None, None) is True and O["is_same"](r, None, 7) is False,
+       "is: a held side travels; plain missing stays a value (missing is missing, missing is not 7)")
     ok(isinstance(O["out_of"](r, 402, None), lang.Held), "out of with a missing bottom holds (Fraction(402, None) would quietly give 402)")
     ok(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 1, 5)) is False, "both: the known no decides, the missing side doesn't matter")
     ok(O["any_of"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)) is True, "any of: the known yes decides")

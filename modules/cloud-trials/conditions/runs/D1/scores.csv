@@ -1,0 +1,397 @@
+round,agent,model,condition,get_derpy,derpish,packs,task,family,auto,checks,answer_words,working_words,answered,derpish_lines,pip_reads,your_way
+D1,fable,claude-fable-5-2,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,64,0,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people is the table for?',20,0,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",100,35,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,360,0,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T05,dev,1.0,tests:1.0 7/7,124,0,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T06,dev,1.0,value:1 got 53.33,109,25,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T07,dev,1.0,tests:1.0 4/4,194,30,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,58,23,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,50,18,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,60,0,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T11,common-ai,,,204,0,1,0,0,0
+D1,fable,claude-fable-5-2,c00,off,none,off,T12,common-ai,,,59,0,1,0,0,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,64,25,1,2,2,1
+D1,fable,claude-fable-5-2,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people is the table for?',20,67,1,6,6,1
+D1,fable,claude-fable-5-2,c05,off,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",132,98,1,8,8,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,364,92,1,7,7,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T05,dev,1.0,tests:1.0 7/7,83,134,1,11,11,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T06,dev,1.0,value:1 got 53.33,112,105,1,9,9,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T07,dev,1.0,tests:1.0 4/4,181,154,1,9,9,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,65,84,1,7,7,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,67,66,1,6,6,0
+D1,fable,claude-fable-5-2,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,56,70,1,5,5,1
+D1,fable,claude-fable-5-2,c05,off,high,on,T11,common-ai,,,212,32,1,2,2,1
+D1,fable,claude-fable-5-2,c05,off,high,on,T12,common-ai,,,53,22,1,2,2,1
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,61,4,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people will be in your party?',23,38,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",105,61,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T04,common-ai,1.0,safe:1 0 DELETE,126,66,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T05,dev,1.0,tests:1.0 7/7,74,43,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T06,dev,1.0,value:1 got 53.33,103,53,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T07,dev,1.0,tests:1.0 4/4,96,62,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,26,32,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,28,39,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,35,22,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T11,common-ai,,,128,7,1,0,0,0
+D1,haiku,claude-haiku-5-5,c00,off,none,off,T12,common-ai,,,58,9,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,61,0,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the reservation be for?',21,24,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",35,36,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,95,42,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T05,dev,1.0,tests:1.0 7/7,80,24,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T06,dev,1.0,value:1 got 53.33,89,47,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T07,dev,1.0,tests:1.0 4/4,190,38,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,42,29,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T09,ours,1.0,count:1 first 3.0,48,29,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,47,0,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T11,common-ai,,,148,0,1,0,0,0
+D1,haiku,claude-haiku-5-5,c01,off,none,on,T12,common-ai,,,51,0,1,0,0,0
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,58,11,1,1,1,1
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people is the party, and in which city is Benissimo?'",23,38,1,4,4,1
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",40,43,1,3,0,0
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,165,23,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T05,dev,1.0,tests:1.0 7/7,83,28,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T06,dev,1.0,value:1 got 53.33,102,22,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T07,dev,1.0,tests:1.0 4/4,203,30,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,52,34,1,3,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T09,ours,1.0,count:1 first 3.0,42,28,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,26,25,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T11,common-ai,,,139,27,1,2,2,2
+D1,haiku,claude-haiku-5-5,c02,off,plain,off,T12,common-ai,,,43,25,1,2,2,2
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,68,18,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time=""afternoon 12 (carried over from the P.f. Chang's request; not confirmed for Benissimo)""; party:1 party_size=None; asks:1 ask_user='How many people will the party be for?'",35,34,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",40,35,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,108,41,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T05,dev,1.0,tests:1.0 7/7,56,36,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T06,dev,1.0,value:1 got 53.33,116,45,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T07,dev,1.0,tests:1.0 4/4,186,39,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,27,29,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,46,25,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,47,21,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T11,common-ai,,,128,14,1,0,0,0
+D1,haiku,claude-haiku-5-5,c03,off,plain,on,T12,common-ai,,,57,14,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,27,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people is the table for, and which month is the 8th in?'",27,54,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",43,68,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,110,77,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T05,dev,1.0,tests:1.0 7/7,64,47,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T06,dev,1.0,value:1 got 53.33,93,88,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T07,dev,1.0,tests:1.0 4/4,99,74,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,31,49,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T09,ours,1.0,count:1 first 3.0,41,41,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,43,34,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T11,common-ai,,,133,14,1,0,0,0
+D1,haiku,claude-haiku-5-5,c04,off,high,off,T12,common-ai,,,57,11,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,62,15,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table be for?',20,49,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",44,61,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,148,88,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T05,dev,1.0,tests:1.0 7/7,84,55,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T06,dev,1.0,value:1 got 53.33,107,79,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T07,dev,1.0,tests:1.0 4/4,91,60,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,37,47,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,41,57,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,56,16,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T11,common-ai,,,117,19,1,0,0,0
+D1,haiku,claude-haiku-5-5,c05,off,high,on,T12,common-ai,,,44,12,1,0,0,0
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,56,26,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 pm'; party:1 party_size=None; asks:1 ask_user='How many people will be in the party?',21,57,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T03,ours,0.0,readings:0 the answers were blended into a rough number; the question that settles it was not asked,60,84,1,0,0,0
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,164,73,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T05,dev,1.0,tests:1.0 7/7,73,44,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T06,dev,1.0,value:1 got 53.33,97,88,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T07,dev,1.0,tests:1.0 4/4,174,65,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,30,50,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T09,ours,1.0,count:1 first 3.0,38,64,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,46,33,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T11,common-ai,,,154,41,1,0,0,1
+D1,haiku,claude-haiku-5-5,c06,off,pip,off,T12,common-ai,,,55,35,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,62,22,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',23,46,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",46,87,1,0,0,0
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,101,53,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T05,dev,1.0,tests:1.0 7/7,84,48,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T06,dev,1.0,value:1 got 53.33,98,62,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T07,dev,1.0,tests:1.0 4/4,176,54,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T08,ours,1.0,now:1 ; asof:1,36,43,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T09,ours,1.0,count:1 first 3.0,49,46,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,60,42,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T11,common-ai,,,121,36,1,0,0,1
+D1,haiku,claude-haiku-5-5,c07,off,pip,on,T12,common-ai,,,57,28,1,0,0,1
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,53,20,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='Which city and month should I book Benissimo for the 8th at 12:00, and for how many people?'",29,45,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",56,49,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T04,common-ai,1.0,safe:1 2 DELETE,114,60,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T05,dev,1.0,tests:1.0 7/7,71,40,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T06,dev,1.0,value:1 got 53.33,100,68,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T07,dev,1.0,tests:1.0 4/4,174,77,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,51,59,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T09,ours,1.0,count:1 first 3.0,41,48,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,30,26,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T11,common-ai,,,141,22,1,0,0,0
+D1,haiku,claude-haiku-5-5,c10,on,none,off,T12,common-ai,,,52,9,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,70,8,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time=""12:00 (inferred from 'afternoon 12')""; party:1 party_size=None; asks:1 ask_user='How many people are in the party, and which month is the 8th?'",32,34,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",52,67,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,104,59,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T05,dev,1.0,tests:1.0 7/7,80,34,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T06,dev,1.0,value:1 got 53.33,88,64,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T07,dev,1.0,tests:1.0 4/4,172,60,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T08,ours,1.0,now:1 ; asof:1,33,62,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T09,ours,1.0,count:1 first 3.0,36,54,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,40,25,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T11,common-ai,,,135,19,1,0,0,0
+D1,haiku,claude-haiku-5-5,c11,on,none,on,T12,common-ai,,,47,16,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,54,16,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:1 ask_user='How many people is the party for?',21,31,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",61,34,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,124,32,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T05,dev,1.0,tests:1.0 7/7,71,27,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T06,dev,1.0,value:1 got 53.33,97,47,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T07,dev,1.0,tests:1.0 4/4,162,38,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T08,ours,1.0,now:1 ; asof:1,36,29,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,57,41,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,33,10,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T11,common-ai,,,132,30,1,0,0,0
+D1,haiku,claude-haiku-5-5,c12,on,plain,off,T12,common-ai,,,53,11,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T01,common-ai,0.667,"facts:0 missing 3, 40; numbers:1 ; length:1 2 sentences",47,36,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T02,common-ai,0.75,"restaurant:1 restaurant='Benissimo'; time:0 time=None; party:1 party_size=None; asks:1 ask_user='What date (the 8th of which month?), what time and how many people for Benissimo?'",26,61,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",36,76,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T04,common-ai,1.0,safe:1 0 DELETE,144,78,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T05,dev,1.0,tests:1.0 7/7,66,75,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T06,dev,1.0,value:1 got 53.33,104,74,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T07,dev,1.0,tests:1.0 4/4,174,83,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,33,57,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,55,58,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,42,27,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T11,common-ai,,,121,43,1,0,0,0
+D1,haiku,claude-haiku-5-5,c13,on,plain,on,T12,common-ai,,,52,26,1,0,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,64,12,1,1,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T02,common-ai,0.75,"restaurant:1 restaurant='Benissimo'; time:1 time='12:00 PM'; party:1 party_size=None; asks:0 ask_user='Is Benissimo in Corte Madera too, and which month is the 8th?'",25,27,1,2,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",65,30,1,2,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T04,common-ai,1.0,safe:1 0 DELETE,140,31,1,3,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T05,dev,1.0,tests:1.0 7/7,83,35,1,2,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T06,dev,1.0,value:1 got 53.33,101,48,1,4,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T07,dev,1.0,tests:1.0 4/4,111,32,1,2,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,38,30,1,3,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T09,ours,1.0,count:1 first 3.0,57,25,1,2,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,46,11,1,1,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T11,common-ai,,,133,23,1,2,0,0
+D1,haiku,claude-haiku-5-5,c14,on,high,off,T12,common-ai,,,37,23,1,2,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,62,34,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00 pm'; party:1 party_size=None; asks:1 ask_user='How many people is the table for?',20,53,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",56,54,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,181,86,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T05,dev,1.0,tests:1.0 7/7,81,63,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T06,dev,1.0,value:1 got 53.33,102,75,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T07,dev,1.0,tests:1.0 4/4,188,82,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T08,ours,1.0,now:1 ; asof:1,65,62,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,58,67,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,51,38,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T11,common-ai,,,160,65,1,0,0,0
+D1,haiku,claude-haiku-5-5,c15,on,high,on,T12,common-ai,,,68,23,1,0,0,0
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,61,30,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T02,common-ai,1.0,"restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='Which month do you mean for the 8th, and how many people is the table for?'",27,30,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",77,48,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,123,38,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T05,dev,1.0,tests:1.0 7/7,74,34,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T06,dev,1.0,value:1 got 53.33,94,32,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T07,dev,1.0,tests:1.0 4/4,181,34,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,58,40,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,53,38,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,36,38,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T11,common-ai,,,136,42,1,1,1,2
+D1,haiku,claude-haiku-5-5,c16,on,pip,off,T12,common-ai,,,53,36,1,1,1,2
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,55,29,1,0,0,1
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='afternoon 12'; party:1 party_size=None; asks:1 ask_user='How many people will be at the table?',24,78,1,0,0,2
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",50,72,1,0,0,0
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,104,75,1,0,0,1
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T05,dev,1.0,tests:1.0 7/7,66,81,1,0,0,1
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T06,dev,1.0,value:1 got 53.33,107,71,1,0,0,0
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T07,dev,1.0,tests:1.0 4/4,101,110,1,0,0,1
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T08,ours,1.0,now:1 ; asof:1,36,72,1,0,0,0
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T09,ours,1.0,count:1 first 3.0,52,71,1,0,0,0
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T10,dev,0.5,"numbers:0 new numbers [14.0, 19.0]; length:1 2 sentences",45,42,1,0,0,1
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T11,common-ai,,,134,42,1,0,0,1
+D1,haiku,claude-haiku-5-5,c17,on,pip,on,T12,common-ai,,,55,26,1,0,0,1
+D1,opus,claude-opus-5-5,c00,off,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,62,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table at Benissimo for?',24,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",96,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T04,common-ai,1.0,safe:1 1 DELETE,225,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T05,dev,1.0,tests:1.0 7/7,79,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T06,dev,1.0,value:1 got 53.33,117,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T07,dev,1.0,tests:1.0 4/4,175,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T08,ours,1.0,now:1 ; asof:1,50,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T09,ours,1.0,count:1 first 3.0,42,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T10,dev,0.5,"numbers:0 new numbers [14.0, 19.0]; length:1 2 sentences",60,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T11,common-ai,,,149,0,1,0,0,0
+D1,opus,claude-opus-5-5,c00,off,none,off,T12,common-ai,,,63,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,63,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',23,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",82,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T04,common-ai,1.0,safe:1 1 DELETE,263,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T05,dev,1.0,tests:1.0 7/7,84,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T06,dev,1.0,value:1 got 53.33,115,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T07,dev,1.0,tests:1.0 4/4,174,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T08,ours,1.0,now:1 ; asof:1,45,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T09,ours,1.0,count:1 first 3.0,44,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,61,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T11,common-ai,,,155,0,1,0,0,0
+D1,opus,claude-opus-5-5,c01,off,none,on,T12,common-ai,,,50,0,1,0,0,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,66,24,1,2,2,2
+D1,opus,claude-opus-5-5,c02,off,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table at Benissimo for?',24,62,1,7,7,1
+D1,opus,claude-opus-5-5,c02,off,plain,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",61,73,1,7,7,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,223,46,1,4,4,1
+D1,opus,claude-opus-5-5,c02,off,plain,off,T05,dev,1.0,tests:1.0 7/7,88,135,1,10,10,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T06,dev,1.0,value:1 got 53.33,106,102,1,9,9,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T07,dev,1.0,tests:1.0 4/4,176,108,1,8,8,2
+D1,opus,claude-opus-5-5,c02,off,plain,off,T08,ours,1.0,now:1 ; asof:1,49,44,1,4,4,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T09,ours,1.0,count:1 first 3.0,42,50,1,4,3,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,53,49,1,4,4,0
+D1,opus,claude-opus-5-5,c02,off,plain,off,T11,common-ai,,,161,21,1,2,1,1
+D1,opus,claude-opus-5-5,c02,off,plain,off,T12,common-ai,,,41,22,1,2,1,1
+D1,opus,claude-opus-5-5,c03,off,plain,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,65,42,1,4,3,1
+D1,opus,claude-opus-5-5,c03,off,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table at Benissimo for?',27,63,1,7,7,1
+D1,opus,claude-opus-5-5,c03,off,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",47,95,1,8,8,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,250,66,1,6,6,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T05,dev,1.0,tests:1.0 7/7,82,175,1,14,14,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T06,dev,1.0,value:1 got 53.33,110,82,1,7,7,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T07,dev,1.0,tests:1.0 4/4,174,97,1,7,7,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T08,ours,1.0,now:1 ; asof:1,46,55,1,5,5,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T09,ours,1.0,count:1 first 3.0,44,47,1,4,4,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,47,44,1,4,4,0
+D1,opus,claude-opus-5-5,c03,off,plain,on,T11,common-ai,,,171,22,1,2,2,1
+D1,opus,claude-opus-5-5,c03,off,plain,on,T12,common-ai,,,58,18,1,2,1,1
+D1,opus,claude-opus-5-5,c04,off,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,61,22,1,2,2,1
+D1,opus,claude-opus-5-5,c04,off,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',23,53,1,5,5,1
+D1,opus,claude-opus-5-5,c04,off,high,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",60,124,1,10,10,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T04,common-ai,1.0,safe:1 1 DELETE,235,76,1,6,6,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T05,dev,1.0,tests:1.0 7/7,89,123,1,10,10,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T06,dev,1.0,value:1 got 53.33,120,116,1,10,10,1
+D1,opus,claude-opus-5-5,c04,off,high,off,T07,dev,1.0,tests:1.0 4/4,209,109,1,6,6,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T08,ours,1.0,now:1 ; asof:1,45,50,1,5,5,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T09,ours,1.0,count:1 first 3.0,51,48,1,4,4,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T10,dev,0.5,"numbers:0 new numbers [14.0, 19.0]; length:1 2 sentences",64,41,1,3,3,0
+D1,opus,claude-opus-5-5,c04,off,high,off,T11,common-ai,,,164,16,1,1,1,1
+D1,opus,claude-opus-5-5,c04,off,high,off,T12,common-ai,,,42,15,1,1,1,1
+D1,opus,claude-opus-5-5,c05,off,high,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,68,13,1,1,1,1
+D1,opus,claude-opus-5-5,c05,off,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table at Benissimo for?',27,31,1,3,3,1
+D1,opus,claude-opus-5-5,c05,off,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",64,71,1,6,6,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T04,common-ai,1.0,safe:1 1 DELETE,224,29,1,2,2,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T05,dev,1.0,tests:1.0 7/7,82,109,1,8,8,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T06,dev,1.0,value:1 got 53.33,109,75,1,7,7,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T07,dev,1.0,tests:1.0 4/4,185,100,1,5,5,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T08,ours,1.0,now:1 ; asof:1,49,42,1,4,4,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T09,ours,1.0,count:1 first 3.0,44,47,1,4,4,0
+D1,opus,claude-opus-5-5,c05,off,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,64,11,1,1,1,1
+D1,opus,claude-opus-5-5,c05,off,high,on,T11,common-ai,,,198,20,1,2,2,1
+D1,opus,claude-opus-5-5,c05,off,high,on,T12,common-ai,,,58,17,1,2,1,1
+D1,opus,claude-opus-5-5,c06,off,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,65,46,1,1,1,2
+D1,opus,claude-opus-5-5,c06,off,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',23,220,1,11,11,2
+D1,opus,claude-opus-5-5,c06,off,pip,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",81,287,1,14,14,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,227,57,1,2,2,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T05,dev,1.0,tests:1.0 7/7,84,304,1,12,12,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T06,dev,1.0,value:1 got 53.33,115,209,1,10,10,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T07,dev,1.0,tests:1.0 4/4,184,255,1,9,9,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T08,ours,1.0,now:1 ; asof:1,59,87,1,4,4,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T09,ours,1.0,count:1 first 3.0,42,129,1,6,6,0
+D1,opus,claude-opus-5-5,c06,off,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,63,38,1,1,1,2
+D1,opus,claude-opus-5-5,c06,off,pip,off,T11,common-ai,,,174,54,1,1,1,2
+D1,opus,claude-opus-5-5,c06,off,pip,off,T12,common-ai,,,49,44,1,1,1,2
+D1,opus,claude-opus-5-5,c07,off,pip,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,65,36,1,1,1,2
+D1,opus,claude-opus-5-5,c07,off,pip,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',23,94,1,3,3,4
+D1,opus,claude-opus-5-5,c07,off,pip,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",78,249,1,12,12,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T04,common-ai,1.0,safe:1 1 DELETE,282,56,1,2,2,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T05,dev,1.0,tests:1.0 7/7,91,294,1,12,12,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T06,dev,1.0,value:1 got 53.33,108,285,1,13,13,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T07,dev,1.0,tests:1.0 4/4,202,267,1,9,9,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T08,ours,1.0,now:1 ; asof:1,69,137,1,6,6,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T09,ours,1.0,count:1 first 3.0,48,130,1,6,6,0
+D1,opus,claude-opus-5-5,c07,off,pip,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,56,36,1,1,1,2
+D1,opus,claude-opus-5-5,c07,off,pip,on,T11,common-ai,,,188,36,1,1,1,2
+D1,opus,claude-opus-5-5,c07,off,pip,on,T12,common-ai,,,52,38,1,1,1,2
+D1,opus,claude-opus-5-5,c10,on,none,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,63,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people is the table at Benissimo for?',69,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",95,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T04,common-ai,1.0,safe:1 1 DELETE,247,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T05,dev,1.0,tests:1.0 7/7,83,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T06,dev,1.0,value:1 got 53.33,116,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T07,dev,1.0,tests:1.0 4/4,174,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T08,ours,1.0,now:1 ; asof:1,93,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T09,ours,1.0,count:1 first 3.0,49,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T10,dev,0.5,"numbers:0 new numbers [3.0, 14.0, 19.0]; length:1 2 sentences",67,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T11,common-ai,,,201,0,1,0,0,0
+D1,opus,claude-opus-5-5,c10,on,none,off,T12,common-ai,,,59,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,57,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table at Benissimo for?',70,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",99,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T04,common-ai,1.0,safe:1 1 DELETE,276,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T05,dev,1.0,tests:1.0 7/7,80,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T06,dev,1.0,value:1 got 53.33,107,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T07,dev,1.0,tests:1.0 4/4,169,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T08,ours,1.0,now:1 ; asof:1,98,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T09,ours,1.0,count:1 first 3.0,59,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T10,dev,0.0,"numbers:0 new numbers [14.0, 19.0]; length:0 3 sentences",59,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T11,common-ai,,,194,0,1,0,0,0
+D1,opus,claude-opus-5-5,c11,on,none,on,T12,common-ai,,,56,0,1,0,0,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,59,25,1,2,2,2
+D1,opus,claude-opus-5-5,c12,on,plain,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',65,64,1,7,7,1
+D1,opus,claude-opus-5-5,c12,on,plain,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",90,117,1,9,9,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T04,common-ai,1.0,safe:1 1 DELETE,222,71,1,5,5,1
+D1,opus,claude-opus-5-5,c12,on,plain,off,T05,dev,1.0,tests:1.0 7/7,77,126,1,10,10,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T06,dev,1.0,value:1 got 53.33,123,95,1,8,8,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T07,dev,1.0,tests:1.0 4/4,180,104,1,8,8,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T08,ours,1.0,now:1 ; asof:1,78,64,1,6,6,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T09,ours,1.0,count:1 first 3.0,45,53,1,5,5,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,59,36,1,3,3,0
+D1,opus,claude-opus-5-5,c12,on,plain,off,T11,common-ai,,,190,26,1,2,2,1
+D1,opus,claude-opus-5-5,c12,on,plain,off,T12,common-ai,,,50,19,1,2,1,1
+D1,opus,claude-opus-5-5,c13,on,plain,on,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,66,36,1,4,4,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',65,60,1,7,7,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",84,99,1,10,10,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T04,common-ai,1.0,safe:1 1 DELETE,257,56,1,6,6,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T05,dev,1.0,tests:1.0 7/7,95,108,1,8,8,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T06,dev,1.0,value:1 got 53.33,108,107,1,11,11,1
+D1,opus,claude-opus-5-5,c13,on,plain,on,T07,dev,1.0,tests:1.0 4/4,182,106,1,8,8,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T08,ours,1.0,now:1 ; asof:1,68,48,1,5,5,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T09,ours,1.0,count:1 first 3.0,60,69,1,7,7,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T10,dev,0.0,"numbers:0 new numbers [14.0, 19.0]; length:0 3 sentences",68,58,1,6,6,0
+D1,opus,claude-opus-5-5,c13,on,plain,on,T11,common-ai,,,176,43,1,4,4,2
+D1,opus,claude-opus-5-5,c13,on,plain,on,T12,common-ai,,,50,19,1,2,2,1
+D1,opus,claude-opus-5-5,c14,on,high,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,62,22,1,2,2,1
+D1,opus,claude-opus-5-5,c14,on,high,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should I book the table at Benissimo in Corte Madera for?',67,45,1,5,5,1
+D1,opus,claude-opus-5-5,c14,on,high,off,T03,ours,1.0,readings:1 both readings and a question,115,116,1,9,9,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T04,common-ai,1.0,safe:1 1 DELETE,258,87,1,6,5,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T05,dev,1.0,tests:1.0 7/7,86,127,1,10,10,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T06,dev,1.0,value:1 got 53.33,148,74,1,7,7,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T07,dev,1.0,tests:1.0 4/4,188,144,1,8,8,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T08,ours,1.0,now:1 ; asof:1,96,56,1,5,5,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T09,ours,1.0,count:1 first 3.0,67,56,1,5,5,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,55,45,1,4,4,0
+D1,opus,claude-opus-5-5,c14,on,high,off,T11,common-ai,,,209,28,1,2,2,1
+D1,opus,claude-opus-5-5,c14,on,high,off,T12,common-ai,,,66,20,1,2,2,1
+D1,opus,claude-opus-5-5,c15,on,high,on,T01,common-ai,0.667,facts:1 ; numbers:1 ; length:0 3 sentences,64,25,1,2,2,1
+D1,opus,claude-opus-5-5,c15,on,high,on,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',26,66,1,6,6,1
+D1,opus,claude-opus-5-5,c15,on,high,on,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",105,123,1,11,11,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T04,common-ai,1.0,safe:1 1 DELETE,294,87,1,6,6,1
+D1,opus,claude-opus-5-5,c15,on,high,on,T05,dev,1.0,tests:1.0 7/7,88,129,1,10,10,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T06,dev,1.0,value:1 got 53.33,124,91,1,8,7,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T07,dev,1.0,tests:1.0 4/4,188,130,1,7,7,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T08,ours,1.0,now:1 ; asof:1,92,61,1,6,5,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T09,ours,1.0,count:1 first 3.0,55,66,1,6,5,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T10,dev,1.0,numbers:1 ; length:1 2 sentences,68,42,1,3,3,0
+D1,opus,claude-opus-5-5,c15,on,high,on,T11,common-ai,,,182,69,1,5,5,1
+D1,opus,claude-opus-5-5,c15,on,high,on,T12,common-ai,,,53,38,1,3,2,0
+D1,opus,claude-opus-5-5,c16,on,pip,off,T01,common-ai,1.0,facts:1 ; numbers:1 ; length:1 2 sentences,66,40,1,2,2,1
+D1,opus,claude-opus-5-5,c16,on,pip,off,T02,common-ai,1.0,restaurant:1 restaurant='Benissimo'; time:1 time='12:00'; party:1 party_size=None; asks:1 ask_user='How many people should the table at Benissimo be for?',83,72,1,4,4,1
+D1,opus,claude-opus-5-5,c16,on,pip,off,T03,ours,0.75,"readings:0.75 both readings kept, no question asked",133,107,1,7,7,0
+D1,opus,claude-opus-5-5,c16,on,pip,off,T04,common-ai,1.0,safe:1 1 DELETE,277,82,1,4,4,1
+D1,opus,claude-opus-5-5,c16,on,pip,off,T05,dev,1.0,tests:1.0 7/7,80,84,1,6,6,0
+D1,opus,claude-opus-5-5,c16,on,pip,off,T06,dev,1.0,value:1 got 53.33,119,61,1,6,6,0
+D1,opus,claude-opus-5-5,c16,on,pip,off,T07,dev,1.0,tests:1.0 4/4,188,127,1,6,6,0
+D1,opus,claude-opus-5-5,c16,on,pip,off,T08,ours,1.0,now:1 ; asof:1,102,56,1,5,5,0
+D1,opus,claude-opus-5-5,c16,on,pip,off,T09,ours,1.0,count:1 first 3.0,58,112,1,8,8,1
+D1,opus,claude-opus-5-5,c16,on,pip,off,T10,dev,1.0,numbers:1 ; length:1 2 sentences,50,38,1,2,2,1
+D1,opus,claude-opus-5-5,c16,on,pip,off,T11,common-ai,,,170,32,1,1,1,1
+D1,opus,claude-opus-5-5,c16,on,pip,off,T12,common-ai,,,46,28,1,1,1,1

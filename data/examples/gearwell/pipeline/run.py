@@ -597,6 +597,10 @@ class Run:
         drops = [d for d in drops if d not in done]
         if self.a.last:
             drops = drops[:self.a.last]
+        # say what this run will do before it writes anything: a resumed copy may already hold a demo's months
+        if self.a.resume:
+            print("completed through %s; this run loads %s" % (max(done) if done else "nothing",
+                                                              ", ".join(drops) or "no drops (use --finish to rerun the checks)"))
         if self.store is not None and not self.a.resume:
             t0 = time.time()
             self.dictionary()

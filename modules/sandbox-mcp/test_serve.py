@@ -153,6 +153,40 @@ class Sandbox(unittest.TestCase):
         st, _, _ = self.post({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}, sid)
         self.assertEqual(st, 404)
 
+    def test_c49_hardening_session_row_cap_and_malformed_requests(self):
+        sid, _ = self.start()
+        # Missing NOT NULL row fields refused cleanly (never sqlite3.IntegrityError)
+        err, msg = self.call(sid, "stage_rows", {"batch": "bad", "rows": [{"value": "x"}]})
+        self.assertTrue(err)
+        self.assertIn("missing required", msg)
+        # Non-dict params / arguments return clean JSON-RPC error or Refused
+        st, body, _ = self.post({"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": [1, 2]}, sid)
+        self.assertEqual(st, 200)
+        self.assertEqual(body["error"]["code"], -32602)
+        st, body, _ = self.post({"jsonrpc": "2.0", "id": 11, "method": "tools/call",
+                                 "params": {"name": "stage_rows", "arguments": [1, 2]}}, sid)
+        self.assertEqual(st, 200)
+        self.assertTrue(body["result"]["isError"])
+        # Negative Content-Length refused as 400 (never passes size check to rfile.read(-1))
+        n, err_code = serve._parse_content_length({"Content-Length": "-1"}, 256 * 1024)
+        self.assertIsNone(n)
+        self.assertEqual(err_code, 400)
+        n, err_code = serve._parse_content_length({"Content-Length": "abc"}, 256 * 1024)
+        self.assertIsNone(n)
+        self.assertEqual(err_code, 400)
+        # Total per-session row cap enforced across multiple stage_rows calls
+        max_sess = int(serve.LIMITS["max_rows_per_session"])
+        per = int(serve.LIMITS["max_rows_per_stage"])
+        batches = max_sess // per
+        for b in range(batches):
+            rows = [{"source_row": str(i), "entity": f"e:{b}:{i}", "attr": "a", "value": "v", "source": "s"} for i in range(per)]
+            err, msg = self.call(sid, "stage_rows", {"batch": f"cap{b}", "rows": rows})
+            self.assertFalse(err, msg)
+        err, msg = self.call(sid, "stage_rows", {"batch": "over", "rows": [
+            {"source_row": "0", "entity": "e:over", "attr": "a", "value": "v", "source": "s"}]})
+        self.assertTrue(err)
+        self.assertIn("per session", msg)
+
 
 if __name__ == "__main__":
     unittest.main()

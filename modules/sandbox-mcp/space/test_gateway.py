@@ -131,6 +131,43 @@ class Gateway(unittest.TestCase):
         self.assertEqual(st, 503)
         self.assertIn("fall", body)
 
+    def test_c49_hardening_token_caps_xff_origin_and_limiter_prune(self):
+        # Negative max_tokens refused (never unlocks llama-server infinite generation)
+        st, _, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}], "max_tokens": -1})
+        self.assertEqual(st, 400)
+        # llama-server knobs (n_predict, n, cache_prompt, slot_id) stripped and max_completion_tokens clamped
+        SEEN.clear()
+        st, body, _ = self.req("/v1/chat/completions", {
+            "messages": [{"role": "user", "content": "hi"}],
+            "n_predict": -1, "max_completion_tokens": 99999, "n": 50, "cache_prompt": True, "slot_id": 0,
+        })
+        self.assertEqual(st, 200, body)
+        self.assertEqual(SEEN[-1]["max_tokens"], int(gateway.S["max_tokens"]))
+        self.assertEqual(SEEN[-1]["n_predict"], int(gateway.S["max_tokens"]))
+        self.assertEqual(SEEN[-1]["n"], 1)
+        self.assertFalse(SEEN[-1]["cache_prompt"])
+        self.assertNotIn("slot_id", SEEN[-1])
+        self.assertNotIn("max_completion_tokens", SEEN[-1])
+        # Leftmost X-Forwarded-For spoofing cannot bypass asks_per_minute
+        codes = [self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                          headers={"X-Forwarded-For": "1.2.3.%d, 198.51.100.88" % i})[0] for i in range(4)]
+        self.assertEqual(codes, [200, 200, 200, 429])
+        # Cross-origin POST to /v1/chat/completions refused (CSRF protection); same-origin allowed
+        st, _, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                            headers={"Origin": "https://evil.example", "X-Forwarded-For": "198.51.100.89"})
+        self.assertEqual(st, 403)
+        st, _, _ = self.req("/v1/chat/completions", {"messages": [{"role": "user", "content": "hi"}]},
+                            headers={"Origin": self.url, "X-Forwarded-For": "198.51.100.89"})
+        self.assertEqual(st, 200)
+        # Limiter prunes stale keys instead of leaking unbounded memory
+        t = [0.0]
+        lim = gateway.Limiter(1, clock=lambda: t[0], max_keys=10)
+        for i in range(8):
+            lim.ok("ip-%d" % i)
+        t[0] = 120.0
+        lim.ok("ip-fresh")
+        self.assertEqual(list(lim.seen.keys()), ["ip-fresh"])
+
 
 class AppFolders(unittest.TestCase):
     """The folder apps from site/apps.csv: served by name inside their folder, never a test or anything outside it."""

@@ -48,3 +48,44 @@ The same trees also become Commodore 64 machine code: 12,000/12,000 rows agree, 
 - Real Snapdragon numbers: Windows on ARM (X Elite: NEON; X2 Elite: SVE2) and an Android phone.
 - A WebGPU rung for the Adreno GPU, and a fit test for the Hexagon NPU (likely better for Pip and the small models than for row logic).
 - Lower *keep*, *group* and *each pile* with the Derpish thread, so whole programs reach the metal.
+
+## The primitives as Derpish's own foundation (Will, 2026-12-18 19:32Z)
+
+Will: "let Derpish be naturally compatible with the basic primitives so it contains the foundations needed to
+finish the process while not forcing every language's specific way of handling those in."
+
+- `rows/primitives.csv` now has 32 primitives, each with what it does, the instructions it maps to on today's chips,
+  and its **held rule**: when it must say "can't work this out" instead of answering. New per-row primitives:
+  mul, fits_mul, div, fits_div, max, cmp_lt, blank, day_year, day_month, day_quarter, day_week. New pile
+  primitives, which are rows only for now: popcount, compress, sum, group_count, group_sum, sort_perm,
+  first_index, gather.
+- **Languages hold only their own idioms.** Each language says each primitive in one `p_<primitive>` row of
+  `backends.csv`. C uses `__builtin_mul_overflow`, Rust uses `checked_mul`, and DuckDB uses BIGINT plus a range
+  check. `to_lang.py` and `to_sql.py` no longer name any primitive. DuckDB moved into rows too, with 19 rows.
+- **12 more words lowered:** times, divided by, later of, earlier of, is before, day before, is empty, month of,
+  quarter of, year of, week of and always. Days are whole numbers since 1970, so the calendar is plain arithmetic
+  every chip can vectorise. Each lowering row has a `gives` column (day, month, ...) so answers read back in the
+  interpreter's own form.
+- **Checked on six targets** (C, Rust, WebAssembly, ARM NEON, ARM SVE2, DuckDB). Nine workbench programs ran on
+  4,000 invented bills with the edges on purpose: zero and negative members, products past 32 bits, days from
+  1900 to 2100, and blank notes. Results are in `workbench/results.csv`: **zero wrong answers anywhere**. Every
+  date and text word agrees on 4,000 of 4,000 rows.
+- **A real limit, said out loud:** the rate program (cost per member) agrees on 2,664 of 4,000 rows. The rest are
+  either held by the interpreter or held by the chips at a lane edge: 1,043 are fractions (2.5) and 293 are
+  products past 32 bits. Next is a fraction lane (fork option `fraction-lane`).
+- **Both ends:** take `fits_mul` out of the times row and C starts giving wrong answers (check m7).
+- The 6502 rung takes none of the new primitives. It is a teaching rung only, so it says "not on this rung"
+  instead of guessing.
+- **Pile words on the chips** (`piles.py`, `workbench/piles.csv`). A pile program is a maker (keep, each or
+  group) over a per-row program, followed by a reducer (count, add up or count each). The per-row program runs as
+  one kernel. The pile primitives (popcount, sum, group_count) run as one tally per pile and key, from an `r_tally`
+  row per language: C, Rust and DuckDB. Each lowering row's lanes column decides which plane feeds the tally.
+  - **Results:** 400 piles of 10 invented bills, checked on C, Rust and DuckDB. Every pile agrees with the
+    interpreter, held piles included. Check m8 changes keep's lanes row and C counts something else.
+  - **Limits:** group keys get dense codes on the host, the way a column store's dictionary works. The WASM and
+    ARM runners don't pass piles yet.
+- **Interpreter changes coming in PR 524**, from the Derpish thread's adoption of words proposed here: larger of,
+  both, any of, out of and look up.
+  - Keep will drop held rows ("missing counts as no"), so the keep row's known formula must change from
+    every(k_p) to all.
+  - Date words will hold instead of raising, so bits.interpreter's AttributeError catch can go.

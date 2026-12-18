@@ -1,0 +1,10 @@
+program,target,piles,rows a pile,agree,held,wrong
+count on time,c,400,10,400,260,0
+count on time,rust,400,10,400,260,0
+count on time,duckdb,400,10,400,260,0
+add up members,c,400,10,400,165,0
+add up members,rust,400,10,400,165,0
+add up members,duckdb,400,10,400,165,0
+count by month,c,400,10,400,173,0
+count by month,rust,400,10,400,173,0
+count by month,duckdb,400,10,400,173,0

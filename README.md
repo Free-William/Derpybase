@@ -130,4 +130,4 @@ The healthcare flagship's first three-way comparison hasn't run, so there's no f
 
 ## Licence
 
-**DERPYBase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYBase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md).
+**DERPYBase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYBase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md), [privacy](PRIVACY.md) and [code signing](CODE-SIGNING.md).

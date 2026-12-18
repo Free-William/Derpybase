@@ -129,6 +129,18 @@ class TypeMaps(unittest.TestCase):
         p = subprocess.run([sys.executable, os.path.join(HERE, "typecheck.py")], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)
 
+    def test_missing_reverse_entry_and_fallback(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("typecheck.py", "typemap_index.csv", "typemaps.csv", "typemap_losses.csv"):
+                shutil.copy(os.path.join(HERE, name), d)
+            with open(os.path.join(d, "typemaps.csv"), "a", encoding="utf-8") as f:
+                f.write("csvw.to.interchange,duration,duration\n")
+                f.write("kernel.to.osi,instant,Instant\n")
+            p = subprocess.run([sys.executable, os.path.join(d, "typecheck.py")], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn("NEW  unmapped csvw.to.interchange then interchange.to.csvw: duration -> duration -> [no return mapping]", p.stdout)
+            self.assertIn("NEW  round_trip kernel.to.osi then osi.to.kernel: instant -> text", p.stdout)
+
     def test_typecheck_catches_a_new_loss(self):
         """Known-bad: a map that turns date into string must be reported as new."""
         saved = open(os.path.join(HERE, "typemaps.csv"), encoding="utf-8").read()

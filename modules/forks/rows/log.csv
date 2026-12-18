@@ -1715,3 +1715,32 @@ at,by,item,attr,value
 2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,label,numpy/Arrow or SIMD kernels per primitive row
 2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,depth,named
 2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,evidence,branch:claude/derpish-bits
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,ask,"How should many yes/no facts about one entity (e.g. a member's 30 chronic conditions) be stored and served so they stay transposable, explainable and held-aware? (Will 2026-12-18)"
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,where,branch:claude/bitflags
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,stakes,reversible
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,status,open
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms/planes-as-view,label,"Four packed planes (yes/known/held/approved) as a VIEW of the tall rows, decoded by flags.csv rows; gate G1-G9 incl. exact round trip; 0 wrong answers at 400k robots on SQLite and DuckDB"
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms/planes-as-view,depth,tried
+2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms/planes-as-view,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tall-only,label,"Keep tall rows only (today): exact, but 35x the SQLite footprint and 7-10x slower cohort questions at 400k"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tall-only,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tall-only,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/wide-columns,label,"One column per flag (BI classic): exact with text states and fastest in SQLite/DuckDB at 400k, but the schema changes whenever a flag is added"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/wide-columns,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/wide-columns,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/naive-int,label,"One int, yes bits only: smallest, but silently wrong for 38-47% of robots per question (held and not-recorded read as no; a NOT turns them into yes)"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/naive-int,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/naive-int,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/flag-major,label,"Transposed in memory: one bitset per flag across all entities (same bits, other axis); 3-4 ms per question at 400k in plain Python ints"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/flag-major,depth,tried
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/flag-major,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-store,label,"Packed planes as the stored statement (kernel admits the int, unpacks to check): waits for the kernel freeze to lift"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-store,depth,named
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-store,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tableau-helper-fields,label,Tableau composites reference per-flag helper calcs instead of inlining DIV/% (generated text is long today)
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tableau-helper-fields,depth,named
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/tableau-helper-fields,evidence,branch:claude/bitflags
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,chose,planes-as-view
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,why,"Only form that is compact, schema-stable and exact incl. held/proposed; tall stays the truth so nothing in the kernel changes; wide stays an export option"
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms,status,chosen
+2026-12-18T21:43:24Z,claude/bitflags,fork:bitflag-forms/planes-as-view,verdict,chosen

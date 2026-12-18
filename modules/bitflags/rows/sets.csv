@@ -1,0 +1,2 @@
+set,entity,attr_prefix,about,lane_bits,targets,version,source
+chronic,member,chronic:,"Chronic conditions a member has, one bit per condition in flags.csv. The tall rows (member, chronic:<flag>) stay the truth; the packed planes are a view the gate rebuilds and checks.",30,sql|duckdb|powerbi|tableau,2,data/examples/gearwell/spec/conditions.csv

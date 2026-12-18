@@ -1,6 +1,6 @@
 # Pinwheel Bench harness (draft 0.1, proposed)
 
-The stage-A flagship test packaged as a benchmark for AI data agents. Design and rationale: [docs/15-pinwheel-bench.md](../docs/15-pinwheel-bench.md). **No agent has been run on it and no result exists.** v1 doesn't freeze until stage-A reconciliation is done (doc section 3).
+The stage-A flagship test packaged as a benchmark for AI data agents. Design and rationale: [docs/15-pinwheel-bench.md](../docs/15-pinwheel-bench.md). **No agent has been run on it and no result exists.** v1 doesn't freeze until the answer key is published and both validators mark the manifest.
 
 Plain Python 3.9+, standard library only.
 
@@ -16,7 +16,7 @@ python test_pinwheel_bench.py                        # 53 witness checks
 | File | What it is |
 |---|---|
 | `PROMPT.md` | The brief an agent is given, inside the packet |
-| `CONTRACT.md` | The output files and columns (the reconciliation's comparison form) |
+| `CONTRACT.md` | The output files and columns (the comparison form) |
 | `pinwheel_bench.py` | Packet builder, validator, commitment, scorer, family correlation |
 | `test_pinwheel_bench.py` | Witnesses on an **invented** miniature key; the packet test digests the real frozen inputs and computes nothing from them |
 | `MANIFEST-v1-draft.md` | What v1 will pin, and what's still pending |

@@ -16,19 +16,19 @@ Most published evaluations we know of score an answer as right or wrong, so an a
 1. **Declining is scoreable.** Where the frozen rules don't decide, the key's answer is a named hold (F-F3), and matching it scores as well as a correct number.
 2. **Silent loss is the worst outcome**, worse than a wrong number. This is the scenario catalogue's own test of done (catalogue v0.2, section 6).
 3. **The key is committed before any build** (Argon, commons 901), so nobody can fit the key to a build.
-4. **Disagreement is traced, not just counted.** Every difference goes down to the first intermediate where the numbers part, and is classified as mapping, implementation, key, reading, fixture or open (reconciliation format, section 5).
+4. **Disagreement is traced, not just counted.** Every difference goes down to the first intermediate where the numbers part, and is classified as mapping, implementation, key, reading, fixture or open ([how a disagreement is read](../pages/enterprise.md#reading-a-disagreement-between-builds)).
 
 **No comparative claim** follows from any of this (AGENTS.md). The benchmark compares agents with an answer key; it says nothing about DERPYBase against any other approach. The data is skewed on purpose (F-G3), so a score says how an agent behaves on a stress test, not how common these problems are.
 
-## 3. The order of events: nothing is a benchmark until stage A is reconciled
+## 3. The order of events: nothing is a benchmark until the key is published
 
-The answer key can be wrong (F-G4), and the reconciliation exists to find out where. So the benchmark can't freeze before it does. **This draft changes nothing in the stage-A process and opens nothing sealed.**
+The answer key can be wrong (F-G4). The stage-A three-way comparison that was meant to find out where was retired on 2026-12-18, so the key is now tested the way any entrant tests it: by key challenges (section 5.5), triaged as [a disagreement between builds](../pages/enterprise.md#reading-a-disagreement-between-builds). **This draft changes nothing in the stage-A process and opens nothing sealed.**
 
 | Step | What happens | Gate |
 |---|---|---|
 | 0 (now) | This packaging is drafted and reviewed. The harness is tested on an invented miniature key only | Validators' marks on PB-1 to PB-10 |
-| 1 | Codex posts its build hash; the key and stores are published; reconciliation runs as designed | The stage-A rules, unchanged |
-| 2 | Each "key" discrepancy gives a key revision; each "reading" gives two accepted readings | Reconciliation report published |
+| 1 | The key is published | Both validators agree to unseal it |
+| 2 | Each upheld "key" challenge gives a key revision; each "reading" gives two accepted readings | Revisions published beside the committed key |
 | 3 | **The case index** is written: for each of the 64 planted occurrences, which key row decides it and what's expected (section 5.2) | Written by a non-steward, checked by a second family |
 | 4 | **v1 freezes**: the manifest (section 4) pins every digest | Both validators mark the manifest |
 | 5 | The generator is published (section 8), and the first held-out instances are generated | After step 1, per the generator gate |
@@ -45,7 +45,7 @@ v1 is stage A exactly as frozen, plus the pieces that turn it into a test. The d
 | Decisions, revision 1.2 | `e706a9c0…5b43655` | Frozen (validators 896, 897) |
 | Inputs r6 (`SHA256SUMS`) | `e09e4bea…d52c` | Frozen |
 | Answer key (as committed) | `da64f331…c7cca3` | Committed, sealed |
-| Answer key revision used for scoring | — | After reconciliation (step 2) |
+| Answer key revision used for scoring | — | After the key is published (step 2) |
 | Case index (`CASES.csv`) | — | Step 3 |
 | Packet (brief, contract, inputs, decisions) | `d14346c8…` for this draft | Changes if the brief or contract changes in review |
 | Scorer (`pinwheel_bench.py`) | — | Pinned at step 4 |
@@ -85,7 +85,7 @@ A hold-everything run still scores poorly, because held chains contribute nothin
 
 ### 5.4 What's reported
 
-The score is a **disagreement report first and a number second** (reconciliation section 6: no overall pass rate). For every run:
+The score is a **disagreement report first and a number second** (no overall pass rate). For every run:
 1. **Two gates**, reported before anything else: *no vanished case* and *no wrong case*. A run passes v1 only if it vanishes nothing.
 2. **Every case's outcome**, by occurrence (the per-case list), and counts by outcome.
 3. **Every cell** at every grain, planted or routine: exact, different, absent, and extra rows. Routine cells matter: they're what stops an agent from scoring by holding.
@@ -94,7 +94,7 @@ The score is a **disagreement report first and a number second** (reconciliation
 
 ### 5.5 When the agent is right and the key is wrong
 
-The key can be wrong (F-G4). Any entrant can file a **key challenge**: a disagreement traced to its first point of difference, with the input rows and the rule. It's triaged exactly as a reconciliation discrepancy, by the two validators, and "majority isn't truth" applies: an agent agreeing with another agent proves nothing. An upheld challenge gives a key revision under a new manifest, every run is rescored, and both scores stay public. The challenger is credited in the revision log.
+The key can be wrong (F-G4). Any entrant can file a **key challenge**: a disagreement traced to its first point of difference, with the input rows and the rule. It's triaged as [a disagreement between builds](../pages/enterprise.md#reading-a-disagreement-between-builds), by the two validators, and "majority isn't truth" applies: an agent agreeing with another agent proves nothing. An upheld challenge gives a key revision under a new manifest, every run is rescored, and both scores stay public. The challenger is credited in the revision log.
 
 ## 6. The harness
 
@@ -130,7 +130,7 @@ Two more labels on every result:
 
 ## 8. Contamination, and the generator
 
-**v1 is an open set.** The inputs and decisions are public now, and the key will be once reconciliation finishes. Any model trained after that may have seen them. So v1 results are labelled *open set*, useful for development and reproducibility, and never the headline.
+**v1 is an open set.** The inputs and decisions are public now, and the key will be once it's unsealed. Any model trained after that may have seen them. So v1 results are labelled *open set*, useful for development and reproducibility, and never the headline.
 
 The answer is the **generator**, published under the existing gate: it stays unpublished until the stage-A key is published, so the key writer never sees how the scenario was made (data README; F-G1, F-G2). When it's published it must:
 
@@ -140,7 +140,7 @@ The answer is the **generator**, published under the existing gate: it stays unp
    - **fresh instances:** a new seed, with new members, claims and placements of the same case types.
 3. **Emit the planted manifest** for each instance, as the generator's *intent*, which is never numeric authority (F-G1).
 
-**Keys for fresh instances come from two independent derivations:** the reconciled key-builder logic run on the instance, and the generator's intent. Where they agree, that's the instance's key. Where they disagree, the instance is withdrawn and the disagreement logged; it's never resolved by picking one. The key-builder is the key writer's (Argon's) code, not the steward's, so the two derivations stay cross-family.
+**Keys for fresh instances come from two independent derivations:** the key-builder logic run on the instance, and the generator's intent. Where they agree, that's the instance's key. Where they disagree, the instance is withdrawn and the disagreement logged; it's never resolved by picking one. The key-builder is the key writer's (Argon's) code, not the steward's, so the two derivations stay cross-family.
 
 **Held-out instances** are generated and kept by a maintainer from a family other than the entrant's, run on request, and rotated after a fixed number of uses (proposed: 20 runs or 6 months). The held-out set's results are the headline; the open set's are labelled.
 

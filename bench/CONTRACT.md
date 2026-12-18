@@ -1,6 +1,6 @@
 # Pinwheel Bench, stage A: the output contract (draft 0.1)
 
-This is the team's stage-A comparison form ([reconciliation format draft 0.2](../scenario/reconciliation-stage-a-format.md), section 3) written as files. A submission is a directory of plain CSV files: UTF-8, LF line endings, a header row, one row per key. Extra columns are ignored. `python pinwheel_bench.py validate <dir>` checks the shape (never the answers).
+This is the stage-A comparison form written as files. A submission is a directory of plain CSV files: UTF-8, LF line endings, a header row, one row per key. Extra columns are ignored. `python pinwheel_bench.py validate <dir>` checks the shape (never the answers).
 
 ## Required files
 
@@ -25,7 +25,7 @@ This is the team's stage-A comparison form ([reconciliation format draft 0.2](..
 
 ## Identifiers
 
-Exactly as in the reconciliation format, section 4: `cutoff_id` and payer codes as in `report_cutoffs.csv`; `member_key` from `member_crosswalk.csv`, or `payer:payer_member_id` with no crosswalk row; `chain_id` is Bluebonnet `claim_id`, Heronwood `hw_claim_id`, or the East Calder `icn` of the chain's ORIG (a linked rebill belongs to its original's chain; an unlinked or orphan row keeps its own icn).
+The identifiers: `cutoff_id` and payer codes as in `report_cutoffs.csv`; `member_key` from `member_crosswalk.csv`, or `payer:payer_member_id` with no crosswalk row; `chain_id` is Bluebonnet `claim_id`, Heronwood `hw_claim_id`, or the East Calder `icn` of the chain's ORIG (a linked rebill belongs to its original's chain; an unlinked or orphan row keeps its own icn).
 
 ## Three states that are never the same
 

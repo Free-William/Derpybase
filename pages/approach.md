@@ -84,7 +84,7 @@ An assistant's rules, lessons and decisions are rows too, saved beside the evide
 
 ## Where the evidence stops
 
-The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. A field's `hierarchy_parent` names one parent today, so several named hierarchies over the same field need more work. Most checking so far is by one model family. [Proof](proof.md) keeps the full list, and [Why](why.md) gives the reasoning behind each design call.
+A field's `hierarchy_parent` names one parent today, so several named hierarchies over the same field need more work. Most checking so far is by one model family. [Proof](proof.md) keeps the full list, and [Why](why.md) gives the reasoning behind each design call.
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

@@ -199,6 +199,15 @@ class Scorer(unittest.TestCase):
             h = kin.homes()[m["home"]]
             self.assertEqual(kin.attribute(h["question"] + " " + h["keeps"], prof), m["member"])
 
+    def test_hearth_quirks_mark_carried_words(self):
+        # Will 2026-12-18: Hearth speaks for the other homes, so it borrows their words; give it obvious quirks
+        prof, _ = kin.profiles()
+        hearth = kin.member("ember-pocket")
+        self.assertTrue(kin.habits(hearth))
+        self.assertIn("Your habit:", kin.persona(hearth))
+        carried = "Pip waits. The gist: kettle's on, it keeps warm."
+        self.assertEqual(kin.attribute(carried, prof), "ember-pocket")
+
     def test_shared_words_name_nobody(self):
         # known-bad: the scorer once named Ember for every core-only answer (a tie went to the first member)
         self.assertEqual(sum(r["A1_named_right"] for r in self.pick("core")), 0)

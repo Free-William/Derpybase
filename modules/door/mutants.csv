@@ -1,18 +1,23 @@
 id,file,find,replace,what_breaks,needs
-M1,door.py,"        if g[""device""] != self.device():
+M1,door.py,"        if g.get(""device"") != self.device():
             return ""WRONG-DEVICE""","        if False:
             return ""WRONG-DEVICE""",device binding dropped (a restored key on a re-imaged PC),
-M2,door.py,"        if g[""agent""] != agent:",        if False:,agent binding dropped,
-M3,door.py,"        if self.clock() >= parse(g[""expires""]):",        if False:,expiry ignored,
-M4,door.py,"        if plan_hash(plan) != g[""plan""]:",        if False:,plan binding dropped,
+M2,door.py,"        if g.get(""agent"") != agent:",        if False:,agent binding dropped,
+M3,door.py,"        if self.clock() >= exp:",        if False:,expiry ignored,
+M4,door.py,"        if not _valid_plan(plan) or plan_hash(plan) != g.get(""plan""):",        if False:,plan binding dropped,
 M5,door.py,"            code = self.check(g, agent, plan)          # again, at the moment of the step","            code = """"",no re-check per step (revoke mid-run ignored),
-M6,door.py,"        if not hmac.compare_digest(self._sign(body), str(g.get(""sig"", """"))):",        if False:,signature not checked,
-M7,door.py,            if not code and dst.exists():,            if False:,taken name only caught by the move itself (an acting state shows for a refused step),
-M8,door.py,            if cur.is_symlink():,            if False:,links followed,symlinks
+M6,door.py,"        if not expected or not isinstance(sig, str) or not hmac.compare_digest(expected, sig):",        if False:,signature not checked,
+M7,door.py,"            if not code and (dst.exists() or _is_link(dst)):",            if False:,taken name only caught by the move itself (an acting state shows for a refused step),
+M8,door.py,            if _is_link(cur):,            if False:,links/junctions followed,symlinks
 M9,door.py,        if not self.enabled():,        if False:,enabled switch ignored,
-M10,door.py,        if back.exists():,        if False:,undo overwrites a taken name,
-M11,door.py,        if len(done) == len(plan):,        if False:,replay not noticed,
+M10,door.py,"        if back.exists() or _is_link(back):",        if False:,undo overwrites a taken name,
+M11,door.py,"        if len(done) == len(plan) or self.spent(pid):",        if False:,replay not noticed,
 M12,door.py,"        if self.revoked(g[""id""]):",        if False:,revocation ignored,
 M13,door.py,"        bad = [x for x in verbs if v.get(x, {}).get(""tier"") != ""slot""]",        bad = [],grant hands out never/pilot verbs,
 M15,door.py,"        return (""inside"", None) if have_container else (""queued"", ""NO-ISOLATION"")","        return (""inside"", None)",missing container silently runs anyway,
 M16,door.py,"            os.link(src, dst)","            os.replace(src, dst); return",the move primitive overwrites,
+M17,door.py,"        if not expected or not isinstance(sig, str) or not hmac.compare_digest(expected, sig):","        if not hmac.compare_digest(expected, str(sig)):",missing door.key allows empty sig forgery,
+M18,door.py,"            if not code and op[""verb""] == ""rename"" and src.parent != dst.parent:",            if False:,rename-only pass moves files across folders,
+M19,door.py,"        if ""folder_sha"" in g and g[""folder_sha""] != _folder_sha(targets[tname]):",        if False:,target re-pointing after grant bypasses folder binding,
+M20,door.py,"        if r.get(""sha256"") and hashlib.sha256(here.read_bytes()).hexdigest() != r[""sha256""]:",        if False:,undo moves file edited after the move,
+M21,door.py,"        if len(done) == len(plan) or self.spent(pid):","        if len(done) == len(plan):",spent pass replayed after a refused step,

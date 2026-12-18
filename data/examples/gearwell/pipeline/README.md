@@ -57,6 +57,14 @@ deaths (B12), retro adds and terms through the newest roster (B13, B14), diagnos
 blend (B36), one month in cents (B40, held as a file), off-roster facilities and Medicare secondary payer (B41, B45,
 noted), a byte-order mark and repeated header (B43).
 
+Stays and ED visits are rebuilt for every member a touched claim chain ever belonged to, and for every member whose
+claims changed owner through the id crosswalk, so a void or a reassignment leaves nothing stale; a full run matches a
+clean rebuild row for row. An ED visit joins an admission (`via_ed`) only one-to-one: on the admit day or the day
+before, at the first hospital or sent from another (status 02). A visit two admissions could claim, or an admission
+with two candidate visits, stays a standalone visit. Codex on BEAST and DERPY found these gaps (B35, 2026-12-18) and
+their probe is [test_analytic.py](test_analytic.py). The committed runs predate the fix: rerun on the plain route
+after it, stays are 17,641, SNF stays 7,076 and standalone ED visits 39,171; the other witnesses are unchanged.
+
 Not yet: the lag tail is loaded but not estimated (no completion factors, B01); planned readmissions aren't excluded
 (B08); ICD-10 codes outside their valid window aren't checked (B18); overlapping stays and hospice overlap aren't
 flagged (B27, B39); a facility's new CCN after a change of ownership isn't linked (B28); the same robot under a name

@@ -78,6 +78,28 @@ def test_undefined_attribute_refuses_whole_unit():
 
 
 # 2. Types: malformed values refuse; the dictionary refuses unsupported types; a term needs a meaning AND a type.
+def test_code_domain_changes():
+    conn = fresh()
+
+    def submit(batch, item, day):
+        db.stage(conn, batch, [item])
+        return refused(db.admit, conn, batch, "2026-02-%02dT00:00Z" % day)
+
+    check("a domain proposal can wait before any data arrives",
+          not submit("domain", row("p", "term:status", "allowed", "CLOSED", origin="inferred"), 1))
+    check("the approved domain still admits OPEN",
+          not submit("fact", row("f", "cust:x", "status", "OPEN"), 2))
+    err = refused(db.approve, conn, "term:status", "owner", "approve-domain", "2026-02-03T00:00Z", "allowed")
+    check("approval rechecks values admitted during the wait", err and "OPEN" in err
+          and not conn.execute("SELECT 1 FROM decisions WHERE decision_id='approve-domain'").fetchone(), str(err))
+    err = submit("narrow", row("n", "term:status", "allowed", "CLOSED"), 4)
+    check("direct narrowing cannot strand OPEN", err and "OPEN" in err
+          and db._term(conn, "status")["allowed"] == "OPEN|CLOSED", str(err))
+    check("compatible narrowing accepts whitespace around codes",
+          not submit("compatible", row("c", "term:status", "allowed", " OPEN "), 5)
+          and db._term(conn, "status")["allowed"] == " OPEN ")
+
+
 def test_types():
     conn = fresh()
     db.stage(conn, "b2", [row("r1", "cust:aster", "last_order", "June-ish")])

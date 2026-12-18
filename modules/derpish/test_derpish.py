@@ -713,6 +713,18 @@ def t21_compiles_to_python_and_sql():
         db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
+    # The SQL CHAR list must follow Python strip(), including non-ASCII spaces.
+    spaces = "".join(chr(i) for i in range(0x110000) if chr(i).isspace())
+    values = [None, "", *spaces, spaces, "01", "\t01\n", "\u200b", "\ufeff", "\x00"]
+    visits = [{"back on": value} for value in values]
+    db.execute('CREATE TABLE blanks ("back on" TEXT)')
+    db.executemany("INSERT INTO blanks VALUES (?)", [(value,) for value in values])
+    prog, scope = "came back", "healthcare/returns"
+    fn = cc.load_python(T, prog, scope)
+    sql = cc.to_sql(T, prog, scope, "blanks")
+    want = [lang.run(T, prog, scope, {"visit": visit}) for visit in visits]
+    ok([fn(visit) for visit in visits] == want == [row[0] for row in db.execute(sql)],
+       "came back agrees across all three engines for whitespace, missing and nonblank text")
     sql_cases = [("folder for", "door", "file", "files", files),
                  ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
                  ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),

@@ -895,8 +895,8 @@ def t27_real_runs_feed_back():
     ok(unsure.relayed(tiny + " like V015.", '"%s like V015." The other is V016.' % tiny[:-2]) != [], "a visit the gloss invents (V016) is caught")
     T = lang.Language()
     said = lang.render_steps(T, "folder for", "door", "little")
-    rows2, asks = unsure.instruct(T, "door", said + ['6. *move to*: if *photo*, then "Music", if not, then "stay".'], takes=("file",))
-    ok(len(rows2) == 6 and asks == ["*move to* goes nowhere. Big one, where does it go?"],
+    rows2, asks = unsure.instruct(T, "door", said + ['%d. *move to*: if *photo*, then "Music", if not, then "stay".' % (len(said) + 1)], takes=("file",))
+    ok(len(rows2) == len(said) + 1 and asks == ["*move to* goes nowhere. Big one, where does it go?"],
        "a taught step that nothing uses makes Pip ask where it goes, instead of saying yes to a rule that does nothing")
     ok(unsure.instruct(T, "door", said, takes=("file",))[1] == [], "the person's own rows have no step that goes nowhere")
 
@@ -1142,6 +1142,110 @@ def t41_words_from_the_chips():
     ok(O["keep"](r, [1, 2, 3], lambda x: H if x == 2 else True) == [1, 3], "keep doesn't keep a row whose answer is held")
 
 
+def t42_b34_followup_sql_and_folder_holds():
+    """B34 follow-up (Antigravity on DERPY B34 compare 52056841, rebased onto master cea96def): (1) SQL divided by zero
+    keeps its Held reason instead of returning bare NULL, and propagates held sides; (2) folder for(None) (and
+    empty/whitespace file names) is held identically across the Derpish interpreter, compiled Python, and compiled SQL."""
+    import compile as cc
+
+    def norm_held(v):
+        return repr(v) if type(v).__name__ == "Held" else v
+
+    # 1. folder for across interpreter, Python, and SQL on None, blanks, and real file names
+    fn_folder = cc.load_python(T, "folder for", "door")
+    sql_folder = cc.to_sql(T, "folder for", "door", "files")
+    samples = [None, "", "   ", "\t\n\r", "beach-day.jpg", "cat-on-keyboard.png", "PHOTO.HEIC",
+               "receipt-hardware.pdf", "notes-garden.txt", "taxes-2025.xlsx", "README"]
+    db = sqlite3.connect(":memory:")
+    db.execute('CREATE TABLE files ("file")')
+    db.executemany("INSERT INTO files VALUES (?)", [[f] for f in samples])
+    sql_got = [r[0] for r in db.execute(sql_folder)]
+    interp_got = [lang.run(T, "folder for", "door", {"file": f}) for f in samples]
+    py_got = [fn_folder(f) for f in samples]
+    for f, wi, wp, ws in zip(samples[:4], interp_got[:4], py_got[:4], sql_got[:4]):
+        ok(isinstance(wi, lang.Held) and wi == lang.Held("no file name")
+           and type(wp).__name__ == "Held" and wp.note == "no file name" and wp.kind is None
+           and ws == repr(wi) == "held: no file name",
+           "folder for(%r) is held identically across interpreter, Python, and SQL (%r)" % (f, ws))
+    ok([norm_held(v) for v in interp_got] == [norm_held(v) for v in py_got] == sql_got,
+       "folder for agrees across interpreter, Python, and SQL on all %d missing, blank, and valid file names" % len(samples))
+
+    # 2. SQL divided by zero returns 'held: divided by zero' (never bare NULL) and propagates held sides
+    probe = lang.Language()
+    # 2a. Single division: num / den
+    k_rate = ("probe sql rate", "tables")
+    probe.programs[k_rate] = dict(program=k_rate[0], scope=k_rate[1], takes="row", gives="answer",
+                                  says="the probe sql rate of {1}", about="Check SQL divided by zero.", source="B34 follow-up")
+    probe.steps[k_rate] = [
+        dict(program=k_rate[0], scope=k_rate[1], step="1", name="num", word="field", args='row|"num"'),
+        dict(program=k_rate[0], scope=k_rate[1], step="2", name="den", word="field", args='row|"den"'),
+        dict(program=k_rate[0], scope=k_rate[1], step="3", name="answer", word="divided by", args="num|den"),
+    ]
+    rate_rows = [{"num": 10, "den": 4}, {"num": -10, "den": 4}, {"num": 0, "den": 5},
+                 {"num": 10, "den": 0}, {"num": 0, "den": 0}, {"num": 10, "den": 0.0}]
+    db.execute('CREATE TABLE rates ("num", "den")')
+    db.executemany("INSERT INTO rates VALUES (?, ?)", [[r["num"], r["den"]] for r in rate_rows])
+    fn_rate = cc.load_python(probe, *k_rate)
+    sql_rate = [r[0] for r in db.execute(cc.to_sql(probe, *k_rate, "rates"))]
+    interp_rate = [lang.run(probe, *k_rate, {"row": r}) for r in rate_rows]
+    py_rate = [fn_rate(r) for r in rate_rows]
+    ok(all(s == "held: divided by zero" and s is not None for s in sql_rate[3:]),
+       "SQL divided by zero returns 'held: divided by zero' instead of bare NULL (%s)" % (sql_rate[3:],))
+    ok([norm_held(v) for v in interp_rate] == [norm_held(v) for v in py_rate] == sql_rate,
+       "divided by agrees across interpreter, Python, and SQL on normal and divide-by-zero rows")
+
+    # 2b. Chained division + held-before-division propagation (no silent SQLite coercion of 'held: ...' to 0.0 or NULL)
+    k_chain = ("probe sql held chain", "tables")
+    probe.programs[k_chain] = dict(program=k_chain[0], scope=k_chain[1], takes="row", gives="answer",
+                                   says="the probe sql held chain of {1}", about="Check SQL held propagation through division.", source="B34 follow-up")
+    probe.steps[k_chain] = [
+        dict(program=k_chain[0], scope=k_chain[1], step="1", name="a", word="field", args='row|"a"'),
+        dict(program=k_chain[0], scope=k_chain[1], step="2", name="b", word="field", args='row|"b"'),
+        dict(program=k_chain[0], scope=k_chain[1], step="3", name="c", word="field", args='row|"c"'),
+        dict(program=k_chain[0], scope=k_chain[1], step="4", name="bad", word="is before", args="a|0"),
+        dict(program=k_chain[0], scope=k_chain[1], step="5", name="safe a", word="held when", args='bad|a|"negative numerator"'),
+        dict(program=k_chain[0], scope=k_chain[1], step="6", name="first", word="divided by", args="safe a|b"),
+        dict(program=k_chain[0], scope=k_chain[1], step="7", name="answer", word="divided by", args="first|c"),
+    ]
+    chain_rows = [
+        {"a": 10, "b": 4, "c": 2},    # 1.25
+        {"a": 10, "b": 0, "c": 2},    # held: divided by zero (must not become 0.0 in SQLite)
+        {"a": 10, "b": 2, "c": 0},    # held: divided by zero
+        {"a": -1, "b": 2, "c": 2},    # held: negative numerator
+        {"a": -1, "b": 0, "c": 0},    # held: negative numerator (left held wins before / 0)
+    ]
+    db.execute('CREATE TABLE chain ("a", "b", "c")')
+    db.executemany("INSERT INTO chain VALUES (?, ?, ?)", [[r["a"], r["b"], r["c"]] for r in chain_rows])
+    fn_chain = cc.load_python(probe, *k_chain)
+    sql_chain = [r[0] for r in db.execute(cc.to_sql(probe, *k_chain, "chain"))]
+    interp_chain = [lang.run(probe, *k_chain, {"row": r}) for r in chain_rows]
+    py_chain = [fn_chain(r) for r in chain_rows]
+    ok([norm_held(v) for v in interp_chain] == [norm_held(v) for v in py_chain] == sql_chain
+       == [1.25, "held: divided by zero", "held: divided by zero", "held: negative numerator", "held: negative numerator"],
+       "held values stay held through chained SQL division without coercing to 0.0 or NULL (%s)" % (sql_chain,))
+
+    # 2c. Right-side held propagation: a / (b / c) where b / c is held
+    k_rhs = ("probe sql rhs held", "tables")
+    probe.programs[k_rhs] = dict(program=k_rhs[0], scope=k_rhs[1], takes="row", gives="answer",
+                                 says="the probe sql rhs held of {1}", about="Check SQL right-side held propagation.", source="B34 follow-up")
+    probe.steps[k_rhs] = [
+        dict(program=k_rhs[0], scope=k_rhs[1], step="1", name="a", word="field", args='row|"a"'),
+        dict(program=k_rhs[0], scope=k_rhs[1], step="2", name="b", word="field", args='row|"b"'),
+        dict(program=k_rhs[0], scope=k_rhs[1], step="3", name="c", word="field", args='row|"c"'),
+        dict(program=k_rhs[0], scope=k_rhs[1], step="4", name="sub", word="divided by", args="b|c"),
+        dict(program=k_rhs[0], scope=k_rhs[1], step="5", name="answer", word="divided by", args="a|sub"),
+    ]
+    fn_rhs = cc.load_python(probe, *k_rhs)
+    rhs_rows = [{"a": 10, "b": 4, "c": 2}, {"a": 10, "b": 5, "c": 0}]
+    db.execute('CREATE TABLE rhs ("a", "b", "c")')
+    db.executemany("INSERT INTO rhs VALUES (?, ?, ?)", [[r["a"], r["b"], r["c"]] for r in rhs_rows])
+    sql_rhs = [r[0] for r in db.execute(cc.to_sql(probe, *k_rhs, "rhs"))]
+    interp_rhs = [lang.run(probe, *k_rhs, {"row": r}) for r in rhs_rows]
+    py_rhs = [fn_rhs(r) for r in rhs_rows]
+    ok([norm_held(v) for v in interp_rhs] == [norm_held(v) for v in py_rhs] == sql_rhs == [5.0, "held: divided by zero"],
+       "right-side held denominator stays held in SQL division instead of becoming NULL (%s)" % (sql_rhs,))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1149,7 +1253,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t40_derpish_as_bits, t41_words_from_the_chips):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t40_derpish_as_bits, t41_words_from_the_chips, t42_b34_followup_sql_and_folder_holds):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

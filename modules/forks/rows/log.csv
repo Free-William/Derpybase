@@ -1702,3 +1702,16 @@ at,by,item,attr,value
 2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,chose,full-plus-home-cuts
 2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts,status,chosen
 2026-12-18T05:53:28Z,claude/dialect-home-cuts,fork:tongue-dialect-cuts/full-plus-home-cuts,verdict,chosen
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,ask,"Can Derpish be written in binary, with and/or on clean blocks, and lowered step by step toward machine code? (Will 2026-12-18)"
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,where,branch:claude/derpish-bits
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,stakes,reversible
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits,status,open
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,label,"Bytecode (99/99 read back, 35% of CSV) + yes/known bit-planes lowered from rows/lowering.csv to primitives.csv; 60,000/60,000 rows agree with the interpreter, held included; ~9-16x faster in plain Python"
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,depth,tried
+2026-12-18T18:27:09Z,claude/derpish-bits,fork:tongue-bits/planes-from-rows,evidence,branch:claude/derpish-bits
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,label,"One plane, NULL for missing (what SQLite does): loses held reasons and flips them in later steps (B34/B35)"
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,depth,named
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/one-plane-sql-null,evidence,branch:claude/derpish-bits
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,label,numpy/Arrow or SIMD kernels per primitive row
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,depth,named
+2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,evidence,branch:claude/derpish-bits

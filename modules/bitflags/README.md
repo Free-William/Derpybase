@@ -144,6 +144,8 @@ What it says:
 - Negative numbers cost more in both: SQLite stores any negative integer in 8 bytes. So the sign-bit trick pays only when a lane is truly full, and an offset that makes most values negative is the worst layout.
 - The biggest win came from the math, not the types. Putting the most common flags in the lowest bits saved 12% in SQLite and 29% in DuckDB. A new set should choose its bit order this way **before** it's sealed, since sealed bits never move.
 
+**Nothing locks a set into one int.** The planes in memory are unbounded integers, the decoding rows don't care about width, and only storage and BI templates use `lane_bits`. Healthcare's lists fit one int easily. Two catalogue rows keep the door open for cases that won't (Will: genetic analysis and similar): `multi_lane` for wide, dense sets (spill into more columns per plane), and `sparse_flag_major` for huge, sparse sets like variants per sample (keep the tall rows plus one compressed bitmap per flag). Neither is built; each row says when it pays.
+
 ## Crowds to mine ([`rows/mine.csv`](rows/mine.csv))
 
 Will: the people who build small machine-level languages, the people who build database indexes, and the math crowd are all great at this. The sources to mine are 12 rows. Roaring bitmaps, BitWeaving (box bounty M7), bit-sliced indexes, Arrow, Parquet and DuckDB compression come from the index side. Varints and zigzag, bytecode VMs (Lua, WASM, eBPF) and embedded register maps come from the language side; SVD register files are a decades-old precedent for decoding rows. Hacker's Delight, three-valued logic, Gray codes and perfect hashing come from the math side. Each row says what to take and where it lands here.

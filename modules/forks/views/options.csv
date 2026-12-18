@@ -241,3 +241,5 @@ tongue-dialect-cuts,whole-pack-for-all,Every home loads the whole pack (before 2
 tongue-bits,planes-from-rows,"Bytecode (99/99 read back, 35% of CSV) + yes/known bit-planes lowered from rows/lowering.csv to primitives.csv; 60,000/60,000 rows agree with the interpreter, held included; ~9-16x faster in plain Python",tried,,,,branch:claude/derpish-bits,,2026-12-18T18:27:09Z,claude/derpish-bits
 tongue-bits,one-plane-sql-null,"One plane, NULL for missing (what SQLite does): loses held reasons and flips them in later steps (B34/B35)",named,,,,branch:claude/derpish-bits,,2026-12-18T18:27:10Z,claude/derpish-bits
 tongue-bits,real-simd,numpy/Arrow or SIMD kernels per primitive row,named,,,,branch:claude/derpish-bits,,2026-12-18T18:27:10Z,claude/derpish-bits
+part-name-ai-work,mind-palace,"DERPYBase Mind Palace (tagline: It's more of a Brain Carnival, if we're being honest)",shipped,,,,pr:329,,2026-12-18T22:26:17Z,claude/brain-carnival
+part-name-ai-work,brain-carnival,"Brain Carnival (tagline: Like a Mind Palace, but for Us)",shipped,chosen,,,branch:claude/brain-carnival,,2026-12-18T22:26:18Z,claude/brain-carnival

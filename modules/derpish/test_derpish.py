@@ -1149,8 +1149,9 @@ def t42_compares_hold():
         def one(self, p, x):
             return p(x)
     O, r = lang.OPS, R()
-    ok(all(isinstance(O[w](r, None, 1), lang.Held) for w in ("at_least", "is_before", "plus", "minus", "times", "smaller_of", "larger_of")),
+    ok(all(isinstance(O[w](r, None, 1), lang.Held) for w in ("at_least", "is_before", "plus", "minus", "times", "smaller_of", "larger_of", "out_of")),
        "a missing side is held, not an error")
+    ok(isinstance(O["out_of"](r, 402, None), lang.Held), "out of with a missing bottom holds (Fraction(402, None) would quietly give 402)")
     ok(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 1, 5)) is False, "both: the known no decides, the missing side doesn't matter")
     ok(O["any_of"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)) is True, "any of: the known yes decides")
     ok(isinstance(O["both"](r, O["at_least"](r, None, 5), O["at_least"](r, 9, 5)), lang.Held), "otherwise the hold travels")

@@ -80,5 +80,5 @@ both,python,(bool({1}) and bool({2})),,Python: a held side counts as no here (th
 both,sql,({1} AND {2}),,
 any of,python,(bool({1}) or bool({2})),,Python: a held side counts as no here (the interpreter keeps the hold)
 any of,sql,({1} OR {2}),,
-out of,python,"__import__('fractions').Fraction({1}, {2})",,
+out of,python,"(Held('nothing on one side of out of', 'missing') if ({1}) is None or ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}, {2}))",,Python: a missing side or a zero bottom holds as the interpreter does
 look up,python,{1}[{2}],,

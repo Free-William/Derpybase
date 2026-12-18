@@ -6,6 +6,9 @@ Everything that matters is a row:
   rows/audiences.csv  who a change is for (all, team, shell, chat)
   rows/checks.csv     tripwires on the files that carry the rules (kinds: contains, rules_exist, fresh)
   rows/probes.csv     behaviour probes for a new model: a question, what a pass looks like, what a fail looks like
+  rows/situations.csv a tree of situations (any > build > ux ...) with cue words, for consult-on-demand
+  rows/consult.csv    per rule: spine (always carried) or consult (pulled when its situation comes up), and
+                      the tool or agent that checks it, so a rule a checker enforces needn't be remembered
 
 The rule text itself lives once, in modules/handover/rows/playbook.csv (or essentials.csv); a change row
 names the rule and says in one line what changed. The code folds the rows; it holds no rules of its own.
@@ -20,6 +23,7 @@ names the rule and says in one line what changed. The code folds the rows; it ho
   python process.py probes --out DIR                          write one prompt file per probe, for headless runs
   python process.py grade ANSWERS.csv                         answers (id, agent, answer) -> pass/fail per probe
   python process.py append-only --base OLD.csv                refuse a log whose old rows moved, changed or went
+  python process.py brief [--for ux,data] [--task "..."]      the spine plus only the rules this task's situations pull
 
 Stdlib only.
 """
@@ -147,6 +151,114 @@ def baton(n=None, url=RAW_URL):
             "Before we finish, give me this line again with the newest number." % (url, n))
 
 
+def situations():
+    return {r["id"]: r for r in read_csv(os.path.join(ROWS, "situations.csv"))}
+
+
+def consult_rows():
+    return read_csv(os.path.join(ROWS, "consult.csv"))
+
+
+def lineage(sid, tree):
+    """'ux' -> ['ux', 'build', 'any']: a situation pulls its own rules and every ancestor's."""
+    out = []
+    while sid and sid not in out:
+        out.append(sid)
+        sid = tree[sid]["parent"] if sid in tree else ""
+    return out
+
+
+def match_task(text, tree=None):
+    """Situations whose cue words appear in a task description, word-bound; a cue ending in * is a stem."""
+    tree = tree if tree is not None else situations()
+    low = (text or "").lower()
+    hits = []
+    for sid, s in tree.items():
+        cues = [c.strip() for c in s["cues"].split("|") if c.strip()]
+        if any(re.search(r"\b" + re.escape(c.rstrip("*")) + ("" if c.endswith("*") else r"\b"), low)
+               for c in cues):
+            hits.append(sid)
+    return hits
+
+
+def brief(for_ids=(), task="", tree=None, crows=None, rule_text=None):
+    """{situations, spine, pulled, checks, consulted}: what an agent carries for this task and nothing more."""
+    tree = tree if tree is not None else situations()
+    crows = crows if crows is not None else consult_rows()
+    rule_text = rule_text if rule_text is not None else rules()
+    picked = [s for s in for_ids if s] + match_task(task, tree)
+    strange = [s for s in picked if s not in tree]
+    if strange:
+        raise ValueError("unknown situations: %s (known: %s)" % (", ".join(strange), ", ".join(tree)))
+    live = []
+    for s in picked:
+        for a in lineage(s, tree):
+            if a not in live:
+                live.append(a)
+    spine, pulled, checks = [], [], []
+    for c in crows:
+        rid = c["rule"]
+        whens = set(c["when"].split("|"))
+        if c["tier"] == "spine":
+            spine.append(rid)
+        elif whens & set(live):
+            pulled.append(rid)
+        else:
+            continue
+        if c["check"]:
+            checks.append((rid, c["check"]))
+    consulted = "Consulted: brief(%s) -> %s" % (",".join(s for s in live if s != "any") or "spine only",
+                                                ", ".join(pulled) or "spine only")
+    return {"situations": live, "spine": spine, "pulled": pulled, "checks": checks, "consulted": consulted,
+            "text": {r: rule_text.get(r, {}) for r in spine + pulled}}
+
+
+def render_brief(b, full=False):
+    out = ["# Brief: %s" % (", ".join(s for s in b["situations"] if s != "any") or "spine only"), "",
+           "## Spine (always)"]
+    for rid in b["spine"]:
+        t = b["text"][rid]
+        out.append("- %s %s%s" % (rid, t.get("rule", ""), (" " + t.get("how", "")) if full else ""))
+    out += ["", "## Pulled for this task"]
+    for rid in b["pulled"]:
+        t = b["text"][rid]
+        out.append("- %s %s %s" % (rid, t.get("rule", ""), t.get("how", "")))
+    if not b["pulled"]:
+        out.append("- nothing beyond the spine")
+    if b["checks"]:
+        out += ["", "## Checks instead of memory (run: a tool; ask: an agent from another family)"]
+        out += ["- %s %s" % (rid, chk) for rid, chk in b["checks"]]
+    out += ["", b["consulted"]]
+    return "\n".join(out) + "\n"
+
+
+def consult_problems(crows=None, tree=None, rule_text=None, budget=5000):
+    """Every playbook rule has one consult row, every when names a situation, the spine stays small."""
+    crows = crows if crows is not None else consult_rows()
+    tree = tree if tree is not None else situations()
+    rule_text = rule_text if rule_text is not None else rules()
+    bad = []
+    playbook = [r["id"] for r in read_csv(os.path.join(HANDOVER_ROWS, "playbook.csv"))]
+    seen = [c["rule"] for c in crows]
+    bad += ["no consult row for %s" % r for r in playbook if r not in seen]
+    bad += ["%s has %d consult rows" % (r, seen.count(r)) for r in sorted(set(seen)) if seen.count(r) > 1]
+    bad += ["%s is not a playbook rule" % r for r in seen if r not in playbook]
+    for c in crows:
+        if c["tier"] not in ("spine", "consult"):
+            bad.append("%s tier %r is not spine or consult" % (c["rule"], c["tier"]))
+        bad += ["%s names unknown situation %r" % (c["rule"], w) for w in c["when"].split("|") if w not in tree]
+        if c["check"] and not re.match(r"(run|ask):\S", c["check"]):
+            bad.append("%s check must start run: or ask:" % c["rule"])
+    for sid, s in tree.items():
+        if s["parent"] and s["parent"] not in tree:
+            bad.append("situation %s has unknown parent %s" % (sid, s["parent"]))
+    size = sum(len(rule_text.get(c["rule"], {}).get("rule", "")) + len(rule_text.get(c["rule"], {}).get("how", ""))
+               for c in crows if c["tier"] == "spine")
+    if size > budget:
+        bad.append("the spine is %d characters, over its budget of %d: move a rule to consult" % (size, budget))
+    return bad
+
+
 def md_cell(s):
     return (s or "").replace("|", "\\|").replace("\n", " ")
 
@@ -214,6 +326,9 @@ def run_checks(rows=None, check_rows=None):
         elif c["kind"] == "has_why":
             thin = [r["id"] for r in read_csv(path) if len(r.get("why", "").split()) < int(c["expect"] or 6)]
             ok, detail = not thin, ("rules with no real reason: " + ", ".join(thin)) if thin else ""
+        elif c["kind"] == "consult":
+            bad = consult_problems(budget=int(c["expect"] or 5000))
+            ok, detail = not bad, "; ".join(bad)
         elif c["kind"] == "fresh":
             try:
                 with open(path, encoding="utf-8") as fh:
@@ -313,6 +428,10 @@ def main(argv=None):
     s.add_argument("answers")
     s = sub.add_parser("append-only")
     s.add_argument("--base", required=True)
+    s = sub.add_parser("brief")
+    s.add_argument("--for", dest="sits", default="")
+    s.add_argument("--task", default="")
+    s.add_argument("--full", action="store_true", help="print the spine rules' how as well")
     a = ap.parse_args(argv)
 
     if a.cmd == "since":
@@ -371,6 +490,8 @@ def main(argv=None):
         for r in res:
             print("%-4s %s %s %s%s" % (r["result"], r["id"], r["rule"], r["agent"], ("  " + r["says"]) if r["says"] else ""))
         return 1 if any(r["result"] == "fail" for r in res) else 0
+    elif a.cmd == "brief":
+        print(render_brief(brief(a.sits.split(","), a.task), a.full), end="")
     elif a.cmd == "append-only":
         base = read_csv(a.base) if os.path.getsize(a.base) else []
         why = append_only(base, changes())

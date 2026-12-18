@@ -225,8 +225,10 @@ class Run:
                 continue
             body = hashlib.sha256(data.split(b"\n", 1)[-1]).hexdigest()
             if n > 0 and (m["feed"], body) in self.bodies:
-                self.receipt(drop, "land", m["feed"], m["file"], n, "resend",
-                             "same rows as %s; not staged again" % self.bodies[(m["feed"], body)])
+                first = self.bodies[(m["feed"], body)]
+                same_drop = any(x["file"] == first for x in self.manifest[drop])
+                self.receipt(drop, "land", m["feed"], m["file"], n, "resend" if same_drop else "unchanged",
+                             "same rows as %s; not staged again" % first)
                 continue
             self.bodies[(m["feed"], body)] = m["file"]
             self.db.execute("INSERT INTO bodies VALUES (?,?,?)", (m["feed"], body, m["file"]))

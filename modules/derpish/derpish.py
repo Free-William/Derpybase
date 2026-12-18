@@ -596,8 +596,15 @@ def find_packs(T, words, senses=False):
 def words_in(text):
     """The pack-shelf words that appear whole in `text`, longest first, so a model can look up what it read."""
     idx = pack_index()
-    low = text.lower()
-    return sorted((w for w in idx if re.search(r"(?<![\w])%s(?![\w])" % re.escape(w.lower()), low)), key=lambda w: (-len(w), w))
+    low, out = text.lower(), []
+    # longest first, and a word inside a longer one already read doesn't count again ("dice" in "challenge dice"),
+    # so a short shared word doesn't pull in a second pack the ask isn't about
+    for w in sorted(idx, key=lambda w: (-len(w), w)):
+        pat = r"(?<![\w])%s(?![\w])" % re.escape(w.lower())
+        if re.search(pat, low):
+            out.append(w)
+            low = re.sub(pat, " | ", low)
+    return out
 
 
 def with_packs_for(T, words):

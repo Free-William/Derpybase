@@ -264,7 +264,7 @@ def record(suite, level, sets, items, run, agent, model, family, mode, note, out
                     "level": level or "", "set": sname, "right": st["right"], "of": st["of"], "not_json": st["not_json"],
                     "invented": st["invented"], "note": "; ".join(x for x in (st.get("note", ""), note) if x)})
     with open(RESULTS, "a", newline="", encoding="utf-8") as f:
-        csv.DictWriter(f, fieldnames=RESULT_COLS).writerows(new)
+        csv.DictWriter(f, fieldnames=RESULT_COLS, lineterminator="\n").writerows(new)
     return new
 
 

@@ -6,3 +6,7 @@ bump,2,circle,cell,mark,,"cx=x; cy=y; r=rr",fill=color,"The node at each rank; c
 bump,3,text,cell,deco,,"x=x; y=y+3.6; s=rank; size=10.5; anchor='middle'",fill=#fff,"The rank inside the node."
 rose,1,arc,cell,mark,,"cx=cx; cy=cy; r0=4; r1=r; a0=a0+0.012; a1=a1-0.012",fill=xcolor; opacity=0.9,"One wedge per category; the radius is on a square-root scale so area carries the value."
 rose,2,text,cell,deco,,"x=cx+sin(am)*(rmax+14); y=cy-cos(am)*(rmax+14)+4; s=label; size=10.5; anchor='middle'",fill=#45454d,"The category name outside the rim."
+dotcompare,1,circle,cell,mark,,"cx=x; cy=y; r=clamp(bw/6,3,7)",fill=color,Keep the centre on the measured value.
+tickplot,1,rect,cell,mark,,"x=x-bw*0.35; y=y-2; w=bw*0.7; h=4; rx=1",fill=color,The centre of the tick is the value.
+rankgrid,1,rect,cell,mark,,"x=x-10; y=y-8; w=20; h=16; rx=3",fill=color,One tile per observed rank.
+rankgrid,2,text,cell,deco,,"x=x; y=y+3.5; s=rank; size=10; anchor='middle'",fill=#fff,Print the rank inside each tile.

@@ -77,7 +77,6 @@ function frame(o = {}) {
     dims: ['season', 'crop'], meas: ['kg', 'kpp'], cells, maturity: (d, v) => d === 'season' && v === 'Fall' ? 'incomplete' : null}, o));
 }
 const one = (season = 'Summer', o = {}) => { const F = frame(); return DV.frame(Object.assign({}, F, {dims: ['crop'], cells: F.cells.filter(c => c.kv.season === season).map(c => ({k: c.k, kv: {crop: c.kv.crop}, rowCount: 1, v: c.v, st: c.st, held: c.held}))}, o)); };
-
 // ---------------------------------------------------------------- bump: draws from rows, keeps every state cue
 const b = DV.render(frame(), {mark: 'bump', x: 'season', color: 'crop', y: ['kg']}, {width: 700});
 check('bump draws', !b.refused && /<svg/.test(b.html));
@@ -136,6 +135,57 @@ const cases = [[frame(), {y: ['kg']}], [frame(), {y: ['kpp']}], [one(), {y: ['kg
   [one('Summer', {fields: Object.assign({}, frame().fields, {crop: {name: 'C', kind: 'dim', multivalued: true}})}), {y: ['kg']}],
   [DV.frame(Object.assign({}, one(), {cells: one().cells.map((c, i) => Object.assign({}, c, {v: {kg: i ? 5 : -2}, st: {}}))})), {y: ['kg']}]];
 check('treemap as needs rows agrees with its code check on every case', cases.every(([F, S]) => { const R = DV.resolve(F, Object.assign({mark: 'treemap'}, S)); return !!DV.MARKS.treemap.check(F, R) === !!tmRows(F, R); }));
+
+// C37. Check the browser slot and the actual Studio picker registration without Node's module loader.
+const page = fs.readFileSync(path.join(__dirname, '../../studio.html'), 'utf8');
+const browser = {console}; browser.window = browser;
+const vm = require('vm');
+const slot = page.indexOf('window.DVGEO_ROWS =');
+const engine = page.slice(page.lastIndexOf('<script>', slot) + 8, page.indexOf('</script>', slot));
+const picker = page.slice(page.indexOf('const VIZ_DV ='), page.indexOf('const ROW_GRAIN ='));
+vm.runInNewContext(engine + '\n' + picker + '\nwindow.picker = {VIZ_ORDER,VIZ_DV,VIZ_META};', browser);
+const studio = browser.DViz;
+for (const id of ['lollipop','rose','bump','dotcompare','tickplot','rankgrid']) {
+  const p = browser.picker;
+  check(id + ' registered once in Studio', p.VIZ_ORDER.filter(x => x === id).length === 1 &&
+    p.VIZ_DV[id] === id && p.VIZ_META[id][0] === DV.MARKS[id].label);
+}
+for (const mark of ['dotcompare','tickplot']) {
+  const F = one('Fall');
+  F.cells[0].v.kg = -5; F.cells[1].v.kg = 0;
+  const r = studio.render(F, {mark, y:['kg']}, {width:400});
+  const values = r.rowItems.filter(i => i.has).map(i => i.vars);
+  const a = values.find(v => v.v === -5), z = values.find(v => v.v === 0);
+  check(mark + ' separates negative, zero and missing', a.y > z.y && z.y === z.y0 &&
+    (r.html.match(/class="dv-none"/g)||[]).length === 1 && r.marks.length === 3);
+  const shapes = r.html.match(new RegExp('<' + (mark === 'tickplot' ? 'rect' : 'circle') + '[^>]*class="dv-rm dv-rm-' + mark + '[^>]*>', 'g')) || [];
+  check(mark + ' centres both symbols on the value', shapes.length === 2 && shapes.every((s,i) =>
+    near(+s.match(/ (?:cy|y)="([^"]+)"/)[1] + (mark === 'tickplot' ? 2 : 0), values[i].y, .06)));
+}
+const grid = studio.render(frame(), {mark:'rankgrid', x:'season', color:'crop', y:['kg']}, {width:700});
+check('rank grid preserves ranks and missing cells without connectors', grid.marks.length === 9 &&
+  grid.marks.find(m => m.k === 'PeasFall').lines.includes('rank #2 of 2 at Fall') &&
+  !grid.html.includes('dv-rm-ribbon') && grid.html.includes('dv-none') &&
+  (grid.html.match(/<rect [^>]*class="dv-rm dv-rm-rankgrid/g)||[]).length === 8);
+check('rank grid refuses unordered categories', !!studio.render(frame(), {mark:'rankgrid', x:'crop', color:'season', y:['kg']}, {}).refused);
+if (process.env.C37_BASE) {
+  const base = {console}; base.window = base;
+  vm.runInNewContext(engine.replace(bundle.trim(), fs.readFileSync(process.env.C37_BASE,'utf8').trim()),base);
+  if (base.DViz.MARKS.rankgrid) throw Error('baseline not replaced');
+  const data = one(), opts = {mark:'lollipop',y:['kg']}, ctx = {width:400};
+  const measure = dv => {
+    const t = performance.now();
+    for (let j=0;j<500;j++) dv.render(data,opts,ctx);
+    return (performance.now()-t)*2;
+  };
+  const times=[[],[]];
+  for (let k=0;k<16;k++) for (const i of [k%2,1-k%2]) {
+    const elapsed = measure(i ? studio : base.DViz);
+    if(k>=3) times[i].push(elapsed);
+  }
+  console.log('Median microseconds per lollipop, baseline and current',times.map(t=>t.sort((a,b)=>a-b)[6]));
+}
+
 
 console.log(`${n} checks, ${failed.length} failed`);
 process.exit(failed.length || !n ? 1 : 0);

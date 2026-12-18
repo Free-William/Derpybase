@@ -1877,6 +1877,12 @@ const VIZ_META = {
   tree:['Tree','Hierarchy and flow'], sankey:['Sankey','Hierarchy and flow'], graph:['Network','Hierarchy and flow'],
 };
 const VIZ_ORDER = ['table','crosstab','line','area','belief','bars','combo','heat','kpi','scatter','box','hist','pie','treemap','waterfall','tree','sankey','graph','map'];
+for (const mark of Object.values(DViz.MARKS)) {
+  if (!mark.rows || VIZ_META[mark.id]) continue;
+  VIZ_DV[mark.id] = mark.id;
+  VIZ_META[mark.id] = [mark.label, mark.group];
+  VIZ_ORDER.push(mark.id);
+}
 const ROW_GRAIN = {claim_event:'settled claim chain', member_month:'member-month row', claim_held:'held chain', intake:'intake row'};
 const NO_CF = ['dx','cost_band','hold'];
 const usableMeas = Q => Q.meas.filter(m => MEAS[m] && !['deprecated','not_built'].includes(FB[m].status) && Q.dims.every(d => !DIM[d] || dimOK(d, m)));

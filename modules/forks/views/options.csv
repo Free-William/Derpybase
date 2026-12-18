@@ -176,3 +176,5 @@ ct-beast,inverse,Drop exact inverse pairs only,tried,,,,branch:fork/codex-beast-
 ct-beast,endpoint,Quarantine any training pair sharing a test endpoint,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast
 ct-beast,evidence,Route missing evidence to review,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast
 ct-beast,override,Try a later sentence overriding the unresolved answer,tried,,,,branch:fork/codex-beast-common-tongue,,2026-12-15T23:39:22Z,codex-beast
+ct-voice,plain,plain readings of six decision rows,tried,,,,modules/ct-challenge/voice/cases.csv,,2026-12-16T00:28:18Z,codex-beast
+ct-voice,critter,critter readings of six decision rows,tried,,,,modules/ct-challenge/voice/cases.csv,,2026-12-16T00:28:18Z,codex-beast

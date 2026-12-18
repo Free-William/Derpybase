@@ -4,9 +4,9 @@
    other dataset, so every fitting view, chip graph, menu and the semantic layer work on it. */
 (function () {
   'use strict';
-  var S = window.SUITE, R = S.R, KEY = 'suite.own', LOCK_KEY = 'suite.own.lock';
-  var TAB_ID = 't' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), revSeq = 0;
-  var persisted = Object.create(null), dirtyUpserts = Object.create(null);
+  var S = window.SUITE, R = S.R, KEY = 'suite.own', LOCK_KEY = 'suite.own.lock', LOCK_TTL_MS = 1500;
+  var TAB_ID = 't' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), revSeq = 0, lockSeq = 0;
+  var persisted = Object.create(null), localRev = Object.create(null), dirtyUpserts = Object.create(null);
   var rule = S.rule;
   var A = function () { return window.SUITE_APP; }, AC = function () { return window.SUITE_ACTIONS; };
   var MISSING = /^(|na|n\/a|null|nan|none|#n\/a|-)$/i;
@@ -120,23 +120,43 @@
 
   /* ---- registering, delta storage and cross-tab sync ---- */
   function nextRev() { return TAB_ID + ':' + (++revSeq) + ':' + Date.now(); }
+  function hashStr(s) {
+    var h1 = 0x811c9dc5, h2 = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2 ^ (c + i), 0x01000193);
+    }
+    return (h1 >>> 0).toString(36) + '-' + (h2 >>> 0).toString(36);
+  }
   function entryRev(x) {
     if (x && x.rev) return String(x.rev);
     if (!x || !Array.isArray(x.rows)) return 'loaded';
-    var n = x.rows.length;
-    return 'legacy:' + n + ':' + (x.cols || []).join(',') + ':' + JSON.stringify(x.rows[0] || '') + ':' + JSON.stringify(x.rows[n - 1] || '');
+    return 'legacy:' + x.rows.length + ':' + hashStr(JSON.stringify([x.title || '', x.cols || [], x.fields || [], x.rows]));
+  }
+  function currentRev(id) { return persisted[id] || localRev[id] || null; }
+  function clearSemCache(id) {
+    if (window.SUITE_SEM && SUITE_SEM.clearDataset) SUITE_SEM.clearDataset(id);
+    else S.rev = (S.rev || 0) + 1;
   }
   function register(t, opts) {
     opts = opts || {};
     var id = t.id || 'own-' + (String(t.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'data');   /* the same name replaces the earlier copy */
+    var rev = opts.fromStorage ? (opts.rev || 'loaded') : (opts.rev || nextRev());
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; }).concat(t.fields.map(function (f) { return Object.assign({ dataset: id }, f); }));
     R.datasets = R.datasets.filter(function (d) { return d.id !== id; });
     var d = { id: id, title: t.title, blurb: 'Your own data: ' + t.rows.length.toLocaleString() + ' rows, ' + t.fields.length + ' fields. It never left your browser.', grain: 'one line per row of your file', licence: 'Yours (kept in this browser only)', credit: 'From your file', source_url: '', best_for: '', file: '', kind: 'yours', holds: '0', n: t.rows.length, own: '1' };
     R.datasets.push(d); S.D[id] = t.rows;
+    clearSemCache(id);
     var fits = S.fits(id).map(function (v) { return v.id; }), pref = String(rule('own_best', 'bar|table')).split('|');
     d.best_for = (pref.filter(function (v) { return fits.indexOf(v) >= 0; }).concat(fits).filter(function (v, i, a) { return a.indexOf(v) === i; })).join('|') || 'table';
-    if (opts.fromStorage) { persisted[id] = opts.rev || 'loaded'; delete dirtyUpserts[id]; }
-    else dirtyUpserts[id] = true;
+    localRev[id] = rev;
+    if (opts.fromStorage) { persisted[id] = rev; delete dirtyUpserts[id]; }
+    else {
+      dirtyUpserts[id] = true;
+      var dlg = document.getElementById('forgetdlg');
+      if (dlg && dlg.dataset.ds === id && dlg.dataset.rev !== rev && dlg._closeModal) dlg._closeModal(false);
+    }
     return id;
   }
   function pack(id, rev) {
@@ -159,41 +179,85 @@
       return { ok: true, list: [] };   /* a damaged store is read as nothing kept */
     }
   }
-  function acquireLock() {
-    var deadline = Date.now() + 120;
-    while (true) {
-      try {
-        var raw = localStorage.getItem(LOCK_KEY), held = null;
-        if (raw) { try { held = JSON.parse(raw); } catch (e) { held = null; } }
-        if (!held || held.owner === TAB_ID || (Date.now() - (+held.ts || 0)) > 1500) {
-          localStorage.setItem(LOCK_KEY, JSON.stringify({ owner: TAB_ID, ts: Date.now() }));
-          var check = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
-          if (check && check.owner === TAB_ID) return true;
-        }
-      } catch (e) {
-        return false;
-      }
-      if (Date.now() >= deadline) return false;
+  function readLock() {
+    try {
+      var raw = localStorage.getItem(LOCK_KEY), held = null;
+      if (raw) { try { held = JSON.parse(raw); } catch (e) { held = null; } }
+      return { ok: true, held: held };
+    } catch (e) {
+      return { ok: false, held: null, error: e };
     }
   }
-  function releaseLock() {
+  function lockHeldByOther(held) {
+    return !!(held && held.owner && held.owner !== TAB_ID && (Date.now() - (+held.ts || 0)) <= LOCK_TTL_MS);
+  }
+  function holdsLock(token) {
+    var r = readLock();
+    return !!(r.ok && r.held && r.held.owner === TAB_ID && r.held.token === token);
+  }
+  function acquireLock() {
+    var waitMs = Math.max(20, +rule('own_lock_wait_ms', 300));
+    var deadline = Date.now() + waitMs;
+    var token = TAB_ID + ':' + (++lockSeq) + ':' + Date.now();
+    while (true) {
+      var r = readLock();
+      if (!r.ok) return { ok: false, locked: false, reason: 'storage', canShrinkUnlocked: false, error: r.error };
+      if (!lockHeldByOther(r.held)) {
+        try {
+          localStorage.setItem(LOCK_KEY, JSON.stringify({ owner: TAB_ID, token: token, ts: Date.now() }));
+        } catch (e) {
+          var isQuota = !!(e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014));
+          return { ok: false, locked: false, reason: isQuota ? 'quota' : 'storage', canShrinkUnlocked: isQuota, error: e };
+        }
+        if (holdsLock(token)) return { ok: true, locked: true, token: token };
+      }
+      if (Date.now() >= deadline) {
+        return { ok: false, locked: false, reason: 'busy', canShrinkUnlocked: false, error: new Error('another tab is updating browser storage') };
+      }
+    }
+  }
+  function releaseLock(token) {
     try {
-      var check = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
-      if (check && check.owner === TAB_ID) localStorage.removeItem(LOCK_KEY);
+      if (holdsLock(token)) localStorage.removeItem(LOCK_KEY);
     } catch (e) { }
   }
   function mutateStore(op) {
-    var locked = acquireLock(), cap = +rule('own_store_max', 1500000);
+    var lock = acquireLock(), cap = +rule('own_store_max', 1500000);
+    var shrinkFallback = !lock.ok && op.type === 'remove' && lock.canShrinkUnlocked;
+    if (!lock.ok && !shrinkFallback) {
+      return { ok: false, busy: lock.reason === 'busy', error: lock.error, ids: [], kept: [], tooBig: [] };
+    }
+    var maxAttempts = lock.locked ? 6 : 1;
     try {
-      for (var attempt = 0; attempt < 6; attempt++) {
+      for (var attempt = 0; attempt < maxAttempts; attempt++) {
+        if (lock.locked && !holdsLock(lock.token)) {
+          return { ok: false, busy: true, error: new Error('browser storage lock was lost'), ids: [], kept: [], tooBig: [] };
+        }
         var cur = readStored();
         if (!cur.ok) return { ok: false, error: cur.error, ids: [], kept: [], tooBig: [] };
         if (op.type === 'remove') {
-          var had = cur.list.some(function (x) { return x.id === op.id; });
-          if (!had) return { ok: true, changed: false, ids: cur.list.map(function (x) { return x.id; }), kept: cur.list.map(function (x) { return x.id; }), tooBig: [] };
+          var existing = cur.list.filter(function (x) { return x.id === op.id; })[0] || null;
+          var curIdsR = cur.list.map(function (x) { return x.id; });
+          if (op.expectAbsentInStorage) {
+            if (existing) {
+              return { ok: false, stale: true, actualRev: entryRev(existing), actualRows: existing.rows.length, ids: curIdsR, kept: curIdsR, tooBig: [] };
+            }
+            return { ok: true, changed: false, alreadyGone: true, ids: curIdsR, kept: curIdsR, tooBig: [] };
+          }
+          if (!existing) return { ok: true, changed: false, alreadyGone: true, ids: curIdsR, kept: curIdsR, tooBig: [] };
+          if (op.expectedRev && entryRev(existing) !== op.expectedRev) {
+            return { ok: false, stale: true, actualRev: entryRev(existing), actualRows: existing.rows.length, ids: curIdsR, kept: curIdsR, tooBig: [] };
+          }
+          if (lock.locked) {
+            if (!holdsLock(lock.token)) return { ok: false, busy: true, error: new Error('browser storage lock was lost'), ids: curIdsR, kept: [], tooBig: [] };
+          } else {
+            var rPre = readLock();
+            if (!rPre.ok) return { ok: false, error: rPre.error, ids: curIdsR, kept: [], tooBig: [] };
+            if (lockHeldByOther(rPre.held)) return { ok: false, busy: true, error: new Error('another tab is updating browser storage'), ids: curIdsR, kept: [], tooBig: [] };
+          }
           var nextR = cur.list.filter(function (x) { return x.id !== op.id; });
           var sR = nextR.length ? JSON.stringify(nextR) : '[]';
-          try { localStorage.setItem(KEY, sR); } catch (e) { return { ok: false, error: e, ids: cur.list.map(function (x) { return x.id; }), kept: [], tooBig: [] }; }
+          try { localStorage.setItem(KEY, sR); } catch (e) { return { ok: false, error: e, ids: curIdsR, kept: [], tooBig: [] }; }
           var chkR = readStored();
           if (!chkR.ok) return { ok: false, error: chkR.error, ids: [], kept: [], tooBig: [] };
           if (!chkR.list.some(function (x) { return x.id === op.id; })) {
@@ -219,6 +283,7 @@
           var nextU = fitting.concat(base), sU = '[]';
           while (nextU.length && (sU = JSON.stringify(nextU)).length > cap) nextU.pop();
           if (!nextU.length) sU = '[]';
+          if (!holdsLock(lock.token)) return { ok: false, busy: true, error: new Error('browser storage lock was lost'), ids: cur.list.map(function (x) { return x.id; }), kept: [], tooBig: tooBig };
           try { localStorage.setItem(KEY, sU); } catch (e) { return { ok: false, error: e, ids: cur.list.map(function (x) { return x.id; }), kept: [], tooBig: tooBig }; }
           var chkU = readStored();
           if (!chkU.ok) return { ok: false, error: chkU.error, ids: [], kept: [], tooBig: tooBig };
@@ -233,9 +298,9 @@
           }
         }
       }
-      return { ok: false, error: new Error('concurrent browser storage update'), ids: [], kept: [], tooBig: [] };
+      return { ok: false, busy: true, error: new Error('concurrent browser storage update'), ids: [], kept: [], tooBig: [] };
     } finally {
-      if (locked) releaseLock();
+      if (lock.locked) releaseLock(lock.token);
     }
   }
   function keepResult(onlyId) {
@@ -244,12 +309,15 @@
       var cur = readStored();
       return { ok: cur.ok, kept: cur.ok ? cur.list.map(function (x) { return x.id; }) : [], tooBig: [], error: cur.error };
     }
-    var entries = ids.slice().reverse().map(function (id) { return pack(id); });
+    var entries = ids.slice().reverse().map(function (id) {
+      var rev = (dirtyUpserts[id] && localRev[id]) ? localRev[id] : nextRev();
+      return pack(id, rev);
+    });
     var res = mutateStore({ type: 'upsert', entries: entries });
     if (res.ok) {
       entries.forEach(function (e) {
         delete dirtyUpserts[e.id];
-        if (res.kept.indexOf(e.id) >= 0) persisted[e.id] = e.rev;
+        if (res.kept.indexOf(e.id) >= 0) { persisted[e.id] = e.rev; localRev[e.id] = e.rev; }
         else delete persisted[e.id];
       });
     } else {
@@ -274,18 +342,23 @@
     if (!cur.ok) return false;
     var byId = Object.create(null);
     cur.list.forEach(function (x) { byId[x.id] = x; });
-    var removed = [], updated = [], added = [];
+    var removed = [], updated = [], added = [], invalidatedDlg = null;
+    var dlg = document.getElementById('forgetdlg');
     R.datasets.filter(function (d) { return d.own; }).forEach(function (d) {
       if (!byId[d.id] && persisted[d.id]) removed.push({ id: d.id, title: d.title });
     });
     removed.forEach(function (item) {
       delete persisted[item.id];
+      delete localRev[item.id];
       delete dirtyUpserts[item.id];
       R.datasets = R.datasets.filter(function (x) { return x.id !== item.id; });
       R.fields = R.fields.filter(function (f) { return f.dataset !== item.id; });
       delete S.D[item.id];
-      var dlg = document.getElementById('forgetdlg');
-      if (dlg && dlg.dataset.ds === item.id && dlg._closeModal) dlg._closeModal(false);
+      clearSemCache(item.id);
+      if (dlg && dlg.dataset.ds === item.id && dlg._closeModal) {
+        dlg._closeModal(false);
+        invalidatedDlg = { id: item.id, title: item.title, kind: 'removed' };
+      }
       if (A() && A().purgeDataset) {
         var wasActive = A().st.ds === item.id;
         A().purgeDataset(item.id, {
@@ -302,21 +375,72 @@
       } else if (persisted[x.id] !== rev && !dirtyUpserts[x.id]) {
         try { register(unpack(x), { fromStorage: true, rev: rev }); updated.push(x.id); } catch (e) { }
       }
+      if (dlg && dlg.dataset.ds === x.id && dlg.dataset.rev !== rev && dlg._closeModal) {
+        dlg._closeModal(false);
+        invalidatedDlg = { id: x.id, title: x.title, rows: x.rows.length, kind: 'updated' };
+      }
     });
     if ((added.length || updated.length) && A()) {
       if (A().buildMenu) A().buildMenu();
-      if (updated.indexOf(A().st.ds) >= 0 && A().paint) A().paint();
+      if (updated.indexOf(A().st.ds) >= 0) {
+        var curDs = A().st.ds, curSt = A().st;
+        if (curSt.enc) {
+          Object.keys(curSt.enc).forEach(function (k) {
+            var okF = String(curSt.enc[k] || '').split(',').filter(function (fn) { return fn && S.fieldOf(curDs, fn); });
+            if (okF.length) curSt.enc[k] = okF.join(',');
+            else delete curSt.enc[k];
+          });
+        }
+        if (Array.isArray(curSt.filters)) {
+          curSt.filters = curSt.filters.filter(function (f) {
+            var fn = Array.isArray(f) ? (f.length === 2 ? f[0] : f[1]) : null;
+            return !!(fn && S.fieldOf(curDs, fn));
+          });
+        }
+        if (A().paint) A().paint();
+      }
     }
     if ((removed.length || added.length || updated.length) && !opts.inChooser) {
       var ch = document.getElementById('chooser');
       if (ch && !ch.hidden && A() && A().chooser) A().chooser(true);
     }
-    return !!(removed.length || added.length || updated.length);
+    if (invalidatedDlg) {
+      var freshBtn = invalidatedDlg.kind === 'updated' ? document.querySelector('#dsgrid .dscard[data-ds="' + invalidatedDlg.id + '"] .ownforget') : null;
+      if (freshBtn && isVisibleControl(freshBtn)) freshBtn.focus();
+      else focusSurvivingControl();
+      if (A() && A().toast) {
+        var invMsg = invalidatedDlg.kind === 'updated'
+          ? (invalidatedDlg.title + ' was replaced in another tab (' + invalidatedDlg.rows.toLocaleString() + ' rows) — earlier Forget prompt closed. Click Forget again to remove the new version.')
+          : (invalidatedDlg.title + ' was removed in another tab');
+        A().toast(invMsg, { noUndo: true });
+      }
+    }
+    return !!(removed.length || added.length || updated.length || invalidatedDlg);
   }
   function forget(id, opts) {
+    opts = opts || {};
     var d = S.byId('datasets', id), title = d ? d.title : id;
-    var res = mutateStore({ type: 'remove', id: id });
+    if (opts.expectedRev && localRev[id] && localRev[id] !== opts.expectedRev) {
+      syncFromStorage({ quiet: true });
+      var nd0 = S.byId('datasets', id), n0 = nd0 && nd0.n != null ? nd0.n : null;
+      if (A() && A().toast) A().toast(title + ' changed since you opened the Forget prompt — kept the newer version' + (n0 != null ? ' (' + n0.toLocaleString() + ' rows)' : '') + '. Confirm Forget again to remove it.', { noUndo: true });
+      return false;
+    }
+    var removeOp = { type: 'remove', id: id };
+    if (opts.expectedPersisted === false) removeOp.expectAbsentInStorage = true;
+    else if (opts.expectedRev) removeOp.expectedRev = opts.expectedRev;
+    var res = mutateStore(removeOp);
     if (!res.ok) {
+      if (res.stale) {
+        syncFromStorage({ quiet: true });
+        var nd = S.byId('datasets', id), nRows = nd && nd.n != null ? nd.n : (res.actualRows != null ? res.actualRows : null);
+        if (A() && A().toast) A().toast(title + ' changed since you opened the Forget prompt — kept the newer version' + (nRows != null ? ' (' + nRows.toLocaleString() + ' rows)' : '') + '. Confirm Forget again to remove it.', { noUndo: true });
+        return false;
+      }
+      if (res.busy) {
+        if (A() && A().toast) A().toast('Could not remove ' + title + ' right now — another tab is updating browser storage. Please try again.', { noUndo: true });
+        return false;
+      }
       if (A() && A().toast) A().toast('Could not remove ' + title + ' from browser storage — your browser blocked the change', { noUndo: true });
       return false;
     }
@@ -328,11 +452,13 @@
       }
     } catch (e) { customOk = false; }
     delete persisted[id];
+    delete localRev[id];
     delete dirtyUpserts[id];
     R.datasets = R.datasets.filter(function (x) { return x.id !== id; });
     R.fields = R.fields.filter(function (f) { return f.dataset !== id; });
     delete S.D[id];
-    var finalOpts = Object.assign({ title: title }, opts || {});
+    clearSemCache(id);
+    var finalOpts = Object.assign({ title: title }, opts);
     if (!customOk && finalOpts.msg) finalOpts.msg += ' (custom field settings could not be cleared)';
     if (A() && A().purgeDataset) A().purgeDataset(id, finalOpts);
     return true;
@@ -362,9 +488,10 @@
   function confirmForget(d, trigger, onConfirmed) {
     if (!d) return null;
     var old = document.getElementById('forgetdlg'); if (old && old._closeModal) old._closeModal(false); else if (old) old.remove();
+    var expectedRev = currentRev(d.id), expectedPersisted = !!persisted[d.id];
     var h = A().h, fs = S.fieldsOf(d.id).length, n = (d.n != null ? d.n : (S.D[d.id] || []).length);
     var ov = h('div', 'dlg', null, document.body);
-    ov.id = 'forgetdlg'; ov.dataset.ds = d.id;
+    ov.id = 'forgetdlg'; ov.dataset.ds = d.id; ov.dataset.rev = expectedRev || '';
     ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-labelledby', 'forgetdlg-title'); ov.setAttribute('aria-describedby', 'forgetdlg-desc');
     var box = h('div', 'dbox', null, ov), hd = h('div', 'dhd', null, box);
@@ -440,10 +567,20 @@
     x.onclick = function () { close(true); };
     confirmBtn.onclick = function () {
       close(false);
-      var ok = forget(d.id, { msg: 'Forgot ' + d.title + ' — removed from this browser' });
+      var ok = forget(d.id, {
+        expectedRev: expectedRev,
+        expectedPersisted: expectedPersisted,
+        msg: 'Forgot ' + d.title + ' — removed from this browser'
+      });
       if (ok && onConfirmed) onConfirmed();
-      if (!ok && trigger && isVisibleControl(trigger)) trigger.focus();
-      else if (!document.activeElement || document.activeElement === document.body || !isVisibleControl(document.activeElement)) focusSurvivingControl();
+      if (!ok) {
+        var freshBtn = document.querySelector('#dsgrid .dscard[data-ds="' + d.id + '"] .ownforget');
+        if (freshBtn && isVisibleControl(freshBtn)) freshBtn.focus();
+        else if (trigger && isVisibleControl(trigger)) trigger.focus();
+        else focusSurvivingControl();
+      } else if (!document.activeElement || document.activeElement === document.body || !isVisibleControl(document.activeElement)) {
+        focusSurvivingControl();
+      }
     };
     ov.addEventListener('pointerdown', function (e) { if (e.target === ov) close(true); });
     cancelBtn.focus();
@@ -456,7 +593,7 @@
     try {
       syncFromStorage({ quiet: true });
       var t = build(parseText(text, name), title), id = register(t), res = keepResult(id), kept = res.ok && res.kept.indexOf(id) >= 0;
-      var tail = kept ? 'Kept in this browser only.' : (res.tooBig && res.tooBig.indexOf(id) >= 0 ? 'Too big to keep after you close this page.' : 'Could not keep in browser storage; open for this session only.');
+      var tail = kept ? 'Kept in this browser only.' : (res.tooBig && res.tooBig.indexOf(id) >= 0 ? 'Too big to keep after you close this page.' : (res.busy ? 'Another tab was updating browser storage; open for this session only.' : 'Could not keep in browser storage; open for this session only.'));
       A().pickDataset(id);
       A().toast('Opened ' + title + ': ' + t.rows.length.toLocaleString() + ' rows, ' + t.fields.length + ' fields. ' + (t.cut ? t.cut.toLocaleString() + ' rows past the limit were left out. ' : '') + tail);
       var dl = document.getElementById('owndlg'); if (dl) dl.remove();

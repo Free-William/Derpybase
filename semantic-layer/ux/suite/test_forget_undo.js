@@ -467,6 +467,208 @@ async function newIsolatedPage(browser) {
       ok(errs.length === 0, 'FG39 zero pageerrors in delayed-chunk scenario' + (errs.length ? ': ' + errs.join(' | ') : ''));
       await ctx.close();
     }
+
+    // 9. Stale Forget confirmation vs cross-tab replacement (Codex repro, no-event race, equal-sized, legacy no-rev, session-only, schema change)
+    {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const errs = [];
+      const openTab = async () => {
+        const page = await ctx.newPage();
+        await page.route(/^https?:/, r => r.abort());
+        page.on('pageerror', e => errs.push(e.message));
+        await page.goto(SUITE_URL + '?ds=world');
+        await page.waitForSelector('#pane-fields .chip', { timeout: 8000 });
+        return page;
+      };
+      const freshSnap = async () => {
+        const fresh = await openTab();
+        const snap = await fresh.evaluate(() => ({
+          ids: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id),
+          rows: SUITE.D['own-probe'] || null
+        }));
+        await fresh.close();
+        return snap;
+      };
+
+      // FG40: Exact Codex two-tab replacement while 2-row #forgetdlg is open (storage event invalidates dialog + refreshes Tab A & semantic cache)
+      const tabA = await openTab();
+      await tabA.evaluate(() => SUITE_OWN.adoptText('region,val\nEast,100\nWest,200', 'probe.csv'));
+      const tabB = await openTab();
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nNorth,9\nSouth,8\nCentral,7', 'probe.csv'));
+      await tabA.waitForFunction(() => document.querySelectorAll('#forgetdlg').length === 0 && (SUITE.D['own-probe'] || []).length === 3, { timeout: 5000 });
+      const tabAAfterReplace = await tabA.evaluate(() => ({
+        dlgCount: document.querySelectorAll('#forgetdlg').length,
+        rows: (SUITE.D['own-probe'] || []).map(r => r.region + ':' + r.val).join(','),
+        toast: document.querySelector('#toast').textContent,
+        toastUndoBtns: document.querySelectorAll('#toast button').length,
+        menubarInert: !!document.getElementById('menubar').inert
+      }));
+      const fresh40 = await freshSnap();
+      ok(tabAAfterReplace.dlgCount === 0 && !tabAAfterReplace.menubarInert && tabAAfterReplace.rows === 'North:9,South:8,Central:7' && /replaced in another tab/.test(tabAAfterReplace.toast) && tabAAfterReplace.toastUndoBtns === 0 && fresh40.ids.join(',') === 'own-probe' && (fresh40.rows || []).map(r => r.region + ':' + r.val).join(',') === 'North:9,South:8,Central:7', 'FG40 cross-tab replacement invalidates stale #forgetdlg, refreshes Tab A rows and preserves 3-row replacement in fresh tab (' + JSON.stringify({ tabAAfterReplace, fresh40 }) + ')');
+
+      // FG41: Race / no-storage-event path: Tab A clicks Forget permanently BEFORE storage event or sync runs
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      // Mutate localStorage directly in Tab A (same window does NOT receive a storage event) to simulate clicking confirm before cross-tab sync arrives
+      await tabA.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('suite.own') || '[]');
+        list[0].rev = 'other-tab:99:' + Date.now();
+        list[0].rows = [['Alpha', 11], ['Beta', 22], ['Gamma', 33], ['Delta', 44]];
+        localStorage.setItem('suite.own', JSON.stringify(list));
+      });
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForTimeout(150);
+      const tabAAfterStaleClick = await tabA.evaluate(() => ({
+        dlgCount: document.querySelectorAll('#forgetdlg').length,
+        rows: (SUITE.D['own-probe'] || []).map(r => r.region + ':' + r.val).join(','),
+        toast: document.querySelector('#toast').textContent,
+        toastUndoBtns: document.querySelectorAll('#toast button').length,
+        focusedTag: document.activeElement ? document.activeElement.tagName : ''
+      }));
+      const fresh41 = await freshSnap();
+      ok(tabAAfterStaleClick.dlgCount === 0 && tabAAfterStaleClick.rows === 'Alpha:11,Beta:22,Gamma:33,Delta:44' && /kept the newer version/.test(tabAAfterStaleClick.toast) && !/removed from this browser/.test(tabAAfterStaleClick.toast) && tabAAfterStaleClick.toastUndoBtns === 0 && tabAAfterStaleClick.focusedTag !== 'BODY' && fresh41.ids.join(',') === 'own-probe' && (fresh41.rows || []).length === 4, 'FG41 clicking Forget permanently on stale confirmation before sync refuses deletion, preserves replacement and syncs Tab A (' + JSON.stringify({ tabAAfterStaleClick, fresh41 }) + ')');
+
+      // FG42: Fresh second confirmation against updated 4-row version removes cleanly
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      const freshDesc = await tabA.locator('#forgetdlg-desc').innerText();
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForFunction(() => /Forgot probe/.test(document.querySelector('#toast').textContent), { timeout: 5000 });
+      const fresh42 = await freshSnap();
+      ok(/4 rows/.test(freshDesc) && fresh42.ids.length === 0 && fresh42.rows === null, 'FG42 fresh confirmation shows updated 4 rows and removes cleanly (' + JSON.stringify({ freshDesc, fresh42 }) + ')');
+
+      // FG43: Equal-sized replacement (2 rows -> 2 different rows): both cross-tab sync AND no-event stale-confirm guard
+      await tabA.evaluate(() => SUITE_OWN.adoptText('region,val\nEast,100\nWest,200', 'probe.csv'));
+      await tabA.evaluate(() => SUITE_APP.chooser(true));
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await tabB.evaluate(() => SUITE_OWN.adoptText('region,val\nNorth,9\nSouth,8', 'probe.csv'));
+      await tabA.waitForFunction(() => document.querySelectorAll('#forgetdlg').length === 0 && (SUITE.D['own-probe'] || []).map(r => r.region).join(',') === 'North,South', { timeout: 5000 });
+      // Also test no-event equal-sized replacement on direct stale confirm
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await tabA.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('suite.own') || '[]');
+        list[0].rev = 'other-tab:100:' + Date.now();
+        list[0].rows = [['Up', 1], ['Down', 2]];
+        localStorage.setItem('suite.own', JSON.stringify(list));
+      });
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForTimeout(150);
+      const fresh43 = await freshSnap();
+      ok(fresh43.ids.join(',') === 'own-probe' && (fresh43.rows || []).map(r => r.region + ':' + r.val).join(',') === 'Up:1,Down:2', 'FG43 equal-sized replacements (2 rows -> 2 rows) invalidate stale dialog and refuse stale deletion (' + JSON.stringify(fresh43) + ')');
+
+      // FG44: Legacy stored entry (no .rev field) with equal size & identical first/last rows (only middle row changed)
+      await tabA.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('suite.own') || '[]');
+        delete list[0].rev;
+        list[0].rows = [['First', 1], ['MiddleOld', 2], ['Last', 3]];
+        localStorage.setItem('suite.own', JSON.stringify(list));
+        SUITE_OWN.sync({ quiet: true });
+        SUITE_APP.chooser(true);
+      });
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await tabA.evaluate(() => {
+        const list = JSON.parse(localStorage.getItem('suite.own') || '[]');
+        delete list[0].rev;
+        list[0].rows = [['First', 1], ['MiddleNew', 999], ['Last', 3]];
+        localStorage.setItem('suite.own', JSON.stringify(list));
+      });
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForTimeout(150);
+      const fresh44 = await freshSnap();
+      ok(fresh44.ids.join(',') === 'own-probe' && (fresh44.rows || []).map(r => r.region + ':' + r.val).join(',') === 'First:1,MiddleNew:999,Last:3', 'FG44 legacy entry without .rev detects equal-sized middle-row replacement and preserves it (' + JSON.stringify(fresh44) + ')');
+
+      // FG45: Session-only (unpersisted) dataset in Tab A vs persisted same-name replacement in storage
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own', '[]');
+        SUITE_OWN.sync({ quiet: true });
+        const orig = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) {
+          if (k === 'suite.own') throw new DOMException('Simulated block on import', 'QuotaExceededError');
+          return orig.call(this, k, v);
+        };
+        try { SUITE_OWN.adoptText('region,val\nTempA,1\nTempB,2', 'probe.csv'); } finally { Storage.prototype.setItem = orig; }
+        SUITE_APP.chooser(true);
+      });
+      await tabA.locator('[data-ds="own-probe"] .ownforget').click();
+      await tabA.waitForSelector('#forgetdlg[role="alertdialog"]', { timeout: 5000 });
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own', JSON.stringify([{
+          id: 'own-probe', title: 'probe', rev: 'other-tab:persisted:' + Date.now(),
+          fields: [
+            { field: 'region', kind: 'dim', label: 'Region', unit: '', about: 'from your file', source_field: 'region', synthetic: '0', agg: '', scale: '' },
+            { field: 'val', kind: 'measure', label: 'Val', unit: '', about: 'from your file', source_field: 'val', synthetic: '0', agg: 'sum', scale: '' }
+          ],
+          cols: ['region', 'val'],
+          rows: [['Saved1', 50], ['Saved2', 60], ['Saved3', 70]]
+        }]));
+      });
+      await tabA.locator('#forgetdlg .ownconfirm').click();
+      await tabA.waitForTimeout(150);
+      const fresh45 = await freshSnap();
+      ok(fresh45.ids.join(',') === 'own-probe' && (fresh45.rows || []).map(r => r.region + ':' + r.val).join(',') === 'Saved1:50,Saved2:60,Saved3:70', 'FG45 unpersisted session-only Forget confirmation refuses to delete newly persisted same-ID replacement (' + JSON.stringify(fresh45) + ')');
+
+      // FG46: Cross-tab replacement with completely different schema (columns) while active in Tab A repaints cleanly
+      await tabA.evaluate(() => { SUITE_APP.chooser(false); SUITE_APP.pickDataset('own-probe'); });
+      await tabA.waitForTimeout(150);
+      await tabB.evaluate(() => SUITE_OWN.adoptText('city,sales\nBoston,40\nDenver,55\nSeattle,70', 'probe.csv'));
+      await tabA.waitForFunction(() => (SUITE.D['own-probe'] || []).length === 3 && 'city' in (SUITE.D['own-probe'][0] || {}), { timeout: 5000 });
+      const afterSchemaChange = await tabA.evaluate(() => ({
+        ds: SUITE_APP.st.ds,
+        fields: SUITE.fieldsOf('own-probe').map(f => f.field).join(','),
+        marks: document.querySelectorAll('#view .mk').length
+      }));
+      ok(afterSchemaChange.ds === 'own-probe' && afterSchemaChange.fields === 'city,sales' && afterSchemaChange.marks > 0, 'FG46 cross-tab replacement with new columns repaints active view cleanly (' + JSON.stringify(afterSchemaChange) + ')');
+
+      // FG47: Active lock contention in mutateStore must NOT proceed unlocked (both forget and adoptText/keep)
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'busy-other-tab', token: 'busy:1', ts: Date.now() }));
+      });
+      const contentionForget = await tabA.evaluate(() => {
+        const res = SUITE_OWN.forget('own-probe', { msg: 'Forgot probe — removed from this browser' });
+        return {
+          ret: res,
+          storedIds: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id),
+          lockOwner: JSON.parse(localStorage.getItem('suite.own.lock') || 'null')?.owner,
+          probeInD: !!SUITE.D['own-probe'],
+          toast: document.querySelector('#toast').textContent,
+          toastUndoBtns: document.querySelectorAll('#toast button').length
+        };
+      });
+      // Refresh active lock timestamp before testing upsert contention
+      await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'busy-other-tab', token: 'busy:2', ts: Date.now() }));
+      });
+      const contentionUpsert = await tabA.evaluate(() => {
+        SUITE_OWN.adoptText('k,v\nX,1\nY,2', 'contended.csv');
+        return {
+          storedIds: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id),
+          lockOwner: JSON.parse(localStorage.getItem('suite.own.lock') || 'null')?.owner,
+          toast: document.querySelector('#toast').textContent
+        };
+      });
+      ok(contentionForget.ret === false && contentionForget.storedIds.join(',') === 'own-probe' && contentionForget.lockOwner === 'busy-other-tab' && contentionForget.probeInD && /another tab is updating/.test(contentionForget.toast) && !/removed from this browser/.test(contentionForget.toast) && contentionForget.toastUndoBtns === 0 && contentionUpsert.storedIds.join(',') === 'own-probe' && contentionUpsert.lockOwner === 'busy-other-tab' && /Another tab was updating/.test(contentionUpsert.toast), 'FG47 active lock contention refuses unlocked writes on both forget and upsert and leaves lock/storage intact (' + JSON.stringify({ contentionForget, contentionUpsert }) + ')');
+
+      // FG48: Expired/stale lock (> 1500ms old) is recovered cleanly and released after mutation
+      const staleLockRecovery = await tabA.evaluate(() => {
+        localStorage.setItem('suite.own.lock', JSON.stringify({ owner: 'crashed-tab', token: 'dead:1', ts: Date.now() - 5000 }));
+        const res = SUITE_OWN.forget('own-probe', { msg: 'Forgot probe — removed from this browser' });
+        return {
+          ret: res,
+          storedIds: JSON.parse(localStorage.getItem('suite.own') || '[]').map(x => x.id),
+          lockAfter: localStorage.getItem('suite.own.lock')
+        };
+      });
+      ok(staleLockRecovery.ret === true && staleLockRecovery.storedIds.length === 0 && staleLockRecovery.lockAfter === null, 'FG48 expired stale lock (> 1500ms) is taken over cleanly and released (' + JSON.stringify(staleLockRecovery) + ')');
+      ok(errs.length === 0, 'FG49 zero pageerrors in stale-confirmation, revision-guard and lock-contention scenarios' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      await ctx.close();
+    }
   } finally {
     await browser.close();
   }

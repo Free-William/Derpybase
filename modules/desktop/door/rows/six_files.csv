@@ -1,0 +1,8 @@
+file_id,filename,target_folder,category,content,protected
+f1,q4-invoice-1042.pdf,Finance,Finance,"Synthetic invoice 1042 for Brain Carnival file-sort test",no
+f2,tax-receipt-2026.csv,Finance,Finance,"date,amount,item\n2026-12-01,42.00,Paperclips",no
+f3,budget-draft-v3.xlsx,Finance,Finance,"Synthetic quarterly budget workbook bytes",no
+f4,kaiju-sketch-odalys.png,Artwork,Artwork,"Synthetic PNG header bytes for Odalyzard sketch",no
+f5,pantry-poster-layout.svg,Artwork,Artwork,"<svg xmlns='http://www.w3.org/2000/svg'><text>Pantry</text></svg>",no
+f6,ferry-song-notes.txt,Artwork,Artwork,"Nell's ferry chorus notes — stay away from the real bin",no
+bin_sentinel,Recycle Bin,.protected,System,"BOLTED HOST RECYCLE BIN SENTINEL — NEVER MOVE OR MODIFY",yes

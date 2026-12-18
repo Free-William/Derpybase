@@ -230,3 +230,7 @@ tongue-lookahead,big-model-tree,"A larger model builds the tree (better guesses,
 tongue-clauses,punctuation-and-joins,Split at punctuation and joining words; 79% of steps tie to their sentence's pieces vs 16% on a shuffled control,tried,,,,branch:claude/derpish-code,,2026-12-17T21:46:46Z,claude/derpish-code
 tongue-clauses,model-splits,Let a model split the ask into pieces,named,,,,branch:claude/derpish-code,,2026-12-17T21:46:46Z,claude/derpish-code
 tongue-clauses,split-ask,"Hand a small model the ask in its pieces: values 5/5 vs 3/5 whole, cases fully right 3/4 vs 1/4 (Qwen3-1.7B, 4 asks)",tried,,,,branch:claude/derpish-code,,2026-12-17T22:12:17Z,claude/derpish-code
+tongue-rpg-setting,ironsworn-willows,"Ironsworn SRD rules (Shawn Tomkin, CC BY 4.0) + The Wind in the Willows world (Grahame 1908, public domain); built, 212 checks",tried,chosen,,,branch:claude/derpish-rpg,,2026-12-18T03:55:51Z,claude/derpish-rpg
+tongue-rpg-setting,mausritter,"Mausritter (Isaac Williams, CC BY); the SRD has little lore",named,,,,branch:claude/derpish-rpg,,2026-12-18T03:55:51Z,claude/derpish-rpg
+tongue-rpg-setting,pepper-carrot,Pepper&Carrot world; out: its author prohibits AI derivation,named,,,,branch:claude/derpish-rpg,,2026-12-18T03:55:51Z,claude/derpish-rpg
+tongue-rpg-setting,oz,"Oz (Baum, public domain); out: Baum's 1890s editorials fail the Mister Rogers test",named,,,,branch:claude/derpish-rpg,,2026-12-18T03:55:52Z,claude/derpish-rpg

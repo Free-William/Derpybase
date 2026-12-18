@@ -26,7 +26,8 @@ def pieces(text):
     """Split at punctuation first, then at joining words; keep pieces of two words or more."""
     out = []
     for part in re.split(r"[.;:!?,()]+(?=\s|$)|\s[-–]\s", text):
-        for sub in re.split(JOINS, part, flags=re.I):
+        part = re.sub(r"(\d+) (and|or) (\d+)", r"\1_\2_\3", part)   # "3 and 8" is one value, not a break
+        for sub in (x.replace("_and_", " and ").replace("_or_", " or ") if x else x for x in re.split(JOINS, part, flags=re.I)):
             sub = sub.strip()
             if sub and not re.fullmatch(JOINS, sub, flags=re.I) and len(sub.split()) >= 2:
                 out.append(sub)

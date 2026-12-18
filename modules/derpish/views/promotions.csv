@@ -1,5 +1,6 @@
 pattern,proposed tier,packs,found in
-field > at least,derpish,core|food-safety,can buy boxes @ business/food pantry|can open another hour @ business/food pantry|can run a box drive @ business/food pantry|cold enough @ business/food pantry/food safety
+field > at least,derpish,core|food-safety|ironsworn,can buy boxes @ business/food pantry|can open another hour @ business/food pantry|can run a box drive @ business/food pantry|cold enough @ business/food pantry/food safety|companion can help @ games/ironsworn
+field > field > is,derpish,core|ironsworn,wrong number @ more/lantern|did you mean @ more/mend|is a match @ games/ironsworn
 field > is,derpish,core|healthcare|population-health|studio-suite,rain measured @ games/rain jars|came by ambulance @ healthcare/returns/intake|is ended @ healthcare/gearwell/roster|is a hospital stay @ healthcare/gearwell/stays|moved to another hospital @ healthcare/gearwell/stays|came through the er @ healthcare/population health|is the picked one @ studio/suite
 field > is empty > not,derpish,core|population-health,came back @ healthcare/returns|could have been prevented @ healthcare/population health
 field > is one of,derpish,core|healthcare|population-health|tabletop,sent to room @ music/groovy|is a nursing home stay @ healthcare/gearwell/stays|went on to a nursing home @ healthcare/gearwell/stays|is high risk @ healthcare/population health|is frail @ healthcare/population health|is scored @ games/tabletop/in character

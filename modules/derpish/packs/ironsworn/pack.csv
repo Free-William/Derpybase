@@ -1,0 +1,6 @@
+key,value
+name,ironsworn
+version,1
+scope,games/ironsworn
+needs,games
+says,"A Derpish Context Download for talking about the rules of Ironsworn, the game of perilous quests by Shawn Tomkin: rolling, Face Danger and companions. From the Ironsworn SRD, CC BY 4.0 (https://www.ironswornrpg.com, Tomkin Press). This pack is not affiliated with or endorsed by Shawn Tomkin."

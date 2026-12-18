@@ -1015,6 +1015,34 @@ def t26_personal_derpy_grows():
     ok(not bad and [u["collection"] for u in ux] == ["drum pads"], "the grown pack passes every check before it is used, and carries the new tool (%s)" % bad)
 
 
+def t32_rpg_packs():
+    """Will (2026-12-17/18): an RPG demo on human-made work we can credit: Ironsworn rules (Shawn Tomkin, CC BY 4.0)
+    and The Wind in the Willows world (Kenneth Grahame, 1908, public domain), a rules helper and a companion who talks."""
+    R, W = "games/ironsworn", "games/river bank"
+    base = lang.Language()
+    ok(base.program("action roll", R) is None, "the RPG packs stay shelved until an ask needs them")
+    T, added, _ = lang.pull_in(base, "Ratty, I rolled a 5 on the action die in the Wild Wood and the challenge dice show 3 and 8.")
+    ok({"ironsworn", "willows"} <= set(added) and "tabletop" not in added,
+       "an ask with Ironsworn and Willows words pulls in both packs, and 'dice' inside 'challenge dice' does not pull in another game (%s)" % added)
+    roll = lambda d, s, a, c1, c2: {"action die": d, "stat": s, "adds": a, "challenge one": c1, "challenge two": c2}
+    cases = [(roll(5, 2, 0, 3, 8), "weak hit"), (roll(6, 3, 2, 9, 10), "weak hit"), (roll(6, 3, 0, 2, 5), "strong hit"),
+             (roll(1, 1, 0, 9, 9), "miss"), (roll(4, 2, 1, 7, 7), "miss")]
+    got = [lang.run(T, "action roll", R, {"roll": r}) for r, _ in cases]
+    ok(got == [w for _, w in cases], "the action roll reads as the SRD says: the score is capped at 10, ties go to the challenge dice (%s)" % got)
+    ok(lang.run(T, "is a match", R, {"roll": roll(4, 2, 1, 7, 7)}) and not lang.run(T, "is a match", R, {"roll": roll(5, 2, 0, 3, 8)}),
+       "matching challenge dice say a twist")
+    ok([lang.run(T, "face danger", R, {"roll": r}) for r in (roll(6, 3, 0, 2, 5), roll(5, 2, 0, 3, 8), roll(1, 1, 0, 9, 9))]
+       == ["take 1 momentum", "a cost", "pay the price"], "face danger: strong takes momentum, weak succeeds at a cost, a miss pays the price")
+    ok(lang.run(T, "is risky", W, {"place": "the Wild Wood"}) and not lang.run(T, "is risky", W, {"place": "Toad Hall"}),
+       "the world says where it is risky to go, from Grahame's own places")
+    line = "*answer* is yes: the Wild Wood is risky."
+    said = lang.skin(T, "ratty", [line])
+    ok(said != [line] and lang.unskin(T, "ratty", said) == [line], "Ratty says the rows his own way, and his words read back to the same rows")
+    credit = {p: open(os.path.join(lang.PACKS, p, "pack.csv")).read() for p in ("ironsworn", "willows")}
+    ok("Shawn Tomkin" in credit["ironsworn"] and "CC BY 4.0" in credit["ironsworn"] and "Kenneth Grahame" in credit["willows"],
+       "each pack credits the human who made the work, with its licence")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1022,7 +1050,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

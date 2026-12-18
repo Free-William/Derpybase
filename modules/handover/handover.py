@@ -6,7 +6,10 @@ the table or runs dry mid-task.
     python modules/handover/handover.py snapshot --memory-dir DIR --out memory.csv
     python modules/handover/handover.py build --memory memory.csv --bus BUS [--listing L] [--prs prs.json] --out KIT
     python modules/handover/handover.py allowance --bus BUS --as codex --window-used 40 --window-resets 2026-12-04T23:10Z ...
+    python modules/handover/handover.py allowance --bus BUS --as gemini --auto
     python modules/handover/handover.py budget --bus BUS [--listing L]
+    python modules/handover/handover.py pools [--bus BUS] [--json]
+    python modules/handover/handover.py fanout --prompt "..." [--exclude-family google] [--pick-best 1] [--json]
     python modules/handover/handover.py inbox --bus BUS --as gemini
 
 Inputs are rows: memory.csv (the project memory, one row per memory file), the switchboard bus (work, claims,
@@ -24,8 +27,13 @@ import io
 import json
 import os
 import re
+import shlex
+import shutil
+import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,13 +128,19 @@ def bus_view(f):
                   key=lambda e: e.get("_since", {}).get("body", ""))
     mems = [e for e in ents.values() if e.get("kind") == "memory"]
     allow = {}
+    pool_allow = {}
     for e in mems:
         m = re.fullmatch(r"mem:([a-z0-9-]+)/allowance", e["id"])
         if m:
             allow[m.group(1)] = parse_allowance(e.get("body", ""))
+            continue
+        pm = re.fullmatch(r"mem:([a-z0-9-]+)/pool-([a-z0-9-]+)-allowance", e["id"])
+        if pm:
+            pool_allow[pm.group(2)] = dict(parse_allowance(e.get("body", "")), _writer=pm.group(1))
     waits = {e["id"]: waiting_on(f, e) for e in work if e.get("status") == "claimed"}
     return {"ents": ents, "work": work, "members": members, "messages": msgs, "memories": mems,
-            "allowances": allow, "digest": f.digest, "now": f.now, "waits": {k: w for k, w in waits.items() if w}}
+            "allowances": allow, "pool_allowances": pool_allow, "digest": f.digest, "now": f.now,
+            "waits": {k: w for k, w in waits.items() if w}}
 
 
 def waiting_on(f, ent):
@@ -248,7 +262,7 @@ def next_items(v, writer, limit=3):
     return open_work[:limit], menu[:limit]
 
 
-def budget(v, agents=None, now=None):
+def budget(v, agents=None, now=None, pools=None):
     now = now if now is not None else v["now"]
     agents = agents or read_csv(os.path.join(ROWS, "agents.csv"))
     out = []
@@ -263,6 +277,21 @@ def budget(v, agents=None, now=None):
                     "headroom": round(headroom(al, now), 1), "window_used": al.get("window_used", ""),
                     "window_resets": al.get("window_resets", ""), "week_used": al.get("week_used", ""),
                     "next_work": [e["id"] for e in work], "next_play": [e["id"] for e in menu]})
+    pool_allow = v.get("pool_allowances") or {}
+    if pool_allow:
+        pool_rows = {p["pool"]: p for p in (pools or read_csv(os.path.join(ROWS, "pools.csv")))}
+        for pid in sorted(pool_allow):
+            p = pool_rows.get(pid, {"pool": pid, "agent": pid, "writer": pool_allow[pid].get("_writer", ""),
+                                    "default_family": ""})
+            al = dict(pool_allow[pid])
+            al.setdefault("check_with", p.get("meter_kind", ""))
+            verdict, why = advise(al, now)
+            work, menu = next_items(v, p["writer"])
+            out.append({"agent": pid, "pool": pid, "parent_agent": p.get("agent", ""), "writer": p["writer"],
+                        "family": p.get("default_family", ""), "verdict": verdict, "why": why,
+                        "headroom": round(headroom(al, now), 1), "window_used": al.get("window_used", ""),
+                        "window_resets": al.get("window_resets", ""), "week_used": al.get("week_used", ""),
+                        "next_work": [e["id"] for e in work], "next_play": [e["id"] for e in menu]})
     ranked = sorted((r for r in out if r["verdict"] not in ("HANDOFF", "UNKNOWN", "STALE")),
                     key=lambda r: -r["headroom"])
     for r in out:
@@ -309,6 +338,7 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
         [{"file": "[%s](%s.md)" % (m["key"], m["key"]), "type": m["mem_type"], "updated": m["updated"][:10],
           "when to read it": m["description"]} for m in rest], ["file", "type", "updated", "when to read it"]), ""]
     bus_mems = [e for e in v["memories"] if not e["id"].endswith("/allowance")]
+    bus_mems = [e for e in bus_mems if not e["id"].endswith("-allowance")]
     if bus_mems:
         lines += ["## Memories other agents kept on the switchboard", "", md_table(
             [{"id": e["id"], "type": e.get("mem_type", ""), "shared": e.get("shared", ""),
@@ -563,7 +593,8 @@ def open_now(v, claimable):
 
 
 def empty_view(now=None):
-    return {"ents": {}, "work": [], "members": {}, "messages": [], "memories": [], "allowances": {}, "digest": "",
+    return {"ents": {}, "work": [], "members": {}, "messages": [], "memories": [], "allowances": {},
+            "pool_allowances": {}, "digest": "",
             "now": now if now is not None else time.time(), "unread": True}
 
 
@@ -583,6 +614,8 @@ def build(memory_csv, bus, out, listing=None, prs_json=None, generated_at=None):
     sources = {"memory.csv": sha(read_bytes(memory_csv)) if memory_csv else "",
                "playbook.csv": sha(read_bytes(os.path.join(ROWS, "playbook.csv"))),
                "agents.csv": sha(read_bytes(os.path.join(ROWS, "agents.csv"))),
+               "pools.csv": sha(read_bytes(os.path.join(ROWS, "pools.csv"))),
+               "family_prefixes.csv": sha(read_bytes(os.path.join(ROWS, "family_prefixes.csv"))),
                "bus": v["digest"]}
     files = kit_files(memory, v, playbook, agents, prs, generated_at, sources)
     out_root = Path(out).resolve()
@@ -629,6 +662,491 @@ def inbox(v, writer):
     return "\n".join(out)
 
 
+# ---------------------------------------------------------------- independent model pools and multi-family fanout
+def fmt_pct(val):
+    clamped = max(0.0, min(100.0, float(val)))
+    rounded = round(clamped, 1)
+    return "%d" % int(rounded) if rounded == int(rounded) else "%.1f" % rounded
+
+
+def load_family_prefixes(prefixes=None):
+    rows = prefixes if prefixes is not None else read_csv(os.path.join(ROWS, "family_prefixes.csv"))
+    return sorted(rows, key=lambda r: (-len(r["prefix"].strip()), r["prefix"].strip()))
+
+
+def model_family(model_id, default_family="", prefixes=None):
+    """Derive a model's true family from rows/family_prefixes.csv (longest prefix first), never from the CLI binary."""
+    raw = (model_id or "").strip().lower()
+    if not raw:
+        return default_family or "unknown"
+    base = raw.rsplit("/", 1)[-1]
+    for row in load_family_prefixes(prefixes):
+        pfx = row["prefix"].strip().lower()
+        if pfx and (base.startswith(pfx) or raw.startswith(pfx)):
+            return row["family"].strip()
+    return default_family or "unknown"
+
+
+def find_cli(cli_name, also_look="", which=None):
+    which_fn = which or shutil.which
+    found = which_fn(cli_name) if cli_name else None
+    if found:
+        return found
+    exts = ("", ".exe", ".cmd", ".bat") if os.name == "nt" else ("",)
+    for cand in (also_look or "").split("|"):
+        cand = cand.strip()
+        if not cand:
+            continue
+        expanded = os.path.expandvars(os.path.expanduser(cand))
+        for ext in exts:
+            p = expanded + ext
+            if os.path.isfile(p):
+                return p
+    return None
+
+
+def parse_agy_usage(text):
+    """Parse `agy usage` TSV output (`Remaining %` -> `used = 100 - remaining`) per independent quota bucket."""
+    buckets = {}
+    for line in (text or "").splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        cols = [c.strip() for c in (s.split("\t") if "\t" in s else re.split(r"\s{2,}", s)) if c.strip()]
+        if len(cols) < 3:
+            continue
+        pm = re.fullmatch(r"(\d+(?:\.\d+)?)%", cols[2])
+        if not pm:
+            continue
+        rem = float(pm.group(1))
+        used = fmt_pct(100.0 - rem)
+        rem_s = fmt_pct(rem)
+        resets = cols[3] if len(cols) >= 4 and re.match(r"^\d{4}-\d{2}-\d{2}T", cols[3]) else ""
+        kind = cols[1].lower()
+        if "five hour" in kind or "5 hour" in kind or "5-hour" in kind or "short" in kind:
+            bucket = buckets.setdefault(cols[0], {"window_hours": "5"})
+            bucket["window_used"] = used
+            bucket["window_remaining"] = rem_s
+            if resets:
+                bucket["window_resets"] = resets
+        elif "week" in kind:
+            bucket = buckets.setdefault(cols[0], {"window_hours": "5"})
+            bucket["week_used"] = used
+            bucket["week_remaining"] = rem_s
+            if resets:
+                bucket["week_resets"] = resets
+    return buckets
+
+
+def match_usage_bucket(buckets, meter_match):
+    if not meter_match:
+        return {}
+    if meter_match in buckets:
+        return dict(buckets[meter_match])
+    needle = meter_match.strip().lower()
+    for k, v in buckets.items():
+        if k.strip().lower() == needle:
+            return dict(v)
+    return {}
+
+
+def parse_models_output(text, default_family="", prefixes=None):
+    """Parse CLI model listings (`agy models` TSV or `gemini --list-models` blocks) into [{id, label, family}]."""
+    pref = load_family_prefixes(prefixes)
+    seen, out = set(), []
+    for raw_line in (text or "").splitlines():
+        if not raw_line or raw_line[0].isspace():
+            continue
+        s = raw_line.strip()
+        mid, label = "", ""
+        if "\t" in s:
+            left, _, right = s.partition("\t")
+            left = left.strip()
+            if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]*", left):
+                mid, label = left, right.strip() or left
+        else:
+            m = re.fullmatch(r"([A-Za-z0-9][A-Za-z0-9._:/-]*)\s+\(([^)]+)\)", s)
+            if m and m.group(1).lower() != "auto":
+                mid, label = m.group(1), m.group(2).strip()
+        if mid and mid not in seen:
+            seen.add(mid)
+            out.append({"id": mid, "label": label, "family": model_family(mid, default_family, pref)})
+    return out
+
+
+def ollama_tags_url(default_url):
+    raw = (os.environ.get("DERPY_OLLAMA_URL") or os.environ.get("OLLAMA_HOST") or default_url or "").strip()
+    if not raw:
+        return "http://127.0.0.1:11434/api/tags"
+    if not raw.startswith(("http://", "https://")):
+        raw = "http://" + raw
+    return raw if raw.endswith("/api/tags") else raw.rstrip("/") + "/api/tags"
+
+
+def default_http_get(url, timeout=1.5):
+    with urllib.request.urlopen(url, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def default_cli_runner(argv, timeout=20):
+    r = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=timeout, shell=False)
+    return r.returncode, r.stdout or "", r.stderr or ""
+
+
+def default_ollama_generate(tags_url, model, prompt, timeout=120):
+    base = ollama_tags_url(tags_url)
+    gen_url = base[:-len("/api/tags")] + "/api/generate" if base.endswith("/api/tags") else base.rstrip("/") + "/api/generate"
+    payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
+    req = urllib.request.Request(gen_url, data=payload, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    return 0, str(data.get("response", "")), ""
+
+
+def discover_pools(pool_rows=None, now=None, runner=None, which=None, http_get=None, bus_view_data=None, prefixes=None):
+    """Discover every independent token pool available on this computer from rows/pools.csv."""
+    now = now if now is not None else (bus_view_data["now"] if bus_view_data else time.time())
+    rows = pool_rows if pool_rows is not None else read_csv(os.path.join(ROWS, "pools.csv"))
+    pref = load_family_prefixes(prefixes)
+    run_fn = runner or default_cli_runner
+    http_fn = http_get or default_http_get
+    cmd_cache = {}
+    stamp = sb.utc(now)
+    out = []
+
+    def cached_run(exe, sub_args):
+        key = (exe, tuple(sub_args))
+        if key not in cmd_cache:
+            try:
+                cmd_cache[key] = run_fn([exe] + list(sub_args), 15)
+            except Exception as exc:
+                cmd_cache[key] = (1, "", str(exc))
+        return cmd_cache[key]
+
+    for row in rows:
+        pid = row["pool"].strip()
+        exe = find_cli(row.get("cli", "").strip(), row.get("also_look", ""), which=which)
+        meter_kind = row.get("meter_kind", "").strip()
+        tier = row.get("tier", "premium").strip()
+        def_fam = row.get("default_family", "").strip()
+        models = []
+        al = {}
+        live_metered = False
+        available = bool(exe)
+
+        if meter_kind == "ollama_http":
+            url = ollama_tags_url(row.get("meter_match", ""))
+            try:
+                payload = json.loads(http_fn(url, 1.5))
+                models = [m["name"] for m in payload.get("models", []) if m.get("name")]
+                available = True
+                live_metered = True
+                exe = url
+                al = {"window_hours": "5", "window_used": "0", "week_used": "0", "reported_at": stamp,
+                      "check_with": url}
+            except Exception:
+                available = False
+        elif available:
+            mcmd = row.get("models_cmd", "").strip()
+            if mcmd:
+                rc, stdout, _ = cached_run(exe, shlex.split(mcmd, posix=True))
+                if rc == 0:
+                    parsed = parse_models_output(stdout, def_fam, pref)
+                    flt = row.get("model_filter", "").strip()
+                    rx = re.compile(flt) if flt else None
+                    models = [m["id"] for m in parsed if rx is None or rx.search(m["id"])]
+                    if flt and not models:
+                        available = False
+            if available and meter_kind == "agy_usage":
+                rc, stdout, _ = cached_run(exe, ["usage"])
+                if rc == 0:
+                    al = match_usage_bucket(parse_agy_usage(stdout), row.get("meter_match", ""))
+                    if al:
+                        live_metered = True
+                        al["reported_at"] = stamp
+                        al["check_with"] = "agy usage (%s)" % row.get("meter_match", "")
+
+        if not al and bus_view_data:
+            bus_al = (bus_view_data.get("pool_allowances") or {}).get(pid)
+            if not bus_al and pid in ("agy-gemini", "claude-code", "codex-openai"):
+                bus_al = (bus_view_data.get("allowances") or {}).get(row.get("writer", ""))
+            if bus_al:
+                al = dict(bus_al)
+
+        al.setdefault("check_with", row.get("meter_match", "") or row.get("meter_kind", ""))
+        def_model = row.get("default_model", "").strip()
+        if models and def_model not in models:
+            chosen_model = models[0]
+        else:
+            chosen_model = def_model or (models[0] if models else "")
+
+        if tier == "local":
+            fams = sorted({model_family(m, "open-models", pref) for m in models} or {def_fam or "open-models"})
+            verdict = "LOCAL" if available else "UNAVAILABLE"
+            why = ("0 premium tokens (%d local models ready)" % len(models)) if available else "local runtime not reachable"
+            hr = 100.0 if available else -1.0
+        else:
+            fams = sorted({model_family(m, def_fam, pref) for m in models}
+                          or ({model_family(chosen_model, def_fam, pref)} if chosen_model else {def_fam}))
+            if not available:
+                verdict, why, hr = "UNAVAILABLE", "CLI or pool not present on this box", -1.0
+            else:
+                verdict, why = advise(al, now)
+                hr = round(headroom(al, now), 1)
+
+        out.append({
+            "pool": pid,
+            "agent": row.get("agent", ""),
+            "writer": row.get("writer", ""),
+            "tier": tier,
+            "available": available,
+            "executable": exe or "",
+            "default_family": def_fam,
+            "families": [f for f in fams if f and f != "unknown"],
+            "default_model": chosen_model,
+            "models": models,
+            "invoke_args": row.get("invoke_args", ""),
+            "meter_kind": meter_kind,
+            "live_metered": live_metered,
+            "allowance": al,
+            "window_used": al.get("window_used", ""),
+            "window_resets": al.get("window_resets", ""),
+            "week_used": al.get("week_used", ""),
+            "week_resets": al.get("week_resets", ""),
+            "verdict": verdict,
+            "why": why,
+            "headroom": hr,
+            "about": row.get("about", ""),
+        })
+    return out
+
+
+def pool_summary(pools):
+    avail = [p for p in pools if p.get("available")]
+    all_fams = sorted({f for p in avail for f in p.get("families", []) if f})
+    frontier = [f for f in all_fams if f != "open-models"]
+    by_cli = {}
+    for p in avail:
+        if p.get("tier") == "premium" and p.get("executable"):
+            by_cli.setdefault(os.path.basename(p["executable"]).lower(), []).append(p)
+    multi_cli = []
+    for cli_base, ps in sorted(by_cli.items()):
+        fams = sorted({f for p in ps for f in p.get("families", [])})
+        if len(ps) >= 2:
+            multi_cli.append({"cli": cli_base, "pools": [p["pool"] for p in ps], "families": fams})
+    spendable = sorted(
+        (p for p in avail if p.get("tier") == "premium" and p.get("verdict") not in ("HANDOFF", "UNAVAILABLE")),
+        key=lambda p: (-p.get("headroom", -1), p["pool"]),
+    )
+    pairs = []
+    for i, a in enumerate(avail):
+        for b in avail[i + 1:]:
+            fa = a["families"][0] if a.get("families") else a.get("default_family", "")
+            fb = b["families"][0] if b.get("families") else b.get("default_family", "")
+            if fa and fb and fa != fb:
+                pairs.append({"pool_a": a["pool"], "family_a": fa, "pool_b": b["pool"], "family_b": fb})
+    return {
+        "available_pools": [p["pool"] for p in avail],
+        "frontier_families": frontier,
+        "all_families": all_fams,
+        "cross_family_ready": len(frontier) >= 2,
+        "single_cli_multi_pool": multi_cli,
+        "recommended_overflow": spendable[0]["pool"] if spendable else "",
+        "cross_family_pairs": pairs,
+    }
+
+
+def auto_report_allowances(bus, writer, pools=None, state_path=None, reported_at=None):
+    """Read live CLI quota meters for `writer` and write primary + secondary pool allowances to the switchboard."""
+    pools = pools if pools is not None else discover_pools()
+    stamp = reported_at or sb.utc()
+    metered = [p for p in pools if p.get("writer") == writer and p.get("available") and p.get("tier") == "premium"
+               and p.get("live_metered")
+               and (p["allowance"].get("window_used") not in ("", None) or p["allowance"].get("week_used") not in ("", None))]
+    if not metered:
+        raise ValueError("no live-metered pools available for writer %r" % (writer,))
+    written = []
+    for idx, p in enumerate(metered):
+        al = p["allowance"]
+        body = allowance_body(
+            plan=p["pool"],
+            window_hours=al.get("window_hours", "5"),
+            window_used=al.get("window_used", "unavailable"),
+            window_resets=al.get("window_resets", ""),
+            week_used=al.get("week_used", ""),
+            week_resets=al.get("week_resets", ""),
+            check_with=al.get("check_with", p.get("meter_kind", "")),
+            reported_at=stamp,
+        )
+        key = "allowance" if idx == 0 else "pool-%s-allowance" % p["pool"]
+        desc = ("My usage window (%s), for the handover budget" % p["pool"]) if idx == 0 else (
+            "Independent secondary quota pool (%s, family %s)" % (p["pool"], ",".join(p.get("families", []))))
+        ent_id = sb.remember(bus, writer, key, body, "reference", desc, state_path=state_path)
+        written.append({"key": key, "id": ent_id, "pool": p["pool"], "body": body})
+    return written
+
+
+def build_invoke_argv(exe, invoke_args, prompt, model):
+    """Build a safe `shell=False` argument vector from a pool row's invoke_args template."""
+    if not exe:
+        raise ValueError("missing executable for pool invocation")
+    tokens = shlex.split(invoke_args or "", posix=True)
+    vals = {"prompt": prompt, "model": model}
+    argv = [exe]
+    for tok in tokens:
+        if tok == "{prompt}":
+            argv.append(prompt)
+        elif tok == "{model}":
+            argv.append(model)
+        else:
+            argv.append(re.sub(r"\{(prompt|model)\}", lambda m: vals[m.group(1)], tok))
+    return argv
+
+
+def select_fanout_targets(pools, requested_pools=None, model_overrides=None, exclude_family="", include_local=False,
+                          pick_best=0, prefixes=None):
+    """Pick target pools/models for multi-pool execution while enforcing P35/P37 cross-family exclusion."""
+    pref = load_family_prefixes(prefixes)
+    overrides = model_overrides or {}
+    ex = (exclude_family or "").strip().lower()
+    by_id = {p["pool"]: p for p in pools}
+
+    if requested_pools:
+        candidates = []
+        for pid in requested_pools:
+            if pid not in by_id:
+                raise ValueError("unknown pool: %r" % (pid,))
+            if not by_id[pid].get("available"):
+                raise ValueError("pool %r is not available on this computer" % (pid,))
+            candidates.append(by_id[pid])
+    else:
+        candidates = [p for p in pools if p.get("available")
+                      and (p.get("tier") == "premium" or (include_local and p.get("tier") == "local"))
+                      and p.get("verdict") != "HANDOFF"]
+
+    targets = []
+    for p in candidates:
+        pid = p["pool"]
+        explicit_model = overrides.get(pid)
+        model = explicit_model or p.get("default_model", "")
+        def_fam = "open-models" if p.get("tier") == "local" else p.get("default_family", "")
+        fam = model_family(model, def_fam, pref)
+        if ex and fam == ex:
+            alt = ""
+            if not explicit_model:
+                for cand_m in p.get("models", []):
+                    if model_family(cand_m, def_fam, pref) != ex:
+                        alt = cand_m
+                        break
+            if alt:
+                model = alt
+                fam = model_family(model, def_fam, pref)
+            elif requested_pools:
+                raise ValueError(
+                    "pool %s model %s belongs to excluded family %r (cross-family check requires a different family)"
+                    % (pid, model, ex)
+                )
+            else:
+                continue
+        exe = p.get("executable", "")
+        inv = p.get("invoke_args", "").strip()
+        if inv != "http_generate" and p.get("tier") == "local" and exe.startswith(("http://", "https://")):
+            exe = find_cli("ollama", "~/AppData/Local/Programs/Ollama/ollama") or ""
+            if not exe:
+                if requested_pools:
+                    raise ValueError("pool %s has HTTP tags but ollama CLI is not on PATH" % pid)
+                continue
+        targets.append({
+            "pool": pid,
+            "agent": p.get("agent", ""),
+            "model": model,
+            "family": fam,
+            "executable": exe,
+            "invoke_args": p.get("invoke_args", ""),
+            "headroom": p.get("headroom", -1.0),
+            "verdict": p.get("verdict", ""),
+        })
+
+    if pick_best and pick_best > 0:
+        targets = sorted(targets, key=lambda t: (-t["headroom"], t["pool"]))[:pick_best]
+    if not targets:
+        raise ValueError("no available pools matched selection (exclude_family=%r)" % (ex,))
+    return targets
+
+
+def run_fanout(prompt, pools=None, requested_pools=None, model_overrides=None, exclude_family="", include_local=False,
+               pick_best=0, timeout=120, runner=None, http_generate=None, prefixes=None):
+    """Execute `prompt` across independent model pools and return verifiable SHA-256 receipts."""
+    pools = pools if pools is not None else discover_pools(prefixes=prefixes)
+    run_fn = runner or default_cli_runner
+    gen_fn = http_generate or default_ollama_generate
+    targets = select_fanout_targets(
+        pools, requested_pools=requested_pools, model_overrides=model_overrides,
+        exclude_family=exclude_family, include_local=include_local, pick_best=pick_best, prefixes=prefixes,
+    )
+    results = []
+    for t in targets:
+        t0 = time.time()
+        try:
+            if t["invoke_args"].strip() == "http_generate":
+                rc, stdout, stderr = gen_fn(t["executable"], t["model"], prompt, timeout)
+            else:
+                argv = build_invoke_argv(t["executable"], t["invoke_args"], prompt, t["model"])
+                rc, stdout, stderr = run_fn(argv, timeout)
+        except subprocess.TimeoutExpired:
+            rc, stdout, stderr = 124, "", "timed out after %ss" % timeout
+        except (OSError, urllib.error.URLError) as exc:
+            rc, stdout, stderr = 1, "", str(exc)
+        elapsed_ms = int(round((time.time() - t0) * 1000))
+        clean_out = (stdout or "").strip()
+        results.append({
+            "pool": t["pool"],
+            "model": t["model"],
+            "family": t["family"],
+            "headroom": t["headroom"],
+            "verdict": t["verdict"],
+            "exit_code": rc,
+            "elapsed_ms": elapsed_ms,
+            "sha256": sha(clean_out.encode("utf-8")),
+            "output": clean_out,
+            "stderr": (stderr or "").strip(),
+        })
+    return results
+
+
+def format_pools_report(pools, summary):
+    lines = ["Independent model pools on this computer:"]
+    for p in pools:
+        status = p["verdict"] if p["available"] else "OFF"
+        fams = ",".join(p["families"]) or p["default_family"]
+        used = "win %s%% / wk %s%%" % (p["window_used"] or "?", p["week_used"] or "?") if p["tier"] == "premium" else "0 premium tokens"
+        mcount = "%d models (default: %s)" % (len(p["models"]), p["default_model"]) if p["models"] else (
+            "default: %s" % p["default_model"] if p["default_model"] else "no model list")
+        lines.append("  %-15s %-11s [%-11s] %-22s %s — %s" % (p["pool"], status, fams, used, mcount, p["why"]))
+    lines.append("")
+    lines.append("Unlocked frontier families: %s (cross-family check ready: %s)" % (
+        ", ".join(summary["frontier_families"]) or "none",
+        "yes" if summary["cross_family_ready"] else "no",
+    ))
+    for mc in summary["single_cli_multi_pool"]:
+        lines.append("Single-install multi-pool: %s unlocks %s (%s)" % (
+            mc["cli"], " + ".join(mc["pools"]), ", ".join(mc["families"])))
+    if summary["recommended_overflow"]:
+        lines.append("Highest-headroom premium pool: %s" % summary["recommended_overflow"])
+    return "\n".join(lines)
+
+
+def parse_model_overrides(items):
+    out = {}
+    for item in items or []:
+        if "=" not in item:
+            raise ValueError("expected POOL=MODEL in --pool-model, got %r" % (item,))
+        k, _, v = item.partition("=")
+        out[k.strip()] = v.strip()
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -637,6 +1155,19 @@ def main(argv=None):
     s = sub.add_parser("snapshot", help="memory files (markdown with front matter) -> memory.csv")
     s.add_argument("--memory-dir", required=True)
     s.add_argument("--out", required=True)
+    pl = sub.add_parser("pools", help="discover independent model pools, live quota meters and cross-family pairings")
+    pl.add_argument("--bus", default="", help="optional Switchboard Bus folder to merge reported manual allowances")
+    pl.add_argument("--listing")
+    pl.add_argument("--json", action="store_true")
+    fn = sub.add_parser("fanout", help="run a prompt across independent pools or a cross-family checker pool")
+    fn.add_argument("--prompt", required=True, help="prompt text to send non-interactively")
+    fn.add_argument("--pools", default="", help="comma-separated pool IDs (default: all available non-HANDOFF premium pools)")
+    fn.add_argument("--pool-model", action="append", default=[], help="override a pool's model as POOL=MODEL")
+    fn.add_argument("--exclude-family", default="", help="exclude an author's model family for P35/P37 cross-family checks")
+    fn.add_argument("--include-local", action="store_true", help="include local Ollama pool in automatic selection")
+    fn.add_argument("--pick-best", type=int, default=0, help="run only the top N pools by remaining headroom")
+    fn.add_argument("--timeout", type=int, default=120, help="per-pool timeout in seconds")
+    fn.add_argument("--json", action="store_true")
     for name in ("build", "budget", "inbox", "allowance"):
         p = sub.add_parser(name)
         p.add_argument("--bus", required=(name != "build"), help="the Switchboard Bus folder")
@@ -649,6 +1180,9 @@ def main(argv=None):
             p.add_argument("--as", dest="writer", required=True)
         if name == "allowance":
             p.add_argument("--state")
+            p.add_argument("--auto", action="store_true",
+                           help="auto-read live CLI meters (such as `agy usage`) and report all pools for this writer")
+            p.add_argument("--pool", default="", help="optional secondary pool id (writes mem:<writer>/pool-<id>-allowance)")
             p.add_argument("--plan", default="")
             p.add_argument("--window-hours", default="5")
             p.add_argument("--window-used", default="unavailable",
@@ -677,12 +1211,42 @@ def main(argv=None):
         files = build(a.memory, a.bus, a.out, a.listing, a.prs)
         print("%d files -> %s" % (len(files), a.out))
         return
+    if a.cmd == "pools":
+        v = bus_view(sb.fold(open_bus(a.bus, a.listing).entries())) if a.bus else None
+        pools = discover_pools(bus_view_data=v)
+        summary = pool_summary(pools)
+        if a.json:
+            print(json.dumps({"pools": pools, "summary": summary}, indent=1))
+        else:
+            print(format_pools_report(pools, summary))
+        return
+    if a.cmd == "fanout":
+        req = [x.strip() for x in a.pools.split(",") if x.strip()] or None
+        overrides = parse_model_overrides(a.pool_model)
+        res = run_fanout(
+            a.prompt, requested_pools=req, model_overrides=overrides,
+            exclude_family=a.exclude_family, include_local=a.include_local,
+            pick_best=a.pick_best, timeout=a.timeout,
+        )
+        if a.json:
+            print(json.dumps(res, indent=1))
+        else:
+            for r in res:
+                print("=== %s (%s, family=%s, rc=%d, %dms, sha256=%s) ===" % (
+                    r["pool"], r["model"], r["family"], r["exit_code"], r["elapsed_ms"], r["sha256"][:16]))
+                print(r["output"] or r["stderr"])
+        return
     bus = open_bus(a.bus, a.listing)
     if a.cmd == "allowance":
-        body = allowance_body(plan=a.plan, window_hours=a.window_hours, window_used=a.window_used,
+        if a.auto:
+            for item in auto_report_allowances(bus, a.writer, state_path=a.state):
+                print("%s (%s)" % (item["id"], item["pool"]))
+            return
+        body = allowance_body(plan=a.plan or a.pool, window_hours=a.window_hours, window_used=a.window_used,
                               window_resets=a.window_resets, week_used=a.week_used, week_resets=a.week_resets,
                               check_with=a.check_with, reported_at=sb.utc())
-        print(sb.remember(bus, a.writer, "allowance", body, "reference",
+        key = "pool-%s-allowance" % a.pool if a.pool else "allowance"
+        print(sb.remember(bus, a.writer, key, body, "reference",
                           "My usage window, for the handover budget", state_path=a.state))
         return
     v = bus_view(sb.fold(bus.entries()))

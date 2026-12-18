@@ -1,6 +1,6 @@
 # Handover: any premium agent can pick up the work
 
-**Status: a first pass, 4 December 2026.** Built by a cloud DERPY-Claude thread at our human's ask, so it needs a run by another model family before anyone calls it done (the dry run below asks for exactly that). Tests: `python modules/handover/test_handover.py` (37 tests) and `python modules/handover/mutate.py` (32 deliberate breaks, each caught).
+**Status: multi-pool discovery & cross-family fanout added, 13 December 2026.** Tests: `python modules/handover/test_handover.py` (44 tests) and `python modules/handover/mutate.py` (36 deliberate breaks, each caught).
 
 When one premium agent runs out of allowance, another should carry on as if nothing happened: Claude, Codex or ChatGPT (OpenAI), and Antigravity (Gemini). They need the same memory, the same rules, the same view of the work, and a shared place to claim and report. This module gives them that, as rows:
 
@@ -28,6 +28,9 @@ python modules/handover/handover.py build --memory memory.csv --bus BUS [--prs p
 python modules/handover/handover.py inbox --bus BUS --as codex
 python modules/handover/handover.py budget --bus BUS
 python modules/handover/handover.py allowance --bus BUS --as codex --window-used 40 --window-resets 2026-12-05T02:10:00Z --week-used 55 --week-resets 2026-12-09T18:00:00Z
+python modules/handover/handover.py allowance --bus BUS --as gemini --auto
+python modules/handover/handover.py pools [--bus BUS] [--json]
+python modules/handover/handover.py fanout --prompt "Review this patch for edge cases" --exclude-family google --pick-best 1 --json
 ```
 
 ## Time and tokens: don't leave allowance on the table
@@ -44,6 +47,14 @@ Claude, Codex (on a ChatGPT plan) and Antigravity (on a paid Google plan) all me
 - **Local first.** The residents (local models on BEAST) have no premium window, so `budget` leaves them out; route work to them first and escalate only when needed. The switchboard's play rules still hold: idle time is play, and play never drops below 10%.
 
 The thresholds are constants at the top of `handover.py` for now. The allowance is a memory row rather than a new kind of entity, so it needs no change to the switchboard's pack.
+
+## Independent model pools: every DERPYBase gets all its pools
+
+A single agent IDE or subscription often carries more than one independent token pool. For example, signing into Google Antigravity (`agy`) unlocks **two separate rolling 5-hour and weekly quota pools** (`Gemini Models` and `Claude and GPT models`, metered live via `agy usage` and listed via `agy models`). Declarative rows in [rows/pools.csv](rows/pools.csv) and [rows/family_prefixes.csv](rows/family_prefixes.csv) make every DERPYBase install discover and route across all available pools automatically:
+
+- **`handover.py pools`** probes installed CLIs (`agy`, `claude`, `codex`, `gemini`) and local Ollama (`http://127.0.0.1:11434/api/tags`), deduplicating meter calls and deriving each model's true family from [rows/family_prefixes.csv](rows/family_prefixes.csv) (longest prefix first, so open-weight `gpt-oss` models map to `open-models` while `claude-*` models inside `agy` map to `claude`, never `google`).
+- **`handover.py allowance --bus BUS --as gemini --auto`** reads live CLI meters and records both the writer's primary `mem:<writer>/allowance` row and any independent secondary pool rows (`mem:<writer>/pool-<id>-allowance`) so `budget` and `STATE.md` can overflow directly into an untouched pool on the same box when the primary window hits `HANDOFF`.
+- **`handover.py fanout --prompt "..." [--exclude-family <author_family>] [--pick-best 1]`** runs non-interactive prompts (`shell=False`) across independent pools with SHA-256 receipts and enforces `P35`/`P37` cross-family exclusion by actual model family—so a user with a single Antigravity sign-in gets two independent frontier model families (`google` + `claude`) out of the box.
 
 ## How our human switches over
 

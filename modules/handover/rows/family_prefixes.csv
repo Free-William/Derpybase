@@ -1,0 +1,31 @@
+prefix,family,why
+gpt-oss,open-models,Open-weights gpt-oss family on local runtime (must match before gpt-)
+gemini-,google,Google Gemini model family
+claude-,claude,Anthropic Claude model family
+sonnet,claude,Anthropic Claude Sonnet alias
+opus,claude,Anthropic Claude Opus alias
+haiku,claude,Anthropic Claude Haiku alias
+gpt-,openai,OpenAI GPT model family
+o1-,openai,OpenAI o1 reasoning model family
+o1,openai,OpenAI o1 model alias
+o3-,openai,OpenAI o3 reasoning model family
+o3,openai,OpenAI o3 model alias
+o4-,openai,OpenAI o4 reasoning model family
+o4,openai,OpenAI o4 model alias
+codex,openai,OpenAI Codex model family
+gemma,open-models,Open-weights Gemma family on local runtime
+qwen,open-models,Open-weights Qwen family on local runtime
+llama,open-models,Open-weights Llama family on local runtime
+mistral,open-models,Open-weights Mistral family on local runtime
+magistral,open-models,Open-weights Magistral family on local runtime
+mathstral,open-models,Open-weights Mathstral family on local runtime
+codestral,open-models,Open-weights Codestral family on local runtime
+deepseek,open-models,Open-weights DeepSeek family on local runtime
+phi,open-models,Open-weights Phi family on local runtime
+granite,open-models,Open-weights Granite family on local runtime
+nemotron,open-models,Open-weights Nemotron family on local runtime
+olmo,open-models,Open-weights OLMo family on local runtime
+falcon,open-models,Open-weights Falcon family on local runtime
+command-r,open-models,Open-weights Command-R family on local runtime
+smollm,open-models,Open-weights SmolLM family on local runtime
+tinyllama,open-models,Open-weights TinyLlama family on local runtime

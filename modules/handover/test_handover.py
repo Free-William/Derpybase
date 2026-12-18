@@ -386,19 +386,248 @@ class Kit(unittest.TestCase):
         self.assertEqual([h for h in f.data["holds"]], [])
 
     def test_public_rows_hold_no_private_details(self):
-        for name in ("playbook.csv", "agents.csv", "essentials.csv"):
+        for name in ("playbook.csv", "agents.csv", "essentials.csv", "pools.csv", "family_prefixes.csv"):
             text = ho.read_bytes(os.path.join(ho.ROWS, name)).decode("utf-8")
-            for bad in ("@gmail", "learsfool", "Fable credits"):
+            for bad in ("@gmail", "learsfool", "Fable credits", "10.77."):
                 self.assertNotIn(bad, text)
 
     def test_rows_are_well_formed(self):
-        for name, n in (("playbook.csv", 5), ("agents.csv", 12), ("essentials.csv", 3)):
+        for name, n in (("playbook.csv", 5), ("agents.csv", 12), ("essentials.csv", 3),
+                        ("pools.csv", 14), ("family_prefixes.csv", 3)):
             with open(os.path.join(ho.ROWS, name), newline="", encoding="utf-8") as f:
                 for row in csv.reader(f):
                     self.assertEqual(len(row), n, row[:2])
         writers = {r["writer"] for r in ho.read_csv(os.path.join(ho.ROWS, "agents.csv"))}
+        pool_writers = {r["writer"] for r in ho.read_csv(os.path.join(ho.ROWS, "pools.csv"))}
         members = {m[0] for m in sb.MEMBERS}
-        self.assertLessEqual(writers, members)   # every agent writes under a declared member id
+        self.assertLessEqual(writers, members)        # every agent writes under a declared member id
+        self.assertLessEqual(pool_writers, members)   # every pool writes under a declared member id
+
+
+AGY_USAGE_SAMPLE = (
+    "Gemini Models\tWeekly Limit Remaining\t56%\t2026-12-19T22:07:41Z\n"
+    "Gemini Models\tFive Hour Limit Remaining\t83%\t2026-12-13T23:34:04Z\n"
+    "Claude and GPT models\tWeekly Limit Remaining\t100%\t2026-12-20T21:28:48Z\n"
+    "Claude and GPT models\tFive Hour Limit Remaining\t100%\t2026-12-14T02:28:48Z\n"
+)
+
+AGY_MODELS_SAMPLE = (
+    "Fetching available models...\n"
+    "gemini-4-carbon-medium\tGemini 4 Carbon (Medium)\n"
+    "gemini-4-neon-high\tGemini 4 Neon (High)\n"
+    "claude-sonnet-5-5-medium\tClaude Sonnet 5.5 (Medium)\n"
+    "claude-opus-5-5-high\tClaude Opus 5.5 (High)\n"
+)
+
+GEMINI_LIST_SAMPLE = (
+    "Available Gemini Models:\n\n"
+    "auto (Auto)\n"
+    "  Description: Let Gemini CLI decide\n\n"
+    "gemini-2.5-pro (gemini-2.5-pro)\n"
+    "  Context limit: 1,048,576 input tokens\n"
+    "gemini-3.5-flash (gemini-3.5-flash)\n"
+)
+
+
+class IndependentPools(unittest.TestCase):
+    def test_model_family_uses_actual_model_and_longest_prefix_wins(self):
+        self.assertEqual(ho.model_family("claude-sonnet-5-5-medium", "google"), "claude")
+        self.assertEqual(ho.model_family("anthropic/claude-opus-5-5-high"), "claude")
+        self.assertEqual(ho.model_family("gemini-4-carbon-medium"), "google")
+        self.assertEqual(ho.model_family("o3"), "openai")
+        self.assertEqual(ho.model_family("gpt-5-codex"), "openai")
+        self.assertEqual(ho.model_family("gpt-oss:120b"), "open-models")
+        # Even if shorter prefix comes first in input rows, longest prefix must win
+        scrambled = [{"prefix": "gpt-", "family": "openai"}, {"prefix": "gpt-oss", "family": "open-models"}]
+        self.assertEqual(ho.model_family("gpt-oss:20b", prefixes=scrambled), "open-models")
+        self.assertEqual(ho.model_family("gpt-4.1", prefixes=scrambled), "openai")
+
+    def test_parse_agy_usage_converts_remaining_to_used(self):
+        b = ho.parse_agy_usage(AGY_USAGE_SAMPLE)
+        self.assertEqual(b["Gemini Models"]["week_used"], "44")
+        self.assertEqual(b["Gemini Models"]["window_used"], "17")
+        self.assertEqual(b["Gemini Models"]["window_resets"], "2026-12-13T23:34:04Z")
+        self.assertEqual(b["Claude and GPT models"]["week_used"], "0")
+        self.assertEqual(b["Claude and GPT models"]["window_used"], "0")
+        self.assertEqual(b["Claude and GPT models"]["week_resets"], "2026-12-20T21:28:48Z")
+
+    def test_parse_models_output_supports_tsv_and_gemini_cli_blocks(self):
+        agy_m = ho.parse_models_output(AGY_MODELS_SAMPLE)
+        self.assertEqual([m["id"] for m in agy_m], [
+            "gemini-4-carbon-medium", "gemini-4-neon-high",
+            "claude-sonnet-5-5-medium", "claude-opus-5-5-high",
+        ])
+        self.assertEqual([m["family"] for m in agy_m], ["google", "google", "claude", "claude"])
+        gem_m = ho.parse_models_output(GEMINI_LIST_SAMPLE)
+        self.assertEqual([m["id"] for m in gem_m], ["gemini-2.5-pro", "gemini-3.5-flash"])
+
+    def test_single_antigravity_install_unlocks_two_independent_frontier_families(self):
+        calls = []
+
+        def fake_which(name):
+            return "/usr/bin/agy" if name == "agy" else None
+
+        def fake_runner(argv, timeout=15):
+            calls.append(tuple(argv))
+            if argv[-1] == "usage":
+                return 0, AGY_USAGE_SAMPLE, ""
+            if argv[-1] == "models":
+                return 0, AGY_MODELS_SAMPLE, ""
+            return 1, "", "unexpected"
+
+        def fail_http(url, timeout=1.5):
+            raise OSError("no local ollama")
+
+        now = sb.parse_time("2026-12-13T21:30:00Z")
+        pools = ho.discover_pools(now=now, runner=fake_runner, which=fake_which, http_get=fail_http)
+        by_id = {p["pool"]: p for p in pools}
+        self.assertTrue(by_id["agy-gemini"]["available"])
+        self.assertTrue(by_id["agy-claude-gpt"]["available"])
+        self.assertFalse(by_id["codex-openai"]["available"])
+        self.assertEqual(by_id["agy-gemini"]["families"], ["google"])
+        self.assertEqual(by_id["agy-claude-gpt"]["families"], ["claude"])
+        self.assertEqual(by_id["agy-gemini"]["window_used"], "17")
+        self.assertEqual(by_id["agy-claude-gpt"]["window_used"], "0")
+        self.assertEqual(by_id["agy-claude-gpt"]["headroom"], 100.0)
+        # Cached: `agy models` and `agy usage` each ran only once across both pools
+        self.assertEqual(len(calls), 2)
+
+        summary = ho.pool_summary(pools)
+        self.assertTrue(summary["cross_family_ready"])
+        self.assertEqual(summary["frontier_families"], ["claude", "google"])
+        self.assertEqual(summary["recommended_overflow"], "agy-claude-gpt")
+        self.assertEqual(len(summary["single_cli_multi_pool"]), 1)
+
+    def test_auto_allowance_writes_secondary_pool_and_budget_overflows_within_box(self):
+        d, bus, c, _ = live_like_bus()
+        mem = tempfile.mkdtemp()
+        out = tempfile.mkdtemp()
+        try:
+            for k, v_text in MEMDIR_FILES.items():
+                write(os.path.join(mem, k), v_text)
+            memcsv = os.path.join(mem, "memory.csv")
+            ho.write_rows(ho.snapshot(mem), ho.MEM_FIELDS, memcsv)
+
+            exhausted_gemini_usage = (
+                "Gemini Models\tWeekly Limit Remaining\t40%\t2026-12-10T20:00:00Z\n"
+                "Gemini Models\tFive Hour Limit Remaining\t8%\t2026-12-04T23:00:00Z\n"
+                "Claude and GPT models\tWeekly Limit Remaining\t100%\t2026-12-11T20:00:00Z\n"
+                "Claude and GPT models\tFive Hour Limit Remaining\t100%\t2026-12-05T01:00:00Z\n"
+            )
+            pools = ho.discover_pools(
+                now=T0 + 10 * 60,
+                which=lambda n: "/usr/bin/agy" if n == "agy" else None,
+                runner=lambda argv, timeout=15: (
+                    (0, exhausted_gemini_usage, "") if argv[-1] == "usage" else (0, AGY_MODELS_SAMPLE, "")
+                ),
+                http_get=lambda u, t=1.5: (_ for _ in ()).throw(OSError("off")),
+            )
+            written = ho.auto_report_allowances(bus, "gemini", pools=pools, reported_at=c.at(12))
+            self.assertEqual([w["pool"] for w in written], ["agy-gemini", "agy-claude-gpt"])
+
+            v = ho.bus_view(sb.fold(bus.entries()))
+            self.assertEqual(v["allowances"]["gemini"]["window_used"], "92")
+            self.assertEqual(v["pool_allowances"]["agy-claude-gpt"]["window_used"], "0")
+
+            plan = {r["agent"]: r for r in ho.budget(v, now=T0 + 15 * 60)}
+            self.assertEqual(plan["antigravity"]["verdict"], "HANDOFF")
+            self.assertEqual(plan["agy-claude-gpt"]["verdict"], "STEADY")
+            self.assertEqual(plan["agy-claude-gpt"]["headroom"], 100.0)
+            # Overflow hands directly to the untouched 100%-headroom independent pool!
+            self.assertEqual(plan["antigravity"]["hand_to"], "agy-claude-gpt")
+
+            files = ho.build(memcsv, d, out)
+            self.assertNotIn("pool-agy-claude-gpt-allowance", files["memory/index.md"])
+            self.assertIn("agy-claude-gpt", files["STATE.md"])
+        finally:
+            for p in (d, mem, out):
+                shutil.rmtree(p)
+
+    def test_fanout_enforces_cross_family_guard_and_safe_shell_free_argv(self):
+        now = sb.parse_time("2026-12-13T21:30:00Z")
+        mixed_models = AGY_MODELS_SAMPLE + "gpt-5\tGPT-5\n"
+        pools = ho.discover_pools(
+            now=now,
+            which=lambda n: "/usr/bin/agy" if n == "agy" else None,
+            runner=lambda argv, timeout=15: (
+                (0, AGY_USAGE_SAMPLE, "") if argv[-1] == "usage" else (0, mixed_models, "")
+            ),
+            http_get=lambda u, t=1.5: (_ for _ in ()).throw(OSError("off")),
+        )
+        # Explicit request for a google pool while excluding google must raise ValueError
+        with self.assertRaises(ValueError):
+            ho.select_fanout_targets(pools, requested_pools=["agy-gemini"], exclude_family="google")
+
+        # Automatic cross-family pick for a Gemini author selects agy-claude-gpt (family=claude)
+        picked = ho.select_fanout_targets(pools, exclude_family="google", pick_best=1)
+        self.assertEqual(len(picked), 1)
+        self.assertEqual(picked[0]["pool"], "agy-claude-gpt")
+        self.assertEqual(picked[0]["family"], "claude")
+
+        # If claude is excluded on a pool that also carries gpt-5, it pivots to the openai model!
+        pivoted = ho.select_fanout_targets(pools, requested_pools=["agy-claude-gpt"], exclude_family="claude")
+        self.assertEqual(pivoted[0]["model"], "gpt-5")
+        self.assertEqual(pivoted[0]["family"], "openai")
+
+        # Prompt with hostile shell metacharacters stays a single untouched argv element
+        seen_argv = []
+        hostile_prompt = "Check $(whoami); rm -rf / & calc.exe | echo 'pwn'"
+        res = ho.run_fanout(
+            hostile_prompt, pools=pools, exclude_family="google", pick_best=1,
+            runner=lambda argv, timeout=120: (seen_argv.append(argv) or (0, "VERIFIED_OK\n", "")),
+        )
+        self.assertEqual(len(seen_argv), 1)
+        self.assertIn(hostile_prompt, seen_argv[0])
+        self.assertEqual(res[0]["family"], "claude")
+        self.assertEqual(res[0]["output"], "VERIFIED_OK")
+        self.assertEqual(res[0]["sha256"], ho.sha(b"VERIFIED_OK"))
+
+    def test_cross_family_review_edge_cases(self):
+        # 1. Bare o1 and o4 aliases inside a claude-default pool must resolve to openai, never claude
+        self.assertEqual(ho.model_family("o1", "claude"), "openai")
+        self.assertEqual(ho.model_family("o4", "claude"), "openai")
+        self.assertEqual(ho.model_family("olmo-3:32b", "claude"), "open-models")
+
+        # 2. Unrecognized window kind in agy usage must not create a phantom bucket blocking bus fallback
+        self.assertEqual(ho.parse_agy_usage("Gemini Models\tMonthly Limit Remaining\t40%\t2026-12-31T00:00:00Z\n"), {})
+
+        # 3. Embedded placeholder substitution is single-pass (prompt text `{model}` is preserved verbatim)
+        argv = ho.build_invoke_argv("/bin/tool", "--prompt={prompt} --m={model}", "inspect {model} literal", "sonnet")
+        self.assertEqual(argv, ["/bin/tool", "--prompt=inspect {model} literal", "--m=sonnet"])
+
+        # 4. auto_report_allowances refuses to re-stamp manual bus-fallback allowances as live readings
+        d, bus, _, _ = live_like_bus()
+        try:
+            v = ho.bus_view(sb.fold(bus.entries()))
+            pools = ho.discover_pools(
+                now=T0 + 10 * 60,
+                which=lambda n: "/usr/bin/codex" if n == "codex" else None,
+                runner=lambda argv, timeout=15: (1, "", ""),
+                http_get=lambda u, t=1.5: (_ for _ in ()).throw(OSError("off")),
+                bus_view_data=v,
+            )
+            codex_pool = next(p for p in pools if p["pool"] == "codex-openai")
+            self.assertEqual(codex_pool["window_used"], "20")
+            self.assertFalse(codex_pool["live_metered"])
+            with self.assertRaises(ValueError):
+                ho.auto_report_allowances(bus, "codex", pools=pools)
+        finally:
+            shutil.rmtree(d)
+
+        # 5. Local Ollama pool uses HTTP /api/generate without requiring a TTY or local CLI binary
+        local_pools = ho.discover_pools(
+            now=T0,
+            which=lambda n: None,
+            runner=lambda argv, timeout=15: (1, "", ""),
+            http_get=lambda u, t=1.5: json.dumps({"models": [{"name": "qwen2.5:3b"}, {"name": "gpt-oss:20b"}]}),
+        )
+        local_res = ho.run_fanout(
+            "hello local", pools=local_pools, requested_pools=["ollama-local"],
+            model_overrides={"ollama-local": "gpt-oss:20b"},
+            http_generate=lambda url, model, prompt, timeout=120: (0, "LOCAL_OK:" + model, ""),
+        )
+        self.assertEqual(local_res[0]["family"], "open-models")
+        self.assertEqual(local_res[0]["output"], "LOCAL_OK:gpt-oss:20b")
 
 
 if __name__ == "__main__":

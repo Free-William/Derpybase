@@ -4,6 +4,7 @@
 """Pop health view: one row per member per year, every column defined by a row in spec/member_year.csv.
 Run: python memberyear.py TABLEDIR   (reads the fact tables there, writes TABLEDIR/fact_member_year.csv)
 how: key | last | count | any | sum:<field> | readmit:<days> | pdc.  where: field=a|b;field!=x (all must hold)."""
+from bisect import bisect_left
 import csv
 import datetime as dt
 import os
@@ -28,6 +29,17 @@ def test(where):
 
 
 DATE = {"fact_eligibility": "month", "fact_claim": "from_date", "fact_rx": "fill_date", "fact_member_condition": None}
+
+
+def readmissions(stays, days):
+    """Count once per admission, using the latest strictly earlier discharge across years."""
+    counts = defaultdict(int)
+    ends = sorted(end for _, end in stays)
+    for start, _ in stays:
+        i = bisect_left(ends, start)
+        if i and (dt.date.fromisoformat(start) - dt.date.fromisoformat(ends[i - 1])).days <= days:
+            counts[start[:4]] += 1
+    return counts
 
 
 def main(tdir):
@@ -65,18 +77,21 @@ def main(tdir):
                         v = r[how[4:]]
                         row[f] = row.get(f, 0.0) + (float(v) if v else 0.0)
                     elif how.startswith("readmit:"):
-                        stays[k].append((r["from_date"], r["thru_date"]))
+                        stays[f, k[0]].append((r["from_date"], r["thru_date"]))
                     elif how == "pdc":
                         fills[k][r["drug_class"]].append((r["fill_date"], int(r["days_supply"])))
     for s in spec:
         f, how = s["field"], s["how"]
+        if how.startswith("readmit:"):
+            for k, row in out.items():
+                row[f] = 0
+            for (field, member), history in stays.items():
+                if field == f:
+                    for year, count in readmissions(history, int(how[8:])).items():
+                        out[member, year][f] = count
+            continue
         for k, row in out.items():
-            if how.startswith("readmit:"):
-                ss, n = sorted(stays.get(k, [])), 0
-                for (a, _), (_, prev_end) in zip(ss[1:], ss):
-                    n += (dt.date.fromisoformat(a) - dt.date.fromisoformat(prev_end)).days <= int(how[8:])
-                row[f] = n
-            elif how == "pdc":
+            if how == "pdc":
                 ratios = []
                 for cls, fs in fills.get(k, {}).items():
                     if len(fs) < 2:

@@ -1,0 +1,15 @@
+box,key,value
+beast,box,beast
+beast,os,Windows-11-10.0.26300-SP0
+beast,python,3.12.10
+beast,sqlite,3.49.1
+beast,cpus,32
+beast,cpu,AMD Ryzen 9 8945HX with Radeon Graphics
+beast,memory_gb,29.7
+beast,started,2026-12-18T04:09:09Z
+beast,cores,16
+beast,gpu,NVIDIA GeForce RTX 5060 + AMD Radeon 610M (pipeline is CPU-only)
+beast,disk,"NVMe SSD, Kingston OM8TAP41024K1 1 TB"
+beast,build_full_seconds,189.1
+beast,load_wall_seconds,1136.3
+beast,code,436381d6 for the 60 drops (its layer stage still counted current_values each drop); witnesses rerun with 76e06b72 --finish on the same work.db after the W02 crash

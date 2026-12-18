@@ -1,0 +1,16 @@
+kind,attr,source,column,type,meaning
+member,gw_mbi,c_member,mbi,code,the member's current Medicare id
+member,gw_birth_date,c_member,dob,date,birth date
+member,gw_sex,c_member,sex,code,sex code (1 male; 2 female)
+member,gw_death_date,c_member,death,date,date of death as first reported
+member,gw_rate_cell,c_member,rate_cell,code,Medicaid rate cell
+member,gw_county,c_member,county,code,county FIPS
+claim,gw_claim_source,c_claim,src,code,"which feed family the claim came from (A Part A, B Part B, D DME, M Medicaid)"
+claim,gw_claim_member,c_claim,member,text,the member the claim belongs to
+claim,gw_claim_type,c_claim,type_cd,code,claim type code as sent
+claim,gw_service_from,c_claim,from_dt,date,first day of service
+claim,gw_service_thru,c_claim,thru_dt,date,last day of service
+claim,gw_facility_ccn,c_claim,ccn,code,facility CMS certification number
+claim,gw_principal_dx,c_claim,pdx,code,principal diagnosis (ICD-10-CM without the dot)
+claim,gw_paid,c_claim,paid,decimal,amount paid on the claim's current version
+claim,gw_claim_version,c_claim,ver,code,the version currently believed

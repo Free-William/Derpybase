@@ -1,0 +1,10 @@
+box,key,value
+cloud-live,box,cloud-live
+cloud-live,os,Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39
+cloud-live,python,3.13.18
+cloud-live,sqlite,3.53.1
+cloud-live,cpus,4
+cloud-live,cpu,Intel(R) Xeon(R) Processor @ 2.30GHz
+cloud-live,memory_gb,15.7
+cloud-live,started,2026-12-18T04:26:36Z
+cloud-live,note,"resumed from a saved 57-drop load (copying it took 13 s); timing.csv holds the 3 live drops and the witnesses; wall 122 s including reading the store back"

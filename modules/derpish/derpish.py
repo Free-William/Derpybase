@@ -280,6 +280,10 @@ OPS = {
     "each_pile": lambda r, g, p: {k: r.one(p, v) for k, v in g.items()},
     "values_of": lambda r, g: [g[k] for k in sorted(g)],
     "add_up": lambda r, xs: sum(xs),
+    "in_order_of": lambda r, xs, p: sorted(xs, key=lambda x: r.one(p, x)),
+    "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
+    "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
+    "newest_of": lambda r, xs, p: sorted(xs, key=lambda x: r.one(p, x))[-1] if xs else Held("nothing to take the newest of"),
     # trying things is a branch point said exactly: what is tried, on what, and what counts as how it went
     "try_each": lambda r, options, x, judge: {o: (lambda got: {"result": got, "how it went": got if isinstance(got, Held) else r.one(judge, got)})(r.one(o, x)) for o in options},
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),

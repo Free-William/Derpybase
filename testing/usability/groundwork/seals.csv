@@ -1,0 +1,2 @@
+seal_id,scope,nodes_rows,decisions_rows,principles_rows,sha256,sealed_at,note
+S01,b41-studio-trees,25,60,48,0f32ae9cfe0f062cbeca643edf245cc8e2a9078d1d2dcb7d560df3e744522232,2026-12-18T06:23:21Z,Pre-test blind seal before running headless Chrome usability probe on suite.html (master@1e857f79)

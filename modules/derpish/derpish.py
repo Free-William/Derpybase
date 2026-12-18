@@ -541,13 +541,59 @@ def high_shelf(T):
             "scopes": set().union(*(knows_of(T, h) for h in homes)), "dialects adopted": adopted}
 
 
+def home_cuts(pack):
+    """{home: row} from packs/<pack>/homes.csv: each archetype's own version of a Dialect pack (Will, 2026-12-18): its
+    role in this dialect and which of the pack's words it takes. Its own extra words live at <pack scope>/<home>."""
+    return {r["home"]: r for r in _csv("homes.csv", os.path.join(PACKS, pack))}
+
+
+def _home_scopes(T, home):
+    """The scopes that are one home's own: more/<home>, and <dialect scope>/<home> in each Dialect pack loaded."""
+    roots = ["more"] + [pack_info(p)["scope"] for p in T.packs]
+    return {x for x in T.scopes for r in roots if x == "%s/%s" % (r, home) or x.startswith("%s/%s/" % (r, home))}
+
+
 def speaks(T, home=None):
-    """The scopes an agent speaks. With a home, a tiny agent: Derpish plus its own home's words, leaving out the other
-    homes' own (more/<home>). With no home, all of High Derpish."""
-    own = {h: {x for x in T.scopes if x == "more/" + h or x.startswith("more/%s/" % h)} for h in expansions(T)}
-    if home is None:
+    """The scopes an agent speaks. With a home, a tiny agent: Derpish plus its own home's words (in core and in each
+    Dialect pack), leaving out the other homes' own. With no home, or for Hearth, who speaks for everyone: all of it."""
+    if home is None or home == "hearth":
         return set(T.scopes)
-    return {x for x in T.scopes if not any(x in v for h, v in own.items() if h != home)}
+    others = set().union(*(_home_scopes(T, h) for h in expansions(T) if h != home))
+    return set(T.scopes) - others
+
+
+def dialect_for(T, pack, home=None):
+    """The words of a Dialect pack an agent says: the full High Derpish version (every word in the pack, every home's
+    cut) for a big agent or Hearth; for any other home, the words its cut takes plus its own (Will, 2026-12-18)."""
+    sc = pack_info(pack)["scope"]
+    inside = lambda x: x == sc or x.startswith(sc + "/")
+    full = {n for (n, s) in T.programs if inside(s)} | {t for (s, t) in T.terms if inside(s)}
+    if home is None or home == "hearth":
+        return full
+    cut = home_cuts(pack).get(home)
+    own = sc + "/" + home
+    mine = {n for (n, s) in T.programs if s == own} | {t for (s, t) in T.terms if s == own}
+    return ({w for w in cut["takes"].split("|") if w} if cut else set()) | mine
+
+
+def cut_problems(T, pack):
+    """What is wrong with a Dialect pack's home cuts, if it has any: every home has one, takes only the pack's own
+    words, has a role, and no two homes take and own exactly the same words."""
+    cuts = home_cuts(pack)
+    if not cuts:
+        return []
+    out = ["no cut for %s" % h for h in sorted(set(expansions(T)) - set(cuts))]
+    full = dialect_for(T, pack)
+    for h, r in sorted(cuts.items()):
+        out += ["%s takes %s, which the pack doesn't have" % (h, w) for w in r["takes"].split("|") if w and w not in full]
+        out += ["%s has no role" % h] if not r["role"].strip() else []
+    seen = {}
+    for h in sorted(cuts):
+        k = frozenset(dialect_for(T, pack, h))
+        if k in seen:
+            out.append("%s and %s say exactly the same words" % (seen[k], h))
+        seen[k] = h
+    return out
 
 
 def ladder(T):

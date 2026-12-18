@@ -3,3 +3,5 @@ action roll,games/ironsworn,roll,answer,how {1} turns out,"Add your stat and add
 is a match,games/ironsworn,roll,answer,whether {1} is a match,"Both challenge dice show the same number, so a twist is coming.","Ironsworn SRD by Shawn Tomkin (CC BY 4.0), matches"
 face danger,games/ironsworn,roll,answer,what happens when {1} faces danger,On a strong hit you do it and take 1 momentum; on a weak hit you do it at a cost; on a miss you pay the price.,"Ironsworn SRD by Shawn Tomkin (CC BY 4.0), Face Danger"
 companion can help,games/ironsworn,companion,answer,whether {1} can help,A companion helps while they still have health left.,"Ironsworn SRD by Shawn Tomkin (CC BY 4.0), companion assets"
+is a fair roll,games/ironsworn/workshop,roll,answer,whether {1} is a fair roll,The action die shows 1 to 6 and each challenge die 1 to 10.,"our own reading for this home (Will, 2026-12-18)"
+goes past the cap,games/ironsworn/lantern,roll,answer,whether {1} goes past the cap,"Stat, adds and die add up to more than 10, so some of it is lost.","our own reading for this home (Will, 2026-12-18)"

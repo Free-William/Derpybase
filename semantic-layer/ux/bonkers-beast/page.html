@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care crossings · DERPYBase Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1440px;background:#eff3f5;color:#183446;font:15px system-ui;padding:3vw}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:6px 0}h1{font-size:34px;letter-spacing:-1px}h2{font-size:19px}small,b{color:#14695e;letter-spacing:.06em}
+section,article,aside{background:white;border-radius:14px;padding:18px;margin-top:14px;border:1px solid #dbe4e7}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px}button,select{color:inherit;font:inherit;background:#fff;border:1px solid #a3b6bf;border-radius:7px;padding:7px;cursor:pointer}
+button:hover,[aria-pressed=true]{background:#154e53;color:white}svg{width:100%;display:block}text{fill:#183446;font:14px system-ui}
+[role=button]{cursor:pointer}g:hover rect,g:focus rect{stroke:#006358;stroke-width:3}path:hover,path:focus{stroke:#d37b22;opacity:1}
+#bars{display:flex;align-items:end;height:85px;gap:2px;margin-top:12px}#bars button{flex:1;padding:0;border:0;border-radius:3px 3px 0 0;background:#13766c}
+#bars button:hover,#bars button:focus{background:#d47923}aside{position:fixed;width:min(320px,95vw);margin:0;box-shadow:0 10px 32px #1234;max-height:85vh;overflow:auto}
+aside button{display:block;width:100%;margin:5px 0;text-align:left;background:linear-gradient(90deg,#c8e9df var(--w),white var(--w))}
+#summary{font-size:18px;font-weight:600;margin-top:16px}details{margin-top:12px}summary{cursor:pointer}input{accent-color:#13766c}
+@media(max-width:840px){main{display:block}article{padding:10px}#bars{gap:1px}}
+</style>
+<header><div><small>DERPYBASE STUDIO　/　SYNTHETIC CLAIMS</small><h1>Care crossings</h1></div>
+<nav><button id="sound">Sound off</button><button id="reset">Reset all</button></nav></header>
+<p>Each robot makes one transfer. Pick a setting or ribbon to trace its destination care. Open a year to filter by diagnosis.</p>
+<div id="summary" role="status"></div>
+<main><article><h2>01　Care transfers</h2><p>Origin → destination · ribbon width shows volume</p><svg id="flow" viewBox="0 0 560 330"></svg>
+<button id="clearFlow">All routes</button></article>
+<article><h2>02　Diagnosis × procedure</h2><p id="groups"></p><svg id="web" viewBox="0 0 560 330"></svg>
+<details><summary>Pair counts and communities</summary><div id="pairs"></div></details></article></main>
+<section><div class="row"><h2>03　Transfers by year</h2><nav><label>From <select id="lo"></select></label><label>To <select id="hi"></select></label><button id="clearTime">All years</button></nav></div>
+<div id="bars"></div><div class="row" id="ticks"></div><p>Choose a period between milestones. Dates use the destination visit. Policy and pandemic markers can overlap coding systems.</p><nav id="periods"></nav></section>
+<aside hidden id="tip" aria-label="Year detail"></aside>
+<script>
+const {rolls,eras}=/*DATA*/null
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US')
+const unique=(rows,k)=>[...new Set(rows.map(r=>r[k]))].sort()
+const sum=rows=>rows.reduce((s,r)=>s+r[6],0)
+const years=unique(rolls,0), D=unique(rolls,4), P=unique(rolls,5)
+let route=[], period='', diagnosis='', low=1966, high=2025, audio, audible=false
+try{audible=localStorage.careSound==='yes'}catch{}
+function ping(){
+ if(audible && window.AudioContext){
+  audio ||= new AudioContext()
+  const osc=audio.createOscillator(),gain=audio.createGain()
+  gain.gain.value=.035;osc.connect(gain).connect(audio.destination)
+  osc.start();osc.stop(audio.currentTime+.06)
+ }
+}
+// Greedy weighted modularity. Merge the best positive gain until none remains.
+function partition(edges){
+ const degree=new Map(), group=new Map()
+ let m=0
+ for(const [a,b,w] of edges){
+  m+=w
+  for(const v of [a,b]){degree.set(v,(degree.get(v)||0)+w);group.set(v,v)}
+ }
+ while(true){
+  const between=new Map()
+  for(const [u,v,w] of edges){
+   const a=group.get(u),b=group.get(v)
+   if(a===b)continue
+   const key=[a,b].sort().join('|')
+   between.set(key,(between.get(key)||0)+w)
+  }
+  let best=0,merge
+  for(const [key,w] of between){
+   const [a,b]=key.split('|'),gain=w-degree.get(a)*degree.get(b)/(2*m)
+   if(gain>best){best=gain;merge=[a,b]}
+  }
+  if(!merge)break
+  const [a,b]=merge
+  for(const [v,g] of group)if(g===b)group.set(v,a)
+  degree.set(a,degree.get(a)+degree.get(b))
+ }
+ const labels=[...new Set(group.values())].sort()
+ return new Map([...group].map(([v,g])=>[v,labels.indexOf(g)+1]))
+}
+function matrix(rows,left,right){
+ const out=[]
+ for(const a of unique(rows,left))for(const b of unique(rows,right)){
+  const w=sum(rows.filter(r=>r[left]===a&&r[right]===b))
+  if(w)out.push([a,b,w])
+ }
+ return out
+}
+function network(rows){
+ const pairs=matrix(rows,4,5),edges=pairs.map(([d,p,w])=>['D'+d,'P'+p,w])
+ const g=partition(edges),colors=['#11766a','#9452a1','#ad5a17','#305bad','#ad3550','#546625']
+ const y=(list,v)=>30+list.indexOf(v)*265/(list.length-1)
+ const max=Math.max(...pairs.map(r=>r[2]))
+ el('groups').textContent=new Set(g.values()).size+' communities · '+pairs.length+' pairs · fixed positions'
+ el('web').innerHTML=pairs.map(([d,p,w])=>`<line x1="194" x2="366" y1="${y(D,d)}" y2="${y(P,p)}" stroke="#7299a6" opacity=".65" stroke-width="${1+15*w/max}"><title>${d} → ${p} · ${fmt(w)}</title></line>`).join('')+
+ [D,P].map((list,i)=>list.map(v=>{
+  const c=g.get((i?'P':'D')+v)
+  return `<g transform="translate(${i?366:194} ${y(list,v)})" opacity="${c?1:.35}"><circle r="13" fill="${colors[c-1]||'#62737a'}"/><text text-anchor="middle" y="5" style="fill:white">${c||'–'}</text><text x="${i?22:-22}" text-anchor="${i?'start':'end'}" y="5">${v}</text></g>`
+ }).join('')).join('')
+ el('pairs').innerHTML=pairs.map(([d,p,w])=>`<p>${g.get('D'+d)} · ${d} → ${g.get('P'+p)} · ${p}　${fmt(w)}</p>`).join('')
+}
+function flow(rows){
+ const svg=el('flow'), links=matrix(rows,2,3), actions=[]
+ const pos=(i,v)=>55+unique(rolls,i).indexOf(v)*110
+ const action=(a,b,w)=>{
+  actions.push([a,b])
+  return `role="button" tabindex="0" data-i="${actions.length-1}" aria-label="${[a,b].filter(Boolean).join(' to ')} ${w}" aria-pressed="${a===route[0]&&b===route[1]}"`
+ }
+ const scale=72/(sum(rows)||1)
+ const offsets=new Map()
+ function end(i,v,w){
+  const key=i+v,prev=offsets.get(key)??(-sum(rows.filter(r=>r[i]===v))*scale/2)
+  offsets.set(key,prev+w*scale)
+  return pos(i,v)+prev+w*scale/2
+ }
+ svg.innerHTML=links.map(([a,b,w])=>{
+  const y=end(2,a,w),z=end(3,b,w)
+  return `<path ${action(a,b,w)} d="M145 ${y} C265 ${y} 295 ${z} 415 ${z}" fill="none" stroke="${matches(a,b)?'#17877d':'#b6c4cd'}" opacity=".75" stroke-width="${Math.max(3,w*scale)}"><title>${a} → ${b} · ${fmt(w)}</title></path>`
+ }).join('')+[2,3].map(i=>unique(rows,i).map(v=>{
+  const w=sum(rows.filter(r=>r[i]===v))
+  return `<g ${action(i===2?v:'',i===3?v:'',w)} transform="translate(${i===2?0:415} ${pos(i,v)})"><rect y="-38" width="145" height="76" rx="8" fill="${route[i-2]===v?'#a5dfcd':'#e6eff2'}"/><text x="12" y="-4">${v}</text><text x="12" y="18">${fmt(w)}</text></g>`
+ }).join('')).join('')
+ for(const mark of svg.querySelectorAll('[data-i]')){
+  mark.onclick=()=>{route=actions[mark.dataset.i];render();svg.querySelector('[aria-pressed=true]')?.focus()}
+  mark.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();mark.onclick()}}
+ }
+}
+function matches(a,b){return (!route[0]||a===route[0])&&(!route[1]||b===route[1])}
+const tip=el('tip')
+let anchor
+function show(btn,year,rows,focus){
+ anchor=btn
+ tip.hidden=false
+ tip.innerHTML='<strong>'+year+' · '+fmt(sum(rows))+' transfers</strong><p>Filter this year by diagnosis</p>'
+ for(const d of unique(rows,4)){
+  const n=sum(rows.filter(r=>r[4]===d)),b=document.createElement('button')
+  b.textContent=d+' · '+fmt(n);b.style.setProperty('--w',100*n/sum(rows)+'%')
+  b.onclick=()=>{diagnosis=d;low=high=year;period='';render();el('clearTime').focus()}
+  tip.append(b)
+ }
+ const close=document.createElement('button');close.textContent='Close';close.onclick=dismiss;tip.append(close)
+ const box=btn.getBoundingClientRect()
+ tip.style.left=Math.max(0,Math.min(innerWidth-tip.offsetWidth,box.left-90))+'px'
+ tip.style.top=Math.max(0,box.top-tip.offsetHeight+4)+'px'
+ if(focus)tip.querySelector('button').focus()
+}
+function dismiss(){tip.hidden=true;anchor?.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden)dismiss()})
+document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target))tip.hidden=true})
+function render(beep=true){
+ tip.hidden=true
+ if(beep)ping()
+ el('sound').textContent=audible?'Sound on':'Sound off'
+ el('lo').value=low;el('hi').value=high
+ const timed=rolls.filter(r=>r[0]>=low&&r[0]<=high&&(!period||r[1]===period)&&(!diagnosis||r[4]===diagnosis))
+ const subset=timed.filter(r=>matches(r[2],r[3]))
+ el('summary').textContent=[fmt(sum(subset))+' transfers',route.length?(route[0]||'Any')+' → '+(route[1]||'Any'):'All routes',period||low+'–'+high,diagnosis].filter(Boolean).join('　·　')
+ flow(timed);network(subset)
+ const series=years.map(y=>subset.filter(r=>r[0]===y)),max=Math.max(...series.map(sum),1)
+ el('bars').replaceChildren()
+ years.forEach((year,i)=>{
+  const b=document.createElement('button'),rows=series[i],n=sum(rows)
+  b.style.height=Math.max(2,n*80/max)+'px';b.disabled=!n
+  b.setAttribute('aria-label',year+' · '+fmt(n)+' transfers')
+  b.onmouseenter=()=>{if(n&&!tip.contains(document.activeElement))show(b,year,rows,false)}
+  b.onclick=()=>show(b,year,rows,true)
+  el('bars').append(b)
+ })
+ for(const b of el('periods').children)b.setAttribute('aria-pressed',b.value===period)
+}
+for(const id of ['lo','hi']){
+ el(id).innerHTML=years.map(y=>'<option>'+y+'</option>').join('')
+ el(id).onchange=()=>{
+  low=+el('lo').value;high=+el('hi').value
+  if(low>high){if(id==='lo')high=low;else low=high}
+  period='';render()
+ }
+}
+el('ticks').innerHTML=years.filter((_,i)=>i%10===0||i===59).map(y=>'<span>'+y+'</span>').join('')
+function allTime(){low=1966;high=2025;diagnosis=period=''}
+for(const e of eras){
+ const b=document.createElement('button')
+ b.value=e.start;b.textContent=e.label+' · '+e.start.slice(0,7)
+ b.onclick=()=>{allTime();period=e.start;render()}
+ el('periods').append(b)
+}
+el('clearFlow').onclick=()=>{route=[];render()}
+el('clearTime').onclick=()=>{allTime();render()}
+el('reset').onclick=()=>{route=[];allTime();render()}
+el('sound').onclick=()=>{audible=!audible;try{localStorage.careSound=audible?'yes':'no'}catch{}render()}
+render(false)
+</script></html>

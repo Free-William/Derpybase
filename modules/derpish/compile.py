@@ -314,6 +314,26 @@ def _first_reason(notes):
     return causes[0] if len(causes) == 1 else "COALESCE(%s)" % ", ".join(causes)
 
 
+class _SqlCase(str):
+    """Keep the WHEN clauses available to an enclosing either, without parsing SQL."""
+
+    def __new__(cls, test, yes, no):
+        if isinstance(yes, cls) and not isinstance(no, cls):
+            # A NULL test takes ELSE too, so plain NOT would be incorrect.
+            test, yes, no = "(CASE WHEN %s THEN 0 ELSE 1 END)" % test, no, yes
+        tail = no.body if isinstance(no, cls) else "ELSE " + no
+        body = "WHEN %s THEN %s %s" % (test, yes, tail)
+        result = super().__new__(cls, "(CASE " + body + " END)")
+        result.body = body
+        return result
+
+
+def _sql_expr(template, parts):
+    if template == "@case":
+        return _SqlCase(*parts)
+    return fill(template, parts)
+
+
 def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column, parent=None):
     # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
@@ -362,12 +382,12 @@ def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column, par
         for i, hold in enumerate(holds):
             if hold and steps[args[i]]["word"] not in boolean_words:
                 parts[i] = "(CASE WHEN %s IS NULL THEN %s END)" % (hold, parts[i])
-    value = fill(tpl[word], parts)
+    value = _sql_expr(tpl[word], parts)
     if word == "either":
         # A held test selects neither arm. Otherwise only the chosen arm ran.
         for notes in (failures, holds):
             if any(notes[1:]):
-                selected = fill(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])
+                selected = _sql_expr(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])
                 if holds[0]:
                     selected = "(CASE WHEN %s IS NULL THEN %s END)" % (holds[0], selected)
                 notes[1:] = [selected]

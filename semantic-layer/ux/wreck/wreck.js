@@ -110,13 +110,13 @@
   const savedScale = localStorage.getItem('wreck-scale');
   scaleSel.value = R.scales.some(r => r.scale === savedScale) ? savedScale : R.scales.find(r => r.default === '1').scale;
   async function generate() {
-    const row = R.scales.find(r => r.scale === scaleSel.value), robots = +row.robots, seed = 20261219;
+    const row = R.scales.find(r => r.scale === scaleSel.value), robots = +row.patients, seed = 20261219;
     $('#loading').hidden = false; $('#lt').textContent = 'Making ' + row.label + ' in this tab';
     let lastPaint = 0;
     try {
       await W.generate(robots, seed, async (pass, done, all, lines) => {
         const f = (pass === 'count' ? 0 : 0.5) + Math.min(1, done / all) * 0.5;
-        if (now() - lastPaint > 40) { lastPaint = now(); $('#lbar').style.width = (f * 100).toFixed(1) + '%'; $('#ln').textContent = (pass === 'count' ? 'Counting: ' : 'Writing: ') + fmt(Math.min(done, all)) + ' robots · ' + fmt(lines) + ' claim lines'; await new Promise(r => setTimeout(r, 0)); }
+        if (now() - lastPaint > 40) { lastPaint = now(); $('#lbar').style.width = (f * 100).toFixed(1) + '%'; $('#ln').textContent = (pass === 'count' ? 'Counting: ' : 'Writing: ') + fmt(Math.min(done, all)) + ' patients · ' + fmt(lines) + ' claim lines'; await new Promise(r => setTimeout(r, 0)); }
       });
     } catch (e) {
       $('#ln').textContent = e.message + '. Pick a smaller scale.'; play('refuse'); return false;
@@ -124,7 +124,7 @@
     C = W.cols(); Cbuf = W.mem.buffer;
     dataKey = row.scale + ':' + seed + ':' + window.WRECK_HASH;
     $('#loading').hidden = true;
-    $('#facts').textContent = fmt(W.ncl) + ' claim lines · ' + fmt(W.np) + ' robots · made in ' + (W.timing.total / 1000).toFixed(1) + ' s';
+    $('#facts').textContent = fmt(W.ncl) + ' claim lines · ' + fmt(W.np) + ' patients · made in ' + (W.timing.total / 1000).toFixed(1) + ' s';
     hud('Made ' + fmt(W.ncl) + ' lines in', W.timing.total);
     play('done');
     return true;
@@ -150,7 +150,7 @@
         lab, h('button', { type: 'button', 'aria-label': 'Remove ' + lab, text: '✕', on: { click: () => { S.terms.splice(i, 1); if (!S.terms.length) S.side = 4; play('clear'); afterFilter(); } } })]));
     });
     const sd = clear($('#sides'));
-    if (!S.terms.length) { sd.append(h('span', { class: 'cap', text: 'everyone · add a condition to split robots by what we know' })); return; }
+    if (!S.terms.length) { sd.append(h('span', { class: 'cap', text: 'everyone · add a condition to split patients by what we know' })); return; }
     const v = [counts.yes, counts.no, counts.unknown, counts.held, W.np];
     for (const [lab, m, col, why] of SIDES()) {
       if (counts.brush && (m === 1 || m === 3)) continue;
@@ -227,7 +227,7 @@
     if (changed) { J.u = vToU(0); $('#tday').value = 0; }
     drawJBg(); J.jump = true; J.settle = 60; kick(); paintCard();
     const d = DX[S.dx];
-    $('#mapcap').textContent = fmt(MAP.cohort) + ' robots had ' + d.label.toLowerCase() + ' as the primary diagnosis on a claim';
+    $('#mapcap').textContent = fmt(MAP.cohort) + ' patients had ' + d.label.toLowerCase() + ' as the primary diagnosis on a claim';
   }
 
   // the network: centre = the chosen condition; size = robots who also carry it; ring = yes / don't know / held
@@ -263,7 +263,7 @@
     const order = DX.map((d, i) => i).filter(i => vis[i]).sort((a, b) => (a === D) - (b === D));
     for (const i of order) {
       const [x, y] = P(i), rr = rad(i), col = grpHex(gIdx[DX[i].group]);
-      const g = s('g', { class: 'node', tabindex: 0, role: 'button', transform: `translate(${x},${y})`, 'aria-label': DX[i].label + ': ' + fmt(MAP.yes[i]) + ' robots have it, ' + fmt(MAP.unk[i]) + ' not known, ' + fmt(MAP.held[i]) + ' held' });
+      const g = s('g', { class: 'node', tabindex: 0, role: 'button', transform: `translate(${x},${y})`, 'aria-label': DX[i].label + ': ' + fmt(MAP.yes[i]) + ' patients have it, ' + fmt(MAP.unk[i]) + ' not known, ' + fmt(MAP.held[i]) + ' held' });
       g.append(s('circle', { class: 'halo', r: rr + 6 }));
       // plane ring: yes (solid) / don't know (dashed amber) / held (orange) as arcs of the cohort
       const C2 = 2 * Math.PI * (rr + 2.5), fy = MAP.yes[i] / N, fu = MAP.unk[i] / N, fh = MAP.held[i] / N;
@@ -275,7 +275,7 @@
       g.append(s('circle', { class: 'core', r: rr, fill: col, 'fill-opacity': i === D ? 0.95 : 0.8, stroke: i === D ? 'var(--ink)' : 'none', 'stroke-width': 1.5 }));
       if (mine && ((mine >> BigInt(i)) & 1n)) g.append(s('circle', { class: 'mine', r: rr + 6 }));
       if (i === D || rr > 7 || (mine && ((mine >> BigInt(i)) & 1n))) g.append(s('text', { 'text-anchor': 'middle', y: i === D ? 4 : -rr - 6, text: i === D ? DX[i].label : DX[i].label }));
-      g.addEventListener('mouseenter', ev => { tip(ev, [h('b', { text: DX[i].label }), h('div', { text: i === D ? fmt(N) + ' robots with it as a primary diagnosis' : fmt(MAP.yes[i]) + ' of ' + fmt(N) + ' also have it (' + (100 * fy).toFixed(1) + '%)' }),
+      g.addEventListener('mouseenter', ev => { tip(ev, [h('b', { text: DX[i].label }), h('div', { text: i === D ? fmt(N) + ' patients with it as a primary diagnosis' : fmt(MAP.yes[i]) + ' of ' + fmt(N) + ' also have it (' + (100 * fy).toFixed(1) + '%)' }),
         h('div', { class: 'm', text: fmt(MAP.unk[i]) + ' don\'t know yet · ' + fmt(MAP.held[i]) + ' held · ' + money(MAP.paid[i]) + ' paid on its claims' }),
         i !== D ? h('div', { class: 'm', text: fmt(MAP.next[i]) + ' had it as the next primary diagnosis after their first ' + DX[D].label.toLowerCase() + ' claim' }) : null,
         h('div', { class: 'm', text: i === D ? 'The centre.' : 'Click to make it the centre.' })]); play('mark', { v: fy }); });
@@ -285,7 +285,7 @@
       gN.append(g);
     }
     svg.append(gE, gS, gN, s('text', { x: 10, y: Hd - 10, fill: 'var(--muted)', 'font-size': 10.5 }, [
-      s('tspan', { text: 'size = robots who also have it · ring: ' }), s('tspan', { fill: PC('unk'), text: 'don\'t know' }), s('tspan', { text: ' · ' }),
+      s('tspan', { text: 'size = patients who also have it · ring: ' }), s('tspan', { fill: PC('unk'), text: 'don\'t know' }), s('tspan', { text: ' · ' }),
       s('tspan', { fill: PC('held'), text: 'held' }), s('tspan', { text: ' · ▸ = what came next' })]));
   }
 
@@ -397,7 +397,7 @@
     for (let n = 0; n < NS + 2; n++) if (J.lbl[n]) J.lbl[n].textContent = cnt[n] ? fmt(cnt[n]) : '';
     $('#daylbl').textContent = when(J.t) + ' · ' + ms.toFixed(1) + ' ms/frame';
     const dname = DX[S.dx].label.toLowerCase(), away = J.sample - cnt[W.sIdx.home] - cnt[NS] - cnt[NS + 1];
-    $('#jcap').textContent = fmt(J.sample) + ' robots with ' + dname + (J.cal ? ', every one on the same calendar day: ' : ', clock from their ' + (J.acute ? 'first trip away from the clinic' : 'first claim') + ', three years on: ') + fmt(away) + ' are in care, ' + fmt(cnt[W.sIdx.home]) + ' at home, ' + fmt(cnt[NS]) + ' have died';
+    $('#jcap').textContent = fmt(J.sample) + ' patients with ' + dname + (J.cal ? ', every one on the same calendar day: ' : ', clock from their ' + (J.acute ? 'first trip away from the clinic' : 'first claim') + ', three years on: ') + fmt(away) + ' are in care, ' + fmt(cnt[W.sIdx.home]) + ' at home, ' + fmt(cnt[NS]) + ' have died';
     paintPicked();
     if (J.playing || J.settle-- > 0) J.raf = requestAnimationFrame(frame);
   }
@@ -483,12 +483,13 @@
   S.sheet = false; S.sheetTab = 'stats';
   const POP = new Map();
   const popKey = () => dataKey + '|' + S.dx + '|' + JSON.stringify(S.terms) + '|' + S.side;
+  const NSTAT = R.sheet_stats.length;
   function popStats() {
     const k = popKey();
     if (POP.has(k)) return POP.get(k);
-    const t = now(); E.wb_popstats(S.dx); const u = Array.from(W.outU(3072)), ms = now() - t;
-    const cum = off => { const out = []; for (let st = 0; st < 6; st++) { const a = new Float64Array(257); let tot = 0; for (let i = 0; i < 256; i++) { a[i + 1] = a[i] + u[off + st * 256 + i]; } tot = a[256]; out.push({ a, tot }); } return out; };
-    const v = { all: cum(0), coh: cum(1536), ms }; POP.set(k, v); hud('Character sheet: six stats for every robot, one pass:', ms);
+    const t = now(); E.wb_popstats(S.dx); const u = Array.from(W.outU(3584)), ms = now() - t;
+    const cum = off => { const out = []; for (let st = 0; st < NSTAT; st++) { const a = new Float64Array(257); let tot = 0; for (let i = 0; i < 256; i++) { a[i + 1] = a[i] + u[off + st * 256 + i]; } tot = a[256]; out.push({ a, tot }); } return out; };
+    const v = { all: cum(0), coh: cum(1792), ms }; POP.set(k, v); hud('Full patient dashboard: seven stats for every patient, one pass:', ms);
     return v;
   }
   const pct = (c, b) => { const bi = Math.max(0, Math.min(255, Math.floor(b))); return c.tot ? (c.a[bi] + (c.a[bi + 1] - c.a[bi]) / 2) / c.tot : 0; };
@@ -496,7 +497,7 @@
     // a robot face from its id: head shape, eyes, antenna; tinted by its biggest condition group
     const yv = CC().y[p]; const cnt = new Array(NG).fill(0); for (let d = 0; d < ND; d++) if ((yv >> BigInt(d)) & 1n) cnt[gIdx[DX[d].group]]++;
     const gmax = cnt.indexOf(Math.max(...cnt)), col = Math.max(...cnt) ? grpHex(gmax) : 'var(--muted)', hv = hx(p);
-    const sv = s('svg', { class: 'face', viewBox: '0 0 48 48', role: 'img', 'aria-label': 'Robot portrait' });
+    const sv = s('svg', { class: 'face', viewBox: '0 0 48 48', role: 'img', 'aria-label': 'Patient portrait' });
     const rr = [4, 10, 16][hv % 3];
     sv.append(s('line', { x1: 24, y1: 3, x2: 24, y2: 10, stroke: col, 'stroke-width': 2 }), s('circle', { cx: 24, cy: 3, r: 2.5, fill: col }),
       s('rect', { x: 8, y: 10, width: 32, height: 30, rx: rr, fill: 'var(--panel)', stroke: col, 'stroke-width': 2.2 }));
@@ -521,19 +522,20 @@
     const el = clear($('#card')); el.classList.remove('pop');
     el.classList.toggle('sheet', S.robot >= 0 && S.sheet); document.body.dataset.sheet = S.robot >= 0 && S.sheet ? 'open' : '';
     if (S.robot < 0) {
-      el.append(h('div', { class: 'empty' }, [h('span', { class: 'ghost', text: '🤖' }), h('div', {}, [h('b', { text: 'Pick a robot' }), h('div', { text: 'Click any dot in the journey (or focus it and press → ) to pin that robot here. Its conditions light up on the map below, and its character sheet opens from here.' })])]));
+      el.append(h('div', { class: 'empty' }, [h('span', { class: 'ghost', text: '🤖' }), h('div', {}, [h('b', { text: 'Pick a patient' }), h('div', { text: 'Click any dot in the journey (or focus it and press → ) to pin that patient here. Their conditions light up on the map below, and the full patient dashboard opens from here.' })])]));
       return;
     }
     const p = S.robot, y = CC().y[p], k = CC().k[p], hh = CC().h[p], a = CC().a[p];
     const dead = CC().dead[p] !== 0xFFFF, sex = CC().sex[p] ? 'F' : 'M';
     const { sv, gmax } = portrait(p);
     const endd = dead && CC().dead[p] < CC().end[p] ? CC().dead[p] : CC().end[p], yrs = (endd - CC().start[p] + 1) / 365.25;
-    el.append(h('div', { class: 'nav' }, [h('button', { type: 'button', 'aria-label': 'Previous robot', text: '‹', on: { click: () => stepRobot(-1) } }), h('button', { type: 'button', 'aria-label': 'Next robot', text: '›', on: { click: () => stepRobot(1) } })]),
+    const ryr = Math.floor(endd / 365.25), rk0 = W.raf(p, ryr), rk = rk0 && { ...rk0, yr: ryr };
+    el.append(h('div', { class: 'nav' }, [h('button', { type: 'button', 'aria-label': 'Previous patient', text: '‹', on: { click: () => stepRobot(-1) } }), h('button', { type: 'button', 'aria-label': 'Next patient', text: '›', on: { click: () => stepRobot(1) } })]),
       h('div', { class: 'x' }, [h('button', { type: 'button', 'aria-label': 'Close the card', text: '✕', on: { click: () => { S.robot = -1; play('close'); paintCard(); drawMap(); kick(); } } })]),
       h('div', { class: 'top' }, [sv, h('div', {}, [
         h('div', { class: 'nm' }, [robotName(p), h('a', { class: 'id', href: SYN, target: '_blank', rel: 'noopener', title: 'How we make synthetic data', text: '#' + p + ' · synthetic' })]),
-        h('div', { class: 'cls', text: 'Level ' + Math.max(1, Math.round(yrs)) + ' · ' + (gmax >= 0 ? GR[gmax].label + ' class' : 'no conditions yet') + (dead ? ' · fallen' : '') }),
-        h('div', { class: 'who', text: 'Robot (' + sex + '), age ' + CC().age[p] + (yrs >= 1 ? '→' + (CC().age[p] + Math.floor(yrs)) : '') + ' · ' + CT[CC().cty[p]].label + ' · ' + dstr(CC().start[p]) + ' → ' + (dead ? 'died ' + dstr(CC().dead[p]) : dstr(CC().end[p])) })])]));
+        h('div', { class: 'cls', text: (yrs < 1 ? Math.max(1, Math.round(yrs * 12)) + ' months' : yrs.toFixed(1) + ' years') + ' in the plan · ' + (gmax >= 0 ? 'mostly ' + GR[gmax].label.toLowerCase() : 'no conditions yet') + (dead ? ' · died' : '') }),
+        h('div', { class: 'who', text: (sex === 'F' ? 'Female' : 'Male') + ', age ' + CC().age[p] + (yrs >= 1 ? '→' + (CC().age[p] + Math.floor(yrs)) : '') + ' · ' + CT[CC().cty[p]].label + ' · ' + dstr(CC().start[p]).slice(0, 7) + ' → ' + (dead ? 'died ' + dstr(CC().dead[p]) : dstr(CC().end[p]).slice(0, 7)) })])]));
     const at = CC().attr[p], st = CC().astep[p];
     el.append(h('div', { class: 'attr' }, at === 0xFFFFFFFF ? [h('span', { class: 'm', text: 'Not attributed: no kept clinic visits in the last two years (rows/attribution.csv)' })] :
       [h('span', { class: 'm', text: 'Attributed to ' }), h('b', { text: docName(at) }), h('span', { class: 'm', text: ' · ' + specName(at) + ' · ' + facName(W.unDoc(at).fac) + (st === 2 ? ' (specialist; no primary care visits)' : '') })]));
@@ -547,7 +549,8 @@
     if (unk) conds.append(h('span', { class: 'cc', style: 'border-color:' + PC('unk') + ';color:' + PC('unk') + ';border-style:dashed', title: 'Too short in the plan for a known no (rows/planes.csv)', text: 'don\'t know for ' + unk + ' conditions' }));
     let held = 0; for (let c = CC().first[p]; c < CC().first[p + 1]; c++) if (CC().flag[c] & 63) held++;
     el.append(conds, h('div', { class: 'stats' }, [h('span', {}, [h('b', { text: fmt(CC().pn[p] - held) }), ' claims']), h('span', {}, [h('b', { text: money(CC().ppaid[p]) }), ' paid']), h('span', {}, [h('b', { text: String(held) }), ' held lines']),
-      h('button', { type: 'button', class: 'sheetbtn', 'aria-expanded': S.sheet, title: 'Character sheet (S)', text: S.sheet ? 'Close sheet ▴' : 'Character sheet ▾', on: { click: () => toggleSheet() } })]));
+      rk ? h('span', { class: 'risk', title: 'CMS-HCC V28 risk score, ' + (2016 + rk.yr) + ': ' + rk.paid.length + ' payment HCCs. Open the full patient dashboard for the breakdown.' }, ['risk ', h('b', { text: rk.total.toFixed(2) })]) : h('span', { class: 'risk none', title: 'Not scored: under 18 in the last year in the plan', text: 'risk —' }),
+      h('button', { type: 'button', class: 'sheetbtn', 'aria-expanded': S.sheet, title: 'Full patient dashboard (S)', text: S.sheet ? 'Close dashboard ▴' : 'Full patient dashboard ▾', on: { click: () => toggleSheet() } })]));
     el.append(timeline(p));
     if (S.sheet) el.append(sheet(p));
     if (pop && !calm()) { void el.offsetWidth; el.classList.add('pop'); }
@@ -556,7 +559,7 @@
   function timeline(p) {
     // one tick per claim, coloured by place; the journey clock's start is marked
     const dead = CC().dead[p] !== 0xFFFF;
-    const tl = s('svg', { class: 'tl', viewBox: '0 0 400 30', preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Every claim line of this robot on its time in the plan' });
+    const tl = s('svg', { class: 'tl', viewBox: '0 0 400 30', preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Every claim line of this patient on its time in the plan' });
     const s0 = CC().start[p], s1 = dead ? CC().dead[p] + 40 : CC().end[p], X = d => 4 + 392 * (d - s0) / Math.max(1, s1 - s0);
     tl.append(s('line', { x1: 4, x2: 396, y1: 15, y2: 15, stroke: 'var(--line)' }));
     if (J.cal) tl.append(s('line', { x1: X(J.t), x2: X(J.t), y1: 0, y2: 30, stroke: PC('unk'), 'stroke-width': 1.5 }));
@@ -576,8 +579,8 @@
     h('div', { class: 'm', text: money(L.paid) + ' · ' + L.los + ' days' + (L.flag ? ' · HELD: ' + heldWhy(L.flag) : '') })];
 
   function sheet(p) {
-    const SEC = R.sheet, wrap = h('div', { class: 'sh', role: 'region', 'aria-label': 'Character sheet' });
-    const build = { stats: secStats, conditions: secConds, money: secMoney, stays: secStays, care: secCare, claims: secClaims, twins: secTwins };
+    const SEC = R.sheet, wrap = h('div', { class: 'sh', role: 'region', 'aria-label': 'Full patient dashboard' });
+    const build = { stats: secStats, conditions: secConds, risk: secRisk, money: secMoney, stays: secStays, care: secCare, claims: secClaims, twins: secTwins };
     if (document.body.dataset.ux === 'bench') {
       const bar = h('div', { class: 'shtabs', role: 'tablist' });
       for (const r of SEC) bar.append(h('button', { type: 'button', role: 'tab', 'aria-selected': S.sheetTab === r.id, title: r.why, text: r.label, on: { click: () => { S.sheetTab = r.id; play('tab'); paintCard(); } } }));
@@ -596,20 +599,21 @@
   function secStats(p) {
     if (!POP.has(popKey())) {
       // the sheet opens at once; placing the robot among everyone is one pass over every robot, so it lands a beat later
-      const box = h('div', { class: 'sstats' }, [h('div', { class: 'm', text: 'Placing ' + robotName(p) + ' among all ' + fmt(W.np) + ' robots…' })]);
+      const box = h('div', { class: 'sstats' }, [h('div', { class: 'm', text: 'Placing ' + robotName(p) + ' among all ' + fmt(W.np) + ' patients…' })]);
       setTimeout(() => { popStats(); if (S.robot === p && box.isConnected) box.replaceWith(secStats(p)); }, 30);
       return box;
     }
-    const P2 = popStats(), o = Array.from(new Float32Array(W.mem.buffer, (E.wb_rstat(p)) >>> 0, 6)), box = h('div', { class: 'sstats' });
+    const P2 = popStats(), o = Array.from(new Float32Array(W.mem.buffer, (E.wb_rstat(p)) >>> 0, NSTAT)), box = h('div', { class: 'sstats' });
     const dn = DX[S.dx].label.toLowerCase();
     R.sheet_stats.forEach((r, i) => {
+      if (o[i] < 0) { box.append(h('div', { class: 'srow', title: r.why }, [h('span', { class: 'sl', text: r.label }), h('b', { text: '—' }), h('span', { class: 'su', text: 'not scored (under 18 that year)' })])); return; }
       const b = o[i] * +r.scale, pa = pct(P2.all[i], b), pc = pct(P2.coh[i], b);
-      const val = r.stat === 'paid' ? money(o[i]) : (o[i] % 1 ? o[i].toFixed(1) : String(o[i]));
+      const val = r.stat === 'paid' ? money(o[i]) : r.stat === 'risk' ? o[i].toFixed(3) : (o[i] % 1 ? o[i].toFixed(1) : String(o[i]));
       box.append(h('div', { class: 'srow', title: r.why }, [h('span', { class: 'sl', text: r.label }), h('b', { text: val }), h('span', { class: 'su', text: r.unit }),
-        h('span', { class: 'sbar', 'aria-label': 'Higher than ' + Math.round(pa * 100) + '% of everyone' }, [h('i', { style: 'width:' + (pa * 100).toFixed(1) + '%' }), h('em', { style: 'left:' + (pc * 100).toFixed(1) + '%', title: 'Among robots with ' + dn + ': ' + Math.round(pc * 100) + '%' })]),
+        h('span', { class: 'sbar', 'aria-label': 'Higher than ' + Math.round(pa * 100) + '% of everyone' }, [h('i', { style: 'width:' + (pa * 100).toFixed(1) + '%' }), h('em', { style: 'left:' + (pc * 100).toFixed(1) + '%', title: 'Among patients with ' + dn + ': ' + Math.round(pc * 100) + '%' })]),
         h('span', { class: 'sp', text: Math.round(pa * 100) + '%' })]));
     });
-    box.append(h('div', { class: 'm', text: 'Bar = higher than this share of all ' + fmt(W.np) + ' robots; the tick = among robots with ' + dn + ' as a primary diagnosis. ' + P2.ms.toFixed(0) + ' ms for every robot\'s six stats.' }));
+    box.append(h('div', { class: 'm', text: 'Bar = higher than this share of all ' + fmt(W.np) + ' patients; the tick = among patients with ' + dn + ' as a primary diagnosis. ' + P2.ms.toFixed(0) + ' ms for every patient\'s seven stats.' }));
     return box;
   }
   function secConds(p) {
@@ -635,7 +639,7 @@
   }
   function bitsSvg(p) {
     const y = CC().y[p], k = CC().k[p], hh = CC().h[p], a = CC().a[p];
-    const bg = s('svg', { class: 'bits', viewBox: `0 0 ${ND * 7 + 60} 34`, role: 'img', 'aria-label': 'This robot\'s four condition planes as bits' });
+    const bg = s('svg', { class: 'bits', viewBox: `0 0 ${ND * 7 + 60} 34`, role: 'img', 'aria-label': 'This patient\'s four condition planes as bits' });
     [['yes', y, PC('yes')], ['known', k, '#94a3b8'], ['held', hh, PC('held')], ['approved', a, '#60a5fa']].forEach(([lab, v, col], r) => {
       bg.append(s('text', { x: 0, y: r * 8 + 7, 'font-size': 7, fill: 'var(--muted)', text: lab }));
       for (let d = 0; d < ND; d++) { const on = (v >> BigInt(d)) & 1n; bg.append(s('rect', { x: 52 + d * 7, y: r * 8, width: 6, height: 7, rx: 1, fill: on ? col : 'var(--line)', 'fill-opacity': on ? 1 : 0.35 })); }
@@ -696,7 +700,7 @@
       E.wb_panel(at); const pn = new Uint32Array(W.mem.buffer, (E.wb_whoptr()) >>> 0, 8);
       box.append(h('div', { class: 'pcp' }, [h('div', { class: 'm', text: 'Attributed doctor · step ' + CC().astep[p] + ' of rows/attribution.csv' }), h('b', { text: docName(at) }),
         h('div', { text: specName(at) + ' · ' + facName(W.unDoc(at).fac) + ' · ' + facCounty(W.unDoc(at).fac) + ' County' }),
-        h('div', { class: 'm', text: 'Panel: ' + fmt(pn[5]) + ' robots attributed to this doctor (' + fmt(pn[6]) + ' inside the filter)' })]));
+        h('div', { class: 'm', text: 'Panel: ' + fmt(pn[5]) + ' patients attributed to this doctor (' + fmt(pn[6]) + ' inside the filter)' })]));
     } else box.append(h('div', { class: 'm', text: 'Not attributed: no kept clinic visits in the last two years in the plan.' }));
     const docs = new Map(), facs = new Map();
     for (const l of L) {
@@ -710,12 +714,47 @@
       [...facs].sort((x, z) => z[1].paid - x[1].paid).map(([f, v]) => h('tr', {}, [h('td', { text: facName(f) }), h('td', { text: facKind(f) }), h('td', { text: facCounty(f) }), h('td', { text: [...v.sets].map(x => ST[x].short).join(', ') }), h('td', { text: String(v.n) }), h('td', { text: money(v.paid) })]))));
     return box;
   }
+  // ICD-10 code for a condition (dot after the third character), from rows/hcc_codes.csv
+  const ICD = d => { const r = W.hcc.codes[DX[d].dx]; return r && r.icd10_code ? r.icd10_code.slice(0, 3) + (r.icd10_code.length > 3 ? '.' + r.icd10_code.slice(3) : '') : ''; };
+  const HCCLAB = Object.fromEntries(W.hcc.dis.map(r => [r.key, r.label]));
+  function secRisk(p) {
+    // every calendar year in the plan scored with V28: a stacked bar per year (demographic, conditions, interactions, count), then the latest year itemised
+    const s0 = CC().start[p], dead = CC().dead[p] !== 0xFFFF, e0 = dead && CC().dead[p] < CC().end[p] ? CC().dead[p] : CC().end[p];
+    const yrs = []; for (let yr = Math.floor(s0 / 365.25); yr <= Math.floor(e0 / 365.25); yr++) yrs.push([yr, W.raf(p, yr)]);
+    const box = h('div', { class: 'riskbox' }), sc = yrs.filter(x => x[1]);
+    if (!sc.length) { box.append(h('div', { class: 'm', text: 'Not scored: the CMS-HCC model starts at 18 and this patient was younger every year in the plan.' })); return box; }
+    const mx = Math.max(1.5, ...sc.map(x => x[1].total)), bw = 400 / Math.max(10, yrs.length);
+    const parts = [['demo', 'Age and sex', 'var(--muted)'], ['disease', 'Conditions (HCCs)', PC('yes')], ['inter', 'Interactions', grpHex(1)], ['count', 'Number of HCCs', grpHex(3)]];
+    const sv = s('svg', { class: 'rbars', viewBox: '0 0 400 96', role: 'img', 'aria-label': 'Risk score by year: ' + sc.map(x => (2016 + x[0]) + ' ' + x[1].total.toFixed(2)).join(', ') });
+    yrs.forEach(([yr, r], i) => {
+      const x = i * bw + 2; let y = 80;
+      sv.append(s('text', { x: x + bw / 2 - 2, y: 93, 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--muted)', text: String(2016 + yr) }));
+      if (!r) { sv.append(s('text', { x: x + bw / 2 - 2, y: 76, 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--muted)', text: '—' })); return; }
+      for (const [k, , col] of parts) { const hh = 74 * r[k] / mx; if (hh <= 0) continue; y -= hh; sv.append(s('rect', { x, y, width: bw - 4, height: hh, fill: col, rx: 1 })); }
+      sv.append(s('text', { x: x + bw / 2 - 2, y: y - 2, 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--ink)', text: r.total.toFixed(2) }));
+    });
+    box.append(sv, h('div', { class: 'rkey' }, parts.map(([, lab, col]) => h('span', {}, [h('i', { class: 'dot', style: 'background:' + col }), lab]))));
+    const [ly, L] = sc[sc.length - 1], seg = W.hcc.segs.indexOf(L.seg), HF = R.hcc_factors;
+    const coef = (kind, k, k2) => { const r = HF.find(x => x.segment === L.seg && x.kind === kind && x.key === k && (k2 == null || x.key2 === k2)); return r ? +r.coefficient : 0; };
+    const from = hc => DX.filter(d => (W.hcc.codes[d.dx] || {}).hcc === hc).map(d => d.label + ' ' + ICD(DX.indexOf(d))).join(', ');
+    const t = h('table', { class: 'stab' }, [h('thead', {}, h('tr', {}, ['Part', 'From', 'Adds'].map(x => h('th', { text: x }))))]), tb = h('tbody');
+    const row = (a, b, v, cls) => tb.append(h('tr', { class: cls || '' }, [h('td', { text: a }), h('td', { text: b }), h('td', { text: typeof v === 'number' ? v.toFixed(3) : v })]));
+    row((L.seg === 'aged' ? 'Aged' : 'Under 65 (disabled)') + ', ' + (CC().sex[p] ? 'female' : 'male') + ', age ' + L.age, 'Demographic factor, community, non-dual', L.demo);
+    for (const hc of L.paid) row('HCC ' + hc + ' · ' + HCCLAB[hc], from(hc), coef('disease', hc));
+    for (const hc of L.trumped) row('HCC ' + hc + ' · ' + HCCLAB[hc], 'Trumped by a higher HCC in the same family (hierarchy)', 'not paid', 'trumped');
+    for (const r of L.inters) row(r.label.split(':')[0], r.label.split(':').slice(1).join(':').trim(), coef('inter', r.key, r.key2));
+    if (L.count) row(L.n + ' payment HCCs', 'Count factor', L.count);
+    row('Total', 'Payment year ' + (2017 + ly) + ' (diagnoses from ' + (2016 + ly) + ')', L.total, 'total');
+    t.append(tb); box.append(t);
+    box.append(h('div', { class: 'm', text: 'CMS-HCC V28 community, non-dual continuing-enrollee factors (payment year 2026 tables, from the Tuva Project; rows/hcc_*.csv) applied to every year, before normalization and the coding adjustment. Only diagnoses on kept lines from face-to-face places count (no ambulance or home health; held lines never). Each condition maps to one real ICD-10 code (rows/hcc_codes_in.csv).' }));
+    return box;
+  }
   function secClaims(p) {
     const L = lines(p);
-    const t = h('table', { class: 'stab claims' }, [h('thead', {}, h('tr', {}, ['Date', 'Place', 'Facility', 'Doctor', 'Conditions', 'Days', 'Paid', ''].map(x => h('th', { text: x }))))]);
+    const t = h('table', { class: 'stab claims' }, [h('thead', {}, h('tr', {}, ['Date', 'Place', 'Facility', 'Doctor', 'Conditions (ICD-10)', 'Days', 'Paid', ''].map(x => h('th', { text: x }))))]);
     const tb = h('tbody');
     for (const l of L) tb.append(h('tr', { class: l.flag ? 'heldrow' : '' }, [h('td', { text: dstr(l.day) }), h('td', {}, [h('i', { class: 'dot', style: 'background:' + ST[l.set].color }), ST[l.set].short]),
-      h('td', { text: l.fac !== 0xFFFFFFFF ? facName(l.fac) : '' }), h('td', { text: l.fac !== 0xFFFFFFFF ? docName(l.doc) + ' · ' + specName(l.doc) : '' }), h('td', { text: l.dx.map(d => DX[d].label).join(' + ') }),
+      h('td', { text: l.fac !== 0xFFFFFFFF ? facName(l.fac) : '' }), h('td', { text: l.fac !== 0xFFFFFFFF ? docName(l.doc) + ' · ' + specName(l.doc) : '' }), h('td', { title: 'ICD-10 codes from rows/hcc_codes.csv', text: l.dx.map(d => DX[d].label + (ICD(d) ? ' (' + ICD(d) + ')' : '')).join(' + ') }),
       h('td', { text: String(l.los) }), h('td', { text: money(l.paid) }), h('td', { style: l.flag ? 'color:' + PC('held') : '', text: l.flag ? 'held: ' + heldWhy(l.flag) : 'kept' })]));
     t.append(tb);
     return h('div', { class: 'scroll' }, [h('div', { class: 'm', text: L.length + ' lines (' + L.filter(l => l.flag).length + ' held at the gate, never counted)' }), t]);
@@ -726,7 +765,7 @@
       let x = CC().y[q] ^ CC().y[p], diff = 0; for (; x; x &= x - 1n) diff++;
       box.append(h('button', { type: 'button', class: 'twin', on: { click: () => pickRobot(q) } }, [portrait(q).sv, h('span', {}, [h('b', { text: robotName(q) }), h('span', { class: 'm', text: CC().age[q] + ' · ' + CT[CC().cty[q]].label + ' · ' + (diff ? diff + ' condition' + (diff > 1 ? 's' : '') + ' different' : 'same conditions') })])]));
     });
-    box.append(h('div', { class: 'm', text: 'Scanned all ' + fmt(W.np) + ' robots\' yes planes (XOR + popcount) in ' + ms.toFixed(1) + ' ms. Click one to open its sheet.' }));
+    box.append(h('div', { class: 'm', text: 'Scanned all ' + fmt(W.np) + ' patients\' yes planes (XOR + popcount) in ' + ms.toFixed(1) + ' ms. Click one to open their dashboard.' }));
     return box;
   }
 
@@ -783,17 +822,17 @@
     const b = T.brush, [ax0, ay1] = toData(Math.min(b[0], b[2]), Math.min(b[1], b[3])), [ax1, ay0] = toData(Math.max(b[0], b[2]), Math.max(b[1], b[3]));
     const t0 = now(); E.wb_brush(T.ax, T.ay, ax0, ax1, ay0, ay1, T.dx); const ms = now() - t0;
     const u = Array.from(W.outU(240)), paid = W.outF(1)[0];
-    hud('Box: ' + fmt(u[0]) + ' lines, ' + fmt(u[1]) + ' distinct robots (popcount of a bit plane),', ms);
+    hud('Box: ' + fmt(u[0]) + ' lines, ' + fmt(u[1]) + ' distinct patients (popcount of a bit plane),', ms);
     play('wave');
     const B = clear($('#bbody'));
-    B.append(h('h3', { text: 'Inside the box' }), h('div', { class: 'big', text: fmt(u[0]) + ' lines' }), h('div', { class: 'm', text: fmt(u[1]) + ' distinct robots, exact · ' + money(paid) + ' paid · ' + ms.toFixed(1) + ' ms' }));
+    B.append(h('h3', { text: 'Inside the box' }), h('div', { class: 'big', text: fmt(u[0]) + ' lines' }), h('div', { class: 'm', text: fmt(u[1]) + ' distinct patients, exact · ' + money(paid) + ' paid · ' + ms.toFixed(1) + ' ms' }));
     B.append(h('div', { class: 'm', text: 'By place' }), barsSvg(ST.map((x, i) => [x.label, u[2 + i], x.color]).filter(r => r[1])));
     const top = DX.map((d, i) => [d.label, u[32 + i], grpHex(gIdx[d.group])]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
     B.append(h('div', { class: 'm', text: 'Top primary conditions' }), barsSvg(top));
     B.append(h('div', { class: 'm', text: 'Lines per month, 2016–2025' }), sparkSvg(u.slice(100, 220)));
     const hl = R.busters.map(x => [x.label, u[224 + +x.bit], PC('held')]).filter(r => r[1]);
-    if (hl.length) B.append(h('div', { class: 'm', text: 'Held lines these robots also have (never counted)' }), barsSvg(hl));
-    B.append(h('button', { type: 'button', class: 'act', text: 'Use these ' + fmt(u[1]) + ' robots as the filter', on: { click: () => { S.brushMarked = E.wb_usemark(); S.terms = [{ dx: 'brush', want: true }]; S.side = 0; play('pin'); runFilter(); fillDxPick(); drawLayer(); renderTerrain(false); } } }));
+    if (hl.length) B.append(h('div', { class: 'm', text: 'Held lines these patients also have (never counted)' }), barsSvg(hl));
+    B.append(h('button', { type: 'button', class: 'act', text: 'Use these ' + fmt(u[1]) + ' patients as the filter', on: { click: () => { S.brushMarked = E.wb_usemark(); S.terms = [{ dx: 'brush', want: true }]; S.side = 0; play('pin'); runFilter(); fillDxPick(); drawLayer(); renderTerrain(false); } } }));
   }
 
   // ========== TAB 3: referral web (providers as small charts, links as moves) ==========
@@ -910,28 +949,28 @@
     const v = webHit(e); if (v !== WB3.hover) { WB3.hover = v; if (calm()) kickWeb(); }
     if (v < 0) { untip(); return; }
     const pv = WB3.data.pv;
-    tip(e, [h('b', { text: provName(v) }), h('div', { class: 'm', text: fmt(pv[v * (NG + 1) + NG]) + ' robots seen · petals are conditions by group · click to open' })]);
+    tip(e, [h('b', { text: provName(v) }), h('div', { class: 'm', text: fmt(pv[v * (NG + 1) + NG]) + ' patients seen · petals are conditions by group · click to open' })]);
   });
   wcan.addEventListener('mouseleave', () => { WB3.hover = -1; untip(); if (calm()) kickWeb(); });
   wcan.addEventListener('click', e => { const v = webHit(e); WB3.sel = v === WB3.sel ? -1 : v; play(v < 0 ? 'close' : 'pin'); paintWebSide(); kickWeb(); });
   function paintWebSide() {
     const B = clear($('#wbody')), d = WB3.data; if (!d) return;
     if (WB3.sel < 0) {
-      B.append(h('h3', { text: 'Referral web' }), h('div', { class: 'm', text: 'Each provider sits in its county: hospitals and ERs on the inner ring, community care on the outer. The busiest 48 hubs open into a small chart of the conditions they treat (petals, coloured by group). Lines are robots moving from one provider to the next within the window (clinic-to-clinic hops left out); dashes run the way they moved. Click any dot to open it.' }));
+      B.append(h('h3', { text: 'Referral web' }), h('div', { class: 'm', text: 'Each provider sits in its county: hospitals and ERs on the inner ring, community care on the outer. The busiest 48 hubs open into a small chart of the conditions they treat (petals, coloured by group). Lines are patients moving from one provider to the next within the window (clinic-to-clinic hops left out); dashes run the way they moved. Click any dot to open it.' }));
       const tot = new Array(NG).fill(0); for (let v = 0; v < NPROV; v++) for (let k = 0; k < NG; k++) tot[k] += d.pv[v * (NG + 1) + k];
       B.append(h('div', { class: 'm', text: 'Claims by condition group' }), barsSvg(GR.map((g, k) => [g.label, tot[k], grpHex(k)]).sort((a, b) => b[1] - a[1])));
       const kind = new Array(NS).fill(0); for (let v = 0; v < NPROV; v++) kind[Math.floor(v / (NC * PPC))] += d.pv[v * (NG + 1) + NG];
-      B.append(h('div', { class: 'm', text: 'Robot-visits by kind of care (dot colours)' }), barsSvg(ST.map((x, i) => [x.label, kind[i], x.color]).filter(r => r[1]).sort((a, b) => b[1] - a[1])));
+      B.append(h('div', { class: 'm', text: 'Patient-visits by kind of care (dot colours)' }), barsSvg(ST.map((x, i) => [x.label, kind[i], x.color]).filter(r => r[1]).sort((a, b) => b[1] - a[1])));
       return;
     }
     const v = WB3.sel, t0 = now(); E.wb_provmonths(v); const ms = now() - t0;
     const months = Array.from(W.outU(120)), pm = Array.from(W.outF(120));
-    B.append(h('h3', { text: provName(v) }), h('div', { class: 'big', text: fmt(d.pv[v * (NG + 1) + NG]) + ' robots' }), h('div', { class: 'm', text: money(pm.reduce((a, b) => a + b, 0)) + ' paid over ten years · ' + ms.toFixed(1) + ' ms for this panel' }));
+    B.append(h('h3', { text: provName(v) }), h('div', { class: 'big', text: fmt(d.pv[v * (NG + 1) + NG]) + ' patients' }), h('div', { class: 'm', text: money(pm.reduce((a, b) => a + b, 0)) + ' paid over ten years · ' + ms.toFixed(1) + ' ms for this panel' }));
     B.append(h('div', { class: 'm', text: 'Kept claims per month, 2016–2025' }), sparkSvg(months));
     B.append(h('div', { class: 'm', text: 'Conditions treated' }), barsSvg(GR.map((g, k) => [g.label, d.pv[v * (NG + 1) + k], grpHex(k)]).filter(r => r[1]).sort((a, b) => b[1] - a[1])));
     const outs = [], ins = []; const E3 = d.edges;
     for (let i = 0; i < E3.length; i += 3) { if (E3[i] === v) outs.push([provName(E3[i + 1]), E3[i + 2], ST[Math.floor(E3[i + 1] / (NC * PPC))].color]); if (E3[i + 1] === v) ins.push([provName(E3[i]), E3[i + 2], ST[Math.floor(E3[i] / (NC * PPC))].color]); }
-    if (outs.length) B.append(h('div', { class: 'm', text: 'Where its robots went next' }), barsSvg(outs.sort((a, b) => b[1] - a[1]).slice(0, 6)));
+    if (outs.length) B.append(h('div', { class: 'm', text: 'Where its patients went next' }), barsSvg(outs.sort((a, b) => b[1] - a[1]).slice(0, 6)));
     if (ins.length) B.append(h('div', { class: 'm', text: 'Where they came from' }), barsSvg(ins.sort((a, b) => b[1] - a[1]).slice(0, 6)));
   }
 
@@ -957,7 +996,7 @@
   }
   const LPOS = {   // where each object sits in the 400 x 900 drawing; the objects themselves are rows/layer.csv
     tall: (i) => ({ x: 8, y: 34 + i * 40, w: 262, h: 34 }),
-    star: { 's.fact': [150, 436, 110, 54], 's.robot': [12, 380, 112, 52], 's.cond': [276, 380, 112, 52], 's.place': [12, 504, 112, 52], 's.prov': [276, 504, 112, 52], 's.day': [150, 540, 110, 50] },
+    star: { 's.fact': [150, 436, 110, 54], 's.patient': [12, 380, 112, 52], 's.cond': [276, 380, 112, 52], 's.place': [12, 504, 112, 52], 's.prov': [276, 504, 112, 52], 's.day': [150, 540, 110, 50] },
     graph: (i) => ({ x: 8 + i * 130, y: 640, w: 122, h: 122 })
   };
   function objBox(o, idx) {

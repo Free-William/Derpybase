@@ -1,7 +1,7 @@
-scale,robots,label,default,note
-s100k,100000,100 thousand robots,0,About 2.2 million claim lines; under a second to make; any laptop
-s400k,400000,400 thousand robots,0,About 8.9 million claim lines; ~3.5 s to make; ~225 MB in the tab
-s1m,1000000,1 million robots,1,About 22 million claim lines; ~9 s to make; ~550 MB in the tab (the default: Will 12-19 asked for more robots)
-s2m,2000000,2 million robots,0,About 44.5 million claim lines; ~15 s to make; ~1.1 GB in the tab (a 64-bit browser with memory to spare)
-s4m,4000000,4 million robots,0,About 87 million claim lines; ~30 s to make; ~2.2 GB in the tab (a desktop browser with memory to spare)
-s7m,7000000,7 million robots (the ceiling),0,About 152 million claim lines; ~55 s to make; ~3.8 GB: the 4 GB limit of a WebAssembly memory (measured 12-19: 7.7M robots just fit the store; the views need the rest)
+scale,patients,label,default,note
+s100k,100000,100 thousand patients,0,About 2.2 million claim lines; under a second to make; any laptop
+s400k,400000,400 thousand patients,0,About 8.9 million claim lines; ~3.5 s to make; ~225 MB in the tab
+s1m,1000000,1 million patients,1,About 22 million claim lines; ~9 s to make; ~550 MB in the tab (the default: Will 12-19 asked for more patients)
+s2m,2000000,2 million patients,0,About 44.5 million claim lines; ~15 s to make; ~1.1 GB in the tab (a 64-bit browser with memory to spare)
+s4m,4000000,4 million patients,0,About 87 million claim lines; ~30 s to make; ~2.2 GB in the tab (a desktop browser with memory to spare)
+s7m,7000000,7 million patients (the ceiling),0,About 152 million claim lines; ~55 s to make; ~3.8 GB: the 4 GB limit of a WebAssembly memory (measured 12-19: 7.7M patients just fit the store; the views need the rest)

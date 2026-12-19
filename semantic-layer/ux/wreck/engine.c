@@ -91,6 +91,17 @@ static u8 dxGrp[MD];
 #define MSPEC 32
 static u8 setKind[MS], kindPer[MK], kindHub[MK], kindRoster[MK], specPrim[MSPEC], setBed[MS];
 static float specW[MS * MG * MSPEC];
+// CMS-HCC V28 (rows/hcc_*.csv, from hcc_rows.py): per condition its HCC (index into the HCCs this dashboard uses, 255 none);
+// per segment (0 aged, 1 disabled) disease, interaction and count coefficients; demographic by sex x age band; which HCC
+// trumps which (excl masks over the index); interaction pairs. Diagnoses count from places with settings.csv risk_ok = 1.
+#define MH 32
+static u8 dxHcc[MD], setRisk[MS];
+static float hccF[512];   // [0..64) disease seg*32+h, [64..128) inter seg*32+i, [128..160) count seg*16+n, [160..176) band lo age, [176..240) demo seg*32+sex*16+band
+static u32 hccU[64];      // [0..32) excl mask per h, [32..64) inter pair a | b << 8
+static i32 NH, NI, NBAND;
+EXPORT void wb_hccdims(i32 nh, i32 ni, i32 nb) { NH = nh; NI = ni; NBAND = nb; }
+EXPORT float *wb_hccf(void) { return hccF; }
+EXPORT u32 *wb_hccu(void) { return hccU; }
 static i32 S_ED = -1;
 EXPORT void wb_seted(i32 s) { S_ED = s; }   // the emergency department setting, for the ER stat
 
@@ -99,8 +110,8 @@ EXPORT float *wb_cfgf(i32 k) {
   return (k >= 0 && k < 20) ? t[k] : 0;
 }
 EXPORT u8 *wb_cfgb(i32 k) {
-  u8 *t[] = { dxGrp, ctyHub, setKind, kindPer, kindHub, kindRoster, specPrim, setBed };
-  return (k >= 0 && k < 8) ? t[k] : 0;
+  u8 *t[] = { dxGrp, ctyHub, setKind, kindPer, kindHub, kindRoster, specPrim, setBed, dxHcc, setRisk };
+  return (k >= 0 && k < 10) ? t[k] : 0;
 }
 EXPORT i32 wb_dims(i32 nd, i32 ns, i32 ng, i32 nc, i32 ppc, i32 na, i32 home, i32 clinic) {
   if (nd > MD || ns > MS || ng > MG || nc > MC || na > MA || ns * nc * ppc > 2048) return 0;
@@ -900,6 +911,41 @@ EXPORT void wb_profile(void) {
 
 // ---------- the character sheet: one robot's stats, and where they sit among everyone (rows/sheet_stats.csv) ----------
 EXPORT u32 *wb_whoptr(void) { return out_u_who; }
+
+// risk score for robot p from its kept lines in calendar year `yr` (0 = 2016), scored as payment year yr + 1:
+// segment by age that year (65+ aged, else disabled; under 18 or not in the plan that year: not scored, returns -1). rafd: [0] demographic, [1] disease,
+// [2] interactions, [3] count factor, [4] payment HCCs; rafm: [0] HCCs coded, [1] after hierarchy, [2] interactions hit
+static float rafd[8]; static u32 rafm[4];
+EXPORT float *wb_rafd(void) { return rafd; }
+EXPORT u32 *wb_rafm(void) { return rafm; }
+static float raf(u32 p, i32 yr) {
+  i32 d0 = (i32)(yr * 365.25f + 0.5f), d1 = (i32)((yr + 1) * 365.25f + 0.5f) - 1;
+  i32 age = (i32)p_age[p] + (i32)((float)(d1 + 1 - (i32)p_start[p]) / 365.25f);
+  for (i32 i = 0; i < 8; i++) rafd[i] = 0; rafm[0] = rafm[1] = rafm[2] = 0;
+  i32 endd = (i32)(p_dead[p] != 0xFFFF && p_dead[p] < p_end[p] ? p_dead[p] : p_end[p]);
+  if (age < 18 || !NH || d1 < (i32)p_start[p] || d0 > endd) return -1;   // a child, or not in the plan that year
+  u32 m = 0;
+  for (u32 c = p_first[p]; c < p_first[p + 1]; c++) {
+    i32 d = (i32)c_day[c]; if (d < d0) continue; if (d > d1) break;
+    if ((c_flag[c] & HELD) || !setRisk[c_set[c]]) continue;
+    u8 ds[3] = { c_dx1[c], c_dx2[c], c_dx3[c] };
+    for (i32 q = 0; q < 3; q++) if (ds[q] < ND && dxHcc[ds[q]] != 255) m |= 1u << dxHcc[ds[q]];
+  }
+  u32 keep = m;
+  for (i32 h = 0; h < NH; h++) if ((m >> h) & 1) keep &= ~hccU[h];
+  i32 seg = age >= 65 ? 0 : 1, band = 0;
+  for (i32 b = 0; b < NBAND; b++) if ((float)age >= hccF[160 + b]) band = b;
+  float demo = hccF[176 + seg * 32 + (p_sex[p] ? 0 : 16) + band], dis = 0, it = 0;
+  i32 n = 0;
+  for (i32 h = 0; h < NH; h++) if ((keep >> h) & 1) { dis += hccF[seg * 32 + h]; n++; }
+  u32 im = 0;
+  for (i32 i = 0; i < NI; i++) { u32 a = hccU[32 + i] & 255, b = hccU[32 + i] >> 8; if (((keep >> a) & 1) && ((keep >> b) & 1)) { it += hccF[64 + seg * 32 + i]; im |= 1u << i; } }
+  float cnt = hccF[128 + seg * 16 + (n > 15 ? 15 : n)];
+  rafd[0] = demo; rafd[1] = dis; rafd[2] = it; rafd[3] = cnt; rafd[4] = (float)n; rafd[5] = (float)seg; rafd[6] = (float)age;
+  rafm[0] = m; rafm[1] = keep; rafm[2] = im;
+  return demo + dis + it + cnt;
+}
+EXPORT float wb_raf(u32 p, i32 yr) { return raf(p, yr); }
 static float sscale[8];
 EXPORT float *wb_sscale(void) { return sscale; }
 static void rstat(u32 p, float *o) {
@@ -917,19 +963,21 @@ static void rstat(u32 p, float *o) {
   }
   o[0] = (float)__builtin_popcountll(p_a[p] & p_y[p]); o[1] = (float)trips / yrs; o[2] = (float)beds; o[3] = (float)er / yrs;
   o[4] = p_paid[p] / yrs; o[5] = (float)ns;
+  o[6] = raf(p, (i32)((float)endd / 365.25f));   // the risk score from its last calendar year in the plan (-1 = not scored)
 }
 EXPORT float *wb_rstat(u32 p) { rstat(p, out_f); return out_f; }
-// histograms (256 bins per stat, bin = value x scale): out_u[s*256+b] everyone, out_u[1536 + s*256+b] robots with dx D as a
+// histograms (256 bins per stat, bin = value x scale): out_u[s*256+b] everyone, out_u[1792 + s*256+b] robots with dx D as a
 // primary (inside the selection; D = 255 for none). One pass over every robot's kept lines.
 EXPORT void wb_popstats(u32 D) {
-  for (u32 i = 0; i < 3072; i++) out_u[i] = 0;
+  for (u32 i = 0; i < 3584; i++) out_u[i] = 0;
   float o[8];
   for (u32 p = 0; p < NP; p++) {
     rstat(p, o);
     i32 coh = D < (u32)ND && ((F_m1[D * W64 + (p >> 6)] & selword(p >> 6)) >> (p & 63)) & 1;
-    for (i32 s = 0; s < 6; s++) {
+    for (i32 s = 0; s < 7; s++) {
+      if (o[s] < 0) continue;   // not scored (a child for the HCC score)
       float b = o[s] * sscale[s]; u32 bi = b < 0 ? 0 : b > 255 ? 255 : (u32)b;
-      out_u[s * 256 + bi]++; if (coh) out_u[1536 + s * 256 + bi]++;
+      out_u[s * 256 + bi]++; if (coh) out_u[1792 + s * 256 + bi]++;
     }
   }
 }

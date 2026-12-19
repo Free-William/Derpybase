@@ -1,7 +1,7 @@
 setting,group,specialty,primary,weight,credential,why
 clinic,*,Family medicine,1,0.45,MD|DO|NP,Primary care: most routine visits whatever the condition
 clinic,*,Internal medicine,1,0.25,MD|DO,Primary care too
-clinic,heart,Cardiology,0,0.6,MD|DO,A specialist sees the condition's own visits for part of the robots
+clinic,heart,Cardiology,0,0.6,MD|DO,A specialist sees the condition's own visits for part of the patients
 clinic,brain,Neurology,0,0.6,MD|DO,
 clinic,mind,Psychiatry,0,0.6,MD|DO|NP,
 clinic,lungs,Pulmonology,0,0.5,MD|DO,

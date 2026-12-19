@@ -162,7 +162,7 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
   const sc = R.sheet_stats.map(r => +r.scale);
   let statBad = 0;
   for (const p of [3, 11, NP >> 2, NP >> 1, NP - 2]) {
-    const o = Array.from(new Float32Array(W.mem.buffer, (E.wb_rstat(p)) >>> 0, 6));
+    const o = Array.from(new Float32Array(W.mem.buffer, (E.wb_rstat(p)) >>> 0, 7));
     const end = C.dead[p] !== 0xFFFF && C.dead[p] < C.end[p] ? C.dead[p] : C.end[p], yrs = Math.max(0.25, (end - C.start[p] + 1) / 365.25);
     let er = 0, beds = 0, paid = 0; const pv = new Set();
     for (let c = C.first[p]; c < C.first[p + 1]; c++) { if (C.flag[c] & HELD) continue; paid += C.paid[c]; if (C.set[c] === W.sIdx.ed) er++; if (+R.settings[C.set[c]].bed) beds += C.los[c]; pv.add(C.prov[c]); }
@@ -171,7 +171,37 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
   }
   eq(statBad, 0, 'robots whose sheet stats differ from a recompute');
   W.filter([]); E.wb_selmode(4); const coh = E.wb_dxmap(D); E.wb_popstats(D);
-  { const u = W.outU(3072); let bad = 0; for (let s = 0; s < 6; s++) { let a = 0, b = 0; for (let i = 0; i < 256; i++) { a += u[s * 256 + i]; b += u[1536 + s * 256 + i]; } if (a !== NP || b !== coh) bad++; } eq(bad, 0, 'sheet histograms that do not add up to everyone / the cohort'); }
+  { const u = W.outU(3584); let bad = 0; for (let s = 0; s < 6; s++) { let a = 0, b = 0; for (let i = 0; i < 256; i++) { a += u[s * 256 + i]; b += u[1792 + s * 256 + i]; } if (a !== NP || b !== coh) bad++; } eq(bad, 0, 'sheet histograms that do not add up to everyone / the cohort');
+    let a = 0, scored = 0; for (let i = 0; i < 256; i++) a += u[6 * 256 + i]; for (let p = 0; p < NP; p++) if (new Float32Array(W.mem.buffer, E.wb_rstat(p) >>> 0, 7)[6] >= 0) scored++;
+    eq(a, scored, 'risk-score histogram counts every scored patient (children are left out)'); }
+
+  // 12. the HCC risk score: a plain JavaScript recompute straight from rows/hcc_*.csv (no engine tables), every 50th patient x year
+  const HF = R.hcc_factors, f = (sg, kind, k, k2) => { const r = HF.find(x => x.segment === sg && x.kind === kind && x.key === k && (k2 == null || x.key2 === k2)); return r ? +r.coefficient : 0; };
+  const dxToHcc = Object.fromEntries(R.hcc_codes.filter(r => r.hcc).map(r => [R.dx.findIndex(d => d.dx === r.dx), r.hcc]));
+  const refRaf = (p, yr) => {
+    const d0 = Math.round(yr * 365.25), d1 = Math.round((yr + 1) * 365.25) - 1, age = C.age[p] + Math.floor((d1 + 1 - C.start[p]) / 365.25);
+    const endd = C.dead[p] !== 0xFFFF && C.dead[p] < C.end[p] ? C.dead[p] : C.end[p];
+    if (age < 18 || d1 < C.start[p] || d0 > endd) return null;
+    const got = new Set();
+    for (let c = C.first[p]; c < C.first[p + 1]; c++) { if (C.day[c] < d0 || C.day[c] > d1 || (C.flag[c] & HELD) || !+R.settings[C.set[c]].risk_ok) continue; for (const d of [C.dx1[c], C.dx2[c], C.dx3[c]]) if (dxToHcc[d]) got.add(dxToHcc[d]); }
+    const keep = new Set([...got].filter(h => !R.hcc_hier.some(r => r.excludes === h && got.has(r.hcc))));
+    const sg = age >= 65 ? 'aged' : 'disabled', band = [...new Set(HF.filter(r => r.kind === 'demo').map(r => r.key2))].filter(b => age >= +(b.startsWith('>=') ? b.slice(2) : b.split('-')[0])).pop();
+    let t = f(sg, 'demo', C.sex[p] ? 'Female' : 'Male', band);
+    for (const h of keep) t += f(sg, 'disease', h);
+    for (const r of HF.filter(r => r.segment === sg && r.kind === 'inter')) if (keep.has(r.key) && keep.has(r.key2)) t += +r.coefficient;
+    const n = keep.size; t += n >= 10 ? f(sg, 'count', '>=10') : f(sg, 'count', String(n));
+    return { t, trumped: got.size - keep.size };
+  };
+  let rafBad = 0, rafN = 0, trumpSeen = 0, kids = 0, hi = 0;
+  for (let p = 0; p < NP; p += 50) for (let yr = 0; yr < 10; yr++) {
+    const ref = refRaf(p, yr), got = E.wb_raf(p, yr); rafN++;
+    if (ref == null) { kids++; if (got !== -1) rafBad++; continue; }
+    if (Math.abs(got - ref.t) > 1e-4) { rafBad++; if (rafBad < 3) console.log(' raf', p, yr, got, ref); }
+    trumpSeen += ref.trumped > 0; hi = Math.max(hi, ref.t);
+  }
+  eq(rafBad, 0, 'risk scores that differ from the plain recompute (' + rafN + ' patient-years)');
+  ok(trumpSeen > 0 && kids > 0, 'the sample holds hierarchy trumps (' + trumpSeen + ') and unscored children (' + kids + ')');
+  const rafMax = +hi.toFixed(3);
   { const p = NP >> 1, n = E.wb_twins(p, 8), ids = Array.from(W.outU(n)), ds = Array.from(W.outF(n));
     let bad = ids.includes(p) ? 1 : 0; for (let i = 1; i < n; i++) if (ds[i] < ds[i - 1]) bad++;
     const dist = q => { let x = C.y[q] ^ C.y[p], b = 0; for (; x; x &= x - 1n) b++; return b * 4 + Math.abs(C.age[q] - C.age[p]) * 0.2 + (C.sex[q] !== C.sex[p] ? 0.5 : 0) + (C.cty[q] !== C.cty[p] ? 1 : 0); };
@@ -233,6 +263,7 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
   let ju = 0.2; tm.journey_frame_ms = +time(() => { ju += 0.0004; E.wb_jframe(ju, 30 + (ju - 0.2) * 3000, 0, 30, pp, pp + 1024, pp + 2048, pp + 2560, pp + 3072, 0, 2, 4, 0xFFFFFFFF, 0.018, 10); }, 10).toFixed(2);
   tm.popstats_ms = +time(() => E.wb_popstats(D), 2).toFixed(1);
   tm.twins_ms = +time(() => E.wb_twins(5, 8), 3).toFixed(1);
+  tm.raf_max = rafMax;
   console.log(JSON.stringify(tm));
   if (runsAt > 0) fs.writeFileSync(process.argv[runsAt + 1], JSON.stringify({ when: new Date().toISOString(), node: process.version, ...tm }, null, 1) + '\n');
   console.log(fails ? fails + ' of ' + checks + ' checks failed' : 'all ' + checks + ' checks pass');

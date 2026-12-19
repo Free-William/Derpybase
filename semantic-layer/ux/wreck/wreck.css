@@ -103,7 +103,7 @@ body[data-ux="glass"] .card { backdrop-filter: blur(8px); }
 .card .id { color: var(--muted); margin-left: 6px; font-weight: 400; font-size: 12px; }
 .card .x { position: absolute; right: 8px; top: 6px; } .card .nav { position: absolute; right: 44px; top: 6px; display: flex; gap: 4px; }
 .card .x button, .card .nav button { background: none; border: 1px solid var(--line); border-radius: 999px; width: 26px; height: 26px; cursor: pointer; color: var(--muted); }
-.card .who { color: var(--muted); margin: 2px 0 6px; }
+.card .who { color: var(--muted); margin: 2px 0 6px; line-height: 1.35; }
 .card .conds { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .cc { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid; }
 body[data-ux="bench"] .cc { border-radius: 2px; }
@@ -242,3 +242,12 @@ body[data-ux="glass"] .tip { backdrop-filter: blur(10px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 body.calm *, body.calm *::before, body.calm *::after { transition: none !important; animation: none !important; }
 @media (max-width: 900px) { .t1 { grid-template-columns: 1fr; overflow: auto; } .t1right { min-height: 420px; } .side { width: 220px; } .brand .sub { display: none; } }
+/* risk score: a chip on the card header, stacked bars per year and the itemised latest year in the full patient dashboard */
+.card .stats .risk { padding: 0 7px; border-radius: 999px; border: 1px solid var(--accent); white-space: nowrap; }
+.card .stats .risk.none { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.riskbox .rbars { width: 100%; height: 110px; display: block; }
+.riskbox .rkey { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin: 2px 0 6px; }
+.riskbox .rkey .dot, .riskbox .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+.riskbox tr.trumped td { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.riskbox tr.trumped td:nth-child(2) { text-decoration: none; }
+.riskbox tr.total td { font-weight: 700; border-top: 1px solid var(--line); }

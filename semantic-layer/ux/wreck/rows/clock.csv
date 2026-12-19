@@ -5,9 +5,9 @@ tau,12,Log stretch: the first days get room; a smaller tau stretches them more
 knee_day,120,The log stretch ends four months in...
 knee_u,0.42,...at this share of the clock; the rest of the three years runs evenly so the long tail never crawls
 transit,0.018,A move between places flies along its curve for this share of the clock
-loop_seconds,120,One play of the per-robot clock (three years); slowed from 48 s (Will 12-19: too zippy)
+loop_seconds,120,One play of the per-patient clock (three years); slowed from 48 s (Will 12-19: too zippy)
 cal_loop_seconds,300,"The calendar clock plays all ten years (2016-2025) in five minutes, about 12 days a second; slowed from 90 s (Will 12-19: too zippy)"
-default_clock,1,1 = the calendar clock opens first (Will 12-19: chronological hits better); 0 = each robot's own clock from its first claim
+default_clock,1,1 = the calendar clock opens first (Will 12-19: chronological hits better); 0 = each patient's own clock from its first claim
 cal_transit_seconds,0.9,On the calendar clock a move flies for 0.9 s of play (about 11 days of calendar)
 speeds,0.25|0.5|1|2|4,Speed choices under the journey; 1 is the pace above
-default_dots,20000,"Robots drawn on the journey at first (Will 12-19: more robots); 40,000 is the most"
+default_dots,20000,"Patients drawn on the journey at first (Will 12-19: more patients); 40,000 is the most"

@@ -10,7 +10,7 @@ glass,accent,#7dd3fc,
 glass,radius,14px,
 glass,tabs,pill,Floating pill tabs with a sliding marker
 glass,hover,halo,A soft ring grows round what's under the pointer
-glass,dots,place,Journey dots coloured by where the robot is
+glass,dots,place,Journey dots coloured by where the patient is
 glass,font,"system-ui, -apple-system, Segoe UI, sans-serif",
 glass,palette,glass,Group colours from groups.csv glass column
 bench,label,Workbench,Light paper workbench; the layer is a docked accordion that pushes the views aside

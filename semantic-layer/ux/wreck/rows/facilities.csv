@@ -1,9 +1,9 @@
 kind,label,per_county,hub_count,roster,patterns,why
-practice,Doctor's practice,4,6,6,{place} Family Practice|{family} & {family2} Medical Group|{county} Primary Care|{place} Internal Medicine Associates|{family} Health Partners,Clinic visits land at a practice; a practice keeps a few doctors per specialty so a robot's usual doctor is real
+practice,Doctor's practice,4,6,6,{place} Family Practice|{family} & {family2} Medical Group|{county} Primary Care|{place} Internal Medicine Associates|{family} Health Partners,Clinic visits land at a practice; a practice keeps a few doctors per specialty so a patient's usual doctor is real
 urgent,Urgent care centre,2,4,4,{place} Urgent Care|QuickCog Urgent Care {county}|{county} Walk-In Clinic,Walk-in care; many clinicians on shifts
 ems,Ambulance service,1,3,6,{county} County EMS|{place} Fire & Rescue|{county} Ambulance District,Crews on the ambulance line
 hospital,Hospital,1,4,8,{county} General Hospital|St. {saint} Medical Center|{place} Memorial Hospital|{county} Regional Medical Center|St. {saint} Hospital,ER; hospital stay; intensive care and surgery at one hospital share its name; hub cities have four; other counties one
 snf,Nursing facility,2,4,3,{place} Care Center|{family} Manor Skilled Nursing|{county} Rehabilitation & Nursing,Skilled nursing homes
 rehab,Rehab hospital,1,2,4,{place} Rehabilitation Hospital|{county} Physical Rehab Institute,Inpatient rehab
-hha,Home health agency,2,3,4,{place} Home Health|{county} Visiting Nurses|CareCoil Home Health {county},Nurses who visit robots at home
+hha,Home health agency,2,3,4,{place} Home Health|{county} Visiting Nurses|CareCoil Home Health {county},Nurses who visit patients at home
 hospice,Hospice,1,2,3,{place} Hospice|Hospice of {county} County,End-of-life care

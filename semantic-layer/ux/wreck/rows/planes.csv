@@ -1,5 +1,5 @@
 rule,value,source,why
-known_no_after_days,183,modules/bitflags/rows/derive.csv known_no_after_months=6 (PR 541),A robot with no claim for a condition only counts as a known 'no' after six months in the plan
+known_no_after_days,183,modules/bitflags/rows/derive.csv known_no_after_months=6 (PR 541),A patient with no claim for a condition only counts as a known 'no' after six months in the plan
 approve_after_claims,2,modules/bitflags/rows/derive.csv approve_after_claims,One claim proposes a yes; two approve it
 approve_no_after_days,365,modules/bitflags/rows/derive.csv approve_no_after_months=12,A 'no' is approved after a full year in the plan
 lookback,whole enrollment,this dashboard,PR 541 looks back 12 months from an as-of date; ten-year journeys ask 'ever' so the window is the whole enrollment (a row change; the engine reads it from params.csv)

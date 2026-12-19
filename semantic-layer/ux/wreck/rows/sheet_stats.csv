@@ -5,3 +5,4 @@ idx,stat,label,unit,scale,why
 3,er,ER visits,a year,40,Kept emergency department lines a year in the plan
 4,paid,Paid,a year,0.00425,Kept paid dollars per year in the plan (price rises 3.5% a year; params.csv)
 5,places,Providers used,providers,8,Different providers (place x county x slot) on kept lines
+6,risk,Risk score (HCC),latest year,60,"CMS-HCC V28 risk score from the last calendar year in the plan (rows/hcc_*.csv); patients under 18 are not scored and are left out of the bars"

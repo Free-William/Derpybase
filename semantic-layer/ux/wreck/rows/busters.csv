@@ -1,7 +1,7 @@
 id,flag,bit,label,what,how_we_hold
-B01,dup,0,Duplicate line,The same claim line arrives twice (same robot day place provider and amount),The copy is held; totals count the first
-B02,reversal,1,Reversal line,A negative line cancels an earlier claim days later,Both lines are held so the pair nets to nothing and the robot isn't shown in a place it never stayed
+B01,dup,0,Duplicate line,The same claim line arrives twice (same patient day place provider and amount),The copy is held; totals count the first
+B02,reversal,1,Reversal line,A negative line cancels an earlier claim days later,Both lines are held so the pair nets to nothing and the patient isn't shown in a place it never stayed
 B02b,reversed,2,Reversed original,The original line that a reversal cancels,Held with its reversal
-B03,late,3,Bill after death,A claim dated 5 to 40 days after the robot died,Held: a dead robot can't have a visit; the date may be a billing date
-B05,impossible,4,Impossible age,Dementia on a robot aged 12 or under,Held at the gate; the dementia plane goes held (not yes) for that robot
+B03,late,3,Bill after death,A claim dated 5 to 40 days after the patient died,Held: a dead patient can't have a visit; the date may be a billing date
+B05,impossible,4,Impossible age,Dementia on a patient aged 12 or under,Held at the gate; the dementia plane goes held (not yes) for that patient
 B06,zero_los,5,Hospital stay with no days,An inpatient line with length of stay 0,Held: we don't guess a length

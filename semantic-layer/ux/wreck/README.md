@@ -7,7 +7,7 @@ where clicking a patient puts their details above the node map; (3) at least two
 another hybrid; (4) an excessively large dataset with complete information, cached sensibly for each tab. Don't match
 Tableau or Power BI: make it obviously the kind of dashboard that would wreck them.
 
-All the data is **synthetic**: invented robots with real condition names, made in the browser tab from rows. See
+All the data is **synthetic**: invented patients (robots: robot names and faces, so nobody mistakes them for people) with real condition names, made in the browser tab from rows. See
 [how we make synthetic data](../../../docs/33-how-we-make-synthetic-data.md). It ships with algorithm-buster lines
 ([rows/busters.csv](rows/busters.csv)), held at the gate and never counted.
 
@@ -15,16 +15,16 @@ All the data is **synthetic**: invented robots with real condition names, made i
 
 One HTML page (~300 KB) with a 46 KB WebAssembly engine inside it. `engine.c` is plain C with no libc and no
 emscripten, compiled by `clang --target=wasm32`. Nothing is downloaded: the engine **makes** the data in the tab.
-Each robot comes from a hash of its id and the seed, so any robot can be made again on its own (the tests do), and two
+Each patient comes from a hash of its id and the seed, so any patient can be made again on its own (the tests do), and two
 passes (count, then fill) allocate the columns exactly once.
 
-| Scale (rows/scales.csv) | Robots | Claim lines | Made in (headless Chrome, 4-core container, CPU only) | Memory |
+| Scale (rows/scales.csv) | Patients | Claim lines | Made in (headless Chrome, 4-core container, CPU only) | Memory |
 |---|---|---|---|---|
 | default | 400,000 | 8.9 million | 3.5 s | 225 MB |
 | | 1,000,000 | 22.3 million | 9.0 s | 550 MB |
 | | 2,000,000 | 44.5 million | 15.4 s (node, same engine) | 1.1 GB |
 
-Every claim line has every field: robot, day, three conditions, place, provider, paid, days in a stay, buster flags.
+Every claim line has every field: patient, day, three conditions, place, provider, paid, days in a stay, buster flags.
 
 ## The views
 
@@ -35,55 +35,71 @@ ten-year sparkline, the condition planes as stacked columns, mini networks). Lin
 object lights its lines and draws a line out to the view that uses it. Click a bar in dim_condition to make it the
 primary diagnosis. "Who uses what" lists each tab's objects and cache.
 
-**Map + journeys.** Left: the robot's card above a network of the conditions that robots with the chosen primary
+**Map + journeys.** Left: the patient's card above a network of the conditions that patients with the chosen primary
 diagnosis also carry (size = share, ring = *don't know* and *held* share, arrows = which condition came next), laid
-out by a force simulation in C. Right: up to 40,000 robots as dots on the care map (Community, Ways in, ER, Hospital,
+out by a force simulation in C. Right: up to 40,000 patients as dots on the care map (Community, Ways in, ER, Hospital,
 Lower care), drawn by the engine straight into RGBA memory the page hands to `putImageData` with no copy. It moves like
-Patient Flows ([../journeys/dotflow.js](../journeys/dotflow.js)): every robot keeps a seat in its place, each place is a
+Patient Flows ([../journeys/dotflow.js](../journeys/dotflow.js)): every patient keeps a seat in its place, each place is a
 bubble that grows and shrinks with its crowd, a move flies along a curve (over the top going right, underneath coming
 back), holes close one at a time, and desire lines thicken with every trip so far. Two clocks
-([rows/clock.csv](rows/clock.csv)): **calendar** (the default; all ten years, every robot on the same day, so winters
-show) and **each robot's own** (a month before its first claim to three years after, log-stretched so the first days
+([rows/clock.csv](rows/clock.csv)): **calendar** (the default; all ten years, every patient on the same day, so winters
+show) and **each patient's own** (a month before its first claim to three years after, log-stretched so the first days
 get room).
 
-**The character sheet.** Click a dot (or focus it and press the arrows): the robot's card goes above the map with a
-portrait, its attributed doctor, its conditions and a timeline of every line. **Character sheet** (or `S`) opens it
-down into seven sections from [rows/sheet.csv](rows/sheet.csv): six stats each placed among every robot and among the
-cohort (one engine pass, [rows/sheet_stats.csv](rows/sheet_stats.csv)); every condition with its plane answer and dates;
-paid by month for its whole time in the plan; stays grouped from its lines (ER → hospital → nursing, with the
-hospital's name); the care team (attributed doctor with panel size, every doctor and facility seen); every claim line
-with facility, doctor, specialty and why a held line was held; and robots like this one (XOR + popcount of the yes
-plane over every robot). Glass shows sections as an accordion over the map; Workbench as tabs that push the map down.
+**The full patient dashboard.** Click a dot (or focus it and press the arrows): the patient's card goes above the map
+with a portrait, the attributed doctor, conditions, the latest risk score and a timeline of every line. **Full patient
+dashboard** (or `S`) opens it down into eight sections from [rows/sheet.csv](rows/sheet.csv): seven stats each placed
+among every patient and among the cohort (one engine pass, [rows/sheet_stats.csv](rows/sheet_stats.csv)); every
+condition with its plane answer and dates; the HCC risk score for every year (below); paid by month for the whole time
+in the plan; stays grouped from the lines (ER → hospital → nursing, with the hospital's name); the care team
+(attributed doctor with panel size, every doctor and facility seen); every claim line with facility, doctor, specialty,
+ICD-10 codes and why a held line was held; and patients like this one (XOR + popcount of the yes plane over every
+patient). Glass shows sections as an accordion over the map; Workbench as tabs that push the map down.
+
+**HCC risk scores.** CMS-HCC V28 (community, non-dual, continuing enrollee), computed by the engine for any patient
+and calendar year: demographic factor by sex and age band, plus each payment HCC after the hierarchy (a higher HCC in a
+family trumps the lower ones), plus interactions (diabetes x heart failure, heart failure x lung, kidney or arrhythmia,
+and substance use x psychiatric under 65) and the payment-HCC count factor. 65 and over uses the aged factors, 18 to 64
+the disabled ones, under 18 is not scored. Diagnoses count from kept lines at face-to-face places
+([rows/settings.csv](rows/settings.csv) `risk_ok`: not ambulance or home health). Every coefficient is a row:
+[hcc_rows.py](hcc_rows.py) fetches the Tuva Project's CMS-HCC tables (Apache-2.0), checks their sha256
+([rows/hcc_sources.csv](rows/hcc_sources.csv)) and writes [rows/hcc_codes.csv](rows/hcc_codes.csv) (each condition's
+one real ICD-10 code, chosen in [rows/hcc_codes_in.csv](rows/hcc_codes_in.csv), and its HCC),
+[rows/hcc_factors.csv](rows/hcc_factors.csv) and [rows/hcc_hier.csv](rows/hcc_hier.csv). 18 HCCs are in play (20 of
+the 40 conditions map to none, as in the real model: high blood pressure, arthritis, back pain and so on). Payment year
+2026 coefficients are used for every year and the score is shown before normalization and the coding adjustment. The
+engine test recomputes 12,000 patient-years in plain JavaScript straight from the rows; dropping the hierarchy or
+swapping the sexes in the engine both fail it.
 
 **Providers and attribution.** Facilities come from [rows/facilities.csv](rows/facilities.csv) (hospitals, practices,
 urgent care, EMS, nursing, rehab, home health, hospice; ER, stay, ICU and surgery share one named hospital), doctors and
 specialties from [rows/specialties.csv](rows/specialties.csv), names from [rows/names.csv](rows/names.csv). The doctor on
-a line is worked out from the line (no stored column): a robot keeps the same kind of doctor for the same condition
-and mostly sees its usual one. Every robot is attributed by [rows/attribution.csv](rows/attribution.csv): plurality of
+a line is worked out from the line (no stored column): a patient keeps the same kind of doctor for the same condition
+and mostly sees its usual one. Every patient is attributed by [rows/attribution.csv](rows/attribution.csv): plurality of
 kept primary care visits in the last two years, then specialists, ties to the most recent.
 
 **Every claim.** Every kept claim line of the store as a density map (age or calendar or time since joining, against
 paid or days or age), coloured by place or condition group. Wheel to zoom (a 1-in-N preview while you move, then the
-full pass), drag a box to get its lines, paid, an exact distinct-robot count, places, conditions, months and the held
-lines those robots have, then **use those robots as the filter** everywhere.
+full pass), drag a box to get its lines, paid, an exact distinct-patient count, places, conditions, months and the held
+lines those patients have, then **use those patients as the filter** everywhere.
 
 **Referral web (the second hybrid).** Every provider in its county (hospitals and ERs on an inner ring, community care
-outside); the busiest hubs open into a small chart of the conditions they treat. Lines are robots moving between
+outside); the busiest hubs open into a small chart of the conditions they treat. Lines are patients moving between
 providers within the window (clinic-to-clinic hops left out); dashes run the way they moved. Big care is drawn to hub
 cities ([rows/counties.csv](rows/counties.csv) hub, [rows/settings.csv](rows/settings.csv) regional). Years, window
-and line count are controls; click a provider for its ten-year sparkline, conditions, where its robots went next and
+and line count are controls; click a provider for its ten-year sparkline, conditions, where its patients went next and
 came from.
 
 ## The bit-flag planes (PR 541) do the cohorts
 
-Each robot's 40 conditions are four 64-bit planes: **yes, known, held, approved**, folded from its claims by
+Each patient's 40 conditions are four 64-bit planes: **yes, known, held, approved**, folded from its claims by
 [rows/planes.csv](rows/planes.csv) (PR 541's derive rules: one claim proposes, two approve; a *no* is known after six
 months in the plan and approved after twelve; a condition seen only on held lines is held). The engine keeps them both
-member-major (the card) and flag-major (one bit per robot per condition, 64 robots to a word). The filter bar splits
-robots four ways and shows them all: **yes, no, don't know, held**; any of them can drive the tabs, so *don't know*
+member-major (the card) and flag-major (one bit per patient per condition, 64 patients to a word). The filter bar splits
+patients four ways and shows them all: **yes, no, don't know, held**; any of them can drive the tabs, so *don't know*
 is never quietly read as *no*. The combine step is Derpish's `both` and `not`: `build.py` writes them from
 [modules/derpish/rows/lowering.csv](../../../modules/derpish/rows/lowering.csv) into `ops_gen.h`, and `engine.c`
-never spells a formula. A filter on 400,000 robots takes about 0.1 to 0.2 ms; distinct counts are a popcount.
+never spells a formula. A filter on 400,000 patients takes about 0.1 to 0.2 ms; distinct counts are a popcount.
 
 ## Caches, per tab ([rows/tabs.csv](rows/tabs.csv))
 
@@ -106,22 +122,22 @@ Forks weighed: [rows/forks.csv](rows/forks.csv).
 
 Headless Chrome 158, 4-core cloud container, CPU only ([runs/chrome-container.json](runs/chrome-container.json)):
 
-| | 400k robots, 8.9M lines | 1M robots, 22.3M lines |
+| | 400k patients, 8.9M lines | 1M patients, 22.3M lines |
 |---|---|---|
 | make the data | 3.5 s | 9.0 s |
 | filter on the planes (two conditions, Kleene) | 0.2 ms | 0.9 ms |
 | diagnosis map (cohort + its claims) | 9.7 ms | 27.8 ms |
-| box on Every claim (lines, paid, exact distinct robots) | 111 ms | 403 ms |
+| box on Every claim (lines, paid, exact distinct patients) | 111 ms | 403 ms |
 | referral links (every claim, 1.3M-cell matrix) | 147 ms | 358 ms |
 | full terrain pass | 245 ms | not timed |
 
-Character sheet ([runs/chrome-sheet.json](runs/chrome-sheet.json)): the sheet opens in 25 ms (400k) and 35 ms (1M);
-placing the robot among everyone (six stats for every robot) lands 0.2 s and 0.7 s later; robots-like-this scans every
-robot in 5 ms and 12 ms; a doctor's panel in 1-2 ms. The journey holds 60 frames a second with 8,000 dots at both sizes.
+Full patient dashboard ([runs/chrome-sheet.json](runs/chrome-sheet.json)): the sheet opens in 25 ms (400k) and 35 ms (1M);
+placing the patient among everyone (six stats for every patient) lands 0.2 s and 0.7 s later; patients-like-this scans every
+patient in 5 ms and 12 ms; a doctor's panel in 1-2 ms. The journey holds 60 frames a second with 8,000 dots at both sizes.
 
-How many robots fit ([runs/chrome-sheet.json](runs/chrome-sheet.json), same container): the page opens on 1M robots;
-the picker goes to 7M robots, 152M claim lines, 3.8 GB, which is the ceiling: a WebAssembly memory stops at 4 GB, and
-7.7M robots (167M lines) is the most the store holds with nothing left for the views. At 7M: made in 56 s, the plane
+How many patients fit ([runs/chrome-sheet.json](runs/chrome-sheet.json), same container): the page opens on 1M patients;
+the picker goes to 7M patients, 152M claim lines, 3.8 GB, which is the ceiling: a WebAssembly memory stops at 4 GB, and
+7.7M patients (167M lines) is the most the store holds with nothing left for the views. At 7M: made in 56 s, the plane
 filter in 1 ms, the journey still at 60 frames a second with 20,000 dots, a sheet opens in 0.1 s and its rankings land
 in 2 s, a full pass over every claim (Every claim) takes 2.6 s. Past that means keeping rolled answers instead of raw
 lines (as PR 539's rolls-only tab does) or more than one memory.
@@ -132,8 +148,9 @@ Not measured yet: a real GPU (none here), BEAST or DERPY, phones.
 
 ```
 python build.py                 # ops_gen.h from lowering.csv, engine.c -> out/engine.wasm, out/wreck.html
-node test_engine.js 60000       # engine vs plain-JS references: planes, gate, 40 random filters, map, brush, links, busters, providers, attribution, sheet stats, twins, journey seats and trips on both clocks (43 checks)
-node test_page.js               # the page in Chromium: layer, three tabs, cache hit, four-way filter, character sheet in both looks, calendar clock, both looks, reduced motion (37 checks)
+node test_engine.js 60000       # engine vs plain-JS references: planes, gate, 40 random filters, map, brush, links, busters, providers, attribution, sheet stats, HCC risk scores, twins, journey seats and trips on both clocks (46 checks)
+node test_page.js               # the page in Chromium: layer, three tabs, cache hit, four-way filter, full patient dashboard in both looks, risk score and ICD-10 codes, calendar clock, reduced motion (44 checks)
+python hcc_rows.py               # re-fetch the CMS-HCC tables (sha-checked) and rewrite rows/hcc_*.csv
 node bench_page.js s400k s1m --out runs/chrome-sheet.json   # browser timings
 ```
 

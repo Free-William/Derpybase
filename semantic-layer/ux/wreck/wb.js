@@ -66,10 +66,39 @@
     put(19, sw);
     if (sIdx.ed != null) E.wb_seted(sIdx.ed);
     V(Float32Array, E.wb_sscale(), R.sheet_stats.length).set(R.sheet_stats.map(r => num(r.scale)));
+    // CMS-HCC V28 risk score, all from rows/hcc_*.csv (hcc_rows.py): HCC index = order of the aged disease rows
+    const HF = R.hcc_factors, hccs = HF.filter(r => r.segment === 'aged' && r.kind === 'disease').map(r => r.key);
+    const hIdx = Object.fromEntries(hccs.map((h, i) => [h, i])), segs = ['aged', 'disabled'];
+    const bands = [...new Set(HF.filter(r => r.kind === 'demo').map(r => r.key2))], inters = HF.filter(r => r.segment === 'disabled' && r.kind === 'inter');
+    if (hccs.length > 32 || inters.length > 32 || bands.length > 16) throw new Error('more HCCs, interactions or age bands than the engine holds');
+    const hf = V(Float32Array, E.wb_hccf(), 512), hu = V(Uint32Array, E.wb_hccu(), 64); hf.fill(0); hu.fill(0);
+    for (const r of HF) {
+      const sg = segs.indexOf(r.segment), v = num(r.coefficient); if (sg < 0) throw new Error('hcc factor segment unknown: ' + r.segment);
+      if (r.kind === 'disease') hf[sg * 32 + hIdx[r.key]] = v;
+      else if (r.kind === 'inter') { const i = inters.findIndex(x => x.key === r.key && x.key2 === r.key2); if (i < 0) throw new Error('aged interaction missing from disabled list: ' + r.label); hf[64 + sg * 32 + i] = v; }
+      else if (r.kind === 'count') { const n = parseInt(r.key.replace('>=', ''), 10); for (let k = n; k < (r.key.startsWith('>=') ? 16 : n + 1); k++) hf[128 + sg * 16 + k] = v; }
+      else if (r.kind === 'demo') hf[176 + sg * 32 + (r.key === 'Female' ? 0 : 16) + bands.indexOf(r.key2)] = v;
+    }
+    bands.forEach((b, i) => { hf[160 + i] = b.startsWith('>=') ? num(b.slice(2)) : num(b.split('-')[0]); });
+    inters.forEach((r, i) => { hu[32 + i] = hIdx[r.key] | (hIdx[r.key2] << 8); });
+    for (const r of R.hcc_hier) { const a = hIdx[r.hcc], b = hIdx[r.excludes]; if (a == null || b == null) throw new Error('hierarchy names an HCC not used: ' + r.hcc + '>' + r.excludes); hu[a] |= 1 << b; }
+    const dxH = new Uint8Array(ND).fill(255);
+    for (const r of R.hcc_codes) { const d = dIdx[r.dx]; if (d == null) throw new Error('hcc code row names an unknown condition: ' + r.dx); if (r.hcc) { if (hIdx[r.hcc] == null) throw new Error('HCC ' + r.hcc + ' has no factors'); dxH[d] = hIdx[r.hcc]; } }
+    V(Uint8Array, E.wb_cfgb(8), ND).set(dxH);
+    V(Uint8Array, E.wb_cfgb(9), NS).set(st.map(s => num(s.risk_ok)));
+    E.wb_hccdims(hccs.length, inters.length, bands.length);
+    const hcc = { hccs, hIdx, bands, inters, segs, codes: Object.fromEntries(R.hcc_codes.map(r => [r.dx, r])), dis: hccs.map(h => HF.find(r => r.kind === 'disease' && r.key === h)) };
     const base = E.wb_mark();
-    const W = { E, mem, V, ND, NS, NG, NC, PPC, NPROV, sIdx, dIdx, groups, base, packRGB, rgb, days: P[0], kinds, spec, specRow };
+    const W = { E, mem, V, ND, NS, NG, NC, PPC, NPROV, sIdx, dIdx, groups, base, packRGB, rgb, days: P[0], kinds, spec, specRow, hcc };
     // what wb_who(c) said about claim c: facility key, specialty, roster slot, doctor key, facility kind
     W.who = c => { E.wb_who(c); const o = V(Uint32Array, E.wb_whoptr(), 8); return { fac: o[0], spec: o[1], k: o[2], doc: o[3], kind: o[4] }; };
+    // risk score of robot p for calendar year yr (0 = 2016): total, parts and which HCCs; null when not scored (under 18)
+    W.raf = (p, yr) => {
+      const t = E.wb_raf(p, yr); if (t < 0) return null;
+      const d = V(Float32Array, E.wb_rafd(), 8), m = V(Uint32Array, E.wb_rafm(), 4);
+      const bits = x => hcc.hccs.filter((_, i) => (x >>> i) & 1);
+      return { total: t, demo: d[0], disease: d[1], inter: d[2], count: d[3], n: d[4], seg: hcc.segs[d[5]], age: d[6], coded: bits(m[0]), paid: bits(m[1]), trumped: bits(m[0] & ~m[1]), inters: hcc.inters.filter((_, i) => (m[2] >>> i) & 1) };
+    };
     W.unDoc = d => ({ fac: Math.floor(d / 256), spec: Math.floor(d / 8) % 32, k: d % 8 });
     W.unFac = f => ({ kind: Math.floor(f / (NC * PPC)), cty: Math.floor(f / PPC) % NC, slot: f % PPC });
 

@@ -1,0 +1,206 @@
+model,id,form,reply
+"qwen3.5:9b (9.0B, untuned)",any-where-0,open,"is one of(orders; late)
+any of(#1; #2)"
+"qwen3.5:9b (9.0B, untuned)",any-where-1,open,is one of(visits; is checked)
+"qwen3.5:9b (9.0B, untuned)",any-where-2,open,"is empty(files)
+either(#1; keep(files for which is paid))"
+"qwen3.5:9b (9.0B, untuned)",average-of-0,open,"add up(orders)
+divided by(#1; count(orders))
+rounded to(#1; 2) places"
+"qwen3.5:9b (9.0B, untuned)",average-of-1,open,"add up(visits)
+rounded to(#1; 2) places"
+"qwen3.5:9b (9.0B, untuned)",average-of-2,open,mean(files)
+"qwen3.5:9b (9.0B, untuned)",count-by-0,open,"count(orders)
+held when(#1; is late)"
+"qwen3.5:9b (9.0B, untuned)",count-by-1,open,"count(visits)
+is one of(#1; is checked)"
+"qwen3.5:9b (9.0B, untuned)",count-by-2,open,"count(files)
+group(#1; is paid)
+keys of(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-different-0,open,count(distinct items in orders)
+"qwen3.5:9b (9.0B, untuned)",count-different-1,open,count(without repeats(visits))
+"qwen3.5:9b (9.0B, untuned)",count-different-2,open,"count(rows of file)
+without repeats(#1)
+count(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-each-0,open,"group(visits; month)
+count(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-each-1,open,"group(orders; day)
+count(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-each-2,open,"group(files; sender)
+count(#1)
+each pile(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-where-0,open,"count(orders)
+unsure as(#1; late fix)"
+"qwen3.5:9b (9.0B, untuned)",count-where-1,open,"count(visits)
+is one of(#1; is checked)"
+"qwen3.5:9b (9.0B, untuned)",count-where-2,open,"count(files)
+is one of(#1; is paid)"
+"qwen3.5:9b (9.0B, untuned)",every-where-0,open,"is empty(orders)
+not(#1)
+always(#2)"
+"qwen3.5:9b (9.0B, untuned)",every-where-1,open,is empty(visits)
+"qwen3.5:9b (9.0B, untuned)",every-where-2,open,"is empty(files)
+not(#1)
+all of(#1)
+held when(is paid; #1)"
+"qwen3.5:9b (9.0B, untuned)",first-group-0,open,"group(visits; month)
+keys of(#1)
+first of(#1)
+field(#1; #2)"
+"qwen3.5:9b (9.0B, untuned)",first-group-1,open,"group(orders; day)
+keys of(#1)
+first of(#1)
+field(#1; #1)"
+"qwen3.5:9b (9.0B, untuned)",first-group-2,open,"group(files by sender)
+keys of(#1)
+first of(#1)
+values of(#1)
+rounded down to(#1; 2)
+plus(#1; 40)"
+"qwen3.5:9b (9.0B, untuned)",last-group-0,open,"group(visits; month)
+keys of(#1)
+last of(#1)
+field(#1; #1)"
+"qwen3.5:9b (9.0B, untuned)",last-group-1,open,"group(orders; day)
+keys of(#1)
+last of(#1)
+held when(#1; the full 250 assigned to it)"
+"qwen3.5:9b (9.0B, untuned)",last-group-2,open,"rows of file(files by sender)
+group(#1; sender)
+keys of(#1)
+last of(#1)
+values of(#1)
+add up(#1)
+field(#2; #1)"
+"qwen3.5:9b (9.0B, untuned)",nearest-of-0,open,"nearest(orders)
+is late(#1)"
+"qwen3.5:9b (9.0B, untuned)",nearest-of-1,open,nearest(try each(visits; is checked))
+"qwen3.5:9b (9.0B, untuned)",nearest-of-2,open,"nearest(files)
+is paid(#1)"
+"qwen3.5:9b (9.0B, untuned)",newest-of-0,open,"group(orders; is late)
+keys of(#1)"
+"qwen3.5:9b (9.0B, untuned)",newest-of-1,open,"visits
+last of(#1)
+is checked(#1)"
+"qwen3.5:9b (9.0B, untuned)",newest-of-2,open,"rows of file(files)
+keys of(#1)
+is one of(#1; is paid)
+keep(#1; is one of(#1))
+without repeats(#1)"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-0,open,earlier of(orders; is late)
+"qwen3.5:9b (9.0B, untuned)",oldest-of-1,open,earlier of(visits; is checked)
+"qwen3.5:9b (9.0B, untuned)",oldest-of-2,open,"files of(#1)
+group(#1; is paid)
+keys of(#1)"
+"qwen3.5:9b (9.0B, untuned)",share-where-0,open,"count(orders)
+unsure as(#1; late fix)
+is one of(#2; readings)
+either(#3; yes, whatever {1} is; no, {2})"
+"qwen3.5:9b (9.0B, untuned)",share-where-1,open,is(#1; is checked)
+"qwen3.5:9b (9.0B, untuned)",share-where-2,open,"is empty(files)
+keep(#1; is paid)
+count(#1)
+divided by(#1; 100)
+rounded to(#1; 2) places"
+"qwen3.5:9b (9.0B, untuned)",total-of-0,open,"add up(visits)
+group(#1; month of(#1))
+values of(#1)
+add up(#1)"
+"qwen3.5:9b (9.0B, untuned)",total-of-1,open,"count(orders)
+group(#1; day)
+keys of(#1)"
+"qwen3.5:9b (9.0B, untuned)",total-of-2,open,"rows of file(files)
+group(#1; sender)
+keys of(#1)
+count(#1)
+add up(#1)"
+"qwen3.5:9b (9.0B, untuned)",ahead-of-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",ahead-of-1,choice,C
+"qwen3.5:9b (9.0B, untuned)",ahead-of-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",any-where-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",any-where-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",any-where-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",ask-0,choice,D
+"qwen3.5:9b (9.0B, untuned)",ask-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",ask-2,choice,B
+"qwen3.5:9b (9.0B, untuned)",average-of-0,choice,C
+"qwen3.5:9b (9.0B, untuned)",average-of-1,choice,C
+"qwen3.5:9b (9.0B, untuned)",average-of-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",because-0,choice,D
+"qwen3.5:9b (9.0B, untuned)",because-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",because-2,choice,B
+"qwen3.5:9b (9.0B, untuned)",by-0,choice,B
+"qwen3.5:9b (9.0B, untuned)",by-1,choice,D
+"qwen3.5:9b (9.0B, untuned)",by-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",came-in-time-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",came-in-time-1,choice,B
+"qwen3.5:9b (9.0B, untuned)",came-in-time-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",count-by-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-by-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-by-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-different-0,choice,D
+"qwen3.5:9b (9.0B, untuned)",count-different-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-different-2,choice,B
+"qwen3.5:9b (9.0B, untuned)",count-each-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-each-1,choice,D
+"qwen3.5:9b (9.0B, untuned)",count-each-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-where-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-where-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",count-where-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",do-0,choice,C
+"qwen3.5:9b (9.0B, untuned)",do-1,choice,D
+"qwen3.5:9b (9.0B, untuned)",do-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",every-0,choice,B
+"qwen3.5:9b (9.0B, untuned)",every-1,choice,C
+"qwen3.5:9b (9.0B, untuned)",every-2,choice,D
+"qwen3.5:9b (9.0B, untuned)",every-where-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",every-where-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",every-where-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",first-group-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",first-group-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",first-group-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",hand-to-0,choice,D
+"qwen3.5:9b (9.0B, untuned)",hand-to-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",hand-to-2,choice,B
+"qwen3.5:9b (9.0B, untuned)",last-group-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",last-group-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",last-group-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",lasting-0,choice,D
+"qwen3.5:9b (9.0B, untuned)",lasting-1,choice,C
+"qwen3.5:9b (9.0B, untuned)",lasting-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",message-0,choice,B
+"qwen3.5:9b (9.0B, untuned)",message-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",message-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",nearest-of-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",nearest-of-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",nearest-of-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",newest-of-0,choice,B
+"qwen3.5:9b (9.0B, untuned)",newest-of-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",newest-of-2,choice,D
+"qwen3.5:9b (9.0B, untuned)",oldest-of-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",oldest-of-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",oldest-of-2,choice,D
+"qwen3.5:9b (9.0B, untuned)",remind-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",remind-1,choice,B
+"qwen3.5:9b (9.0B, untuned)",remind-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",share-where-0,choice,D
+"qwen3.5:9b (9.0B, untuned)",share-where-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",share-where-2,choice,D
+"qwen3.5:9b (9.0B, untuned)",tell-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",tell-1,choice,B
+"qwen3.5:9b (9.0B, untuned)",tell-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",total-of-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",total-of-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",total-of-2,choice,A
+"qwen3.5:9b (9.0B, untuned)",undo-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",undo-1,choice,B
+"qwen3.5:9b (9.0B, untuned)",undo-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",until-0,choice,B
+"qwen3.5:9b (9.0B, untuned)",until-1,choice,A
+"qwen3.5:9b (9.0B, untuned)",until-2,choice,D
+"qwen3.5:9b (9.0B, untuned)",wait-for-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",wait-for-1,choice,B
+"qwen3.5:9b (9.0B, untuned)",wait-for-2,choice,C
+"qwen3.5:9b (9.0B, untuned)",when-0,choice,A
+"qwen3.5:9b (9.0B, untuned)",when-1,choice,B
+"qwen3.5:9b (9.0B, untuned)",when-2,choice,C

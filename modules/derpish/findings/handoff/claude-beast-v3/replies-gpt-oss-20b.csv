@@ -1,0 +1,187 @@
+model,id,form,reply
+"gpt-oss:20b (20.9B, untuned)",any-where-0,open,"any of(orders; is late)
+is(#1; true)"
+"gpt-oss:20b (20.9B, untuned)",any-where-1,open,any of(visits; is: checked)
+"gpt-oss:20b (20.9B, untuned)",any-where-2,open,any of(files; is paid)
+"gpt-oss:20b (20.9B, untuned)",average-of-0,open,"add up(orders)  
+divided by(#1; count(orders))"
+"gpt-oss:20b (20.9B, untuned)",average-of-1,open,"add up(visits)  
+count(visits)  
+divided by(#1; #2)"
+"gpt-oss:20b (20.9B, untuned)",average-of-2,open,"add up(files)
+count(files)
+divided by(#1; #2)"
+"gpt-oss:20b (20.9B, untuned)",count-by-0,open,"group(orders; is late)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-by-1,open,"group(visits; is checked)  
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-by-2,open,"group(files; is paid)  
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-different-0,open,"count(orders)
+without repeats(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-different-1,open,"group(visits; item)
+keys of(#1)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-different-2,open,"values of(files)
+without repeats(#1)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-0,open,"group(visits; month of)
+each(#1; count)"
+"gpt-oss:20b (20.9B, untuned)",count-each-1,open,"group(orders; day)  
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-2,open,"group(files; sender)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-where-0,open,"keep(orders; is late)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-where-1,open,"keep(visits; is checked)  
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-where-2,open,"keep(files; is paid)  
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",every-where-0,open,is(orders; is late)
+"gpt-oss:20b (20.9B, untuned)",every-where-1,open,is( each(visits; is checked) ; true )
+"gpt-oss:20b (20.9B, untuned)",every-where-2,open,is(all(files); is paid)
+"gpt-oss:20b (20.9B, untuned)",first-group-0,open,"group(visits; month of)  
+keys of(#1)  
+first of(#1)  
+new row: a row with only its visits set to 100"
+"gpt-oss:20b (20.9B, untuned)",first-group-1,open,"group(orders; day)  
+keys of(#1)  
+first of(#1)  
+with(#1; value; 250)"
+"gpt-oss:20b (20.9B, untuned)",first-group-2,open,"group(files; sender)
+keys of(#1)
+first of(#2)
+new row: a row with only its sender set to #3
+with(#4; value; 40)"
+"gpt-oss:20b (20.9B, untuned)",last-group-0,open,"group(visits; month of)  
+last of(#1)  
+with(#2; value; 100)"
+"gpt-oss:20b (20.9B, untuned)",last-group-1,open,"group(orders; day)  
+last of(#1)  
+new row: group set to 250"
+"gpt-oss:20b (20.9B, untuned)",last-group-2,open,"new row: a row with only its 40 set to 40  
+group(files; sender)  
+last of(#1)"
+"gpt-oss:20b (20.9B, untuned)",nearest-of-0,open,"keep(orders; is late)
+first of(#1)"
+"gpt-oss:20b (20.9B, untuned)",nearest-of-1,open,keep(visits; is checked)
+"gpt-oss:20b (20.9B, untuned)",nearest-of-2,open,"each(file) for each of files  
+smaller of(#1; is paid)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-0,open,"keep(orders; is late)  
+later of(#1; #1)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-1,open,"group(visits; by)  
+each(#1; last of #1)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-2,open,"keep(files; is one of(files; is paid))
+last of(#1)"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-0,open,"#1: keep(orders; is late)  
+#2: earlier of(#1)"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-1,open,"earliest of(visits; by)  
+is checked"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-2,open,earlier of(files; is paid)
+"gpt-oss:20b (20.9B, untuned)",share-where-0,open,"keep(orders; is late)
+count(#1)
+count(orders)
+divided by(#2; #3)"
+"gpt-oss:20b (20.9B, untuned)",share-where-1,open,"count(visits)  
+divided by(#1; count(visits))"
+"gpt-oss:20b (20.9B, untuned)",share-where-2,open,"count(files)  
+keep(files; is paid)  
+count(#1)  
+divided by(#2; #1)"
+"gpt-oss:20b (20.9B, untuned)",total-of-0,open,"group(visits; month of)
+values of(#1)
+add up(#1)"
+"gpt-oss:20b (20.9B, untuned)",total-of-1,open,"group(orders; day of month)
+add up(#1)"
+"gpt-oss:20b (20.9B, untuned)",total-of-2,open,"group(files; sender)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",ahead-of-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",ahead-of-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",ahead-of-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",any-where-0,choice,B
+"gpt-oss:20b (20.9B, untuned)",any-where-1,choice,C
+"gpt-oss:20b (20.9B, untuned)",any-where-2,choice,D
+"gpt-oss:20b (20.9B, untuned)",ask-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",ask-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",ask-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",average-of-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",average-of-1,choice,D
+"gpt-oss:20b (20.9B, untuned)",average-of-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",because-0,choice,D
+"gpt-oss:20b (20.9B, untuned)",because-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",because-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",by-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",by-1,choice,D
+"gpt-oss:20b (20.9B, untuned)",by-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",came-in-time-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",came-in-time-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",came-in-time-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",count-by-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",count-by-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",count-by-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",count-different-0,choice,D
+"gpt-oss:20b (20.9B, untuned)",count-different-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",count-different-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",count-each-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",count-each-1,choice,C
+"gpt-oss:20b (20.9B, untuned)",count-each-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",count-where-0,choice,D
+"gpt-oss:20b (20.9B, untuned)",count-where-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",count-where-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",do-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",do-1,choice,D
+"gpt-oss:20b (20.9B, untuned)",do-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",every-0,choice,B
+"gpt-oss:20b (20.9B, untuned)",every-1,choice,C
+"gpt-oss:20b (20.9B, untuned)",every-2,choice,D
+"gpt-oss:20b (20.9B, untuned)",every-where-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",every-where-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",every-where-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",first-group-0,choice,D
+"gpt-oss:20b (20.9B, untuned)",first-group-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",first-group-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",hand-to-0,choice,D
+"gpt-oss:20b (20.9B, untuned)",hand-to-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",hand-to-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",last-group-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",last-group-1,choice,D
+"gpt-oss:20b (20.9B, untuned)",last-group-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",lasting-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",lasting-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",lasting-2,choice,B
+"gpt-oss:20b (20.9B, untuned)",message-0,choice,B
+"gpt-oss:20b (20.9B, untuned)",message-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",message-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",nearest-of-0,choice,C
+"gpt-oss:20b (20.9B, untuned)",nearest-of-1,choice,D
+"gpt-oss:20b (20.9B, untuned)",nearest-of-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",newest-of-0,choice,B
+"gpt-oss:20b (20.9B, untuned)",newest-of-1,choice,C
+"gpt-oss:20b (20.9B, untuned)",newest-of-2,choice,D
+"gpt-oss:20b (20.9B, untuned)",oldest-of-0,choice,B
+"gpt-oss:20b (20.9B, untuned)",oldest-of-1,choice,C
+"gpt-oss:20b (20.9B, untuned)",oldest-of-2,choice,D
+"gpt-oss:20b (20.9B, untuned)",remind-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",remind-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",remind-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",share-where-0,choice,D
+"gpt-oss:20b (20.9B, untuned)",share-where-1,choice,A
+"gpt-oss:20b (20.9B, untuned)",share-where-2,choice,A
+"gpt-oss:20b (20.9B, untuned)",tell-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",tell-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",tell-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",total-of-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",total-of-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",total-of-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",undo-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",undo-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",undo-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",until-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",until-1,choice,C
+"gpt-oss:20b (20.9B, untuned)",until-2,choice,D
+"gpt-oss:20b (20.9B, untuned)",wait-for-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",wait-for-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",wait-for-2,choice,C
+"gpt-oss:20b (20.9B, untuned)",when-0,choice,A
+"gpt-oss:20b (20.9B, untuned)",when-1,choice,B
+"gpt-oss:20b (20.9B, untuned)",when-2,choice,B

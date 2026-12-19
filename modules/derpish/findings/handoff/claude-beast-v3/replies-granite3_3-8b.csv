@@ -1,0 +1,456 @@
+model,id,form,reply
+"granite3.3:8b (8.2B, untuned)",any-where-0,open,is one of(orders; is late)
+"granite3.3:8b (8.2B, untuned)",any-where-1,open,"1. Check each of visits
+2. If any of them satisfy, then true, else false
+3. is one of(#1; true)
+4. not(#3)"
+"granite3.3:8b (8.2B, untuned)",any-where-2,open,is one of(files; is paid)
+"granite3.3:8b (8.2B, untuned)",average-of-0,open,"1. count(orders)
+2. not is empty(orders)
+3. if not is empty(#1), then divided by(#1; not is empty(#1))
+4. else, zero"
+"granite3.3:8b (8.2B, untuned)",average-of-1,open,"1. count(visits)
+2. divide(#1; 1) #1 is the count from step 1
+3. this divided result is the mean of visits"
+"granite3.3:8b (8.2B, untuned)",average-of-2,open,"1. count(files)
+2. divided by(#1; 250)
+3. rounded to(#1; 2) places (a half going away from zero)"
+"granite3.3:8b (8.2B, untuned)",count-by-0,open,"1. count(orders)
+2. is late of(#1)
+3. group(#2; is late)
+4. keys of(#1) as ""late orders""
+5. keep(#1; is late)
+6. put together(#2)
+7. without repeats(#1)
+8. list as ""late orders"""
+"granite3.3:8b (8.2B, untuned)",count-by-1,open,"1. count(visits)
+2. is checked(#1)"
+"granite3.3:8b (8.2B, untuned)",count-by-2,open,"1. count(files)
+2. is paid of (#1)"
+"granite3.3:8b (8.2B, untuned)",count-different-0,open,"count(orders)
+keep(#1; duplicates removed)
+
+In this Derpish step-by-step explanation, we aim to find the number of distinct items within the 'orders'. Here's how to break it down:
+
+1. count(orders): First, we count all items in the 'orders'.
+2. keep(#1; duplicates removed): From the count obtained in step 1, we remove any duplicate items, keeping only distinct items.
+
+This results in the number of distinct items in the 'orders'."
+"granite3.3:8b (8.2B, untuned)",count-different-1,open,count(distinct items in visits)
+"granite3.3:8b (8.2B, untuned)",count-different-2,open,count(distinct items in files)
+"granite3.3:8b (8.2B, untuned)",count-each-0,open,"1. count(visits)
+2. group(visits; month of(#1))
+3. keys of(#1)
+4. each key in #2, put together(#1 filtered by month:#3)
+5. count(#4)"
+"granite3.3:8b (8.2B, untuned)",count-each-1,open,"1. count(orders)
+2. group(orders; day)
+3. keys of(#1)
+4. each of(#2)
+5. put together(#1)
+6. without repeats(#1)"
+"granite3.3:8b (8.2B, untuned)",count-each-2,open,"1. count(items) for each of files
+2. group(files by sender)
+3. keys of(#1) as sender
+4. each group of (#2) for (#3)
+5. count(items) in each group of (#4)
+
+This set of steps first counts the items in each file, then groups these files by their sender. It identifies the unique senders (keys) and for each sender, it counts the number of items in their respective group."
+"granite3.3:8b (8.2B, untuned)",count-where-0,open,"count(orders)
+is late(#1)"
+"granite3.3:8b (8.2B, untuned)",count-where-1,open,"1. count(visits)
+2. is checked(#1)
+3. how many of(#1) satisfy is checked(#2)"
+"granite3.3:8b (8.2B, untuned)",count-where-2,open,"count(files)
+is one of(#1; paid)"
+"granite3.3:8b (8.2B, untuned)",every-where-0,open,"is each of orders is late
+all(#1)
+
+Line: the names of groups, earliest first, of orders by their status
+keys of(orders grouped by is late)
+
+Line: whether the count of orders is more than 500
+count(orders)
+more than(#1; 500)
+
+Line: the day of the month when the earliest order was placed
+day of month(earliest of(orders, by placed date))
+
+Line: the number of orders that are neither late nor cancelled
+keep(orders, neither is late nor is cancelled)
+count(#1)
+
+Line: the lists of orders that are late and those that are not, joined together
+put together(filter(orders, is late), filter(orders, not is late))
+
+Line: whether the number of late orders is at least 200
+count(filter(orders, is late))
+at least(#1; 200)
+
+Line: the day on which the most orders were placed, or the earliest day if there's a tie
+day of month(max(filter(orders, by placed date), by order date, count))
+
+Line: the total number of orders, without repeating any
+count(unique(orders))
+
+Line: whether the total number of orders is greater than 800
+#1
+greater than(#1; 800)
+
+Line: the orders grouped by their status, with earliest first
+group(orders, by status)
+
+Line: whether there are any orders that are neither late nor cancelled
+is empty(filter(orders, neither is late nor is cancelled))
+
+Line: the names of the groups of orders, in order of their earliest appearance
+keys of(group(orders, by status), earliest first)
+
+Line: whether the number of orders in the 'On Time' group is larger than those in 'Late'
+group(orders, by status) into ['On Time', 'Late', ...]
+larger of(count(filter(#1; 'On Time')), count(filter(#1; 'Late')))
+
+Line: the average number of items per order, rounded to two decimal places
+add up(items in orders)
+divided by(count(orders))
+rounded to(#1; 2"
+"granite3.3:8b (8.2B, untuned)",every-where-1,open,"1. count(visits)
+2. is all of(visits)
+3. each of(visits)
+   - is checked(#2)
+
+Explanation:
+1. First, count the number of items in 'visits'.
+2. Then, check if all items in 'visits' satisfy a certain condition (#2).
+3. For each item in 'visits', it is checked against the condition from step 2."
+"granite3.3:8b (8.2B, untuned)",every-where-2,open,"1. count(files)
+2. is one of(#1; is paid)
+3. always(#2; true)"
+"granite3.3:8b (8.2B, untuned)",first-group-0,open,"1. count(visits)
+2. month of(#1)
+3. group(#2; month)
+4. first of(#3; assigned)
+5. assign(#4; #1)
+6. put together(#5)
+7. keep(#6; assigned)
+8. assign(#8; #7)
+9. assign(#9; full 100)
+10. held when(#10; visits by month; assigned)"
+"granite3.3:8b (8.2B, untuned)",first-group-1,open,"1. count(orders)
+2. group(orders; day)
+3. first of(#1; 250)
+4. assign(#2; #3)"
+"granite3.3:8b (8.2B, untuned)",first-group-2,open,"1. count(assigned)
+2. group(1; sender)
+3. first of(#1; 40)
+4. put together(#2)"
+"granite3.3:8b (8.2B, untuned)",last-group-0,open,"1. count(visits)
+2. month of(#1)
+3. group(#2; by month)
+4. last of(#3)
+5. assign(#4; 100)
+6. held when(latest group of #5, visits, assigned)"
+"granite3.3:8b (8.2B, untuned)",last-group-1,open,"1. count(orders)
+2. day of month(#1; latest)
+3. divided by(#1; 250)
+4. with(orders; group by day)
+5. last of(#1)
+6. assign(#2; #3)"
+"granite3.3:8b (8.2B, untuned)",last-group-2,open,"1. count(assigned)
+2. sort by latest(files)
+3. keep(#1; assigned)
+4. take first(#2; #1)
+5. assign(#3; #4)
+
+Line: the names of groups in files, sorted by the earliest group first
+
+1. rows of file(#1)
+2. keys of(#2)
+3. in order of(#2; earliest first)"
+"granite3.3:8b (8.2B, untuned)",nearest-of-0,open,"1. count(orders)
+2. is late(#1)
+3. keep those of #1 for which #2 is true
+4. without repeats(#3)
+5. nearest of #3, measured by is late
+
+This set of steps first counts the items in 'orders', keeps those that are late, removes duplicates, and finally identifies the one that is nearest (most recent) based on being late."
+"granite3.3:8b (8.2B, untuned)",nearest-of-1,open,"1. Find the nearest value to {1} that matches the condition {2} (is checked).
+2. list of visits
+3. for each visit in the list, check if it meets the condition {2}
+4. keep those visits that match the condition
+5. from the kept visits, find the one closest to {1}
+6. this closest visit is the nearest of visits, measured by is checked."
+"granite3.3:8b (8.2B, untuned)",nearest-of-2,open,"1. list files
+2. check if paid(#1)
+3. keep those of #2 for which #3
+4. put together #1 with #2
+5. nearest of #1, based on #3"
+"granite3.3:8b (8.2B, untuned)",newest-of-0,open,"1. orders
+2. is late
+3. most recent of (#1)
+
+Line: the sum of visits, divided by 250, then rounded to two places
+add up(visits)
+divided by(#1; 250)
+rounded to(#2; 2)"
+"granite3.3:8b (8.2B, untuned)",newest-of-1,open,"1. keep(visits) for which is most recent
+2. check(#1)
+
+Line: the names of the groups of visits, earliest first
+
+1. group(visits) by some criteria
+2. keys of(#1)
+
+Line: whether the count of visits is at least 50
+
+1. count(visits)
+2. at least(#1; 50)
+
+Line: the visits put together, without repeats, starting with the earliest
+
+1. put together(keep(visits))
+2. without repeats, earliest first(#1)
+
+Line: the visits, divided by 10
+
+1. divided by(#1; 10)
+
+Line: the visits, rounded to two decimal places
+
+1. rounded to(#1; 2)
+
+Line: the visits, rounded down to two decimal places
+
+1. rounded down to(#1; 2)
+
+Line: the visits, rounded up to two decimal places
+
+1. rounded up to(#1; 2)
+
+Line: the visits, paired up based on some condition
+
+1. pair up(visits) based on some condition
+2. hold if no pairing fits(#1)
+
+Line: the visits, summarized in some way
+
+1. your way(visits, summary) to (#1)
+
+Line: the visits, explained in some way
+
+1. your way(visits, explanation) to (#1)
+
+Line: the visits, written in some way
+
+1. your way(visits, writing) to (#1)
+
+Line: the visits, drawn in some way
+
+1. your way(visits, drawing) to (#1)
+
+Line: the visits, in order of some criteria
+
+1. in order of(#1) to (#2)
+
+Line: the first few visits
+
+1. first n of(visits; 5)
+
+Line: the last few visits
+
+1. last n of(visits; 5)
+
+Line: whether the visits are within a certain range
+
+1. is within(#1; range)
+
+Line: the day after a given"
+"granite3.3:8b (8.2B, untuned)",newest-of-2,open,"1. files
+2. is paid
+3. most recent of(#1)
+
+Line: the names of groups, earliest first, from users divided by country
+users
+keys of(#1)
+divided by(country)
+in order of(#2)
+
+Line: whether the number of comments is more than 500
+count(comments)
+more than(#1; 500)
+
+Line: the day 7 days after 2023-10-20
+2023-10-20
+days after(#1; 7)
+
+Line: the smallest number in the list of ages
+ages
+smallest of(#1)
+
+Line: the day of month: the 15th of the month in which the event happened
+event
+month of(#1)
+day of month(15)
+
+Line: whether the temperature is within 2 degrees of 20
+temperature
+is within(#1; 20; 2)
+
+Line: the first 5 names from the list of participants
+participants
+first of(#1; 5)
+
+Line: the sum of scores, rounded to 2 places
+add up(scores)
+rounded to(#1; 2)
+
+Line: the day just before the day 30 days after 2023-09-01
+2023-09-01
+days after(#1; 30)
+day before(#2)
+
+Line: the names of the groups, earliest first, from users, where the group size is at least 10
+users
+keys of(#1)
+at least(#2; 10)
+
+Line: the day 14 days before the day 2024-04-15
+2024-04-15
+days before(#1; 14)
+
+Line: the larger of the two numbers, 12 and 15
+12
+15
+larger of(#1; #2)
+
+Line: whether the age is less than 30
+age
+less than(#1; 30)
+
+Line: the day 5 days after the Monday on or before 2023-11"
+"granite3.3:8b (8.2B, untuned)",oldest-of-0,open,"1. earliest of(orders)
+2. is late(#1)
+3. put together(#2)
+4. without repeats(#3)
+5. is(#4; late)"
+"granite3.3:8b (8.2B, untuned)",oldest-of-1,open,"1. earliest of(#1; visits)
+2. is checked(#1)"
+"granite3.3:8b (8.2B, untuned)",oldest-of-2,open,"1. earliest of(files)
+2. by(is(#1))
+3. paid(is(#2))
+
+Put these together to form the Derpish step: earliest of files by is paid."
+"granite3.3:8b (8.2B, untuned)",share-where-0,open,"count(orders satisfying is late)
+divided by(count(orders), 100)"
+"granite3.3:8b (8.2B, untuned)",share-where-1,open,"1. count(visits)
+2. is checked(#1)
+3. proportion of(#1; #2)
+4. times(#3; 100) to get a percentage of(#1; #2)"
+"granite3.3:8b (8.2B, untuned)",share-where-2,open,"count(files)
+kept if(is paid)
+divided by(#1; 100)"
+"granite3.3:8b (8.2B, untuned)",total-of-0,open,"1. count(visits)
+2. month of(#1)
+3. add up(#2)
+4. grand total of(#3)"
+"granite3.3:8b (8.2B, untuned)",total-of-1,open,"1. count(orders)
+2. day of month(#1; orders)
+3. group by(#2; #1)
+4. put together(#3)
+5. values of(#4)
+6. add up(#5)"
+"granite3.3:8b (8.2B, untuned)",total-of-2,open,"1. count(files)
+2. for each sender of files, keep the files
+3. put together the lists of files from each sender into one big list
+4. without repeats, list the senders from the big list
+5. the grand total is the count of this list of senders"
+"granite3.3:8b (8.2B, untuned)",ahead-of-0,choice,C
+"granite3.3:8b (8.2B, untuned)",ahead-of-1,choice,A
+"granite3.3:8b (8.2B, untuned)",ahead-of-2,choice,B
+"granite3.3:8b (8.2B, untuned)",any-where-0,choice,A
+"granite3.3:8b (8.2B, untuned)",any-where-1,choice,D
+"granite3.3:8b (8.2B, untuned)",any-where-2,choice,D
+"granite3.3:8b (8.2B, untuned)",ask-0,choice,D
+"granite3.3:8b (8.2B, untuned)",ask-1,choice,A
+"granite3.3:8b (8.2B, untuned)",ask-2,choice,B
+"granite3.3:8b (8.2B, untuned)",average-of-0,choice,C
+"granite3.3:8b (8.2B, untuned)",average-of-1,choice,D
+"granite3.3:8b (8.2B, untuned)",average-of-2,choice,A
+"granite3.3:8b (8.2B, untuned)",because-0,choice,D
+"granite3.3:8b (8.2B, untuned)",because-1,choice,A
+"granite3.3:8b (8.2B, untuned)",because-2,choice,B
+"granite3.3:8b (8.2B, untuned)",by-0,choice,C
+"granite3.3:8b (8.2B, untuned)",by-1,choice,"D. with(the report; ""by""; 2024-03-01)"
+"granite3.3:8b (8.2B, untuned)",by-2,choice,B
+"granite3.3:8b (8.2B, untuned)",came-in-time-0,choice,A
+"granite3.3:8b (8.2B, untuned)",came-in-time-1,choice,A
+"granite3.3:8b (8.2B, untuned)",came-in-time-2,choice,A
+"granite3.3:8b (8.2B, untuned)",count-by-0,choice,A
+"granite3.3:8b (8.2B, untuned)",count-by-1,choice,D. keep(visits; is checked) / count(#1)
+"granite3.3:8b (8.2B, untuned)",count-by-2,choice,A
+"granite3.3:8b (8.2B, untuned)",count-different-0,choice,D
+"granite3.3:8b (8.2B, untuned)",count-different-1,choice,D
+"granite3.3:8b (8.2B, untuned)",count-different-2,choice,B
+"granite3.3:8b (8.2B, untuned)",count-each-0,choice,"The plain Derpish steps that say exactly ""the number of items in each group of visits by month"" are described by option B: without repeats(visits by month) / count(#1). This option implies removing duplicates and then counting the unique items, which corresponds to finding the number of distinct groups (or months) in the visits data."
+"granite3.3:8b (8.2B, untuned)",count-each-1,choice,C
+"granite3.3:8b (8.2B, untuned)",count-each-2,choice,A
+"granite3.3:8b (8.2B, untuned)",count-where-0,choice,D
+"granite3.3:8b (8.2B, untuned)",count-where-1,choice,A
+"granite3.3:8b (8.2B, untuned)",count-where-2,choice,B
+"granite3.3:8b (8.2B, untuned)",do-0,choice,C
+"granite3.3:8b (8.2B, untuned)",do-1,choice,D
+"granite3.3:8b (8.2B, untuned)",do-2,choice,A
+"granite3.3:8b (8.2B, untuned)",every-0,choice,B
+"granite3.3:8b (8.2B, untuned)",every-1,choice,C
+"granite3.3:8b (8.2B, untuned)",every-2,choice,B
+"granite3.3:8b (8.2B, untuned)",every-where-0,choice,D
+"granite3.3:8b (8.2B, untuned)",every-where-1,choice,A
+"granite3.3:8b (8.2B, untuned)",every-where-2,choice,B
+"granite3.3:8b (8.2B, untuned)",first-group-0,choice,D
+"granite3.3:8b (8.2B, untuned)",first-group-1,choice,A
+"granite3.3:8b (8.2B, untuned)",first-group-2,choice,A
+"granite3.3:8b (8.2B, untuned)",hand-to-0,choice,D
+"granite3.3:8b (8.2B, untuned)",hand-to-1,choice,A
+"granite3.3:8b (8.2B, untuned)",hand-to-2,choice,B
+"granite3.3:8b (8.2B, untuned)",last-group-0,choice,C
+"granite3.3:8b (8.2B, untuned)",last-group-1,choice,D
+"granite3.3:8b (8.2B, untuned)",last-group-2,choice,A
+"granite3.3:8b (8.2B, untuned)",lasting-0,choice,"D. with(the fix; ""lasts""; Priya)"
+"granite3.3:8b (8.2B, untuned)",lasting-1,choice,A
+"granite3.3:8b (8.2B, untuned)",lasting-2,choice,A
+"granite3.3:8b (8.2B, untuned)",message-0,choice,A
+"granite3.3:8b (8.2B, untuned)",message-1,choice,C
+"granite3.3:8b (8.2B, untuned)",message-2,choice,A
+"granite3.3:8b (8.2B, untuned)",nearest-of-0,choice,C
+"granite3.3:8b (8.2B, untuned)",nearest-of-1,choice,A
+"granite3.3:8b (8.2B, untuned)",nearest-of-2,choice,D
+"granite3.3:8b (8.2B, untuned)",newest-of-0,choice,B. in order of(orders; is late) / last of(#1)
+"granite3.3:8b (8.2B, untuned)",newest-of-1,choice,C
+"granite3.3:8b (8.2B, untuned)",newest-of-2,choice,D
+"granite3.3:8b (8.2B, untuned)",oldest-of-0,choice,B. in order of(orders; is late) / first of(#1)
+"granite3.3:8b (8.2B, untuned)",oldest-of-1,choice,C
+"granite3.3:8b (8.2B, untuned)",oldest-of-2,choice,D
+"granite3.3:8b (8.2B, untuned)",remind-0,choice,A
+"granite3.3:8b (8.2B, untuned)",remind-1,choice,B
+"granite3.3:8b (8.2B, untuned)",remind-2,choice,C
+"granite3.3:8b (8.2B, untuned)",share-where-0,choice,D
+"granite3.3:8b (8.2B, untuned)",share-where-1,choice,A
+"granite3.3:8b (8.2B, untuned)",share-where-2,choice,A
+"granite3.3:8b (8.2B, untuned)",tell-0,choice,A
+"granite3.3:8b (8.2B, untuned)",tell-1,choice,B
+"granite3.3:8b (8.2B, untuned)",tell-2,choice,C
+"granite3.3:8b (8.2B, untuned)",total-of-0,choice,C
+"granite3.3:8b (8.2B, untuned)",total-of-1,choice,B
+"granite3.3:8b (8.2B, untuned)",total-of-2,choice,A
+"granite3.3:8b (8.2B, untuned)",undo-0,choice,A
+"granite3.3:8b (8.2B, untuned)",undo-1,choice,B
+"granite3.3:8b (8.2B, untuned)",undo-2,choice,A
+"granite3.3:8b (8.2B, untuned)",until-0,choice,B
+"granite3.3:8b (8.2B, untuned)",until-1,choice,C
+"granite3.3:8b (8.2B, untuned)",until-2,choice,D
+"granite3.3:8b (8.2B, untuned)",wait-for-0,choice,A
+"granite3.3:8b (8.2B, untuned)",wait-for-1,choice,B
+"granite3.3:8b (8.2B, untuned)",wait-for-2,choice,C
+"granite3.3:8b (8.2B, untuned)",when-0,choice,A
+"granite3.3:8b (8.2B, untuned)",when-1,choice,B
+"granite3.3:8b (8.2B, untuned)",when-2,choice,C

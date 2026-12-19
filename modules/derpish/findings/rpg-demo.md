@@ -204,6 +204,22 @@ def day_before(d):
     return d - dt.timedelta(days=1)
 
 
+def _both(a, b):
+    if (a is False or (not isinstance(a, Held) and not a)) or (b is False or (not isinstance(b, Held) and not b)):
+        return False
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else True
+
+
+def _any_of(a, b):
+    if (a and not isinstance(a, Held)) or (b and not isinstance(b, Held)):
+        return True
+    return a if isinstance(a, Held) else b if isinstance(b, Held) else False
+
+
+__both = _both
+__any_of = _any_of
+
+
 def groups_by(xs, key):
     out = {}
     for x in xs:

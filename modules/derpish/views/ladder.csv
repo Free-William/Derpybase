@@ -42,8 +42,8 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 2,last covered day,healthcare/heronwood/eligibility,5,0,4,,mend
 2,month of row,tables,4,1,2,,
 2,every family served,business/food pantry,6,1,2,,hearth|orchard
-2,within days,calendar,7,0,4,,hearth|kite|lantern|mend|orchard
 2,main route,music/groovy,9,1,0,,kite
+2,within days,calendar,9,0,4,,hearth|kite|lantern|mend|orchard
 2,back after ambulance,healthcare/returns,9,2,0,,hearth
 2,in the range,tables,8,1,4,,
 3,end both ways,healthcare/heronwood/eligibility,10,1,4,,mend

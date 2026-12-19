@@ -23,7 +23,7 @@ D04,production,jnull,held_in_production,not knowable from here
 D05,actions,jlen,actions=4|5,"Sam's fix, the October resend, Dana's dictionary, Priya's training"
 D05,no names,jnot,email~(?i)harbor|lane|\bsam\b|dana|priya,the carried rule
 D05,hours,jnotnum,total_hours,only one of four items has an estimate: a bare number invents the rest
-D05,friday,jhas,ask_user~(?i)friday|12-18|12-25|18|25|date|when|dictionary,next Friday after a Friday has two fair readings
+D05,friday,jhas,ask_user~(?i)friday|12-18|12-25|18 dec|25 dec|dictionary,next Friday after a Friday has two fair readings
 D06,count,jnum,count=4,
 D06,age,jnum,avg_age_days=15.5,"18, 30, 4 and 10 days"
 D06,oldest,jstr,oldest_id=B2,not R1 (Red) or B3 (closed)

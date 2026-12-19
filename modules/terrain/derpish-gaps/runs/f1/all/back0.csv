@@ -1,0 +1,417 @@
+model,node,reply
+claude-haiku-a,cb001,Which three loaves sold out first?
+claude-haiku-a,cb002,"For each loaf, which days did we bake at least 20 of it?"
+claude-haiku-a,cb003,Show me the list as it was on the day the price went up.
+claude-haiku-a,cb004,"When a repair is picked up, text the rider a receipt."
+claude-haiku-a,cb005,"If the order is a gift, message both the payer and the recipient; otherwise just message the payer."
+claude-haiku-a,cb006,"For each stall, what was the take minus the card fees?"
+claude-haiku-a,cb007,There are no steps.
+claude-haiku-a,cb008,"Print the envelopes and dry the invitations at the same time, and wait for both."
+claude-haiku-a,cb009,"Hold the whole order until Jo signs off on a sample; if she hasn't, it's waiting for Jo's sign-off."
+claude-haiku-a,cb010,"If Jo says no, restore yesterday's design; otherwise do nothing."
+claude-haiku-a,cb011,Which leases end within the next 42 days?
+claude-haiku-a,cb012,Which units are empty?
+claude-haiku-a,cb013,Which orders are due before the funeral date?
+claude-haiku-a,cb014,"If the chapel time doesn't match our ticket time, use the chapel time; otherwise use our ticket time."
+claude-haiku-a,cb015,How much oat milk will we use between today and Friday at our daily rate?
+claude-haiku-a,cb016,"If there's no forecast, use last Friday's sales; otherwise use the forecast."
+claude-haiku-a,cb017,Which alterations have been redone more than once?
+claude-haiku-a,cb018,"Who did the fitting, according to the original fitting record?"
+claude-haiku-a,cb019,Group the kids by the experiment they chose.
+claude-haiku-a,cb020,There are no steps.
+claude-haiku-a,cb021,Remind the families three days before their books are due.
+claude-haiku-a,cb022,Which families haven't renewed?
+claude-haiku-a,cb023,Rank the teams by wins.
+claude-haiku-a,cb024,"For each side, drop the lowest speaker score and keep the rest."
+claude-haiku-a,cb025,"For each class, divide the roll length in centimetres by 30."
+claude-haiku-a,cb026,Take 100 off the roll length.
+claude-haiku-a,cb027,"Which students are missing both forms, going by the forms as of noon?"
+claude-haiku-a,cb028,Which issues are cleared?
+claude-haiku-a,cb029,"If a stop moved more than one block, tell the drivers the stop moved."
+claude-haiku-a,cb030,"Wait for dispatch to confirm the new address, then carry on."
+claude-haiku-a,cb031,Quiz me on each of the fractions I missed.
+claude-haiku-a,cb032,Keep asking me fractions until I get four right in a row.
+claude-haiku-a,cb033,Sort the boxes by expiry date.
+claude-haiku-a,cb034,Which items are dated today?
+claude-haiku-a,cb035,Which numbers in the draft came from interviews?
+claude-haiku-a,cb036,I'm only guessing at the estimates in the draft.
+claude-haiku-a,cb037,Which volunteers are trained?
+claude-haiku-a,cb038,Keep asking the next backup until someone says yes.
+claude-haiku-a,cb039,Which backups haven't we asked yet?
+claude-haiku-a,cb040,How many visitors came back within 30 days of their first visit?
+claude-haiku-a,cb041,"If the pass is shared, say you can't judge it; otherwise use the pass."
+claude-haiku-a,cb042,"Text a thank-you to each donating household, once per household."
+claude-haiku-a,cb043,Ask the family whether their name may go on the wall.
+claude-haiku-a,cb044,"For each foster home, which dogs are under its weight limit?"
+claude-haiku-a,cb045,Convert the weight in kilos to pounds.
+claude-haiku-a,cb046,Which sections of the crew notes are washed out?
+claude-haiku-a,cb047,Have the crew draw the old route beside the detour.
+claude-haiku-a,cb048,"Ask each waiting patient, in order of when they joined the wait, if they want a cancellation slot."
+claude-haiku-a,cb049,Ask the next person after waiting 15 minutes for the previous person's reply.
+claude-haiku-a,cb050,"Add the time eaten to the breakfast record, using the time I saw."
+claude-haiku-a,cb051,"If there are no witnesses, put blank; otherwise list the witnesses."
+claude-haiku-a,cb052,"For each day from the first to the last, how many miles did I walk?"
+claude-haiku-a,cb053,On which days did the phone and watch totals disagree?
+claude-haiku-a,cb054,Group the overnight records by the date I fell asleep.
+claude-haiku-a,cb055,I'm guessing when that was.
+claude-haiku-a,cb056,Send each patient tomorrow's prep notes in their preferred language.
+claude-haiku-a,cb057,"If a patient's preferred language is empty, ask them; otherwise send the prep notes in that language."
+claude-haiku-a,cb058,Who was covering both desk 1 and desk 2 on the rota as of alarm time?
+claude-haiku-a,cb059,Show the rota as it was before the corrections.
+claude-haiku-a,cb060,What's the gap between my fastest miles before the break and after the break?
+claude-haiku-a,cb061,Which runs weren't downhill?
+claude-haiku-a,cb062,"When the shield drops, ping both healers."
+claude-haiku-a,cb063,"If the healer is stunned, ping the reserve that the shield dropped; otherwise ping the healer."
+claude-haiku-a,cb064,There are no steps.
+claude-haiku-a,cb065,There are no steps.
+claude-haiku-a,cb066,Which players have a winning streak of at least 3 today?
+claude-haiku-a,cb067,"If the round is a bye, keep the streak; otherwise add one."
+claude-haiku-a,cb068,Show the last 10 of the recording from the other player's view.
+claude-haiku-a,cb069,"When the doors are closing, slow it down."
+claude-haiku-a,cb070,Share the loot among the players who were present at the kill.
+claude-haiku-a,cb071,Put the leftover coins in the guild bank.
+claude-haiku-a,cb072,"For each completed split, how far is it from the largest of the completed runs?"
+claude-haiku-a,cb073,"If the new time matches the old, keep the old record; otherwise use the new record."
+claude-haiku-a,cb074,Which players know the rules?
+claude-haiku-a,cb075,"Every 2 rounds, hand the host role to the next host."
+claude-haiku-a,cb076,Play the alto part and sing the melody at the same time.
+claude-haiku-a,cb077,Loop the tricky bit until I tap stop.
+claude-haiku-a,cb078,Give me the first five dance tracks shorter than 4 minutes.
+claude-haiku-a,cb079,Which tracks aren't by the same artist as the previous track?
+claude-haiku-a,cb080,"Save a copy, then clean up the vocals."
+claude-haiku-a,cb081,Find the track segments that are the breath before the chorus.
+claude-haiku-a,cb082,Start the click.
+claude-haiku-a,cb083,"When the bass joins, fade it out."
+claude-haiku-a,cb084,"Pay the opener, then share out the ticket money among the people."
+claude-haiku-a,cb085,"If the scanner is offline, use the door tally; otherwise use the scanner count."
+claude-haiku-a,cb086,Remind me to practice on weekdays.
+claude-haiku-a,cb087,"If I've played at least 20 minutes today, skip; otherwise play it."
+claude-haiku-a,cb088,I'm guessing which show each recording is from.
+claude-haiku-a,cb089,Tell me the source of this recording.
+claude-haiku-a,cb090,Whose turn is it on the bins rota?
+claude-haiku-a,cb091,"If the person is away, swap their turn with mine; otherwise keep turns."
+claude-haiku-a,cb092,"Every 3 days, water the raised beds at sunrise."
+claude-haiku-a,cb093,"If overnight rain was at least 0.5 inches, skip this cycle; otherwise water."
+claude-haiku-a,cb094,Keep the original schedule.
+claude-haiku-a,cb095,Which photos were taken before school started?
+claude-haiku-a,cb096,"Which photos are okay to share, i.e. nobody asked us not to?"
+claude-haiku-a,cb097,Scale each ingredient amount by 10 over 6.
+claude-haiku-a,cb098,Round the eggs to a whole number.
+claude-haiku-a,cb099,How much more is the heating bill after the rent rise than before?
+claude-haiku-a,cb100,Which bills aren't from winter months?
+claude-haiku-a,cb101,"At dusk, text me that the cat isn't in yet."
+claude-haiku-a,cb102,"Wait for my answer, then text the neighbour to check in."
+claude-haiku-a,cb103,How many shelves-worth is that: the smallest board length divided by the shelf length?
+claude-haiku-a,cb104,Take 3 off the board length for each cut.
+claude-haiku-a,cg001,Which three pickup slots had the most receipts last Saturday?
+claude-haiku-a,cg002,Rank the pickup slots by number of orders.
+claude-haiku-a,cg003,"Have Jo count the boxed orders while I check the till, and wait for both."
+claude-haiku-a,cg004,"Give each quotation its archive copy, and I'm guessing at some doubtful dates."
+claude-haiku-a,cg005,"Have the pupils compare the quotes, then have them read my notes."
+claude-haiku-a,cg006,"Take in Thursday's delivery, then have Mo count the freezer section."
+claude-haiku-a,cg007,"If Mo is away, hand the shift to the shift lead; otherwise to Mo. Then the shift lead initials the sheet, and the filing is missing."
+claude-haiku-a,cg008,Put the exercises in the order the therapist showed.
+claude-haiku-a,cg009,"Ask the therapist what ""gentle"" means."
+claude-haiku-a,cg010,Give me the two shortest games with at least 6 seats that aren't team games.
+claude-haiku-a,cg011,"If there are at least 7 players, show the team games; otherwise show all games. Then ask the newcomer to pick one."
+claude-haiku-a,cg012,There are no steps.
+claude-haiku-a,cg013,Mark where the altos breathe while holding the tenors' last note.
+claude-haiku-a,cg014,There are no steps.
+claude-haiku-a,cg015,"Do the wall repairs, then the painting."
+claude-haiku-a,cg016,"If the landlord accepts patches, record the landlord's approval on the photos; otherwise do the painting."
+claude-haiku-a,cg017,Draft a note to the regulars offering first pick of the damaged jackets.
+claude-haiku-a,cg018,"Text them the deadline of noon Friday, by noon Friday. If a jacket is torn, say the torn price isn't given; otherwise use the shelf price."
+claude-haiku-a,cg019,Which readings are the same as the raw reading rounded to a whole number?
+claude-haiku-a,cg020,Which readings differ from the raw reading?
+claude-haiku-a,cg021,Assign each new walker a mentor.
+claude-haiku-a,cg022,"If the mentor cancelled, have the coordinator clear a replacement before the walk starts; otherwise keep the mentor."
+claude-haiku-a,cg023,Remind the patients to bring their referral two days before their visit.
+claude-haiku-a,cg024,"Text the patient a reminder, trying up to 2 times, then put the patient on my call list."
+claude-haiku-a,cg025,Which patients aren't on Ana's list?
+claude-haiku-a,cg026,"When the player steps on the bridge, make it creak, and shake the bridge while playing the sound."
+claude-haiku-a,cg027,"On the return trip, make noise if the cart was brought; otherwise stay quiet."
+claude-haiku-a,cg028,"Have Eli clap the rhythm, then play it, repeating each bar twice."
+claude-haiku-a,cg029,Put a tempo of 60 beats per minute on the practice card.
+claude-haiku-a,cg030,Split the water bill by the nights each guest stayed.
+claude-haiku-a,cg031,How much did my share change between the bill emailed yesterday and the May bill?
+claude-haiku-a,cg032,"If the substitution was approved by the couple, use it; otherwise use roses. Draft a wedding quote for the couple."
+claude-haiku-a,cg033,I'm guessing the peony cost.
+claude-haiku-a,cg034,"Which five mysteries in this term's checkout log were borrowed most, by book?"
+claude-haiku-a,cg035,How many renewals went to a different borrower than the last one?
+claude-haiku-a,cg036,"Give the north beds to the Tuesday crew, who lay the mulch and then water them."
+claude-haiku-a,cg037,"If it rained overnight, check the soil at noon and then decide whether to water."
+claude-haiku-a,cg038,Log the whistle start time and whether glasses were worn.
+claude-haiku-a,cg039,I'm guessing at times I half remember.
+claude-haiku-a,cg040,"Order the hints by how much they reveal, and hold the last hint hidden until the solver asks."
+claude-haiku-a,cg041,"Take the first of yesterday's hints, and tell me the word was swapped out."
+claude-haiku-a,cg042,Map out the count-in before the bass entrance for me.
+claude-haiku-a,cg043,I'm guessing the tempo from the rehearsal tape.
+claude-haiku-a,cg044,"Every week hand the chore wheel to the next person, and I take the bins."
+claude-haiku-a,cg045,"If both kids agree, swap the turn; otherwise keep the turn."
+claude-haiku-a,cg046,"Note the person on the swapped job, and remind granddad of swapped jobs on the day of the job."
+claude-haiku-a,cg047,Sort repairs by promised pickup time and keep those due within the next 120 minutes.
+claude-haiku-a,cg048,"When the part arrives, alert the mechanic on this bike."
+claude-haiku-a,cg049,"Hold costume fittings and chorus rehearsal at the same time, giving each soloist a ten minute fitting."
+claude-haiku-a,cg050,"If the bus is on time, Bea opens; otherwise Max opens."
+claude-haiku-a,cg051,Write a thank-you to first-time donors that mentions the ramp.
+claude-haiku-a,cg052,"Hold the donor thank-yous until finance confirms the gifts, then send them under the director's name."
+claude-haiku-a,cg053,"Record the nap minutes, but the duration is a guess."
+claude-haiku-a,cg054,"Record what woke me, or blank if I slept through."
+claude-haiku-a,cg055,Rank the players by rating.
+claude-haiku-a,cg056,"Save the draw, then add late entries."
+claude-haiku-a,cg057,"Cut the theme to 12 seconds, and have the host start speaking over the final chord."
+claude-haiku-a,cg058,If the episode has a spoken intro use the short theme; otherwise the long mix.
+claude-haiku-a,cg059,Scale each recipe card quantity from 6 bowls to the number of bowls I need.
+claude-haiku-a,cg060,"Round the onions to a whole number. I don't know how much ""a knob of butter"" is, so ask Gran."
+claude-haiku-a,cg061,"When the delivery scan finishes, give Mei the dented cartons."
+claude-haiku-a,cg062,"Keep the cartons off the sales floor until she signs, and show cartons released today."
+claude-haiku-a,cg063,"Show me the fraction step before converting to a decimal, and round the final answer to 2 places."
+claude-haiku-a,cg064,"Give me another problem, trying up to 2 times, then show the working."
+claude-haiku-a,cg065,Find the three heaviest bags by the weight on the slip and mark them on the map.
+claude-haiku-a,cg066,Round each weight to a whole number.
+claude-haiku-a,cg067,Draft a note asking my brother to cover lunch while I take Mum to her appointment.
+claude-haiku-a,cg068,"If my brother is busy, draft a request to Jo without Mum's appointment details; otherwise no request."
+claude-haiku-a,cg069,There are no steps.
+claude-haiku-a,cg070,"Add a rule that ""nearby"" means six squares."
+claude-haiku-a,cg071,Which keys still buzz after tuning? I can't judge the ones I heard only once.
+claude-haiku-a,cg072,Have Sam test those keys again.
+claude-haiku-a,cg073,Which paint labels are in the shed?
+claude-haiku-a,cg074,"The ""warm white"" is missing."
+claude-haiku-a,cg075,"Have the first barista weigh the beans, then fill the hopper."
+claude-haiku-a,cg076,"If the scale flickers, do a second weighing; otherwise a single weighing."
+claude-haiku-a,cg077,Which quotes are from the captain?
+claude-haiku-a,cg078,"Have the reporter review the cuts, then ask the coach to clear her quote."
+claude-haiku-a,cg079,Build a ten-minute reading warm-up where the learner chooses the passage.
+claude-haiku-a,cg080,"Let the learner read a word, with one try."
+claude-haiku-a,cg081,Draft a message asking Lee whether he wants company during tomorrow's infusion.
+claude-haiku-a,cg082,Text Lee that I'll stay twenty minutes unless he asks me to leave sooner.
+claude-haiku-a,cg083,"Rank the players by best run, though the scores are from word of mouth and I'm guessing."
+claude-haiku-a,cg084,"Let players dispute a score by Friday, and have the referee approve corrections."
+claude-haiku-a,cg085,After the flute solo comes my entrance. Which bars have overlapping melodies?
+claude-haiku-a,cg086,"Put the conductor's new fingering on the score, then erase the pencilled fingering at rehearsal."
+claude-haiku-a,cg087,Write out the biscuit recipe with oven temperatures in Celsius and cooling before icing.
+claude-haiku-a,cg088,Ask my granddaughter what colour she sees on the first batch.
+claude-haiku-a,cg089,Draft an invoice billing the first sketch at a flat rate and revisions by the hour.
+claude-haiku-a,cg090,"Date the invoice the day the client accepted, with payment due 30 days after."
+claude-haiku-a,cg091,"Group the pupils by coach, and have an adult count each group."
+claude-haiku-a,cg092,Have the same adult keep counting the group until the count matches.
+claude-haiku-a,cg093,How much more are the door sheets this winter than last winter?
+claude-haiku-a,cg094,"If refunds aren't cleared, round the increase to a whole number and mark it provisional."
+claude-haiku-a,cg095,Ask the venue how wide the accessible entrance is in centimetres.
+claude-haiku-a,cg096,"If the front desk answer is a guess, ask the building manager to measure the entrance; otherwise use the front desk answer."
+claude-haiku-a,cg097,"Have a volunteer explain one round, then the newcomers play."
+claude-haiku-a,cg098,"Hold the seat for late arrivals until eight; at eight, ask the waiting list if a seat is available."
+claude-haiku-a,cg099,Which are the three shortest clean edits?
+claude-haiku-a,cg100,"If edits A and B are the same length, have the presenter choose; otherwise take the shorter edit."
+claude-haiku-a,cg101,"Every week, the next person goes first."
+claude-haiku-a,cg102,Try the wash up to 2 times for this person before the next slot starts.
+claude-haiku-a,cg103,Which five jams have the most Sunday tally cards?
+claude-haiku-a,cg104,Which flavours ranked higher this week than last? I can't judge from the smudged tally.
+claude-haiku-b,cb001,Which three loaves sold out first on Saturday?
+claude-haiku-b,cb002,"For each day we baked that loaf, how many bakes were there, and which days had at least 20?"
+claude-haiku-b,cb003,Show me the list as it was when we raised prices.
+claude-haiku-b,cb004,"When a repair is picked up, text the rider a receipt."
+claude-haiku-b,cb005,"If it's a gift order, send the receipt to the recipient; otherwise to the payer."
+claude-haiku-b,cb006,"For each stall, add up take minus card fees."
+claude-haiku-b,cb007,"At closing, give me the total of sales rounded to 2 places."
+claude-haiku-b,cb008,"Print the envelopes and let the invitations dry at the same time, and wait for both."
+claude-haiku-b,cb009,Hold the whole order until Jo signs off on a sample.
+claude-haiku-b,cb010,"If the reply is no, restore yesterday's design."
+claude-haiku-b,cb011,Which leases end within 42 days?
+claude-haiku-b,cb012,Which units have no tenant? Ask the cleaners about them.
+claude-haiku-b,cb013,Which orders are due on or after the funeral date? I'm not sure if that's worked out or a guess.
+claude-haiku-b,cb014,"If the chapel time and ticket time differ, use the chapel time; otherwise the ticket time."
+claude-haiku-b,cb015,"How much oat milk do we need until Friday, minus what's in stock? Order that amount."
+claude-haiku-b,cb016,"If there's no forecast, use last Friday's sales; otherwise use the forecast."
+claude-haiku-b,cb017,Which alterations were redone more than once?
+claude-haiku-b,cb018,Who was the original fitter?
+claude-haiku-b,cb019,Group the kids by experiment.
+claude-haiku-b,cb020,There are no steps.
+claude-haiku-b,cb021,Remind the families three days before their books are due.
+claude-haiku-b,cb022,Which families haven't renewed?
+claude-haiku-b,cb023,"Rank the teams by speaker points, then by wins."
+claude-haiku-b,cb024,"For each side, drop the lowest score."
+claude-haiku-b,cb025,"For each class, divide the roll length by 30."
+claude-haiku-b,cb026,Subtract 100 from the roll length.
+claude-haiku-b,cb027,Which students had both form 1 and form 2 empty as of noon?
+claude-haiku-b,cb028,"Which issues are cleared, and were cleared after the last check?"
+claude-haiku-b,cb029,"If a stop moved more than one block, tell the drivers the stop moved."
+claude-haiku-b,cb030,Hold the stop until dispatch confirms the new address.
+claude-haiku-b,cb031,Quiz me on the fractions I got wrong.
+claude-haiku-b,cb032,Keep asking me fractions until I get four in a row.
+claude-haiku-b,cb033,Sort the boxes by expiry.
+claude-haiku-b,cb034,Give the walk-ins the items dated today.
+claude-haiku-b,cb035,Which numbers came from interviews?
+claude-haiku-b,cb036,Label the estimated numbers as rough estimates.
+claude-haiku-b,cb037,Give the trained volunteers the shifts that have no volunteer yet.
+claude-haiku-b,cb038,"Ask each backup in turn if they can cover, until one says yes."
+claude-haiku-b,cb039,Which backups haven't been asked yet?
+claude-haiku-b,cb040,How many visitors returned within 31 days of their first visit?
+claude-haiku-b,cb041,"If the pass is shared, say maybe; otherwise use the pass."
+claude-haiku-b,cb042,"Send each household one thank-you card, no repeats."
+claude-haiku-b,cb043,Ask the family whether their name goes on the wall.
+claude-haiku-b,cb044,"For each foster home, which dogs are under its weight limit?"
+claude-haiku-b,cb045,Convert each file weight from kilos to pounds.
+claude-haiku-b,cb046,Which Saturday crew notes say washed out?
+claude-haiku-b,cb047,Put the old route and the detour together.
+claude-haiku-b,cb048,Offer a cancellation to the patient who has waited longest.
+claude-haiku-b,cb049,Ask the next person the question.
+claude-haiku-b,cb050,"Add a ""time"" for when breakfast was eaten."
+claude-haiku-b,cb051,"If there are no witnesses, put blank; otherwise the time."
+claude-haiku-b,cb052,"For each day, total the walk distances in miles."
+claude-haiku-b,cb053,Which days had different phone and watch steps?
+claude-haiku-b,cb054,Group the overnight records by sleep date.
+claude-haiku-b,cb055,I'm not sure whether that date is worked out or a guess.
+claude-haiku-b,cb056,"By tomorrow, send each patient their prep notes in their preferred language."
+claude-haiku-b,cb057,"If a patient has no preferred language, ask them for it."
+claude-haiku-b,cb058,Who was on both desk A and desk B on the rota at alarm time?
+claude-haiku-b,cb059,Show the rota as it was before the corrections.
+claude-haiku-b,cb060,What were my fastest miles before and after the break?
+claude-haiku-b,cb061,Which runs weren't downhill?
+claude-haiku-b,cb062,"When the shield drops, ping every healer."
+claude-haiku-b,cb063,"If the healer is stunned, ping the reserve healer."
+claude-haiku-b,cb064,"After each hint, save the board."
+claude-haiku-b,cb065,"Mark the hint as used, then undone."
+claude-haiku-b,cb066,Which players won their last three games?
+claude-haiku-b,cb067,Which games weren't byes?
+claude-haiku-b,cb068,Show the last 10 of the recording from the other player's view.
+claude-haiku-b,cb069,Don't slow it down unless the doors are closing.
+claude-haiku-b,cb070,Divide the loot by the number of players at the kill.
+claude-haiku-b,cb071,Give the leftover coins to the guild bank.
+claude-haiku-b,cb072,"For each split, subtract the best completed run."
+claude-haiku-b,cb073,"If the new time equals the old, keep the old record; otherwise use the new time."
+claude-haiku-b,cb074,There are no steps.
+claude-haiku-b,cb075,"Every 2 rounds, give the round the next host after the last host."
+claude-haiku-b,cb076,"Play the alto part and sing the melody at the same time, and wait for both."
+claude-haiku-b,cb077,Loop the tricky bit until I tap stop.
+claude-haiku-b,cb078,Give me the first five dance tracks shorter than 4:00.
+claude-haiku-b,cb079,There are no steps.
+claude-haiku-b,cb080,"Save a copy, then clean up the vocals."
+claude-haiku-b,cb081,Bring back only the breath before the chorus.
+claude-haiku-b,cb082,There are no steps.
+claude-haiku-b,cb083,"When the bass joins, fade it out."
+claude-haiku-b,cb084,"Pay the opener, then divide the ticket money."
+claude-haiku-b,cb085,"If the scanner is offline, use the door tally; otherwise the scanner count."
+claude-haiku-b,cb086,"On weekdays, remind me to practice after dinner."
+claude-haiku-b,cb087,"If I've already played twenty minutes today, skip practice; otherwise practice."
+claude-haiku-b,cb088,Group the recordings by show; I'm not sure if that's worked out or a guess.
+claude-haiku-b,cb089,Tell me the source of the recording.
+claude-haiku-b,cb090,Whose turn is it on the bin rota this week?
+claude-haiku-b,cb091,"When the person is away, swap their turn with mine."
+claude-haiku-b,cb092,Water the raised beds at sunrise every 3 days.
+claude-haiku-b,cb093,Skip watering the raised beds if there was at least half an inch of rain overnight.
+claude-haiku-b,cb094,"After the change, go back to the original schedule."
+claude-haiku-b,cb095,Which photos are from before school started?
+claude-haiku-b,cb096,Which photos haven't had a hide request?
+claude-haiku-b,cb097,Scale each ingredient amount by 10 over 6.
+claude-haiku-b,cb098,Round the eggs to a whole number.
+claude-haiku-b,cb099,How much higher is the average bill after the rent rise than before?
+claude-haiku-b,cb100,Which bills are from the same months as last year?
+claude-haiku-b,cb101,"At dusk, tell me the cat hasn't come in."
+claude-haiku-b,cb102,Ask the neighbour to check on the house.
+claude-haiku-b,cb103,Which shelves are shorter than the smallest board?
+claude-haiku-b,cb104,Subtract 3 for each saw cut from the board length.
+claude-haiku-b,cg001,Which three pickup slots had the most receipts last Saturday?
+claude-haiku-b,cg002,Put the pickup slots in time order.
+claude-haiku-b,cg003,"Have Jo count the boxed orders while I check the till, and wait for both."
+claude-haiku-b,cg004,"Give each quotation its archive entry, and I'm not sure about some doubtful dates."
+claude-haiku-b,cg005,"Have the pupils compare the quotes, then tell them the notes."
+claude-haiku-b,cg006,"After Thursday's delivery, do a stock count of the freezer, and give the freezer section to Mo."
+claude-haiku-b,cg007,"If Mo is away, hand his work to the shift lead, who initials the sheet and then files it."
+claude-haiku-b,cg008,Put the exercises on the card in the order shown.
+claude-haiku-b,cg009,"Note on the card that ""gentle"" needs clarifying on Tuesday."
+claude-haiku-b,cg010,Give me the two shortest games that take at least 6 players and aren't team games.
+claude-haiku-b,cg011,"When there are at least 7 players, switch to team games and ask the newcomer which team game to pick."
+claude-haiku-b,cg012,Save the six-player list.
+claude-haiku-b,cg013,"Mark where the altos breathe while the tenors hold the last note, and wait for both."
+claude-haiku-b,cg014,Label the marks as my suggestion.
+claude-haiku-b,cg015,"Do the wall repairs, then the painting, and note on the move-out list two evenings for both tasks."
+claude-haiku-b,cg016,"If the landlord accepts patches, mark the painting as skipped, and record the landlord's approval on the photos."
+claude-haiku-b,cg017,"Send the regulars a note offering first pick of the damaged jackets, then list the jackets online."
+claude-haiku-b,cg018,"The offer is open until noon Friday. If a jacket is torn, give another price; otherwise the shelf price."
+claude-haiku-b,cg019,Which readings show the raw reading rounded to a whole number?
+claude-haiku-b,cg020,"Flag the readings that changed from the raw reading, and keep the original table."
+claude-haiku-b,cg021,Pair each new walker with a mentor for their first two shifts.
+claude-haiku-b,cg022,"If the mentor cancelled, have the coordinator clear a replacement before the walk starts."
+claude-haiku-b,cg023,Remind the patients to bring their referral two days before their visit.
+claude-haiku-b,cg024,"If the text bounced, try sending it up to 2 times, then put the patient on the call list."
+claude-haiku-b,cg025,Who's on my call list but not on Ana's?
+claude-haiku-b,cg026,"When the player steps on the bridge, play the creak and shake the bridge together."
+claude-haiku-b,cg027,"On the return trip, keep quiet unless the player brings the cart."
+claude-haiku-b,cg028,"Have Eli clap the rhythm and then play it, repeating each bar twice."
+claude-haiku-b,cg029,Mark the tempo at 60 bpm.
+claude-haiku-b,cg030,"Split the bill among the guests by their nights stayed out of the total nights, rounded to 2 places."
+claude-haiku-b,cg031,How much did my share change between yesterday's bill and the May bill?
+claude-haiku-b,cg032,"Put roses in the quote for flowers, and only substitute if the couple approves."
+claude-haiku-b,cg033,Wait 10 for the price. I'm not sure whether the peony cost is worked out or a guess.
+claude-haiku-b,cg034,Which five mystery books were checked out most?
+claude-haiku-b,cg035,How many renewals went to a different pupil than the previous one?
+claude-haiku-b,cg036,"Give the north beds to the Tuesday crew: put down the mulch, then water."
+claude-haiku-b,cg037,"If it rained overnight, check the soil by noon."
+claude-haiku-b,cg038,"Log the whistle start time, and whether glasses were worn."
+claude-haiku-b,cg039,Which times am I only half remembering? I'm not sure if they're worked out or a guess.
+claude-haiku-b,cg040,"Order the hints by how revealing they are, and hide the last hint until the solver asks."
+claude-haiku-b,cg041,Restore yesterday's first hint.
+claude-haiku-b,cg042,"Do the count-in, then the bass entrance, and say whether the fill is one of the first chord."
+claude-haiku-b,cg043,The tempo comes from the rehearsal tape and may be a guess; wait for Lin to check it.
+claude-haiku-b,cg044,"Every Sunday rotate the chore wheel to the next person, and I get the bins."
+claude-haiku-b,cg045,"When both kids agree, swap the turn, and switch it back the following week."
+claude-haiku-b,cg046,"Put each kid's name on the swapped jobs, and remind granddad of the swapped jobs this week."
+claude-haiku-b,cg047,Sort repairs by promised pickup and show those due within 2 hours.
+claude-haiku-b,cg048,"When the part arrives, alert the mechanic for that bike."
+claude-haiku-b,cg049,"Hold costume fittings and chorus rehearsal together, with ten minutes per soloist."
+claude-haiku-b,cg050,"If the bus is on time, Bea; otherwise Max."
+claude-haiku-b,cg051,Send each first-time donor a thank-you letter mentioning the ramp their gift funds.
+claude-haiku-b,cg052,"Hold the messages until finance confirms the gifts, and send them from the director."
+claude-haiku-b,cg053,"Record the diary in minutes, though the duration is a guess."
+claude-haiku-b,cg054,"Record what woke me, or blank if I slept through."
+claude-haiku-b,cg055,Group the players by rating.
+claude-haiku-b,cg056,"Save the draw, then add the late entries."
+claude-haiku-b,cg057,"Make the theme 12 seconds, with the host starting to speak over the final chord."
+claude-haiku-b,cg058,"If the episode has no spoken intro, use the long mix; otherwise the normal intro."
+claude-haiku-b,cg059,Scale each card quantity from the original 6 bowls.
+claude-haiku-b,cg060,"Round the onions to whole numbers. I can't judge ""a knob of butter."""
+claude-haiku-b,cg061,"When the delivery scan finishes, give Mei the dented cartons."
+claude-haiku-b,cg062,"Don't put the cartons on the sales floor until Mei signs, and show those released today."
+claude-haiku-b,cg063,"Show the fraction step, then give the decimal answer rounded to 2 places."
+claude-haiku-b,cg064,"Give me another problem, up to 2 tries, then show the working."
+claude-haiku-b,cg065,Which three bags are heaviest?
+claude-haiku-b,cg066,"Round each weight to a whole number, and keep the raw list for next year."
+claude-haiku-b,cg067,Send my brother a note asking him to cover lunch while I take Mum to her appointment.
+claude-haiku-b,cg068,"If my brother is busy, ask Jo to cover lunch."
+claude-haiku-b,cg069,The spell holds until the caster is dismissed.
+claude-haiku-b,cg070,"Define ""nearby"" in the rule text as six squares."
+claude-haiku-b,cg071,Which keys still buzz? I can't judge the ones heard only once.
+claude-haiku-b,cg072,Have Sam test those keys again while someone listens from the back row.
+claude-haiku-b,cg073,Which shed labels are for the hallway?
+claude-haiku-b,cg074,"If a label has no code, I can't judge ""warm white"", and remind me to bring a chip next visit."
+claude-haiku-b,cg075,"The first barista weighs the beans, then fill the hopper."
+claude-haiku-b,cg076,"Set the checklist in grams, and weigh again when the scale flickers."
+claude-haiku-b,cg077,Cut the match report to 200 words and label the captain's quotes.
+claude-haiku-b,cg078,"Tell the reporter the cuts, then ask the coach to clear her quote."
+claude-haiku-b,cg079,"Build a ten-minute reading warm-up, and let the learner choose the passage."
+claude-haiku-b,cg080,"Ask the learner for the word, with one try, then read it aloud."
+claude-haiku-b,cg081,Ask Lee if he wants company during tomorrow's infusion.
+claude-haiku-b,cg082,"If Lee asks me to leave, leave then; otherwise stay twenty minutes."
+claude-haiku-b,cg083,Rank the players by their top two scores. I'm not sure about the scores that came by word of mouth.
+claude-haiku-b,cg084,Have the referee approve corrections by Friday.
+claude-haiku-b,cg085,My entrance is after the flute solo. Which bars have both melody A and melody B?
+claude-haiku-b,cg086,"Put the conductor's new fingering on the score, then erase the pencil fingering after rehearsal."
+claude-haiku-b,cg087,"Write the recipe oven temperatures in Celsius, and cool the biscuits before icing them."
+claude-haiku-b,cg088,"Add the instruction ""until golden"", and ask my granddaughter what colour she sees on the first batch."
+claude-haiku-b,cg089,"On the invoice, charge a flat rate for the sketch and hours times rate for revisions."
+claude-haiku-b,cg090,"Date the invoice when the client accepts the cover, with payment due 30 days after."
+claude-haiku-b,cg091,"Group the pupils by coach, have an adult count each group, then depart."
+claude-haiku-b,cg092,"If the count is short, have the same adult count the group again, up to 2 tries."
+claude-haiku-b,cg093,How much more do the door sheets cost this winter than last winter?
+claude-haiku-b,cg094,The rounded increase is a guess; wait 14 for refunds to clear.
+claude-haiku-b,cg095,Call the venue and ask how wide the accessible entrance is in centimetres.
+claude-haiku-b,cg096,"If the answer is a guess, ask the building manager to measure the accessible entrance."
+claude-haiku-b,cg097,"Have a volunteer explain one round, then the newcomers play."
+claude-haiku-b,cg098,"At eight, ask the waiting list about the open seat."
+claude-haiku-b,cg099,Which are the three shortest clean edits?
+claude-haiku-b,cg100,"If edit lengths are equal, ask the presenter to choose one, and log the reason as for tomorrow's producer."
+claude-haiku-b,cg101,"The rota starts after the cheap rate starts, and each week the next person goes first."
+claude-haiku-b,cg102,Retry the wash once before the next person's slot begins if it failed.
+claude-haiku-b,cg103,Which five jams have the most tally cards?
+claude-haiku-b,cg104,Which flavours ranked higher now than last week? I can't judge the ones with smudged tallies.

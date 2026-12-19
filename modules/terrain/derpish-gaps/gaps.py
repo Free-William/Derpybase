@@ -23,7 +23,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROWS = os.path.join(HERE, "rows")
+ROWS = os.environ.get("GAPS_ROWS") or os.path.join(HERE, "rows")  # GAPS_ROWS: a fresh sealed ask set, e.g. asks/codex-beast/rows
 sys.path.insert(0, os.environ.get("DERPISH_DIR") or os.path.join(HERE, "..", "..", "derpish"))  # DERPISH_DIR: test another branch's words
 import derpish as dl  # noqa: E402
 
@@ -153,6 +153,23 @@ def main(argv):
     elif cmd == "judge":
         _write([{"from_model": r["model"], "node": r["node"],
                  "prompt": judge_prompt(tree[r["node"]]["ask"], r["reply"], els[r["node"]])} for r in _csv(argv[2])])
+    elif cmd == "batch":
+        # one file for a whole leg, so a big ask set fits one reader: python3 gaps.py batch forward|back|judge [csv]
+        leg = argv[2]
+        if leg == "forward":
+            wl = words()
+            body = forward_prompt("(see the numbered list below)", wl).rsplit("Request:", 1)[0]
+            items = ["[%s] %s" % (n, t["ask"]) for n, t in tree.items()]
+            print(body + "Answer EACH numbered request below on its own, as if it were the only one.\n\n" + "\n".join(items))
+        else:
+            for r in _csv(argv[3]):
+                if leg == "back":
+                    steps, _, other = split_reply(r["reply"])
+                    print("### %s | %s\n%s\n" % (r["model"], r["node"], "\n".join(steps or other) or "(no steps)"))
+                else:
+                    print("### %s | %s\nOriginal: %s\nRestated: %s\nPoints:\n%s\n" % (
+                        r["model"], r["node"], tree[r["node"]]["ask"], r["reply"],
+                        "\n".join("e%s: %s" % (e["e"], e["element"]) for e in els[r["node"]])))
     elif cmd == "score":
         score(argv[2], tree, els)
 

@@ -164,3 +164,27 @@ Haiku. Lost in all 3 butler samples:
   lines only). So phrasing rows only help a pipeline that runs meet() first. Proposal: put "summarize, explain,
   draw" in your way's says line or example.
 - "Most students" is lost in the control too, so it's a should-ask point, not a Derpish gap.
+
+## Fresh sealed asks (f1): 208 asks, 416 points, written blind by Codex and ChatGPT (PR 620)
+
+Run on PR 611 at b6f1ea2 (the words after six rounds tuned on the first 35 asks). Three Haiku samples, Sonnet
+reader, Haiku judge, and a plain-English control through the same reader and judge.
+
+| run | kept | silent losses |
+|---|---|---|
+| Derpish sample a | 78.4% | 46 |
+| Derpish sample b | 83.7% | 48 |
+| Derpish sample c | 76.4% | 52 |
+| **Derpish mean** | **79.5%** | 49 |
+| plain-English control | 95.2% | 20 |
+
+**Gap to plain English on fresh asks: about 16 points** (10 on the tuned 35, so roughly 6 points were fitting to
+those asks). The workflow categories hold up on fresh asks: acts toward people 4% lost, repeats 3%, sign-off
+gates 5%, who does a step 11%. What still loses most (Derpish lost % vs control lost %):
+- purpose / why: 72% vs 39% (hard even in English; `because` is rarely used)
+- rounding and units: 33% vs 8%. There's no round down/up ("how many full 30 cm strips"), and lengths in words or bars
+- time spans: 31% vs 0%. Durations and offsets: "hold the price for ten days", "two bars before I come in"
+- order of actions: 23% vs 3%. "Before we list them online" was dropped where `do` would fit
+- undo: 22% vs 0%. "Undo the hint without refunding the coin": there is still no `undo(act)`
+- conditions: 21% vs 4%. A new kind showed up: **assignment under constraints** ("keep siblings apart even if
+  one kid works alone"), which nothing in Derpish can say

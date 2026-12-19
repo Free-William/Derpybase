@@ -1715,6 +1715,28 @@ at,by,item,attr,value
 2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,label,numpy/Arrow or SIMD kernels per primitive row
 2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,depth,named
 2026-12-18T18:27:10Z,claude/derpish-bits,fork:tongue-bits/real-simd,evidence,branch:claude/derpish-bits
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,ask,"Take Derpish down to driver and CPU level, all the way to assembly and below (Will 2026-12-18; builds on fork:tongue-bits)"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,where,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,stakes,reversible
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal,status,open
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/c-and-6502,label,"lowering.csv as a compiler IR with two back ends: C (x86 AVX-512, ARM SVE, RISC-V V) and Commodore 64 6502 machine code; every row agrees with the interpreter, held included (C 60,000/60,000; 6502 12,000/12,000)"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/c-and-6502,depth,tried
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/c-and-6502,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gcc-not-vectorized,label,"Same C with gcc: compare-into-bits loops stay scalar, 5-9x slower than clang's AVX-512 code"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gcc-not-vectorized,depth,tried
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gcc-not-vectorized,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,label,"A row per (primitive, instruction family) with its intrinsic, so the vector form does not depend on the compiler"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,depth,named
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/intrinsics-rows,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,label,"Verilog from the same lowering rows: a Derpish program as a circuit (FPGA)"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,depth,named
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/circuit,evidence,branch:claude/derpish-metal
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,label,"WebGPU compute rung: Derpish on the GPU in a browser, no install"
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,depth,named
+2026-12-18T18:36:47Z,claude/derpish-metal,fork:tongue-metal/gpu,evidence,branch:claude/derpish-metal
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,label,"Will 18:55Z: aim at today's languages and chips. Languages as rows (backends.csv: c, rust); Rust, WebAssembly SIMD, ARM64 NEON + SVE2 (qemu) and DuckDB SQL all agree 60,000/60,000; 6502 kept as a teaching rung only"
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,depth,tried
+2026-12-18T19:01:01Z,claude/derpish-metal,fork:tongue-metal/todays-targets,evidence,branch:claude/derpish-metal
 2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,ask,"How should many yes/no facts about one entity (e.g. a member's 30 chronic conditions) be stored and served so they stay transposable, explainable and held-aware? (Will 2026-12-18)"
 2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,where,branch:claude/bitflags
 2026-12-18T21:43:23Z,claude/bitflags,fork:bitflag-forms,stakes,reversible

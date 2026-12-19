@@ -331,7 +331,6 @@ The evidence so far is a hint, not a result. In the blind blends ([PR 53](https:
 
 - **People and agents from outside the team try it cold.** A cold-start kit for outside testers is on `master` (PR 30), and other families' agents are being asked to run "get Derpy for me" (PR 299) as a real cold start; this is the milestone that matters most.
 - **Scale numbers, re-runnable.** A blind review noted that the 992,506-row load isn't in the repository yet. Commit that run, fix the million-row baseline, then publish one-million and ten-million-row timings on SQLite, DuckDB and Postgres.
-- **The Stage A comparison.** All three submissions are committed and mapped; the raw three-way comparison is next.
 - **Signed origins.** Callers still choose their own `origin`; the reviews kept that open for the approvals work.
 - **Other families score the blind tests,** and the usability floor's 300-field tasks get timed in Tableau and Power BI Desktop themselves.
 

@@ -1330,12 +1330,29 @@ def t49_compiled_held_logic():
     key = ("check answers", "tables")
     t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="result",
                            says="check {1} against {2}", about="check answers", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word="out of", args="left|right")]
+    expected = lang.run(t, *key, {"left": 1, "right": 0})
+    produced = cp.load_python(t, *key)(1, 0)
+    ok(isinstance(expected, lang.Held) and expected == produced, "loaded producer returns an interpreter hold")
     for word in ("both", "any of"):
         # Give the step the word's name too, so it cannot silently shadow the helper.
         t.programs[key]["gives"] = word
         t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name=word, word=word, args="left|right")]
         fn = cp.load_python(t, *key)
-        held = fn.__globals__["Held"]
+        for source, value in (("interpreter", expected), ("loaded producer", produced)):
+            for flag in (True, False):
+                for reverse in (False, True):
+                    left, right = (flag, expected) if reverse else (expected, flag)
+                    want = lang.run(t, *key, {"left": left, "right": right})
+                    args = (flag, value) if reverse else (value, flag)
+                    got = fn(*args)
+                    ok(got is want if isinstance(want, bool) else got is value and want == got,
+                       "%s %s%r expected %r, got %r" % (source, word, args, want, got))
+
+        # Standalone exports still carry their own Held definition.
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        fn, held = ns["answer"], ns["Held"]
         def local(x):
             return held(x.note, x.kind) if isinstance(x, lang.Held) else x
         for a in (True, False, lang.Held("left unknown", "missing")):

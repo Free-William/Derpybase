@@ -80,7 +80,7 @@ both,python,"__both({1}, {2})",,Python: a known no decides it otherwise keep the
 both,sql,({1} AND {2}),,
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,({1} OR {2}),,
-out of,python,"(Held('nothing on one side of out of', 'missing') if ({1}) is None or ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: a missing side or a zero bottom holds as the interpreter does
+out of,python,"(({1}) if isinstance(({1}), Held) else Held('nothing on one side of out of', 'missing') if ({1}) is None else ({2}) if isinstance(({2}), Held) else Held('nothing on one side of out of', 'missing') if ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: keep the first hold or missing side before checking for zero
 look up,python,"({1}[{2}] if {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,

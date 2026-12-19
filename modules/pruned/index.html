@@ -6,8 +6,6 @@
 <title>Pruned forks</title>
 <meta name="claude:search" content="A map of the options that our working layers closed off: processes for managing work, rules and laws, methods, languages, standards, interfaces and data habits. Each closed branch is drawn on a hedge or on a then-to-now timeline, marked as reopened, worth a try, still being hunted, reopened inside only, or fenced off for a good reason, with how it happened and what reopening it unlocks. Like a pruned tree, a Chesterton's fence register or an assumptions map.">
 <!-- Drawn from modules/pruned/rows by pruned.py build. Change the rows and rerun; don't edit this file. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#111813);--ink:light-dark(#18211b,#e9efe6);--soft:light-dark(#5b665d,#a6b3a8);--bark:light-dark(#6b4f3a,#b89878);--leaf:light-dark(#1f7a3d,#5fd08a);--bud:light-dark(#b86a00,#ffb547);--hunt:light-dark(#3657c9,#9db4ff);--fence:#ffe600;--fenceink:#141414;--card:light-dark(#fffdf7,#18221b);--line:light-dark(#d9d3c3,#2c3a30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -414,7 +412,8 @@ function menuHTML(){
   const T = THEME[FEEL.theme], pack = FEEL.pack || T.sound_pack, os = osCalm(), set = SET[T.motion_set] || {};
   const th = t => `<label class="feel-th${t.theme === FEEL.theme ? ' on' : ''}"><input type="radio" name="feeltheme" value="${escH(t.theme)}"${t.theme === FEEL.theme ? ' checked' : ''}><span><b>${swatch(t)}${escH(t.name)}</b><small>${escH(t.description)}</small></span></label>`;
   const fun = ROWS.themes.filter(t => t.kind === 'fun'); // the professional themes lead; the fun ones are one line until asked for
-  const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}<details class="feel-fun"${FEEL.funOpen || T.kind === 'fun' ? ' open' : ''}><summary>Fun themes <small>${fun.length} more, from ${escH(fun[0].name)} to ${escH(fun[fun.length - 1].name)}</small></summary>${fun.map(th).join('')}</details>`;
+  const funHTML = fun.length ? `<details class="feel-fun"${FEEL.funOpen || T.kind === 'fun' ? ' open' : ''}><summary>Fun themes <small>${fun.length} more, from ${escH(fun[0].name)} to ${escH(fun[fun.length - 1].name)}</small></summary>${fun.map(th).join('')}</details>` : '';
+  const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}${funHTML}`;
   const packs = Object.keys(PACK).map(k => `<option value="${escH(k)}"${k === pack ? ' selected' : ''}>${escH(k[0].toUpperCase() + k.slice(1))}${k === T.sound_pack ? ' (theme)' : ''}</option>`).join('');
   const tricks = ROWS.tricks.map(t => { const on = t.trick in FEEL.tricks ? FEEL.tricks[t.trick] : (t.trick in set ? set[t.trick] : true), dis = !SOUND_TRICK[t.trick] && FEEL.calm();
     return `<label class="feel-tr" title="${escH(t.what)}"><input type="checkbox" data-feeltrick="${escH(t.trick)}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${escH(t.label)}</span></label>`; }).join('');

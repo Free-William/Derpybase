@@ -69,11 +69,7 @@ class Pile:
     def answers(self, piles, out, held, K, keys):
         res = []
         for p in range(len(piles)):
-            # An unknown native predicate may be a fraction or overflow.
-            # Only the interpreter can tell whether keep really drops it.
-            if held[p] and self.skips_held:
-                res.append(interpreter(self.inner.T, self.program, self.scope, piles[p]))
-            elif held[p]:
+            if held[p]:
                 res.append("held")
             elif self.reduce == "count each":
                 res.append({self.inner.decode("col", 0, 1, int(keys[j])): int(out[p * K + j]) for j in range(K) if out[p * K + j]})
@@ -105,6 +101,19 @@ def native(pile_prog, piles, lang):
         lib.derpish_tally(ctypes.c_long(n), P(pile), P(key), ctypes.c_long(K),
                           P(yes) if pile_prog.feed == "mask" else None, P(known),
                           P(val) if pile_prog.reduce == "sum" else None, P(out), P(held))
+        if pile_prog.skips_held and pile_prog.reduce == "count" and held.any():
+            # Tally already counted every known yes. A lane can hold a fraction
+            # or overflow even when the interpreter keeps the row. Recount only
+            # the unknown rows, preserving pile boundaries and the original data.
+            valid = np.unpackbits(known.astype("<u8", copy=False).view(np.uint8), bitorder="little", count=n)
+            pending = {}
+            for i in np.flatnonzero(valid == 0):
+                pending.setdefault(pile[i], []).append(rows[i])
+            for p, subset in pending.items():
+                extra = interpreter(prog.T, pile_prog.program, pile_prog.scope, subset)
+                if extra != "held":
+                    out[p] += extra
+                    held[p] = 0
         return pile_prog.answers(piles, out, held, K, keys)
     finally:
         shutil.rmtree(d, ignore_errors=True)

@@ -39,7 +39,8 @@ class KeepCount(unittest.TestCase):
                     actual = piles.native(prog, batches, target)
                 self.assertEqual(actual, want)
                 for call in fallback.call_args_list:
-                    self.assertNotIn(call.args[-1], [[], [{"x": 2}], [{"x": -2}]])
+                    self.assertTrue(call.args[-1])
+                    self.assertFalse(any(row["x"] in (2, -2) for row in call.args[-1]))
 
     @unittest.skipUnless(shutil.which("clang") or shutil.which("gcc"), "needs C compiler")
     def test_c(self):

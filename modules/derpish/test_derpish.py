@@ -1713,7 +1713,8 @@ def t56_acts_open_into_plain():
              "by": ({"act": "hand to", "who": "Ana", "what": "publish"}, dt.date(2024, 2, 9)),
              "because": ({"act": "ask", "who": "Will", "what": "which home?"}, "the pick changes the pack"),
              "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1),
-             "do": ("publish the post",), "message": ("Priya", "the code", "email")}
+             "do": ("publish the post",), "lasting": ({"act": "do", "what": "hold the price"}, "ten days"),
+             "ahead of": ({"act": "do", "what": "start the click"}, "I come in", "two bars"), "undo": ({"act": "do", "what": "show the hint"},), "message": ("Priya", "the code", "email")}
     bad = []
     for word, args in cases.items():
         names = ["a", "b", "c"][:len(args)]
@@ -1743,6 +1744,14 @@ def t56_acts_open_into_plain():
        "day of month holds on a month or day it can't read, and past the month's end there is no such day (B35 month-end)")
     ok(O["week_of"](None, dt.date(2024, 2, 4)) == dt.date(2024, 1, 29), "week of gives a day, as it declares (B35 weekly)")
     ok(not [w for w, _, _ in lang.meet(t, "count visits by month")] == ["by"], "a deadline phrasing never claims a grouping by")
+    ok(O["rounded_down_to"](None, 3.7, 0) == 3 and O["rounded_up_to"](None, 3.2, 0) == 4 and O["rounded_down_to"](None, -1.5, 0) == -2
+       and O["rounded_up_to"](None, 2.341, 2) == 2.35, "rounded down and up go the way they say, to so many places (fresh asks R20)")
+    sib = {"ann": "a", "bo": "a", "cy": "b", "di": "c", "ed": "c"}
+    apart = lambda pr: sib[pr[0]] != sib[pr[1]]
+    got = lang.pair_up(["ann", "bo", "cy", "di", "ed"], apart)
+    ok(isinstance(got, list) and all(len(p) == 1 or apart(p) for p in got) and sorted(x for p in got for x in p) == sorted(sib)
+       and sum(len(p) == 1 for p in got) == 1, "pair up keeps siblings apart and leaves one alone when the count is odd (R23)")
+    ok(isinstance(lang.pair_up(["ann", "bo"], apart), H), "when no pairing fits the rule, pair up holds rather than forcing one")
     ok(O["not_in"](None, ["ann", "bo", "cy"], ["bo"]) == ["ann", "cy"], "not in: bought last year but not this year")
     ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
        and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,

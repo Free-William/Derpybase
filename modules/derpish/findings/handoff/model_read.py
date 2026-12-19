@@ -6,6 +6,7 @@ says the High line opens into (same words in the same order, same inputs; step n
   python3 findings/handoff/model_read.py prompts > findings/handoff/model-read-prompts.csv
   # each box runs every model on every prompt and writes: model,id,reply   (one step per line: word(arg; arg))
   python3 findings/handoff/model_read.py score replies-<box>.csv   # -> per model and per High word: lands / tries
+  # replies carry form=open (to prompt; rows with an empty prompt are skipped) or form=choice (to choice_prompt)
 
 Each High word then carries a "lands on how many models" number, the round's fitness score.
 """
@@ -35,8 +36,14 @@ OWN = {"every": [["week", "the count"], ["morning", "the report"], ["month", "th
        "until": [["the song ends", "the loop"], ["the queue is empty", "the import"], ["Friday", "the check"]],
        "by": [["the fix", "2024-02-09"], ["the report", "2024-03-01"], ["the review", "2024-12-31"]]}
 
-EXAMPLE = ("Example. Line: whether the number of items in orders is no less than 100\n"
-           "count(orders)\nat least(#1; 100)\n\n")
+# Three varied worked examples, none of them a High word's own opening (BEAST HDF-8 butler rerun, 2026-12-19: with one
+# example, models copied it into 154 of 720 replies)
+EXAMPLE = ("Example 1. Line: whether the number of items in orders is no less than 100\n"
+           "count(orders)\nat least(#1; 100)\n\n"
+           "Example 2. Line: the year in which the day just before 2024-03-01 falls\n"
+           "day before(2024-03-01)\nyear of(#1)\n\n"
+           "Example 3. Line: the sum of visits, divided by 250\n"
+           "add up(visits)\ndivided by(#1; 250)\n\n")
 
 
 def prompts(T, register="butler"):
@@ -56,10 +63,36 @@ def prompts(T, register="butler"):
             prompt = ("Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these "
                       "words; an input is a name you were given or an earlier step written as #1, #2 ...\n%s\n\n%sLine: %s"
                       % (words, EXAMPLE, line))
-            out.append({"id": "%s-%d" % (h.replace(" ", "-"), k), "high": h, "line": line, "prompt": prompt,
-                        "want": " / ".join("%s(%s)" % (s["word"], "; ".join(a.replace("answer ~", "#") for a in s["args"].split("|")))
-                                    for s in want)})
+            text = _text(want)
+            # an opening that needs a word the line never says (the "act" field of an act row) can't be answered from
+            # the prompt: BEAST found 33 of 72 like that, so those go to the choice form only
+            hidden = [q for q in re.findall(r'"([^"]+)"', text) if q.lower() not in line.lower()]
+            out.append({"id": "%s-%d" % (h.replace(" ", "-"), k), "high": h, "line": line,
+                        "prompt": "" if hidden else prompt, "want": text,
+                        **_choice(T, h, args, line, text, k)})
     return out
+
+
+def _text(steps):
+    return " / ".join("%s(%s)" % (s["word"], "; ".join(a.replace("answer ~", "#") for a in s["args"].split("|"))) for s in steps)
+
+
+def _choice(T, h, args, line, text, k):
+    """The multiple-choice form: the right opening and three others with as many inputs, filled with the same names."""
+    same = [o for o, rows in sorted(dl.opens(T).items()) if o != h
+            and len(set(re.findall(r"\{(\d)\}", " ".join(r["args"] for r in rows)))) == len(args)]
+    others = []
+    for o in same:
+        t = _text(dl.open_steps(T, [dict(name="answer", word=o, args="|".join(args))]))
+        if t != text and t not in others:
+            others.append(t)
+    pick = [others[(k * 3 + i) % len(others)] for i in range(min(3, len(others)))] if others else []
+    opts = pick[:]
+    opts.insert((len(h) + k) % (len(opts) + 1), text)
+    letters = "ABCD"[:len(opts)]
+    q = ("Which plain Derpish steps say exactly this line? Answer with the letter only.\nLine: %s\n%s"
+         % (line, "\n".join("%s. %s" % (l, o) for l, o in zip(letters, opts))))
+    return {"choice_prompt": q, "choice_answer": letters[opts.index(text)]}
 
 
 def _shape(steps):
@@ -85,10 +118,16 @@ def score(T, path):
     tally = {}
     for r in csv.DictReader(open(path, encoding="utf-8")):
         p = want[r["id"]]
-        exp = [("#%d" % i, x.split("(")[0], x.split("(", 1)[1].rstrip(")").split("; "))
-               for i, x in enumerate(p["want"].split(" / "), 1)]
-        ok = _shape(_parse_reply(r["reply"])) == _shape(exp)
-        t = tally.setdefault((r["model"], p["high"]), [0, 0])
+        if r.get("form") == "choice":   # replies to choice_prompt: the first letter A-D in the reply
+            m = re.search(r"\b([A-D])\b", r["reply"].upper())
+            ok = bool(m) and m.group(1) == p["choice_answer"]
+        else:
+            if not p["prompt"]:
+                continue  # not answerable from the open prompt
+            exp = [("#%d" % i, x.split("(")[0], x.split("(", 1)[1].rstrip(")").split("; "))
+                   for i, x in enumerate(p["want"].split(" / "), 1)]
+            ok = _shape(_parse_reply(r["reply"])) == _shape(exp)
+        t = tally.setdefault((r["model"] + ("/choice" if r.get("form") == "choice" else ""), p["high"]), [0, 0])
         t[0] += ok
         t[1] += 1
     models = sorted({m for m, _ in tally})

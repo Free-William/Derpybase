@@ -1,0 +1,26 @@
+chooser,subject,option,profile,size,ms,runs,measured_at,answers,receipt
+layout,duckdb load order: E11 category,as_loaded,linux-x86_64-4cpu,5639798,60.31,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: allowed > 10000,as_loaded,linux-x86_64-4cpu,5639798,85.72,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: date week,as_loaded,linux-x86_64-4cpu,5639798,45.41,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: one member,as_loaded,linux-x86_64-4cpu,5639798,42.62,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: paid by month,as_loaded,linux-x86_64-4cpu,5639798,209.62,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: E11 category,attr,linux-x86_64-4cpu,5639798,5.38,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: allowed > 10000,attr,linux-x86_64-4cpu,5639798,14.89,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: date week,attr,linux-x86_64-4cpu,5639798,2.34,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: one member,attr,linux-x86_64-4cpu,5639798,2.30,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: paid by month,attr,linux-x86_64-4cpu,5639798,86.77,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: E11 category,group_attr,linux-x86_64-4cpu,5639798,6.77,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: allowed > 10000,group_attr,linux-x86_64-4cpu,5639798,14.43,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: date week,group_attr,linux-x86_64-4cpu,5639798,3.39,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: one member,group_attr,linux-x86_64-4cpu,5639798,2.50,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: paid by month,group_attr,linux-x86_64-4cpu,5639798,94.36,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: E11 category,group_attr_value,linux-x86_64-4cpu,5639798,2.73,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: allowed > 10000,group_attr_value,linux-x86_64-4cpu,5639798,6.57,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: date week,group_attr_value,linux-x86_64-4cpu,5639798,3.28,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: one member,group_attr_value,linux-x86_64-4cpu,5639798,2.03,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: paid by month,group_attr_value,linux-x86_64-4cpu,5639798,97.63,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: E11 category,group_attr_entity,linux-x86_64-4cpu,5639798,5.30,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: allowed > 10000,group_attr_entity,linux-x86_64-4cpu,5639798,16.76,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: date week,group_attr_entity,linux-x86_64-4cpu,5639798,3.04,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: one member,group_attr_entity,linux-x86_64-4cpu,5639798,1.73,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py
+layout,duckdb load order: paid by month,group_attr_entity,linux-x86_64-4cpu,5639798,84.45,5,2026-12-19T03:05Z,witnessed_equal,forks/duckdb_sort_keys.py

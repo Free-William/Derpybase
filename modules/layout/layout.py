@@ -96,9 +96,39 @@ def _attr_id(a):
     return "".join(ch if ch.isalnum() else "_" for ch in a)
 
 
-def propose(cols, engine="sqlite"):
+def choose_sort_key(engine, measured=None, workload=None, profile=None, margin=0.10):
+    """(option row, why) from rows/sort_keys.csv. With measured rows (the chooser shape shared with the Derpish chooser:
+    chooser=layout), the option with the lowest total time over the workload's subjects on this profile wins, among
+    options measured for every subject with witnessed_equal answers; a witnessed_different row bars its option.
+    It replaces the default only when at least `margin` faster (timings within noise shouldn't change a layout).
+    Otherwise the default row. An option nobody has measured (the staging-side keys) is never picked by guess."""
+    opts = [o for o in rows("sort_keys.csv") if o["engine"] == engine]
+    if not opts:
+        return None, ""
+    default = next(o for o in opts if o["default"] == "yes")
+    mine = [m for m in (measured or []) if m["chooser"] == "layout" and (profile is None or m["profile"] == profile)
+            and (not workload or m["subject"] in workload)]
+    subjects = set(m["subject"] for m in mine)
+    barred = {m["option"] for m in mine if m["answers"] == "witnessed_different"}
+    total = {}
+    for o in opts:
+        t = {m["subject"]: float(m["ms"]) for m in mine if m["option"] == o["option"] and m["answers"] == "witnessed_equal"}
+        if subjects and set(t) == subjects and o["option"] not in barred:
+            total[o["option"]] = sum(t.values())
+    if not total:
+        return default, "default sort key (no complete measurement)"
+    best = min(total, key=total.get)
+    if best == default["option"]:
+        return default, "default sort key, also the fastest measured over %d questions (%.1f ms in all)" % (len(subjects), total[best])
+    if default["option"] in total and total[best] > total[default["option"]] * (1 - margin):
+        return default, "default sort key (the fastest measured, %s, is within %d%% of it)" % (best, round(margin * 100))
+    return next(o for o in opts if o["option"] == best), "fastest measured over %d questions (%.1f ms in all, default %s)" % (
+        len(subjects), total[best], "%.1f ms" % total[default["option"]] if default["option"] in total else "not measured")
+
+
+def propose(cols, engine="sqlite", measured=None, workload=None, profile=None):
     """Proposal rows: one per (object, step). status is 'ready' when the approval tier allows the step, otherwise
-    'waits' with what it waits on."""
+    'waits' with what it waits on. measured/workload/profile choose the sort key (choose_sort_key)."""
     if engine not in ENGINES:
         raise ValueError("engine must be one of %s" % (ENGINES,))
     roles = classify(cols)
@@ -108,16 +138,22 @@ def propose(cols, engine="sqlite"):
     acts = [a for a in rows("actions.csv") if a["engine"] == engine]
     group_case = "CASE " + " ".join("WHEN attr IN (%s) THEN '%s'" % (", ".join(_q(a) for a in g["attrs"]), gid)
                                      for gid, g in sorted(grp.items())) + " END"
+    key_row, key_why = choose_sort_key(engine, measured, workload, profile)
+    sort_key = key_row["order_by"].format(group_case=group_case) if key_row else ""
     out = []
 
     def add(obj, role, gid, members, approval, a, **fmt):
         t = tiers[approval]
         ok = a["step"] in t["may"].split("|")
-        sql = a["template"].format(group_case=group_case, **fmt) if a["template"] else ""
+        sql = a["template"].format(group_case=group_case, sort_key=sort_key, **fmt) if a["template"] else ""
+        why = a["why"]
+        if "{sort_key}" in a["template"]:
+            sql = sql.replace(" ORDER BY ", "") if not sort_key and sql.endswith(" ORDER BY ") else sql
+            why = "%s. Sort key %s: %s" % (why, key_row["option"], key_why)
         out.append({"object": obj, "role": role, "group": gid, "attrs": "|".join(members), "approval": approval,
                     "tier": t["tier"], "step": a["step"], "status": "ready" if ok else "waits",
                     "waits_on": "" if ok else t["waits_on"], "engine": engine, "runs_here": a["run_here"],
-                    "sql": sql, "rule": roles[members[0]][1] if role != "(all)" else "", "why": a["why"]})
+                    "sql": sql, "rule": roles[members[0]][1] if role != "(all)" else "", "why": why})
 
     for c in cols:   # per-column steps (views)
         role = roles[c["attr"]][0]

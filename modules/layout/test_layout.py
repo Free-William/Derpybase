@@ -61,6 +61,21 @@ try:
 except ValueError:
     check(True, "an unknown type is refused, not guessed")
 
+import csv  # noqa: E402
+MEASURED = list(csv.DictReader(open(os.path.join(HERE, "results", "measured-layout.csv"), encoding="utf-8")))
+key = lambda **kw: layout.choose_sort_key("duckdb", **kw)[0]["option"]  # noqa: E731
+check(key() == "group_attr_value", "with no measurement the default sort key stands")
+check(key(measured=MEASURED) == "group_attr_value", "a measured lead within the margin doesn't change the layout")
+join_heavy = {"duckdb load order: paid by month", "duckdb load order: one member"}
+check(key(measured=MEASURED, workload=join_heavy) == "group_attr_entity", "a join-heavy workload measures entity order faster and gets it")
+barred = MEASURED + [dict(next(m for m in MEASURED if m["subject"] in join_heavy), option="group_attr_entity", answers="witnessed_different")]
+check(key(measured=barred, workload=join_heavy) != "group_attr_entity", "an option that answered differently is barred")
+staged = [o["option"] for o in layout.rows("sort_keys.csv") if o["source"] == "staging"]
+check(staged and all(key(measured=MEASURED, workload={s}) == "group_attr_value" for s in ["nothing measured"]),
+      "staging-side keys (batch, valid_from, learned_at) are candidates, never picked unmeasured")
+lo = [p for p in layout.propose(COLS, "duckdb", measured=MEASURED, workload=join_heavy) if p["step"] == "load_order"][0]
+check(lo["sql"].endswith(", attr, entity") and "group_attr_entity" in lo["why"], "the proposal carries the chosen key and says why")
+
 with tempfile.TemporaryDirectory() as d:
     subprocess.run([sys.executable, os.path.join(HERE, "..", "..", "data", "examples", "cedar-valley", "build.py"),
                     "--out", os.path.join(d, "cv")], check=True, stdout=subprocess.DEVNULL)

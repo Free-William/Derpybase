@@ -1,0 +1,9 @@
+option,engine,order_by,default,source,why
+as_loaded,duckdb,,no,,"Keep the source's order (one entity's rows together): smallest file, slowest filters"
+attr,duckdb,attr,no,,"Attribute first: every column's rows together, so a filter on one column skips the others"
+group_attr,duckdb,"{group_case}, attr",no,,"Metadata group first, then attribute"
+group_attr_value,duckdb,"{group_case}, attr, value",yes,,"Group, attribute, then value: code and range filters read one narrow run"
+group_attr_entity,duckdb,"{group_case}, attr, entity",no,,"Group, attribute, then entity: best for joins back to the entity"
+group_attr_batch,duckdb,"{group_case}, attr, admitted_in, value",no,staging,"Carried from staging: the load batch, so an incremental load appends whole runs and a reload of one batch touches only its own"
+group_attr_valid_from,duckdb,"{group_case}, attr, valid_from, value",no,staging,"Carried from staging: when each fact became true, so as-of and time-window questions prune by time"
+group_attr_learned,duckdb,"{group_case}, attr, learned_at, value",no,staging,"Carried from staging: when we learned it, so what-did-we-know-then questions prune by time"

@@ -29,7 +29,8 @@ python layout.py propose examples/cedar-claims.csv --engine snowflake   # propos
 python layout.py apply STORE.db examples/cedar-claims.csv               # SQLite: run the ready rows
 python layout.py where examples/cedar-claims.csv dx2                    # the group predicate a compiled read adds
 python bench.py CLAIMS.csv.gz --limit 400000                            # four layouts, same answers, timed
-python test_layout.py                                                   # 26 checks
+python test_layout.py                                                   # 32 checks
+python measure_surfaces.py --scale 40 --out m.csv                        # time every eligible surface, then replan with the rows
 python tools/mutate/run.py modules/layout       # from the repo root: 6 deliberate breaks to the rows (mutants.csv)
 ```
 
@@ -91,10 +92,40 @@ in five orders, one thread, no index; every order gave the same answers
   bitflags work (PR 541) measured on its own wide rows, and a reminder that the best order depends on the shape: tall
   rows trade some disk for speed here.
 
+## Choosing on the fly (2026-12-19)
+
+Measured times are rows, in one shape shared with the Derpish back-end chooser: `chooser, subject, option, profile,
+size, ms, runs, measured_at, answers, receipt`. Only `witnessed_equal` rows may decide, `witnessed_different` bars an
+option, and a lead under 10% never changes a choice (timings within noise shouldn't flip a plan).
+
+- **The planner** (`kernel/semantic_layer.py`, Q7) still settles meaning, holds and audience first. Then, when every
+  eligible surface has a measurement for the question's shape on this machine, it serves from the fastest and its
+  receipt says so ("fastest eligible surface as measured: x ms against y for the static choice"). Otherwise it keeps
+  the static rank. `measure_surfaces.py` writes the rows.
+- **The layout** picks the DuckDB sort key from `rows/sort_keys.csv` by measured time over a workload's questions
+  (`choose_sort_key`). Over all five bench questions the default (group, attribute, value) stands; for a join-heavy
+  workload (paid by month, one member's lines) entity order measures 13% faster and is proposed instead.
+- **Staging-side keys are candidates.** The store already carries supporting fields from staging on every row: the
+  load batch (`admitted_in`), when a fact became true (`valid_from`) and when we learned it (`learned_at`).
+  `sort_keys.csv` offers each as a sort key (incremental loads, as-of and time-window questions). None has been
+  measured yet, so none is picked: an unmeasured option is never chosen by guess.
+
+What the planner measurements found (demo model, every eligible surface forced in turn, answers witnessed equal,
+[small](results/2026-12-19-measured-surfaces-4k.csv), [40 times larger](results/2026-12-19-measured-surfaces-114k.csv)):
+
+| Store | Questions | Measured choice differs | Static choice vs fastest | Slowest surface vs static choice |
+|---|---:|---:|---:|---:|
+| 4,421 rows | 18 | 1 (3 ms of 227 saved) | at most 21% slower | median 1.2x, worst 2.6x |
+| 114,323 rows | 18 | 0 | at most 7% slower | median 2.1x, worst 5.6x |
+
+So on SQLite the static rank already picks well, and picks better as the store grows, while a wrong surface costs
+more and more. The measurement earns its keep as a check on that rank, and where the rank was never tuned: other
+engines, other machines, and layouts like the sort key, where the right answer depends on the workload.
+
 ## Limits (stated, not hidden)
 
 - One run, one machine, one data set, warm cache; not a benchmark of any engine.
 - Rows are written straight into the kernel's store table for the bench (the gate isn't what's measured).
-- No query receipts yet, so no demand-driven promotion of a proposed column; the `waits_on` column names it.
+- Measured times come from bench runs, not yet from live query receipts, so no demand-driven promotion of a proposed column; the `waits_on` column names it.
 - Reads a columns CSV. Reading the same facts from a store's `dictionary` view and `field:` rows is the next step.
 - Postgres, Snowflake and the DuckDB template are generated SQL; only SQLite runs in the checks, and DuckDB ran once as a fork.

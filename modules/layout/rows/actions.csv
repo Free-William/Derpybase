@@ -17,4 +17,4 @@ date,postgres,index,"CREATE INDEX lx_{group_id} ON store_{group_id} (attr, (valu
 any,snowflake,cluster,"ALTER TABLE store CLUSTER BY ({group_case}, attr, LEFT(value, 3))",no,"One cluster key from the metadata: group first, then attribute, then the value's leading characters, so micro-partitions prune on the column metadata key"
 grouped_code,snowflake,search,"ALTER TABLE store ADD SEARCH OPTIMIZATION ON EQUALITY(value)",no,L2: point lookups on codes
 number,snowflake,view,"CREATE VIEW v_{attr_id} AS SELECT entity, TRY_TO_DECIMAL(value, 18, 4) AS value FROM store WHERE attr = '{attr}'",no,L4: typed once in the view
-any,duckdb,load_order,"INSERT INTO store SELECT * FROM staged ORDER BY {group_case}, attr, value",no,"DuckDB keeps min/max per row group: loading in group order lets a filter on one group skip the others"
+any,duckdb,load_order,"INSERT INTO store SELECT * FROM staged ORDER BY {sort_key}",no,"DuckDB keeps min/max per row group: the sort key (rows/sort_keys.csv, chosen by measured rows when there are any) lets a filter skip the rest"

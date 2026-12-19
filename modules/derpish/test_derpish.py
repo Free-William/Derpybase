@@ -729,6 +729,20 @@ def t21_compiles_to_python_and_sql():
             same += fn(x) == want
     ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
     db = sqlite3.connect(":memory:")
+    # Older SQLite echoes February 30 unless DATE is forced to normalize it.
+    raw_days = ["0001-01-01", "9999-12-31", "0000-01-01", "1900-02-29", "2000-02-29",
+                "2024-02-30", "2025-04-31", "2024-01-01 00:00", "\t2024-02-29\n", "\u00a02024-01-01", None]
+    db.execute("CREATE TABLE dates (day TEXT)")
+    db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
+    expected = []
+    for x in raw_days:
+        try:
+            expected.append(lang.run(T, "day of row", "tables", {"row": {"day": x}}).isoformat())
+        except ValueError:
+            expected.append(None)
+    query = cc.to_sql(T, "day of row", "tables", "dates")
+    ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
+       "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))

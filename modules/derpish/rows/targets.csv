@@ -2,9 +2,9 @@ word,lang,template,shape,note
 field,python,{1}[{2}],,
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
-later of,python,"max({1}, {2})",,
-earlier of,python,"min({1}, {2})",,
-days from,python,"days_from({1}, {2})",,
+later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve the first missing or held side
+earlier of,python,"___held2(min, 'earlier of')(None, {1}, {2})",,Python: preserve the first missing or held side
+days from,python,"___held2(days_from, 'days from')(None, {1}, {2})",,Python: preserve the first missing or held side
 month of,python,month_of({1}),,
 week of,python,({1} - dt.timedelta(days={1}.weekday())).isoformat(),,
 quarter of,python,"""%04d-Q%d"" % ({1}.year, ({1}.month + 2) // 3)",,
@@ -28,24 +28,24 @@ first group,python,({min({1}): {2}} if {1} else {}),,
 last group,python,({max({1}): {2}} if {1} else {}),,
 always,python,True,,
 read cents,python,read_cents({1}),,
-is before,python,({1} < {2}),,
+is before,python,"___held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,Python: preserve the first missing or held side
 held when,python,"(({1}) if isinstance(({1}), Held) else Held({3}) if ({1}) else ({2}))",,Python: a held test travels on as the interpreter does
-plus,python,({1} + {2}),,
-minus,python,({1} - {2}),,
-times,python,({1} * {2}),,
-smaller of,python,"min({1}, {2})",,
-at least,python,({1} >= {2}),,
+plus,python,"___held2(lambda a, b: a + b, 'plus')(None, {1}, {2})",,Python: preserve the first missing or held side
+minus,python,"___held2(lambda a, b: a - b, 'minus')(None, {1}, {2})",,Python: preserve the first missing or held side
+times,python,"___held2(lambda a, b: a * b, 'times')(None, {1}, {2})",,Python: preserve the first missing or held side
+smaller of,python,"___held2(min, 'smaller of')(None, {1}, {2})",,Python: preserve the first missing or held side
+at least,python,"___held2(lambda a, b: a >= b, 'at least')(None, {1}, {2})",,Python: preserve the first missing or held side
 with,python,"dict({1}, **{{2}: {3}})",,
 new row,python,{{1}: {2}},,
 ending of,python,"({1}.rsplit(""."", 1)[1].lower() if ""."" in {1} else """")",,
 total of,python,"({1} if isinstance({1}, Held) else sum({1}.values()))",,
 field,sql,@column,,SQL: a field of the row being read is its column; a field of anything else has no SQL yet
-read date,sql,(CASE WHEN {2} = 'iso' AND DATE(TRIM({1})) = TRIM({1}) THEN DATE(TRIM({1})) END),,"SQL: only days written iso; anything else, a day that doesn't exist (2024-02-30) or a form other than iso is NULL, which stands for held (B34 review, 2026-12-18)"
-day before,sql,"DATE({1}, '-1 day')",,
+read date,sql,"(CASE WHEN {2} = 'iso' AND TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) BETWEEN '0001-01-01' AND '9999-12-31' AND REPLACE(DATE(TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)), '+0 days'), '0300-02-29', '0300-03-01') = TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) THEN TRIM({1}, char(9,10,11,12,13,28,29,30,31,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)) END)",,"SQL: trim Python whitespace and normalize with +0 days for older SQLite. Only days written iso; anything else, a day that doesn't exist (2024-02-30) or a form other than iso is NULL, which stands for held (B34 review, 2026-12-18)"
+day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'), '0000-12-31')",,SQL: hold underflow and correct SQLite 3.40.1 rendering March 1 of year 300 as February 29
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE({1} IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
-is empty,sql,"(TRIM(COALESCE({1}, ''), ' ' || char(9) || char(10) || char(13)) = '')",,"SQL: tabs and line breaks count as empty too, as in Python (B34 review)"
+is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,"SQL: trim every whitespace character recognized by Python str.strip (C55)"
 is,sql,({1} = {2}),,
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
@@ -74,14 +74,14 @@ in order of,python,"held_last({1}, {2})",,Python: held keys sort after every val
 first of,python,"(({1})[0] if ({1}) else Held('nothing to take the first of'))",,Python: an empty list holds as the interpreter does (B35 diaries)
 last of,python,"(({1})[-1] if ({1}) else Held('nothing to take the last of'))",,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
-larger of,python,"max({1}, {2})",,
+larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
 larger of,sql,"MAX({1}, {2})",,
 both,python,"__both({1}, {2})",,Python: a known no decides it otherwise keep the first hold
 both,sql,({1} AND {2}),,
 any of,python,"__any_of({1}, {2})",,Python: a known yes decides it otherwise keep the first hold
 any of,sql,({1} OR {2}),,
-out of,python,"(Held('nothing on one side of out of', 'missing') if ({1}) is None or ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: a missing side or a zero bottom holds as the interpreter does
-look up,python,{1}[{2}],,
+out of,python,"(({1}) if isinstance(({1}), Held) else Held('nothing on one side of out of', 'missing') if ({1}) is None else ({2}) if isinstance(({2}), Held) else Held('nothing on one side of out of', 'missing') if ({2}) is None else Held('out of nothing', 'cannot judge') if ({2}) == 0 else __import__('fractions').Fraction({1}) / __import__('fractions').Fraction({2}))",,Python: keep the first hold or missing side before checking for zero
+look up,python,"({1}[{2}] if {2} in {1} else Held('nothing kept under %r' % ({2},), 'missing'))",,Python: an absent key holds without creating a pile
 oldest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the oldest of'))",,
 count where,python,len([x for x in {1} if {2}(x)]),,
 any where,python,(len([x for x in {1} if {2}(x)]) >= 1),,"Python: held answers count as no, as keep does"

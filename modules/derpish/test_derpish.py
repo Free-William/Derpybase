@@ -729,13 +729,44 @@ def t21_compiles_to_python_and_sql():
             same += fn(x) == want
     ok(ran > 300 and same == ran, "the Python written from Derpish gives what the rows give: %d of %d runs over %d programs" % (same, ran, len(cases)))
     db = sqlite3.connect(":memory:")
+    # Older SQLite echoes February 30 unless DATE is forced to normalize it.
+    raw_days = ["0300-02-29", "0300-03-01", "0001-01-01", "9999-12-31", "0000-01-01", "1900-02-29", "2000-02-29",
+                "2024-02-30", "2025-04-31", "2024-01-01 00:00", "\t2024-02-29\n", "\u00a02024-01-01", None]
+    db.execute("CREATE TABLE dates (day TEXT)")
+    db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
+    expected = []
+    for x in raw_days:
+        try:
+            expected.append(lang.run(T, "day of row", "tables", {"row": {"day": x}}).isoformat())
+        except ValueError:
+            expected.append(None)
+    query = cc.to_sql(T, "day of row", "tables", "dates")
+    ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
+       "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
         db.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * len(cols))), [[r[c] for c in cols] for r in rs])
+    # Heronwood records the first uncovered day. Its predecessor must be a real Python date.
+    scope = "healthcare/heronwood/eligibility"
+    ends = ["0001-01-01", "0001-01-02", "0300-03-02", "2024-03-01", "9999-12-31"]
+    db.execute("CREATE TABLE spans (span_end_exclusive TEXT)")
+    db.executemany("INSERT INTO spans VALUES (?)", [(x,) for x in ends])
+    expected = []
+    for x in ends:
+        day = lang.run(T, "last covered day", scope, {"it": {"span_end_exclusive": x}})
+        expected.append(None if isinstance(day, lang.Held) else day.isoformat())
+    query = cc.to_sql(T, "last covered day", scope, "spans")
+    ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
+       "SQLite holds the day before 0001-01-01 and preserves valid, leap and open ends")
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
-    sql_cases = [("folder for", "door", "file", "files", files),
+    # A whitespace-only return date must not turn into a second visit (C55).
+    returns = [{"back on": x} for x in (None, "", " \t", "\v", "\f", "\xa0", "\u2003\u3000", "\u200b", "\xa02024-01-01 ")]
+    db.execute('CREATE TABLE visits ("back on" TEXT)')
+    db.executemany("INSERT INTO visits VALUES (?)", [(r["back on"],) for r in returns])
+    sql_cases = [("came back", "healthcare/returns", "visit", "visits", returns),
+                 ("folder for", "door", "file", "files", files),
                  ("came by ambulance", "healthcare/returns/intake", "visit", "rets", rets),
                  ("came by ambulance", "healthcare/returns/any leg", "visit", "rets", rets),
                  ("counts as cover", "healthcare/east calder/eligibility", "it", "ec", ec_elig)]
@@ -1374,6 +1405,56 @@ def t48_input_globals():
         ok(not lang.round_trip(T, *key) and
            lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
            "input %s leaves Python globals available" % arg)
+def t_binary_holds():
+    """C55: preserve the first missing or held side, including its reason."""
+    import compile as cp
+    import itertools
+    t = lang.Language()
+    key = ("binary probe", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="held2",
+                           says="compare {1} and {2}", about="binary probe", source="C55")
+
+    def norm(x):
+        return (x.note, x.kind) if hasattr(x, "note") else x
+
+    for word in ("plus", "minus", "times", "smaller of", "larger of", "at least",
+                 "later of", "earlier of", "days from", "is before"):
+        dates = word in ("later of", "earlier of", "days from", "is before")
+        values = [D(2024, 2, 28), D(2024, 3, 1)] if dates else [-2, 0, 3]
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="held2", word=word, args="left|right")]
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        for mode, fn, held in (("loaded", cp.load_python(t, *key), lang.Held),
+                               ("standalone", ns["answer"], ns["Held"])):
+            def cases(cls):
+                return values + [None, cls("left reason", "missing"), cls("right reason", "cannot judge")]
+
+            pairs = list(zip(cases(lang.Held), cases(held)))
+            for (a, x), (b, y) in itertools.product(pairs, repeat=2):
+                want = lang.run(t, *key, {"left": a, "right": b})
+                assert norm(fn(x, y)) == norm(want), (word, mode, a, b, want)
+            ok(True, "%s %s preserves both operand orders across %d cases" % (mode, word, len(pairs)**2))
+def t52_compiled_share():
+    """C55: out of checks each side in order before checking for a zero bottom."""
+    import compile as cp
+    t = lang.Language()
+    key = ("check share", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="result",
+                           says="check share {1} against {2}", about="check share", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word="out of", args="left|right")]
+    fn = cp.load_python(t, *key)
+    cases = [(a, b) for a in (3, None, lang.Held("left")) for b in (4, 0, None, lang.Held("right"))]
+    for a, b in cases:
+        want = lang.run(t, *key, dict(left=a, right=b))
+        got = fn(a, b)
+        ok(got == want and type(got) is type(want), "compiled out of (%r, %r) matches %r" % (a, b, want))
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="rate", word="divided by", args="left|right"),
+                    dict(program=key[0], scope=key[1], step="2", name="result", word="out of", args="rate|right")]
+    ok(not lang.round_trip(t, *key) and cp.load_python(t, *key)(1, 0) ==
+       lang.run(t, *key, dict(left=1, right=0)) == lang.Held("divided by zero"),
+       "a held rate keeps its reason even when the share denominator is zero")
+
+
 def t49_compiled_held_logic():
     """C55: a decisive boolean wins, otherwise keep the first hold and its reason."""
     import compile as cp
@@ -1463,14 +1544,37 @@ def t51_named_options():
        "nested options inherit the original caller's names")
 
 
+def t53_compiled_lookup():
+    """C55: an absent key holds without creating a default pile."""
+    from collections import defaultdict
+    import compile as cp
+    t = lang.Language()
+    key = ("find pile", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="piles|label", gives="result",
+                           says="find in {1} under {2}", about="find pile", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
+                         word="look up", args="piles|label")]
+    fn = cp.load_python(t, *key)
+    for label in ("full", "empty", "missing", ("two", 2)):
+        piles = {"full": [4], "empty": []}
+        want = lang.run(t, *key, {"piles": piles, "label": label})
+        got = fn(piles, label)
+        ok(got == want, "compiled look up under %r agrees with interpreter" % (label,))
+    piles = defaultdict(list)
+    got = fn(piles, "absent")
+    ok(not piles and got == lang.Held("nothing kept under 'absent'", "missing"),
+       "missing lookup preserves the key in the reason and leaves the piles untouched")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
+              t53_compiled_lookup,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

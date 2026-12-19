@@ -216,8 +216,22 @@ def _any_of(a, b):
     return a if isinstance(a, Held) else b if isinstance(b, Held) else False
 
 
+def _held2(f, what):
+    """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
+    their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
+    def g(r, a, b):
+        for x in (a, b):
+            if isinstance(x, Held):
+                return x
+            if x is None:
+                return Held("nothing on one side of %s" % what, "missing")
+        return f(a, b)
+    return g
+
+
 __both = _both
 __any_of = _any_of
+___held2 = _held2
 
 
 def groups_by(xs, key):
@@ -244,15 +258,15 @@ def action_roll(roll):
     # *with stat* is *die* plus *stat*.
     @functools.cache
     def _with_stat():
-        return (_die() + _stat())
+        return ___held2(lambda a, b: a + b, 'plus')(None, _die(), _stat())
     # *total* is *with stat* plus *adds*.
     @functools.cache
     def _total():
-        return (_with_stat() + _adds())
+        return ___held2(lambda a, b: a + b, 'plus')(None, _with_stat(), _adds())
     # *score* is the smaller of *total* and *highest score* [here: 10].
     @functools.cache
     def _score():
-        return min(_total(), (10))
+        return ___held2(min, 'smaller of')(None, _total(), (10))
     # *first* is the "challenge one" of *roll*.
     @functools.cache
     def _first():
@@ -264,19 +278,19 @@ def action_roll(roll):
     # *over first* is *first* plus 1.
     @functools.cache
     def _over_first():
-        return (_first() + 1)
+        return ___held2(lambda a, b: a + b, 'plus')(None, _first(), 1)
     # *over second* is *second* plus 1.
     @functools.cache
     def _over_second():
-        return (_second() + 1)
+        return ___held2(lambda a, b: a + b, 'plus')(None, _second(), 1)
     # *beats first* is whether *score* is at least *over first*.
     @functools.cache
     def _beats_first():
-        return (_score() >= _over_first())
+        return ___held2(lambda a, b: a >= b, 'at least')(None, _score(), _over_first())
     # *beats second* is whether *score* is at least *over second*.
     @functools.cache
     def _beats_second():
-        return (_score() >= _over_second())
+        return ___held2(lambda a, b: a >= b, 'at least')(None, _score(), _over_second())
     # *with first* is *strong* [here: strong hit] when *beats second*, and if not, *weak* [here: weak hit].
     @functools.cache
     def _with_first():

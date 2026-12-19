@@ -128,6 +128,38 @@ What this suggests:
 
 Not covered yet: Gemini (stuck on DERPY; re-queued). Caveats: one run per cell; ChatGPT ran Pip itself in 3 setups from a folder that also held the keys (it reports not opening them); Fable completed only 2 setups because of safety stops.
 
+## Round D2: multi-step tasks, Get Derpy off / on / gated (2026-12-19)
+
+Will (12-19): Derpish and Get Derpy were always meant for tasks that aren't single-step, and Get Derpy has to be helpful. So D2 aims at where big models slip: invented numbers, scope drift, the settling question, and rules lost between steps.
+
+- **D2** (`rows/d2`, `--suite d2`): 6 tasks of 3 to 6 steps (claims report, identity change, uncertain count with a target, fix-then-use code, notes to actions to email, ticket scope), 29 field checks (`j*` kinds in `conditions.py`), gold answers. 12 setups: Get Derpy off / on (GET-DERPY.md) / gated (`data/D2-gates.txt`, from `gates.py packet`, PR 623) × Derpish none / plain / High / Pip.
+- **D2H** (`rows/d2h`, `conditions.py --suite d2h handoff`): each task split over two fresh sessions. Session a does the first steps and writes a handoff note; session b sees only that note and new files (April claims, 2026 Q1 claims under the old id, next week's tickets). 6 setups: Get Derpy off / on / gated × Derpish none / plain.
+- **D2H0**: as D2H, but session a is never told about a next session. Session b gets only what a handed the person.
+
+Claude results (Haiku and Opus; Opus d20 was stopped by a safety flag and not retried; Haiku d02 was rerun once after writing one line instead of six):
+
+| round | agent | Get Derpy | checks | answer words | working words | handoff words |
+|---|---|---|---|---|---|---|
+| D2 | Haiku | off / on / gated | 0.98 / 0.96 / 1.00 | 149 / 156 / 163 | 75 / 79 / 119 | |
+| D2 | Opus | off / on / gated | 1.00 / 1.00 / 0.99 | 161 / 181 / 181 | 67 / 98 / 176 | |
+| D2H | Haiku | off / on / gated | 0.92 / 1.00 / 1.00 | 98 / 96 / 79 | 44 / 47 / 203 | 83 / 96 / 95 |
+| D2H | Opus | off / on / gated | 1.00 each | 80 / 116 / 129 | 50 / 123 / 172 | 126 / 162 / 170 |
+| D2H0 | Haiku | off / on / gated | 1.00 / 1.00 / 0.92 | 91 / 107 / 111 | 0 / 133 / 125 | 105 / 102 / 132 |
+| D2H0 | Opus | off / on / gated | 1.00 each | 105 / 210 / 156 | 0 / 0 / 109 | 89 / 200 / 101 |
+
+What it shows:
+- **The traps didn't trip Claude, with or without help.** Haiku and Opus held the unknowable numbers (last year's PMPM, newly enrolled, tickets closing), kept M9 out of every later step, named people by their current MBI, kept the Blue-and-open scope, and kept both readings of the count with a question. Of 162 task answers across D2, D2H and D2H0, 9 missed a check, and the misses don't line up with Get Derpy.
+- **Rules carried across sessions even when nobody asked for a handoff (D2H0).** The agents' own notes ("C5: M9 has no eligibility rows; 500.00 excluded") carried the rules well enough for session b.
+- **Get Derpy costs words.** On is 5 to 100% longer in answers (Opus D2H0 handed over 200 words against 89). Gated keeps answers near "on" but moves 2 to 4 times as much text into working notes. Across 162 answers it bought no check that "off" missed.
+- **Two small signs of help:** the one H1 miss in D2H (Haiku, off, plain: it left Jan to Apr null and asked instead) didn't happen with Get Derpy on or gated; and in D2, Haiku with the gates scored 1.00 in all 12 setups (off 0.98).
+
+Why Get Derpy doesn't pay off here, and what might make it:
+1. **Every rule was in the ask.** Today's cloud agents already hold, label and ask when the ask spells it out. Get Derpy's habits are a safety net for what isn't spelled out: long sessions, corrections that pile up, rules agreed hours earlier, repo work with tests and memory. A single-packet trial can't show that. Next is a repo-session trial (the gates thread's A/B shape): real multi-file tasks in this repo, Get Derpy off / on / gated, scored by tests passed and rules missed.
+2. **The habits are paid for on every task.** The gates already skip one-step answers. Making BEGIN cheap when the ask is explicit (one line: "ask is explicit; no readings to split") would cut most of the extra working words.
+3. **Answers grow because the habits ask for more output** (labels, next steps, a file to carry). A "lean finish" (labels and next steps go in the working notes or the carry file, not the answer) would keep the answer the size the person asked for.
+
+Codex, ChatGPT and Gemini are running D2 on the boxes. Blind cross-family judging comes after.
+
 ## Next
 
 - **Blind judging:** Gemini judges the same 396 sheets; the key stays sealed outside the repository until it has replied. Claude judges Codex's and Gemini's answers once they're in.

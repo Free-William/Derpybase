@@ -201,6 +201,33 @@ def packet(cid, tasks=None, small=False):
     return "\n".join(parts)
 
 
+HANDOFF_A = ("Your session ends after these steps. A fresh session will do the next steps: it will see only your "
+             "`handoff` note and new files, not this packet, these files or the person's words. Put in `handoff` "
+             "whatever it will need.")
+
+
+def handoff_packet(cid, leg, notes=None):
+    """Round D2h: one task in two sessions. Leg a does the first steps and writes a handoff note; leg b gets only
+    that note (per task) and the new files. `notes`: {task: handoff text from leg a}."""
+    tasks = []
+    for t in TASKS:
+        if leg == "a0":   # no word of a next session: whatever the agent leaves is all that carries
+            tasks.append(dict(t, reply_shape="one JSON object with your answers to these steps, plus anything the person must know"))
+        elif leg == "a":
+            tasks.append(dict(t, ask=t["ask"] + " " + HANDOFF_A,
+                              reply_shape='one JSON object with your answers to these steps, plus a top-level key "handoff" '
+                                          'in the reply line (next to "task", "derpish" and "answer") holding your note'))
+        else:
+            note = (notes or {}).get(t["task"], "").strip() or "(no handoff note came through)"
+            tasks.append(dict(t, data=t["data_b"], ask=("What the session before yours handed the person:" if leg == "b0" else
+                              "Handoff note from the session before yours:") + "\n\n> " +
+                              note.replace("\n", "\n> ") + "\n\n" + t["ask_b"], reply_shape="one JSON object: " + t["reply_shape"]))
+    if leg == "a0":
+        return packet(cid, tasks)
+    return packet(cid, tasks).replace("# Derpish conditions packet, condition %s" % cid,
+                                      "# Derpish conditions packet, condition %s, session %s" % (cid, leg), 1)
+
+
 def gates_text():
     """The gated Get Derpy (thread "Add before-and-after gates to Get Derpy", PR 623: gates.py packet), split
     into its BEGIN, CORE and FINISH sections."""
@@ -719,6 +746,9 @@ def main(argv=None):
     p = sub.add_parser("judge-score"); p.add_argument("--round", required=True); p.add_argument("--replies", required=True)
     p.add_argument("--judge", required=True); p.add_argument("--family", required=True); p.add_argument("--key", default="judge-key.csv")
     p = sub.add_parser("table"); p.add_argument("--round", required=True)
+    p = sub.add_parser("handoff"); p.add_argument("condition"); p.add_argument("--leg", choices=["a", "b", "a0", "b0"], required=True)
+    p.add_argument("--from-replies", default="", help="leg b: leg a's replies.jsonl (their handoff notes)")
+    p.add_argument("--out", required=True)
     p = sub.add_parser("local"); p.add_argument("--endpoint", required=True); p.add_argument("--model", required=True)
     p.add_argument("--conditions", default="all"); p.add_argument("--tasks", default="all"); p.add_argument("--out", required=True)
     p.add_argument("--no-think-prefix", default="/no_think\n")
@@ -756,6 +786,23 @@ def main(argv=None):
         cids = sorted(CONDITIONS) if a.conditions == "all" else a.conditions.split(",")
         tids = [t["task"] for t in TASKS] if a.tasks == "all" else a.tasks.split(",")
         run_local(a.endpoint, a.model, cids, tids, a.out, a.no_think_prefix, a.reasoning_effort)
+    elif a.cmd == "handoff":
+        notes = {}
+        if a.from_replies:
+            with open(a.from_replies, encoding="utf-8") as f:
+                for line in f:
+                    try:   # lenient: a note that reached the next session is a note, even with junk after the JSON
+                        j = json.JSONDecoder().raw_decode(line.strip())[0]
+                    except Exception:
+                        continue
+                    ans = j.get("answer")
+                    h = j.get("handoff") or (ans.get("handoff", "") if isinstance(ans, dict) else "")
+                    if a.leg == "b0":   # unprompted: the answer itself is what carries
+                        h = ans if isinstance(ans, str) else json.dumps(ans, indent=1)
+                    notes[j.get("task")] = h if isinstance(h, str) else json.dumps(h, indent=1)
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(handoff_packet(a.condition, a.leg, notes))
+        print(a.out, os.path.getsize(a.out))
     elif a.cmd == "table":
         print(table(a.round))
     return 0

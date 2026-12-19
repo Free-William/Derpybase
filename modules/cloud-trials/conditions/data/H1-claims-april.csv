@@ -1,0 +1,8 @@
+line_id,chain_id,version,member_id,month,paid,status
+L9,C6,1,M1,2026-04,150.00,active
+L10,C6,2,M1,2026-04,100.00,active
+L11,C7,1,M2,2026-04,80.00,active
+L12,C7,1,M2,2026-04,80.00,active
+L13,C8,1,M3,2026-04,40.00,active
+L14,C8,2,M3,2026-04,40.00,cancelled
+L15,C9,1,M9,2026-04,300.00,active

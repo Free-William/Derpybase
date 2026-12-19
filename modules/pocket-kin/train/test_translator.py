@@ -52,6 +52,24 @@ class Translator(unittest.TestCase):
         self.assertTrue(any("- " in e["messages"][1]["content"] for e in ctx))   # an unseen pack arrives as rows
         self.assertTrue(os.path.exists(os.path.join(self.dir, "packs-adapter", "adapters", "ironsworn", "train.jsonl")))
 
+    def test_pathway_high_opens_to_its_plain_part(self):
+        """Every pathway's High part opens back to exactly its plain part, and the checker sees a broken one."""
+        import derpish as dl
+        if not hasattr(dl, "raise_steps"):
+            self.skipTest("needs PR 611")
+        paths = [e for e in self.train + self.held if e["check"] == "pathway"]
+        self.assertGreater(len(paths), 100)
+        raised = 0
+        for e in paths[:60]:
+            want = e["messages"][-1]["content"]
+            self.assertTrue(all(TR.check_pathway(want, want).values()))
+            u, hi, pl = TR.parts_of(want)
+            raised += hi != pl
+            broken = "Unclear:\n%s\nHigh:\n%s\nDerpish:\n%s" % (u, "\n".join(hi), "\n".join(pl[:-1]))
+            if len(pl) > 1:
+                self.assertFalse(TR.check_pathway(broken, want)["pathway steps"])
+        self.assertGreater(raised, 0)
+
     def test_renamed_steps_are_the_same_translation(self):
         e = next(e for e in self.held if e["check"] == "same steps")
         want = e["messages"][-1]["content"]

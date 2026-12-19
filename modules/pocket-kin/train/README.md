@@ -72,6 +72,16 @@ Round D2 showed that pairing Pip with a small model at answer time doesn't help:
 
 The translator has no persona, because a model is a vessel (P55). A home's voice is laid on from its core pack. `translator.py check` scores step lines by what Pip reads: the same steps and slots as the gold, with step names free. Everything else must match exactly. Each home's cut of the Dialect packs joins as a part when those packs land. It trains with the same command as Hearth's kit (row b8 in train-options.csv).
 
+### Pathways: English to High Derpish to plain Derpish
+
+Will (2026-12-19): use High Derpish to clear up uncertainty on the way through, so the translator learns paths that organize the work and don't lose the workflow. Each pathway example answers an English task in three parts, a shape agreed with the Derpish thread (PR 611's `pathway()`):
+
+- **Unclear:** the either-or questions the English leaves open (Derpish's `rows/signals.csv`), each with how the gold settled it, or "nothing".
+- **High:** the step set raised to High words (`raise_steps`), which group runs of plain steps into stages.
+- **Derpish:** the same steps opened into plain Derpish (`open_steps`).
+
+A gold set goes in only if its High part opens back to exactly its plain part and Pip reads both. All 544 do today, and 157 of them use at least one High word. The rest have no High word for their shape yet, and that list went to the Derpish thread. `check` scores the shape, the Unclear part, whether High opens to the plain part, and whether the plain part is the gold's steps. Today only grouping questions count as unclear. Filters and fields are structure that the High part carries.
+
 ### Many Dialect packs on one translator (fork `translator-packs`)
 
 Will (2026-12-19) asked whether one agent can know High Derpish and every Dialect pack, contradictions included, and turn off whatever isn't relevant, or whether it's better to keep the core in the model and add packs on top. He prefers adding them on top, because new Dialects then join without changing the core model. `build` writes all three shapes, so BEAST can score them side by side:

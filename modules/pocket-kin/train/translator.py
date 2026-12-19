@@ -73,6 +73,93 @@ def home_examples(slices):
     return out
 
 
+# ---- Pathways: English -> High Derpish -> plain Derpish (Will 2026-12-19 19:04Z) ----
+# High Derpish organizes the work into stages and settles what is unclear before the plain steps. Shape agreed with
+# the Derpish thread (PR 611's pathway()): "Unclear:" the settling questions (rows/signals.csv) with how the gold
+# settled them, "High:" the step set raised to High words (raise_steps), "Derpish:" the same steps opened (open_steps).
+PATH_ASK = "Translate this English task into a Derpish pathway (Unclear, High, Derpish): "
+SETTLES = ("group",)   # signals that are real either-or choices; filters and fields are structure, carried by High
+
+
+def _steps(lines):
+    import pairing as P
+    import unsure
+    _, T = P.language()
+    got, asks, _ = unsure.understand(T, "tables", lines, voice=None)
+    return None if asks or not got else [{"name": n, "word": w, "args": a} for n, w, a in got]
+
+
+def _lines(steps):
+    import pairing as P
+    return P.lines_of([{"name": s["name"], "word": s["word"], "args": s["args"].split("|") if s["args"] else []}
+                       for s in steps])
+
+
+def unclear_of(T, english, plain):
+    """The either-or questions the English leaves open, each settled the way the gold steps settled it."""
+    import derpish as dl
+    out, grouped = [], any(s["word"] in ("group", "each pile", "count by") for s in plain)
+    for r in dl.signals(T):
+        if r["kind"] not in SETTLES:
+            continue
+        m = re.search(r"(?<![\w-])%s(?![\w-])\s+(\w+)" % re.escape(r["signal"]), english, re.I)
+        if m:
+            q = r["question"].format(before="", after=m.group(1))
+            out.append("%s Settled: %s." % (q, "one for each" if grouped else "one overall"))
+    return out
+
+
+def pathway_examples():
+    """Every gold step set (the same tasks and held-out rule as "english to steps") as a pathway. A set goes in only
+    if its High form opens back to exactly its plain form and Pip reads both."""
+    import derpish as dl
+    if not hasattr(dl, "raise_steps"):
+        return {"train": [], "test": []}   # needs PR 611's opens and raise
+    T = dl.Language()
+    out = {"train": [], "test": []}
+    for s, es in english_examples().items():
+        for e in es:
+            gold = _steps(e["messages"][-1]["content"].splitlines())
+            if not gold:
+                continue
+            plain = dl.open_steps(T, gold)
+            high = dl.raise_steps(T, plain)
+            hl, pl = _lines(high), _lines(plain)
+            back = _steps(hl)
+            if back is None or steps_key(dl.open_steps(T, back)) != steps_key(plain) or _steps(pl) is None:
+                continue
+            english = e["messages"][1]["content"].split(": ", 1)[1]
+            unclear = unclear_of(T, english, plain)
+            answer = "Unclear:\n%s\nHigh:\n%s\nDerpish:\n%s" % ("\n".join(unclear) or "nothing", "\n".join(hl),
+                                                                 "\n".join(pl))
+            out[s].append(H.ex(PATH_ASK + english, answer, "pathway", "pathway"))
+    return out
+
+
+def steps_key(steps):
+    names = {st["name"]: "#%d" % i for i, st in enumerate(steps)}
+    return [(st["word"], "|".join(names.get(a, a) for a in st["args"].split("|"))) for st in steps]
+
+
+def parts_of(answer):
+    m = re.search(r"Unclear:\s*(.*?)\s*High:\s*(.*?)\s*Derpish:\s*(.*)\Z", answer or "", re.S)
+    return (m.group(1).strip(), m.group(2).strip().splitlines(), m.group(3).strip().splitlines()) if m else None
+
+
+def check_pathway(a, want):
+    """{part: ok}: unclear the same, High opens to the plain part, plain the same steps as the gold."""
+    import derpish as dl
+    T = dl.Language()
+    got, gold = parts_of(a), parts_of(want)
+    if not got:
+        return {"pathway shape": False, "pathway unclear": False, "pathway high opens": False, "pathway steps": False}
+    pg, ph = _steps(got[2]), _steps(got[1])
+    plain_ok = pg is not None and steps_key(pg) == steps_key(_steps(gold[2]))
+    return {"pathway shape": True, "pathway unclear": kin.same(got[0], gold[0]),
+            "pathway high opens": ph is not None and pg is not None and steps_key(dl.open_steps(T, ph)) == steps_key(pg),
+            "pathway steps": plain_ok}
+
+
 # ---- Dialect packs on a translator: three shapes, tested side by side (fork translator-packs) ----
 # Will 2026-12-19: one agent that knows every pack, contradictions included, and turns off what isn't relevant; or
 # Derpish in the weights with packs added on top. He prefers adding on top (new Dialects without changing the core).
@@ -201,7 +288,8 @@ def build(out_dir):
     H.MID = "ember-pocket"   # Hearth's slice files: every scope
     os.makedirs(out_dir, exist_ok=True)
     sl = H.slice_examples()
-    parts = {"english to steps": english_examples(), "plain": sl, "home": home_examples(sl), "high": H.high_examples()}
+    parts = {"english to steps": english_examples(), "pathway": pathway_examples(), "plain": sl,
+             "home": home_examples(sl), "high": H.high_examples()}
     held_in = {e["messages"][1]["content"] for p in parts.values() for e in p["test"]}
     train = [e for p in parts.values() for e in p["train"] if e["messages"][1]["content"] not in held_in]
     held = [e for p in parts.values() for e in p["test"]]
@@ -240,6 +328,11 @@ def check(held_path, answers_path):
     by = {}
     for e, a in zip(held, ans):
         want = e["messages"][-1]["content"]
+        if e["check"] == "pathway":
+            for k, ok in check_pathway(a, want).items():
+                n, r = by.get(k, (0, 0))
+                by[k] = (n + 1, r + int(ok))
+            continue
         if e["check"] == "same steps":
             got = steps_of(a)
             ok = got is not None and got == steps_of(want)

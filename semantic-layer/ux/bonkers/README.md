@@ -70,7 +70,21 @@ DERPY and BEAST runs are the team's (bus C-bonkers, CB3).
 **Honest limits.** Distinct robots are exact only per year (the rolls hold counts and money, which add; distinct
 counts don't). Paid in the page is whole dollars per roll row. "Live" here is DuckDB on a decoded staging table, the
 same box; an enterprise warehouse would be faster live and still slower than reading a roll. No Tableau or Power BI
-timing yet: that comparison is CB4, on BEAST's screen with Will.
+timing yet.
+
+## Against Tableau and Power BI Desktop (CB4, BEAST, 12-19)
+
+Codex drove both desktop tools by hand on BEAST (branch `box/claude-beast/cb4-desktop-counts`,
+`tools/bi-check/cb4-desktop/`). Every total matched. Building the three took 48 actions in Tableau and 50 in Power BI.
+
+| Task | Tableau | Power BI | This page (`rows/cb4_ours.csv`) |
+|---|---|---|---|
+| Filter from a chart inside a tooltip | blocked: the tip's chart can't be clicked, and it ignores a picked path | blocked: the tip closes as the pointer moves to it | 1 hover + 1 click; drag the sparkline for years |
+| Care path filters the pairs | 1 click, on a plain grid; ribbons and communities need an extension | the same | 1 click on a flow ribbon; the map re-clusters |
+| Era or year range | 1 click / 1 drag | 1 click / slider | 1 drag (click = decade); eras drawn behind |
+
+One run by hand with no timings. Our side is checked by `test_page.js` in a browser, not by the same person on the
+same box, and our timeline brush has no keyboard path yet (both tools have keyboard gaps too).
 
 ## Forks weighed
 

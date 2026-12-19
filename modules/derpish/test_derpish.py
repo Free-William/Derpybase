@@ -1374,6 +1374,37 @@ def t48_input_globals():
         ok(not lang.round_trip(T, *key) and
            lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
            "input %s leaves Python globals available" % arg)
+def t_binary_holds():
+    """C55: preserve the first missing or held side, including its reason."""
+    import compile as cp
+    import itertools
+    t = lang.Language()
+    key = ("binary probe", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="left|right", gives="held2",
+                           says="compare {1} and {2}", about="binary probe", source="C55")
+
+    def norm(x):
+        return (x.note, x.kind) if hasattr(x, "note") else x
+
+    for word in ("plus", "minus", "times", "smaller of", "larger of", "at least",
+                 "later of", "earlier of", "days from", "is before"):
+        dates = word in ("later of", "earlier of", "days from", "is before")
+        values = [D(2024, 2, 28), D(2024, 3, 1)] if dates else [-2, 0, 3]
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="held2", word=word, args="left|right")]
+        ns = {}
+        exec(cp.to_python(t, *key), ns)
+        for mode, fn, held in (("loaded", cp.load_python(t, *key), lang.Held),
+                               ("standalone", ns["answer"], ns["Held"])):
+            def cases(cls):
+                return values + [None, cls("left reason", "missing"), cls("right reason", "cannot judge")]
+
+            pairs = list(zip(cases(lang.Held), cases(held)))
+            for (a, x), (b, y) in itertools.product(pairs, repeat=2):
+                want = lang.run(t, *key, {"left": a, "right": b})
+                assert norm(fn(x, y)) == norm(want), (word, mode, a, b, want)
+            ok(True, "%s %s preserves both operand orders across %d cases" % (mode, word, len(pairs)**2))
+
+
 def t49_compiled_held_logic():
     """C55: a decisive boolean wins, otherwise keep the first hold and its reason."""
     import compile as cp
@@ -1470,7 +1501,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

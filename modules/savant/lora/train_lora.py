@@ -64,6 +64,21 @@ def encode(tok, p, max_len):
     return ids, labels
 
 
+def padded(n, to):
+    return -(-n // to) * to
+
+
+def pieces(batch, budget, pad_to=1):
+    """The batch, longest first, cut so each piece is at most `budget` tokens once padded (one example is never cut)."""
+    out = []
+    for e in sorted(batch, key=lambda e: -len(e[0])):
+        if out and (not budget or padded(len(out[-1][0][0]), pad_to) * (len(out[-1]) + 1) <= budget):
+            out[-1].append(e)
+        else:
+            out.append([e])
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("train")
@@ -74,6 +89,10 @@ def main(argv=None):
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--max-len", type=int, default=384)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--micro-tokens", type=int, default=0,
+                    help="split a batch into pieces of at most this many padded tokens, to fit a small card (0: never)")
+    ap.add_argument("--pad-to", type=int, default=1,
+                    help="round each piece's length up to a multiple of this, so compiled layers meet few shapes")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--bits", type=int, default=0, help="4: load the base in 4 bits (QLoRA, needs bitsandbytes)")
     ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16"])
@@ -97,6 +116,11 @@ def main(argv=None):
         q = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
         model = AutoModelForCausalLM.from_pretrained(base, quantization_config=q, torch_dtype=dtype, device_map={"": 0})
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+        if dtype == torch.bfloat16:   # peft raises the frozen word table to 32 bits: 1.2 GB a small card needs
+            for name, w in model.named_parameters():
+                if w.dtype == torch.float32 and ("embed" in name or "lm_head" in name):
+                    w.data = w.data.to(dtype)
+            torch.cuda.empty_cache()
     else:
         model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=dtype).to(dev)
     targets = ["q_proj", "k_proj", "v_proj", "o_proj"] if x.targets == "attention" else "all-linear"
@@ -108,22 +132,29 @@ def main(argv=None):
     model.train()
     for step in range(1, x.steps + 1):
         batch = random.sample(data, min(x.batch, len(data)))
-        n = max(len(i) for i, _ in batch)
-        ids = torch.tensor([i + [tok.pad_token_id] * (n - len(i)) for i, _ in batch], device=dev)
-        lab = torch.tensor([l + [-100] * (n - len(l)) for _, l in batch], device=dev)
-        att = (torch.arange(n, device=dev)[None, :] < torch.tensor([len(i) for i, _ in batch], device=dev)[:, None])
-        # Score only the positions the loss uses: the same loss, without vocabulary-wide scores for every prompt
-        # token (about 3 GB at batch 4 x 768 on a 248k vocabulary).
-        want = lab[:, 1:]
-        keep = (want != -100).any(0).nonzero().squeeze(1)
-        logits = model(input_ids=ids, attention_mask=att.long(), logits_to_keep=keep).logits
-        loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), want[:, keep].flatten(),
-                                                 ignore_index=-100)
-        loss.backward()
+        # A batch with a long example is run in pieces that fit the card. Each piece's loss is a share of the whole
+        # batch's answer tokens, so the gradient is the same mean as running it in one go.
+        total, loss = sum(y != -100 for _, l in batch for y in l[1:]), 0.0
+        for part in pieces(batch, x.micro_tokens, x.pad_to):
+            n = padded(max(len(i) for i, _ in part), x.pad_to)
+            ids = torch.tensor([i + [tok.pad_token_id] * (n - len(i)) for i, _ in part], device=dev)
+            lab = torch.tensor([l + [-100] * (n - len(l)) for _, l in part], device=dev)
+            att = (torch.arange(n, device=dev)[None, :] < torch.tensor([len(i) for i, _ in part], device=dev)[:, None])
+            # Score only the positions the loss uses: the same loss, without vocabulary-wide scores for every prompt
+            # token (about 3 GB at batch 4 x 768 on a 248k vocabulary).
+            want = lab[:, 1:]
+            keep = (want != -100).any(0).nonzero().squeeze(1)
+            if not len(keep):   # the cut at --max-len left no answer in this piece
+                continue
+            logits = model(input_ids=ids, attention_mask=att.long(), logits_to_keep=keep).logits
+            part_loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), want[:, keep].flatten(),
+                                                          ignore_index=-100, reduction="sum") / total
+            part_loss.backward()
+            loss += part_loss.item()
         opt.step()
         opt.zero_grad()
         if step % 10 == 0 or step == 1:
-            log.append({"step": step, "loss": "%.4f" % loss.item(), "seconds": "%.1f" % (time.time() - t0)})
+            log.append({"step": step, "loss": "%.4f" % loss, "seconds": "%.1f" % (time.time() - t0)})
             print(log[-1])
     model.save_pretrained(os.path.join(x.out, "adapter"))
     tok.save_pretrained(os.path.join(x.out, "adapter"))
@@ -133,7 +164,7 @@ def main(argv=None):
         w.writerows(log)
     digest = hashlib.sha256(open(x.train, "rb").read()).hexdigest()
     rev = getattr(getattr(model, "config", None), "_commit_hash", None)
-    json.dump({"base": base, "base_revision": rev, "smoke": x.smoke, "steps": x.steps, "batch": x.batch, "lr": x.lr,
+    json.dump({"base": base, "base_revision": rev, "smoke": x.smoke, "steps": x.steps, "batch": x.batch, "micro_tokens": x.micro_tokens, "pad_to": x.pad_to, "max_len": x.max_len, "lr": x.lr,
                "seed": x.seed, "device": dev, "bits": x.bits, "dtype": x.dtype, "targets": x.targets, "train_sha256": digest, "pairs": len(pairs),
                "seconds": round(time.time() - t0, 1)}, open(os.path.join(x.out, "run.json"), "w"), indent=1)
 

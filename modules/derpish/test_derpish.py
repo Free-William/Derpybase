@@ -597,6 +597,14 @@ def t28_rates_over_time():
     """Will (2026-12-17): "that's just math, time and context". Division, sums in each pile and rates over months
     are core Derpish for every table; a field's words (PMPM, a dimension) come in a pack with no logic of its own."""
     H = lang.Held
+    empty = lang.OPS["is_empty"]
+    hold = H("undecided", "cannot judge")
+    ok(empty(None, hold) is hold and empty(None, None) is True and empty(None, " ") is True and empty(None, "hi") is False,
+       "is empty preserves a hold and accepts plain missing or blank text")
+    import compile as cp
+    expr = cp.fill(cp.templates(lang.Language(), "python")["is empty"], ["x"])
+    ok(all(eval(expr, {"Held": H, "x": x}) is empty(None, x) for x in (hold, None, " ", "hi")),
+       "compiled Python preserves the same hold and blank answers")
     ok(lang.OPS["divided_by"](None, 10, 4) == 2.5 and lang.OPS["divided_by"](None, 1, 0) == H("divided by zero"),
        "divided by: 10 by 4 is 2.5; dividing by zero is held, never guessed")
     ok(lang.OPS["divided_by"](None, H("x"), 2) == H("x"), "a held side stays held through a division")

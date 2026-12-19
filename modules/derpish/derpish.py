@@ -356,7 +356,7 @@ OPS = {
     "unsure_as": lambda r, kind, note: unsure_as(kind, note),
     "your_way": lambda r, intent, x: your_way(intent, x),
     "is_one_of": lambda r, x, xs: x in xs,
-    "is_empty": lambda r, t: not (t or "").strip(),
+    "is_empty": lambda r, t: t if isinstance(t, Held) else not (t or "").strip(),
     "is_same": lambda r, a, b: a if isinstance(a, Held) else b if isinstance(b, Held) else a == b,   # a hold travels; plain missing is a value (missing is missing)
     "not_": lambda r, a: a if isinstance(a, Held) else not a,   # a held answer travels; plain missing still counts as no
     "always": lambda r, x: True,

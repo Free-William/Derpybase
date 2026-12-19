@@ -683,97 +683,97 @@ derpish:                                # @derpish
 	local.get	33
 	v128.load	0:p2align=2
 	v128.const	1, 1, 1, 1
-	local.tee	44
+	local.tee	46
 	i32x4.add
 	v128.store	1024
 	local.get	14
 	local.get	33
 	v128.load	16:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1040
 	local.get	14
 	local.get	33
 	v128.load	32:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1056
 	local.get	14
 	local.get	33
 	v128.load	48:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1072
 	local.get	14
 	local.get	33
 	v128.load	64:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1088
 	local.get	14
 	local.get	33
 	v128.load	80:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1104
 	local.get	14
 	local.get	33
 	v128.load	96:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1120
 	local.get	14
 	local.get	33
 	v128.load	112:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1136
 	local.get	14
 	local.get	33
 	v128.load	128:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1152
 	local.get	14
 	local.get	33
 	v128.load	144:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1168
 	local.get	14
 	local.get	33
 	v128.load	160:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1184
 	local.get	14
 	local.get	33
 	v128.load	176:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1200
 	local.get	14
 	local.get	33
 	v128.load	192:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1216
 	local.get	14
 	local.get	33
 	v128.load	208:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1232
 	local.get	14
 	local.get	33
 	v128.load	224:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1248
 	local.get	14
 	local.get	33
 	v128.load	240:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1264
 	local.get	35
@@ -812,18 +812,18 @@ derpish:                                # @derpish
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
 	local.get	69
 	v128.and
-	local.tee	45
+	local.tee	44
 	i64x2.extract_lane	0
 	local.get	40
 	local.get	42
 	i64x2.add
-	local.tee	46
+	local.tee	45
 	i64x2.extract_lane	0
 	i64.shl 
 	i64x2.splat
-	local.get	45
+	local.get	44
 	i64x2.extract_lane	1
-	local.get	46
+	local.get	45
 	i64x2.extract_lane	1
 	i64.shl 
 	i64x2.replace_lane	1
@@ -835,13 +835,13 @@ derpish:                                # @derpish
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
 	local.get	69
 	v128.and
-	local.tee	45
+	local.tee	44
 	i64x2.extract_lane	0
 	local.get	40
 	i64x2.extract_lane	0
 	i64.shl 
 	i64x2.splat
-	local.get	45
+	local.get	44
 	i64x2.extract_lane	1
 	local.get	40
 	i64x2.extract_lane	1
@@ -871,97 +871,97 @@ derpish:                                # @derpish
 	local.get	14
 	local.get	33
 	v128.load	0:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	768
 	local.get	14
 	local.get	33
 	v128.load	16:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	784
 	local.get	14
 	local.get	33
 	v128.load	32:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	800
 	local.get	14
 	local.get	33
 	v128.load	48:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	816
 	local.get	14
 	local.get	33
 	v128.load	64:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	832
 	local.get	14
 	local.get	33
 	v128.load	80:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	848
 	local.get	14
 	local.get	33
 	v128.load	96:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	864
 	local.get	14
 	local.get	33
 	v128.load	112:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	880
 	local.get	14
 	local.get	33
 	v128.load	128:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	896
 	local.get	14
 	local.get	33
 	v128.load	144:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	912
 	local.get	14
 	local.get	33
 	v128.load	160:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	928
 	local.get	14
 	local.get	33
 	v128.load	176:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	944
 	local.get	14
 	local.get	33
 	v128.load	192:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	960
 	local.get	14
 	local.get	33
 	v128.load	208:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	976
 	local.get	14
 	local.get	33
 	v128.load	224:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	992
 	local.get	14
 	local.get	33
 	v128.load	240:p2align=2
-	local.get	44
+	local.get	46
 	i32x4.add
 	v128.store	1008
 	local.get	31
@@ -1131,9 +1131,9 @@ derpish:                                # @derpish
                                         # =>  This Inner Loop Header: Depth=2
 	loop    	                                # label8:
 	local.get	23
+	v128.const	3, 3, 3, 3
+	local.tee	44
 	v128.const	2, 2, 2, 2
-	local.tee	45
-	local.get	44
 	local.get	43
 	i64x2.extract_lane	0
 	local.tee	34
@@ -1205,8 +1205,8 @@ derpish:                                # @derpish
                                         # =>  This Inner Loop Header: Depth=2
 	loop    	                                # label9:
 	local.get	23
-	v128.const	3, 3, 3, 3
-	local.get	45
+	v128.const	4, 4, 4, 4
+	local.get	44
 	local.get	34
 	local.get	42
 	i64x2.extract_lane	0

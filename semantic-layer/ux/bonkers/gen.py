@@ -20,13 +20,13 @@ Tables written:
 import argparse
 import csv
 import os
+import tempfile
 import time
 
 import duckdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
-TMP = os.path.join(HERE, "out")
 
 
 def rows(name):
@@ -134,11 +134,11 @@ def load(con, name, cols, data):
     """a small rows-derived table, through a CSV file (executemany is far slower for 100k rows)"""
     con.execute(f"CREATE OR REPLACE TABLE {name} ({cols})")
     if data:
-        path = os.path.join(TMP, name + ".csv")
-        with open(path, "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerows(data)
-        con.execute(f"COPY {name} FROM '{path}' (HEADER false)")
-        os.remove(path)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, name + ".csv")
+            with open(path, "w", newline="", encoding="utf-8") as f:
+                csv.writer(f).writerows(data)
+            con.execute(f"COPY {name} FROM '{path}' (HEADER false)")
 
 
 def build(con, scale=1.0, years=100, end=2025, steps_max=6, log=print):

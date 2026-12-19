@@ -47,8 +47,7 @@ count different,how many different {1} are there,person,The everyday question fo
 count different,how many different {1},person,Short question form.
 count different,number of distinct {1},model,Report-style noun phrase; distinct is the database word.
 count different,count the distinct {1},model,How a big model restates it as an instruction.
-once,{1} without repeats,person,Models wrote no word for dropping duplicates (G12).
-once,{1} with no duplicates,model,The data word.
+without repeats,{1} with no duplicates,model,The data word.
 in order of,sort {1} by {2},model,Haiku said 'no word for sort' though in order of exists (G12).
 in order of,rank {1} by {2},person,Ranking is ordering.
 your way,summarize {2} for {1},model,Summarizing is the agent's own skill: your way (G12).
@@ -82,3 +81,9 @@ hand to,have {1} {2},person,R3.
 then,"{1}, then {2}",person,A chain (R3).
 then,{2} after {1},person,R3.
 then,{2} waits for {1},person,R3: one act waits on another.
+without repeats,the different {1},person,"Different things, each one time (R7)."
+without repeats,{1} with duplicates dropped,model,R7.
+because,{1} since {2},person,A reason said in passing (R10).
+because,{1} so we can {2},person,R10.
+together,{1} and {2} at the same time,person,R9.
+together,{1} while {2},person,R9.

@@ -1,0 +1,5 @@
+op,old_word,old_says,changed,why
+put_together,put together,"all of {1} put together, each one only once",2026-12-19 (PR 611),"gold step sets were written in the old wording; read them through this row, then say them the new way"
+once,once,"{1}, each one only once, earliest first",2026-12-19 (PR 611),"gold step sets were written in the old wording; read them through this row, then say them the new way"
+share_out,share out,"{1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again",2026-12-19 (PR 611),"gold step sets were written in the old wording; read them through this row, then say them the new way"
+unsure_as,unsure as,"unsure, the {1} kind: {2}",2026-12-19 (PR 611),"gold step sets were written in the old wording; read them through this row, then say them the new way"

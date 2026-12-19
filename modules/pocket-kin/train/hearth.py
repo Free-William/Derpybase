@@ -182,6 +182,30 @@ def high_examples():
     return out
 
 
+def refreshed(lines):
+    """Gold lines written before a Derpish word was renamed or reworded (rows/renamed.csv), said the current way. The
+    op stays, so the meaning does; only the words change. Lines that match no old wording pass through as they are."""
+    import derpish as dl
+    T = dl.Language()
+    cur = {r["op"]: r["says"] for r in kin.rows(os.path.join(MODS, "derpish", "rows", "words.csv"))}
+    pats = []
+    for r in kin.rows(os.path.join(HERE, "rows", "renamed.csv")):
+        if r["op"] not in cur:
+            continue
+        parts = re.split(r"(\{\d\})", r["old_says"])
+        rx = "".join("(?P<a%s>.+?)" % p[1] if re.fullmatch(r"\{\d\}", p) else re.escape(p) for p in parts)
+        pats.append((re.compile(r"^(\s*\d+\. \*[^*]+\* is )%s\.$" % rx), cur[r["op"]]))
+    out = []
+    for line in lines:
+        for rx, says in pats:
+            m = rx.match(line)
+            if m:
+                line = m.group(1) + re.sub(r"\{(\d)\}", lambda k: m.group("a" + k.group(1)), says) + "."
+                break
+        out.append(line)
+    return out
+
+
 def step_examples():
     import unsure
     import derpish as dl
@@ -195,7 +219,7 @@ def step_examples():
                 lines = [x for x in str(r.get("derpish", "")).splitlines() if re.match(r"^\s*\d+\.", x)]
                 if not lines:
                     continue
-                got, asks, _ = unsure.understand(T, "tables", lines, voice=None)
+                got, asks, _ = unsure.understand(T, "tables", refreshed(lines), voice=None)
                 if asks or not got:
                     continue
                 steps = [{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got]
@@ -213,7 +237,7 @@ def step_examples():
     if os.path.exists(pp3):
         for line in open(pp3, encoding="utf-8"):
             r = json.loads(line)
-            got, asks, _ = unsure.understand(T, "tables", r["steps"], voice=None)
+            got, asks, _ = unsure.understand(T, "tables", refreshed(r["steps"]), voice=None)
             if asks or not got:
                 continue
             steps = [{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got]

@@ -14,7 +14,7 @@ every where,high,Whether everything passes a test: a check that ends a loop earl
 share where,high,The exact share that passes a test: a rate said in one step.,"how many there are in those of {1} for which {2}, out of how many there are in {1}",keep|count|out of
 average of,high,Adds a list and divides by its size: two steps every summary needs.,"{1} all added up, divided by how many there are in {1}",add up|count|divided by
 count by,high,Groups a list and counts each group: the most common pair of steps.,count for each pile of {1} put into groups by {2},group|each pile|count
-count different,high,How many different things are in a list: dropping repeats and counting said as one step.,"how many there are in {1}, each one only once",once|count
+count different,high,How many different things are in a list: dropping repeats and counting said as one step.,"how many there are in {1}, without repeats",without repeats|count
 hand to,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""hand to"", its who set to {1} and its what set to {2}",new row
 ask,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""ask"", its who set to {1} and its what set to {2}",new row
 tell,high,"an act is a row (act, who, what, when), so the workflow is data and who did what is read from the rows, never code.","a row with its act set to ""tell"", its who set to {1} and its what set to {2}",new row

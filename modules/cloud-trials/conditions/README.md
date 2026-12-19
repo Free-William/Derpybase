@@ -106,6 +106,28 @@ Sonnet judged all 384 Codex and ChatGPT answers blind (`runs/D1/judge-openai`, s
 
 Both judge families agree on direction: turning Get Derpy on costs leanness (here 0.13-0.19), consulting Pip gives the best "right" score, and packs do nothing useful on these tasks. The gaps are small (16-48 answers per cell), so read them as leanings, not results. Sonnet noted that most tasks had near-identical correct answers, so these tasks are too easy to separate the cloud agents; harder tasks are the next step.
 
+## What helps where (D1 summary, without Gemini yet)
+
+The figures are machine-check means (0 to 1) over 12 tasks × 16 setups, with blind judge scores (1 to 5) from the other model family. Each setup was run once.
+
+| | Cloud agents (Haiku, Opus, Fable, Codex, ChatGPT) | Local models (10, 3B to 20B) |
+|---|---|---|
+| Overall | 0.97 to 1.00, near the ceiling | 0.26 to 0.57 |
+| Get Derpy on | No gain on the checks; both judge families mark it less lean (-0.13 to -0.53) | 0.41 vs 0.43 off, a slight loss (the long text crowds a small window) |
+| Plain Derpish first | Leanest Opus answers (Codex judge) | Near no-Derpish (0.44 vs 0.46); best on "ours" tasks (0.33 vs 0.30) |
+| High Derpish first | Best "right" on "ours" tasks (Codex judge), slightly longer | 0.42; helps on "ours" tasks (0.32), hurts dev tasks |
+| Consult Pip | Best or tied on checks and on judge "right" for Opus and Codex; stops Opus inventing numbers when explaining code (0.50 to 1.00) | Lowest of all modes (0.36); 9 of 10 models dropped, only qwen3.5:4b gained |
+| Dialect packs | No effect | No effect (0.41 vs 0.43) |
+
+What this suggests:
+- **Pip is a tool for big agents.** It checks the work of an agent that can write clean Derpish. A small model spends its window on the Pip step and its answers come back cut off or malformed, so it should get Pip's answers relayed to it, not be asked to consult Pip.
+- **Get Derpy costs words for cloud agents and buys nothing on tasks this easy.** Test it on harder, longer tasks before reading this as a verdict on the habits.
+- **Derpish helps most on our own data tasks and on explaining code.** It helps least on generic chat tasks, which the cloud agents already ace.
+- **Packs did nothing on these tasks.** That is because only T06, T08 and T09 use pack terms, and the cloud agents already know them. A test of packs needs pack-only terms that the models can't know.
+- **No Claude tier asked T03's settling question.** Codex asked it in 13 of 16 setups. A sharper "ask" habit is worth a fork.
+
+Not covered yet: Gemini (stuck on DERPY; re-queued). Caveats: one run per cell; ChatGPT ran Pip itself in 3 setups from a folder that also held the keys (it reports not opening them); Fable completed only 2 setups because of safety stops.
+
 ## Next
 
 - **Blind judging:** Gemini judges the same 396 sheets; the key stays sealed outside the repository until it has replied. Claude judges Codex's and Gemini's answers once they're in.

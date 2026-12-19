@@ -1,4 +1,4 @@
-/* Generated from DERPYBase Derpish rows by findings/metal/to_c.py. Do not edit: change the rows. */
+/* Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang c). Change the rows. */
 typedef unsigned long long u64;
 typedef int i32;
 #define LANES 64

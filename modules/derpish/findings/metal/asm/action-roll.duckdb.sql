@@ -1,4 +1,4 @@
--- Generated from DERPYBase Derpish rows by findings/metal/to_sql.py. Change the rows, not this.
+-- Generated from Derpish rows by findings/metal/to_sql.py. Change the rows, not this.
 SELECT s14_k, FALSE, s14_v FROM (
   SELECT
     (c0 IS NOT NULL) AS s0_k,
@@ -8,11 +8,11 @@ SELECT s14_k, FALSE, s14_v FROM (
     (c2 IS NOT NULL) AS s2_k,
     c2 AS s2_v,
     -- with stat: plus
-    (s0_k AND s1_k) AS s3_k,
-    (s0_v + s1_v) AS s3_v,
+    ((s0_k AND s1_k) AND coalesce((CAST(s0_v AS BIGINT) + s1_v) BETWEEN -2147483648 AND 2147483647, FALSE)) AS s3_k,
+    (CAST(s0_v AS BIGINT) + s1_v) AS s3_v,
     -- total: plus
-    (s3_k AND s2_k) AS s4_k,
-    (s3_v + s2_v) AS s4_v,
+    ((s3_k AND s2_k) AND coalesce((CAST(s3_v AS BIGINT) + s2_v) BETWEEN -2147483648 AND 2147483647, FALSE)) AS s4_k,
+    (CAST(s3_v AS BIGINT) + s2_v) AS s4_v,
     -- score: smaller of
     (s4_k AND TRUE) AS s5_k,
     least(s4_v, 10) AS s5_v,
@@ -21,11 +21,11 @@ SELECT s14_k, FALSE, s14_v FROM (
     (c4 IS NOT NULL) AS s7_k,
     c4 AS s7_v,
     -- over first: plus
-    (s6_k AND TRUE) AS s8_k,
-    (s6_v + 1) AS s8_v,
+    ((s6_k AND TRUE) AND coalesce((CAST(s6_v AS BIGINT) + 1) BETWEEN -2147483648 AND 2147483647, FALSE)) AS s8_k,
+    (CAST(s6_v AS BIGINT) + 1) AS s8_v,
     -- over second: plus
-    (s7_k AND TRUE) AS s9_k,
-    (s7_v + 1) AS s9_v,
+    ((s7_k AND TRUE) AND coalesce((CAST(s7_v AS BIGINT) + 1) BETWEEN -2147483648 AND 2147483647, FALSE)) AS s9_k,
+    (CAST(s7_v AS BIGINT) + 1) AS s9_v,
     -- beats first: at least
     (s5_k AND s8_k) AS s10_k,
     ((coalesce(s5_v >= s8_v, FALSE) AND s5_k) AND s8_k) AS s10_y,

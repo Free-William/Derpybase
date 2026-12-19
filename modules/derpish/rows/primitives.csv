@@ -3,6 +3,8 @@ load,lane,the column's values for every row,a column of the block,a contiguous l
 present,mask,a 1 bit for every row that has a value,validity bitmap (as in Apache Arrow),a compare against the null marker then movemask,Missing values travel as their own plane.
 add,lane,a + b for every row,,vpaddd,Arithmetic stays in lanes; only yes/no answers become bits.
 sub,lane,a - b for every row,,vpsubd,
+fits_add,mask,1 where a + b fits the lane (no silent wrap),,"signed: SVE SQADD vs ADD compare, AVX-512 vpternlogd sign test into a k-mask; 6502: carry clear after ADC","Found by the bottom-up fork: every chip wraps an overflowing add without a word, the interpreter never does."
+fits_sub,mask,1 where a - b fits the lane,,"signed: SVE SQSUB vs SUB compare, AVX-512 vpternlogd sign test; 6502: carry set after SBC (no borrow)",
 min,lane,the smaller of a and b for every row,,vpminsd,
 cmp_ge,mask,1 where a >= b,,vpcmpgtd plus vpcmpeqd then movemask,A comparison makes a mask.
 cmp_eq,mask,1 where a = b,,vpcmpeqd then movemask,

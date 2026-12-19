@@ -1,0 +1,51 @@
+blind word,blind layer,today's Derpish,match,note
+load,0,field,same,Both read a column and its present-or-missing plane.
+add / take away / times,0,plus / minus / times,same,"Blind adds 'too big' on overflow from day one; today's words had none until this fork (probe B1, fixed)."
+split (divide),0,divided by,same,Both hold divide by zero. Blind notes ARM SDIV returns 0 silently; Derpish holds in the words but divided by has no lowering row yet.
+more than / less than / same as,0,at least / is / is before,same,Both: a compare with a missing side is unknown (yes plane plus known plane).
+and / or / not,0,not / either,partly,Derpish has no and/or words; it says them with either. Blind makes them primitives.
+pick,0,either,same,Both lazy: only the branch chosen must be known.
+keep,0,keep,partly,"Blind's keep has THREE outputs (kept, dropped, held pile). Derpish's keep drops held rows unless held when is used. Worth a look."
+count,0,count,same,Popcount of the yes plane in both.
+total,0,add up / total of,same,
+smallest / largest,0,smaller of / earlier of / later of,partly,No largest of for numbers in Derpish.
+running total,0,-,missing,"No prefix sum in Derpish. Blind uses it for business days, rank and running totals by group."
+look up by position (gather),0,-,engine only,Derpish never exposes positions; good for tiny agents.
+put at position (scatter),0,-,engine only,
+tally into,0,each pile / count each / add up each,same idea,Derpish names the business shape; blind names the hardware shape (scatter-add).
+same bytes,0,is (on text),engine only,
+hash,0,-,engine only,
+move along (previous row),0,-,missing,No previous / next row in Derpish. Change from last period needs it.
+order,0,in order of,same,Blind forces a row-number tiebreak for stability; Derpish's in order of should say its tie rule.
+widen / narrow,0,-,missing then fixed,Today a value too wide for the lane is now held (probe B2).
+any / all / first,0,first of / always,partly,
+weigh (dot product),0,-,missing,Only thing NPUs give business tables (scores). Not core.
+round,0,-,missing,Derpish's own gap list already says share out needs rounding down as a building block.
+is held / mark held,0,held when / unsure as / is empty,richer in Derpish,"Derpish carries one of 6 unsure kinds and a note; blind has one reason code per row."
+rows,0,rows of file,same,
+money in cents + currency,1,read cents,partly,No currency in Derpish; mixed currencies would not be held.
+round money to (named rule),1,-,missing,Blind makes the rounding rule a required word. Derpish has none.
+rate of (fixed point),1,divided by,different,Derpish returns a float. Order of adding floats changes the total (probe B4).
+date as a day number; year/month/day of,1,read date / month of / year of / day of month / week of / quarter of,same,
+weekday of,1,-,missing,
+days between,1,days from,same,
+read as date (ambiguous forms held),1,read date (form from context),same idea,Derpish puts the form in a context row; blind holds when no form is given.
+category as code,1,terms (scope words),different,Derpish names categories in scopes; codes are a bottom rung (PR 511).
+total by / count by,1,add up each / count each,same,
+average,1,-,said in core,Said as divided by over add up and count.
+ignoring held (with disclosure),1,-,missing,Blind's readback always says how many rows were held and ignored. A good High word.
+is one of,1,is one of,policy differs,"Blind: a missing value makes membership held. Derpish (PR 493): a missing value is not one of them, so SQLite and Python agree."
+previous / next row,1,-,missing,
+text starts with / contains,1,ending of,partly,
+person (never inferred),1,-,missing,Identity rules live in packs today.
+look up from (join; none / many held),2,keys of / with,partly,"Derpish has no join word that holds no-match and many-match. Gearwell does joins in programs."
+newest per,2,newest of,same,Blind holds a tie ('two newest'); Derpish should say its tie rule.
+top N / rank,2,-,missing,
+running total by group,2,-,missing,
+share of total,2,divide each,same,
+change from previous period,2,-,missing,Needs previous row.
+business days between,2,-,missing,Blind: one prefix sum over a calendar table plus two lookups.
+fiscal period / add months,2,quarter of / calendar pack,partly,Blind makes the end-of-month rule a required choice.
+convert currency on date,2,-,missing,
+allocate by weight (largest remainder),2,share out,different rule,"Both round down then hand out leftover cents. Blind gives them by largest remainder, Derpish earliest first (R-ALLOC-DAY). Both sum exactly."
+distinct count,2,once + count,same,

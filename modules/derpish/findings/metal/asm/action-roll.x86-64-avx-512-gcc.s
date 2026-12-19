@@ -6,6 +6,7 @@
 derpish:
 	endbr64
 	pushq	%rbp
+	movq	%rdx, %r10
 	movq	%rsp, %rbp
 	pushq	%r15
 	pushq	%r14
@@ -13,221 +14,304 @@ derpish:
 	pushq	%r12
 	pushq	%rbx
 	andq	$-64, %rsp
-	subq	$1480, %rsp
-	cmpq	$0, 48(%rbp)
-	jle	.L20
+	subq	$1800, %rsp
+	movq	48(%rbp), %rdx
+	testq	%rdx, %rdx
+	jle	.L36
+	leaq	-1(%rdx), %rax
+	movq	72(%rbp), %rbx
+	movq	%rdx, -16(%rsp)
+	movq	%r8, %r11
+	shrq	$6, %rax
+	movq	$0, (%rsp)
+	leaq	1544(%rsp), %r14
+	leaq	264(%rsp), %r13
+	addq	$1, %rax
+	movq	%rdi, -8(%rsp)
+	movq	32(%rbp), %r12
+	movq	%r14, %r8
+	movq	%rax, -40(%rsp)
+	leaq	8(%rsp), %rax
+	movq	%r13, %r14
+	leaq	1288(%rsp), %r15
+	vmovq	%rax, %xmm0
+	leaq	520(%rsp), %rax
+	movq	%rbx, -24(%rsp)
+	movq	16(%rbp), %rbx
+	vmovq	%rax, %xmm6
+	leaq	776(%rsp), %rax
+	vmovq	%rsi, %xmm13
+	movq	%r15, %rsi
+	vmovq	%rax, %xmm5
+	leaq	1032(%rsp), %rax
+	vmovq	%rcx, %xmm14
+	vmovq	%rax, %xmm1
 	movl	$10, %eax
-	leaq	712(%rsp), %rbx
-	movq	$0, -64(%rsp)
-	vmovq	%rdi, %xmm12
-	vpbroadcastd	%eax, %zmm11
+	vmovq	%r9, %xmm15
+	vpbroadcastd	%eax, %zmm12
 	movl	$1, %eax
-	vmovq	%r8, %xmm13
-	movl	$2, %edi
-	vmovq	%r9, %xmm16
-	vpbroadcastd	%eax, %zmm6
-	leaq	-56(%rsp), %r9
-	movq	%rbx, %rax
-	leaq	968(%rsp), %r13
-	vmovq	%rsi, %xmm14
-	movq	%r9, %rbx
-	xorl	%r8d, %r8d
-	leaq	1224(%rsp), %r12
-	movl	$3, %esi
-	movq	%rax, %r9
-	vmovq	%rcx, %xmm15
-	vmovdqa	%xmm12, %xmm0
-	movq	%rdx, %rcx
-	movq	%r12, %r15
-	leaq	200(%rsp), %r10
-	leaq	456(%rsp), %r11
-	vmovdqa	%xmm13, %xmm1
-	movq	%r13, %rdx
+	vpbroadcastd	%eax, %zmm11
 	.p2align 4,,10
 	.p2align 3
-.L2:
-	movq	48(%rbp), %rax
-	movq	$-1, %r14
-	subq	%r8, %rax
-	cmpq	$63, %rax
-	jg	.L3
-	movl	48(%rbp), %eax
-	movl	$1, %r14d
-	subl	%r8d, %eax
-	shlx	%rax, %r14, %rax
-	leaq	-1(%rax), %r14
-.L3:
-	movq	-64(%rsp), %rax
-	vmovq	%xmm15, %r13
-	vmovq	%xmm14, %r12
-	movq	(%r12,%rax,8), %r12
-	andq	0(%r13,%rax,8), %r12
-	vmovq	%xmm16, %r13
-	andq	0(%r13,%rax,8), %r12
-	vmovq	%xmm0, %r13
-	vmovdqu32	64(%r13,%r8,4), %zmm2
-	vmovq	%xmm1, %r13
-	andq	%r14, %r12
-	vpaddd	64(%rcx,%r8,4), %zmm2, %zmm9
-	vpaddd	64(%r13,%r8,4), %zmm9, %zmm9
-	vmovq	%xmm0, %r13
-	vmovdqu32	128(%r13,%r8,4), %zmm3
-	vmovq	%xmm1, %r13
-	vpaddd	128(%rcx,%r8,4), %zmm3, %zmm8
-	vpaddd	128(%r13,%r8,4), %zmm8, %zmm8
-	vmovq	%xmm0, %r13
-	vpminsd	%zmm11, %zmm9, %zmm9
-	vmovdqu32	192(%r13,%r8,4), %zmm4
-	vmovq	%xmm1, %r13
-	vpaddd	192(%rcx,%r8,4), %zmm4, %zmm7
-	vmovdqa32	%zmm9, 8(%rsp)
-	vpaddd	192(%r13,%r8,4), %zmm7, %zmm7
-	vmovq	%xmm0, %r13
-	vpminsd	%zmm11, %zmm8, %zmm8
-	vmovdqu32	0(%r13,%r8,4), %zmm5
-	vmovq	%xmm1, %r13
-	vpaddd	(%rcx,%r8,4), %zmm5, %zmm10
-	vmovdqa32	%zmm8, 72(%rsp)
-	vpaddd	0(%r13,%r8,4), %zmm10, %zmm10
-	movq	24(%rbp), %r13
-	vpminsd	%zmm11, %zmm7, %zmm7
-	vmovdqa32	%zmm7, 136(%rsp)
-	movq	0(%r13,%rax,8), %r13
-	vpminsd	%zmm11, %zmm10, %zmm10
-	vmovdqa32	%zmm10, -56(%rsp)
-	movq	%r13, -80(%rsp)
-	movq	40(%rbp), %r13
-	andq	0(%r13,%rax,8), %r14
-	movq	16(%rbp), %rax
-	movq	%r14, -72(%rsp)
-	xorl	%r14d, %r14d
-	vpaddd	(%rax,%r8,4), %zmm6, %zmm7
-	vmovdqa32	%zmm7, 200(%rsp)
-	vpaddd	64(%rax,%r8,4), %zmm6, %zmm7
-	vmovdqa32	%zmm7, 264(%rsp)
-	vpaddd	128(%rax,%r8,4), %zmm6, %zmm7
-	vmovdqa32	%zmm7, 328(%rsp)
-	movq	-80(%rsp), %r13
-	vpaddd	192(%rax,%r8,4), %zmm6, %zmm7
-	movq	32(%rbp), %rax
-	movq	%r12, -80(%rsp)
-	movq	%r8, %r12
-	vmovdqa32	%zmm7, 392(%rsp)
-	vpaddd	(%rax,%r8,4), %zmm6, %zmm7
-	vmovdqa32	%zmm7, 456(%rsp)
-	vpaddd	64(%rax,%r8,4), %zmm6, %zmm7
-	vmovdqa32	%zmm7, 520(%rsp)
-	vpaddd	128(%rax,%r8,4), %zmm6, %zmm7
-	vmovdqa32	%zmm7, 584(%rsp)
-	vpaddd	192(%rax,%r8,4), %zmm6, %zmm7
-	xorl	%eax, %eax
-	vmovdqa32	%zmm7, 648(%rsp)
-	.p2align 4,,10
-	.p2align 3
-.L4:
-	movl	(%r10,%rax,4), %r8d
-	cmpl	%r8d, (%rbx,%rax,4)
-	setge	%r8b
-	movzbl	%r8b, %r8d
-	shlx	%rax, %r8, %r8
-	addq	$1, %rax
-	orq	%r8, %r14
+.L23:
+	movq	-16(%rsp), %rax
+	movl	$1, %ecx
+	movl	%eax, %edx
+	shlx	%rdx, %rcx, %r9
+	subq	$1, %r9
 	cmpq	$64, %rax
-	jne	.L4
-	movq	%r12, %r8
-	movq	-80(%rsp), %r12
+	movq	$-1, %rax
+	cmovge	%rax, %r9
+	movq	(%rsp), %rax
+	vmovq	%xmm13, %rcx
+	xorl	%edi, %edi
+	movq	(%rcx,%rax,8), %r13
+	vmovq	%xmm14, %rcx
+	movq	(%rcx,%rax,8), %r15
+	vmovq	%xmm15, %rcx
+	movq	(%rcx,%rax,8), %rax
+	movq	-8(%rsp), %rcx
+	movq	%rax, -32(%rsp)
 	xorl	%eax, %eax
-	andq	%r12, %r13
-	andq	%r13, %r14
-	movq	%r13, -80(%rsp)
-	xorl	%r13d, %r13d
-	movq	%r14, -88(%rsp)
-	movq	%r12, %r14
-	movq	%r8, %r12
-	.p2align 4,,10
-	.p2align 3
-.L5:
-	movl	(%r11,%rax,4), %r8d
-	cmpl	%r8d, (%rbx,%rax,4)
-	setge	%r8b
-	movzbl	%r8b, %r8d
-	shlx	%rax, %r8, %r8
-	addq	$1, %rax
-	orq	%r8, %r13
-	cmpq	$64, %rax
-	jne	.L5
-	movq	%r12, %r8
-	movq	%r14, %r12
-	andq	-72(%rsp), %r12
-	xorl	%eax, %eax
-	andq	%r13, %r12
-	movq	%r8, %r14
 	.p2align 4,,10
 	.p2align 3
 .L6:
-	shrx	%rax, %r12, %r13
-	movq	%rdi, %r8
-	andl	$1, %r13d
-	subq	%r13, %r8
-	movl	%r8d, (%rdx,%rax,4)
+	movl	(%r10,%rax,4), %edx
+	addl	(%rcx,%rax,4), %edx
+	setno	%dl
+	movzbl	%dl, %edx
+	shlx	%rax, %rdx, %rdx
 	addq	$1, %rax
+	orq	%rdx, %rdi
 	cmpq	$64, %rax
 	jne	.L6
+	movq	-8(%rsp), %rax
+	xorl	%edx, %edx
+	vmovdqu32	(%rax), %zmm2
+	vpaddd	(%r10), %zmm2, %zmm10
+	vmovdqu32	64(%rax), %zmm3
+	vmovdqu32	192(%rax), %zmm2
+	vpaddd	64(%r10), %zmm3, %zmm9
+	vmovdqa32	%zmm10, 8(%rsp)
+	vmovdqu32	128(%rax), %zmm4
 	xorl	%eax, %eax
-	movq	%r12, %r8
+	vpaddd	128(%r10), %zmm4, %zmm8
+	vmovdqa32	%zmm2, -120(%rsp)
+	vpaddd	192(%r10), %zmm2, %zmm7
+	movq	%r10, -120(%rsp)
+	movq	%rdi, %r10
+	movq	%rdx, %rdi
+	vmovq	%xmm0, %rdx
+	vmovdqa32	%zmm9, 72(%rsp)
+	vmovdqa32	%zmm8, 136(%rsp)
+	vmovdqa32	%zmm7, 200(%rsp)
 	.p2align 4,,10
 	.p2align 3
-.L7:
-	shrx	%rax, %r8, %r13
-	movq	%rsi, %r12
-	andl	$1, %r13d
-	subq	%r13, %r12
-	movl	%r12d, (%r15,%rax,4)
+.L9:
+	movl	(%r11,%rax,4), %ecx
+	addl	(%rdx,%rax,4), %ecx
+	setno	%cl
+	movzbl	%cl, %ecx
+	shlx	%rax, %rcx, %rcx
 	addq	$1, %rax
+	orq	%rcx, %rdi
 	cmpq	$64, %rax
-	jne	.L7
-	movq	-72(%rsp), %r12
-	movq	%r14, %r8
-	andq	-80(%rsp), %r12
+	jne	.L9
+	andq	%r15, %r13
+	andq	-32(%rsp), %r13
+	vmovq	%rdx, %xmm0
+	movq	%rdi, %rdx
+	movq	%r13, %rax
+	movq	%r10, %rdi
+	movq	24(%rbp), %rcx
+	vpaddd	(%r11), %zmm10, %zmm10
+	andq	%r9, %rax
+	movq	-120(%rsp), %r10
+	xorl	%r13d, %r13d
+	vpaddd	64(%r11), %zmm9, %zmm9
+	andq	%rdi, %rax
+	vpminsd	%zmm12, %zmm10, %zmm10
+	vpaddd	128(%r11), %zmm8, %zmm8
+	movq	%rax, -32(%rsp)
+	movq	(%rsp), %rax
+	vpminsd	%zmm12, %zmm9, %zmm9
+	vpaddd	192(%r11), %zmm7, %zmm7
+	vpminsd	%zmm12, %zmm8, %zmm8
+	vmovdqa32	%zmm10, 264(%rsp)
+	vmovdqa32	%zmm9, 328(%rsp)
+	movq	(%rcx,%rax,8), %r15
+	movq	40(%rbp), %rcx
+	vpminsd	%zmm12, %zmm7, %zmm7
+	vmovdqa32	%zmm8, 392(%rsp)
+	vmovdqa32	%zmm7, 456(%rsp)
+	movq	(%rcx,%rax,8), %rcx
 	xorl	%eax, %eax
-	movq	-88(%rsp), %r14
-	jmp	.L10
 	.p2align 4,,10
 	.p2align 3
-.L24:
+.L12:
+	movl	(%rbx,%rax,4), %edi
+	addl	$1, %edi
+	setno	%dil
+	movzbl	%dil, %edi
+	shlx	%rax, %rdi, %rdi
+	addq	$1, %rax
+	orq	%rdi, %r13
+	cmpq	$64, %rax
+	jne	.L12
+	vpaddd	(%rbx), %zmm11, %zmm7
+	andq	%r9, %r15
+	xorl	%eax, %eax
+	movq	%r15, -120(%rsp)
+	xorl	%r15d, %r15d
+	vmovdqa32	%zmm7, 520(%rsp)
+	vpaddd	64(%rbx), %zmm11, %zmm7
+	vmovdqa32	%zmm7, 584(%rsp)
+	vpaddd	128(%rbx), %zmm11, %zmm7
+	vmovdqa32	%zmm7, 648(%rsp)
+	vpaddd	192(%rbx), %zmm11, %zmm7
+	vmovdqa32	%zmm7, 712(%rsp)
+	.p2align 4,,10
+	.p2align 3
+.L15:
+	movl	(%r12,%rax,4), %edi
+	addl	$1, %edi
+	setno	%dil
+	movzbl	%dil, %edi
+	shlx	%rax, %rdi, %rdi
+	addq	$1, %rax
+	orq	%rdi, %r15
+	cmpq	$64, %rax
+	jne	.L15
+	vpaddd	(%r12), %zmm11, %zmm7
+	movq	%rcx, %rax
+	andq	%r9, %rax
+	xorl	%r9d, %r9d
+	vmovdqa32	%zmm7, 776(%rsp)
+	andq	%r15, %rax
+	vpaddd	64(%r12), %zmm11, %zmm7
+	vmovq	%xmm6, %r15
+	movq	%rax, %rcx
+	xorl	%eax, %eax
+	vmovdqa32	%zmm7, 840(%rsp)
+	vpaddd	128(%r12), %zmm11, %zmm7
+	vmovdqa32	%zmm7, 904(%rsp)
+	vpaddd	192(%r12), %zmm11, %zmm7
+	vmovdqa32	%zmm7, 968(%rsp)
+	.p2align 4,,10
+	.p2align 3
+.L16:
+	movl	(%r15,%rax,4), %edi
+	cmpl	%edi, (%r14,%rax,4)
+	setge	%dil
+	movzbl	%dil, %edi
+	shlx	%rax, %rdi, %rdi
+	addq	$1, %rax
+	orq	%rdi, %r9
+	cmpq	$64, %rax
+	jne	.L16
+	movq	-120(%rsp), %rdi
+	andq	-32(%rsp), %rdx
+	vmovq	%r15, %xmm6
+	xorl	%eax, %eax
+	movq	%r10, -32(%rsp)
+	xorl	%r15d, %r15d
+	movq	%rdx, %r10
+	andq	%rdx, %rdi
+	vmovq	%xmm5, %rdx
+	andq	%r13, %rdi
+	andq	%rdi, %r9
+	.p2align 4,,10
+	.p2align 3
+.L17:
 	movl	(%rdx,%rax,4), %r13d
-	movl	%r13d, (%r9,%rax,4)
+	cmpl	%r13d, (%r14,%rax,4)
+	setge	%r13b
+	movzbl	%r13b, %r13d
+	shlx	%rax, %r13, %r13
+	addq	$1, %rax
+	orq	%r13, %r15
+	cmpq	$64, %rax
+	jne	.L17
+	vmovq	%rdx, %xmm5
+	movq	%r10, %rdx
+	movq	-32(%rsp), %r10
+	xorl	%eax, %eax
+	andq	%rcx, %rdx
+	andq	%r15, %rdx
+	movq	%rdx, %r13
+	.p2align 4,,10
+	.p2align 3
+.L18:
+	shrx	%rax, %r13, %rdx
+	movl	$2, %r15d
+	andl	$1, %edx
+	subq	%rdx, %r15
+	movl	%r15d, (%rsi,%rax,4)
 	addq	$1, %rax
 	cmpq	$64, %rax
-	je	.L23
-.L10:
-	btq	%rax, %r14
-	jc	.L24
-	movl	(%r15,%rax,4), %r13d
-	movl	%r13d, (%r9,%rax,4)
+	jne	.L18
+	xorl	%eax, %eax
+	.p2align 4,,10
+	.p2align 3
+.L19:
+	shrx	%rax, %r13, %rdx
+	movl	$3, %r15d
+	andl	$1, %edx
+	subq	%rdx, %r15
+	movl	%r15d, (%r8,%rax,4)
 	addq	$1, %rax
 	cmpq	$64, %rax
-	jne	.L10
-.L23:
-	movq	-64(%rsp), %rax
-	movq	64(%rbp), %r14
-	vmovdqa32	712(%rsp), %zmm2
-	vmovdqa32	776(%rsp), %zmm3
-	vmovdqa32	840(%rsp), %zmm4
-	movq	%r12, (%r14,%rax,8)
+	jne	.L19
+	andq	%rdi, %rcx
+	xorl	%eax, %eax
+	vmovq	%xmm1, %rdi
+	jmp	.L22
+	.p2align 4,,10
+	.p2align 3
+.L40:
+	movl	(%rsi,%rax,4), %edx
+	movl	%edx, (%rdi,%rax,4)
 	addq	$1, %rax
-	movq	72(%rbp), %r14
-	movq	%rax, -64(%rsp)
-	vmovdqa32	904(%rsp), %zmm5
-	vmovdqu32	%zmm2, (%r14,%r8,4)
-	vmovdqu32	%zmm3, 64(%r14,%r8,4)
-	vmovdqu32	%zmm4, 128(%r14,%r8,4)
-	vmovdqu32	%zmm5, 192(%r14,%r8,4)
-	addq	$64, %r8
-	cmpq	48(%rbp), %r8
-	jl	.L2
+	cmpq	$64, %rax
+	je	.L39
+.L22:
+	btq	%rax, %r9
+	jc	.L40
+	movl	(%r8,%rax,4), %edx
+	movl	%edx, (%rdi,%rax,4)
+	addq	$1, %rax
+	cmpq	$64, %rax
+	jne	.L22
+.L39:
+	movq	(%rsp), %rdx
+	movq	64(%rbp), %rax
+	vmovq	%rdi, %xmm1
+	addq	$256, %r12
+	subq	$64, -16(%rsp)
+	addq	$256, %rbx
+	vmovdqa32	1032(%rsp), %zmm4
+	addq	$256, %r11
+	movq	%rcx, (%rax,%rdx,8)
+	movq	-24(%rsp), %rax
+	movq	%rdx, %rcx
+	addq	$256, %r10
+	vmovdqa32	1096(%rsp), %zmm2
+	addq	$1, %rcx
+	vmovdqa32	1160(%rsp), %zmm3
+	vmovdqu32	%zmm4, (%rax)
+	addq	$256, %rax
+	vmovdqa32	1224(%rsp), %zmm4
+	vmovdqu32	%zmm2, -192(%rax)
+	vmovdqu32	%zmm3, -128(%rax)
+	vmovdqu32	%zmm4, -64(%rax)
+	movq	%rax, -24(%rsp)
+	movq	-40(%rsp), %rax
+	addq	$256, -8(%rsp)
+	movq	%rcx, (%rsp)
+	cmpq	%rax, %rcx
+	jne	.L23
 	vzeroupper
-.L20:
+.L36:
 	leaq	-40(%rbp), %rsp
 	popq	%rbx
 	popq	%r12

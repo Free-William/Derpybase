@@ -4,9 +4,9 @@ is a fair roll,wasm,20000,20000,2271,0.55
 is a fair roll,arm64-neon,20000,20000,2271,0.65
 is a fair roll,arm64-sve2,20000,20000,2271,0.43
 is a fair roll,duckdb,20000,20000,2271,
-action roll,rust,20000,20000,4476,0.53
-action roll,wasm,20000,20000,4476,0.66
-action roll,arm64-neon,20000,20000,4476,0.56
+action roll,rust,20000,20000,4476,0.46
+action roll,wasm,20000,20000,4476,0.59
+action roll,arm64-neon,20000,20000,4476,0.54
 action roll,arm64-sve2,20000,20000,4476,0.27
 action roll,duckdb,20000,20000,4476,
 is risky,rust,20000,20000,0,0.19

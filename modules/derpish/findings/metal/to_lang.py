@@ -88,6 +88,10 @@ class Writer:
                 m = self.tmp("m")
                 self.emit(self.t("cmp", m=m, a=self.at(args[0][1]), op=">=" if f == "cmp_ge" else "==", b=self.at(args[1][1])))
                 return ("mask", m)
+            if f in ("fits_add", "fits_sub"):     # 1 where the answer fits the lane: chips wrap without a word
+                m = self.tmp("m")
+                self.emit(self.t("fits", m=m, a=self.at(args[0][1]), b=self.at(args[1][1]), op=f[5:]))
+                return ("mask", m)
             if f == "member":
                 m = self.tmp("m")
                 test = self.T["or_join"].join(self.t("eq_part", a=self.at(args[0][1]), c=c) for c in args[1][1][1])

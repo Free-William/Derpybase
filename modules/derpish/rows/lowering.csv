@@ -1,7 +1,7 @@
 word,lanes,yes,known,value,why
 field,load|present,,present(load(x1; x2)),load(x1; x2),"Reading a column: its values, and which rows have one (Will, 2026-12-18: a ladder from Derpish down to machine-level code)."
-plus,add,,k1 & k2,add(x1; x2),Adds lane by lane; a row is known only when both sides are.
-minus,sub,,k1 & k2,sub(x1; x2),Takes away lane by lane; a row is known only when both sides are.
+plus,add,,k1 & k2 & fits_add(x1; x2),add(x1; x2),"Adds lane by lane; a row is known only when both sides are and the sum fits the lane (a chip wraps silently, so a sum too big for the lane is held: fork tongue-bottom-up, 2026-12-18)."
+minus,sub,,k1 & k2 & fits_sub(x1; x2),sub(x1; x2),"Takes away lane by lane; a row is known only when both sides are and the difference fits the lane (held, never wrapped: fork tongue-bottom-up)."
 smaller of,min,,k1 & k2,min(x1; x2),The smaller lane by lane; a row is known only when both sides are.
 at least,cmp_ge,cmp_ge(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.
 is,cmp_eq,cmp_eq(x1; x2) & k1 & k2,k1 & k2,,Compares lane by lane into a yes mask; a missing side leaves the row held.

@@ -16,6 +16,7 @@ import bits  # noqa: E402
 import lower  # noqa: E402
 import metal  # noqa: E402
 import to_6502  # noqa: E402
+import to_c  # noqa: E402
 
 RESULTS = []
 
@@ -92,6 +93,47 @@ def m5_todays_targets(T):
             print("skip %s: its tools are not installed here" % t)
     for r in modern.main(1000, targets):
         ok(r["agree"] == r["rows"], "%s on %s agrees on %d/%d rows, %d held" % (r["program"], r["target"], r["agree"], r["rows"], r["held"]))
+    return targets
+
+
+def big_rolls(n, top, seed=4):
+    import random
+    rnd = random.Random(seed)
+    return [{"action die": rnd.randint(0, 7), "stat": rnd.randint(top - 8, top), "adds": rnd.randint(0, 3),
+             "challenge one": rnd.randint(0, 11), "challenge two": rnd.randint(0, 11)} for _ in range(n)]
+
+
+def m6_never_wraps(T, targets):
+    """Fork tongue-bottom-up: a sum too big for the lane is held, never wrapped into a confident wrong answer,
+    on every rung: C, the 6502, and each of today's targets that is installed. None of these rows is missing,
+    so the interpreter holds none: every disagreement must be a row the target held."""
+    import modern
+    prog = lower.Program(T, "action roll", "games/ironsworn", "roll")
+    ref = lambda rows: [bits.interpreter(T, "action roll", "games/ironsworn", "roll", r) for r in rows]
+    rows = big_rolls(1000, 2**31 - 1)
+    lib, d = metal.build(to_c.CWriter(prog, "derpish").source(), "wrap")
+    yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
+    shutil.rmtree(d, ignore_errors=True)
+    kind = [s for s in prog.steps if s["name"] == prog.answer][0]["kind"]
+    got = [prog.decode(kind, metal.bit(yes, i), metal.bit(known, i), int(val[i])) for i in range(len(rows))]
+    want = ref(rows)
+    wrong = sum(g != w and g != "held" for g, w in zip(got, want))
+    ok(wrong == 0, "C: sums too big for the lane are held, never wrapped (%d wrong, %d held of %d)"
+       % (wrong, got.count("held"), len(rows)))
+    small = big_rolls(200, 255)
+    got = to_6502.run(prog, small)[0]
+    wrong = sum(g != w and g != "held" for g, w in zip(got, ref(small)))
+    ok(wrong == 0, "6502: sums past a byte are held, never wrapped (%d wrong, %d held of %d)"
+       % (wrong, got.count("held"), len(small)))
+    d = tempfile.mkdtemp()
+    try:
+        for t in targets:
+            r = modern.run_target(t, T, "action roll", "games/ironsworn", "roll", rows, d)
+            wrong = r["rows"] - r["agree"] - r["target held"]
+            ok(wrong == 0, "%s: sums too big for the lane are held, never wrapped (%d wrong, %d held of %d)"
+               % (t, wrong, r["target held"], r["rows"]))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def m4_glossary():
@@ -114,7 +156,7 @@ if __name__ == "__main__":
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()
-    m5_todays_targets(T)
+    m6_never_wraps(T, m5_todays_targets(T))
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

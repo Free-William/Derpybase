@@ -55,8 +55,11 @@ class SqlWriter:
             return ("mask", "coalesce(%s %s %s, FALSE)" % (self.at(a[0][1]), ">=" if f == "cmp_ge" else "=", self.at(a[1][1])))
         if f == "member":
             return ("mask", "coalesce(%s IN (%s), FALSE)" % (self.at(a[0][1]), ", ".join(map(str, a[1][1][1]))))
-        if f in ("add", "sub"):
-            return ("lane", ("sql", "(%s %s %s)" % (self.at(a[0][1]), "+" if f == "add" else "-", self.at(a[1][1]))))
+        if f in ("add", "sub"):   # in BIGINT, so a sum past the lane is a value fits_* can hold, not an error
+            return ("lane", ("sql", "(CAST(%s AS BIGINT) %s %s)" % (self.at(a[0][1]), "+" if f == "add" else "-", self.at(a[1][1]))))
+        if f in ("fits_add", "fits_sub"):   # the i32 lane the other back ends use (fork tongue-bottom-up)
+            return ("mask", "coalesce((CAST(%s AS BIGINT) %s %s) BETWEEN -2147483648 AND 2147483647, FALSE)"
+                    % (self.at(a[0][1]), "+" if f == "fits_add" else "-", self.at(a[1][1])))
         if f == "min":
             return ("lane", ("sql", "least(%s, %s)" % (self.at(a[0][1]), self.at(a[1][1]))))
         if f == "select":
@@ -91,5 +94,5 @@ def duckdb_sql(prog, keep=None):
             lines.append("    -- %s\n    %s" % (note, code))
         else:
             lines.append("    %s" % c)
-    return ("-- Generated from DERPYBase Derpish rows by findings/metal/to_sql.py. Change the rows, not this.\n"
+    return ("-- Generated from Derpish rows by findings/metal/to_sql.py. Change the rows, not this.\n"
             "SELECT %s%s FROM (\n  SELECT\n%s\n  FROM t\n)" % (keep + ", " if keep else "", tail, ",\n".join(lines)))

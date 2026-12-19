@@ -133,3 +133,18 @@ The schema goes out as OpenAI-style `response_format`. Ollama, LM Studio, vLLM a
 3. Ask the box agents to write step sets for many more tasks (b6). Pip checks every one, so the data checks itself.
 
 Rent a server only if p4 shows a lift worth scaling.
+
+### Round D2 on BEAST: the pairings, run (2026-12-19)
+
+Claude on BEAST ran p0 to p3 on the same six local models, 12 tasks under four conditions each (48 answers per model and pairing). The rows are in [`runs/D2/pairing/summary.csv`](runs/D2/pairing/summary.csv), and each answer is in `runs/D2/scores.csv`. Mean score over all six models:
+
+| | p0 alone | p1 reply schema | p2 + 3 Pip tries | p3 picked steps |
+|---|---|---|---|---|
+| score | 0.40 | 0.39 | 0.38 | 0.36 |
+| not JSON (of 288) | 34 | 0 | 0 | 0 |
+
+- **The schema fixes the shape, not the answer.** Not-JSON answers went from 34 to 0. That alone lifted gemma4 e2b (0.38 to 0.42) and llama3.2 3b (0.29 to 0.37), the two that broke JSON most. hermes3 and command-r7b lost 5 to 11 points under every pairing, and qwen3.5 4b stayed level at about 0.51. So a pairing has to be picked per model, not for all of them.
+- **Picked steps make tidy nonsense.** In p3, Pip reads every line by construction. But the words the models pick often have nothing to do with the task. One qwen3.5 4b plan for a summary task opened with *read date* on "Tuesday", and *day before* on "Monday". A plan that Pip reads whole but that means nothing doesn't help the answer, and it costs tokens: cut-off answers rose under every pairing.
+- **So at answer time, Pip can check a small model's Derpish, but not lend it meaning.** The meaning has to be trained in. That is p4, and Hearth's 4B kit ([`../../pocket-kin/train/`](../../pocket-kin/train/)), which now has 544 Pip-read step sets to learn from (the cloud agents' sets plus Codex's 300 synthetic plans), with a fifth held out.
+
+Caveats: this is one run on 12 tasks, and p0's scores come from round D1, not from the same run.

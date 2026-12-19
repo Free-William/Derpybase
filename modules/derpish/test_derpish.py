@@ -674,6 +674,28 @@ def t20_packs_handshake_growth():
     ok(refused, "a pack that brings new core words is refused: its verbs must be programs made of Derpish words")
 
 
+def t21_sql_keeps_the_callers_column():
+    import compile as cc
+    t = lang.Language()
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE dates(origin, start, day)")
+    db.execute("INSERT INTO dates VALUES (4, 10, 90)")
+    # All three columns exist, so selecting the innermost parameter silently gives a plausible number.
+    for name, take, word, args, value, expected in [
+            ("advance once", "day", "plus", "day|1", 90, 91),
+            ("forward start", "start", "advance once", "start", 10, 11),
+            ("forward origin", "origin", "forward start", "origin", 4, 5),
+            ("read day", "record", "field", 'record|"day"', {"day": 90}, 90),
+            ("forward record", "entry", "read day", "entry", {"day": 90}, 90)]:
+        key = name, "tables"
+        t.programs[key] = dict(program=name, scope="tables", takes=take, gives="answer",
+                               says=name + " {1}", about=name, source="C55")
+        t.steps[key] = [dict(program=name, scope="tables", step="1", name="answer", word=word, args=args)]
+        got = db.execute(cc.to_sql(t, *key, "dates")).fetchone()[0]
+        ok(got == lang.run(t, *key, {take: value}) == expected, "SQL reads the correct column for " + name)
+    db.close()
+
+
 def t21_compiles_to_python_and_sql():
     """Derpish written out as Python and SQL (compile.py, templates in rows/targets.csv) gives what the rows give."""
     import compile as cc
@@ -1446,7 +1468,7 @@ if __name__ == "__main__":
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):
         t()

@@ -298,11 +298,12 @@ def _sql_lit(v):
     return "'%s'" % str(v).replace("'", "''")
 
 
-def _sql_value(T, tpl, program, scope, name, row):
+def _sql_value(T, tpl, program, scope, name, source_column):
+    # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
-    if name == p["takes"].split("|")[0]:   # a program that takes one value reads it from the column of that name
-        return _q(name)
+    if name == p["takes"]:
+        return _q(source_column)
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -310,13 +311,13 @@ def _sql_value(T, tpl, program, scope, name, row):
     args = s["args"].split("|") if s["args"] else []
     if T.word(s["word"], scope)[0] == "program":
         q = T.program(s["word"], scope)
-        if args != [row] and not (len(args) == 1 and args[0] == p["takes"]):
+        if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
-        return _sql_value(T, tpl, s["word"], scope, q["gives"], q["takes"])
+        return _sql_value(T, tpl, s["word"], scope, q["gives"], source_column)
     if s["word"] not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], name, program))
     if tpl[s["word"]] == "@column":
-        if args[0] != row or dl.arg_kind(args[1]) not in ("text", "ctx"):
+        if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
         return _q(col)
@@ -332,7 +333,7 @@ def _sql_value(T, tpl, program, scope, name, row):
         elif k == "number":
             parts.append(number(a))
         else:
-            parts.append(_sql_value(T, tpl, program, scope, a, row))
+            parts.append(_sql_value(T, tpl, program, scope, a, source_column))
     return fill(tpl[s["word"]], parts)
 
 

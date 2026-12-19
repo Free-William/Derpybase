@@ -57,3 +57,13 @@ See [scale/findings.md](scale/findings.md): six sources up to a million robots (
 semantic layer as rows over the tall table plus star-style facts and the ledger, five strategies with one answer.
 Five of six questions stay at 7-30 ms at a million robots; a browser tab holding only the rolls answers them in
 7-19 ms (Q5 131 ms) in 265 MB.
+
+## Games made of the dashboard (tree g)
+
+Will, 2026-12-18 23:58Z: games that are mostly interactive data visualizations may be an easy win now. Quick try:
+a **Play** button turns the bills dashboard into five timed rounds from `rounds.csv` (ask, metric, op, target,
+tolerance, minimum share shown, hint). The board is the viz itself: a hot-cold meter fills as you get closer, a soft
+note rises as it fills (the shared feel.js sound, off until you turn it on), and the tile pops on a win (no motion
+with reduced motion). Rounds teach the data: where held bills hide, what a big-bill line does, where the on-time
+seam sits. A scripted player won all five in both takes at 200k rows; times are kept per browser. Next branches are
+rows in trees.csv (g.2 daily puzzle, g.3 versus, g.4 quests on the million-robot semantic layer).

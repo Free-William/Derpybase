@@ -282,7 +282,7 @@ def main():
                       "steps": [{"name": r["name"], "word": r["word"], "args": r["args"]}
                                 for r in T.steps[(p, SCOPE)]]}
                      for p, prog in progs.items()],
-        "busters": rows_of("busters.csv"), "dashboard": rows_of("dashboard.csv"), "ux": rows_of("ux.csv"),
+        "busters": rows_of("busters.csv"), "dashboard": rows_of("dashboard.csv"), "ux": rows_of("ux.csv"), "rounds": rows_of("rounds.csv"),
         "exports": exports, "bytes": {"bills.bin": len(raw),
                                       "bills.bin.gz": os.path.getsize(os.path.join(a.out, "bills.bin.gz")),
                                       "derpish.wasm": os.path.getsize(os.path.join(a.out, "derpish.wasm")),

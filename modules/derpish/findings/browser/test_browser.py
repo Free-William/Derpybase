@@ -26,7 +26,9 @@ def main():
     bad = {p: r["wrong"] for p, r in b["check"].items() if r["wrong"]}
     assert not bad, bad
     assert all(r["agree"] + r["lane_edge_holds"] + r["own_rule"] == r["rows"] for r in b["check"].values())
-    print("ok: %d programs x %d rows, 0 different" % (len(b["check"]), 3000))
+    for take in ("A", "B"):     # Play mode: a scripted player wins every round of rounds.csv in both takes
+        subprocess.run(["node", os.path.join(HERE, "game_bot.js"), os.path.join(d, "site"), take], check=True)
+    print("ok: %d programs x %d rows, 0 different; every round won in both takes" % (len(b["check"]), 3000))
     return 0
 
 

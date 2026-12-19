@@ -1871,3 +1871,21 @@ at,by,item,attr,value
 2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
 2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/best,verdict,chosen
 2026-12-18T23:44:15Z,claude/studio-million-rows,fork:studio-scale-layer/folded,verdict,saved
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,ask,"Can a game be mostly the live dashboard itself, at in-tab speed?"
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,where,thread:explore-in-browser-speed
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,stakes,reversible
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games,status,open
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,label,Play button turns the dashboard into timed rounds from rounds.csv with a hot-cold meter
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,depth,tried
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,evidence,branch:claude/studio-million-rows
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/play-mode,result,"5 rounds, a scripted player wins all in both takes; no new engine"
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,label,A separate game page with its own board and rules
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,depth,named
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,evidence,thread:explore-in-browser-speed
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,verdict,saved
+2026-12-19T00:06:02Z,claude/studio-million-rows,fork:studio-data-games/separate-game,revisit_if,a game needs a board that isn't a chart
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,chose,play-mode
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,why,"The viz stays the board, rounds are rows, and every move costs the same few ms on a million rows"
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games,status,chosen
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen
+2026-12-19T00:06:03Z,claude/studio-million-rows,fork:studio-data-games/play-mode,verdict,chosen

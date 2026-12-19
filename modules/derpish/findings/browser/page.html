@@ -69,6 +69,15 @@ input[type=range] { width:100%; accent-color: var(--accent); }
 .sweep { position:absolute; top:0; bottom:0; left:-10px; width:2px; background:var(--accent); opacity:.0; pointer-events:none; }
 .sweep.go { animation: sweep .5s ease-out; }
 @keyframes sweep { from { left:0; opacity:.7; } to { left:100%; opacity:0; } }
+#game { border-color: var(--accent); }
+#game .ask { font-size:15px; font-weight:600; margin:2px 0 6px; }
+#game .meter { height:10px; border-radius:6px; background:var(--line); overflow:hidden; position:relative; }
+#game .meter i { position:absolute; inset:0 auto 0 0; background:var(--accent); transition: width .15s ease-out; }
+#game .meter b { position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--ink); }
+#game.won { animation: won .6s ease-out; }
+@keyframes won { 0% { transform:scale(1); } 40% { transform:scale(1.03); box-shadow:0 0 0 6px color-mix(in srgb, var(--yes) 45%, transparent); } 100% { transform:scale(1); } }
+body.takeB #game { border-radius:24px; border-width:2px; }
+body.takeB #game .meter { height:16px; border-radius:10px; }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -79,6 +88,7 @@ input[type=range] { width:100%; accent-color: var(--accent); }
   <span class="spacer"></span>
   <span class="chip" title="Each mark drawn by">marks:
     <button data-draw="webgl" aria-pressed="true">WebGL</button><button data-draw="canvas" aria-pressed="false">Canvas</button><button data-draw="svg" aria-pressed="false">SVG (20k cap)</button></span>
+  <button id="play" title="A game made of this dashboard: rounds from rounds.csv, against the clock">Play</button>
   <button id="take" title="Switch between the two interface takes">Take B: Paper garden</button>
   <button id="fold" title="Fold the panel away">Fold panel</button>
 </header>
@@ -161,6 +171,7 @@ async function load() {
   for (let r = 0; r < repeat; r++) U.set(raw.subarray(off, off + n0), L.tag + r * n0);
   raw = null;
   fillOnes(L.ones);
+  M.start = Object.assign({}, M.scenario);
   for (const s in M.scenario) setScenario(s, M.scenario[s]);
   const copy_ms = performance.now() - t2;
   mark("in memory");
@@ -364,6 +375,11 @@ function refresh(changed, extra = {}) {
   const t4 = performance.now();
   last = Object.assign({ shown, planes_ms: r2(t1 - t0), tallies_ms: r2(t2 - t1), tiles_ms: r2(t3 - t2), marks_ms: r2(t4 - t3), total_ms: r2(t4 - t0 + (extra.kernel_ms || 0)) }, extra, d);
   if (extra.kernel_ms != null) last.kernel_ms = r2(extra.kernel_ms);
+  const wTot = wSum.reduce((a, b) => a + b, 0), by = bYes.reduce((a, b) => a + b, 0), bk = bKnown.reduce((a, b) => a + b, 0), sAll = sOn + sLate + sHeld;
+  last.game = { held_share: sAll ? sHeld / sAll : 0, on_share: sOn + sLate ? sOn / (sOn + sLate) : 0, late_share: sOn + sLate ? sLate / (sOn + sLate) : 0,
+    big_share: bk ? by / bk : 0, total: wTot, shown: n ? shown / n : 0 };
+  last.game.total_growth = GAME.baseTotal ? wTot / GAME.baseTotal : 1;
+  if (GAME.on) gameTick(last.game);
   if (changed) { flash(changed); for (const k of (M.dashboard.find(r => r.tile === changed) || { feeds: "" }).feeds.split("|")) flash(k); sweep(); }
   showTiming();
   return last;
@@ -543,6 +559,66 @@ function setTake(B) {
 function renderCheck() { check(); }
 function setDraw(d, quiet) { draw = d === "webgl" && !gl ? "canvas" : d; document.querySelectorAll("[data-draw]").forEach(b => b.setAttribute("aria-pressed", b.dataset.draw === draw)); if (!quiet) timed("draw " + draw, () => refresh()); }
 document.querySelectorAll("[data-draw]").forEach(b => b.addEventListener("click", () => setDraw(b.dataset.draw)));
+// ---------- the game: rounds.csv, played on the dashboard itself ----------
+const GAME = { on: false, i: 0, t: 0, times: [], best: null, near: null };
+const pct = v => (100 * v).toFixed(1) + "%", gameFmt = (m, v) => m === "total_growth" ? "x" + v.toFixed(2) : pct(v);
+function gameGap(r, g) {      // 0 = met; else how far, 0..1
+  const v = g[r.metric], t = +r.target;
+  if (g.shown < +r.min_shown) return 1;
+  if (r.op === ">=") return v >= t ? 0 : Math.min(1, (t - v) / Math.max(t, 1e-9));
+  if (r.op === "<=") return v <= t ? 0 : Math.min(1, (v - t) / Math.max(1 - t, 1e-9));
+  const tol = +r.tolerance || .02;
+  return Math.abs(v - t) <= tol ? 0 : Math.min(1, Math.abs(v - t) / Math.max(t, 1 - t, 1e-9));
+}
+function gameTile() {
+  let g = $("#game");
+  if (!g) { g = document.createElement("div"); g.className = "tile"; g.id = "game"; g.setAttribute("role", "region"); g.setAttribute("aria-label", "Game"); rail.prepend(g); }
+  return g;
+}
+function gameShow(g0) {
+  const g = gameTile(), r = M.rounds[GAME.i];
+  g.textContent = "";
+  const h = document.createElement("h3"); h.textContent = r ? `Round ${r.round} of ${M.rounds.length}` : "Your run"; g.append(h);
+  if (!r) {
+    const tot = GAME.times.reduce((a, b) => a + b, 0), best = +(localStorage.getItem("bills-game-best") || 0);
+    if (!best || tot < best) try { localStorage.setItem("bills-game-best", tot.toFixed(1)); } catch (e) {}
+    const p = document.createElement("div"); p.className = "ask";
+    p.textContent = `${tot.toFixed(1)} s for ${GAME.times.length} rounds` + (best && tot >= best ? ` (best ${best} s)` : " (a new best)");
+    const l = document.createElement("div"); l.className = "small"; l.textContent = GAME.times.map((t, i) => `Round ${i + 1}: ${t.toFixed(1)} s`).join(" · ");
+    const again = document.createElement("button"); again.textContent = "Play again"; again.addEventListener("click", gameStart);
+    g.append(p, l, again); return;
+  }
+  const a = document.createElement("div"); a.className = "ask"; a.id = "gask"; a.textContent = r.ask;
+  const m = document.createElement("div"); m.className = "meter"; m.setAttribute("role", "meter"); m.setAttribute("aria-label", "How close you are");
+  const fill = document.createElement("i"); fill.id = "gfill"; const mark = document.createElement("b"); mark.style.left = "calc(100% - 2px)"; m.append(fill, mark);
+  const st = document.createElement("div"); st.className = "small"; st.id = "gnow";
+  const hint = document.createElement("div"); hint.className = "small"; hint.textContent = "Hint: " + r.hint;
+  const skip = document.createElement("button"); skip.textContent = "Skip"; skip.addEventListener("click", () => { if (GAME.lock) return; GAME.times.push(99); gameNext(); });
+  g.append(a, m, st, hint, skip);
+  if (g0) gameTick(g0, true);
+}
+function gameTick(g, quiet) {
+  const r = M.rounds[GAME.i]; if (!r || GAME.lock || !$("#gfill")) return;
+  const gap = gameGap(r, g), close = 1 - gap;
+  $("#gfill").style.width = (100 * close).toFixed(1) + "%";
+  $("#gnow").textContent = `now ${gameFmt(r.metric, g[r.metric])} (goal ${r.op === "near" ? gameFmt(r.metric, +r.target) + " ± " + gameFmt(r.metric, +r.tolerance || .02) : r.op + " " + gameFmt(r.metric, +r.target)})` +
+    (+r.min_shown ? ` · showing ${pct(g.shown)} of bills (need ${pct(+r.min_shown)})` : "") + ` · ${((performance.now() - GAME.t) / 1000).toFixed(1)} s`;
+  if (!quiet && GAME.near != null && close > GAME.near + .02) cue("mark", Math.min(7, Math.round(close * 7)));
+  GAME.near = close;
+  if (gap === 0 && !quiet) {
+    GAME.lock = true; GAME.times.push((performance.now() - GAME.t) / 1000); cue("ping", 7);
+    const t = gameTile(); t.classList.remove("won"); void t.offsetWidth; t.classList.add("won");
+    setTimeout(gameNext, 700);
+  }
+}
+function gameReset() {     // every round starts from the same board
+  F.months.clear(); F.status.clear(); F.brush = null; $("#brush").style.display = "none";
+  for (const k in M.start) { if (sliders[k]) sliders[k](M.start[k], true); setScenario(k, M.start[k]); run(M.programs.find(q => q.inputs.includes(k))); }
+}
+function gameNext() { GAME.lock = false; GAME.i++; GAME.near = null; gameReset(); GAME.baseTotal = 0; const g = refresh(); GAME.baseTotal = g.game.total; g.game.total_growth = 1; GAME.t = performance.now(); gameShow(g.game); }
+function gameStart() { GAME.on = true; GAME.i = -1; GAME.times = []; $("#play").setAttribute("aria-pressed", "true"); gameNext(); }
+$("#play").addEventListener("click", () => { if (GAME.on) { GAME.on = false; $("#play").setAttribute("aria-pressed", "false"); const g = $("#game"); if (g) g.remove(); } else gameStart(); });
+window.__game = GAME;
 $("#take").addEventListener("click", () => setTake(!document.body.classList.contains("takeB")));
 $("#fold").addEventListener("click", () => { rail.classList.toggle("folded"); $("#fold").textContent = rail.classList.contains("folded") ? "Open panel" : "Fold panel"; setTimeout(() => refresh(), 260); });
 addEventListener("resize", () => { if (n) refresh(); });

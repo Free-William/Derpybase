@@ -628,13 +628,13 @@ It takes *rows* and gives *answer*.
 *first covered day* (set at calendar): The day cover starts.
 
     1. *start text* is the *start field* [set lower down] of *it*.
-    2. *answer* is *start text* read as a day written *date form* [here: us].
+    2. *answer* is *start text* read as a day written *date form* [here: mm/dd/yyyy].
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
     1. *end text* is the *end field* [set lower down] of *it*.
     2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: us].
+    3. *end day* is *end text* read as a day written *date form* [here: mm/dd/yyyy].
     4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
@@ -645,7 +645,7 @@ It takes *rows* and gives *answer*.
 **Set higher up:**
 
 - *start field* is not set here, set at - (-).
-- *date form* is us, set at healthcare/east calder (R-DATEFMT-EC).
+- *date form* is mm/dd/yyyy, set at healthcare/east calder (R-DATEFMT-EC).
 - *end field* is not set here, set at - (-).
 - *open ends* is not set here, set at - (-).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
@@ -695,13 +695,13 @@ It takes *rows* and gives *answer*.
 *first covered day* (set at calendar): The day cover starts.
 
     1. *start text* is the *start field* [here: span_start] of *it*.
-    2. *answer* is *start text* read as a day written *date form* [here: us].
+    2. *answer* is *start text* read as a day written *date form* [here: mm/dd/yyyy].
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
     1. *end text* is the *end field* [here: span_end] of *it*.
     2. *open* is whether *end text* is one of *open ends* [here: 12/31/2099].
-    3. *end day* is *end text* read as a day written *date form* [here: us].
+    3. *end day* is *end text* read as a day written *date form* [here: mm/dd/yyyy].
     4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
@@ -714,7 +714,7 @@ It takes *rows* and gives *answer*.
 - *status field* is status, set at healthcare/east calder/eligibility (status_domains.csv EC eligibility.status).
 - *on hold mark* is S, set at healthcare/east calder/eligibility (status_domains.csv: S = suspended (not a termination), not covered).
 - *start field* is span_start, set at healthcare/east calder/eligibility (ec_eligibility.csv header).
-- *date form* is us, set at healthcare/east calder (R-DATEFMT-EC).
+- *date form* is mm/dd/yyyy, set at healthcare/east calder (R-DATEFMT-EC).
 - *end field* is span_end, set at healthcare/east calder/eligibility (R-ENDDATE-EC (inclusive)).
 - *open ends* is 12/31/2099, set at healthcare/east calder/eligibility (R-ENDDATE-EC; R-OPEN-END).
 - *window end* is 2025-06-30, set at healthcare (report_cutoffs.csv CUT-2025-H1 service_window_end; R-OPEN-END (months never past the cutoff)).
@@ -1162,8 +1162,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [here: svc_from] of *line*.
     2. *to text* is the *to field* [here: svc_to] of *line*.
     3. *amount text* is the *amount field* [here: paid] of *line*.
-    4. *from* is *from text* read as a day written *date form* [here: us].
-    5. *to* is *to text* read as a day written *date form* [here: us].
+    4. *from* is *from text* read as a day written *date form* [here: mm/dd/yyyy].
+    5. *to* is *to text* read as a day written *date form* [here: mm/dd/yyyy].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -1178,7 +1178,7 @@ It takes *line* and gives *answer*.
 - *from field* is svc_from, set at healthcare/east calder/claim lines (R-LINE-DATES).
 - *to field* is svc_to, set at healthcare/east calder/claim lines (R-LINE-DATES).
 - *amount field* is paid, set at healthcare/east calder/claim lines (ec_claims_lines header).
-- *date form* is us, set at healthcare/east calder (R-DATEFMT-EC).
+- *date form* is mm/dd/yyyy, set at healthcare/east calder (R-DATEFMT-EC).
 
 **What the names mean here:**
 
@@ -1210,8 +1210,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [set lower down] of *line*.
     2. *to text* is the *to field* [set lower down] of *line*.
     3. *amount text* is the *amount field* [set lower down] of *line*.
-    4. *from* is *from text* read as a day written *date form* [here: us].
-    5. *to* is *to text* read as a day written *date form* [here: us].
+    4. *from* is *from text* read as a day written *date form* [here: mm/dd/yyyy].
+    5. *to* is *to text* read as a day written *date form* [here: mm/dd/yyyy].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -1226,7 +1226,7 @@ It takes *line* and gives *answer*.
 - *from field* is not set here, set at - (-).
 - *to field* is not set here, set at - (-).
 - *amount field* is not set here, set at - (-).
-- *date form* is us, set at healthcare/east calder (R-DATEFMT-EC).
+- *date form* is mm/dd/yyyy, set at healthcare/east calder (R-DATEFMT-EC).
 
 **What the names mean here:**
 
@@ -2385,8 +2385,8 @@ It takes *line* and gives *answer*.
     1. *from text* is the *from field* [here: svc_from] of *line*.
     2. *to text* is the *to field* [here: svc_to] of *line*.
     3. *amount text* is the *amount field* [here: paid] of *line*.
-    4. *from* is *from text* read as a day written *date form* [here: us].
-    5. *to* is *to text* read as a day written *date form* [here: us].
+    4. *from* is *from text* read as a day written *date form* [here: mm/dd/yyyy].
+    5. *to* is *to text* read as a day written *date form* [here: mm/dd/yyyy].
     6. *amount* is *amount text* read as money in cents.
     7. *days per month* is the days in each month from *from* to *to*.
 
@@ -2416,7 +2416,7 @@ It takes *line* and gives *answer*.
 - *from field* is svc_from, set at healthcare/east calder/claim lines (R-LINE-DATES).
 - *to field* is svc_to, set at healthcare/east calder/claim lines (R-LINE-DATES).
 - *amount field* is paid, set at healthcare/east calder/claim lines (ec_claims_lines header).
-- *date form* is us, set at healthcare/east calder (R-DATEFMT-EC).
+- *date form* is mm/dd/yyyy, set at healthcare/east calder (R-DATEFMT-EC).
 
 **What the names mean here:**
 

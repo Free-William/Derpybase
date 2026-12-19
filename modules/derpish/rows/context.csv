@@ -4,7 +4,7 @@ healthcare,window end,day,2025-06-30,report_cutoffs.csv CUT-2025-H1 service_wind
 healthcare,middle day,number,15,R-MM-MID
 healthcare/bluebonnet,date form,text,iso or us,R-DATEFMT-BB
 healthcare/heronwood,date form,text,iso,R-DATEFMT-HW
-healthcare/east calder,date form,text,us,R-DATEFMT-EC
+healthcare/east calder,date form,text,mm/dd/yyyy,R-DATEFMT-EC
 healthcare/bluebonnet/eligibility,start field,text,span_start,bb_eligibility.csv header
 healthcare/bluebonnet/eligibility,end field,text,span_end,R-ENDDATE-BB (inclusive)
 healthcare/bluebonnet/eligibility,open ends,list,|9999-12-31,R-ENDDATE-BB; R-OPEN-END

@@ -1,0 +1,48 @@
+# Derpish down to the metal: today's languages and chips
+
+Will (2026-12-18): take Derpish down to driver and CPU level, all the way to assembly and below; then (18:55Z) "the real targets should be languages and things people use today and amazing snapdragon performance". This fork builds on the bits fork ([`../bits-findings.md`](../bits-findings.md), PR 511), which lowered every word to primitives in [`rows/lowering.csv`](../../rows/lowering.csv). Here those rows act as a compiler IR with several back ends, and every one is checked row by row against the Derpish interpreter, held answers included.
+
+Run `python findings/metal/test_metal.py` (all checks), `python findings/metal/modern.py` (today's targets), `python findings/metal/metal.py` (C and the instruction counts) and `python findings/metal/c64.py` (the 6502 teaching rung).
+
+## The rungs
+
+| Target | How it is made | Checked | Where people meet it |
+|---|---|---|---|
+| C (x86 AVX-512) | `to_lang.py` + the `c` rows of [`backends.csv`](backends.csv) | 60,000/60,000 rows | every PC and server |
+| Rust | the same walker + the `rust` rows | 60,000/60,000 | browsers, data engines (Polars, DataFusion) |
+| WebAssembly + SIMD | the C, compiled by clang to wasm32 with 128-bit SIMD, run by Node's V8 | 60,000/60,000 | any browser tab, phone or laptop |
+| ARM64 + NEON | the C, cross-compiled for ARMv8.2, run under qemu | 60,000/60,000 | every Snapdragon, Apple M, Raspberry Pi |
+| ARM64 + SVE2 | the C for ARMv9 + SVE2, run under qemu `-cpu max` | 60,000/60,000 | Snapdragon X2 Elite (Oryon gen 3) |
+| DuckDB SQL | `to_sql.py`: one statement, *known* as its own column | 60,000/60,000 | local analytics, notebooks, browsers |
+| 6502 (teaching rung) | `to_6502.py` on the py65 emulator | 12,000/12,000 | the Commodore 64: Will's bit-hacking origin story, kept as a teaching rung only |
+
+Per-target results are in [`modern.csv`](modern.csv), [`metal.csv`](metal.csv), [`isa.csv`](isa.csv) and [`c64.csv`](c64.csv); every generated program is in [`asm/`](asm). [`ladder-down.csv`](ladder-down.csv) has 46 research rows, from interpreters to gates, now including Snapdragon's CPU, GPU and NPU, WebAssembly, Rust, DuckDB and Apple M.
+
+## What it found
+
+- **Every target agrees with the interpreter** on every row of *is a fair roll* (2,271 held of 20,000), *action roll* (4,476 held) and *is risky*.
+- **Languages are rows too.** C and Rust come from the same walker and differ only in their rows of `backends.csv` (37 and 38 templates). Adding Go, Swift, Kotlin or Zig means adding rows, not code.
+- **The rows drive the code.** Change one lowering row and the generated code and its answers change (test m3).
+- **Speed per million rows, one core of this cloud machine** (varies by machine, so not in the rows):
+
+  | Program | C (clang) | Rust | WebAssembly in V8 | DuckDB |
+  |---|---|---|---|---|
+  | is a fair roll | 0.9 ms | 0.9 ms | 7.9 ms | 58 ms |
+  | action roll | 1.3 ms | 2.0 ms | 5.8 ms | 16 ms |
+  | is risky | 0.3 ms | 0.6 ms | 2.6 ms | 5 ms |
+
+  Rust matches C. WebAssembly in a browser engine runs 125 to 400 million rows a second. DuckDB runs 17 to 200 million rows a second from SQL a person can read. The Derpish interpreter does about 20,000.
+- **The compiler is a rung with its own opinions.** clang turns our compare-into-bits loops into AVX-512 code and runs 5 to 9 times faster than gcc, which leaves them scalar.
+- **ARM is ready.** The NEON build is 49 to 65% vector instructions. The SVE2 build compiles and agrees too. Speeds on real Snapdragon hardware are a box bounty, because qemu proves answers, not speed.
+- **Held stays held in SQL.** Each step gets its own *known* column, so SQL's NULL rules never decide an answer. That's the gap the B34 and B35 reviews kept finding in SQLite.
+
+## The 6502 teaching rung (origin story)
+
+The same trees also become Commodore 64 machine code: 12,000/12,000 rows agree, at 5,964 rows a second for *is a fair roll* on a PAL C64. One byte holds 8 rows of a plane, so AND/ORA/EOR do held logic 8 rows at a time. It stays as a teaching rung; no further work goes into it.
+
+## Next
+
+- An intrinsics row per primitive and CPU family (AVX-512, NEON, SVE2), so speed doesn't hang on the compiler noticing.
+- Real Snapdragon numbers: Windows on ARM (X Elite: NEON; X2 Elite: SVE2) and an Android phone.
+- A WebGPU rung for the Adreno GPU, and a fit test for the Hexagon NPU (likely better for Pip and the small models than for row logic).
+- Lower *keep*, *group* and *each pile* with the Derpish thread, so whole programs reach the metal.

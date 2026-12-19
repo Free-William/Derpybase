@@ -1,0 +1,16 @@
+program,target,rows,agree,held,vector share
+is a fair roll,rust,20000,20000,2271,0.38
+is a fair roll,wasm,20000,20000,2271,0.55
+is a fair roll,arm64-neon,20000,20000,2271,0.65
+is a fair roll,arm64-sve2,20000,20000,2271,0.43
+is a fair roll,duckdb,20000,20000,2271,
+action roll,rust,20000,20000,4476,0.53
+action roll,wasm,20000,20000,4476,0.66
+action roll,arm64-neon,20000,20000,4476,0.56
+action roll,arm64-sve2,20000,20000,4476,0.27
+action roll,duckdb,20000,20000,4476,
+is risky,rust,20000,20000,0,0.19
+is risky,wasm,20000,20000,0,0.3
+is risky,arm64-neon,20000,20000,0,0.49
+is risky,arm64-sve2,20000,20000,0,0.35
+is risky,duckdb,20000,20000,0,

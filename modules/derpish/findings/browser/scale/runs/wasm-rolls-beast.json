@@ -1,0 +1,100 @@
+[
+ {
+  "steps": [
+   {
+    "question": "Q1 PMPM by county and month",
+    "how": "rolled",
+    "first_ms": 183.1,
+    "warm_ms": 22.6,
+    "rows_out": 5400,
+    "same_answer": null
+   },
+   {
+    "question": "Q2 medical loss ratio by month: accrual vs cash",
+    "how": "rolled",
+    "first_ms": 57.1,
+    "warm_ms": 14,
+    "rows_out": 70,
+    "same_answer": null
+   },
+   {
+    "question": "Q4 books vs feeds by month",
+    "how": "rolled",
+    "first_ms": 70.5,
+    "warm_ms": 10.6,
+    "rows_out": 60,
+    "same_answer": null
+   },
+   {
+    "question": "Q5 PMPM for duals with heart failure",
+    "how": "rolled",
+    "first_ms": 319.3,
+    "warm_ms": 116.1,
+    "rows_out": 240,
+    "same_answer": null
+   },
+   {
+    "question": "Q6 cash out vs incurred by county",
+    "how": "rolled",
+    "first_ms": 66,
+    "warm_ms": 18.9,
+    "rows_out": 5532,
+    "same_answer": null
+   }
+  ],
+  "env": {
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "cores": 32
+  },
+  "boot_ms": 2326.8,
+  "source": "rolls only",
+  "csv_mb": 194.1,
+  "load_ms": 8684.8,
+  "sums": {
+   "Q1 PMPM by county and month": [
+    0,
+    0,
+    10048395.027559608,
+    29158875,
+    54269651401.400024
+   ],
+   "Q2 medical loss ratio by month: accrual vs cash": [
+    0,
+    51.61730071304187,
+    32.73690341555059,
+    63074893450,
+    54269651401.40002,
+    54269651401.39998,
+    63074893450
+   ],
+   "Q4 books vs feeds by month": [
+    0,
+    41686678.17000054,
+    2170786056.069994,
+    63074893450,
+    63116580128.17001,
+    56440437457.47,
+    54269651401.40002
+   ],
+   "Q5 PMPM for duals with heart failure": [
+    0,
+    0,
+    0,
+    446652.4784973936,
+    29158875,
+    54269651401.40005
+   ],
+   "Q6 cash out vs incurred by county": [
+    0,
+    0,
+    4941.045717752517,
+    54269651401.400024,
+    54269651401.400185
+   ]
+  },
+  "js_heap_mb": 8,
+  "duckdb_mb": 265,
+  "done": true,
+  "scale": 200
+ }
+]

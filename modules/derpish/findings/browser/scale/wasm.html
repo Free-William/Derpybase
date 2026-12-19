@@ -17,12 +17,22 @@ const P = new URLSearchParams(location.search), scale = P.get("scale") || "1";
 const ms = t => Math.round((performance.now() - t) * 10) / 10;
 try {
   const t0 = performance.now();
-  const bundle = { mainModule: "/dist/duckdb-eh.wasm", mainWorker: "/dist/duckdb-browser-eh.worker.js" };
+  const isolated = P.get("coi") === "1";
+  if (isolated && !crossOriginIsolated) throw new Error("COI mode requires cross-origin isolation");
+  const bundle = isolated ? {
+    mainModule: "/dist/duckdb-coi.wasm", mainWorker: "/dist/duckdb-browser-coi.worker.js",
+    pthreadWorker: new URL("/dist/duckdb-browser-coi.pthread.worker.js", location.href).href
+  } : { mainModule: "/dist/duckdb-eh.wasm", mainWorker: "/dist/duckdb-browser-eh.worker.js" };
   const worker = new Worker(bundle.mainWorker);
   const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
-  await db.instantiate(bundle.mainModule);
-  await db.open({ query: { castBigIntToDouble: true } });
+  await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+  await db.open({ ...(isolated ? { maximumThreads: 2 } : {}), query: { castBigIntToDouble: true } });
   const con = await db.connect();
+  // The 1.29.0 COI worker can fail during parallel generation. Only parallelize queries.
+  if (isolated) {
+    B.env.isolated = crossOriginIsolated;
+    await con.query("SET threads=1");
+  }
   B.boot_ms = ms(t0);
   const Q = await (await fetch("/q.json")).json();
   let bytes = 0; const t1 = performance.now();
@@ -54,6 +64,11 @@ try {
     let t = performance.now(); await con.query(Q.snap); B.snap_ms = ms(t);
     t = performance.now(); await con.query(Q.fold); B.fold_ms = ms(t);
     t = performance.now(); for (const st of Q.roll) await con.query(st); B.roll_ms = ms(t);
+  }
+  if (isolated) {
+    await con.query("SET threads=2");
+    B.env.queryThreads = Number((await con.query("SELECT current_setting('threads') AS t")).toArray()[0].t);
+    if (B.env.queryThreads !== 2) throw new Error("DuckDB did not enable two query threads");
   }
   const canon = res => JSON.stringify(res.toArray().map(r => Object.values(r.toJSON()).map(v =>
     typeof v === "number" ? Math.round(v * 1e4) / 1e4 : typeof v === "bigint" ? Number(v) : v == null ? null :

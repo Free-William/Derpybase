@@ -7,6 +7,6 @@ SELECT s2_k, FALSE, s2_v FROM (
     c1 AS s1_v,
     -- larger: larger of
     (s0_k AND s1_k) AS s2_k,
-    greatest(s0_v, s1_v) AS s2_v
+    CASE WHEN s2_k THEN greatest(s0_v, s1_v) END AS s2_v
   FROM t
 )

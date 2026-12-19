@@ -54,9 +54,9 @@ derpish:                                // @derpish
 	mov	z3.d, z2.d
 .LBB0_5:                                //   Parent Loop BB0_2 Depth=1
                                         // =>  This Inner Loop Header: Depth=2
-	ld1w	{ z5.d }, p0/z, [x4, x16, lsl #2]
+	ld1sw	{ z5.d }, p0/z, [x4, x16, lsl #2]
 	incd	x16
-	cmpeq	p1.d, p0/z, z5.d, #1
+	cmplt	p1.d, p0/z, z5.d, #2
 	cmp	x16, #64
 	mov	z5.d, p1/z, #1                  // =0x1
 	lsl	z5.d, p0/m, z5.d, z4.d

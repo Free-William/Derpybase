@@ -15,7 +15,7 @@ SELECT s7_k, s7_y, NULL FROM (
     c2 AS s4_v,
     -- empty: is empty
     TRUE AS s5_k,
-    (((NOT s4_k) AND TRUE) OR (coalesce(s4_v = 1, FALSE) AND s4_k)) AS s5_y,
+    (((NOT s4_k) AND TRUE) OR (coalesce(s4_v <= 1, FALSE) AND s4_k)) AS s5_y,
     -- has note: not
     s5_k AS s6_k,
     (((NOT s5_y) AND s5_k) AND TRUE) AS s6_y,

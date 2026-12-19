@@ -20,17 +20,23 @@ import derpish as dl  # noqa: E402
 class Words:
     """Text values become small whole numbers (a dictionary, as column stores do), so every lane is a number."""
 
-    BLANK = 1   # every blank text (empty or spaces only) shares this code, so *is empty* is one compare
+    BLANK = 1   # the empty text; every other blank text (spaces only) counts down from here, every other text up
 
     def __init__(self):
         self.code, self.text = {"": self.BLANK}, {self.BLANK: ""}
+        self.low, self.high = self.BLANK, self.BLANK
 
     def __call__(self, s):
-        if not s.strip():
-            s = ""
+        """Each text keeps its own code, so ' ' is not '' (break-it D01/D02); blank texts get codes of 1 or less
+        and the rest 2 or more, so *is empty* is still one compare (code <= 1)."""
         if s not in self.code:
-            self.code[s] = len(self.code) + 1
-            self.text[self.code[s]] = s
+            if s.strip():
+                self.high += 1
+                c = self.high
+            else:
+                self.low -= 1
+                c = self.low
+            self.code[s], self.text[c] = c, s
         return self.code[s]
 
 
@@ -60,8 +66,16 @@ def lowering_rows(T):
     return {r["word"]: r for r in csv.DictReader(open(os.path.join(T.rows, "lowering.csv"), encoding="utf-8"))}
 
 
+class _Fold(ast.NodeTransformer):
+    def visit_UnaryOp(self, node):   # -719162 is one constant, so the back ends never see a minus sign
+        node = self.generic_visit(node)
+        if isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant):
+            return ast.Constant(-node.operand.value)
+        return node
+
+
 def parse(formula):
-    return ast.parse(formula.replace(";", ","), mode="eval").body if formula else None
+    return _Fold().visit(ast.parse(formula.replace(";", ","), mode="eval").body) if formula else None
 
 
 class Program:
@@ -79,8 +93,8 @@ class Program:
         self.answer = p["gives"]
         low = lowering_rows(T)
         self.steps, self.inputs, kinds = [], [], {}
-        self.text_steps = set()
-        self.units, self.gives = {}, {}   # unit of each input column (from the data) and each step's 'gives' row
+        self.text_steps, self.checks = set(), []
+        self.units, self.gives, self.field_col = {}, {}, {}   # unit of each input column (from the data) and each step's 'gives' row
         for st in T.steps[key]:
             row = low.get(st["word"])
             if row is None:
@@ -93,13 +107,19 @@ class Program:
                 if col not in self.inputs:
                     self.inputs.append(col)
                 self.gives[st["name"]] = ("input", col)
+                self.field_col[st["name"]] = col
                 self.steps.append({"name": st["name"], "word": "field", "kind": "col", "col": col,
                                    "yes": None, "known": ("valid", col), "value": ("input", col)})
                 kinds[st["name"]] = "col"
                 continue
             for i, a in enumerate(args, 1):
                 x, k, y = self.leaf(a, kinds)
-                leaves.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y})
+                leaves.update({"x%d" % i: x, "k%d" % i: k, "y%d" % i: y, "m%d" % i: self.missing(a)})
+            if st["word"] in ("is", "is one of"):
+                self.same_kind(st["word"], args, leaves, kinds)
+                self.checks.append((st["word"], args, leaves, dict(kinds)))
+            if st["word"] == "is empty" and self.static_unit(args[0], kinds) not in (None, "text"):
+                raise NotImplementedError("'is empty' of a %s isn't lowered (it is never a text)" % self.static_unit(args[0], kinds))
             # the same choice bits.py makes: either picks values when its branches are values
             bits = bool(row["yes"]) and not (row["value"] and leaves.get("x2") is not None)
             kind = "bits" if bits else "col"
@@ -112,24 +132,84 @@ class Program:
                                "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
                                "value": None if bits else parse(row["value"])})
 
+    def static_unit(self, a, kinds):
+        """What an argument holds, when the program alone says so (inputs are only known from the data)."""
+        k = dl.arg_kind(a)
+        if k == "number":
+            return "number"
+        if k == "text":
+            return "text"
+        if k == "ctx":
+            v = dl.ctx_value(self.T.ctx(a[1:], self.scope))
+            if isinstance(v, list):
+                return "number" if all(isinstance(e, int) for e in v) else "text"
+            return "day" if isinstance(v, dt.date) else "number" if isinstance(v, int) else "text"
+        if a == self.arg or a in self.field_col:
+            return self.units.get(self.field_col.get(a, a))
+        if kinds.get(a) == "bits":
+            return "bits"
+        if a in self.text_steps:
+            return "text"
+        u = self.unit(a)
+        return None if u == "number" and self.gives.get(a) and self.gives[a][0] in ("input", "lane") else u
+
+    CAL = {"month": lambda t: int(t[:4]) * 12 + int(t[5:7]) - 1, "quarter": lambda t: int(t[:4]) * 4 + int(t[6]) - 1,
+           "year": lambda t: int(t), "week": lambda t: day_number(dt.date.fromisoformat(t)),
+           "day": lambda t: day_number(dt.date.fromisoformat(t))}
+
+    def same_kind(self, word, args, leaves, kinds):
+        """'is' must compare like with like (break-it D04/D05/D10): a month is compared as a month, so a written
+        "2024-01" becomes that month's number; a month is never compared with a year, a number or a text code; and
+        yes/no answers aren't compared here yet. What can't be lowered faithfully is refused, never guessed."""
+        u = [self.static_unit(a, kinds) for a in args[:2]]
+        if "bits" in u:
+            raise NotImplementedError("'%s' on two yes/no answers isn't lowered yet" % word)
+        if None in u or u[0] == u[1]:
+            return
+        for i, j in ((0, 1), (1, 0)):
+            if u[i] in self.CAL and u[j] == "text" and dl.arg_kind(args[j]) == "text":
+                try:
+                    leaves["x%d" % (j + 1)] = ("const", self.CAL[u[i]](args[j][1:-1]))
+                    return
+                except ValueError:
+                    break
+        raise NotImplementedError("'%s' between a %s and a %s isn't lowered yet" % (word, u[0], u[1]))
+
+    EITHER_MISSING = "(y1 & m2) | (~y1 & k1 & m3)"
+
+    def missing(self, a):
+        """A plain missing value (an input with no value) is not the same as a held answer: 'is' counts missing as
+        a value, but lets a hold travel. Raw inputs can be plainly missing, and so can 'either' when the branch it
+        picks is (break-it D11)."""
+        if a == self.arg:
+            return ("missing", a)
+        col = self.field_col.get(a)
+        if col:
+            return ("missing", col)
+        st = next((s for s in self.steps if s["name"] == a), None)
+        if st and st["word"] == "either" and (st["leaves"].get("m2") or st["leaves"].get("m3")):
+            L = st["leaves"]
+            return ("tree", parse(self.EITHER_MISSING), {n: L.get(n) for n in ("y1", "k1", "m2", "m3")})
+        return None
+
     def leaf(self, a, kinds):
         k = dl.arg_kind(a)
         if k == "number":
-            return ("const", int(a)), ("all",), None
+            return ("const", self.fits(int(a))), ("all",), None
         if k == "text":
             self._text = True
             return ("const", self.words(a[1:-1])), ("all",), None
         if k == "ctx":
             v = dl.ctx_value(self.T.ctx(a[1:], self.scope))
-            if isinstance(v, list):
-                return ("list", [self.words(s) for s in v]), ("all",), None
+            if isinstance(v, list):   # a list of numbers stays numbers (break-it D03)
+                return ("list", [self.fits(s) if isinstance(s, int) else self.words(s) for s in v]), ("all",), None
             if isinstance(v, bool):
                 return None, ("all",), ("const", 1 if v else 0)
             if isinstance(v, dt.date):
                 return ("const", day_number(v)), ("all",), None
             if not isinstance(v, int):
                 self._text = True
-            return ("const", v if isinstance(v, int) else self.words(v)), ("all",), None
+            return ("const", self.fits(v) if isinstance(v, int) else self.words(v)), ("all",), None
         if a == self.arg:   # the argument itself used as a value (a place, not a row of fields)
             if a not in self.inputs:
                 self.inputs.append(a)
@@ -139,10 +219,31 @@ class Program:
         self._text = self._text or a in self.text_steps
         return ("lane", a), ("known", a), None
 
+    @staticmethod
+    def fits(n, lo=-2**31, hi=2**31 - 1):
+        """A number written in the program must fit the lane, or the program isn't lowered (break-it D08: C wrapped
+        it, Rust refused to build, DuckDB overflowed)."""
+        if not lo <= n <= hi:
+            raise NotImplementedError("the number %d doesn't fit a 32-bit lane" % n)
+        return n
+
+    def frame(self, rows):
+        """The inputs as a table for SQL back ends: cN holds the lane value (NULL when not valid) and mN says the
+        raw value was plainly missing, so a number too big for the lane is held, never missing (break-it D07)."""
+        import pandas as pd
+        enc = self.encode(rows)
+        cols = {}
+        for j, col in enumerate(self.inputs):
+            vals, ok = enc[col]
+            cols["c%d" % j] = pd.array([v if o else None for v, o in zip(vals, ok)], dtype="Int32")
+            cols["m%d" % j] = pd.array([not o and v == 0 for v, o in zip(vals, ok)], dtype="boolean")
+        return pd.DataFrame(cols, index=range(len(rows)))
+
     def encode(self, rows, lo=-2**31, hi=2**31 - 1):
         """{col: (values, valid)} for a list of row dicts: texts as codes, missing as 0 with a valid bit of 0.
         A number the lane can't hold (lo..hi, an i32 by default) is held too, never cut down to fit (fork
-        tongue-bottom-up: narrowing must say so)."""
+        tongue-bottom-up: narrowing must say so); it is stored as 1 with a valid bit of 0, so the missing plane
+        (valid 0 and value 0) never mistakes it for a missing value (break-it D07)."""
         out = {}
         for c in self.inputs:
             vals, ok = [], []
@@ -151,11 +252,17 @@ class Program:
                 if isinstance(v, dt.date):
                     self.units[c] = "day"
                     v = day_number(v)
-                if isinstance(v, int) and not lo <= v <= hi:
-                    v = None
+                if isinstance(v, str):
+                    self.units.setdefault(c, "text")
+                if isinstance(v, int) and not isinstance(v, bool) and not lo <= v <= hi:
+                    ok.append(False)
+                    vals.append(1)
+                    continue
                 ok.append(v is not None)
                 vals.append(0 if v is None else v if isinstance(v, int) else self.words(v))
             out[c] = (vals, ok)
+        for word, args, leaves, kinds in self.checks:   # now the data says what each input holds
+            self.same_kind(word, args, leaves, kinds)
         return out
 
     def decode(self, kind, yes, known, value):
@@ -163,7 +270,7 @@ class Program:
             return "held"
         if kind == "bits":
             return bool(yes)
-        if self.answer in self.text_steps:
+        if self.answer in self.text_steps or self.unit(self.answer) == "text":
             return self.words.text[value]
         return read_back(self.unit(self.answer), value)
 

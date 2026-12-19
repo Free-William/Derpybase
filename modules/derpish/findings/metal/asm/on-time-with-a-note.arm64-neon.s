@@ -367,15 +367,15 @@ derpish:                                // @derpish
 	ldr	q0, [sp, #480]                  // 16-byte Folded Reload
 	and	v27.16b, v4.16b, v0.16b
 	orr	v4.16b, v26.16b, v20.16b
-	movi	v0.4s, #1
+	movi	v0.4s, #2
 	orr	v20.16b, v6.16b, v21.16b
 	orr	v21.16b, v16.16b, v5.16b
 	orr	v6.16b, v30.16b, v24.16b
 	str	q4, [sp, #288]                  // 16-byte Folded Spill
 	orr	v4.16b, v23.16b, v22.16b
-	cmeq	v25.4s, v25.4s, v0.4s
+	cmgt	v25.4s, v0.4s, v25.4s
 	orr	v16.16b, v27.16b, v20.16b
-	cmeq	v22.4s, v28.4s, v0.4s
+	cmgt	v22.4s, v0.4s, v28.4s
 	ldp	q23, q20, [x10, #-96]
 	str	q4, [sp, #272]                  // 16-byte Folded Spill
 	ldr	q4, [sp, #240]                  // 16-byte Folded Reload
@@ -383,8 +383,8 @@ derpish:                                // @derpish
 	ldp	q28, q31, [x10, #-32]
 	orr	v5.16b, v4.16b, v21.16b
 	ldr	q4, [sp, #256]                  // 16-byte Folded Reload
-	cmeq	v21.4s, v23.4s, v0.4s
-	cmeq	v20.4s, v20.4s, v0.4s
+	cmgt	v21.4s, v0.4s, v23.4s
+	cmgt	v20.4s, v0.4s, v20.4s
 	ushll2	v23.2d, v22.4s, #0
 	ushll	v22.2d, v22.2s, #0
 	orr	v4.16b, v4.16b, v18.16b
@@ -398,14 +398,14 @@ derpish:                                // @derpish
 	ldr	q1, [sp, #352]                  // 16-byte Folded Reload
 	and	v18.16b, v18.16b, v2.16b
 	and	v22.16b, v22.16b, v17.16b
-	cmeq	v24.4s, v24.4s, v0.4s
-	cmeq	v25.4s, v25.4s, v0.4s
+	cmgt	v24.4s, v0.4s, v24.4s
+	cmgt	v25.4s, v0.4s, v25.4s
 	and	v23.16b, v23.16b, v7.16b
 	and	v21.16b, v21.16b, v3.16b
 	and	v26.16b, v26.16b, v10.16b
 	and	v27.16b, v27.16b, v1.16b
 	and	v20.16b, v20.16b, v13.16b
-	cmeq	v28.4s, v28.4s, v0.4s
+	cmgt	v28.4s, v0.4s, v28.4s
 	orr	v19.16b, v22.16b, v19.16b
 	ushll	v29.2d, v24.2s, #0
 	ushll	v30.2d, v25.2s, #0
@@ -423,8 +423,8 @@ derpish:                                // @derpish
 	ldp	q2, q1, [sp, #304]              // 32-byte Folded Reload
 	orr	v22.16b, v25.16b, v22.16b
 	ushll2	v25.2d, v28.4s, #0
-	cmeq	v28.4s, v31.4s, v0.4s
-	cmeq	v27.4s, v27.4s, v0.4s
+	cmgt	v28.4s, v0.4s, v31.4s
+	cmgt	v27.4s, v0.4s, v27.4s
 	and	v26.16b, v26.16b, v12.16b
 	orr	v7.16b, v20.16b, v18.16b
 	orr	v3.16b, v2.16b, v4.16b
@@ -437,7 +437,7 @@ derpish:                                // @derpish
 	ldp	q4, q1, [sp, #384]              // 32-byte Folded Reload
 	orr	v22.16b, v26.16b, v22.16b
 	ushll2	v24.2d, v28.4s, #0
-	cmeq	v28.4s, v29.4s, v0.4s
+	cmgt	v28.4s, v0.4s, v29.4s
 	ldp	q18, q25, [x10, #32]
 	sshll2	v26.2d, v27.4s, #0
 	and	v20.16b, v20.16b, v4.16b
@@ -445,15 +445,15 @@ derpish:                                // @derpish
 	ldr	q1, [sp, #368]                  // 16-byte Folded Reload
 	orr	v17.16b, v22.16b, v17.16b
 	ldp	q27, q22, [x10, #64]
-	cmeq	v25.4s, v25.4s, v0.4s
+	cmgt	v25.4s, v0.4s, v25.4s
 	orr	v19.16b, v21.16b, v19.16b
 	and	v21.16b, v24.16b, v1.16b
 	ldp	q4, q1, [sp, #416]              // 32-byte Folded Reload
 	orr	v20.16b, v23.16b, v20.16b
 	sshll2	v23.2d, v28.4s, #0
-	cmeq	v27.4s, v27.4s, v0.4s
+	cmgt	v27.4s, v0.4s, v27.4s
 	sshll	v28.2d, v28.2s, #0
-	cmeq	v22.4s, v22.4s, v0.4s
+	cmgt	v22.4s, v0.4s, v22.4s
 	ldp	q30, q31, [x10, #96]
 	and	v24.16b, v26.16b, v4.16b
 	sshll2	v26.2d, v25.4s, #0
@@ -461,8 +461,8 @@ derpish:                                // @derpish
 	and	v23.16b, v23.16b, v1.16b
 	ldr	q1, [sp, #496]                  // 16-byte Folded Reload
 	sshll2	v29.2d, v27.4s, #0
-	cmeq	v18.4s, v18.4s, v0.4s
-	cmeq	v30.4s, v30.4s, v0.4s
+	cmgt	v18.4s, v0.4s, v18.4s
+	cmgt	v30.4s, v0.4s, v30.4s
 	orr	v7.16b, v19.16b, v7.16b
 	and	v26.16b, v26.16b, v1.16b
 	ldr	q1, [sp, #544]                  // 16-byte Folded Reload
@@ -483,7 +483,7 @@ derpish:                                // @derpish
 	and	v24.16b, v24.16b, v1.16b
 	orr	v20.16b, v28.16b, v20.16b
 	ldp	q4, q1, [sp, #560]              // 32-byte Folded Reload
-	cmeq	v28.4s, v31.4s, v0.4s
+	cmgt	v28.4s, v0.4s, v31.4s
 	ldr	q0, [sp, #336]                  // 16-byte Folded Reload
 	orr	v24.16b, v24.16b, v25.16b
 	sshll	v25.2d, v30.2s, #0

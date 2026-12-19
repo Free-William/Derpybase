@@ -5,6 +5,6 @@ SELECT s1_k, FALSE, s1_v FROM (
     c0 AS s0_v,
     -- year: year of
     s0_k AS s1_k,
-    year(DATE '1970-01-01' + CAST(s0_v AS INTEGER)) AS s1_v
+    CASE WHEN s1_k THEN year(DATE '1970-01-01' + CAST(s0_v AS INTEGER)) END AS s1_v
   FROM t
 )

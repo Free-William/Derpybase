@@ -774,6 +774,20 @@ def t21_compiles_to_python_and_sql():
                     want = [date_result("in the range", "tables", {"row": {"day": x}}) for x in raw_days]
                     ok(db.execute(query + " ORDER BY rowid").fetchall() == want,
                        "SQLite date errors and holds " + op + " " + bounds + " " + order)
+            # Six successive Boolean steps used to overflow SQLite 3.40's parser.
+            chain = [("day", "day of row", "row"), ("prev", "day before", "day"),
+                     ("test", "is before", "prev|@range start"), ("known", "is before", "@range start|@range end")]
+            previous = "test"
+            for j in range(12):
+                name = "answer" if j == 5 else "layer%d" % j
+                chain.append((name, op, previous + "|known"))
+                previous = name
+            steps[:] = [dict(original[0], name=n, word=w, args=a, step=str(j))
+                        for j, (n, w, a) in enumerate(chain, 1)]
+            query = cc.to_sql(T, "in the range", "tables", "dates")
+            want = [date_result("in the range", "tables", {"row": {"day": x}}) for x in raw_days]
+            ok(len(query) < 100000 and db.execute(query + " ORDER BY rowid").fetchall() == want,
+               "SQLite keeps chained " + op + " compact and preserves diagnostics")
     finally:
         steps[:] = original
     for name, rs in (("rets", rets), ("ec", ec_elig)):

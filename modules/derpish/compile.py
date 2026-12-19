@@ -314,7 +314,7 @@ def _first_reason(notes):
     return causes[0] if len(causes) == 1 else "COALESCE(%s)" % ", ".join(causes)
 
 
-def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column):
+def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column, parent=None):
     # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
@@ -350,15 +350,18 @@ def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column):
         elif k == "number":
             parts.append(number(a))
         else:
-            value, error, hold = _sql_value(T, tpl, errors, reasons, program, scope, a, source_column)
+            value, error, hold = _sql_value(T, tpl, errors, reasons, program, scope, a, source_column, s["word"])
             parts.append(value)
         failures.append(error)
         holds.append(hold)
     word = s["word"]
-    if word in ("both", "any of"):
-        # SQL three-valued logic can decide a held operand only if it is NULL.
-        parts = ["(CASE WHEN %s IS NULL THEN %s END)" % (hold, part) if hold else part
-                 for part, hold in zip(parts, holds)]
+    boolean_words = ("both", "any of")
+    if word in boolean_words:
+        # Boolean children already use SQL NULL for unresolved holds.
+        # Rechecking their diagnostics here expands a chain exponentially.
+        for i, hold in enumerate(holds):
+            if hold and steps[args[i]]["word"] not in boolean_words:
+                parts[i] = "(CASE WHEN %s IS NULL THEN %s END)" % (hold, parts[i])
     value = fill(tpl[word], parts)
     if word == "either":
         # A held test selects neither arm. Otherwise only the chosen arm ran.
@@ -373,7 +376,9 @@ def _sql_value(T, tpl, errors, reasons, program, scope, name, source_column):
     if word in reasons:
         holds.append(fill(reasons[word], parts + [value]))
     hold = _first_reason(holds)
-    if hold and word in ("both", "any of"):
+    # A decisive false stays false through AND, and true stays true
+    # through OR. Check for unresolved holds once per like-operator chain.
+    if hold and word in boolean_words and parent != word:
         hold = "(CASE WHEN %s IS NULL THEN %s END)" % (value, hold)
     # Eager arguments can raise even when another operand decides the answer.
     return value, _first_reason(failures), hold

@@ -90,6 +90,20 @@ class Folders(unittest.TestCase):
         finally:
             shutil.rmtree(d)
 
+    def test_list_cells_are_private_to_each_read(self):
+        d = folder({"columns.csv": "table,column,type,meaning\nt,a,list,\nt,b,list|text,\nt,c,list,\n",
+                    "t.csv": "a,b,c\nx|y,p|q,\n"})
+        self.addCleanup(shutil.rmtree, d)
+        rows = rowkit.Rows(d)
+        first = rows.table("t")[0]
+        first["a"].clear()
+        first["b"].append("extra")
+        first["c"].append("extra")
+        cached = rows.tuples("t")[0]
+        self.assertEqual(cached, (["x", "y"], ["p", "q"], []))
+        cached[0].pop()
+        self.assertEqual(rows.table("t")[0]["a"], ["x", "y"])
+
     def test_every_rows_folder_in_the_repository_loads(self):
         for rel in FOLDERS:
             R = rowkit.Rows(os.path.join(ROOT, rel))

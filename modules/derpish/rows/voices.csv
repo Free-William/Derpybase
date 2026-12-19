@@ -5,6 +5,7 @@ little,@lower,[someone lower down knows],Say out loud when this level doesn't kn
 little,@call,what *{p}* says for {args},A program used as a word is asked by name.
 little,@readings,"Two answers. {a} if we go by {ra}. {b} if we go by {rb}. {n} {about} make them different, like {w}. Which one do you mean?",Never pick a reading quietly: say both and ask.
 little,field,"{1}, its {2}",
+little,date field,"{1}, its {2} read as {3}",
 little,read date,"{1} as a day, the {2} way",
 little,day before,one day before {1},
 little,later of,the later one of {1} and {2},

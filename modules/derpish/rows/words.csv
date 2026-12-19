@@ -1,5 +1,6 @@
 word,op,takes,gives,says,example,why
 field,field,thing|name,text,the {2} of {1},"field(row{a=x},a) -> x","Reach into a row by its column; the column's plain name comes from the scope's terms, so the words say what the column means here."
+date field,date_field,thing|name|form,day,the {2} of {1} read as a day written {3},"date field(row{a=2024-02-29},a,iso) -> 2024-02-29",Hold a missing or invalid date with its field name.
 read date,read_date,text|form,day,{1} read as a day written {2},"read date(03/04/2024, us) -> 2024-03-04","Every source writes days its own way; the way is a context row, so one program reads all of them."
 day before,day_before,day,day,the day before {1},day before(2024-03-01) -> 2024-02-29,Half-open ends (the first day not covered) become the last covered day.
 later of,later_of,day|day,day,the later of {1} and {2},"later of(2024-01-05, 2024-01-01) -> 2024-01-05",Clip a start to a window.

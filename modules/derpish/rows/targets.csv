@@ -1,5 +1,6 @@
 word,lang,template,shape,note
 field,python,{1}[{2}],,
+date field,python,"date_field({1}, {2}, {3})",,
 read date,python,"read_date({1}, {2})",,
 day before,python,day_before({1}),,Python: a missing day or the first day holds
 later of,python,"max({1}, {2})",,
@@ -28,7 +29,7 @@ first group,python,({min({1}): {2}} if {1} else {}),,
 last group,python,({max({1}): {2}} if {1} else {}),,
 always,python,True,,
 read cents,python,read_cents({1}),,
-is before,python,({1} < {2}),,
+is before,python,"_held2(lambda a, b: a < b, 'is before')(None, {1}, {2})",,
 held when,python,"(({1}) if isinstance(({1}), Held) else Held({3}) if ({1}) else ({2}))",,Python: a held test travels on as the interpreter does
 plus,python,({1} + {2}),,
 minus,python,({1} - {2}),,

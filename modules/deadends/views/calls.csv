@@ -1,26 +1,26 @@
 branch,call,families,runs,causes,last,next
-ci:dash/cross-filter-test,not-the-branch,anthropic|openai,2,flaky,2026-12-15,Reopen candidate: fix the harness or setting and run it again.
+ci:dash/cross-filter-test,revived,anthropic|openai,2,flaky|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
 ci:forks/gate,revived,tool,1,revived|timeout,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
 ci:installer/macos,not-the-branch,tool,1,blocked,2026-12-14,Reopen candidate: fix the harness or setting and run it again.
 ci:installer/windows,revived,tool,1,blocked|revived,2026-12-18,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
-fork:beast-bus-path/rclone,not-the-branch,anthropic,1,blocked,2026-12-04,Reopen candidate: fix the harness or setting and run it again.
+fork:beast-bus-path/rclone,not-the-branch,anthropic|google,2,blocked,2026-12-19,Reopen candidate: fix the harness or setting and run it again.
 fork:dbt-writeback/own-file,dead,tool,1,test-fail,2026-12-12,"Dead while the tool's rule holds: fence it, revisit if the tool changes."
 fork:dbt-writeback/rewrite,one-witness,anthropic,1,test-fail,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-fork:forks-history/accept,one-witness,openai,1,wrong-answer,2026-12-08,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-fork:forks-history/snapshot,one-witness,openai,1,wrong-answer,2026-12-08,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-fork:forks-pick-trust/author,one-witness,openai,1,wrong-answer,2026-12-08,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
+fork:forks-history/accept,dead,google|openai,2,wrong-answer,2026-12-19,Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes.
+fork:forks-history/snapshot,dead,google|openai,2,wrong-answer,2026-12-19,Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes.
+fork:forks-pick-trust/author,dead,google|openai,2,wrong-answer,2026-12-19,Really dead: fence it (a keep-closed row in modules/pruned) unless the constraint changes.
 fork:glass-strength/subtle-74,one-witness,anthropic,1,wrong-answer,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
 fork:phone-approvals/tailnet,closed-by-person,human,1,refused,2026-12-06,"Reopen only if they ask, or the reason they gave has changed."
 fork:rights-columns/always-strict,one-witness,anthropic,1,wrong-answer,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
 task:team-round,parked,anthropic,1,safety-stop,2026-12-19,"A parked note (P56): move on, never reroute or reword it. Our human decides later if it comes back."
-terrain:g.2,not-the-branch,anthropic,1,harness,2026-12-12,Reopen candidate: fix the harness or setting and run it again.
-terrain:g.2.2,not-the-branch,anthropic,1,harness,2026-12-12,Reopen candidate: fix the harness or setting and run it again.
-terrain:s.1,not-the-branch,anthropic,1,harness,2026-12-12,Reopen candidate: fix the harness or setting and run it again.
-terrain:s.1.6,one-witness,anthropic,1,gap,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-terrain:s.11,one-witness,anthropic,1,gap,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
+terrain:g.2,revived,anthropic,1,harness|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
+terrain:g.2.2,revived,anthropic,1,harness|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
+terrain:s.1,revived,anthropic,1,harness|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
+terrain:s.1.6,confirmed-gap,anthropic|google,2,gap,2026-12-19,"A real gap, not a quirk: build it (check the parity floor), don't argue it."
+terrain:s.11,revived,anthropic,1,gap|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
 terrain:s.3.3,confirmed-gap,anthropic|google,2,gap,2026-12-12,"A real gap, not a quirk: build it (check the parity floor), don't argue it."
 terrain:s.3.7,confirmed-gap,anthropic|google,2,gap,2026-12-12,"A real gap, not a quirk: build it (check the parity floor), don't argue it."
-terrain:s.4,one-witness,anthropic,1,gap,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-terrain:s.4.1,one-witness,anthropic,1,gap,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-terrain:s.7,one-witness,anthropic,1,gap,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
-terrain:s.7.1,one-witness,anthropic,1,gap,2026-12-12,A reopen candidate: give another family a blind try (the hunt in modules/pruned).
+terrain:s.4,revived,anthropic,1,gap|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
+terrain:s.4.1,revived,anthropic,1,gap|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
+terrain:s.7,revived,anthropic,1,gap|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."
+terrain:s.7.1,revived,anthropic,1,gap|revived,2026-12-19,"Keep the rows as data. If the cause was ours (setting), say what fixed it."

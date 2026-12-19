@@ -755,6 +755,8 @@ def t21_sql_keeps_the_callers_column():
     db = sqlite3.connect(":memory:")
     db.execute("CREATE TABLE dates(origin, start, day)")
     db.execute("INSERT INTO dates VALUES (4, 10, 90)")
+    db.execute('CREATE TABLE "no""day"(other TEXT)')
+    db.execute("""INSERT INTO "no""day" VALUES ('2026-01-01')""")
     # All three columns exist, so selecting the innermost parameter silently gives a plausible number.
     for name, take, word, args, value, expected in [
             ("advance once", "day", "plus", "day|1", 90, 91),
@@ -768,6 +770,14 @@ def t21_sql_keeps_the_callers_column():
         t.steps[key] = [dict(program=name, scope="tables", step="1", name="answer", word=word, args=args)]
         got = db.execute(cc.to_sql(t, *key, "dates")).fetchone()[0]
         ok(got == lang.run(t, *key, {take: value}) == expected, "SQL reads the correct column for " + name)
+        try:
+            db.execute(cc.to_sql(t, *key, 'no"day')).fetchall()
+        except sqlite3.OperationalError as error:
+            column = "day" if isinstance(value, dict) else take
+            missing = "no such column" in str(error) and column in str(error)
+        else:
+            missing = False
+        ok(missing, "SQL rejects an absent input for " + name)
     db.close()
 
 

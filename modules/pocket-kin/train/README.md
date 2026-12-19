@@ -36,3 +36,7 @@ Then run pairing p3 (`modules/cloud-trials/conditions/pairing.py`) on the tuned 
 `test_hearth.py` checks the parts. Every part must have examples to train on and examples to check. No held-out input may appear in training. The checker must give the held set's own answers full marks and a chatty non-answer none.
 
 The other six homes come after Hearth, the same way: one shared Pip-steps layer, plus a small layer per home on its own words (row b7 in [`train-options.csv`](../../cloud-trials/conditions/rows/train-options.csv)).
+
+## The shape: a home core, with other models as tools
+
+Will (2026-12-19) picked the shape: each home's own tuned model is its voice and core. It speaks basic Derpish perfectly, communicates a little better than plain Derpish, and carries its personality. Bigger cloud models and specialist small ones become tools a home calls beside its Self rows and any context packs. Today that happens through Derpish's @ask line ("Big one, what is ...?"), and Hearth's model pin is in [`../rows/hearth.csv`](../rows/hearth.csv). This is fork `pocket-kin-model-shape` in the decision forks log, chosen as `home-core` and built the cheap way (one shared Pip-steps layer plus a small layer per home). `shared-model` is saved, to revisit if the per-home cores don't beat one shared model on pocket kin's tell-apart and the held Derpish checks. Hearth's 4B run on BEAST is the first measurement.

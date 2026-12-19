@@ -198,7 +198,7 @@ def persona(m):
             "end the way your skin (%s) does. Never a parody of a real dialect, of kids or of a disability. Two to four lines. "
             "If a word isn't yours to know, don't guess: say \"%s\""
             % (m["member"], m["speaks_for"], m["home"], h["question"], h["keeps"], m.get("skin") or "none", ask_bigger(m["member"], "that word"))
-            + "".join("\nYour habit: " + x for x in habits(m)))
+            + "".join("\nYour habit: " + x for x in habits(m) + [r["text"] for r in voice_rows(m["member"]) if r["kind"] == "habit"]))
 
 
 def habits(m):

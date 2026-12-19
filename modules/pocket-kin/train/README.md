@@ -31,6 +31,16 @@ python hearth.py check --held work/hearth/held.jsonl --answers work/hearth/run/a
 
 Then run pairing p3 (`modules/cloud-trials/conditions/pairing.py`) on the tuned model, so the score is on the same tasks as D1. For that, the adapter has to be served over an OpenAI-shaped endpoint, such as llama.cpp's server or vLLM, or merged and imported into Ollama.
 
+**Where the personality comes from.** It isn't written fresh. Each home's voice rows are taken from the characters we already built:
+- the persona sheets (tabletop `persona_traits.csv`, PR 313: each character's quirk, tell, wants and won'ts);
+- its Daggerheart class and habits (switchboard `archetypes.csv`);
+- its Self rows.
+
+Every row names its source in [`../rows/voice.csv`](../rows/voice.csv). Will (2026-12-19): those game traits rest on well-studied human archetypes and map well to real work. So each home gets an opener and a closer said around its lines, plus a work habit that goes into its persona. Some examples:
+- Mend opens with "Before-copy kept." and closes with "And can we get back from here?"
+- Lantern opens with "Show me."
+- Orchard opens with "Or...?" and closes with "The other way goes in Not Yet."
+
 **Personality never changes meaning.** Voice rows go around a line, never inside it, and they may hold no names, quoted text or numbers. `kin.unflavored` strips them and the skin again, and pocket kin's tests require the plain Derpish line back for every member. The check counts "meaning kept" for voice answers on its own line, so a model that drifts in flavour but keeps the steps still counts, and one that changes a name under the flavour does not.
 
 `test_hearth.py` checks the parts. Every part must have examples to train on and examples to check. No held-out input may appear in training. The checker must give the held set's own answers full marks and a chatty non-answer none.

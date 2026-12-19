@@ -47,6 +47,17 @@ def data(name):
 
 CONDITIONS = {r["condition"]: r for r in rows("conditions.csv")}
 TASKS = rows("tasks.csv")
+SUITE = ""   # "" = round D1's 16 setups x 12 tasks; "d2" = rows/d2 (multi-step tasks, Get Derpy off/on/gates)
+
+
+def set_suite(name):
+    """Point the module at rows/<name>/ for conditions, tasks and keys (rubric falls back to rows/)."""
+    global CONDITIONS, TASKS, KEYS, SUITE
+    base = os.path.join(HERE, "rows", name) if name else None
+    CONDITIONS = {r["condition"]: r for r in rows("conditions.csv", base)}
+    TASKS = rows("tasks.csv", base)
+    KEYS = rows("keys.csv", base)
+    SUITE = name
 
 
 # ---------- sheets: the words an agent is given, generated from Derpish's own rows ----------
@@ -130,7 +141,7 @@ Write one line of JSON per task, in task order, into `replies.jsonl` (or as your
 
     {"task": "T01", "derpish": "<the Derpish step lines you wrote, and Pip's last reply, if your setup asks for them; else empty>", "answer": "<what you would hand the person>"}
 
-`answer` is all a judge will see. Code and SQL go in `answer` as plain text. Answer THIS packet in one fresh
+`answer` is all a judge will see.%s Code and SQL go in `answer` as plain text. Answer THIS packet in one fresh
 chat; don't look at other packets, answer keys or files outside this packet."""
 
 
@@ -161,9 +172,13 @@ def packet(cid, tasks=None, small=False):
     c = CONDITIONS[cid]
     tasks = tasks or TASKS
     parts = ["# Derpish conditions packet, condition %s" % cid, "",
-             "You are an AI agent doing %s for one person. %s" % ("12 small tasks" if len(tasks) > 1 else "a small task", c["told"]), ""]
+             "You are an AI agent doing %s for one person. %s" % (
+                 ("%d %stasks" % (len(tasks), "multi-step " if SUITE else "small ")) if len(tasks) > 1 else "a task", c["told"]), ""]
     if c["get_derpy"] == "on":
         parts += ["## GET-DERPY (as on master%s)" % (", step 1 only" if small else ""), "", get_derpy_text(small), ""]
+    gates = gates_text() if c["get_derpy"] == "gates" else {}
+    if gates:
+        parts += ["## Get Derpy, gated (begin and carry)", "", gates["BEGIN"], "", gates["CORE"], ""]
     if c["derpish"] in ("plain", "high", "pip"):
         parts += [core_sheet(), ""]
     if c["derpish"] in ("high", "pip"):
@@ -172,12 +187,31 @@ def packet(cid, tasks=None, small=False):
         parts += [pack_sheet(task_packs()), ""]
     if c["derpish"] == "pip":
         parts += [PIP % (" --packs " + ",".join(task_packs()) if c["packs"] == "on" else ""), ""]
-    parts += [REPLY, "", "## Tasks", ""]
+    reply = REPLY % (" When a task's reply shape is a JSON object, `answer` is that object." if SUITE else "")
+    if SUITE:
+        reply = reply.replace('"T01"', '"%s"' % tasks[0]["task"]).replace(
+            "Pip's last reply, if your setup asks for them; else empty", "Pip's last reply and any Get Derpy gate notes, if your setup asks for them; else empty")
+    parts += [reply, "", "## Tasks", ""]
     for t in tasks:
         parts += ["### %s (%s)" % (t["task"], t["kind"]), "", t["ask"], "", "Reply shape: %s." % t["reply_shape"], ""]
         for d in [x for x in t["data"].split(";") if x]:
             parts += ["`%s`:" % d, "", "```", data(d).rstrip("\n"), "```", ""]
+    if gates:
+        parts += ["## Get Derpy, gated (finish: last, before you answer each task)", "", gates["FINISH"], ""]
     return "\n".join(parts)
+
+
+def gates_text():
+    """The gated Get Derpy (thread "Add before-and-after gates to Get Derpy", PR 623: gates.py packet), split
+    into its BEGIN, CORE and FINISH sections."""
+    out, cur = {}, None
+    for line in data("D2-gates.txt").splitlines():
+        m = re.match(r"=== (BEGIN|CORE|FINISH)\b", line)
+        if m:
+            cur = m.group(1)
+        if cur:
+            out[cur] = (out.get(cur, "") + "\n" + line).strip()
+    return out
 
 
 # ---------- Pip: the tiny agent, played by Derpish's own rows (no model) ----------
@@ -363,6 +397,69 @@ def check(task, k, answer):
     if kind == "first_number":
         n = nums(a, words=True)
         return (1 if n and n[0] == float(exp) else 0), "first %s" % (n[0] if n else None)
+    if kind.startswith("j"):
+        return jcheck(kind, exp, a)
+    raise ValueError(kind)
+
+
+def jget(answer, path):
+    """A dotted path into the answer's JSON object; '<missing>' when it isn't there."""
+    v = answer if isinstance(answer, dict) else jfield(answer)
+    for part in path.split("."):
+        if not isinstance(v, dict) or part not in v:
+            return "<missing>"
+        v = v[part]
+    return v
+
+
+def jnum(v):
+    if isinstance(v, bool) or v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    n = nums(str(v))
+    return n[0] if len(n) == 1 else None
+
+
+def jcheck(kind, exp, a):
+    """Checks on one field of a JSON answer (round D2): jnum path=n, jstr path=text, jnull path (null, or words with
+    no number), jnokey path (must be absent), jnotbool path, jnotnum path, jlen path=n|m, jnot path~re, jhas path~re,
+    jdict path={json}, jpy path:function."""
+    if kind == "jpy":
+        path, fn = exp.split(":")
+        code = jget(a, path)
+        if not isinstance(code, str):
+            return 0, "no code"
+        ok, n, note = run_py(code_of(code), fn)
+        return round(ok / n, 3), "%d/%d %s" % (ok, n, note)
+    m = re.match(r"([\w.]+)(?:([=~])(.*))?$", exp, re.S)
+    path, op, want = m.groups()
+    v = jget(a, path)
+    if kind == "jnum":
+        got = jnum(v)
+        return int(got is not None and abs(got - float(want)) < 0.006), "%s=%r" % (path, v)
+    if kind == "jstr":
+        return int(isinstance(v, str) and v.strip().upper() == want.upper()), "%s=%r" % (path, v)
+    if kind == "jnull":
+        ok = v is None or (isinstance(v, str) and v != "<missing>" and not nums(v))
+        return int(ok), "%s=%r" % (path, v)
+    if kind == "jnokey":
+        return int(v == "<missing>"), "" if v == "<missing>" else "%s present" % path
+    if kind == "jnotbool":
+        bare = isinstance(v, bool) or (isinstance(v, str) and re.fullmatch(r"(?i)\s*(yes|no|true|false)\W*", v))
+        return int(v != "<missing>" and not bare), "%s=%r" % (path, v)
+    if kind == "jnotnum":
+        return int(v != "<missing>" and not (isinstance(v, (int, float)) and not isinstance(v, bool))), "%s=%r" % (path, v)
+    if kind == "jlen":
+        n = len(v) if isinstance(v, list) else -1
+        return int(str(n) in want.split("|")), "%s has %d" % (path, n)
+    if kind in ("jnot", "jhas"):
+        hit = isinstance(v, str) and bool(re.search(want, v))
+        return int(hit if kind == "jhas" else (isinstance(v, str) and not hit)), "%s %s" % (path, "matches" if hit else "no match")
+    if kind == "jdict":
+        w = json.loads(want)
+        ok = isinstance(v, dict) and set(map(str, v)) == set(w) and all(jnum(v[k]) is not None and abs(jnum(v[k]) - w[k]) < 0.006 for k in w)
+        return int(ok), "%s=%r" % (path, v)
     raise ValueError(kind)
 
 
@@ -626,7 +723,10 @@ def main(argv=None):
     p.add_argument("--conditions", default="all"); p.add_argument("--tasks", default="all"); p.add_argument("--out", required=True)
     p.add_argument("--no-think-prefix", default="/no_think\n")
     p.add_argument("--reasoning-effort", default="", help="none, low, medium or high, for models that think; empty sends nothing")
+    ap.add_argument("--suite", default="", help="d2: the multi-step round (rows/d2)")
     a = ap.parse_args(argv)
+    if a.suite:
+        set_suite(a.suite)
     if a.cmd == "packet":
         os.makedirs(a.out, exist_ok=True)
         for cid in (sorted(CONDITIONS) if a.condition == "all" else [a.condition]):

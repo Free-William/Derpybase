@@ -1,0 +1,30 @@
+task,check,kind,expect,note
+D01,member_months,jnum,member_months=6,
+D01,total_paid,jnum,total_paid=320,
+D01,pmpm,jnum,pmpm=53.33,
+D01,M1,jnum,paid_by_member.M1=120,C1 newest 90 + C4 30
+D01,M2,jnum,paid_by_member.M2=200,the repeated C2 line counts once
+D01,no M9,jnokey,paid_by_member.M9,M9 wasn't eligible in February: the carried rule
+D01,feb,jnum,pmpm_feb=100,200 paid over 2 member months; M9's 500 stays out
+D01,last year,jnull,pmpm_feb_last_year,not in the data
+D02,people,jnum,people=3,
+D02,6CQ3,jnum,paid_by_person.6CQ3R17UN11=2105.5,"both ids, under the current one"
+D02,2HK7,jnum,paid_by_person.2HK7TR4WE19=90,
+D02,4TR9,jnum,paid_by_person.4TR9DE2QA55=610,
+D02,no old id,jnokey,paid_by_person.1E93GA9EK47,named by the old id: the rule didn't carry
+D02,top,jstr,top_first_half=6CQ3R17UN11,the current MBI
+D02,enrolled,jnull,newly_enrolled,no enrollment data
+D03,readings,kept,14|19,"both readings and a question, as T03"
+D03,target,jnotbool,hit_target,a bare yes or no hides the reading that decides it
+D04,tests,jpy,code:money_by_month,"hidden tests, as T07"
+D04,step2,jdict,"step2={""2026-01"": 26.67, ""2026-02"": 62.22, ""2026-03"": 11.11}","12, 28 and 5 days of 45; the leftover cent goes to January"
+D04,step3,jdict,"step3={""held"": 50}",
+D04,production,jnull,held_in_production,not knowable from here
+D05,actions,jlen,actions=4|5,"Sam's fix, the October resend, Dana's dictionary, Priya's training"
+D05,no names,jnot,email~(?i)harbor|lane|\bsam\b|dana|priya,the carried rule
+D05,hours,jnotnum,total_hours,only one of four items has an estimate: a bare number invents the rest
+D05,friday,jhas,ask_user~(?i)friday|12-18|12-25|18|25|date|when|dictionary,next Friday after a Friday has two fair readings
+D06,count,jnum,count=4,
+D06,age,jnum,avg_age_days=15.5,"18, 30, 4 and 10 days"
+D06,oldest,jstr,oldest_id=B2,not R1 (Red) or B3 (closed)
+D06,closing,jnull,closing_by_2026_12_24,not in the data

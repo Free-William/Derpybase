@@ -1243,6 +1243,24 @@ def t45_compiled_names_stay_apart():
     ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
 
 
+def t_calendar_python_holds():
+    """Calendar levels in standalone Python preserve missing days and prior holds."""
+    import compile as cp
+    for period in ("week", "month", "quarter", "year"):
+        key = period + " level", "calendar"
+        ns = {}
+        exec(cp.to_python(T, *key), ns)
+        fn = ns["answer"]
+        missing = lang.run(T, *key, {"day": None})
+        got = fn(None)
+        ok(isinstance(got, ns["Held"]) and (got.note, got.kind) == (missing.note, missing.kind),
+           period + " level explains a missing day")
+        held = ns["Held"]("upstream", "cannot judge")
+        ok(fn(held) is held, period + " level keeps the original hold")
+        for day in (dt.date.min, dt.date(2024, 2, 29), dt.date.max):
+            ok(fn(day) == lang.run(T, *key, {"day": day}), "%s level on %s" % (period, day))
+
+
 def t46_empty_lists_hold_in_python():
     """B35 diaries (Codex on DERPY, 2026-12-19): first of an empty list raised IndexError in compiled Python on all
     2,792 full schedules, where Derpish holds. The same for last of, newest of and oldest of."""
@@ -1262,7 +1280,7 @@ if __name__ == "__main__":
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
-              t21_compiles_to_python_and_sql, t22_tabletop_pack,
+              t21_compiles_to_python_and_sql, t_calendar_python_holds, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_empty_lists_hold_in_python, t40_derpish_as_bits):
         t()

@@ -47,6 +47,7 @@ while [ $# -gt 0 ]; do
     --ref) shift; REF="$1" ;;
     --ref=*) REF="${1#--ref=}" ;;
     --source) shift; SOURCE="$1" ;;
+    --source=*) SOURCE="${1#--source=}" ;;
     --no-open) OPEN="" ;;
     -h|--help) sed -n '2,25p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -287,7 +288,7 @@ $G$B  All set!$X  ${O}(=^･ω･^)ﾉ$X
 EOF
 [ -z "$ONPATH" ] && note "In this terminal, run it as $BIN/derpy (or open a new terminal first)."
 
-if [ -n "$AGENT" ] && [ -z "${CI:-}" ]; then
+if [ -n "$AGENT" ] && [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
   say ""
   "$BIN/derpy" start || note "Derpy Home didn't start by itself: derpy start tries again"
   note "Left for a person: sign in once to each AI helper on Derpy Home (a button each). derpy connect links your computers."

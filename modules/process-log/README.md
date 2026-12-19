@@ -33,7 +33,21 @@ The log is append-only. To correct a change, add a new row that says "corrects #
 | [`rows/changes.csv`](rows/changes.csv) | The log: `n, date, rule, change, affects, source, checks`. The rule's full text lives once, in the playbook. |
 | [`rows/audiences.csv`](rows/audiences.csv) | Who a change is for: `all`, `team`, `shell`, `chat` (`a|b` for several). |
 | [`rows/checks.csv`](rows/checks.csv) | Tripwires on the files that carry the rules: every boot card points here, every named rule exists, the digest is fresh. `process.py check` exits 1 on a failure. |
+| [`rows/situations.csv`](rows/situations.csv) | A small tree of situations (`any` > `build` > `ux` ...) with cue words, for consult-on-demand. |
+| [`rows/consult.csv`](rows/consult.csv) | Per rule: `spine` (always carried) or `consult` (pulled when one of its situations comes up), and the tool (`run:`) or agent (`ask:`) that checks it. |
 | [`rows/probes.csv`](rows/probes.csv) | Behaviour probes for a new model: a question, a pass pattern and a fail pattern for a testable rule (live state, approvals, bluffing, false agreement, catching up). |
+
+## Consult instead of remember (trial)
+
+The rulebook grew past what an agent can carry: about 33 KB of playbook, and the newest rules are two to four times longer than the first ones. So every rule now says when it matters. An agent carries a small spine of nine rules that apply to every step. It pulls the rest only when its task touches their situation, and it runs the named checker instead of remembering a rule a tool can enforce.
+
+```
+python modules/process-log/process.py brief --for ux            # spine + what UX work pulls (and build, its parent)
+python modules/process-log/process.py brief --task "add a synthetic dataset with satirical headlines"
+python modules/process-log/process.py brief --for data --full   # also print the spine rules' how
+```
+
+A brief ends with one line to remember instead of the rules, for example `Consulted: brief(ux,build) -> U4, U5, ...`. Picking a situation pulls its ancestors' rules too, never its children's. Check C08 keeps every playbook rule placed and the spine under 5,000 characters. The first blind A/B is in [`findings/2026-12-18-consult-ab.md`](findings/2026-12-18-consult-ab.md). This is a trial on its own branch; PROCESS.md and the boot cards still point at the whole rulebook.
 
 ## Probing a new model
 

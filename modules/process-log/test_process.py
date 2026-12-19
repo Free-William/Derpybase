@@ -263,3 +263,57 @@ class Append(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Consult(unittest.TestCase):
+    TREE = {"any": {"id": "any", "parent": "", "cues": ""},
+            "build": {"id": "build", "parent": "any", "cues": "build"},
+            "ux": {"id": "ux", "parent": "build", "cues": "page|menu"},
+            "write": {"id": "write", "parent": "any", "cues": "readme"},
+            "show": {"id": "show", "parent": "build|write", "cues": "clip*", "instead_of": "ux"}}
+    ROWS = [{"rule": "S1", "tier": "spine", "when": "any", "check": ""},
+            {"rule": "B1", "tier": "consult", "when": "build", "check": ""},
+            {"rule": "X1", "tier": "consult", "when": "ux", "check": "run:python x.py"},
+            {"rule": "W1", "tier": "consult", "when": "write", "check": "ask:another family"}]
+
+    def b(self, sits=(), task=""):
+        return pl.brief(sits, task, self.TREE, self.ROWS, {})
+
+    def test_spine_always_and_nothing_else_without_a_situation(self):
+        b = self.b()
+        self.assertEqual(b["spine"], ["S1"])
+        self.assertEqual(b["pulled"], [])
+        self.assertIn("spine only", b["consulted"])
+
+    def test_a_child_pulls_its_ancestors(self):
+        self.assertEqual(self.b(["ux"])["pulled"], ["B1", "X1"])
+
+    def test_a_parent_does_not_pull_its_children(self):
+        self.assertEqual(self.b(["build"])["pulled"], ["B1"])
+
+    def test_cue_words_pick_situations_word_bound(self):
+        self.assertEqual(self.b(task="redo the menu")["pulled"], ["B1", "X1"])
+        self.assertEqual(self.b(task="a homepage")["pulled"], [])
+        self.assertEqual(self.b(task="menus and pages")["pulled"], [])
+
+    def test_instead_of_drops_the_beaten_situation_from_cues_only(self):
+        self.assertEqual(self.b(task="a clip of the menu")["pulled"], ["B1", "W1"])
+        self.assertEqual(self.b(["ux"], task="a clip")["pulled"], ["B1", "X1", "W1"])
+
+    def test_checks_travel_with_pulled_rules_only(self):
+        self.assertEqual(self.b(["ux"])["checks"], [("X1", "run:python x.py")])
+
+    def test_unknown_situation_is_refused(self):
+        with self.assertRaises(ValueError):
+            self.b(["nope"])
+
+    def test_committed_consult_rows_are_clean(self):
+        self.assertEqual(pl.consult_problems(), [])
+
+    def test_problems_are_found(self):
+        rows = self.ROWS + [{"rule": "B1", "tier": "maybe", "when": "moon", "check": "remember it"}]
+        tree = dict(self.TREE, orphan={"id": "orphan", "parent": "gone", "cues": ""})
+        bad = " | ".join(pl.consult_problems(rows, tree, {"S1": {"rule": "x" * 50, "how": ""}}, budget=10))
+        for frag in ("B1 has 2", "tier 'maybe'", "unknown situation 'moon'", "run: or ask:", "unknown parent",
+                     "over its budget"):
+            self.assertIn(frag, bad)

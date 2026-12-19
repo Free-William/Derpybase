@@ -8,6 +8,8 @@ Counts are in [`results.csv`](results.csv), with screenshots beside it. Tableau 
 - **A trap in Tableau:** after a click on the dashboard, the tip's total changes but the chart inside it does not, so the two disagree. Extra setup may fix that; it was not tried.
 - **A trap in Power BI:** a year used as a tooltip field is summed by default, and the custom tip silently does not appear until it is switched to "used as category".
 
+**Added 2026-12-19, keyboard in Power BI:** the chart tooltip does open by keyboard. The way in is easy to miss, because focus walks through every axis label before it reaches the bars. The built-in list of shortcuts (press ?) gives Ctrl+H but not that. The chart was first selected with a click, so getting to it from the page by keys alone was not checked.
+
 How it was counted: one action is a click, double-click, drag, menu pick, key command or typed path. The counts are the clean route. Wrong turns are left out: 3 in Tableau (a setting chosen by keyboard did not stick, a folded section, a drag that caught 13 years) and 5 in Power BI (a pop-up covering a button, two missed drops, a drag that moved the chart, the summed year).
 
 Limits: one run, by an agent driving the mouse from screenshots, not a person. Seconds are not given because the run had fixed waits in it. Both tools were used in their authoring views, not as published pages. The reference `index.html` was not clicked through here, so this compares the two tools with each other and the known answers, not with our page.

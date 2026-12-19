@@ -1774,6 +1774,26 @@ at,by,item,attr,value
 2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,why,"Keeps the CLI and adds the git route; opt-in and local, so nothing changes for anyone who doesn't turn it on"
 2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff,status,chosen
 2026-12-19T01:08:35Z,claude/pruned-forks,fork:g3-rowdiff/textconv,verdict,chosen
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,ask,"What if Derpish had started from machine code and built up? (Will 2026-12-18; targets: today's languages and chips, e.g. Snapdragon)"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,where,branch:claude/derpish-bottom-up
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,stakes,reversible
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up,status,open
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,label,"What we did: plain-English words first, the chips reached later (PRs 298-514). Found unsure kinds, the voice, Dialect packs, cross-engine policies; missed silent overflow until the metal rung"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,depth,shipped
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,evidence,branch:claude/derpish-bottom-up
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,label,"Blind bottom-up design (fresh agent, no view of Derpish): 26 primitive words from NEON/SVE/AVX-512/GPU, layers on top. Finds overflow, float order, rounding rules, running totals early; its bottom third must be hidden from people"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,depth,sketched
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,evidence,branch:claude/derpish-bottom-up
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,label,"Build from both ends: people speak the top; every core word also gets a lowering row and fixed-lane checks when added. Fold-in done: plus/minus held when the lane overflows on all 7 back ends (was silently wrong in C, Rust, WASM, NEON, SVE2, 6502)"
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,depth,tried
+2026-12-18T19:12:12Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,evidence,branch:claude/derpish-bottom-up
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up,chose,two-ended
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up,why,"Both roads meet in the same middle (two planes, lazy either, the interpreter as spec); the bottom end is a cheap second reviewer, the top end is what people and tiny agents speak"
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up,status,chosen
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/two-ended,verdict,chosen
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,verdict,saved
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/chips-first,revisit_if,a target with no scalar fallback (GPU/NPU-only) or a word whose meaning depends on lane width
+2026-12-18T19:12:13Z,claude/derpish-bottom-up,fork:tongue-bottom-up/top-down,verdict,saved
 2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,ask,What do we call the part that points the discipline at AI work?
 2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,where,pr:pending
 2026-12-18T22:26:17Z,claude/brain-carnival,fork:part-name-ai-work,stakes,reversible

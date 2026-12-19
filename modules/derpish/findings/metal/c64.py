@@ -29,7 +29,7 @@ def main():
         agree = sum(g == r for g, r in zip(got, ref))
         held = sum(r == "held" for r in ref)
         open(os.path.join(HERE, "asm", metal.slug(program) + ".6502.asm"), "w").write(
-            "; Generated from DERPYBase Derpish rows by findings/metal/to_6502.py. Change the rows, not this.\n" + info["asm"] + "\n")
+            "; Generated from Derpish rows by findings/metal/to_6502.py. Change the rows, not this.\n" + info["asm"] + "\n")
         cpr = info["cycles"] / ROWS
         res.append({"program": program, "rows": ROWS, "agree": agree, "held": held,
                     "code bytes": info["code bytes"], "instructions run": info["instructions"],

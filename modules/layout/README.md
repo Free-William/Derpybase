@@ -68,6 +68,29 @@ What that says, as measured:
   the generic one, because nearly every claim column here is approved. On a store with many proposed or intake columns
   they'd be smaller, since those stay views.
 
+## Which sort key? (DuckDB fork, 2026-12-18)
+
+The first sort on a table matters, so the sort key is part of the layout. The same 5.6M tall rows were written to DuckDB
+in five orders, one thread, no index; every order gave the same answers
+([results](results/2026-12-18-duckdb-sort-keys.csv), [script](forks/duckdb_sort_keys.py)). Best of five warm runs, ms:
+
+| Order on load | ICD-10 E11 | allowed > $10,000 | one week of dates | one member | paid by month (join) | File |
+|---|---:|---:|---:|---:|---:|---:|
+| As loaded, claim by claim | 60.3 | 85.7 | 45.4 | 42.6 | 209.6 | 30.2 MB |
+| Attribute only | 5.4 | 14.9 | 2.3 | 2.3 | 86.8 | 43.8 MB |
+| Metadata group, attribute | 6.8 | 14.4 | 3.4 | 2.5 | 94.4 | 45.6 MB |
+| **Group, attribute, value** (the DuckDB row in `actions.csv`) | **2.7** | **6.6** | 3.3 | 2.0 | 97.6 | 41.2 MB |
+| Group, attribute, entity | 5.3 | 16.8 | 3.0 | 1.7 | 84.5 | 42.7 MB |
+
+- Any attribute-first sort is 7 to 22 times faster than claim-by-claim for filters, and about 2.4 times for the join.
+- Adding the value after the attribute halves the code and number filters again: that's the order the rows propose.
+- Entity after the attribute is best for the join and the entity lookup, so a join-heavy group would want that key.
+  Per-group sort keys need per-group partitions (the Postgres rows); one table gets one order.
+- **The file got bigger, not smaller** (30 to 41 MB). Claim by claim, each claim id repeats 14 times in a row, which run-length
+  encoding packs almost to nothing; sorting by attribute scatters it. That's the opposite of the 43% saving the
+  bitflags work (PR 541) measured on its own wide rows, and a reminder that the best order depends on the shape: tall
+  rows trade some disk for speed here.
+
 ## Limits (stated, not hidden)
 
 - One run, one machine, one data set, warm cache; not a benchmark of any engine.

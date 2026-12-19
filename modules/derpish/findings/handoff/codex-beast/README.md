@@ -38,3 +38,11 @@ Run `python3 findings/handoff/model_read.py score findings/handoff/model-read-co
 33/36 replies matched exactly, covering 11/12 words on all three prompts. Every “any where” reply tried “is empty” on the kept list and negated it. That word takes text. A nonempty list raises AttributeError in the interpreter. Try showing input types beside plain words in a separate round. The canonical opening counts the kept items and checks for at least one.
 
 A second fresh judge read modules/handover/DERPY.md and DERPYBASE-IN-BRIEF.md as the context condition before seeing the same prompts. All 36 replies in context-codex.csv matched the plain judge verbatim. This comparison covers those two documents and one run per condition. Neither run was a Derpy fine-tune.
+
+## HDF-8 headless replication, 2026-12-19
+
+`chatgpt-family via codex exec gpt-6.2-astra` received only the 36 IDs and prompt strings from model-read-prompts.csv at bea1c565 in one batch. The ephemeral read-only session started in an empty directory with project instructions disabled. No tool calls were observed. Temperature was uncontrolled.
+
+The scorer matched 27/36 replies and all three examples for 9/12 words. All three “any where” replies used the text test “is empty” on a list. All six “first group” and “last group” replies kept the unit “cents” after the number in new row. The expected input is the number alone. Test whether explicitly marking numeric arguments improves these six cases. The newer “count different” expansion falls outside this packet.
+
+From modules/derpish run `python3 findings/handoff/model_read.py score findings/handoff/model-read-chatgpt-beast.csv`.

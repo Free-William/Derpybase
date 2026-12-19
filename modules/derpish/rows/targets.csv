@@ -6,7 +6,7 @@ later of,python,"___held2(max, 'later of')(None, {1}, {2})",,Python: preserve th
 earlier of,python,"___held2(min, 'earlier of')(None, {1}, {2})",,Python: preserve the first missing or held side
 days from,python,"___held2(days_from, 'days from')(None, {1}, {2})",,Python: preserve the first missing or held side
 month of,python,month_of({1}),,
-week of,python,({1} - dt.timedelta(days={1}.weekday())).isoformat(),,
+week of,python,"({1} if isinstance({1}, Held) else {1} - dt.timedelta(days={1}.weekday()))",,
 quarter of,python,"""%04d-Q%d"" % ({1}.year, ({1}.month + 2) // 3)",,
 year of,python,"""%04d"" % {1}.year",,
 day of month,python,"day_of_month({1}, {2})",,
@@ -127,3 +127,5 @@ message,python,"dict(act='message', who={1}, what={2}, how={3})",,
 days after within,python,"___held3(lambda a, b, n: 0 <= (a - b).days <= n, 'days after within')({1}, {2}, {3})",,
 not in,python,[x for x in {1} if x not in {2}],,
 nearest of,python,"(held_last({1}, {2})[0] if ({1}) else Held('nothing to take the nearest of'))",,
+week of,sql,"DATE({1}, '-' || ((CAST(strftime('%w', {1}) AS INTEGER) + 6) % 7) || ' days')",,
+day of month,sql,"(CASE WHEN {2} BETWEEN 1 AND CAST(strftime('%d', date({1} || '-01', '+1 month', '-1 day')) AS INTEGER) THEN {1} || '-' || printf('%02d', {2}) END)",,

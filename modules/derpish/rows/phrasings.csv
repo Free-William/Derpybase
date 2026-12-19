@@ -70,7 +70,6 @@ remind,remind {1} about {2} on {3},person,G1.
 wait for,wait up to {2} days for {1},person,G4.
 every,"every {1}, run {2}",person,G3.
 up to n tries,try {1} on {2} at most {3} times,person,At most twice (G9).
-by,{1} by {2},person,A deadline (R1).
 by,{1} no later than {2},person,R1.
 because,{1} because {2},person,R2.
 because,{1} so that {2},person,Purpose said forward (R2).

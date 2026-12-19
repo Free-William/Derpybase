@@ -184,8 +184,19 @@ def month_of(d):
 
 
 def day_of_month(month, n):
-    y, m = (int(x) for x in month.split("-"))
-    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None
+    """Day n of a month written year-month. Past the month's end there is no such day (None, as before); a month or a
+    day number that can't be read holds instead of raising (B35 month-end probe, 2026-12-19: 6 inputs raised)."""
+    if isinstance(month, Held) or isinstance(n, Held):
+        return month if isinstance(month, Held) else n
+    try:
+        y, m = (int(x) for x in str(month).split("-"))
+        n = int(n)
+        last = calendar.monthrange(y, m)[1]
+    except (TypeError, ValueError, calendar.IllegalMonthError):
+        return Held("no day %r of %r" % (n, month), "cannot judge")
+    if n < 1:
+        return Held("day %d of a month is not a day" % n, "cannot judge")
+    return D(y, m, n) if n <= last else None
 
 
 def share_out(amount, groups):
@@ -433,7 +444,8 @@ OPS = {
     "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
     "days_from": _held2(days_from, "days from"),
     "month_of": lambda r, d: (lambda d: d if isinstance(d, Held) else month_of(d))(_day(d, "month")),
-    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat())(_day(d, "week")),
+    # a day, as declared (B35 weekly probe 2026-12-19: it returned text, so 2,667 direct checks against a day failed)
+    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else d - dt.timedelta(days=d.weekday()))(_day(d, "week")),
     "quarter_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3))(_day(d, "quarter")),
     "year_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d" % d.year)(_day(d, "year")),
     "day_of_month": lambda r, m, n: day_of_month(m, n),

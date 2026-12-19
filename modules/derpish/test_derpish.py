@@ -253,7 +253,7 @@ def t9_explanations_stay_in_the_core():
 def t10_examples_run():
     """Spot-run the example on each date word (the rest are checked by the tests above)."""
     r = lang.Run(T, "calendar")
-    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == "2024-01-29", "week of 2024-02-04 is 2024-01-29, as words.csv says")
+    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == D(2024, 1, 29), "week of 2024-02-04 is 2024-01-29, as words.csv says")
     ok(lang.OPS["day_before"](r, D(2024, 3, 1)) == D(2024, 2, 29), "day before 2024-03-01 is 2024-02-29")
     ok(lang.share_out(100, {"a": 1, "b": 2}) == {"a": 34, "b": 66}, "share out(100, a:1 b:2) is a:34 b:66")
     ok(lang.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
@@ -1738,6 +1738,11 @@ def t56_acts_open_into_plain():
        "a wait that runs out is held, not guessed")
     chain = O["then"](None, w, O["hand_to"](None, "Ana", "publish"))
     ok(chain[1]["after"] == "the check", "then writes the order into the second act: publish carries after: the check")
+    ok(O["day_of_month"](None, "2024-02", 0).__class__ is H and O["day_of_month"](None, "2024-13", 1).__class__ is H
+       and O["day_of_month"](None, "2024-02", 30) is None and O["day_of_month"](None, "2024-02", 29) == dt.date(2024, 2, 29),
+       "day of month holds on a month or day it can't read, and past the month's end there is no such day (B35 month-end)")
+    ok(O["week_of"](None, dt.date(2024, 2, 4)) == dt.date(2024, 1, 29), "week of gives a day, as it declares (B35 weekly)")
+    ok(not [w for w, _, _ in lang.meet(t, "count visits by month")] == ["by"], "a deadline phrasing never claims a grouping by")
     ok(O["not_in"](None, ["ann", "bo", "cy"], ["bo"]) == ["ann", "cy"], "not in: bought last year but not this year")
     ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
        and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,

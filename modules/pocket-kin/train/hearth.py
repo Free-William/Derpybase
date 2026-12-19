@@ -246,6 +246,25 @@ def step_examples():
     return out
 
 
+def words_pin():
+    """Which Derpish was trained (Will 2026-12-19: train now, retrain cheaply as the words grow): the repository
+    commit, and one hash over every Derpish row file, so two runs on the same words show the same hash."""
+    import subprocess
+    rows_dir = os.path.join(MODS, "derpish", "rows")
+    h = hashlib.sha256()
+    for f in sorted(os.listdir(rows_dir)):
+        if f.endswith(".csv"):
+            h.update(f.encode() + b"\0" + open(os.path.join(rows_dir, f), "rb").read())
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=MODS, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        commit = ""
+    d, _, T = kin.language()
+    return {"commit": commit, "derpish_rows_sha256": h.hexdigest(),
+            "core_words": sum(1 for r in kin.rows(os.path.join(rows_dir, "words.csv"))),
+            "high_words": sum(1 for r in kin.rows(os.path.join(rows_dir, "tiers.csv")) if r.get("tier") == "high")}
+
+
 def build(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     sl = slice_examples()
@@ -259,7 +278,7 @@ def build(out_dir):
         paths[name] = os.path.join(out_dir, name + ".jsonl")
         with open(paths[name], "w", encoding="utf-8") as f:
             f.writelines(json.dumps(e) + "\n" for e in rows_)
-    receipt = {"member": MID, "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
+    receipt = {"words": words_pin(), "member": MID, "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
                "train": len(train), "held": len(held),
                "sha256": {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in paths.items()}}
     with open(os.path.join(out_dir, "receipt.json"), "w") as f:

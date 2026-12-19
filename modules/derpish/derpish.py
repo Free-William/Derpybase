@@ -184,8 +184,19 @@ def month_of(d):
 
 
 def day_of_month(month, n):
-    y, m = (int(x) for x in month.split("-"))
-    return D(y, m, n) if n <= calendar.monthrange(y, m)[1] else None
+    """Day n of a month written year-month. Past the month's end there is no such day (None, as before); a month or a
+    day number that can't be read holds instead of raising (B35 month-end probe, 2026-12-19: 6 inputs raised)."""
+    if isinstance(month, Held) or isinstance(n, Held):
+        return month if isinstance(month, Held) else n
+    try:
+        y, m = (int(x) for x in str(month).split("-"))
+        n = int(n)
+        last = calendar.monthrange(y, m)[1]
+    except (TypeError, ValueError, calendar.IllegalMonthError):
+        return Held("no day %r of %r" % (n, month), "cannot judge")
+    if n < 1:
+        return Held("day %d of a month is not a day" % n, "cannot judge")
+    return D(y, m, n) if n <= last else None
 
 
 def share_out(amount, groups):
@@ -345,6 +356,41 @@ def came_in_time(wait, days):
         return wait.get("what")
     return Held("%s did not come within %s days" % (wait.get("what"), wait.get("within")), "missing")
 
+
+def rounded_dir(x, places, way):
+    """x rounded down (toward the smaller number) or up, to so many places (R20: how many full strips; boxes needed)."""
+    q = decimal.Decimal(1).scaleb(-int(places))
+    out = decimal.Decimal(str(x)).quantize(q, rounding=decimal.ROUND_FLOOR if way == "down" else decimal.ROUND_CEILING)
+    return int(out) if int(places) <= 0 else type(x)(out) if isinstance(x, float) else float(out)
+
+
+def pair_up(xs, ok, limit=20000):
+    """Pairs, in input order where it can, that ok says yes to (ok sees the pair as a two-item list); one left alone
+    when the count is odd. Held when no pairing fits, or when the search passes its bound (R23: never force one)."""
+    xs, tries = list(xs), [0]
+    def go(rest):
+        tries[0] += 1
+        if tries[0] > limit:
+            raise OverflowError
+        if len(rest) <= 1:
+            return [rest] if rest else []
+        a = rest[0]
+        for j in range(1, len(rest)):
+            if ok([a, rest[j]]) is True:
+                tail = go(rest[1:j] + rest[j + 1:])
+                if tail is not None:
+                    return [[a, rest[j]]] + tail
+        if len(rest) % 2 == 1:  # a works alone, once, only when the count is odd
+            tail = go(rest[1:]) if len(rest) > 1 else []
+            if tail is not None and all(len(p) == 2 for p in tail):
+                return [[a]] + tail
+        return None
+    try:
+        got = go(xs)
+    except OverflowError:
+        return Held("too many ways to pair %d to try them all" % len(xs), "cannot judge")
+    return got if got is not None else Held("no pairing fits the rule", "cannot judge")
+
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
     their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
@@ -433,7 +479,8 @@ OPS = {
     "earlier_of": _held2(lambda a, b: min(a, b), "earlier of"),
     "days_from": _held2(days_from, "days from"),
     "month_of": lambda r, d: (lambda d: d if isinstance(d, Held) else month_of(d))(_day(d, "month")),
-    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else (d - dt.timedelta(days=d.weekday())).isoformat())(_day(d, "week")),
+    # a day, as declared (B35 weekly probe 2026-12-19: it returned text, so 2,667 direct checks against a day failed)
+    "week_of": lambda r, d: (lambda d: d if isinstance(d, Held) else d - dt.timedelta(days=d.weekday()))(_day(d, "week")),
     "quarter_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d-Q%d" % (d.year, (d.month + 2) // 3))(_day(d, "quarter")),
     "year_of": lambda r, d: (lambda d: d if isinstance(d, Held) else "%04d" % d.year)(_day(d, "year")),
     "day_of_month": lambda r, m, n: day_of_month(m, n),
@@ -453,6 +500,7 @@ OPS = {
     "first_of": lambda r, xs: xs[0] if xs else Held("nothing to take the first of"),
     "last_of": lambda r, xs: xs[-1] if xs else Held("nothing to take the last of"),
     # High shortcuts for the Hearth model (2026-12-19): each is a run of core words, said shorter (tiers.csv "said in core")
+    "nearest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the nearest of"),
     "oldest_of": lambda r, xs, p: held_last(xs, lambda x: r.one(p, x))[0] if xs else Held("nothing to take the oldest of"),
     "count_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]),
     "any_where": lambda r, xs, p: len([x for x in xs if r.one(p, x)]) >= 1,
@@ -484,6 +532,16 @@ OPS = {
     "then": lambda r, a, b: then_(a, b),
     "by": lambda r, act, t: dict(act, by=t),
     "because": lambda r, act, why: dict(act, why=why),
+    "do_": lambda r, what: {"act": "do", "what": what},
+    "message": lambda r, who, what, how: {"act": "message", "who": who, "what": what, "how": how},
+    "days_after_within": lambda r, a, b, n: _held3(lambda a, b, n: 0 <= (a - b).days <= n, "days after within")(a, b, n),
+    "not_in": lambda r, xs, ys: [x for x in xs if x not in ys],
+    "rounded_down_to": _held2(lambda x, p: rounded_dir(x, p, "down"), "rounded down to"),
+    "rounded_up_to": _held2(lambda x, p: rounded_dir(x, p, "up"), "rounded up to"),
+    "pair_up": lambda r, xs, p: pair_up(xs, lambda pr: r.one(p, pr)),
+    "lasting": lambda r, act, how: dict(act, lasts=how),
+    "ahead_of": lambda r, act, ev, lead: dict(act, before=ev, lead=lead),
+    "undo": lambda r, act: {"act": "undo", "what": act},
     "together": lambda r, a, b: {"act": "together", "what": [a, b]},
     "until": lambda r, when, what: {"act": "until", "when": when, "what": what},
     "came_in_time": lambda r, w, d: came_in_time(w, d),

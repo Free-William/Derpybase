@@ -298,7 +298,7 @@ def build(out_dir):
         paths[name] = os.path.join(out_dir, name + ".jsonl")
         with open(paths[name], "w", encoding="utf-8") as f:
             f.writelines(json.dumps(e) + "\n" for e in rows_)
-    receipt = {"kit": "translator", "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
+    receipt = {"words": H.words_pin(), "kit": "translator", "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
                "train": len(train), "held": len(held),
                "sha256": {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in paths.items()}}
     receipt["packs"] = {sh: build_packs(out_dir, sh) for sh in SHAPES}

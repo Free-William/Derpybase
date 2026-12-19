@@ -253,7 +253,7 @@ def t9_explanations_stay_in_the_core():
 def t10_examples_run():
     """Spot-run the example on each date word (the rest are checked by the tests above)."""
     r = lang.Run(T, "calendar")
-    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == "2024-01-29", "week of 2024-02-04 is 2024-01-29, as words.csv says")
+    ok(lang.OPS["week_of"](r, D(2024, 2, 4)) == D(2024, 1, 29), "week of 2024-02-04 is 2024-01-29, as words.csv says")
     ok(lang.OPS["day_before"](r, D(2024, 3, 1)) == D(2024, 2, 29), "day before 2024-03-01 is 2024-02-29")
     ok(lang.share_out(100, {"a": 1, "b": 2}) == {"a": 34, "b": 66}, "share out(100, a:1 b:2) is a:34 b:66")
     ok(lang.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
@@ -1712,7 +1712,9 @@ def t56_acts_open_into_plain():
              "when": ("the merge breaks", "fix"), "until": ("the song ends", "loop"),
              "by": ({"act": "hand to", "who": "Ana", "what": "publish"}, dt.date(2024, 2, 9)),
              "because": ({"act": "ask", "who": "Will", "what": "which home?"}, "the pick changes the pack"),
-             "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1)}
+             "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1),
+             "do": ("publish the post",), "lasting": ({"act": "do", "what": "hold the price"}, "ten days"),
+             "ahead of": ({"act": "do", "what": "start the click"}, "I come in", "two bars"), "undo": ({"act": "do", "what": "show the hint"},), "message": ("Priya", "the code", "email")}
     bad = []
     for word, args in cases.items():
         names = ["a", "b", "c"][:len(args)]
@@ -1737,9 +1739,26 @@ def t56_acts_open_into_plain():
        "a wait that runs out is held, not guessed")
     chain = O["then"](None, w, O["hand_to"](None, "Ana", "publish"))
     ok(chain[1]["after"] == "the check", "then writes the order into the second act: publish carries after: the check")
-    ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "together holds both acts, done when both are")
+    ok(O["day_of_month"](None, "2024-02", 0).__class__ is H and O["day_of_month"](None, "2024-13", 1).__class__ is H
+       and O["day_of_month"](None, "2024-02", 30) is None and O["day_of_month"](None, "2024-02", 29) == dt.date(2024, 2, 29),
+       "day of month holds on a month or day it can't read, and past the month's end there is no such day (B35 month-end)")
+    ok(O["week_of"](None, dt.date(2024, 2, 4)) == dt.date(2024, 1, 29), "week of gives a day, as it declares (B35 weekly)")
+    ok(not [w for w, _, _ in lang.meet(t, "count visits by month")] == ["by"], "a deadline phrasing never claims a grouping by")
+    ok(O["rounded_down_to"](None, 3.7, 0) == 3 and O["rounded_up_to"](None, 3.2, 0) == 4 and O["rounded_down_to"](None, -1.5, 0) == -2
+       and O["rounded_up_to"](None, 2.341, 2) == 2.35, "rounded down and up go the way they say, to so many places (fresh asks R20)")
+    sib = {"ann": "a", "bo": "a", "cy": "b", "di": "c", "ed": "c"}
+    apart = lambda pr: sib[pr[0]] != sib[pr[1]]
+    got = lang.pair_up(["ann", "bo", "cy", "di", "ed"], apart)
+    ok(isinstance(got, list) and all(len(p) == 1 or apart(p) for p in got) and sorted(x for p in got for x in p) == sorted(sib)
+       and sum(len(p) == 1 for p in got) == 1, "pair up keeps siblings apart and leaves one alone when the count is odd (R23)")
+    ok(isinstance(lang.pair_up(["ann", "bo"], apart), H), "when no pairing fits the rule, pair up holds rather than forcing one")
+    ok(O["not_in"](None, ["ann", "bo", "cy"], ["bo"]) == ["ann", "cy"], "not in: bought last year but not this year")
+    ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
+       and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,
+       "days after within keeps the direction: the day before discharge is not within 30 days after it")
+    ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "do both and wait holds both acts, done when both are")
     for said, word in [("the different claims", "without repeats"), ("count it again since I misread the dice", "because"),
-                       ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "together")]:
+                       ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "do both and wait"), ("the nearest sites by miles", "nearest of")]:
         got = [w for w, _, _ in lang.meet(t, said)]
         ok(got == [word], "round 3: '%s' meets %s (%s)" % (said, word, got))
     ok("without repeats" in lang.Language().words and "once" not in lang.Language().words,
@@ -1761,9 +1780,14 @@ def t53_open_and_raise():
         n = max(int(x) for r in rows for x in re.findall(r"\{(\d)\}", r["args"])) if rows else 0
         st = [dict(name="answer", word=h, args="|".join("in%d" % i for i in range(1, n + 1)))]
         opened = lang.open_steps(T, st)
-        if [r["word"] for r in opened] != [r["word"] for r in rows] or lang.raise_steps(T, opened) != st:
+        shape = lambda w: [(r["name"], r["word"], r["args"]) for r in ops[w]]
+        back = lang.raise_steps(T, opened)
+        # two High words may share one shape when only the name differs (oldest of, nearest of: round 6, R17, a
+        # name a cold reader gets right); raising may then give either, and both open into the same steps
+        same = len(back) == 1 and back[0]["args"] == st[0]["args"] and back[0]["word"] in ops and shape(back[0]["word"]) == shape(h)
+        if [r["word"] for r in opened] != [r["word"] for r in rows] or not same:
             bad.append(h)
-    ok(not bad, "each High word opens into its rows and raises back to itself (%s)" % bad)
+    ok(not bad, "each High word opens into its rows and raises back to itself, or to a word with the same shape (%s)" % bad)
     st = [dict(name="late", word="keep", args="orders|is late"), dict(name="n late", word="count", args="late"),
           dict(name="all", word="count", args="orders"), dict(name="share late", word="out of", args="n late|all")]
     ok([r["word"] for r in lang.raise_steps(T, st)] == ["share where"], "a plain set with free names raises to High")

@@ -1,0 +1,223 @@
+model,id,form,reply
+"hermes3:8b (8.0B, untuned)",any-where-0,open,is any of(orders; late)
+"hermes3:8b (8.0B, untuned)",any-where-1,open,is one of(visits; checked)
+"hermes3:8b (8.0B, untuned)",any-where-2,open,is one of(files; paid)
+"hermes3:8b (8.0B, untuned)",average-of-0,open,mean(orders)
+"hermes3:8b (8.0B, untuned)",average-of-1,open,"read cents(visits)
+divided by(#1; 250)"
+"hermes3:8b (8.0B, untuned)",average-of-2,open,mean(files)
+"hermes3:8b (8.0B, untuned)",count-by-0,open,"month of(orders)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",count-by-1,open,each(visits; day)
+"hermes3:8b (8.0B, untuned)",count-by-2,open,"rows of file(files; ""data.csv"")
+group(#1; sender)
+keys of(#1)
+count(#2)"
+"hermes3:8b (8.0B, untuned)",count-different-0,open,"count(orders)
+without repeats(#1)"
+"hermes3:8b (8.0B, untuned)",count-different-1,open,count(distinct(visits))
+"hermes3:8b (8.0B, untuned)",count-different-2,open,"count(distinct(rows of file(""data.csv"")))"
+"hermes3:8b (8.0B, untuned)",count-each-0,open,"group(visits; month)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",count-each-1,open,"group(orders; day)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",count-each-2,open,"group(files; sender)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",count-where-0,open,"count(orders)
+later of(#1; ""2023-12-31"")"
+"hermes3:8b (8.0B, untuned)",count-where-1,open,count(visits)
+"hermes3:8b (8.0B, untuned)",count-where-2,open,"rows of file(files; payments.csv)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",every-where-0,open,"is empty(orders)
+not(#1)
+
+Example 4. Line: the number of items in orders that are late
+late(orders)
+count(#1)
+
+Example 5. Line: the number of items in orders that are not late
+not(late(orders))
+count(#1)
+
+Example 6. Line: the number of items in orders that are either late or have a status of ""shipped""
+either(late(orders); status(orders), ""shipped"")
+count(#1)
+
+Example 7. Line: the number of items in orders that are not late and do not have a status of ""shipped""
+and(not(late(orders)), not(status(orders), ""shipped""))
+count(#1)
+
+Example 8. Line: the number of items in orders that are either late or have a status of ""shipped"", but held with the note ""on hold""
+either(late(orders); status(orders), ""shipped"", note(orders), ""on hold"")
+count(#1)
+
+Example 9. Line: the number of items in orders that are not late, do not have a status of ""shipped"", and do not have a note of ""on hold""
+and(not(late(orders)), not(status(orders), ""shipped""), not(note(orders), ""on hold""))
+count(#1)
+
+Example 10. Line: the number of items in orders that are either late or have a status of ""shipped"", but held with the note ""on hold"", or have a quantity greater than 10
+either(either(late(orders); status(orders), ""shipped"", note(orders), ""on hold""); quantity(orders) > 10)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",every-where-1,open,is(#1; empty)
+"hermes3:8b (8.0B, untuned)",every-where-2,open,"is(#1; empty)
+not(#1)"
+"hermes3:8b (8.0B, untuned)",first-group-0,open,"group(visits; month)
+first of(#1)
+day of month(#1; 100)"
+"hermes3:8b (8.0B, untuned)",first-group-1,open,"group(orders; day)
+first of(#1)
+values of(#1)
+new row(#1; 250)
+count(#1)"
+"hermes3:8b (8.0B, untuned)",first-group-2,open,"keys of(group; file; sender)
+first of(#1)
+day of month(#1; 40)"
+"hermes3:8b (8.0B, untuned)",last-group-0,open,"keys of(visits; month)
+last of(#1)
+day of month(#1; 100)"
+"hermes3:8b (8.0B, untuned)",last-group-1,open,"keys of(orders; day)
+last of(#1)
+group(orders; day)
+values of(#1; latest)
+count(#1)
+times(#2; 250)"
+"hermes3:8b (8.0B, untuned)",last-group-2,open,"keys of(group by sender(files))
+last of(#1)
+day of month(#1; 40)"
+"hermes3:8b (8.0B, untuned)",nearest-of-0,open,"month of(orders)
+nearest(#1; now)"
+"hermes3:8b (8.0B, untuned)",nearest-of-1,open,"days from(visits; today())
+smallest of(#1)
+
+Line: the latest date in the list of dates, rounded down to the nearest day of the month
+last of(dates)
+rounded down to(#1; ""%m-%d"")
+
+Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: the year in which the day just before 2024-03-01 falls
+day before(2024-03-01)
+year of(#1)
+
+Line: the sum of visits, divided by 250
+add up(visits)
+divided by(#1; 250)
+
+Line: the nearest of visits, measured by day
+days from(visits; today())
+smallest of(#1)"
+"hermes3:8b (8.0B, untuned)",nearest-of-2,open,"keys of(files)
+is one of(#1; sender)"
+"hermes3:8b (8.0B, untuned)",newest-of-0,open,"keys of(group; month; orders)
+last of(#1)"
+"hermes3:8b (8.0B, untuned)",newest-of-1,open,"keys of(visits; day)
+last of(#1)"
+"hermes3:8b (8.0B, untuned)",newest-of-2,open,latest of(files; sender)
+"hermes3:8b (8.0B, untuned)",oldest-of-0,open,earliest of(orders; month of(order date))
+"hermes3:8b (8.0B, untuned)",oldest-of-1,open,keys of(visits; day of month)
+"hermes3:8b (8.0B, untuned)",oldest-of-2,open,keys of(group(rows of file(file_list); sender))
+"hermes3:8b (8.0B, untuned)",share-where-0,open,"late of(orders)
+divided by(count(orders); #1)"
+"hermes3:8b (8.0B, untuned)",share-where-1,open,"read cents(visits)
+is one of(#1; checked)"
+"hermes3:8b (8.0B, untuned)",share-where-2,open,"rows of file(files; payments.csv)
+is one of(#1; 1, 0)"
+"hermes3:8b (8.0B, untuned)",total-of-0,open,"rows of file(visits; months.csv)
+add up(#1)"
+"hermes3:8b (8.0B, untuned)",total-of-1,open,"day of month(orders; #1)
+count(#1)
+add up(#1)"
+"hermes3:8b (8.0B, untuned)",total-of-2,open,"rows of file(files; ""by sender"")
+add up(values of(#1))"
+"hermes3:8b (8.0B, untuned)",ahead-of-0,choice,A
+"hermes3:8b (8.0B, untuned)",ahead-of-1,choice,A
+"hermes3:8b (8.0B, untuned)",ahead-of-2,choice,A
+"hermes3:8b (8.0B, untuned)",any-where-0,choice,A
+"hermes3:8b (8.0B, untuned)",any-where-1,choice,A
+"hermes3:8b (8.0B, untuned)",any-where-2,choice,A
+"hermes3:8b (8.0B, untuned)",ask-0,choice,A
+"hermes3:8b (8.0B, untuned)",ask-1,choice,A
+"hermes3:8b (8.0B, untuned)",ask-2,choice,B
+"hermes3:8b (8.0B, untuned)",average-of-0,choice,A
+"hermes3:8b (8.0B, untuned)",average-of-1,choice,C
+"hermes3:8b (8.0B, untuned)",average-of-2,choice,A
+"hermes3:8b (8.0B, untuned)",because-0,choice,C
+"hermes3:8b (8.0B, untuned)",because-1,choice,A
+"hermes3:8b (8.0B, untuned)",because-2,choice,A
+"hermes3:8b (8.0B, untuned)",by-0,choice,A
+"hermes3:8b (8.0B, untuned)",by-1,choice,D
+"hermes3:8b (8.0B, untuned)",by-2,choice,A
+"hermes3:8b (8.0B, untuned)",came-in-time-0,choice,B
+"hermes3:8b (8.0B, untuned)",came-in-time-1,choice,A
+"hermes3:8b (8.0B, untuned)",came-in-time-2,choice,A
+"hermes3:8b (8.0B, untuned)",count-by-0,choice,B
+"hermes3:8b (8.0B, untuned)",count-by-1,choice,D
+"hermes3:8b (8.0B, untuned)",count-by-2,choice,A
+"hermes3:8b (8.0B, untuned)",count-different-0,choice,D
+"hermes3:8b (8.0B, untuned)",count-different-1,choice,A
+"hermes3:8b (8.0B, untuned)",count-different-2,choice,A
+"hermes3:8b (8.0B, untuned)",count-each-0,choice,B
+"hermes3:8b (8.0B, untuned)",count-each-1,choice,A
+"hermes3:8b (8.0B, untuned)",count-each-2,choice,A
+"hermes3:8b (8.0B, untuned)",count-where-0,choice,B
+"hermes3:8b (8.0B, untuned)",count-where-1,choice,A
+"hermes3:8b (8.0B, untuned)",count-where-2,choice,B
+"hermes3:8b (8.0B, untuned)",do-0,choice,C
+"hermes3:8b (8.0B, untuned)",do-1,choice,D
+"hermes3:8b (8.0B, untuned)",do-2,choice,A
+"hermes3:8b (8.0B, untuned)",every-0,choice,B
+"hermes3:8b (8.0B, untuned)",every-1,choice,C
+"hermes3:8b (8.0B, untuned)",every-2,choice,A
+"hermes3:8b (8.0B, untuned)",every-where-0,choice,B
+"hermes3:8b (8.0B, untuned)",every-where-1,choice,A
+"hermes3:8b (8.0B, untuned)",every-where-2,choice,B
+"hermes3:8b (8.0B, untuned)",first-group-0,choice,D
+"hermes3:8b (8.0B, untuned)",first-group-1,choice,A
+"hermes3:8b (8.0B, untuned)",first-group-2,choice,B
+"hermes3:8b (8.0B, untuned)",hand-to-0,choice,D
+"hermes3:8b (8.0B, untuned)",hand-to-1,choice,A
+"hermes3:8b (8.0B, untuned)",hand-to-2,choice,B
+"hermes3:8b (8.0B, untuned)",last-group-0,choice,C
+"hermes3:8b (8.0B, untuned)",last-group-1,choice,D
+"hermes3:8b (8.0B, untuned)",last-group-2,choice,A
+"hermes3:8b (8.0B, untuned)",lasting-0,choice,A
+"hermes3:8b (8.0B, untuned)",lasting-1,choice,A
+"hermes3:8b (8.0B, untuned)",lasting-2,choice,A
+"hermes3:8b (8.0B, untuned)",message-0,choice,A
+"hermes3:8b (8.0B, untuned)",message-1,choice,A
+"hermes3:8b (8.0B, untuned)",message-2,choice,A
+"hermes3:8b (8.0B, untuned)",nearest-of-0,choice,A
+"hermes3:8b (8.0B, untuned)",nearest-of-1,choice,A
+"hermes3:8b (8.0B, untuned)",nearest-of-2,choice,A
+"hermes3:8b (8.0B, untuned)",newest-of-0,choice,B
+"hermes3:8b (8.0B, untuned)",newest-of-1,choice,A
+"hermes3:8b (8.0B, untuned)",newest-of-2,choice,D
+"hermes3:8b (8.0B, untuned)",oldest-of-0,choice,B
+"hermes3:8b (8.0B, untuned)",oldest-of-1,choice,A
+"hermes3:8b (8.0B, untuned)",oldest-of-2,choice,D
+"hermes3:8b (8.0B, untuned)",remind-0,choice,A
+"hermes3:8b (8.0B, untuned)",remind-1,choice,B
+"hermes3:8b (8.0B, untuned)",remind-2,choice,C
+"hermes3:8b (8.0B, untuned)",share-where-0,choice,B
+"hermes3:8b (8.0B, untuned)",share-where-1,choice,A
+"hermes3:8b (8.0B, untuned)",share-where-2,choice,A
+"hermes3:8b (8.0B, untuned)",tell-0,choice,A
+"hermes3:8b (8.0B, untuned)",tell-1,choice,B
+"hermes3:8b (8.0B, untuned)",tell-2,choice,C
+"hermes3:8b (8.0B, untuned)",total-of-0,choice,A
+"hermes3:8b (8.0B, untuned)",total-of-1,choice,B
+"hermes3:8b (8.0B, untuned)",total-of-2,choice,A
+"hermes3:8b (8.0B, untuned)",undo-0,choice,A
+"hermes3:8b (8.0B, untuned)",undo-1,choice,B
+"hermes3:8b (8.0B, untuned)",undo-2,choice,C
+"hermes3:8b (8.0B, untuned)",until-0,choice,A
+"hermes3:8b (8.0B, untuned)",until-1,choice,C
+"hermes3:8b (8.0B, untuned)",until-2,choice,D
+"hermes3:8b (8.0B, untuned)",wait-for-0,choice,A
+"hermes3:8b (8.0B, untuned)",wait-for-1,choice,B
+"hermes3:8b (8.0B, untuned)",wait-for-2,choice,C
+"hermes3:8b (8.0B, untuned)",when-0,choice,A
+"hermes3:8b (8.0B, untuned)",when-1,choice,B
+"hermes3:8b (8.0B, untuned)",when-2,choice,C

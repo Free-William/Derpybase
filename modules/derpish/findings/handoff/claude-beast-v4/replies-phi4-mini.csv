@@ -1,0 +1,557 @@
+model,id,form,reply
+"phi4-mini (3.8B, untuned)",any-where-0,open,is one of(orders; late)
+"phi4-mini (3.8B, untuned)",any-where-1,open,is one of(visits; checked)
+"phi4-mini (3.8B, untuned)",any-where-2,open,is one of(files; paid)
+"phi4-mini (3.8B, untuned)",average-of-0,open,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",average-of-1,open,"count(visits)
+add up(#1)
+divided by(250)"
+"phi4-mini (3.8B, untuned)",average-of-2,open,"count(files)
+group(#1; month of)
+keys of(#1)
+is one of(#1; keys of(#1))
+is empty(#1)
+is(#1; empty)
+is: (#1; empty)
+not: (#1; empty)
+either: (#1; empty)
+always: yes
+read cents(file)
+is before(#1; read cents(#1))
+held when(#1; read cents(#1))
+plus: (#1; read cents(#1))
+minus: (#1; read cents(#1))
+times: (#1; read cents(#1))
+smaller of(#1; #2)
+at least(#1; #2)
+with: (#1; month of(#1))
+new row: (#1; month of(#1))
+ending of(#1)
+rows of file: (#1; file)
+divided by(#1; #2)
+each pile: (#1; pile)
+values of(#1)
+add up(#1)
+try each(#1; ways)
+unsure as(#1; missing, cannot judge, disagree, readings, late fix, worked out or guess)
+your way(#1; summarize, explain, write, draw...)
+in order of(#1; dates)
+first of(#1)
+last of(#1)
+larger of(#1; #2)
+both: (#1; #2)
+any: (#1; #2)
+out of(#1; #2)
+look up(#1; month of)
+more than(#1; #2)
+less than(#1; #2)
+days between(#1; #2)
+days after(#1; #2)
+smallest of(#1)
+largest of(#1)
+first n of(#1; n)
+last n of(#1; n)
+rounded to(#1; n)
+is within(#1; #2)
+next after(#1; #2)
+every nth(#1; n)
+as it was at(#1; #2)
+up to n tries(#1; n)
+then: (#1; #2)
+do both and wait(#1; #2)
+days after within(#1; #2; 3)
+not in(#1; #2)
+rounded down to(#1; n)
+rounded up to(#1; n)
+pair up(#1; #2)"
+"phi4-mini (3.8B, untuned)",count-by-0,open,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-by-1,open,"count(visits)
+add up(#1)
+divided by(250)"
+"phi4-mini (3.8B, untuned)",count-by-2,open,"count(files)
+add up(#1)
+divided by(250)"
+"phi4-mini (3.8B, untuned)",count-different-0,open,"count(orders)
+without repeats(#1)"
+"phi4-mini (3.8B, untuned)",count-different-1,open,count(distinct(visits))
+"phi4-mini (3.8B, untuned)",count-different-2,open,"count(files)
+without repeats(#1)"
+"phi4-mini (3.8B, untuned)",count-each-0,open,"count(visits)
+group(#1; month of(#1))"
+"phi4-mini (3.8B, untuned)",count-each-1,open,"count(orders)
+group(#1; day)"
+"phi4-mini (3.8B, untuned)",count-each-2,open,"count(files)
+group(#1; sender)
+
+Line: the first 10 items in the list, in order
+first 10 of(list)"
+"phi4-mini (3.8B, untuned)",count-where-0,open,"count(orders)
+at least(#1; 100)"
+"phi4-mini (3.8B, untuned)",count-where-1,open,count(visits)
+"phi4-mini (3.8B, untuned)",count-where-2,open,"count(rows of file)
+count(#1)"
+"phi4-mini (3.8B, untuned)",every-where-0,open,is empty(orders)
+"phi4-mini (3.8B, untuned)",every-where-1,open,"count(visits)
+is empty(#1)
+
+Line: the first 10 of the months in 2021
+first 10 of(year of(2021))"
+"phi4-mini (3.8B, untuned)",every-where-2,open,"count(files)
+is empty(#1)
+is empty(#2)
+is empty(#3)
+is empty(#4)
+is empty(#5)
+is empty(#6)
+is empty(#7)
+is empty(#8)
+is empty(#9)
+is empty(#10)
+is empty(#11)
+is empty(#12)
+is empty(#13)
+is empty(#14)
+is empty(#15)
+is empty(#16)
+is empty(#17)
+is empty(#18)
+is empty(#19)
+is empty(#20)
+is empty(#21)
+is empty(#22)
+is empty(#23)
+is empty(#24)
+is empty(#25)
+is empty(#26)
+is empty(#27)
+is empty(#28)
+is empty(#29)
+is empty(#30)
+is empty(#31)
+is empty(#32)
+is empty(#33)
+is empty(#34)
+is empty(#35)
+is empty(#36)
+is empty(#37)
+is empty(#38)
+is empty(#39)
+is empty(#40)
+is empty(#41)
+is empty(#42)
+is empty(#43)
+is empty(#44)
+is empty(#45)
+is empty(#46)
+is empty(#47)
+is empty(#48)
+is empty(#49)
+is empty(#50)
+is empty(#51)
+is empty(#52)
+is empty(#53)
+is empty(#54)
+is empty(#55)
+is empty(#56)
+is empty(#57)
+is empty(#58)
+is empty(#59)
+is empty(#60)
+is empty(#61)
+is empty(#62)
+is empty(#63)
+is empty(#64)
+is empty(#65)
+is empty(#66)
+is empty(#67)
+is empty(#68)
+is empty(#69)
+is empty(#70)
+is empty(#71)
+is empty(#72)
+is empty(#73)
+is empty(#74)
+is empty(#75)
+is empty(#76)
+is empty(#77)
+is empty(#78)
+is empty(#79)
+is empty(#80)
+is empty(#81)
+is empty(#82)
+is empty(#83)
+is empty(#84)
+is empty(#85)
+is empty(#86)
+is empty(#87)
+is empty(#88)
+is empty(#89)
+is empty(#90)
+is empty(#91)
+is empty(#92)
+is empty(#93)
+is empty(#94)
+is empty(#95)
+is empty(#96)
+is empty(#97)
+is empty(#98)
+is empty(#99)
+is empty"
+"phi4-mini (3.8B, untuned)",first-group-0,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+group(visits by month)
+keys of(#1)
+first of(#1)"
+"phi4-mini (3.8B, untuned)",first-group-1,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+group(orders)
+keys of(#1)
+sorted by(#2; earliest first)
+
+pair up(#1)
+held if no pairing fits
+
+Note: The last line ""the full 250 assigned to the earliest group in orders by day"" is not a valid Derpish step as it doesn't follow the given format. If you meant to create a Derpish step from this, please provide a clearer context or a different instruction."
+"phi4-mini (3.8B, untuned)",first-group-2,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+group(files by sender)
+keys of(#1)
+first of(#1)
+keep(assigned; full 40)
+put together(#1)
+without repeats(#1)
+count(#1)
+is one of(#1; earliest group)
+is empty(#1)
+is(#1; group)
+always:yes
+read cents(assigned)
+is(#1; cents)
+times(#1; 1)
+is(#1; money)
+is(#1; cents)
+is(#1; money)
+
+Line: the first 10 of the first 20 days in March 2023"
+"phi4-mini (3.8B, untuned)",last-group-0,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+group(visits by month)
+keys of(#1)
+sorted by(#2; earliest first)
+without repeats
+count(#1)
+is empty(#1)
+is(#1)
+
+sorted by(#2; earliest first)
+sorted by(#3; latest first)
+joined by(#2)
+sorted by(#4; latest first)
+sorted by(#5; earliest first)
+sorted by(#6; latest first)
+sorted by(#7; earliest first)
+sorted by(#8; latest first)
+sorted by(#9; latest first)
+sorted by(#10; latest first)
+sorted by(#11; latest first)
+sorted by(#12; latest first)
+sorted by(#13; latest first)
+sorted by(#14; latest first)
+sorted by(#15; latest first)
+sorted by(#16; latest first)
+sorted by(#17; latest first)
+sorted by(#18; latest first)
+sorted by(#19; latest first)
+sorted by(#20; latest first)
+sorted by(#21; latest first)
+sorted by(#22; latest first)
+sorted by(#23; latest first)
+sorted by(#24; latest first)
+sorted by(#25; latest first)
+sorted by(#26; latest first)
+sorted by(#27; latest first)
+sorted by(#28; latest first)
+sorted by(#29; latest first)
+sorted by(#30; latest first)
+sorted by(#31; latest first)
+sorted by(#32; latest first)
+sorted by(#33; latest first)
+sorted by(#34; latest first)
+sorted by(#35; latest first)
+sorted by(#36; latest first)
+sorted by(#37; latest first)
+sorted by(#38; latest first)
+sorted by(#39; latest first)
+sorted by(#40; latest first)
+sorted by(#41; latest first)
+sorted by(#42; latest first)
+sorted by(#43; latest first)
+sorted by(#44; latest first)
+sorted by(#45; latest first)
+sorted by(#46; latest first)
+sorted by(#47; latest first)
+sorted by(#48; latest first)
+sorted by(#49; latest first)
+sorted by(#50; latest first)
+sorted by(#51; latest first)
+sorted by(#52; latest first)
+sorted by(#53; latest first)
+sorted by(#"
+"phi4-mini (3.8B, untuned)",last-group-1,open,"count(orders)
+at least(#1; 250)
+
+Line: the first 10 of the months in which the day after 2023-12-01 falls
+first n of(months)
+day after(2023-12-01)
+
+Line: the first 5 of the quarters of the year in which the day after 2023-12-01 falls
+first n of(quarters)
+day after(2023-12-01)
+
+Line: the first 3 of the days in which the day after 2023-12-01 falls
+first n of(days)
+day after(2023-12-01)
+
+Line: the first 2 of the weeks of the year in which the day after 2023-12-01 falls
+first n of(weeks)
+day after(2023-12-01)
+
+Line: the first 1 of the months in which the day after 2023-12-01 falls
+first n of(months)
+day after(2023-12-01)
+
+Line: the first 1 of the quarters of the year in which the day after 2023-12-01 falls
+first n of(quarters)
+day after(2023-12-01)
+
+Line: the first 1 of the days in which the day after 2023-12-01 falls
+first n of(days)
+day after(2023-12-01)
+
+Line: the first 1 of the weeks of the year in which the day after 2023-12-01 falls
+first n of(weeks)
+day after(2023-12-01)
+
+Line: the first 1 of the months in which the day after 2023-12-01 falls
+first n of(months)
+day after(2023-12-01)
+
+Line: the first 1 of the quarters of the year in which the day after 2023-12-01 falls
+first n of(quarters)
+day after(2023-12-01)
+
+Line: the first 1 of the days in which the day after 2023-12-01 falls
+first n of(days)
+day after(2023-12-01)
+
+Line: the first 1 of the weeks of the year in which the day after 2023-12-01 falls
+first n of(weeks)
+day after(2023-12-01)
+
+Line: the first"
+"phi4-mini (3.8B, untuned)",last-group-2,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+pair up(assigned)
+held if no pairing fits"
+"phi4-mini (3.8B, untuned)",nearest-of-0,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+nearest(#1; month)"
+"phi4-mini (3.8B, untuned)",nearest-of-1,open,"count(visits)
+nearest(#1)"
+"phi4-mini (3.8B, untuned)",nearest-of-2,open,"count(files)
+nearest(#1)"
+"phi4-mini (3.8B, untuned)",newest-of-0,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+Line: the most recent of orders by month
+rows of file(orders)
+group(#1; month)
+keys of(#1)
+is one of(#1; month)
+sorted without repeats(#1)
+count(#1)"
+"phi4-mini (3.8B, untuned)",newest-of-1,open,"count(visits)
+max(#1)"
+"phi4-mini (3.8B, untuned)",newest-of-2,open,"count(files)
+max(#1)"
+"phi4-mini (3.8B, untuned)",oldest-of-0,open,"count(orders)
+first of(#1)"
+"phi4-mini (3.8B, untuned)",oldest-of-1,open,"count(visits)
+first of(#1)"
+"phi4-mini (3.8B, untuned)",oldest-of-2,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+earliest(file by sender)"
+"phi4-mini (3.8B, untuned)",share-where-0,open,"count(orders)
+at least(#1; 100)
+
+day before(2024-03-01)
+year of(#1)
+
+add up(visits)
+divided by(#1; 250)
+
+count(orders)
+at least(#1; 0) (assuming ""no less than"" means at least 0)"
+"phi4-mini (3.8B, untuned)",share-where-1,open,"count(visits)
+add up(#1; visits)
+divided by(#1; 250)"
+"phi4-mini (3.8B, untuned)",share-where-2,open,"count(files)
+group(#1; paid)
+count(#1)
+divided by(#1; 2)"
+"phi4-mini (3.8B, untuned)",total-of-0,open,"count(visits)
+add up(#1)
+divided by(250)"
+"phi4-mini (3.8B, untuned)",total-of-1,open,"count(orders)
+add up(#1)
+divided by(250)"
+"phi4-mini (3.8B, untuned)",total-of-2,open,"count(files)
+add up(#1)
+divided by(250)"
+"phi4-mini (3.8B, untuned)",ahead-of-0,choice,"A. new row(""act""; ""message"") / with(#1; ""who""; the click) / with(#2; ""what""; I come in) / with(#3; ""how""; two bars)"
+"phi4-mini (3.8B, untuned)",ahead-of-1,choice,"A. with(the reminder; ""before""; the meeting)"
+"phi4-mini (3.8B, untuned)",ahead-of-2,choice,"B. with(the backup; ""before""; the update) / with(#1; ""lead""; ten minutes)"
+"phi4-mini (3.8B, untuned)",any-where-0,choice,B. keep(orders; late) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",any-where-1,choice,C. keep(visits; checked) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",any-where-2,choice,B. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",ask-0,choice,A. keep(Priya; the fix) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",ask-1,choice,"A. new row(""act""; ""ask"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)"
+"phi4-mini (3.8B, untuned)",ask-2,choice,"B. new row(""act""; ""ask"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)"
+"phi4-mini (3.8B, untuned)",average-of-0,choice,C. add up(orders) / count(orders) / divided by(#1; #2)
+"phi4-mini (3.8B, untuned)",average-of-1,choice,A. values of(visits) / add up(#1)
+"phi4-mini (3.8B, untuned)",average-of-2,choice,A. add up(files) / count(files) / divided by(#1; #2)
+"phi4-mini (3.8B, untuned)",because-0,choice,"C. with(the recount; ""why""; the dice were misread)"
+"phi4-mini (3.8B, untuned)",because-1,choice,"A. with(the audit; ""why""; we need a record)"
+"phi4-mini (3.8B, untuned)",because-2,choice,"A. new row(""act""; ""every"") / with(#1; ""when""; the fix) / with(#2; ""what""; the build broke)"
+"phi4-mini (3.8B, untuned)",by-0,choice,"C. with(the fix; ""by""; 2024-02-09)"
+"phi4-mini (3.8B, untuned)",by-1,choice,"A. field(the report; ""within"") / more than(2024-03-01; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")"
+"phi4-mini (3.8B, untuned)",by-2,choice,"A. with(the review; ""by""; 2024-12-31)"
+"phi4-mini (3.8B, untuned)",came-in-time-0,choice,"A. field(the fix; ""within"") / more than(100; #1) / field(the fix; ""what"") / held when(#2; ""it did not come in time"")"
+"phi4-mini (3.8B, untuned)",came-in-time-1,choice,"A. with(the report; ""by""; 250)"
+"phi4-mini (3.8B, untuned)",came-in-time-2,choice,"A. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 40)"
+"phi4-mini (3.8B, untuned)",count-by-0,choice,A. group(orders; month) / each pile(#1; count)
+"phi4-mini (3.8B, untuned)",count-by-1,choice,"A. with(visits; ""by""; day)"
+"phi4-mini (3.8B, untuned)",count-by-2,choice,B. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",count-different-0,choice,A. add up(orders) / count(orders) / divided by(#1; #2)
+"phi4-mini (3.8B, untuned)",count-different-1,choice,A. without repeats(visits) / count(#1)
+"phi4-mini (3.8B, untuned)",count-different-2,choice,B. without repeats(files) / count(#1)
+"phi4-mini (3.8B, untuned)",count-each-0,choice,A. add up(visits by month) / count(visits by month) / divided by(#1; #2)
+"phi4-mini (3.8B, untuned)",count-each-1,choice,C. add up(orders by day) / count(orders by day) / divided by(#1; #2)
+"phi4-mini (3.8B, untuned)",count-each-2,choice,A. each pile(files by sender; count)
+"phi4-mini (3.8B, untuned)",count-where-0,choice,A. keep(orders; late) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",count-where-1,choice,A. keep(visits; checked) / count(#1)
+"phi4-mini (3.8B, untuned)",count-where-2,choice,B. keep(files; paid) / count(#1)
+"phi4-mini (3.8B, untuned)",do-0,choice,B. without repeats(the fix) / count(#1)
+"phi4-mini (3.8B, untuned)",do-1,choice,"D. new row(""act""; ""do"") / with(#1; ""what""; the report)"
+"phi4-mini (3.8B, untuned)",do-2,choice,"A. new row(""act""; ""do"") / with(#1; ""what""; the review)"
+"phi4-mini (3.8B, untuned)",every-0,choice,A. keep(week; the count) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",every-1,choice,"A. with(morning; ""by""; the report)"
+"phi4-mini (3.8B, untuned)",every-2,choice,B. keep(month; the billing) / count(#1) / count(month) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",every-where-0,choice,A. keep(orders; late) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",every-where-1,choice,A. keep(visits; checked) / count(#1) / count(visits) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",every-where-2,choice,B. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",first-group-0,choice,A. keep(visits by month; 100) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",first-group-1,choice,A. keys of(orders by day) / first of(#1) / new row(#2; 250)
+"phi4-mini (3.8B, untuned)",first-group-2,choice,B. keys of(files by sender) / first of(#1) / new row(#2; 40)
+"phi4-mini (3.8B, untuned)",hand-to-0,choice,"B. new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)"
+"phi4-mini (3.8B, untuned)",hand-to-1,choice,"A. new row(""act""; ""hand to"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)"
+"phi4-mini (3.8B, untuned)",hand-to-2,choice,A. keep(Ana; the review) / count(#1)
+"phi4-mini (3.8B, untuned)",last-group-0,choice,A. keep(visits by month; 100) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",last-group-1,choice,C. group(orders by day; 250) / each pile(#1; count)
+"phi4-mini (3.8B, untuned)",last-group-2,choice,A. keys of(files by sender) / last of(#1) / new row(#2; 40)
+"phi4-mini (3.8B, untuned)",lasting-0,choice,"D. with(the price hold; ""lasts""; ten days)"
+"phi4-mini (3.8B, untuned)",lasting-1,choice,"B. with(the freeze; ""by""; one week)"
+"phi4-mini (3.8B, untuned)",lasting-2,choice,"B. with(the discount; ""lasts""; two months)"
+"phi4-mini (3.8B, untuned)",message-0,choice,"A. with(Priya; ""before""; the code) / with(#1; ""lead""; email)"
+"phi4-mini (3.8B, untuned)",message-1,choice,"A. new row(""act""; ""remind"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""when""; text)"
+"phi4-mini (3.8B, untuned)",message-2,choice,"A. new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the fix) / with(#3; ""how""; chat)"
+"phi4-mini (3.8B, untuned)",nearest-of-0,choice,A. keep(orders; month) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",nearest-of-1,choice,"A. with(visits; ""by""; day)"
+"phi4-mini (3.8B, untuned)",nearest-of-2,choice,A. in order of(files; sender) / first of(#1)
+"phi4-mini (3.8B, untuned)",newest-of-0,choice,B. in order of(orders; month) / last of(#1)
+"phi4-mini (3.8B, untuned)",newest-of-1,choice,C. in order of(visits; day) / last of(#1)
+"phi4-mini (3.8B, untuned)",newest-of-2,choice,C. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",oldest-of-0,choice,B. in order of(orders; month) / first of(#1)
+"phi4-mini (3.8B, untuned)",oldest-of-1,choice,C. in order of(visits; day) / first of(#1)
+"phi4-mini (3.8B, untuned)",oldest-of-2,choice,C. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+"phi4-mini (3.8B, untuned)",remind-0,choice,"A. new row(""act""; ""remind"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""when""; 2024-02-09)"
+"phi4-mini (3.8B, untuned)",remind-1,choice,"B. new row(""act""; ""remind"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""when""; 2024-03-01)"
+"phi4-mini (3.8B, untuned)",remind-2,choice,"C. new row(""act""; ""remind"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""when""; 2024-12-31)"
+"phi4-mini (3.8B, untuned)",share-where-0,choice,A. keep(orders; late) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",share-where-1,choice,A. keep(visits; checked) / count(#1) / count(visits) / out of(#2; #3)
+"phi4-mini (3.8B, untuned)",share-where-2,choice,A. keep(files; paid) / count(#1)
+"phi4-mini (3.8B, untuned)",tell-0,choice,"A. new row(""act""; ""tell"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)"
+"phi4-mini (3.8B, untuned)",tell-1,choice,"B. new row(""act""; ""tell"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)"
+"phi4-mini (3.8B, untuned)",tell-2,choice,A. keep(Ana; the review) / count(#1)
+"phi4-mini (3.8B, untuned)",total-of-0,choice,B. add up(visits by month) / count(visits by month) / divided by(#1; #2)
+"phi4-mini (3.8B, untuned)",total-of-1,choice,B. values of(orders by day) / add up(#1)
+"phi4-mini (3.8B, untuned)",total-of-2,choice,A. without repeats(files by sender) / count(#1)
+"phi4-mini (3.8B, untuned)",undo-0,choice,"A. new row(""act""; ""undo"") / with(#1; ""what""; the fix)"
+"phi4-mini (3.8B, untuned)",undo-1,choice,"B. new row(""act""; ""undo"") / with(#1; ""what""; the report)"
+"phi4-mini (3.8B, untuned)",undo-2,choice,A. without repeats(the review) / count(#1)
+"phi4-mini (3.8B, untuned)",until-0,choice,A. keep(the song ends; the loop) / count(#1) / at least(#2; 1)
+"phi4-mini (3.8B, untuned)",until-1,choice,"A. with(the queue is empty; ""by""; the import)"
+"phi4-mini (3.8B, untuned)",until-2,choice,A. keep(Friday; the check) / count(#1)
+"phi4-mini (3.8B, untuned)",wait-for-0,choice,"A. new row(""act""; ""wait for"") / with(#1; ""what""; the fix) / with(#2; ""within""; 100)"
+"phi4-mini (3.8B, untuned)",wait-for-1,choice,"A. with(the report; ""by""; 250)"
+"phi4-mini (3.8B, untuned)",wait-for-2,choice,A. keep(the review; 40) / count(#1)
+"phi4-mini (3.8B, untuned)",when-0,choice,"A. new row(""act""; ""when"") / with(#1; ""when""; the merge breaks) / with(#2; ""what""; the fix)"
+"phi4-mini (3.8B, untuned)",when-1,choice,"A. with(a file arrives; ""by""; the import)"
+"phi4-mini (3.8B, untuned)",when-2,choice,A. keep(Priya signs off; the publish) / count(#1)

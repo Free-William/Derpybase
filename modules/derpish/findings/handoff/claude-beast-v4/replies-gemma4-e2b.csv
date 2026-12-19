@@ -1,0 +1,347 @@
+model,id,form,reply
+"gemma4:e2b (4.6B, untuned)",any-where-0,open,any of(orders; late)
+"gemma4:e2b (4.6B, untuned)",any-where-1,open,any of(visits; checked)
+"gemma4:e2b (4.6B, untuned)",any-where-2,open,any of(files; paid)
+"gemma4:e2b (4.6B, untuned)",average-of-0,open,"add up(orders)
+divided by(#1; 2)"
+"gemma4:e2b (4.6B, untuned)",average-of-1,open,"add up(visits)
+divided by(visits; 250)"
+"gemma4:e2b (4.6B, untuned)",average-of-2,open,"add up(files)
+divided by(#1; 2)"
+"gemma4:e2b (4.6B, untuned)",count-by-0,open,"input read date as a day written month of input
+group input put into groups by month, earliest group first"
+"gemma4:e2b (4.6B, untuned)",count-by-1,open,"input read date as a day written field
+day before input read date as a day written field
+read date read as a day written field
+day before field
+month of read date
+year of read date
+day of month read date
+each day for each of read date
+put together the lists in day joined into one, where two lists share a thing it is kept once
+without repeats read date with each thing kept just one time, earliest first
+count read date
+group read date by day, earliest group first
+keys of group read date, earliest first
+is one of read date
+is empty read date
+is read date
+not is read date
+either read date when not is read date
+always yes, whatever is read date
+read cents read date as money in cents
+is before read date
+held when read date, but held with the note read date when
+plus read date plus read date
+minus read date minus read date
+times read date times read date
+smaller of read date and read date
+at least read date at least read date
+with read date with its read date set to read date
+new row a row with only its read date set to read date
+ending of read date after its last dot
+rows of file read date, file read date
+divided by read date divided by read date
+each pile read date for each pile of read date
+values of read date, in order
+add up read date all added up
+try each way in read date tried on read date, judged by read date
+unsure as unsure, of the kind read date (missing, cannot judge, disagree, readings, late fix, worked out or guess) read date
+your way done your way to read date
+in order of read date in order of read date
+first of read date
+last of read date
+larger of read date and read date
+both read date and read date
+any of read date or read date
+out of read date out of read date
+look up what read date keeps under read date
+more than read date more than read date
+less than read date less than read date
+days between read date to read date
+days after read date days after read date
+smallest of read date
+largest of read date
+first n of read date
+last n of read date
+rounded to read date rounded to read date places, a half going away from zero
+is within read date is within read"
+"gemma4:e2b (4.6B, untuned)",count-by-2,open,"input read date as a day written field the month of read date
+input day before field the day before read date
+input day before field the day before input
+input later of field the later of input and read date
+input earlier of field the earlier of input and read date
+input days from field days from input to read date, both of them counted
+input month of field the month that input is in
+input week of field the Monday on or before input
+input quarter of field the quarter of the year that input is in
+input year of field the year that input is in
+input day of month field day read date
+input each field each for each of input
+input keep field those of input for which input
+input put together field the lists in input joined into one, where two lists share a thing it is kept once
+input without repeats field input with each thing kept just one time, earliest first
+input count field how many there are in input
+input group field input put into groups by input, earliest group first
+input keys of field the names of the groups in input, earliest first
+input is one of field whether input is one of input
+input is empty field whether input is empty
+input is field whether input is input
+input not field the opposite of input
+input either field input when input, and if not, input
+input always field yes, whatever input is
+input read cents field input read as money in cents
+input is before field whether input is before input
+input held when field input, but held with the note input when input
+input plus field input plus input
+input minus field input minus input
+input times field input times input
+input smaller of field the smaller of input and input
+input at least field whether input is at least input
+input with field input with its input set to input
+input new row field a row with only its input set to input
+input ending of field the ending of input after its last dot
+input rows of file field the rows in input, file input
+input divided by field input divided by input
+input each pile field input for each pile of input
+input values of field the piles of input, in order
+input add up field input all added up
+input try each field each way in input tried on input, judged by input
+input unsure as field unsure, of the kind input (missing, cannot judge, disagree, readings, late fix, worked out or guess):"
+"gemma4:e2b (4.6B, untuned)",count-different-0,open,read cents(orders)
+"gemma4:e2b (4.6B, untuned)",count-different-1,open,read cents(visits)
+"gemma4:e2b (4.6B, untuned)",count-different-2,open,"read cents(items)
+count(files)"
+"gemma4:e2b (4.6B, untuned)",count-each-0,open,"read date(visits) read as a day written month of(visits)
+group(visits, month)
+count(group(visits, month))"
+"gemma4:e2b (4.6B, untuned)",count-each-1,open,"read date(orders) read as a day written day(1)
+group(orders) put into groups by day, earliest group first
+each(day) for each of orders
+values of(group) in order"
+"gemma4:e2b (4.6B, untuned)",count-each-2,open,"each pile: the items for each pile of rows of file
+group: rows of file put into groups by sender, earliest group first
+keys of: the names of the groups in group, earliest first
+count: how many there are in keys of
+values of: the piles of keys of, in order"
+"gemma4:e2b (4.6B, untuned)",count-where-0,open,"input read as a day written day before input
+count(orders)"
+"gemma4:e2b (4.6B, untuned)",count-where-1,open,count(visits)
+"gemma4:e2b (4.6B, untuned)",count-where-2,open,"read cents(files) read as money in cents
+count(files)"
+"gemma4:e2b (4.6B, untuned)",every-where-0,open,is: whether orders is late
+"gemma4:e2b (4.6B, untuned)",every-where-1,open,is empty(visits)
+"gemma4:e2b (4.6B, untuned)",every-where-2,open,is: whether all of files is paid
+"gemma4:e2b (4.6B, untuned)",first-group-0,open,"read date(visits) read as a day written(month)
+month of(visits)
+group(visits, month)
+first of(keys of(group(visits, month)))
+each pile(keys of(group(visits, month))) for each pile of(visits)
+values of(piles of(visits), in order)
+keep(values of(piles of(visits)) for which month of(visits) is)
+put together(values of(piles of(visits))) joined into one, where two lists share a thing it is kept once
+each(month) for each of(values of(piles of(visits)))
+is one of(month of(visits), values of(piles of(visits)))
+is: whether(month of(visits)) is(values of(piles of(visits)))
+is empty(month of(visits))
+is: whether(month of(visits)) is empty
+year of(visits)
+group(visits, month)
+first of(keys of(group(visits, month)))
+each pile(keys of(group(visits, month))) for each pile of(visits)
+values of(piles of(visits), in order)
+keep(values of(piles of(visits)) for which month of(visits) is)
+put together(values of(piles of(visits))) joined into one, where two lists share a thing it is kept once
+each(month) for each of(values of(piles of(visits)))"
+"gemma4:e2b (4.6B, untuned)",first-group-1,open,"read date(orders) read as a day written date
+day of month(250, orders)
+group(orders, day, earliest group first)
+keys of(group, orders, earliest first)
+values of(group, orders, in order)
+put together(group, orders, joined into one, where two lists share a thing it is kept once)
+each pile(day, group) for each pile of orders
+month of(day, orders)
+year of(day, orders)"
+"gemma4:e2b (4.6B, untuned)",first-group-2,open,"read date(40) read as a day written (earliest group)
+keys of(files) in order of(sender)
+group(files) by(sender), earliest group first
+first of(keys of(files))"
+"gemma4:e2b (4.6B, untuned)",last-group-0,open,"read date(visits) read as a day written(100)
+month of(visits)
+week of(month of(visits))
+quarter of(week of(month of(visits)))
+year of(month of(visits))
+group(visits) put into groups by(month of(visits)), earliest group first
+keys of(group(visits))
+last of(keys of(group(visits)))
+each pile(keys of(group(visits))) for each pile of(group(visits))
+values of(group(visits)) in order
+held when(last of(keys of(group(visits))), but held with the note(month of(visits)) when(values of(group(visits)))"
+"gemma4:e2b (4.6B, untuned)",last-group-1,open,"read date(orders) read as a day written date
+day of month(250, orders)
+last of(group, orders)
+month of(day of month(250, orders))
+year of(day of month(250, orders))
+group put into groups by day, earliest group first
+values of(group, orders), in order
+held when(day of month(250, orders)), but held with the note day"
+"gemma4:e2b (4.6B, untuned)",last-group-2,open,"read date(40) read as a day written (latest group in files by sender)
+keys of(latest group in files by sender)
+last of(keys of(latest group in files by sender))"
+"gemma4:e2b (4.6B, untuned)",nearest-of-0,open,read date(orders) read as a day written month of(orders)
+"gemma4:e2b (4.6B, untuned)",nearest-of-1,open,"read date(visits) read as a day written(date)
+day of month(day) of(visits)
+day before(visits)
+later of(day before(visits) and visits)
+smaller of(visits and day before(visits))"
+"gemma4:e2b (4.6B, untuned)",nearest-of-2,open,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+without repeats: {1} with each thing kept just one time, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {"
+"gemma4:e2b (4.6B, untuned)",newest-of-0,open,"read date(orders) read as a day written month of(orders)
+last of(month of(orders))"
+"gemma4:e2b (4.6B, untuned)",newest-of-1,open,"read date(visits) read as a day written date
+last of(read date(visits))"
+"gemma4:e2b (4.6B, untuned)",newest-of-2,open,"read date(files) read as a day written date
+last of(files)"
+"gemma4:e2b (4.6B, untuned)",oldest-of-0,open,"read date(orders) read as a day written month of(orders)
+earlier of(orders) and month of(orders)"
+"gemma4:e2b (4.6B, untuned)",oldest-of-1,open,earlier of(visits; day)
+"gemma4:e2b (4.6B, untuned)",oldest-of-2,open,first of(files) in order of(sender)
+"gemma4:e2b (4.6B, untuned)",share-where-0,open,"read cents(orders) read as money in cents
+proportion of orders that are late"
+"gemma4:e2b (4.6B, untuned)",share-where-1,open,"read cents(visits)
+divided by(visits; 250)"
+"gemma4:e2b (4.6B, untuned)",share-where-2,open,"read cents(files) read as money in cents
+proportion of(files) that are paid"
+"gemma4:e2b (4.6B, untuned)",total-of-0,open,"add up(visits)
+group(visits, month)
+keys of(group)
+last of(keys of(group))"
+"gemma4:e2b (4.6B, untuned)",total-of-1,open,"input read date as a day written field the month of read date
+group orders by day
+values of group orders by day"
+"gemma4:e2b (4.6B, untuned)",total-of-2,open,put together(files) divided by(sender)
+"gemma4:e2b (4.6B, untuned)",ahead-of-0,choice,A
+"gemma4:e2b (4.6B, untuned)",ahead-of-1,choice,B
+"gemma4:e2b (4.6B, untuned)",ahead-of-2,choice,A
+"gemma4:e2b (4.6B, untuned)",any-where-0,choice,A
+"gemma4:e2b (4.6B, untuned)",any-where-1,choice,D
+"gemma4:e2b (4.6B, untuned)",any-where-2,choice,A
+"gemma4:e2b (4.6B, untuned)",ask-0,choice,A
+"gemma4:e2b (4.6B, untuned)",ask-1,choice,A
+"gemma4:e2b (4.6B, untuned)",ask-2,choice,B
+"gemma4:e2b (4.6B, untuned)",average-of-0,choice,C
+"gemma4:e2b (4.6B, untuned)",average-of-1,choice,D
+"gemma4:e2b (4.6B, untuned)",average-of-2,choice,A
+"gemma4:e2b (4.6B, untuned)",because-0,choice,D
+"gemma4:e2b (4.6B, untuned)",because-1,choice,A
+"gemma4:e2b (4.6B, untuned)",because-2,choice,B
+"gemma4:e2b (4.6B, untuned)",by-0,choice,C
+"gemma4:e2b (4.6B, untuned)",by-1,choice,D
+"gemma4:e2b (4.6B, untuned)",by-2,choice,A
+"gemma4:e2b (4.6B, untuned)",came-in-time-0,choice,A
+"gemma4:e2b (4.6B, untuned)",came-in-time-1,choice,A
+"gemma4:e2b (4.6B, untuned)",came-in-time-2,choice,A
+"gemma4:e2b (4.6B, untuned)",count-by-0,choice,B
+"gemma4:e2b (4.6B, untuned)",count-by-1,choice,D
+"gemma4:e2b (4.6B, untuned)",count-by-2,choice,A
+"gemma4:e2b (4.6B, untuned)",count-different-0,choice,D
+"gemma4:e2b (4.6B, untuned)",count-different-1,choice,D
+"gemma4:e2b (4.6B, untuned)",count-different-2,choice,A
+"gemma4:e2b (4.6B, untuned)",count-each-0,choice,C
+"gemma4:e2b (4.6B, untuned)",count-each-1,choice,D
+"gemma4:e2b (4.6B, untuned)",count-each-2,choice,A
+"gemma4:e2b (4.6B, untuned)",count-where-0,choice,D
+"gemma4:e2b (4.6B, untuned)",count-where-1,choice,A
+"gemma4:e2b (4.6B, untuned)",count-where-2,choice,B
+"gemma4:e2b (4.6B, untuned)",do-0,choice,C
+"gemma4:e2b (4.6B, untuned)",do-1,choice,D
+"gemma4:e2b (4.6B, untuned)",do-2,choice,A
+"gemma4:e2b (4.6B, untuned)",every-0,choice,B
+"gemma4:e2b (4.6B, untuned)",every-1,choice,C
+"gemma4:e2b (4.6B, untuned)",every-2,choice,D
+"gemma4:e2b (4.6B, untuned)",every-where-0,choice,A
+"gemma4:e2b (4.6B, untuned)",every-where-1,choice,A
+"gemma4:e2b (4.6B, untuned)",every-where-2,choice,B
+"gemma4:e2b (4.6B, untuned)",first-group-0,choice,A
+"gemma4:e2b (4.6B, untuned)",first-group-1,choice,A
+"gemma4:e2b (4.6B, untuned)",first-group-2,choice,B
+"gemma4:e2b (4.6B, untuned)",hand-to-0,choice,D
+"gemma4:e2b (4.6B, untuned)",hand-to-1,choice,A
+"gemma4:e2b (4.6B, untuned)",hand-to-2,choice,B
+"gemma4:e2b (4.6B, untuned)",last-group-0,choice,C
+"gemma4:e2b (4.6B, untuned)",last-group-1,choice,A
+"gemma4:e2b (4.6B, untuned)",last-group-2,choice,A
+"gemma4:e2b (4.6B, untuned)",lasting-0,choice,D
+"gemma4:e2b (4.6B, untuned)",lasting-1,choice,A
+"gemma4:e2b (4.6B, untuned)",lasting-2,choice,B
+"gemma4:e2b (4.6B, untuned)",message-0,choice,B
+"gemma4:e2b (4.6B, untuned)",message-1,choice,C
+"gemma4:e2b (4.6B, untuned)",message-2,choice,A
+"gemma4:e2b (4.6B, untuned)",nearest-of-0,choice,C
+"gemma4:e2b (4.6B, untuned)",nearest-of-1,choice,A
+"gemma4:e2b (4.6B, untuned)",nearest-of-2,choice,B
+"gemma4:e2b (4.6B, untuned)",newest-of-0,choice,B
+"gemma4:e2b (4.6B, untuned)",newest-of-1,choice,C
+"gemma4:e2b (4.6B, untuned)",newest-of-2,choice,D
+"gemma4:e2b (4.6B, untuned)",oldest-of-0,choice,B
+"gemma4:e2b (4.6B, untuned)",oldest-of-1,choice,C
+"gemma4:e2b (4.6B, untuned)",oldest-of-2,choice,D
+"gemma4:e2b (4.6B, untuned)",remind-0,choice,A
+"gemma4:e2b (4.6B, untuned)",remind-1,choice,B
+"gemma4:e2b (4.6B, untuned)",remind-2,choice,C
+"gemma4:e2b (4.6B, untuned)",share-where-0,choice,D
+"gemma4:e2b (4.6B, untuned)",share-where-1,choice,A
+"gemma4:e2b (4.6B, untuned)",share-where-2,choice,A
+"gemma4:e2b (4.6B, untuned)",tell-0,choice,C
+"gemma4:e2b (4.6B, untuned)",tell-1,choice,B
+"gemma4:e2b (4.6B, untuned)",tell-2,choice,C
+"gemma4:e2b (4.6B, untuned)",total-of-0,choice,A
+"gemma4:e2b (4.6B, untuned)",total-of-1,choice,B
+"gemma4:e2b (4.6B, untuned)",total-of-2,choice,C
+"gemma4:e2b (4.6B, untuned)",undo-0,choice,A
+"gemma4:e2b (4.6B, untuned)",undo-1,choice,B
+"gemma4:e2b (4.6B, untuned)",undo-2,choice,C
+"gemma4:e2b (4.6B, untuned)",until-0,choice,B
+"gemma4:e2b (4.6B, untuned)",until-1,choice,C
+"gemma4:e2b (4.6B, untuned)",until-2,choice,D
+"gemma4:e2b (4.6B, untuned)",wait-for-0,choice,A
+"gemma4:e2b (4.6B, untuned)",wait-for-1,choice,A
+"gemma4:e2b (4.6B, untuned)",wait-for-2,choice,C
+"gemma4:e2b (4.6B, untuned)",when-0,choice,A
+"gemma4:e2b (4.6B, untuned)",when-1,choice,A
+"gemma4:e2b (4.6B, untuned)",when-2,choice,C

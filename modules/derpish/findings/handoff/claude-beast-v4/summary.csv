@@ -1,0 +1,11 @@
+model,open_right,open_total,same_shape,by_running,lucky,unlisted,open_sound,choice_right,choice_total
+"gpt-oss:20b (20.9B, untuned)",9,42,6,3,3,0,6,84,90
+"granite3.3:8b (8.2B, untuned)",1,42,0,1,1,0,0,69,90
+"gemma4:e2b (4.6B, untuned)",3,42,0,3,3,0,0,67,90
+"qwen3.5:9b (9.0B, untuned)",2,42,0,2,2,0,0,63,90
+"command-r7b (8.0B, untuned)",0,42,0,0,0,0,0,59,90
+"hermes3:8b (8.0B, untuned)",1,42,0,1,1,0,0,55,90
+"gemma3:4b (3.9B, untuned)",1,42,0,1,1,0,0,54,90
+"phi4-mini (3.8B, untuned)",0,42,0,0,0,0,0,45,90
+"qwen3.5:4b (4.2B, untuned)",3,42,0,3,2,1,0,42,90
+"llama3.2:3b (3.2B, untuned)",0,42,0,0,0,0,0,36,90

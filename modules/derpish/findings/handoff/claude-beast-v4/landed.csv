@@ -1,0 +1,15 @@
+model,id,line,key,reply,lucky,unlisted
+"gemma3:4b (3.9B, untuned)",any-where-1,whether any of visits are checked,keep(visits; checked) / count(#1) / at least(#2; 1),count(visits) / any of(#1; #2),yes,
+"gemma4:e2b (4.6B, untuned)",any-where-0,whether any of orders are late,keep(orders; late) / count(#1) / at least(#2; 1),any of(orders; late),yes,
+"gemma4:e2b (4.6B, untuned)",any-where-1,whether any of visits are checked,keep(visits; checked) / count(#1) / at least(#2; 1),any of(visits; checked),yes,
+"gemma4:e2b (4.6B, untuned)",any-where-2,whether any of files are paid,keep(files; paid) / count(#1) / at least(#2; 1),any of(files; paid),yes,
+"gpt-oss:20b (20.9B, untuned)",any-where-0,whether any of orders are late,keep(orders; late) / count(#1) / at least(#2; 1),any of(orders; late),yes,
+"gpt-oss:20b (20.9B, untuned)",any-where-2,whether any of files are paid,keep(files; paid) / count(#1) / at least(#2; 1),any of(files; paid),yes,
+"gpt-oss:20b (20.9B, untuned)",every-where-0,whether all of orders are late,keep(orders; late) / count(#1) / count(orders) / is(#2; #3),is(orders; late),yes,
+"granite3.3:8b (8.2B, untuned)",every-where-2,whether all of files are paid,keep(files; paid) / count(#1) / count(files) / is(#2; #3),"is empty(files without paid) /  / Explanation: / This line checks if there are no files marked as unpaid. In other words, it verifies if all files have a 'paid' status. The phrase ""is empty"" indicates checking for emptiness, and ""files without paid"" refers to a subset of files that do not have the 'paid' attribute. If this subset is empty, it means all files are paid.",yes,
+"hermes3:8b (8.0B, untuned)",every-where-1,whether all of visits are checked,keep(visits; checked) / count(#1) / count(visits) / is(#2; #3),is(#1; empty),yes,
+"qwen3.5:4b (4.2B, untuned)",every-where-1,whether all of visits are checked,keep(visits; checked) / count(#1) / count(visits) / is(#2; #3),is(#1; #2),yes,
+"qwen3.5:4b (4.2B, untuned)",every-where-2,whether all of files are paid,keep(files; paid) / count(#1) / count(files) / is(#2; #3),is one of(#1; #2) / where #1 is all of files and #2 is paid,yes,
+"qwen3.5:4b (4.2B, untuned)",nearest-of-2,"the nearest of files, measured by sender",in order of(files; sender) / first of(#1),nearest of(files; sender),,nearest of
+"qwen3.5:9b (9.0B, untuned)",every-where-0,whether all of orders are late,keep(orders; late) / count(#1) / count(orders) / is(#2; #3),is empty(not in(#1; orders)),yes,
+"qwen3.5:9b (9.0B, untuned)",every-where-1,whether all of visits are checked,keep(visits; checked) / count(#1) / count(visits) / is(#2; #3),is empty(keep(visits for which checked)),yes,

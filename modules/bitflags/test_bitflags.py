@@ -228,6 +228,36 @@ for expr in ("both(has(A), any of(has(A), has(B)))", "any of(has(A), both(has(A)
     check("b9 '%s' keeps the hold; rewriting it to has(A) would lose it" % expr,
           B.evaluate(R, None, B.parse(expr), pl, 1) == (0, 0, 1) != B.evaluate(R, None, B.parse("has(A)"), pl, 1))
 
+# b10 both / any of / not now take yes and known from Derpish's lowering.csv: every pair of the four answers
+# (yes, no, held, not recorded) gives the same answer as the row-by-row reference, so one rule serves both
+STATE = {"yes": (1, 1, 0), "no": (0, 1, 0), "held": (0, 0, 1), None: (0, 0, 0)}
+bad = []
+for expr in ("both(has(A), has(B))", "any of(has(A), has(B))", "not(has(A))"):
+    for a in STATE:
+        for b in STATE:
+            pl = {p: {"A": STATE[a][i], "B": STATE[b][i]} for i, p in enumerate(("yes", "known", "held"))}
+            y, k, h = B.evaluate(R, None, B.parse(expr), pl, 1)
+            got = "yes" if y else "no" if k else "held" if h else None
+            if got != B.reference(B.parse(expr), {"A": a, "B": b}):
+                bad.append((expr, a, b, got))
+check("b10 lowering.csv rules match the reference on all 16 answer pairs",
+      all(R.ops[o]["lowering"] for o in ("both", "any of", "not")) and not bad, bad)
+
+# b11 the same questions lowered to C and WebAssembly (machine.py) give the reference counts, and a broken
+# lowering row (both read as any of) makes them differ: the kernels follow the rows, not code of their own
+import shutil
+import tempfile
+import machine
+if shutil.which("clang"):
+    with tempfile.TemporaryDirectory() as tmp:
+        args = ["--n", "3000", "--reps", "1", "--cache", tmp, "--out", os.path.join(tmp, "m.csv")]
+        check("b11 C, WebAssembly and DuckDB kernels match the reference on 3000 robots", machine.main(args) == 0)
+        broken = copy.deepcopy(R)
+        broken.ops["both"].update(yes=broken.ops["any of"]["yes"], known=broken.ops["any of"]["known"])
+        check("b11 a broken lowering row shows up as wrong counts", machine.main(args + ["--rungs", "c"], broken) == 1)
+else:
+    print("skip b11: no clang")
+
 n_ok = sum(ok for _, ok in RESULTS)
 print("%d/%d checks pass" % (n_ok, len(RESULTS)))
 sys.exit(0 if n_ok == len(RESULTS) else 1)

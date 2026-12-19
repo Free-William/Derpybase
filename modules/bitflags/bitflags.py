@@ -8,7 +8,8 @@ Everything that decides behaviour is a row in rows/:
   derive.csv      the policy that turns codes into tall answers (lookback, when 'no' is known, approval)
   planes.csv      the four planes every set carries: yes, known, held, approved
   states.csv      tall answer (value, approval, held) <-> plane bits, both directions
-  ops.csv         and / or / not over planes (Kleene logic, held travels), written as bit formulas
+  ops.csv         and / or / not over planes (Kleene logic, held travels); both / any of / not take their
+                  yes and known formulas from Derpish's modules/derpish/rows/lowering.csv (column lowering)
   bi.csv          per target (SQL, DuckDB, Power BI, Tableau): bit test, and/or/not and display templates
   questions.csv   human-readable semantic-layer fields built from ops
   checks.csv      the gate (G1-G9)
@@ -22,6 +23,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
+LOWERING = os.path.join(HERE, "..", "derpish", "rows", "lowering.csv")
 
 
 def read(name, rows=ROWS):
@@ -41,6 +43,12 @@ class Rows:
         self.planes = read("planes.csv", rows)
         self.states = read("states.csv", rows)
         self.ops = {r["op"]: r for r in read("ops.csv", rows)}
+        self.lowering_file = LOWERING
+        lowered = [r for r in self.ops.values() if r.get("lowering")]
+        if lowered:  # one rule for the whole repo: both / any of / not come from Derpish's own lowering rows
+            low = {r["word"]: r for r in read(os.path.basename(LOWERING), os.path.dirname(LOWERING))}
+            for r in lowered:
+                r["yes"], r["known"] = low[r["lowering"]]["yes"], low[r["lowering"]]["known"]
         self.bi = {r["target"]: r for r in read("bi.csv", rows)}
         self.questions = read("questions.csv", rows)
         self.values = read("values.csv", rows)
@@ -372,6 +380,9 @@ def reference(tree, ans):
 
 
 # ------------------------------------------------------------------ BI: human-readable field -> bit test
+ALL = object()  # 'all' in a lowering formula: every row; a BI field holds one row's bit, so it drops out of an AND
+
+
 def compile_bi(R, s, tree, target, col=None, table="members"):
     """(yes, known, held) expressions in the target's language, from bi.csv templates and ops.csv formulas."""
     t, col = R.bi[target], col or s
@@ -400,10 +411,23 @@ def compile_bi(R, s, tree, target, col=None, table="members"):
             return env[k]
 
         def term():
-            v = atom()
-            while peek() == "&":
+            # one AND chain; BI values are single 0/1 bits, so 'all' is 1 and drops out, and yN already sits
+            # inside kN (planes.csv: yes is inside known), so 'yN & kN' is written as yN alone
+            parts, names = [], []
+            while True:
+                names.append(peek() if peek() not in ("~", "(") else None)
+                parts.append(atom())
+                if peek() != "&":
+                    break
                 take()
-                v = t["and_op"].format(a=v, b=atom())
+            keep = []
+            for name, v in zip(names, parts):
+                if v is ALL or (name and name[0] == "k" and "y" + name[1:] in names):
+                    continue
+                keep.append(v)
+            v = keep[0] if keep else "1"
+            for b in keep[1:]:
+                v = t["and_op"].format(a=v, b=b)
             return v
 
         def expr():
@@ -427,7 +451,7 @@ def compile_bi(R, s, tree, target, col=None, table="members"):
             eq = t["is_code"].format(col=c, bit=b, wmask=(1 << w) - 1, code=R.code(fs, args[0], args[1]),
                                      unit=1 << b, span=1 << w, table=table)
             return t["and_op"].format(a=eq, b=bit("known", b, c)), bit("known", b, c), bit("held", b, c)
-        env = {}
+        env = {"all": ALL}
         for i, a in enumerate(args, 1):
             env["y%d" % i], env["k%d" % i], env["h%d" % i] = go(a)
         row = R.ops[op]

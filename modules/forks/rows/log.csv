@@ -1856,3 +1856,9 @@ at,by,item,attr,value
 2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,label,Perfect hash for code lookup: accepted 76/76 unknown keys without exact check; use a plain dictionary (Codex DERPY mine S11)
 2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,depth,tried
 2026-12-19T00:33:55Z,claude/bitflags,fork:bitflag-forms/perfect-hash,evidence,drive:Discussions/2026-12-18-bitflags-mine-codex-derpy
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/flag-major-kernels,label,"Questions lowered from lowering.csv to C, AVX-512, WebAssembly and WGSL over flag-major planes; 1M robots, 0 wrong, 15 us (C) / 36 us (WASM) vs 0.6-1.9 ms wide"
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/flag-major-kernels,depth,tried
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/flag-major-kernels,evidence,branch:claude/bitflags
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,label,ops.csv keeps its own both/any of/not formulas instead of Derpish lowering.csv (dropped: two copies of one rule)
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,depth,tried
+2026-12-19T22:12:47Z,claude/bitflags,fork:bitflag-forms/ops-own-copy,evidence,branch:claude/bitflags

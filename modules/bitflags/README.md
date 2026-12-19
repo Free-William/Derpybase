@@ -184,10 +184,43 @@ Proposed but not built, kept for when they pay: ordinal and numeric field kinds 
 
 Will: the people who build small machine-level languages, the people who build database indexes, and the math crowd are all great at this. The sources to mine are 12 rows. Roaring bitmaps, BitWeaving (box bounty M7), bit-sliced indexes, Arrow, Parquet and DuckDB compression come from the index side. Varints and zigzag, bytecode VMs (Lua, WASM, eBPF) and embedded register maps come from the language side; SVD register files are a decades-old precedent for decoding rows. Hacker's Delight, three-valued logic, Gray codes and perfect hashing come from the math side. Each row says what to take and where it lands here.
 
+## Down to the machine (`python machine.py`; [`machine.csv`](machine.csv), GPU page [`gpu/gpu.html`](gpu/gpu.html))
+
+Will (2026-12-19) asked whether the planes help machine-level languages too, since they like that kind of work done for them in advance. They do, and that's where the planes win by a lot.
+
+`both`, `any of` and `not` now take their yes and known formulas straight from Derpish's [`lowering.csv`](../derpish/rows/lowering.csv), through the `lowering` column of `ops.csv`. That's the same row the Derpish compilers use, so there is no second copy. Check b10 runs the full 16-pair truth table against the row-by-row reference.
+
+`machine.py` turns each question in `questions.csv` into one kernel per storage form and per rung, from those rows alone:
+
+- **flag-major:** the transposed planes, with one bit per robot per flag and 64 robots to a word. A question becomes a few ANDs, ORs and NOTs per word plus a popcount. That popcount is a distinct-member count, with no hash table.
+- **packed:** one integer per robot per plane, which is what the BI fields read.
+- **wide:** one byte per flag per robot.
+- **tall:** member, attribute and value rows, pivoted at query time (DuckDB only).
+
+The rungs are C at `-O3` for plain x86-64, C with `-march=native` (AVX-512 with VPOPCNTQ on this cloud box), WebAssembly with 128-bit SIMD in Node's V8 (as in a browser), DuckDB, and WGSL on WebGPU.
+
+**Results.** These are on 1,000,000 synthetic robots and 7 questions, on one cloud core, as the median per question. All 84 answers matched the reference, including held and not recorded.
+
+| rung | flag-major | packed | wide | tall |
+|---|---|---|---|---|
+| C, plain x86-64 | 0.05 ms | 1.3 ms | 1.8 ms | |
+| C, AVX-512 | **0.015 ms** | 0.9 ms | 0.6 ms | |
+| WebAssembly SIMD (V8) | **0.036 ms** | 1.2 ms | 1.9 ms | |
+| DuckDB 2.0.1 | | 10 ms | 7.4 ms | 445 ms |
+
+Holding robots by flag (flag-major) is 38 times faster than wide in C, and 52 times faster than wide in WebAssembly. It is also about 500 times faster than DuckDB on wide columns and about 30,000 times faster than tall rows. The reason is that a question touches only the lanes it names. That's 2 to 6 lanes of 125 KB each, which stay in cache, where wide and packed read every robot's row. The memory cost is 14.25 bytes per robot for all three planes of both sets. That compares with 36 for wide and 48 for six 64-bit packed lanes. The transpose takes 0.2 s for a million robots with numpy and is done once at load.
+
+**GPU.** `python machine.py --dump gpu/data` writes the planes as 32-bit words, one WGSL shader per question and the reference counts. [`gpu/gpu.html`](gpu/gpu.html), served next to that folder (for example `python -m http.server` in `gpu/`), runs each question and checks it. On this box's software GPU (SwiftShader, which runs on the CPU) all 7 questions match. Its timings say nothing about a real GPU. A run on a real GPU is with the box agents.
+
+Check b11 runs the C, WebAssembly and DuckDB kernels on 3,000 robots and needs them all exact. It then breaks the `both` row (reading it as `any of`) and needs the counts to go wrong. That shows the kernels follow the rows, not code of their own.
+
+**What this is not.** These figures cover one count per question on data already in memory. Loading and transposing, filters that change the bits, and the distinct counts behind a dashboard click are for the WebAssembly dashboard thread to time. The flag-major form is a view, like the packed one. The tall rows stay the truth.
+
 ## Not done yet (kept as fork options, `fork:bitflag-forms`)
 
 - **Packed planes as the stored statement.** The kernel would admit the integer and unpack it to check. This waits until the Derpish kernel and translation hardening (PRs 514, 518, 523 and 533) lands. Until then, nothing here touches the kernel or the store.
-- **Plug into Derpish lowering.** `both`, `any of` and `not` here mirror the core words. When PR 523's lowering rows reach master, `ops.csv` should point at `modules/derpish/rows/lowering.csv` rather than keep its own copy.
+- **Plug into Derpish lowering: done 2026-12-19**, see [Down to the machine](#down-to-the-machine-python-machinepy-machinecsv-gpu-page-gpugpuhtml).
+- **A real GPU run** of `gpu/gpu.html` on DERPY or BEAST, and on Will's devices when he says so.
 - **Semantic layer object kind.** Studio's objects suite should get a "flag field" that reads `fields-<set>.csv`, plus layout priority from PR 410 (packed planes as a high-priority lane).
 - **Tableau helper fields.** Composite Tableau fields should reference per-flag helper calculations rather than inline `DIV`/`%`, because the generated text gets long.
 - **Desktop runs on BEAST: done 2026-12-18**, see [`desktop/`](desktop/). Both tools gave every answer right, and Tableau stays exact up to 62 bits on an imported text file. The Tableau limit in `bi.csv` is now 62 (was 30).

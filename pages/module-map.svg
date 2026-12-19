@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 1558" width="734" height="1558" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 734 1580" width="734" height="1580" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <title id="t">DERPYBase: the core, Mind Palace, Derpish, Studio and Enterprise, drawn from rows</title>
-<desc id="d">65 parts as rows, 5 columns. 9 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
+<desc id="d">66 parts as rows, 5 columns. 9 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
 <style>
 :root{--bg:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e6e6e6;--dot:#191919;--shared:#257de0}
 @media (prefers-color-scheme: dark){:root{--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333333;--dot:#efefef;--shared:#338ced}}
@@ -11,19 +11,19 @@
 @keyframes pop{to{opacity:1}} @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion: reduce){.col,.link{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
-<rect class="bg" width="734" height="1558" rx="10"/>
+<rect class="bg" width="734" height="1580" rx="10"/>
 <text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>
-<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part (9 of 65).</text>
+<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one part (9 of 66).</text>
 <text class="ink" x="296.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Core</text>
-<line class="grid" x1="296.0" y1="86" x2="296.0" y2="1516"/>
+<line class="grid" x1="296.0" y1="86" x2="296.0" y2="1538"/>
 <text class="ink" x="388.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Mind Palace</text>
-<line class="grid" x1="388.0" y1="86" x2="388.0" y2="1516"/>
+<line class="grid" x1="388.0" y1="86" x2="388.0" y2="1538"/>
 <text class="ink" x="480.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Derpish</text>
-<line class="grid" x1="480.0" y1="86" x2="480.0" y2="1516"/>
+<line class="grid" x1="480.0" y1="86" x2="480.0" y2="1538"/>
 <text class="ink" x="572.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Studio</text>
-<line class="grid" x1="572.0" y1="86" x2="572.0" y2="1516"/>
+<line class="grid" x1="572.0" y1="86" x2="572.0" y2="1538"/>
 <text class="ink" x="664.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Enterprise</text>
-<line class="grid" x1="664.0" y1="86" x2="664.0" y2="1516"/>
+<line class="grid" x1="664.0" y1="86" x2="664.0" y2="1538"/>
 <line class="grid" x1="16" y1="109" x2="718" y2="109"/>
 <text class="ink" x="16" y="102" font-size="12">Semantic layer engine</text>
 <line class="link" x1="296.0" y1="98" x2="664.0" y2="98" style="animation-delay:1.40s"/>
@@ -238,5 +238,8 @@
 <line class="grid" x1="16" y1="1517" x2="718" y2="1517"/>
 <text class="ink" x="16" y="1510" font-size="12">Rights</text>
 <circle class="col dot" cx="664.0" cy="1506" r="5" style="animation-delay:1.76s"><title>Rights: Enterprise</title></circle>
-<text class="ink2" x="16" y="1540" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: pieces shared across parts.</text>
+<line class="grid" x1="16" y1="1539" x2="718" y2="1539"/>
+<text class="ink" x="16" y="1532" font-size="12">Layout from metadata</text>
+<circle class="col dot" cx="664.0" cy="1528" r="5" style="animation-delay:1.77s"><title>Layout from metadata: Enterprise</title></circle>
+<text class="ink2" x="16" y="1562" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: pieces shared across parts.</text>
 </svg>

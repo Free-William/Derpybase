@@ -30,6 +30,7 @@ no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
 import re
+import sqlite3
 
 import derpybase_mini as k
 
@@ -751,11 +752,25 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         step("Q7 choose surface", "refused", "no eligible surface" + (" (forced %s)" % forced if forced else ""), "sem_surfaces", "coverage")
         out["alternatives"] = alts
         return stop("refused: no eligible surface")
-    best = min(pool, key=lambda a: a["cost"])
+    measured = _measured(conn, request_key(req), [a["surface"] for a in pool])
+    if measured:   # every eligible surface was timed on this profile, answers witnessed equal: the fastest wins
+        for a in alts:
+            a["measured_ms"] = measured.get(a["surface"])
+        ranked = min(pool, key=lambda a: a["cost"])
+        best = min(pool, key=lambda a: (measured[a["surface"]], a["cost"]))
+        if measured[best["surface"]] > measured[ranked["surface"]] * (1 - measured["_margin"]):
+            best = ranked
+            why = "cheapest eligible surface (measured times within %d%% of it)" % round(measured["_margin"] * 100)
+        else:
+            why = "fastest eligible surface as measured (%.3f ms against %.3f for the static choice, on %s)" % (
+                measured[best["surface"]], measured[ranked["surface"]], measured["_profile"])
+    else:          # no complete measurement: the static rank, never a mix of ranks and milliseconds
+        best = min(pool, key=lambda a: a["cost"])
+        why = "cheapest eligible surface"
     s = _rows(conn, "SELECT * FROM sem_surfaces WHERE entity = ?", (best["surface"],))[0]
     out["served_by"] = {"surface": s["entity"], "tier": s["tier"], "form": s["form"], "built_at": s["built_at"],
                         "keyset": out["keyset"]["applied_as"] if req.get("_keyset") else None,
-                        "why": "cheapest eligible surface" + (" (forced)" if forced else ""),
+                        "why": why + (" (forced)" if forced else ""),
                         "label": "exploration (unvalidated)" if s["form"] == "intake" else "governed"}
     out["alternatives"] = [a for a in alts if a["surface"] != s["entity"]]
     step("Q7 choose surface", "pass", "%s (%s)" % (s["entity"], s["form"]), "sem_surfaces", "coverage contract, computed")
@@ -790,6 +805,43 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                           " AND subject IN (%s)" % ",".join("?" * len(fields)), ["field:" + n for n in fields])
     out["caveats"] = caveats
     return stop("answered")
+
+
+def request_key(req):
+    """A request's shape, the subject a measured cost is recorded for: measures, dimensions, filtered fields, key set kind
+    and audience. Values are left out, so one timing covers every value of the same filter."""
+    ks = req.get("keyset") or {}
+    return "m=%s;d=%s;f=%s;k=%s;a=%s" % ("|".join(req.get("measures", [])), "|".join(req.get("dimensions", [])),
+                                        "|".join(sorted((req.get("filters") or {}).keys())), ks.get("kind", ""),
+                                        req.get("audience", "internal"))
+
+
+def use_measured(conn, rows, profile, margin=0.10):
+    """Load measured-cost rows (the shared chooser shape: chooser, subject, option, profile, size, ms, runs, measured_at,
+    answers, receipt) for this machine profile. Only chooser=surface rows with answers=witnessed_equal are kept, and a
+    witnessed_different row bars its option for that subject. The planner then picks among eligible surfaces by them,
+    after meaning, holds and audience are settled (Q1-Q6), and leaves the static choice only for a surface at least
+    `margin` faster (timings within noise shouldn't flip the plan)."""
+    conn.execute("DROP TABLE IF EXISTS temp.sem_measured")
+    conn.execute("CREATE TEMP TABLE sem_measured (subject TEXT, option TEXT, profile TEXT, ms REAL, margin REAL)")
+    mine = [r for r in rows if r["chooser"] == "surface" and r["profile"] == profile]
+    barred = {(r["subject"], r["option"]) for r in mine if r["answers"] == "witnessed_different"}
+    conn.executemany("INSERT INTO temp.sem_measured VALUES (?,?,?,?,?)",
+                     [(r["subject"], r["option"], r["profile"], float(r["ms"]), margin) for r in mine
+                      if r["answers"] == "witnessed_equal" and (r["subject"], r["option"]) not in barred])
+
+
+def _measured(conn, subject, options):
+    """{surface: ms} when every option was measured for this subject, else None (a partial measurement can't rank)."""
+    try:
+        got = dict(conn.execute("SELECT option, MIN(ms) FROM temp.sem_measured WHERE subject = ? GROUP BY option", (subject,)))
+        prof = conn.execute("SELECT profile, margin FROM temp.sem_measured LIMIT 1").fetchone()
+    except sqlite3.OperationalError:   # no measurements loaded on this connection
+        return None
+    if not options or any(o not in got for o in options):
+        return None
+    got["_profile"], got["_margin"] = prof
+    return got
 
 
 def _graph(rows, dims, measure, shape):

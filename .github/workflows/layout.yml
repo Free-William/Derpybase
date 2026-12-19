@@ -1,0 +1,27 @@
+# Layout from metadata (modules/layout): checks on a generated Cedar Valley set, then deliberate breaks to the rows.
+name: layout
+
+on:
+  pull_request:
+    paths: ["modules/layout/**", "kernel/derpybase_mini.py", "data/examples/cedar-valley/**", ".github/workflows/layout.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/layout/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checks
+        run: python modules/layout/test_layout.py
+      - name: Deliberate breaks
+        run: python tools/mutate/run.py modules/layout

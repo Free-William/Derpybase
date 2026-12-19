@@ -533,6 +533,31 @@ def t24_last_valid_day_counts_on_every_surface():
     check("the wide view agrees with S0 on the last valid day", wide["rows"] == s0["rows"])
 
 
+def t25_measured_costs_choose_only_how():
+    """Measured times pick among eligible surfaces only (Q7 runs after meaning, holds and audience are settled), a lead
+    within the margin keeps the static choice, and a partial or different-answer measurement never decides."""
+    conn, _ = fresh()
+    q = {"measures": ["paid_amount"], "dimensions": ["service_month"]}
+    base = sl.plan(conn, q, record=False)
+    pool = [base["served_by"]["surface"]] + [a["surface"] for a in base["alternatives"] if a["eligible"]]
+    other = [p for p in pool if p != pool[0]][0]
+    row = lambda opt, ms, ans="witnessed_equal": {"chooser": "surface", "subject": sl.request_key(q), "option": opt,  # noqa: E731
+                                               "profile": "test", "ms": ms, "answers": ans}
+    def pick(rows):
+        sl.use_measured(conn, rows, "test")
+        return sl.plan(conn, q, record=False)
+    fast = pick([row(p, 1.0 if p == other else 10.0) for p in pool])
+    check("a surface measured clearly faster is chosen, and the receipt says so",
+          fast["served_by"]["surface"] == other and "as measured" in fast["served_by"]["why"])
+    check("the measured choice gives the same answer", fast["rows"] == base["rows"])
+    close = pick([row(p, 9.5 if p == other else 10.0) for p in pool])
+    check("a lead within the margin keeps the static choice", close["served_by"]["surface"] == pool[0])
+    part = pick([row(other, 1.0)])
+    check("a partial measurement can't rank: static choice", part["served_by"]["surface"] == pool[0])
+    bad = pick([row(p, 1.0 if p == other else 10.0) for p in pool] + [row(other, 1.0, "witnessed_different")])
+    check("an option that answered differently is barred", bad["served_by"]["surface"] != other)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

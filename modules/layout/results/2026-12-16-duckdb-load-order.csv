@@ -1,0 +1,5 @@
+question,answer,plain_load_ms,metadata_order_ms,speedup
+diabetes claims (ICD-10 category E11),20971,52.28,3.21,16.3
+claim lines allowed over $10,000,3447,43.38,5.48,7.9
+lines that started in the first week of March 2024,3925,42.89,3.96,10.8
+one member's claim lines,6,39.3,1.25,31.4

@@ -1,0 +1,4 @@
+approval,tier,may,waits_on,why
+approved,1,view|index|parent_index|partition|cluster|search|load_order|materialize,,"Approved meaning: loaded, indexed and laid out first"
+proposed,2,view,"approval, or query receipts showing demand","Mapped as a view at once (the minimum), so people can explore it; indexed and laid out only after approval. Virtualize fully, stage nothing unapproved"
+unvalidated,3,view,approval,"Intake only: a labelled exploration view, never indexed, never a governed answer"

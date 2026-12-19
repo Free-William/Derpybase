@@ -1,0 +1,20 @@
+role,engine,step,template,run_here,why
+any,sqlite,view,"CREATE VIEW IF NOT EXISTS v_{attr_id} AS SELECT entity, {typed_value} AS value, valid_from, valid_to, approval FROM current WHERE attr = '{attr}'",yes,"Every column, approved or not, is at least a view: the minimum, nothing staged"
+key,sqlite,index,"CREATE INDEX IF NOT EXISTS lx_{group_id} ON store (value, entity) WHERE attr IN ({attrs}) AND superseded_at IS NULL",yes,L1
+grouped_code,sqlite,index,"CREATE INDEX IF NOT EXISTS lx_{group_id} ON store (value, entity) WHERE attr IN ({attrs}) AND superseded_at IS NULL",yes,L2: the whole code group in one index
+grouped_code,sqlite,parent_index,"CREATE INDEX IF NOT EXISTS lx_{group_id}_up ON store ({parent_expr}, entity) WHERE attr IN ({attrs}) AND superseded_at IS NULL",yes,"L2: the hierarchy's parent level, read from the transform row, so a roll-up filter is a seek, not a scan"
+code,sqlite,index,"CREATE INDEX IF NOT EXISTS lx_{group_id} ON store (attr, value, entity) WHERE attr IN ({attrs}) AND superseded_at IS NULL",yes,L3
+number,sqlite,index,"CREATE INDEX IF NOT EXISTS lx_{group_id} ON store (attr, CAST(value AS REAL), entity) WHERE attr IN ({attrs}) AND superseded_at IS NULL",yes,L4: typed
+date,sqlite,index,"CREATE INDEX IF NOT EXISTS lx_{group_id} ON store (attr, value, entity) WHERE attr IN ({attrs}) AND superseded_at IS NULL",yes,L5
+text,sqlite,skip,,yes,L6: view only
+any,postgres,partition,"CREATE TABLE store_{group_id} PARTITION OF store FOR VALUES IN ({attrs})",no,"List partitions by attribute group: a query on one group prunes the rest"
+key,postgres,index,"CREATE INDEX lx_{group_id} ON store_{group_id} (value, entity)",no,L1
+grouped_code,postgres,index,"CREATE INDEX lx_{group_id} ON store_{group_id} (value, entity)",no,L2
+grouped_code,postgres,parent_index,"CREATE INDEX lx_{group_id}_up ON store_{group_id} ({parent_expr}, entity)",no,L2
+code,postgres,index,"CREATE INDEX lx_{group_id} ON store_{group_id} (attr, value, entity)",no,L3
+number,postgres,index,"CREATE INDEX lx_{group_id} ON store_{group_id} (attr, (value::numeric), entity)",no,L4
+date,postgres,index,"CREATE INDEX lx_{group_id} ON store_{group_id} (attr, (value::date), entity)",no,L5
+any,snowflake,cluster,"ALTER TABLE store CLUSTER BY ({group_case}, attr, LEFT(value, 3))",no,"One cluster key from the metadata: group first, then attribute, then the value's leading characters, so micro-partitions prune on the column metadata key"
+grouped_code,snowflake,search,"ALTER TABLE store ADD SEARCH OPTIMIZATION ON EQUALITY(value)",no,L2: point lookups on codes
+number,snowflake,view,"CREATE VIEW v_{attr_id} AS SELECT entity, TRY_TO_DECIMAL(value, 18, 4) AS value FROM store WHERE attr = '{attr}'",no,L4: typed once in the view
+any,duckdb,load_order,"INSERT INTO store SELECT * FROM staged ORDER BY {sort_key}",no,"DuckDB keeps min/max per row group: the sort key (rows/sort_keys.csv, chosen by measured rows when there are any) lets a filter skip the rest"

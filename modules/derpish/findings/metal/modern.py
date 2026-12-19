@@ -167,7 +167,7 @@ def run_target(target, T, program, scope, arg, rows, d):
         open(os.path.join(HERE, "asm", "%s.%s.s" % (slug, target)), "w").write(asm_text)
     target_held = sum(1 for i in range(len(rows)) if not metal.bit(known, i))
     return {"program": program, "target": target, "rows": len(rows), "agree": agree, "held": held,
-            "target held": target_held,
+            "target held": target_held, "planes": (yes, known, val), "prog": prog,
             "vector share": vector_share(target, asm_text) if asm_text else "", "ms": ms}
 
 

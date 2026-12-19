@@ -1,0 +1,183 @@
+	.text
+	.file	"pay-month-k.c"
+	.globl	derpish                         // -- Begin function derpish
+	.p2align	2
+	.type	derpish,@function
+derpish:                                // @derpish
+// %bb.0:
+	cmp	x2, #1
+	b.lt	.LBB0_6
+// %bb.1:
+	sub	sp, sp, #288
+	mov	w10, #64108                     // =0xfa6c
+	mov	w11, #1427                      // =0x593
+	movi	v19.4s, #5
+	movk	w10, #10, lsl #16
+	movk	w11, #65525, lsl #16
+	movi	v20.4s, #3
+	dup	v0.4s, w10
+	mov	w10, #49084                     // =0xbfbc
+	dup	v1.4s, w11
+	movk	w10, #8, lsl #16
+	mov	w11, #50511                     // =0xc54f
+	mov	w12, #400                       // =0x190
+	dup	v2.4s, w10
+	mov	w10, #1725                      // =0x6bd
+	movk	w11, #65533, lsl #16
+	movk	w10, #14699, lsl #16
+	dup	v4.4s, w11
+	mov	w11, #32261                     // =0x7e05
+	dup	v3.4s, w10
+	mov	w10, #1615                      // =0x64f
+	movk	w11, #6739, lsl #16
+	movk	w10, #19571, lsl #16
+	dup	v7.4s, w11
+	mov	w11, #39257                     // =0x9959
+	dup	v5.4s, w10
+	mov	w10, #33275                     // =0x81fb
+	movk	w11, #1838, lsl #16
+	movk	w10, #58796, lsl #16
+	dup	v18.4s, w11
+	mov	w11, #306                       // =0x132
+	dup	v6.4s, w10
+	mov	w10, #63921                     // =0xf9b1
+	movi	v21.4s, #12
+	movk	w10, #45964, lsl #16
+	movi	v22.2d, #0xffffffffffffffff
+	dup	v24.4s, w11
+	dup	v16.4s, w10
+	mov	w10, #-365                      // =0xfffffe93
+	dup	v25.4s, w12
+	dup	v17.4s, w10
+	mov	w10, #32983                     // =0x80d7
+	mov	x9, xzr
+	movk	w10, #54827, lsl #16
+	mov	x8, xzr
+	mov	x11, sp
+	dup	v23.4s, w10
+	mov	x10, #-1                        // =0xffffffffffffffff
+	stp	d9, d8, [sp, #256]              // 16-byte Folded Spill
+	str	x29, [sp, #272]                 // 8-byte Folded Spill
+.LBB0_2:                                // =>This Loop Header: Depth=1
+                                        //     Child Loop BB0_3 Depth 2
+	sub	x15, x2, x9
+	ldr	x12, [x1, x8, lsl #3]
+	mov	x13, xzr
+	lsl	x14, x10, x15
+	mvn	x14, x14
+.LBB0_3:                                //   Parent Loop BB0_2 Depth=1
+                                        // =>  This Inner Loop Header: Depth=2
+	ldr	q26, [x0, x13]
+	add	v27.4s, v26.4s, v0.4s
+	add	v28.4s, v26.4s, v2.4s
+	cmgt	v26.4s, v26.4s, v1.4s
+	bsl	v26.16b, v27.16b, v28.16b
+	smull2	v28.2d, v26.4s, v3.4s
+	smull	v26.2d, v26.2s, v3.2s
+	uzp2	v28.4s, v26.4s, v28.4s
+	sshr	v26.4s, v28.4s, #15
+	usra	v26.4s, v28.4s, #31
+	mla	v27.4s, v26.4s, v4.4s
+	smull2	v28.2d, v27.4s, v5.4s
+	smull	v29.2d, v27.2s, v5.2s
+	smull2	v30.2d, v27.4s, v6.4s
+	smull	v31.2d, v27.2s, v6.2s
+	smull2	v8.2d, v27.4s, v7.4s
+	smull	v9.2d, v27.2s, v7.2s
+	uzp2	v28.4s, v29.4s, v28.4s
+	uzp2	v29.4s, v31.4s, v30.4s
+	uzp2	v30.4s, v9.4s, v8.4s
+	sub	v28.4s, v28.4s, v27.4s
+	add	v29.4s, v29.4s, v27.4s
+	sub	v30.4s, v30.4s, v27.4s
+	sshr	v31.4s, v28.4s, #10
+	sshr	v8.4s, v29.4s, #15
+	sshr	v9.4s, v30.4s, #17
+	usra	v31.4s, v28.4s, #31
+	usra	v8.4s, v29.4s, #31
+	usra	v9.4s, v30.4s, #31
+	add	v28.4s, v31.4s, v27.4s
+	add	v29.4s, v8.4s, v9.4s
+	add	v28.4s, v28.4s, v29.4s
+	smull2	v29.2d, v28.4s, v5.4s
+	smull	v30.2d, v28.2s, v5.2s
+	smull2	v31.2d, v28.4s, v18.4s
+	smull	v8.2d, v28.2s, v18.2s
+	uzp2	v29.4s, v30.4s, v29.4s
+	smull2	v30.2d, v28.4s, v16.4s
+	uzp2	v31.4s, v8.4s, v31.4s
+	smull	v8.2d, v28.2s, v16.2s
+	sub	v29.4s, v29.4s, v28.4s
+	uzp2	v30.4s, v8.4s, v30.4s
+	sshr	v8.4s, v31.4s, #10
+	usra	v8.4s, v31.4s, #31
+	add	v28.4s, v30.4s, v28.4s
+	sshr	v30.4s, v29.4s, #10
+	usra	v30.4s, v29.4s, #31
+	sshr	v29.4s, v28.4s, #8
+	usra	v29.4s, v28.4s, #31
+	add	v27.4s, v27.4s, v8.4s
+	movi	v28.4s, #2
+	add	v27.4s, v30.4s, v27.4s
+	mla	v27.4s, v29.4s, v17.4s
+	mla	v29.4s, v26.4s, v25.4s
+	mla	v28.4s, v27.4s, v19.4s
+	cmgt	v27.4s, v24.4s, v27.4s
+	smull2	v30.2d, v28.4s, v23.4s
+	smull	v31.2d, v28.2s, v23.2s
+	uzp2	v30.4s, v31.4s, v30.4s
+	mvn	v31.16b, v27.16b
+	and	v27.16b, v27.16b, v20.16b
+	bic	v31.4s, #8
+	add	v28.4s, v30.4s, v28.4s
+	orr	v27.16b, v27.16b, v31.16b
+	sshr	v30.4s, v28.4s, #7
+	usra	v30.4s, v28.4s, #31
+	add	v27.4s, v30.4s, v27.4s
+	cmgt	v26.4s, v20.4s, v27.4s
+	sub	v26.4s, v29.4s, v26.4s
+	mla	v27.4s, v26.4s, v21.4s
+	add	v26.4s, v27.4s, v22.4s
+	str	q26, [x11, x13]
+	add	x13, x13, #16
+	cmp	x13, #256
+	b.ne	.LBB0_3
+// %bb.4:                               //   in Loop: Header=BB0_2 Depth=1
+	ldp	q26, q27, [sp]
+	add	x13, x5, x9, lsl #2
+	cmp	x15, #63
+	add	x0, x0, #256
+	csinv	x9, x14, xzr, le
+	stp	q26, q27, [x13]
+	ldp	q28, q26, [sp, #32]
+	and	x9, x12, x9
+	str	x9, [x4, x8, lsl #3]
+	add	x8, x8, #1
+	lsl	x9, x8, #6
+	stp	q28, q26, [x13, #32]
+	ldp	q27, q26, [sp, #64]
+	cmp	x9, x2
+	stp	q27, q26, [x13, #64]
+	ldp	q28, q26, [sp, #96]
+	stp	q28, q26, [x13, #96]
+	ldp	q27, q26, [sp, #128]
+	stp	q27, q26, [x13, #128]
+	ldp	q28, q26, [sp, #160]
+	stp	q28, q26, [x13, #160]
+	ldp	q27, q26, [sp, #192]
+	stp	q27, q26, [x13, #192]
+	ldp	q28, q26, [sp, #224]
+	stp	q28, q26, [x13, #224]
+	b.lt	.LBB0_2
+// %bb.5:
+	ldp	d9, d8, [sp, #256]              // 16-byte Folded Reload
+	ldr	x29, [sp, #272]                 // 8-byte Folded Reload
+	add	sp, sp, #288
+.LBB0_6:
+	ret
+.Lfunc_end0:
+	.size	derpish, .Lfunc_end0-derpish
+                                        // -- End function
+	.ident	"Ubuntu clang version 18.1.3 (1ubuntu1)"
+	.section	".note.GNU-stack","",@progbits
+	.addrsig

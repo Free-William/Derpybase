@@ -34,8 +34,8 @@ derpish:                                // @derpish
 	mov	z3.d, x14
 	mov	z4.d, #0                        // =0x0
 	mov	z7.d, #1                        // =0x1
-	mov	z16.s, #1                       // =0x1
-	mov	z17.s, #2                       // =0x2
+	mov	z16.s, #2                       // =0x2
+	mov	z17.s, #3                       // =0x3
 	ldr	x12, [sp, #2200]
 	mov	x24, xzr
 	mov	x9, xzr
@@ -313,7 +313,7 @@ derpish:                                // @derpish
 	cmpeq	p3.d, p1/z, z22.d, #0
 	mov	z21.d, z16.d
 	uzp1	p2.s, p2.s, p3.s
-	mov	z21.s, p2/m, #2                 // =0x2
+	mov	z21.s, p2/m, #3                 // =0x3
 	st1w	{ z21.s }, p0, [x20, x7, lsl #2]
 	incw	x7
 	cmp	x7, #64
@@ -336,7 +336,7 @@ derpish:                                // @derpish
 	cmpeq	p3.d, p1/z, z22.d, #0
 	mov	z21.d, z17.d
 	uzp1	p2.s, p2.s, p3.s
-	mov	z21.s, p2/m, #3                 // =0x3
+	mov	z21.s, p2/m, #4                 // =0x4
 	st1w	{ z21.s }, p0, [x21, x5, lsl #2]
 	incw	x5
 	cmp	x5, #64

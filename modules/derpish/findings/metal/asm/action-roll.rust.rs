@@ -1,6 +1,13 @@
 // Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
 #![allow(non_snake_case, unused_parens, clippy::all)]
 const LANES: usize = 64;
+#[inline] fn fits_div(a: i32, b: i32) -> bool { b != 0 && a.checked_rem(b) == Some(0) && a.checked_div(b).is_some() }
+#[inline] fn div_whole(a: i32, b: i32) -> i32 { if fits_div(a, b) { a / b } else { 0 } }
+#[inline] fn civil_ym(z: i32) -> i32 {   // days since 1970-01-01 -> year * 12 + month - 1 (H. Hinnant's civil_from_days)
+    let z = z + 719468; let era = (if z >= 0 { z } else { z - 146096 }) / 146097; let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153; let m = if mp < 10 { mp + 3 } else { mp - 9 }; (yoe + era * 400 + (m <= 2) as i32) * 12 + m - 1
+}
 
 #[no_mangle]
 pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, in_2p: *const i32, valid_2p: *const u64, in_3p: *const i32, valid_3p: *const u64, in_4p: *const i32, valid_4p: *const u64, n: i64, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
@@ -16,12 +23,12 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         // adds: field
         let s2_k: u64 = valid_2[w] & ALL; let s2_v: &[i32] = &in_2[base..base + LANES];
         // with stat: plus
-        let mut m1: u64 = 0; for i in 0..LANES { m1 |= ((s0_v[i]).checked_add(s1_v[i]).is_some() as u64) << i; }
+        let mut m1: u64 = 0; for i in 0..LANES { m1 |= (((s0_v[i]).checked_add(s1_v[i]).is_some()) as u64) << i; }
         let s3_k: u64 = ((s0_k & s1_k) & m1) & ALL;
         let mut v2 = [0i32; LANES]; for i in 0..LANES { v2[i] = s0_v[i].wrapping_add(s1_v[i]); }
         let s3_v: &[i32] = &v2;
         // total: plus
-        let mut m3: u64 = 0; for i in 0..LANES { m3 |= ((s3_v[i]).checked_add(s2_v[i]).is_some() as u64) << i; }
+        let mut m3: u64 = 0; for i in 0..LANES { m3 |= (((s3_v[i]).checked_add(s2_v[i]).is_some()) as u64) << i; }
         let s4_k: u64 = ((s3_k & s2_k) & m3) & ALL;
         let mut v4 = [0i32; LANES]; for i in 0..LANES { v4[i] = s3_v[i].wrapping_add(s2_v[i]); }
         let s4_v: &[i32] = &v4;
@@ -34,12 +41,12 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         // second: field
         let s7_k: u64 = valid_4[w] & ALL; let s7_v: &[i32] = &in_4[base..base + LANES];
         // over first: plus
-        let mut m6: u64 = 0; for i in 0..LANES { m6 |= ((s6_v[i]).checked_add(1).is_some() as u64) << i; }
+        let mut m6: u64 = 0; for i in 0..LANES { m6 |= (((s6_v[i]).checked_add(1).is_some()) as u64) << i; }
         let s8_k: u64 = ((s6_k & ALL) & m6) & ALL;
         let mut v7 = [0i32; LANES]; for i in 0..LANES { v7[i] = s6_v[i].wrapping_add(1); }
         let s8_v: &[i32] = &v7;
         // over second: plus
-        let mut m8: u64 = 0; for i in 0..LANES { m8 |= ((s7_v[i]).checked_add(1).is_some() as u64) << i; }
+        let mut m8: u64 = 0; for i in 0..LANES { m8 |= (((s7_v[i]).checked_add(1).is_some()) as u64) << i; }
         let s9_k: u64 = ((s7_k & ALL) & m8) & ALL;
         let mut v9 = [0i32; LANES]; for i in 0..LANES { v9[i] = s7_v[i].wrapping_add(1); }
         let s9_v: &[i32] = &v9;
@@ -53,11 +60,11 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         let s11_y: u64 = ((m11 & s5_k) & s9_k) & ALL;
         // with first: either
         let s12_k: u64 = ((s11_y & ALL) | ((((!s11_y) & s11_k) & ALL) & ALL)) & ALL;
-        let mut v12 = [0i32; LANES]; for i in 0..LANES { v12[i] = if (s11_y >> i) & 1 == 1 { 1 } else { 2 }; }
+        let mut v12 = [0i32; LANES]; for i in 0..LANES { v12[i] = if (s11_y >> i) & 1 == 1 { 2 } else { 3 }; }
         let s12_v: &[i32] = &v12;
         // without first: either
         let s13_k: u64 = ((s11_y & ALL) | ((((!s11_y) & s11_k) & ALL) & ALL)) & ALL;
-        let mut v13 = [0i32; LANES]; for i in 0..LANES { v13[i] = if (s11_y >> i) & 1 == 1 { 2 } else { 3 }; }
+        let mut v13 = [0i32; LANES]; for i in 0..LANES { v13[i] = if (s11_y >> i) & 1 == 1 { 3 } else { 4 }; }
         let s13_v: &[i32] = &v13;
         // answer: either
         let s14_k: u64 = ((s10_y & s12_k) | ((((!s10_y) & s10_k) & ALL) & s13_k)) & ALL;

@@ -56,10 +56,10 @@ derpish:                                # @derpish
 	loop    	                                # label2:
 	local.get	2
 	v128.load64_zero	0:p2align=2
-	v128.const	-1, -1, -1, -1
-	i32x4.add
+	v128.const	-2, -2, -2, -2
+	v128.and
 	v128.const	2, 2, 2, 2
-	i32x4.lt_u
+	i32x4.eq
 	local.get	13
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
 	v128.const	1, 1

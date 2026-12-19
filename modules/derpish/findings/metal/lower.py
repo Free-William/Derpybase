@@ -8,6 +8,7 @@ backends (to_c.py for today's CPUs, to_6502.py for a Commodore 64) only walk the
 single source: change a lowering row and every rung below it changes with it."""
 import ast
 import csv
+import datetime as dt
 import os
 import sys
 
@@ -19,14 +20,40 @@ import derpish as dl  # noqa: E402
 class Words:
     """Text values become small whole numbers (a dictionary, as column stores do), so every lane is a number."""
 
+    BLANK = 1   # every blank text (empty or spaces only) shares this code, so *is empty* is one compare
+
     def __init__(self):
-        self.code, self.text = {}, {}
+        self.code, self.text = {"": self.BLANK}, {self.BLANK: ""}
 
     def __call__(self, s):
+        if not s.strip():
+            s = ""
         if s not in self.code:
             self.code[s] = len(self.code) + 1
             self.text[self.code[s]] = s
         return self.code[s]
+
+
+EPOCH = dt.date(1970, 1, 1)   # a day is a whole number of days since this one, so days fit any lane
+
+
+def day_number(d):
+    return (d - EPOCH).days
+
+
+def read_back(unit, v):
+    """A lane value back in the interpreter's own form, by the unit its lowering row gives."""
+    if unit == "day":
+        return EPOCH + dt.timedelta(days=v)
+    if unit == "week":
+        return (EPOCH + dt.timedelta(days=v)).isoformat()
+    if unit == "month":
+        return "%04d-%02d" % (v // 12, v % 12 + 1)
+    if unit == "quarter":
+        return "%04d-Q%d" % (v // 4, v % 4 + 1)
+    if unit == "year":
+        return "%04d" % v
+    return v
 
 
 def lowering_rows(T):
@@ -53,6 +80,7 @@ class Program:
         low = lowering_rows(T)
         self.steps, self.inputs, kinds = [], [], {}
         self.text_steps = set()
+        self.units, self.gives = {}, {}   # unit of each input column (from the data) and each step's 'gives' row
         for st in T.steps[key]:
             row = low.get(st["word"])
             if row is None:
@@ -64,6 +92,7 @@ class Program:
                 col = args[1][1:-1]
                 if col not in self.inputs:
                     self.inputs.append(col)
+                self.gives[st["name"]] = ("input", col)
                 self.steps.append({"name": st["name"], "word": "field", "kind": "col", "col": col,
                                    "yes": None, "known": ("valid", col), "value": ("input", col)})
                 kinds[st["name"]] = "col"
@@ -77,6 +106,8 @@ class Program:
             kinds[st["name"]] = kind
             if self._text and kind == "col":
                 self.text_steps.add(st["name"])
+            g = row.get("gives") or "x1"
+            self.gives[st["name"]] = leaves.get(g) if g[0] == "x" else g
             self.steps.append({"name": st["name"], "word": st["word"], "kind": kind, "leaves": leaves,
                                "yes": parse(row["yes"]) if bits else None, "known": parse(row["known"]),
                                "value": None if bits else parse(row["value"])})
@@ -94,6 +125,8 @@ class Program:
                 return ("list", [self.words(s) for s in v]), ("all",), None
             if isinstance(v, bool):
                 return None, ("all",), ("const", 1 if v else 0)
+            if isinstance(v, dt.date):
+                return ("const", day_number(v)), ("all",), None
             if not isinstance(v, int):
                 self._text = True
             return ("const", v if isinstance(v, int) else self.words(v)), ("all",), None
@@ -115,6 +148,9 @@ class Program:
             vals, ok = [], []
             for r in rows:
                 v = r.get(c) if isinstance(r, dict) else r
+                if isinstance(v, dt.date):
+                    self.units[c] = "day"
+                    v = day_number(v)
                 if isinstance(v, int) and not lo <= v <= hi:
                     v = None
                 ok.append(v is not None)
@@ -127,4 +163,20 @@ class Program:
             return "held"
         if kind == "bits":
             return bool(yes)
-        return self.words.text[value] if self.answer in self.text_steps else value
+        if self.answer in self.text_steps:
+            return self.words.text[value]
+        return read_back(self.unit(self.answer), value)
+
+    def unit(self, name):
+        """day, week, month, quarter, year or number: what a step's lane holds, followed through 'gives'."""
+        g = self.gives.get(name)
+        for _ in range(len(self.steps) + 2):
+            if g is None or isinstance(g, str):
+                return g or "number"
+            if g[0] == "input":
+                return self.units.get(g[1], "number")
+            if g[0] == "lane":
+                g = self.gives.get(g[1])
+                continue
+            return "number"
+        return "number"

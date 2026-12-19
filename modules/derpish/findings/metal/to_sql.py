@@ -4,12 +4,16 @@
 *_k (known) and *_y (yes) or *_v (value) column, so held is carried as data and SQL's NULL rules never decide an
 answer. Uses DuckDB's lateral column aliases (a later column may name an earlier one in the same SELECT)."""
 import ast
+from string import Template
+
+from to_lang import PRIMS, templates
 
 
 class SqlWriter:
     def __init__(self, prog):
         self.p = prog
         self.cols = []
+        self.T = templates()["duckdb"]   # SQL's way of doing each primitive: rows in backends.csv, lang duckdb
 
     def var(self, step):
         return "s%d" % [s["name"] for s in self.p.steps].index(step)
@@ -47,24 +51,19 @@ class SqlWriter:
         if isinstance(node, ast.BinOp):
             op = "AND" if isinstance(node.op, ast.BitAnd) else "OR"
             return ("mask", "(%s %s %s)" % (self.expr(node.left, L)[1], op, self.expr(node.right, L)[1]))
+        if isinstance(node, ast.Constant):
+            return ("lane", ("const", node.value))
         if isinstance(node, ast.UnaryOp):
             return ("mask", "(NOT %s)" % self.expr(node.operand, L)[1])
         f = node.func.id
         a = [self.expr(x, L) for x in node.args]
-        if f in ("cmp_ge", "cmp_eq"):
-            return ("mask", "coalesce(%s %s %s, FALSE)" % (self.at(a[0][1]), ">=" if f == "cmp_ge" else "=", self.at(a[1][1])))
         if f == "member":
             return ("mask", "coalesce(%s IN (%s), FALSE)" % (self.at(a[0][1]), ", ".join(map(str, a[1][1][1]))))
-        if f in ("add", "sub"):   # in BIGINT, so a sum past the lane is a value fits_* can hold, not an error
-            return ("lane", ("sql", "(CAST(%s AS BIGINT) %s %s)" % (self.at(a[0][1]), "+" if f == "add" else "-", self.at(a[1][1]))))
-        if f in ("fits_add", "fits_sub"):   # the i32 lane the other back ends use (fork tongue-bottom-up)
-            return ("mask", "coalesce((CAST(%s AS BIGINT) %s %s) BETWEEN -2147483648 AND 2147483647, FALSE)"
-                    % (self.at(a[0][1]), "+" if f == "fits_add" else "-", self.at(a[1][1])))
-        if f == "min":
-            return ("lane", ("sql", "least(%s, %s)" % (self.at(a[0][1]), self.at(a[1][1]))))
-        if f == "select":
-            return ("lane", ("sql", "CASE WHEN %s THEN %s ELSE %s END" % (a[0][1], self.at(a[1][1]), self.at(a[2][1]))))
-        raise NotImplementedError(f)
+        kind = PRIMS[f]["kind"] if f in PRIMS else None
+        if kind not in ("mask", "lane") or "p_" + f not in self.T:
+            raise NotImplementedError("no duckdb row for primitive %r in backends.csv" % f)
+        e = Template(self.T["p_" + f]).substitute({n: (self.at(v) if k == "lane" else v) for n, (k, v) in zip("abc", a)})
+        return ("mask", e) if kind == "mask" else ("lane", ("sql", e))
 
 
 def duckdb_sql(prog, keep=None):

@@ -84,7 +84,7 @@ Codex drove both desktop tools by hand on BEAST (branch `box/claude-beast/cb4-de
 | Era or year range | 1 click / 1 drag | 1 click / slider | 1 drag (click = decade); eras drawn behind |
 
 One run by hand with no timings. Our side is checked by `test_page.js` in a browser, not by the same person on the
-same box, and our timeline brush has no keyboard path yet (both tools have keyboard gaps too).
+same box,. The timeline takes the keyboard too: arrows move a year, Shift+arrows stretch a range, Enter picks.
 
 ## Forks weighed
 
@@ -98,6 +98,7 @@ Checked against Factorio's production-statistics tooltips, Civilization VI's nes
 held item tooltip, and Slay the Spire's map. Every action answers: a dot flies from what you clicked to the filter bar,
 chips pop in, nodes glide, the picked link glows and the others dim, return loops stream, refusals get a note and a
 knock. Sound is off until pressed and shares Studio's one remembered switch. Undo with `z`, `Esc` closes, every
-setting, link and node is reachable by keyboard (focus shows the same tooltip; Enter picks). Reduced motion turns
+setting, link and node is reachable by keyboard (focus shows the same tooltip; Enter picks), and the timeline picks
+years by keyboard (arrows, Shift+arrows for a range, Page Up/Down for decades, Enter). Reduced motion turns
 every animation off. Two heavily varied looks: **Night lab** (dark, glowing, tooltips float by the pointer, curved
 links) and **Field notebook** (paper, serif, tooltips dock on the right with a leader line, squared links).

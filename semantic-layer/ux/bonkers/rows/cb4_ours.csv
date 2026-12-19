@@ -1,5 +1,5 @@
 task,viewer_actions,keyboard,result,evidence
 1 filter from inside the tooltip chart,"1 hover + 1 click on a bar (or a drag across the sparkline)",focus a node or link shows the same tooltip; Tab into it,"works; the chip appears and every view follows, tooltip charts follow the picks","test_page.js: 'a bar in a tooltip is a filter', 'dragging a sparkline picks years'"
 2 care path filters the pairs,"1 click on the link, 1 to reset (× on its chip, or z)",Enter on a focused link,"works on flow ribbons, with the map re-clustered (Louvain) for that path","test_page.js: 'a link click sets the link filter', 'the map shrinks to that move's care'"
-3 eras and a year range,"1 drag on the timeline (a click picks a decade)",not yet: timeline brush has no keyboard path,works; code eras drawn behind the timeline from rows/eras.csv,"test_page.js: sparkline drag; timeline brush clicked by hand only"
+3 eras and a year range,"1 drag on the timeline (a click picks a decade)","focus the timeline: arrows move a year, Shift+arrows stretch a range, PageUp/PageDown jump ten years, Enter picks",works; code eras drawn behind the timeline from rows/eras.csv,"test_page.js: sparkline drag; 'the keyboard picks a year range on the timeline'"
 building the three,not comparable,,"the page is built from rows, not by clicking: the honest build comparison is Studio's suite, not this page",

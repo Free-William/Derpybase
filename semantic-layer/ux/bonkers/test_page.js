@@ -48,6 +48,13 @@ const ok = (cond, what) => { if (!cond) fails.push(what); };
   // undo walks back one pick at a time
   await p.mouse.move(5, 5); await p.waitForTimeout(450); await p.keyboard.press('z'); await p.waitForTimeout(150);
   ok((await E(() => BONKERS.st.y))[0] === Y[0], 'z undoes the last pick');
+  // keyboard on the timeline: Shift+arrows stretch a range, Enter picks it
+  await p.focus('#tl'); for (let i = 0; i < 3; i++) await p.keyboard.press('PageUp');
+  await p.keyboard.down('Shift'); for (let i = 0; i < 2; i++) await p.keyboard.press('PageUp'); await p.keyboard.up('Shift');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  const ky = await E(() => BONKERS.st.y);
+  ok(ky[0] === Y[0] + 30 && ky[1] === Y[0] + 50, `the keyboard picks a year range on the timeline (${ky})`);
+  await p.keyboard.press('z'); await p.waitForTimeout(100);
   // keyboard: focus a flow node and press Enter
   const edSel = await E(() => `#flow .node[data-n="${window.BONKERS_DATA.dicts.setting.indexOf('ed')}"]`);
   await p.focus(edSel); await p.keyboard.press('Enter'); await p.waitForTimeout(200);

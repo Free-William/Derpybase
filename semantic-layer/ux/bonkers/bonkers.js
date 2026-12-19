@@ -166,6 +166,34 @@
       else change(() => { st.y = [Math.floor(y / 10) * 10, Math.min(YEARS[NY - 1], Math.floor(y / 10) * 10 + 9)]; if (st.y[0] < Y0) st.y[0] = Y0; });
     });
     svg.addEventListener('pointerleave', () => { if (a === null) hideTip(true); });
+    // the keyboard: a cursor year; Shift stretches a range from where it started; Enter picks (a lone year picks its decade)
+    let cur = null, anchor = null;
+    const live = $('#tlkeys');
+    const show = () => {
+      const {X} = svg._x, p = $('.pick', svg), lo = Math.min(anchor, cur), hi = Math.max(anchor, cur);
+      p.setAttribute('x', X(lo - Y0) - 2); p.setAttribute('width', X(hi - Y0) - X(lo - Y0) + 4);
+      const r = svg.getBoundingClientRect();
+      showTip('year', {year: cur}, {x: r.left + X(cur - Y0), y: r.top + r.height / 2, el: svg});
+      live.textContent = lo === hi ? `${cur}. Enter picks ${Math.floor(cur / 10) * 10}s.` : `${lo} to ${hi}. Enter picks these years.`;
+    };
+    svg.addEventListener('focus', () => { cur = anchor = st.y[0]; show(); });
+    svg.addEventListener('blur', () => { cur = anchor = null; hideTip(true); live.textContent = ''; timeline(); });
+    svg.addEventListener('keydown', e => {
+      if (cur === null) return;
+      const step = {ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -10, PageUp: 10}[e.key];
+      if (step || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        cur = e.key === 'Home' ? Y0 : e.key === 'End' ? YEARS[NY - 1] : Math.max(Y0, Math.min(YEARS[NY - 1], cur + step));
+        if (!e.shiftKey) anchor = cur;
+        play('tick'); show(); return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault(); const lo = Math.min(anchor, cur), hi = Math.max(anchor, cur);
+        change(() => { st.y = hi > lo ? [lo, hi] : [Math.max(Y0, Math.floor(lo / 10) * 10), Math.min(YEARS[NY - 1], Math.floor(lo / 10) * 10 + 9)]; });
+        cur = anchor = st.y[0]; live.textContent = `Picked ${st.y[0]} to ${st.y[1]}.`;
+      }
+      if (e.key === 'Escape') { anchor = cur; show(); }
+    });
   }
 
   // ---------- patient flow: where robots went, between settings, return loops underneath ----------

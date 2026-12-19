@@ -318,12 +318,17 @@ class _SqlCase(str):
     """Keep the WHEN clauses available to an enclosing either, without parsing SQL."""
 
     def __new__(cls, test, yes, no):
-        if isinstance(yes, cls) and not isinstance(no, cls):
+        # ELSE joins this CASE directly. Nest the shallower arm in THEN.
+        yes_depth = yes.depth if isinstance(yes, cls) else 0
+        no_depth = no.depth if isinstance(no, cls) else 0
+        if yes_depth > no_depth:
+            yes_depth, no_depth = no_depth, yes_depth
             # A NULL test takes ELSE too, so plain NOT would be incorrect.
             test, yes, no = "(CASE WHEN %s THEN 0 ELSE 1 END)" % test, no, yes
         tail = no.body if isinstance(no, cls) else "ELSE " + no
         body = "WHEN %s THEN %s %s" % (test, yes, tail)
         result = super().__new__(cls, "(CASE " + body + " END)")
+        result.depth = max(1 + yes_depth, no_depth)
         result.body = body
         return result
 

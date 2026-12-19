@@ -112,7 +112,13 @@ def main(argv=None):
         ids = torch.tensor([i + [tok.pad_token_id] * (n - len(i)) for i, _ in batch], device=dev)
         lab = torch.tensor([l + [-100] * (n - len(l)) for _, l in batch], device=dev)
         att = (torch.arange(n, device=dev)[None, :] < torch.tensor([len(i) for i, _ in batch], device=dev)[:, None])
-        loss = model(input_ids=ids, attention_mask=att.long(), labels=lab).loss
+        # Score only the positions the loss uses: the same loss, without vocabulary-wide scores for every prompt
+        # token (about 3 GB at batch 4 x 768 on a 248k vocabulary).
+        want = lab[:, 1:]
+        keep = (want != -100).any(0).nonzero().squeeze(1)
+        logits = model(input_ids=ids, attention_mask=att.long(), logits_to_keep=keep).logits
+        loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), want[:, keep].flatten(),
+                                                 ignore_index=-100)
         loss.backward()
         opt.step()
         opt.zero_grad()

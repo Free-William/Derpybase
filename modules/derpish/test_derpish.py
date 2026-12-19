@@ -1463,11 +1463,34 @@ def t51_named_options():
        "nested options inherit the original caller's names")
 
 
+def t53_compiled_lookup():
+    """C55: an absent key holds without creating a default pile."""
+    from collections import defaultdict
+    import compile as cp
+    t = lang.Language()
+    key = ("find pile", "tables")
+    t.programs[key] = dict(program=key[0], scope=key[1], takes="piles|label", gives="result",
+                           says="find in {1} under {2}", about="find pile", source="C55")
+    t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
+                         word="look up", args="piles|label")]
+    fn = cp.load_python(t, *key)
+    for label in ("full", "empty", "missing", ("two", 2)):
+        piles = {"full": [4], "empty": []}
+        want = lang.run(t, *key, {"piles": piles, "label": label})
+        got = fn(piles, label)
+        ok(got == want, "compiled look up under %r agrees with interpreter" % (label,))
+    piles = defaultdict(list)
+    got = fn(piles, "absent")
+    ok(not piles and got == lang.Held("nothing kept under 'absent'", "missing"),
+       "missing lookup preserves the key in the reason and leaves the piles untouched")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
               t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean,
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
+              t53_compiled_lookup,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
               t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):

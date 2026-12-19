@@ -284,7 +284,7 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 
 1. *cover rows* is those of *rows* for which *counts as cover*.
 2. *day lists* is *covered days of* for each of *cover rows*.
-3. *covered days* is all of *day lists* put together, each one only once.
+3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
 4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
 5. *months touched* is the names of the groups in *days by month*, earliest first.
 6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -411,7 +411,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -476,7 +476,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -541,7 +541,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -607,7 +607,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -672,7 +672,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -744,7 +744,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -809,7 +809,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -876,7 +876,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.
@@ -941,7 +941,7 @@ It takes *rows* and gives *answer*.
 
     1. *cover rows* is those of *rows* for which *counts as cover*.
     2. *day lists* is *covered days of* for each of *cover rows*.
-    3. *covered days* is all of *day lists* put together, each one only once.
+    3. *covered days* is the lists in *day lists* joined into one, where two lists share a thing it is kept once.
     4. *days by month* is *covered days* put into groups by *month of*, earliest group first.
     5. *months touched* is the names of the groups in *days by month*, earliest first.
     6. *middle months* is those of *months touched* for which *middle is covered*.

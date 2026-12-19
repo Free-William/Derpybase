@@ -12,8 +12,8 @@ year of,python,"""%04d"" % {1}.year",,
 day of month,python,"day_of_month({1}, {2})",,
 each,python,[{2}(x) for x in {1}],,
 keep,python,[x for x in {1} if {2}(x)],,
-put together,python,"held_last(list(dict.fromkeys(x for xs in {1} for x in xs)))",,
-once,python,"held_last(list(dict.fromkeys({1})))",,Python: holds sort after every value
+put together,python,held_last(list(dict.fromkeys(x for xs in {1} for x in xs))),,
+once,python,held_last(list(dict.fromkeys({1}))),,Python: holds sort after every value
 count,python,len({1}),,
 group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
@@ -45,7 +45,7 @@ day before,sql,"NULLIF(REPLACE(DATE({1}, '-1 day'), '0300-02-29', '0300-03-01'),
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE({1} IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
-is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,"SQL: trim every whitespace character recognized by Python str.strip (C55)"
+is empty,sql,"(TRIM(COALESCE({1}, ''), char(9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 133, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288)) = '')",,SQL: trim every whitespace character recognized by Python str.strip (C55)
 is,sql,({1} = {2}),,
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"
 either,sql,(CASE WHEN {1} THEN {2} ELSE {3} END),,
@@ -71,8 +71,8 @@ try each,python,"{___option: (lambda ___result: {'result': ___result, 'how it we
 unsure as,python,"Held({2}, {1})",,
 your way,python,"Held('your way: %s' % {1}, 'cannot judge')",,
 in order of,python,"held_last({1}, {2})",,Python: held keys sort after every value in input order
-first of,python,"(({1})[0] if ({1}) else Held('nothing to take the first of'))",,Python: an empty list holds as the interpreter does (B35 diaries)
-last of,python,"(({1})[-1] if ({1}) else Held('nothing to take the last of'))",,Python: an empty list holds as the interpreter does
+first of,python,(({1})[0] if ({1}) else Held('nothing to take the first of')),,Python: an empty list holds as the interpreter does (B35 diaries)
+last of,python,(({1})[-1] if ({1}) else Held('nothing to take the last of')),,Python: an empty list holds as the interpreter does
 newest of,python,"(held_last({1}, {2})[-1] if ({1}) else Held('nothing to take the newest of'))",,
 larger of,python,"___held2(max, 'larger of')(None, {1}, {2})",,Python: preserve the first missing or held side
 larger of,sql,"MAX({1}, {2})",,
@@ -114,6 +114,10 @@ ask,python,"dict(act='ask', who={1}, what={2})",,
 tell,python,"dict(act='tell', who={1}, what={2})",,
 remind,python,"dict(act='remind', who={1}, what={2}, when={3})",,
 wait for,python,"dict(act='wait for', what={1}, within={2})",,
-then,python,"[{1}, {2}]",,
+then,python,"then_({1}, {2})",,
 every,python,"dict(act='every', when={1}, what={2})",,
 when,python,"dict(act='when', when={1}, what={2})",,
+by,python,"dict({1}, by={2})",,
+because,python,"dict({1}, why={2})",,
+until,python,"dict(act='until', when={1}, what={2})",,
+came in time,python,"came_in_time({1}, {2})",,

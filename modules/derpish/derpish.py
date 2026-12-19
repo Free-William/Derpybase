@@ -327,6 +327,24 @@ def _held3(f, what):
         return f(a, b, c)
     return g
 
+
+def then_(a, b):
+    """Two acts in order (G4/R3): the second carries an after field naming the first, so the order is in the data and
+    not only in list position, which models lost silently."""
+    if isinstance(b, dict) and "act" in b:
+        b = dict(b, after=a.get("what", a.get("act")) if isinstance(a, dict) else a)
+    return [a, b]
+
+
+def came_in_time(wait, days):
+    """What a wait for row waited for, or held when it took longer than the wait allows (R3): a wait that runs out
+    holds, never guesses. The host says how many days it took."""
+    if isinstance(days, Held) or days is None:
+        return days if isinstance(days, Held) else Held("no time given for %s" % wait.get("what"), "missing")
+    if days <= wait.get("within", 0):
+        return wait.get("what")
+    return Held("%s did not come within %s days" % (wait.get("what"), wait.get("within")), "missing")
+
 def _held2(f, what):
     """A two-sided word that holds when a side is missing or held, instead of raising (so both / any of can follow
     their own rule: a known no or yes still decides; the metal thread's finding, 2026-12-18)."""
@@ -463,7 +481,11 @@ OPS = {
     "tell": lambda r, who, what: {"act": "tell", "who": who, "what": what},
     "remind": lambda r, who, what, when: {"act": "remind", "who": who, "what": what, "when": when},
     "wait_for": lambda r, what, days: {"act": "wait for", "what": what, "within": days},
-    "then": lambda r, a, b: [a, b],
+    "then": lambda r, a, b: then_(a, b),
+    "by": lambda r, act, t: dict(act, by=t),
+    "because": lambda r, act, why: dict(act, why=why),
+    "until": lambda r, when, what: {"act": "until", "when": when, "what": what},
+    "came_in_time": lambda r, w, d: came_in_time(w, d),
     "every": lambda r, when, what: {"act": "every", "when": when, "what": what},
     "when": lambda r, when, what: {"act": "when", "when": when, "what": what},
     "count_by": lambda r, xs, p: {k: len(v) for k, v in _groups(xs, lambda x: r.one(p, x)).items()},

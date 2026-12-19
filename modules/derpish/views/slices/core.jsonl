@@ -4,10 +4,13 @@
 {"input": "any of", "output": "{1} or {2} | example: any of(no, yes) -> yes", "program": "any of", "scope": "", "task": "word"}
 {"input": "any where", "output": "whether any of {1} gets a yes from {2} | example: any where([2,4,5], is odd) -> yes", "program": "any where", "scope": "", "task": "word"}
 {"input": "as it was at", "output": "what {1} held at {2}: the latest one not after it | example: as it was at({v1: 10, v2: 12}, v1) -> 10", "program": "as it was at", "scope": "", "task": "word"}
-{"input": "ask", "output": "{2} asked of {1} | example: ask(\"\"Will\"\", \"\"which home?\"\") -> act: ask, who: Will, what: which home?", "program": "ask", "scope": "", "task": "word"}
+{"input": "ask", "output": "{2} asked of {1} | example: ask(\"Will\", \"which home?\") -> act: ask, who: Will, what: which home?", "program": "ask", "scope": "", "task": "word"}
 {"input": "at least", "output": "whether {1} is at least {2} | example: at least(60, 60) -> yes", "program": "at least", "scope": "", "task": "word"}
 {"input": "average of", "output": "the average of {1} | example: average of([2, 3]) -> 2.5; average of([]) -> held: divided by zero", "program": "average of", "scope": "", "task": "word"}
+{"input": "because", "output": "{1}, done because {2} | example: because(ask(\"Will\", \"which home?\"), \"the pick changes the pack\") -> the act, with why", "program": "because", "scope": "", "task": "word"}
 {"input": "both", "output": "both {1} and {2} | example: both(yes, no) -> no", "program": "both", "scope": "", "task": "word"}
+{"input": "by", "output": "{1} done by {2} at the latest | example: by(hand to(\"Ana\", \"publish\"), 2024-02-09) -> the act, with by: 2024-02-09", "program": "by", "scope": "", "task": "word"}
+{"input": "came in time", "output": "what {1} waited for, or held if it took {2} days, longer than the wait allows | example: came in time(wait for(\"the check\", 1), 2) -> held (missing): the check did not come within 1 days", "program": "came in time", "scope": "", "task": "word"}
 {"input": "count", "output": "how many there are in {1} | example: count([a,b]) -> 2", "program": "count", "scope": "", "task": "word"}
 {"input": "count by", "output": "how many of {1} there are by {2} | example: count by([2024-01-31, 2024-02-01, 2024-02-02], month of) -> {2024-01:1, 2024-02:2}", "program": "count by", "scope": "", "task": "word"}
 {"input": "count different", "output": "how many different things there are in {1} | example: count different([b, a, b]) -> 2", "program": "count different", "scope": "", "task": "word"}
@@ -25,7 +28,7 @@
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
 {"input": "either", "output": "{2} when {1}, and if not, {3} | example: either(yes, a, b) -> a", "program": "either", "scope": "", "task": "word"}
 {"input": "ending of", "output": "the ending of {1} after its last dot | example: ending of(\"cat.JPG\") -> jpg", "program": "ending of", "scope": "", "task": "word"}
-{"input": "every", "output": "{2} run every {1} | example: every(\"\"week\"\", the count) -> act: every, when: week, what: the count", "program": "every", "scope": "", "task": "word"}
+{"input": "every", "output": "{2} run every {1} | example: every(\"week\", the count) -> act: every, when: week, what: the count", "program": "every", "scope": "", "task": "word"}
 {"input": "every nth", "output": "every one of {1} whose place is a whole times {2} | example: every nth([a, b, c, d], 2) -> [b, d]", "program": "every nth", "scope": "", "task": "word"}
 {"input": "every where", "output": "whether every one of {1} gets a yes from {2} | example: every where([1,3], is odd) -> yes; every where([], is odd) -> yes", "program": "every where", "scope": "", "task": "word"}
 {"input": "field", "output": "the {2} of {1} | example: field(row{a=x},a) -> x", "program": "field", "scope": "", "task": "word"}
@@ -33,7 +36,7 @@
 {"input": "first n of", "output": "the first {2} of {1} | example: \"first n of([a, b, c], 2) -> [a, b]\"", "program": "first n of", "scope": "", "task": "word"}
 {"input": "first of", "output": "the first of {1} | example: first of([a,b]) -> a", "program": "first of", "scope": "", "task": "word"}
 {"input": "group", "output": "{1} put into groups by {2}, earliest group first | example: group([2024-01-31, 2024-02-01], month of) -> {2024-01:[..], 2024-02:[..]}", "program": "group", "scope": "", "task": "word"}
-{"input": "hand to", "output": "{2} handed to {1} | example: hand to(\"\"Codex\"\", the fix) -> act: hand to, who: Codex, what: the fix", "program": "hand to", "scope": "", "task": "word"}
+{"input": "hand to", "output": "{2} given to {1} to do | example: hand to(\"Codex\", \"build the fix\") -> act: hand to, who: Codex, what: build the fix", "program": "hand to", "scope": "", "task": "word"}
 {"input": "held when", "output": "{2}, but held with the note {3} when {1} | example: held when(yes, x, \"last day before first day\") -> held: last day before first day", "program": "held when", "scope": "", "task": "word"}
 {"input": "in order of", "output": "{1} in order of {2} | example: in order of([b,a], name) -> [a,b]", "program": "in order of", "scope": "", "task": "word"}
 {"input": "is", "output": "whether {1} is {2} | example: is(S, S) -> yes", "program": "is", "scope": "", "task": "word"}
@@ -62,28 +65,29 @@
 {"input": "once", "output": "{1}, each one only once, earliest first | example: once([b,a,b]) -> [a,b]", "program": "once", "scope": "", "task": "word"}
 {"input": "out of", "output": "{1} out of {2} | example: out of(3, 4) -> 3/4", "program": "out of", "scope": "", "task": "word"}
 {"input": "plus", "output": "{1} plus {2} | example: plus(2, 3) -> 5", "program": "plus", "scope": "", "task": "word"}
-{"input": "put together", "output": "all of {1} put together, each one only once | example: put together([[a,b],[b,c]]) -> [a,b,c]", "program": "put together", "scope": "", "task": "word"}
+{"input": "put together", "output": "the lists in {1} joined into one, where two lists share a thing it is kept once | example: put together([[a,b],[b,c]]) -> [a,b,c]", "program": "put together", "scope": "", "task": "word"}
 {"input": "quarter of", "output": "the quarter of the year that {1} is in | example: quarter of(2024-05-15) -> 2024-Q2", "program": "quarter of", "scope": "", "task": "word"}
 {"input": "read cents", "output": "{1} read as money in cents | example: read cents(28.05) -> 2805", "program": "read cents", "scope": "", "task": "word"}
 {"input": "read date", "output": "{1} read as a day written {2} | example: read date(03/04/2024, us) -> 2024-03-04", "program": "read date", "scope": "", "task": "word"}
-{"input": "remind", "output": "{1} reminded of {2} on {3} | example: remind(\"\"Ann\"\", the dues, 2024-02-05) -> act: remind, who: Ann, what: the dues, when: 2024-02-05", "program": "remind", "scope": "", "task": "word"}
+{"input": "remind", "output": "{1} reminded of {2} on {3} | example: remind(\"Ann\", the dues, 2024-02-05) -> act: remind, who: Ann, what: the dues, when: 2024-02-05", "program": "remind", "scope": "", "task": "word"}
 {"input": "rounded to", "output": "{1} rounded to {2} places, a half going away from zero | example: \"rounded to(2.345, 2) -> 2.35\"", "program": "rounded to", "scope": "", "task": "word"}
 {"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}
 {"input": "share out", "output": "{1} cents shared out across {2} by their sizes: each gets its whole cents, rounding down, then each cent left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "share where", "output": "the share of {1} that {2} says yes to | example: share where([1,2,3,4], is odd) -> 1/2; share where([], is odd) -> held", "program": "share where", "scope": "", "task": "word"}
 {"input": "smaller of", "output": "the smaller of {1} and {2} | example: smaller of(20, 30) -> 20", "program": "smaller of", "scope": "", "task": "word"}
 {"input": "smallest of", "output": "the smallest of {1} | example: \"smallest of([3, 1, 2]) -> 1\"", "program": "smallest of", "scope": "", "task": "word"}
-{"input": "tell", "output": "{1} told {2} | example: tell(\"\"Will\"\", the answer) -> act: tell, who: Will, what: the answer", "program": "tell", "scope": "", "task": "word"}
-{"input": "then", "output": "{1}, and after it, {2} | example: then(build, review) -> [build, review]", "program": "then", "scope": "", "task": "word"}
+{"input": "tell", "output": "{1} told {2} | example: tell(\"Will\", the answer) -> act: tell, who: Will, what: the answer", "program": "tell", "scope": "", "task": "word"}
+{"input": "then", "output": "{1}, and after it, {2}, which waits for it | example: then(build, review) -> [build, review]", "program": "then", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
 {"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
 {"input": "try each", "output": "each way in {1} tried on {2}, judged by {3} | example: try each([fast, careful], box, how good) -> {fast: {result, how it went}, careful: {...}}", "program": "try each", "scope": "", "task": "word"}
-{"input": "unsure as", "output": "unsure, the {1} kind: {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}
+{"input": "unsure as", "output": "unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}
+{"input": "until", "output": "{2} done again and again until {1} | example: until(\"the song ends\", \"loop\") -> act: until, when: the song ends, what: loop", "program": "until", "scope": "", "task": "word"}
 {"input": "up to n tries", "output": "{1} tried on {2} again and again, at most {3} times, until it is not held | example: up to n tries(send, build, 2) -> the first answer that is not held", "program": "up to n tries", "scope": "", "task": "word"}
 {"input": "values of", "output": "the piles of {1}, in order | example: values of({a:2, b:3}) -> [2, 3]", "program": "values of", "scope": "", "task": "word"}
 {"input": "wait for", "output": "a wait for {1}, at most {2} days, held if it does not come | example: wait for(the review, 1) -> act: wait for, what: the review, within: 1", "program": "wait for", "scope": "", "task": "word"}
 {"input": "week of", "output": "the Monday on or before {1} | example: week of(2024-02-04) -> 2024-01-29", "program": "week of", "scope": "", "task": "word"}
-{"input": "when", "output": "{2} run when {1} happens | example: when(\"\"the merge breaks\"\", the fix) -> act: when, when: the merge breaks, what: the fix", "program": "when", "scope": "", "task": "word"}
+{"input": "when", "output": "{2} run when {1} happens | example: when(\"the merge breaks\", the fix) -> act: when, when: the merge breaks, what: the fix", "program": "when", "scope": "", "task": "word"}
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}
 {"input": "your way", "output": "{2} done your way, to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}

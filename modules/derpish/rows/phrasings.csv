@@ -29,11 +29,11 @@ total of,what do all of {1} add up to,person,Question form.
 total of,the grand total of {1},model,Noun phrase.
 add up each,the total {2} for each group of {1},model,Noun phrase.
 add up each,add up {2} for each group of {1},model,Instruction form.
-newest of,the latest {1} by {2},person,"Latest is the everyday word for newest."
+newest of,the latest {1} by {2},person,Latest is the everyday word for newest.
 newest of,the most recent {1} by {2},person,Most-recent form.
 newest of,the newest {1} by {2},model,The word itself.
-oldest of,the earliest {1} by {2},person,"Earliest is the everyday word for oldest."
-oldest of,the first {1} by {2},person,"First-by form; 'by' keeps it apart from plain first of."
+oldest of,the earliest {1} by {2},person,Earliest is the everyday word for oldest.
+oldest of,the first {1} by {2},person,First-by form; 'by' keeps it apart from plain first of.
 oldest of,the oldest {1} by {2},model,The word itself.
 first group,put all of {2} into the first group of {1},model,Instruction form.
 first group,give all of {2} to the earliest group of {1},person,Plain form.
@@ -71,3 +71,14 @@ remind,remind {1} about {2} on {3},person,G1.
 wait for,wait up to {2} days for {1},person,G4.
 every,"every {1}, run {2}",person,G3.
 up to n tries,try {1} on {2} at most {3} times,person,At most twice (G9).
+by,{1} by {2},person,A deadline (R1).
+by,{1} no later than {2},person,R1.
+because,{1} because {2},person,R2.
+because,{1} so that {2},person,Purpose said forward (R2).
+until,{2} until {1},person,R6.
+until,keep doing {2} until {1},person,R6.
+hand to,give {1} the task {2},person,A task given (R3).
+hand to,have {1} {2},person,R3.
+then,"{1}, then {2}",person,A chain (R3).
+then,{2} after {1},person,R3.
+then,{2} waits for {1},person,R3: one act waits on another.

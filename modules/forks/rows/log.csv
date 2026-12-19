@@ -1818,3 +1818,12 @@ at,by,item,attr,value
 2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
 2026-12-19T04:44:02Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,chosen
 2026-12-19T04:44:11Z,claude/pip-pairing,fork:pocket-kin-model-shape/shared-model,revisit_if,the per-home cores don't beat one shared model on pocket kin's tell-apart and the held Derpish checks
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,label,"A home's core is its trait and word pack in sizes per machine, its Self storage and its breakouts in shared packs (Derpish more/<home>, Dialect packs); any model that reads the pack takes the home on, and a tuned model is an optional accelerator, not the identity"
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,depth,built
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,evidence,pr:559
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,chose,pack-core
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,why,"Will 2026-12-19 04:52Z: the trait and word packs, Self storage and pack breakouts are the communities' cores; the models can take on parts of those personas but aren't necessary or attached to the communities. Built as pocket-kin rows/core.csv and kin.pack(member, tier)."
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape,status,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/pack-core,verdict,chosen
+2026-12-19T04:55:54Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,revisit_if,"a tuned home model beats the same base model wearing the same pack by a wide margin on tell-apart and the held Derpish checks, and the pack alone can't close the gap"
+2026-12-19T04:55:58Z,claude/pip-pairing,fork:pocket-kin-model-shape/home-core,verdict,saved

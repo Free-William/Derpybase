@@ -4,6 +4,10 @@ Will asked (2026-12-15): can we have a set of small models, sized for different 
 
 This module is the plan as rows, a harness, and a proof that the harness can tell a real difference from none. **No model has answered yet.** The model runs go to the boxes.
 
+## A home is its core, not a model
+
+Will (2026-12-19): a home's core is its trait and word pack, in sizes for different machines, plus its Self storage, plus its breakouts in packs every home shares (its `more/<home>` words, its cut of the Dialect packs). Those parts are listed in [rows/core.csv](rows/core.csv), with what each machine tier carries, and `kin.pack(member, tier)` builds the core at that size. Any capable model that reads the pack takes the home on. A model tuned on a home's core ([train/](train/)) is an optional accelerator: it has to beat the same base model wearing the same pack, and no model is tied to a home. This is process rule P55.
+
 ## The plan, as rows
 
 | rows | what they say |

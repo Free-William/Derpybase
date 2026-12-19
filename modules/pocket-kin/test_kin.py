@@ -157,6 +157,28 @@ class Packs(unittest.TestCase):
                 self.assertLessEqual(len(p), int(t["context_tokens"]) * 7 // 4 + 400)
                 self.assertIn(m["speaks_for"], p)
 
+    def test_the_core_is_the_home_and_the_model_is_a_vessel(self):
+        """Will 2026-12-19: a home's core is its words, Self storage and breakouts, sized per tier; models take a
+        persona on but aren't the home. So every tier's pack carries the trait words and names no model."""
+        core = kin.R("core")
+        tiers = [t["tier"] for t in kin.R("tiers")]
+        self.assertTrue(set(tiers) <= set(core[0]), "core.csv needs a column per tier")
+        self.assertEqual({r["kind"] for r in core}, {"core", "vessel", "accelerator"})
+        for r in core:
+            for f in r["rows"].split(" | "):
+                if not f.startswith(".."):
+                    self.assertTrue(os.path.exists(os.path.join(kin.ROWS, f.split()[0])), f)
+            if r["kind"] == "core":
+                self.assertNotIn("optional", [r[t] for t in tiers], r["part"])
+        tuned = next(r for r in core if r["kind"] == "accelerator")
+        self.assertEqual({tuned[t] for t in tiers}, {"optional"})
+        models = {c.strip() for t in kin.R("tiers") for c in t["candidates"].split("|")}
+        for m in kin.R("members"):
+            for t in tiers:
+                p = kin.pack(m["member"], t)
+                self.assertIn("Words you lean on: ", p, (m["member"], t))
+                self.assertFalse([x for x in models if x in p], (m["member"], t))
+
     def test_sft_is_chat_jsonl(self):
         rs = kin.sft("patch-pocket")
         self.assertGreater(len(rs), 20)

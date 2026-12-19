@@ -143,6 +143,7 @@ footer{border-top:1px solid var(--line)}
     <button id="slow" aria-pressed="false">Slow, as a person</button>
    </div>
    <div class="dots" id="dots" aria-label="Steps"></div>
+   <details style="margin-top:14px"><summary>What landed since the walkthrough was written</summary><div id="nwall"></div></details>
    <details style="margin-top:14px"><summary>How three agent families would lay out this page</summary><div id="xopts"></div></details>
   </div>
   <div><div class="lanes" id="lanes" aria-live="polite"></div><div id="drawer" aria-live="polite"></div></div>
@@ -190,7 +191,8 @@ const STAGES=['land','stage','gate','conform','admit','analytic','risk','layer']
 const kindCls=k=>'k-'+(k||'').split(' ')[0];
 const LAYER={'derpish':'plain Derpish','high':'High Derpish','dialect:healthcare':'healthcare Dialect pack','dialect:population-health':'population health Dialect pack','not made of data':'not made of data: kernel code'};
 const MADE={'data':'made of data','code':'code today','code (kernel)':'kernel code, on purpose','partly':'partly data'};
-const U=D.usability||[];
+const U=D.usability||[];const NW=D.new||[];
+const nwRow=n=>`<div class="opt"><b>${esc(n.landed)} <span class="tag ${n.status==='merged'?'k-enhanced':'k-different'}">${esc(n.status)}</span></b><span>${esc(n.what_changes)}</span><small>${/^[0-9 ]+$/.test(n.prs)?'PR '+n.prs.split(' ').map(esc).join(', '):esc(n.prs)}</small></div>`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // stats
@@ -219,6 +221,7 @@ const opts=us=>us.map(u=>`<div class="opt"><b>${u.favoured?'Favoured: ':''}${esc
 function lanes(s){
  const cs=casesFor(s);const us=U.filter(u=>u.step===s.step);
  const L=[
+  ...(NW.some(n=>n.step===s.step)?[['New since the walkthrough was written',NW.filter(n=>n.step===s.step).map(nwRow).join('')]]:[]),
   ['Asked in plain words',esc(s.request)],
   ['A person in Studio',s.menu?`<p><b>${esc(s.menu)}</b></p><p>${esc(s.slow_actions||'')}</p>`:'<p class="empty">No menu: this step runs as part of the step before it.</p>'],
   ['An agent, in Derpish',s.derpish?`<p><span class="tag">${esc(LAYER[s.derpish_layer]||s.derpish_layer)}</span></p><pre>${esc(s.derpish)}</pre>${s.derpish_note?`<p class="sub">${esc(s.derpish_note)}</p>`:''}`:'<p class="empty">No Derpish line yet for this step.</p>'],
@@ -295,6 +298,7 @@ $('tbars').innerHTML=Object.keys(NAMES).filter(b=>T[b]).map(b=>{const t=T[b],ad=
 
 addEventListener('claude:export',e=>e.detail.setRows('#lanes',S.map(s=>({Step:s.step,Stage:s.stage,Request:s.request,Studio:s.menu,'Person does':s.slow_actions,Derpish:s.derpish,Runs:s.runs,Writes:s.writes,Kind:s.kind,'Like':s.familiar_as,'Fold into one gesture':s.repeat_candidate,Usability:s.usability}))));
 
+$('nwall').innerHTML=NW.map(n=>`<div class="opt"><small>${n.step==='all'?'Every step':esc(n.step)}</small></div>`+nwRow(n)).join('');
 $('xopts').innerHTML=['X01','X02','X03','X04'].map(x=>opts(U.filter(u=>u.step===x))).join('');
 drawCase();show(0);
 }

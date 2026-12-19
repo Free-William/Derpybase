@@ -1,0 +1,6 @@
+check,bar,why
+same asks,"Round 2 on the sealed 35 asks: at least 85% of meaning points kept (round 1: 29 of 89 = 33%)",The gaps found here must actually close.
+silent,"At most 2 silent losses out of 89 (round 1: 11)",A silent loss is readable Derpish that is wrong: the failure Will spotted with Pip.
+families,"Both bars hold on at least 3 families as forward writers, one of them a BEAST local, with a non-Claude judge",A fix that only Claude reads isn't a fix for a 4B model.
+held out,"A fresh set of at least 20 asks, written and sealed after the new words land, from personas not used yet: 75% kept and at most 1 silent loss",So the words aren't tuned to these 35 asks.
+words settle,"No new core or High word added between the held-out run and training",The 4B model trains on the words as they stand.

@@ -267,6 +267,19 @@ def m12_batches_and_groups():
     yes, known, val, _ = metal.run_c(lib.derpish, p, rows)
     got = [p.decode("bits", metal.bit(yes, i), metal.bit(known, i), int(val[i])) for i in range(len(rows))]
     ok(got == [fuzz.answer(T, "m12 reuse", r) for r in rows], "a text batch after a day batch reads its own codes: %s" % got)
+    # Either field can be absent throughout a batch. The other field supplies the answer's unit.
+    choice = st[:2] + [{"name": "f_c", "word": "field", "args": 'row|"c"'},
+                       {"name": "cond", "word": "at least", "args": "f_c|0"},
+                       {"name": "s", "word": "either", "args": "cond|f_d|f_e"}]
+    fuzz.install(T, "m12 day", choice, "s")
+    p = lower.Program(T, "m12 day", fuzz.SCOPE, "row")
+    lib, bd = metal.build(metal.to_c.CWriter(p, "derpish").source(), "m12day")
+    for field, sign in (("e", -1), ("d", 1)):
+        for value in (datetime.date(2024, 2, 29), 19782, "A"):
+            rows = [{field: value, "c": c} for c in (sign, -sign, None)]
+            yes, known, val, _ = metal.run_c(lib.derpish, p, rows)
+            got = [p.decode("col", 0, metal.bit(known, i), int(val[i])) for i in range(len(rows))]
+            ok(got == [fuzz.answer(T, "m12 day", r) for r in rows], "either with only %s populated: %s" % (field, got))
     T.programs[("m12 pick", fuzz.SCOPE)] = dict(program="m12 pick", scope=fuzz.SCOPE, takes="row", gives="s", says="m12", about="", source="C53")
     T.steps[("m12 pick", fuzz.SCOPE)] = [dict(program="m12 pick", scope=fuzz.SCOPE, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(
         [("f_c", "field", 'row|"c"'), ("f_d", "field", 'row|"d"'), ("f_t", "field", 'row|"t"'), ("m", "month of", "f_d"),

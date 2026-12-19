@@ -1,0 +1,37 @@
+category,workload,scale,n,device,agree,held,build_ms,ms_median,ms_min,ms_max,throughput,unit
+derpish-elem-int8,is a fair roll,20k,20000,webnn-npu,20000,2271,8.9,0.9,0.7,0.9,22.22,M rows/s
+derpish-elem-int8,is a fair roll,20k,20000,webnn-gpu,20000,2271,6.8,0.7,0.7,0.7,28.57,M rows/s
+derpish-elem-int8,is a fair roll,20k,20000,webnn-cpu,20000,2271,6.5,0.8,0.7,1,25.0,M rows/s
+derpish-elem-int8,is a fair roll,1M,1000000,webnn-npu,,,5.3,7.9,7.4,8.8,126.58,M rows/s
+derpish-elem-int8,is a fair roll,1M,1000000,webnn-gpu,,,5.2,7.5,7.1,8.6,133.33,M rows/s
+derpish-elem-int8,is a fair roll,1M,1000000,webnn-cpu,,,6,7.9,6.7,8.7,126.58,M rows/s
+derpish-elem-int8,action roll,20k,20000,webnn-npu,20000,4476,10.7,0.9,0.7,0.9,22.22,M rows/s
+derpish-elem-int8,action roll,20k,20000,webnn-gpu,20000,4476,11.1,0.8,0.7,0.9,25.0,M rows/s
+derpish-elem-int8,action roll,20k,20000,webnn-cpu,20000,4476,10.5,0.8,0.8,0.8,25.0,M rows/s
+derpish-elem-int8,action roll,1M,1000000,webnn-npu,,,6.6,10.7,9.9,15.6,93.46,M rows/s
+derpish-elem-int8,action roll,1M,1000000,webnn-gpu,,,5.3,12,11.3,12.7,83.33,M rows/s
+derpish-elem-int8,action roll,1M,1000000,webnn-cpu,,,5.3,10.8,10.1,12,92.59,M rows/s
+derpish-elem-int8,is risky,20k,20000,webnn-npu,20000,0,9,0.2,0.2,0.3,100.0,M rows/s
+derpish-elem-int8,is risky,20k,20000,webnn-gpu,20000,0,15.7,0.2,0.2,0.3,100.0,M rows/s
+derpish-elem-int8,is risky,20k,20000,webnn-cpu,20000,0,7.4,0.2,0,0.2,100.0,M rows/s
+derpish-elem-int8,is risky,1M,1000000,webnn-npu,,,3.3,1.1,1,1.5,909.09,M rows/s
+derpish-elem-int8,is risky,1M,1000000,webnn-gpu,,,2.8,1.1,0.9,1.2,909.09,M rows/s
+derpish-elem-int8,is risky,1M,1000000,webnn-cpu,,,2.6,0.9,0.8,1,1111.11,M rows/s
+derpish-matmul-int8,is a fair roll (QDQ MatMul fork),20k,20000,webnn-npu,20000,2271,10.3,0.4,0.3,0.5,50.0,M rows/s
+derpish-matmul-int8,is a fair roll (QDQ MatMul fork),20k,20000,webnn-gpu,20000,2271,6,0.4,0.3,0.6,50.0,M rows/s
+derpish-matmul-int8,is a fair roll (QDQ MatMul fork),20k,20000,webnn-cpu,20000,2271,5.5,0.4,0.3,0.4,50.0,M rows/s
+derpish-matmul-int8,is a fair roll (QDQ MatMul fork),1M,1000000,webnn-npu,,,4.7,9.1,8.5,9.6,109.89,M rows/s
+derpish-matmul-int8,is a fair roll (QDQ MatMul fork),1M,1000000,webnn-gpu,,,5,9.7,8.3,10.2,103.09,M rows/s
+derpish-matmul-int8,is a fair roll (QDQ MatMul fork),1M,1000000,webnn-cpu,,,4.3,9.2,8.1,9.5,108.7,M rows/s
+pip-small-model,Pocket-Kin Pip 7-home INT8 router (128x7),batch64,64,webnn-npu,64,0,4.6,0.1,0,0.2,640000.0,routes/s
+pip-small-model,Pocket-Kin Pip 7-home INT8 router (128x7),batch64,64,webnn-gpu,64,0,9.9,0.1,0,0.2,640000.0,routes/s
+pip-small-model,Pocket-Kin Pip 7-home INT8 router (128x7),batch64,64,webnn-cpu,64,0,10,0.1,0,0.1,640000.0,routes/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=1,1,webnn-npu,,,68.2,5.4,5,5.6,2.33,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=1,1,webnn-gpu,,,63.1,5,4.6,5.6,2.52,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=1,1,webnn-cpu,,,62.5,5,4.7,5.3,2.52,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=32,32,webnn-npu,,,75.8,5.7,5.4,6.2,70.64,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=32,32,webnn-gpu,,,68.8,5.6,5.5,5.8,71.9,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=32,32,webnn-cpu,,,61.2,5.6,5.1,5.7,71.9,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=128,128,webnn-npu,,,61.9,7.1,6.6,7.5,226.85,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=128,128,webnn-gpu,,,61.8,6.8,6.6,7.3,236.85,GFLOP/s
+pip-small-model,Pip 0.8B INT8 FFN block (1024->3072->1024),T=128,128,webnn-cpu,,,58.6,6.6,6.2,8,244.03,GFLOP/s

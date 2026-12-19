@@ -1,0 +1,7 @@
+file,bytes,sha256,nodes,workload
+onnx/is-a-fair-roll.int8.onnx,4706,dfe79b2d6e73b370d59e5f0abc07a78df17831ece602157dc11a07bff0af5c31,90,derpish-elem-int8:is a fair roll
+onnx/action-roll.int8.onnx,3774,036d9235a8da38c6b22eab5e2bbb009826223cf96bc4bf9a5c8984bff7265f29,63,derpish-elem-int8:action roll
+onnx/is-risky.int8.onnx,955,fad9a872ef1ce53bb5b966493992c8fb3fca5269457c7d85b4932093b595792f,8,derpish-elem-int8:is risky
+onnx/is-a-fair-roll.matmul.int8.onnx,1645,0b16662059a5058cba44253c0552c0e63474551be3bb158fce022e841b529734,26,derpish-matmul-int8:is a fair roll
+onnx/pip-home-router.int8.onnx,1267,930fef7f1a4d501b56f4d0212fbd42ad03d81f9c4303efaa50a8c1a567d0abea,3,pip-home-router-int8
+onnx/pip-ffn-block.int8.onnx,6291936,0ed1359a4adf57ca908114c4fb4eab825d45b33187884fe01bc338c40a7d7cc3,5,"pip-ffn-block-int8 (d=1024, d_ff=3072)"

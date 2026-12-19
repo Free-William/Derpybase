@@ -148,7 +148,8 @@ def lanes(prog, cols):
         else:
             vals = np.fromiter((0 if v is None else v for v in col), np.int64, n)
             ok &= (vals >= -2**31) & (vals <= 2**31 - 1)
-            vals = np.where(ok, vals, 0).astype(np.int32)
+            # missing is stored as 0; a number too big for the lane as 1, so it is held, never missing (PR 538, D07)
+            vals = np.where(ok, vals, np.where(vals == 0, 0, 1)).astype(np.int32)
         v = np.zeros(nw * 64, np.int32)
         v[:n] = vals
         b = np.zeros(nw * 64, np.uint8)
@@ -188,14 +189,9 @@ def decide(T, cols, rung="interpret", built=None):
         return [text[v] if k else "held" for v, k in zip(val[:n].tolist(), ks.tolist())]
     if rung == "duckdb":
         import duckdb
-        import pandas as pd
         import to_sql
-        df = pd.DataFrame({"c%d" % j: pd.array(keep[2 * j][:n], dtype="Int64") for j in range(len(prog.inputs))})
-        for j in range(len(prog.inputs)):   # a missing value is NULL in SQL
-            ok = np.unpackbits(keep[2 * j + 1].astype(">u8").view(np.uint8)).reshape(nw, 64)[:, ::-1].ravel()[:n]
-            df.loc[ok == 0, "c%d" % j] = pd.NA
         con = duckdb.connect()
-        con.register("t0", df)
+        con.register("t0", prog.frame(as_rows(cols)))   # cN values and mN 'plainly missing' planes (PR 538, D07)
         con.execute("CREATE TABLE t AS SELECT row_number() OVER () - 1 AS rid, * FROM t0")
         res = con.execute(to_sql.duckdb_sql(prog, keep="rid") + " ORDER BY rid").fetchall()
         return [prog.decode(kind, bool(y), bool(k), int(v or 0)) for _rid, k, y, v in res]

@@ -1,5 +1,5 @@
 lang,piece,template,why
-c,head,"/* Generated from DERPYBase Derpish rows by findings/metal/to_lang.py (backends.csv, lang c). Change the rows. */
+c,head,"/* Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang c). Change the rows. */
 typedef unsigned long long u64;
 typedef int i32;
 #define LANES 64
@@ -17,6 +17,7 @@ c,yes,u64 ${v}_y = $e & ALL;,
 c,value_alias,i32 *${v}_v = $t;,
 c,value_fill,i32 ${v}_v[LANES]; for (int i = 0; i < LANES; i++) ${v}_v[i] = $e;,
 c,cmp,u64 $m = 0; for (int i = 0; i < LANES; i++) $m |= (u64)($a $op $b) << i;,
+c,fits,"u64 $m = 0; for (int i = 0; i < LANES; i++) { i32 o; $m |= (u64)!__builtin_${op}_overflow($a, $b, &o) << i; }","Fork tongue-bottom-up (2026-12-18): an add or take-away that leaves the lane is held, never wrapped; every chip wraps without a word."
 c,eq_part,($a == $c),
 c,or_join, | ,
 c,lane_op,i32 $t[LANES]; for (int i = 0; i < LANES; i++) $t[i] = $e;,
@@ -40,7 +41,7 @@ c,out_yes,out_yes[w] = ${v}_y;,
 c,out_val,for (int i = 0; i < LANES; i++) out_val[base + i] = ${v}_v[i];,
 c,loop_close,},
 c,fn_close,},
-rust,head,"// Generated from DERPYBase Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
+rust,head,"// Generated from Derpish rows by findings/metal/to_lang.py (backends.csv, lang rust). Change the rows.
 #![allow(non_snake_case, unused_parens, clippy::all)]
 const LANES: usize = 64;
 ",Will (2026-12-18): aim Derpish at what people use today. Each language is rows: a template per piece of the kernel.
@@ -61,6 +62,7 @@ rust,yes,let ${v}_y: u64 = $e & ALL;,
 rust,value_alias,let ${v}_v: &[i32] = &$t;,
 rust,value_fill,let mut ${v}_v = [0i32; LANES]; for i in 0..LANES { ${v}_v[i] = $e; },
 rust,cmp,let mut $m: u64 = 0; for i in 0..LANES { $m |= (($a $op $b) as u64) << i; },
+rust,fits,let mut $m: u64 = 0; for i in 0..LANES { $m |= (($a).checked_$op($b).is_some() as u64) << i; },"Fork tongue-bottom-up: checked_add/checked_sub say when the answer leaves the lane, so it is held, not wrapped."
 rust,eq_part,($a == $c),
 rust,or_join, || ,
 rust,lane_op,let mut $t = [0i32; LANES]; for i in 0..LANES { $t[i] = $e; },

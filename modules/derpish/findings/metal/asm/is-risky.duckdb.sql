@@ -1,4 +1,4 @@
--- Generated from DERPYBase Derpish rows by findings/metal/to_sql.py. Change the rows, not this.
+-- Generated from Derpish rows by findings/metal/to_sql.py. Change the rows, not this.
 SELECT s0_k, s0_y, NULL FROM (
   SELECT
     -- answer: is one of

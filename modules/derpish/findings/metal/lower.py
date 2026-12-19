@@ -106,13 +106,17 @@ class Program:
         self._text = self._text or a in self.text_steps
         return ("lane", a), ("known", a), None
 
-    def encode(self, rows):
-        """{col: (values, valid)} for a list of row dicts: texts as codes, missing as 0 with a valid bit of 0."""
+    def encode(self, rows, lo=-2**31, hi=2**31 - 1):
+        """{col: (values, valid)} for a list of row dicts: texts as codes, missing as 0 with a valid bit of 0.
+        A number the lane can't hold (lo..hi, an i32 by default) is held too, never cut down to fit (fork
+        tongue-bottom-up: narrowing must say so)."""
         out = {}
         for c in self.inputs:
             vals, ok = [], []
             for r in rows:
                 v = r.get(c) if isinstance(r, dict) else r
+                if isinstance(v, int) and not lo <= v <= hi:
+                    v = None
                 ok.append(v is not None)
                 vals.append(0 if v is None else v if isinstance(v, int) else self.words(v))
             out[c] = (vals, ok)

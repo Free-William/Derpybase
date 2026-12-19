@@ -1,0 +1,28 @@
+name: wreck (WebAssembly dashboard flex)
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/wreck/**", "semantic-layer/ux/feel/**", "semantic-layer/ux/pagekit/**", "modules/derpish/rows/lowering.csv", ".github/workflows/wreck.yml"]
+  push:
+    branches: [master]
+    paths: ["semantic-layer/ux/wreck/**", "modules/derpish/rows/lowering.csv", ".github/workflows/wreck.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Tools (clang + wasm-ld, Playwright)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang lld
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Build (plane logic from lowering.csv, engine to wasm, page)
+        run: python semantic-layer/ux/wreck/build.py
+      - name: Engine against plain-JS references
+        run: node semantic-layer/ux/wreck/test_engine.js 60000
+      - name: The page in a browser
+        run: node semantic-layer/ux/wreck/test_page.js

@@ -1,0 +1,8 @@
+marker,kind,sources,join,why
+/*FEELCSS*/,text,../feel/feel.css,,The shared feel layer's styles (feel.js draws its cues with them)
+/*CSS*/,text,wreck.css,,This page's styles; colours come from rows/ux.csv at run time
+/*ROWS*/,fn,rows,,Every rows/*.csv the page reads plus a hash of them (the caches' dataset key)
+/*WASM*/,fn,wasm,,engine.c compiled to WebAssembly (base64); ops_gen.h inside it is generated from Derpish lowering.csv
+/*FEELJS*/,fn,feel,,The shared sound cues (feel.js and its rows): one remembered sound switch across Studio
+/*WBJS*/,script,wb.js,,Loads the engine and hands it the rows (shared with test_engine.js)
+/*JS*/,script,wreck.js,,The page

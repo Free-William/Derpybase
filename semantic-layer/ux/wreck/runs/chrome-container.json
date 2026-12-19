@@ -1,0 +1,30 @@
+[
+ {
+  "scale": "s400k",
+  "robots": 400000,
+  "lines": 8895238,
+  "make_s": 3.54,
+  "memory_mb": 223,
+  "filter_ms": 0.2,
+  "dxmap_ms": 9.7,
+  "brush_ms": 110.9,
+  "distinct_robots": 94159,
+  "links_ms": 147.1,
+  "terrain_hud": "Every claim: 8,895,238 lines scanned, 245.1 ms in the engine",
+  "browser": "headless Chrome 158.0.8127.88, 4-core container, CPU only"
+ },
+ {
+  "scale": "s1m",
+  "robots": 1000000,
+  "lines": 22277128,
+  "make_s": 9.03,
+  "memory_mb": 552,
+  "filter_ms": 0.9,
+  "dxmap_ms": 27.8,
+  "brush_ms": 403.1,
+  "distinct_robots": 235567,
+  "links_ms": 357.8,
+  "terrain_hud": "Referral web: 3,487,922 moves counted from every claim, 367.8 ms in the engine",
+  "browser": "headless Chrome 158.0.8127.88, 4-core container, CPU only"
+ }
+]

@@ -1,0 +1,15 @@
+node,label,band,x,y,room,note
+home,Home,Community,0.12,0.5,0.15,
+clinic,Clinic visit,Ways in,0.27,0.2,0.075,
+urgent,Urgent care,Ways in,0.27,0.5,0.075,
+ambulance,Ambulance,Ways in,0.27,0.8,0.075,
+ed,Emergency dept,ER,0.45,0.5,0.075,
+inpatient,Hospital stay,Hospital,0.64,0.35,0.075,
+icu,Intensive care,Hospital,0.64,0.68,0.075,
+surgery,Surgery,Hospital,0.64,0.12,0.075,
+snf,Nursing facility,Lower care,0.86,0.2,0.065,
+rehab,Rehab,Lower care,0.86,0.43,0.065,
+home_health,Home health,Lower care,0.86,0.64,0.065,
+hospice,Hospice,Lower care,0.86,0.86,0.065,
+gone,Died,After,0.08,0.92,0.09,Patients whose record ends in death; dimmed
+outside,Not in the plan,After,0.08,0.1,0.09,Before they joined or after they left; dimmed

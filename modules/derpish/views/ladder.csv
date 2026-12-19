@@ -36,19 +36,19 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 1,folder for,door,5,0,2,,workshop
 2,buy boxes,business/food pantry,6,0,2,,hearth|orchard
 2,run a box drive,business/food pantry,6,0,2,,hearth|orchard
-2,last covered day,calendar,4,0,4,,hearth|kite|lantern|mend|orchard
+2,last covered day,calendar,5,0,4,,hearth|kite|lantern|mend|orchard
 2,pour big into small,games/rain jars,8,0,1,,workshop
 2,pour small into big,games/rain jars,8,0,1,,workshop
-2,last covered day,healthcare/heronwood/eligibility,5,0,4,,mend
 2,month of row,tables,4,1,2,,
+2,last covered day,healthcare/heronwood/eligibility,6,0,4,,mend
 2,every family served,business/food pantry,6,1,2,,hearth|orchard
 2,within days,calendar,7,0,4,,hearth|kite|lantern|mend|orchard
 2,main route,music/groovy,9,1,0,,kite
 2,back after ambulance,healthcare/returns,9,2,0,,hearth
 2,in the range,tables,8,1,4,,
-3,end both ways,healthcare/heronwood/eligibility,10,1,4,,mend
+3,end both ways,healthcare/heronwood/eligibility,11,1,4,,mend
 3,days and amount of,calendar,10,1,4,count each,hearth|kite|lantern|mend|orchard
-3,covered days of,calendar,11,2,6,,hearth|kite|lantern|mend|orchard
+4,covered days of,calendar,12,2,6,,hearth|kite|lantern|mend|orchard
 4,count by month,tables,13,3,4,count each,
 4,count by slice,tables,12,3,5,count each,
 5,amount all in its first month,calendar,14,2,4,count each|first group,hearth|kite|lantern|mend|orchard
@@ -60,8 +60,8 @@ rung,program,scope,steps,programs inside,settings,big words,owners
 5,amount by month,tables,15,4,5,add up each,
 5,amount by slice,tables,14,4,6,add up each,
 5,stay money by month,healthcare,19,3,4,count each|share out,hearth|lantern|mend|orchard
-5,months covered,calendar,21,5,7,count each,hearth|kite|lantern|mend|orchard
-5,member months,healthcare,22,6,7,count each,hearth|lantern|mend|orchard
+5,months covered,calendar,22,5,7,count each,hearth|kite|lantern|mend|orchard
+5,member months,healthcare,23,6,7,count each,hearth|lantern|mend|orchard
 5,adds up,healthcare/east calder/claim lines,24,4,4,count each|share out|total of,lantern
 5,amount per row by month,tables,21,6,5,add up each|count each|divide each,
 5,amount per row by slice,tables,20,6,6,add up each|count each|divide each,

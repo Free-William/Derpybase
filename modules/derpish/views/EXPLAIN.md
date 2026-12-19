@@ -147,10 +147,11 @@ It takes *it* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso].
-    4. *answer* is *window end* [set lower down] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso].
+    5. *answer* is *window end* [set lower down] when *open*, and if not, *end day*.
 
 **Set higher up:**
 
@@ -235,10 +236,11 @@ At **calendar**: Days, weeks, months, quarters and years, the same for everyone.
 
 It takes *it* and gives *answer*.
 
-1. *end text* is the *end field* [set lower down] of *it*.
-2. *open* is whether *end text* is one of *open ends* [set lower down].
-3. *end day* is *end text* read as a day written *date form* [here: iso].
-4. *answer* is *window end* [set lower down] when *open*, and if not, *end day*.
+1. *end as written* is the *end field* [set lower down] of *it*.
+2. *end text* is *end as written* with spaces taken off both ends.
+3. *open* is whether *end text* is one of *open ends* [set lower down].
+4. *end day* is *end text* read as a day written *date form* [here: iso].
+5. *answer* is *window end* [set lower down] when *open*, and if not, *end day*.
 
 **Set higher up:**
 
@@ -311,10 +313,11 @@ It takes *rows* and gives *months touched* and *middle months* and *days per mon
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso].
-    4. *answer* is *window end* [set lower down] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso].
+    5. *answer* is *window end* [set lower down] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -436,10 +439,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -501,10 +505,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso or us].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso or us].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -566,10 +571,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [here: span_end] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
-    3. *end day* is *end text* read as a day written *date form* [here: iso or us].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [here: span_end] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [here: blank, 9999-12-31].
+    4. *end day* is *end text* read as a day written *date form* [here: iso or us].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -632,10 +638,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: us].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: us].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -699,10 +706,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [here: span_end] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [here: 12/31/2099].
-    3. *end day* is *end text* read as a day written *date form* [here: us].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [here: span_end] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [here: 12/31/2099].
+    4. *end day* is *end text* read as a day written *date form* [here: us].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -769,10 +777,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -834,11 +843,12 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at healthcare/heronwood/eligibility): Heronwood writes the first day NOT covered, so the last covered day is the day before it.
 
-    1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
-    3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
-    4. *end day* is the day before *first day not covered*.
-    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [here: span_end_exclusive] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+    4. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+    5. *end day* is the day before *first day not covered*.
+    6. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -901,10 +911,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -966,10 +977,11 @@ It takes *rows* and gives *answer*.
 
 *last covered day* (set at calendar): The last day of cover, counted in. An open end means the end of the window.
 
-    1. *end text* is the *end field* [set lower down] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [set lower down].
-    3. *end day* is *end text* read as a day written *date form* [here: iso].
-    4. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [set lower down] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [set lower down].
+    4. *end day* is *end text* read as a day written *date form* [here: iso].
+    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 *middle is covered* (set at calendar): The middle day of a month (day 15, set higher up) is one of the covered days.
 
@@ -2438,11 +2450,12 @@ It takes *it* and gives *answer*.
 
 *last covered day* (set at healthcare/heronwood/eligibility): Heronwood writes the first day NOT covered, so the last covered day is the day before it.
 
-    1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
-    2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
-    3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
-    4. *end day* is the day before *first day not covered*.
-    5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+    1. *end as written* is the *end field* [here: span_end_exclusive] of *it*.
+    2. *end text* is *end as written* with spaces taken off both ends.
+    3. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+    4. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+    5. *end day* is the day before *first day not covered*.
+    6. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 
 **Set higher up:**
 

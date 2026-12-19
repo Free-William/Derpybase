@@ -24,15 +24,16 @@ This is `member months` run for Heronwood, exactly as `python modules/derpish/de
 >
 > *last covered day* (set at healthcare/heronwood/eligibility): Heronwood writes the first day NOT covered, so the last covered day is the day before it.
 >
->     1. *end text* is the *end field* [here: span_end_exclusive] of *it*.
->     2. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
->     3. *first day not covered* is *end text* read as a day written *date form* [here: iso].
->     4. *end day* is the day before *first day not covered*.
->     5. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
+>     1. *end as written* is the *end field* [here: span_end_exclusive] of *it*.
+>     2. *end text* is *end as written* with spaces taken off both ends.
+>     3. *open* is whether *end text* is one of *open ends* [here: 9999-12-31].
+>     4. *first day not covered* is *end text* read as a day written *date form* [here: iso].
+>     5. *end day* is the day before *first day not covered*.
+>     6. *answer* is *window end* [here: 2025-06-30] when *open*, and if not, *end day*.
 >
 > **Set higher up:** *date form* is iso, set at healthcare/heronwood (R-DATEFMT-HW). *end field* is span_end_exclusive, set at healthcare/heronwood/eligibility (R-ENDDATE-HW). ...
 
-Run the same program at `healthcare/bluebonnet/eligibility` and step 4 disappears: Bluebonnet's end field is already the last covered day. That one change comes from one lower row, not from a branch in the code.
+Run the same program at `healthcare/bluebonnet/eligibility` and step 5 disappears: Bluebonnet's end field is already the last covered day. That one change comes from one lower row, not from a branch in the code.
 
 ## The rows
 

@@ -19,6 +19,7 @@ group,python,"groups_by({1}, {2})",,
 count each,python,"{k: len(v) for k, v in {1}.items()}",,
 keys of,python,sorted({1}),,
 is one of,python,({1} in {2}),,
+trim,python,"({1}.strip() if isinstance({1}, str) else {1})",,
 is empty,python,"(not ({1} or """").strip())",,
 is,python,"(({1}) if isinstance(({1}), Held) else ({2}) if isinstance(({2}), Held) else (({1}) == ({2})))",,Python: a held side travels; plain missing is a value
 not,python,"(({1}) if isinstance(({1}), Held) else (not ({1})))",,Python: a held answer travels on as the interpreter does
@@ -45,6 +46,7 @@ day before,sql,"DATE({1}, '-1 day')",,
 later of,sql,"MAX({1}, {2})",,
 earlier of,sql,"MIN({1}, {2})",,
 is one of,sql,"COALESCE({1} IN {2}, 0)",,"SQL: a missing value is not one of them, as in Python (B34 review)"
+trim,sql,"TRIM({1}, ' ' || char(9) || char(10) || char(13))",,SQLite uses the same whitespace set as is empty.
 is empty,sql,"(TRIM(COALESCE({1}, ''), ' ' || char(9) || char(10) || char(13)) = '')",,"SQL: tabs and line breaks count as empty too, as in Python (B34 review)"
 is,sql,({1} = {2}),,
 not,sql,(CASE WHEN {1} THEN 0 ELSE 1 END),,"SQL: a missing value counts as no, as in Python, not as unknown (B34 review)"

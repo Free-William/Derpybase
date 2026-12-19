@@ -75,7 +75,7 @@ def literal(row, key="", scope=""):
 
 
 # ---------------------------------------------------------------------------------------------------- Python
-HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before,
+HELPERS = [dl.read_date, dl.read_cents, dl.days_from, dl.month_of, dl.day_of_month, dl.share_out, dl.divided_by, dl.Held, dl.held_last, dl.day_before, dl.days_after, dl._ends, dl.smallest_of, dl.largest_of, dl.first_n_of, dl.last_n_of, dl.rounded_to, dl.next_after, dl.every_nth, dl.as_it_was_at, dl.up_to_n_tries, dl._held3, dl.then_, dl.came_in_time,
            dl._both, dl._any_of, dl._held2]
 
 
@@ -107,12 +107,12 @@ def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
+           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import decimal", "import fractions", "import functools", "import os", "import re", "",
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
     # Step functions start with one underscore. Keep logic helpers outside that namespace.
-    out += ["__both = _both", "__any_of = _any_of", "___held2 = _held2", "", ""]
+    out += ["__both = _both", "__any_of = _any_of", "___held2 = _held2", "___held3 = _held3", "", ""]
     out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
     out += _py_def(T, tpl, program, scope, 0, [])
     if any(line.lstrip().startswith("def ___apply(") for line in out):

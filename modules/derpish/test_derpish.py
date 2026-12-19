@@ -408,7 +408,7 @@ def t14_uncertainty_travels():
     ok(unsure.kept(a, "14 by the desk, 19 counting care-home moves. Should those 5 count?") == [], "a retelling that keeps both and asks passes")
     ok("Should those count?" in unsure.question(a, "people"), "the question names the case that settles it")
     k = unsure.kinds()
-    ok(set(k) == {"missing", "cannot judge", "disagree", "readings", "late fix", "worked out"} and all(r["keep"] and r["lost_when"] for r in k.values()),
+    ok(set(k) == {"missing", "cannot judge", "disagree", "readings", "late fix", "worked out", "guess"} and all(r["keep"] and r["lost_when"] for r in k.values()),
        "every kind of uncertainty says what to keep and how it gets lost")
 
 
@@ -1014,8 +1014,8 @@ def t30_unsure_tries_and_intent():
     """Will (2026-12-17): agents need the full ability to turn uncertainty into ideas they can pass on; 'try stuff and
     see how it goes' is a branch point said exactly; and workflow rows clarify intent, they don't command."""
     H, O = lang.Held, lang.OPS
-    ok(lang.unsure_kinds() == ["missing", "cannot judge", "disagree", "readings", "late fix", "worked out"],
-       "the six kinds of unsure are rows every agent shares")
+    ok(lang.unsure_kinds() == ["missing", "cannot judge", "disagree", "readings", "late fix", "worked out", "guess"],
+       "the seven kinds of unsure are rows every agent shares (guess added by the gap speedrun, G8)")
     ok(O["unsure_as"](None, "missing", "no end day") == H("no end day", "missing") and H("x", "missing") != H("x"),
        "unsure as says which kind, and the kind travels with the held answer")
     try:
@@ -1596,8 +1596,10 @@ def t52_high_faces_people():
     T = lang.Language()
     rows = lang.phrasings(T)
     high = lang.tiers(T)
-    ok(rows and all(r["word"] in high for r in rows), "every phrasing names a High word (%d phrasings)" % len(rows))
-    fill = {1: "apples", 2: "red"}
+    core = {w for (w, _sc) in T.words} if isinstance(next(iter(T.words), None), tuple) else set(T.words)
+    ok(rows and all(r["word"] in high or r["word"] in core for r in rows),
+       "every phrasing names a Derpish word: High, or a core word models failed to find (gap speedrun G12) (%d phrasings)" % len(rows))
+    fill = {1: "apples", 2: "red", 3: "5"}
     bad = []
     for r in rows:
         said = re.sub(r"\{(\d)\}", lambda m: fill[int(m.group(1))], r["phrasing"])
@@ -1612,6 +1614,133 @@ def t52_high_faces_people():
     ok(opened == ["how many there are in those of orders for which late"], "a phrasing opens into its core steps (%s)" % opened)
     ok(len({w for w, _, _ in lang.meet(T, "how many visits are there per month")}) == 1, "the most specific phrasing wins")
     ok(lang.meet(T, "tell me a story about apples") == [], "a sentence no phrasing fits is not forced into one")
+
+
+def t54_gap_speedrun_words():
+    """Gap speedrun (PR 613, 2026-12-19): strict compares, days between/after, smallest/largest of, first/last n of,
+    rounded to. Interpreter and compiled Python agree, edges included, and holds travel instead of raising."""
+    import compile as cp
+    t = lang.Language()
+    d = dt.date
+    two = [("more than", [(60, 60), (61, 60), (None, 1)]), ("less than", [(59, 60), (60, 60), (lang.Held("x"), 1)]),
+           ("days between", [(d(2024, 1, 30), d(2024, 2, 1)), (d(2024, 2, 1), d(2024, 1, 30)), (None, d(2024, 1, 1))]),
+           ("days after", [(d(2024, 1, 30), 2), (d(9999, 12, 31), 1), (d(2024, 3, 1), -1)]),
+           ("rounded to", [(2.345, 2), (-2.5, 0), (2.675, 2), (None, 2)]),
+           ("first n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)]), ("last n of", [([1, 2, 3], 2), ([1], 5), ([1, 2], 0)])]
+    one = [("smallest of", [[3, 1, 2], [], [3, None], [lang.Held("h"), 1]]), ("largest of", [[3, 1, 2], [], [2, lang.Held("h")]])]
+    bad = []
+    for word, cases in two + one:
+        key = ("try " + word, "tables")
+        takes = "a|b" if (word, cases) in two else "a"
+        t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t54")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        fn = cp.load_python(t, *key)
+        for c in cases:
+            ins = dict(zip(takes.split("|"), c if takes == "a|b" else [c]))
+            want = lang.run(t, *key, ins)
+            got = fn(*ins.values())
+            same = (isinstance(want, lang.Held) and isinstance(got, lang.Held)) or want == got
+            if not same:
+                bad.append((word, c, want, got))
+    ok(not bad, "each gap speedrun word gives the same answer compiled as interpreted, holds included (%s)" % bad[:3])
+    O, r = lang.OPS, None
+    ok(O["more_than"](r, 60, 60) is False and O["at_least"](r, 60, 60) is True and O["less_than"](r, 60, 60) is False,
+       "more than is strict at the edge, where at least says yes")
+    ok(O["rounded_to"](r, 2.675, 2) == 2.68 and O["rounded_to"](r, -2.5, 0) == -3.0,
+       "rounded to rounds a half away from zero, as people do by hand, not to even")
+    ok(isinstance(O["smallest_of"](r, [3, None]), lang.Held) and isinstance(O["days_after"](r, d(9999, 12, 31), 1), lang.Held),
+       "a missing one in the list holds smallest of; a day past the last day there is holds")
+    ok(O["first_n_of"](r, [1, 5, 9], 2) == [1, 5] and O["last_n_of"](r, [1], 5) == [1] and O["first_n_of"](r, [1], 0) == [],
+       "first and last n of give what there is when the list is shorter, and nothing for 0")
+
+
+def t55_workflow_as_rows():
+    """Gap speedrun (PR 613, 2026-12-19) G1/G3/G4/G7/G8/G9/G13: acts are rows (who, act, what, when), so a workflow is
+    data and provenance is read from the rows; repeats say their bound; going back is a read. Compiled = interpreted."""
+    import compile as cp
+    t = lang.Language()
+    H = lang.Held
+    cases = [("is within", "a|b|c", [(196, 200, 5), (190, 200, 5), (None, 1, 1)]),
+             ("next after", "a|b", [(["ann", "bo", "cy"], "cy"), (["ann"], "zed")]),
+             ("every nth", "a|b", [([1, 2, 3, 4, 5, 6, 7, 8], 4), ([1, 2], 0)]),
+             ("as it was at", "a|b", [({1: "a", 3: "b"}, 2), ({1: "a"}, 0)]),
+             ("hand to", "a|b", [("Codex", "the fix")]), ("ask", "a|b", [("Will", "which home?")]),
+             ("tell", "a|b", [("Will", 3)]), ("remind", "a|b|c", [("Ann", "dues", dt.date(2024, 2, 5))]),
+             ("wait for", "a|b", [("the review", 1)]), ("then", "a|b", [("build", "review")]),
+             ("every", "a|b", [("week", "count")]), ("when", "a|b", [("the merge breaks", "fix")])]
+    bad = []
+    for word, takes, cs in cases:
+        key = ("try " + word, "tables")
+        t.programs[key] = dict(program=key[0], scope=key[1], takes=takes, gives="r", says="try {1}", about="", source="t55")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args=takes)]
+        fn = cp.load_python(t, *key)
+        for c in cs:
+            ins = dict(zip(takes.split("|"), c))
+            want, got = lang.run(t, *key, ins), fn(*ins.values())
+            if not ((isinstance(want, H) and isinstance(got, H)) or want == got):
+                bad.append((word, c, want, got))
+    ok(not bad, "each workflow word gives the same answer compiled as interpreted (%s)" % bad[:3])
+    O = lang.OPS
+    act = O["hand_to"](None, "Codex", "the fix")
+    ok(act == {"act": "hand to", "who": "Codex", "what": "the fix"}, "an act is a row naming who and what: who did what is read from rows")
+    ok(isinstance(O["next_after"](None, ["ann"], "zed"), H) and O["next_after"](None, ["ann", "bo"], "bo") == "ann",
+       "turns go round; someone not in the order is held, not guessed")
+    calls = []
+    def flaky(x):
+        calls.append(x)
+        return H("not yet") if len(calls) < 2 else "done"
+    ok(lang.up_to_n_tries(flaky, "build", 2) == "done" and len(calls) == 2, "up to n tries stops at the first answer that is not held")
+    calls.clear()
+    ok(isinstance(lang.up_to_n_tries(lambda x: (calls.append(x), H("no"))[1], "build", 3), H) and len(calls) == 3,
+       "and never tries more than the bound it says out loud")
+    ok(O["as_it_was_at"](None, {"2024-01": 10, "2024-03": 12}, "2024-02") == 10, "going back reads the latest version not after the time asked")
+    T = lang.Language()
+    for said, word in [("sort orders by date", "in order of"), ("summarize the notes for Will", "your way"), ("the score is over 70", "more than"),
+                       ("hand the fix to Codex", "hand to"), ("try send on build at most 2 times", "up to n tries"), ("the top 10 of sales", "first n of")]:
+        got = [w for w, _, _ in lang.meet(T, said)]
+        ok(got == [word], "a person's '%s' meets %s (%s)" % (said, word, got))
+
+
+def t56_acts_open_into_plain():
+    """Will (2026-12-19, round 2 of the gap speedrun): a small model that knows only plain Derpish must see every act
+    opened into plain steps. Each act word, run as itself and run as its opened core steps, gives the same row; a wait
+    that runs out holds; then keeps the order in the data (an after field), not just in list position."""
+    H = lang.Held
+    t = lang.Language()
+    cases = {"hand to": ("Codex", "build the fix"), "ask": ("Will", "which home?"), "tell": ("Ana", "it shipped"),
+             "remind": ("Ann", "dues", dt.date(2024, 2, 5)), "wait for": ("the check", 1), "every": ("week", "count"),
+             "when": ("the merge breaks", "fix"), "until": ("the song ends", "loop"),
+             "by": ({"act": "hand to", "who": "Ana", "what": "publish"}, dt.date(2024, 2, 9)),
+             "because": ({"act": "ask", "who": "Will", "what": "which home?"}, "the pick changes the pack"),
+             "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1)}
+    bad = []
+    for word, args in cases.items():
+        names = ["a", "b", "c"][:len(args)]
+        key = ("try " + word, "tables")
+        t.programs[key] = dict(program=key[0], scope=key[1], takes="|".join(names), gives="r", says="try {1}", about="", source="t56")
+        high = [dict(program=key[0], scope=key[1], step="1", name="r", word=word, args="|".join(names))]
+        plain = lang.open_steps(t, high)
+        if all(s["word"] == word for s in plain):
+            bad.append((word, "does not open"))
+            continue
+        ins = dict(zip(names, args))
+        t.steps[key] = high
+        want = lang.run(t, *key, ins)
+        t.steps[key] = [dict(s, step=str(i)) for i, s in enumerate(plain, 1)]
+        got = lang.run(t, *key, ins)
+        if not ((isinstance(want, H) and isinstance(got, H)) or want == got):
+            bad.append((word, want, got))
+    ok(not bad, "every act word opens into plain steps that give the same row (%s)" % bad)
+    O = lang.OPS
+    w = O["wait_for"](None, "the check", 1)
+    ok(O["came_in_time"](None, w, 1) == "the check" and isinstance(O["came_in_time"](None, w, 2), H),
+       "a wait that runs out is held, not guessed")
+    chain = O["then"](None, w, O["hand_to"](None, "Ana", "publish"))
+    ok(chain[1]["after"] == "the check", "then writes the order into the second act: publish carries after: the check")
+    high = {r["word"] for r in lang.phrasings(t)} | set(lang.tiers(t))
+    ok(not [h for h in lang.tiers(t) if h not in lang.opens(t) and h not in ("share out", "divide each", "add up each")],
+       "every High word opens into plain steps, apart from the three core still can't say (%s)"
+       % [h for h in lang.tiers(t) if h not in lang.opens(t)])
 
 
 def t53_open_and_raise():
@@ -1644,7 +1773,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

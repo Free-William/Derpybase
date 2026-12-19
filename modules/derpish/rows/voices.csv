@@ -47,10 +47,10 @@ little,@ask,"I don't get *{w}* yet. Big one, what is *{w}*?","A tiny agent that 
 little,total of,all of {1} added up,
 little,rows of file,"the rows in {1}, in file {2}",
 little,@pack,"I don't get *{w}* yet. The {p} pack has it. Big one, can I have it?","A tiny agent that meets a word a Dialect pack has says which pack, and asks for it, never guesses."
-little,@go load,"Little one, go get the {p} pack, number {v}. Then try *{task}* again.","A big agent that sees a small one lacks a pack for the task tells it which pack to go and get."
-little,@go update,"Little one, your {p} pack is old. Go get number {v}, then try *{task}* again.","An old pack is a worse fit: the big one says which number to get."
-little,@go learn,"Little one, learn *{w}* from me first. Then try *{task}* again.","A High Derpish word the task needs: the big one teaches it before the small one starts."
-little,@ready,"Little one, you have all you need for *{task}*. Go!","Nothing to learn: the small one's own Derpish fits the task."
+little,@go load,"Little one, go get the {p} pack, number {v}. Then try *{task}* again.",A big agent that sees a small one lacks a pack for the task tells it which pack to go and get.
+little,@go update,"Little one, your {p} pack is old. Go get number {v}, then try *{task}* again.",An old pack is a worse fit: the big one says which number to get.
+little,@go learn,"Little one, learn *{w}* from me first. Then try *{task}* again.",A High Derpish word the task needs: the big one teaches it before the small one starts.
+little,@ready,"Little one, you have all you need for *{task}*. Go!",Nothing to learn: the small one's own Derpish fits the task.
 little,divided by,"{1} split into {2} parts, one part",
 little,add up each,"each pile of {1}, its {2} all added up",
 little,divide each,each pile of {1} split by the same pile of {2},
@@ -77,3 +77,29 @@ little,share where,"how many in {1} get yes from {2}, out of all",
 little,average of,"{1} all added up, split by how many",
 little,count by,"how many in {1}, for each {2}",
 little,count different,how many different in {1},
+little,more than,yes if {1} is more than {2},
+little,less than,yes if {1} is less than {2},
+little,days between,how many days from {1} to {2},
+little,days after,"{1}, then {2} days on",
+little,smallest of,the smallest one in {1},
+little,largest of,the largest one in {1},
+little,first n of,"from {1}, the first {2}",
+little,last n of,"from {1}, the last {2}",
+little,rounded to,{1} rounded to {2} places,
+little,is within,"yes if {1} is near {2}, by {3} or less",
+little,next after,"in {1}, the one after {2}",
+little,every nth,"from {1}, one in each {2}",
+little,as it was at,what {1} said at {2},
+little,up to n tries,"try {1} on {2}, {3} times at most",
+little,hand to,"to {1}, give {2}",
+little,ask,ask {1}: {2},
+little,tell,tell {1}: {2},
+little,remind,{1} hears about {2} on {3},
+little,wait for,"wait for {1}, {2} days at most",
+little,then,"{1}, then {2}",
+little,every,"every {1}, do {2}",
+little,when,"when {1}, do {2}",
+little,by,"{1}, done by {2}",
+little,because,"{1}, for this: {2}",
+little,until,"when {1} comes, stop; till then, do {2}",
+little,came in time,"{1} came, or held if {2} days is too long",

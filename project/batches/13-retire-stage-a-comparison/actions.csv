@@ -1,0 +1,4 @@
+id,owner,item,says,waits_on,status,done_by,sensitivity,source
+action:reconcile,,,,,done,ev:retire-comparison,,project thread 2026-12-18
+action:argon-format-wording,,,,,done,ev:retire-format,,project thread 2026-12-18
+action:steward-format-i3,,,,,done,ev:retire-format,,project thread 2026-12-18

@@ -1,6 +1,6 @@
-/* Wrecking Ball. Colours, corners and the font come from rows/ux.csv as variables (set by wreck.js). */
+/* Wrecking Ball. Colours, corners and the font come from rows/ux.csv as variables (set by wreck.js); the accent comes only from there. */
 :root { --bg: #0b1020; --panel: rgba(18,26,48,.78); --ink: #e6ecff; --muted: #9aa7c7; --line: rgba(140,170,255,.28);
-  --accent: #7dd3fc; --radius: 14px; --font: system-ui, sans-serif; --lw: 400px; --hh: 54px; --fh: 40px; }
+  --radius: 14px; --font: system-ui, sans-serif; --lw: 400px; --hh: 54px; --fh: 40px; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 13px/1.35 var(--font); overflow: hidden; }

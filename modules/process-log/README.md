@@ -50,7 +50,7 @@ python modules/process-log/process.py brief --for data --full   # also print the
 
 A brief ends with one line to remember instead of the rules, for example `Consulted: brief(ux,build) -> U4, U5, ...`. Picking a situation pulls its ancestors' rules too, never its children's. Check C08 keeps every playbook rule placed and the spine under 5,000 characters. The first blind A/B is in [`findings/2026-12-18-consult-ab.md`](findings/2026-12-18-consult-ab.md). This is a trial on its own branch; PROCESS.md and the boot cards still point at the whole rulebook.
 
-## Gate both ends, carry little in between (P57)
+## Gate both ends, carry little in between (P58)
 
 Will (2026-12-19): a "consult this and have you done everything" step right before finalizing, and another before starting, can hold the whole validation workflow, trees included, without pushing the work out of memory. The middle just does its job.
 

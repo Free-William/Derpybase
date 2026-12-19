@@ -280,6 +280,18 @@ def m12_batches_and_groups():
             yes, known, val, _ = metal.run_c(lib.derpish, p, rows)
             got = [p.decode("col", 0, metal.bit(known, i), int(val[i])) for i in range(len(rows))]
             ok(got == [fuzz.answer(T, "m12 day", r) for r in rows], "either with only %s populated: %s" % (field, got))
+    # A date operation after the choice still returns a day when the first field is all missing.
+    for word, args in (("day before", "s"), ("earlier of", "s|f_z"), ("later of", "s|f_z")):
+        chain = choice + [{"name": "f_z", "word": "field", "args": 'row|"z"'},
+                          {"name": "result", "word": word, "args": args}]
+        fuzz.install(T, "m12 chain", chain, "result")
+        p = lower.Program(T, "m12 chain", fuzz.SCOPE, "row")
+        lib, bd = metal.build(metal.to_c.CWriter(p, "derpish").source(), "m12chain")
+        rows = [{"d": None, "e": datetime.date(2024, 2, 29), "z": datetime.date(2000, 1, 1), "c": c}
+                for c in (-1, 1, None)]
+        yes, known, val, _ = metal.run_c(lib.derpish, p, rows)
+        got = [p.decode("col", 0, metal.bit(known, i), int(val[i])) for i in range(len(rows))]
+        ok(got == [fuzz.answer(T, "m12 chain", r) for r in rows], "%s after either: %s" % (word, got))
     T.programs[("m12 pick", fuzz.SCOPE)] = dict(program="m12 pick", scope=fuzz.SCOPE, takes="row", gives="s", says="m12", about="", source="C53")
     T.steps[("m12 pick", fuzz.SCOPE)] = [dict(program="m12 pick", scope=fuzz.SCOPE, step=str(i), name=n, word=w, args=a) for i, (n, w, a) in enumerate(
         [("f_c", "field", 'row|"c"'), ("f_d", "field", 'row|"d"'), ("f_t", "field", 'row|"t"'), ("m", "month of", "f_d"),

@@ -59,6 +59,19 @@ The check scores a held-out character answer on whether it leans into the home's
 
 The other six homes come after Hearth, the same way: one shared Pip-steps layer, plus a small layer per home on its own words (row b7 in [`train-options.csv`](../../cloud-trials/conditions/rows/train-options.csv)).
 
+## The translator (one model for every Derpish)
+
+Round D2 showed that pairing Pip with a small model at answer time doesn't help: the models pick Derpish words that mean nothing. Will (2026-12-19): the models were trained not to speak Derpish, so train one that translates English into the Derpishes, and let Pip have the final word. [`translator.py`](translator.py) builds that model's data from rows that check themselves:
+
+| part | what it learns | today (train / held) |
+|---|---|---|
+| english to steps | an English task to the Derpish step lines for it | 420 / 124 |
+| plain | Derpish's own pairs: sentence and step row both ways, word meanings, best plans | 556 / 151 |
+| home | the little voice in each home's Derpish, and back to plain | 2,310 / 672 |
+| high | core lines and High Derpish, both ways | 18 / 8 |
+
+The translator has no persona, because a model is a vessel (P55). A home's voice is laid on from its core pack. `translator.py check` scores step lines by what Pip reads: the same steps and slots as the gold, with step names free. Everything else must match exactly. Each home's cut of the Dialect packs joins as a part when those packs land. It trains with the same command as Hearth's kit (row b8 in train-options.csv).
+
 ## Where the lines come from
 
 Will (2026-12-19) also pointed at the game systems themselves and at public archetype references. Game rulebooks are full of worked examples of play (Fate Core's table talk, Blades in the Dark's playbook questions, Ironsworn's vows said aloud), and our seven archetypes are close cousins of well-studied ones in psychology (the twelve archetypes, the Big Five), real work (Holland's RIASEC codes in O*NET), writing and cinema (mentor, trickster, threshold guardian). [`../rows/character-sources.csv`](../rows/character-sources.csv) lists them with their licences. They are patterns only. We read how a type talks and write our own lines, credit the source in each line's `source` column, and never copy protected text or characters. Every line still passes `lines-check` and the Mister Rogers test.

@@ -25,6 +25,7 @@ jobs:
         run: |
           python modules/pocket-kin/test_kin.py
           python modules/pocket-kin/train/test_hearth.py
+          python modules/pocket-kin/train/test_translator.py
       - name: Proof is current
         run: |
           python modules/pocket-kin/proof.py > /dev/null

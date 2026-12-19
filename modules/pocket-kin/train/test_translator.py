@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""The translator kit: every part trains and is held out, held inputs never train, gold answers score full marks and
+wrong ones none, and a step set with renamed steps still counts as the same translation."""
+import json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import translator as TR
+
+
+class Translator(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = tempfile.mkdtemp()
+        cls.receipt = TR.build(cls.dir)
+        cls.train = [json.loads(l) for l in open(os.path.join(cls.dir, "train.jsonl"), encoding="utf-8")]
+        cls.held = [json.loads(l) for l in open(os.path.join(cls.dir, "held.jsonl"), encoding="utf-8")]
+
+    def test_every_part_trains_and_is_held(self):
+        for part, n in self.receipt["counts"].items():
+            self.assertGreater(n["train"], 0, part)
+            self.assertGreater(n["test"], 0, part)
+
+    def test_held_inputs_never_train(self):
+        user = lambda e: e["messages"][1]["content"]  # noqa: E731
+        self.assertFalse({user(e) for e in self.held} & {user(e) for e in self.train})
+
+    def test_no_persona(self):
+        self.assertTrue(all(e["messages"][0]["content"] == TR.SYSTEM for e in self.train + self.held))
+
+    def test_checker(self):
+        gold, bad = os.path.join(self.dir, "gold.jsonl"), os.path.join(self.dir, "bad.jsonl")
+        with open(gold, "w") as g, open(bad, "w") as b:
+            for e in self.held:
+                g.write(json.dumps({"answer": e["messages"][-1]["content"]}) + "\n")
+                b.write(json.dumps({"answer": "1. *x* is *y*."}) + "\n")
+        held = os.path.join(self.dir, "held.jsonl")
+        self.assertTrue(all(v["right"] == v["of"] for v in TR.check(held, gold).values()))
+        self.assertTrue(all(v["right"] == 0 for k, v in TR.check(held, bad).items() if "Pip reads" not in k))
+
+    def test_renamed_steps_are_the_same_translation(self):
+        e = next(e for e in self.held if e["check"] == "same steps")
+        want = e["messages"][-1]["content"]
+        got = TR.steps_of(want)
+        import re
+        names = re.findall(r"^\d+\. \*([^*]+)\*", want, re.M)
+        renamed = want
+        for i, n in enumerate(names):
+            renamed = renamed.replace("*%s*" % n, "*step%d*" % i)
+        self.assertEqual(TR.steps_of(renamed), got)
+
+
+if __name__ == "__main__":
+    unittest.main()

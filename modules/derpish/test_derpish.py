@@ -758,6 +758,24 @@ def t21_compiles_to_python_and_sql():
         want = [date_result(program, "tables", {"row": {"day": x}}) for x in raw_days]
         ok([c[0] for c in cursor.description] == ["answer", "hold_reason"] and cursor.fetchall() == want,
            "SQLite keeps the date error through " + program)
+    # A parse error aborts eager evaluation. A hold can still be decided.
+    steps = T.steps["in the range", "tables"]
+    original = steps[:]
+    try:
+        for op in ("both", "any of"):
+            for bounds in ("@range start|@range end", "@range end|@range start"):
+                for order in ("test|known", "known|test"):
+                    spec = [("day", "day of row", "row"), ("prev", "day before", "day"),
+                            ("test", "is before", "prev|@range start"), ("known", "is before", bounds),
+                            ("answer", op, order)]
+                    steps[:] = [dict(original[0], name=n, word=w, args=a, step=str(j))
+                                for j, (n, w, a) in enumerate(spec, 1)]
+                    query = cc.to_sql(T, "in the range", "tables", "dates")
+                    want = [date_result("in the range", "tables", {"row": {"day": x}}) for x in raw_days]
+                    ok(db.execute(query + " ORDER BY rowid").fetchall() == want,
+                       "SQLite date errors and holds " + op + " " + bounds + " " + order)
+    finally:
+        steps[:] = original
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))

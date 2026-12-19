@@ -10,6 +10,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent
 MODELS = 'qwen3.5-4b command-r7b gemma4-e2b hermes3-8b llama3.2-3b phi4-mini'.split()
+ROUNDS = ('D1', 'D2')
 CIDS = 'c00 c02 c04 c06'.split()
 
 
@@ -56,7 +57,7 @@ def consensus(rows):
 
 def freeze():
     routes = []
-    for d in ('D1', 'D2'):
+    for d in ROUNDS:
         for c in CIDS:
             data = [read(d, c, m) for m in MODELS]
             for task in sorted(data[0]):
@@ -100,6 +101,13 @@ def score():
 
 
 if __name__ == '__main__':
+    if "--full" in sys.argv:
+        ROUNDS = ("D1",)
+        CIDS = sorted(p.stem for p in Path("runs/D1/replies/qwen3.5-4b").glob("c??.jsonl"))
+        assert len(CIDS) == 16
+        sys.path.insert(0, str(ROOT.parents[1]))
+        ROOT /= "full"
+        ROOT.mkdir(exist_ok=True)
     start = time.monotonic()
     {'freeze': freeze, 'score': score}[sys.argv[1]]()
     print(sys.argv[1], round(time.monotonic()-start, 3), 's',

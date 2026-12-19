@@ -19,10 +19,12 @@
 {"input": "day before", "output": "the day before {1} | example: day before(2024-03-01) -> 2024-02-29", "program": "day before", "scope": "", "task": "word"}
 {"input": "day of month", "output": "day {2} of {1} | example: day of month(2024-02, 15) -> 2024-02-15", "program": "day of month", "scope": "", "task": "word"}
 {"input": "days after", "output": "the day {2} days after {1} | example: \"days after(2024-01-30, 2) -> 2024-02-01\"", "program": "days after", "scope": "", "task": "word"}
+{"input": "days after within", "output": "whether {1} is on or after {2}, and at most {3} days after it | example: days after within(2024-01-20, 2024-01-01, 30) -> yes", "program": "days after within", "scope": "", "task": "word"}
 {"input": "days between", "output": "how many days it is from {1} to {2} | example: \"days between(2024-01-30, 2024-02-01) -> 2\"", "program": "days between", "scope": "", "task": "word"}
 {"input": "days from", "output": "every day from {1} to {2}, both of them counted | example: days from(2024-01-30, 2024-02-01) -> [2024-01-30, 2024-01-31, 2024-02-01]", "program": "days from", "scope": "", "task": "word"}
 {"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
 {"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
+{"input": "do", "output": "{1} done by whoever runs this | example: do(\"publish the post\") -> act: do, what: publish the post", "program": "do", "scope": "", "task": "word"}
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
 {"input": "each pile", "output": "{2} for each pile of {1} | example: each pile({a:[x,y]}, count) -> {a:2}", "program": "each pile", "scope": "", "task": "word"}
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
@@ -54,6 +56,7 @@
 {"input": "later of", "output": "the later of {1} and {2} | example: later of(2024-01-05, 2024-01-01) -> 2024-01-05", "program": "later of", "scope": "", "task": "word"}
 {"input": "less than", "output": "whether {1} is less than {2} | example: \"less than(59, 60) -> yes\"", "program": "less than", "scope": "", "task": "word"}
 {"input": "look up", "output": "what {1} keeps under {2} | example: look up({a:1}, a) -> 1", "program": "look up", "scope": "", "task": "word"}
+{"input": "message", "output": "{2} sent to {1} by way of {3} | example: message(\"Priya\", \"the code\", \"email\") -> act: message, who: Priya, what: the code, how: email", "program": "message", "scope": "", "task": "word"}
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}
 {"input": "more than", "output": "whether {1} is more than {2} | example: \"more than(60, 60) -> no\"", "program": "more than", "scope": "", "task": "word"}
@@ -61,6 +64,7 @@
 {"input": "newest of", "output": "the newest of {1} by {2} | example: newest of(rows, file date) -> the row from the latest file", "program": "newest of", "scope": "", "task": "word"}
 {"input": "next after", "output": "the one after {2} in {1}, going round to the first after the last | example: next after([ann, bo, cy], cy) -> ann", "program": "next after", "scope": "", "task": "word"}
 {"input": "not", "output": "the opposite of {1} | example: not(yes) -> no", "program": "not", "scope": "", "task": "word"}
+{"input": "not in", "output": "those of {1} that are not in {2} | example: not in([a, b, c], [b]) -> [a, c]", "program": "not in", "scope": "", "task": "word"}
 {"input": "oldest of", "output": "the oldest of {1} by {2} | example: oldest of(rows, file date) -> the row from the earliest file", "program": "oldest of", "scope": "", "task": "word"}
 {"input": "out of", "output": "{1} out of {2} | example: out of(3, 4) -> 3/4", "program": "out of", "scope": "", "task": "word"}
 {"input": "plus", "output": "{1} plus {2} | example: plus(2, 3) -> 5", "program": "plus", "scope": "", "task": "word"}
@@ -78,7 +82,7 @@
 {"input": "tell", "output": "{1} told {2} | example: tell(\"Will\", the answer) -> act: tell, who: Will, what: the answer", "program": "tell", "scope": "", "task": "word"}
 {"input": "then", "output": "{1}, and after it, {2}, which waits for it | example: then(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> [the ask, the hand-off with after: check it]", "program": "then", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
-{"input": "together", "output": "{1} and {2} done at the same time, over when both are done | example: together(hand to(\"Ann\", \"count\"), hand to(\"Bo\", \"sort\")) -> act: together, what: both acts", "program": "together", "scope": "", "task": "word"}
+{"input": "together", "output": "{1} and {2} done at the same time, over when both are done | example: together(message(\"Ann\", first n of(list, 50), \"email\"), message(\"Bo\", last n of(list, 50), \"email\")) -> both halves sent at once", "program": "together", "scope": "", "task": "word"}
 {"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
 {"input": "try each", "output": "each way in {1} tried on {2}, judged by {3} | example: try each([fast, careful], box, how good) -> {fast: {result, how it went}, careful: {...}}", "program": "try each", "scope": "", "task": "word"}
 {"input": "unsure as", "output": "unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}

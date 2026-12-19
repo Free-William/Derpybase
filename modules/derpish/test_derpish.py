@@ -1712,7 +1712,8 @@ def t56_acts_open_into_plain():
              "when": ("the merge breaks", "fix"), "until": ("the song ends", "loop"),
              "by": ({"act": "hand to", "who": "Ana", "what": "publish"}, dt.date(2024, 2, 9)),
              "because": ({"act": "ask", "who": "Will", "what": "which home?"}, "the pick changes the pack"),
-             "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1)}
+             "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1),
+             "do": ("publish the post",), "message": ("Priya", "the code", "email")}
     bad = []
     for word, args in cases.items():
         names = ["a", "b", "c"][:len(args)]
@@ -1737,6 +1738,10 @@ def t56_acts_open_into_plain():
        "a wait that runs out is held, not guessed")
     chain = O["then"](None, w, O["hand_to"](None, "Ana", "publish"))
     ok(chain[1]["after"] == "the check", "then writes the order into the second act: publish carries after: the check")
+    ok(O["not_in"](None, ["ann", "bo", "cy"], ["bo"]) == ["ann", "cy"], "not in: bought last year but not this year")
+    ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
+       and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,
+       "days after within keeps the direction: the day before discharge is not within 30 days after it")
     ok(O["together"](None, "a", "b") == {"act": "together", "what": ["a", "b"]}, "together holds both acts, done when both are")
     for said, word in [("the different claims", "without repeats"), ("count it again since I misread the dice", "because"),
                        ("ask Priya, then publish", "then"), ("sort the boxes and count the cans at the same time", "together")]:

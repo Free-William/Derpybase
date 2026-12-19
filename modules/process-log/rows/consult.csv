@@ -62,3 +62,4 @@ P52,spine,any,run:python modules/process-log/process.py brief --task "<the task>
 P53,consult,build|decide|rules|idle,run:python modules/pruned/pruned.py check,
 P54,consult,build|model,run:python modules/derpish/findings/metal/test_metal.py,
 P55,consult,boxes|coordinate,,"Before asking our human for a tap on BEAST, route it headless or batch it; record unavoidable taps as findings."
+P56,consult,stopped|safety,,"When a safety check stops a run: note what, the flag text, model, where it's saved; park it; move on. Never retry or reroute it."

@@ -1800,3 +1800,16 @@ at,by,item,attr,value
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,label,"Divided by holds a fraction (2.5) instead of cutting it to 2; a fraction lane (f64 or a numerator/denominator pair) would answer the 1,043 of 4,000 rate rows held today"
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,depth,named
 2026-12-18T19:55:00Z,claude/derpish-primitives,fork:tongue-metal/fraction-lane,evidence,branch:claude/derpish-primitives
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,ask,"Should High Derpish be the side that faces people and big models (everyday phrasing that opens exactly into plain Derpish), settling uncertainty and laying out the workflow on the way? (Will 2026-12-19)"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,where,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,stakes,reversible
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people,status,open
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,label,"everyday phrasings per High word (rows/phrasings.csv, meet): 13/83 Spider High asks land vs 0, but 60 wrong readings"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/phrasings,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,label,"phrasings + signals (rows/signals.csv): hidden filters/groupings/second measures become settling questions and stages; wrong 60 -> 22, 46 asked"
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,depth,tried
+2026-12-19T19:08:37Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/pathway,evidence,branch:claude/derpish-high-faces-people
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,label,"High words reached only through their own Derpish sentences (the hand-off today): 0/83 land, 0 wrong"
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,depth,shipped
+2026-12-19T19:08:38Z,claude/derpish-high-faces-people,fork:tongue-high-faces-people/derpish-sentences,evidence,pr:562

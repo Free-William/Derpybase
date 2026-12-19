@@ -1586,6 +1586,54 @@ def t53_compiled_lookup():
        "missing lookup preserves the key in the reason and leaves the piles untouched")
 
 
+def t52_high_faces_people():
+    """Will (2026-12-19): High Derpish is the side that faces people and big models, phrased the way they talk, so the
+    hand-off from a big model to a middleman to plain Derpish flows. Guardrails: natural but never vague (each phrasing
+    opens into exactly one High word, so one set of steps), and field words stay in the Dialect packs."""
+    import csv
+    T = lang.Language()
+    rows = lang.phrasings(T)
+    high = lang.tiers(T)
+    ok(rows and all(r["word"] in high for r in rows), "every phrasing names a High word (%d phrasings)" % len(rows))
+    fill = {1: "apples", 2: "red"}
+    bad = []
+    for r in rows:
+        said = re.sub(r"\{(\d)\}", lambda m: fill[int(m.group(1))], r["phrasing"])
+        got = lang.meet(T, said)
+        if {w for w, _, _ in got} != {r["word"]}:
+            bad.append((r["phrasing"], [w for w, _, _ in got]))
+    ok(not bad, "each phrasing reads back as exactly its own High word, never two (%s)" % bad)
+    field = {k.lower() for k in lang.pack_index() if " " not in k}
+    leaks = [(r["phrasing"], w) for r in rows for w in re.findall(r"[a-z]+", r["phrasing"].lower()) if w in field]
+    ok(not leaks, "no phrasing carries a field word from a Dialect pack (%s)" % leaks)
+    opened = [lang.open_up(T, w, s) for w, s, _ in lang.meet(T, "how many of the orders are late?")]
+    ok(opened == ["how many there are in those of orders for which late"], "a phrasing opens into its core steps (%s)" % opened)
+    ok(len({w for w, _, _ in lang.meet(T, "how many visits are there per month")}) == 1, "the most specific phrasing wins")
+    ok(lang.meet(T, "tell me a story about apples") == [], "a sentence no phrasing fits is not forced into one")
+
+
+def t53_open_and_raise():
+    """2026-12-19 (Will: train on pathways English -> High -> plain Derpish): rows/opens.csv says, for each High word,
+    the plain step rows it stands for. Opening uses only plain words; raising the opened rows gives the High step back."""
+    T = lang.Language()
+    ops, high = lang.opens(T), lang.tiers(T)
+    bad_words = [(h, r["word"]) for h, rows in ops.items() for r in rows if r["word"] in high]
+    ok(not bad_words and set(ops) <= set(high), "every opening uses plain words only (%s)" % bad_words)
+    bad = []
+    for h, rows in ops.items():
+        n = max(int(x) for r in rows for x in re.findall(r"\{(\d)\}", r["args"])) if rows else 0
+        st = [dict(name="answer", word=h, args="|".join("in%d" % i for i in range(1, n + 1)))]
+        opened = lang.open_steps(T, st)
+        if [r["word"] for r in opened] != [r["word"] for r in rows] or lang.raise_steps(T, opened) != st:
+            bad.append(h)
+    ok(not bad, "each High word opens into its rows and raises back to itself (%s)" % bad)
+    st = [dict(name="late", word="keep", args="orders|is late"), dict(name="n late", word="count", args="late"),
+          dict(name="all", word="count", args="orders"), dict(name="share late", word="out of", args="n late|all")]
+    ok([r["word"] for r in lang.raise_steps(T, st)] == ["share where"], "a plain set with free names raises to High")
+    st2 = st + [dict(name="list", word="first of", args="late")]
+    ok("share where" not in [r["word"] for r in lang.raise_steps(T, st2)], "a run whose middle step is used later stays plain")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1594,7 +1642,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -1,0 +1,45 @@
+word,phrasing,register,why
+count where,how many {1} are {2},person,"The everyday question form (Will, 2026-12-19: High Derpish is the side that faces people and big models)."
+count where,how many of the {1} are {2},person,The same with 'of the'.
+count where,count the {1} that are {2},model,How a big model restates an ask as an instruction.
+count where,number of {1} that are {2},model,Report-style noun phrase.
+any where,are any {1} {2},person,Yes/no question.
+any where,are any of the {1} {2},person,The same with 'of the'.
+any where,is there any {1} that is {2},person,Singular form.
+any where,check whether any {1} are {2},model,Instruction form.
+every where,are all {1} {2},person,Yes/no question.
+every where,are all of the {1} {2},person,The same with 'of the'.
+every where,is every {1} {2},person,Singular form.
+every where,check that every {1} is {2},model,Instruction form.
+share where,what share of {1} are {2},person,Share question.
+share where,what fraction of the {1} are {2},person,Fraction question.
+share where,what percent of {1} are {2},person,"Percent is how people ask; Derpish keeps the exact share, and showing it as a percent is a view."
+share where,the share of {1} that are {2},model,Report-style noun phrase.
+average of,what is the average {1},person,Question form.
+average of,the average of {1},model,Noun phrase.
+average of,average {1},model,Short label form.
+average of,the mean of {1},model,Statistics wording; same steps.
+count by,how many {1} are there per {2},person,Per form.
+count by,how many {1} for each {2},person,For-each form.
+count by,count {1} by {2},model,Instruction form.
+count by,number of {1} by {2},model,Report-style noun phrase.
+count each,how many are in each group of {1},person,When the groups are already made.
+count each,the size of each group in {1},model,Noun phrase.
+total of,what do all of {1} add up to,person,Question form.
+total of,the grand total of {1},model,Noun phrase.
+add up each,the total {2} for each group of {1},model,Noun phrase.
+add up each,add up {2} for each group of {1},model,Instruction form.
+newest of,the latest {1} by {2},person,"Latest is the everyday word for newest."
+newest of,the most recent {1} by {2},person,Most-recent form.
+newest of,the newest {1} by {2},model,The word itself.
+oldest of,the earliest {1} by {2},person,"Earliest is the everyday word for oldest."
+oldest of,the first {1} by {2},person,"First-by form; 'by' keeps it apart from plain first of."
+oldest of,the oldest {1} by {2},model,The word itself.
+first group,put all of {2} into the first group of {1},model,Instruction form.
+first group,give all of {2} to the earliest group of {1},person,Plain form.
+last group,put all of {2} into the last group of {1},model,Instruction form.
+last group,give all of {2} to the latest group of {1},person,Plain form.
+share out,split {1} across {2} by their sizes,person,Plain form.
+share out,divide {1} among {2} in proportion to their size,model,Instruction form.
+divide each,divide each group of {1} by the same group of {2},model,Instruction form.
+divide each,{1} per {2} for each group,person,Rate-by-group form.

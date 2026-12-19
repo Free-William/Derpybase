@@ -1392,6 +1392,55 @@ def t49_compiled_held_logic():
                    "%s(%r, %r) expected %r, got %r" % (word, a, b, want, got))
 
 
+def t51_named_options():
+    """A list of options arrives as data, after compilation."""
+    import compile as cp
+    T = lang.Language()
+    def add(name, takes, word, args, scope="tables"):
+        key = name, scope
+        T.programs[key] = dict(program=name, scope=scope, takes=takes, gives="answer",
+                               says=name + " " + " and ".join("{%d}" % (i+1) for i in range(len(takes.split("|")))),
+                               about=name, source="C55")
+        T.steps[key] = [dict(program=name, scope=scope, step="1", name="answer", word=word, args=args)]
+        return key
+
+    add("adjust probe", "item", "plus", "item|1", "")
+    add("adjust probe", "item", "plus", "item|bonus")
+    add("judge probe", "item", "larger of", "item|5")
+    add("increment probe", "item", "plus", "item|1")
+    for arg in ("o", "max", "functools"):
+        key = add("choose probe", "ways|" + arg, "try each", "ways|" + arg + "|judge probe")
+        fn = cp.load_python(T, *key)
+        for ways, value in (([], 3), (["count"], [1, 2]), (["increment probe"], 3)):
+            inputs = {"ways": ways, arg: value}
+            expected = lang.run(T, *key, inputs)
+            ok(fn(ways, value) == fn(**inputs) == expected, "options %r with %s" % (ways, arg))
+        key = add("choose probe", "ways|" + arg + "|extra", "try each", "ways|" + arg + "|judge probe")
+        T.steps[key].append(dict(program=key[0], scope=key[1], step="2", name="bonus", word="plus", args="extra|1"))
+        fn = cp.load_python(T, *key)
+        inputs = {"ways": ["adjust probe"], arg: 3, "extra": 2}
+        expected = lang.run(T, *key, inputs)
+        ok(fn(*inputs.values()) == fn(**inputs) == expected == {"adjust probe": {"result": 6, "how it went": 6}},
+           "scoped option sees a caller step with " + arg)
+        try:
+            fn(["missing probe"], 3, 2)
+        except KeyError as exc:
+            ok(exc.args == ("missing probe",), "unknown option keeps its name")
+        else:
+            ok(False, "unknown option should fail")
+
+
+    held = fn(["first of"], [], 0)["first of"]
+    ok(held["result"] is held["how it went"] and held["result"].note == "nothing to take the first of",
+       "a named option that holds bypasses the judge")
+    add("nested probe", "item", "try each", "inner ways|item|judge probe")
+    key = add("outer probe", "ways|value|inner ways|bonus", "try each", "ways|value|count")
+    inputs = {"ways": ["nested probe"], "value": 4, "inner ways": ["adjust probe"], "bonus": 3}
+    got = cp.load_python(T, *key)(*inputs.values())
+    ok(got == lang.run(T, *key, inputs) and got["nested probe"]["result"]["adjust probe"]["result"] == 7,
+       "nested options inherit the original caller's names")
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1399,7 +1448,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

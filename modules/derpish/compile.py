@@ -115,8 +115,50 @@ def to_python(T, program, scope):
     out += ["__both = _both", "__any_of = _any_of", "", ""]
     out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
     out += _py_def(T, tpl, program, scope, 0, [])
+    if any(line.lstrip().startswith("def ___apply(") for line in out):
+        out += _option_dispatch(T, tpl, scope)
     out += ["", "", "answer = %s" % _outer_name(program), ""]
     return "\n".join(out)
+
+
+def _option_dispatch(T, tpl, scope):
+    """Emit visible unary choices once. Even an option containing another choice
+    can reuse the dispatcher. Never turn runtime strings into Python source."""
+    lines = ["", "", "def ___dispatch(___name, ___value, ___caller):"]
+    for name in sorted(set(T.words) | {n for n, _ in T.programs}):
+        program = T.program(name, scope)
+        if not program and name not in T.words:
+            continue
+        if len(T.slots(name, scope)[0]) != 1:
+            continue
+        lines.append("    if ___name == %r:" % name)
+        if program:
+            try:
+                body = _py_def(T, tpl, name, scope, 2, [{"dynamic": True}])
+            except (ValueError, KeyError) as exc:
+                # Unavailable context in one option must not disable other choices.
+                lines.append("        raise %s(%r)" % ("KeyError" if isinstance(exc, KeyError) else "ValueError", exc.args[0]))
+            else:
+                lines.extend(body)
+                lines.append("        return %s(___value)" % _inner_name(name))
+        elif name in tpl:
+            lines.append("        return " + fill(tpl[name], ["___value"]))
+        else:
+            lines.append("        raise KeyError(___name)")
+    return lines + ["    raise KeyError(___name)"]
+
+
+def _option_caller(frames):
+    # Capture thunks, so unselected choices never force a pending step.
+    refs = {}
+    for f in frames:
+        if f.get("dynamic"):
+            continue
+        refs.update({n: "_" + ident(n) for n in f["steps"]})
+        refs.update({n: "lambda: " + _input_name(n) for n in f["takes"]})
+    items = ["**___caller"] if frames[0].get("dynamic") else []
+    items.extend("%r: %s" % (n, refs[n]) for n in sorted(refs))
+    return "{" + ", ".join(items) + "}"
 
 
 def _inner_name(name):
@@ -157,6 +199,9 @@ def _py_def(T, tpl, name, scope, depth, frames):
         if any(n == f.get("name") for f in frames):
             raise ValueError("%s calls itself; Derpish programs don't" % n)
         lines += _py_def(T, tpl, n, scope, depth + 1, frames[:-1] + [dict(frame, name=name)])
+    if any("___apply(" in tpl.get(s["word"], "") and not T.program(s["word"], scope) for s in steps):
+        lines += [pad + "    def ___apply(___key, ___item):",
+                  pad + "        return ___dispatch(___key, ___item, %s)" % _option_caller(frames)]
     sentences = dl.render_steps(T, name, scope)
     for s, said in zip(steps, sentences):
         expr = _py_expr(T, tpl, s, scope, frames)
@@ -179,6 +224,8 @@ class NeedsCaller(KeyError):
 
 def _py_ref(name, frames):
     for f in reversed(frames):
+        if f.get("dynamic"):
+            return "___caller[%r]()" % name
         if name in f["takes"]:
             return _input_name(name)
         if name in f["steps"]:

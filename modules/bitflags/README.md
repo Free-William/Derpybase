@@ -108,7 +108,7 @@ For every flag and every question, [`views/fields-chronic.csv`](views/fields-chr
 - Power BI: `BITAND` and `BITOR` in DAX ([`views/powerbi-chronic.dax`](views/powerbi-chronic.dax), calculated columns);
 - Tableau: Tableau calculations have no bitwise operators, so `DIV(x, mask) % 2` and 0/1 arithmetic ([`views/tableau-chronic.csv`](views/tableau-chronic.csv)), with lanes kept to 30 bits (G9).
 
-Each field shows `yes`, `no`, `held` or `not recorded`, never a bare 0 or 1. The DAX and Tableau text gives the same yes, known and held bits as the planes for 400 robots and every question (b7). That check uses a small reader for just the functions the templates use. **These files haven't been opened in Power BI or Tableau Desktop yet.** That's a job for BEAST.
+Each field shows `yes`, `no`, `held` or `not recorded`, never a bare 0 or 1. The DAX and Tableau text gives the same yes, known and held bits as the planes for 400 robots and every question (b7). That check uses a small reader for just the functions the templates use. **Both were then run in Power BI Desktop and Tableau Desktop ([`desktop/`](desktop/)).**
 
 The decoding table goes to BI as a dimension too ([`views/decode-chronic.csv`](views/decode-chronic.csv): bit, mask, flag, label), so a "pick conditions" slicer can build its mask from rows.
 
@@ -190,5 +190,5 @@ Will: the people who build small machine-level languages, the people who build d
 - **Plug into Derpish lowering.** `both`, `any of` and `not` here mirror the core words. When PR 523's lowering rows reach master, `ops.csv` should point at `modules/derpish/rows/lowering.csv` rather than keep its own copy.
 - **Semantic layer object kind.** Studio's objects suite should get a "flag field" that reads `fields-<set>.csv`, plus layout priority from PR 410 (packed planes as a high-priority lane).
 - **Tableau helper fields.** Composite Tableau fields should reference per-flag helper calculations rather than inline `DIV`/`%`, because the generated text gets long.
-- **Desktop runs on BEAST:** the Power BI calculated columns and Tableau calcs on a packed extract, and whether Tableau lanes wider than 30 bits stay exact.
+- **Desktop runs on BEAST: done 2026-12-18**, see [`desktop/`](desktop/). Both tools gave every answer right, and Tableau stays exact up to 62 bits on an imported text file. The Tableau limit in `bi.csv` is still 30: raising it is the owner's call.
 - **More sets:** HCC categories, SDOH needs, eligibility codes, buster tags.

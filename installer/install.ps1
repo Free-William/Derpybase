@@ -87,8 +87,8 @@ foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknow
 # for an install with nobody at the keyboard.
 $curCfg = Join-Path $DHome "config.json"
 $curUpd = $false; $curWake = $false
-if (Test-Path $curCfg) {
-  $raw = Get-Content $curCfg -Raw
+if (Test-Path -LiteralPath $curCfg) {
+  $raw = Get-Content -LiteralPath $curCfg -Raw
   $curUpd = $raw -notmatch '"auto_update":\s*false'
   $curWake = $raw -notmatch '"wake_by_timer":\s*false'
 }
@@ -101,7 +101,7 @@ $Upd = Pick $env:DERPY_AUTO_UPDATE "Keep DERPYBase up to date by itself? (a chec
 $Wake = Pick $env:DERPY_WAKE "Let that check wake your AI helpers' command lines (Claude Code, Codex and others) when there's work for them?" $curWake
 
 New-Item -ItemType Directory -Force -Path $DHome, $Bin | Out-Null
-Set-Content -Path (Join-Path $DHome ".derpybase-home") -Value "DERPYBase home: derpy uninstall may delete this folder" -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $DHome ".derpybase-home") -Value "DERPYBase home: derpy uninstall may delete this folder" -Encoding ASCII
 
 # ---------------------------------------------------------------------------------- 1. uv
 Step "1." "uv, the Python manager (check: it runs)"
@@ -109,7 +109,7 @@ $env:UV_CACHE_DIR = Join-Path $DHome "cache"
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $DHome "python"
 $env:UV_NO_CONFIG = "1"
 $Uv = (Get-Command uv -ErrorAction SilentlyContinue).Source
-if (-not $Uv -and (Test-Path (Join-Path $Bin "uv.exe"))) { $Uv = Join-Path $Bin "uv.exe" }
+if (-not $Uv -and (Test-Path -LiteralPath (Join-Path $Bin "uv.exe"))) { $Uv = Join-Path $Bin "uv.exe" }
 if ($Uv) { Arm; $uvv = & $Uv --version; if (-not (Ran)) { Die "Windows couldn't start uv ($Uv)" }; Ok "using uv: $uvv" }
 else {
   Note "downloading uv from astral.sh (MIT or Apache-2.0)"
@@ -124,7 +124,7 @@ else {
   }
   try { & ([scriptblock]::Create($script)) | Out-Null } catch { Die "uv's installer failed: $_" }
   $Uv = Join-Path $Bin "uv.exe"
-  if (-not (Test-Path $Uv)) { Die "uv didn't land in $Bin" }
+  if (-not (Test-Path -LiteralPath $Uv)) { Die "uv didn't land in $Bin" }
   Arm; $uvv = & $Uv --version; if (-not (Ran)) { Die "Windows couldn't start uv ($Uv)" }
   Ok "$uvv"
 }
@@ -134,7 +134,7 @@ Step "2." "a private Python 3.12 (check: it imports sqlite3)"
 $Venv = Join-Path $DHome "venv"
 $Py = Join-Path $Venv "Scripts\python.exe"
 function PyRuns { Arm; & $Py -c "import sqlite3, sys; assert sys.version_info >= (3, 9)"; return (Ran) }
-if (-not (Test-Path $Py)) {
+if (-not (Test-Path -LiteralPath $Py)) {
   Arm; & $Uv venv --quiet --python 3.12 --managed-python $Venv 2>$null
   if (-not (Ran)) { Arm; & $Uv venv --quiet --python 3.12 $Venv; if (-not (Ran)) { Die "couldn't set up Python 3.12" } }
 }
@@ -143,10 +143,10 @@ if (-not (PyRuns)) {
   # try a signed Python that is already installed (python.org's builds are signed), and check it really runs.
   Note "Windows didn't run the Python uv downloaded (Smart App Control blocks unsigned programs; leave it on)."
   Note "trying a Python 3.12 that's already installed on this computer instead"
-  Remove-Item -Recurse -Force $Venv -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath $Venv -Recurse -Force -ErrorAction SilentlyContinue
   Arm; & $Uv venv --quiet --python 3.12 --no-managed-python $Venv 2>$null
   if (-not ((Ran) -and (PyRuns))) {
-    Remove-Item -Recurse -Force $Venv -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $Venv -Recurse -Force -ErrorAction SilentlyContinue
     Die ("Windows blocked the Python that uv downloaded, and no signed Python 3.12 was found. Keep Smart App Control on: " +
          "install Python 3.12 from https://www.python.org/downloads/windows/ (its builds are signed), then run me again")
   }
@@ -158,35 +158,35 @@ Ok "Python $pyv"
 # ---------------------------------------------------------------------------------- 3. files
 Step "3." "DERPYBase's files (check: the kernel and the launcher are there)"
 $New = Join-Path $DHome "app.new"; $App = Join-Path $DHome "app"
-if (Test-Path $New) { Remove-Item -Recurse -Force $New }
+if (Test-Path -LiteralPath $New) { Remove-Item -LiteralPath $New -Recurse -Force }
 $Commit = ""
 if ($Source) {
-  if (-not (Test-Path (Join-Path $Source "installer\derpy.py"))) { Die "-Source $Source doesn't look like DERPYBase" }
+  if (-not (Test-Path -LiteralPath (Join-Path $Source "installer\derpy.py"))) { Die "-Source $Source doesn't look like DERPYBase" }
   Note "copying from $Source"
   New-Item -ItemType Directory -Force -Path $New | Out-Null
-  Get-ChildItem -Force $Source | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination $New -Recurse -Force -ErrorAction Stop
-  if (Test-Path (Join-Path $Source "installer\COMMIT")) { $Commit = (Get-Content (Join-Path $Source "installer\COMMIT") -Raw).Trim() }
-  elseif ((Test-Path (Join-Path $Source ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) { $Commit = (git -C $Source rev-parse HEAD 2>$null) }
+  Get-ChildItem -Force -LiteralPath $Source | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination $New -Recurse -Force -ErrorAction Stop
+  if (Test-Path -LiteralPath (Join-Path $Source "installer\COMMIT")) { $Commit = (Get-Content -LiteralPath (Join-Path $Source "installer\COMMIT") -Raw).Trim() }
+  elseif ((Test-Path -LiteralPath (Join-Path $Source ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) { $Commit = (git -C $Source rev-parse HEAD 2>$null) }
   $Ref = if ($env:DERPY_REF_LABEL) { $env:DERPY_REF_LABEL } else { "local copy" }
 } else {
   Note "downloading $Repo @ $Ref (about 60 MB)"
   $zip = Join-Path $DHome "app.zip"; $tmp = Join-Path $DHome "app.unzip"
   try { Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/$Repo/zip/$Ref" -OutFile $zip -ErrorAction Stop } catch { Die "couldn't download $Repo @ $Ref" }
-  if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+  if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
   try { Expand-Archive -Path $zip -DestinationPath $tmp -Force -ErrorAction Stop } catch { Die "the download was damaged; run me again" }
-  $inner = Get-ChildItem $tmp | Select-Object -First 1
+  $inner = Get-ChildItem -LiteralPath $tmp | Select-Object -First 1
   Move-Item $inner.FullName $New -ErrorAction Stop
-  Remove-Item -Recurse -Force $tmp, $zip
+  Remove-Item -LiteralPath $tmp, $zip -Recurse -Force
   try { $Commit = (Invoke-RestMethod "https://api.github.com/repos/$Repo/commits/$Ref" -ErrorAction Stop).sha } catch { }
 }
-if (-not ((Test-Path (Join-Path $New "installer\derpy.py")) -and (Test-Path (Join-Path $New "kernel")))) { Die "the files are incomplete" }
+if (-not ((Test-Path -LiteralPath (Join-Path $New "installer\derpy.py")) -and (Test-Path -LiteralPath (Join-Path $New "kernel")))) { Die "the files are incomplete" }
 $Old = Join-Path $DHome "app.old"
-if (Test-Path $Old) { Remove-Item -Recurse -Force $Old -ErrorAction SilentlyContinue }
-if (Test-Path $App) {
+if (Test-Path -LiteralPath $Old) { Remove-Item -LiteralPath $Old -Recurse -Force -ErrorAction SilentlyContinue }
+if (Test-Path -LiteralPath $App) {
   try { Rename-Item $App "app.old" -ErrorAction Stop } catch { Die "DERPYBase's files are in use (is Derpy Home open? close it) and couldn't be replaced" }
 }
 Move-Item $New $App -ErrorAction Stop
-if (Test-Path $Old) { Remove-Item -Recurse -Force $Old -ErrorAction SilentlyContinue }
+if (Test-Path -LiteralPath $Old) { Remove-Item -LiteralPath $Old -Recurse -Force -ErrorAction SilentlyContinue }
 $short = if ($Commit) { "@ $($Commit.Substring(0, 7)) " } else { "" }
 Ok "DERPYBase $($short)in $App"
 
@@ -204,7 +204,7 @@ if ($Pkgs) {
   # The licence rule, on this computer: every installed distribution, dependencies included.
   Arm; $scan = & $Py (Join-Path $App "installer\extras.py") --scan 2>&1
   $scanCode = $global:LASTEXITCODE
-  $scan | Set-Content -Path (Join-Path $DHome "licences.txt") -Encoding ASCII
+  $scan | Set-Content -LiteralPath (Join-Path $DHome "licences.txt") -Encoding ASCII
   if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs (above)" }
   Note "licence scan: $($scan | Select-Object -Last 1)"
 }
@@ -220,10 +220,10 @@ rem DERPYBase launcher (made by the installer; derpy uninstall removes it)
 set "DERPY_HOME=%~dp0.."
 "%~dp0..\venv\Scripts\python.exe" "%~dp0..\app\installer\derpy.py" %*
 "@
-Set-Content -Path (Join-Path $Bin "derpy.cmd") -Value $cmd -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $Bin "derpy.cmd") -Value $cmd -Encoding ASCII
 $cfgPath = Join-Path $DHome "config.json"
 $cfg = @{}
-if (Test-Path $cfgPath) { try { (Get-Content $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch { } }
+if (Test-Path -LiteralPath $cfgPath) { try { (Get-Content -LiteralPath $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch { } }
 $cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras); $cfg["work"] = $Work
 $cfg["auto_update"] = [bool]$Upd; $cfg["wake_by_timer"] = [bool]$Wake
 # UTF-8 without a BOM (Set-Content -Encoding UTF8 adds one on Windows PowerShell 5.1)
@@ -236,7 +236,7 @@ Ok "workspace in $Work"
 # The doctor runs before anything outside $DHome changes, so a failed install leaves no PATH entry or shortcuts.
 $env:Path = "$Bin;$env:Path"
 Arm; & $Py (Join-Path $App "installer\derpy.py") doctor *> (Join-Path $DHome "doctor.txt")
-if (-not (Ran)) { Get-Content (Join-Path $DHome "doctor.txt"); Die "derpy doctor found a problem" }
+if (-not (Ran)) { Get-Content -LiteralPath (Join-Path $DHome "doctor.txt"); Die "derpy doctor found a problem" }
 Ok "derpy doctor: all good"
 
 # The user PATH, written through the registry so it keeps its kind: a default user PATH is REG_EXPAND_SZ with
@@ -268,7 +268,7 @@ try {
     $l = $shell.CreateShortcut($lnkPath)
     $l.TargetPath = Join-Path $Bin "derpy.cmd"; $l.Arguments = "home"; $l.WorkingDirectory = $Work
     $l.Description = "Derpy Home: every fact is a row"
-    if (Test-Path $icon) { $l.IconLocation = $icon }
+    if (Test-Path -LiteralPath $icon) { $l.IconLocation = $icon }
     $l.Save()
   }
   Note "added DERPYBase to the Start menu and your desktop"

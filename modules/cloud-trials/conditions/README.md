@@ -59,7 +59,7 @@ Codex took all 16 packets in fresh contexts, Pip ones included ([`runs/D1/replie
 
 ## Next
 
-- **Blind judging:** Gemini judges the same 396 sheets (the key is now in the repository, so the next round's key will be sealed again). Claude judges Codex's and Gemini's answers once they're in.
+- **Blind judging:** Gemini judges the same 396 sheets; the key stays sealed outside the repository until it has replied. Claude judges Codex's and Gemini's answers once they're in.
 - **Box agents and local models:** Gemini (Antigravity) and ChatGPT take the 16 packets. BEAST's local models run `conditions.py local` (one task per call, GET-DERPY cut to its step 1). The sandbox Space's qwen3-1.7b answered two tasks in a smoke test, at about 2.5 tokens a second (30 to 60 s for a short task), which is too slow for the grid.
 - Harder tasks, so the setups can separate on the machine checks too: longer data, a second trap per task, tasks where the field words matter.
 - A `your way` share for Pip, and a sharper ask habit for two-reading answers.

@@ -11,7 +11,7 @@ Will (2026-12-19): "Let's go ahead and do a 4B one that knows both High and regu
 | high | each High word's example line said the core way, and back (`tiers.csv` "said in core"; gaps skipped) | every third High word, both ways |
 | steps | plans that cloud agents wrote and Pip read whole (cloud-trials round D1), as the picked-step JSON pairing p3 asks for | the "ours" task family, so the check is on unseen tasks |
 
-Today that is 1,209 examples to train on and 342 held out (with Codex's 300 synthetic plans and 48 of its lines in character for Hearth), about 380k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
+Today that is 1,217 examples to train on and 346 held out (with Codex's 300 synthetic plans and its 60 lines in character for Hearth), about 380k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
 
 ## Run it (BEAST)
 

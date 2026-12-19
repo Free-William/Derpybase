@@ -283,7 +283,7 @@ def to_sql(T, program, scope, table):
     columns = expr + " AS answer"
     if reason:
         columns += ", " + reason + " AS hold_reason"
-    return "SELECT %s FROM %s" % (columns, _q(table))
+    return "SELECT %s FROM %s AS src" % (columns, _q(table))
 
 
 def _ctx(T, key, scope):
@@ -295,6 +295,11 @@ def _ctx(T, key, scope):
 
 def _q(name):
     return '"%s"' % name.replace('"', '""')
+
+
+def _column(name):
+    # SQLite can treat an unresolved double-quoted name as a string literal.
+    return "src." + _q(name)
 
 
 def _sql_lit(v):
@@ -310,7 +315,7 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column):
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
     if name == p["takes"]:
-        return _q(source_column), None
+        return _column(source_column), None
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -327,7 +332,7 @@ def _sql_value(T, tpl, reasons, program, scope, name, source_column):
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        return _q(col), None
+        return _column(col), None
     parts, notes = [], []
     for a, sl in zip(args, slots):
         note = None

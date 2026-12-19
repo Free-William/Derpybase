@@ -10,7 +10,7 @@
   async function boot(bytes, R) {
     const { instance } = await WebAssembly.instantiate(bytes, {});
     const E = instance.exports, mem = E.memory;
-    const V = (T, ptr, n) => new T(mem.buffer, ptr, n);
+    const V = (T, ptr, n) => new T(mem.buffer, ptr >>> 0, n);   // pointers past 2 GB come back from wasm as negative i32
     const dx = R.dx, st = R.settings, groups = R.groups.map(g => g.group), cty = R.counties, ages = R.ages;
     const ND = dx.length, NS = st.length, NG = groups.length, NC = cty.length, PPC = 6;
     const sIdx = Object.fromEntries(st.map((s, i) => [s.setting, i])), dIdx = Object.fromEntries(dx.map((d, i) => [d.dx, i]));

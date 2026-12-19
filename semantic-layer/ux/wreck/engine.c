@@ -33,6 +33,7 @@ void *memcpy(void *d, const void *s, unsigned long n) { u8 *p = (u8 *)d; const u
 
 static void *alloc(u32 n) {
   if (!htop) htop = ((u32)&__heap_base + 15u) & ~15u;
+  if (n > 0xFFFF0000u - htop) return 0;   // past 4 GB: wasm32 ends here, say no rather than wrap
   u32 p = htop, top = (htop + n + 15u) & ~15u;
   u32 need = (top + 65535u) >> 16, have = (u32)__builtin_wasm_memory_size(0);
   if (need > have && __builtin_wasm_memory_grow(0, need - have) == (unsigned long)-1) return 0;

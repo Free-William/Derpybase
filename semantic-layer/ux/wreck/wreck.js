@@ -40,7 +40,7 @@
   const ND = W.ND, NS = W.NS, NG = W.NG, NC = W.NC, PPC = W.PPC, NPROV = W.NPROV;
   let C = null, Cbuf = null;   // column views; re-made whenever the engine's memory grows (old views detach)
   const CC = () => { if (Cbuf !== W.mem.buffer) { C = W.cols(); Cbuf = W.mem.buffer; } return C; };
-  const scratch = () => { const p = E.wb_alloc(8192); return p; };
+  const scratch = () => E.wb_alloc(8192) >>> 0;
 
   // ---------- caches (rows/tabs.csv) + IndexedDB for the small answers ----------
   const DISK = (() => {
@@ -102,7 +102,7 @@
 
   // ---------- state ----------
   const S = { tab: 'map', dx: W.dIdx.chf, terms: [], side: 4, robot: -1, brushMarked: 0 };
-  const J = { cal: +(R.clock.find(r => r.key === 'default_clock') || { value: 1 }).value, u: 0, jump: true, last: 0, playing: false, color: 0, acute: 1, n: 8000, settle: 0, raf: 0, sample: 0, t: 0 };
+  const J = { cal: +(R.clock.find(r => r.key === 'default_clock') || { value: 1 }).value, u: 0, jump: true, last: 0, playing: false, color: 0, acute: 1, speed: 1, n: +(R.clock.find(r => r.key === 'default_dots') || { value: 8000 }).value, settle: 0, raf: 0, sample: 0, t: 0 };
 
   // ---------- generate ----------
   const scaleSel = $('#scale');
@@ -211,7 +211,7 @@
     const t = now();
     const cohort = E.wb_dxmap(S.dx), u = W.outU(257 + ND * ND), f = W.outF(ND);
     E.wb_layout(S.dx, 320);
-    const pos = Array.from(new Float32Array(W.mem.buffer, E.wb_pos(), ND * 2));
+    const pos = Array.from(new Float32Array(W.mem.buffer, (E.wb_pos()) >>> 0, ND * 2));
     const ms = now() - t;
     m = { cohort, yes: Array.from(u.slice(1, 1 + ND)), unk: Array.from(u.slice(65, 65 + ND)), held: Array.from(u.slice(129, 129 + ND)), next: Array.from(u.slice(193, 193 + ND)),
       edges: Array.from(u.slice(257, 257 + ND * ND)), paid: Array.from(f), pos, ms };
@@ -303,7 +303,7 @@
   function tables() {
     if (!nodePtr) nodePtr = 0;
     const p = scratch();
-    const xy = new Float32Array(W.mem.buffer, p, 36), mxr = new Float32Array(W.mem.buffer, p + 2048 + 1024, 20), nc = new Uint32Array(W.mem.buffer, p + 256, 20), gc = new Uint32Array(W.mem.buffer, p + 512, 20), ramp = new Uint32Array(W.mem.buffer, p + 1024, 256);
+    const xy = new Float32Array(W.mem.buffer, (p) >>> 0, 36), mxr = new Float32Array(W.mem.buffer, (p + 2048 + 1024) >>> 0, 20), nc = new Uint32Array(W.mem.buffer, (p + 256) >>> 0, 20), gc = new Uint32Array(W.mem.buffer, (p + 512) >>> 0, 20), ramp = new Uint32Array(W.mem.buffer, (p + 1024) >>> 0, 256);
     for (let n = 0; n < NS + 2; n++) { const [x, y] = nodeXY(n); xy[n * 2] = x; xy[n * 2 + 1] = y; mxr[n] = +JN[nodeIndex.indexOf(n)].room * Math.min(JW, JH); }
     for (let n = 0; n < NS; n++) nc[n] = WB.packRGB(ST[n].color);
     nc[NS] = WB.packRGB(dark() ? '#64748b' : '#78716c'); nc[NS + 1] = WB.packRGB(dark() ? '#475569' : '#a8a29e');
@@ -352,7 +352,7 @@
   // every trip so far; trips back toward the left are dashed and swing underneath, so round trips read as loops
   function drawFlow(cnt) {
     const g = jbg.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, JW, JH);
-    const ext = new Float32Array(W.mem.buffer, E.wb_ext(), 18), tr = new Uint32Array(W.mem.buffer, E.wb_trips(), 18 * 18);
+    const ext = new Float32Array(W.mem.buffer, (E.wb_ext()) >>> 0, 18), tr = new Uint32Array(W.mem.buffer, (E.wb_trips()) >>> 0, 18 * 18);
     const line = getComputedStyle(document.body).getPropertyValue('--line');
     g.strokeStyle = line; g.setLineDash([3 * DPR, 6 * DPR]); g.lineWidth = DPR;
     for (let i = 0; i < J.bands.length - 1; i++) { const x = (J.bx(J.bands[i]) + J.bx(J.bands[i + 1])) / 2 * DPR; g.beginPath(); g.moveTo(x, 18 * DPR); g.lineTo(x, JH - 6 * DPR); g.stroke(); }
@@ -381,7 +381,7 @@
     J.raf = 0;
     if (!C || S.tab !== 'map') return;
     const dt = Math.min(0.1, J.last ? (ts - J.last) / 1000 : 1 / 60); J.last = ts;
-    if (J.playing && !calm()) { J.u = Math.min(1, J.u + dt * (J.cal ? 1 / CK.cal_loop_seconds : (1 + PREU) / CK.loop_seconds)); $('#tday').value = uToV(J.u); if (J.u >= 1) setPlay(false); }
+    if (J.playing && !calm()) { J.u = Math.min(1, J.u + dt * J.speed * (J.cal ? 1 / CK.cal_loop_seconds : (1 + PREU) / CK.loop_seconds)); $('#tday').value = uToV(J.u); if (J.u >= 1) setPlay(false); }
     J.t = uToDay(J.u);
     const fb = E.wb_fb(JW, JH);
     if (!J.tab || J.tab.w !== JW) { J.tab = tables(); J.tab.w = JW; J.jump = true; }
@@ -390,7 +390,7 @@
     const t0 = now(), jump = J.jump || calm() ? 1 : 0; J.jump = false;
     E.wb_jframe(J.u, J.t, jump, CK.before_days, J.tab.xy, J.tab.mx, J.tab.nc, J.tab.gc, J.tab.ramp, J.color, r * DPR, r * DPR * 2.15, S.robot >= 0 ? S.robot : 0xFFFFFFFF, J.cal ? CK.cal_transit_seconds / CK.cal_loop_seconds : CK.transit, 10 * DPR);
     const ms = now() - t0;
-    const img = new ImageData(new Uint8ClampedArray(W.mem.buffer, fb, JW * JH * 4), JW, JH);
+    const img = new ImageData(new Uint8ClampedArray(W.mem.buffer, (fb) >>> 0, JW * JH * 4), JW, JH);
     jdots.getContext('2d').putImageData(img, 0, 0);
     const cnt = W.outU(NS + 2);
     drawFlow(cnt);
@@ -406,6 +406,7 @@
   $('#play').addEventListener('click', () => setPlay(!J.playing));
   $('#tday').addEventListener('input', e => { J.u = vToU(+e.target.value); J.jump = true; J.settle = 40; play('tick'); kick(); });
   $('#jcolor').addEventListener('change', e => { J.color = +e.target.value; J.settle = 2; play('toggle'); kick(); });
+  $('#jspeed').addEventListener('change', e => { J.speed = +e.target.value; play('toggle'); });
   $('#jclock').addEventListener('change', e => { J.cal = +e.target.value; $('#jacute').disabled = !!J.cal; J.u = vToU(0); $('#tday').value = 0; J.jump = true; drawTicks(); play('toggle'); paintCard(); kick(); });
   $('#jacute').addEventListener('change', e => { J.acute = +e.target.value; play('toggle'); refreshMap(true); });
   $('#jn').addEventListener('change', e => { J.n = +e.target.value; play('toggle'); refreshMap(false); });
@@ -427,7 +428,7 @@
   });
   function stepRobot(d) {
     if (!J.sample) return;
-    const ids = new Uint32Array(W.mem.buffer, E.wb_jsample_ptr(), J.sample);
+    const ids = new Uint32Array(W.mem.buffer, (E.wb_jsample_ptr()) >>> 0, J.sample);
     let i = S.robot >= 0 ? E.wb_jindex(S.robot) : -1; i = (i + d + J.sample) % J.sample;
     pickRobot(ids[i]);
   }
@@ -436,10 +437,10 @@
     if (S.robot < 0 || !J.trail) { if (J.trail) { J.trail.setAttribute('d', ''); J.ring.setAttribute('opacity', 0); } return; }
     const i = E.wb_jindex(S.robot);
     if (i >= 0) {
-      const x = new Float32Array(W.mem.buffer, E.wb_jx(), J.sample)[i] / DPR, y = new Float32Array(W.mem.buffer, E.wb_jy(), J.sample)[i] / DPR;
+      const x = new Float32Array(W.mem.buffer, (E.wb_jx()) >>> 0, J.sample)[i] / DPR, y = new Float32Array(W.mem.buffer, (E.wb_jy()) >>> 0, J.sample)[i] / DPR;
       J.ring.setAttribute('cx', x); J.ring.setAttribute('cy', y); J.ring.setAttribute('opacity', 1);
       // the trail: every place this robot visits in the window, in order, through the node centres
-      const a = new Uint16Array(W.mem.buffer, E.wb_janchor_ptr(), J.sample)[i];
+      const a = new Uint16Array(W.mem.buffer, (E.wb_janchor_ptr()) >>> 0, J.sample)[i];
       const pts = [nodeXY(W.sIdx.home)]; let last = W.sIdx.home;
       for (let c = CC().first[S.robot]; c < CC().first[S.robot + 1]; c++) {
         if (CC().flag[c] & 63) continue;
@@ -559,7 +560,7 @@
     const s0 = CC().start[p], s1 = dead ? CC().dead[p] + 40 : CC().end[p], X = d => 4 + 392 * (d - s0) / Math.max(1, s1 - s0);
     tl.append(s('line', { x1: 4, x2: 396, y1: 15, y2: 15, stroke: 'var(--line)' }));
     if (J.cal) tl.append(s('line', { x1: X(J.t), x2: X(J.t), y1: 0, y2: 30, stroke: PC('unk'), 'stroke-width': 1.5 }));
-    const i = J.cal ? -1 : E.wb_jindex(p); if (i >= 0) { const an = new Uint16Array(W.mem.buffer, E.wb_janchor_ptr(), J.sample)[i]; tl.append(s('rect', { x: X(an - CK.before_days), y: 0, width: Math.max(1, X(an + CK.after_days) - X(an - CK.before_days)), height: 30, fill: PC('unk'), opacity: 0.08 }), s('line', { x1: X(an), x2: X(an), y1: 0, y2: 30, stroke: PC('unk'), 'stroke-width': 1.5 })); }
+    const i = J.cal ? -1 : E.wb_jindex(p); if (i >= 0) { const an = new Uint16Array(W.mem.buffer, (E.wb_janchor_ptr()) >>> 0, J.sample)[i]; tl.append(s('rect', { x: X(an - CK.before_days), y: 0, width: Math.max(1, X(an + CK.after_days) - X(an - CK.before_days)), height: 30, fill: PC('unk'), opacity: 0.08 }), s('line', { x1: X(an), x2: X(an), y1: 0, y2: 30, stroke: PC('unk'), 'stroke-width': 1.5 })); }
     for (const L of lines(p)) {
       const x = X(L.day);
       const t = s('rect', { x: x - 1, y: L.flag ? 22 : 6, width: Math.max(2, 392 * Math.max(1, L.los) / Math.max(1, s1 - s0)), height: L.flag ? 6 : 16, fill: L.flag ? PC('held') : ST[L.set].color, opacity: L.flag ? 0.9 : 0.85 });
@@ -599,7 +600,7 @@
       setTimeout(() => { popStats(); if (S.robot === p && box.isConnected) box.replaceWith(secStats(p)); }, 30);
       return box;
     }
-    const P2 = popStats(), o = Array.from(new Float32Array(W.mem.buffer, E.wb_rstat(p), 6)), box = h('div', { class: 'sstats' });
+    const P2 = popStats(), o = Array.from(new Float32Array(W.mem.buffer, (E.wb_rstat(p)) >>> 0, 6)), box = h('div', { class: 'sstats' });
     const dn = DX[S.dx].label.toLowerCase();
     R.sheet_stats.forEach((r, i) => {
       const b = o[i] * +r.scale, pa = pct(P2.all[i], b), pc = pct(P2.coh[i], b);
@@ -692,7 +693,7 @@
   function secCare(p) {
     const at = CC().attr[p], L = lines(p).filter(l => !l.flag && l.fac !== 0xFFFFFFFF), box = h('div', { class: 'care' });
     if (at !== 0xFFFFFFFF) {
-      E.wb_panel(at); const pn = new Uint32Array(W.mem.buffer, E.wb_whoptr(), 8);
+      E.wb_panel(at); const pn = new Uint32Array(W.mem.buffer, (E.wb_whoptr()) >>> 0, 8);
       box.append(h('div', { class: 'pcp' }, [h('div', { class: 'm', text: 'Attributed doctor · step ' + CC().astep[p] + ' of rows/attribution.csv' }), h('b', { text: docName(at) }),
         h('div', { text: specName(at) + ' · ' + facName(W.unDoc(at).fac) + ' · ' + facCounty(W.unDoc(at).fac) + ' County' }),
         h('div', { class: 'm', text: 'Panel: ' + fmt(pn[5]) + ' robots attributed to this doctor (' + fmt(pn[6]) + ' inside the filter)' })]));
@@ -750,7 +751,7 @@
     const t0 = now();
     E.wb_terrain(T.ax, T.ay, T.win[0], T.win[1], T.win[2], T.win[3], T.col, T.dx, tb.nc, tb.gc, dark() ? 1 : 0, stride);
     const ms = now() - t0, u = W.outU(3);
-    const img = new ImageData(new Uint8ClampedArray(new Uint8ClampedArray(W.mem.buffer, fb, I.w * I.h * 4)), I.w, I.h);
+    const img = new ImageData(new Uint8ClampedArray(new Uint8ClampedArray(W.mem.buffer, (fb) >>> 0, I.w * I.h * 4)), I.w, I.h);
     g.clearRect(0, 0, T.W, T.H); g.putImageData(img, I.x, 0); axes();
     const info = { img, drawn: u[0] * stride, scanned: u[1], ms, stride };
     paintTcap(info);
@@ -833,7 +834,7 @@
       const t0 = now(), d0 = Math.round(y0 * 365.25), d1 = Math.round((y1 + 1) * 365.25) - 1;
       const e = E.wb_links(d0, d1, +$('#gap').value, +$('#maxe').value, 1), u = W.outU(8 + e * 3), links = u[1];
       const edges = Array.from(u.slice(8, 8 + e * 3));
-      const pvp = E.wb_provstats(d0, d1), pv = Array.from(new Uint32Array(W.mem.buffer, pvp, NPROV * (NG + 1)));   // pointer first: the call can grow memory
+      const pvp = E.wb_provstats(d0, d1), pv = Array.from(new Uint32Array(W.mem.buffer, (pvp) >>> 0, NPROV * (NG + 1)));   // pointer first: the call can grow memory
       const ms = now() - t0;
       d = { edges, links, pv, ms, d0, d1 };
       CACHE.web.set(k, d, edges.length * 4 + pv.length * 4, ms);
@@ -1122,7 +1123,9 @@
   applyUX(ux);
   if (localStorage.getItem('wreck-layer') !== '0') { layerEl.dataset.open = 'true'; $('#layerhandle').setAttribute('aria-expanded', 'true'); document.body.dataset.layer = 'open'; }
   if (await generate()) {
-    $('#jclock').value = J.cal; $('#jacute').disabled = !!J.cal;
+    $('#jclock').value = J.cal; $('#jacute').disabled = !!J.cal; $('#jn').value = J.n;
+    for (const v of R.clock.find(r => r.key === 'speeds').value.split('|')) $('#jspeed').append(h('option', { value: v, text: v === '1' ? '1×' : (+v < 1 ? '1/' + (1 / +v) : v) + '×' }));
+    $('#jspeed').value = '1';
     runFilter(true); fillDxPick(); await refreshMap(true); drawLayer();
     J.u = vToU(0); J.jump = true;
     if (!calm()) setTimeout(() => setPlay(true), 600);

@@ -119,6 +119,13 @@ Character sheet ([runs/chrome-sheet.json](runs/chrome-sheet.json)): the sheet op
 placing the robot among everyone (six stats for every robot) lands 0.2 s and 0.7 s later; robots-like-this scans every
 robot in 5 ms and 12 ms; a doctor's panel in 1-2 ms. The journey holds 60 frames a second with 8,000 dots at both sizes.
 
+How many robots fit ([runs/chrome-sheet.json](runs/chrome-sheet.json), same container): the page opens on 1M robots;
+the picker goes to 7M robots, 152M claim lines, 3.8 GB, which is the ceiling: a WebAssembly memory stops at 4 GB, and
+7.7M robots (167M lines) is the most the store holds with nothing left for the views. At 7M: made in 56 s, the plane
+filter in 1 ms, the journey still at 60 frames a second with 20,000 dots, a sheet opens in 0.1 s and its rankings land
+in 2 s, a full pass over every claim (Every claim) takes 2.6 s. Past that means keeping rolled answers instead of raw
+lines (as PR 539's rolls-only tab does) or more than one memory.
+
 Not measured yet: a real GPU (none here), BEAST or DERPY, phones.
 
 ## Build and test

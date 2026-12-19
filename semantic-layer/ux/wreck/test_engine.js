@@ -156,13 +156,13 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
   eq(attrBad, 0, 'robots whose attributed doctor differs from a recompute by rows/attribution.csv');
   ok(attributed > 0 && step1 > attributed / 2, 'most attributed robots get a primary care doctor (' + step1 + ' of ' + attributed + ')');
   E.wb_panel(C.attr[0] === 0xFFFFFFFF ? C.attr[1] : C.attr[0]);
-  { const k = C.attr[0] === 0xFFFFFFFF ? C.attr[1] : C.attr[0]; let n = 0; for (let p = 0; p < NP; p++) if (C.attr[p] === k) n++; eq(new Uint32Array(W.mem.buffer, E.wb_whoptr(), 8)[5], n, 'a doctor\'s panel size against a scan'); }
+  { const k = C.attr[0] === 0xFFFFFFFF ? C.attr[1] : C.attr[0]; let n = 0; for (let p = 0; p < NP; p++) if (C.attr[p] === k) n++; eq(new Uint32Array(W.mem.buffer, (E.wb_whoptr()) >>> 0, 8)[5], n, 'a doctor\'s panel size against a scan'); }
 
   // 10. the character sheet: stats against a recompute, population histograms add up, robots-like-this are nearest first
   const sc = R.sheet_stats.map(r => +r.scale);
   let statBad = 0;
   for (const p of [3, 11, NP >> 2, NP >> 1, NP - 2]) {
-    const o = Array.from(new Float32Array(W.mem.buffer, E.wb_rstat(p), 6));
+    const o = Array.from(new Float32Array(W.mem.buffer, (E.wb_rstat(p)) >>> 0, 6));
     const end = C.dead[p] !== 0xFFFF && C.dead[p] < C.end[p] ? C.dead[p] : C.end[p], yrs = Math.max(0.25, (end - C.start[p] + 1) / 365.25);
     let er = 0, beds = 0, paid = 0; const pv = new Set();
     for (let c = C.first[p]; c < C.first[p + 1]; c++) { if (C.flag[c] & HELD) continue; paid += C.paid[c]; if (C.set[c] === W.sIdx.ed) er++; if (+R.settings[C.set[c]].bed) beds += C.los[c]; pv.add(C.prov[c]); }
@@ -180,13 +180,13 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
     eq(bad + better, 0, 'robots-like-this list (nearest first, no self, nothing nearer left out)'); }
 
   // 11. the journey: every robot has one seat, nobody shares one, and trips add up to where everyone is now
-  { const pp2 = E.wb_alloc(8192), F = new Float32Array(W.mem.buffer, pp2, 2048);
+  { const pp2 = E.wb_alloc(8192) >>> 0, F = new Float32Array(W.mem.buffer, (pp2) >>> 0, 2048);
     for (let n = 0; n < NS + 2; n++) { F[n * 2] = 100 + 60 * n; F[n * 2 + 1] = 300; F[256 + n] = 90; }
     const MN = 18, before = 30;
     const JNn = E.wb_jsample(D, 6000, 1); E.wb_fb(1200, 600);
     let bad = 0, flown = 0;
     const conserve = (t) => {
-      const cnt = W.outU(MN), tr = new Uint32Array(W.mem.buffer, E.wb_trips(), MN * MN), ids = new Uint32Array(W.mem.buffer, E.wb_jsample_ptr(), JNn), an = new Uint16Array(W.mem.buffer, E.wb_janchor_ptr(), JNn);
+      const cnt = W.outU(MN), tr = new Uint32Array(W.mem.buffer, (E.wb_trips()) >>> 0, MN * MN), ids = new Uint32Array(W.mem.buffer, (E.wb_jsample_ptr()) >>> 0, JNn), an = new Uint16Array(W.mem.buffer, (E.wb_janchor_ptr()) >>> 0, JNn);
       const start = new Array(MN).fill(0);
       for (let i = 0; i < JNn; i++) { const p = ids[i], d = an[i] - before; start[C.dead[p] !== 0xFFFF && d >= C.dead[p] ? NS : (d < C.start[p] || d > C.end[p]) ? NS + 1 : -1] += 0; }
       let sum = 0; for (let n = 0; n < MN; n++) sum += cnt[n]; if (sum !== JNn) bad++;
@@ -195,19 +195,19 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
     };
     E.wb_jframe(0.3, 40, 1, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
     const s0 = conserve(40);
-    const nodes = new Uint8Array(W.mem.buffer, E.wb_jnode(), JNn), xs0 = Array.from(new Float32Array(W.mem.buffer, E.wb_jx(), JNn));
-    const seen = new Set(); for (let i = 0; i < JNn; i++) { const k = nodes[i] + ':' + xs0[i].toFixed(2) + ':' + new Float32Array(W.mem.buffer, E.wb_jy(), JNn)[i].toFixed(2); if (seen.has(k)) bad++; seen.add(k); }
+    const nodes = new Uint8Array(W.mem.buffer, (E.wb_jnode()) >>> 0, JNn), xs0 = Array.from(new Float32Array(W.mem.buffer, (E.wb_jx()) >>> 0, JNn));
+    const seen = new Set(); for (let i = 0; i < JNn; i++) { const k = nodes[i] + ':' + xs0[i].toFixed(2) + ':' + new Float32Array(W.mem.buffer, (E.wb_jy()) >>> 0, JNn)[i].toFixed(2); if (seen.has(k)) bad++; seen.add(k); }
     for (let f = 1; f <= 60; f++) E.wb_jframe(0.3 + f * 0.001, 40 + f * 2, 0, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
     const s1 = conserve(160);
     for (let n = 0; n < MN; n++) if (s0[n] !== s1[n]) bad++;
-    const xs1 = new Float32Array(W.mem.buffer, E.wb_jx(), JNn); for (let i = 0; i < JNn; i++) if (xs1[i] !== xs0[i]) flown++;
-    const ext = new Float32Array(W.mem.buffer, E.wb_ext(), MN); for (let n = 0; n < NS + 2; n++) if (!(ext[n] >= 10 && ext[n] < 90 + 30)) bad++;
+    const xs1 = new Float32Array(W.mem.buffer, (E.wb_jx()) >>> 0, JNn); for (let i = 0; i < JNn; i++) if (xs1[i] !== xs0[i]) flown++;
+    const ext = new Float32Array(W.mem.buffer, (E.wb_ext()) >>> 0, MN); for (let n = 0; n < NS + 2; n++) if (!(ext[n] >= 10 && ext[n] < 90 + 30)) bad++;
     eq(bad, 0, 'journey seats, bubble sizes and trip counts (where everyone started is the same after 60 frames of moves)');
     ok(flown > 0, 'robots moved between frames (' + flown + ')');
     // the calendar clock: every robot on the same day; trips from before they joined still add up
     E.wb_jcal(1); bad = 0;
     E.wb_jframe(0.2, 700, 1, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
-    const ids2 = new Uint32Array(W.mem.buffer, E.wb_jsample_ptr(), JNn), nd2 = new Uint8Array(W.mem.buffer, E.wb_jnode(), JNn);
+    const ids2 = new Uint32Array(W.mem.buffer, (E.wb_jsample_ptr()) >>> 0, JNn), nd2 = new Uint8Array(W.mem.buffer, (E.wb_jnode()) >>> 0, JNn);
     let whereBad = 0; for (let i = 0; i < JNn; i += 7) { const p = ids2[i]; if (C.dead[p] !== 0xFFFF && 700 >= C.dead[p]) { if (nd2[i] !== NS) whereBad++; } else if (700 < C.start[p] || 700 > C.end[p]) { if (nd2[i] !== NS + 1) whereBad++; } }
     const c0 = conserve(700);
     for (let f = 1; f <= 40; f++) E.wb_jframe(0.2 + f * 0.001, 700 + f * 3, 0, before, pp2, pp2 + 1024, pp2 + 2048, pp2 + 2560, pp2 + 3072, 0, 1.5, 4, 0xFFFFFFFF, 0.02, 10);
@@ -225,10 +225,10 @@ const eq = (a, b, msg) => ok(a === b, msg + ': ' + a + ' vs ' + b);
     brush_ms: +time(() => E.wb_brush(1, 3, 60, 80, 3, 4.2, 255), 3).toFixed(1),
     links_ms: +time(() => E.wb_links(0, 3649, 30, 2400, 1), 3).toFixed(1)
   };
-  E.wb_fb(1200, 700); const pp = E.wb_alloc(4096); new Uint32Array(W.mem.buffer, pp, 1024).fill(0xff8899aa);
+  E.wb_fb(1200, 700); const pp = E.wb_alloc(4096) >>> 0; new Uint32Array(W.mem.buffer, (pp) >>> 0, 1024).fill(0xff8899aa);
   tm.terrain_ms = +time(() => E.wb_terrain(1, 3, 0, 105, 1, 5.6, 0, 255, pp, pp + 512, 1, 1), 3).toFixed(1);
   E.wb_jsample(D, 8000, 1); E.wb_fb(1000, 700);
-  { const F = new Float32Array(W.mem.buffer, pp, 1024); for (let n = 0; n < 18; n++) { F[n * 2] = 80 + 50 * n; F[n * 2 + 1] = 350; F[256 + n] = 80; } }
+  { const F = new Float32Array(W.mem.buffer, (pp) >>> 0, 1024); for (let n = 0; n < 18; n++) { F[n * 2] = 80 + 50 * n; F[n * 2 + 1] = 350; F[256 + n] = 80; } }
   E.wb_jframe(0.2, 30, 1, 30, pp, pp + 1024, pp + 2048, pp + 2560, pp + 3072, 0, 2, 4, 0xFFFFFFFF, 0.018, 10);
   let ju = 0.2; tm.journey_frame_ms = +time(() => { ju += 0.0004; E.wb_jframe(ju, 30 + (ju - 0.2) * 3000, 0, 30, pp, pp + 1024, pp + 2048, pp + 2560, pp + 3072, 0, 2, 4, 0xFFFFFFFF, 0.018, 10); }, 10).toFixed(2);
   tm.popstats_ms = +time(() => E.wb_popstats(D), 2).toFixed(1);

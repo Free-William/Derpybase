@@ -24,6 +24,7 @@ import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -162,7 +163,7 @@ def schedule(derpy_home, minutes=5, dry=False):
     else:
         if not shutil.which("crontab"):
             return None
-        line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join("'%s'" % c for c in cmd), TASK)
+        line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join(shlex.quote(c).replace("%", "\\%") for c in cmd), TASK)
         if dry:
             return ["crontab", line]
         old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout

@@ -582,7 +582,12 @@
     $$('[data-panel]').forEach(b => b.setAttribute('aria-expanded', b.dataset.panel === which));
     p.innerHTML = `<button type="button" class="x" aria-label="Close">×</button>` + ({about, held, exp, look: looks})[which]();
     $('.x', p).addEventListener('click', closePanel);
-    if (which === 'exp') { $('#gexf').addEventListener('click', gexf); $('#csv').addEventListener('click', csvOut); }
+    if (which === 'exp') {
+      $('#gexf').addEventListener('click', () => download('bonkers-map.gexf', gexfText(), 'application/xml'));
+      $('#csv').addEventListener('click', () => download('bonkers-pairings.csv', csvText(), 'text/csv'));
+      $('#gexfc').addEventListener('click', e => copy(e.currentTarget, gexfText()));
+      $('#csvc').addEventListener('click', e => copy(e.currentTarget, csvText()));
+    }
     if (which === 'look') $$('[data-look]', p).forEach(b => b.addEventListener('click', () => setLook(b.dataset.look)));
   }
   function closePanel() { const p = $('#panel'); if (!p.classList.contains('open')) return; p.classList.remove('open'); p.dataset.open = ''; play('close'); $$('[data-panel]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
@@ -599,24 +604,36 @@
   }
   function exp() {
     return `<h3>Take it with you</h3><p>The map as you see it now (${net.nodes.length} nodes, ${net.edges.length} edges, clusters and positions included):</p>`
-      + `<button type="button" class="big" id="gexf">Download for Gephi (.gexf)</button><button type="button" class="big" id="csv">Download the pairings (.csv)</button>`
+      + `<button type="button" class="big" id="gexf">Download for Gephi (.gexf)</button><button type="button" class="big" id="gexfc">Copy the .gexf text</button><button type="button" class="big" id="csv">Download the pairings (.csv)</button><button type="button" class="big" id="csvc">Copy the pairings</button>`
+      + `<p class="note">Where downloads are blocked (inside a claude.ai frame), Copy works: paste into a file named <code>bonkers-map.gexf</code> and open it in Gephi.</p>`
       + `<p class="note">For Tableau or Power BI, <code>export.py</code> also writes the rolls as plain CSVs (<code>out/rolls/</code>).</p>`;
   }
   function looks() {
     return `<h3>Two ways to see it</h3>` + Object.entries(LOOKS).map(([k, l]) => `<button type="button" class="lookcard${k === st.look ? ' on' : ''}" data-look="${k}"><b>${esc(l.name)}</b><small>${esc(l.why)}</small></button>`).join('');
   }
-  function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); play('done'); }
-  function gexf() {
+  // inside a claude.ai artifact a file goes through the downloads capability (the frame blocks plain links); elsewhere a link
+  let saver = null;
+  if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { saver = d; }, () => {});
+  function download(name, text, type) {
+    if (saver) { saver.save({filename: name, data: text}).then(() => play('done'), () => play('refuse')); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); play('done');
+  }
+  function copy(btn, text) {
+    const was = btn.textContent;
+    navigator.clipboard.writeText(text).then(() => { btn.textContent = 'Copied'; play('done'); }, () => { btn.textContent = 'Copy was refused here'; play('refuse'); });
+    setTimeout(() => btn.textContent = was, 1800);
+  }
+  function gexfText() {
     const x = s => esc(s), hex = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c) || [0, '888888']; const n = parseInt(m[1], 16); return `r="${n >> 16}" g="${(n >> 8) & 255}" b="${n & 255}"`; };
     let out = `<?xml version="1.0" encoding="UTF-8"?>\n<gexf xmlns="http://gexf.net/1.3" xmlns:viz="http://gexf.net/1.3/viz" version="1.3">\n<meta><creator>DERPYBase bonkers (synthetic robots)</creator><description>${x($('#netcap').textContent)}</description></meta>\n<graph defaultedgetype="undirected">\n<attributes class="node"><attribute id="kind" title="kind" type="string"/><attribute id="cluster" title="cluster" type="string"/><attribute id="value" title="value" type="double"/></attributes>\n<nodes>\n`;
     net.nodes.forEach((nd, i) => { const p = net.pos[nd.key], b = net.C[nd.c]; out += `<node id="${x(nd.key)}" label="${x(nd.kind === 'dx' ? DX[nd.i].label : PX[nd.i].label)}"><attvalues><attvalue for="kind" value="${nd.kind}"/><attvalue for="cluster" value="${x(b.label)}"/><attvalue for="value" value="${nd.v}"/></attvalues><viz:color ${hex(b.color)}/><viz:position x="${p.x.toFixed(1)}" y="${(-p.y).toFixed(1)}" z="0"/><viz:size value="${(4 + Math.sqrt(nd.v) / 40).toFixed(2)}"/></node>\n`; });
     out += '</nodes>\n<edges>\n';
     net.edges.forEach((e, k) => out += `<edge id="${k}" source="${x(net.nodes[e.s].key)}" target="${x(net.nodes[e.t].key)}" weight="${e.v}"/>\n`);
-    download('bonkers-map.gexf', out + '</edges>\n</graph>\n</gexf>\n', 'application/xml');
+    return out + '</edges>\n</graph>\n</gexf>\n';
   }
-  function csvOut() {
+  function csvText() {
     const q = s => `"${String(s).replace(/"/g, '""')}"`;
-    download('bonkers-pairings.csv', 'condition,procedure,value,lift,cluster\n' + net.edges.map(e => [q(DX[e.d].label), q(PX[e.p].label), e.v, e.lift.toFixed(3), q(net.C[net.nodes[e.s].c].label)].join(',')).join('\n') + '\n', 'text/csv');
+    return 'condition,procedure,value,lift,cluster\n' + net.edges.map(e => [q(DX[e.d].label), q(PX[e.p].label), e.v, e.lift.toFixed(3), q(net.C[net.nodes[e.s].c].label)].join(',')).join('\n') + '\n';
   }
   function setLook(k) {
     if (!LOOKS[k]) return; st.look = k; const v = LOOKS[k].vars;

@@ -312,9 +312,11 @@ def packet(task="", team=False):
         parts = ["\n".join("- " + g["item"] for g in rows if g["gate"] == "begin") + "\n",
                  "\n".join("- %s: %s" % (n["habit"], n["what_you_do"]) for n in now if n["id"] != "N10") + "\n",
                  "\n".join("- " + g["item"] for g in rows if g["gate"] == "finish") + "\n"]
-    heads = ("=== BEGIN: do this before you start (skip for a one-step answer) ===",
+    heads = ("=== BEGIN: do this before you start (skip for a one-step answer; when the ask is explicit and has one "
+             "reading, BEGIN is one line: your reading) ===",
              "=== CORE: carry only this while you work ===",
-             "=== FINISH: do this last, before you answer; skip what doesn't fit, with a few words why ===")
+             "=== FINISH: do this last, in your working notes; skip what doesn't fit, with a few words why. The answer "
+             "itself carries only the result, any part skipped, one line on what was checked, and the next steps ===")
     return "\n".join("%s\n%s" % (h, p) for h, p in zip(heads, parts))
 
 

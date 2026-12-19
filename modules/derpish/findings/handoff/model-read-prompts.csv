@@ -67,6 +67,8 @@ any-where-0,any where,whether any of orders satisfy is late,"Rewrite this as pla
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -141,6 +143,8 @@ any-where-1,any where,whether any of visits satisfy is checked,"Rewrite this as 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -215,6 +219,8 @@ any-where-2,any where,whether any of files satisfy is paid,"Rewrite this as plai
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -289,6 +295,8 @@ ask-0,ask,please ask Priya: the fix,"Rewrite this as plain Derpish steps, one pe
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -363,6 +371,8 @@ ask-1,ask,please ask Codex: the report,"Rewrite this as plain Derpish steps, one
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -437,6 +447,8 @@ ask-2,ask,please ask Ana: the review,"Rewrite this as plain Derpish steps, one p
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -511,6 +523,8 @@ average-of-0,average of,the mean of orders,"Rewrite this as plain Derpish steps,
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -585,6 +599,8 @@ average-of-1,average of,the mean of visits,"Rewrite this as plain Derpish steps,
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -659,6 +675,8 @@ average-of-2,average of,the mean of files,"Rewrite this as plain Derpish steps, 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -733,6 +751,8 @@ because-0,because,"the fix, the reason being Priya","Rewrite this as plain Derpi
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -807,6 +827,8 @@ because-1,because,"the report, the reason being Codex","Rewrite this as plain De
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -881,6 +903,8 @@ because-2,because,"the review, the reason being Ana","Rewrite this as plain Derp
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -955,6 +979,8 @@ by-0,by,"the fix, to be completed no later than 2024-02-09","Rewrite this as pla
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1029,6 +1055,8 @@ by-1,by,"the report, to be completed no later than 2024-03-01","Rewrite this as 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1103,6 +1131,8 @@ by-2,by,"the review, to be completed no later than 2024-12-31","Rewrite this as 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1177,6 +1207,8 @@ came-in-time-0,came in time,"what the fix was waiting on, provided it arrived wi
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1251,6 +1283,8 @@ came-in-time-1,came in time,"what the report was waiting on, provided it arrived
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1325,6 +1359,8 @@ came-in-time-2,came in time,"what the review was waiting on, provided it arrived
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1399,6 +1435,8 @@ count-by-0,count by,a tally of orders by is late,"Rewrite this as plain Derpish 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1473,6 +1511,8 @@ count-by-1,count by,a tally of visits by is checked,"Rewrite this as plain Derpi
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1547,6 +1587,8 @@ count-by-2,count by,a tally of files by is paid,"Rewrite this as plain Derpish s
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1621,6 +1663,8 @@ count-different-0,count different,the number of distinct items in orders,"Rewrit
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1695,6 +1739,8 @@ count-different-1,count different,the number of distinct items in visits,"Rewrit
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1769,6 +1815,8 @@ count-different-2,count different,the number of distinct items in files,"Rewrite
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1843,6 +1891,8 @@ count-each-0,count each,the number of items in each group of visits by month,"Re
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1917,6 +1967,8 @@ count-each-1,count each,the number of items in each group of orders by day,"Rewr
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1991,6 +2043,8 @@ count-each-2,count each,the number of items in each group of files by sender,"Re
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2065,6 +2119,8 @@ count-where-0,count where,how many of orders satisfy is late,"Rewrite this as pl
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2139,6 +2195,8 @@ count-where-1,count where,how many of visits satisfy is checked,"Rewrite this as
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2213,12 +2271,242 @@ count-where-2,count where,how many of files satisfy is paid,"Rewrite this as pla
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
 at least(#1; 100)
 
 Line: how many of files satisfy is paid",keep(files; is paid) / count(#1)
+do-0,do,please do the fix,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- then: {1}, and after it, {2}, which waits for it
+- together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
+
+Example. Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: please do the fix","new row(""act""; ""do"") / with(#1; ""what""; the fix)"
+do-1,do,please do the report,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- then: {1}, and after it, {2}, which waits for it
+- together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
+
+Example. Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: please do the report","new row(""act""; ""do"") / with(#1; ""what""; the report)"
+do-2,do,please do the review,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- then: {1}, and after it, {2}, which waits for it
+- together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
+
+Example. Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: please do the review","new row(""act""; ""do"") / with(#1; ""what""; the review)"
 every-0,every,"every week, please run the count","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2287,6 +2575,8 @@ every-0,every,"every week, please run the count","Rewrite this as plain Derpish 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2361,6 +2651,8 @@ every-1,every,"every morning, please run the report","Rewrite this as plain Derp
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2435,6 +2727,8 @@ every-2,every,"every month, please run the billing","Rewrite this as plain Derpi
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2509,6 +2803,8 @@ every-where-0,every where,whether all of orders satisfy is late,"Rewrite this as
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2583,6 +2879,8 @@ every-where-1,every where,whether all of visits satisfy is checked,"Rewrite this
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2657,6 +2955,8 @@ every-where-2,every where,whether all of files satisfy is paid,"Rewrite this as 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2731,6 +3031,8 @@ first-group-0,first group,the full 100 assigned to the earliest group in visits 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2805,6 +3107,8 @@ first-group-1,first group,the full 250 assigned to the earliest group in orders 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2879,6 +3183,8 @@ first-group-2,first group,the full 40 assigned to the earliest group in files by
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2953,6 +3259,8 @@ hand-to-0,hand to,please hand the fix to Priya,"Rewrite this as plain Derpish st
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3027,6 +3335,8 @@ hand-to-1,hand to,please hand the report to Codex,"Rewrite this as plain Derpish
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3101,6 +3411,8 @@ hand-to-2,hand to,please hand the review to Ana,"Rewrite this as plain Derpish s
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3175,6 +3487,8 @@ last-group-0,last group,the full 100 assigned to the latest group in visits by m
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3249,6 +3563,8 @@ last-group-1,last group,the full 250 assigned to the latest group in orders by d
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3323,12 +3639,242 @@ last-group-2,last group,the full 40 assigned to the latest group in files by sen
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
 at least(#1; 100)
 
 Line: the full 40 assigned to the latest group in files by sender",keys of(files by sender) / last of(#1) / new row(#2; 40)
+message-0,message,please send Priya the fix by Priya,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- then: {1}, and after it, {2}, which waits for it
+- together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
+
+Example. Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: please send Priya the fix by Priya","new row(""act""; ""message"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""how""; Priya)"
+message-1,message,please send Codex the report by Codex,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- then: {1}, and after it, {2}, which waits for it
+- together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
+
+Example. Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: please send Codex the report by Codex","new row(""act""; ""message"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report) / with(#3; ""how""; Codex)"
+message-2,message,please send Ana the review by Ana,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: the lists in {1} joined into one, where two lists share a thing it is kept once
+- without repeats: {1} with each thing kept just one time, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- more than: whether {1} is more than {2}
+- less than: whether {1} is less than {2}
+- days between: how many days it is from {1} to {2}
+- days after: the day {2} days after {1}
+- smallest of: the smallest of {1}
+- largest of: the largest of {1}
+- first n of: the first {2} of {1}
+- last n of: the last {2} of {1}
+- rounded to: {1} rounded to {2} places, a half going away from zero
+- is within: whether {1} is within {3} of {2}
+- next after: the one after {2} in {1}, going round to the first after the last
+- every nth: every one of {1} whose place is a whole times {2}
+- as it was at: what {1} held at {2}: the latest one not after it
+- up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
+- then: {1}, and after it, {2}, which waits for it
+- together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
+
+Example. Line: whether the number of items in orders is no less than 100
+count(orders)
+at least(#1; 100)
+
+Line: please send Ana the review by Ana","new row(""act""; ""message"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review) / with(#3; ""how""; Ana)"
 newest-of-0,newest of,the most recent of orders by is late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3397,6 +3943,8 @@ newest-of-0,newest of,the most recent of orders by is late,"Rewrite this as plai
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3471,6 +4019,8 @@ newest-of-1,newest of,the most recent of visits by is checked,"Rewrite this as p
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3545,6 +4095,8 @@ newest-of-2,newest of,the most recent of files by is paid,"Rewrite this as plain
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3619,6 +4171,8 @@ oldest-of-0,oldest of,the earliest of orders by is late,"Rewrite this as plain D
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3693,6 +4247,8 @@ oldest-of-1,oldest of,the earliest of visits by is checked,"Rewrite this as plai
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3767,6 +4323,8 @@ oldest-of-2,oldest of,the earliest of files by is paid,"Rewrite this as plain De
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3841,6 +4399,8 @@ remind-0,remind,please remind Priya of the fix on 2024-02-09,"Rewrite this as pl
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3915,6 +4475,8 @@ remind-1,remind,please remind Codex of the report on 2024-03-01,"Rewrite this as
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3989,6 +4551,8 @@ remind-2,remind,please remind Ana of the review on 2024-12-31,"Rewrite this as p
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4063,6 +4627,8 @@ share-where-0,share where,the proportion of orders satisfying is late,"Rewrite t
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4137,6 +4703,8 @@ share-where-1,share where,the proportion of visits satisfying is checked,"Rewrit
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4211,6 +4779,8 @@ share-where-2,share where,the proportion of files satisfying is paid,"Rewrite th
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4285,6 +4855,8 @@ tell-0,tell,please tell Priya: the fix,"Rewrite this as plain Derpish steps, one
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4359,6 +4931,8 @@ tell-1,tell,please tell Codex: the report,"Rewrite this as plain Derpish steps, 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4433,6 +5007,8 @@ tell-2,tell,please tell Ana: the review,"Rewrite this as plain Derpish steps, on
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4507,6 +5083,8 @@ total-of-0,total of,the grand total of visits by month,"Rewrite this as plain De
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4581,6 +5159,8 @@ total-of-1,total of,the grand total of orders by day,"Rewrite this as plain Derp
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4655,6 +5235,8 @@ total-of-2,total of,the grand total of files by sender,"Rewrite this as plain De
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4729,6 +5311,8 @@ until-0,until,please keep running the loop until the song ends,"Rewrite this as 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4803,6 +5387,8 @@ until-1,until,please keep running the import until the queue is empty,"Rewrite t
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4877,6 +5463,8 @@ until-2,until,please keep running the check until Friday,"Rewrite this as plain 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4951,6 +5539,8 @@ wait-for-0,wait for,"please wait for the fix, allowing no more than 100 days","R
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -5025,6 +5615,8 @@ wait-for-1,wait for,"please wait for the report, allowing no more than 250 days"
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -5099,6 +5691,8 @@ wait-for-2,wait for,"please wait for the review, allowing no more than 40 days",
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -5173,6 +5767,8 @@ when-0,when,"whenever the merge breaks, please run the fix","Rewrite this as pla
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -5247,6 +5843,8 @@ when-1,when,"whenever a file arrives, please run the import","Rewrite this as pl
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -5321,6 +5919,8 @@ when-2,when,"whenever Priya signs off, please run the publish","Rewrite this as 
 - up to n tries: {1} tried on {2} again and again, at most {3} times, until it is not held
 - then: {1}, and after it, {2}, which waits for it
 - together: {1} and {2} done at the same time, over when both are done
+- days after within: whether {1} is on or after {2}, and at most {3} days after it
+- not in: those of {1} that are not in {2}
 
 Example. Line: whether the number of items in orders is no less than 100
 count(orders)

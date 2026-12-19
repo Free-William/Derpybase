@@ -85,14 +85,21 @@ def _groups_by(xs, key):
     return {k: out[k] for k in sorted(out)}
 
 
+def _uses_global(symbol):
+    return (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by"}
+            or any(symbol == h.__name__ for h in HELPERS))
+
+
 def _outer_name(name):
-    # The public entry point is answer. Keep readable exports unless they
-    # would replace a global used by a template, helper or decorator.
     symbol = ident(name)
-    if (hasattr(builtins, symbol) or symbol in {"calendar", "csv", "dt", "functools", "os", "re", "groups_by"}
-            or any(symbol == h.__name__ for h in HELPERS)):
-        return "_program_" + symbol
-    return symbol
+    return "_program_" + symbol if _uses_global(symbol) else symbol
+
+
+def _input_name(name):
+    # Parameters also enclose nested programs and step decorators. No ident
+    # ends in two underscores, even for a literal name like "max__".
+    symbol = ident(name)
+    return symbol + "__" if _uses_global(symbol) else symbol
 
 
 def to_python(T, program, scope):
@@ -123,7 +130,17 @@ def _py_def(T, tpl, name, scope, depth, frames):
     pad = "    " * depth
     frame = {"takes": set(takes), "steps": {s["name"] for s in steps}}
     frames = frames + [frame]
-    lines = ["%sdef %s(%s):" % (pad, _inner_name(name) if depth else _outer_name(name), ", ".join(ident(t) for t in takes)),
+    symbol = _inner_name(name) if depth else _outer_name(name)
+    params = ", ".join(_input_name(t) for t in takes)
+    lines = []
+    if not depth:
+        # Keep the exported keyword arguments. Only the implementation needs
+        # safe locals, and it must live outside the wrapper's lexical scope.
+        public = ", ".join(ident(t) for t in takes)
+        if public != params:
+            lines += ["def %s(%s):" % (symbol, public), "    return _impl(%s)" % public, "", ""]
+            symbol = "_impl"
+    lines += ["%sdef %s(%s):" % (pad, symbol, params),
              '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
     # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
     inner = []
@@ -160,7 +177,7 @@ class NeedsCaller(KeyError):
 def _py_ref(name, frames):
     for f in reversed(frames):
         if name in f["takes"]:
-            return ident(name)
+            return _input_name(name)
         if name in f["steps"]:
             return "_%s()" % ident(name)
     raise NeedsCaller(name)

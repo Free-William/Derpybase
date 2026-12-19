@@ -1287,7 +1287,7 @@ def t47_outer_program_names():
     import compile as cp
     T = lang.Language()
     pairs = [(2, 9), (9, 2), (4, 4), (-7, -3)]
-    for name in ("pick right", "max", "min", "functools"):
+    for name in ("pick right", "max", "min", "functools", "read date"):
         key = (name, "tables")
         T.programs[key] = dict(program=name, scope="tables", takes="left|right", gives="picked",
                                says="pick right from {1} and {2}", about="return right", source="C55")
@@ -1297,12 +1297,32 @@ def t47_outer_program_names():
                         for i, (n, w, a) in enumerate(rows, 1)]
         ns = {}
         exec(cp.to_python(T, *key), ns)
+        if name == "read date":
+            ok(ns["read_date"] is not ns["answer"], "the read_date helper survives the export")
         if name == "pick right":
             ok(ns["pick_right"] is ns["answer"], "ordinary exports retain their readable names")
         loaded = cp.load_python(T, *key)
         ok(not lang.round_trip(T, *key) and all(
             lang.run(T, *key, dict(left=a, right=b)) == b == ns["answer"](a, b) == loaded(a, b)
             for a, b in pairs), "%s picks right in both input orders" % name)
+
+
+def t48_input_globals():
+    """C55. A parameter must leave the decorator and template functions callable."""
+    import compile as cp
+    T = lang.Language()
+    key = ("probe input", "tables")
+    for arg, word, value, expected in [
+            ("max", "larger of", 3, 3), ("min", "smaller of", 3, 2),
+            ("functools", "larger of", 1, 2), ("len", "count", [7, 8, 9], 3)]:
+        T.programs[key] = dict(program=key[0], scope=key[1], takes=arg, gives="result",
+                               says="probe input {1}", about="check input", source="C55")
+        T.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result",
+                             word=word, args=arg if word == "count" else arg + "|2")]
+        fn = cp.load_python(T, *key)
+        ok(not lang.round_trip(T, *key) and
+           lang.run(T, *key, {arg: value}) == expected == fn(value) == fn(**{arg: value}),
+           "input %s leaves Python globals available" % arg)
 
 
 if __name__ == "__main__":
@@ -1312,7 +1332,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

@@ -76,12 +76,25 @@ def words():
     return [(r["word"], r["says"]) for r in rows]
 
 
+def habit_lines():
+    """GAPS_HABITS=all or a comma list (reason,doer,...): writer habit lines from rows/habits.csv (PR 611), one arm per
+    habit so each line keeps earning its place."""
+    want = os.environ.get("GAPS_HABITS", "").strip()
+    if not want:
+        return ""
+    rows = dl.habits()
+    keep = [r for r in rows if want == "all" or r["habit"] in [w.strip() for w in want.split(",")]]
+    if want != "all" and len(keep) != len([w for w in want.split(",") if w.strip()]):
+        raise SystemExit("unknown habit in GAPS_HABITS=%s (have: %s)" % (want, ", ".join(r["habit"] for r in rows)))
+    return "\n\nHow to write it:\n" + "\n".join("- " + r["says"] for r in keep)
+
+
 def forward_prompt(ask, wl):
     return ("You write Derpish: a plain-English language of steps. Write the request below as Derpish steps, one per "
             "line, as word(input; input). Use ONLY the words in this list. An input is a name, a quoted value, a "
             "number, or an earlier step written #1, #2 ... Never invent a word. If any part of the request can't be "
             "said with these words, add a line `missing: <that part, in plain English>` for it.\n\nWords:\n%s\n\n"
-            "Request: %s" % ("\n".join("- %s: %s" % w for w in wl), ask))
+            "Request: %s" % ("\n".join("- %s: %s" % w for w in wl), ask)).replace("\n\nRequest: ", habit_lines() + "\n\nRequest: ", 1)
 
 
 def back_prompt(steps):

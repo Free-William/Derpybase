@@ -140,9 +140,10 @@ def main(argv):
     elif cmd == "back":
         out = []
         for r in _csv(argv[2]):
-            steps, _, _ = split_reply(r["reply"])
+            steps, _, other = split_reply(r["reply"])
+            # a model that writes steps in its own shape (word: filled says line) is still read; only missing lines are cut
             out.append({"from_model": r["model"], "node": r["node"],
-                        "prompt": back_prompt("\n".join(steps) or "(no steps)")})
+                        "prompt": back_prompt("\n".join(steps or other) or "(no steps)")})
         _write(out)
     elif cmd == "judge":
         _write([{"from_model": r["model"], "node": r["node"],

@@ -104,3 +104,31 @@ Lost in all three samples, i.e. real gaps:
 - **The publish gate** (ask Priya, then publish only after): `then` chained the wrong pair in 2 of 3 samples.
 - **Rubric artifact.** "Kept as an open question" vs `unsure as(cannot judge)` is judged lost 3 of 3. That reading
   is arguably fine, so this is a scoring issue, not a word gap.
+
+## Round 4: PR 611 at bedc25a (94 words), three Haiku samples
+
+72, 72 and 62 of 89 kept (mean **77%**), 10, 10 and 13 silent. Lost in all three:
+- **Unnamed acts.** "publish", "summarize" and "send a text" have no doer, and `hand to` needs one, so Haiku writes
+  "no word publishes" and leaves them out. A doer-free act (`do(what)`) and a channel on `tell` are needed.
+- **Reasons and waits.** `because` and `wait for` exist but weren't used for "since I misread the dice" or "wait a
+  day for the lead", 3/3.
+- **At the same time.** `together` exists but wasn't used for the A/B split or for "wait for both".
+- **"About 200", "keep both values".** is within and unsure disagree weren't found.
+
+## Other families on the round-1 words (master), Sonnet back + Haiku judge
+
+These are the box agents' blind forward runs (bus cloud.000214). Read them beside Haiku's round 1 (29 of 89).
+
+| writer | kept of 89 | silent | note |
+|---|---|---|---|
+| Codex | 63 | 7 | quotes the acts as values: `hand`-like steps written as text inputs |
+| ChatGPT | 57 | 8 | |
+| ChatGPT (codex exec, gpt-6.2) | 52 | 7 | 4 asks with no steps |
+| qwen3.5:4b | 22 | 3 | 195 missing lines; wrote the says lines filled in, not word(input) |
+| qwen3.5:9b | 16 | 7 | same shape problem |
+| gpt-oss:20b | 6 | 1 | gave up: every ask written as missing lines only |
+
+The GPT family kept roughly twice what Haiku kept on the same words: it carries the meaning in free-text inputs
+("check the totals against finance") instead of declaring it missing. That's honest-looking, but it hides the gap.
+Local models can't produce the word(input) shape from a says-line list at all, which matches HDF-8 (0/360). PR 619's
+butler lines plus a worked example are the fix to test next.

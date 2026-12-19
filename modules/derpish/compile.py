@@ -205,7 +205,9 @@ def _py_def(T, tpl, name, scope, depth, frames):
     sentences = dl.render_steps(T, name, scope)
     for s, said in zip(steps, sentences):
         expr = _py_expr(T, tpl, s, scope, frames)
-        lines += ["%s    # %s" % (pad, said.split(". ", 1)[1]),
+        # Keep rendered text on one valid Python comment line.
+        comment = said.split(". ", 1)[1].replace("\0", r"\x00").replace("\r", r"\r").replace("\n", r"\n")
+        lines += ["%s    # %s" % (pad, comment),
                   "%s    @functools.cache" % pad,
                   "%s    def _%s():" % (pad, ident(s["name"])),
                   "%s        return %s" % (pad, expr)]
@@ -302,7 +304,11 @@ def _sql_lit(v):
         return "(%s)" % ", ".join(_sql_lit(x) for x in v)
     if isinstance(v, (int, float)):
         return str(v)
-    return "'%s'" % str(v).replace("'", "''")
+    # SQLite accepts NUL in a value but not in the SQL source.
+    quoted = "'%s'" % str(v).replace("'", "''")
+    if "\0" in quoted:
+        return "(" + quoted.replace("\0", "' || char(0) || '") + ")"
+    return quoted
 
 
 def _sql_value(T, tpl, reasons, program, scope, name, source_column):

@@ -169,6 +169,17 @@ Why Get Derpy doesn't pay off here, and what might make it:
 
 The one-line BEGIN cut Opus's working notes by about 30%. The lean finish did not shorten answers: the extra words come from "held" explanations inside the answer fields, not from labels or next steps. No check gain.
 
+### D2 rerun with "try options" rows (G07 begin, G08 finish; claude/gates eaef2b8, Will's rule 12-19 22:05Z)
+
+`data/D2-gates.txt` is now this packet (the previous one is `data/D2-gates-v2.txt`); packets in `runs/D2/packets-g3`, agents `haiku-g3` and `opus-g3`. Opus d20 was stopped by a safety flag and not retried.
+
+| agent | gates v1 / v2 / v3 | checks | answer words | working words |
+|---|---|---|---|---|
+| Opus | v1 / v2 / v3 | 0.99 / 0.98 / 1.00 | 181 / 191 / 161 | 176 / 125 / 120 |
+| Haiku | v1 / v2 / v3 | 1.00 / 0.96 / 0.97 | 163 / 168 / 153 | 119 / 117 / 114 |
+
+G07/G08 made nothing worse: checks held and answers got shorter. Haiku's working notes name options in 23 of 24 tasks (0 of 24 before); Opus does so in 6 of 18. These data tasks have little real choice, so this shows only the rows' cost, not their payoff. The payoff needs tasks with real choices (layouts, wordings, approaches), such as the D3 team tasks.
+
 ### D3 (team tasks): stopped by safety flags
 
 `d3.py` builds packets from the gates thread's six team tasks (Get Derpy off / today's brief / gates). All six Claude runs (Haiku and Opus, three arms) were stopped at once by a model safety flag (`reasoning_extraction`). Per the instructions on that flag they were not retried or reworded, and the packets were not sent to other agents. The packets and inputs are in `runs/D3/` for whoever picks this up.

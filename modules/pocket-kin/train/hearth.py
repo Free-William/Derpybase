@@ -42,7 +42,10 @@ PLAN_ASK = ("Plan this task as Derpish steps. Reply with JSON only: {\"steps\": 
 
 
 def system():
-    return kin.persona(kin.member(MID))
+    """The home's persona, plus Derpish's writer habits (derpish rows/habits.csv) for the plans it writes."""
+    d, _, _ = kin.language()
+    hs = d.habits() if hasattr(d, "habits") else []
+    return kin.persona(kin.member(MID)) + "".join("\nWhen you write Derpish: " + h["says"] for h in hs)
 
 
 def ex(user, answer, kind, check="exact"):
@@ -182,19 +185,25 @@ def high_examples():
     return out
 
 
+_PATS = []
+
+
+def _renamed_patterns():
+    if not _PATS:
+        cur = {r["op"]: r["says"] for r in kin.rows(os.path.join(MODS, "derpish", "rows", "words.csv"))}
+        for r in kin.rows(os.path.join(HERE, "rows", "renamed.csv")):
+            if r["op"] not in cur:
+                continue
+            parts = re.split(r"(\{\d\})", r["old_says"])
+            rx = "".join("(?P<a%s>.+?)" % p[1] if re.fullmatch(r"\{\d\}", p) else re.escape(p) for p in parts)
+            _PATS.append((re.compile(r"^(\s*\d+\. \*[^*]+\* is )%s\.$" % rx), cur[r["op"]]))
+    return _PATS
+
+
 def refreshed(lines):
     """Gold lines written before a Derpish word was renamed or reworded (rows/renamed.csv), said the current way. The
     op stays, so the meaning does; only the words change. Lines that match no old wording pass through as they are."""
-    import derpish as dl
-    T = dl.Language()
-    cur = {r["op"]: r["says"] for r in kin.rows(os.path.join(MODS, "derpish", "rows", "words.csv"))}
-    pats = []
-    for r in kin.rows(os.path.join(HERE, "rows", "renamed.csv")):
-        if r["op"] not in cur:
-            continue
-        parts = re.split(r"(\{\d\})", r["old_says"])
-        rx = "".join("(?P<a%s>.+?)" % p[1] if re.fullmatch(r"\{\d\}", p) else re.escape(p) for p in parts)
-        pats.append((re.compile(r"^(\s*\d+\. \*[^*]+\* is )%s\.$" % rx), cur[r["op"]]))
+    pats = _renamed_patterns()
     out = []
     for line in lines:
         for rx, says in pats:

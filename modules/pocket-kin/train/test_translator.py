@@ -25,7 +25,13 @@ class Translator(unittest.TestCase):
         self.assertFalse({user(e) for e in self.held} & {user(e) for e in self.train})
 
     def test_no_persona(self):
-        self.assertTrue(all(e["messages"][0]["content"] == TR.SYSTEM for e in self.train + self.held))
+        self.assertTrue(all(e["messages"][0]["content"] == TR.system() for e in self.train + self.held))
+        self.assertTrue(TR.system().startswith(TR.SYSTEM))
+
+    def test_writer_habits_ride_in_the_prompt(self):
+        import derpish as dl
+        for h in dl.habits():
+            self.assertIn(h["says"], TR.system())
 
     def test_checker(self):
         gold, bad = os.path.join(self.dir, "gold.jsonl"), os.path.join(self.dir, "bad.jsonl")

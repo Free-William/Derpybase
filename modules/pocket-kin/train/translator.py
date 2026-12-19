@@ -35,7 +35,17 @@ kin = H.kin
 SYSTEM = ("You translate between English and Derpish. Derpish is a small, exact language of numbered step lines and "
           "short sentences. Translate exactly: keep every name, number and quoted text, add nothing, and when a word "
           "has no Derpish yet, say so instead of guessing.")
-H.system = lambda: SYSTEM   # the same examples as Hearth's kit, under the translator's own system prompt
+
+
+def system():
+    """The translator's prompt: SYSTEM plus Derpish's writer habits as they stand in its rows (rows/habits.csv; PR 613's
+    held-out round: one habit line lifted kept meaning more than any new word), so the prompt follows the rows."""
+    import derpish as dl
+    hs = dl.habits() if hasattr(dl, "habits") else []
+    return SYSTEM + "".join("\nHabit: " + h["says"] for h in hs)
+
+
+H.system = system   # the same examples as Hearth's kit, under the translator's own prompt
 
 
 def to_lines(answer_json):

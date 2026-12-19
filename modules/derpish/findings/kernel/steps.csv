@@ -22,9 +22,10 @@ gate,kernel/gate,20,fits ok,is,fits|1,hand
 gate,kernel/gate,21,misfit,not,fits ok,hand
 gate,kernel/gate,22,disagree,at least,versions|2,hand
 gate,kernel/gate,23,empty,is empty,value,hand
-gate,kernel/gate,24,blank explained,is,blank meant|1,hand
-gate,kernel/gate,25,unexplained,not,blank explained,hand
+gate,kernel/gate,24,blank has meaning,is,blank meant|1,hand
+gate,kernel/gate,25,unexplained,not,blank has meaning,hand
 gate,kernel/gate,26,blank unexplained,both,empty|unexplained,hand
 gate,kernel/gate,27,on list,is,listed|1,hand
 gate,kernel/gate,28,off list,not,on list,hand
-gate,kernel/gate,29,link outcome,either,"disagree|""HOLD-CONFLICT""|""ADMIT""",hand
+gate,kernel/gate,29,link disagree,both,link part|disagree,hand
+gate,kernel/gate,30,blank explained,both,empty|blank has meaning,hand

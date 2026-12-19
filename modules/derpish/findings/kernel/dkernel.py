@@ -44,7 +44,7 @@ def chain_rows(start):
     g = sorted(rows("gate.csv"), key=lambda r: float(r["order"]))
     out, below = [], None
     for r in reversed(g):
-        val = r["outcome"] if r["kind"] == "link" else '"%s"' % r["outcome"]
+        val = '"%s"' % r["when"]   # the answer names the gate row, so two rows may share an outcome code
         if below is None:   # the last row is the default ('always')
             below = val
             continue
@@ -75,7 +75,7 @@ def _day(s):
 
 TERM_SQL = """
 WITH t AS (
-  SELECT substr(entity, 6) AS a, attr, value, approval,
+  SELECT entity AS a, attr, value, approval,
          row_number() OVER (PARTITION BY entity, attr ORDER BY approval = 'approved' DESC, IFNULL(valid_from, '') DESC,
                             stmt_id DESC) AS rk
   FROM current WHERE entity GLOB 'term:*' AND attr IN (%s))
@@ -91,6 +91,7 @@ def terms(conn):
     set-wise)."""
     out = {}
     for a, meaning, typ, allowed, blank, appr in conn.execute(TERM_SQL):
+        a = a[5:]   # strip 'term:' in Python: SQLite's substr stops at a NUL, so two keys could merge (K2, Codex)
         state = "missing" if not meaning or not typ else appr
         out[a] = (state, typ, None if not allowed else {x.strip() for x in allowed.split("|")}, bool(blank))
     return out
@@ -224,17 +225,19 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
     with dictionary rows, or a non-default policy, goes to the kernel itself (this fork lowers the data gate only).
     Same unit, same receipts, same refusals, holds, outcomes and store rows as the kernel (diff() checks)."""
     policy = K.DEFAULT_POLICY
-    data = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
-                        " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
-    if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
-            conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
-            K._time_problem(conn, learned_at):
-        return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
     T = T or language()
     run_id = "run:" + batch_id
-    ihash = K._input_hash(data, policy)
-    gate = {g["outcome"]: g for g in rows("gate.csv")}
+    gate = {g["when"]: g for g in rows("gate.csv")}
+    # One write lock from the first read to the commit (K2, Codex: intake read before the lock let a row staged in
+    # between escape the conflict count). Inside a caller's transaction the caller holds it; K.admit nests the same way.
     with K._writer(conn):
+        data = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
+                            " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
+        if not data or any(r[2].startswith("term:") and r[3] in K.SEED_TERM_ATTRS for r in data) or \
+                conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone() or \
+                K._time_problem(conn, learned_at):
+            return K.admit(conn, batch_id, learned_at)   # the paths this fork doesn't lower: the kernel answers
+        ihash = K._input_hash(data, policy)
         data = sorted(data, key=K._authority(policy))
         F = facts(conn, data)
         out = decide(T, F, rung, built)
@@ -248,7 +251,7 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
                 raise RuntimeError("the gate held or lost row %s: %r" % (r[1], o))
             if gate[o]["kind"] != "refuse":
                 continue
-            if o == "REFUSE-INTERVAL":
+            if gate[o]["outcome"] == "REFUSE-INTERVAL":
                 if r[1] in seen_bad:
                     continue
                 seen_bad.add(r[1])
@@ -267,21 +270,22 @@ def admit(conn, batch_id, learned_at, rung="interpret", T=None, built=None):
             hold_rows, fresh, slow = [], [], []
             n_admit = {}
             for r, o in zip(data, out):
-                if o == "ADMIT":
+                if gate[o]["kind"] == "admit":
                     n_admit[(r[2], r[3], r[7] or "")] = n_admit.get((r[2], r[3], r[7] or ""), 0) + 1
             cur = {(e, a, vf) for e, a, vf in conn.execute("SELECT entity, attr, IFNULL(valid_from, '') FROM current")}
-            links = {r[0] for r, lp in zip(data, F["link part"]) if lp}   # a link part keeps its value as given (C5)
-            norm = lambda r: r[4] if r[0] in links or (r[4] is not None and r[4].strip() != "") else None
+            # the store form is the gate row's own: 'as given' or 'nothing' (a declared blank), per gate.csv
+            stores = {r[0]: gate[o]["stores"] for r, o in zip(data, out)}
+            norm = lambda r: None if stores[r[0]] == "nothing" else r[4]
             for r, o in zip(data, out):
                 if gate[o]["kind"] == "hold":
                     hold_rows.append((r, o))
-                elif o == "ADMIT":
+                elif gate[o]["kind"] == "admit":
                     key = (r[2], r[3], r[7] or "")
                     (slow if key in cur or n_admit[key] > 1 else fresh).append(r)
             base = conn.execute("SELECT IFNULL(MAX(hold_id), 0) FROM holds").fetchone()[0]
             conn.executemany("INSERT INTO holds (hold_id, batch_id, source_row, entity, attr, value, source, origin, valid_from,"
                              " valid_to, code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                             [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], o,
+                             [(base + i + 1, batch_id, r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], gate[o]["outcome"],
                                _say(gate[o], r, None, {}), learned_at) for i, (r, o) in enumerate(hold_rows)])
             conn.executemany("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)",
                              [(batch_id, r[1], r[2], r[3], "held", base + i + 1, r[4], r[5], r[6]) for i, (r, o) in enumerate(hold_rows)])

@@ -958,6 +958,8 @@ _reversible · chosen · live · where: branch:claude/derpish-kernel_
 
 Why: Built and checked identical to the kernel. Density: the decision is 4x smaller as rows (252 words vs 1,044 Python tokens; 50 rows vs 101 lines) but the facts code (1,090 tokens) is still Python, so the total is not smaller yet. Speed: the gate itself runs 363M rows/s in C once lanes are ready vs 8.3k/s interpreted; end-to-end admit 1.9-2.3x on first loads, 1.4-1.6x on restatements, because SQLite writes and Python lane building now take 90%+ of the time. Next: facts-as-words (density), columnar-admit (speed).
 
+Note: Corrected 12-19 after blind checks: K3 (Codex x2) counts the decision ~1.9x smaller, not 4x, and the gate ~15% larger overall with fact prep. K1 (Antigravity) agreed on all 8,192 fact combinations; its two extra rows (link escape, declared blank) are now rows. K2 (Codex) found a NUL-key alias and a read-before-lock race; both fixed and tested.
+
 ## Flags
 
 - warn K1 `fork:beat-toy-name`: Fewer than two options were on the table when a choice was made (any choice, as it stood then; or now, if not chosen yet). (1 option(s) when rowdy was chosen (row 15))

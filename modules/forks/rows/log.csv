@@ -1791,3 +1791,4 @@ at,by,item,attr,value
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,label,"Run the gate in a person's browser (one WebAssembly module, as the in-browser fork PR 539 builds) so a batch's holds show before upload; the gate already agrees in WASM/V8 on 3,413/3,413 rows at 37M rows/s"
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,depth,tried
 2026-12-18T21:43:05Z,claude/derpish-kernel,fork:tongue-kernel/gate-in-the-tab,evidence,branch:claude/derpish-kernel
+2026-12-19T00:32:17Z,claude/derpish-kernel,fork:tongue-kernel,note,"Corrected 12-19 after blind checks: K3 (Codex x2) counts the decision ~1.9x smaller, not 4x, and the gate ~15% larger overall with fact prep. K1 (Antigravity) agreed on all 8,192 fact combinations; its two extra rows (link escape, declared blank) are now rows. K2 (Codex) found a NUL-key alias and a read-before-lock race; both fixed and tested."

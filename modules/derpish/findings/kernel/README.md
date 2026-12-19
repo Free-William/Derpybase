@@ -10,9 +10,9 @@ The reference kernel (`kernel/derpybase_mini.py`) decides every data row's fate 
 
 | File | What it is |
 |---|---|
-| [`gate.csv`](gate.csv) | The decision table: 11 rows, first match wins, each with its outcome, kind, message, rule and why |
+| [`gate.csv`](gate.csv) | The decision table: 13 rows, first match wins, each with its outcome, kind, what the store keeps (`as given` or `nothing`), message, rule and why |
 | [`facts.csv`](facts.csv) | The 11 facts the gate reads per row, and how each is made (parse, join, group, lookup) |
-| [`steps.csv`](steps.csv) | The gate as a Derpish program: 11 fields and 18 conditions, by hand. The 10 `either` steps that make the chain are written from `gate.csv` (`dkernel.chain_rows`), so the table is the source |
+| [`steps.csv`](steps.csv) | The gate as a Derpish program: 11 fields and 20 conditions, by hand. The 12 `either` steps that make the chain are written from `gate.csv` (`dkernel.chain_rows`), so the table is the source; the answer names the gate row |
 | [`link-parts.csv`](link-parts.csv), [`types.csv`](types.csv) | Lists the kernel kept in code |
 | [`dkernel.py`](dkernel.py) | Facts set-wise, the gate on a rung (interpreter, C, DuckDB), and `admit()`: the kernel's admission unit with the gate from rows |
 | [`test_dkernel.py`](test_dkernel.py) | The checks below |
@@ -22,26 +22,33 @@ The Derpish interpreter is the spec. C and DuckDB come from the metal ladder unc
 
 ## Does it give the kernel's answer?
 
-Yes, on everything checked (`python3 test_dkernel.py 150`, 19 checks, 0 failed):
+Yes, on everything checked (`python3 test_dkernel.py 150`, 25 checks, 0 failed):
 
 - **150 + 150 messy invented batches, two rungs (interpreter and C):** every batch gives the same result as `derpybase_mini.admit` (the same refusal messages, or the same admitted and held counts) and the **same store, holds, outcomes, receipts and admitted-batches tables**, compared by content. About a third of the batches are refused; the rest exercise holds, bulk writes and the kernel's own store step.
 - **All rungs agree:** on 3,413 messy rows reaching 9 of the 10 outcome codes (the tenth, an unsupported type, never reaches the data gate: the dictionary refuses it first), C and DuckDB give the interpreter's answer on every row.
 - **The rows carry the order:** swapping gate rows 7 and 8 brings back the hostile hunt's GEMINI-HH-03 bug (a conflict hold hiding a wrong type), from rows alone, on the interpreter and in C.
-- **6 of 6 gate mutants caught** by the kernel comparison (swapped rows, a dropped row, a changed kind, the interval check moved). The first run missed one (links before reversed spans) because the invented links never carried intervals; the generator now gives them some.
+- **9 of 9 gate mutants caught** by the kernel comparison (swapped rows, dropped rows, a changed kind, a changed store form, the interval check moved). The first run missed one (links before reversed spans) because the invented links never carried intervals; the generator now gives them some.
+- **Codex's two cases (K2) stay fixed:** a NUL inside a term key, and a row staged by another connection just as the unit takes its lock (below).
 
 What it does **not** cover: batches with dictionary (`term:`) rows, engine holds, retries and identical re-admissions go to the kernel itself, unchanged. This fork lowers the data gate only.
 
+## Blind checks by other families (2026-12-18)
+
+- **K1, blind build (Antigravity / Gemini on DERPY, sealed `f53d5900` before it saw ours):** from the kernel and the core words alone it wrote a 13-row table that gives the same outcome as ours on all 8,192 combinations of its 13 facts, with no ordering bugs. It had two rows ours had pushed elsewhere: links went through a hand-written escape step, and a declared blank was turned into "no value" in Python. **Both are now rows** (`link disagree`, `link part`, `blank explained`), and the new `stores` column says what the store keeps, so no Python decides it.
+- **K2, hostile read (Codex on DERPY):** two real defects, both now fixed and tested. (1) SQLite's `substr` stops at a NUL, so `term:x\0y` was read as the key `x`. The fork now strips the prefix in Python. (2) The fork read intake before taking the write lock, so a row staged in between escaped the conflict count. The whole admission now runs under one lock, as the kernel's does.
+- **K3, density (Codex on BEAST and on DERPY, who agree):** "4x" depended on what was counted. Counted the same way on both sides, messages included, the decision is about **1.9x smaller** as rows. With fact preparation included, the fork's gate is **about 15% larger** than the Python. The claim below is corrected.
+
 ## Is it denser?
 
-The decision is; the whole gate is not, yet. Code only on both sides (no comments, docstrings or prose columns):
+The decision is; the whole gate is not, yet. Our own count, code only on both sides (no comments, docstrings or prose columns):
 
 | | Lines or rows | Tokens or words | Bytes |
 |---|---:|---:|---:|
 | Python kernel: gate loop + `_term` + `_type_ok` + interval checks | 101 lines | 1,044 tokens | 6,895 |
-| Derpish rows: `gate.csv` + `steps.csv` + lists | 50 rows | 252 words | 1,183 |
-| Python still needed for the facts (parse, join, group) | 62 lines | 1,090 tokens | 4,673 |
+| Derpish rows: `gate.csv` + `steps.csv` + lists | 53 rows | 266 words | 1,278 |
+| Python still needed for the facts (parse, join, group) | 63 lines | 1,097 tokens | 4,777 |
 
-The decision itself is about **4x smaller** as rows, and every row says its rule and why. But making the facts still takes Python about the size of the whole kernel gate, so **in total it's a draw today**. The facts are the next step (option `facts-as-words`): the term join is a `look up`, versions is a `count each`, and each type's parse can be a row.
+That table flatters the rows: a Python string counts as one token, while a CSV cell splits into words. Counted the same way on both sides, messages included (K3), the decision is **about 1.9x smaller** as rows, and every row says its rule and why. Making the facts still takes Python, so **with fact preparation the gate is about 15% larger than the Python one. It isn't smaller overall yet.** The facts are the next step (option `facts-as-words`): the term join is a `look up`, versions is a `count each`, and each type's parse can be a row.
 
 ## Is it faster?
 
@@ -59,7 +66,7 @@ Why only about 2x: once the gate is in C it takes 2-8% of the time. What's left 
 
 ## Verdict
 
-**Keep it as a fork, and go one level deeper on both roads.** As rows the gate is denser, easier to explain (every outcome carries its rule), provably the same as the kernel on everything checked, and runs on every chip the ladder reaches. It isn't yet a smaller *program* overall, and the end-to-end gain is about 2x, not 10x, because the cost is now in the store, not the decision. The reference kernel stays the reviewed reference until other model families have checked the rows (blind checks requested through the box agents).
+**Keep it as a fork, and go one level deeper on both roads.** As rows the decision is smaller, easier to explain (every outcome carries its rule), provably the same as the kernel on everything checked, and runs on every chip the ladder reaches. It isn't yet a smaller *program* overall, and the end-to-end gain is about 2x, not 10x, because the cost is now in the store, not the decision. Two families checked it blind: one agreed on every combination of facts, the other found two real defects, both fixed. The reference kernel stays the reviewed reference.
 
 Saved options: `keep-python` (status quo), `facts-as-words`, `store-step-as-rows`, `columnar-admit`, `gate-in-the-tab` (run the gate in a person's browser through the in-browser fork's WebAssembly module, PR 539, and show holds before anything is uploaded).
 

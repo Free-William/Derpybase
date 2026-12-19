@@ -181,32 +181,73 @@ def test_a_changed_row_changes_every_rung():
     T = D.language()
     f = {"bad bound": 0, "from": D.LANE_LO, "to": D.LANE_HI, "link part": 0, "term": "approved", "known type": 1,
          "fits type": 0, "versions": 2, "value": "x", "blank ok": 0, "in domain": 1}
-    check(D.decide(T, {k: [v] for k, v in f.items()}, "interpret") == ["REFUSE-WRONG-TYPE"], "a wrong type refuses even on a disagreeing key")
+    check(D.decide(T, {k: [v] for k, v in f.items()}, "interpret") == ["misfit"], "a wrong type refuses even on a disagreeing key")
     import csv
     path = os.path.join(HERE, "gate.csv")
     keep = open(path, encoding="utf-8").read()
     try:
-        g = D.rows("gate.csv")
-        for r in g:
-            r["order"] = {"7": "8", "8": "7"}.get(r["order"], r["order"])
+        g = swap(D.rows("gate.csv"), "misfit", "disagree")
         with open(path, "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, list(g[0]), lineterminator="\n")
             w.writeheader()
             w.writerows(g)
         T2 = D.language()
         for rung in ("interpret", "c"):
-            check(D.decide(T2, {k: [v] for k, v in f.items()}, rung) == ["HOLD-CONFLICT"], "swapped rows: %s now holds it (the old bug, from rows alone)" % rung)
+            check(D.decide(T2, {k: [v] for k, v in f.items()}, rung) == ["disagree"], "swapped rows: %s now holds it (the old bug, from rows alone)" % rung)
     finally:
         open(path, "w", encoding="utf-8").write(keep)
 
 
+def swap(g, a, b):
+    o = {r["when"]: r["order"] for r in g}
+    return [dict(r, order=o[b] if r["when"] == a else o[a] if r["when"] == b else r["order"]) for r in g]
+
+
+def test_k2_cases():
+    """Codex's hostile read (K2, 2026-12-18): a NUL inside a term key, and a row staged by another connection just as
+    the unit takes its write lock. The fork must answer as the kernel does in both."""
+    import tempfile
+
+    def row(e, a, v, s="s"):
+        return dict(source_row=s, entity=e, attr=a, value=v, source="s", origin="supplied")
+
+    def trial(fn, key, attr, race):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = [K.connect(os.path.join(tmp, "store.db")) for _ in range(2)]
+            K.stage(a, "dict", [row("term:" + key, "meaning", "label"), row("term:" + key, "type", "text")])
+            K.admit(a, "dict", "2026-01-01T00:00Z")
+            K.stage(a, "data", [row("item", attr, "one")])
+
+            def stage_at_lock(sql):
+                if sql == "BEGIN IMMEDIATE":
+                    a.set_trace_callback(None)
+                    K.stage(b, "data", [row("item", attr, "two", "other")])
+            if race:
+                a.set_trace_callback(stage_at_lock)
+            try:
+                r = fn(a, "data", "2026-01-02T00:00Z")
+                res = (r["admitted"], r["held"])
+            except K.Refusal:
+                res = "refused"
+            holds = a.execute("SELECT code FROM holds").fetchall()
+            a.close()
+            b.close()
+            return res, holds
+    for case in (("x\0y", "x", False), ("x\0y", "x\0y", False), ("x", "x", True)):
+        k, d = trial(K.admit, *case), trial(lambda c, bid, at: D.admit(c, bid, at), *case)
+        check(k == d, "K2 case %r: kernel %r, fork %r" % (case, k, d))
+
+
 MUTANTS = [  # (what, gate.csv rows -> broken rows); each must make some batch differ from the kernel
-    ("conflict before wrong type (GEMINI-HH-03)", lambda g: [dict(r, order={"7": "8", "8": "7"}.get(r["order"], r["order"])) for r in g]),
-    ("links before reversed spans", lambda g: [dict(r, order={"2": "3", "3": "2"}.get(r["order"], r["order"])) for r in g]),
-    ("no blank hold", lambda g: [r for r in g if r["order"] != "9"]),
-    ("unknown code refuses", lambda g: [dict(r, kind="refuse") if r["order"] == "10" else r for r in g]),
-    ("approval not checked", lambda g: [r for r in g if r["order"] != "5"]),
-    ("interval checked after the dictionary", lambda g: [dict(r, order={"1": "4.5"}.get(r["order"], r["order"])) for r in g]),
+    ("conflict before wrong type (GEMINI-HH-03)", lambda g: swap(g, "misfit", "disagree")),
+    ("links before reversed spans", lambda g: swap(g, "reversed", "link part")),
+    ("link disagreements admitted", lambda g: [r for r in g if r["when"] != "link disagree"]),
+    ("no blank hold", lambda g: [r for r in g if r["when"] != "blank unexplained"]),
+    ("declared blank stored as given", lambda g: [dict(r, stores="as given") if r["when"] == "blank explained" else r for r in g]),
+    ("link blanks stored as nothing", lambda g: [dict(r, stores="nothing") if r["when"] == "link part" else r for r in g]),
+    ("unknown code refuses", lambda g: [dict(r, kind="refuse") if r["when"] == "off list" else r for r in g]),
+    ("approval not checked", lambda g: [r for r in g if r["when"] != "unapproved"]),
+    ("interval checked after the dictionary", lambda g: [dict(r, order="5.5") if r["when"] == "bad bound" else r for r in g]),
 ]
 
 
@@ -232,7 +273,7 @@ def test_mutants():
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 150
     for t in (test_chain_is_the_table, lambda: test_same_as_kernel(n), test_rungs_agree, test_a_changed_row_changes_every_rung,
-              test_mutants):
+              test_k2_cases, test_mutants):
         print(getattr(t, "__name__", "test_same_as_kernel"))
         t()
     print("%d checks, %d failed" % tuple(CHECKS))

@@ -1,0 +1,84 @@
+model,id,reply
+"gpt-oss:20b (20.9B, untuned)",any-where-0,is one of(orders; is late)
+"gpt-oss:20b (20.9B, untuned)",any-where-1,any of(visits; is one of(#1; yes))
+"gpt-oss:20b (20.9B, untuned)",any-where-2,is one of(files; date)
+"gpt-oss:20b (20.9B, untuned)",average-of-0,"add up(orders)
+count(orders)
+divided by(#1; #2)"
+"gpt-oss:20b (20.9B, untuned)",average-of-1,"add up(visits)
+count(visits)
+divided by(#1; #2)"
+"gpt-oss:20b (20.9B, untuned)",average-of-2,"add up(files)
+count(files)
+divided by(#1; #2)"
+"gpt-oss:20b (20.9B, untuned)",count-by-0,count(orders; is late)
+"gpt-oss:20b (20.9B, untuned)",count-by-1,count(visits where is checked)
+"gpt-oss:20b (20.9B, untuned)",count-by-2,"group(files; date)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-0,"group(visits; month of)  
+count(each #1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-1,"group(orders; day)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-2,"group(files; sender)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-where-0,"keep: those of orders for which is one of: late;  
+keep: those of orders for which is one of: says yes to;  
+count: how many there are in #2"
+"gpt-oss:20b (20.9B, untuned)",count-where-1,count(visits is checked says yes to)
+"gpt-oss:20b (20.9B, untuned)",count-where-2,"files date says yes to
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",every-where-0,"each(order; orders)
+is(is late(#1); yes)"
+"gpt-oss:20b (20.9B, untuned)",every-where-1,"each(yes from is checked; visits)  
+is one of(#1; yes)"
+"gpt-oss:20b (20.9B, untuned)",every-where-2,"each(files)
+is one of(#1; yes)"
+"gpt-oss:20b (20.9B, untuned)",first-group-0,"read cents(100)
+group(visits; month of)
+first of(#1)"
+"gpt-oss:20b (20.9B, untuned)",first-group-1,"read cents(250)
+group(orders; day)
+keys of(#1)
+first of(#1)
+new row: a row with only its amount set to 250"
+"gpt-oss:20b (20.9B, untuned)",first-group-2,"read cents(40)
+group(files; sender)
+keys of(#1)
+first of(#2)
+put together(#3)"
+"gpt-oss:20b (20.9B, untuned)",last-group-0,"group(visits; month of)
+last of(#1)
+read cents(100)
+plus(#2; #3)"
+"gpt-oss:20b (20.9B, untuned)",last-group-1,"read cents(250)
+group(orders; day)
+last of(#1)
+plus(#2; #1)"
+"gpt-oss:20b (20.9B, untuned)",last-group-2,"read cents(40)
+group(files; sender)
+last of(#1)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-0,"keep(orders; is late)
+later of(#1)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-1,later of(visits; is checked)
+"gpt-oss:20b (20.9B, untuned)",newest-of-2,later of(files; date)
+"gpt-oss:20b (20.9B, untuned)",oldest-of-0,"group(orders; is late)
+keep(#1; is late)
+first of(#2)"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-1,earlier of(visits; by is checked)
+"gpt-oss:20b (20.9B, untuned)",oldest-of-2,"#1: each(files; read date(#1; date))
+#2: each pile: earlier of(#1; #2)
+#3: first of(#1)"
+"gpt-oss:20b (20.9B, untuned)",share-where-0,keep(orders; both(field(is late); field(says yes to)))
+"gpt-oss:20b (20.9B, untuned)",share-where-1,"keep(visits; is checked)
+keep(#1; says yes to)
+share(#2)"
+"gpt-oss:20b (20.9B, untuned)",share-where-2,"keep(files; date says yes)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",total-of-0,"group(visits; month of(date))  
+values of(#1)  
+add up(#2)"
+"gpt-oss:20b (20.9B, untuned)",total-of-1,"group(orders; day of month(date))
+add up(values of(#1))"
+"gpt-oss:20b (20.9B, untuned)",total-of-2,"group(files; sender)
+each pile(values of(#1))
+add up(#1)"

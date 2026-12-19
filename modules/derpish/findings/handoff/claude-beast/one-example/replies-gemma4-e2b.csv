@@ -1,0 +1,67 @@
+model,id,reply
+"gemma4:e2b (4.6B, untuned)",any-where-0,"either orders is late, and if not, any of orders gets a yes from is late"
+"gemma4:e2b (4.6B, untuned)",any-where-1,any of(visits; yes) is checked
+"gemma4:e2b (4.6B, untuned)",any-where-2,either any of files gets a yes from date
+"gemma4:e2b (4.6B, untuned)",average-of-0,average of(orders; )
+"gemma4:e2b (4.6B, untuned)",average-of-1,average of(visits)
+"gemma4:e2b (4.6B, untuned)",average-of-2,average of(files; files)
+"gemma4:e2b (4.6B, untuned)",count-by-0,"count(orders)
+is(orders; late)"
+"gemma4:e2b (4.6B, untuned)",count-by-1,"count(visits)
+is(count(visits); checked)"
+"gemma4:e2b (4.6B, untuned)",count-by-2,"count(rows of file, by date)"
+"gemma4:e2b (4.6B, untuned)",count-each-0,"count(visits)
+group(visits, month)
+each pile(visits) for each pile of visits
+put together(each pile(visits))
+count(put together(each pile(visits)))"
+"gemma4:e2b (4.6B, untuned)",count-each-1,"count(orders)
+group(orders, day)
+each pile(orders) for each pile of orders
+in order of(each pile(orders), day)"
+"gemma4:e2b (4.6B, untuned)",count-each-2,count(each group of files by sender)
+"gemma4:e2b (4.6B, untuned)",count-where-0,count(orders) is late says yes to
+"gemma4:e2b (4.6B, untuned)",count-where-1,count(visits) is one of(yes)
+"gemma4:e2b (4.6B, untuned)",count-where-2,count(files; date) is one of(yes)
+"gemma4:e2b (4.6B, untuned)",every-where-0,"is one of(orders; yes)
+is before(late; orders)"
+"gemma4:e2b (4.6B, untuned)",every-where-1,"is one of(visits; yes)
+is checked(is; yes)"
+"gemma4:e2b (4.6B, untuned)",every-where-2,each one of rows of file gets yes from date
+"gemma4:e2b (4.6B, untuned)",first-group-0,"add up(all; 100 cents)
+group(visits; earliest group first)
+month of(visits; month)
+each pile(100 cents; visits)
+keep(visits) for which month of(visits; month)"
+"gemma4:e2b (4.6B, untuned)",first-group-1,"add up(all); 250 read as money in cents
+group(orders; by day, earliest group first)
+each pile(group); for each pile of orders
+keep(group); those of group for which group is earliest group first"
+"gemma4:e2b (4.6B, untuned)",first-group-2,add up(all 40 cents) plus(the earliest group of files)
+"gemma4:e2b (4.6B, untuned)",last-group-0,"all add up 100 cents
+latest group of visits by month"
+"gemma4:e2b (4.6B, untuned)",last-group-1,add up(all; 250) read cents(all) read as money in cents(250) later of(group; orders) by day
+"gemma4:e2b (4.6B, untuned)",last-group-2,"all add up 40 cents
+latest group of files by sender"
+"gemma4:e2b (4.6B, untuned)",newest-of-0,"newest of orders by is late
+is late"
+"gemma4:e2b (4.6B, untuned)",newest-of-1,newest of visits by is checked
+"gemma4:e2b (4.6B, untuned)",newest-of-2,newest of(files; date)
+"gemma4:e2b (4.6B, untuned)",oldest-of-0,"oldest of(orders; is)
+is(orders; late)"
+"gemma4:e2b (4.6B, untuned)",oldest-of-1,"field: the visits of is
+is: whether visits is checked"
+"gemma4:e2b (4.6B, untuned)",oldest-of-2,first of(files; date)
+"gemma4:e2b (4.6B, untuned)",share-where-0,"field(share; orders)
+read date(orders) read as a day written(field)
+is one of(read date; yes)"
+"gemma4:e2b (4.6B, untuned)",share-where-1,"field(visits; that is checked)
+read cents(share of visits) read as money in cents
+is(yes; to)"
+"gemma4:e2b (4.6B, untuned)",share-where-2,"field(the; share)
+read date(files; read as a day written)
+day of month(yes; files)"
+"gemma4:e2b (4.6B, untuned)",total-of-0,put together(the amounts in visits by month) add up
+"gemma4:e2b (4.6B, untuned)",total-of-1,"put together(amounts; all added up)
+in order of(amounts; day)"
+"gemma4:e2b (4.6B, untuned)",total-of-2,"put together(amounts; files), each one only once"

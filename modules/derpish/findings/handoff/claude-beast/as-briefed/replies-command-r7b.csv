@@ -1,0 +1,265 @@
+model,id,reply
+"command-r7b (8.0B, untuned)",any-where-0,- is one of: whether any of orders gets a yes from is late
+"command-r7b (8.0B, untuned)",any-where-1,- is one of: whether any of visits gets a yes from is checked
+"command-r7b (8.0B, untuned)",any-where-2,- is one of: whether any of files gets a yes from date
+"command-r7b (8.0B, untuned)",average-of-0,- line: the average of orders
+"command-r7b (8.0B, untuned)",average-of-1,- line: the average of visits
+"command-r7b (8.0B, untuned)",average-of-2,- line: the average of files
+"command-r7b (8.0B, untuned)",count-by-0,"- count: how many there are in orders
+- is: whether orders is late
+- group: orders put into groups by is late, earliest group first
+- keys of: the names of the groups in orders, earliest first
+- each: orders for each of is late
+- count: how many there are in each"
+"command-r7b (8.0B, untuned)",count-by-1,"- count: how many there are in visits
+- is one of: whether visits is one of checked"
+"command-r7b (8.0B, untuned)",count-by-2,- count: how many there are in {1}
+"command-r7b (8.0B, untuned)",count-each-0,- count: how many there are in each group of visits by month
+"command-r7b (8.0B, untuned)",count-each-1,- count: how many there are in each group of orders by day
+"command-r7b (8.0B, untuned)",count-each-2,- count: how many there are in each group of files by sender
+"command-r7b (8.0B, untuned)",count-where-0,"- count: how many there are in orders
+- is one of: whether orders is one of late
+- says yes to: says yes to, when orders
+- Line: orders"
+"command-r7b (8.0B, untuned)",count-where-1,"- count: how many there are in visits
+- is one of: whether visits is one of checked"
+"command-r7b (8.0B, untuned)",count-where-2,"- count: how many there are in {1}
+- is empty: whether {1} is empty
+- is one of: whether {1} is one of {2}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- month of: the month that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}
+- field: the {2} of {1}"
+"command-r7b (8.0B, untuned)",every-where-0,- is: whether every one of orders is late
+"command-r7b (8.0B, untuned)",every-where-1,- is: whether every one of visits is checked
+"command-r7b (8.0B, untuned)",every-where-2,- is one of: whether every one of files gets a yes from date
+"command-r7b (8.0B, untuned)",first-group-0,"- all 100 cents
+- given to
+- the earliest
+- group of
+- visits by
+- month"
+"command-r7b (8.0B, untuned)",first-group-1,"- field: the earliest group of orders by day of #1
+- read date: earliest group of orders by day read as a day written 250
+- day before: the day before earliest group of orders by day
+- later of: the later of earliest group of orders by day and 250
+- earlier of: the earlier of earliest group of orders by day and 250
+- days from: every day from earliest group of orders by day to 250, both of them counted
+- month of: the month that earliest group of orders by day is in
+- week of: the Monday on or before earliest group of orders by day
+- quarter of: the quarter of the year that earliest group of orders by day is in
+- year of: the year that earliest group of orders by day is in
+- day of month: day 250 of earliest group of orders by day
+- each: 250 for each of earliest group of orders by day
+- keep: those of earliest group of orders by day for which 250
+- put together: all of earliest group of orders by day put together, each one only once
+- once: earliest group of orders by day, each one only once, earliest first
+- count: how many there are in earliest group of orders by day
+- group: earliest group of orders by day put into groups by 250, earliest group first
+- keys of: the names of the groups in earliest group of orders by day, earliest first
+- is one of: whether earliest group of orders by day is one of 250
+- is empty: whether earliest group of orders by day is empty
+- is: whether earliest group of orders by day is 250
+- not: the opposite of earliest group of orders by day
+- either: 250 when earliest group of orders by day, and if not, 0
+- always: yes, whatever earliest group of orders by day is
+- read cents: earliest group of orders by day read as money in cents
+- is before: whether earliest group of orders by day is before 250
+- held when: 250, but held with the note 0 when earliest group of orders by day
+- plus: earliest group of orders by day plus 250
+- minus:"
+"command-r7b (8.0B, untuned)",first-group-2,"- all 40 cents
+- given to
+- the earliest
+- group of
+- files by
+- sender"
+"command-r7b (8.0B, untuned)",last-group-0,"- field: the latest of all 100 cents
+- read date: 100 cents read as a day written latest
+- day before: the day before latest
+- later of: the later of latest and 100
+- earlier of: the earlier of latest and 100
+- days from: every day from latest to 100, both of them counted
+- month of: the month that latest is in
+- week of: the Monday on or before latest
+- quarter of: the quarter of the year that latest is in
+- year of: the year that latest is in
+- day of month: day 100 of latest
+- each: 100 for each of latest
+- keep: those of latest for which 100
+- put together: all of latest put together, each one only once
+- once: latest, each one only once, earliest first
+- count: how many there are in latest
+- group: latest put into groups by 100, earliest group first
+- keys of: the names of the groups in latest, earliest first
+- is one of: whether latest is one of 100
+- is empty: whether latest is empty
+- is: whether latest is 100
+- not: the opposite of latest
+- either: 100 when latest, and if not, 0
+- always: yes, whatever latest is
+- read cents: latest read as money in cents
+- is before: whether latest is before 100
+- held when: 100, but held with the note 0 when latest
+- plus: latest plus 100
+- minus: latest minus 100
+- times: latest times 100
+- smaller of: the smaller of latest and 100
+- at least: whether latest is at least 100
+- with: latest with its 100 set to 0
+- new row: a row with only its latest set to 100
+- ending of: the ending of latest after its last dot
+- rows of file: the rows in latest, file 100
+- divided by: latest divided by 100
+- each pile: 100 for each pile of latest
+- values of"
+"command-r7b (8.0B, untuned)",last-group-1,"- field: the latest of orders by day of 250 cents
+- read date: 250 cents read as a day written latest of orders by day
+- day before: the day before latest of orders by day
+- later of: the later of 250 cents and latest of orders by day
+- earlier of: the earlier of 250 cents and latest of orders by day
+- days from: every day from 250 cents to latest of orders by day, both of them counted
+- month of: the month that 250 cents is in
+- week of: the Monday on or before 250 cents
+- quarter of: the quarter of the year that 250 cents is in
+- year of: the year that 250 cents is in
+- day of month: day latest of orders by day of 250 cents
+- each: latest of orders by day for each of 250 cents
+- keep: those of 250 cents for which latest of orders by day
+- put together: all of 250 cents put together, each one only once
+- once: 250 cents, each one only once, earliest first
+- count: how many there are in 250 cents
+- group: 250 cents put into groups by latest of orders by day, earliest group first
+- keys of: the names of the groups in 250 cents, earliest first
+- is one of: whether 250 cents is one of latest of orders by day
+- is empty: whether 250 cents is empty
+- is: whether 250 cents is latest of orders by day
+- not: the opposite of 250 cents
+- either: latest of orders by day when 250 cents, and if not, the day before latest of orders by day
+- always: yes, whatever 250 cents is
+- read cents: 250 cents read as money in cents
+- is before: whether 250 cents is before latest of orders by day
+- held when: latest of orders by day, but held with the note 250 cents when 250 cents
+- plus: 250 cents plus latest of orders by day
+- minus: 2"
+"command-r7b (8.0B, untuned)",last-group-2,- field: the latest group of files by sender of all 40 cents
+"command-r7b (8.0B, untuned)",newest-of-0,- the newest of orders by is late
+"command-r7b (8.0B, untuned)",newest-of-1,"- line: the newest of visits by {2}
+- is checked: whether {1} is checked"
+"command-r7b (8.0B, untuned)",newest-of-2,- line: the newest of files by date
+"command-r7b (8.0B, untuned)",oldest-of-0,- the oldest of orders by is late
+"command-r7b (8.0B, untuned)",oldest-of-1,"- line: the oldest of visits by {2}
+- is checked: whether {1} is checked"
+"command-r7b (8.0B, untuned)",oldest-of-2,- line: the oldest of files by date
+"command-r7b (8.0B, untuned)",share-where-0,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- is one of: whether {1} is one of {2}
+- count: how many there are in {1}
+- each: {2} for each of {1}
+- add up: {1} all added up
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}"
+"command-r7b (8.0B, untuned)",share-where-1,"- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows"
+"command-r7b (8.0B, untuned)",share-where-2,"- line: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows"
+"command-r7b (8.0B, untuned)",total-of-0,"- read date: visits read as a day written month
+- month of: the month that visits is in
+- add up: visits all added up"
+"command-r7b (8.0B, untuned)",total-of-1,- all the amounts in orders by day added up
+"command-r7b (8.0B, untuned)",total-of-2,- add up: all the amounts in files by sender added up

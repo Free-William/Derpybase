@@ -1,0 +1,108 @@
+model,id,reply
+"phi4-mini (3.8B, untuned)",any-where-0,"is: whether {1}
+of: orders
+gets: gets
+a: a
+yes: yes
+from: from
+is: is
+late: late"
+"phi4-mini (3.8B, untuned)",any-where-1,"is: whether {1} is {2}
+is one of: whether {1} is one of {2}"
+"phi4-mini (3.8B, untuned)",any-where-2,is any of files read date
+"phi4-mini (3.8B, untuned)",average-of-0,the average of orders
+"phi4-mini (3.8B, untuned)",average-of-1,the average of visits
+"phi4-mini (3.8B, untuned)",average-of-2,the average of files read as a day written
+"phi4-mini (3.8B, untuned)",count-by-0,how many of orders there are by is late
+"phi4-mini (3.8B, untuned)",count-by-1,how many of visits there are by is checked
+"phi4-mini (3.8B, untuned)",count-by-2,how many files there are by date
+"phi4-mini (3.8B, untuned)",count-each-0,how many there are in each group of visits by month
+"phi4-mini (3.8B, untuned)",count-each-1,how many there are in each group of orders by day
+"phi4-mini (3.8B, untuned)",count-each-2,how many there are in each group of files by sender
+"phi4-mini (3.8B, untuned)",count-where-0,how many orders is late says yes to
+"phi4-mini (3.8B, untuned)",count-where-1,how many visits is checked says yes to
+"phi4-mini (3.8B, untuned)",count-where-2,how many of files date says yes to
+"phi4-mini (3.8B, untuned)",every-where-0,"is: whether {1} is {2}
+is late: whether {1} is late
+orders: {1} orders
+gets: {1} gets
+a yes: {1} gets a yes
+from: from {1}"
+"phi4-mini (3.8B, untuned)",every-where-1,is: whether every one of visits gets a yes from is checked
+"phi4-mini (3.8B, untuned)",every-where-2,"is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}
+is: whether {1} is {2}"
+"phi4-mini (3.8B, untuned)",first-group-0,all 100 cents given to the earliest group of visits by month
+"phi4-mini (3.8B, untuned)",first-group-1,all 250 cents given to the earliest group of orders by day
+"phi4-mini (3.8B, untuned)",first-group-2,all 40 cents given to the earliest group of files by sender
+"phi4-mini (3.8B, untuned)",last-group-0,all 100 cents given to the latest group of visits by month
+"phi4-mini (3.8B, untuned)",last-group-1,all 250 cents given to the latest group of orders by day
+"phi4-mini (3.8B, untuned)",last-group-2,all 40 cents given to the latest group of files by sender
+"phi4-mini (3.8B, untuned)",newest-of-0,the newest of orders by is late
+"phi4-mini (3.8B, untuned)",newest-of-1,the newest of visits by is checked
+"phi4-mini (3.8B, untuned)",newest-of-2,the newest of files by date
+"phi4-mini (3.8B, untuned)",oldest-of-0,the oldest of orders by is late
+"phi4-mini (3.8B, untuned)",oldest-of-1,the oldest of visits by is checked
+"phi4-mini (3.8B, untuned)",oldest-of-2,the oldest of files by date
+"phi4-mini (3.8B, untuned)",share-where-0,the opposite of yes
+"phi4-mini (3.8B, untuned)",share-where-1,"the: the
+share: share
+of: of
+visits: visits
+that: that
+is: is
+checked: checked
+says: says
+yes: yes
+to: to"
+"phi4-mini (3.8B, untuned)",share-where-2,the share of files that date says yes to
+"phi4-mini (3.8B, untuned)",total-of-0,all added up: amounts + visits + month
+"phi4-mini (3.8B, untuned)",total-of-1,all added up: add up all the amounts in orders by day
+"phi4-mini (3.8B, untuned)",total-of-2,all added up: amounts of files by sender

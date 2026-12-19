@@ -1,0 +1,89 @@
+model,id,reply
+"gpt-oss:20b (20.9B, untuned)",any-where-0,"any of orders;
+is #1; late"
+"gpt-oss:20b (20.9B, untuned)",any-where-1,is one of: visits; yes
+"gpt-oss:20b (20.9B, untuned)",any-where-2,is one of(files; yes)
+"gpt-oss:20b (20.9B, untuned)",average-of-0,divided by(add up(orders;); count(orders;))
+"gpt-oss:20b (20.9B, untuned)",average-of-1,"add up(visits; )
+count(visits; )
+divided by(add up(visits; ); count(visits; ))"
+"gpt-oss:20b (20.9B, untuned)",average-of-2,"word(add up; files)  
+word(count; files)  
+word(divided by; add up; count)"
+"gpt-oss:20b (20.9B, untuned)",count-by-0,count(orders; is late)
+"gpt-oss:20b (20.9B, untuned)",count-by-1,"keep(visits; is checked)  
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-by-2,"group(files; read date)
+count(#1)"
+"gpt-oss:20b (20.9B, untuned)",count-each-0,each( group( visits; month ); count( ??? ) )
+"gpt-oss:20b (20.9B, untuned)",count-each-1,"group(orders; day)
+each(group(orders; day))
+count(each(group(orders; day)))"
+"gpt-oss:20b (20.9B, untuned)",count-each-2,count( each( group( rows of file; sender ) ) )
+"gpt-oss:20b (20.9B, untuned)",count-where-0,"word(orders;).
+word(keep; #1; late says yes to).
+word(count; #2)."
+"gpt-oss:20b (20.9B, untuned)",count-where-1,count( visits ; is one of( checked says yes to ) )
+"gpt-oss:20b (20.9B, untuned)",count-where-2,"#1: rows of file;  
+#2: keep #1; is #2;  
+#3: count #2;"
+"gpt-oss:20b (20.9B, untuned)",every-where-0,is one of: every one of orders; is: yes from is late
+"gpt-oss:20b (20.9B, untuned)",every-where-1,is(every one of visits gets a yes from; is checked)
+"gpt-oss:20b (20.9B, untuned)",every-where-2,is: every one of files gets a yes from date; is: yes
+"gpt-oss:20b (20.9B, untuned)",first-group-0,"read cents(100)
+group( visits; month of visits )
+first of( groups )
+put together( visits in that group )"
+"gpt-oss:20b (20.9B, untuned)",first-group-1,"read cents; 250  
+group; orders; day  
+keys of; result  
+first of; result  
+put together; orders; day  
+new row; amount; 250"
+"gpt-oss:20b (20.9B, untuned)",first-group-2,"read cents; 40  
+group; files by sender  
+keys of; group  
+first of; keys of  
+put together; 40 cents  
+new row; sender; #1"
+"gpt-oss:20b (20.9B, untuned)",last-group-0,"read cents; 100  
+group; visits; month  
+last of; group  
+put together; visits; month  
+plus; last of; read cents"
+"gpt-oss:20b (20.9B, untuned)",last-group-1,"word(read cents; 250)  
+word(group; orders)  
+word(later of; group; day)  
+word(put together; group)"
+"gpt-oss:20b (20.9B, untuned)",last-group-2,"word(read cents; 40)  
+word(group; files by sender)  
+word(last of; group of files by sender)  
+word(put together; all 40 cents given to last of group)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-0,later of orders; is late
+"gpt-oss:20b (20.9B, untuned)",newest-of-1,"later of visits by  
+is(later of visits by; checked)"
+"gpt-oss:20b (20.9B, untuned)",newest-of-2,"read date; #1  
+read date; #2  
+later of; #1; #2"
+"gpt-oss:20b (20.9B, untuned)",oldest-of-0,earlier of orders by is late
+"gpt-oss:20b (20.9B, untuned)",oldest-of-1,word(first of visits by; is checked)
+"gpt-oss:20b (20.9B, untuned)",oldest-of-2,earlier of(read date; files)
+"gpt-oss:20b (20.9B, untuned)",share-where-0,"keep(orders; is one of(status; late))
+keep(orders; is one of(response; yes))
+count(#1)
+count(#2)
+divided by(#4; #3)"
+"gpt-oss:20b (20.9B, untuned)",share-where-1,word(is one of; the share of visits that is checked; yes)
+"gpt-oss:20b (20.9B, untuned)",share-where-2,"keep(files; is(date; yes))
+count(#1)
+count(files)
+divided by(#2; #3)"
+"gpt-oss:20b (20.9B, untuned)",total-of-0,"group(visits; month of)  
+values of(#1)  
+add up(#2)"
+"gpt-oss:20b (20.9B, untuned)",total-of-1,"word(values of; orders by day)
+word(add up; #1)"
+"gpt-oss:20b (20.9B, untuned)",total-of-2,"rows of file; file  
+group; rows; sender  
+values of; groups  
+add up; values"

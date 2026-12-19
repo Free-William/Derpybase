@@ -1,0 +1,220 @@
+model,id,reply
+"granite3.3:8b (8.2B, untuned)",any-where-0,"1. Name this as ""any_of_orders_yes_from_is_late""
+2. For each order in orders, check if it's yes.
+3. If any order is yes, then it's late.
+4. Return whether any of orders gets a yes from is late."
+"granite3.3:8b (8.2B, untuned)",any-where-1,"1. Check each visit.
+2. For each visit, determine if it results in a yes.
+3. If any visit results in a yes, proceed to the next step.
+4. If no visits result in a yes, conclude the check."
+"granite3.3:8b (8.2B, untuned)",any-where-2,"1. Name the files as #1, #2, and so on.
+2. Read the date from #1.
+3. Check if the date from #1 matches the condition ""yes"".
+4. If any file (#1, #2, etc.) meets the ""yes"" condition for the date, then:
+   - Output ""true"".
+   - If not, output ""false""."
+"granite3.3:8b (8.2B, untuned)",average-of-0,"1. Take all the {orders}
+2. Add up all the {orders}
+3. Count how many {orders} there are
+4. Divide the added up {orders} by the count of {orders}
+5. The result is the average of orders"
+"granite3.3:8b (8.2B, untuned)",average-of-1,"1. Name this as ""average_visits"".
+2. Take each visit, written as #1.
+3. Count how many visits there are, written as #2.
+4. Add up all the visits, written as #3.
+5. Divide the total visits (#3) by the number of visits (#2).
+6. The result is the ""average_visits""."
+"granite3.3:8b (8.2B, untuned)",average-of-2,"1. Identify files as {1}.
+2. For each file, read its size in bytes as {2}.
+3. Sum all sizes from step 2, getting total bytes as {3}.
+4. Count the number of files as {4}.
+5. Divide the total bytes from step 3 by the number of files from step 4, getting average bytes per file as {5}.
+6. Convert average bytes per file from step 5 into a human-readable format, like megabytes or gigabytes, as {6}.
+7. Output the average in a clear way, such as ""The average size of files is {6}""."
+"granite3.3:8b (8.2B, untuned)",count-by-0,"1. count the number of orders
+2. identify the orders that are late
+3. count those identified late orders
+4. the result is how many of orders there are by is late"
+"granite3.3:8b (8.2B, untuned)",count-by-1,"1. Count how many visits there are.
+2. Check if the count is as expected."
+"granite3.3:8b (8.2B, untuned)",count-by-2,"1. Start with the list of files.
+2. For each file, identify its date.
+3. Count how many files share each unique date.
+4. Present the count for each date.
+
+This can be written as:
+
+- count of files for each date, presented as {1} of files there are by date."
+"granite3.3:8b (8.2B, untuned)",count-each-0,"1. Name this as ""visits_by_month""
+2. Keep track of each group of visits by month
+3. For each group, count how many visits there are
+4. Put together the counts for each group
+5. Present the counts, one for each group, in order
+6. Each group represents visits by month
+7. This shows how many there are in each group of visits by month"
+"granite3.3:8b (8.2B, untuned)",count-each-1,"1. Count the number of orders.
+2. Group the orders by day.
+3. For each group, note the day.
+4. Count how many orders are in each group, one group at a time, starting with the earliest.
+5. Write down the count for each group."
+"granite3.3:8b (8.2B, untuned)",count-each-2,"1. Count how many there are in each group of files.
+2. Group the files by sender.
+3. For each group, count how many files are in it.
+4. Write down each group's count, one after the other."
+"granite3.3:8b (8.2B, untuned)",count-where-0,"1. Start with the given name: ""orders""
+2. Identify the condition: ""is late""
+3. Check if the condition is met for each order
+4. Count how many orders meet the condition
+5. Output the count as ""how many of orders is late says yes to"""
+"granite3.3:8b (8.2B, untuned)",count-where-1,"1. Start with the given name: ""visits""
+2. Identify the condition: ""checked says yes to""
+3. Count how many ""visits"" meet the condition ""checked says yes to""
+4. Output the count as ""how many of visits is checked says yes to"""
+"granite3.3:8b (8.2B, untuned)",count-where-2,"1. Start with the given input, let's call it ""files"".
+2. Identify the ""date"" associated with each file in ""files"".
+3. For each file, check if its ""date"" says ""yes"".
+4. Count how many files meet this condition.
+5. The result is the number of files date says ""yes"" to."
+"granite3.3:8b (8.2B, untuned)",every-where-0,"1. Name this as ""late_check""
+2. For each order, check if it's late.
+3. If an order is late, mark it as ""yes"".
+4. For all orders, ensure each one is checked.
+5. After checking, count how many marked as ""yes"".
+6. If all orders marked as ""yes"", then ""late_check"" is true.
+7. If not all marked, ""late_check"" is false.
+8. Report the result of ""late_check""."
+"granite3.3:8b (8.2B, untuned)",every-where-1,"1. Check each visit.
+2. For every visit, determine if it gets a yes.
+3. Ensure all visits are examined one by one.
+4. Confirm if each visit results in a yes.
+5. Repeat the check for every visit, ensuring none are left out.
+6. Report the outcome for all visits, confirming whether each one yields a yes."
+"granite3.3:8b (8.2B, untuned)",every-where-2,"1. Name the files as #1
+2. Read each file's date as #2
+3. Check if #2 is the same as the given date
+4. For each file, if #2 matches the given date, mark it as ""yes""
+5. Count how many files have ""yes""
+6. If all files have ""yes"", then the result is ""yes"", otherwise, it's ""no"""
+"granite3.3:8b (8.2B, untuned)",first-group-0,"1. Name: all 100 cents
+2. Field: given to the earliest group
+3. Read date: visits
+4. Month of: the month that visits are in
+5. Group: visits put into groups by month, earliest group first
+6. In order of: month, earliest first
+7. Keep: those of visits for which the group is earliest
+8. Put together: all visits put together, each one only once, earliest first
+9. Count: how many there are in the earliest group of visits
+10. Add up: 100 cents all added up
+11. Your way: 100 cents done your way, to the earliest group of visits"
+"granite3.3:8b (8.2B, untuned)",first-group-1,"1. Name this as ""all_cents""
+2. Identify ""250"" as cents
+3. Recognize ""earliest group"" as a group
+4. Determine ""orders"" as items in the group
+5. Find ""day"" as the time reference
+6. Group ""orders"" by ""day""
+7. Keep only the ""earliest group""
+8. Put ""all_cents"" together, each one only once
+9. Ensure ""all_cents"" is in order of earliest day first
+10. For each day, give the ""all_cents"" to the ""earliest group""
+11. Ensure the total given is ""250 cents"""
+"granite3.3:8b (8.2B, untuned)",first-group-2,"1. Name: all 40 cents
+2. Action: given to
+3. Target: the earliest group of files
+4. Sender: by sender
+
+This translates to: ""Give all 40 cents to the earliest group of files, sent by the sender."""
+"granite3.3:8b (8.2B, untuned)",last-group-0,"1. Name: all 100 cents
+2. Input: given to
+3. Input: the latest group
+4. Input: of visits
+5. Field: by month
+
+So, in Derpish steps:
+
+- Name: all 100 cents
+- Input: given to
+- Input: the latest group
+- Input: of visits
+- Input: by month
+- All 100 cents given to the latest group of visits, by month."
+"granite3.3:8b (8.2B, untuned)",last-group-1,"1. Name this as ""all_cents""
+2. Identify ""latest group""
+3. Find ""orders by day""
+4. Ensure ""all_cents"" are given to this ""latest group""
+5. Confirm ""all_cents"" amount to 250
+6. Present ""all_cents"" to ""latest group of orders by day"""
+"granite3.3:8b (8.2B, untuned)",last-group-2,"1. Name: all
+2. Action: given
+3. Amount: 40 cents
+4. Recipient: the latest group of files
+5. Source: by sender
+
+Put together: All 40 cents, given by the sender, to the latest group of files."
+"granite3.3:8b (8.2B, untuned)",newest-of-0,"1. name as ""newest of orders""
+2. check ""is late"" for each in ""newest of orders""
+3. keep those checked
+4. put together ""kept"" ones, earliest first
+5. result as ""newest of orders by is late"""
+"granite3.3:8b (8.2B, untuned)",newest-of-1,"1. Name this as ""newest_visit"".
+2. Identify ""visits"" as the list of all visits.
+3. From ""visits"", select the most recent one, named as ""newest_visit""."
+"granite3.3:8b (8.2B, untuned)",newest-of-2,"1. Name this as ""newest_file"".
+2. Read date of ""newest_file"" as a day written ""newest"".
+3. Keep ""newest_file"" for which ""newest"" is the latest date.
+4. Put together all kept files, each one only once, earliest first.
+5. Count how many there are in the put-together files.
+6. Group the put-together files by date, earliest group first.
+7. Keys of these groups are the dates.
+8. Is ""newest_file"" one of the keys?
+9. If empty, proceed to the next file.
+10. Is ""newest_file"" the one with the latest date?
+11. If yes, this is the newest file by date.
+12. If no, try the next file.
+13. Always keep trying until you find the newest file by date."
+"granite3.3:8b (8.2B, untuned)",oldest-of-0,"1. Name as ""oldest""
+2. Identify as ""orders""
+3. Determine time as ""late""
+4. Compare ""oldest"" from ""orders"" to ""late""
+5. Select the one that comes after ""late"""
+"granite3.3:8b (8.2B, untuned)",oldest-of-1,"1. Name this as ""oldest_visit"".
+2. Identify ""visits"" as the input.
+3. From ""visits"", select the oldest one.
+4. Check if this oldest visit meets the condition.
+5. If yes, keep this oldest visit; if no, discard it.
+6. Ensure only one oldest visit is kept, with the earliest date first."
+"granite3.3:8b (8.2B, untuned)",oldest-of-2,"1. Name: oldest_of_files
+2. Input: files
+3. Read date: read each file's date as a day written in a comparable format
+4. Sort files by date: sort the files by their read dates, oldest first
+5. Pick oldest: choose the first file from the sorted list, this is the oldest
+6. Output: the oldest file's name, which is {oldest_of_files}"
+"granite3.3:8b (8.2B, untuned)",share-where-0,"1. Share of orders
+2. That is late
+3. Says yes to
+
+This translates to: ""those of 'share of orders' for which 'says yes to late'"" in Derpish."
+"granite3.3:8b (8.2B, untuned)",share-where-1,"1. share of visits
+2. is checked
+3. says yes to"
+"granite3.3:8b (8.2B, untuned)",share-where-2,"1. Identify the file in question.
+2. Read the date associated with this file.
+3. Check if this date meets the condition, let's call this condition ""yes"".
+4. Count all files that meet this ""yes"" condition.
+5. Divide the count from step 4 by the total number of files.
+6. The result from step 5 is the share of files that the date condition says yes to."
+"granite3.3:8b (8.2B, untuned)",total-of-0,"1. Keep all visits.
+2. Group visits by month, earliest first.
+3. For each group, add up the amounts.
+4. Put together all the added-up amounts.
+5. Count how many there are in this new list.
+6. Your result: all the amounts in visits by month added up."
+"granite3.3:8b (8.2B, untuned)",total-of-1,"1. Keep all the amounts.
+2. Sort these amounts by day, each one only once, earliest first.
+3. Add up all the sorted amounts.
+4. Output the total sum."
+"granite3.3:8b (8.2B, untuned)",total-of-2,"1. Identify files
+2. For each file, determine sender
+3. Gather amounts from each sender's row in the file
+4. Add up all the gathered amounts
+5. Put together all the added amounts into a single total
+6. Output the total as ""all the amounts in files by sender added up"""

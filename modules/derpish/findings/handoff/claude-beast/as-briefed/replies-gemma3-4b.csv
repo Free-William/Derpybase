@@ -1,0 +1,188 @@
+model,id,reply
+"gemma3:4b (3.9B, untuned)",any-where-0,#1 is late
+"gemma3:4b (3.9B, untuned)",any-where-1,"is not empty (visits);
+is one of (visits, yes);"
+"gemma3:4b (3.9B, untuned)",any-where-2,"#1 is file; #2 is read date; #3 is yes
+look up read date as a day written;
+is read date is one of files"
+"gemma3:4b (3.9B, untuned)",average-of-0,"#1 add up values of #1
+#2 divide by #2
+#3 average of #1 divided by #2"
+"gemma3:4b (3.9B, untuned)",average-of-1,"#1 read date; read date
+#2 count; count
+#3 add up; add up"
+"gemma3:4b (3.9B, untuned)",average-of-2,"#1 read date; read date
+#2 values of; values of
+#3 add up; add up"
+"gemma3:4b (3.9B, untuned)",count-by-0,count #1 out of #2
+"gemma3:4b (3.9B, untuned)",count-by-1,count {visits}
+"gemma3:4b (3.9B, untuned)",count-by-2,count rows of file #1
+"gemma3:4b (3.9B, untuned)",count-each-0,count #1 for #2
+"gemma3:4b (3.9B, untuned)",count-each-1,count #1 for each #2 of #1
+"gemma3:4b (3.9B, untuned)",count-each-2,count # rows of file
+"gemma3:4b (3.9B, untuned)",count-where-0,count: orders is late says yes to
+"gemma3:4b (3.9B, untuned)",count-where-1,count: visits is checked says yes to
+"gemma3:4b (3.9B, untuned)",count-where-2,count: rows of file #1
+"gemma3:4b (3.9B, untuned)",every-where-0,"#1 is late
+#2 orders
+#3 yes"
+"gemma3:4b (3.9B, untuned)",every-where-1,#1 is whether every one of visits gets a yes from is checked
+"gemma3:4b (3.9B, untuned)",every-where-2,"#1 is read date
+#2 is a day written
+#3 is the day before
+#4 is the later of
+#5 is the earlier of
+#6 is days from
+#7 is month of
+#8 is week of
+#9 is quarter of
+#10 is year of
+#11 is day of month
+#12 is each
+#13 is keep
+#14 is put together
+#15 is once
+#16 is count
+#17 is group
+#18 is keys of
+#19 is is one of
+#20 is is empty
+#21 is is
+#22 is not
+#23 is either
+#24 is always
+#25 is read cents
+#26 is is before
+#27 is held when
+#28 is plus
+#29 is minus
+#30 is times
+#31 is smaller of
+#32 is at least
+#33 is with
+#34 is new row
+#35 is ending of
+#36 is rows of file
+#37 is divided by
+#38 is each pile
+#39 is values of
+#40 is add up
+#41 is try each
+#42 is unsure as
+#43 is your way
+#44 is in order of
+#45 is first of
+#46 is last of
+#47 is larger of
+#48 is both
+#49 is any of
+#50 is out of
+#51 is look up
+
+Line: whether every one of files gets a yes from date
+#1 is files
+#2 is a day written
+#3 is read date
+#4 is is one of
+#5 is yes"
+"gemma3:4b (3.9B, untuned)",first-group-0,"#1: read date: 100
+#2: read date: 100
+#3: group: 100 put into groups by read date
+#4: keys of: the names of the groups in 100, earliest first
+#5: group: 100 is in the earliest group first
+#6: month of: 100 is in the month of the group
+#7: count: how many there are in 100"
+"gemma3:4b (3.9B, untuned)",first-group-1,"#1: 250 read cents
+#2: the earliest group of orders
+#3: day before"
+"gemma3:4b (3.9B, untuned)",first-group-2,"#1: all 40 cents
+#2: given to the earliest group of files
+#3: by sender"
+"gemma3:4b (3.9B, untuned)",last-group-0,#1 look up: what 100 cents keeps under month
+"gemma3:4b (3.9B, untuned)",last-group-1,"#1 read date: 250
+#2 read date: read cents
+#2 read date: day before
+#2 read date: later of
+#2 read date: earlier of
+#2 read date: days from
+#2 read date: month of
+#2 read date: week of
+#2 read date: quarter of
+#2 read date: year of
+#2 read date: day of month
+#2 read date: each
+#2 read date: keep
+#2 read date: put together
+#2 read date: once
+#2 read date: count
+#2 read date: group
+#2 read date: keys of
+#2 read date: is one of
+#2 read date: is empty
+#2 read date: is
+#2 read date: not
+#2 read date: either
+#2 read date: always
+#2 read date: read cents
+#2 read date: is before
+#2 read date: held when
+#2 read date: plus
+#2 read date: minus
+#2 read date: times
+#2 read date: smaller of
+#2 read date: at least
+#2 read date: with
+#2 read date: new row
+#2 read date: ending of
+#2 read date: rows of file
+#2 read date: divided by
+#2 read date: each pile
+#2 read date: values of
+#2 read date: add up
+#2 read date: try each
+#2 read date: unsure as
+#2 read date: your way
+#2 read date: in order of
+#2 read date: first of
+#2 read date: last of
+#2 read date: larger of
+#2 read date: both
+#2 read date: any of
+#2 read date: out of
+#2 read date: look up"
+"gemma3:4b (3.9B, untuned)",last-group-2,"#1: all 40 cents
+#2: given to the latest group of files
+#3: by sender"
+"gemma3:4b (3.9B, untuned)",newest-of-0,"#1 field; read date
+#2 day before; later of"
+"gemma3:4b (3.9B, untuned)",newest-of-1,"#1 read date; read date
+#2 is one of; visits
+#3 is checked"
+"gemma3:4b (3.9B, untuned)",newest-of-2,#1 look up file; look up file
+"gemma3:4b (3.9B, untuned)",oldest-of-0,"#1 read date: read date {1} read as a day written {2}
+#2 day before: the day before {1}"
+"gemma3:4b (3.9B, untuned)",oldest-of-1,"#1 read date: read date {1} read as a day written {2}
+#2 day before: the day before {1}"
+"gemma3:4b (3.9B, untuned)",oldest-of-2,"#1 read date: {1} read as a day written {2}
+#2 field: the {2} of {1}
+#1 is older than: the {2} is older than the {1}"
+"gemma3:4b (3.9B, untuned)",share-where-0,"#1 share of orders; orders
+#2 is late; late"
+"gemma3:4b (3.9B, untuned)",share-where-1,"#1 read date; read date
+#2 is one of; is one of #1
+#3 always; always"
+"gemma3:4b (3.9B, untuned)",share-where-2,"read date; read date
+field; the {2} of {1}
+days from; every day from {1} to the day before {1}, both of them counted
+count; how many there are in {1}
+group; {1} put into groups by the day before {1}, earliest group first
+keys of; the names of the groups in {1}, earliest first
+is one of; whether {1} is one of the {2}"
+"gemma3:4b (3.9B, untuned)",total-of-0,"#1 visits; visit
+add up; visits"
+"gemma3:4b (3.9B, untuned)",total-of-1,"#1 read date; read date
+#2 values of; values of
+#3 add up; add up"
+"gemma3:4b (3.9B, untuned)",total-of-2,"#1 look up files by sender
+#2 values of files
+#3 add up values of files"

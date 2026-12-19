@@ -1,0 +1,684 @@
+model,id,reply
+"hermes3:8b (8.0B, untuned)",any-where-0,"word(input; input). 
+
+is late(input; order)"
+"hermes3:8b (8.0B, untuned)",any-where-1,word(input; input)
+"hermes3:8b (8.0B, untuned)",any-where-2,word(input; input)
+"hermes3:8b (8.0B, untuned)",average-of-0,average of orders
+"hermes3:8b (8.0B, untuned)",average-of-1,average: the {2} of {1}
+"hermes3:8b (8.0B, untuned)",average-of-2,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",count-by-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",count-by-1,word(input; input).
+"hermes3:8b (8.0B, untuned)",count-by-2,word(input; input).
+"hermes3:8b (8.0B, untuned)",count-each-0,"group: visits put into groups by month, earliest group first
+count: how many there are in each group of visits by month"
+"hermes3:8b (8.0B, untuned)",count-each-1,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",count-each-2,word(input; input)
+"hermes3:8b (8.0B, untuned)",count-where-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",count-where-1,word(input; input).
+"hermes3:8b (8.0B, untuned)",count-where-2,word(input; input).
+"hermes3:8b (8.0B, untuned)",every-where-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",every-where-1,word(input; input)
+"hermes3:8b (8.0B, untuned)",every-where-2,word(input; input)
+"hermes3:8b (8.0B, untuned)",first-group-0,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)
+
+count(group)"
+"hermes3:8b (8.0B, untuned)",first-group-1,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)
+
+count: how many there are in all 250 cents
+group: all 250 cents given to the earliest group of orders by day put into groups by day
+once: all 250 cents given to the earliest group of orders by day, each one only once, earliest first
+keys of: the names of the groups in all 250 cents given to the earliest group of orders by day, earliest first
+is one of: whether all 250 cents given to the earliest group of orders by day is one of the groups
+is empty: whether all 250 cents given to the earliest group of orders by day is empty
+is: whether all 250 cents given to the earliest group of orders by day is 250
+not: the opposite of all 250 cents given to the earliest group of orders by day
+either: if all 250 cents given to the earliest group of orders by day is"
+"hermes3:8b (8.0B, untuned)",first-group-2,"word(input; input) steps:
+
+- field: the sender of files
+- read date: files read as a day written sender
+- day before: the day before files
+- later of: the later of files and sender
+- earlier of: the earlier of files and sender
+- days from: every day from files to sender, both of them counted
+- month of: the month that files is in
+- week of: the Monday on or before files
+- quarter of: the quarter of the year that files is in
+- year of: the year that files is in
+- day of month: day sender of files
+- each: sender for each of files
+- keep: those of files for which sender
+- put together: all of files put together, each one only once
+- once: files, each one only once, earliest first
+- count: how many there are in files
+- group: files put into groups by sender, earliest group first
+- keys of: the names of the groups in files, earliest first
+- is one of: whether files is one of sender
+- is empty: whether files is empty
+- is: whether files is sender
+- not: the opposite of files
+- either: sender when files, and if not, 
+- always: yes, whatever files is
+- read cents: files read as money in cents
+- is before: whether files is before sender
+- held when: sender, but held with the note when files
+- plus: files plus sender
+- minus: files minus sender
+- times: files times sender
+- smaller of: the smaller of files and sender
+- at least: whether files is at least sender
+- with: files with its sender set to 
+- new row: a row with only its files set to sender
+- ending of: the ending of files after its last dot
+- rows of file: the rows in files, file sender
+- divided by: files divided by sender
+- each pile: sender for each pile of files
+- values of: the piles of files, in order
+- add up: files all added up
+- try each: each way in files tried on sender, judged by 
+- unsure as: unsure, the files kind: sender
+- your way: sender done your way, to files
+- in order of: files in order of sender
+- first of: the first"
+"hermes3:8b (8.0B, untuned)",last-group-0,"field: the latest group of visits by month
+read date: latest group of visits by month read as a day written
+day before: the day before latest group of visits by month
+later of: the later of latest group of visits by month and
+earlier of: the earlier of latest group of visits by month and
+days from: every day from latest group of visits by month to
+month of: the month that latest group of visits by month is in
+week of: the Monday on or before latest group of visits by month
+quarter of: the quarter of the year that latest group of visits by month is in
+year of: the year that latest group of visits by month is in
+day of month: day of month for each of latest group of visits by month
+each: 100 cents for each of latest group of visits by month
+keep: those of latest group of visits by month for which
+put together: all of latest group of visits by month put together, each one only once
+once: 100 cents, each one only once, earliest first
+count: how many there are in 100 cents given to the latest group of visits by month
+group: latest group of visits by month put into groups by
+keys of: the names of the groups in latest group of visits by month, earliest first
+is one of: whether 100 cents is one of latest group of visits by month
+is empty: whether 100 cents given to the latest group of visits by month is empty
+is: whether 100 cents given to the latest group of visits by month is
+not: the opposite of 100 cents given to the latest group of visits by month
+either: 100 cents given to the latest group of visits by month when
+always: yes, whatever 100 cents given to the latest group of visits by month is
+read cents: 100 cents given to the latest group of visits by month read as money in cents
+is before: whether 100 cents given to the latest group of visits by month is before
+held when: latest group of visits by month, but held with the note
+plus: 100 cents given to the latest group of visits by month plus
+minus: 100 cents given to the latest group of visits by month minus
+times: 100 cents given to the latest group of visits by month times
+smaller of: the smaller of 100 cents given to the latest group"
+"hermes3:8b (8.0B, untuned)",last-group-1,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",last-group-2,"word(input; input) steps:
+
+- field: the latest group of files by sender
+- read cents: 40 cents given
+- each: files by sender
+- keep: latest group of files by sender for which 40 cents given"
+"hermes3:8b (8.0B, untuned)",newest-of-0,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",newest-of-1,word(input; input).
+"hermes3:8b (8.0B, untuned)",newest-of-2,word(field; input)
+"hermes3:8b (8.0B, untuned)",oldest-of-0,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",oldest-of-1,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",oldest-of-2,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",share-where-0,word(input; input)
+"hermes3:8b (8.0B, untuned)",share-where-1,"word(input; input). 
+
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by:"
+"hermes3:8b (8.0B, untuned)",share-where-2,"word(field; input)
+word(read date; input)
+word(day before; input)
+word(later of; input)
+word(earlier of; input)
+word(days from; input)
+word(month of; input)
+word(week of; input)
+word(quarter of; input)
+word(year of; input)
+word(day of month; input)
+word(each; input)
+word(keep; input)
+word(put together; input)
+word(once; input)
+word(count; input)
+word(group; input)
+word(keys of; input)
+word(is one of; input)
+word(is empty; input)
+word(is; input)
+word(not; input)
+word(either; input)
+word(always; input)
+word(read cents; input)
+word(is before; input)
+word(held when; input)
+word(plus; input)
+word(minus; input)
+word(times; input)
+word(smaller of; input)
+word(at least; input)
+word(with; input)
+word(new row; input)
+word(ending of; input)
+word(rows of file; input)
+word(divided by; input)
+word(each pile; input)
+word(values of; input)
+word(add up; input)
+word(try each; input)
+word(unsure as; input)
+word(your way; input)
+word(in order of; input)
+word(first of; input)
+word(last of; input)
+word(larger of; input)
+word(both; input)
+word(any of; input)
+word(out of; input)
+word(look up; input)"
+"hermes3:8b (8.0B, untuned)",total-of-0,"word(input; input) steps:
+
+- month of: the month that visits is in
+- read cents: visits read as money in cents
+- add up: all the amounts in visits added up"
+"hermes3:8b (8.0B, untuned)",total-of-1,"word(input; input) steps:
+
+- add up: all the amounts
+- day of month: day by day
+- read cents: amounts read as money in cents
+- add up: all added up"
+"hermes3:8b (8.0B, untuned)",total-of-2,"word(input; input) steps:
+
+- rows of file: the rows in {1}, file {2}
+- read cents: {1} read as money in cents
+- add up: {1} all added up"

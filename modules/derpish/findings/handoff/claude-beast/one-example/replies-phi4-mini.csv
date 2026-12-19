@@ -1,0 +1,74 @@
+model,id,reply
+"phi4-mini (3.8B, untuned)",any-where-0,either(is late; yes)
+"phi4-mini (3.8B, untuned)",any-where-1,either(yes; #1 is checked)
+"phi4-mini (3.8B, untuned)",any-where-2,either(date; yes)
+"phi4-mini (3.8B, untuned)",average-of-0,"read date(#1) as a day written
+day before(#1)
+later of(start; finish)
+average of(start; finish)"
+"phi4-mini (3.8B, untuned)",average-of-1,"read date(start; visits)
+count(visits)
+divided by(count(visits); 2)"
+"phi4-mini (3.8B, untuned)",average-of-2,"read date(file; date)
+date(file)
+count(dates)
+divide(count(dates); 2)"
+"phi4-mini (3.8B, untuned)",count-by-0,count(#1) is late
+"phi4-mini (3.8B, untuned)",count-by-1,is checked(#1; visits)
+"phi4-mini (3.8B, untuned)",count-by-2,count(rows of file; date)
+"phi4-mini (3.8B, untuned)",count-each-0,how many there are in each group of visits by month
+"phi4-mini (3.8B, untuned)",count-each-1,count(#1; group by day)
+"phi4-mini (3.8B, untuned)",count-each-2,count(#1; group by sender)
+"phi4-mini (3.8B, untuned)",count-where-0,"is(late; yes)
+count(#1)"
+"phi4-mini (3.8B, untuned)",count-where-1,is(#1; checked says yes to)
+"phi4-mini (3.8B, untuned)",count-where-2,count(files(date))
+"phi4-mini (3.8B, untuned)",every-where-0,is late(#1); every one of orders; yes
+"phi4-mini (3.8B, untuned)",every-where-1,is checked(#1; yes)
+"phi4-mini (3.8B, untuned)",every-where-2,is every one of files?; date; yes
+"phi4-mini (3.8B, untuned)",first-group-0,"read cents(100)
+group by(month of(visit); earliest first)
+day before(#1)"
+"phi4-mini (3.8B, untuned)",first-group-1,all(250 cents); given(to); to(the earliest group of orders); by(day); once; each(order); in order of(start); first of(start)
+"phi4-mini (3.8B, untuned)",first-group-2,"read cents(start; 40)
+group files by sender
+count groups
+is one of(count groups; 1)
+is empty(1)
+not(is one of(count groups; 1))
+is before(earliest group; 1)
+plus(40; 1)
+put together(1)"
+"phi4-mini (3.8B, untuned)",last-group-0,"read cents(100)
+group of visits by month(#1)
+latest of(#1)
+all given to(#1)
+100 cents(#2)
+#3"
+"phi4-mini (3.8B, untuned)",last-group-1,"read cents(#1)
+group of orders by day
+latest of(group of orders by day)
+all 250 cents given to(#1)
+day(#2)"
+"phi4-mini (3.8B, untuned)",last-group-2,"read cents(40)
+group of files(by sender)
+latest of(group; start; finish)
+day before(#1)"
+"phi4-mini (3.8B, untuned)",newest-of-0,is(#2) later(#1)
+"phi4-mini (3.8B, untuned)",newest-of-1,is(#2) of(visits)
+"phi4-mini (3.8B, untuned)",newest-of-2,"read date(file; date)
+newest of(#2, date)"
+"phi4-mini (3.8B, untuned)",oldest-of-0,older of(orders by; is late)
+"phi4-mini (3.8B, untuned)",oldest-of-1,"day before(#2)
+older of(#2; visits)"
+"phi4-mini (3.8B, untuned)",oldest-of-2,older of(files; date)
+"phi4-mini (3.8B, untuned)",share-where-0,"day before(#2)
+is(#1; yes)"
+"phi4-mini (3.8B, untuned)",share-where-1,"day before(#2)
+is(#1; yes)
+share(#2)"
+"phi4-mini (3.8B, untuned)",share-where-2,"day before(#2)
+date(#1) says yes to"
+"phi4-mini (3.8B, untuned)",total-of-0,all(1) added up(2)
+"phi4-mini (3.8B, untuned)",total-of-1,all(orders); added up; day; by; amount; in; orders; day; added up
+"phi4-mini (3.8B, untuned)",total-of-2,all of(files; sender) added up

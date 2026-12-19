@@ -1,0 +1,786 @@
+model,id,reply
+"qwen3.5:9b (9.0B, untuned)",any-where-0,is one of: whether any of orders gets a yes from is late
+"qwen3.5:9b (9.0B, untuned)",any-where-1,is one of: whether any of visits gets a yes from is checked
+"qwen3.5:9b (9.0B, untuned)",any-where-2,"is empty: the rows of file #1, file #2
+either: yes if any of #1 is before #2, and if not, no"
+"qwen3.5:9b (9.0B, untuned)",average-of-0,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",average-of-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",average-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",count-by-0,count: how many there are in orders for which is late
+"qwen3.5:9b (9.0B, untuned)",count-by-1,count: how many there are in visits
+"qwen3.5:9b (9.0B, untuned)",count-by-2,"count: how many there are in rows of file #1, file #2"
+"qwen3.5:9b (9.0B, untuned)",count-each-0,"count: how many there are in put together: all of rows of file: the rows in field: the {2} of {1}, earliest first"
+"qwen3.5:9b (9.0B, untuned)",count-each-1,"group: orders by day put into groups by date, earliest group first
+count: how many there are in each group of orders by day"
+"qwen3.5:9b (9.0B, untuned)",count-each-2,"count: how many there are in rows of file, file {2} put into groups by sender, earliest group first"
+"qwen3.5:9b (9.0B, untuned)",count-where-0,count: how many there are in orders for which is one of late says yes to
+"qwen3.5:9b (9.0B, untuned)",count-where-1,count: how many there are in visits
+"qwen3.5:9b (9.0B, untuned)",count-where-2,count: how many there are in rows of file (files date says yes to)
+"qwen3.5:9b (9.0B, untuned)",every-where-0,is late: whether every one of orders gets a yes from is late
+"qwen3.5:9b (9.0B, untuned)",every-where-1,is checked for every one of visits
+"qwen3.5:9b (9.0B, untuned)",every-where-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",first-group-0,"field: the month of visits
+group: visits put into groups by month, earliest group first
+keys of: the names of the groups in visits, earliest first
+first of: the first of keys of
+read date: first of read as a day written 1
+days from: every day from 1 to 30, both of them counted
+field: the 2 of month of
+add up: days from all added up
+Line: all 100 cents given to the earliest group of visits by month"
+"qwen3.5:9b (9.0B, untuned)",first-group-1,"field: the #2 of #1
+read date: #1 read as a day written #2
+day before: the day before #1
+later of: the later of #1 and #2
+earlier of: the earlier of #1 and #2
+days from: every day from #1 to #2, both of them counted
+month of: the month that #1 is in
+week of: the Monday on or before #1
+quarter of: the quarter of the year that #1 is in
+year of: the year that #1 is in
+day of month: day #2 of #1
+each: #2 for each of #1
+keep: those of #1 for which #2
+put together: all of #1 put together, each one only once
+once: #1, each one only once, earliest first
+count: how many there are in #1
+group: #1 put into groups by #2, earliest group first
+keys of: the names of the groups in #1, earliest first
+is one of: whether #1 is one of #2
+is empty: whether #1 is empty
+is: whether #1 is #2
+not: the opposite of #1
+either: #2 when #1, and if not, #3
+always: yes, whatever #1 is
+read cents: #1 read as money in cents
+is before: whether #1 is before #2
+held when: #2, but held with the note #3 when #1
+plus: #1 plus #2
+minus: #1 minus #2
+times: #1 times #2
+smaller of: the smaller of #1 and #2
+at least: whether #1 is at least #2
+with: #1 with its #2 set to #3
+new row: a row with only its #1 set to #2
+ending of: the ending of #1 after its last dot
+rows of file: the rows in #1, file #2
+divided by: #1 divided by #2
+each pile: #2 for each pile of #1
+values of: the piles of #1, in order
+add up: #1 all added up
+try each: each way in #1 tried on #2, judged by #3
+unsure as: unsure, the #1 kind: #"
+"qwen3.5:9b (9.0B, untuned)",first-group-2,"field: the #2 of #1
+read date: #1 read as a day written #2
+day before: the day before #1
+later of: the later of #1 and #2
+earlier of: the earlier of #1 and #2
+days from: every day from #1 to #2, both of them counted
+month of: the month that #1 is in
+week of: the Monday on or before #1
+quarter of: the quarter of the year that #1 is in
+year of: the year that #1 is in
+day of month: day #2 of #1
+each: #2 for each of #1
+keep: those of #1 for which #2
+put together: all of #1 put together, each one only once
+once: #1, each one only once, earliest first
+count: how many there are in #1
+group: #1 put into groups by #2, earliest group first
+keys of: the names of the groups in #1, earliest first
+is one of: whether #1 is one of #2
+is empty: whether #1 is empty
+is: whether #1 is #2
+not: the opposite of #1
+either: #2 when #1, and if not, #3
+always: yes, whatever #1 is
+read cents: #1 read as money in cents
+is before: whether #1 is before #2
+held when: #2, but held with the note #3 when #1
+plus: #1 plus #2
+minus: #1 minus #2
+times: #1 times #2
+smaller of: the smaller of #1 and #2
+at least: whether #1 is at least #2
+with: #1 with its #2 set to #3
+new row: a row with only its #1 set to #2
+ending of: the ending of #1 after its last dot
+rows of file: the rows in #1, file #2
+divided by: #1 divided by #2
+each pile: #2 for each pile of #1
+values of: the piles of #1, in order
+add up: #1 all added up
+try each: each way in #1 tried on #2, judged by #3
+unsure as: unsure, the #1 kind: #"
+"qwen3.5:9b (9.0B, untuned)",last-group-0,"field: the month of #1
+group: #1 put into groups by month, earliest group first
+keys of: the names of the groups in #1, earliest first
+latest of: the later of #1 and #2
+values of: the piles of #1, in order
+ending of: the ending of #1 after its last dot
+rows of file: the rows in #1, file #2
+count: how many there are in #1
+add up: #1 all added up
+divided by: #1 divided by #2
+times: #1 times #2
+plus: #1 plus #2
+minus: #1 minus #2
+smaller of: the smaller of #1 and #2
+larger of: the larger of #1 and #2
+both: both #1 and #2
+either: #2 when #1, and if not, #3
+any of: #1 or #2
+out of: #1 out of #2
+is one of: whether #1 is one of #2
+is empty: whether #1 is empty
+is: whether #1 is #2
+not: the opposite of #1
+always: yes, whatever #1 is
+read date: #1 read as a day written #2
+day before: the day before #1
+later of: the later of #1 and #2
+earlier of: the earlier of #1 and #2
+days from: every day from #1 to #2, both of them counted
+month of: the month that #1 is in
+week of: the Monday on or before #1
+quarter of: the quarter of the year that #1 is in
+year of: the year that #1 is in
+day of month: day #2 of #1
+each: #2 for each of #1
+keep: those of #1 for which #2
+put together: all of #1 put together, each one only once
+once: #1, each one only once, earliest first
+read cents: #1 read as money in cents
+held when: #2, but held with the note #3 when #1
+is before: whether #1 is before #2
+plus: #1 plus #2
+minus: #1 minus #2
+times: #1 times #2
+smaller of: the smaller of"
+"qwen3.5:9b (9.0B, untuned)",last-group-1,"group: orders by day
+keys of: the names of the groups in #1, earliest first
+latest of: the last of #1
+field: the #2 of #1
+read date: #1 read as a day written #2
+day before: the day before #2
+days from: every day from #2 to #3, both of them counted
+count: how many there are in #4
+add up: #5 all added up
+Line: all 250 cents given to the latest group of orders by day"
+"qwen3.5:9b (9.0B, untuned)",last-group-2,"field: the #2 of #1
+read date: #1 read as a day written #2
+day before: the day before #1
+later of: the later of #1 and #2
+earlier of: the earlier of #1 and #2
+days from: every day from #1 to #2, both of them counted
+month of: the month that #1 is in
+week of: the Monday on or before #1
+quarter of: the quarter of the year that #1 is in
+year of: the year that #1 is in
+day of month: day #2 of #1
+each: #2 for each of #1
+keep: those of #1 for which #2
+put together: all of #1 put together, each one only once
+once: #1, each one only once, earliest first
+count: how many there are in #1
+group: #1 put into groups by #2, earliest group first
+keys of: the names of the groups in #1, earliest first
+is one of: whether #1 is one of #2
+is empty: whether #1 is empty
+is: whether #1 is #2
+not: the opposite of #1
+either: #2 when #1, and if not, #3
+always: yes, whatever #1 is
+read cents: #1 read as money in cents
+is before: whether #1 is before #2
+held when: #2, but held with the note #3 when #1
+plus: #1 plus #2
+minus: #1 minus #2
+times: #1 times #2
+smaller of: the smaller of #1 and #2
+at least: whether #1 is at least #2
+with: #1 with its #2 set to #3
+new row: a row with only its #1 set to #2
+ending of: the ending of #1 after its last dot
+rows of file: the rows in #1, file #2
+divided by: #1 divided by #2
+each pile: #2 for each pile of #1
+values of: the piles of #1, in order
+add up: #1 all added up
+try each: each way in #1 tried on #2, judged by #3
+unsure as: unsure, the #1 kind: #"
+"qwen3.5:9b (9.0B, untuned)",newest-of-0,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",newest-of-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",newest-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-0,"field: the 2 of 1
+read date: 1 read as a day written 2
+day before: the day before 1
+later of: the later of 1 and 2
+earlier of: the earlier of 1 and 2
+days from: every day from 1 to 2, both of them counted
+month of: the month that 1 is in
+week of: the Monday on or before 1
+quarter of: the quarter of the year that 1 is in
+year of: the year that 1 is in
+day of month: day 2 of 1
+each: 2 for each of 1
+keep: those of 1 for which 2
+put together: all of 1 put together, each one only once
+once: 1, each one only once, earliest first
+count: how many there are in 1
+group: 1 put into groups by 2, earliest group first
+keys of: the names of the groups in 1, earliest first
+is one of: whether 1 is one of 2
+is empty: whether 1 is empty
+is: whether 1 is 2
+not: the opposite of 1
+either: 2 when 1, and if not, 3
+always: yes, whatever 1 is
+read cents: 1 read as money in cents
+is before: whether 1 is before 2
+held when: 2, but held with the note 3 when 1
+plus: 1 plus 2
+minus: 1 minus 2
+times: 1 times 2
+smaller of: the smaller of 1 and 2
+at least: whether 1 is at least 2
+with: 1 with its 2 set to 3
+new row: a row with only its 1 set to 2
+ending of: the ending of 1 after its last dot
+rows of file: the rows in 1, file 2
+divided by: 1 divided by 2
+each pile: 2 for each pile of 1
+values of: the piles of 1, in order
+add up: 1 all added up
+try each: each way in 1 tried on 2, judged by 3
+unsure as: unsure, the 1 kind:"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",share-where-0,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",share-where-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",share-where-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",total-of-0,"field: the 2 of 1
+read date: 1 read as a day written 2
+month of: the month that 1 is in
+days from: every day from 1 to 2, both of them counted
+add up: 1 all added up"
+"qwen3.5:9b (9.0B, untuned)",total-of-1,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"
+"qwen3.5:9b (9.0B, untuned)",total-of-2,"field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by: {1} divided by {2}
+each pile: {2} for"

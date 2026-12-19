@@ -1,0 +1,65 @@
+model,id,reply
+"gemma4:e2b (4.6B, untuned)",any-where-0,"an input is a name you were given or an earlier step written as #1, #2 ...
+either yes when whether any of orders gets a yes from is late, and if not, not yes"
+"gemma4:e2b (4.6B, untuned)",any-where-1,an input whether any of visits gets a yes from is checked
+"gemma4:e2b (4.6B, untuned)",any-where-2,"an input is a name you were given or an earlier step written as #1, #2 ...
+read date: date read as a day written day
+either any of when whether files gets a yes from date, and if not,
+yes, whatever whether is"
+"gemma4:e2b (4.6B, untuned)",average-of-0,an input the average of orders
+"gemma4:e2b (4.6B, untuned)",average-of-1,an input the average of visits
+"gemma4:e2b (4.6B, untuned)",average-of-2,an input the average of files
+"gemma4:e2b (4.6B, untuned)",count-by-0,input how many orders there are by is late
+"gemma4:e2b (4.6B, untuned)",count-by-1,input how many of visits there are by checked
+"gemma4:e2b (4.6B, untuned)",count-by-2,"input read date as a day written field the read date
+count rows of file there are by date"
+"gemma4:e2b (4.6B, untuned)",count-each-0,input how many there are in each group of visits by month
+"gemma4:e2b (4.6B, untuned)",count-each-1,input how many there are in each group of orders by day
+"gemma4:e2b (4.6B, untuned)",count-each-2,an input count how many there are in each group of files by sender
+"gemma4:e2b (4.6B, untuned)",count-where-0,input how many of orders is late says yes to
+"gemma4:e2b (4.6B, untuned)",count-where-1,an input how many of visits is checked says yes to
+"gemma4:e2b (4.6B, untuned)",count-where-2,input how many of files date says yes to
+"gemma4:e2b (4.6B, untuned)",every-where-0,"input read date as a day written input
+day before input
+is one of input
+is late"
+"gemma4:e2b (4.6B, untuned)",every-where-1,an input whether every one of visits gets a yes from is checked
+"gemma4:e2b (4.6B, untuned)",every-where-2,"input read date as a day written field the month of read date
+input day before read date
+input is one of read date
+input is: yes
+input not is: no"
+"gemma4:e2b (4.6B, untuned)",first-group-0,"an input all
+100 cents read as money in cents
+given to the earliest group of visits by month"
+"gemma4:e2b (4.6B, untuned)",first-group-1,"input read cents
+input all 250 cents given to the earliest group of orders by day"
+"gemma4:e2b (4.6B, untuned)",first-group-2,an input all 40 cents given to the earliest group of files by sender
+"gemma4:e2b (4.6B, untuned)",last-group-0,"an input all
+cents read as money in cents
+given to all
+latest group of visits by month"
+"gemma4:e2b (4.6B, untuned)",last-group-1,"input read cents
+input all 250 cents given to the latest group of orders by day"
+"gemma4:e2b (4.6B, untuned)",last-group-2,"input all
+input 40
+input cents
+input given
+input latest
+input group
+input files
+input sender"
+"gemma4:e2b (4.6B, untuned)",newest-of-0,"an input is the newest of orders by
+is late"
+"gemma4:e2b (4.6B, untuned)",newest-of-1,"an input is the newest of visits
+is checked"
+"gemma4:e2b (4.6B, untuned)",newest-of-2,an input the newest of files by date
+"gemma4:e2b (4.6B, untuned)",oldest-of-0,an input is the oldest of orders by is late
+"gemma4:e2b (4.6B, untuned)",oldest-of-1,an input is the oldest of visits by checked
+"gemma4:e2b (4.6B, untuned)",oldest-of-2,an input the oldest of files by date
+"gemma4:e2b (4.6B, untuned)",share-where-0,an input; the share of orders that is late says yes to
+"gemma4:e2b (4.6B, untuned)",share-where-1,an input; the share of visits that is checked says yes to
+"gemma4:e2b (4.6B, untuned)",share-where-2,an input is the share of files that date says yes to
+"gemma4:e2b (4.6B, untuned)",total-of-0,input all the amounts in visits by month added up
+"gemma4:e2b (4.6B, untuned)",total-of-1,input read date as a day written field the month of read date day of month all the amounts in order of day add up
+"gemma4:e2b (4.6B, untuned)",total-of-2,input all the amounts in files by sender added up

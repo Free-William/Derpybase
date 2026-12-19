@@ -1,0 +1,1141 @@
+model,id,reply
+"llama3.2:3b (3.2B, untuned)",any-where-0,"1. is one of
+2. is late
+3. is yes"
+"llama3.2:3b (3.2B, untuned)",any-where-1,"Here are the Derpish steps rewritten as plain steps, one per line:
+
+1. input field
+2. read date input
+3. day before read date
+4. later of input and read date
+5. earlier of input and read date
+6. days from input to read date
+7. month of input
+8. week of input
+9. quarter of input
+10. year of input
+11. day of month input
+12. each input
+13. keep input
+14. put together input
+15. once input
+16. count input
+17. group input
+18. keys of input
+19. is one of input
+20. is empty input
+21. is input
+22. not input
+23. either input and input
+24. always input
+25. read cents input
+26. is before input
+27. held when input and input
+28. plus input
+29. minus input
+30. times input
+31. smaller of input and input
+32. at least input
+33. with input
+34. new row input
+35. ending of input
+36. rows of file input
+37. divided by input
+38. each pile input
+39. values of input
+40. add up input
+41. try each input and input
+42. unsure as input and input
+43. your way input
+44. in order of input
+45. first of input
+46. last of input
+47. larger of input and input
+48. both input and input
+49. any of input and input
+50. out of input and input
+51. look up input"
+"llama3.2:3b (3.2B, untuned)",any-where-2,"1. is one of
+2. files
+3. yes
+4. from
+5. date"
+"llama3.2:3b (3.2B, untuned)",average-of-0,"Here are the Derpish steps:
+
+1. field: the average of orders
+2. read date: the average of orders read as a day written 1
+3. day before: the day before the average of orders
+4. later of: the later of the average of orders and 1
+5. earlier of: the earlier of the average of orders and 1
+6. days from: every day from the average of orders to 1, both of them counted
+7. month of: the month that the average of orders is in
+8. week of: the Monday on or before the average of orders
+9. quarter of: the quarter of the year that the average of orders is in
+10. year of: the year that the average of orders is in
+11. day of month: day 1 of the average of orders
+12. each: each of the average of orders for each of 1
+13. keep: those of the average of orders for which 1
+14. put together: all of the average of orders put together, each one only once
+15. once: the average of orders, each one only once, earliest first
+16. count: how many there are in the average of orders
+17. group: the average of orders put into groups by 1, earliest group first
+18. keys of: the names of the groups in the average of orders, earliest first
+19. is one of: whether the average of orders is one of 1
+20. is empty: whether the average of orders is empty
+21. is: whether the average of orders is 1
+22. not: the opposite of the average of orders
+23. either: 1 when the average of orders, and if not, 2
+24. always: yes, whatever the average of orders is
+25. read cents: the average of orders read as money in cents
+26. is before: whether the average of orders is before 1
+27. held when: 1, but held with the note 2 when the average of orders
+28. plus: the average of orders plus 1
+29. minus: the average of orders minus 1
+30. times: the average of orders times 1
+31. smaller of: the smaller of the average of orders and 1
+32. at least: whether the average of orders is at least"
+"llama3.2:3b (3.2B, untuned)",average-of-1,"Here are the Derpish steps:
+
+1. field: the average of visits
+2. read date: visits read as a day written average
+3. day before: the day before visits
+4. later of: the later of visits and average
+5. earlier of: the earlier of visits and average
+6. days from: every day from visits to average, both of them counted
+7. month of: the month that visits is in
+8. week of: the Monday on or before visits
+9. quarter of: the quarter of the year that visits is in
+10. year of: the year that visits is in
+11. day of month: day average of visits of visits
+12. each: average for each of visits
+13. keep: those of visits for which average
+14. put together: all of visits put together, each one only once
+15. once: average, each one only once, earliest first
+16. count: how many there are in visits
+17. group: visits put into groups by average, earliest group first
+18. keys of: the names of the groups in visits, earliest first
+19. is one of: whether visits is one of average
+20. is empty: whether visits is empty
+21. is: whether visits is average
+22. not: the opposite of average
+23. either: average when visits, and if not, 
+24. always: yes, whatever average is
+25. read cents: average read as money in cents
+26. is before: whether average is before visits
+27. held when: visits, but held with the note average when
+28. plus: average plus visits
+29. minus: average minus visits
+30. times: average times visits
+31. smaller of: the smaller of average and visits
+32. at least: whether average is at least visits
+33. with: average with its visits set to
+34. new row: a row with only its average set to
+35. ending of: the ending of average after its last dot
+36. rows of file: the rows in average, file visits
+37. divided by: average divided by visits
+38. each pile: visits for each pile of average
+39. values of: the piles of average, in order
+40. add up: average all added up
+41. try each: each way in average tried on visits, judged"
+"llama3.2:3b (3.2B, untuned)",average-of-2,"1. field: the average of files
+2. read date: the average read as a day written number
+3. day before: the day before the average
+4. later of: the later of the average and 0
+5. earlier of: the earlier of the average and 1
+6. days from: every day from 1 to the average, both of them counted
+7. month of: the month that the average is in
+8. week of: the Monday on or before the average
+9. quarter of: the quarter of the year that the average is in
+10. year of: the year that the average is in
+11. day of month: day 1 of the average
+12. each: each file for each of the average
+13. keep: those of the average for which the file is kept
+14. put together: all of the average put together, each one only once
+15. once: the average, each one only once, earliest first
+16. count: how many there are in the average
+17. group: the average put into groups by the number of files, earliest group first
+18. keys of: the names of the groups in the average, earliest first
+19. is one of: whether the average is one of the numbers
+20. is empty: whether the average is empty
+21. is: whether the average is a number
+22. not: the opposite of the average
+23. either: the number when the average, and if not, 0
+24. always: yes, whatever the average is
+25. read cents: the average read as money in cents
+26. is before: whether the average is before 0
+27. held when: the number, but held with the note the average when the average
+28. plus: the average plus the number
+29. minus: the average minus the number
+30. times: the average times the number
+31. smaller of: the smaller of the average and the number
+32. at least: whether the average is at least 0
+33. with: the average with its number set to the average
+34. new row: a row with only its average set to the average
+35. ending of: the ending of the average after its last dot
+36. rows of file: the rows in the average, file the number
+37. divided by:"
+"llama3.2:3b (3.2B, untuned)",count-by-0,"1. is late
+2. count
+3. is"
+"llama3.2:3b (3.2B, untuned)",count-by-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field: the {2} of {1}
+2. read date: {1} read as a day written {2}
+3. day before: the day before {1}
+4. later of: the later of {1} and {2}
+5. earlier of: the earlier of {1} and {2}
+6. days from: every day from {1} to {2}, both of them counted
+7. month of: the month that {1} is in
+8. week of: the Monday on or before {1}
+9. quarter of: the quarter of the year that {1} is in
+10. year of: the year that {1} is in
+11. day of month: day {2} of {1}
+12. each: {2} for each of {1}
+13. keep: those of {1} for which {2}
+14. put together: all of {1} put together, each one only once
+15. once: {1}, each one only once, earliest first
+16. count: how many there are in {1}
+17. group: {1} put into groups by {2}, earliest group first
+18. keys of: the names of the groups in {1}, earliest first
+19. is one of: whether {1} is one of {2}
+20. is empty: whether {1} is empty
+21. is: whether {1} is {2}
+22. not: the opposite of {1}
+23. either: {2} when {1}, and if not, {3}
+24. always: yes, whatever {1} is
+25. read cents: {1} read as money in cents
+26. is before: whether {1} is before {2}
+27. held when: {2}, but held with the note {3} when {1}
+28. plus: {1} plus {2}
+29. minus: {1} minus {2}
+30. times: {1} times {2}
+31. smaller of: the smaller of {1} and {2}
+32. at least: whether {1} is at least {2}
+33. with: {1} with its {2} set to {3}
+34. new row: a row with only its {1"
+"llama3.2:3b (3.2B, untuned)",count-by-2,"1. field: the count of files
+2. read date: count read as a day written field
+3. day before: the day before field
+4. later of: the later of field and count
+5. earlier of: the earlier of field and count
+6. days from: every day from later of to earlier of, both of them counted
+7. month of: the month that later of is in
+8. week of: the Monday on or before later of
+9. quarter of: the quarter of the year that later of is in
+10. year of: the year that later of is in
+11. day of month: day count of later of
+12. each: count for each of later of
+13. keep: those of later of for which count
+14. put together: all of later of put together, each one only once
+15. once: count, each one only once, earliest first
+16. count: how many there are in later of
+17. group: later of put into groups by count, earliest group first
+18. keys of: the names of the groups in later of, earliest first
+19. is one of: whether later of is one of count
+20. is empty: whether later of is empty
+21. is: whether later of is count
+22. not: the opposite of count
+23. either: count when later of, and if not, count
+24. always: yes, whatever count is
+25. read cents: count read as money in cents
+26. is before: whether later of is before count
+27. held when: count, but held with the note later of when later of
+28. plus: count plus later of
+29. minus: count minus later of
+30. times: count times later of
+31. smaller of: the smaller of count and later of
+32. at least: whether count is at least later of
+33. with: count with its later of set to count
+34. new row: a row with only its count set to count
+35. ending of: the ending of count after its last dot
+36. rows of file: the rows in count, file later of
+37. divided by: count divided by later of
+38. each pile: count for each pile of later of
+39. values of: the piles of later of, in order"
+"llama3.2:3b (3.2B, untuned)",count-each-0,"1. group: visits by month
+2. keys of: the names of the groups in visits by month
+3. is one of: whether visits by month is one of the names of the groups in visits by month
+4. count: how many there are in each group of visits by month"
+"llama3.2:3b (3.2B, untuned)",count-each-1,"1. group: orders by day
+2. keys of: the names of the groups
+3. count: how many there are in each group
+4. each: for each group
+5. keep: those of each group
+6. put together: all of each group put together, each one only once
+7. once: each group, each one only once, earliest first
+8. read: how many there are in each group
+9. is: how many there are in each group"
+"llama3.2:3b (3.2B, untuned)",count-each-2,"1. group: files by sender
+2. keys of: the names of the groups in files by sender
+3. count: how many there are in each group of files by sender
+4. group: each group of files by sender"
+"llama3.2:3b (3.2B, untuned)",count-where-0,"Here are the Derpish steps:
+
+1. is one of: late
+2. is: orders
+3. is: yes
+4. read cents: 1
+5. plus: 0
+6. minus: 1
+7. times: 1
+8. smaller of: 1
+9. at least: 1
+10. with: 1
+11. new row: a row with only its 1 set to 1
+12. ending of: the ending of 1 after its last dot
+13. rows of file: the rows in 1, file 1
+14. divided by: 1 divided by 1
+15. each pile: 1 for each pile of 1
+16. values of: the piles of 1, in order
+17. add up: 1 all added up
+18. try each: each way in 1 tried on 1, judged by 1
+19. unsure as: unsure, the 1 kind: 1
+20. your way: 1 done your way, to 1
+21. in order of: 1 in order of 1
+22. first of: the first of 1
+23. last of: the last of 1
+24. larger of: 1
+25. both: both 1 and 1
+26. any of: 1 or 1
+27. out of: 1 out of 1
+28. look up: what 1 keeps under 1"
+"llama3.2:3b (3.2B, untuned)",count-where-1,"Here are the plain Derpish steps:
+
+1. is one of: visits
+2. is empty: checked
+3. is: yes
+4. not: no
+5. either: yes, no
+6. always: yes
+7. read cents: 0
+8. is before: checked
+9. held when: checked, but held with the note: yes
+10. plus: 1
+11. minus: 0
+12. times: 1
+13. smaller of: 0
+14. at least: yes
+15. with: checked with its set to: yes
+16. new row: a row with only its checked set to: yes
+17. ending of: checked
+18. rows of file: the rows in checked, file: 1
+19. divided by: 1
+20. each pile: 1 for each pile of checked
+21. values of: the piles of checked, in order
+22. add up: 1
+23. try each: each way in checked tried on: 1, judged by: yes
+24. unsure as: unsure, the checked kind: yes
+25. your way: 1 done your way, to: checked
+26. in order of: checked in order of: 1
+27. first of: the first of checked
+28. last of: the last of checked
+29. larger of: 1
+30. both: both checked and: 1
+31. any of: checked or: 1
+32. out of: checked out of: 1
+33. look up: what checked keeps under: 1"
+"llama3.2:3b (3.2B, untuned)",count-where-2,"Here are the Derpish steps:
+
+1. read date: date
+2. field: date
+3. read date: day
+4. field: day
+5. read date: day before
+6. field: day before
+7. read date: later of date and day before
+8. field: later of date and day before
+9. read date: month of date
+10. field: month of date
+11. read date: week of date
+12. field: week of date
+13. read date: quarter of date
+14. field: quarter of date
+15. read date: year of date
+16. field: year of date
+17. read date: day of month date
+18. field: day of month date
+19. read date: each day from date to day before
+20. field: each day from date to day before
+21. read date: month of date
+22. field: month of date
+23. read date: week of date
+24. field: week of date
+25. read date: quarter of date
+26. field: quarter of date
+27. read date: year of date
+28. field: year of date
+29. read date: day of month date
+30. field: day of month date
+31. read date: each day from date to day before
+32. field: each day from date to day before
+33. read date: is one of date
+34. field: is one of date
+35. read date: is empty
+36. field: is empty
+37. read date: is date
+38. field: is date
+38. read date: not date
+39. field: not date
+40. read date: either date and not date
+41. field: either date and not date
+42. read date: always date
+43. field: always date
+44. read date: read cents date
+45. field: read cents date
+46. read date: is before date
+47. field: is before date
+48. read date: held when date but held with note date
+49. field: held when date but held with note date
+50. read date: plus date
+51. field: plus date
+52. read date: minus date
+53. field: minus date
+54. read date: times date
+55. field: times"
+"llama3.2:3b (3.2B, untuned)",every-where-0,"1. is one of
+2. late
+3. is"
+"llama3.2:3b (3.2B, untuned)",every-where-1,"Here are the Derpish steps:
+
+1. is one of: visits
+2. is empty: checked
+3. is: yes
+4. not: no
+5. either: yes when checked, and if not, no
+6. always: yes, whatever checked is"
+"llama3.2:3b (3.2B, untuned)",every-where-2,"1. is one of
+2. files
+3. yes
+4. read date
+5. day before
+6. date"
+"llama3.2:3b (3.2B, untuned)",first-group-0,"Here are the Derpish steps:
+
+1. field: month of year of visits
+2. read date: day of month day of visits
+3. day before: day before day of month day of visits
+4. later of: later of day before day of month day of visits and week of visits
+5. earlier of: earlier of day before day of month day of visits and week of visits
+6. days from: days from earlier of day before day of month day of visits to later of day before day of month day of visits
+7. month of: month of year of visits
+8. week of: week of year of visits
+9. quarter of: quarter of year of visits
+10. year of: year of visits
+11. day of month: day 1 of month of visits
+12. each: day 1 of month of visits for each of month of visits
+13. keep: those of month of visits for which day of month day of visits
+14. put together: all of month of visits put together, each one only once
+15. once: day 1 of month of visits, each one only once, earliest first
+16. count: how many there are in put together
+17. group: put together put into groups by month of visits, earliest group first
+18. keys of: keys of group of month of visits, earliest first
+19. is one of: whether month of visits is one of keys of group of month of visits
+20. is empty: whether keys of group of month of visits is empty
+21. is: whether month of visits is month of year of visits
+22. not: the opposite of month of visits
+23. either: month of visits when month of visits, and if not, quarter of year of visits
+24. always: yes, whatever month of visits is
+25. read cents: 100 read as money in cents
+26. is before: whether 100 is before month of visits
+27. held when: month of visits, but held with the note keys of group of month of visits when 100
+28. plus: 100 plus month of visits
+29. minus: 100 minus month of visits
+30. times: 100 times month of visits
+31. smaller of: smaller of 100 and month of visits
+32. at least: whether 100 is at least month of visits"
+"llama3.2:3b (3.2B, untuned)",first-group-1,"Here are the Derpish steps:
+
+1. field: all 250 cents
+2. read date: 250 read as a day written cents
+3. day before: the day before 250
+4. later of: the later of 250 and 0
+5. earlier of: the earlier of 250 and 0
+6. days from: every day from 0 to 250, both of them counted
+7. month of: the month that 0 is in
+8. week of: the Monday on or before 0
+9. quarter of: the quarter of the year that 0 is in
+10. year of: the year that 0 is in
+11. day of month: day 1 of 250
+12. each: cents for each of days
+13. keep: those of days for which cents
+14. put together: all of cents put together, each one only once
+15. once: 250, each one only once, earliest first
+16. count: how many there are in cents
+17. group: cents put into groups by days, earliest group first
+18. keys of: the names of the groups in cents, earliest first
+19. is one of: whether cents is one of days
+20. is empty: whether cents is empty
+21. is: whether cents is 0
+22. not: the opposite of 0
+23. either: 0 when 250, and if not, 1
+24. always: yes, whatever 0 is
+25. read cents: 250 read as money in cents
+26. is before: whether 250 is before 0
+27. held when: 0, but held with the note 1 when 250
+28. plus: 250 plus 0
+29. minus: 250 minus 0
+30. times: 250 times 1
+31. smaller of: the smaller of 250 and 0
+32. at least: whether 250 is at least 0
+33. with: 250 with its 0 set to 1
+34. new row: a row with only its 250 set to 1
+35. ending of: the ending of 250 after its last dot
+36. rows of file: the rows in 250, file 1
+37. divided by: 250 divided by 1"
+"llama3.2:3b (3.2B, untuned)",first-group-2,"Here are the Derpish steps:
+
+1. field: all 40 cents
+2. read date: 40 read as a day written cents
+3. day before: the day before 40
+4. later of: the later of 40 and 0
+5. earlier of: the earlier of 40 and 0
+6. days from: every day from 40 to 0, both of them counted
+7. month of: the month that 40 is in
+8. week of: the Monday on or before 40
+9. quarter of: the quarter of the year that 40 is in
+10. year of: the year that 40 is in
+11. day of month: day 0 of 40
+12. each: cents for each of 40
+13. keep: those of 40 for which cents
+14. put together: all of 40 put together, each one only once
+15. once: cents, each one only once, earliest first
+16. count: how many there are in 40
+17. group: 40 put into groups by cents, earliest group first
+18. keys of: the names of the groups in 40, earliest first
+19. is one of: whether 40 is one of cents
+20. is empty: whether 40 is empty
+21. is: whether 40 is cents
+22. not: the opposite of cents
+23. either: cents when 40, and if not, 0
+24. always: yes, whatever cents is
+25. read cents: 40 read as money in cents
+26. is before: whether 40 is before 0
+27. held when: 0, but held with the note cents when 40
+28. plus: 40 plus 0
+29. minus: 40 minus 0
+30. times: 40 times 0
+31. smaller of: the smaller of 40 and 0
+32. at least: whether 40 is at least 0
+33. with: 40 with its cents set to 0
+34. new row: a row with only its 40 set to 0
+35. ending of: the ending of 40 after its last dot
+36. rows of file: the rows in 40, file 0
+37. divided by: 40 divided by"
+"llama3.2:3b (3.2B, untuned)",last-group-0,"Here are the Derpish steps:
+
+1. field: month of year of 100 cents
+2. read date: 100 cents read as a day written month
+3. day before: the day before 100 cents
+4. later of: the later of 100 cents and 0 cents
+5. earlier of: the earlier of 100 cents and 0 cents
+6. days from: every day from 100 cents to 0 cents, both of them counted
+7. month of: the month that 100 cents is in
+8. week of: the Monday on or before 100 cents
+9. quarter of: the quarter of the year that 100 cents is in
+10. year of: the year that 100 cents is in
+11. day of month: day 1 of 100 cents
+12. each: 100 cents for each of 100 cents
+13. keep: those of 100 cents for which 0 cents
+14. put together: all of 100 cents put together, each one only once
+15. once: 100 cents, each one only once, earliest first
+16. count: how many there are in 100 cents
+17. group: 100 cents put into groups by 0 cents, earliest group first
+18. keys of: the names of the groups in 100 cents, earliest first
+19. is one of: whether 100 cents is one of 0 cents
+20. is empty: whether 100 cents is empty
+21. is: whether 100 cents is 0 cents
+22. not: the opposite of 100 cents
+23. either: 0 cents when 100 cents, and if not, 0 cents
+24. always: yes, whatever 100 cents is
+25. read cents: 100 cents read as money in cents
+26. is before: whether 100 cents is before 0 cents
+27. held when: 0 cents, but held with the note 0 cents when 100 cents
+28. plus: 100 cents plus 0 cents
+29. minus: 100 cents minus 0 cents
+30. times: 100 cents times 0 cents
+31. smaller of: the smaller of 100 cents and 0 cents
+32. at least: whether 100 cents is at least 0 cents
+33. with: 100 cents with its"
+"llama3.2:3b (3.2B, untuned)",last-group-1,"Here are the Derpish steps:
+
+1. field: all 250 cents
+2. read date: 250 read as a day written cents
+3. day before: the day before 250
+4. later of: the later of 250 and 0
+5. earlier of: the earlier of 250 and 0
+6. days from: every day from 0 to 250, both of them counted
+7. month of: the month that 0 is in
+8. week of: the Monday on or before 0
+9. quarter of: the quarter of the year that 0 is in
+10. year of: the year that 0 is in
+11. day of month: day 0 of 250
+12. each: cents for each of days
+13. keep: those of days for which cents
+14. put together: all of cents put together, each one only once
+15. once: 250, each one only once, earliest first
+16. count: how many there are in cents
+17. group: cents put into groups by days, earliest group first
+18. keys of: the names of the groups in cents, earliest first
+19. is one of: whether cents is one of days
+20. is empty: whether cents is empty
+21. is: whether cents is 0
+22. not: the opposite of 0
+23. either: 0 when 250, and if not, 1
+24. always: yes, whatever 0 is
+25. read cents: 250 read as money in cents
+26. is before: whether 250 is before 0
+27. held when: 0, but held with the note 1 when 250
+28. plus: 250 plus 0
+29. minus: 250 minus 0
+30. times: 250 times 1
+31. smaller of: the smaller of 250 and 0
+32. at least: whether 250 is at least 0
+33. with: 250 with its 0 set to 1
+34. new row: a row with only its 0 set to 1
+35. ending of: the ending of 250 after its last dot
+36. rows of file: the rows in 250, file 1
+37. divided by: 250 divided by 1"
+"llama3.2:3b (3.2B, untuned)",last-group-2,"Here are the Derpish steps:
+
+1. field: all 40 cents
+2. read date: 40 read as a day written cents
+3. day before: the day before 40
+4. later of: the later of 40 and 0
+5. earlier of: the earlier of 40 and 0
+6. days from: every day from 40 to 0, both of them counted
+7. month of: the month that 40 is in
+8. week of: the Monday on or before 40
+9. quarter of: the quarter of the year that 40 is in
+10. year of: the year that 40 is in
+11. day of month: day 0 of 40
+12. each: cents for each of 40
+13. keep: those of 40 for which cents
+14. put together: all of 40 put together, each one only once
+15. once: cents, each one only once, earliest first
+16. count: how many there are in 40
+17. group: 40 put into groups by cents, earliest group first
+18. keys of: the names of the groups in 40, earliest first
+19. is one of: whether 40 is one of cents
+20. is empty: whether 40 is empty
+21. is: whether 40 is cents
+22. not: the opposite of cents
+23. either: cents when 40, and if not, 0
+24. always: yes, whatever cents is
+25. read cents: 40 read as money in cents
+26. is before: whether 40 is before 0
+27. held when: 0, but held with the note cents when 40
+28. plus: 40 plus 0
+29. minus: 40 minus 0
+30. times: 40 times 0
+31. smaller of: the smaller of 40 and 0
+32. at least: whether 40 is at least 0
+33. with: 40 with its cents set to 0
+34. new row: a row with only its 40 set to 0
+35. ending of: the ending of 40 after its last dot
+36. rows of file: the rows in 40, file 0
+37. divided by: 40 divided by"
+"llama3.2:3b (3.2B, untuned)",newest-of-0,"Here are the Derpish steps:
+
+1. field: the #1 of #2
+2. read date: #1 read as a day written #2
+3. day before: the day before #1
+4. later of: the later of #1 and #2
+5. earlier of: the earlier of #1 and #2
+6. days from: every day from #1 to #2, both of them counted
+7. month of: the month that #1 is in
+8. week of: the Monday on or before #1
+9. quarter of: the quarter of the year that #1 is in
+10. year of: the year that #1 is in
+11. day of month: day #2 of #1
+12. each: #2 for each of #1
+13. keep: those of #1 for which #2
+14. put together: all of #1 put together, each one only once
+15. once: #1, each one only once, earliest first
+16. count: how many there are in #1
+17. group: #1 put into groups by #2, earliest group first
+18. keys of: the names of the groups in #1, earliest first
+19. is one of: whether #1 is one of #2
+20. is empty: whether #1 is empty
+21. is: whether #1 is #2
+22. not: the opposite of #1
+23. either: #2 when #1, and if not, #3
+24. always: yes, whatever #1 is
+25. read cents: #1 read as money in cents
+26. is before: whether #1 is before #2
+27. held when: #2, but held with the note #3 when #1
+28. plus: #1 plus #2
+29. minus: #1 minus #2
+30. times: #1 times #2
+31. smaller of: the smaller of #1 and #2
+32. at least: whether #1 is at least #2
+33. with: #1 with its #2 set to #3
+34. new row: a row with only its #1 set to #2
+35. ending of: the ending of #1 after its last dot
+36. rows of file: the rows in #1,"
+"llama3.2:3b (3.2B, untuned)",newest-of-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field: the {2} of {1}
+2. read date: {1} read as a day written {2}
+3. day before: the day before {1}
+4. later of: the later of {1} and {2}
+5. earlier of: the earlier of {1} and {2}
+6. days from: every day from {1} to {2}, both of them counted
+7. month of: the month that {1} is in
+8. week of: the Monday on or before {1}
+9. quarter of: the quarter of the year that {1} is in
+10. year of: the year that {1} is in
+11. day of month: day {2} of {1}
+12. each: {2} for each of {1}
+13. keep: those of {1} for which {2}
+14. put together: all of {1} put together, each one only once
+15. once: {1}, each one only once, earliest first
+16. count: how many there are in {1}
+17. group: {1} put into groups by {2}, earliest group first
+18. keys of: the names of the groups in {1}, earliest first
+19. is one of: whether {1} is one of {2}
+20. is empty: whether {1} is empty
+21. is: whether {1} is {2}
+22. not: the opposite of {1}
+23. either: {2} when {1}, and if not, {3}
+24. always: yes, whatever {1} is
+25. read cents: {1} read as money in cents
+26. is before: whether {1} is before {2}
+27. held when: {2}, but held with the note {3} when {1}
+28. plus: {1} plus {2}
+29. minus: {1} minus {2}
+30. times: {1} times {2}
+31. smaller of: the smaller of {1} and {2}
+32. at least: whether {1} is at least {2}
+33. with: {1} with its {2} set to {3}
+34. new row: a row with only its {1"
+"llama3.2:3b (3.2B, untuned)",newest-of-2,"Here are the Derpish steps:
+
+1. field: the #1 of #2
+2. read date: #1 read as a day written #2
+3. day before: the day before #1
+4. later of: the later of #1 and #2
+5. earlier of: the earlier of #1 and #2
+6. days from: every day from #1 to #2, both of them counted
+7. month of: the month that #1 is in
+8. week of: the Monday on or before #1
+9. quarter of: the quarter of the year that #1 is in
+10. year of: the year that #1 is in
+11. day of month: day #2 of #1
+12. each: #2 for each of #1
+13. keep: those of #1 for which #2
+14. put together: all of #1 put together, each one only once
+15. once: #1, each one only once, earliest first
+16. count: how many there are in #1
+17. group: #1 put into groups by #2, earliest group first
+18. keys of: the names of the groups in #1, earliest first
+19. is one of: whether #1 is one of #2
+20. is empty: whether #1 is empty
+21. is: whether #1 is #2
+22. not: the opposite of #1
+23. either: #2 when #1, and if not, #3
+24. always: yes, whatever #1 is
+25. read cents: #1 read as money in cents
+26. is before: whether #1 is before #2
+27. held when: #2, but held with the note #3 when #1
+28. plus: #1 plus #2
+29. minus: #1 minus #2
+30. times: #1 times #2
+31. smaller of: the smaller of #1 and #2
+32. at least: whether #1 is at least #2
+33. with: #1 with its #2 set to #3
+34. new row: a row with only its #1 set to #2
+35. ending of: the ending of #1 after its last dot
+36. rows of file: the rows in #1,"
+"llama3.2:3b (3.2B, untuned)",oldest-of-0,"Here are the Derpish steps:
+
+1. field: the #1 of #2
+2. read date: #1 read as a day written #2
+3. day before: the day before #1
+4. later of: the later of #1 and #2
+5. earlier of: the earlier of #1 and #2
+6. days from: every day from #1 to #2, both of them counted
+7. month of: the month that #1 is in
+8. week of: the Monday on or before #1
+9. quarter of: the quarter of the year that #1 is in
+10. year of: the year that #1 is in
+11. day of month: day #2 of #1
+12. each: #2 for each of #1
+13. keep: those of #1 for which #2
+14. put together: all of #1 put together, each one only once
+15. once: #1, each one only once, earliest first
+16. count: how many there are in #1
+17. group: #1 put into groups by #2, earliest group first
+18. keys of: the names of the groups in #1, earliest first
+19. is one of: whether #1 is one of #2
+20. is empty: whether #1 is empty
+21. is: whether #1 is #2
+22. not: the opposite of #1
+23. either: #2 when #1, and if not, #3
+24. always: yes, whatever #1 is
+25. read cents: #1 read as money in cents
+26. is before: whether #1 is before #2
+27. held when: #2, but held with the note #3 when #1
+28. plus: #1 plus #2
+29. minus: #1 minus #2
+30. times: #1 times #2
+31. smaller of: the smaller of #1 and #2
+32. at least: whether #1 is at least #2
+33. with: #1 with its #2 set to #3
+34. new row: a row with only its #1 set to #2
+35. ending of: the ending of #1 after its last dot
+36. rows of file: the rows in #1,"
+"llama3.2:3b (3.2B, untuned)",oldest-of-1,"Here are the rewritten steps in plain Derpish format:
+
+1. field: the #1 of #2
+2. read date: #1 read as a day written #2
+3. day before: the day before #1
+4. later of: the later of #1 and #2
+5. earlier of: the earlier of #1 and #2
+6. days from: every day from #1 to #2, both of them counted
+7. month of: the month that #1 is in
+8. week of: the Monday on or before #1
+9. quarter of: the quarter of the year that #1 is in
+10. year of: the year that #1 is in
+11. day of month: day #2 of #1
+12. each: #2 for each of #1
+13. keep: those of #1 for which #2
+14. put together: all of #1 put together, each one only once
+15. once: #1, each one only once, earliest first
+16. count: how many there are in #1
+17. group: #1 put into groups by #2, earliest group first
+18. keys of: the names of the groups in #1, earliest first
+19. is one of: whether #1 is one of #2
+20. is empty: whether #1 is empty
+21. is: whether #1 is #2
+22. not: the opposite of #1
+23. either: #2 when #1, and if not, #3
+24. always: yes, whatever #1 is
+25. read cents: #1 read as money in cents
+26. is before: whether #1 is before #2
+27. held when: #2, but held with the note #3 when #1
+28. plus: #1 plus #2
+29. minus: #1 minus #2
+30. times: #1 times #2
+31. smaller of: the smaller of #1 and #2
+32. at least: whether #1 is at least #2
+33. with: #1 with its #2 set to #3
+34. new row: a row with only its #1 set to #2
+35. ending of: the ending of #1 after its last dot
+36. rows of file: the rows"
+"llama3.2:3b (3.2B, untuned)",oldest-of-2,"#1
+field: the #2 of #1
+
+#2
+read date: #1 read as a day written #2
+
+#3
+day before: the day before #1
+
+#4
+later of: the later of #1 and #2
+
+#5
+earlier of: the earlier of #1 and #2
+
+#6
+days from: every day from #1 to #2, both of them counted
+
+#7
+month of: the month that #1 is in
+
+#8
+week of: the Monday on or before #1
+
+#9
+quarter of: the quarter of the year that #1 is in
+
+#10
+year of: the year that #1 is in
+
+#11
+day of month: day #2 of #1
+
+#12
+each: #2 for each of #1
+
+#13
+keep: those of #1 for which #2
+
+#14
+put together: all of #1 put together, each one only once
+
+#15
+once: #1, each one only once, earliest first
+
+#16
+count: how many there are in #1
+
+#17
+group: #1 put into groups by #2, earliest group first
+
+#18
+keys of: the names of the groups in #1, earliest first
+
+#19
+is one of: whether #1 is one of #2
+
+#20
+is empty: whether #1 is empty
+
+#21
+is: whether #1 is #2
+
+#22
+not: the opposite of #1
+
+#23
+either: #2 when #1, and if not, #3
+
+#24
+always: yes, whatever #1 is
+
+#25
+read cents: #1 read as money in cents
+
+#26
+is before: whether #1 is before #2
+
+#27
+held when: #2, but held with the note #3 when #1
+
+#28
+plus: #1 plus #2
+
+#29
+minus: #1 minus #2
+
+#30
+times: #1 times #2
+
+#31
+smaller of: the smaller of #1 and #2
+
+#32
+at least: whether #1 is at least #2
+
+#33
+with: #1 with its #2 set to #3
+
+#34
+new row: a row with only its #1 set to #2"
+"llama3.2:3b (3.2B, untuned)",share-where-0,"Here are the plain Derpish steps:
+
+1. an input is a name you were given or an earlier step written as #1
+2. field: the {2} of {1}
+3. read date: {1} read as a day written {2}
+4. day before: the day before {1}
+5. later of: the later of {1} and {2}
+6. earlier of: the earlier of {1} and {2}
+7. days from: every day from {1} to {2}, both of them counted
+8. month of: the month that {1} is in
+9. week of: the Monday on or before {1}
+10. quarter of: the quarter of the year that {1} is in
+11. year of: the year that {1} is in
+12. day of month: day {2} of {1}
+13. each: {2} for each of {1}
+14. keep: those of {1} for which {2}
+15. put together: all of {1} put together, each one only once
+16. once: {1}, each one only once, earliest first
+17. count: how many there are in {1}
+18. group: {1} put into groups by {2}, earliest group first
+19. keys of: the names of the groups in {1}, earliest first
+20. is one of: whether {1} is one of {2}
+21. is empty: whether {1} is empty
+22. is: whether {1} is {2}
+23. not: the opposite of {1}
+24. either: {2} when {1}, and if not, {3}
+25. always: yes, whatever {1} is
+26. read cents: {1} read as money in cents
+27. is before: whether {1} is before {2}
+28. held when: {2}, but held with the note {3} when {1}
+29. plus: {1} plus {2}
+30. minus: {1} minus {2}
+31. times: {1} times {2}
+32. smaller of: the smaller of {1} and {2}
+33. at least: whether {1} is at least {2}
+34. with: {1} with its {2} set"
+"llama3.2:3b (3.2B, untuned)",share-where-1,"Here are the plain Derpish steps:
+
+1. field: the {2} of {1}
+2. read date: {1} read as a day written {2}
+3. day before: the day before {1}
+4. later of: the later of {1} and {2}
+5. earlier of: the earlier of {1} and {2}
+6. days from: every day from {1} to {2}, both of them counted
+7. month of: the month that {1} is in
+8. week of: the Monday on or before {1}
+9. quarter of: the quarter of the year that {1} is in
+10. year of: the year that {1} is in
+11. day of month: day {2} of {1}
+12. each: {2} for each of {1}
+13. keep: those of {1} for which {2}
+14. put together: all of {1} put together, each one only once
+15. once: {1}, each one only once, earliest first
+16. count: how many there are in {1}
+17. group: {1} put into groups by {2}, earliest group first
+18. keys of: the names of the groups in {1}, earliest first
+19. is one of: whether {1} is one of {2}
+20. is empty: whether {1} is empty
+21. is: whether {1} is {2}
+22. not: the opposite of {1}
+23. either: {2} when {1}, and if not, {3}
+24. always: yes, whatever {1} is
+25. read cents: {1} read as money in cents
+26. is before: whether {1} is before {2}
+27. held when: {2}, but held with the note {3} when {1}
+28. plus: {1} plus {2}
+29. minus: {1} minus {2}
+30. times: {1} times {2}
+31. smaller of: the smaller of {1} and {2}
+32. at least: whether {1} is at least {2}
+33. with: {1} with its {2} set to {3}
+34. new row: a row with only its {1} set to"
+"llama3.2:3b (3.2B, untuned)",share-where-2,"Here are the Derpish steps:
+
+1. field: the date read as a day written month
+2. read date: the date read as a day written month
+3. day before: the day before date read as a day written month
+4. later of: the later of date read as a day written month and day before
+5. earlier of: the earlier of date read as a day written month and day before
+6. days from: every day from date read as a day written month to later of
+7. month of: the month that date read as a day written month is in
+8. week of: the Monday on or before date read as a day written month is in
+9. quarter of: the quarter of the year that date read as a day written month is in
+10. year of: the year that date read as a day written month is in
+11. day of month: day 1 of month of
+12. each: every file for each date read as a day written month
+13. keep: those files for which date read as a day written month is yes
+14. put together: all files put together, each one only once
+15. once: date read as a day written month, each one only once, earliest first
+16. count: how many there are in put together
+17. group: put together put into groups by date read as a day written month, earliest group first
+18. keys of: the names of the groups in put together, earliest first
+19. is one of: whether date read as a day written month is one of keys of
+20. is empty: whether put together is empty
+21. is: whether date read as a day written month is yes
+22. not: the opposite of date read as a day written month
+23. either: yes when date read as a day written month is yes, and if not, no
+24. always: yes, whatever date read as a day written month is
+25. read cents: date read as a day written month read as money in cents
+26. is before: whether date read as a day written month is before date read as a day written month
+27. held when: date read as a day written month, but held with the note no when date read as a day written month
+28. plus: date read as a day written month plus 1"
+"llama3.2:3b (3.2B, untuned)",total-of-0,"Here are the Derpish steps:
+
+1. field: the visits by month
+2. read date: visits by month read as a day written month
+3. day before: the day before visits by month
+4. later of: the later of visits by month and visits by month
+5. earlier of: the earlier of visits by month and visits by month
+6. days from: every day from visits by month to visits by month, both of them counted
+7. month of: the month that visits by month is in
+8. week of: the Monday on or before visits by month
+9. quarter of: the quarter of the year that visits by month is in
+10. year of: the year that visits by month is in
+11. day of month: day visits by month of visits by month
+12. each: visits by month for each of visits by month
+13. keep: those of visits by month for which visits by month
+14. put together: all of visits by month put together, each one only once
+15. once: visits by month, each one only once, earliest first
+16. count: how many there are in visits by month
+17. group: visits by month put into groups by visits by month, earliest group first
+18. keys of: the names of the groups in visits by month, earliest first
+19. is one of: whether visits by month is one of visits by month
+20. is empty: whether visits by month is empty
+21. is: whether visits by month is visits by month
+22. not: the opposite of visits by month
+23. either: visits by month when visits by month, and if not, visits by month
+24. always: yes, whatever visits by month is
+25. read cents: visits by month read as money in cents
+26. is before: whether visits by month is before visits by month
+27. held when: visits by month, but held with the note visits by month when visits by month
+28. plus: visits by month plus visits by month
+29. minus: visits by month minus visits by month
+30. times: visits by month times visits by month
+31. smaller of: the smaller of visits by month and visits by month
+32. at least: whether visits by month is at least visits by month
+33. with: visits by month with its visits by month"
+"llama3.2:3b (3.2B, untuned)",total-of-1,"Here are the Derpish steps:
+
+1. field: the {2} of {1}
+2. read date: {1} read as a day written {2}
+3. day before: the day before {1}
+4. later of: the later of {1} and {2}
+5. earlier of: the earlier of {1} and {2}
+6. days from: every day from {1} to {2}, both of them counted
+7. month of: the month that {1} is in
+8. week of: the Monday on or before {1}
+9. quarter of: the quarter of the year that {1} is in
+10. year of: the year that {1} is in
+11. day of month: day {2} of {1}
+12. each: {2} for each of {1}
+13. keep: those of {1} for which {2}
+14. put together: all of {1} put together, each one only once
+15. once: {1}, each one only once, earliest first
+16. count: how many there are in {1}
+17. group: {1} put into groups by {2}, earliest group first
+18. keys of: the names of the groups in {1}, earliest first
+19. is one of: whether {1} is one of {2}
+20. is empty: whether {1} is empty
+21. is: whether {1} is {2}
+22. not: the opposite of {1}
+23. either: {2} when {1}, and if not, {3}
+24. always: yes, whatever {1} is
+25. read cents: {1} read as money in cents
+26. is before: whether {1} is before {2}
+27. held when: {2}, but held with the note {3} when {1}
+28. plus: {1} plus {2}
+29. minus: {1} minus {2}
+30. times: {1} times {2}
+31. smaller of: the smaller of {1} and {2}
+32. at least: whether {1} is at least {2}
+33. with: {1} with its {2} set to {3}
+34. new row: a row with only its {1} set to {"
+"llama3.2:3b (3.2B, untuned)",total-of-2,"Here are the Derpish steps:
+
+1. field: the amount of sender
+2. read date: amount read as a day written sender
+3. day before: the day before amount
+4. later of: the later of amount and sender
+5. earlier of: the earlier of amount and sender
+6. days from: every day from amount to sender, both of them counted
+7. month of: the month that amount is in
+8. week of: the Monday on or before amount
+9. quarter of: the quarter of the year that amount is in
+10. year of: the year that amount is in
+11. day of month: day sender of amount
+12. each: sender for each of amount
+13. keep: those of amount for which sender
+14. put together: all of amount put together, each one only once
+15. once: sender, each one only once, earliest first
+16. count: how many there are in amount
+17. group: amount put into groups by sender, earliest group first
+18. keys of: the names of the groups in amount, earliest first
+19. is one of: whether amount is one of sender
+20. is empty: whether amount is empty
+21. is: whether amount is sender
+22. not: the opposite of amount
+23. either: sender when amount, and if not, {next}
+24. always: yes, whatever amount is
+25. read cents: amount read as money in cents
+26. is before: whether amount is before sender
+27. held when: sender, but held with the note {next} when amount
+28. plus: amount plus sender
+29. minus: amount minus sender
+30. times: amount times sender
+31. smaller of: the smaller of amount and sender
+32. at least: whether amount is at least sender
+33. with: amount with its sender set to {next}
+34. new row: a row with only its amount set to sender
+35. ending of: the ending of amount after its last dot
+36. rows of file: the rows in amount, file {next}
+37. divided by: amount divided by sender
+38. each pile: sender for each pile of amount
+39. values of: the piles of amount, in order
+40. add up: amount all added up
+41. try each: each way"

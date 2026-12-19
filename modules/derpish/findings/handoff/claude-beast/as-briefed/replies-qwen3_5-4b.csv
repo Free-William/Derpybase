@@ -1,0 +1,915 @@
+model,id,reply
+"qwen3.5:4b (4.2B, untuned)",any-where-0,"Derpish steps for ""Line: whether any of orders gets a yes from is late"" using the provided template words:
+
+#1: orders
+#2: is late
+#3: yes
+#4: any of #1 and #2
+#5: whether #4 gets a yes from #2"
+"qwen3.5:4b (4.2B, untuned)",any-where-1,"Derpish steps for ""Line: whether any of visits gets a yes from is checked"":
+#1 = the name you were given or an earlier step written as #1, #2 ...
+#2 = the name you were given or an earlier step written as #1, #2 ...
+#3 = the name you were given or an earlier step written as #1, #2 ...
+
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}"
+"qwen3.5:4b (4.2B, untuned)",any-where-2,"Derpish steps for ""Line: whether any of files gets a yes from date"":
+#1 = the list of all files you were given or earlier steps labeled #1, #2...
+#2 = the date you were given or an earlier step written as #1, #2...
+#3 = check if each file in #1 has a ""yes"" status related to #2
+#4 = see if any of the files in #3 result in a true answer
+#5 = output whether at least one file from #1 confirms #2"
+"qwen3.5:4b (4.2B, untuned)",average-of-0,"Derpish steps, one per line, as word(input; input)
+field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by:"
+"qwen3.5:4b (4.2B, untuned)",average-of-1,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",average-of-2,"Derpish steps, one per line, as word(input; input)
+field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by:"
+"qwen3.5:4b (4.2B, untuned)",count-by-0,"Derpish steps for ""how many of orders there are by is late"":
+- count: the orders that are late"
+"qwen3.5:4b (4.2B, untuned)",count-by-1,"Derpish steps for ""how many of visits there are by is checked"":
+- count: the number of visits where the check status is true"
+"qwen3.5:4b (4.2B, untuned)",count-by-2,"#1 is one of #2
+#3 is empty
+#4 is before #5
+#6 is the later of #7 and #8
+#9 is the earlier of #10 and #11
+#12 is every day from #13 to #14, both of them counted
+#15 is the month that #16 is in
+#17 is the Monday on or before #18
+#19 is the quarter of the year that #20 is in
+#21 is the year that #22 is in
+#23 is day #24 of #25
+#26 is #27 for each of #28
+#29 are those of #30 for which #31
+#32 are all of #33 put together, each one only once
+#34 is #35, each one only once, earliest first
+#35 is how many there are in #36
+#37 is #38 put into groups by #39, earliest group first
+#40 are the names of the groups in #41, earliest first
+#42 is whether #43 is one of #44
+#45 is whether #46 is empty
+#47 is whether #48 is #49
+#50 is the opposite of #51
+#52 is #53 when #54, and if not, #55
+#56 is yes, whatever #57 is
+#58 is #59 read as money in cents
+#60 is whether #61 is before #62
+#63 is #64, but held with the note #65 when #66
+#67 is #68 plus #69
+#70 is #71 minus #72
+#73 is #74 times #75
+#76 is the smaller of #77 and #78
+#79 is whether #80 is at least #81
+#82 is #83 with its #84 set to #85
+#86 is a row with only its #87 set to #88
+#89 is the ending of #90 after its last dot
+#91 are the rows in #"
+"qwen3.5:4b (4.2B, untuned)",count-each-0,"#1 is one of #2
+#3 is empty
+#4 is one of #5
+#6 is before #7
+#8 is the later of #9 and #10
+#11 is the earlier of #12 and #13
+#14 is every day from #15 to #16, both of them counted
+#17 is the month that #18 is in
+#19 is the Monday on or before #20
+#21 is the quarter of the year that #22 is in
+#23 is the year that #24 is in
+#25 is day #26 of #27
+#28 is #29 for each of #30
+#31 are those of #32 for which #33
+#34 are all of #35 put together, each one only once
+#36 is #37, each one only once, earliest first
+#38 is how many there are in #39
+#40 is #41 put into groups by #42, earliest group first
+#43 are the names of the groups in #44, earliest first
+#45 is whether #46 is one of #47
+#48 is whether #49 is empty
+#50 is whether #51 is #52
+#53 is the opposite of #54
+#55 is #56 when #57, and if not, #58
+#59 is yes, whatever #60 is
+#61 is #62 read as money in cents
+#63 is whether #64 is before #65
+#66 is #67, but held with the note #68 when #69
+#70 is #71 plus #72
+#73 is #74 minus #75
+#76 is #77 times #78
+#79 is the smaller of #80 and #81
+#82 is whether #83 is at least #84
+#85 is #86 with its #87 set to #88
+#89 is a row with only its #90 set to #91
+#92 is the ending of #93 after its last"
+"qwen3.5:4b (4.2B, untuned)",count-each-1,"#1 is one of #2
+#3 is empty
+#4 is #5
+#6 is not #7
+#8 either #9 or #10
+#11 always yes
+#12 read cents
+#13 is before #14
+#15 held when #16 with the note #17 when #18
+#19 plus #20
+#21 minus #22
+#23 times #24
+#25 smaller of #26 and #27
+#28 at least #29
+#30 with its #31 set to #32
+#33 new row with only its #34 set to #35
+#36 ending of #37 after its last dot
+#38 rows of file #39 file #40
+#41 divided by #42
+#43 each pile #44 for each pile of #45
+#46 values of #47 in order
+#48 add up #49 all added up
+#50 try each way in #51 tried on #52 judged by #53
+#54 unsure as the #55 kind: #56
+#57 your way done your way to #58
+#59 in order of #60
+#61 first of #62
+#63 last of #64
+#65 larger of #66 and #67
+#68 both #69 and #70
+#71 any of #72 or #73
+#74 out of #75 out of #76
+#77 look up what #78 keeps under #79"
+"qwen3.5:4b (4.2B, untuned)",count-each-2,"#1 read as a day written #2
+#1 read as money in cents
+#1 divided by #2
+#1 put into groups by #2, earliest group first
+how many there are in each group of files by sender"
+"qwen3.5:4b (4.2B, untuned)",count-where-0,"Derpish steps for ""how many of orders is late says yes to"":
+- count: those of orders for which is late says yes to"
+"qwen3.5:4b (4.2B, untuned)",count-where-1,"Derpish steps for ""how many of visits is checked says yes to"":
+- count: how many there are in visits that is checked and says yes to"
+"qwen3.5:4b (4.2B, untuned)",count-where-2,"Derpish steps for ""how many of files date says yes to"":
+- read date: the date in file {1} read as a day written {2}
+- is before: whether the day before {1} is before {2}
+- count: how many there are in {1}"
+"qwen3.5:4b (4.2B, untuned)",every-where-0,"Derpish steps for ""field: the {2} of {1}""
+Derpish steps for ""read date: {1} read as a day written {2}""
+Derpish steps for ""day before: the day before {1}""
+Derpish steps for ""later of: the later of {1} and {2}""
+Derpish steps for ""earlier of: the earlier of {1} and {2}""
+Derpish steps for ""days from: every day from {1} to {2}, both of them counted""
+Derpish steps for ""month of: the month that {1} is in""
+Derpish steps for ""week of: the Monday on or before {1}""
+Derpish steps for ""quarter of: the quarter of the year that {1} is in""
+Derpish steps for ""year of: the year that {1} is in""
+Derpish steps for ""day of month: day {2} of {1}""
+Derpish steps for ""each: {2} for each of {1}""
+Derpish steps for ""keep: those of {1} for which {2}""
+Derpish steps for ""put together: all of {1} put together, each one only once""
+Derpish steps for ""once: {1}, each one only once, earliest first""
+Derpish steps for ""count: how many there are in {1}""
+Derpish steps for ""group: {1} put into groups by {2}, earliest group first""
+Derpish steps for ""keys of: the names of the groups in {1}, earliest first""
+Derpish steps for ""is one of: whether {1} is one of {2}""
+Derpish steps for ""is empty: whether {1} is empty""
+Derpish steps for ""is: whether {1} is {2}""
+Derpish steps for ""not: the opposite of {1}""
+Derpish steps for ""either: {2} when {1}, and if not, {3}""
+Derpish steps for ""always: yes, whatever {1} is""
+Derpish steps for ""read cents: {1} read as money in cents""
+Derpish steps for ""is before: whether {1"
+"qwen3.5:4b (4.2B, untuned)",every-where-1,"Derpish steps, one per line, as word(input; input)
+field: the {2} of {1}
+read date: {1} read as a day written {2}
+day before: the day before {1}
+later of: the later of {1} and {2}
+earlier of: the earlier of {1} and {2}
+days from: every day from {1} to {2}, both of them counted
+month of: the month that {1} is in
+week of: the Monday on or before {1}
+quarter of: the quarter of the year that {1} is in
+year of: the year that {1} is in
+day of month: day {2} of {1}
+each: {2} for each of {1}
+keep: those of {1} for which {2}
+put together: all of {1} put together, each one only once
+once: {1}, each one only once, earliest first
+count: how many there are in {1}
+group: {1} put into groups by {2}, earliest group first
+keys of: the names of the groups in {1}, earliest first
+is one of: whether {1} is one of {2}
+is empty: whether {1} is empty
+is: whether {1} is {2}
+not: the opposite of {1}
+either: {2} when {1}, and if not, {3}
+always: yes, whatever {1} is
+read cents: {1} read as money in cents
+is before: whether {1} is before {2}
+held when: {2}, but held with the note {3} when {1}
+plus: {1} plus {2}
+minus: {1} minus {2}
+times: {1} times {2}
+smaller of: the smaller of {1} and {2}
+at least: whether {1} is at least {2}
+with: {1} with its {2} set to {3}
+new row: a row with only its {1} set to {2}
+ending of: the ending of {1} after its last dot
+rows of file: the rows in {1}, file {2}
+divided by:"
+"qwen3.5:4b (4.2B, untuned)",every-where-2,"Derpish steps for ""Line: whether every one of files gets a yes from date""
+
+#1 = the file named ""files""
+#2 = the date written as ""date""
+#3 = a row with only its #1 set to #2
+#4 = all of #3 put together, each one only once
+#5 = whether every one of #4 is yes"
+"qwen3.5:4b (4.2B, untuned)",first-group-0,"#1 is one of #2
+#3 is empty
+#4 is before #5
+#6 is one of #7
+#8 is before #9
+#10 is one of #11
+#12 is empty
+#13 is before #14
+#15 is one of #16
+#17 is before #18
+#19 is one of #20
+#21 is empty
+#22 is before #23
+#24 is one of #25
+#26 is before #27
+#28 is one of #29
+#30 is empty
+#31 is before #32
+#33 is one of #34
+#35 is before #36
+#37 is one of #38
+#39 is empty
+#40 is before #41
+#42 is one of #43
+#44 is before #45
+#46 is one of #47
+#48 is empty
+#49 is before #50
+#51 is one of #52
+#53 is before #54
+#55 is one of #56
+#57 is empty
+#58 is before #59
+#60 is one of #61
+#62 is before #63
+#64 is one of #65
+#66 is empty
+#67 is before #68
+#69 is one of #70
+#71 is before #72
+#73 is one of #74
+#75 is empty
+#76 is before #77
+#78 is one of #79
+#80 is before #81
+#82 is one of #83
+#84 is empty
+#85 is before #86
+#87 is one of #88
+#89 is before #90
+#91 is one of #92
+#93 is empty
+#94 is before #95
+#96 is one of #97
+#98 is before #99
+#100 is one of #101"
+"qwen3.5:4b (4.2B, untuned)",first-group-1,"Derpish steps for ""Line: all 250 cents given to the earliest group of orders by day"":
+
+- field: the 250 cents of line 1
+- read date: line 1 read as a day written 2
+- day before: the day before line 1
+- later of: the later of line 1 and 2
+- earlier of: the earlier of line 1 and 2
+- days from: every day from line 1 to 2, both of them counted
+- month of: the month that line 1 is in
+- week of: the Monday on or before line 1
+- quarter of: the quarter of the year that line 1 is in
+- year of: the year that line 1 is in
+- day of month: day 2 of line 1
+- each: 2 for each of line 1
+- keep: those of line 1 for which 2
+- put together: all of line 1 put together, each one only once
+- once: line 1, each one only once, earliest first
+- count: how many there are in line 1
+- group: line 1 put into groups by 2, earliest group first
+- keys of: the names of the groups in line 1, earliest first
+- is one of: whether line 1 is one of 2
+- is empty: whether line 1 is empty
+- is: whether line 1 is 2
+- not: the opposite of line 1
+- either: 2 when line 1, and if not, 3
+- always: yes, whatever line 1 is
+- read cents: line 1 read as money in cents
+- is before: whether line 1 is before 2
+- held when: 2, but held with the note 3 when line 1
+- plus: line 1 plus 2
+- minus: line 1 minus 2
+- times: line 1 times 2
+- smaller of: the smaller of line 1 and 2
+- at least: whether line 1 is at least 2
+- with: line 1 with its 2 set to 3
+- new row: a row with only its 1 set to 2
+- ending of: the ending of"
+"qwen3.5:4b (4.2B, untuned)",first-group-2,"Derpish steps for ""Line: all 40 cents given to the earliest group of files by sender"":
+
+#1 = Line
+#2 = 40 cents
+#3 = earliest group of files by sender
+#4 = {2} read as money in cents
+#5 = {3} put into groups by sender
+#6 = keys of #5, earliest first
+#7 = {6} for each of #1
+#8 = {7} keep those of #1 for which #4 is at least #2
+#9 = {8} put together"
+"qwen3.5:4b (4.2B, untuned)",last-group-0,"#1 is one of #2
+#3 is empty
+#4 is before #5
+#6 is one of #7
+#8 is one of #9
+#10 is one of #11
+#12 is one of #13
+#14 is one of #15
+#16 is one of #17
+#18 is one of #19
+#20 is one of #21
+#22 is one of #23
+#24 is one of #25
+#26 is one of #27
+#28 is one of #29
+#30 is one of #31
+#32 is one of #33
+#34 is one of #35
+#36 is one of #37
+#38 is one of #39
+#40 is one of #41
+#42 is one of #43
+#43 is one of #44
+#44 is one of #45
+#45 is one of #46
+#46 is one of #47
+#47 is one of #48
+#48 is one of #49
+#49 is one of #50
+#50 is one of #51
+#51 is one of #52
+#52 is one of #53
+#53 is one of #54
+#54 is one of #55
+#55 is one of #56
+#56 is one of #57
+#57 is one of #58
+#58 is one of #59
+#59 is one of #60
+#60 is one of #61
+#61 is one of #62
+#62 is one of #63
+#63 is one of #64
+#64 is one of #65
+#65 is one of #66
+#66 is one of #67
+#67 is one of #68
+#68 is one of #69
+#69 is one of #70
+#70 is one of #71
+#71 is one of #72
+#72 is"
+"qwen3.5:4b (4.2B, untuned)",last-group-1,"Derpish steps for ""Line: all 250 cents given to the latest group of orders by day"":
+
+- field: the 250 cents of Line
+- read date: Line read as a day written 250
+- day before: the day before Line
+- later of: the later of Line and 250
+- earlier of: the earlier of Line and 250
+- days from: every day from Line to 250, both of them counted
+- month of: the month that Line is in
+- week of: the Monday on or before Line
+- quarter of: the quarter of the year that Line is in
+- year of: the year that Line is in
+- day of month: day 250 of Line
+- each: 250 for each of Line
+- keep: those of Line for which 250
+- put together: all of Line put together, each one only once
+- once: Line, each one only once, earliest first
+- count: how many there are in Line
+- group: Line put into groups by 250, earliest group first
+- keys of: the names of the groups in Line, earliest first
+- is one of: whether Line is one of 250
+- is empty: whether Line is empty
+- is: whether Line is 250
+- not: the opposite of Line
+- either: 250 when Line, and if not, (missing third input)
+- always: yes, whatever Line is
+- read cents: Line read as money in cents
+- is before: whether Line is before 250
+- held when: 250, but held with the note (missing third input) when Line
+- plus: Line plus 250
+- minus: Line minus 250
+- times: Line times 250
+- smaller of: the smaller of Line and 250
+- at least: whether Line is at least 250
+- with: Line with its (missing second input) set to (missing third input)
+- new row: a row with only its (missing first input) set to (missing second input)
+- ending of: the ending of Line after its last dot
+- rows of file: the rows"
+"qwen3.5:4b (4.2B, untuned)",last-group-2,"Derpish steps for ""Line: all 40 cents given to the latest group of files by sender"":
+
+#1 = Line
+#2 = 40 cents
+#3 = latest group of files by sender
+#4 = {2} read as money in cents
+#5 = values of {3}
+#6 = keys of {5}
+#7 = later of {6} and #1
+#8 = {2} for each pile of {7}
+#9 = all of {8} put together, each one only once"
+"qwen3.5:4b (4.2B, untuned)",newest-of-0,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",newest-of-1,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",newest-of-2,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",oldest-of-0,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",oldest-of-1,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",oldest-of-2,"Derpish steps for ""Line: the oldest of files by date"":
+#1 is one of all files in file 0
+#1 read as a day written #2
+#3 is the day before #2
+#4 is the later of #3 and #5 (where #5 is today's date)
+#6 is the earlier of #3 and #5
+#7 is every day from #6 to #5, both of them counted
+#8 is the month that #6 is in
+#9 is the quarter of the year that #6 is in
+#10 is the year that #6 is in
+#11 is whether #6 is before #5
+#12 is whether #6 is at least #5
+#13 is the ending of #6 after its last dot
+#14 is a row with only its #13 set to #12
+#15 is all of #14 put together, each one only once
+#16 is how many there are in #15
+#17 is whether #15 is empty
+#18 is the oldest of files by date"
+"qwen3.5:4b (4.2B, untuned)",share-where-0,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",share-where-1,"Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
+- field: the {2} of {1}
+- read date: {1} read as a day written {2}
+- day before: the day before {1}
+- later of: the later of {1} and {2}
+- earlier of: the earlier of {1} and {2}
+- days from: every day from {1} to {2}, both of them counted
+- month of: the month that {1} is in
+- week of: the Monday on or before {1}
+- quarter of: the quarter of the year that {1} is in
+- year of: the year that {1} is in
+- day of month: day {2} of {1}
+- each: {2} for each of {1}
+- keep: those of {1} for which {2}
+- put together: all of {1} put together, each one only once
+- once: {1}, each one only once, earliest first
+- count: how many there are in {1}
+- group: {1} put into groups by {2}, earliest group first
+- keys of: the names of the groups in {1}, earliest first
+- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2}"
+"qwen3.5:4b (4.2B, untuned)",share-where-2,"Derp(input; input)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)
+Derp(#1; #2)"
+"qwen3.5:4b (4.2B, untuned)",total-of-0,"#1 is one of #2
+#3 is empty
+#4 is before #5
+#6 is one of #7
+#8 is empty
+#9 is before #10
+#11 is one of #12
+#13 is empty
+#14 is before #15
+#16 is one of #17
+#18 is empty
+#19 is before #20
+#21 is one of #22
+#23 is empty
+#24 is before #25
+#26 is one of #27
+#28 is empty
+#29 is before #30
+#31 is one of #32
+#33 is empty
+#34 is before #35
+#36 is one of #37
+#38 is empty
+#39 is before #40
+#41 is one of #42
+#43 is empty
+#44 is before #45
+#46 is one of #47
+#48 is empty
+#49 is before #50
+#51 is one of #52
+#53 is empty
+#54 is before #55
+#56 is one of #57
+#58 is empty
+#59 is before #60
+#61 is one of #62
+#63 is empty
+#64 is before #65
+#66 is one of #67
+#68 is empty
+#69 is before #70
+#71 is one of #72
+#73 is empty
+#74 is before #75
+#76 is one of #77
+#78 is empty
+#79 is before #80
+#81 is one of #82
+#83 is empty
+#84 is before #85
+#86 is one of #87
+#88 is empty
+#89 is before #90
+#91 is one of #92
+#93 is empty
+#94 is before #95
+#96 is one of #97
+#98 is empty
+#99 is before #100
+#101 is one of #"
+"qwen3.5:4b (4.2B, untuned)",total-of-1,"Derpish steps for ""Line: all the amounts in orders by day added up"":
+
+#1 = Line
+#2 = all the amounts in orders by day added up
+#3 = #2 put together, each one only once"
+"qwen3.5:4b (4.2B, untuned)",total-of-2,"Derpish steps for ""Line: all the amounts in files by sender added up"":
+
+#1 = Line
+#2 = all the amounts in files by sender added up
+#3 = #2 put together, each one only once"

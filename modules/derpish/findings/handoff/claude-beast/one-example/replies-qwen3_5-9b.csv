@@ -1,0 +1,133 @@
+model,id,reply
+"qwen3.5:9b (9.0B, untuned)",any-where-0,"is one of(orders; is late)
+either(is one of(orders; is late); yes, no)"
+"qwen3.5:9b (9.0B, untuned)",any-where-1,"is checked(visit; is checked)
+any of(#1)
+visits(#2)
+yes(#3)
+is checked(#4)"
+"qwen3.5:9b (9.0B, untuned)",any-where-2,"any of(files; yes from date)
+is one of(#1; yes from date)"
+"qwen3.5:9b (9.0B, untuned)",average-of-0,average of(orders)
+"qwen3.5:9b (9.0B, untuned)",average-of-1,average(visits)
+"qwen3.5:9b (9.0B, untuned)",average-of-2,average(files)
+"qwen3.5:9b (9.0B, untuned)",count-by-0,"count(orders)
+is late(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-by-1,"count(visits)
+is checked(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-by-2,count(rows of file(file; 2))
+"qwen3.5:9b (9.0B, untuned)",count-each-0,"count(visits by month)
+group(#1; month)"
+"qwen3.5:9b (9.0B, untuned)",count-each-1,"count(each group of orders by day)
+group(orders; day)"
+"qwen3.5:9b (9.0B, untuned)",count-each-2,"count(each pile(files))
+group(rows of file; sender)
+keys of(#1)"
+"qwen3.5:9b (9.0B, untuned)",count-where-0,"count(orders)
+is one of(late; yes)"
+"qwen3.5:9b (9.0B, untuned)",count-where-1,"count(visits)
+is one of(checks; yes)"
+"qwen3.5:9b (9.0B, untuned)",count-where-2,"count(files)
+is one of(date; yes)"
+"qwen3.5:9b (9.0B, untuned)",every-where-0,"is empty(orders)
+each(orders; is late)
+yes, whatever #1 is"
+"qwen3.5:9b (9.0B, untuned)",every-where-1,"is checked(visit; is)
+yes(#1)
+every one of(visits; #1)"
+"qwen3.5:9b (9.0B, untuned)",every-where-2,"is empty(files)
+count(#1)
+each(#2; #1)
+read date(#3)
+is(#4; yes)"
+"qwen3.5:9b (9.0B, untuned)",first-group-0,"read cents(100)
+month of(visits)
+group(#2; month)
+keys of(#3)
+first of(#4)
+put together(#5)
+add up(#6)"
+"qwen3.5:9b (9.0B, untuned)",first-group-1,"read cents(250)
+group(orders; day)
+first of(#1)
+add up(#1)"
+"qwen3.5:9b (9.0B, untuned)",first-group-2,"read cents(40)
+rows of file(files; sender)
+group(rows of file(files; sender); sender)
+keys of(group(rows of file(files; sender); sender))
+first of(keys of(group(rows of file(files; sender); sender)))
+values of(group(rows of file(files; sender); sender))
+each pile(values of(group(rows of file(files; sender); sender)))
+add up(each pile(values of(group(rows of file(files; sender); sender))))
+read cents(add up(each pile(values of(group(rows of file(files; sender); sender)))))"
+"qwen3.5:9b (9.0B, untuned)",last-group-0,"read cents(100)
+month of(#1)
+rows of file(#2; visits)
+group(#3; month of(#2))
+keys of(#4)
+latest of(#5)
+values of(#6)
+add up(#7)"
+"qwen3.5:9b (9.0B, untuned)",last-group-1,"read cents(250)
+group(#1; orders)
+keys of(#1)
+latest of(#1)
+field(#1; #2)
+day before(#3)
+days from(#4; #5)
+add up(#6)"
+"qwen3.5:9b (9.0B, untuned)",last-group-2,"read cents(40)
+rows of file(files; sender)
+group(rows of file(files; sender); sender)
+keys of(group(rows of file(files; sender); sender))
+latest of(keys of(group(rows of file(files; sender); sender)))
+each pile(latest of(keys of(group(rows of file(files; sender); sender))); rows of file(files; sender))
+values of(each pile(latest of(keys of(group(rows of file(files; sender); sender))); rows of file(files; sender)))
+add up(values of(each pile(latest of(keys of(group(rows of file(files; sender); sender))); rows of file(files; sender))))
+plus(read cents(40); add up(values of(each pile(latest of(keys of(group(rows of file(files; sender); sender))); rows of file(files; sender)))))"
+"qwen3.5:9b (9.0B, untuned)",newest-of-0,"newest of(orders)
+is late(#1)"
+"qwen3.5:9b (9.0B, untuned)",newest-of-1,"newest of(visits)
+is(#1)
+checked(#2)"
+"qwen3.5:9b (9.0B, untuned)",newest-of-2,"rows of file(file; 1)
+read date(#1)
+group(#1; date)
+keys of(#1)
+newest of(#1)"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-0,"older of(orders; is late)
+is late(#2)
+older of(#1; #2)"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-1,"oldest of(visits)
+is(#1)
+checked(#2)"
+"qwen3.5:9b (9.0B, untuned)",oldest-of-2,"rows of file(files; 1)
+read date(#1)
+group(#1; read date)
+keys of(#1)
+older of(keys of(#1); #2)"
+"qwen3.5:9b (9.0B, untuned)",share-where-0,"is one of(orders; late)
+keep(#1; yes)
+add up(#1)
+divided by(orders)"
+"qwen3.5:9b (9.0B, untuned)",share-where-1,"is one of(visits; checked)
+is(#1; yes)"
+"qwen3.5:9b (9.0B, untuned)",share-where-2,"rows of file(files; 2)
+read date(date; 2)
+is one of(rows of file(files; 2); read date(date; 2))
+keep(rows of file(files; 2); is one of(rows of file(files; 2); read date(date; 2)))
+count(keep(rows of file(files; 2); is one of(rows of file(files; 2); read date(date; 2))))
+add up(count(keep(rows of file(files; 2); is one of(rows of file(files; 2); read date(date; 2)))))"
+"qwen3.5:9b (9.0B, untuned)",total-of-0,"rows of file(visits; 1)
+month of(#1)
+each pile(#2)
+values of(#1)
+add up(#1)"
+"qwen3.5:9b (9.0B, untuned)",total-of-1,"rows of file(orders; 1)
+field(#2; 1)
+group(#1; 2)
+values of(#1)
+add up(#1)"
+"qwen3.5:9b (9.0B, untuned)",total-of-2,"rows of file(files; sender)
+values of(#1)
+add up(#1)"

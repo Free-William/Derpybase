@@ -1,0 +1,474 @@
+model,id,reply
+"llama3.2:3b (3.2B, untuned)",any-where-0,"- is one of(any of orders; yes)
+- is late(is late)"
+"llama3.2:3b (3.2B, untuned)",any-where-1,"- is one of(visit; yes)
+- any of(visits; is checked)"
+"llama3.2:3b (3.2B, untuned)",any-where-2,"- is one of(files; yes)
+- is empty(file)
+- is: whether file is empty"
+"llama3.2:3b (3.2B, untuned)",average-of-0,"- count(keys of orders)
+- smaller of(count(orders); 0)
+- read cents(smaller of(count(orders); 0))"
+"llama3.2:3b (3.2B, untuned)",average-of-1,"- count(keys of(visits); 1)
+- smaller of(count(visits); 1)
+- minus(count(visits); 1)
+- divided by(2)"
+"llama3.2:3b (3.2B, untuned)",average-of-2,"- average of: the average of {1}
+- count: how many there are in {1}
+- smaller of: the smaller of {1} and {2}
+- divide by: {1} divided by {2}
+- read as: {1} read as a number
+- is: whether {1} is {2}
+- at least: whether {1} is at least {2}
+- add up: {1} all added up
+- divide by: {1} divided by {2}
+- read as: {1} read as a number
+- is: whether {1} is {2}"
+"llama3.2:3b (3.2B, untuned)",count-by-0,"- count(is late; orders)
+- is one of(late; ""on time"")
+- is: is ""on time""
+- not: is ""on time""
+- either: is ""on time"" when ""late"", and if not, ""on time""
+- always: yes, whatever ""on time"" is
+- read cents: 0 read as money in cents
+- is before: whether ""on time"" is before ""late""
+- held when: ""on time"", but held with the note ""late"" when ""late""
+- plus: 0 plus ""late""
+- minus: ""late"" minus 0
+- times: 0 times ""late""
+- smaller of: the smaller of 0 and ""late""
+- at least: whether 0 is at least ""late""
+- with: ""on time"" with its ""late"" set to ""late""
+- new row: a row with only its ""on time"" set to ""late""
+- ending of: the ending of ""on time"" after its last dot
+- rows of file: the rows in ""on time"", file ""late""
+- divided by: 0 divided by ""late""
+- each pile: ""late"" for each pile of 0
+- values of: the piles of 0, in order
+- add up: 0 all added up
+- try each: each way in ""on time"" tried on ""late"", judged by ""on time""
+- unsure as: unsure, the ""on time"" kind: ""late""
+- your way: ""late"" done your way, to 0
+- in order of: ""on time"" in order of ""late""
+- first of: the first of ""on time""
+- last of: the last of ""on time""
+- larger of: the larger of 0 and ""late""
+- both: both 0 and ""late""
+- any of: 0 or ""late""
+- out of: 0 out of ""late""
+- look up: what 0 keeps under ""late"""
+"llama3.2:3b (3.2B, untuned)",count-by-1,- count(is checked; visits)
+"llama3.2:3b (3.2B, untuned)",count-by-2,"- count(rows of file(date; file))
+- date"
+"llama3.2:3b (3.2B, untuned)",count-each-0,- count(group of visits by month; keys of group of visits by month)
+"llama3.2:3b (3.2B, untuned)",count-each-1,- count(group of orders by day; each group)
+"llama3.2:3b (3.2B, untuned)",count-each-2,- count(group of files by sender; keys of group of files by sender)
+"llama3.2:3b (3.2B, untuned)",count-where-0,"- count(late; is)
+- is one of(yes; no)"
+"llama3.2:3b (3.2B, untuned)",count-where-1,"- count(visits; is checked)
+- is one of(is checked; yes)"
+"llama3.2:3b (3.2B, untuned)",count-where-2,"- count(rows of file(date; yes))
+- date"
+"llama3.2:3b (3.2B, untuned)",every-where-0,"- is one of: whether {1} is one of {2}
+- is empty: whether {1} is empty
+- is: whether {1} is {2}
+- not: the opposite of {1}
+- either: {2} when {1}, and if not, {3}
+- always: yes, whatever {1} is
+- read cents: {1} read as money in cents
+- is before: whether {1} is before {2}
+- held when: {2}, but held with the note {3} when {1}
+- plus: {1} plus {2}
+- minus: {1} minus {2}
+- times: {1} times {2}
+- smaller of: the smaller of {1} and {2}
+- at least: whether {1} is at least {2}
+- with: {1} with its {2} set to {3}
+- new row: a row with only its {1} set to {2}
+- ending of: the ending of {1} after its last dot
+- rows of file: the rows in {1}, file {2}
+- divided by: {1} divided by {2}
+- each pile: {2} for each pile of {1}
+- values of: the piles of {1}, in order
+- add up: {1} all added up
+- try each: each way in {1} tried on {2}, judged by {3}
+- unsure as: unsure, the {1} kind: {2}
+- your way: {2} done your way, to {1}
+- in order of: {1} in order of {2}
+- first of: the first of {1}
+- last of: the last of {1}
+- larger of: the larger of {1} and {2}
+- both: both {1} and {2}
+- any of: {1} or {2}
+- out of: {1} out of {2}
+- look up: what {1} keeps under {2}"
+"llama3.2:3b (3.2B, untuned)",every-where-1,"- is one of(visit; yes)
+- is one of(is; no)
+- either(is; yes) and not(no)"
+"llama3.2:3b (3.2B, untuned)",every-where-2,"- is one of(files; yes)
+- is empty(file)
+- is: whether file is yes"
+"llama3.2:3b (3.2B, untuned)",first-group-0,"- month of(visits;)
+- week of(first day of month;)
+- quarter of(year;)
+- year of(start date;)
+- day of month(1;)
+- group(visits by month;)
+- keys of(grouped visits;)
+- is one of(keys of(grouped visits); earliest group first)
+- count(keys of(grouped visits);)
+- add up(count(keys of(grouped visits;));)"
+"llama3.2:3b (3.2B, untuned)",first-group-1,"- year of(250; 0)
+- month of(0)
+- week of(0)
+- quarter of(0)
+- day of month(1; 250)
+- group(#1; #2)
+- keys of(#1)
+- is one of(keys of(#1); #2)
+- count(keys of(#1))
+- group(#1; #2)
+- keys of(#1)
+- is one of(keys of(#1); #2)
+- count(keys of(#1))
+- group(#1; #2)
+- values of(#1)
+- add up(values of(#1))"
+"llama3.2:3b (3.2B, untuned)",first-group-2,"- month of(40; 2023)
+- week of(2023; Monday)
+- quarter of(2023; 1)
+- year of(2023; 1)
+- day of month(1; 2023)
+- group(40; keys of(files by sender))
+- keys of(files by sender)
+- is one of(40; group)
+- is empty(files by sender)
+- is: is empty
+- not: not is empty
+- either: not is empty, group
+- always: yes, whatever not is empty
+- read cents: 40 read as money in cents
+- is before: 40 is before 0
+- held when: 40, but held with the note group when not is empty
+- plus: 40 plus group
+- minus: 40 minus group
+- times: 40 times group
+- smaller of: 40 smaller of group and 0
+- at least: 40 at least 0
+- with: 40 with its group set to group
+- new row: a row with only its 40 set to group
+- ending of: the ending of 40 after its last dot
+- rows of file: the rows in files by sender, file group
+- divided by: 40 divided by group
+- each pile: group for each pile of 40
+- values of: the piles of 40, in order
+- add up: 40 all added up
+- try each: each way in 40 tried on group, judged by group
+- unsure as: unsure, the 40 kind: group
+- your way: group done your way, to 40
+- in order of: 40 in order of group
+- first of: the first of 40
+- last of: the last of 40
+- larger of: 40 larger of group and 0
+- both: both 40 and group
+- any of: 40 or group
+- out of: 40 out of group
+- look up: what 40 keeps under group"
+"llama3.2:3b (3.2B, untuned)",last-group-0,"- month of(visit; year)
+- group(visit; month)
+- keys of(group; month)
+- is one of(keys of(group; month); visit)
+- count(keys of(group; month))
+- group(visit; month)
+- put together(group; visit)
+- read cents(read date; year)"
+"llama3.2:3b (3.2B, untuned)",last-group-1,"- read cents: 250
+- plus: 0
+- minus: 250
+- times: 1
+- smaller of: 0
+- at least: 0
+- with: 1 set to 0
+- new row: a row with only its 0 set to 0
+- ending of: the ending of 0 after its last dot
+- rows of file: the rows in 0, file 1
+- divided by: 0 divided by 1
+- each pile: 0 for each pile of 1
+- values of: the piles of 0, in order
+- add up: 0 all added up
+- try each: each way in 0 tried on 1, judged by 0
+- unsure as: unsure, the 0 kind: 0
+- your way: 0 done your way, to 0
+- in order of: 0 in order of 1
+- first of: the first of 0
+- last of: the last of 0
+- larger of: 0
+- both: both 0 and 1
+- any of: 0 or 1
+- out of: 0 out of 1
+- look up: what 0 keeps under 1"
+"llama3.2:3b (3.2B, untuned)",last-group-2,"- month of(40; 2023)
+- week of(40; 2023)
+- quarter of(40; 2023)
+- year of(40; 2023)
+- day of month(40; 2023)
+- group(40; keys of)
+- keys of(keys of)
+- is one of(keys of; group)
+- is empty(group)
+- is: is not empty
+- not: empty
+- either: empty when not group, and if not, latest group
+- always: yes, whatever group is
+- read cents(40; 2023)
+- is before: is not before latest group
+- held when: latest group, but held with the note empty when not group when 40
+- plus: 40 plus latest group
+- minus: 40 minus latest group
+- times: 40 times latest group
+- smaller of(40; latest group)
+- at least: is not at least latest group
+- with: 40 with its latest group set to empty when not group
+- new row: a row with only its 40 set to latest group
+- ending of(new row)
+- rows of file(new row)
+- divided by: 40 divided by latest group
+- each pile: latest group for each pile of 40
+- values of(values of)
+- add up(values of)
+- try each: each way in 40 tried on latest group, judged by values of
+- unsure as: unsure, the latest group kind: values of
+- your way: values of done your way, to 40
+- in order of(values of)
+- first of(values of)
+- last of(values of)
+- larger of(values of; latest group)
+- both: both 40 and latest group
+- any of: 40 or latest group
+- out of: 40 out of latest group
+- look up: what 40 keeps under latest group"
+"llama3.2:3b (3.2B, untuned)",newest-of-0,"- is one of(late; late)
+- later of(is late; late)
+- day before(#1)"
+"llama3.2:3b (3.2B, untuned)",newest-of-1,"- is one of(visit; is checked)
+- newer of(visit; is checked)
+- newest of(visit; is checked)"
+"llama3.2:3b (3.2B, untuned)",newest-of-2,"- month of(#1)
+- week of(#1)
+- quarter of(#1)
+- year of(#1)
+- day of month(#2)
+- each(file; date)
+- keep(file; date)
+- group(date; file)
+- keys of(group)
+- is one of(keys of(group); file)
+- is empty(keys of(group))
+- is(keys of(group); file)
+- not(keys of(group))
+- either(keys of(group); file), keys of(group)
+- always(keys of(group))
+- read cents(keys of(group))
+- is before(keys of(group))
+- held when(keys of(group), but held with the note; file)
+- plus(keys of(group), but held with the note; file)
+- minus(keys of(group), but held with the note; file)
+- times(keys of(group), but held with the note; file)
+- smaller of(keys of(group); file)
+- at least(keys of(group))
+- with(keys of(group), but held with the note; file)
+- new row(new file; date)
+- ending of(new file)
+- rows of file(new file)
+- divided by(rows of file(new file))
+- each pile(rows of file(new file))
+- values of(rows of file(new file))
+- add up(values of(rows of file(new file)))
+- try each(values of(rows of file(new file)); date), judged by(keys of(group))
+- unsure as(try each(values of(rows of file(new file)); date), judged by(keys of(group)); file)
+- your way(values of(rows of file(new file)); date), to(keys of(group))
+- in order of(keys of(group))
+- first of(keys of(group))
+- last of(keys of(group))
+- larger of(keys of(group); file)
+- both(keys of(group); file)
+- any of(keys of(group); file)
+- out of(keys of(group); file)
+- look up(keys of(group))"
+"llama3.2:3b (3.2B, untuned)",oldest-of-0,"- is one of(late; late)
+- is: is one of
+- later of(late; late)
+- day before(#1)"
+"llama3.2:3b (3.2B, untuned)",oldest-of-1,"- is one of(visit; is checked)
+- is empty(visit; is checked)
+- is(visit; is checked)
+- not(is checked; is not checked)
+- either(is checked; is not checked)
+- always(always)
+- read cents(visit; cents)
+- is before(visit; is checked)
+- held when(is checked; visit; cents)
+- plus(cents; 1)
+- minus(1; cents)
+- times(1; 1)
+- smaller of(cents; 1)
+- at least(1; 1)
+- with(cents; 1)
+- new row(new row; cents)
+- ending of(new row; cents)
+- rows of file(new row; 1)
+- divided by(1; 1)
+- each pile(1; cents)
+- values of(cents; 1)
+- add up(1; 1)
+- try each(1; 1; 1)
+- unsure as(1; is checked)
+- your way(1; 1)
+- in order of(1; 1)
+- first of(1; 1)
+- last of(1; 1)
+- larger of(1; 1)
+- both(1; 1)
+- any of(1; 1)
+- out of(1; 1)
+- look up(visit; is checked)"
+"llama3.2:3b (3.2B, untuned)",oldest-of-2,"- month of(#1)
+- week of(#1)
+- quarter of(#1)
+- year of(#1)
+- day of month(#2)
+- group(files, date)
+- keys of(group)
+- is one of(keys, #1)
+- smaller of(is empty(keys), 1)
+- at least(smaller of(is empty(keys), 1), 1)
+- values of(group)
+- add up(values of(group))"
+"llama3.2:3b (3.2B, untuned)",share-where-0,- is one of: whether the share of orders that is late is one of yes
+"llama3.2:3b (3.2B, untuned)",share-where-1,- is one of: whether {1} is one of {2}
+"llama3.2:3b (3.2B, untuned)",share-where-2,"- month of(date;)
+- days from(1; 30)
+- keep(files; is yes to)
+- put together(files;)
+- count(files;)
+- group(files; is yes to)
+- keys of(group;)
+- is one of(keys of(group); files)
+- is empty(group;)
+- is: is not empty
+- not: is empty
+- either: is empty, and if not, files
+- always: yes
+- read cents: 0
+- is before: is not before
+- held when: is yes to, but held with the note files
+- plus: files plus 0
+- minus: files minus 0
+- times: files times 1
+- smaller of: files smaller of 0
+- at least: is at least 0
+- with: files with its set to 0
+- new row: a row with only its set to 0
+- ending of: the ending of files after its last dot
+- rows of file: the rows in files, file 1
+- divided by: files divided by 1
+- each pile: 1 for each pile of files
+- values of: the piles of files, in order
+- add up: files all added up
+- try each: each way in files tried on 1, judged by 0
+- unsure as: unsure, the files kind: 0
+- your way: 0 done your way, to files
+- in order of: files in order of 0
+- first of: the first of files
+- last of: the last of files
+- larger of: files larger of 0
+- both: both files and 0
+- any of: files or 0
+- out of: files out of 0
+- look up: what files keeps under 0"
+"llama3.2:3b (3.2B, untuned)",total-of-0,"- add up(visit; month)
+- month of(visit; month)
+- days from(visit; year)
+- year of(visit; year)
+- day of month(day; visit)
+- each(amount; visit)
+- keep(amount; visit)
+- put together(amount; visit)
+- count(amount; visit)
+- group(amount; visit)
+- keys of(group; visit)
+- is one of(amount; group)
+- is empty(group; group)
+- is(group; amount)
+- not(group; group)
+- either(group; amount; group)
+- always(group; group)
+- read cents(amount; amount)
+- is before(amount; amount)
+- held when(amount; group; note)
+- plus(amount; amount)
+- minus(amount; amount)
+- times(amount; amount)
+- smaller of(amount; amount)
+- at least(amount; amount)
+- with(amount; group; amount)
+- new row(amount; group)
+- ending of(amount; amount)
+- rows of file(amount; group)
+- divided by(amount; amount)
+- each pile(amount; group)
+- values of(group; group)
+- try each(amount; group; amount)
+- unsure as(amount; group; amount)
+- your way(amount; group; amount)
+- in order of(group; group)
+- first of(amount; group)
+- last of(amount; group)
+- larger of(amount; amount)
+- both(amount; amount)
+- any of(amount; amount)
+- out of(amount; amount)
+- look up(amount; group)"
+"llama3.2:3b (3.2B, untuned)",total-of-1,"- add up(all of amounts; amounts)
+- order by day(all of amounts; amounts)
+- day of month(day; amounts)
+- each(day of month(amounts))
+- keep(amounts; day)
+- put together(amounts; day)
+- count(keep(amounts; day))
+- group(keep(amounts; day), day)
+- keys of(group(amounts; day), day)
+- is one of(keys of(group(amounts; day), day); amounts)
+- is empty(is one of(keys of(group(amounts; day), day); amounts))
+- is: is one of(keys of(group(amounts; day), day); amounts)
+- not(not(is one of(keys of(group(amounts; day), day); amounts)))
+- either(not(is one of(keys of(group(amounts; day), day); amounts)); amounts)
+- always(always(not(is one of(keys of(group(amounts; day), day); amounts)))
+- read cents(either(not(is one of(keys of(group(amounts; day), day); amounts)); amounts))
+- is before(is one of(keys of(group(amounts; day), day); amounts))
+- held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- plus(held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- minus(held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- times(held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- smaller of(minus(held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- at least(smaller of(minus(held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- with(smaller of(minus(held when(is before(is one of(keys of(group(amounts; day), day); amounts)))
+- new row(new row(amounts))
+- ending of(new row(amounts))
+- rows of file(rows of file(new row(amounts)))
+- divided by(rows of file(new row(amounts)))
+- each pile(divided by(rows of file(new row(amounts)))
+- values of(each pile(amounts))
+- add up(values of(each pile(amounts)))"
+"llama3.2:3b (3.2B, untuned)",total-of-2,"- add up(rows of file by sender)
+- rows of file by sender
+- values of(piles of file by sender)
+- each pile(piles of file by sender)
+- divided by(amounts in file)
+- plus(amounts in file)
+- minus(amounts in file)
+- times(amounts in file)
+- smaller of(amounts in file and 0)
+- at least(amounts in file and 0)
+- is(amounts in file and 0)
+- not(is(amounts in file and 0))"

@@ -1,3 +1,4 @@
+{"input": "according to", "output": "{1}, as {2} gives it | example: according to(12, \"the vendor sheet\") -> value: 12, source: the vendor sheet", "program": "according to", "scope": "", "task": "word"}
 {"input": "add up", "output": "{1} all added up | example: add up([2, 3]) -> 5", "program": "add up", "scope": "", "task": "word"}
 {"input": "add up each", "output": "the {2} of each group in {1}, added up | example: add up each({a:[x,y]}, money of) -> {a: money of x plus money of y}", "program": "add up each", "scope": "", "task": "word"}
 {"input": "ahead of", "output": "{1}, done {3} before {2} | example: ahead of(do(\"start the click\"), \"I come in\", \"two bars\") -> the act, two bars before I come in", "program": "ahead of", "scope": "", "task": "word"}
@@ -79,8 +80,10 @@
 {"input": "read date", "output": "{1} read as a day written {2} | example: read date(03/04/2024, us) -> 2024-03-04", "program": "read date", "scope": "", "task": "word"}
 {"input": "remind", "output": "{1} reminded of {2} on {3} | example: remind(\"Ann\", the dues, 2024-02-05) -> act: remind, who: Ann, what: the dues, when: 2024-02-05", "program": "remind", "scope": "", "task": "word"}
 {"input": "rounded down to", "output": "{1} rounded down to {2} places | example: rounded down to(3.7, 0) -> 3", "program": "rounded down to", "scope": "", "task": "word"}
+{"input": "rounded down to a multiple of", "output": "{1} rounded down to a whole number of steps of {2}, given as that total | example: rounded down to a multiple of(30, 12) -> 24", "program": "rounded down to a multiple of", "scope": "", "task": "word"}
 {"input": "rounded to", "output": "{1} rounded to {2} places, a half going away from zero | example: \"rounded to(2.345, 2) -> 2.35\"", "program": "rounded to", "scope": "", "task": "word"}
 {"input": "rounded up to", "output": "{1} rounded up to {2} places | example: rounded up to(3.2, 0) -> 4", "program": "rounded up to", "scope": "", "task": "word"}
+{"input": "rounded up to a multiple of", "output": "{1} rounded up to a whole number of steps of {2}, given as that total | example: rounded up to a multiple of(30, 12) -> 36", "program": "rounded up to a multiple of", "scope": "", "task": "word"}
 {"input": "rows of file", "output": "the rows in {1}, file {2} | example: rows of file(inputs, \"returns.csv\") -> [{person: P001, ...}, ...]", "program": "rows of file", "scope": "", "task": "word"}
 {"input": "share out", "output": "{1} whole units (cents, boxes, hours...) shared out across {2} by their sizes: each gets its whole units, rounding down, then each unit left over goes to the next group, earliest first; a negative amount is shared as if it were not negative, then made negative again | example: share out(100, {a:1,b:2}) -> {a:34,b:66}", "program": "share out", "scope": "", "task": "word"}
 {"input": "share where", "output": "the share of {1} that {2} says yes to | example: share where([1,2,3,4], is odd) -> 1/2; share where([], is odd) -> held", "program": "share where", "scope": "", "task": "word"}

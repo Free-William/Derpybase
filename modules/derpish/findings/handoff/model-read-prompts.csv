@@ -1,4 +1,22 @@
 id,high,line,prompt,want,choice_prompt,choice_answer
+according-to-0,according to,"the fix, on the authority of Priya",,"new row(""value""; the fix) / with(#1; ""source""; Priya)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the fix, on the authority of Priya
+A. new row(""value""; the fix) / with(#1; ""source""; Priya)
+B. keep(the fix; Priya) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; Priya)
+D. with(the fix; ""why""; Priya)",A
+according-to-1,according to,"the report, on the authority of Codex",,"new row(""value""; the report) / with(#1; ""source""; Codex)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the report, on the authority of Codex
+A. with(the report; ""by""; Codex)
+B. new row(""value""; the report) / with(#1; ""source""; Codex)
+C. field(the report; ""within"") / more than(Codex; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(the report; Codex) / each pile(#1; count)",B
+according-to-2,according to,"the review, on the authority of Ana",,"new row(""value""; the review) / with(#1; ""source""; Ana)","Which plain Derpish steps say exactly this line? Answer with the letter only.
+Line: the review, on the authority of Ana
+A. keep(the review; Ana) / count(#1)
+B. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; Ana)
+C. new row(""value""; the review) / with(#1; ""source""; Ana)
+D. keep(the review; Ana) / count(#1) / count(the review) / is(#2; #3)",C
 ahead-of-0,ahead of,"the click, carried out two bars ahead of I come in",,"with(the click; ""before""; I come in) / with(#1; ""lead""; two bars)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the click, carried out two bars ahead of I come in
 A. new row(""act""; ""message"") / with(#1; ""who""; the click) / with(#2; ""what""; I come in) / with(#3; ""how""; two bars)
@@ -87,6 +105,8 @@ any-where-0,any where,whether any of orders are late,"Rewrite this as plain Derp
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -102,10 +122,10 @@ divided by(#1; 250)
 
 Line: whether any of orders are late",keep(orders; late) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whether any of orders are late
-A. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
+A. new row(""value""; orders) / with(#1; ""source""; late)
 B. keep(orders; late) / count(#1) / at least(#2; 1)
-C. with(orders; ""why""; late)
-D. with(orders; ""by""; late)",B
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
+D. with(orders; ""why""; late)",B
 any-where-1,any where,whether any of visits are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -179,6 +199,8 @@ any-where-1,any where,whether any of visits are checked,"Rewrite this as plain D
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -194,10 +216,10 @@ divided by(#1; 250)
 
 Line: whether any of visits are checked",keep(visits; checked) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whether any of visits are checked
-A. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-B. group(visits; checked) / each pile(#1; count)
+A. with(visits; ""by""; checked)
+B. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
 C. keep(visits; checked) / count(#1) / at least(#2; 1)
-D. keep(visits; checked) / count(#1)",C
+D. group(visits; checked) / each pile(#1; count)",C
 any-where-2,any where,whether any of files are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -271,6 +293,8 @@ any-where-2,any where,whether any of files are paid,"Rewrite this as plain Derpi
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -286,28 +310,28 @@ divided by(#1; 250)
 
 Line: whether any of files are paid",keep(files; paid) / count(#1) / at least(#2; 1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whether any of files are paid
-A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
-B. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
-C. keys of(files) / first of(#1) / new row(#2; paid)
+A. keep(files; paid) / count(#1)
+B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+C. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
 D. keep(files; paid) / count(#1) / at least(#2; 1)",D
 ask-0,ask,please ask Priya: the fix,,"new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please ask Priya: the fix
-A. keep(Priya; the fix) / count(#1) / at least(#2; 1)
-B. with(Priya; ""why""; the fix)
-C. with(Priya; ""by""; the fix)
+A. new row(""value""; Priya) / with(#1; ""source""; the fix)
+B. keep(Priya; the fix) / count(#1) / at least(#2; 1)
+C. with(Priya; ""why""; the fix)
 D. new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)",D
 ask-1,ask,please ask Codex: the report,,"new row(""act""; ""ask"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please ask Codex: the report
 A. new row(""act""; ""ask"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)
-B. field(Codex; ""within"") / more than(the report; #1) / field(Codex; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(Codex; the report) / each pile(#1; count)
-D. keep(Codex; the report) / count(#1)",A
+B. with(Codex; ""by""; the report)
+C. field(Codex; ""within"") / more than(the report; #1) / field(Codex; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(Codex; the report) / each pile(#1; count)",A
 ask-2,ask,please ask Ana: the review,,"new row(""act""; ""ask"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please ask Ana: the review
-A. new row(""act""; ""every"") / with(#1; ""when""; Ana) / with(#2; ""what""; the review)
+A. keep(Ana; the review) / count(#1)
 B. new row(""act""; ""ask"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)
-C. keep(Ana; the review) / count(#1) / count(Ana) / is(#2; #3)
-D. keys of(Ana) / first of(#1) / new row(#2; the review)",B
+C. new row(""act""; ""every"") / with(#1; ""when""; Ana) / with(#2; ""what""; the review)
+D. keep(Ana; the review) / count(#1) / count(Ana) / is(#2; #3)",B
 average-of-0,average of,the mean of orders,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -381,6 +405,8 @@ average-of-0,average of,the mean of orders,"Rewrite this as plain Derpish steps,
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -473,6 +499,8 @@ average-of-1,average of,the mean of visits,"Rewrite this as plain Derpish steps,
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -565,6 +593,8 @@ average-of-2,average of,the mean of files,"Rewrite this as plain Derpish steps, 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -586,58 +616,58 @@ C. new row(""act""; ""do"") / with(#1; ""what""; files)
 D. values of(files) / add up(#1)",A
 because-0,because,"the recount, the reason being the dice were misread",,"with(the recount; ""why""; the dice were misread)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the recount, the reason being the dice were misread
-A. keep(the recount; the dice were misread) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; the recount) / with(#2; ""what""; the dice were misread)
-C. with(the recount; ""by""; the dice were misread)
+A. new row(""value""; the recount) / with(#1; ""source""; the dice were misread)
+B. keep(the recount; the dice were misread) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; the recount) / with(#2; ""what""; the dice were misread)
 D. with(the recount; ""why""; the dice were misread)",D
 because-1,because,"the audit, the reason being we need a record",,"with(the audit; ""why""; we need a record)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the audit, the reason being we need a record
 A. with(the audit; ""why""; we need a record)
-B. field(the audit; ""within"") / more than(we need a record; #1) / field(the audit; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(the audit; we need a record) / each pile(#1; count)
-D. keep(the audit; we need a record) / count(#1)",A
+B. with(the audit; ""by""; we need a record)
+C. field(the audit; ""within"") / more than(we need a record; #1) / field(the audit; ""what"") / held when(#2; #3; ""it did not come in time"")
+D. group(the audit; we need a record) / each pile(#1; count)",A
 because-2,because,"the fix, the reason being the build broke",,"with(the fix; ""why""; the build broke)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the fix, the reason being the build broke
-A. new row(""act""; ""every"") / with(#1; ""when""; the fix) / with(#2; ""what""; the build broke)
+A. keep(the fix; the build broke) / count(#1)
 B. with(the fix; ""why""; the build broke)
-C. keep(the fix; the build broke) / count(#1) / count(the fix) / is(#2; #3)
-D. keys of(the fix) / first of(#1) / new row(#2; the build broke)",B
+C. new row(""act""; ""every"") / with(#1; ""when""; the fix) / with(#2; ""what""; the build broke)
+D. keep(the fix; the build broke) / count(#1) / count(the fix) / is(#2; #3)",B
 by-0,by,"the fix, to be completed no later than 2024-02-09",,"with(the fix; ""by""; 2024-02-09)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the fix, to be completed no later than 2024-02-09
-A. keep(the fix; 2024-02-09) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; 2024-02-09)
+A. new row(""value""; the fix) / with(#1; ""source""; 2024-02-09)
+B. keep(the fix; 2024-02-09) / count(#1) / at least(#2; 1)
 C. with(the fix; ""by""; 2024-02-09)
-D. with(the fix; ""why""; 2024-02-09)",C
+D. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; 2024-02-09)",C
 by-1,by,"the report, to be completed no later than 2024-03-01",,"with(the report; ""by""; 2024-03-01)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the report, to be completed no later than 2024-03-01
-A. field(the report; ""within"") / more than(2024-03-01; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
-B. group(the report; 2024-03-01) / each pile(#1; count)
-C. keep(the report; 2024-03-01) / count(#1)
+A. with(the report; ""why""; 2024-03-01)
+B. field(the report; ""within"") / more than(2024-03-01; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
+C. group(the report; 2024-03-01) / each pile(#1; count)
 D. with(the report; ""by""; 2024-03-01)",D
 by-2,by,"the review, to be completed no later than 2024-12-31",,"with(the review; ""by""; 2024-12-31)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the review, to be completed no later than 2024-12-31
 A. with(the review; ""by""; 2024-12-31)
-B. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 2024-12-31)
-C. keep(the review; 2024-12-31) / count(#1) / count(the review) / is(#2; #3)
-D. keys of(the review) / first of(#1) / new row(#2; 2024-12-31)",A
+B. keep(the review; 2024-12-31) / count(#1)
+C. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 2024-12-31)
+D. keep(the review; 2024-12-31) / count(#1) / count(the review) / is(#2; #3)",A
 came-in-time-0,came in time,"what the fix was waiting on, provided it arrived within 100 days",,"field(the fix; ""within"") / more than(100; #1) / field(the fix; ""what"") / held when(#2; #3; ""it did not come in time"")","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: what the fix was waiting on, provided it arrived within 100 days
 A. field(the fix; ""within"") / more than(100; #1) / field(the fix; ""what"") / held when(#2; #3; ""it did not come in time"")
-B. keep(the fix; 100) / count(#1) / at least(#2; 1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; 100)
-D. with(the fix; ""why""; 100)",A
+B. new row(""value""; the fix) / with(#1; ""source""; 100)
+C. keep(the fix; 100) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; 100)",A
 came-in-time-1,came in time,"what the report was waiting on, provided it arrived within 250 days",,"field(the report; ""within"") / more than(250; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: what the report was waiting on, provided it arrived within 250 days
-A. with(the report; ""by""; 250)
+A. with(the report; ""why""; 250)
 B. field(the report; ""within"") / more than(250; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(the report; 250) / each pile(#1; count)
-D. keep(the report; 250) / count(#1)",B
+C. with(the report; ""by""; 250)
+D. group(the report; 250) / each pile(#1; count)",B
 came-in-time-2,came in time,"what the review was waiting on, provided it arrived within 40 days",,"field(the review; ""within"") / more than(40; #1) / field(the review; ""what"") / held when(#2; #3; ""it did not come in time"")","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: what the review was waiting on, provided it arrived within 40 days
-A. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 40)
-B. keep(the review; 40) / count(#1) / count(the review) / is(#2; #3)
+A. keep(the review; 40) / count(#1)
+B. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 40)
 C. field(the review; ""within"") / more than(40; #1) / field(the review; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. keys of(the review) / first of(#1) / new row(#2; 40)",C
+D. keep(the review; 40) / count(#1) / count(the review) / is(#2; #3)",C
 count-by-0,count by,a tally of orders by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -711,6 +741,8 @@ count-by-0,count by,a tally of orders by month,"Rewrite this as plain Derpish st
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -727,9 +759,9 @@ divided by(#1; 250)
 Line: a tally of orders by month",group(orders; month) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: a tally of orders by month
 A. group(orders; month) / each pile(#1; count)
-B. keep(orders; month) / count(#1) / at least(#2; 1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
-D. with(orders; ""why""; month)",A
+B. new row(""value""; orders) / with(#1; ""source""; month)
+C. keep(orders; month) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)",A
 count-by-1,count by,a tally of visits by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -803,6 +835,8 @@ count-by-1,count by,a tally of visits by day,"Rewrite this as plain Derpish step
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -818,10 +852,10 @@ divided by(#1; 250)
 
 Line: a tally of visits by day",group(visits; day) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: a tally of visits by day
-A. with(visits; ""by""; day)
+A. with(visits; ""why""; day)
 B. group(visits; day) / each pile(#1; count)
-C. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. keep(visits; day) / count(#1)",B
+C. with(visits; ""by""; day)
+D. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")",B
 count-by-2,count by,a tally of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -895,6 +929,8 @@ count-by-2,count by,a tally of files by sender,"Rewrite this as plain Derpish st
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -910,10 +946,10 @@ divided by(#1; 250)
 
 Line: a tally of files by sender",group(files; sender) / each pile(#1; count),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: a tally of files by sender
-A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
-B. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+A. keep(files; sender) / count(#1)
+B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
 C. group(files; sender) / each pile(#1; count)
-D. keys of(files) / first of(#1) / new row(#2; sender)",C
+D. keep(files; sender) / count(#1) / count(files) / is(#2; #3)",C
 count-different-0,count different,the number of distinct items in orders,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -987,6 +1023,8 @@ count-different-0,count different,the number of distinct items in orders,"Rewrit
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1079,6 +1117,8 @@ count-different-1,count different,the number of distinct items in visits,"Rewrit
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1171,6 +1211,8 @@ count-different-2,count different,the number of distinct items in files,"Rewrite
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1263,6 +1305,8 @@ count-each-0,count each,the number of items in each group of visits by month,"Re
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1355,6 +1399,8 @@ count-each-1,count each,the number of items in each group of orders by day,"Rewr
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1447,6 +1493,8 @@ count-each-2,count each,the number of items in each group of files by sender,"Re
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1539,6 +1587,8 @@ count-where-0,count where,how many of orders are late,"Rewrite this as plain Der
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1554,9 +1604,9 @@ divided by(#1; 250)
 
 Line: how many of orders are late",keep(orders; late) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: how many of orders are late
-A. keep(orders; late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
-C. with(orders; ""why""; late)
+A. new row(""value""; orders) / with(#1; ""source""; late)
+B. keep(orders; late) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
 D. keep(orders; late) / count(#1)",D
 count-where-1,count where,how many of visits are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -1631,6 +1681,8 @@ count-where-1,count where,how many of visits are checked,"Rewrite this as plain 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1647,9 +1699,9 @@ divided by(#1; 250)
 Line: how many of visits are checked",keep(visits; checked) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: how many of visits are checked
 A. keep(visits; checked) / count(#1)
-B. with(visits; ""by""; checked)
-C. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(visits; checked) / each pile(#1; count)",A
+B. with(visits; ""why""; checked)
+C. with(visits; ""by""; checked)
+D. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")",A
 count-where-2,count where,how many of files are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -1723,6 +1775,8 @@ count-where-2,count where,how many of files are paid,"Rewrite this as plain Derp
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1738,10 +1792,10 @@ divided by(#1; 250)
 
 Line: how many of files are paid",keep(files; paid) / count(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: how many of files are paid
-A. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+A. group(files; paid) / each pile(#1; count)
 B. keep(files; paid) / count(#1)
-C. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
-D. keys of(files) / first of(#1) / new row(#2; paid)",B
+C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
+D. keep(files; paid) / count(#1) / count(files) / is(#2; #3)",B
 do-0,do,please do the fix,,"new row(""act""; ""do"") / with(#1; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please do the fix
 A. add up(the fix) / count(the fix) / divided by(#1; #2)
@@ -1762,21 +1816,21 @@ C. each pile(the review; count)
 D. values of(the review) / add up(#1)",A
 every-0,every,"every week, please run the count",,"new row(""act""; ""every"") / with(#1; ""when""; week) / with(#2; ""what""; the count)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: every week, please run the count
-A. keep(week; the count) / count(#1) / at least(#2; 1)
+A. new row(""value""; week) / with(#1; ""source""; the count)
 B. new row(""act""; ""every"") / with(#1; ""when""; week) / with(#2; ""what""; the count)
-C. new row(""act""; ""ask"") / with(#1; ""who""; week) / with(#2; ""what""; the count)
-D. with(week; ""why""; the count)",B
+C. keep(week; the count) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; week) / with(#2; ""what""; the count)",B
 every-1,every,"every morning, please run the report",,"new row(""act""; ""every"") / with(#1; ""when""; morning) / with(#2; ""what""; the report)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: every morning, please run the report
-A. with(morning; ""by""; the report)
-B. field(morning; ""within"") / more than(the report; #1) / field(morning; ""what"") / held when(#2; #3; ""it did not come in time"")
+A. with(morning; ""why""; the report)
+B. with(morning; ""by""; the report)
 C. new row(""act""; ""every"") / with(#1; ""when""; morning) / with(#2; ""what""; the report)
-D. group(morning; the report) / each pile(#1; count)",C
+D. field(morning; ""within"") / more than(the report; #1) / field(morning; ""what"") / held when(#2; #3; ""it did not come in time"")",C
 every-2,every,"every month, please run the billing",,"new row(""act""; ""every"") / with(#1; ""when""; month) / with(#2; ""what""; the billing)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: every month, please run the billing
-A. keep(month; the billing) / count(#1)
-B. keep(month; the billing) / count(#1) / count(month) / is(#2; #3)
-C. keys of(month) / first of(#1) / new row(#2; the billing)
+A. group(month; the billing) / each pile(#1; count)
+B. keep(month; the billing) / count(#1)
+C. keep(month; the billing) / count(#1) / count(month) / is(#2; #3)
 D. new row(""act""; ""every"") / with(#1; ""when""; month) / with(#2; ""what""; the billing)",D
 every-where-0,every where,whether all of orders are late,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -1851,6 +1905,8 @@ every-where-0,every where,whether all of orders are late,"Rewrite this as plain 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1866,9 +1922,9 @@ divided by(#1; 250)
 
 Line: whether all of orders are late",keep(orders; late) / count(#1) / count(orders) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whether all of orders are late
-A. keep(orders; late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
-C. with(orders; ""why""; late)
+A. new row(""value""; orders) / with(#1; ""source""; late)
+B. keep(orders; late) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
 D. keep(orders; late) / count(#1) / count(orders) / is(#2; #3)",D
 every-where-1,every where,whether all of visits are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -1943,6 +1999,8 @@ every-where-1,every where,whether all of visits are checked,"Rewrite this as pla
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -1959,9 +2017,9 @@ divided by(#1; 250)
 Line: whether all of visits are checked",keep(visits; checked) / count(#1) / count(visits) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whether all of visits are checked
 A. keep(visits; checked) / count(#1) / count(visits) / is(#2; #3)
-B. with(visits; ""by""; checked)
-C. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(visits; checked) / each pile(#1; count)",A
+B. with(visits; ""why""; checked)
+C. with(visits; ""by""; checked)
+D. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")",A
 every-where-2,every where,whether all of files are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2035,6 +2093,8 @@ every-where-2,every where,whether all of files are paid,"Rewrite this as plain D
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2050,10 +2110,10 @@ divided by(#1; 250)
 
 Line: whether all of files are paid",keep(files; paid) / count(#1) / count(files) / is(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whether all of files are paid
-A. keep(files; paid) / count(#1)
+A. group(files; paid) / each pile(#1; count)
 B. keep(files; paid) / count(#1) / count(files) / is(#2; #3)
-C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
-D. keys of(files) / first of(#1) / new row(#2; paid)",B
+C. keep(files; paid) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)",B
 first-group-0,first group,the full 100 assigned to the earliest group in visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2127,6 +2187,8 @@ first-group-0,first group,the full 100 assigned to the earliest group in visits 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2142,9 +2204,9 @@ divided by(#1; 250)
 
 Line: the full 100 assigned to the earliest group in visits by month",keys of(visits by month) / first of(#1) / new row(#2; 100),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the full 100 assigned to the earliest group in visits by month
-A. keep(visits by month; 100) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; visits by month) / with(#2; ""what""; 100)
-C. with(visits by month; ""why""; 100)
+A. new row(""value""; visits by month) / with(#1; ""source""; 100)
+B. keep(visits by month; 100) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; visits by month) / with(#2; ""what""; 100)
 D. keys of(visits by month) / first of(#1) / new row(#2; 100)",D
 first-group-1,first group,the full 250 assigned to the earliest group in orders by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -2219,6 +2281,8 @@ first-group-1,first group,the full 250 assigned to the earliest group in orders 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2235,9 +2299,9 @@ divided by(#1; 250)
 Line: the full 250 assigned to the earliest group in orders by day",keys of(orders by day) / first of(#1) / new row(#2; 250),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the full 250 assigned to the earliest group in orders by day
 A. keys of(orders by day) / first of(#1) / new row(#2; 250)
-B. with(orders by day; ""by""; 250)
-C. field(orders by day; ""within"") / more than(250; #1) / field(orders by day; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(orders by day; 250) / each pile(#1; count)",A
+B. with(orders by day; ""why""; 250)
+C. with(orders by day; ""by""; 250)
+D. field(orders by day; ""within"") / more than(250; #1) / field(orders by day; ""what"") / held when(#2; #3; ""it did not come in time"")",A
 first-group-2,first group,the full 40 assigned to the earliest group in files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2311,6 +2375,8 @@ first-group-2,first group,the full 40 assigned to the earliest group in files by
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2326,28 +2392,28 @@ divided by(#1; 250)
 
 Line: the full 40 assigned to the earliest group in files by sender",keys of(files by sender) / first of(#1) / new row(#2; 40),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the full 40 assigned to the earliest group in files by sender
-A. keep(files by sender; 40) / count(#1)
+A. group(files by sender; 40) / each pile(#1; count)
 B. keys of(files by sender) / first of(#1) / new row(#2; 40)
-C. new row(""act""; ""every"") / with(#1; ""when""; files by sender) / with(#2; ""what""; 40)
-D. keep(files by sender; 40) / count(#1) / count(files by sender) / is(#2; #3)",B
+C. keep(files by sender; 40) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; files by sender) / with(#2; ""what""; 40)",B
 hand-to-0,hand to,please hand the fix to Priya,,"new row(""act""; ""hand to"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please hand the fix to Priya
-A. keep(Priya; the fix) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)
-C. with(Priya; ""why""; the fix)
+A. new row(""value""; Priya) / with(#1; ""source""; the fix)
+B. keep(Priya; the fix) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)
 D. new row(""act""; ""hand to"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)",D
 hand-to-1,hand to,please hand the report to Codex,,"new row(""act""; ""hand to"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please hand the report to Codex
 A. new row(""act""; ""hand to"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)
-B. with(Codex; ""by""; the report)
-C. field(Codex; ""within"") / more than(the report; #1) / field(Codex; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(Codex; the report) / each pile(#1; count)",A
+B. with(Codex; ""why""; the report)
+C. with(Codex; ""by""; the report)
+D. field(Codex; ""within"") / more than(the report; #1) / field(Codex; ""what"") / held when(#2; #3; ""it did not come in time"")",A
 hand-to-2,hand to,please hand the review to Ana,,"new row(""act""; ""hand to"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please hand the review to Ana
-A. keep(Ana; the review) / count(#1)
+A. group(Ana; the review) / each pile(#1; count)
 B. new row(""act""; ""hand to"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)
-C. new row(""act""; ""every"") / with(#1; ""when""; Ana) / with(#2; ""what""; the review)
-D. keep(Ana; the review) / count(#1) / count(Ana) / is(#2; #3)",B
+C. keep(Ana; the review) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; Ana) / with(#2; ""what""; the review)",B
 last-group-0,last group,the full 100 assigned to the latest group in visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2421,6 +2487,8 @@ last-group-0,last group,the full 100 assigned to the latest group in visits by m
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2436,10 +2504,10 @@ divided by(#1; 250)
 
 Line: the full 100 assigned to the latest group in visits by month",keys of(visits by month) / last of(#1) / new row(#2; 100),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the full 100 assigned to the latest group in visits by month
-A. keep(visits by month; 100) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; visits by month) / with(#2; ""what""; 100)
+A. new row(""value""; visits by month) / with(#1; ""source""; 100)
+B. keep(visits by month; 100) / count(#1) / at least(#2; 1)
 C. keys of(visits by month) / last of(#1) / new row(#2; 100)
-D. with(visits by month; ""why""; 100)",C
+D. new row(""act""; ""ask"") / with(#1; ""who""; visits by month) / with(#2; ""what""; 100)",C
 last-group-1,last group,the full 250 assigned to the latest group in orders by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2513,6 +2581,8 @@ last-group-1,last group,the full 250 assigned to the latest group in orders by d
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2528,9 +2598,9 @@ divided by(#1; 250)
 
 Line: the full 250 assigned to the latest group in orders by day",keys of(orders by day) / last of(#1) / new row(#2; 250),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the full 250 assigned to the latest group in orders by day
-A. with(orders by day; ""by""; 250)
-B. field(orders by day; ""within"") / more than(250; #1) / field(orders by day; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(orders by day; 250) / each pile(#1; count)
+A. with(orders by day; ""why""; 250)
+B. with(orders by day; ""by""; 250)
+C. field(orders by day; ""within"") / more than(250; #1) / field(orders by day; ""what"") / held when(#2; #3; ""it did not come in time"")
 D. keys of(orders by day) / last of(#1) / new row(#2; 250)",D
 last-group-2,last group,the full 40 assigned to the latest group in files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -2605,6 +2675,8 @@ last-group-2,last group,the full 40 assigned to the latest group in files by sen
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2621,27 +2693,27 @@ divided by(#1; 250)
 Line: the full 40 assigned to the latest group in files by sender",keys of(files by sender) / last of(#1) / new row(#2; 40),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the full 40 assigned to the latest group in files by sender
 A. keys of(files by sender) / last of(#1) / new row(#2; 40)
-B. keep(files by sender; 40) / count(#1)
-C. new row(""act""; ""every"") / with(#1; ""when""; files by sender) / with(#2; ""what""; 40)
-D. keep(files by sender; 40) / count(#1) / count(files by sender) / is(#2; #3)",A
+B. group(files by sender; 40) / each pile(#1; count)
+C. keep(files by sender; 40) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; files by sender) / with(#2; ""what""; 40)",A
 lasting-0,lasting,"the price hold, to remain in effect for ten days",,"with(the price hold; ""lasts""; ten days)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the price hold, to remain in effect for ten days
-A. keep(the price hold; ten days) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; the price hold) / with(#2; ""what""; ten days)
-C. with(the price hold; ""why""; ten days)
+A. new row(""value""; the price hold) / with(#1; ""source""; ten days)
+B. keep(the price hold; ten days) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; the price hold) / with(#2; ""what""; ten days)
 D. with(the price hold; ""lasts""; ten days)",D
 lasting-1,lasting,"the freeze, to remain in effect for one week",,"with(the freeze; ""lasts""; one week)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the freeze, to remain in effect for one week
 A. with(the freeze; ""lasts""; one week)
-B. with(the freeze; ""by""; one week)
-C. field(the freeze; ""within"") / more than(one week; #1) / field(the freeze; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(the freeze; one week) / each pile(#1; count)",A
+B. with(the freeze; ""why""; one week)
+C. with(the freeze; ""by""; one week)
+D. field(the freeze; ""within"") / more than(one week; #1) / field(the freeze; ""what"") / held when(#2; #3; ""it did not come in time"")",A
 lasting-2,lasting,"the discount, to remain in effect for two months",,"with(the discount; ""lasts""; two months)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the discount, to remain in effect for two months
-A. keep(the discount; two months) / count(#1)
+A. group(the discount; two months) / each pile(#1; count)
 B. with(the discount; ""lasts""; two months)
-C. new row(""act""; ""every"") / with(#1; ""when""; the discount) / with(#2; ""what""; two months)
-D. keep(the discount; two months) / count(#1) / count(the discount) / is(#2; #3)",B
+C. keep(the discount; two months) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; the discount) / with(#2; ""what""; two months)",B
 message-0,message,please send Priya the code by email,,"new row(""act""; ""message"") / with(#1; ""who""; Priya) / with(#2; ""what""; the code) / with(#3; ""how""; email)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please send Priya the code by email
 A. with(Priya; ""before""; the code) / with(#1; ""lead""; email)
@@ -2730,6 +2802,8 @@ nearest-of-0,nearest of,"the nearest of orders, measured by month","Rewrite this
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2745,10 +2819,10 @@ divided by(#1; 250)
 
 Line: the nearest of orders, measured by month",in order of(orders; month) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the nearest of orders, measured by month
-A. keep(orders; month) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
+A. new row(""value""; orders) / with(#1; ""source""; month)
+B. keep(orders; month) / count(#1) / at least(#2; 1)
 C. in order of(orders; month) / first of(#1)
-D. with(orders; ""why""; month)",C
+D. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)",C
 nearest-of-1,nearest of,"the nearest of visits, measured by day","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -2822,6 +2896,8 @@ nearest-of-1,nearest of,"the nearest of visits, measured by day","Rewrite this a
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2837,9 +2913,9 @@ divided by(#1; 250)
 
 Line: the nearest of visits, measured by day",in order of(visits; day) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the nearest of visits, measured by day
-A. with(visits; ""by""; day)
-B. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-C. group(visits; day) / each pile(#1; count)
+A. with(visits; ""why""; day)
+B. with(visits; ""by""; day)
+C. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
 D. in order of(visits; day) / first of(#1)",D
 nearest-of-2,nearest of,"the nearest of files, measured by sender","Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -2914,6 +2990,8 @@ nearest-of-2,nearest of,"the nearest of files, measured by sender","Rewrite this
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -2930,9 +3008,9 @@ divided by(#1; 250)
 Line: the nearest of files, measured by sender",in order of(files; sender) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the nearest of files, measured by sender
 A. in order of(files; sender) / first of(#1)
-B. keep(files; sender) / count(#1)
-C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
-D. keep(files; sender) / count(#1) / count(files) / is(#2; #3)",A
+B. group(files; sender) / each pile(#1; count)
+C. keep(files; sender) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)",A
 newest-of-0,newest of,the most recent of orders by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3006,6 +3084,8 @@ newest-of-0,newest of,the most recent of orders by month,"Rewrite this as plain 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3021,10 +3101,10 @@ divided by(#1; 250)
 
 Line: the most recent of orders by month",in order of(orders; month) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the most recent of orders by month
-A. keep(orders; month) / count(#1) / at least(#2; 1)
+A. new row(""value""; orders) / with(#1; ""source""; month)
 B. in order of(orders; month) / last of(#1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
-D. with(orders; ""why""; month)",B
+C. keep(orders; month) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)",B
 newest-of-1,newest of,the most recent of visits by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3098,6 +3178,8 @@ newest-of-1,newest of,the most recent of visits by day,"Rewrite this as plain De
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3113,10 +3195,10 @@ divided by(#1; 250)
 
 Line: the most recent of visits by day",in order of(visits; day) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the most recent of visits by day
-A. with(visits; ""by""; day)
-B. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+A. with(visits; ""why""; day)
+B. with(visits; ""by""; day)
 C. in order of(visits; day) / last of(#1)
-D. group(visits; day) / each pile(#1; count)",C
+D. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")",C
 newest-of-2,newest of,the most recent of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3190,6 +3272,8 @@ newest-of-2,newest of,the most recent of files by sender,"Rewrite this as plain 
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3205,9 +3289,9 @@ divided by(#1; 250)
 
 Line: the most recent of files by sender",in order of(files; sender) / last of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the most recent of files by sender
-A. keep(files; sender) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
-C. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+A. group(files; sender) / each pile(#1; count)
+B. keep(files; sender) / count(#1)
+C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
 D. in order of(files; sender) / last of(#1)",D
 oldest-of-0,oldest of,the earliest of orders by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -3282,6 +3366,8 @@ oldest-of-0,oldest of,the earliest of orders by month,"Rewrite this as plain Der
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3297,10 +3383,10 @@ divided by(#1; 250)
 
 Line: the earliest of orders by month",in order of(orders; month) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the earliest of orders by month
-A. keep(orders; month) / count(#1) / at least(#2; 1)
+A. new row(""value""; orders) / with(#1; ""source""; month)
 B. in order of(orders; month) / first of(#1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)
-D. with(orders; ""why""; month)",B
+C. keep(orders; month) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; month)",B
 oldest-of-1,oldest of,the earliest of visits by day,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3374,6 +3460,8 @@ oldest-of-1,oldest of,the earliest of visits by day,"Rewrite this as plain Derpi
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3389,10 +3477,10 @@ divided by(#1; 250)
 
 Line: the earliest of visits by day",in order of(visits; day) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the earliest of visits by day
-A. with(visits; ""by""; day)
-B. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
+A. with(visits; ""why""; day)
+B. with(visits; ""by""; day)
 C. in order of(visits; day) / first of(#1)
-D. group(visits; day) / each pile(#1; count)",C
+D. field(visits; ""within"") / more than(day; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")",C
 oldest-of-2,oldest of,the earliest of files by sender,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3466,6 +3554,8 @@ oldest-of-2,oldest of,the earliest of files by sender,"Rewrite this as plain Der
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3481,9 +3571,9 @@ divided by(#1; 250)
 
 Line: the earliest of files by sender",in order of(files; sender) / first of(#1),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the earliest of files by sender
-A. keep(files; sender) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
-C. keep(files; sender) / count(#1) / count(files) / is(#2; #3)
+A. group(files; sender) / each pile(#1; count)
+B. keep(files; sender) / count(#1)
+C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; sender)
 D. in order of(files; sender) / first of(#1)",D
 remind-0,remind,please remind Priya of the fix on 2024-02-09,,"new row(""act""; ""remind"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix) / with(#3; ""when""; 2024-02-09)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please remind Priya of the fix on 2024-02-09
@@ -3573,6 +3663,8 @@ share-where-0,share where,the proportion of orders that are late,"Rewrite this a
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3588,9 +3680,9 @@ divided by(#1; 250)
 
 Line: the proportion of orders that are late",keep(orders; late) / count(#1) / count(orders) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the proportion of orders that are late
-A. keep(orders; late) / count(#1) / at least(#2; 1)
-B. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
-C. with(orders; ""why""; late)
+A. new row(""value""; orders) / with(#1; ""source""; late)
+B. keep(orders; late) / count(#1) / at least(#2; 1)
+C. new row(""act""; ""ask"") / with(#1; ""who""; orders) / with(#2; ""what""; late)
 D. keep(orders; late) / count(#1) / count(orders) / out of(#2; #3)",D
 share-where-1,share where,the proportion of visits that are checked,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
@@ -3665,6 +3757,8 @@ share-where-1,share where,the proportion of visits that are checked,"Rewrite thi
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3681,9 +3775,9 @@ divided by(#1; 250)
 Line: the proportion of visits that are checked",keep(visits; checked) / count(#1) / count(visits) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the proportion of visits that are checked
 A. keep(visits; checked) / count(#1) / count(visits) / out of(#2; #3)
-B. with(visits; ""by""; checked)
-C. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(visits; checked) / each pile(#1; count)",A
+B. with(visits; ""why""; checked)
+C. with(visits; ""by""; checked)
+D. field(visits; ""within"") / more than(checked; #1) / field(visits; ""what"") / held when(#2; #3; ""it did not come in time"")",A
 share-where-2,share where,the proportion of files that are paid,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3757,6 +3851,8 @@ share-where-2,share where,the proportion of files that are paid,"Rewrite this as
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3772,28 +3868,28 @@ divided by(#1; 250)
 
 Line: the proportion of files that are paid",keep(files; paid) / count(#1) / count(files) / out of(#2; #3),"Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: the proportion of files that are paid
-A. keep(files; paid) / count(#1)
+A. group(files; paid) / each pile(#1; count)
 B. keep(files; paid) / count(#1) / count(files) / out of(#2; #3)
-C. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)
-D. keep(files; paid) / count(#1) / count(files) / is(#2; #3)",B
+C. keep(files; paid) / count(#1)
+D. new row(""act""; ""every"") / with(#1; ""when""; files) / with(#2; ""what""; paid)",B
 tell-0,tell,please tell Priya: the fix,,"new row(""act""; ""tell"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please tell Priya: the fix
 A. new row(""act""; ""tell"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)
-B. keep(Priya; the fix) / count(#1) / at least(#2; 1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)
-D. with(Priya; ""why""; the fix)",A
+B. new row(""value""; Priya) / with(#1; ""source""; the fix)
+C. keep(Priya; the fix) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; Priya) / with(#2; ""what""; the fix)",A
 tell-1,tell,please tell Codex: the report,,"new row(""act""; ""tell"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please tell Codex: the report
-A. with(Codex; ""by""; the report)
+A. with(Codex; ""why""; the report)
 B. new row(""act""; ""tell"") / with(#1; ""who""; Codex) / with(#2; ""what""; the report)
-C. field(Codex; ""within"") / more than(the report; #1) / field(Codex; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(Codex; the report) / each pile(#1; count)",B
+C. with(Codex; ""by""; the report)
+D. field(Codex; ""within"") / more than(the report; #1) / field(Codex; ""what"") / held when(#2; #3; ""it did not come in time"")",B
 tell-2,tell,please tell Ana: the review,,"new row(""act""; ""tell"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please tell Ana: the review
-A. keep(Ana; the review) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; Ana) / with(#2; ""what""; the review)
+A. group(Ana; the review) / each pile(#1; count)
+B. keep(Ana; the review) / count(#1)
 C. new row(""act""; ""tell"") / with(#1; ""who""; Ana) / with(#2; ""what""; the review)
-D. keep(Ana; the review) / count(#1) / count(Ana) / is(#2; #3)",C
+D. new row(""act""; ""every"") / with(#1; ""when""; Ana) / with(#2; ""what""; the review)",C
 total-of-0,total of,the grand total of visits by month,"Rewrite this as plain Derpish steps, one per line, as word(input; input). Use only these words; an input is a name you were given or an earlier step written as #1, #2 ...
 - field: the {2} of {1}
 - read date: {1} read as a day written {2}
@@ -3867,6 +3963,8 @@ total-of-0,total of,the grand total of visits by month,"Rewrite this as plain De
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -3959,6 +4057,8 @@ total-of-1,total of,the grand total of orders by day,"Rewrite this as plain Derp
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4051,6 +4151,8 @@ total-of-2,total of,the grand total of files by sender,"Rewrite this as plain De
 - rounded down to: {1} rounded down to {2} places
 - rounded up to: {1} rounded up to {2} places
 - pair up: {1} put into pairs that {2} says yes to, one left alone if the count is odd; held if no pairing fits
+- rounded up to a multiple of: {1} rounded up to a whole number of steps of {2}, given as that total
+- rounded down to a multiple of: {1} rounded down to a whole number of steps of {2}, given as that total
 
 Example 1. Line: whether the number of items in orders is no less than 100
 count(orders)
@@ -4090,55 +4192,55 @@ C. new row(""act""; ""undo"") / with(#1; ""what""; the review)
 D. new row(""act""; ""do"") / with(#1; ""what""; the review)",C
 until-0,until,please keep running the loop until the song ends,,"new row(""act""; ""until"") / with(#1; ""when""; the song ends) / with(#2; ""what""; the loop)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please keep running the loop until the song ends
-A. keep(the song ends; the loop) / count(#1) / at least(#2; 1)
+A. new row(""value""; the song ends) / with(#1; ""source""; the loop)
 B. new row(""act""; ""until"") / with(#1; ""when""; the song ends) / with(#2; ""what""; the loop)
-C. new row(""act""; ""ask"") / with(#1; ""who""; the song ends) / with(#2; ""what""; the loop)
-D. with(the song ends; ""why""; the loop)",B
+C. keep(the song ends; the loop) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; the song ends) / with(#2; ""what""; the loop)",B
 until-1,until,please keep running the import until the queue is empty,,"new row(""act""; ""until"") / with(#1; ""when""; the queue is empty) / with(#2; ""what""; the import)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please keep running the import until the queue is empty
-A. with(the queue is empty; ""by""; the import)
-B. field(the queue is empty; ""within"") / more than(the import; #1) / field(the queue is empty; ""what"") / held when(#2; #3; ""it did not come in time"")
+A. with(the queue is empty; ""why""; the import)
+B. with(the queue is empty; ""by""; the import)
 C. new row(""act""; ""until"") / with(#1; ""when""; the queue is empty) / with(#2; ""what""; the import)
-D. group(the queue is empty; the import) / each pile(#1; count)",C
+D. field(the queue is empty; ""within"") / more than(the import; #1) / field(the queue is empty; ""what"") / held when(#2; #3; ""it did not come in time"")",C
 until-2,until,please keep running the check until Friday,,"new row(""act""; ""until"") / with(#1; ""when""; Friday) / with(#2; ""what""; the check)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please keep running the check until Friday
-A. keep(Friday; the check) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; Friday) / with(#2; ""what""; the check)
-C. keep(Friday; the check) / count(#1) / count(Friday) / is(#2; #3)
+A. group(Friday; the check) / each pile(#1; count)
+B. keep(Friday; the check) / count(#1)
+C. new row(""act""; ""every"") / with(#1; ""when""; Friday) / with(#2; ""what""; the check)
 D. new row(""act""; ""until"") / with(#1; ""when""; Friday) / with(#2; ""what""; the check)",D
 wait-for-0,wait for,"please wait for the fix, allowing no more than 100 days",,"new row(""act""; ""wait for"") / with(#1; ""what""; the fix) / with(#2; ""within""; 100)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please wait for the fix, allowing no more than 100 days
 A. new row(""act""; ""wait for"") / with(#1; ""what""; the fix) / with(#2; ""within""; 100)
-B. keep(the fix; 100) / count(#1) / at least(#2; 1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; 100)
-D. with(the fix; ""why""; 100)",A
+B. new row(""value""; the fix) / with(#1; ""source""; 100)
+C. keep(the fix; 100) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; the fix) / with(#2; ""what""; 100)",A
 wait-for-1,wait for,"please wait for the report, allowing no more than 250 days",,"new row(""act""; ""wait for"") / with(#1; ""what""; the report) / with(#2; ""within""; 250)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please wait for the report, allowing no more than 250 days
-A. with(the report; ""by""; 250)
+A. with(the report; ""why""; 250)
 B. new row(""act""; ""wait for"") / with(#1; ""what""; the report) / with(#2; ""within""; 250)
-C. field(the report; ""within"") / more than(250; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(the report; 250) / each pile(#1; count)",B
+C. with(the report; ""by""; 250)
+D. field(the report; ""within"") / more than(250; #1) / field(the report; ""what"") / held when(#2; #3; ""it did not come in time"")",B
 wait-for-2,wait for,"please wait for the review, allowing no more than 40 days",,"new row(""act""; ""wait for"") / with(#1; ""what""; the review) / with(#2; ""within""; 40)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: please wait for the review, allowing no more than 40 days
-A. keep(the review; 40) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 40)
+A. group(the review; 40) / each pile(#1; count)
+B. keep(the review; 40) / count(#1)
 C. new row(""act""; ""wait for"") / with(#1; ""what""; the review) / with(#2; ""within""; 40)
-D. keep(the review; 40) / count(#1) / count(the review) / is(#2; #3)",C
+D. new row(""act""; ""every"") / with(#1; ""when""; the review) / with(#2; ""what""; 40)",C
 when-0,when,"whenever the merge breaks, please run the fix",,"new row(""act""; ""when"") / with(#1; ""when""; the merge breaks) / with(#2; ""what""; the fix)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whenever the merge breaks, please run the fix
 A. new row(""act""; ""when"") / with(#1; ""when""; the merge breaks) / with(#2; ""what""; the fix)
-B. keep(the merge breaks; the fix) / count(#1) / at least(#2; 1)
-C. new row(""act""; ""ask"") / with(#1; ""who""; the merge breaks) / with(#2; ""what""; the fix)
-D. with(the merge breaks; ""why""; the fix)",A
+B. new row(""value""; the merge breaks) / with(#1; ""source""; the fix)
+C. keep(the merge breaks; the fix) / count(#1) / at least(#2; 1)
+D. new row(""act""; ""ask"") / with(#1; ""who""; the merge breaks) / with(#2; ""what""; the fix)",A
 when-1,when,"whenever a file arrives, please run the import",,"new row(""act""; ""when"") / with(#1; ""when""; a file arrives) / with(#2; ""what""; the import)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whenever a file arrives, please run the import
-A. with(a file arrives; ""by""; the import)
+A. with(a file arrives; ""why""; the import)
 B. new row(""act""; ""when"") / with(#1; ""when""; a file arrives) / with(#2; ""what""; the import)
-C. field(a file arrives; ""within"") / more than(the import; #1) / field(a file arrives; ""what"") / held when(#2; #3; ""it did not come in time"")
-D. group(a file arrives; the import) / each pile(#1; count)",B
+C. with(a file arrives; ""by""; the import)
+D. field(a file arrives; ""within"") / more than(the import; #1) / field(a file arrives; ""what"") / held when(#2; #3; ""it did not come in time"")",B
 when-2,when,"whenever Priya signs off, please run the publish",,"new row(""act""; ""when"") / with(#1; ""when""; Priya signs off) / with(#2; ""what""; the publish)","Which plain Derpish steps say exactly this line? Answer with the letter only.
 Line: whenever Priya signs off, please run the publish
-A. keep(Priya signs off; the publish) / count(#1)
-B. new row(""act""; ""every"") / with(#1; ""when""; Priya signs off) / with(#2; ""what""; the publish)
+A. group(Priya signs off; the publish) / each pile(#1; count)
+B. keep(Priya signs off; the publish) / count(#1)
 C. new row(""act""; ""when"") / with(#1; ""when""; Priya signs off) / with(#2; ""what""; the publish)
-D. keep(Priya signs off; the publish) / count(#1) / count(Priya signs off) / is(#2; #3)",C
+D. new row(""act""; ""every"") / with(#1; ""when""; Priya signs off) / with(#2; ""what""; the publish)",C

@@ -1713,7 +1713,7 @@ def t56_acts_open_into_plain():
              "by": ({"act": "hand to", "who": "Ana", "what": "publish"}, dt.date(2024, 2, 9)),
              "because": ({"act": "ask", "who": "Will", "what": "which home?"}, "the pick changes the pack"),
              "came in time": ({"act": "wait for", "what": "the check", "within": 1}, 1),
-             "do": ("publish the post",), "lasting": ({"act": "do", "what": "hold the price"}, "ten days"),
+             "do": ("publish the post",), "according to": (12, "the vendor sheet"), "lasting": ({"act": "do", "what": "hold the price"}, "ten days"),
              "ahead of": ({"act": "do", "what": "start the click"}, "I come in", "two bars"), "undo": ({"act": "do", "what": "show the hint"},), "message": ("Priya", "the code", "email")}
     bad = []
     for word, args in cases.items():
@@ -1752,6 +1752,11 @@ def t56_acts_open_into_plain():
     ok(isinstance(got, list) and all(len(p) == 1 or apart(p) for p in got) and sorted(x for p in got for x in p) == sorted(sib)
        and sum(len(p) == 1 for p in got) == 1, "pair up keeps siblings apart and leaves one alone when the count is odd (R23)")
     ok(isinstance(lang.pair_up(["ann", "bo"], apart), H), "when no pairing fits the rule, pair up holds rather than forcing one")
+    ok(O["rounded_up_to_multiple"](None, 30, 12) == 36 and O["rounded_down_to_multiple"](None, 30, 12) == 24
+       and isinstance(O["rounded_up_to_multiple"](None, 30, 0), H), "rounding to a step size: trays of 12 (held-out R26)")
+    hb = lang.habits()
+    ok(len(hb) >= 5 and all(len(h["says"].split()) <= 25 and h["evidence"] for h in hb),
+       "writer habits are short rows, each with the run that earned it (held-out: one line beat a new word)")
     ok(O["not_in"](None, ["ann", "bo", "cy"], ["bo"]) == ["ann", "cy"], "not in: bought last year but not this year")
     ok(O["days_after_within"](None, dt.date(2024, 1, 20), dt.date(2024, 1, 1), 30) is True
        and O["days_after_within"](None, dt.date(2023, 12, 31), dt.date(2024, 1, 1), 30) is False,

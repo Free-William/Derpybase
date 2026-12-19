@@ -1243,6 +1243,32 @@ def t45_compiled_names_stay_apart():
     ok(cp.number("01") == "1" and cp.number("-007") == "-7" and eval(cp.number("01")) == 1, "01 is written as 1")
 
 
+def t47_outer_names():
+    """A module-level definition must leave template builtins, helpers and imports available."""
+    import compile as cp
+    table = lang.Language()
+    for name in ("choose right", "max", "min", "functools", "read date"):
+        key = name, "tables"
+        table.programs[key] = dict(program=name, scope="tables", takes="x|y", gives="value",
+                                   says="choose between {1} and {2}", about="return y", source="C55")
+        # Reverse the arguments in both branches. A shadowed min or max can
+        # call this program on the reversed pair and silently return x.
+        steps = [("up", "at least", "y|x"), ("upper", "larger of", "y|x"),
+                 ("lower", "smaller of", "y|x"), ("value", "either", "up|upper|lower")]
+        table.steps[key] = [dict(program=name, scope="tables", step=str(i), name=n, word=w, args=a)
+                            for i, (n, w, a) in enumerate(steps, 1)]
+        ns = {}
+        exec(cp.to_python(table, *key), ns)
+        if name == "choose right":
+            ok(ns["choose_right"] is ns["answer"], "ordinary export keeps its name")
+        if name == "read date":
+            ok(ns["read_date"] is not ns["answer"], "generated date helper survives")
+        fn = cp.load_python(table, *key)
+        for x, y in ((1, 8), (8, 1), (-5, -2), (3, 3)):
+            expected = lang.run(table, *key, dict(x=x, y=y))
+            ok(expected == y == fn(x, y) == ns["answer"](x, y), "%s returns %s for %s, %s" % (name, y, x, y))
+
+
 def t46_empty_lists_hold_in_python():
     """B35 diaries (Codex on DERPY, 2026-12-19): first of an empty list raised IndexError in compiled Python on all
     2,792 full schedules, where Derpish holds. The same for last of, newest of and oldest of."""
@@ -1264,7 +1290,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_empty_lists_hold_in_python, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_empty_lists_hold_in_python, t47_outer_names, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

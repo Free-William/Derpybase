@@ -21,6 +21,7 @@ anything else says why it has no SQL yet.
 """
 
 import argparse
+import builtins
 import csv
 import datetime as dt
 import hashlib
@@ -84,17 +85,27 @@ def _groups_by(xs, key):
     return {k: out[k] for k in sorted(out)}
 
 
+_IMPORTS = ("calendar", "csv", "datetime as dt", "functools", "os", "re")
+
+
+def _outer_name(program):
+    """Keep ordinary exports readable without replacing globals used by generated code."""
+    name = ident(program)
+    reserved = {item.split()[-1] for item in _IMPORTS} | {h.__name__ for h in HELPERS} | {"groups_by", "D"}
+    return "_program__" + name if name in reserved or name in vars(builtins) else name
+
+
 def to_python(T, program, scope):
     """A Python module that works out `program` at `scope` exactly as Derpish does."""
     tpl = templates(T, "python")
     out = ['"""%s at %s: written from Derpish rows by modules/derpish/compile.py. Change the rows, not this file."""'
-           % (program, scope), "", "import calendar", "import csv", "import datetime as dt", "import functools", "import os", "import re", "",
+           % (program, scope), "", *("import " + item for item in _IMPORTS), "",
            "D = dt.date", "", ""]
     for h in HELPERS:
         out += [inspect.getsource(h).rstrip(), "", ""]
     out += [inspect.getsource(_groups_by).replace("_groups_by", "groups_by").rstrip(), "", ""]
     out += _py_def(T, tpl, program, scope, 0, [])
-    out += ["", "", "answer = %s" % ident(program), ""]
+    out += ["", "", "answer = %s" % _outer_name(program), ""]
     return "\n".join(out)
 
 
@@ -106,7 +117,7 @@ def _py_def(T, tpl, name, scope, depth, frames):
     pad = "    " * depth
     frame = {"takes": set(takes), "steps": {s["name"] for s in steps}}
     frames = frames + [frame]
-    lines = ["%sdef %s(%s):" % (pad, ident(name), ", ".join(ident(t) for t in takes)),
+    lines = ["%sdef %s(%s):" % (pad, ident(name) if depth else _outer_name(name), ", ".join(ident(t) for t in takes)),
              '%s    """%s (%s, set at %s)"""' % (pad, p["about"].replace('"', "'"), p["says"].replace('"', "'"), p["scope"])]
     # programs this one hands on or calls, written inside it so they see its names (Derpish's rule)
     inner = []

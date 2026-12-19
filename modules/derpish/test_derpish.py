@@ -734,15 +734,25 @@ def t21_compiles_to_python_and_sql():
                 "2024-02-30", "2025-04-31", "2024-01-01 00:00", "\t2024-02-29\n", "\u00a02024-01-01", None]
     db.execute("CREATE TABLE dates (day TEXT)")
     db.executemany("INSERT INTO dates VALUES (?)", [(x,) for x in raw_days])
-    expected = []
+    expected, reasons = [], []
     for x in raw_days:
         try:
             expected.append(lang.run(T, "day of row", "tables", {"row": {"day": x}}).isoformat())
-        except ValueError:
+            reasons.append(None)
+        except ValueError as error:
             expected.append(None)
+            reasons.append(str(error))
     query = cc.to_sql(T, "day of row", "tables", "dates")
     ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
        "SQLite day of row matches ISO calendar boundaries and whitespace, with NULL for invalid days")
+    cursor = db.execute(query + " ORDER BY rowid")
+    ok([c[0] for c in cursor.description] == ["answer", "reason"] and cursor.fetchall() == list(zip(expected, reasons)),
+       "SQLite keeps the interpreter's date rejection beside each NULL and leaves valid days clear")
+    for program in ("month of row", "in the range"):
+        query = cc.to_sql(T, program, "tables", "dates")
+        got = db.execute(query + " ORDER BY rowid").fetchall()
+        ok([r[1] for r in got] == reasons and all(a is None for a, reason in got if reason),
+           "SQLite carries date rejections through " + program)
     for name, rs in (("rets", rets), ("ec", ec_elig)):
         cols = list(rs[0])
         db.execute("CREATE TABLE %s (%s)" % (name, ", ".join('"%s"' % c for c in cols)))
@@ -759,6 +769,11 @@ def t21_compiles_to_python_and_sql():
     query = cc.to_sql(T, "last covered day", scope, "spans")
     ok([r[0] for r in db.execute(query + " ORDER BY rowid")] == expected,
        "SQLite holds the day before 0001-01-01 and preserves valid, leap and open ends")
+    db.execute("INSERT INTO spans VALUES ('2024-02-30')")
+    held = lang.day_before(D.min)
+    ok(db.execute(query + " ORDER BY rowid").fetchall() ==
+       [(None, held.note)] + [(v, None) for v in expected[1:]] + [(None, "'2024-02-30' is not a day written iso")],
+       "SQLite keeps underflow distinct from an earlier parse rejection and ignores the unused arm")
     db.execute('CREATE TABLE files ("file")')
     db.executemany("INSERT INTO files VALUES (?)", [[f] for f in files])
     # A whitespace-only return date must not turn into a second visit (C55).

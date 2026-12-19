@@ -275,7 +275,10 @@ def to_sql(T, program, scope, table):
     takes = p["takes"].split("|")
     if len(takes) != 1 or "|" in p["gives"]:
         raise NoSQL("%s takes %d things and gives %s; SQL here reads one row and gives one value" % (program, len(takes), p["gives"]))
-    expr = _sql_value(T, templates(T, "sql"), program, scope, p["gives"], takes[0])
+    expr, reason = _sql_value(T, templates(T, "sql"), templates(T, "sql reason"),
+                              program, scope, p["gives"], takes[0])
+    if reason:
+        return "SELECT %s AS answer, %s AS reason FROM %s" % (expr, reason, _q(table))
     return "SELECT %s AS answer FROM %s" % (expr, _q(table))
 
 
@@ -298,12 +301,12 @@ def _sql_lit(v):
     return "'%s'" % str(v).replace("'", "''")
 
 
-def _sql_value(T, tpl, program, scope, name, source_column):
+def _sql_value(T, tpl, reasons, program, scope, name, source_column):
     # Scalar calls rename their parameter locally but still read the outer SELECT column.
     p = T.program(program, scope)
     steps = {s["name"]: s for s in T.steps.get((p["program"], p["scope"]), [])}
     if name == p["takes"]:
-        return _q(source_column)
+        return _q(source_column), None
     s = steps.get(name)
     if s is None:
         raise NoSQL("%s needs %r from the program that calls it" % (program, name))
@@ -313,16 +316,17 @@ def _sql_value(T, tpl, program, scope, name, source_column):
         q = T.program(s["word"], scope)
         if args != [p["takes"]]:
             raise NoSQL("%s hands %s something other than its row" % (program, s["word"]))
-        return _sql_value(T, tpl, s["word"], scope, q["gives"], source_column)
+        return _sql_value(T, tpl, reasons, s["word"], scope, q["gives"], source_column)
     if s["word"] not in tpl:
         raise NoSQL("the word %r has no SQL yet (step %r of %s)" % (s["word"], name, program))
     if tpl[s["word"]] == "@column":
         if args[0] != p["takes"] or dl.arg_kind(args[1]) not in ("text", "ctx"):
             raise NoSQL("%s takes a field of something other than its row" % program)
         col = args[1][1:-1] if dl.arg_kind(args[1]) == "text" else str(dl.ctx_value(_ctx(T, args[1][1:], scope)))
-        return _q(col)
-    parts = []
+        return _q(col), None
+    parts, notes = [], []
     for a, sl in zip(args, slots):
+        note = None
         k = dl.arg_kind(a)
         if sl == "program":
             raise NoSQL("%s hands a program to %r; SQL here has no lists" % (program, s["word"]))
@@ -333,8 +337,28 @@ def _sql_value(T, tpl, program, scope, name, source_column):
         elif k == "number":
             parts.append(number(a))
         else:
-            parts.append(_sql_value(T, tpl, program, scope, a, source_column))
-    return fill(tpl[s["word"]], parts)
+            value, note = _sql_value(T, tpl, reasons, program, scope, a, source_column)
+            parts.append(value)
+        notes.append(note)
+    word = s["word"]
+    value = fill(tpl[word], parts)
+    # A held test chooses neither branch. Only the selected arm may contribute a reason.
+    if word == "either" and any(notes[1:]):
+        notes = [notes[0], fill(tpl[word], [parts[0], notes[1] or "NULL", notes[2] or "NULL"])]
+    inherited = [n for n in notes if n]
+    if inherited and word in ("both", "any of"):
+        # SQLite AND/OR already let decisive false/true override an unknown operand.
+        inherited = ["(CASE WHEN %s IS NULL THEN %s END)" % (value, n) for n in inherited]
+    if inherited and word in ("either", "not", "is one of", "is empty"):
+        # These SQL expressions can turn a rejected date into a definite answer.
+        guard = notes[:1] if word == "either" else inherited
+        if any(guard):
+            value = "(CASE WHEN %s THEN %s END)" % (" AND ".join("(%s) IS NULL" % n for n in guard), value)
+    if word in reasons:
+        inherited.append(fill(reasons[word], parts + [value]))
+    if len(inherited) > 1:
+        return value, "COALESCE(%s)" % ", ".join(inherited)
+    return value, inherited[0] if inherited else None
 
 
 def coverage(T):

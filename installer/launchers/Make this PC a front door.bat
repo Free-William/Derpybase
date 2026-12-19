@@ -1,4 +1,5 @@
 @echo off
+setlocal
 rem Double-click me on a small PC to make it the front door to your bigger computers.
 rem It installs the light DERPYBase (a few MB, no administrator), joins the link your bigger computer made in
 rem Google Drive, says hello to that computer and shows its answer. Nothing listens on your network.
@@ -8,11 +9,11 @@ echo.
 echo   Making this PC a front door to your bigger computers.
 echo   Google Drive for desktop must be signed in here, with the same account as the big computer.
 echo.
-set DERPY_CORE=1
-set DERPY_YES=1
-set DERPY_NO_OPEN=1
-if "%DERPY_REF%"=="" set DERPY_REF=master
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/Free-William/Derpybase/$env:DERPY_REF/installer/install.ps1 | iex"
+set "DERPY_CORE=1"
+set "DERPY_YES=1"
+set "DERPY_NO_OPEN=1"
+if not defined DERPY_REF set "DERPY_REF=master"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $r=$env:DERPY_REF; if ($r -notmatch '^[A-Za-z0-9._/-]+$' -or $r -match '(^|/)\.\.(/|$)') { throw 'Invalid DERPY_REF' }; irm ('https://raw.githubusercontent.com/Free-William/Derpybase/' + $r + '/installer/install.ps1') | iex"
 if errorlevel 1 goto failed
 call "%LOCALAPPDATA%\DERPYBase\bin\derpy.cmd" front --hello
 if errorlevel 1 goto failed

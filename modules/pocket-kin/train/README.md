@@ -59,6 +59,10 @@ The check scores a held-out character answer on whether it leans into the home's
 
 The other six homes come after Hearth, the same way: one shared Pip-steps layer, plus a small layer per home on its own words (row b7 in [`train-options.csv`](../../cloud-trials/conditions/rows/train-options.csv)).
 
+## Where the lines come from
+
+Will (2026-12-19) also pointed at the game systems themselves and at public archetype references. Game rulebooks are full of worked examples of play (Fate Core's table talk, Blades in the Dark's playbook questions, Ironsworn's vows said aloud), and our seven archetypes are close cousins of well-studied ones in psychology (the twelve archetypes, the Big Five), real work (Holland's RIASEC codes in O*NET), writing and cinema (mentor, trickster, threshold guardian). [`../rows/character-sources.csv`](../rows/character-sources.csv) lists them with their licences. They are patterns only. We read how a type talks and write our own lines, credit the source in each line's `source` column, and never copy protected text or characters. Every line still passes `lines-check` and the Mister Rogers test.
+
 ## The shape: the core is the home, the model is a vessel
 
 Will (2026-12-19, second call): a home's core is not a model. It is the home's trait and word pack, in sizes for different machines, plus its Self storage, plus its breakouts in packs every home shares (its `more/<home>` words in Derpish, its cut of the Dialect packs). The parts are rows in [`../rows/core.csv`](../rows/core.csv), and `kin.pack(member, tier)` builds the core at each tier's size. Any capable model that reads that pack takes the home on, whether it's a plain local model or a cloud one, and a model is never tied to one home.

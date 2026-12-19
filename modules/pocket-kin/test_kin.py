@@ -157,6 +157,15 @@ class Packs(unittest.TestCase):
                 self.assertLessEqual(len(p), int(t["context_tokens"]) * 7 // 4 + 400)
                 self.assertIn(m["speaks_for"], p)
 
+    def test_character_lines_name_a_known_source_and_copy_nothing(self):
+        """Will 2026-12-19: mine the game systems and public archetype references for how characters talk, as
+        patterns. Every written line names the source it was patterned on, and that source says patterns only."""
+        srcs = {r["source"]: r for r in kin.R("character-sources")}
+        self.assertTrue(all("patterns only" in r["use"] for r in srcs.values()))
+        for r in kin.R("character-lines"):
+            for s in r["source"].split("|"):
+                self.assertIn(s, set(srcs) | {"selves", "traits", "ours"}, r)
+
     def test_the_core_is_the_home_and_the_model_is_a_vessel(self):
         """Will 2026-12-19: a home's core is its words, Self storage and breakouts, sized per tier; models take a
         persona on but aren't the home. So every tier's pack carries the trait words and names no model."""

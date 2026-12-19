@@ -1221,7 +1221,7 @@ def t44_high_shortcuts_for_hearth():
         code = tpl[w]
         for i, n in enumerate(a, 1):
             code = code.replace("{%d}" % i, n)
-        got = eval(code, ns, env)
+        got = eval(code, {**ns, **env})  # Comprehensions read globals on Python 3.11.
         want = same[w.replace(" ", "_")][0]
         if got != want:
             bad.append((w, got, want))

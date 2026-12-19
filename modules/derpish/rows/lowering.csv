@@ -14,7 +14,7 @@ later of,max,,k1 & k2,max(x1; x2),x1,The later of two days is the larger day num
 earlier of,min,,k1 & k2,min(x1; x2),x1,The earlier of two days is the smaller day number.
 is before,cmp_lt,cmp_lt(x1; x2) & k1 & k2,k1 & k2,,yes,Compares day numbers into a yes mask; a missing side leaves the row held.
 day before,sub,,k1 & fits_sub(x1; 1) & cmp_lt(-719162; x1),sub(x1; 1),x1,"A day is a whole number, so the day before is one less. The first day there is, 0001-01-01 (day -719162), has no day before it (break-it D06: it came back as year 0000)."
-is empty,blank|present,(~k1 & all) | (blank(x1) & k1),all,,yes,"A missing text counts as empty, as in the interpreter; a blank text is one code, so this is one compare."
+is empty,blank|present,(m1 & all) | (blank(x1) & k1),m1 | k1,,yes,"Plain missing and known blank text count as empty. A held choice stays held."
 month of,day_month,,k1,day_month(x1),month,"Months are whole numbers (year * 12 + month - 1), so they group and compare like any number; they read back as 2026-03."
 quarter of,day_quarter,,k1,day_quarter(x1),quarter,Reads back as 2026-Q1.
 year of,day_year,,k1,day_year(x1),year,Reads back as 2026.

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase M3 · WebGPU Adreno &amp; Desktop Benchmark</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; line-height: 1.5; color: #1a1d21; background: #fafbfc; }
+  h1 { margin-bottom: 4px; }
+  .sub { color: #57606a; margin-top: 0; }
+  button { font-size: 16px; padding: 10px 18px; border-radius: 8px; border: 1px solid #0969da; background: #0969da; color: #fff; cursor: pointer; margin-right: 8px; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  pre { background: #f0f3f6; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 14px; }
+  th, td { border: 1px solid #d0d7de; padding: 6px 10px; text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { background: #f6f8fa; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .bad { color: #cf222e; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>DERPYBase M3 · WebGPU Compute Benchmark</h1>
+<p class="sub">Zero-install browser test for Snapdragon Adreno GPUs (Windows on ARM / Android Chrome) and desktop GPUs. All rows are generated locally from the same seeded synthetic generator; no data leaves this page.</p>
+<p>
+  <button id="runBtn">Run Check + Benchmark (20k / 1M / 16M rows)</button>
+  <button id="copyBtn" disabled>Copy CSV</button>
+</p>
+<div id="status">Click Run to inspect your WebGPU adapter and run the three Derpish WGSL kernels.</div>
+<div id="tableWrap"></div>
+<pre id="csvOut"></pre>
+<script>
+const SPEC = {
+  "shaders": [
+    {
+      "program": "is a fair roll",
+      "variant": "wgsl-1row",
+      "isBits": true,
+      "kind": "fair",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-1row). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    if (gid >= params.n) { return; }\n    let word_idx: u32 = gid >> 5u;\n    let bit_idx: u32 = gid & 31u;\n    let ALL: u32 = 1u;\n    // die: field\n    let s0_k: u32 = (in_valid[0u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s0_v: i32 = in_vals[0u * params.stride + gid];\n    // first: field\n    let s1_k: u32 = (in_valid[1u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s1_v: i32 = in_vals[1u * params.stride + gid];\n    // second: field\n    let s2_k: u32 = (in_valid[2u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s2_v: i32 = in_vals[2u * params.stride + gid];\n    // die up: at least\n    let s3_k: u32 = (((s0_k) & (ALL))) & 1u;\n    let s3_y: u32 = (((((select(0u, 1u, (s0_v) >= (1i))) & (s0_k))) & (ALL))) & 1u;\n    // die down: at least\n    let s4_k: u32 = (((ALL) & (s0_k))) & 1u;\n    let s4_y: u32 = (((((select(0u, 1u, (6i) >= (s0_v))) & (ALL))) & (s0_k))) & 1u;\n    // first up: at least\n    let s5_k: u32 = (((s1_k) & (ALL))) & 1u;\n    let s5_y: u32 = (((((select(0u, 1u, (s1_v) >= (1i))) & (s1_k))) & (ALL))) & 1u;\n    // first down: at least\n    let s6_k: u32 = (((ALL) & (s1_k))) & 1u;\n    let s6_y: u32 = (((((select(0u, 1u, (10i) >= (s1_v))) & (ALL))) & (s1_k))) & 1u;\n    // second up: at least\n    let s7_k: u32 = (((s2_k) & (ALL))) & 1u;\n    let s7_y: u32 = (((((select(0u, 1u, (s2_v) >= (1i))) & (s2_k))) & (ALL))) & 1u;\n    // second down: at least\n    let s8_k: u32 = (((ALL) & (s2_k))) & 1u;\n    let s8_y: u32 = (((((select(0u, 1u, (10i) >= (s2_v))) & (ALL))) & (s2_k))) & 1u;\n    // die ok: either\n    let s9_k: u32 = (((((s3_y) & (s4_k))) | (((((((((~s3_y) & 1u)) & (s3_k))) & (ALL))) & (s3_k))))) & 1u;\n    let s9_y: u32 = (((((s3_y) & (s4_y))) | (((((((((~s3_y) & 1u)) & (s3_k))) & (ALL))) & (s3_y))))) & 1u;\n    // first ok: either\n    let s10_k: u32 = (((((s5_y) & (s6_k))) | (((((((((~s5_y) & 1u)) & (s5_k))) & (ALL))) & (s5_k))))) & 1u;\n    let s10_y: u32 = (((((s5_y) & (s6_y))) | (((((((((~s5_y) & 1u)) & (s5_k))) & (ALL))) & (s5_y))))) & 1u;\n    // second ok: either\n    let s11_k: u32 = (((((s7_y) & (s8_k))) | (((((((((~s7_y) & 1u)) & (s7_k))) & (ALL))) & (s7_k))))) & 1u;\n    let s11_y: u32 = (((((s7_y) & (s8_y))) | (((((((((~s7_y) & 1u)) & (s7_k))) & (ALL))) & (s7_y))))) & 1u;\n    // dice ok: either\n    let s12_k: u32 = (((((s10_y) & (s11_k))) | (((((((((~s10_y) & 1u)) & (s10_k))) & (ALL))) & (s10_k))))) & 1u;\n    let s12_y: u32 = (((((s10_y) & (s11_y))) | (((((((((~s10_y) & 1u)) & (s10_k))) & (ALL))) & (s10_y))))) & 1u;\n    // answer: either\n    let s13_k: u32 = (((((s9_y) & (s12_k))) | (((((((((~s9_y) & 1u)) & (s9_k))) & (ALL))) & (s9_k))))) & 1u;\n    let s13_y: u32 = (((((s9_y) & (s12_y))) | (((((((((~s9_y) & 1u)) & (s9_k))) & (ALL))) & (s9_y))))) & 1u;\n    out_known[gid] = s13_k;\n    out_yes[gid] = s13_y;\n}\n",
+      "sha256": "a789679a18669882"
+    },
+    {
+      "program": "is a fair roll",
+      "variant": "wgsl-coop32",
+      "isBits": true,
+      "kind": "fair",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-coop32). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nvar<workgroup> sm_yes: array<u32, 64>;\nvar<workgroup> sm_known: array<u32, 64>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    let in_bounds: u32 = select(0u, 1u, gid < params.n);\n    let safe_gid: u32 = min(gid, select(0u, params.n - 1u, params.n > 0u));\n    let word_idx: u32 = safe_gid >> 5u;\n    let bit_idx: u32 = safe_gid & 31u;\n    let ALL: u32 = in_bounds;\n    // die: field\n    let s0_k: u32 = ((in_valid[0u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s0_v: i32 = in_vals[0u * params.stride + safe_gid];\n    // first: field\n    let s1_k: u32 = ((in_valid[1u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s1_v: i32 = in_vals[1u * params.stride + safe_gid];\n    // second: field\n    let s2_k: u32 = ((in_valid[2u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s2_v: i32 = in_vals[2u * params.stride + safe_gid];\n    // die up: at least\n    let s3_k: u32 = (((s0_k) & (ALL))) & in_bounds;\n    let s3_y: u32 = (((((select(0u, 1u, (s0_v) >= (1i))) & (s0_k))) & (ALL))) & in_bounds;\n    // die down: at least\n    let s4_k: u32 = (((ALL) & (s0_k))) & in_bounds;\n    let s4_y: u32 = (((((select(0u, 1u, (6i) >= (s0_v))) & (ALL))) & (s0_k))) & in_bounds;\n    // first up: at least\n    let s5_k: u32 = (((s1_k) & (ALL))) & in_bounds;\n    let s5_y: u32 = (((((select(0u, 1u, (s1_v) >= (1i))) & (s1_k))) & (ALL))) & in_bounds;\n    // first down: at least\n    let s6_k: u32 = (((ALL) & (s1_k))) & in_bounds;\n    let s6_y: u32 = (((((select(0u, 1u, (10i) >= (s1_v))) & (ALL))) & (s1_k))) & in_bounds;\n    // second up: at least\n    let s7_k: u32 = (((s2_k) & (ALL))) & in_bounds;\n    let s7_y: u32 = (((((select(0u, 1u, (s2_v) >= (1i))) & (s2_k))) & (ALL))) & in_bounds;\n    // second down: at least\n    let s8_k: u32 = (((ALL) & (s2_k))) & in_bounds;\n    let s8_y: u32 = (((((select(0u, 1u, (10i) >= (s2_v))) & (ALL))) & (s2_k))) & in_bounds;\n    // die ok: either\n    let s9_k: u32 = (((((s3_y) & (s4_k))) | (((((((((~s3_y) & in_bounds)) & (s3_k))) & (ALL))) & (s3_k))))) & in_bounds;\n    let s9_y: u32 = (((((s3_y) & (s4_y))) | (((((((((~s3_y) & in_bounds)) & (s3_k))) & (ALL))) & (s3_y))))) & in_bounds;\n    // first ok: either\n    let s10_k: u32 = (((((s5_y) & (s6_k))) | (((((((((~s5_y) & in_bounds)) & (s5_k))) & (ALL))) & (s5_k))))) & in_bounds;\n    let s10_y: u32 = (((((s5_y) & (s6_y))) | (((((((((~s5_y) & in_bounds)) & (s5_k))) & (ALL))) & (s5_y))))) & in_bounds;\n    // second ok: either\n    let s11_k: u32 = (((((s7_y) & (s8_k))) | (((((((((~s7_y) & in_bounds)) & (s7_k))) & (ALL))) & (s7_k))))) & in_bounds;\n    let s11_y: u32 = (((((s7_y) & (s8_y))) | (((((((((~s7_y) & in_bounds)) & (s7_k))) & (ALL))) & (s7_y))))) & in_bounds;\n    // dice ok: either\n    let s12_k: u32 = (((((s10_y) & (s11_k))) | (((((((((~s10_y) & in_bounds)) & (s10_k))) & (ALL))) & (s10_k))))) & in_bounds;\n    let s12_y: u32 = (((((s10_y) & (s11_y))) | (((((((((~s10_y) & in_bounds)) & (s10_k))) & (ALL))) & (s10_y))))) & in_bounds;\n    // answer: either\n    let s13_k: u32 = (((((s9_y) & (s12_k))) | (((((((((~s9_y) & in_bounds)) & (s9_k))) & (ALL))) & (s9_k))))) & in_bounds;\n    let s13_y: u32 = (((((s9_y) & (s12_y))) | (((((((((~s9_y) & in_bounds)) & (s9_k))) & (ALL))) & (s9_y))))) & in_bounds;\n    sm_known[lid] = (s13_k & in_bounds) << (lid & 31u);\n    sm_yes[lid] = (s13_y & in_bounds) << (lid & 31u);\n    workgroupBarrier();\n    let half_base: u32 = lid & 32u;\n    let lane: u32 = lid & 31u;\n    for (var step: u32 = 16u; step > 0u; step = step >> 1u) {\n        if (lane < step) {\n            sm_known[lid] = sm_known[lid] | sm_known[lid + step];\n            sm_yes[lid] = sm_yes[lid] | sm_yes[lid + step];\n        }\n        workgroupBarrier();\n    }\n    if (lane == 0u) {\n        let out_w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 2u + (half_base >> 5u);\n        if (out_w < params.wstride) {\n            out_known[out_w] = sm_known[lid];\n            out_yes[out_w] = sm_yes[lid];\n        }\n    }\n}\n",
+      "sha256": "e58cf5fb88af5073"
+    },
+    {
+      "program": "is a fair roll",
+      "variant": "wgsl-word32",
+      "isBits": true,
+      "kind": "fair",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-word32). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    if (w >= params.wstride) { return; }\n    let base: u32 = w * 32u;\n    let rem: u32 = params.n - base;\n    let ALL: u32 = select((1u << (rem & 31u)) - 1u, 0xffffffffu, rem >= 32u);\n    // die: field\n    let s0_k: u32 = in_valid[0u * params.wstride + w] & ALL;\n    var s0_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s0_v[i] = in_vals[0u * params.stride + base + i]; }\n    // first: field\n    let s1_k: u32 = in_valid[1u * params.wstride + w] & ALL;\n    var s1_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s1_v[i] = in_vals[1u * params.stride + base + i]; }\n    // second: field\n    let s2_k: u32 = in_valid[2u * params.wstride + w] & ALL;\n    var s2_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s2_v[i] = in_vals[2u * params.stride + base + i]; }\n    // die up: at least\n    var m1: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m1 = m1 | (select(0u, 1u, (s0_v[i]) >= (1i)) << i); }\n    let s3_k: u32 = (((s0_k) & (ALL))) & ALL;\n    let s3_y: u32 = (((((m1) & (s0_k))) & (ALL))) & ALL;\n    // die down: at least\n    var m2: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m2 = m2 | (select(0u, 1u, (6i) >= (s0_v[i])) << i); }\n    let s4_k: u32 = (((ALL) & (s0_k))) & ALL;\n    let s4_y: u32 = (((((m2) & (ALL))) & (s0_k))) & ALL;\n    // first up: at least\n    var m3: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m3 = m3 | (select(0u, 1u, (s1_v[i]) >= (1i)) << i); }\n    let s5_k: u32 = (((s1_k) & (ALL))) & ALL;\n    let s5_y: u32 = (((((m3) & (s1_k))) & (ALL))) & ALL;\n    // first down: at least\n    var m4: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m4 = m4 | (select(0u, 1u, (10i) >= (s1_v[i])) << i); }\n    let s6_k: u32 = (((ALL) & (s1_k))) & ALL;\n    let s6_y: u32 = (((((m4) & (ALL))) & (s1_k))) & ALL;\n    // second up: at least\n    var m5: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m5 = m5 | (select(0u, 1u, (s2_v[i]) >= (1i)) << i); }\n    let s7_k: u32 = (((s2_k) & (ALL))) & ALL;\n    let s7_y: u32 = (((((m5) & (s2_k))) & (ALL))) & ALL;\n    // second down: at least\n    var m6: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m6 = m6 | (select(0u, 1u, (10i) >= (s2_v[i])) << i); }\n    let s8_k: u32 = (((ALL) & (s2_k))) & ALL;\n    let s8_y: u32 = (((((m6) & (ALL))) & (s2_k))) & ALL;\n    // die ok: either\n    let s9_k: u32 = (((((s3_y) & (s4_k))) | ((((((((~s3_y)) & (s3_k))) & (ALL))) & (s3_k))))) & ALL;\n    let s9_y: u32 = (((((s3_y) & (s4_y))) | ((((((((~s3_y)) & (s3_k))) & (ALL))) & (s3_y))))) & ALL;\n    // first ok: either\n    let s10_k: u32 = (((((s5_y) & (s6_k))) | ((((((((~s5_y)) & (s5_k))) & (ALL))) & (s5_k))))) & ALL;\n    let s10_y: u32 = (((((s5_y) & (s6_y))) | ((((((((~s5_y)) & (s5_k))) & (ALL))) & (s5_y))))) & ALL;\n    // second ok: either\n    let s11_k: u32 = (((((s7_y) & (s8_k))) | ((((((((~s7_y)) & (s7_k))) & (ALL))) & (s7_k))))) & ALL;\n    let s11_y: u32 = (((((s7_y) & (s8_y))) | ((((((((~s7_y)) & (s7_k))) & (ALL))) & (s7_y))))) & ALL;\n    // dice ok: either\n    let s12_k: u32 = (((((s10_y) & (s11_k))) | ((((((((~s10_y)) & (s10_k))) & (ALL))) & (s10_k))))) & ALL;\n    let s12_y: u32 = (((((s10_y) & (s11_y))) | ((((((((~s10_y)) & (s10_k))) & (ALL))) & (s10_y))))) & ALL;\n    // answer: either\n    let s13_k: u32 = (((((s9_y) & (s12_k))) | ((((((((~s9_y)) & (s9_k))) & (ALL))) & (s9_k))))) & ALL;\n    let s13_y: u32 = (((((s9_y) & (s12_y))) | ((((((((~s9_y)) & (s9_k))) & (ALL))) & (s9_y))))) & ALL;\n    out_known[w] = s13_k;\n    out_yes[w] = s13_y;\n}\n",
+      "sha256": "df8fa89269e8ce08"
+    },
+    {
+      "program": "action roll",
+      "variant": "wgsl-1row",
+      "isBits": false,
+      "kind": "action",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-1row). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    if (gid >= params.n) { return; }\n    let word_idx: u32 = gid >> 5u;\n    let bit_idx: u32 = gid & 31u;\n    let ALL: u32 = 1u;\n    // die: field\n    let s0_k: u32 = (in_valid[0u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s0_v: i32 = in_vals[0u * params.stride + gid];\n    // stat: field\n    let s1_k: u32 = (in_valid[1u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s1_v: i32 = in_vals[1u * params.stride + gid];\n    // adds: field\n    let s2_k: u32 = (in_valid[2u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s2_v: i32 = in_vals[2u * params.stride + gid];\n    // with stat: plus\n    let s3_k: u32 = (((((s0_k) & (s1_k))) & (add_ok(s0_v, s1_v)))) & 1u;\n    let s3_v: i32 = ((s0_v) + (s1_v));\n    // total: plus\n    let s4_k: u32 = (((((s3_k) & (s2_k))) & (add_ok(s3_v, s2_v)))) & 1u;\n    let s4_v: i32 = ((s3_v) + (s2_v));\n    // score: smaller of\n    let s5_k: u32 = (((s4_k) & (ALL))) & 1u;\n    let s5_v: i32 = min(s4_v, 10i);\n    // first: field\n    let s6_k: u32 = (in_valid[3u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s6_v: i32 = in_vals[3u * params.stride + gid];\n    // second: field\n    let s7_k: u32 = (in_valid[4u * params.wstride + word_idx] >> bit_idx) & 1u;\n    let s7_v: i32 = in_vals[4u * params.stride + gid];\n    // over first: plus\n    let s8_k: u32 = (((((s6_k) & (ALL))) & (add_ok(s6_v, 1i)))) & 1u;\n    let s8_v: i32 = ((s6_v) + (1i));\n    // over second: plus\n    let s9_k: u32 = (((((s7_k) & (ALL))) & (add_ok(s7_v, 1i)))) & 1u;\n    let s9_v: i32 = ((s7_v) + (1i));\n    // beats first: at least\n    let s10_k: u32 = (((s5_k) & (s8_k))) & 1u;\n    let s10_y: u32 = (((((select(0u, 1u, (s5_v) >= (s8_v))) & (s5_k))) & (s8_k))) & 1u;\n    // beats second: at least\n    let s11_k: u32 = (((s5_k) & (s9_k))) & 1u;\n    let s11_y: u32 = (((((select(0u, 1u, (s5_v) >= (s9_v))) & (s5_k))) & (s9_k))) & 1u;\n    // with first: either\n    let s12_k: u32 = (((((s11_y) & (ALL))) | (((((((((~s11_y) & 1u)) & (s11_k))) & (ALL))) & (ALL))))) & 1u;\n    let s12_v: i32 = select(2i, 1i, (s11_y) != 0u);\n    // without first: either\n    let s13_k: u32 = (((((s11_y) & (ALL))) | (((((((((~s11_y) & 1u)) & (s11_k))) & (ALL))) & (ALL))))) & 1u;\n    let s13_v: i32 = select(3i, 2i, (s11_y) != 0u);\n    // answer: either\n    let s14_k: u32 = (((((s10_y) & (s12_k))) | (((((((((~s10_y) & 1u)) & (s10_k))) & (ALL))) & (s13_k))))) & 1u;\n    let s14_v: i32 = select(s13_v, s12_v, (s10_y) != 0u);\n    out_known[gid] = s14_k;\n    out_val[gid] = s14_v;\n}\n",
+      "sha256": "27df3c5de9484e27"
+    },
+    {
+      "program": "action roll",
+      "variant": "wgsl-coop32",
+      "isBits": false,
+      "kind": "action",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-coop32). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nvar<workgroup> sm_yes: array<u32, 64>;\nvar<workgroup> sm_known: array<u32, 64>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    let in_bounds: u32 = select(0u, 1u, gid < params.n);\n    let safe_gid: u32 = min(gid, select(0u, params.n - 1u, params.n > 0u));\n    let word_idx: u32 = safe_gid >> 5u;\n    let bit_idx: u32 = safe_gid & 31u;\n    let ALL: u32 = in_bounds;\n    // die: field\n    let s0_k: u32 = ((in_valid[0u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s0_v: i32 = in_vals[0u * params.stride + safe_gid];\n    // stat: field\n    let s1_k: u32 = ((in_valid[1u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s1_v: i32 = in_vals[1u * params.stride + safe_gid];\n    // adds: field\n    let s2_k: u32 = ((in_valid[2u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s2_v: i32 = in_vals[2u * params.stride + safe_gid];\n    // with stat: plus\n    let s3_k: u32 = (((((s0_k) & (s1_k))) & (add_ok(s0_v, s1_v)))) & in_bounds;\n    let s3_v: i32 = ((s0_v) + (s1_v));\n    // total: plus\n    let s4_k: u32 = (((((s3_k) & (s2_k))) & (add_ok(s3_v, s2_v)))) & in_bounds;\n    let s4_v: i32 = ((s3_v) + (s2_v));\n    // score: smaller of\n    let s5_k: u32 = (((s4_k) & (ALL))) & in_bounds;\n    let s5_v: i32 = min(s4_v, 10i);\n    // first: field\n    let s6_k: u32 = ((in_valid[3u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s6_v: i32 = in_vals[3u * params.stride + safe_gid];\n    // second: field\n    let s7_k: u32 = ((in_valid[4u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds;\n    let s7_v: i32 = in_vals[4u * params.stride + safe_gid];\n    // over first: plus\n    let s8_k: u32 = (((((s6_k) & (ALL))) & (add_ok(s6_v, 1i)))) & in_bounds;\n    let s8_v: i32 = ((s6_v) + (1i));\n    // over second: plus\n    let s9_k: u32 = (((((s7_k) & (ALL))) & (add_ok(s7_v, 1i)))) & in_bounds;\n    let s9_v: i32 = ((s7_v) + (1i));\n    // beats first: at least\n    let s10_k: u32 = (((s5_k) & (s8_k))) & in_bounds;\n    let s10_y: u32 = (((((select(0u, 1u, (s5_v) >= (s8_v))) & (s5_k))) & (s8_k))) & in_bounds;\n    // beats second: at least\n    let s11_k: u32 = (((s5_k) & (s9_k))) & in_bounds;\n    let s11_y: u32 = (((((select(0u, 1u, (s5_v) >= (s9_v))) & (s5_k))) & (s9_k))) & in_bounds;\n    // with first: either\n    let s12_k: u32 = (((((s11_y) & (ALL))) | (((((((((~s11_y) & in_bounds)) & (s11_k))) & (ALL))) & (ALL))))) & in_bounds;\n    let s12_v: i32 = select(2i, 1i, (s11_y) != 0u);\n    // without first: either\n    let s13_k: u32 = (((((s11_y) & (ALL))) | (((((((((~s11_y) & in_bounds)) & (s11_k))) & (ALL))) & (ALL))))) & in_bounds;\n    let s13_v: i32 = select(3i, 2i, (s11_y) != 0u);\n    // answer: either\n    let s14_k: u32 = (((((s10_y) & (s12_k))) | (((((((((~s10_y) & in_bounds)) & (s10_k))) & (ALL))) & (s13_k))))) & in_bounds;\n    let s14_v: i32 = select(s13_v, s12_v, (s10_y) != 0u);\n    sm_known[lid] = (s14_k & in_bounds) << (lid & 31u);\n    sm_yes[lid] = 0u;\n    if (gid < params.n) { out_val[gid] = s14_v; }\n    workgroupBarrier();\n    let half_base: u32 = lid & 32u;\n    let lane: u32 = lid & 31u;\n    for (var step: u32 = 16u; step > 0u; step = step >> 1u) {\n        if (lane < step) {\n            sm_known[lid] = sm_known[lid] | sm_known[lid + step];\n            sm_yes[lid] = sm_yes[lid] | sm_yes[lid + step];\n        }\n        workgroupBarrier();\n    }\n    if (lane == 0u) {\n        let out_w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 2u + (half_base >> 5u);\n        if (out_w < params.wstride) {\n            out_known[out_w] = sm_known[lid];\n            out_yes[out_w] = sm_yes[lid];\n        }\n    }\n}\n",
+      "sha256": "701b4e8a6e3c2535"
+    },
+    {
+      "program": "action roll",
+      "variant": "wgsl-word32",
+      "isBits": false,
+      "kind": "action",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-word32). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    if (w >= params.wstride) { return; }\n    let base: u32 = w * 32u;\n    let rem: u32 = params.n - base;\n    let ALL: u32 = select((1u << (rem & 31u)) - 1u, 0xffffffffu, rem >= 32u);\n    // die: field\n    let s0_k: u32 = in_valid[0u * params.wstride + w] & ALL;\n    var s0_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s0_v[i] = in_vals[0u * params.stride + base + i]; }\n    // stat: field\n    let s1_k: u32 = in_valid[1u * params.wstride + w] & ALL;\n    var s1_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s1_v[i] = in_vals[1u * params.stride + base + i]; }\n    // adds: field\n    let s2_k: u32 = in_valid[2u * params.wstride + w] & ALL;\n    var s2_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s2_v[i] = in_vals[2u * params.stride + base + i]; }\n    // with stat: plus\n    var v1: array<i32, 32>; var ok2: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v1[i] = ((s0_v[i]) + (s1_v[i])); ok2 = ok2 | (add_ok(s0_v[i], s1_v[i]) << i); }\n    let s3_k: u32 = (((((s0_k) & (s1_k))) & (ok2))) & ALL;\n    let s3_v: array<i32, 32> = v1;\n    // total: plus\n    var v3: array<i32, 32>; var ok4: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v3[i] = ((s3_v[i]) + (s2_v[i])); ok4 = ok4 | (add_ok(s3_v[i], s2_v[i]) << i); }\n    let s4_k: u32 = (((((s3_k) & (s2_k))) & (ok4))) & ALL;\n    let s4_v: array<i32, 32> = v3;\n    // score: smaller of\n    var v5: array<i32, 32>; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v5[i] = min(s4_v[i], 10i); }\n    let s5_k: u32 = (((s4_k) & (ALL))) & ALL;\n    let s5_v: array<i32, 32> = v5;\n    // first: field\n    let s6_k: u32 = in_valid[3u * params.wstride + w] & ALL;\n    var s6_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s6_v[i] = in_vals[3u * params.stride + base + i]; }\n    // second: field\n    let s7_k: u32 = in_valid[4u * params.wstride + w] & ALL;\n    var s7_v: array<i32, 32>;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { s7_v[i] = in_vals[4u * params.stride + base + i]; }\n    // over first: plus\n    var v6: array<i32, 32>; var ok7: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v6[i] = ((s6_v[i]) + (1i)); ok7 = ok7 | (add_ok(s6_v[i], 1i) << i); }\n    let s8_k: u32 = (((((s6_k) & (ALL))) & (ok7))) & ALL;\n    let s8_v: array<i32, 32> = v6;\n    // over second: plus\n    var v8: array<i32, 32>; var ok9: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v8[i] = ((s7_v[i]) + (1i)); ok9 = ok9 | (add_ok(s7_v[i], 1i) << i); }\n    let s9_k: u32 = (((((s7_k) & (ALL))) & (ok9))) & ALL;\n    let s9_v: array<i32, 32> = v8;\n    // beats first: at least\n    var m10: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m10 = m10 | (select(0u, 1u, (s5_v[i]) >= (s8_v[i])) << i); }\n    let s10_k: u32 = (((s5_k) & (s8_k))) & ALL;\n    let s10_y: u32 = (((((m10) & (s5_k))) & (s8_k))) & ALL;\n    // beats second: at least\n    var m11: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m11 = m11 | (select(0u, 1u, (s5_v[i]) >= (s9_v[i])) << i); }\n    let s11_k: u32 = (((s5_k) & (s9_k))) & ALL;\n    let s11_y: u32 = (((((m11) & (s5_k))) & (s9_k))) & ALL;\n    // with first: either\n    var v12: array<i32, 32>; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v12[i] = select(2i, 1i, (((s11_y) >> i) & 1u) != 0u); }\n    let s12_k: u32 = (((((s11_y) & (ALL))) | ((((((((~s11_y)) & (s11_k))) & (ALL))) & (ALL))))) & ALL;\n    let s12_v: array<i32, 32> = v12;\n    // without first: either\n    var v13: array<i32, 32>; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v13[i] = select(3i, 2i, (((s11_y) >> i) & 1u) != 0u); }\n    let s13_k: u32 = (((((s11_y) & (ALL))) | ((((((((~s11_y)) & (s11_k))) & (ALL))) & (ALL))))) & ALL;\n    let s13_v: array<i32, 32> = v13;\n    // answer: either\n    var v14: array<i32, 32>; for (var i: u32 = 0u; i < 32u; i = i + 1u) { v14[i] = select(s13_v[i], s12_v[i], (((s10_y) >> i) & 1u) != 0u); }\n    let s14_k: u32 = (((((s10_y) & (s12_k))) | ((((((((~s10_y)) & (s10_k))) & (ALL))) & (s13_k))))) & ALL;\n    let s14_v: array<i32, 32> = v14;\n    out_known[w] = s14_k;\n    out_yes[w] = 0u;\n    for (var i: u32 = 0u; i < 32u; i = i + 1u) { if (base + i < params.n) { out_val[base + i] = s14_v[i]; } }\n}\n",
+      "sha256": "963f4edc52827753"
+    },
+    {
+      "program": "is risky",
+      "variant": "wgsl-1row",
+      "isBits": true,
+      "kind": "places",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-1row). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    if (gid >= params.n) { return; }\n    let word_idx: u32 = gid >> 5u;\n    let bit_idx: u32 = gid & 31u;\n    let ALL: u32 = 1u;\n    // answer: is one of\n    let s0_k: u32 = (ALL) & 1u;\n    let s0_y: u32 = (((select(0u, 1u, ((in_vals[0u * params.stride + gid]) == (1i)) || ((in_vals[0u * params.stride + gid]) == (2i)))) & (((in_valid[0u * params.wstride + word_idx] >> bit_idx) & 1u)))) & 1u;\n    out_known[gid] = s0_k;\n    out_yes[gid] = s0_y;\n}\n",
+      "sha256": "03677ee563abed80"
+    },
+    {
+      "program": "is risky",
+      "variant": "wgsl-coop32",
+      "isBits": true,
+      "kind": "places",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-coop32). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nvar<workgroup> sm_yes: array<u32, 64>;\nvar<workgroup> sm_known: array<u32, 64>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let gid: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    let in_bounds: u32 = select(0u, 1u, gid < params.n);\n    let safe_gid: u32 = min(gid, select(0u, params.n - 1u, params.n > 0u));\n    let word_idx: u32 = safe_gid >> 5u;\n    let bit_idx: u32 = safe_gid & 31u;\n    let ALL: u32 = in_bounds;\n    // answer: is one of\n    let s0_k: u32 = (ALL) & in_bounds;\n    let s0_y: u32 = (((select(0u, 1u, ((in_vals[0u * params.stride + safe_gid]) == (1i)) || ((in_vals[0u * params.stride + safe_gid]) == (2i)))) & ((((in_valid[0u * params.wstride + word_idx] >> bit_idx) & 1u) & in_bounds)))) & in_bounds;\n    sm_known[lid] = (s0_k & in_bounds) << (lid & 31u);\n    sm_yes[lid] = (s0_y & in_bounds) << (lid & 31u);\n    workgroupBarrier();\n    let half_base: u32 = lid & 32u;\n    let lane: u32 = lid & 31u;\n    for (var step: u32 = 16u; step > 0u; step = step >> 1u) {\n        if (lane < step) {\n            sm_known[lid] = sm_known[lid] | sm_known[lid + step];\n            sm_yes[lid] = sm_yes[lid] | sm_yes[lid + step];\n        }\n        workgroupBarrier();\n    }\n    if (lane == 0u) {\n        let out_w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 2u + (half_base >> 5u);\n        if (out_w < params.wstride) {\n            out_known[out_w] = sm_known[lid];\n            out_yes[out_w] = sm_yes[lid];\n        }\n    }\n}\n",
+      "sha256": "0ec1209af8e783f1"
+    },
+    {
+      "program": "is risky",
+      "variant": "wgsl-word32",
+      "isBits": true,
+      "kind": "places",
+      "wgsl": "// Generated from DERPYBase Derpish rows by findings/metal/to_wgsl.py (wgsl_backends.csv, variant wgsl-word32). Change the rows.\nstruct Params { n: u32, stride: u32, wstride: u32, _pad: u32 };\n@group(0) @binding(0) var<uniform> params: Params;\n@group(0) @binding(1) var<storage, read> in_vals: array<i32>;\n@group(0) @binding(2) var<storage, read> in_valid: array<u32>;\n@group(0) @binding(3) var<storage, read_write> out_yes: array<u32>;\n@group(0) @binding(4) var<storage, read_write> out_known: array<u32>;\n@group(0) @binding(5) var<storage, read_write> out_val: array<i32>;\nfn add_ok(a: i32, b: i32) -> u32 { let s: i32 = a + b; return select(0u, 1u, ((a ^ s) & (b ^ s)) >= 0i); }\nfn sub_ok(a: i32, b: i32) -> u32 { let d: i32 = a - b; return select(0u, 1u, ((a ^ b) & (a ^ d)) >= 0i); }\n@compute @workgroup_size(64)\nfn main(@builtin(workgroup_id) wg_id: vec3<u32>, @builtin(num_workgroups) num_wg: vec3<u32>, @builtin(local_invocation_index) lid: u32) {\n    let w: u32 = (wg_id.y * num_wg.x + wg_id.x) * 64u + lid;\n    if (w >= params.wstride) { return; }\n    let base: u32 = w * 32u;\n    let rem: u32 = params.n - base;\n    let ALL: u32 = select((1u << (rem & 31u)) - 1u, 0xffffffffu, rem >= 32u);\n    // answer: is one of\n    var m1: u32 = 0u; for (var i: u32 = 0u; i < 32u; i = i + 1u) { m1 = m1 | (select(0u, 1u, ((in_vals[0u * params.stride + base + i]) == (1i)) || ((in_vals[0u * params.stride + base + i]) == (2i))) << i); }\n    let s0_k: u32 = (ALL) & ALL;\n    let s0_y: u32 = (((m1) & ((in_valid[0u * params.wstride + w] & ALL)))) & ALL;\n    out_known[w] = s0_k;\n    out_yes[w] = s0_y;\n}\n",
+      "sha256": "4d0b78cfa729f70d"
+    }
+  ],
+  "refs": {
+    "is-a-fair-roll:wgsl-1row": "fec968ffa8597a7e",
+    "is-a-fair-roll:wgsl-coop32": "6ad6507947fc4544",
+    "is-a-fair-roll:wgsl-word32": "6ad6507947fc4544",
+    "action-roll:wgsl-1row": "2740e25f588ea6fc",
+    "action-roll:wgsl-coop32": "85b6db1ea9e05292",
+    "action-roll:wgsl-word32": "85b6db1ea9e05292",
+    "is-risky:wgsl-1row": "b46327aa17ffef95",
+    "is-risky:wgsl-coop32": "1da50655f16d5c6c",
+    "is-risky:wgsl-word32": "1da50655f16d5c6c"
+  }
+};
+
+// Deterministic PRNG matching Python bits.rolls / bits.places (seeded synthetic data, 32-row aligned)
+function makeSynthetic(kind, n) {
+  let s = kind === 'places' ? 11 : (kind === 'action' ? 8 : 7);
+  function nextU32() { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s; }
+  const k = kind === 'places' ? 1 : (kind === 'action' ? 5 : 3);
+  const wstride = Math.ceil(n / 32), stride = wstride * 32;
+  const vals = new Int32Array(k * stride);
+  const valid = new Uint32Array(k * wstride);
+  const maxes = kind === 'places' ? [6] : (kind === 'action' ? [7, 5, 3, 11, 11] : [7, 11, 11]);
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < k; c++) {
+      const r = nextU32();
+      if ((r % 20) !== 0) { // 5% missing
+        vals[c * stride + i] = (nextU32() % (maxes[c] + 1)) + (kind === 'places' ? 1 : 0);
+        valid[c * wstride + (i >>> 5)] |= (1 << (i & 31));
+      }
+    }
+  }
+  return { k, n, stride, wstride, vals, valid };
+}
+
+async function runAll() {
+  const btn = document.getElementById('runBtn');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  try {
+    if (!navigator.gpu) throw new Error('WebGPU (navigator.gpu) is not available in this browser.');
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    if (!adapter) throw new Error('No WebGPU adapter returned.');
+    const hasTs = adapter.features.has('timestamp-query');
+    const device = await adapter.requestDevice({ requiredFeatures: hasTs ? ['timestamp-query'] : [] });
+    const info = adapter.info || {};
+    status.textContent = `Adapter: ${info.vendor || '?'} ${info.architecture || ''} ${info.device || ''} ${info.description || ''} | timestamp-query=${hasTs} | maxWorkgroupX=${adapter.limits.maxComputeWorkgroupSizeX} | maxStorageBuffers=${adapter.limits.maxStorageBuffersPerShaderStage}`;
+
+    const bgl = device.createBindGroupLayout({
+      entries: [
+        { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'uniform' } },
+        { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
+        { binding: 2, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
+        { binding: 3, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+        { binding: 4, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+        { binding: 5, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+      ]
+    });
+    const pl = device.createPipelineLayout({ bindGroupLayouts: [bgl] });
+    const rowsOut = [];
+    for (const sh of SPEC.shaders) {
+      const mod = device.createShaderModule({ code: sh.wgsl });
+      const pipe = await device.createComputePipelineAsync({ layout: pl, compute: { module: mod, entryPoint: 'main' } });
+      for (const n of [20000, 1000000, 8000000]) {
+        const d = makeSynthetic(sh.kind, n);
+        const outPlane = sh.variant === 'wgsl-1row' ? d.stride : d.wstride;
+        const outValN = sh.isBits ? 4 : d.stride;
+        const pBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        const vBuf = device.createBuffer({ size: d.vals.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+        const mBuf = device.createBuffer({ size: d.valid.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+        const oY = device.createBuffer({ size: outPlane * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+        const oK = device.createBuffer({ size: outPlane * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+        const oV = device.createBuffer({ size: outValN * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+        const bg = device.createBindGroup({ layout: bgl, entries: [
+          { binding: 0, resource: { buffer: pBuf } }, { binding: 1, resource: { buffer: vBuf } },
+          { binding: 2, resource: { buffer: mBuf } }, { binding: 3, resource: { buffer: oY } },
+          { binding: 4, resource: { buffer: oK } }, { binding: 5, resource: { buffer: oV } },
+        ]});
+        device.queue.writeBuffer(pBuf, 0, new Uint32Array([d.n, d.stride, d.wstride, 0]));
+        device.queue.writeBuffer(vBuf, 0, d.vals);
+        device.queue.writeBuffer(mBuf, 0, d.valid);
+        await device.queue.onSubmittedWorkDone();
+        const threads = sh.variant === 'wgsl-word32' ? d.wstride : d.n;
+        const wgTotal = Math.ceil(threads / 64);
+        const wgX = Math.min(wgTotal, 65535), wgY = Math.ceil(wgTotal / wgX);
+        const times = [];
+        for (let r = 0; r < 7; r++) {
+          const t0 = performance.now();
+          const enc = device.createCommandEncoder();
+          const pass = enc.beginComputePass();
+          pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.dispatchWorkgroups(wgX, wgY, 1); pass.end();
+          device.queue.submit([enc.finish()]);
+          await device.queue.onSubmittedWorkDone();
+          if (r >= 2) times.push(performance.now() - t0);
+        }
+        times.sort((a, b) => a - b);
+        const med = times[Math.floor(times.length / 2)];
+        const mrows = (n / (med / 1000)) / 1e6;
+        rowsOut.push({ program: sh.program, variant: sh.variant, n, submit_ms: med.toFixed(3), mrows_per_s: mrows.toFixed(1), vendor: info.vendor || 'unknown', arch: info.architecture || 'unknown' });
+        pBuf.destroy(); vBuf.destroy(); mBuf.destroy(); oY.destroy(); oK.destroy(); oV.destroy();
+      }
+    }
+    const cols = ['program','variant','n','submit_ms','mrows_per_s','vendor','arch'];
+    const csv = [cols.join(','), ...rowsOut.map(r => cols.map(c => r[c]).join(','))].join('\n');
+    document.getElementById('csvOut').textContent = csv;
+    document.getElementById('copyBtn').disabled = false;
+    document.getElementById('copyBtn').onclick = () => navigator.clipboard.writeText(csv);
+    document.getElementById('tableWrap').innerHTML = '<table><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+      rowsOut.map(r => '<tr>' + cols.map(c => '<td>' + r[c] + '</td>').join('') + '</tr>').join('') + '</table>';
+  } catch (e) {
+    status.innerHTML = '<span class="bad">' + e.message + '</span>';
+  } finally {
+    btn.disabled = false;
+  }
+}
+document.getElementById('runBtn').onclick = runAll;
+</script>
+</body>
+</html>

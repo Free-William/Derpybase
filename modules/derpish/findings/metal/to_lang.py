@@ -10,6 +10,8 @@ import os
 from string import Template
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROWS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "rows")
+PRIMS = {r["primitive"]: r for r in csv.DictReader(open(os.path.join(ROWS, "primitives.csv"), encoding="utf-8"))}
 
 
 def templates():
@@ -42,7 +44,7 @@ class Writer:
     def at(self, lane):
         k = lane[0]
         if k == "const":
-            return "%d" % lane[1]
+            return self.t("const", n=int(lane[1]))
         if k == "input":
             return self.t("at_input", j=self.p.inputs.index(lane[1]))
         if k == "lane":
@@ -64,6 +66,11 @@ class Writer:
             return ("mask", self.t("all"))
         if x[0] == "valid":
             return ("mask", self.t("valid", j=self.p.inputs.index(x[1])))
+        if x[0] == "tree":   # a plane worked out from other planes (missing through 'either')
+            return self.expr(x[1], x[2])
+        if x[0] == "missing":   # not valid, and stored as 0 (a number too big for the lane is stored as 1)
+            zero = self.prim("cmp_eq", [("lane", ("input", x[1])), ("lane", ("const", 0))])[1]
+            return ("mask", self.t("and", a=self.t("not", a=self.t("valid", j=self.p.inputs.index(x[1]))), b=zero))
         if x[0] == "known":
             return ("mask", self.t("kvar", v=self.var(x[1])))
         if x[0] == "yes":
@@ -81,28 +88,34 @@ class Writer:
             return ("mask", self.t(piece, a=self.expr(node.left, L)[1], b=self.expr(node.right, L)[1]))
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Invert):
             return ("mask", self.t("not", a=self.expr(node.operand, L)[1]))
+        if isinstance(node, ast.Constant):
+            return ("lane", ("const", node.value))
         if isinstance(node, ast.Call):
             f = node.func.id
             args = [self.expr(a, L) for a in node.args]
-            if f in ("cmp_ge", "cmp_eq"):
-                m = self.tmp("m")
-                self.emit(self.t("cmp", m=m, a=self.at(args[0][1]), op=">=" if f == "cmp_ge" else "==", b=self.at(args[1][1])))
-                return ("mask", m)
-            if f == "member":
+            if f == "member":   # one-of: an equality per list item, ORed (the list is known when the code is made)
                 m = self.tmp("m")
                 test = self.T["or_join"].join(self.t("eq_part", a=self.at(args[0][1]), c=c) for c in args[1][1][1])
-                self.emit(self.t("cmp", m=m, a="(%s)" % test, op="!=", b="false" if self.lang == "rust" else "0"))
+                self.emit(self.t("mask_op", m=m, e=test))
                 return ("mask", m)
-            if f in ("add", "sub", "min", "select"):
-                t = self.tmp("v")
-                if f == "select":
-                    e = self.t("select", c=args[0][1], a=self.at(args[1][1]), b=self.at(args[2][1]))
-                else:
-                    e = self.t(f, a=self.at(args[0][1]), b=self.at(args[1][1]))
-                self.emit(self.t("lane_op", t=t, e=e))
-                return ("lane", ("arr", t))
-            raise NotImplementedError(f)
+            return self.prim(f, args)
         raise NotImplementedError(ast.dump(node))
+
+    def prim(self, f, args):
+        """Any primitive in rows/primitives.csv: its kind (mask or lane) says how the answer is kept, and this
+        language's p_<primitive> row in backends.csv says how one lane of it is worked out ($a, $b, $c in order)."""
+        kind = PRIMS[f]["kind"] if f in PRIMS else None
+        if kind not in ("mask", "lane") or "p_" + f not in self.T:
+            raise NotImplementedError("no %s row for primitive %r in backends.csv" % (self.lang, f))
+        kw = {n: (self.at(v) if k == "lane" else v) for n, (k, v) in zip("abc", args)}
+        e = self.t("p_" + f, **kw)
+        if kind == "mask":
+            m = self.tmp("m")
+            self.emit(self.t("mask_op", m=m, e=e))
+            return ("mask", m)
+        t = self.tmp("v")
+        self.emit(self.t("lane_op", t=t, e=e))
+        return ("lane", ("arr", t))
 
     def source(self):
         p = self.p

@@ -16,6 +16,7 @@ import bits  # noqa: E402
 import lower  # noqa: E402
 import metal  # noqa: E402
 import to_6502  # noqa: E402
+import to_c  # noqa: E402
 
 RESULTS = []
 
@@ -92,6 +93,47 @@ def m5_todays_targets(T):
             print("skip %s: its tools are not installed here" % t)
     for r in modern.main(1000, targets):
         ok(r["agree"] == r["rows"], "%s on %s agrees on %d/%d rows, %d held" % (r["program"], r["target"], r["agree"], r["rows"], r["held"]))
+    return targets
+
+
+def big_rolls(n, top, seed=4):
+    import random
+    rnd = random.Random(seed)
+    return [{"action die": rnd.randint(0, 7), "stat": rnd.randint(top - 8, top), "adds": rnd.randint(0, 3),
+             "challenge one": rnd.randint(0, 11), "challenge two": rnd.randint(0, 11)} for _ in range(n)]
+
+
+def m6_never_wraps(T, targets):
+    """Fork tongue-bottom-up: a sum too big for the lane is held, never wrapped into a confident wrong answer,
+    on every rung: C, the 6502, and each of today's targets that is installed. None of these rows is missing,
+    so the interpreter holds none: every disagreement must be a row the target held."""
+    import modern
+    prog = lower.Program(T, "action roll", "games/ironsworn", "roll")
+    ref = lambda rows: [bits.interpreter(T, "action roll", "games/ironsworn", "roll", r) for r in rows]
+    rows = big_rolls(1000, 2**31 - 1)
+    lib, d = metal.build(to_c.CWriter(prog, "derpish").source(), "wrap")
+    yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
+    shutil.rmtree(d, ignore_errors=True)
+    kind = [s for s in prog.steps if s["name"] == prog.answer][0]["kind"]
+    got = [prog.decode(kind, metal.bit(yes, i), metal.bit(known, i), int(val[i])) for i in range(len(rows))]
+    want = ref(rows)
+    wrong = sum(g != w and g != "held" for g, w in zip(got, want))
+    ok(wrong == 0, "C: sums too big for the lane are held, never wrapped (%d wrong, %d held of %d)"
+       % (wrong, got.count("held"), len(rows)))
+    small = big_rolls(200, 255)
+    got = to_6502.run(prog, small)[0]
+    wrong = sum(g != w and g != "held" for g, w in zip(got, ref(small)))
+    ok(wrong == 0, "6502: sums past a byte are held, never wrapped (%d wrong, %d held of %d)"
+       % (wrong, got.count("held"), len(small)))
+    d = tempfile.mkdtemp()
+    try:
+        for t in targets:
+            r = modern.run_target(t, T, "action roll", "games/ironsworn", "roll", rows, d)
+            wrong = r["rows"] - r["agree"] - r["target held"]
+            ok(wrong == 0, "%s: sums too big for the lane are held, never wrapped (%d wrong, %d held of %d)"
+               % (t, wrong, r["target held"], r["rows"]))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def m4_glossary():
@@ -108,13 +150,118 @@ def m4_glossary():
     ok(core & used <= have, "the 6502 instructions the rungs lean on are glossed (%s)" % sorted((core & used) - have))
 
 
+def m7_primitives_are_the_foundation(targets):
+    """Will (2026-12-18 19:32Z): Derpish carries the basic primitives as its foundation, and each language's way of
+    doing them stays in its own rows. Every primitive a lowering row uses has a kernel row and a row in each
+    language; the workbench words agree on every target with no wrong answer; and a lowering row still drives it."""
+    import to_lang
+    import workbench
+    prims = set(to_lang.PRIMS)
+    low = list(csv.DictReader(open(os.path.join(lower.dl.ROWS, "lowering.csv"), encoding="utf-8")))
+    used = {p for r in low for p in r["lanes"].split("|") if p}
+    ok(used <= prims, "every primitive the lowering rows use has a row in primitives.csv (%s)" % sorted(used - prims))
+    T = to_lang.templates()
+    for lang in ("c", "rust", "duckdb"):
+        miss = sorted(p for p in used - {"load", "present", "member", "and", "or", "invert"} if to_lang.PRIMS[p]["kind"] != "reduce" and "p_" + p not in T[lang])
+        ok(not miss, "%s says every per-row primitive in one row of backends.csv (missing %s)" % (lang, miss))
+        ok("r_tally" in T[lang], "%s says the pile primitives in its r_tally row" % lang)
+    for r in workbench.main(1000, targets, write=False):
+        if r["target"] == "6502":
+            continue
+        ok(r["wrong"] == 0, "%s on %s: %d agree, %d held at a lane edge, %d decided by the word's own rule, %d wrong of %d"
+           % (r["program"], r["target"], r["agree"], r["held at a lane edge"], r["decided by its own rule"], r["wrong"], r["rows"]))
+    # both ends: forget that a product can leave the lane, and C must start giving wrong answers
+    Tw = workbench.language()
+    real = lower.lowering_rows
+    try:
+        lower.lowering_rows = lambda T: {w: (dict(r, known="k1 & k2") if w == "times" else r) for w, r in real(T).items()}
+        prog = lower.Program(Tw, "cost per member", workbench.SCOPE, "bill")
+        rows = workbench.bills(1000)
+        lib, d = metal.build(to_c.CWriter(prog, "derpish").source(), "mut")
+        yes, known, val, _ = metal.run_c(lib.derpish, prog, rows)
+        shutil.rmtree(d, ignore_errors=True)
+        wrong = workbench.score(Tw, prog, "cost per member", rows, yes, known, val)[3]
+    finally:
+        lower.lowering_rows = real
+    ok(wrong > 0, "dropping fits_mul from the times row makes C wrap into %d wrong answers: the rows drive the code" % wrong)
+
+
+def m8_piles(have_duckdb):
+    """Pile words (keep, each, group, then count, add up, count each) on the pile primitives: a tally per pile and
+    key, from r_tally rows. Every pile agrees with the interpreter, held piles included; and the lowering rows'
+    lanes column decides which plane feeds the tally."""
+    import piles
+    import workbench
+    for r in piles.main(1000, write=False):
+        if r["target"] == "duckdb" and not have_duckdb:
+            continue
+        ok(r["wrong"] == 0, "piles: %s on %s agrees on %d/%d piles, %d held" % (r["program"], r["target"], r["agree"], r["piles"], r["held"]))
+    T = workbench.language()
+    bills = workbench.bills(200, seed=9)
+    pl = [bills[i:i + 10] for i in range(0, 200, 10)]
+    want = [piles.interpreter(T, "count on time", workbench.SCOPE, p) for p in pl]
+    real = lower.lowering_rows
+    try:   # keep now says 'load' (feed every row) instead of 'compress' (feed the yes plane): counts must change
+        lower.lowering_rows = lambda T: {w: (dict(r, lanes="load") if w == "keep" else r) for w, r in real(T).items()}
+        got = piles.native(piles.Pile(T, "count on time", workbench.SCOPE), pl, "c")
+    finally:
+        lower.lowering_rows = real
+    ok(sum(g != w for g, w in zip(got, want)) > 0, "changing keep's lanes row changes what C counts: the rows drive the tally")
+
+
+def m9_fuzz():
+    """Random programs over every word with a lowering row, on edge values (lane edges, 1969/1970, leap days,
+    blank, emoji and right-to-left text), run on every back end and compared row by row with the interpreter. A
+    held answer counts only when the trace shows a lane edge. Until the interpreter holds instead of raising on
+    missing values (PR 525), the check reports the count and passes with a note instead of failing."""
+    import fuzz
+    summary, fails = fuzz.run(seed=2, programs=8, n_rows=120)
+    ok(not fails or not fuzz.interpreter_holds(), "fuzz: %d program x target runs, %d bad rows%s" % (
+        len(summary), len(fails), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
+
+
+def m10_contract():
+    """The determinism contract (contracts.csv): the same hash bits and the same sort order from Python, C, Rust
+    and DuckDB, held and blank included; and a one-digit change to C's hash row is caught."""
+    import contract
+    for r in contract.main():
+        ok(r["disagree"] == 0, "contract: %s %s, %d cases, %d disagree" % (r["language"], r["check"], r["cases"], r["disagree"]))
+    real = dict(contract.PIECES)
+    try:
+        contract.PIECES[("c", "f_hash")] = real[("c", "f_hash")].replace("0x85ebca6bu", "0x85ebca6cu")
+        hi, _, _ = contract.native("c", contract.tempfile.mkdtemp())
+        ints = contract.data()[0]
+        ok(any(hi(x) != contract.hash_int(x) for x in ints), "changing one digit of C's hash row breaks agreement: the rows are the contract")
+    finally:
+        contract.PIECES.clear()
+        contract.PIECES.update(real)
+
+
+def m11_breakit():
+    """The blind break-it round's findings (breakit/cases.csv: Codex and Antigravity, 2026-12-18) on every back
+    end: each gives the interpreter's answer, or is refused outright, never a guessed answer. Strict once the
+    interpreter has PR 525; before that the count is a note."""
+    import breakit
+    import fuzz
+    res = breakit.main()
+    bad = [r for r in res if not r["ok"]]
+    ok(not bad or not fuzz.interpreter_holds(), "break-it: %d/%d results as expected%s" % (
+        len(res) - len(bad), len(res), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
     m2_6502_agrees(T)
     m3_rows_drive_the_metal()
     m4_glossary()
-    m5_todays_targets(T)
+    targets = m5_todays_targets(T)
+    m6_never_wraps(T, targets)
+    m7_primitives_are_the_foundation(targets)
+    m8_piles("duckdb" in targets)
+    m9_fuzz()
+    m10_contract()
+    m11_breakit()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

@@ -24,12 +24,16 @@ import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import socket
+import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)   # Windows opens a console per child otherwise, over whoever is at the PC
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -154,22 +158,22 @@ def schedule(derpy_home, minutes=5, dry=False):
         if dry:
             return ["launchd", str(plist)] + cmd   # what the plist would run
         plist.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True, creationflags=NO_WINDOW)
         plist.write_text(body, "utf-8")
         args = ["launchctl", "load", str(plist)]
     else:
         if not shutil.which("crontab"):
             return None
-        line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join("'%s'" % c for c in cmd), TASK)
+        line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join(shlex.quote(c).replace("%", "\\%") for c in cmd), TASK)
         if dry:
             return ["crontab", line]
-        old = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout
         keep = [l for l in old.splitlines() if TASK not in l]
         subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n", text=True, check=True)
         return ["crontab", line]
     if dry:
         return args
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = subprocess.run(args, capture_output=True, creationflags=NO_WINDOW, text=True)
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip())
     return args
@@ -178,14 +182,14 @@ def schedule(derpy_home, minutes=5, dry=False):
 def unschedule():
     s = system()
     if s == "windows":
-        subprocess.run(["schtasks", "/Delete", "/F", "/TN", TASK], capture_output=True)
+        subprocess.run(["schtasks", "/Delete", "/F", "/TN", TASK], capture_output=True, creationflags=NO_WINDOW)
     elif s == "darwin":
         plist = Path.home() / "Library" / "LaunchAgents" / "com.derpybase.link.plist"
-        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True, creationflags=NO_WINDOW)
         if plist.exists():
             plist.unlink()
     elif shutil.which("crontab"):
-        old = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        old = subprocess.run(["crontab", "-l"], capture_output=True, creationflags=NO_WINDOW, text=True).stdout
         keep = [l for l in old.splitlines() if TASK not in l]
         subprocess.run(["crontab", "-"], input="\n".join(keep) + "\n", text=True)
 
@@ -1755,7 +1759,17 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         pid = st.get("pid")
         if pid and _alive(pid):
-            continue
+            if not overran(r, st, t):
+                continue
+            # a run past its max_run_minutes is hung, not busy: end it, say so, and wake fresh
+            # (otherwise one stuck run silences the agent until a person restarts the computer)
+            _end_tree(pid)
+            log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                  "box": cfg.get("link_name", ""), "app": app, "tier": st.get("tier", ""),
+                                  "event": "skip", "messages": len(new),
+                                  "reason": "ended a run past %s min (hung)" % (r.get("max_run_minutes") or 180)})
+            st.update(pid=None, open=False)
+            state_p.write_text(json.dumps(state), "utf-8")
         if (r.get("launch") or "").startswith("sandbox:") and not docker_up(exe):
             # the container can't start: keep the news unseen for when Docker is back, and say why, once per batch
             if st.get("nodocker_at", 0) < t - 3600 or st.get("nodocker_n") != len(new):
@@ -2038,7 +2052,7 @@ def docker_up(exe="docker"):
     launched without it dies in under a second. Asked once per check (cached by exe for this process)."""
     if exe not in _DOCKER:
         try:
-            _DOCKER[exe] = subprocess.run([exe, "info", "--format", "{{.ServerVersion}}"], capture_output=True,
+            _DOCKER[exe] = subprocess.run([exe, "info", "--format", "{{.ServerVersion}}"], capture_output=True, creationflags=NO_WINDOW,
                                           timeout=20, stdin=subprocess.DEVNULL).returncode == 0
         except (OSError, subprocess.SubprocessError):
             _DOCKER[exe] = False
@@ -2057,10 +2071,29 @@ def _by_tier(cfg, derpy_home, app, st, new, t):
     return keep
 
 
+def overran(row, st, now):
+    """Has this agent's last run gone past its row's max_run_minutes (agent-runners.csv; 180 when blank)?"""
+    started = float(st.get("started") or st.get("reply_of") or now)
+    limit = float(row.get("max_run_minutes") or 180) * 60
+    return now - started > limit
+
+
+def _end_tree(pid):
+    """End a run and everything it started (a hung agent CLI can hold child processes)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(int(pid)), "/T", "/F"], capture_output=True,
+                           creationflags=NO_WINDOW)
+        else:
+            os.killpg(os.getpgid(int(pid)), signal.SIGTERM)
+    except (OSError, ValueError):
+        pass
+
+
 def _alive(pid):
     try:
         if os.name == "nt":
-            out = subprocess.run(["tasklist", "/FI", "PID eq %d" % int(pid), "/NH"], capture_output=True, text=True)
+            out = subprocess.run(["tasklist", "/FI", "PID eq %d" % int(pid), "/NH"], capture_output=True, creationflags=NO_WINDOW, text=True)
             return str(pid) in out.stdout
         os.kill(int(pid), 0)
         return True
@@ -2461,7 +2494,7 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         # a clone made inside a sandbox has another owner, and git refuses it ("dubious ownership"): trust it for
         # this one command only (run from any folder of the clone), never as a global setting
         return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
-                              capture_output=True, text=True)
+                              capture_output=True, creationflags=NO_WINDOW, text=True)
     m = mirror_path(work)
     if m.is_dir():
         try:
@@ -2518,7 +2551,7 @@ def _receipt(derpy_home, row):
 
 
 def _git(*a, cwd=None):
-    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, capture_output=True,
+    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, capture_output=True, creationflags=NO_WINDOW,
                        text=True)
     return r.returncode, (r.stdout + r.stderr).strip()
 
@@ -2530,7 +2563,7 @@ def _open_pr(repo, branch, base, title, body):
         return None, "no gh here"
     r = subprocess.run([gh, "api", "repos/%s/pulls" % repo, "-X", "POST", "-f", "head=" + branch, "-f", "base=" + base,
                         "-f", "title=" + title, "-f", "body=" + body, "-F", "draft=true"],
-                       capture_output=True, text=True)
+                       capture_output=True, creationflags=NO_WINDOW, text=True)
     try:
         got = json.loads(r.stdout or "{}")
     except ValueError:

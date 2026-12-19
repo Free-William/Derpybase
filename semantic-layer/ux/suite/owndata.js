@@ -131,8 +131,13 @@
     var d = S.byId('datasets', id), fs = S.fieldsOf(id), cols = fs.map(function (f) { return f.field; });
     return { id: id, title: d.title, fields: fs.map(function (f) { return { field: f.field, kind: f.kind, label: f.label, unit: f.unit, about: f.about, source_field: f.source_field, synthetic: '0', agg: f.agg || '', scale: '' }; }), cols: cols, rows: S.D[id].map(function (r) { return cols.map(function (c) { return r[c]; }); }) };
   }
-  function keep() {   /* newest first; drop the oldest until it fits under own_store_max, or keep nothing if even one is too big */
-    var all = R.datasets.filter(function (d) { return d.own; }).map(function (d) { return pack(d.id); }).reverse(), cap = +rule('own_store_max', 1500000), s;
+  function keep(droppedId) {   /* newest first; merge datasets saved by other open tabs before trimming under own_store_max */
+    var local = R.datasets.filter(function (d) { return d.own; }).map(function (d) { return pack(d.id); }).reverse();
+    var seen = {}; local.forEach(function (x) { seen[x.id] = 1; });
+    var stored = []; try { stored = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { stored = []; }
+    if (!Array.isArray(stored)) stored = [];
+    var all = local.concat(stored.filter(function (x) { return x && x.id && x.id !== droppedId && !seen[x.id]; }));
+    var cap = +rule('own_store_max', 1500000), s;
     while (all.length && (s = JSON.stringify(all)).length > cap) all.pop();
     var kept = all.map(function (x) { return x.id; });
     try { localStorage.setItem(KEY, all.length ? s : '[]'); } catch (e) { kept = []; }
@@ -143,7 +148,7 @@
     if (!Array.isArray(all)) all = [];   /* a damaged store is read as nothing kept */
     all.reverse().forEach(function (x) { try { register({ id: x.id, title: x.title, fields: x.fields, rows: x.rows.map(function (r) { var o = {}; x.cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }) }); } catch (e) { /* a broken saved set is skipped */ } });
   }
-  function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(); }
+  function forget(id) { R.datasets = R.datasets.filter(function (d) { return d.id !== id; }); R.fields = R.fields.filter(function (f) { return f.dataset !== id; }); delete S.D[id]; keep(id); }
 
   function adoptText(text, name) {
     var title = String(name || 'Pasted table').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim() || 'My data';
@@ -181,7 +186,7 @@
       var d = S.byId('datasets', c.dataset.ds); if (!d || !d.own) return;
       var f = h('span', 'ownforget', 'Forget this data', c); f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Take it out of this browser';
       var go = function (e) { e.stopPropagation(); e.preventDefault(); var cur = A().st.ds === d.id; forget(d.id); if (cur) A().pickDataset(R.datasets.filter(function (x) { return !x.hidden; })[0].id); A().chooser(true); A().toast('Forgot ' + d.title); };
-      f.onclick = go; f.onkeydown = function (e) { if (e.key === 'Enter') go(e); };
+      f.onclick = go; f.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } };
     });
   }
 

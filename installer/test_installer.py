@@ -186,6 +186,12 @@ class Launcher(unittest.TestCase):
         text = (HERE / "install.ps1").read_text("utf-8")
         # Windows PowerShell 5.1 reads a file without a BOM as ANSI: keep the script ASCII.
         self.assertEqual([c for c in text if ord(c) > 127], [])
+        # A home such as "José [Lab]" holds wildcard characters: -Path would match nothing and a saved
+        # config.json would be skipped, then overwritten. Concrete paths go through -LiteralPath.
+        import re
+        loose = [l.strip() for l in text.splitlines()
+                 if not l.lstrip().startswith("#") and re.search(r"\b(Test-Path|Get-Content|Set-Content|Remove-Item|Get-ChildItem)\b(?![^|;{]*-LiteralPath)", l)]
+        self.assertEqual(loose, [])
 
 
 class Link(unittest.TestCase):
@@ -963,6 +969,32 @@ class Link(unittest.TestCase):
         self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
                          [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
 
+    def test_a_hung_run_is_ended_after_its_limit_so_the_agent_wakes_again(self):
+        # 12-18: one antigravity run never ended, and "still running" silenced it for a day until a person
+        # was asked to restart DERPY. A run past max_run_minutes is ended, logged, and the news is woken fresh.
+        from unittest import mock
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4",
+                 "max_run_minutes": "30"}]
+        start = time.time()
+        (self.d / "a" / "agent-wake.json").write_text(json.dumps(
+            {"codex": {"seen": [], "woke": [], "pid": 424242, "open": True, "started": start}}), "utf-8")
+        work = self.d / "wh"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "codex, please check the file", sender="cloud", work=work)
+        with mock.patch.object(self.c, "_alive", return_value=True), \
+                mock.patch.object(self.c, "_end_tree") as end:
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=start + 20 * 60, rows=rows), [])   # busy
+            end.assert_not_called()
+            plan = self.c.wake_plan(a, self.d / "a", now=start + 31 * 60, rows=rows)                  # hung
+            end.assert_called_once_with(424242)
+        self.assertEqual([r["app"] for r, _exe, _new in plan], ["codex"])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            skips = [r["reason"] for r in csv.DictReader(fh) if r["event"] == "skip"]
+        self.assertEqual(skips, ["ended a run past 30 min (hung)"])
+        self.assertTrue(all(r.get("max_run_minutes") for r in self.c.runners()))   # every real runner has a limit
+
     def _idle_setup(self, tier=None):
         a = self.join("a", "beast")
         a["wake_apps"] = ["codex"]
@@ -1336,6 +1368,19 @@ class Link(unittest.TestCase):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
+
+    def test_crontab_line_quotes_any_home(self):
+        # a home like /home/o'neil or one with % in it: each word reaches the shell (and cron) whole
+        import shlex
+        from unittest import mock
+        home = self.d / "o'neil 50%"
+        (home / "app" / "installer").mkdir(parents=True)
+        (home / "app" / "installer" / "derpy.py").write_text("", "utf-8")
+        with mock.patch.object(self.c, "system", return_value="linux"), mock.patch.object(self.c.shutil, "which", return_value="/usr/bin/crontab"):
+            line = self.c.schedule(home, dry=True)[1]
+        run = line.split(" >/dev/null")[0].split(" ", 5)[5].replace("\\%", "%")
+        # the interpreter word may differ on a Windows runner (pythonw.exe there); the home-bearing words must match
+        self.assertEqual(shlex.split(run)[1:], self.c._task_command(home)[1:])
 
     def test_the_task_runs_the_installed_copy(self):
         # an agent's worktree must not take over the task: the installed app wins when it's there
@@ -2126,6 +2171,23 @@ class RepoMirror(unittest.TestCase):
         self.assertEqual((fresh2 / "readme.txt").read_text("utf-8"), "base\n")
         self.assertEqual(fetched["via"], "bundle-bridge")
         self.assertEqual(fetched["sha"], shas["claude/adaptive-all-the-way"])
+
+class QuietChildren(unittest.TestCase):
+    """The five-minute check runs under pythonw. A child whose output is captured must not open a console window:
+    on BEAST one check opened 12, over the person at the PC (2026-12-18)."""
+
+    def test_captured_children_ask_for_no_window(self):
+        import ast
+        missing = []
+        for name in ("connect.py", "derpy.py", "mirror.py"):
+            for c in ast.walk(ast.parse((HERE / name).read_text(encoding="utf-8"))):
+                if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute) \
+                        and getattr(c.func.value, "id", "") == "subprocess":
+                    words = {k.arg for k in c.keywords}
+                    if "capture_output" in words and "creationflags" not in words:
+                        missing.append("%s:%d" % (name, c.lineno))
+        self.assertEqual(missing, [], "add creationflags=NO_WINDOW")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,6 +23,8 @@ The rows (all in rows/):
   python gates.py hook start|stop                            for agent hooks (Claude Code SessionStart/Stop):
                                                              start prints the begin gate; stop blocks once
                                                              (exit 2) while changed work has no finish receipt
+  python gates.py anyone                                     the two short checklists any agent can use (no repo
+                                                             needed), as GET-DERPY step 1 shows them: a trial condition
   python gates.py measure TASKS.txt                          characters carried mid-work, today's brief vs gates
 
 Situations come from the task words, --for, and the files changed on this branch, so a hook with no task still
@@ -352,6 +354,7 @@ def main(argv=None):
             s.add_argument("--run", action="store_true")
     sub.add_parser("status")
     sub.add_parser("check")
+    sub.add_parser("anyone")
     s = sub.add_parser("hook")
     s.add_argument("which", choices=("start", "stop"))
     s = sub.add_parser("measure")
@@ -367,6 +370,14 @@ def main(argv=None):
         ok = not files or has_receipt(state())
         print("clean: nothing changed" if not files else ("finish receipt found" if ok else "no finish receipt"))
         return 0 if ok else 1
+    if a.cmd == "anyone":
+        rows = [g for g in gate_rows() if g.get("for") == "anyone"]
+        for gate, title in (("begin", "Before you begin (work with several steps only):"),
+                            ("finish", "Before you call it done:")):
+            print(title)
+            print("\n".join("- " + g["item"] for g in rows if g["gate"] == gate))
+            print()
+        return 0
     if a.cmd == "check":
         bad = problems()
         print("\n".join(bad) or "ok: %d gate rows, phases placed" % len(gate_rows()))

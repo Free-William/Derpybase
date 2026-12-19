@@ -789,18 +789,23 @@ def t21_compiles_to_python_and_sql():
             ok(len(query) < 100000 and db.execute(query + " ORDER BY rowid").fetchall() == want,
                "SQLite keeps chained " + op + " compact and preserves diagnostics")
         # Walk down either arm, and also stop early to skip a bad date.
-        for side in ("then", "else", "alternating"):
+        for side in ("then", "else", "alternating", "branched"):
             for skip in (False, True):
                 chain = [("day", "day of row", "row"), ("prev", "day before", "day"),
                          ("test", "is before", "prev|@range start"),
                          ("yes", "is before", "@range start|@range end"),
                          ("no", "is before", "@range end|@range start")]
+                # A second choice on every side arm used to force nested CASEs.
+                if side == "branched":
+                    chain.append(("side", "either", "yes|no|test"))
                 previous = "test"
                 for j in range(40):
                     name = "answer" if j == 39 else "choice%d" % j
-                    left = side == "then" or (side == "alternating" and j % 2 == 1)
+                    left = side in ("then", "branched") or (side == "alternating" and j % 2 == 1)
                     condition = "yes" if left != (skip and j == 20) else "no"
                     arms = previous + "|yes" if left else "yes|" + previous
+                    if side == "branched":
+                        arms = previous + "|side"
                     chain.append((name, "either", condition + "|" + arms))
                     previous = name
                 steps[:] = [dict(original[0], name=n, word=w, args=a, step=str(j))

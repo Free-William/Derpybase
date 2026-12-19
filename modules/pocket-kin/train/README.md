@@ -10,7 +10,7 @@ Will (2026-12-19): "Let's go ahead and do a 4B one that knows both High and regu
 | high | each High word's example line said the core way, and back (`tiers.csv` "said in core"; gaps skipped) | every third High word, both ways |
 | steps | plans that cloud agents wrote and Pip read whole (cloud-trials round D1), as the picked-step JSON pairing p3 asks for | the "ours" task family, so the check is on unseen tasks |
 
-Today that is 744 examples to train on and 213 held out, about 240k tokens an epoch. The High part is thin, with only 6 words that core can already say. It grows as Derpish adds High words.
+Today that is 760 examples to train on and 218 held out, about 245k tokens an epoch. The High part covers 13 words both ways (26 pairs, 8 of them held out), and it grows as Derpish adds High words.
 
 ## Run it (BEAST)
 

@@ -85,8 +85,8 @@ without repeats,the different {1},person,"Different things, each one time (R7)."
 without repeats,{1} with duplicates dropped,model,R7.
 because,{1} since {2},person,A reason said in passing (R10).
 because,{1} so we can {2},person,R10.
-together,{1} and {2} at the same time,person,R9.
-together,{1} while {2},person,R9.
+do both and wait,{1} and {2} at the same time,person,R9.
+do both and wait,{1} while {2},person,R9.
 do,"{1}, whoever runs this",person,R13.
 message,text {2} to {1} by {3},person,R13.
 message,send {1} {2} by {3},person,R13.
@@ -94,4 +94,6 @@ your way,summarize {2} so that {1},person,Summarize is your way (R13).
 days after within,{1} is within {3} days after {2},person,R14.
 not in,{1} but not in {2},person,R16.
 not in,{1} except those in {2},person,R16.
-together,split {1} and {2} at once,person,R15.
+do both and wait,split {1} and {2} at once,person,R15.
+nearest of,the nearest {1} by {2},person,R17.
+nearest of,the closest {1} by {2},person,R17.

@@ -25,6 +25,7 @@
 {"input": "divide each", "output": "each group of {1} divided by the same group of {2} | example: divide each({a:10, b:6}, {a:4, b:0}) -> {a:2.5, b:held: no b to divide by}", "program": "divide each", "scope": "", "task": "word"}
 {"input": "divided by", "output": "{1} divided by {2} | example: divided by(10, 4) -> 2.5; divided by(1, 0) -> held: divided by zero", "program": "divided by", "scope": "", "task": "word"}
 {"input": "do", "output": "{1} done by whoever runs this | example: do(\"publish the post\") -> act: do, what: publish the post", "program": "do", "scope": "", "task": "word"}
+{"input": "do both and wait", "output": "{1} and {2} started at the same time, then a wait until both are done | example: do both and wait(message(\"Ann\", first n of(list, 50), \"email\"), message(\"Bo\", last n of(list, 50), \"email\")) -> both halves sent at once", "program": "do both and wait", "scope": "", "task": "word"}
 {"input": "each", "output": "{2} for each of {1} | example: each([1,2], double) -> [2,4]", "program": "each", "scope": "", "task": "word"}
 {"input": "each pile", "output": "{2} for each pile of {1} | example: each pile({a:[x,y]}, count) -> {a:2}", "program": "each pile", "scope": "", "task": "word"}
 {"input": "earlier of", "output": "the earlier of {1} and {2} | example: earlier of(2024-01-05, 2024-01-01) -> 2024-01-01", "program": "earlier of", "scope": "", "task": "word"}
@@ -60,6 +61,7 @@
 {"input": "minus", "output": "{1} minus {2} | example: minus(5, 3) -> 2", "program": "minus", "scope": "", "task": "word"}
 {"input": "month of", "output": "the month that {1} is in | example: month of(2024-02-29) -> 2024-02", "program": "month of", "scope": "", "task": "word"}
 {"input": "more than", "output": "whether {1} is more than {2} | example: \"more than(60, 60) -> no\"", "program": "more than", "scope": "", "task": "word"}
+{"input": "nearest of", "output": "the nearest of {1}, by the distance {2} gives | example: nearest of(sites, miles from home) -> the closest site", "program": "nearest of", "scope": "", "task": "word"}
 {"input": "new row", "output": "a row with only its {1} set to {2} | example: new row(\"from\", \"kick\") -> from: kick", "program": "new row", "scope": "", "task": "word"}
 {"input": "newest of", "output": "the newest of {1} by {2} | example: newest of(rows, file date) -> the row from the latest file", "program": "newest of", "scope": "", "task": "word"}
 {"input": "next after", "output": "the one after {2} in {1}, going round to the first after the last | example: next after([ann, bo, cy], cy) -> ann", "program": "next after", "scope": "", "task": "word"}
@@ -82,7 +84,6 @@
 {"input": "tell", "output": "{1} told {2} | example: tell(\"Will\", the answer) -> act: tell, who: Will, what: the answer", "program": "tell", "scope": "", "task": "word"}
 {"input": "then", "output": "{1}, and after it, {2}, which waits for it | example: then(ask(\"Priya\", \"check it\"), hand to(\"Ana\", \"publish\")) -> [the ask, the hand-off with after: check it]", "program": "then", "scope": "", "task": "word"}
 {"input": "times", "output": "{1} times {2} | example: times(2, 15) -> 30", "program": "times", "scope": "", "task": "word"}
-{"input": "together", "output": "{1} and {2} done at the same time, over when both are done | example: together(message(\"Ann\", first n of(list, 50), \"email\"), message(\"Bo\", last n of(list, 50), \"email\")) -> both halves sent at once", "program": "together", "scope": "", "task": "word"}
 {"input": "total of", "output": "all the amounts in {1} added up | example: total of(a:34 b:66) -> 100", "program": "total of", "scope": "", "task": "word"}
 {"input": "try each", "output": "each way in {1} tried on {2}, judged by {3} | example: try each([fast, careful], box, how good) -> {fast: {result, how it went}, careful: {...}}", "program": "try each", "scope": "", "task": "word"}
 {"input": "unsure as", "output": "unsure, of the kind {1} (missing, cannot judge, disagree, readings, late fix, worked out or guess): {2} | example: unsure as(missing, no end day) -> held (missing): no end day", "program": "unsure as", "scope": "", "task": "word"}
@@ -95,4 +96,4 @@
 {"input": "with", "output": "{1} with its {2} set to {3} | example: with(row{a=1}, a, 2) -> row{a=2}", "program": "with", "scope": "", "task": "word"}
 {"input": "without repeats", "output": "{1} with each thing kept just one time, earliest first | example: without repeats([b,a,b]) -> [a,b]", "program": "without repeats", "scope": "", "task": "word"}
 {"input": "year of", "output": "the year that {1} is in | example: year of(2024-05-15) -> 2024", "program": "year of", "scope": "", "task": "word"}
-{"input": "your way", "output": "{2} done your way, to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}
+{"input": "your way", "output": "{2} done your way (summarize, explain, write, draw...), to {1} | example: your way(make it cheerful, picture) -> held: your way: make it cheerful", "program": "your way", "scope": "", "task": "word"}

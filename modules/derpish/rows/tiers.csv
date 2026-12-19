@@ -28,3 +28,4 @@ until,high,"A repeat bounded by an event, said out loud, like up to n tries is b
 came in time,high,"A wait that runs out holds, never guesses; the host says how long it took.","the what of {1} when {2} is at most its within, and if not, held",either|field|at least|held when
 do,high,"Most acts have no named doer: publish, reopen the task. The doer is whoever runs the program.","a row with its act set to ""do"" and its what set to {1}",new row|with
 message,high,"A message has a channel: a text, an email. tell has none.","a row with its act set to ""message"", its who set to {1}, its what set to {2} and its how set to {3}",new row|with
+nearest of,high,nearest open site was written as next after; nearest is the first in order of distance.,the first of {1} in order of {2},first of|in order of

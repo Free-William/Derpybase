@@ -1,0 +1,7 @@
+idx,stat,label,unit,scale,why
+0,chronic,Chronic conditions,conditions,15,Approved conditions (two or more kept claims; rows/planes.csv)
+1,trips,Trips away from home,a year,25,Kept lines at any place but the clinic that start a new stay (the day after the last one ended or later)
+2,beds,Days in a bed,days,1,Days in a hospital stay; intensive care; nursing facility or rehab (settings.csv bed = 1)
+3,er,ER visits,a year,40,Kept emergency department lines a year in the plan
+4,paid,Paid,a year,0.00425,Kept paid dollars per year in the plan (price rises 3.5% a year; params.csv)
+5,places,Providers used,providers,8,Different providers (place x county x slot) on kept lines

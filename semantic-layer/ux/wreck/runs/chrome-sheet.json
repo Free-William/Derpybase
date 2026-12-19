@@ -1,0 +1,30 @@
+[
+ {
+  "robots": 400000,
+  "lines": 8664091,
+  "make_s": 3.19,
+  "memory_mb": 223,
+  "frame_ms_8000_dots": 16.7,
+  "sheet_stats_all_robots_ms": 108.9,
+  "robots_like_this_ms": 4.7,
+  "doctor_panel_ms": 0.8,
+  "open_sheet_ms": 25.1,
+  "stats_land_ms": 212,
+  "browser": "headless Chrome 158.0.8127.88, 4-core container, CPU only",
+  "scale": "s400k"
+ },
+ {
+  "robots": 1000000,
+  "lines": 21696638,
+  "make_s": 7.89,
+  "memory_mb": 548,
+  "frame_ms_8000_dots": 16.7,
+  "sheet_stats_all_robots_ms": 271.5,
+  "robots_like_this_ms": 12,
+  "doctor_panel_ms": 1.5,
+  "open_sheet_ms": 35.1,
+  "stats_land_ms": 717,
+  "browser": "headless Chrome 158.0.8127.88, 4-core container, CPU only",
+  "scale": "s1m"
+ }
+]

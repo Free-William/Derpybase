@@ -28,7 +28,7 @@ import pagekit  # noqa: E402
 LOWERING = os.path.join(REPO, "modules", "derpish", "rows", "lowering.csv")
 CFLAGS = ["--target=wasm32", "-O3", "-msimd128", "-mbulk-memory", "-mnontrapping-fptoint", "-nostdlib", "-ffreestanding",
           "-Wall", "-Wextra", "-Wno-unused-parameter", "-Wl,--no-entry", "-Wl,--export-dynamic",
-          "-Wl,--initial-memory=2097152", "-Wl,--max-memory=4294967296"]
+          "-Wl,--initial-memory=8388608", "-Wl,--max-memory=4294967296"]
 
 
 def rows():

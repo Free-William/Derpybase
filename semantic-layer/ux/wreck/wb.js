@@ -44,8 +44,34 @@
       P[+r.idx] = +v;
     }
     put(14, P);
+    // who is on a claim: facilities.csv kinds, specialties.csv weights (rows for one condition group add to the '*' rows)
+    const kinds = R.facilities.map(k => k.kind), kIdx = Object.fromEntries(kinds.map((k, i) => [k, i]));
+    if (kinds.length > 16) throw new Error('more than 16 facility kinds');
+    V(Uint8Array, E.wb_cfgb(2), NS).set(st.map(s => { if (!s.facility) return 255; const k = kIdx[s.facility]; if (k == null) throw new Error('setting ' + s.setting + ' names an unknown facility kind ' + s.facility); return k; }));
+    V(Uint8Array, E.wb_cfgb(3), kinds.length).set(R.facilities.map(k => num(k.per_county)));
+    V(Uint8Array, E.wb_cfgb(4), kinds.length).set(R.facilities.map(k => Math.min(6, num(k.hub_count))));
+    V(Uint8Array, E.wb_cfgb(5), kinds.length).set(R.facilities.map(k => Math.min(8, num(k.roster))));
+    V(Uint8Array, E.wb_cfgb(7), NS).set(st.map(s => num(s.bed || 0)));
+    const spec = [...new Set(R.specialties.map(r => r.specialty))];
+    if (spec.length > 32) throw new Error('more than 32 specialties');
+    const specRow = spec.map(n => R.specialties.find(r => r.specialty === n));
+    V(Uint8Array, E.wb_cfgb(6), spec.length).set(specRow.map(r => num(r.primary)));
+    const sw = new Float32Array(16 * 16 * 32);
+    for (const r of R.specialties) {
+      const si = sIdx[r.setting]; if (si == null) throw new Error('specialty row names an unknown setting: ' + r.setting);
+      const gs = r.group === '*' ? groups.map((_, g) => g) : [groups.indexOf(r.group)];
+      if (gs[0] < 0) throw new Error('specialty row names an unknown group: ' + r.group);
+      for (const g of gs) sw[(si * 16 + g) * 32 + spec.indexOf(r.specialty)] += num(r.weight);
+    }
+    put(19, sw);
+    if (sIdx.ed != null) E.wb_seted(sIdx.ed);
+    V(Float32Array, E.wb_sscale(), R.sheet_stats.length).set(R.sheet_stats.map(r => num(r.scale)));
     const base = E.wb_mark();
-    const W = { E, mem, V, ND, NS, NG, NC, PPC, NPROV, sIdx, dIdx, groups, base, packRGB, rgb, days: P[0] };
+    const W = { E, mem, V, ND, NS, NG, NC, PPC, NPROV, sIdx, dIdx, groups, base, packRGB, rgb, days: P[0], kinds, spec, specRow };
+    // what wb_who(c) said about claim c: facility key, specialty, roster slot, doctor key, facility kind
+    W.who = c => { E.wb_who(c); const o = V(Uint32Array, E.wb_whoptr(), 8); return { fac: o[0], spec: o[1], k: o[2], doc: o[3], kind: o[4] }; };
+    W.unDoc = d => ({ fac: Math.floor(d / 256), spec: Math.floor(d / 8) % 32, k: d % 8 });
+    W.unFac = f => ({ kind: Math.floor(f / (NC * PPC)), cty: Math.floor(f / PPC) % NC, slot: f % PPC });
 
     // two passes: count every robot's lines, size the columns once, then fill; yields between chunks for a progress bar
     W.generate = async function (robots, seed, onProgress, chunk) {
@@ -73,7 +99,8 @@
         first: W.col(10, Uint32Array, np + 1), pn: W.col(11, Uint16Array, np), age: W.col(12, Uint8Array, np), sex: W.col(13, Uint8Array, np),
         cty: W.col(14, Uint8Array, np), start: W.col(15, Uint16Array, np), end: W.col(16, Uint16Array, np), dead: W.col(17, Uint16Array, np),
         ppaid: W.col(18, Float32Array, np), y: W.col(19, BigUint64Array, np), k: W.col(20, BigUint64Array, np), h: W.col(21, BigUint64Array, np),
-        a: W.col(22, BigUint64Array, np), m1: W.col(23, BigUint64Array, np), cond: W.col(24, Uint8Array, np * 6), onset: W.col(25, Uint16Array, np * 6)
+        a: W.col(22, BigUint64Array, np), m1: W.col(23, BigUint64Array, np), cond: W.col(24, Uint8Array, np * 6), onset: W.col(25, Uint16Array, np * 6),
+        attr: W.col(35, Uint32Array, np), astep: W.col(36, Uint8Array, np)
       };
     };
     W.outU = n => V(Uint32Array, E.wb_outu(), n);

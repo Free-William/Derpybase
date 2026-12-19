@@ -1,0 +1,8 @@
+id,label,why
+stats,Stats,Six numbers with where this robot sits among everyone and among robots with the same primary diagnosis (rows/sheet_stats.csv)
+conditions,Conditions,Every condition with its plane answer (yes approved / yes proposed / held / don't know) and when it showed up; never shows a don't-know as a no
+money,Costs,Paid by month for every month in the plan; coloured by place; the line is money so far
+stays,Stays and episodes,Kept lines away from the clinic grouped into stays: the path; the hospital; the days and the bill
+care,Care team,The attributed doctor (rows/attribution.csv); every doctor and facility seen; how many robots each doctor is attributed
+claims,Every claim line,All lines with facility; doctor; specialty; conditions; days and paid; held lines show why
+twins,Robots like this,Nearest robots by condition planes (XOR + popcount over every robot) then age; sex and county

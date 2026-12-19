@@ -1,0 +1,30 @@
+setting,group,specialty,primary,weight,credential,why
+clinic,*,Family medicine,1,0.45,MD|DO|NP,Primary care: most routine visits whatever the condition
+clinic,*,Internal medicine,1,0.25,MD|DO,Primary care too
+clinic,heart,Cardiology,0,0.6,MD|DO,A specialist sees the condition's own visits for part of the robots
+clinic,brain,Neurology,0,0.6,MD|DO,
+clinic,mind,Psychiatry,0,0.6,MD|DO|NP,
+clinic,lungs,Pulmonology,0,0.5,MD|DO,
+clinic,kidney,Nephrology,0,0.7,MD|DO,
+clinic,metabolic,Endocrinology,0,0.35,MD|DO,
+clinic,cancer,Oncology,0,0.9,MD|DO,
+clinic,eyes,Ophthalmology,0,0.9,MD|DO,
+clinic,bones,Orthopedics,0,0.5,MD|DO|PA,
+clinic,gut,Gastroenterology,0,0.5,MD|DO,
+clinic,infection,Infectious disease,0,0.2,MD|DO,
+urgent,*,Urgent care medicine,0,1,MD|DO|PA|NP,
+ambulance,*,Paramedic crew,0,1,EMT-P,
+ed,*,Emergency medicine,0,1,MD|DO,
+inpatient,*,Hospital medicine,0,1,MD|DO,The hospitalist
+inpatient,heart,Cardiology,0,0.5,MD|DO,
+inpatient,cancer,Oncology,0,0.6,MD|DO,
+icu,*,Critical care,0,1,MD|DO,
+surgery,*,General surgery,0,1,MD|DO,
+surgery,heart,Cardiothoracic surgery,0,3,MD|DO,
+surgery,bones,Orthopedic surgery,0,3,MD|DO,
+surgery,brain,Neurosurgery,0,3,MD|DO,
+surgery,cancer,Surgical oncology,0,2,MD|DO,
+snf,*,Geriatrics,0,1,MD|DO|NP,
+rehab,*,Physical medicine,0,1,MD|DO,
+home_health,*,Home health nursing,0,1,RN,
+hospice,*,Palliative care,0,1,MD|DO|NP,

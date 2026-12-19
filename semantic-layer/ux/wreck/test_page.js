@@ -36,10 +36,27 @@ const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s),
   // tab 1: map + journey + card
   ok(await inked(p, '#jdots') > 50, 'journey dots are drawn by the engine');
   ok(/robots had/.test(await p.textContent('#mapcap')), 'map caption names the cohort');
+  ok(await p.evaluate(() => WRECK.J.cal === 1 && /20[12][0-9]/.test(document.querySelector('#daylbl').textContent)), 'the journey opens on the calendar clock (a date, not a day count)');
+  await p.selectOption('#jclock', '0'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => WRECK.J.cal === 0 && !document.querySelector('#jacute').disabled), 'the per-robot clock is one pick away');
+  await p.selectOption('#jclock', '1'); await p.waitForTimeout(100);
   await p.evaluate(() => WRECK.setLayer(false));
   const robot = await p.evaluate(() => { const w = WRECK.W, ids = new Uint32Array(w.mem.buffer, w.E.wb_jsample_ptr(), 50); WRECK.pickRobot(ids[3]); return ids[3]; });
   ok((await p.textContent('#card .nm')).includes('#' + robot), 'picking a robot puts its card above the map');
-  ok(await p.locator('#card svg.bits rect').count() >= 4 * 40, 'the card shows its four bit planes');
+  ok(/Attributed to|Not attributed/.test(await p.textContent('#card .attr')), 'the card names the robot\'s attributed doctor (or says none)');
+  await p.click('#card .sheetbtn');
+  await p.waitForTimeout(200);
+  ok(await p.locator('#card.sheet').count() === 1, 'the card opens down into a character sheet');
+  ok(await p.locator('#card .shsec').count() === (await p.evaluate(() => WRECK_ROWS)).sheet.length, 'every sheet section from rows/sheet.csv is there');
+  ok(await p.locator('#card .srow').count() === 6, 'six stats, each placed among everyone');
+  ok(await p.locator('#card svg.bits rect').count() >= 4 * 40, 'the sheet shows the four bit planes');
+  ok(await p.locator('#card .claims tbody tr').count() >= 1 && /(Dr\. |, (RN|NP|PA|EMT-P))/.test(await p.textContent('#card .claims')), 'every claim line names its facility and doctor');
+  ok(/Panel: [0-9,]+ robots/.test(await p.textContent('#card .care')) || /Not attributed/.test(await p.textContent('#card .care')), 'the care team shows the attributed doctor\'s panel');
+  ok(await p.locator('#card .twin').count() >= 3, 'robots like this one, from a scan of every robot');
+  { const before = await p.textContent('#card .nm'); await p.click('#card .twin >> nth=0'); await p.waitForTimeout(150); ok((await p.textContent('#card .nm')) !== before && await p.locator('#card.sheet').count() === 1, 'a twin opens its own sheet'); }
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  ok(await p.locator('#card.sheet').count() === 0 && await p.locator('#card .nm').count() === 1, 'Escape folds the sheet back to the card');
+  ok(await p.evaluate(() => { const e = new Float32Array(WRECK.W.mem.buffer, WRECK.W.E.wb_ext(), 18); return e[WRECK.W.sIdx.home] > e[WRECK.W.sIdx.hospice] && e[WRECK.W.sIdx.home] > 12; }), 'journey bubbles grow with their crowd (home is bigger than hospice)');
   ok(await p.locator('#dxmap .mine').count() >= 1, 'the robot\'s conditions are ringed on the map');
   await p.evaluate(() => { WRECK.setDx(WRECK.W.dIdx.t2d); });
   await p.waitForTimeout(300);
@@ -79,6 +96,12 @@ const inked = (p, sel) => p.evaluate(s => { const c = document.querySelector(s),
   await p.click('.seg button[data-ux="bench"]');
   await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.body.dataset.ux === 'bench' && getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === WRECK_ROWS.ux.find(r => r.variant === 'bench' && r.key === 'bg').value), 'Workbench applies its rows');
+  await p.evaluate(() => { WRECK.switchTab('map'); const w = WRECK.W, ids = new Uint32Array(w.mem.buffer, w.E.wb_jsample_ptr(), 50); WRECK.pickRobot(ids[5]); });
+  await p.keyboard.press('s'); await p.waitForTimeout(150);
+  ok(await p.locator('#card .shtabs button[role=tab]').count() === (await p.evaluate(() => WRECK_ROWS)).sheet.length && await p.locator('#card .shsec').count() === 1, 'Workbench shows the sheet as tabs, one section at a time');
+  await p.click('#card .shtabs button >> text=Every claim line'); await p.waitForTimeout(100);
+  ok(await p.locator('#card .claims tbody tr').count() >= 1, 'a Workbench tab switches the sheet section');
+  await p.keyboard.press('Escape');
   await p.click('#cachebtn');
   ok(/memory cache|hits/.test(await p.textContent('#ledger')) || (await p.locator('#ledger tr').count()) > 3, 'the cache ledger lists each tab\'s cache');
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' / ') : ''));

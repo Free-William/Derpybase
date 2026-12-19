@@ -84,12 +84,23 @@ static float dxWinter[MD], dxFrom[MD], sRegional[MS];
 static u8 ctyHub[MC];
 static float sCost[MS], sLos[MS], sLosVar[MS], sDeath[MS], sDaily[MS], cW[MC], aW[MA], aLo[MA], aHi[MA], P[32];
 static u8 dxGrp[MD];
+// who is on a claim (rows/facilities.csv, rows/specialties.csv): setting -> facility kind; per kind how many in a county
+// (hub_count in hub counties), doctors per specialty (roster); specialty weights per setting x condition group; primary flag
+#define MK 16
+#define MSPEC 32
+static u8 setKind[MS], kindPer[MK], kindHub[MK], kindRoster[MK], specPrim[MSPEC], setBed[MS];
+static float specW[MS * MG * MSPEC];
+static i32 S_ED = -1;
+EXPORT void wb_seted(i32 s) { S_ED = s; }   // the emergency department setting, for the ER stat
 
 EXPORT float *wb_cfgf(i32 k) {
-  float *t[] = { dxW, dxAge, dxSpread, dxChronic, comorb, trans, sCost, sLos, sLosVar, sDeath, cW, aW, aLo, aHi, P, sDaily, dxWinter, dxFrom, sRegional };
-  return (k >= 0 && k < 19) ? t[k] : 0;
+  float *t[] = { dxW, dxAge, dxSpread, dxChronic, comorb, trans, sCost, sLos, sLosVar, sDeath, cW, aW, aLo, aHi, P, sDaily, dxWinter, dxFrom, sRegional, specW };
+  return (k >= 0 && k < 20) ? t[k] : 0;
 }
-EXPORT u8 *wb_cfgb(i32 k) { return k == 1 ? ctyHub : dxGrp; }
+EXPORT u8 *wb_cfgb(i32 k) {
+  u8 *t[] = { dxGrp, ctyHub, setKind, kindPer, kindHub, kindRoster, specPrim, setBed };
+  return (k >= 0 && k < 8) ? t[k] : 0;
+}
 EXPORT i32 wb_dims(i32 nd, i32 ns, i32 ng, i32 nc, i32 ppc, i32 na, i32 home, i32 clinic) {
   if (nd > MD || ns > MS || ng > MG || nc > MC || na > MA || ns * nc * ppc > 2048) return 0;
   ND = nd; NS = ns; NG = ng; NC = nc; PPC = ppc; NA = na; S_HOME = home; S_CLINIC = clinic; NPROV = ns * nc * ppc;
@@ -98,18 +109,20 @@ EXPORT i32 wb_dims(i32 nd, i32 ns, i32 ng, i32 nc, i32 ppc, i32 na, i32 home, i3
 
 // params.csv, by index (the page checks the names)
 enum { P_DAYS, P_ROUTINE, P_EP_BASE, P_EP_COND, P_EP_AGE, P_EXTRA, P_FULL, P_AWAY, P_DEATH, P_DUP, P_REV, P_LATE,
-       P_IMPOSS, P_ZEROLOS, P_IMPDX, P_IMPAGE, P_KNOWN_NO, P_APPROVE_N, P_APPROVE_NO, P_INPT, P_USUAL, P_SKIPCLIN, P_INFL, P_WINTER };
+       P_IMPOSS, P_ZEROLOS, P_IMPDX, P_IMPAGE, P_KNOWN_NO, P_APPROVE_N, P_APPROVE_NO, P_INPT, P_USUAL, P_SKIPCLIN, P_INFL, P_WINTER, P_ATTR_LOOK };
 
 // ---------- claim flags: the buster ledger (rows/busters.csv) ----------
 enum { F_DUP = 1, F_REV = 2, F_REVERSED = 4, F_LATE = 8, F_IMPOSS = 16, F_ZEROLOS = 32 };
 #define HELD (F_DUP | F_REV | F_REVERSED | F_LATE | F_IMPOSS | F_ZEROLOS)
 
 // ---------- the store: columns, one array each ----------
+static u32 out_u_who[8];
 static u32 NP, NCL, W64;   // robots, claims, 64-bit words per patient plane
 static u32 *c_pat, *p_first;
 static u16 *c_day, *c_prov, *c_lp, *p_start, *p_end, *p_dead, *p_n, *p_onset;
 static u8 *c_dx1, *c_dx2, *c_dx3, *c_set, *c_los, *c_flag, *p_age, *p_sex, *p_cty, *p_cond;
 static float *c_paid, *p_paid;
+static u32 *p_attr; static u8 *p_astep;     // attributed doctor (who key) and the step that chose it (rows/attribution.csv)
 static u64 *p_y, *p_k, *p_h, *p_a, *p_m1;            // member-major planes (one u64 per robot)
 static u64 *F_y, *F_k, *F_h, *F_a, *F_m1;            // flag-major planes (ND rows of W64 words)
 static u64 *SEL, *SEL_K, *SEL_H, *TMP, *MARK;        // working bitsets over robots
@@ -117,7 +130,7 @@ static u64 *SEL, *SEL_K, *SEL_H, *TMP, *MARK;        // working bitsets over rob
 EXPORT void *wb_col(i32 k) {
   void *t[] = { c_pat, c_day, c_dx1, c_dx2, c_dx3, c_set, c_prov, c_paid, c_los, c_flag,
                 p_first, p_n, p_age, p_sex, p_cty, p_start, p_end, p_dead, p_paid, p_y, p_k, p_h, p_a, p_m1, p_cond, p_onset,
-                F_y, F_k, F_h, F_a, F_m1, SEL, SEL_K, SEL_H, c_lp };
+                F_y, F_k, F_h, F_a, F_m1, SEL, SEL_K, SEL_H, c_lp, p_attr, p_astep };
   return (k >= 0 && k < (i32)(sizeof t / sizeof t[0])) ? t[k] : 0;
 }
 EXPORT u32 wb_np(void) { return NP; }
@@ -140,7 +153,9 @@ static i32 pickw(const float *w, i32 n) {
   for (i32 i = 0; i < n; i++) { r -= w[i]; if (r < 0) return i; }
   return n - 1;
 }
-static float aff(float age, i32 d) { float z = (age - dxAge[d]) / dxSpread[d]; return 1.0f / (1.0f + z * z); }
+// how well an age fits a condition (dx.csv age, spread): 1 at the peak, a half one spread away, and a thin tail after that
+// (z^4, so a toddler with heart failure is rare, as it should be; z^2 gave too many)
+static float aff(float age, i32 d) { float z = (age - dxAge[d]) / dxSpread[d]; z *= z; return 1.0f / (1.0f + z * z); }
 static u8 other_active(i32 skip, u16 day, i32 nth) {
   for (i32 j = 0, seen = 0; j < xk; j++) if (j != skip && xonset[j] <= day) { if (seen++ == nth) return xcond[j]; }
   return 255;
@@ -268,6 +283,36 @@ static void sim(u32 pid) {
   }
 }
 
+
+// ---------- who: facility, specialty and doctor on a claim line, from the line itself (no stored column) ----------
+// facility key = (kind * NC + county) * PPC + facility slot; ED, hospital stay, ICU and surgery share kind "hospital",
+// so a robot's ER visit and the stay after it are at the same named hospital when their provider slots agree.
+// The specialty is drawn by hash from specialties.csv weights for (setting, condition group) and keyed on (robot, condition,
+// setting), so a robot keeps seeing the same kind of doctor for the same thing; the doctor is the robot's usual one at that
+// facility (params usual_provider_share) or anyone on the roster. doctor key = (facility * MSPEC + specialty) * 8 + roster slot.
+static u32 w_fac, w_spec, w_k, w_doc, w_kind;
+static inline u32 hsh(u64 a) { return (u32)(mix(a ^ ((u64)seed0 << 32)) >> 32); }
+static void who_of(u32 pid, i32 s, u16 prov, u8 dx1, u16 day) {
+  u32 cty = (u32)(prov / PPC) % (u32)NC, slot = (u32)(prov % PPC), kind = setKind[s];
+  if (kind == 255) { w_fac = w_spec = w_k = w_doc = 0xFFFFFFFFu; w_kind = 255; return; }
+  u32 n = ctyHub[cty] == cty ? kindHub[kind] : kindPer[kind]; if (!n) n = 1;
+  w_kind = kind; w_fac = (kind * (u32)NC + cty) * (u32)PPC + slot % n;
+  u32 g = dx1 < ND ? dxGrp[dx1] : 0; const float *wt = specW + ((u32)s * MG + g) * MSPEC;
+  float tot = 0; for (i32 i = 0; i < MSPEC; i++) tot += wt[i];
+  float r = (float)(hsh(((u64)pid << 16) ^ ((u64)dx1 << 8) ^ (u64)s ^ 0x5bec0000ull) >> 8) * (1.0f / 16777216.0f) * tot;
+  u32 sp = 0; for (i32 i = 0; i < MSPEC; i++) { if (wt[i] <= 0) continue; sp = (u32)i; r -= wt[i]; if (r < 0) break; }
+  u32 K = kindRoster[kind] ? kindRoster[kind] : 1; if (K > 8) K = 8;
+  float us = (float)(hsh(((u64)pid << 24) ^ ((u64)day << 4) ^ (u64)s ^ 0xd0c00000ull) >> 8) * (1.0f / 16777216.0f);
+  u32 k = us < P[P_USUAL] ? hsh(((u64)pid << 20) ^ ((u64)w_fac << 5) ^ sp) % K : hsh(((u64)pid << 24) ^ ((u64)day << 6) ^ ((u64)s << 1) ^ 0x7a11ull) % K;
+  w_spec = sp; w_k = k; w_doc = (w_fac * MSPEC + sp) * 8 + k;
+}
+// out_u: [0] facility key, [1] specialty, [2] roster slot, [3] doctor key, [4] facility kind (255 = none)
+EXPORT u32 wb_who(u32 c) {
+  who_of(c_pat[c], c_set[c], c_prov[c], c_dx1[c], c_day[c]);
+  out_u_who[0] = w_fac; out_u_who[1] = w_spec; out_u_who[2] = w_k; out_u_who[3] = w_doc; out_u_who[4] = w_kind;
+  return w_doc;
+}
+
 // pass 1: how many claims robots p0..p1-1 have (so the columns are sized once)
 EXPORT u32 wb_count(u32 p0, u32 p1, u32 seed) {
   seed0 = seed; u32 n = 0;
@@ -285,7 +330,7 @@ EXPORT i32 wb_begin(u32 np, u32 ncl, u32 seed) {
   A(c_prov, u16, ncl) A(c_lp, u16, ncl) A(c_paid, float, ncl) A(c_los, u8, ncl) A(c_flag, u8, ncl)
   A(p_first, u32, np + 1) A(p_n, u16, np) A(p_age, u8, np) A(p_sex, u8, np) A(p_cty, u8, np) A(p_start, u16, np)
   A(p_end, u16, np) A(p_dead, u16, np) A(p_paid, float, np) A(p_y, u64, np) A(p_k, u64, np) A(p_h, u64, np)
-  A(p_a, u64, np) A(p_m1, u64, np) A(p_cond, u8, np * 6) A(p_onset, u16, np * 6)
+  A(p_a, u64, np) A(p_m1, u64, np) A(p_cond, u8, np * 6) A(p_onset, u16, np * 6) A(p_attr, u32, np) A(p_astep, u8, np)
 #undef A
   if (!(F_y = planes_alloc()) || !(F_k = planes_alloc()) || !(F_h = planes_alloc()) || !(F_a = planes_alloc()) || !(F_m1 = planes_alloc())) return 0;
   if (!(SEL = (u64 *)zalloc(W64 * 8)) || !(SEL_K = (u64 *)zalloc(W64 * 8)) || !(SEL_H = (u64 *)zalloc(W64 * 8)) ||
@@ -320,6 +365,24 @@ EXPORT u32 wb_fill(u32 p0, u32 p1, u32 at) {
     u64 known = y, appr = ya, held = seenheld & ~y;
     if (span >= (u32)P[P_KNOWN_NO]) { known = all & ~held; if (span >= (u32)P[P_APPROVE_NO]) appr = ya | (all & ~y & ~held); }
     p_y[p] = y; p_k[p] = known; p_h[p] = held; p_a[p] = appr; p_m1[p] = m1; p_paid[p] = paid;
+    // attribution (rows/attribution.csv): plurality of kept clinic visits in the lookback, primary care first, then any
+    // specialist; a tie goes to the most recent visit
+    i32 endd = (i32)(xdead != 0xFFFF && xdead < xend ? xdead : xend), from = endd - (i32)P[P_ATTR_LOOK];
+    u32 best = 0xFFFFFFFFu; u8 step = 0;
+    for (u8 st = 1; st <= 2 && best == 0xFFFFFFFFu; st++) {
+      static u32 dk[MAXN + 8], dn[MAXN + 8], dl[MAXN + 8]; u32 nd = 0;
+      for (u32 i = 0; i < tn; i++) {
+        if (tset[i] != S_CLINIC || (tflag[i] & HELD) || (i32)tday[i] < from || (i32)tday[i] > endd) continue;
+        who_of(p, tset[i], tprov[i], tdx1[i], tday[i]);
+        if (st == 1 && !specPrim[w_spec]) continue;
+        u32 j = 0; while (j < nd && dk[j] != w_doc) j++;
+        if (j == nd) { dk[nd] = w_doc; dn[nd] = 0; nd++; }
+        dn[j]++; dl[j] = i;
+      }
+      u32 bn = 0, bl = 0;
+      for (u32 j = 0; j < nd; j++) if (dn[j] > bn || (dn[j] == bn && dl[j] > bl)) { bn = dn[j]; bl = dl[j]; best = dk[j]; step = st; }
+    }
+    p_attr[p] = best; p_astep[p] = step;
   }
   p_first[p1] = at;
   return at;
@@ -471,14 +534,27 @@ EXPORT void wb_layout(u32 D, i32 iters) {
 }
 
 // ---------- tab 1: the journey (dots on the care map, drawn here) ----------
+// Like Patient Flows (semantic-layer/ux/journeys/dotflow.js): every robot keeps a seat in the place it is in, seats are
+// golden-angle spirals so each place is a bubble that grows and shrinks with its crowd, a robot that moves flies along a
+// curve (over the top going right, underneath coming back), holes left by leavers close one at a time, and trips between
+// places are counted for the desire lines the page draws.
 #define MJ 40000
+#define MN (MS + 2)
+#define NONE 0xFFFFFFFFu
 static u32 js_p[MJ]; static u16 js_anchor[MJ]; static u32 JN;
-static float jx[MJ], jy[MJ]; static u8 jnode[MJ];
+static float jx[MJ], jy[MJ], jfx[MJ], jfy[MJ], jfu[MJ]; static u8 jnode[MJ], jfrom[MJ]; static u32 jseat[MJ];
+static u32 seats[MN * MJ], nseat[MN], holelo[MN], trips[MN * MN];
+static float ext[MN];
+static i32 jcal;   // 1 = calendar clock: t is a calendar day for every robot; 0 = each robot's own clock from its anchor
+EXPORT void wb_jcal(i32 on) { jcal = on; }
+#define JDAY(i, t) (jcal ? (i32)(t) : (i32)js_anchor[i] + (i32)(t))
 EXPORT u32 *wb_jsample_ptr(void) { return js_p; }
 EXPORT u16 *wb_janchor_ptr(void) { return js_anchor; }
 EXPORT float *wb_jx(void) { return jx; }
 EXPORT float *wb_jy(void) { return jy; }
 EXPORT u8 *wb_jnode(void) { return jnode; }
+EXPORT u32 *wb_trips(void) { return trips; }
+EXPORT float *wb_ext(void) { return ext; }
 
 // pick up to maxn robots of the cohort (D as primary, inside the selection), evenly; anchor = their first kept D claim,
 // or with acute = 1 their first kept D claim away from the clinic (robots with none are left out)
@@ -493,9 +569,10 @@ EXPORT u32 wb_jsample(u32 D, u32 maxn, i32 acute) {
       u16 a = 0xFFFF;
       for (u32 c = p_first[p]; c < p_first[p + 1]; c++) if (!(c_flag[c] & HELD) && c_dx1[c] == D && (!acute || c_set[c] != S_CLINIC)) { a = c_day[c]; break; }
       if (a == 0xFFFF || k >= maxn) continue;
-      js_p[k] = p; js_anchor[k] = a; jx[k] = -1; jy[k] = -1; k++;
+      js_p[k] = p; js_anchor[k] = a; jx[k] = -1; jy[k] = -1; jnode[k] = 255; jseat[k] = NONE; k++;
     }
   JN = k;
+  for (i32 n2 = 0; n2 < MN; n2++) { nseat[n2] = 0; holelo[n2] = 0; ext[n2] = 0; }
   return k;
 }
 
@@ -536,44 +613,114 @@ static void disc(float cx, float cy, float r, u32 col, float alpha) {
     if (cov > 0) blend(x, y, col, cov * alpha);
   }
 }
+static float fsin2(float x) {   // sin for any x (golden-angle spirals need big angles)
+  x = x - 6.2831853f * (float)(i32)(x / 6.2831853f); if (x > 3.14159265f) x -= 6.2831853f; if (x < -3.14159265f) x += 6.2831853f;
+  return x * (1.27323954f - 0.405284735f * (x < 0 ? -x : x));
+}
+static void take_seat(i32 nd, u32 i) {
+  u32 *S = seats + (u32)nd * MJ, h = holelo[nd];
+  while (h < nseat[nd] && S[h] != NONE) h++;
+  if (h == nseat[nd]) nseat[nd]++;
+  S[h] = i; jseat[i] = h; holelo[nd] = h + 1;
+}
+static void leave_seat(i32 nd, u32 i) {
+  if (nd == 255 || jseat[i] == NONE) return;
+  u32 *S = seats + (u32)nd * MJ;
+  if (S[jseat[i]] == i) { S[jseat[i]] = NONE; if (jseat[i] < holelo[nd]) holelo[nd] = jseat[i]; }
+  jseat[i] = NONE;
+}
+// the path robot i took up to day t, from `before` days before its anchor: every change of place counts as a trip
+static void count_trips(u32 i, i32 t, i32 before) {
+  u32 p = js_p[i]; i32 a = jcal ? 0 : (i32)js_anchor[i], d0 = jcal ? -1 : a - before, d1 = a + t;
+  i32 cur = where(p, d0), endb = -100000;
+  for (u32 c = p_first[p]; c < p_first[p + 1]; c++) {
+    i32 d = (i32)c_day[c]; if (d <= d0 || (c_flag[c] & HELD)) continue;
+    if (d > d1) break;
+    if (endb >= 0 && d > endb + 1 && cur != S_HOME) { trips[(u32)cur * MN + (u32)S_HOME]++; cur = S_HOME; }
+    if (c_set[c] != cur) { trips[(u32)cur * MN + c_set[c]]++; cur = c_set[c]; }
+    i32 e = d + (c_los[c] ? c_los[c] : 1) - 1; if (e > endb) endb = e;
+  }
+  if (endb >= 0 && d1 > endb && cur != S_HOME && cur < NS) { trips[(u32)cur * MN + (u32)S_HOME]++; cur = S_HOME; }
+  i32 fin = where(p, d1); if (fin != cur) trips[(u32)cur * MN + (u32)fin]++;
+}
 
-// node centres and the radius each may fill (pixels) and colours come from the page (rows/settings.csv bands); mode 0 colour by place,
-// 1 by the condition group of the claim it's in, 2 by money spent so far (ramp from the page).
-// out_u[0..NS+2): robots at each node this frame.
-EXPORT void wb_jframe(float t, const float *nodexy, const float *nodemax, const u32 *nodecol, const u32 *grpcol, const u32 *ramp,
-                      i32 mode, float ease, float r, float gap, u32 hi) {
+// u = clock position (0..1, stretched by the page from rows/clock.csv), t = days after the anchor. jump = 1 snaps every
+// robot to its seat and recounts trips (a seek, a new sample or reduced motion). Node centres, the radius each may fill,
+// colours from the page. mode 0 colour by place, 1 by the condition group of the claim it's in, 2 by money spent so far.
+// out_u[0..MN): robots at each place; ext[]: each bubble's drawn radius; trips[a*MN+b]: trips so far.
+EXPORT void wb_jframe(float u, float t, i32 jump, i32 before, const float *nodexy, const float *nodemax, const u32 *nodecol,
+                      const u32 *grpcol, const u32 *ramp, i32 mode, float r, float gap, u32 hi, float transit, float minr) {
   u32 n = FBW * FBH * 4; for (u32 i = 0; i < n; i++) FB[i] = 0;
-  u32 cnt[MS + 2]; for (i32 i = 0; i < NS + 2; i++) cnt[i] = 0;
-  for (u32 i = 0; i < JN; i++) { u32 p = js_p[i]; i32 nd = where(p, (i32)js_anchor[i] + (i32)t); jnode[i] = (u8)nd; cnt[nd]++; }
-  for (i32 i = 0; i < NS + 2; i++) out_u[i] = cnt[i];
-  u32 k[MS + 2]; for (i32 i = 0; i < NS + 2; i++) k[i] = 0;
+  u32 cnt[MN]; for (i32 i = 0; i < MN; i++) cnt[i] = 0;
+  if (jump) { for (i32 i = 0; i < MN; i++) { nseat[i] = 0; holelo[i] = 0; } for (i32 i = 0; i < MN * MN; i++) trips[i] = 0; }
+  for (u32 i = 0; i < JN; i++) {
+    i32 nd = where(js_p[i], JDAY(i, t));
+    if (jump) { jnode[i] = (u8)nd; jseat[i] = NONE; take_seat(nd, i); jfu[i] = -9; count_trips(i, (i32)t, before); }
+    else if (nd != jnode[i]) {
+      i32 was = jnode[i] == 255 ? nd : jnode[i];
+      trips[(u32)was * MN + (u32)nd]++;
+      leave_seat(jnode[i], i); take_seat(nd, i);
+      jfrom[i] = (u8)was; jfx[i] = jx[i]; jfy[i] = jy[i]; jfu[i] = u; jnode[i] = (u8)nd;
+    }
+    cnt[nd]++;
+  }
+  // close holes: the outermost robot of each place moves into the innermost empty seat (a few a frame)
+  for (i32 nd = 0; nd < MN; nd++) {
+    u32 *S = seats + (u32)nd * MJ;
+    for (i32 rep = 0; rep < 1 + (i32)(nseat[nd] - cnt[nd]) / 24; rep++) {
+      while (nseat[nd] && S[nseat[nd] - 1] == NONE) nseat[nd]--;
+      u32 h = holelo[nd]; while (h < nseat[nd] && S[h] != NONE) h++;
+      holelo[nd] = h;
+      if (h + 1 >= nseat[nd]) break;
+      u32 mv = S[nseat[nd] - 1]; S[h] = mv; jseat[mv] = h; S[--nseat[nd]] = NONE; holelo[nd] = h + 1;
+    }
+  }
+  for (i32 i = 0; i < MN; i++) out_u[i] = cnt[i];
+  float sp[MN];
+  for (i32 nd = 0; nd < MN; nd++) {
+    float g = gap, fit = nodemax[nd] / sqrtf_((float)nseat[nd] + 1.0f); if (fit < g) g = fit;
+    sp[nd] = g;
+    float want = nseat[nd] ? g * sqrtf_((float)nseat[nd] - 0.5f) + r + minr * 0.35f : minr;
+    if (want < minr) want = minr;
+    ext[nd] = (jump || ext[nd] <= 0) ? want : ext[nd] + (want - ext[nd]) * 0.18f;
+  }
   float maxpaid = 1;
   if (mode == 2) for (u32 i = 0; i < JN; i++) if (p_paid[js_p[i]] > maxpaid) maxpaid = p_paid[js_p[i]];
+  i32 hidx = -1;
   for (u32 i = 0; i < JN; i++) {
-    i32 nd = jnode[i]; float kk = (float)(k[nd]++);
-    // sunflower seat: golden angle, radius grows with sqrt(seat); a crowded place packs tighter so it fits its area
-    float g = gap, fit = nodemax[nd] / sqrtf_((float)cnt[nd] + 1.0f); if (fit < g) g = fit;
-    float rad = g * sqrtf_(kk + 0.5f), ang = kk * 2.39996323f;
-    float x = ang; x = x - 6.2831853f * (float)(i32)(x / 6.2831853f); if (x > 3.14159265f) x -= 6.2831853f;
-    float sn = x * (1.27323954f - 0.405284735f * (x < 0 ? -x : x));
-    float xc = x + 1.57079632f; if (xc > 3.14159265f) xc -= 6.2831853f;
-    float cs = xc * (1.27323954f - 0.405284735f * (xc < 0 ? -xc : xc));
-    float tx = nodexy[nd * 2] + rad * cs, ty = nodexy[nd * 2 + 1] + rad * sn;
-    if (jx[i] < 0 || ease >= 1) { jx[i] = tx; jy[i] = ty; } else { jx[i] += (tx - jx[i]) * ease; jy[i] += (ty - jy[i]) * ease; }
+    i32 nd = jnode[i]; float kk = (float)jseat[i];
+    float rad = sp[nd] * sqrtf_(kk + 0.5f), ang = kk * 2.39996323f;
+    float tx = nodexy[nd * 2] + rad * fsin2(ang + 1.5707963f), ty = nodexy[nd * 2 + 1] + rad * fsin2(ang);
+    if (jx[i] < 0 || jump) { jx[i] = tx; jy[i] = ty; }
+    else if (u >= jfu[i] && u - jfu[i] < transit) {
+      // fly along the link curve: forward arcs over the top, a trip back swings underneath, so round trips read as loops
+      float s = (u - jfu[i]) / transit; s = s < 0.5f ? 2 * s * s : 1 - (-2 * s + 2) * (-2 * s + 2) / 2;
+      i32 f = jfrom[i];
+      float ax = nodexy[f * 2], ay = nodexy[f * 2 + 1], bx = nodexy[nd * 2], by = nodexy[nd * 2 + 1];
+      float dx = bx - ax, dy = by - ay, d = sqrtf_(dx * dx + dy * dy) + 1e-3f, bend = d * 0.3f;
+      float cx = (ax + bx) / 2, cy = (ay + by) / 2;
+      if ((dx < 0 ? -dx : dx) < 0.35f * (dy < 0 ? -dy : dy)) cx += (dy > 0 ? 1 : -1) * bend * 0.7f;
+      else if (bx < ax) cy = (ay > by ? ay : by) + bend;
+      else cy = (ay < by ? ay : by) - bend * 0.55f;
+      float m = 1 - s;
+      jx[i] = m * m * jfx[i] + 2 * m * s * cx + s * s * tx; jy[i] = m * m * jfy[i] + 2 * m * s * cy + s * s * ty;
+    } else { jx[i] += (tx - jx[i]) * 0.22f; jy[i] += (ty - jy[i]) * 0.22f; }
     u32 col = nodecol[nd];
     if (mode == 1 && nd < NS && nd != S_HOME) {
-      u32 p = js_p[i]; i32 day = (i32)js_anchor[i] + (i32)t; u32 lo = p_first[p], hi2 = p_first[p + 1];
+      u32 p = js_p[i]; i32 day = JDAY(i, t); u32 lo = p_first[p], hi2 = p_first[p + 1];
       while (lo < hi2) { u32 mid = (lo + hi2) >> 1; if ((i32)c_day[mid] <= day) lo = mid + 1; else hi2 = mid; }
       if (lo > p_first[p]) col = grpcol[dxGrp[c_dx1[lo - 1]]];
     } else if (mode == 2) {
-      u32 p = js_p[i]; i32 day = (i32)js_anchor[i] + (i32)t; float s = 0;
-      for (u32 c = p_first[p]; c < p_first[p + 1] && (i32)c_day[c] <= day; c++) if (!(c_flag[c] & HELD)) s += c_paid[c];
-      i32 q = (i32)(255.0f * s / maxpaid); if (q > 255) q = 255; if (q < 0) q = 0;
+      u32 p = js_p[i]; i32 day = JDAY(i, t); float sm = 0;
+      for (u32 c = p_first[p]; c < p_first[p + 1] && (i32)c_day[c] <= day; c++) if (!(c_flag[c] & HELD)) sm += c_paid[c];
+      i32 q = (i32)(255.0f * sm / maxpaid); if (q > 255) q = 255; if (q < 0) q = 0;
       col = ramp[q];
     }
+    if (js_p[i] == hi) { hidx = (i32)i; continue; }
     float a = (nd == NS || nd == NS + 1) ? 0.35f : 0.92f;
-    disc(jx[i], jy[i], (js_p[i] == hi) ? r + 2.5f : r, col, a);
+    disc(jx[i], jy[i], r, col, a);
   }
+  if (hidx >= 0) disc(jx[hidx], jy[hidx], r + 2.5f, nodecol[jnode[hidx]], 1.0f);
 }
 EXPORT i32 wb_jpick(float x, float y, float within) {
   i32 best = -1; float bd = within * within;
@@ -748,4 +895,62 @@ EXPORT void wb_profile(void) {
     out_u[300 + d] = pop(F_y + (u32)d * W64, W64); out_u[364 + d] = pop(F_k + (u32)d * W64, W64);
     out_u[428 + d] = pop(F_h + (u32)d * W64, W64); out_u[492 + d] = pop(F_a + (u32)d * W64, W64);
   }
+}
+
+// ---------- the character sheet: one robot's stats, and where they sit among everyone (rows/sheet_stats.csv) ----------
+EXPORT u32 *wb_whoptr(void) { return out_u_who; }
+static float sscale[8];
+EXPORT float *wb_sscale(void) { return sscale; }
+static void rstat(u32 p, float *o) {
+  i32 endd = (i32)(p_dead[p] != 0xFFFF && p_dead[p] < p_end[p] ? p_dead[p] : p_end[p]);
+  float yrs = (float)(endd - (i32)p_start[p] + 1) / 365.25f; if (yrs < 0.25f) yrs = 0.25f;
+  u32 trips = 0, beds = 0, er = 0; i32 busy = -1;
+  static u16 seen[MAXN + 8]; u32 ns = 0;
+  for (u32 c = p_first[p]; c < p_first[p + 1]; c++) {
+    if (c_flag[c] & HELD) continue;
+    i32 s = c_set[c], d = (i32)c_day[c], los = c_los[c] ? c_los[c] : 1;
+    if (s != S_CLINIC && s != S_HOME) { if (d > busy) trips++; if (d + los - 1 > busy) busy = d + los - 1; }
+    if (setBed[s]) beds += c_los[c];
+    if (s == S_ED) er++;
+    u32 j = 0; while (j < ns && seen[j] != c_prov[c]) j++; if (j == ns && ns < MAXN) seen[ns++] = c_prov[c];
+  }
+  o[0] = (float)__builtin_popcountll(p_a[p] & p_y[p]); o[1] = (float)trips / yrs; o[2] = (float)beds; o[3] = (float)er / yrs;
+  o[4] = p_paid[p] / yrs; o[5] = (float)ns;
+}
+EXPORT float *wb_rstat(u32 p) { rstat(p, out_f); return out_f; }
+// histograms (256 bins per stat, bin = value x scale): out_u[s*256+b] everyone, out_u[1536 + s*256+b] robots with dx D as a
+// primary (inside the selection; D = 255 for none). One pass over every robot's kept lines.
+EXPORT void wb_popstats(u32 D) {
+  for (u32 i = 0; i < 3072; i++) out_u[i] = 0;
+  float o[8];
+  for (u32 p = 0; p < NP; p++) {
+    rstat(p, o);
+    i32 coh = D < (u32)ND && ((F_m1[D * W64 + (p >> 6)] & selword(p >> 6)) >> (p & 63)) & 1;
+    for (i32 s = 0; s < 6; s++) {
+      float b = o[s] * sscale[s]; u32 bi = b < 0 ? 0 : b > 255 ? 255 : (u32)b;
+      out_u[s * 256 + bi]++; if (coh) out_u[1536 + s * 256 + bi]++;
+    }
+  }
+}
+// the doctor's panel: robots attributed to doctor key k; [0] everyone, [1] inside the selection
+EXPORT u32 wb_panel(u32 k) {
+  u32 a = 0, b = 0;
+  for (u32 p = 0; p < NP; p++) if (p_attr[p] == k) { a++; b += (u32)insel(p); }
+  out_u_who[5] = a; out_u_who[6] = b; return a;
+}
+// robots like this one: fewest different condition bits (XOR of the yes planes, popcount), then age, sex and county.
+// out_u_who is too small: writes out_u[0..k) ids and out_f[0..k) distances.
+EXPORT u32 wb_twins(u32 p, u32 k) {
+  if (k > 16) k = 16;
+  u32 n = 0; u64 y = p_y[p];
+  for (u32 q = 0; q < NP; q++) {
+    if (q == p) continue;
+    float d = (float)__builtin_popcountll(p_y[q] ^ y) * 4.0f;
+    i32 da = (i32)p_age[q] - (i32)p_age[p]; d += (float)(da < 0 ? -da : da) * 0.2f + (p_sex[q] != p_sex[p] ? 0.5f : 0) + (p_cty[q] != p_cty[p] ? 1.0f : 0);
+    if (n == k && d >= out_f[k - 1]) continue;
+    u32 i = n < k ? n++ : k - 1;
+    while (i > 0 && out_f[i - 1] > d) { out_f[i] = out_f[i - 1]; out_u[i] = out_u[i - 1]; i--; }
+    out_f[i] = d; out_u[i] = q;
+  }
+  return n;
 }

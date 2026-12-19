@@ -1,0 +1,4 @@
+step,rule,looks_at,why
+1,Most kept clinic visits with a primary care doctor in the lookback (params.csv attribution_lookback_days) wins; a tie goes to the most recent visit,clinic lines whose specialty has primary = 1 in specialties.csv,The usual way health plans and ACOs assign a robot to a doctor: plurality of primary care visits
+2,If none: most kept clinic visits with any specialist in the lookback; tie to the most recent,clinic lines of any specialty,Robots who only see a specialist still get a doctor
+3,If none: not attributed,,Shown as not attributed; never guessed

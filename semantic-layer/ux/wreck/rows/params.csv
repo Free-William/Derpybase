@@ -23,3 +23,4 @@ idx,name,value,why
 21,links_skip_clinic_to_clinic,1,"The referral web leaves out clinic-to-clinic hops (routine visits at another office), so the lines are referrals and transfers"
 22,price_rise_per_year,0.035,Paid amounts rise this much a year from 2016 (simple; no compounding)
 23,winter_amplitude,0.3,Episodes are this much more common at the January peak than on average (and less in July); dx.csv winter adds per condition
+24,attribution_lookback_days,730,Attribution (rows/attribution.csv) counts clinic visits in the last two years of a robot's time in the plan

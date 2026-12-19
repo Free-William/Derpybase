@@ -1,0 +1,11 @@
+key,value,why
+before_days,30,The journey starts a month before the first claim for the condition
+after_days,1095,"...and runs three years after it (Will 12-19: two years or more)"
+tau,12,Log stretch: the first days get room; a smaller tau stretches them more
+knee_day,120,The log stretch ends four months in...
+knee_u,0.42,...at this share of the clock; the rest of the three years runs evenly so the long tail never crawls
+transit,0.018,A move between places flies along its curve for this share of the clock
+loop_seconds,48,One play of the whole clock
+cal_loop_seconds,90,"The calendar clock plays all ten years (2016-2025) in this many seconds; winters show as waves"
+default_clock,1,"1 = the calendar clock opens first (Will 12-19: chronological hits better); 0 = each robot's own clock from its first claim"
+cal_transit_seconds,0.5,"On the calendar clock a move flies for half a second of play (about three weeks of calendar), so short ER visits read as quick out-and-backs"

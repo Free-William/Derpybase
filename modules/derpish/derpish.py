@@ -1533,6 +1533,13 @@ def nests(T, start=D(2020, 1, 1), end=D(2030, 12, 31)):
 
 
 # ---------------------------------------------------------------------------------------------------- checks
+def registers():
+    """The two registers (rows/registers.csv, Will 2026-12-19): Derpish in the little voice (a smart alien still
+    learning English, core words only) and High Derpish in the butler voice (verbose English that reads back exactly)."""
+    with open(os.path.join(HERE, "rows", "registers.csv"), newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def check(T):
     """[(id, ok, detail)] for every row in rows/checks.csv."""
     res = []
@@ -1605,7 +1612,10 @@ def check(T):
                     bad.append("%r and %r say the same thing" % (w, pats[key]))
                 pats[key] = w
         elif kind == "voices":
+            open_words = {r["voice"] for r in registers() if r["words"] == "open"}
             for (v, w), r in T.voices.items():
+                if v in open_words:
+                    continue  # the butler register may use any English word; it must still read back (below)
                 bad += ["voice %s, %s: %s" % (v, w, x) for x in outside_core(T, re.sub(r"\{\w+\}", " ", r["says"]))]
             for r in T.skins:
                 bad += ["skin %s: %s" % (r["skin"], x) for x in outside_core(T, r["to"])]

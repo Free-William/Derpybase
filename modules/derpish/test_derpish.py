@@ -1749,6 +1749,21 @@ def t56_acts_open_into_plain():
        % [h for h in lang.tiers(t) if h not in lang.opens(t)])
 
 
+def t57_two_registers():
+    """Will (2026-12-19): Derpish holds everything programs and workflow need, said as a smart alien still learning
+    English (little voice, core words only); High Derpish is the butler: verbose English that still reads back as
+    exactly the same step rows. Every word has both, and every program reads back in both."""
+    T = lang.Language()
+    regs = {r["voice"]: r for r in lang.registers()}
+    ok(set(regs) == {"little", "butler"} and regs["little"]["words"] == "core" and regs["butler"]["words"] == "open",
+       "two registers: little speaks only core words, butler may use any English")
+    ok(all((v, w) in T.voices for v in regs for w in T.words), "every Derpish word has a little line and a butler line")
+    bad = [(n, s) for (n, s) in T.programs for _ in [0] if lang.round_trip(T, n, s, "butler", None)]
+    ok(not bad, "every program reads back from the butler register as exactly its own steps (%s)" % bad[:3])
+    ok(any(len(set(T.voices[("butler", w)]["says"].split()) - set(T.lexicon)) > 0 for w in T.words),
+       "the butler really does use English beyond the core words")
+
+
 def t53_open_and_raise():
     """2026-12-19 (Will: train on pathways English -> High -> plain Derpish): rows/opens.csv says, for each High word,
     the plain step rows it stands for. Opening uses only plain words; raising the opened rows gives the High step back."""
@@ -1779,7 +1794,7 @@ if __name__ == "__main__":
               t53_compiled_lookup,
               t21_sql_keeps_the_callers_column, t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t45_nested_program_names, t46_empty_lists_hold_in_python, t47_outer_program_names, t48_input_globals, t_binary_holds, t49_compiled_held_logic, t50_pile_inputs, t51_named_options, t52_compiled_share, t52_high_faces_people, t53_open_and_raise, t54_gap_speedrun_words, t55_workflow_as_rows, t56_acts_open_into_plain, t57_two_registers, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

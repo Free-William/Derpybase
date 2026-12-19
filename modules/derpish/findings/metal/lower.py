@@ -169,10 +169,16 @@ class Program:
         for i, j in ((0, 1), (1, 0)):
             if u[i] in self.CAL and u[j] == "text" and dl.arg_kind(args[j]) == "text":
                 try:
-                    leaves["x%d" % (j + 1)] = ("const", self.CAL[u[i]](args[j][1:-1]))
-                    return
-                except ValueError:
+                    literal = args[j][1:-1]
+                    value = self.CAL[u[i]](literal)
+                except (ValueError, IndexError):
                     break
+                # Calendar labels are text. Slicing or parsing alone can turn
+                # "2024-13" and "2025-01-31" into the same month as "2025-01".
+                if u[i] != "day" and read_back(u[i], value) != literal:
+                    break
+                leaves["x%d" % (j + 1)] = ("const", self.fits(value))
+                return
         raise NotImplementedError("'%s' between a %s and a %s isn't lowered yet" % (word, u[0], u[1]))
 
     EITHER_MISSING = "(y1 & m2) | (~y1 & k1 & m3)"

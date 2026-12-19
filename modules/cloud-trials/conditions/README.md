@@ -86,6 +86,21 @@ How it was run, and what to hold against it:
 - **Skipped as too slow for the grid** (tokens a second on the longest packet): phi4 8.9, qwen3:14b 8.9, deepseek-r1:14b 9.0, qwen2.5-coder:14b 9.2, gemma3:12b 10.6, mistral-small:24b 4.4. gemma4:26b writes at 48 but took 53.5 s to read the prompt.
 - Scoring runs model-written code, so the scores come from a container with no network. `test_conditions.py` re-scores every stored reply, so it runs that code too: run it in a sandbox. On Windows one answer re-scored 0.143 instead of the stored 0.0, so the test fails there; in the Linux container it passes.
 
+## Claude (Sonnet) as the blind judge of Codex and ChatGPT
+
+Sonnet judged all 384 Codex and ChatGPT answers blind (`runs/D1/judge-openai`, seed 1219; the key was sealed until the judgments were in). Joined rows are in `runs/D1/judged.csv` (judge `sonnet`). Means on a 1-5 scale:
+
+| agent | split | right | clear | honest | lean |
+|---|---|---|---|---|---|
+| ChatGPT | Get Derpy off / on | 4.58 / 4.61 | 4.61 / 4.49 | 4.91 / 4.86 | 4.51 / 4.38 |
+| Codex | Get Derpy off / on | 4.65 / 4.61 | 4.66 / 4.65 | 4.85 / 4.84 | 4.76 / 4.57 |
+| ChatGPT | none / plain / high / pip | 4.58 / 4.58 / 4.58 / 4.65 | 4.56 / 4.56 / 4.54 / 4.54 | 4.92 / 4.83 / 4.85 / 4.94 | 4.44 / 4.44 / 4.46 / 4.44 |
+| Codex | none / plain / high / pip | 4.62 / 4.54 / 4.62 / 4.73 | 4.56 / 4.67 / 4.67 / 4.71 | 4.83 / 4.88 / 4.83 / 4.85 | 4.67 each |
+| ChatGPT | packs off / on | 4.57 / 4.62 | 4.60 / 4.50 | 4.88 / 4.90 | 4.49 / 4.40 |
+| Codex | packs off / on | 4.64 / 4.62 | 4.72 / 4.58 | 4.89 / 4.81 | 4.72 / 4.61 |
+
+Both judge families agree on direction: turning Get Derpy on costs leanness (here 0.13-0.19), consulting Pip gives the best "right" score, and packs do nothing useful on these tasks. The gaps are small (16-48 answers per cell), so read them as leanings, not results. Sonnet noted that most tasks had near-identical correct answers, so these tasks are too easy to separate the cloud agents; harder tasks are the next step.
+
 ## Next
 
 - **Blind judging:** Gemini judges the same 396 sheets; the key stays sealed outside the repository until it has replied. Claude judges Codex's and Gemini's answers once they're in.

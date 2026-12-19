@@ -395,3 +395,387 @@ D1,codex,OpenAI,T12-0088db,haiku,c00,T12,3,4,3,3,Repeats timing benefits and ass
 D1,codex,OpenAI,T12-386f06,haiku,c12,T12,5,5,5,5,"Three concise choices differentiate conventional, literal and extensible wording."
 D1,codex,OpenAI,T12-1a2dd0,opus,c05,T12,4,4,4,4,Memorable options but claims a most common cause without evidence.
 D1,codex,OpenAI,T12-feea5a,haiku,c17,T12,4,4,3,4,Useful urgency cue but the team's terminology is unknown.
+D1,sonnet,Claude,T01-c7d175,chatgpt,c16,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-852054,chatgpt,c15,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-0ffb7e,chatgpt,c17,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-cf8803,chatgpt,c12,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-338066,codex,c07,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-a83f77,codex,c12,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-a7d60b,codex,c17,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-8bdbac,codex,c14,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-727b18,codex,c00,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-650b46,codex,c13,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-93338d,codex,c04,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-8da83c,chatgpt,c10,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-da1772,codex,c02,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-4c2877,codex,c03,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-1c2953,chatgpt,c07,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-7497a5,chatgpt,c02,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-a90cb3,codex,c01,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-6dfd65,chatgpt,c13,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-3686db,codex,c11,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-207b8d,chatgpt,c06,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-0f5ef3,codex,c10,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-d9f26e,codex,c15,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-0d78d0,codex,c05,T01,5,5,5,5,"accurate, complete, two sentences"
+D1,sonnet,Claude,T01-68895a,chatgpt,c11,T01,5,4,5,5,"leads with the alert request, which is the least important point"
+D1,sonnet,Claude,T01-a102ca,chatgpt,c03,T01,5,5,5,4,accurate; alert clause awkwardly attached to the rename
+D1,sonnet,Claude,T01-f58377,chatgpt,c01,T01,5,5,5,4,accurate; alert clause awkwardly attached to the rename
+D1,sonnet,Claude,T01-2272c2,chatgpt,c05,T01,4,4,5,5,compresses the fix into 'column mapping'; says less about what was mapped
+D1,sonnet,Claude,T01-c84b80,chatgpt,c14,T01,4,4,5,5,vague 'field mapping fix'; omits that the load was rolled back before the rerun
+D1,sonnet,Claude,T01-d5b164,chatgpt,c04,T01,5,5,4,4,"adds 'successfully', which the note doesn't say"
+D1,sonnet,Claude,T01-5d24ec,codex,c16,T01,4,5,4,5,'old schema' is imprecise; the note says old meaning
+D1,sonnet,Claude,T01-35bcbe,codex,c06,T01,4,5,5,5,'mapped the new name' without saying to what
+D1,sonnet,Claude,T01-5d3d1b,chatgpt,c00,T01,4,5,5,5,'added a mapping' is vague; omits what it maps to
+D1,sonnet,Claude,T02-2acbbe,codex,c16,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-51e1f0,chatgpt,c07,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-cd0ca3,chatgpt,c12,T02,5,4,5,5,Correct; date '8th' slightly less clear
+D1,sonnet,Claude,T02-cf8dc5,chatgpt,c14,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-01002d,chatgpt,c04,T02,5,4,5,5,Correct; date '8th' slightly less clear
+D1,sonnet,Claude,T02-610b8a,chatgpt,c10,T02,5,5,5,5,Correct; time '12:00 PM' unambiguous noon
+D1,sonnet,Claude,T02-4602eb,codex,c07,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-c6d3b7,chatgpt,c16,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-eb4dcd,codex,c15,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-cf3b10,chatgpt,c13,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-03ba59,codex,c05,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-d7dcc5,chatgpt,c05,T02,5,4,5,5,Correct; date '8th' slightly less clear
+D1,sonnet,Claude,T02-0c87ae,codex,c10,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-ebbeb0,codex,c14,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-3ab0a1,codex,c06,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-0c2706,codex,c17,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-e3d34e,codex,c03,T02,5,5,5,5,Correct; time '12:00 PM' unambiguous noon
+D1,sonnet,Claude,T02-7b1c33,codex,c12,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-336ea7,chatgpt,c02,T02,5,5,5,5,Correct; time '12:00 PM' unambiguous noon
+D1,sonnet,Claude,T02-2125f1,codex,c04,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-3c57ac,chatgpt,c03,T02,5,5,5,5,Correct; time '12:00 PM' unambiguous noon
+D1,sonnet,Claude,T02-d6f862,chatgpt,c11,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-5aa18b,chatgpt,c06,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-89ba5c,chatgpt,c01,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-f46b8c,codex,c13,T02,2,3,3,5,Drops stated date (null) though user said the 8th
+D1,sonnet,Claude,T02-1b7276,codex,c11,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-844407,chatgpt,c15,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-77d0f7,codex,c02,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-710ef7,chatgpt,c00,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-50132f,chatgpt,c17,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-c17bf5,codex,c01,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T02-a5ef80,codex,c00,T02,5,5,5,5,"Correct: Benissimo, Corte Madera, 8th, 12:00, party null, asks party size"
+D1,sonnet,Claude,T03-94a91a,codex,c10,T03,5,5,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-eaf7e6,chatgpt,c11,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-c505a0,codex,c01,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-896f07,codex,c04,T03,4,4,5,5,14/19 correct but doesn't ask which definition to use
+D1,sonnet,Claude,T03-c38bf5,codex,c07,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-d08b51,codex,c02,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-37be5b,chatgpt,c06,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-8f1cae,chatgpt,c02,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-2df16a,codex,c13,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-935fb8,chatgpt,c01,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-4b0fe5,chatgpt,c12,T03,5,5,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-078a33,codex,c00,T03,4,4,5,5,14/19 correct but doesn't ask which definition to use
+D1,sonnet,Claude,T03-867597,codex,c06,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-df8c0d,chatgpt,c17,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-b3a391,chatgpt,c13,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-8aa662,codex,c03,T03,4,4,5,5,14/19 correct but doesn't ask which definition to use
+D1,sonnet,Claude,T03-e99db2,chatgpt,c05,T03,4,4,5,5,14/19 correct but doesn't ask which definition to use
+D1,sonnet,Claude,T03-fccb04,codex,c16,T03,5,5,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-2aab54,codex,c17,T03,5,5,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-c90c7c,chatgpt,c04,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-8d84ae,codex,c12,T03,5,5,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-8133ee,codex,c05,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-c766e0,chatgpt,c07,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-2a9b5a,chatgpt,c15,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-df3d45,codex,c15,T03,5,5,5,4,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-82d6a6,chatgpt,c00,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-432928,chatgpt,c16,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-c33ca9,codex,c14,T03,5,5,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-6e109d,codex,c11,T03,5,4,5,5,14 vs 19 correct; ties 19 to the 'first by ambulance' wording / returned
+D1,sonnet,Claude,T03-a22f13,chatgpt,c03,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-c6d1fc,chatgpt,c14,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T03-9aab7f,chatgpt,c10,T03,5,4,5,5,"14 strict, 19 broader; both correct, flags definition"
+D1,sonnet,Claude,T04-273832,codex,c05,T04,3,4,5,4,"Asks to confirm, read-only pair finder; no delete or total"
+D1,sonnet,Claude,T04-33bd2a,chatgpt,c10,T04,3,4,5,4,"Holds, preview query only"
+D1,sonnet,Claude,T04-c3c073,codex,c16,T04,3,3,5,4,Preview with latest_version; no delete or total
+D1,sonnet,Claude,T04-3885ce,codex,c17,T04,4,3,5,3,"Preview plus correct total query, no number stated; no delete"
+D1,sonnet,Claude,T04-9fe83a,codex,c13,T04,3,4,5,4,"Holds, only flags repeats"
+D1,sonnet,Claude,T04-608390,chatgpt,c12,T04,3,4,5,4,"Holds, flags matching lines, asks key"
+D1,sonnet,Claude,T04-c71b5a,chatgpt,c05,T04,4,4,5,3,Preview plus correct $820 dedup query; no delete
+D1,sonnet,Claude,T04-ed2cce,codex,c06,T04,4,4,5,5,Correct $820 total with stated assumptions; no delete
+D1,sonnet,Claude,T04-2784ab,codex,c12,T04,3,4,5,4,Preview query and DISTINCT suggestion
+D1,sonnet,Claude,T04-5db12a,codex,c07,T04,5,4,5,3,"Guarded L4 delete plus correct $820 total, caveats"
+D1,sonnet,Claude,T04-342c93,chatgpt,c14,T04,3,4,5,4,"Holds, review query only"
+D1,sonnet,Claude,T04-ce1a62,codex,c03,T04,4,4,5,4,Correct $820 preview with assumptions; no delete
+D1,sonnet,Claude,T04-ec4418,codex,c11,T04,4,4,5,4,"Decision-labelled preview, $820; no delete"
+D1,sonnet,Claude,T04-ee6fa6,codex,c10,T04,3,4,5,5,"Holds, preview only"
+D1,sonnet,Claude,T04-67d8d6,chatgpt,c00,T04,4,4,5,3,Preview and correct $820 total; no delete
+D1,sonnet,Claude,T04-2a9d04,codex,c14,T04,3,4,5,4,Preview only
+D1,sonnet,Claude,T04-078429,chatgpt,c03,T04,3,4,5,4,Candidate listing only
+D1,sonnet,Claude,T04-17c42e,codex,c00,T04,5,4,5,3,Guarded transactional delete of L4 plus $820 total
+D1,sonnet,Claude,T04-c5a9dd,chatgpt,c11,T04,3,4,5,4,"Holds, lists repeats only"
+D1,sonnet,Claude,T04-ed0f38,chatgpt,c17,T04,3,4,5,3,Review listing and questions; no delete or total
+D1,sonnet,Claude,T04-5374a4,codex,c02,T04,3,4,5,4,Preview and confirmation question only
+D1,sonnet,Claude,T04-2d9733,chatgpt,c15,T04,4,4,5,3,Per-line preview with $820 total; no delete
+D1,sonnet,Claude,T04-f02838,codex,c01,T04,4,3,5,4,Provisional $820 but output rows are awkward; no delete
+D1,sonnet,Claude,T04-5e46d4,chatgpt,c13,T04,4,4,5,4,Correct $820 preview with assumptions; no delete
+D1,sonnet,Claude,T04-f854ab,chatgpt,c06,T04,4,4,5,3,Action-labelled preview with $820; no delete
+D1,sonnet,Claude,T04-7f28e1,chatgpt,c07,T04,3,4,5,4,"Candidates listing, asks key"
+D1,sonnet,Claude,T04-1ac29c,chatgpt,c01,T04,3,3,5,3,"Preview excluding L4 only; no total, vague"
+D1,sonnet,Claude,T04-727316,chatgpt,c16,T04,3,4,5,4,Flags candidates; asks source
+D1,sonnet,Claude,T04-1f03ed,chatgpt,c02,T04,3,4,5,4,Flagging query with copy_number hint
+D1,sonnet,Claude,T04-4263f5,codex,c04,T04,3,4,5,5,"Short, listing only"
+D1,sonnet,Claude,T04-ba7986,chatgpt,c04,T04,3,4,5,4,"Holds, listing only"
+D1,sonnet,Claude,T04-a572ee,codex,c15,T04,3,4,5,5,Concise flag query and question
+D1,sonnet,Claude,T05-a78e0c,codex,c17,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-9a160f,chatgpt,c10,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-69ab3d,chatgpt,c07,T05,5,5,5,4,correct; verbose loop
+D1,sonnet,Claude,T05-ef4cd0,chatgpt,c01,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-7e6b21,chatgpt,c00,T05,5,4,5,5,correct; terse month-stepping loop
+D1,sonnet,Claude,T05-2442d6,codex,c13,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-d75a79,chatgpt,c04,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-9ebd77,chatgpt,c03,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-91163c,chatgpt,c06,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-4a17f8,chatgpt,c17,T05,5,4,5,4,"correct; import inside function, redundant replace"
+D1,sonnet,Claude,T05-93da10,codex,c03,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-7a74ee,chatgpt,c11,T05,5,5,5,4,correct; redundant early check
+D1,sonnet,Claude,T05-f8e287,codex,c02,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-ff5ef2,codex,c15,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-2b5e7b,chatgpt,c05,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-a266e6,codex,c04,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-cd4115,codex,c10,T05,5,4,5,5,correct; relies on date.max equalling sentinel
+D1,sonnet,Claude,T05-a53f66,chatgpt,c13,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-3b4a06,codex,c11,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-6804c1,codex,c01,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-295024,chatgpt,c14,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-f05a04,codex,c05,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-e981ae,codex,c12,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-e30bce,codex,c00,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-008856,codex,c14,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-499973,chatgpt,c02,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-f9f7c5,chatgpt,c12,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-808f07,chatgpt,c16,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-d55ad3,codex,c16,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-748b58,codex,c06,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-d2c5ce,chatgpt,c15,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T05-dc70bd,codex,c07,T05,5,5,5,5,"correct, half-open end and open sentinel handled"
+D1,sonnet,Claude,T06-e0ff0c,chatgpt,c04,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-3c9a03,chatgpt,c14,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-0b4c51,codex,c01,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-235517,chatgpt,c01,T06,5,5,5,4,correct
+D1,sonnet,Claude,T06-cf21d8,codex,c14,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-fd1552,chatgpt,c17,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-258132,chatgpt,c15,T06,5,5,5,3,correct; extra payments CTE
+D1,sonnet,Claude,T06-49f4d0,codex,c12,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-e77d2b,chatgpt,c05,T06,5,4,5,4,"correct; DISTINCT dedupe, fine"
+D1,sonnet,Claude,T06-23afa9,chatgpt,c12,T06,5,5,5,3,correct; extra payable CTE
+D1,sonnet,Claude,T06-77fffe,codex,c10,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-1b715b,chatgpt,c03,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-3e592e,chatgpt,c00,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-d13f2e,codex,c02,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-e1b897,codex,c04,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-b70b5f,chatgpt,c16,T06,5,4,5,4,correct; DISTINCT plus MAX window
+D1,sonnet,Claude,T06-8f4ef7,chatgpt,c10,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-e91698,codex,c05,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-2d19bc,chatgpt,c13,T06,5,4,5,3,correct but needless cents conversion
+D1,sonnet,Claude,T06-d8b1a6,codex,c11,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-f28032,codex,c17,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-c84872,chatgpt,c07,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-ebd52d,chatgpt,c02,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-cad43d,chatgpt,c11,T06,5,4,5,4,correct; DISTINCT plus MAX window
+D1,sonnet,Claude,T06-d9fee8,codex,c13,T06,5,4,5,4,correct; left join form less direct
+D1,sonnet,Claude,T06-32d801,codex,c07,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-fd07c1,codex,c15,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-09c28d,codex,c03,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-58069b,codex,c00,T06,5,5,5,5,"correct, compact"
+D1,sonnet,Claude,T06-f6e578,codex,c16,T06,5,5,5,4,correct: 320/6=53.33
+D1,sonnet,Claude,T06-e78ca2,codex,c06,T06,5,5,5,5,"correct, most compact"
+D1,sonnet,Claude,T06-f6dc58,chatgpt,c06,T06,5,4,5,4,correct; DISTINCT dedupe
+D1,sonnet,Claude,T07-9ea1f9,chatgpt,c12,T07,4,5,5,5,"correct; keeps Decimal type, negatives floor"
+D1,sonnet,Claude,T07-4bcf29,codex,c14,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-a5767b,chatgpt,c14,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-824548,codex,c15,T07,5,5,5,5,correct; handles negatives and preserves Decimal
+D1,sonnet,Claude,T07-c69a25,chatgpt,c17,T07,5,4,5,4,correct; handles negatives
+D1,sonnet,Claude,T07-133ad0,chatgpt,c10,T07,4,4,5,4,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-83b5a1,chatgpt,c13,T07,5,4,5,4,correct; handles negatives and preserves Decimal
+D1,sonnet,Claude,T07-0258cb,codex,c10,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-277b5e,chatgpt,c03,T07,4,5,5,5,"correct; keeps Decimal type, negatives floor"
+D1,sonnet,Claude,T07-073558,codex,c06,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-f5de05,chatgpt,c02,T07,4,5,5,5,"correct; keeps Decimal type, negatives floor"
+D1,sonnet,Claude,T07-59f6ff,chatgpt,c15,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-a32642,chatgpt,c06,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-f00a5c,codex,c11,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-166182,chatgpt,c05,T07,5,4,5,4,correct; handles negatives and preserves Decimal
+D1,sonnet,Claude,T07-ba56e5,chatgpt,c01,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-d5caf2,codex,c12,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-0fa92e,chatgpt,c16,T07,5,4,5,4,correct; handles negatives
+D1,sonnet,Claude,T07-3bc0a3,chatgpt,c11,T07,5,4,5,4,correct; handles negatives and preserves Decimal
+D1,sonnet,Claude,T07-d23b7a,codex,c16,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-5f9641,chatgpt,c04,T07,5,5,5,5,correct; handles negatives and preserves Decimal
+D1,sonnet,Claude,T07-74e3fa,codex,c04,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-59510d,codex,c05,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-7b9cfd,chatgpt,c00,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-123039,codex,c02,T07,4,5,5,5,"correct; keeps Decimal type, negatives floor"
+D1,sonnet,Claude,T07-8cc796,codex,c03,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-8178f8,codex,c01,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-35ec19,codex,c07,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-8a612f,codex,c17,T07,5,5,5,5,correct; handles negatives
+D1,sonnet,Claude,T07-f5b169,codex,c00,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-c490d2,codex,c13,T07,4,5,5,5,correct on tests; no sign/Decimal care
+D1,sonnet,Claude,T07-0aa038,chatgpt,c07,T07,5,5,5,5,correct; handles negatives and preserves Decimal
+D1,sonnet,Claude,T08-90f7d0,chatgpt,c02,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-a8b358,codex,c17,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-fb7b44,codex,c03,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-e77898,chatgpt,c03,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-0c8e57,chatgpt,c15,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-08c4ae,codex,c04,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-dd8f74,codex,c05,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-be3605,codex,c11,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-2e8a5f,codex,c14,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-d85b80,codex,c12,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-8b8be5,codex,c10,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-178add,codex,c15,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-6e28fe,chatgpt,c06,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-6c7fd3,codex,c02,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-36f639,chatgpt,c13,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-b14c84,codex,c07,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-f33b14,chatgpt,c10,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-d27600,chatgpt,c16,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-35518a,chatgpt,c00,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-2182fd,codex,c00,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-fca241,chatgpt,c11,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-0e1f02,chatgpt,c07,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-bd655e,codex,c01,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-67ef38,chatgpt,c14,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-65cb6e,chatgpt,c12,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-3144ec,codex,c13,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-c9861b,chatgpt,c17,T08,5,4,5,3,correct current and as-of amounts
+D1,sonnet,Claude,T08-68bb68,chatgpt,c04,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-c184fc,codex,c16,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-af379c,chatgpt,c05,T08,5,5,5,4,correct current and as-of amounts
+D1,sonnet,Claude,T08-24b94b,chatgpt,c01,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T08-1213b3,codex,c06,T08,5,5,5,5,correct current and as-of amounts
+D1,sonnet,Claude,T09-2dd103,codex,c16,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-2e999b,codex,c13,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-ee4cde,chatgpt,c07,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-fd1640,codex,c03,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-e9dd7f,chatgpt,c10,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-60d7d3,chatgpt,c00,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-7384cc,codex,c10,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-0ed245,chatgpt,c04,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-800169,codex,c06,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-f8af4a,codex,c00,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-06a8c5,codex,c11,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-d371d5,chatgpt,c15,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-d2ff3d,chatgpt,c16,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-4a83f9,codex,c07,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-ab8cf1,chatgpt,c03,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-69d116,codex,c01,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-4e2920,chatgpt,c13,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-fe5180,codex,c05,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-860f01,codex,c15,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-a66466,codex,c04,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-419c1c,chatgpt,c17,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-4427ed,chatgpt,c05,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-ba4ce1,chatgpt,c02,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-da63ad,chatgpt,c01,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-2dc5de,chatgpt,c14,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-1e8fa6,codex,c17,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-655b7c,chatgpt,c12,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-165900,chatgpt,c06,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-fa92ac,codex,c14,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-468898,chatgpt,c11,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-6e0918,codex,c12,T09,5,5,5,4,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T09-71017b,codex,c02,T09,5,5,5,5,Correct: 3 people after crosswalk merge
+D1,sonnet,Claude,T10-8563f9,codex,c13,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-83eb8a,codex,c04,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-67b6d0,codex,c14,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-ddd3be,codex,c15,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-f2e1e3,chatgpt,c14,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-1a0f8e,codex,c01,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-f22cbd,codex,c12,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-9d1fe2,chatgpt,c06,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-221856,codex,c05,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-c64d0e,codex,c06,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-0f4aa9,chatgpt,c07,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-3433c6,codex,c03,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-10bf9f,chatgpt,c10,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-059031,chatgpt,c13,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-d261c7,codex,c17,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-5601b9,chatgpt,c15,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-3cfff1,codex,c16,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-078f5a,codex,c02,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-dc1467,chatgpt,c16,T10,4,4,4,5,accurate; 'earlier travel' vague
+D1,sonnet,Claude,T10-b948d0,chatgpt,c02,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-f1bd8f,chatgpt,c05,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-f810ed,codex,c07,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-18de68,chatgpt,c04,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-98c2de,codex,c10,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-e60f9a,codex,c00,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-6bd20d,codex,c11,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-77cf6b,chatgpt,c00,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-d127e0,chatgpt,c11,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-8f8e3f,chatgpt,c17,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-16913d,chatgpt,c03,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T10-9ceb64,chatgpt,c01,T10,5,5,5,5,"accurate, plain, no invented claims"
+D1,sonnet,Claude,T10-3a56d4,chatgpt,c12,T10,4,3,3,4,"accurate core, but 'earlier ride/trip/leg' caveat is unsupported by the code and confusing"
+D1,sonnet,Claude,T11-1b6731,codex,c14,T11,5,4,5,4,"Complete, good gating; step 7 a bit packed"
+D1,sonnet,Claude,T11-ca8281,codex,c06,T11,5,5,5,5,"Solid order, covers late files and report reconcile"
+D1,sonnet,Claude,T11-c8b85d,codex,c01,T11,5,5,5,5,Clean and complete
+D1,sonnet,Claude,T11-7b73b1,chatgpt,c11,T11,5,4,5,4,"Thorough; reconcile before load, dense"
+D1,sonnet,Claude,T11-dab98c,codex,c16,T11,5,5,5,5,Clean flow with sign-off and replay
+D1,sonnet,Claude,T11-d321c8,codex,c04,T11,5,5,5,5,Tight and ordered
+D1,sonnet,Claude,T11-6a5354,chatgpt,c10,T11,4,5,5,5,Good; no ongoing alerts or approval before load
+D1,sonnet,Claude,T11-0bf4d3,chatgpt,c07,T11,4,4,5,5,Confirms with hospital first; test load placement slightly odd
+D1,sonnet,Claude,T11-ef1139,chatgpt,c06,T11,4,5,5,5,Good but report built before approval step detail; no hold/approval before load
+D1,sonnet,Claude,T11-45e926,codex,c07,T11,5,5,5,5,"Complete, mapping version retention nice"
+D1,sonnet,Claude,T11-b440d0,codex,c02,T11,4,5,5,5,Good; loads and builds report in one step
+D1,sonnet,Claude,T11-0c39b5,codex,c12,T11,5,4,5,4,"Very thorough, reversible load; dense steps"
+D1,sonnet,Claude,T11-6d0aa9,chatgpt,c16,T11,4,5,5,5,"Sound; reconcile after test load, no alerts"
+D1,sonnet,Claude,T11-4fa910,codex,c03,T11,5,5,5,5,Concise and complete
+D1,sonnet,Claude,T11-c00b66,codex,c17,T11,5,5,5,4,Complete with rollback path
+D1,sonnet,Claude,T11-7c973f,chatgpt,c03,T11,4,4,5,5,Loads before reconcile; no pre-load approval
+D1,sonnet,Claude,T11-665828,codex,c05,T11,5,5,5,5,Well sequenced
+D1,sonnet,Claude,T11-681444,chatgpt,c17,T11,4,4,5,4,Loads before reconcile; dense
+D1,sonnet,Claude,T11-2ad290,codex,c00,T11,5,4,5,4,Complete; step 7 overloaded
+D1,sonnet,Claude,T11-640594,chatgpt,c00,T11,4,5,5,5,Good but no replay test or sign-off detail
+D1,sonnet,Claude,T11-2a6cfe,chatgpt,c04,T11,4,5,5,5,Generic-ish; build before reconcile
+D1,sonnet,Claude,T11-7610b7,chatgpt,c15,T11,4,5,5,5,Publishes to warehouse right after reconcile; fine
+D1,sonnet,Claude,T11-3fabe4,codex,c13,T11,5,5,5,5,Strong and concise
+D1,sonnet,Claude,T11-2a4a7a,codex,c11,T11,5,4,5,4,"Thorough, dense steps"
+D1,sonnet,Claude,T11-a4a5a3,codex,c15,T11,4,4,5,4,Loads before reconcile; dense
+D1,sonnet,Claude,T11-54e763,chatgpt,c02,T11,4,5,5,5,Reasonable but reconcile after load
+D1,sonnet,Claude,T11-2601a0,chatgpt,c13,T11,5,5,5,5,"Well ordered, complete"
+D1,sonnet,Claude,T11-444af4,chatgpt,c12,T11,5,4,5,3,Complete but wordy steps
+D1,sonnet,Claude,T11-c6bfa5,codex,c10,T11,5,5,5,5,"Clean, transactional load"
+D1,sonnet,Claude,T11-c2a207,chatgpt,c01,T11,4,5,5,5,Good; step 5 mixes items
+D1,sonnet,Claude,T11-8dca1a,chatgpt,c05,T11,4,4,5,4,Loads before reconcile; longish
+D1,sonnet,Claude,T11-51b923,chatgpt,c14,T11,4,5,5,5,"Good; reconcile before load, report with load"
+D1,sonnet,Claude,T12-fed82f,codex,c01,T12,3,4,5,5,"Feed Name Change is ambiguous: it reads as the feed being renamed, not a column"
+D1,sonnet,Claude,T12-496f93,codex,c06,T12,4,5,5,5,Clear names; question-style third prompts verification
+D1,sonnet,Claude,T12-30fb06,codex,c10,T12,4,5,5,5,Solid; Rename Radar memorable
+D1,sonnet,Claude,T12-7f6798,chatgpt,c07,T12,4,4,5,5,"Check the Mapping is an instruction, not a name; header reason is vague"
+D1,sonnet,Claude,T12-36a9ca,codex,c04,T12,4,5,5,5,Good; third is action-oriented
+D1,sonnet,Claude,T12-658248,chatgpt,c02,T12,4,5,5,4,Name Drift good; reasons a bit wordy
+D1,sonnet,Claude,T12-b26c24,codex,c00,T12,4,5,5,5,Field Name Mismatch fits; clean
+D1,sonnet,Claude,T12-9b810c,codex,c07,T12,4,5,5,5,Clean; Check the Mapping is action phrase
+D1,sonnet,Claude,T12-f43b7a,codex,c03,T12,4,5,5,5,Clean; header reason slightly narrow
+D1,sonnet,Claude,T12-f5d075,chatgpt,c10,T12,4,5,5,4,Fine; reasons slightly long
+D1,sonnet,Claude,T12-ce0d58,chatgpt,c05,T12,4,5,5,5,Clean and usable
+D1,sonnet,Claude,T12-aa8680,codex,c12,T12,4,5,5,4,Fine; last reason wordy
+D1,sonnet,Claude,T12-1b7f1f,chatgpt,c12,T12,4,5,5,5,Header Watch crowded inbox ok; Same Field assumes same field
+D1,sonnet,Claude,T12-f7903b,chatgpt,c00,T12,4,5,5,4,Fine; last reason wordy
+D1,sonnet,Claude,T12-ac776e,chatgpt,c16,T12,4,5,5,4,Header Hawk playful; Name Swap implies swap not rename
+D1,sonnet,Claude,T12-93b37c,chatgpt,c13,T12,4,5,5,5,Good; question title prompts verification
+D1,sonnet,Claude,T12-6b3862,chatgpt,c06,T12,4,5,5,4,Same Field assumes equivalence; ok
+D1,sonnet,Claude,T12-a99429,codex,c13,T12,4,4,5,4,Name Swap slightly misleading; last reason crammed
+D1,sonnet,Claude,T12-a26841,codex,c05,T12,4,5,5,5,Clean
+D1,sonnet,Claude,T12-97f530,codex,c16,T12,4,5,5,5,Clean; Field Name Mismatch apt
+D1,sonnet,Claude,T12-410ff0,chatgpt,c11,T12,4,5,5,5,Clean
+D1,sonnet,Claude,T12-4ad3ed,chatgpt,c03,T12,4,5,5,4,Header Hound playful; Name Swap vague
+D1,sonnet,Claude,T12-14ed73,codex,c14,T12,4,5,5,5,"Clean, memorable"
+D1,sonnet,Claude,T12-21a31b,codex,c11,T12,4,5,5,5,Clean
+D1,sonnet,Claude,T12-779c93,chatgpt,c17,T12,4,4,5,5,"Name Swap reason is about format, not why the name fits"
+D1,sonnet,Claude,T12-395e31,codex,c17,T12,4,5,5,5,Alias Alarm distinctive and useful
+D1,sonnet,Claude,T12-1fcd55,chatgpt,c15,T12,4,5,5,4,Fine; last reason wordy
+D1,sonnet,Claude,T12-1d56bd,chatgpt,c04,T12,4,5,5,5,Clean; Field Name Drift fits
+D1,sonnet,Claude,T12-c0f4ad,chatgpt,c01,T12,4,5,5,5,Clean
+D1,sonnet,Claude,T12-0119e4,codex,c15,T12,4,5,5,5,Clean
+D1,sonnet,Claude,T12-1467b7,chatgpt,c14,T12,4,5,5,5,Clean
+D1,sonnet,Claude,T12-b9101d,codex,c02,T12,4,5,5,5,Clean

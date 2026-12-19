@@ -139,9 +139,7 @@ def run_target(target, T, program, scope, arg, rows, d, write=True):
         import duckdb
         import pandas as pd
         sql = to_sql.duckdb_sql(prog, keep="rid")
-        enc = prog.encode(rows)
-        df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[col])], dtype="Int32")
-                           for j, col in enumerate(prog.inputs)})
+        df = prog.frame(rows)
         con = duckdb.connect()
         con.register("t", df)
         con.execute("CREATE TABLE rows_t AS SELECT row_number() OVER () - 1 AS rid, * FROM t")
@@ -227,9 +225,7 @@ def speeds(times=50):
             r = subprocess.run(["node", os.path.join(HERE, "run.js"), w, os.path.join(d, "in.bin"), os.path.join(d, "o"), "5"],
                                capture_output=True, text=True, check=True)
             wasm_ms = json.loads(r.stdout)["ms"]
-            enc = prog.encode(rows)
-            df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[col])], dtype="Int32")
-                               for j, col in enumerate(prog.inputs)})
+            df = prog.frame(rows)
             con = duckdb.connect()
             con.register("t0", df)
             con.execute("CREATE TABLE t AS SELECT * FROM t0")

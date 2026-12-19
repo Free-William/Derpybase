@@ -1,14 +1,14 @@
 language,check,cases,disagree
 c,hash numbers,514,0
-c,hash texts,320,0
+c,hash texts,324,0
 c,sort numbers,400,0
 c,sort texts,400,0
 rust,hash numbers,514,0
-rust,hash texts,320,0
+rust,hash texts,324,0
 rust,sort numbers,400,0
 rust,sort texts,400,0
 duckdb,hash numbers,514,0
-duckdb,hash texts,320,0
+duckdb,hash texts,324,0
 duckdb,sort numbers,400,0
 duckdb,sort texts,400,0
 duckdb,held has no hash,2,0

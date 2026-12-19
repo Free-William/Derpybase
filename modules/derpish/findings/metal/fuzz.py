@@ -140,6 +140,37 @@ def interpreter_holds():
         return False
 
 
+def compare(T, name, data, targets, d):
+    """Run one installed program on every target and compare row by row with the interpreter: yields (target,
+    bad, held at a lane edge, [(row, interpreter, back end)...]) per target."""
+    want = [answer(T, name, r) for r in data]
+    prog = lower.Program(T, name, SCOPE, "row")
+    for t in targets:
+        if t == "c":
+            lib, bd = metal.build(metal.to_c.CWriter(prog, "derpish").source(), "fz")
+            yes, known, val, _ = metal.run_c(lib.derpish, prog, data)
+            shutil.rmtree(bd, ignore_errors=True)
+            pr = prog
+        else:
+            r = modern.run_target(t, T, name, SCOPE, "row", data, d, write=False)
+            (yes, known, val), pr = r["planes"], r["prog"]
+        kind = [s for s in pr.steps if s["name"] == pr.answer][0]["kind"]
+        bad, edges, rows_bad = 0, 0, []
+        for i, row in enumerate(data):
+            try:
+                got = pr.decode(kind, metal.bit(yes, i), metal.bit(known, i), int(val[i]))
+            except (OverflowError, ValueError, KeyError) as e:
+                got = "decode failed: %s" % e
+            if got == want[i]:
+                continue
+            if got == "held" and edge(T, name, row):
+                edges += 1
+                continue
+            bad += 1
+            rows_bad.append((row, want[i], got))
+        yield t, bad, edges, rows_bad
+
+
 def run(seed=1, programs=40, n_rows=300, targets=("c",) + tuple(modern.TARGETS), steps=6):
     rnd = random.Random(seed)
     T = dl.Language()
@@ -152,30 +183,11 @@ def run(seed=1, programs=40, n_rows=300, targets=("c",) + tuple(modern.TARGETS),
             name = "fuzz %d.%d" % (seed, p)
             install(T, name, st, last)
             data = rows(rnd, n_rows)
-            want = [answer(T, name, r) for r in data]
-            prog = lower.Program(T, name, SCOPE, "row")
-            for t in targets:
-                if t == "c":
-                    lib, bd = metal.build(metal.to_c.CWriter(prog, "derpish").source(), "fz")
-                    yes, known, val, _ = metal.run_c(lib.derpish, prog, data)
-                    shutil.rmtree(bd, ignore_errors=True)
-                    pr = prog
-                else:
-                    r = modern.run_target(t, T, name, SCOPE, "row", data, d, write=False)
-                    (yes, known, val), pr = r["planes"], r["prog"]
-                kind = [s for s in pr.steps if s["name"] == pr.answer][0]["kind"]
-                bad = edges = 0
-                for i, row in enumerate(data):
-                    got = pr.decode(kind, metal.bit(yes, i), metal.bit(known, i), int(val[i]))
-                    if got == want[i]:
-                        continue
-                    if got == "held" and edge(T, name, row):
-                        edges += 1
-                        continue
-                    bad += 1
+            for t, bad, edges, rows_bad in compare(T, name, data, targets, d):
+                for row, w, g in rows_bad:
                     fails.append({"seed": seed, "program": name, "target": t,
                                   "steps": " ; ".join("%s=%s(%s)" % (s["name"], s["word"], s["args"]) for s in st[len(COLS):]),
-                                  "row": repr(row), "interpreter": repr(want[i]), "back end": repr(got)})
+                                  "row": repr(row), "interpreter": repr(w), "back end": repr(g)})
                 summary.append({"seed": seed, "program": name, "target": t, "rows": n_rows, "bad": bad, "held at a lane edge": edges})
     finally:
         shutil.rmtree(d, ignore_errors=True)

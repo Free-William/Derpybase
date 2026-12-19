@@ -39,7 +39,7 @@ def order(vals):
 
 
 INTS = [0, 1, -1, 2147483647, -2147483648, 46341, -46341, 2147483646, 16777619, 719468, -719468, 7, -7, 20000]
-TEXTS = ["", " ", "\t\n", "\u3000", "\u200b", "café", unicodedata.normalize("NFD", "café"), "Café", "日本語", "🐸",
+TEXTS = ["", "\x00", "a\x00b", "a\x00c", "a\x00", " ", "\t\n", "\u3000", "\u200b", "café", unicodedata.normalize("NFD", "café"), "Café", "日本語", "🐸",
          "שלום", "x ", "x", "a", "A", "Ω", "ω", "zz", "e\u0301", "\U0010FFFF"]
 
 
@@ -56,23 +56,24 @@ def data(seed=5):
 C_SORT = r'''
 #include <stdlib.h>
 #include <string.h>
-static const int *gi; static const char **gt; static const unsigned char *gk;
+static const int *gi; static const char **gt; static const long *gl; static const unsigned char *gk;
 static int cmp_i(const void *a, const void *b) { int x = *(const int *)a, y = *(const int *)b;
     if (gk[x] != gk[y]) return gk[x] ? -1 : 1; if (gk[x] && gi[x] != gi[y]) return gi[x] < gi[y] ? -1 : 1; return x < y ? -1 : x > y; }
 static int cmp_t(const void *a, const void *b) { int x = *(const int *)a, y = *(const int *)b;
-    if (gk[x] != gk[y]) return gk[x] ? -1 : 1; if (gk[x]) { int c = strcmp(gt[x], gt[y]); if (c) return c; } return x < y ? -1 : x > y; }
+    if (gk[x] != gk[y]) return gk[x] ? -1 : 1; if (gk[x]) { long m = gl[x] < gl[y] ? gl[x] : gl[y]; int c = memcmp(gt[x], gt[y], m);   /* by length: a NUL is a character */
+        if (c) return c; if (gl[x] != gl[y]) return gl[x] < gl[y] ? -1 : 1; } return x < y ? -1 : x > y; }
 void derpish_sort_int(long n, const int *v, const unsigned char *known, int *perm) { gi = v; gk = known; for (long i = 0; i < n; i++) perm[i] = i; qsort(perm, n, sizeof(int), cmp_i); }
-void derpish_sort_text(long n, const char **v, const unsigned char *known, int *perm) { gt = v; gk = known; for (long i = 0; i < n; i++) perm[i] = i; qsort(perm, n, sizeof(int), cmp_t); }
+void derpish_sort_text(long n, const char **v, const long *len, const unsigned char *known, int *perm) { gt = v; gl = len; gk = known; for (long i = 0; i < n; i++) perm[i] = i; qsort(perm, n, sizeof(int), cmp_t); }
 '''
 RUST_SORT = r'''
-#[no_mangle] pub unsafe extern "C" fn derpish_sort_int(n: i64, v: *const i32, known: *const u8, perm: *mut i32) {
+#[no_mangle] pub unsafe extern "C" fn derpish_sort_int(n: std::os::raw::c_long, v: *const i32, known: *const u8, perm: *mut i32) {
     let n = n as usize; let v = std::slice::from_raw_parts(v, n); let k = std::slice::from_raw_parts(known, n);
     let mut p: Vec<usize> = (0..n).collect(); p.sort_by_key(|&i| (k[i] == 0, if k[i] != 0 { v[i] } else { 0 }));
     for (j, i) in p.into_iter().enumerate() { *perm.add(j) = i as i32; }
 }
-#[no_mangle] pub unsafe extern "C" fn derpish_sort_text(n: i64, v: *const *const std::os::raw::c_char, known: *const u8, perm: *mut i32) {
-    let n = n as usize; let v = std::slice::from_raw_parts(v, n); let k = std::slice::from_raw_parts(known, n);
-    let s: Vec<&[u8]> = (0..n).map(|i| if k[i] != 0 { std::ffi::CStr::from_ptr(v[i]).to_bytes() } else { &b""[..] }).collect();
+#[no_mangle] pub unsafe extern "C" fn derpish_sort_text(n: std::os::raw::c_long, v: *const *const u8, len: *const std::os::raw::c_long, known: *const u8, perm: *mut i32) {
+    let n = n as usize; let v = std::slice::from_raw_parts(v, n); let l = std::slice::from_raw_parts(len, n); let k = std::slice::from_raw_parts(known, n);
+    let s: Vec<&[u8]> = (0..n).map(|i| if k[i] != 0 { std::slice::from_raw_parts(v[i], l[i] as usize) } else { &b""[..] }).collect();
     let mut p: Vec<usize> = (0..n).collect(); p.sort_by(|&a, &b| (k[a] == 0).cmp(&(k[b] == 0)).then(s[a].cmp(s[b])));
     for (j, i) in p.into_iter().enumerate() { *perm.add(j) = i as i32; }
 }
@@ -91,20 +92,22 @@ def native(lang, d):
     lib = ctypes.CDLL(so)
     lib.derpish_hash_int.restype = lib.derpish_hash_text.restype = ctypes.c_uint32
     lib.derpish_hash_int.argtypes = [ctypes.c_int32]
-    lib.derpish_hash_text.argtypes = [ctypes.c_char_p]
+    lib.derpish_hash_text.argtypes = [ctypes.c_char_p, ctypes.c_long]
 
     def sort(vals, text):
         n = len(vals)
         k = (ctypes.c_uint8 * n)(*[v is not None for v in vals])
         perm = (ctypes.c_int32 * n)()
         if text:
-            arr = (ctypes.c_char_p * n)(*[(v or "").encode() for v in vals])
-            lib.derpish_sort_text(ctypes.c_long(n), arr, k, perm)
+            bs = [(v or "").encode() for v in vals]
+            arr = (ctypes.c_char_p * n)(*bs)
+            lens = (ctypes.c_long * n)(*[len(b) for b in bs])
+            lib.derpish_sort_text(ctypes.c_long(n), arr, lens, k, perm)
         else:
             arr = (ctypes.c_int32 * n)(*[v or 0 for v in vals])
             lib.derpish_sort_int(ctypes.c_long(n), arr, k, perm)
         return list(perm)
-    return (lambda x: lib.derpish_hash_int(x)), (lambda s: lib.derpish_hash_text(s.encode())), sort
+    return (lambda x: lib.derpish_hash_int(x)), (lambda s: lib.derpish_hash_text(s.encode(), len(s.encode()))), sort
 
 
 def duck():

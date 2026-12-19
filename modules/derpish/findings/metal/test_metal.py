@@ -237,6 +237,18 @@ def m10_contract():
         contract.PIECES.update(real)
 
 
+def m11_breakit():
+    """The blind break-it round's findings (breakit/cases.csv: Codex and Antigravity, 2026-12-18) on every back
+    end: each gives the interpreter's answer, or is refused outright, never a guessed answer. Strict once the
+    interpreter has PR 525; before that the count is a note."""
+    import breakit
+    import fuzz
+    res = breakit.main()
+    bad = [r for r in res if not r["ok"]]
+    ok(not bad or not fuzz.interpreter_holds(), "break-it: %d/%d results as expected%s" % (
+        len(res) - len(bad), len(res), "" if fuzz.interpreter_holds() else " (interpreter predates PR 525: note, not a failure)"))
+
+
 if __name__ == "__main__":
     T = lower.dl.Language(packs=bits.PACKS)
     m1_c_agrees(T)
@@ -249,6 +261,7 @@ if __name__ == "__main__":
     m8_piles("duckdb" in targets)
     m9_fuzz()
     m10_contract()
+    m11_breakit()
     bad = sum(1 for g, _ in RESULTS if not g)
     print("%d/%d metal checks pass" % (len(RESULTS) - bad, len(RESULTS)))
     sys.exit(1 if bad else 0)

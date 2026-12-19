@@ -10,7 +10,7 @@ const LANES: usize = 64;
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, in_2p: *const i32, valid_2p: *const u64, in_3p: *const i32, valid_3p: *const u64, in_4p: *const i32, valid_4p: *const u64, n: i64, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
+pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, in_2p: *const i32, valid_2p: *const u64, in_3p: *const i32, valid_3p: *const u64, in_4p: *const i32, valid_4p: *const u64, n: std::os::raw::c_long, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
     let n = n as usize; let nw = (n + LANES - 1) / LANES;
     let in_0 = std::slice::from_raw_parts(in_0p, nw * LANES); let valid_0 = std::slice::from_raw_parts(valid_0p, nw); let in_1 = std::slice::from_raw_parts(in_1p, nw * LANES); let valid_1 = std::slice::from_raw_parts(valid_1p, nw); let in_2 = std::slice::from_raw_parts(in_2p, nw * LANES); let valid_2 = std::slice::from_raw_parts(valid_2p, nw); let in_3 = std::slice::from_raw_parts(in_3p, nw * LANES); let valid_3 = std::slice::from_raw_parts(valid_3p, nw); let in_4 = std::slice::from_raw_parts(in_4p, nw * LANES); let valid_4 = std::slice::from_raw_parts(valid_4p, nw);
     let out_yes = std::slice::from_raw_parts_mut(out_yes, nw); let out_known = std::slice::from_raw_parts_mut(out_known, nw); let out_val = std::slice::from_raw_parts_mut(out_val, nw * LANES);

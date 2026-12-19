@@ -12,7 +12,7 @@ SELECT s4_k, FALSE, s4_v FROM (
     (s0_k AND s2_k) AS s3_k,
     CASE WHEN s3_k THEN least(s0_v, s2_v) END AS s3_v,
     -- grace: day before
-    (s3_k AND coalesce((CAST(s3_v AS BIGINT) - 1) BETWEEN -2147483648 AND 2147483647, FALSE)) AS s4_k,
+    ((s3_k AND coalesce((CAST(s3_v AS BIGINT) - 1) BETWEEN -2147483648 AND 2147483647, FALSE)) AND coalesce(-719162 < s3_v, FALSE)) AS s4_k,
     CASE WHEN s4_k THEN (CAST(s3_v AS BIGINT) - 1) END AS s4_v
   FROM t
 )

@@ -66,8 +66,11 @@ class Writer:
             return ("mask", self.t("all"))
         if x[0] == "valid":
             return ("mask", self.t("valid", j=self.p.inputs.index(x[1])))
-        if x[0] == "missing":
-            return ("mask", self.t("and", a=self.t("not", a=self.t("valid", j=self.p.inputs.index(x[1]))), b=self.t("all")))
+        if x[0] == "tree":   # a plane worked out from other planes (missing through 'either')
+            return self.expr(x[1], x[2])
+        if x[0] == "missing":   # not valid, and stored as 0 (a number too big for the lane is stored as 1)
+            zero = self.prim("cmp_eq", [("lane", ("input", x[1])), ("lane", ("const", 0))])[1]
+            return ("mask", self.t("and", a=self.t("not", a=self.t("valid", j=self.p.inputs.index(x[1]))), b=zero))
         if x[0] == "known":
             return ("mask", self.t("kvar", v=self.var(x[1])))
         if x[0] == "yes":

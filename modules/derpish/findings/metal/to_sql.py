@@ -39,9 +39,11 @@ class SqlWriter:
             return ("lane", x)
         if x is None:
             return ("mask", "FALSE")
+        if x[0] == "tree":   # a plane worked out from other planes (missing through 'either')
+            return self.expr(x[1], x[2])
         return ("mask", {"all": lambda: "TRUE",
                          "valid": lambda: "(c%d IS NOT NULL)" % self.p.inputs.index(x[1]),
-                         "missing": lambda: "(c%d IS NULL)" % self.p.inputs.index(x[1]),
+                         "missing": lambda: "coalesce(m%d, FALSE)" % self.p.inputs.index(x[1]),
                          "known": lambda: "%s_k" % self.var(x[1]),
                          "yes": lambda: "%s_y" % self.var(x[1]),
                          "const": lambda: "TRUE" if x[1] else "FALSE"}[x[0]]())

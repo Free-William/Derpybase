@@ -10,7 +10,7 @@ const LANES: usize = 64;
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, n: i64, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
+pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p: *const i32, valid_1p: *const u64, n: std::os::raw::c_long, out_yes: *mut u64, out_known: *mut u64, out_val: *mut i32) {
     let n = n as usize; let nw = (n + LANES - 1) / LANES;
     let in_0 = std::slice::from_raw_parts(in_0p, nw * LANES); let valid_0 = std::slice::from_raw_parts(valid_0p, nw); let in_1 = std::slice::from_raw_parts(in_1p, nw * LANES); let valid_1 = std::slice::from_raw_parts(valid_1p, nw);
     let out_yes = std::slice::from_raw_parts_mut(out_yes, nw); let out_known = std::slice::from_raw_parts_mut(out_known, nw); let out_val = std::slice::from_raw_parts_mut(out_val, nw * LANES);
@@ -30,9 +30,10 @@ pub unsafe extern "C" fn derpish(in_0p: *const i32, valid_0p: *const u64, in_1p:
         let s3_v: &[i32] = &v2;
         // grace: day before
         let mut m3: u64 = 0; for i in 0..LANES { m3 |= (((s3_v[i]).checked_sub((1_i32)).is_some()) as u64) << i; }
-        let s4_k: u64 = (s3_k & m3) & ALL;
-        let mut v4 = [0i32; LANES]; for i in 0..LANES { v4[i] = s3_v[i].wrapping_sub((1_i32)); }
-        let s4_v: &[i32] = &v4;
+        let mut m4: u64 = 0; for i in 0..LANES { m4 |= (((-719162_i32) < s3_v[i]) as u64) << i; }
+        let s4_k: u64 = ((s3_k & m3) & m4) & ALL;
+        let mut v5 = [0i32; LANES]; for i in 0..LANES { v5[i] = s3_v[i].wrapping_sub((1_i32)); }
+        let s4_v: &[i32] = &v5;
         out_known[w] = s4_k;
         for i in 0..LANES { out_val[base + i] = s4_v[i]; }
     }

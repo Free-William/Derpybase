@@ -243,7 +243,7 @@ def interpreter(T, program, scope, arg, row):
     """The interpreter's answer for one row, or 'held' when it can't work one out (a missing value)."""
     try:
         v = dl.run(T, program, scope, {arg: row})
-    except (TypeError, KeyError, AttributeError):   # AttributeError: month of a missing day (None.year)
+    except (TypeError, KeyError, AttributeError, OverflowError):   # month of a missing day (None.year); the day before 0001-01-01
         return "held"
     return "held" if isinstance(v, dl.Held) else v
 

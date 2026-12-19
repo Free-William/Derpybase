@@ -1343,6 +1343,19 @@ class Link(unittest.TestCase):
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
 
+    def test_crontab_line_quotes_any_home(self):
+        # a home like /home/o'neil or one with % in it: each word reaches the shell (and cron) whole
+        import shlex
+        from unittest import mock
+        home = self.d / "o'neil 50%"
+        (home / "app" / "installer").mkdir(parents=True)
+        (home / "app" / "installer" / "derpy.py").write_text("", "utf-8")
+        with mock.patch.object(self.c, "system", return_value="linux"), mock.patch.object(self.c.shutil, "which", return_value="/usr/bin/crontab"):
+            line = self.c.schedule(home, dry=True)[1]
+        run = line.split(" >/dev/null")[0].split(" ", 5)[5].replace("\\%", "%")
+        # the interpreter word may differ on a Windows runner (pythonw.exe there); the home-bearing words must match
+        self.assertEqual(shlex.split(run)[1:], self.c._task_command(home)[1:])
+
     def test_the_task_runs_the_installed_copy(self):
         # an agent's worktree must not take over the task: the installed app wins when it's there
         home = self.d / "inst"

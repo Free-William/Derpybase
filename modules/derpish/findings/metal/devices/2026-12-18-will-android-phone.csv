@@ -1,0 +1,13 @@
+device,program,rung,check rows,agree,ms at 1M rows,M rows/s at 1M,ms at 4M rows,M rows/s at 4M
+Will's Android phone,is a fair roll,CPU WebAssembly SIMD,20000,20000,8.10,129,46.20,91
+Will's Android phone,is a fair roll,GPU WebGPU word32,20000,20000,4.50,233,9.70,432
+Will's Android phone,is a fair roll,GPU WebGPU coop32,20000,20000,19.60,53,47.50,88
+Will's Android phone,is a fair roll,GPU WebGPU 1row,20000,20000,8.00,131,17.50,240
+Will's Android phone,action roll,CPU WebAssembly SIMD,20000,20000,7.70,136,43.30,97
+Will's Android phone,action roll,GPU WebGPU word32,20000,20000,11.10,94,22.40,187
+Will's Android phone,action roll,GPU WebGPU coop32,20000,20000,21.30,49,52.70,80
+Will's Android phone,action roll,GPU WebGPU 1row,20000,20000,8.40,125,18.00,233
+Will's Android phone,is risky,CPU WebAssembly SIMD,20000,20000,4.20,250,16.00,262
+Will's Android phone,is risky,GPU WebGPU word32,20000,20000,4.00,262,4.20,999
+Will's Android phone,is risky,GPU WebGPU coop32,20000,20000,17.20,61,45.20,93
+Will's Android phone,is risky,GPU WebGPU 1row,20000,20000,4.80,218,18.80,223

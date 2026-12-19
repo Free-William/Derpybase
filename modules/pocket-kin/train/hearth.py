@@ -1,0 +1,219 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Hearth's own 4B model: training data and checks, all built from Derpish's rows (Will 2026-12-19).
+
+Will: "Let's go ahead and do a 4B one that knows both High and regular Derpish for Hearth. And then we can make the
+other six after that." Hearth speaks for everyone, so it learns every scope, not only its own.
+
+What goes in (each example carries Hearth's persona, habits included, as its system prompt):
+  slices   every Derpish slice pair (word, read, write, say little, plan) on split=train; split=test is held out
+  high     each High word's example line said the core way, and back (tiers.csv 'said in core'); gaps are skipped
+  steps    picked-step plans that cloud agents wrote and Pip read whole (cloud-trials conditions, round D1), as the
+           JSON that pairing.py's p3 asks for; the 'ours' task family is held out, so the check is on unseen tasks
+What comes out: train.jsonl and held.jsonl ({"messages": [...], "check": ...}) and receipt.json (counts, SHA-256).
+
+    python hearth.py build --out work/hearth                     # here, no GPU
+    python ../../savant/lora/train_lora.py work/hearth/train.jsonl work/hearth/run \
+        --base Qwen/Qwen3.5-4B --bits 4 --dtype bf16 --max-len 768 --steps 1500 --batch 4   # BEAST
+    python hearth.py answer --held work/hearth/held.jsonl --adapter work/hearth/run/adapter --out work/hearth/run/answers.jsonl
+    python hearth.py answer --held work/hearth/held.jsonl --out work/hearth/base-answers.jsonl          # base alone
+    python hearth.py check --held work/hearth/held.jsonl --answers work/hearth/run/answers.jsonl
+"""
+import argparse
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KIN = os.path.dirname(HERE)
+MODS = os.path.dirname(KIN)
+sys.path[:0] = [KIN, os.path.join(MODS, "derpish"), os.path.join(MODS, "cloud-trials", "conditions")]
+import kin  # noqa: E402
+
+MID = "ember-pocket"
+SLICES = os.path.join(MODS, "derpish", "views", "slices")
+COND = os.path.join(MODS, "cloud-trials", "conditions")
+CLOUD = ("opus", "fable", "codex", "chatgpt")
+HELD_FAMILY = "ours"
+PLAN_ASK = ("Plan this task as Derpish steps. Reply with JSON only: {\"steps\": [{\"name\", \"word\", \"args\"}]}, "
+            "names bare, text in \"quotes\", numbers bare; the last step is answer.\nTask: ")
+
+
+def system():
+    return kin.persona(kin.member(MID))
+
+
+def ex(user, answer, kind, check="exact"):
+    return {"messages": [{"role": "system", "content": system()}, {"role": "user", "content": user},
+                         {"role": "assistant", "content": answer}], "kind": kind, "check": check}
+
+
+def split_of(text):
+    """Derpish's own split rule for pairs that carry none (word pairs): a hash of the input."""
+    return "test" if int(hashlib.sha256(text.encode()).hexdigest(), 16) % 5 == 0 else "train"
+
+
+def slice_examples():
+    seen, out = set(), {"train": [], "test": []}
+    for f in sorted(glob.glob(os.path.join(SLICES, "*.jsonl"))):
+        with open(f, encoding="utf-8") as fh:
+            for line in fh:
+                p = json.loads(line)
+                key = (p["task"], p["input"], p["output"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                out[p.get("split") or split_of(p["input"])].append(
+                    ex(kin.DRILL[p["task"]] + p["input"], p["output"], "slice " + p["task"]))
+    held = {e["messages"][1]["content"] for e in out["test"]}   # an input held in any task stays out of all of them
+    out["train"] = [e for e in out["train"] if e["messages"][1]["content"] not in held]
+    return out
+
+
+def high_examples():
+    import derpish as dl
+    import unsure
+    import conditions as C
+    T = dl.Language()
+    lines = C.example_lines()
+    out = {"train": [], "test": []}
+    n = 0
+    for r in kin.rows(os.path.join(MODS, "derpish", "rows", "tiers.csv")):
+        w, said = r["word"], r["said in core"]
+        if r["tier"] != "high" or w not in lines or said.startswith("gap"):
+            continue
+        got, asks, _ = unsure.understand(T, "tables", [lines[w]], voice=None)
+        if asks or not got:
+            continue
+        name, _, args = got[0]
+        a = ["*%s*" % x if x and not re.match(r'^[\d."]', x) else x for x in args.split("|")]
+        core = "1. *%s* is %s." % (name, dl.fill(said, a))
+        n += 1
+        s = "test" if n % 3 == 0 else "train"   # every third High word is held out, both ways
+        out[s].append(ex("Say this High Derpish line the core way: " + lines[w], core, "high to core"))
+        out[s].append(ex("Say this the High Derpish way: " + core, lines[w], "core to high"))
+    return out
+
+
+def step_examples():
+    import unsure
+    import derpish as dl
+    T = dl.Language()
+    tasks = {t["task"]: t for t in kin.rows(os.path.join(COND, "rows", "tasks.csv"))}
+    out, seen = {"train": [], "test": []}, set()
+    for f in sorted(x for a in CLOUD for x in glob.glob(os.path.join(COND, "runs", "D1", "replies", a, "c*.jsonl"))):
+        with open(f, encoding="utf-8") as fh:
+            for line in fh:
+                r = json.loads(line)
+                lines = [x for x in str(r.get("derpish", "")).splitlines() if re.match(r"^\s*\d+\.", x)]
+                if not lines:
+                    continue
+                got, asks, _ = unsure.understand(T, "tables", lines, voice=None)
+                if asks or not got:
+                    continue
+                steps = [{"name": n, "word": w, "args": a.split("|") if a else []} for n, w, a in got]
+                key = json.dumps(steps)
+                if key in seen:
+                    continue
+                seen.add(key)
+                t = tasks[r["task"]]
+                s = "test" if t["family"] == HELD_FAMILY else "train"
+                out[s].append(ex(PLAN_ASK + t["ask"] + (" Inputs: %s." % t["data"].replace(";", ", ") if t["data"] else ""),
+                                 json.dumps({"steps": steps}), "plan steps", "pip reads"))
+    return out
+
+
+def build(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    parts = {"slices": slice_examples(), "high": high_examples(), "steps": step_examples()}
+    who = ex("Who are you?", system().split(" Speak in Derpish")[0], "self")
+    train = [who] + [e for p in parts.values() for e in p["train"]]
+    held = [e for p in parts.values() for e in p["test"]]
+    paths = {}
+    for name, rows_ in (("train", train), ("held", held)):
+        paths[name] = os.path.join(out_dir, name + ".jsonl")
+        with open(paths[name], "w", encoding="utf-8") as f:
+            f.writelines(json.dumps(e) + "\n" for e in rows_)
+    receipt = {"member": MID, "counts": {k: {s: len(v[s]) for s in v} for k, v in parts.items()},
+               "train": len(train), "held": len(held),
+               "sha256": {k: hashlib.sha256(open(p, "rb").read()).hexdigest() for k, p in paths.items()}}
+    with open(os.path.join(out_dir, "receipt.json"), "w") as f:
+        json.dump(receipt, f, indent=1)
+    return receipt
+
+
+def check(held_path, answers_path):
+    """Scores a model's answers to held.jsonl (one {"answer"} line per held line, in order): exact match for slice and
+    High pairs (kin.same), and for plans whether Pip reads the picked steps whole."""
+    import pairing as P
+    import unsure
+    _, T = P.language()
+    held = [json.loads(l) for l in open(held_path, encoding="utf-8")]
+    ans = [json.loads(l).get("answer", "") for l in open(answers_path, encoding="utf-8")]
+    by = {}
+    for e, a in zip(held, ans):
+        want = e["messages"][-1]["content"]
+        if e["check"] == "pip reads":
+            try:
+                steps = json.loads(re.search(r"\{.*\}", a, re.S).group(0))["steps"]
+                got, asks, _ = unsure.understand(T, "tables", P.lines_of(steps), voice=None)
+                ok = bool(got) and not asks
+            except Exception:
+                ok = False
+        else:
+            ok = kin.same(a, want)
+        n, k = by.get(e["kind"], (0, 0))
+        by[e["kind"]] = (n + 1, k + int(ok))
+    return {kind: {"of": n, "right": k} for kind, (n, k) in sorted(by.items())}
+
+
+def answer(held_path, base, adapter, out_path, bits=4, max_new=400):
+    """BEAST: the tuned model answers every held example (greedy), for check. Needs torch, transformers, peft."""
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    kw = {"torch_dtype": torch.bfloat16, "device_map": "auto"}
+    if bits == 4:
+        from transformers import BitsAndBytesConfig
+        kw["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                                       bnb_4bit_compute_dtype=torch.bfloat16)
+    tok = AutoTokenizer.from_pretrained(base)
+    model = AutoModelForCausalLM.from_pretrained(base, **kw)
+    if adapter:
+        model = PeftModel.from_pretrained(model, adapter)
+    model.eval()
+    with open(held_path, encoding="utf-8") as f, open(out_path, "w", encoding="utf-8") as out:
+        for line in f:
+            e = json.loads(line)
+            ids = tok.apply_chat_template(e["messages"][:-1], add_generation_prompt=True, return_tensors="pt",
+                                          enable_thinking=False).to(model.device)
+            with torch.no_grad():
+                got = model.generate(ids, max_new_tokens=max_new, do_sample=False)
+            out.write(json.dumps({"answer": tok.decode(got[0][ids.shape[1]:], skip_special_tokens=True).strip()}) + "\n")
+            out.flush()
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--out", required=True)
+    c = sub.add_parser("check")
+    c.add_argument("--held", required=True)
+    c.add_argument("--answers", required=True)
+    a = sub.add_parser("answer")
+    a.add_argument("--held", required=True)
+    a.add_argument("--base", default="Qwen/Qwen3.5-4B")
+    a.add_argument("--adapter", default="", help="leave empty for the base model alone")
+    a.add_argument("--out", required=True)
+    a.add_argument("--bits", type=int, default=4)
+    x = ap.parse_args(argv)
+    if x.cmd == "answer":
+        return answer(x.held, x.base, x.adapter, x.out, x.bits)
+    print(json.dumps(build(x.out) if x.cmd == "build" else check(x.held, x.answers), indent=1))
+
+
+if __name__ == "__main__":
+    main()

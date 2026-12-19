@@ -107,3 +107,29 @@ Both judge families agree on direction: turning Get Derpy on costs leanness (her
 - **Box agents and local models:** Gemini (Antigravity) and ChatGPT take the 16 packets. BEAST's local models run `conditions.py local` (one task per call, GET-DERPY cut to its step 1). The sandbox Space's qwen3-1.7b answered two tasks in a smoke test, at about 2.5 tokens a second (30 to 60 s for a short task), which is too slow for the grid.
 - Harder tasks, so the setups can separate on the machine checks too: longer data, a second trap per task, tasks where the field words matter.
 - A `your way` share for Pip, and a sharper ask habit for two-reading answers.
+
+## Pip with a small model, or our own model (forks, 2026-12-19)
+
+Will (2026-12-19), on the small-model table above: "some sort of 'combine pip with a small model' or 'create our own, possibly hiring out a powerful server to help' concept may be worth considering."
+
+**Why Pip cost small models points (read from the D1 replies).** No small model wrote a step set Pip read whole. Cloud agents did that 247 times. The small models wrote Derpish-shaped prose ("*answer* is how many there are in each person who came back after first coming by ambulance"), Pip asked about every line, and the local runner gave Pip one try where the packet promised three. The model then answered with a page of Pip's questions in its context. Pip was never the help; it was a refusal with extra tokens.
+
+**Fork A: pair Pip with the small model** ([`pairing.py`](pairing.py), one row per fork in [`rows/pairings.csv`](rows/pairings.csv)). Same packets, keys and scorer as D1:
+
+| pairing | reply shape | steps | Pip tries | tests |
+|---|---|---|---|---|
+| p0 | free | written | 1 | D1 as run (the baseline) |
+| p1 | JSON schema | written | 1 | how much of D1's small-model score was packaging (a fifth of answers were cut off or not JSON) |
+| p2 | JSON schema | written | 3 | the three tries the packet promised, with Pip's asks fed back |
+| p3 | JSON schema | **picked** | 3 | the model picks each step's word from Derpish's word list (an enum in the schema) and fills its slots, and Pip writes the line. Pip reads that by construction: every cloud step set tested round-trips. What's left to measure is whether the plan helps the answer |
+| p4 | JSON schema | picked | 3 | p3 on a Pip-tuned LoRA of the same base (box-made) |
+
+The schema goes out as OpenAI-style `response_format`. Ollama, LM Studio, vLLM and llama.cpp's server can hold a model to it. `test_pairing.py` checks that picked steps become lines Pip reads, and runs each pairing on a stand-in model. No real model has run the forks yet. BEAST runs them.
+
+**Fork B: train our own** ([`rows/train-options.csv`](rows/train-options.csv), sized and priced on 2026-12-19). The compute is cheap. A LoRA on BEAST is free, and a full fine-tune of a 4B model on one rented H100 is about an hour, or $5 to $10. **The data is the bottleneck.** Derpish's slices hold 3,769 exact pairs (about 230k tokens), and D1 has 247 Pip-read step sets over only 12 tasks. Training from scratch would need about 2B tokens and would produce a model that can't read the English task. So the order is:
+
+1. p1 to p3, with no training.
+2. The p4 LoRA on BEAST.
+3. Ask the box agents to write step sets for many more tasks (b6). Pip checks every one, so the data checks itself.
+
+Rent a server only if p4 shows a lift worth scaling.

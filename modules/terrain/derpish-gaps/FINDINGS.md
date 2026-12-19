@@ -84,3 +84,23 @@ silent (down from 11).** The train bar is 85% and 2 silent, so it isn't met yet.
   judge, would catch these.
 - Loop "until the end" and the music words: `until` (bounded by an event) is a High candidate, and the music
   words belong to the music Dialect pack.
+
+## Round 3: PR 611 at cf087b8 (93 words), three Haiku samples
+
+Kept 57, 63 and 50 of 89 (mean 64%), with 17, 9 and 11 silent. Round 2's single sample (73%) sits inside that
+spread, so **one sample can't call the bar**. train-bar.csv now asks for the mean of 3+ samples per family.
+(The harness also missed steps written as `#1 word(...)`. That's fixed, and the round was rerun.)
+
+Lost in all three samples, i.e. real gaps:
+- **`once` reads as "one time".** Readers restate `once(claims)` as "go through the claims once", so the dedupe is
+  lost silently 3 of 3. The word's name misleads, whatever its says line says. Proposal: rename it, or add a
+  display phrase, "without repeats".
+- **share out still reads as cents-only.** Its says line says "cents", so Haiku refuses to share boxes 3 of 3.
+- **At the same time (C15)** was never given a word. Proposal: `together(a; b)`, ending when both are done.
+- **Reasons said in passing** ("I misread the dice", "so we can audit"): `because` exists, but nobody used it.
+  Purpose clauses need a phrasing nudge, or a worked example in the says line.
+- **`wait for(x; 1)`.** The bare number reads as a count, not a time. Make the unit part of the says line
+  ("for {2} days").
+- **The publish gate** (ask Priya, then publish only after): `then` chained the wrong pair in 2 of 3 samples.
+- **Rubric artifact.** "Kept as an open question" vs `unsure as(cannot judge)` is judged lost 3 of 3. That reading
+  is arguably fine, so this is a scoring issue, not a word gap.

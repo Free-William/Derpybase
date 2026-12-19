@@ -92,7 +92,7 @@ def judge_prompt(ask, back, els):
             % (ask, back, "\n".join("e%s: %s" % (e["e"], e["element"]) for e in els)))
 
 
-STEP = re.compile(r"^\s*(?:\d+[.)]\s*)?(?:#\d+\s*[:=]\s*)?([a-z][a-z ]*?)\s*\((.*)\)\s*$")
+STEP = re.compile(r"^\s*(?:\d+[.)]\s*)?(?:#\d+\s*[:=]?\s*)?([a-z][a-z ]*?)\s*\((.*)\)\s*$")
 
 
 def split_reply(text):

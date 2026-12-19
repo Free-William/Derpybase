@@ -33,3 +33,28 @@ jobs:
         run: python modules/derpish/findings/metal/test_metal.py
       - name: Derpish Kernel fork (gate as rows vs the reference kernel)
         run: python modules/derpish/findings/kernel/test_dkernel.py 150
+
+  # Measured natively, no emulation: x86 and GitHub's real ARM64 runner (Will, 2026-12-18: real targets, today's
+  # chips). Results are rows (native-<machine>.csv, uploaded) for devices.csv; Snapdragon stays an untested row.
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q clang
+          pip install numpy==2.*
+      - name: Native check and timing
+        run: python modules/derpish/findings/metal/native.py "GitHub ${{ matrix.os }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: modules/derpish/findings/metal/native-*.csv

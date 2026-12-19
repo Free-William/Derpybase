@@ -8,7 +8,7 @@
 	.type	derpish,@function
 derpish:                                # @derpish
 	.functype	derpish (i32, i32, i32, i32, i32, i32, i32, i32) -> ()
-	.local  	i32, i32, i64, i32, i64, i64, i32, i32, v128, i32, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, i64, i64
+	.local  	i32, i32, i64, i32, i64, i64, i32, i32, v128, i32, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, v128, i64, i64, i64
 # %bb.0:
 	global.get	__stack_pointer
 	i32.const	256
@@ -27,6 +27,7 @@ derpish:                                # @derpish
 	local.set	10
 .LBB0_2:                                # =>This Loop Header: Depth=1
                                         #     Child Loop BB0_3 Depth 2
+                                        #     Child Loop BB0_5 Depth 2
 	loop    	                                # label1:
 	local.get	3
 	local.get	10
@@ -282,7 +283,7 @@ derpish:                                # @derpish
 	i64.xor 
 	local.set	47
 	v128.const	0, 0
-	local.set	18
+	local.set	19
 	v128.const	0, 1
 	local.set	16
 	local.get	8
@@ -297,58 +298,60 @@ derpish:                                # @derpish
 	i32.add 
 	v128.load64_zero	0
 	v128.const	-2147483648, -2147483648, -2147483648, -2147483648
-	local.tee	19
+	local.tee	20
 	i32x4.ne
 	local.get	16
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
 	v128.const	1, 1
-	local.tee	20
+	local.tee	18
 	v128.and
 	local.tee	21
 	i64x2.extract_lane	0
 	local.get	16
 	v128.const	2, 2
-	i64x2.add
 	local.tee	22
+	i64x2.add
+	local.tee	23
 	i64x2.extract_lane	0
 	i64.shl 
 	i64x2.splat
 	local.get	21
 	i64x2.extract_lane	1
-	local.get	22
+	local.get	23
 	i64x2.extract_lane	1
 	i64.shl 
 	i64x2.replace_lane	1
 	local.get	17
 	v128.load	0
-	local.get	19
+	local.get	20
 	i32x4.ne
 	local.get	16
 	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
-	local.get	20
+	local.get	18
 	v128.and
-	local.tee	19
+	local.tee	20
 	i64x2.extract_lane	0
 	local.get	16
 	i64x2.extract_lane	0
 	i64.shl 
 	i64x2.splat
-	local.get	19
+	local.get	20
 	i64x2.extract_lane	1
 	local.get	16
 	i64x2.extract_lane	1
 	i64.shl 
 	i64x2.replace_lane	1
-	local.get	18
+	local.get	19
 	v128.or
 	v128.or
-	local.set	18
+	local.set	19
 	local.get	17
 	i32.const	16
 	i32.add 
 	local.set	17
 	local.get	16
 	v128.const	4, 4
+	local.tee	20
 	i64x2.add
 	local.set	16
 	local.get	48
@@ -359,6 +362,91 @@ derpish:                                # @derpish
 	i64.ne  
 	br_if   	0                               # 0: up to label2
 # %bb.4:                                #   in Loop: Header=BB0_2 Depth=1
+	end_loop
+	local.get	19
+	local.get	19
+	local.get	16
+	i8x16.shuffle	8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7
+	v128.or
+	i64x2.extract_lane	0
+	local.set	49
+	v128.const	0, 0
+	local.set	19
+	v128.const	0, 1
+	local.set	16
+	local.get	8
+	local.set	17
+	i64.const	64
+	local.set	48
+.LBB0_5:                                #   Parent Loop BB0_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	loop    	                                # label3:
+	local.get	17
+	i32.const	8
+	i32.add 
+	v128.load64_zero	0
+	v128.const	-719162, -719162, -719162, -719162
+	local.tee	21
+	i32x4.gt_s
+	local.get	16
+	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
+	local.get	18
+	v128.and
+	local.tee	23
+	i64x2.extract_lane	0
+	local.get	16
+	local.get	22
+	i64x2.add
+	local.tee	24
+	i64x2.extract_lane	0
+	i64.shl 
+	i64x2.splat
+	local.get	23
+	i64x2.extract_lane	1
+	local.get	24
+	i64x2.extract_lane	1
+	i64.shl 
+	i64x2.replace_lane	1
+	local.get	17
+	v128.load	0
+	local.get	21
+	i32x4.gt_s
+	local.get	16
+	i8x16.shuffle	0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3
+	local.get	18
+	v128.and
+	local.tee	21
+	i64x2.extract_lane	0
+	local.get	16
+	i64x2.extract_lane	0
+	i64.shl 
+	i64x2.splat
+	local.get	21
+	i64x2.extract_lane	1
+	local.get	16
+	i64x2.extract_lane	1
+	i64.shl 
+	i64x2.replace_lane	1
+	local.get	19
+	v128.or
+	v128.or
+	local.set	19
+	local.get	17
+	i32.const	16
+	i32.add 
+	local.set	17
+	local.get	16
+	local.get	20
+	i64x2.add
+	local.set	16
+	local.get	48
+	i64.const	-4
+	i64.add 
+	local.tee	48
+	i64.const	0
+	i64.ne  
+	br_if   	0                               # 0: up to label3
+# %bb.6:                                #   in Loop: Header=BB0_2 Depth=1
 	end_loop
 	local.get	7
 	local.get	14
@@ -391,8 +479,10 @@ derpish:                                # @derpish
 	i64.and 
 	local.get	12
 	i64.and 
-	local.get	18
-	local.get	18
+	local.get	49
+	i64.and 
+	local.get	19
+	local.get	19
 	local.get	16
 	i8x16.shuffle	8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7
 	v128.or
@@ -548,7 +638,7 @@ derpish:                                # @derpish
 	local.get	4
 	i32.lt_s
 	br_if   	0                               # 0: up to label1
-.LBB0_5:
+.LBB0_7:
 	end_loop
 	end_block                               # label0:
 	local.get	8

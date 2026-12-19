@@ -60,15 +60,15 @@ derpish:                                # @derpish
 	i32.add 
 	v128.load	0:p2align=2
 	local.tee	14
-	v128.const	719468, 719468, 719468, 719468
-	i32x4.add
-	local.tee	15
-	local.get	14
 	v128.const	573372, 573372, 573372, 573372
 	i32x4.add
 	local.get	14
-	v128.const	-719469, -719469, -719469, -719469
-	i32x4.gt_s
+	v128.const	719468, 719468, 719468, 719468
+	i32x4.add
+	local.tee	15
+	local.get	15
+	v128.const	0, 0, 0, 0
+	i32x4.lt_s
 	v128.bitselect
 	local.tee	14
 	i32x4.extract_lane	0

@@ -116,9 +116,7 @@ def duck(pile_prog, piles):
     from string import Template
     prog = pile_prog.inner
     rows = [r for p in piles for r in p]
-    enc = prog.encode(rows)
-    df = pd.DataFrame({"c%d" % j: pd.array([v if ok else None for v, ok in zip(*enc[c])], dtype="Int32")
-                       for j, c in enumerate(prog.inputs)})
+    df = prog.frame(rows)
     df.insert(0, "rid", np.arange(len(rows)))
     con = duckdb.connect()
     con.register("t", df)

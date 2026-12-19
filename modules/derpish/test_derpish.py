@@ -1254,8 +1254,10 @@ def t46_compiled_held_logic():
         # Give the step the word's name too, so it cannot silently shadow the helper.
         t.programs[key]["gives"] = word
         t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name=word, word=word, args="left|right")]
-        fn = cp.load_python(t, *key)
-        held = fn.__globals__["Held"]
+        # Exercise the exported source with its own standalone class.
+        standalone = {}
+        exec(cp.to_python(t, *key), standalone)
+        fn, held = standalone["answer"], standalone["Held"]
         def local(x):
             return held(x.note, x.kind) if isinstance(x, lang.Held) else x
         for a in (True, False, lang.Held("left unknown", "missing")):
@@ -1266,6 +1268,32 @@ def t46_compiled_held_logic():
                    "%s(%r, %r) expected %r, got %r" % (word, a, b, want, got))
 
 
+def t47_held_between_programs():
+    """A caller can pass an answer directly to another loaded program."""
+    import compile as cp
+    t = lang.Language()
+
+    def binary(word):
+        key = ("apply " + word, "tables")
+        t.programs[key] = dict(program=key[0], scope=key[1], takes="a|b", gives="result",
+                               says=key[0] + " {1} to {2}", about=key[0], source="C55")
+        t.steps[key] = [dict(program=key[0], scope=key[1], step="1", name="result", word=word, args="a|b")]
+        return cp.load_python(t, *key)
+
+    share = binary("out of")
+    expected = lang.Held("out of nothing", "cannot judge")
+    produced = share(1, 0)
+    ok(produced == expected, "loaded division returns an interpreter-compatible hold")
+    for word, decisive in (("both", False), ("any of", True)):
+        consume = binary(word)
+        for source, value in (("interpreter", expected), ("loaded division", produced)):
+            for flag in (False, True):
+                for args in ((value, flag), (flag, value)):
+                    want = decisive if flag is decisive else value
+                    ok(consume(*args) is want, "%s %s%r preserves the decisive boolean or original hold" %
+                       (source, word, args))
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
@@ -1273,7 +1301,7 @@ if __name__ == "__main__":
               t12_scenarios, t13_slices, t14_uncertainty_travels, t15_voices, t16_groovy_talk, t17_tiny_kaiju, t18_expansions, t19_tiers_and_ladder, t20_packs_handshake_growth,
               t21_compiles_to_python_and_sql, t22_tabletop_pack,
               t23_find_packs_and_grow, t24_big_one_says_go_learn,
-              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_compiled_held_logic, t40_derpish_as_bits):
+              t25_electronic_music_pack, t26_personal_derpy_grows, t27_real_runs_feed_back, t28_rates_over_time, t29_three_layers, t30_unsure_tries_and_intent, t31_pieces_of_an_ask, t32_rpg_packs, t33_high_is_the_full_shelf, t34_dialect_home_cuts, t35_in_order_of, t41_words_from_the_chips, t42_compares_hold, t43_holds_sort_last, t44_high_shortcuts_for_hearth, t45_compiled_names_stay_apart, t46_compiled_held_logic, t47_held_between_programs, t40_derpish_as_bits):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))
